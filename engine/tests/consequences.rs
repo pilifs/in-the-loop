@@ -1241,6 +1241,54 @@ fn handoffs_partition_requested_sources_and_match_explicit_triples() {
 }
 
 #[test]
+fn handoff_blocks_match_separate_walks_across_cuts_and_repeated_pairs() {
+    use itl_engine::inference::{Boundary::*, Lineage, SourceCount};
+    let mut index = Lineage::default();
+    index.append(External, &[]).unwrap();
+    index.append(Derived, &[0]).unwrap();
+    index.append(External, &[1]).unwrap();
+    index.append(Derived, &[2]).unwrap(); // source 3 depends on source 2
+    index.append(Opaque, &[2]).unwrap();
+    index.append(Gap, &[3]).unwrap();
+    index.append(External, &[]).unwrap();
+    index.append_labeled(Derived, &[3, 4, 5], &[13, 14, 15]).unwrap();
+    index.append_labeled(External, &[7, 7, 6], &[17, 27, 16]).unwrap();
+    index.append(Opaque, &[8]).unwrap();
+    index.append(Gap, &[8]).unwrap();
+    let mut pairs = Vec::new();
+    for i in 0..65 {
+        let t = index.append_labeled(External, &[8, 2 + i % 5, 9, 10], &[18, 20 + i % 3, 19, 30]).unwrap();
+        pairs.push((8, t));
+    }
+    let late = index.append(External, &[8]).unwrap();
+    let all = index.append(External, &[8, late]).unwrap();
+    // Include a target before every source, a handoff after a reachable
+    // target, a node in both roles and a query that reaches every source.
+    pairs.extend([(8, 1), (0, 11), (75, 11), (11, 12), (8, 10), (9, 11), (8, all), (8, 11), (8, 75)]);
+    let sources = [4, 6, 3, 2, late, 5];
+    let head = index.head();
+    index.append(External, &[late]).unwrap();
+    for hold in [&[][..], &[3], &[7, 6]] {
+        for labels in [&[][..], &[17], &[17, 27, 21], &[18, 22]] {
+            let rows = index.handoffs_excluding(head, &[4, 6, 4, 3, 2, late, 5, 2], &pairs, hold, labels).unwrap();
+            assert_eq!(rows.len(), pairs.len());
+            for (&(h, t), row) in pairs.iter().zip(rows) {
+                let single = index.handoffs_excluding(head, &sources, &[(h, t)], hold, labels).unwrap();
+                assert_eq!(row, single[0]);
+                let triples = sources.map(|s| (s, h, t));
+                let flags = index.bypass_excluding(head, &triples, hold, labels).unwrap();
+                for (cell, expected) in [(row.through_only, (true, false)), (row.bypass_only, (false, true)),
+                                         (row.both, (true, true)), (row.neither, (false, false))] {
+                    let mut ids = sources.iter().zip(&flags).filter_map(|(&s, &f)| (f == expected).then_some(s));
+                    let count = ids.clone().count() as u32;
+                    assert_eq!(cell, SourceCount { count, example: ids.next() });
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn handoff_witnesses_take_the_shortest_eligible_route_and_keep_its_labels() {
     use itl_engine::inference::{Boundary::*, Lineage, Witness};
     let mut index = Lineage::default();

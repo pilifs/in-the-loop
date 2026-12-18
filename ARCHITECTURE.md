@@ -21,7 +21,7 @@ separates paths through one representation from paths that avoid it.
 An input can reach a target both ways.
 The [batch handoff comparison](engine/python/inference.md#which-sources-can-bypass-a-handoff) checks both routes for each specified source, handoff and target without expanding the full ancestry of each decision.
 Its optional [witnesses](engine/python/inference.md#how-did-the-source-get-there) give a shortest path and the recorded label of each hop for every route found, sharing a search across sources for the same handoff and target.
-A [handoff summary](engine/python/inference.md#how-many-sources-reach-each-target-both-ways) counts the same routes across one source list, keeping the first example per group and sharing one search per handoff and target in a batch.
+A [handoff summary](engine/python/inference.md#how-many-sources-reach-each-target-both-ways) counts the same routes across one source list, keeping the first example per group and sharing a backward traversal across up to 64 distinct handoff and target pairs at a time.
 The [journal reader](engine/cli/README.md#can-a-source-reach-the-same-decision-two-ways) uses those paths for `itl inference --bypass SOURCE HANDOFF TARGET`, labeling each hop by its declared role at the selected revision.
 For ancestry queries the [Python reader](engine/python/inference.md#which-paths-depend-on-a-particular-label) maps each dependency's evidence label to a number and the native index skips caller-selected labels at every hop.
 These exclusions apply only to that question and leave the full refresh dependencies intact.

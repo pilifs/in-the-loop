@@ -395,8 +395,9 @@ result means no visible path under the query assumptions. Inspect
 Supply at least one source and one pair. Keep sources separate from
 all handoff and target IDs. The result preserves pair order and repeats.
 The same `hold` and `exclude_labels` options apply as for `bypass`.
-Use them again when requesting paths. The native index shares one
-backward search per distinct pair in a batch. Requests split into
+Use them again when requesting paths. The native index groups up to 64 distinct pairs per
+backward search. Keep pairs with shared ancestors together to reduce
+repeated work. Requests split into
 bounded batches along either dimension. The reader keeps one row per
 pair even when a source list would generate millions of triples.
 

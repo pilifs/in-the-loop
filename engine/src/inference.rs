@@ -73,6 +73,23 @@ pub struct HandoffCounts {
     pub neither: SourceCount,
 }
 
+impl HandoffCounts {
+    fn observe(&mut self, source: u32, through: bool, bypass: bool) {
+        let group = match (through, bypass) {
+            (true, true) => &mut self.both,
+            (true, false) => &mut self.through_only,
+            (false, true) => &mut self.bypass_only,
+            (false, false) => &mut self.neither,
+        };
+        group.count += 1;
+        group.example.get_or_insert(source);
+    }
+}
+
+// Each bit represents a query walking backwards from its target.
+#[derive(Default)]
+struct Visit { through: u64, bypass: u64, sources: u64, handoffs: u64 }
+
 // Edge slots retain the exact dependency occurrence, including its label.
 type Hops = HashMap<u32, [Option<u32>; 2]>;
 
@@ -746,44 +763,50 @@ impl Lineage {
         // Walk up to 64 queries together. Each node is processed once per
         // block, after all its children. Insert markers even at unreachable
         // sources so a query never propagates past its source in that order.
-        #[derive(Default)]
-        struct Visit { through: u64, bypass: u64, sources: u64, handoffs: u64 }
         let mut pending = BTreeMap::<u32, Visit>::new();
         let mut result = Vec::with_capacity(triples.len());
         for block in triples.chunks(u64::BITS as usize) {
-            let (mut through, mut bypass, mut active) = (0, 0, 0);
+            let (mut through, mut bypass) = (0, 0);
             for (i, &(s, h, t)) in block.iter().enumerate() {
                 if s > t { continue; }
                 let bit = 1u64 << i;
-                active |= bit;
                 pending.entry(t).or_default().bypass |= bit;
                 pending.entry(h).or_default().handoffs |= bit;
                 pending.entry(s).or_default().sources |= bit;
             }
-            while let Some((node, v)) = pending.pop_last() {
-                // A held, opaque or missing source can still be cited.
+            self.walk_handoffs(&mut pending, &fixed, &excluded, 0, |_, v| {
                 through |= v.through & v.sources;
                 bypass |= v.bypass & v.sources;
-                active &= !v.sources;
-                let crossed = (v.through | (v.bypass & v.handoffs)) & active;
-                let outside = v.bypass & !v.handoffs & active;
-                if crossed | outside == 0 || fixed.contains(&node)
-                    || matches!(self.modes[node as usize], Boundary::Opaque | Boundary::Gap)
-                {
-                    continue;
-                }
-                for (parent, _) in self.visible_edges(node, &excluded) {
-                    let p = pending.entry(parent).or_default();
-                    p.through |= crossed;
-                    p.bypass |= outside;
-                }
-            }
+            });
             result.extend((0..block.len()).map(|i| {
                 let bit = 1u64 << i;
                 (through & bit != 0, bypass & bit != 0)
             }));
         }
         Ok(result)
+    }
+
+    fn walk_handoffs(&self, pending: &mut BTreeMap<u32, Visit>, fixed: &HashSet<u32>,
+                     excluded: &HashSet<u32>, earliest: u32, mut visit: impl FnMut(u32, &Visit)) {
+        let mut active = u64::MAX;
+        while let Some((node, v)) = pending.pop_last() {
+            // A held, opaque or missing source can still be cited.
+            visit(node, &v);
+            active &= !v.sources;
+            let crossed = (v.through | (v.bypass & v.handoffs)) & active;
+            let outside = v.bypass & !v.handoffs & active;
+            if crossed | outside == 0 || node <= earliest || fixed.contains(&node)
+                || matches!(self.modes[node as usize], Boundary::Opaque | Boundary::Gap)
+            {
+                continue;
+            }
+            for (parent, _) in self.visible_edges(node, excluded) {
+                if parent < earliest { continue; }
+                let p = pending.entry(parent).or_default();
+                p.through |= crossed;
+                p.bypass |= outside;
+            }
+        }
     }
 
     /// Count the sources in each class of bypass() for every (handoff, target).
@@ -800,35 +823,79 @@ impl Lineage {
     {
         let excluded = exclude(labels)?;
         let fixed = self.handoff_holds(head, hold)?;
-        let mut seen = HashSet::new();
-        let distinct: Vec<_> = sources.iter().copied().filter(|&id| seen.insert(id)).collect();
+        let mut positions = HashMap::new();
+        let mut distinct = Vec::new();
+        for &source in sources {
+            positions.entry(source).or_insert_with(|| {
+                distinct.push(source);
+                distinct.len() - 1
+            });
+        }
         if distinct.is_empty() || distinct.iter().any(|&id| id >= head) || pairs.is_empty()
             || pairs.iter().any(|&(h, t)| h >= head || t >= head || h == t
-                || fixed.contains(&h) || fixed.contains(&t) || seen.contains(&h) || seen.contains(&t))
+                || fixed.contains(&h) || fixed.contains(&t) || positions.contains_key(&h) || positions.contains_key(&t))
         {
             return Err("expected sources separate from each handoff and target at the given head");
         }
         let earliest = *distinct.iter().min().unwrap();
-        // Share one backwards search per pair. Only the four counters
-        // and their examples need to survive the next search.
         let mut cache = HashMap::new();
-        Ok(pairs.iter().map(|&(handoff, target)| {
-            *cache.entry((handoff, target)).or_insert_with(|| {
+        let mut queries = Vec::new();
+        for &pair in pairs {
+            cache.entry(pair).or_insert_with(|| {
+                queries.push(pair);
+                queries.len() - 1
+            });
+        }
+        let mut counts = vec![HandoffCounts::default(); queries.len()];
+        if queries.len() < 4 {
+            // Small requests avoid an ordered frontier and source masks.
+            for (&(handoff, target), row) in queries.iter().zip(&mut counts) {
                 let next = self.hops(VecDeque::from([(target, 0)]), Some(handoff), &fixed, &excluded, earliest);
-                let mut row = HandoffCounts::default();
                 for &source in &distinct {
-                    let group = match next.get(&source) {
-                        Some([Some(_), Some(_)]) => &mut row.both,
-                        Some([None, Some(_)]) => &mut row.through_only,
-                        Some([Some(_), None]) => &mut row.bypass_only,
-                        _ => &mut row.neither,
-                    };
-                    group.count += 1;
-                    group.example.get_or_insert(source);
+                    let [outside, through] = next.get(&source).copied().unwrap_or_default();
+                    row.observe(source, through.is_some(), outside.is_some());
                 }
-                row
-            })
-        }).collect())
+            }
+        } else {
+            // One shared traversal per block. A source can itself depend on
+            // other requested sources, so keep walking after recording it.
+            let mut hits = vec![(0u64, 0u64); distinct.len()];
+            let mut pending = BTreeMap::<u32, Visit>::new();
+            let size = u64::BITS as usize;
+            for (block, rows) in queries.chunks(size).zip(counts.chunks_mut(size)) {
+                for (i, &(h, t)) in block.iter().enumerate() {
+                    if t <= earliest { continue; }
+                    pending.entry(t).or_default().bypass |= 1u64 << i;
+                    if h < t && h > earliest {
+                        pending.entry(h).or_default().handoffs |= 1u64 << i;
+                    }
+                }
+                self.walk_handoffs(&mut pending, &fixed, &excluded, earliest, |node, v| {
+                    if let Some(&i) = positions.get(&node) {
+                        hits[i] = (v.through, v.bypass);
+                    }
+                });
+                // Visit hits in source order. For misses, visit only the first
+                // example per pair and obtain the exact count by subtraction.
+                let mut need_miss = u64::MAX >> (size - block.len());
+                for (&source, hit) in distinct.iter().zip(&mut hits) {
+                    let (through, bypass) = std::mem::take(hit);
+                    let mut bits = through | bypass | need_miss;
+                    need_miss &= through | bypass;
+                    while bits != 0 {
+                        let i = bits.trailing_zeros() as usize;
+                        let bit = 1u64 << i;
+                        rows[i].observe(source, through & bit != 0, bypass & bit != 0);
+                        bits &= bits - 1;
+                    }
+                }
+                for row in rows {
+                    row.neither.count = distinct.len() as u32
+                        - row.through_only.count - row.bypass_only.count - row.both.count;
+                }
+            }
+        }
+        Ok(pairs.iter().map(|pair| counts[cache[pair]]).collect())
     }
 
     /// For each (source, handoff, target) give one shortest path through
