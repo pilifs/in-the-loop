@@ -957,6 +957,65 @@ fn routes_share_prefixes_and_leave_unrelated_observations_out() {
 }
 
 #[test]
+fn frontier_keeps_nearest_boundaries_separate_at_joins_and_missing_targets() {
+    use itl_engine::inference::{Boundary::*, Frontier, Lineage};
+    let mut index = Lineage::default();
+    for (mode, links) in [
+        (External, vec![]), (Derived, vec![]), (Gap, vec![0]), (Opaque, vec![0]),
+        (Derived, vec![2, 1, 0, 0]), (External, vec![4]), (Derived, vec![5, 3]),
+        (External, vec![6, 5]), (External, vec![6, 4]),
+    ] {
+        index.append(mode, &links).unwrap();
+    }
+    // 5 feeds both 7 and 8, but only 8 can reach its inputs another way.
+    // Asking about 5 at the same time must not let 7 see through it.
+    let before = index.frontier(9, &[8, 7, 5, 0], &[]).unwrap();
+    assert_eq!(before, Frontier {
+        inputs: vec![vec![0, 1, 2, 3, 5], vec![3, 5], vec![0, 1, 2], vec![]],
+        stops: vec![(0, External), (1, Derived), (2, Gap), (3, Opaque), (5, External)],
+        held: vec![],
+    });
+    assert_eq!(index.frontier(9, &[8, 7], &[5, 4, 1]).unwrap(), Frontier {
+        inputs: vec![vec![3, 4, 5], vec![3, 5]],
+        stops: vec![(3, Opaque)], held: vec![4, 5],
+    });
+    assert_eq!(index.frontier(4, &[2, 3], &[]).unwrap(), Frontier {
+        inputs: vec![vec![], vec![]], stops: vec![(2, Gap), (3, Opaque)], held: vec![],
+    });
+    for hold in [&[2][..], &[3, 3], &[7], &[9]] {
+        assert!(index.frontier(9, &[7], hold).is_err());
+    }
+    assert!(index.frontier(9, &[], &[]).is_err());
+    assert!(index.frontier(9, &[7, 7], &[]).is_err());
+    assert!(index.frontier(8, &[8], &[]).is_err());
+    assert!(index.frontier(10, &[8], &[]).is_err());
+    index.append(External, &[7, 8]).unwrap();
+    assert_eq!(index.frontier(9, &[8, 7, 5, 0], &[]).unwrap(), before);
+}
+
+#[test]
+fn frontier_carries_distinct_targets_across_blocks_of_shared_history() {
+    use itl_engine::inference::{Boundary::*, Lineage};
+    let mut index = Lineage::default();
+    index.append(External, &[]).unwrap();
+    index.append(External, &[]).unwrap();
+    index.append(Derived, &[0]).unwrap();
+    for id in 3..=4096 {
+        index.append(Derived, &[id - 1, id - 1]).unwrap();
+    }
+    let targets: Vec<_> = (0..129).map(|i| {
+        index.append(External, if i % 3 == 0 { &[4096, 1] } else { &[4096] }).unwrap()
+    }).collect();
+    let result = index.frontier(index.head(), &targets, &[]).unwrap();
+    assert_eq!(result.inputs.len(), targets.len());
+    for (i, row) in result.inputs.iter().enumerate() {
+        let expected: &[u32] = if i % 3 == 0 { &[0, 1] } else { &[0] };
+        assert_eq!(row, expected);
+    }
+    assert_eq!(result.stops, [(0, External), (1, External)]);
+}
+
+#[test]
 fn handoff_separates_shared_origins_from_paths_around_it() {
     use itl_engine::inference::{Boundary::*, Lineage, Origins};
     let mut index = Lineage::default();

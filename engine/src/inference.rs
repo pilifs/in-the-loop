@@ -1,7 +1,7 @@
 //! A growing DAG of representations, in observation order. Only relationships
 //! selected by the caller for refresh enter this index. Merely being available
 //! in a store or selected by a tool does not make a request depend on an item.
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 
 /// A boundary says what would be needed to refresh an observation. Nothing
 /// here invokes a transformation or predicts a replacement value.
@@ -45,6 +45,19 @@ pub struct Origins {
     /// Reached gaps and opaque observations, including either target.
     pub stops: Vec<(u32, Boundary)>,
     /// Deliberate cuts that were actually reached.
+    pub held: Vec<u32>,
+}
+
+/// First upstream boundaries for one or more targets. A row contains
+/// distinct strict ancestors, in observation order, including held inputs.
+#[derive(Default, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct Frontier {
+    /// One row per target, in query order. No parents gives an empty row.
+    pub inputs: Vec<Vec<u32>>,
+    /// Reached boundaries, including blocked (gap or opaque) targets.
+    /// A derived entry has no recorded dependencies.
+    pub stops: Vec<(u32, Boundary)>,
+    /// Deliberate cuts reached on at least one path.
     pub held: Vec<u32>,
 }
 
@@ -114,6 +127,65 @@ impl Lineage {
         })
     }
 
+    fn parents_of(&self, node: u32) -> &[u32] {
+        let i = node as usize;
+        let start = if i == 0 { 0 } else { self.ends[i - 1] as usize };
+        &self.parents[start..self.ends[i] as usize]
+    }
+
+    /// Walk backwards from each target through derived records only.
+    /// An external result can be a target in its own right while cutting
+    /// off access to its inputs on another target's path.
+    pub fn frontier(&self, head: u32, targets: &[u32], hold: &[u32])
+        -> Result<Frontier, &'static str>
+    {
+        let (_, fixed) = self.inputs(head, targets, hold)?;
+        let mut result = Frontier::default();
+        let mut reached = BTreeSet::new();
+        // One bit per target. Process newest first: every route to a
+        // parent has arrived by the time we pop it. Shared work happens
+        // once per block, with no allocation proportional to the head.
+        let mut pending = BTreeMap::<u32, u64>::new();
+        for block in targets.chunks(u64::BITS as usize) {
+            let offset = result.inputs.len();
+            for (bit, &target) in block.iter().enumerate() {
+                result.inputs.push(Vec::new());
+                if matches!(self.modes[target as usize], Boundary::Opaque | Boundary::Gap) {
+                    reached.insert(target);
+                    continue;
+                }
+                for &parent in self.parents_of(target) {
+                    *pending.entry(parent).or_insert(0) |= 1u64 << bit;
+                }
+            }
+            while let Some((node, mut mask)) = pending.pop_last() {
+                let parents = self.parents_of(node);
+                if self.modes[node as usize] == Boundary::Derived && !parents.is_empty()
+                    && !fixed.contains(&node)
+                {
+                    for &parent in parents {
+                        *pending.entry(parent).or_insert(0) |= mask;
+                    }
+                } else {
+                    reached.insert(node);
+                    while mask != 0 {
+                        result.inputs[offset + mask.trailing_zeros() as usize].push(node);
+                        mask &= mask - 1;
+                    }
+                }
+            }
+        }
+        for row in &mut result.inputs { row.reverse(); }
+        for id in reached {
+            if fixed.contains(&id) {
+                result.held.push(id);
+            } else {
+                result.stops.push((id, self.modes[id as usize]));
+            }
+        }
+        Ok(result)
+    }
+
     /// Compare recorded origins. Unlike refresh, this walks backwards
     /// through dependencies of external results. Stop at a hold, gap or
     /// opaque transformation. For each side keep one shortest path per
@@ -149,8 +221,7 @@ impl Lineage {
             // Switch columns only when we actually reach the handoff.
             // No path can cross it twice in observation order.
             let side = if Some(node) == handoff { 1 } else { side };
-            let start = if i == 0 { 0 } else { self.ends[i - 1] as usize };
-            for &parent in &self.parents[start..self.ends[i] as usize] {
+            for &parent in self.parents_of(node) {
                 let hops = next.entry(parent).or_insert([None, None]);
                 if hops[side].is_none() {
                     hops[side] = Some(node);

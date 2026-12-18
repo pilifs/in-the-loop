@@ -555,12 +555,29 @@ class Native:
             require(self._send(dict(append=batch)) == dict(head=self.through + len(batch)), "wrong native head")
             self.through += len(batch)
 
-    def _query(self, edits, hold):
+    def _query(self, edits, hold, *, starts="edits"):
         ledger = self.ledger
         require(edits and len(set(edits + hold)) == len(edits + hold), "expected disjoint unique inputs")
+        require(all(ledger[k]["mode"] != "gap" for k in hold), "cannot hold a missing observation")
         self._sync()
-        return dict(head=self.through, edits=[ledger._slots[k] for k in edits],
-                    hold=[ledger._slots[k] for k in hold])
+        return {"head":self.through, starts:[ledger._slots[k] for k in edits],
+                "hold":[ledger._slots[k] for k in hold]}
+
+    def _stops(self, response):
+        ids = self.ledger._ids
+        stops = {ids[i]: mode for i, mode in response["stops"]}
+        stops.update((ids[i], "held") for i in response["held"])
+        return stops
+
+    def frontier(self, targets, *, hold=()):
+        """First boundaries behind each target, following derived dependencies only."""
+        targets, hold = list(dict.fromkeys(targets)), list(hold)
+        query = self._query(targets, hold, starts="targets")
+        response = self._send(dict(frontier=query))
+        ids = self.ledger._ids
+        inputs = {key: [ids[i] for i in row] for key, row in zip(targets, response["inputs"], strict=True)}
+        return dict(revision=self.ledger.revision, targets=targets, hold=hold,
+                    inputs=inputs, stops=self._stops(response))
 
     def origins(self, left, right, *, hold=()):
         """Compare recorded dependencies. A next hop names the observation containing the link."""
@@ -595,8 +612,7 @@ class Native:
                 continue
             group = right_only if a is None else left_only if b is None else shared
             group.append(key)
-        stops = {ids[i]: mode for i, mode in response["stops"]}
-        stops.update((ids[i], "held") for i in response["held"])
+        stops = self._stops(response)
         if split:
             return dict(revision=ledger.revision, target=left, handoff=right, hold=hold,
                         reached=right in toward_left, bypass_only=left_only, through_only=right_only,
@@ -655,6 +671,8 @@ def main():
                        help="compare recorded dependencies and trace them to either decision")
     group.add_argument("--via", nargs=2, metavar=("TARGET", "HANDOFF"),
                        help="which sources reach a decision through this handoff or by another path?")
+    group.add_argument("--frontier", nargs="+", metavar="TARGET",
+                       help="which earlier results feed each target through calculations alone?")
     group.add_argument("--pairs", metavar="JSON", help="match two conditions on explicit case fields")
     group.add_argument("--search", nargs=4, metavar=("KIND", "FIELD", "OP", "JSON"))
     group.add_argument("--edit", nargs="+", metavar="ID")
@@ -675,8 +693,8 @@ def main():
     args = parser.parse_args()
     if args.directions and args.pairs is None:
         parser.error("--directions needs --pairs")
-    if args.hold and not (args.edit or args.origins or args.via):
-        parser.error("--hold needs --edit, --origins or --via")
+    if args.hold and not (args.edit or args.origins or args.via or args.frontier):
+        parser.error("--hold needs --edit, --origins, --via or --frontier")
     if (args.explain is not None or args.routes) and not args.edit or (args.offline or args.at) and not args.local:
         parser.error("--routes and --explain need --edit, --at and --offline need --local")
     if args.local:
@@ -699,6 +717,9 @@ def main():
     elif args.via:
         with ledger.native(args.binary) as index:
             result = index.via(*args.via, hold=args.hold)
+    elif args.frontier:
+        with ledger.native(args.binary) as index:
+            result = index.frontier(args.frontier, hold=args.hold)
     elif args.pairs is not None:
         question = decode(args.pairs)
         result = ledger.watch_pairs(**question).directions() if args.directions else ledger.pairs(**question)

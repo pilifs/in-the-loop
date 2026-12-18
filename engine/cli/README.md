@@ -105,6 +105,13 @@ The first hop column leads to the target without crossing the handoff.
 The second leads to the handoff. At the handoff itself follow the first column.
 See [the two-route example](../python/inference.md#could-this-information-also-arrive-another-way).
 
+To find the [nearest upstream results](../python/inference.md#which-earlier-results-fed-each-request)
+for a nonempty list of distinct targets, send
+`{"frontier":{"head":3,"targets":[1,2],"hold":[]}}`.
+The reply is `{"inputs":[[0],[0]],"stops":[[0,"external"]],"held":[]}`.
+Each list in `inputs` follows one target back through derived steps only.
+Holding 1 with just 2 as the target gives `{"inputs":[[1]],"stops":[],"held":[1]}`.
+
 Keep one process open for multiple queries. Send one JSON object per line, up to 16 MiB.
 Each append row gives a boundary (`derived`, `external`, `opaque` or `gap`) and earlier parent IDs.
 IDs start at zero and follow append order. The returned head counts records. An earlier head

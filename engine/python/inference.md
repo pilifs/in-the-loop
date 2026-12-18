@@ -51,6 +51,37 @@ a path, including at a target. To treat a summary or other input as fixed, pass
 They exclude targets and gaps. The `stops` map names reached boundaries, including held IDs.
 Anything beyond such a stop can still appear through another route.
 
+## Which earlier results fed each request?
+
+Both the citation audit and the chart have the measurements in their history.
+Did each have a route to those measurements without going through another
+worker? On the same demo, run
+
+```sh
+python3 itl_inference.py history.jsonl --pin "$head" --frontier \
+  00000000000000000000000000000004 00000000000000000000000000000005
+```
+
+Look at `inputs`. The chart (05) names the measurements (01) and the editing
+session (02). The audit (04) names the editing session and the draft (03).
+To check the earlier route, add 03 as a third target. Its own inputs include
+01. Each row answers a separate question, even when one target supplies another.
+
+Call `index.frontier(targets, hold=[])` to check a whole group. For each target
+the index walks backward through derived steps such as field projections. It
+stops on each path at the first external result, missing or opaque record, held
+input or derived record with no dependencies. The `stops` map gives the reason
+for each of those IDs using `external`, `gap`, `opaque`, `held` or `derived`.
+Each input appears once per target in observation order. Repeated targets
+count once. A target with no parents has an empty list. An opaque or missing
+target also has an empty list and its own entry in `stops`.
+
+Use the same dependency links and hold rules as for origins. If a scheduler
+used a vote to assign a reviewer, the vote can be an input to dispatch without
+appearing in the prompt. Query the prepared prompt by its own ID and inspect
+the links with `--show`. The result establishes neither delivery to a provider
+nor the influence of an earlier answer.
+
 ## Could this information also arrive another way?
 
 Suppose you remove the editing session (02) from the audit's handoff. Could the

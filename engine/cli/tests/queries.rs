@@ -54,6 +54,9 @@ with h.native() as engine:
     assert origins["toward_left"] == {"document":"memory", "memory":"decision"}
     assert origins["toward_right"] == {"document":"other"}
     assert engine.origins("decision", "other", hold=["memory"])["right_only"] == ["document"]
+    before = engine.frontier(["other", "decision", "other"])
+    assert before["targets"] == ["other", "decision"]
+    assert before["inputs"] == {"other":["document"], "decision":["document"]}
     split = engine.via("other", "memory")
     assert not split["reached"] and split["bypass_only"] == ["document"]
     h.add("later", "request", "fixture", links=[("uses","memory","link"), ("uses","other","quote")])
@@ -62,6 +65,17 @@ with h.native() as engine:
     assert via["toward_handoff"] == {"document":"memory"}
     assert via["toward_target"] == {"memory":"later", "other":"later", "document":"other"}
     assert engine.via("later", "memory", hold=["other"])["through_only"] == ["document"]
+    after = engine.frontier(iter(["later", "other"]), hold=["memory"])
+    assert after["revision"] == h.revision != before["revision"]
+    assert after["inputs"] == {"later":["memory", "other"], "other":["document"]}
+    assert after["stops"] == {"document":"external", "other":"external", "memory":"held"}
+    assert before["inputs"] == {"other":["document"], "decision":["document"]}
+import json, subprocess
+with open("history", "xb") as out:
+    h.write(out)
+reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "history", "--pin", h.revision,
+                                "--frontier", "later", "other", "--hold", "memory"])
+assert json.loads(reply) == after
 with h.history(["decision"]) as graph:
     assert graph.fork(["document"]).verify().status("decision") == "reopened"
 with History([Node("test"), Node("prompt")],
