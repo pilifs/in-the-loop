@@ -1,5 +1,8 @@
 """Verify independently progressing debates and compare an unchanged repeat with disclosure."""
 from collections import defaultdict
+import gc
+from time import perf_counter
+
 
 import accord_review
 import board_review
@@ -7,10 +10,13 @@ import caucus_review as prior
 import charter_review
 import exchange_review as audit
 import hearing_check
+import hearing_review
 import paired_review as pairs
 from petition_review import majority
 import quorum
+import quorum_scenes as scenes
 import room_review
+import treaty
 from itl_inference import decode, pin, require
 
 QUESTION = dict(kind="quorum-reading",by=["story"],arm="arm",arms=list(quorum.ARMS),
@@ -20,7 +26,7 @@ REPEATS = dict(kind="quorum-grade",by=["story","identity","reader"],measure="yes
 PAIRS = dict(kind="quorum-pair",by=["story","round","action"],arm="arm",arms=list(quorum.ARMS),
              measure="input")
 BALLOT = quorum.BALLOT
-HEADER = accord_review.HEADER
+HEADER = accord_review.HEADER+",scenes"
 key = quorum.key
 
 
@@ -33,6 +39,11 @@ def workers(p,i):
 def books(p,i):
     return [p.base[i],p.candidate[i],*(p.proposals[a,n,i] for a in quorum.ARMS
                                       for n in range(1,p.rounds[a,i]+1))]
+
+
+def versions(p,i):
+    # Both dossiers start with an earlier incumbent.
+    return [p.history[i][1],p.history[i][6],*books(p,i)]
 
 
 class Schedule(quorum.Quorum):
@@ -119,7 +130,10 @@ class Review(hearing_check.Review):
         return p
 
     def table(self):
-        return pairs.table(self,HEADER,BALLOT,books,workers)
+        p = self.plan
+        labels = {f"{BALLOT}-{j}":[scenes.project(p.answers[k].value for k in versions(p,i))]
+                  for j,i in enumerate(p.active)}
+        return pairs.table(self,HEADER,BALLOT,books,workers,labels)
 
 
 def tables():
@@ -150,7 +164,7 @@ def debate(p,i,j,table):
 def compare_workers(h,c,events,p,i,source,table,ids):
     t = c["quorum"]
     for n,action,keys in workers(p,i):
-        same = pairs.equality(table,keys,events)
+        same = pairs.equality(table,keys,events,-2)
         if action=="scout":
             x,y = (events[k] for k in keys)
             echo = events[t["echo"]]
@@ -261,7 +275,7 @@ def reconstruct(raw,parent,*before):
     require(lines[:2]==[f"quorum/v1,{quorum.SEED},{pin(parent)}",HEADER] and lines[-1]=="",
             "wrong quorum source")
     h,data,previous = prior.reconstruct(parent,*before)
-    p,table = board_review.schedule(lines[2:-1],16,previous,quorum.SEED,Schedule)
+    p,table = board_review.schedule(lines[2:-1],17,previous,quorum.SEED,Schedule)
     cases,events = data["cases"],data["events"]
     digest = pin(raw)
 
@@ -276,7 +290,7 @@ def reconstruct(raw,parent,*before):
             cases[i]["events"].append(k)
         c = cases[post.stories[0]]
         rounds = c["quorum"]["solo" if k.startswith("asolo") else "reply"]
-        pairs.record(h,events,p,k,dict(c,rounds=rounds[1:]),source(k),table[k],"quorum",quorum.form,BALLOT)
+        pairs.record(h,events,p,k,dict(c,rounds=rounds[1:]),source(k),(table[k][0],table[k][1][:-1]),"quorum",quorum.form,BALLOT)
         metrics = events[k]["metrics"]
         times[k] = (metrics[0]["offset_ms"],metrics[-1]["offset_ms"]+metrics[-1]["duration_ms"])
         require(all(v["offset_ms"]+1>=u["offset_ms"]+u["duration_ms"]
@@ -296,6 +310,39 @@ def reconstruct(raw,parent,*before):
             require(not (check["identical"] and check["changed"]),"changes on identical text")
         compare_workers(h,c,events,p,i,source,table,ids)
         assess(h,c,events,source,ids)
-    require(all("same" in events[k] or row[-1]=="-" for k,(_,row) in table.items()),
+        scenes.assess(h,c,events,versions(p,i),table[t["final"]][1][-1],ids,p.previous,source(t["final"]))
+    require(all(k.startswith(BALLOT+"-") or row[-1]=="-" for k,(_,row) in table.items()),
+            "unexpected scene comparison")
+    require(all("same" in events[k] or row[-2]=="-" for k,(_,row) in table.items()),
             "unexpected comparison")
     return h,dict(data,quorum=h.revision,quorumSeed=p.seed),p
+
+
+def write_page(path,data):
+    with path.open("x",encoding="utf-8") as out:
+        out.writelines(hearing_review.replay.viewer_chunks(data,template="quorum.html",marker="__QUORUM_DATA__"))
+
+
+if __name__=="__main__":
+    args,paths = treaty.arguments(quorum.PARENTS)
+    require(args.out and not args.out.resolve().is_relative_to(audit.ROOT.parents[1]),"use private scratch")
+    start = perf_counter()
+    r = Review(args.root/"quorum",args.pin,*paths)
+    p = r.check()
+    raw = r.table()
+    args.out.mkdir(mode=0o700)
+    (args.out/"quorum.csv").write_bytes(raw)
+    with (args.out/"attempts.jsonl").open("xb") as f:
+        r.h.write(f)
+    print("Checked",len(r.events),"attempts",round(perf_counter()-start,2),"seconds",
+          len(r.h),"observations",r.h.revision,"table",pin(raw),flush=True)
+    answers = p.answers.copy()
+    del r,p
+    gc.collect()
+    h,data = decode_rows(raw,*tables())
+    for k,e in data["events"].items():
+        if not e.get("missing"):
+            a = answers[k.removeprefix("worker-")]
+            e.update(choice=a.value,reason=a.reason)
+    write_page(args.out/"private.html",data)
+    print("Public revision",h.revision,len(h),"observations",round(perf_counter()-start,2),"seconds")

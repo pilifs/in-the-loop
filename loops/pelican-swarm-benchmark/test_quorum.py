@@ -75,7 +75,7 @@ class Quorum(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"missing turn"):
             view.decode_rows(b"".join(rows[:-1]),*self.earlier)
         for mark,field,value,error in ((b"quorumecho-",4,b"100","disclosure"),
-                                       (b"areplyscout0-",15,b"1111\n","worker comparison"),
+                                       (b"areplyscout0-",15,b"1111","worker comparison"),
                                        (b"asoloedit2-",14,b"0/1/1/1/1","prerequisites")):
             j = next(j for j,line in enumerate(rows) if line.startswith(mark))
             cells = rows[j].split(b",")
@@ -91,3 +91,47 @@ class Quorum(unittest.TestCase):
             t = next(c["quorum"] for c in self.data["cases"] if c["id"]==row["story"])
             self.assertEqual(row["unsupported"],[t[a][1]["ask"] for a in quorum.ARMS])
             self.assertNotIn("ruling",row)
+
+    def test_word_matches_distinguish_positions_invalid_books_and_identical_rejections(self):
+        import quorum_scenes as scenes
+        book = ["Feathers fly"]*12
+        rejected = [*book[:11],"Ring!"]
+        new = ["Other",*book[1:11],"ring."]
+        x,y,z,bad = scenes.project("|".join(parts) for parts in (book,rejected,new,new[:11])).split("+")
+        self.assertEqual(scenes.compare(x,y,z),[12])
+        self.assertEqual(scenes.compare(x,x,z),[])
+        self.assertIsNone(scenes.compare(x,y,bad))
+        with self.assertRaisesRegex(ValueError,"invalid spread identity"):
+            scenes.check(["a"],"2"*12,{}, {}, {})
+        counts = dict(beats=12,words=24,changed=[1])
+        with self.assertRaisesRegex(ValueError,"contradict"):
+            scenes.check(["a","b"],x+"+"+y,{},dict.fromkeys("ab",dict(check=counts)),{"b":"a"})
+
+    def test_saved_question_recomputes_both_sides_and_rejects_changed_scope(self):
+        import quorum_question
+        from itl_inference import encode
+        c = self.data["cases"][self.plan.active[0]]
+        ref = (f"#quorum1={self.h.revision}&story={c['id']}&turn={c['quorum']['solo'][0]['scout']}"
+               "&step=0&when=0&test=agrees&prior=&texts=&solo=&kept=&pick=&room=&opening=&echo=&retry=&filter=")
+        other = ref.replace("asoloscout","areplyscout")+"&keep=majority&rule=both&cap=2"
+        raw = dict(format="pelican-quorum/1",question="Inspect both",view=other,other=ref)
+        record = quorum_question.answer(self.h,self.data,encode(raw))
+        earlier,later = record["views"]
+        self.assertEqual(earlier["counts"],self.h.watch_patterns(**view.QUESTION).directions())
+        self.assertNotIn("policy",earlier)
+        self.assertEqual(later["policy"]["retained"],2)
+        self.assertEqual(later["opening_agreement"]["agreed"],dict(solo=0,echo=0,reply=2))
+        self.assertEqual(later["policy_scope"]["retained"],2)
+        self.assertEqual(quorum_question.critics(self.data,record["views"]),["post/"+c["quorum"]["lead"]])
+        for bad in (other,ref+"&echo=false",ref.replace("quorum1","caucus1"),ref.replace(self.h.revision,"old")):
+            with self.assertRaises(ValueError):
+                quorum_question.answer(self.h,self.data,encode(dict(raw,other=bad)))
+
+    def test_export_treats_all_supplied_text_as_data(self):
+        path = self.source.parent/"quorum.html"
+        text = "</script> A review"
+        view.write_page(path,dict(self.data,question=text))
+        page = path.read_text()
+        self.assertNotIn(text,page)
+        raw = page.split('id="data">')[1].split("</script>")[0]
+        self.assertEqual(json.loads(raw)["question"],text)
