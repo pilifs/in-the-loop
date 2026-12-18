@@ -124,6 +124,20 @@ thead th{font-weight:550;color:var(--soft);font-size:12px}
 #compare td,#compare th{vertical-align:top}
 .changed{background:var(--apricot);color:var(--red)}
 #compare{margin-bottom:12px}
+#recheck,#replay,#reactionData{padding-block:10px;margin:10px 0;border-block:1px solid var(--line)}
+#recheck th,#recheck td,#reactionData th,#reactionData td{font-size:12px;padding:5px 3px}
+#recheck td button,#replay th button{width:100%;padding:4px 6px}
+#recheck th:not(:first-child),#replay td,#replay th:not(:first-child),#reactionData td,#reactionData th:not(:first-child){text-align:center}
+#replay th button{text-align:left}
+#replay .match{background:var(--wash)}
+#routes small{display:block}
+#replay th:first-child{width:33%}
+#reactionData p{margin-bottom:10px}
+#reactionData button{font-size:12px}
+@media(max-width:460px){
+ #replay th,#replay td,#replay th button{font-size:12px;padding:4px 2px}
+ #reactionData td,#reactionData th{font-size:11px;padding:4px 1px}
+}
 .phone{display:none}
 @media(max-width:1160px){
  #intro{grid-template-columns:1fr;gap:0;margin:12px 0}
@@ -195,6 +209,12 @@ thead th{font-weight:550;color:var(--soft);font-size:12px}
       <h2 id="tally">Did the choice hold up?</h2>
       <p id="first" class="small"></p><p id="legend" class="small">Two votes per order. Pick a count to see the stories. The totals count each story once.</p>
       <div id="counts"></div>
+      <section id="recheck" hidden>
+        <h3>Round three replay</h3>
+        <p id="reactionNote" class="small"></p>
+        <table><thead><tr><th>Input</th><th>MORE</th><th>DONE</th><th>Unclear</th></tr></thead>
+          <tbody id="reactionCounts"></tbody></table>
+      </section>
       <section id="advanced">
       <h3>Which version advanced?</h3>
       <p class="small">A separate ballot adds the unchanged starting draft. The supervisor reviews the selected version.</p>
@@ -223,6 +243,12 @@ thead th{font-weight:550;color:var(--soft);font-size:12px}
       <div class="row" id="reviewsAtStart"></div>
       <p class="small" id="basis"></p>
       <div id="branches"></div>
+      <details id="replay" hidden open>
+        <summary>Would the workers still ask for another round?</summary>
+        <p class="small">Only Original decided whether to continue. Repeat used the same initial input. Recent kept the last six messages and the check. Each replay started fresh. Choose a worker to inspect all three responses.</p>
+        <table><thead><tr><th>Worker</th><th>Original</th><th>Repeat</th><th>Recent</th></tr></thead>
+          <tbody id="reactions"></tbody></table>
+      </details>
       <details id="compare">
         <summary>Compare all three manuscripts</summary>
         <p class="small">Shading marks differences from the start after trimming the ends of each spread.</p>
@@ -247,6 +273,13 @@ thead th{font-weight:550;color:var(--soft);font-size:12px}
           <button id="cite">Ask about this</button></div></div>
         <p id="agent" class="small"></p>
         <p id="task"></p>
+        <div id="reactionData" hidden>
+          <h3>Round three replay</h3>
+          <table><thead><tr><th>Input</th><th>Vote</th><th>Bytes</th><th>Tries</th><th>Parts</th><th>Copy</th></tr></thead>
+            <tbody id="comparison"></tbody></table>
+          <p class="small">Only the original vote counted. Bytes measure the initial input. A bar separates parts of a reply. Copy means the entire choice matched the draft exactly.</p>
+          <div id="kept"></div>
+        </div>
         <div id="stats"></div>
         <div id="reading"></div>
         <div id="inputs"></div>
@@ -293,7 +326,7 @@ const el=id=>document.getElementById(id);
 const val=id=>el(id).value;
 const say=(id,text)=>el(id).textContent=text;
 const fmt=n=>n.toLocaleString("en-US");
-const {revision,seed,cases,events,accounts=[],discussion,interrupted=false}=JSON.parse(el("data").textContent);
+const {revision,seed,cases,events,accounts=[],discussion,interrupted=false,focus:probe,startStory}=JSON.parse(el("data").textContent);
 const label=id=>el(id).selectedOptions[0].text;
 const title=c=>"Story "+c.id.split("-").at(-1);
 const result=ok=>ok?"Pass":"Miss";
@@ -422,6 +455,73 @@ if(interrupted){
     say("legend","Each story has two paths. Counts below include only complete rewrites, even if the debate continued.");
   }
 }
+const viewNames={original:"Original",repeat:"Repeat",recent:"Recent"};
+const views=Object.keys(viewNames);
+if(probe){
+  el("head").textContent+="\nReplay SHA-256  "+probe.revision;
+  el("recheck").hidden=el("replay").hidden=false;
+  add(el("method"),"p","The replay takes each critic and defender vote after edit three. Repeat starts with the same input bytes. Recent keeps the previous draft, the four arguments and the new draft. Both include the same check. An exact MORE or DONE is clear. All other replies are unclear. The fresh replies stayed outside the ledger the workers used. A change can occur even on identical input.");
+}
+function reactionIds(c){
+  return ["hold","open"].flatMap(a=>["rebut","defend"].map(s=>a+s+"3-"+index.get(c)));
+}
+const reactionFilters=new Map();
+function reactionScope(pool,show){
+  const rows=pool.flatMap(reactionIds).map(id=>probe.reactions[id]);
+  say("reactionCounts","");
+  say("reactionNote",fmt(rows.length)+" worker decisions, four per story. Select a count to find stories with that response.");
+  for(const view of views){
+    const tr=add(el("reactionCounts"),"tr");
+    add(tr,"th",viewNames[view]);
+    for(const [code,label] of [["MORE","MORE"],["DONE","DONE"],["?","unclear"]]){
+      const total=rows.filter(r=>r[view].code===code).length;
+      const key="probe-"+view+"-"+label;
+      const test=r=>r[view].code===code;
+      reactionFilters.set(key,test);
+      const matches=pool.filter(c=>reactionIds(c).some(k=>test(probe.reactions[k])));
+      const b=group(key,viewNames[view]+" · "+label,matches,add(tr,"td"),fmt(total));
+      b.setAttribute("aria-label",viewNames[view]+" · "+total+" "+label+" votes in "+matches.length+" stories");
+    }
+  }
+  for(const [key,text,test] of [
+    ["regain","Repeat unclear, Recent clear",r=>r.repeat.code==="?"&&r.recent.code!=="?"],
+    ["lose","Repeat clear, Recent unclear",r=>r.repeat.code!=="?"&&r.recent.code==="?"],
+    ["unstable","Original and Repeat differ",r=>r.original.code!==r.repeat.code],
+    ["switch","Clear votes switch on Recent",r=>r.repeat.code!==r.recent.code&&![r.repeat.code,r.recent.code].includes("?")],
+    ["copied","A reply copied the draft",r=>views.some(v=>r[v].copy)]
+  ]){
+    reactionFilters.set("probe-"+key,test);
+    show("probe-"+key,text,(_,c)=>reactionIds(c).some(id=>test(probe.reactions[id])));
+  }
+}
+function replayTable(c){
+  const test=reactionFilters.get(val("filter"));
+  if(test)el("replay").open=true;
+  say("reactions","");
+  for(const id of reactionIds(c)){
+    const e=events[id],r=probe.reactions[id];
+    const tr=add(el("reactions"),"tr");
+    if(test?.(r))tr.className="match";
+    go(add(tr,"th"),id,paths[arm(e)]+" · "+(role(e)==="rebut"?"Critic":"Defender"));
+    for(const v of views)add(tr,"td",read(r[v].code),r[v].code==="?"?"changed":"");
+  }
+}
+function replayDetail(e){
+  const r=probe?.reactions[e.id];
+  el("reactionData").hidden=!r;
+  if(!r)return;
+  say("comparison","");
+  for(const v of views){
+    const f=r[v],tr=add(el("comparison"),"tr");
+    add(tr,"th",viewNames[v]);
+    for(const value of [read(f.code),fmt(f.bytes),f.attempts,f.parts,f.copy?"Yes":"No"])
+      add(tr,"td",value,value==="Unclear"?"changed":"");
+  }
+  say("kept","");
+  sources(el("kept"),"Recent kept these last six messages with reasons, followed by the same literal check.",
+          e.parents.slice(-6),e.fields.slice(-6));
+  go(el("kept"),e.feedback,"Check · "+e.feedback);
+}
 function group(key,text,items,box,caption){
   groups.set(key,items);
   el("filter").add(new Option(text+" · "+fmt(items.length),key));
@@ -485,6 +585,7 @@ function overview(){
       }
     }
   }
+  if(probe)reactionScope(pool,show);
   show("ambiguous","Stopped with an unclear vote",f=>Object.values(f.branches).some(rs=>{
     const r=rs.at(-1);
     return r&&r.n>=3&&r.n<5&&!r.again&&r.left&&r.right&&[r.left,r.right].includes("?")&&![r.left,r.right].includes("MORE");
@@ -546,7 +647,9 @@ function choose(c,id){
   el("record").hidden=!c.forum;
   if(c.forum)show(c);
   if(changed)timeline(c);
-  inspect(c.events.includes(id)?id:(events[c.forum?.ballots.first?.id]?c.forum.ballots.first.id:null)||c.events.at(-1),false);
+  const matching=probe&&c.forum&&el("reactions").querySelector(".match button")?.value;
+  const first=c.forum?.ballots.first?.id;
+  inspect(c.events.includes(id)?id:matching||(events[first]?first:c.events.at(-1)),false);
 }
 function go(parent,id,text){
   const b=button(parent,text,()=>follow(id));
@@ -577,7 +680,7 @@ function branch(c,a){
     const input=s=>a+s+r.n+"-"+index.get(c);
     const d=add(box,"details");
     const check=events[r.edit].check;
-    const changed=check.changed==null?"Incomparable":check.changed.length+" spreads changed";
+    const changed=check.changed==null?"Incomparable":check.changed.length+(check.changed.length===1?" spread":" spreads")+" changed";
     add(d,"summary",r.n+" · "+topics[r.n-1]+" · "+changed);
     const actions=add(d,"div","","row");
     for(const [k,text] of [["press","Change "+r.target],["resist","Keep "+r.protect],["cross","Reply"],
@@ -613,6 +716,7 @@ function show(c){
   }
   say("basis","These reviews judged the older text. Only the lead went into the edit that starts both paths. Expand a round to follow the debate.");
   for(const a of ["hold","open"])branch(c,a);
+  if(probe)replayTable(c);
   el("compare").hidden=!privateText||!final(f,"hold")||!final(f,"open");
   if(!el("compare").hidden){
     const lines=["base","hold","open"].map(a=>events[final(f,a)].choice.split("|").map(t=>t.trim()));
@@ -737,7 +841,7 @@ function inspect(id,move=true){
     }else add(el("reading"),"blockquote",e.choice);
     if(e.reason)add(el("reading"),"p",e.reason);
   }else if(!e.missing)add(el("reading"),"small","The original writing and reasons are private.");
-  add(el("inputs"),"strong","Prepared input · "+e.parents.length+" earlier messages"+(e.feedback?" + check":""));
+  add(el("inputs"),"strong",(probe?.reactions[id]?"Original and Repeat · ":"Prepared input · ")+e.parents.length+" earlier messages"+(e.feedback?" + check":""));
   add(el("inputs"),"p","The record ends at the client. Actual delivery and influence are unknown.","small");
   let ordered=el("inputs");
   if(e.parents.length>12){
@@ -774,6 +878,8 @@ function inspect(id,move=true){
     messages:"Message supplied",reports:"Check supplied",controls:"Routing decision",checks:"Check used to route"
   }[k],v);
   const refs=["post/"+id,"prompt/"+id];
+  replayDetail(e);
+  if(probe?.reactions[id])refs.push(...views.map(v=>probe.reactions[id][v].id),"Replay SHA-256  "+probe.revision);
   if(e.feedback)refs.push(events[e.feedback].literal||"test/"+e.feedback);
   if(slotOf(e))refs.push("reading/"+id);
   if(e.stage.startsWith("rate"))refs.push("rating/"+id.slice(4));
@@ -790,7 +896,9 @@ function reset(){
   el("warning").hidden=true;
   for(const k of keys)el(k).value="";
   overview();
-  refresh(all.find(c=>c.forum.split&&pattern(c.forum)==="repeat"));
+  const start=cases[startStory-1];
+  if(start&&!start.forum)el("filter").value="outside";
+  refresh(start||all.find(c=>c.forum.split&&pattern(c.forum)==="repeat"));
 }
 for(const k of keys)el(k).onchange=()=>{
   overview();
@@ -822,6 +930,7 @@ function follow(id){
 // Keep free text, local paths and manuscript bytes out of shared links.
 function fragment(){
   const q=new URLSearchParams({forum1:revision,story:row.id,turn:active.id});
+  if(probe)q.set("focus",probe.revision);
   for(const k of [...keys,"filter"])q.set(k,val(k));
   return "#"+q;
 }
@@ -888,6 +997,7 @@ el("save").onclick=()=>{
   const text=["Pelican Workshop · Revision forum",el("about").textContent,val("note").trim(),"",
     "Append this fragment to the address of the same offline file",val("fragment"),"",
     "Inventory SHA-256  "+revision,"post/"+active.id,"prompt/"+active.id,
+    ...(probe?.reactions[active.id]?["Replay SHA-256  "+probe.revision,...views.map(v=>probe.reactions[active.id][v].id)]:[]),
     ""];
   download("forum-question.txt","text/plain",text.join("\n"));
 };
@@ -904,6 +1014,7 @@ for(const r of reviews){
   const refs=add(card,"div","","sources");
   for(const [key,field] of r.cites){
     let id=key.replace(/^(post|prompt|literal|test|reading)\//,"");
+    if(probe&&key.startsWith("reaction/"))id=key.replace(/^reaction\/(repeat|recent)?/,"");
     const link=key.match(/^(ballot|branch)\/(\w+)-(\d+)$/);
     if(link){
       const [,kind,k,i]=link,f=cases[Number(i)]?.forum;
