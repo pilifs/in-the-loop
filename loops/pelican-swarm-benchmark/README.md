@@ -1,5 +1,6 @@
 # Pelican Swarm Benchmark
 
+[Follow a story through six rounds of debate](rooms.md) ·
 [Check which rule reached a new edition](edition.md) ·
 [See which evidence a reviewer requested](access.md) ·
 [Ask 10,000 agents to review the handoff](jury.md) ·
