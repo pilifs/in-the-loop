@@ -49,6 +49,7 @@ class Petition(unittest.TestCase):
             petition.run(output,None,10,1,parent.source,packet.pin(parent.source/"lock.json"),*parent.paths)
         d = output/"petition"
         review = view.Review(d,packet.pin(d/"lock.json"),parent.source,*parent.paths)
+        cls.source, cls.paths = d,(parent.source,*parent.paths)
         cls.plan = review.check()
         cls.raw = review.table()
         cls.earlier = parent.raw,*parent.earlier
