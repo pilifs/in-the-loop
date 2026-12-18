@@ -1,5 +1,6 @@
 # Pelican Swarm Benchmark
 
+[Who changed their vote? Compare the same memo with and without six reviews](caucus.md) ·
 [Should the mediator see the reasons? Compare two votes and ask about a pair of turns](charter.md) ·
 [Should a crew keep its draft? Follow the debate and challenge the vote](accord.md) ·
 [Should the crew open the reviews? Follow three readers across a repeated manuscript](petition.md) ·
