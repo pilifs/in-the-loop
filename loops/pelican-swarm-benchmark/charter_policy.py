@@ -38,15 +38,16 @@ def path(t,events,a,i,keep,rule,cap):
     raise ValueError("incomplete path")
 
 
-def replay(data,keep="majority",rule="both",cap=2):
+def compare_paths(data,study,arms,keep,rule,cap):
+    """Replay a binding vote followed by a required rewrite and optional rounds."""
     if keep not in KEEP or rule not in RULES or type(cap) is not int or cap not in CAP:
-        raise ValueError("unknown charter rule")
+        raise ValueError(f"unknown {study} rule")
     stories = []
     for i,c in enumerate(data["cases"]):
-        if "charter" not in c:
+        if study not in c:
             continue
-        t = c["charter"]
-        paths = {a:path(t,data["events"],a,i,keep,rule,cap) for a in charter.ARMS}
+        t = c[study]
+        paths = {a:path(t,data["events"],a,i,keep,rule,cap) for a in arms}
         needs = [k for p in paths.values() for k in p["unsupported"]]
         status = "same"
         if any(p["need"]=="debate" for p in paths.values()):
@@ -62,7 +63,11 @@ def replay(data,keep="majority",rule="both",cap=2):
     summary = dict(keep=keep,rule=rule,cap=cap,crews=len(stories),retained=counts["same"],
                    new_ballot=counts["ballot"],new_debate=counts["debate"],
                    recorded_rounds=sum(p["rounds"] for r in stories for p in r["paths"].values()))
-    return dict(revision=data["charter"],selected=summary,stories=stories)
+    return dict(revision=data[study],selected=summary,stories=stories)
+
+
+def replay(data,keep="majority",rule="both",cap=2):
+    return compare_paths(data,"charter",charter.ARMS,keep,rule,cap)
 
 
 def compare(data,*args):
