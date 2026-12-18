@@ -20,6 +20,40 @@ Use `--show ID` for a single row, `--compare ID ID` for fields and ordered links
 The two pins serve different purposes. The journal head identifies what the wrapper stored.
 The inventory hash identifies what this reader exported.
 
+## Send a smaller history
+
+Choose an explicit list of observations. Keep the originals for
+checking the selection or expanding it later. For example, after
+the local demo above, save a single attempt and trace it again.
+
+```sh
+printf '%s\n' '["00000000000000000000000000000004"]' > ids.json
+part=$(python3 itl_inference.py history.jsonl --pin "$head" --excerpt ids.json selected.jsonl)
+python3 itl_inference.py selected.jsonl --pin "$part" --trace 00000000000000000000000000000004
+```
+
+In Python use `selected = h.excerpt(ids)`. Supply a nonempty list
+of distinct IDs. The new ledger copies each named row intact in
+inventory order. The first reference to a direct parent outside
+the list inserts a single gap under that parent's ID. Its source
+identifies the original revision. Deeper ancestors stay out unless
+named. A checked span requires explicitly selecting its source so
+the recipient can verify the bytes. A fresh excerpt can restore a
+missing input without changing an earlier export.
+
+Review the selection before sharing. **All fields and links on each
+selected row remain visible**, including labels, text, parent IDs
+and any private details. Use an inventory already cleared for the
+recipient. Send the ID list and both pins with the excerpt. The
+recipient can check its own pin and search the included rows.
+Anyone with the full ledger can repeat the selection and compare
+pins. The excerpt alone cannot prove completeness or establish how
+well the selection answers the question.
+
+For a small selection from a large file use `--spool DIR` as below.
+After validating the file, the reader looks up the selected rows by
+ID and keeps the new ledger in memory.
+
 ## Inspect a large inventory with less memory
 
 Use `--spool DIR` with an existing inventory and a writable directory on

@@ -175,6 +175,25 @@ class Ledger:
     def export(self):
         return HEADER + b"".join(self._lines)
 
+    def excerpt(self, ids):
+        """Copy exactly the named rows, marking omitted parents without reading their bodies."""
+        require(isinstance(ids, (list, tuple)) and ids and all(name(k) and k in self._slots for k in ids),
+                "expected known observation IDs")
+        chosen = set(ids)
+        require(len(chosen) == len(ids), "duplicate excerpt ID")
+        source = "excerpt/" + self.revision
+        result = Ledger()
+        for key in sorted(chosen, key=self._slots.__getitem__):
+            row = self[key]
+            for relation, parent, *_ in row["links"]:
+                if parent not in chosen and parent not in result._slots:
+                    result.add(parent, "omitted", source, mode="gap",
+                               gaps={"record": "outside the selected observations"})
+                require(relation != "span" or parent in chosen,
+                        "a checked span requires its source in the selection")
+            result.add(**row)
+        return result
+
     def _read(self, stream, expected):
         require(stream.readline() == HEADER, "unknown inventory")
         for raw in stream:
@@ -1940,6 +1959,8 @@ def main():
     group.add_argument("--local", action="store_true", help="read the verified local journal")
     group.add_argument("--trace", metavar="ID")
     group.add_argument("--compare", nargs=2, metavar=("FROM", "TO"))
+    group.add_argument("--excerpt", nargs=2, metavar=("IDS_FILE", "OUTPUT"),
+                       help="copy the rows named in a JSON list and mark omitted parents as gaps")
     group.add_argument("--origins", nargs=2, metavar=("LEFT", "RIGHT"),
                        help="compare recorded dependencies and trace them to either decision")
     group.add_argument("--via", nargs=2, metavar=("TARGET", "HANDOFF"),
@@ -2069,6 +2090,13 @@ def main():
 
 
 def _inspect(args, ledger):
+    if args.excerpt:
+        ids, output = args.excerpt
+        selected = ledger.excerpt(decode(Path(ids).read_bytes()))
+        with open(output, "xb", opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
+            selected.write(stream)
+        print(selected.revision)
+        return
     if args.trace:
         result = ledger.trace(args.trace)
     elif args.compare:

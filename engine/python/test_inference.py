@@ -1258,6 +1258,50 @@ class Inference(unittest.TestCase):
                 main()
             self.assertEqual(encode(json.loads(out.getvalue())), encode(result))
 
+    def test_excerpt_leaves_the_boundary_visible_and_restores_the_source(self):
+        h = Ledger()
+        h.add("base","original","private-source",facts={"text":"unselected body"})
+        h.add("peer","memo","worker",links=[("from","base","report")])
+        h.add("reply","choice","agent",links=[("uses","base","first"),("uses","peer","second"),
+                                              ("uses","base","third")])
+        with Ledger.spool(BytesIO(h.export()),expected=h.revision) as disk:
+            part = disk.excerpt(["reply","peer"])
+        self.assertEqual([r["id"] for r in part.rows()], ["base","peer","reply"])
+        self.assertEqual(part["reply"], h["reply"])
+        self.assertEqual(part["base"]["mode"], "gap")
+        self.assertEqual(part["base"]["source"], "excerpt/"+h.revision)
+        self.assertNotIn(b"private-source", part.export())
+        self.assertNotIn(b"unselected body", part.export())
+        old = part.revision
+        self.assertEqual(h.excerpt(["reply","base","peer"]).export(), h.export())
+        self.assertEqual(old,part.revision)
+        for bad in (None, [], "base", ["peer","peer"], ["new"], [["peer"]]):
+            with self.assertRaises(ValueError):
+                h.excerpt(bad)
+
+    def test_excerpt_requires_span_sources_and_writes_a_new_pinned_file(self):
+        h = Ledger()
+        h.add("a","text","fixture",facts=dict(text="abc"))
+        h.add("b","copy","fixture",facts=dict(text="bc"),links=[("span","a","excerpt",[1,0,2])])
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            ids,output = root/"ids",root/"selection"
+            (root/"in").write_bytes(h.export())
+            args = ["reader", str(root/"in"), "--pin", h.revision, "--spool", folder,
+                    "--excerpt", str(ids), str(output)]
+            with patch("sys.argv",args), redirect_stdout(StringIO()) as out:
+                ids.write_bytes(encode(["b"]))
+                with self.assertRaisesRegex(ValueError, "checked span"):
+                    main()
+                self.assertFalse(output.exists())
+                ids.write_bytes(encode(["b","a"]))
+                main()
+                with self.assertRaises(FileExistsError):
+                    main()
+            selected = Ledger.read(BytesIO(output.read_bytes()),expected=out.getvalue().strip())
+            self.assertEqual(h.revision,selected.revision)
+            self.assertEqual(output.stat().st_mode & 0o077, 0)
+
     def test_any_match_uses_one_completion_per_shared_slot(self):
         from itertools import product
         q = dict(kind="read", by=["item"], arm="slot", arms=list("abcd"), measure="value")

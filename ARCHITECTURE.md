@@ -33,6 +33,7 @@ checks spans and references, projects journal records, and binds versioned field
 explicit inventory. With [`--spool DIR`](engine/python/inference.md#inspect-a-large-inventory-with-less-memory)
 the reader validates the same rows into a private temporary file, retaining indexes in memory.
 Historical comparisons share that file within the reader's lifetime.
+[Excerpts](engine/python/inference.md#send-a-smaller-history) preserve selected observations and ordered links, inserting explicit gap records for omitted parents. A checked span requires the source text in the selection.
 Paired comparisons retain exclusions, missing values and ambiguous joins alongside
 the cases matched on the caller's key. Observations are indexed by kind. [Patterns](engine/python/inference.md#compare-a-change-with-an-unchanged-repeat) retain the joint measurements of several named conditions for each case.
 A [pairwise comparison](engine/python/inference.md#how-often-did-two-readers-disagree)
