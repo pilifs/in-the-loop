@@ -139,6 +139,27 @@ dialog label{display:block;margin:12px 0}
   #controls{grid-template-columns:1fr}#metrics{grid-template-columns:1fr 1fr}
   #branches strong,#votes strong{flex-direction:column}
 }
+#policy{margin:10px 0;padding:9px 14px;background:#e2ede7;border-radius:6px}
+#policy summary{font-size:15px}
+#policy summary small{font-weight:450;margin-left:8px}
+#policy .bar{gap:8px}
+#policy p{max-width:none}
+#rules,#recount{display:grid;gap:10px;margin:10px 0}
+#rules{grid-template-columns:repeat(3,minmax(0,1fr))}
+#recount{grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid #b6cfc4;padding-top:12px}
+#recount table{border-collapse:collapse;width:100%;font-size:14px}
+#recount th,#recount td{text-align:right;padding:5px 4px}
+#recount th:first-child{text-align:left}
+#recount thead{border-bottom:1px solid #bdd2c7;color:var(--soft)}
+#recount thead th{font-weight:500}
+#example{background:var(--sheet);border-radius:6px;padding:12px;font-size:14px}
+#policy button{font-size:13px;padding:5px 8px}
+@media(max-width:925px){#recount{grid-template-columns:1fr}}
+@media(max-width:690px){
+  #rules{grid-template-columns:1fr}
+  #policy summary small{display:block;margin:4px 0 0}
+  #recount table{font-size:12px}#recount th,#recount td{padding:5px 2px}
+}
 </style>
 </head>
 <body>
@@ -215,6 +236,34 @@ dialog label{display:block;margin:12px 0}
   </section>
 </div>
 <div id="depth" class="row"></div>
+<details id="policy">
+  <summary>Try another voting rule <small>Replay the worker picks before the election</small></summary>
+  <p>Use all <b id="population"></b> stories, regardless of filters. Choose which edits to send to each election. The recorded rule uses the original vote in both groups and leaves misses alone.</p>
+  <div id="rules">
+    <label>When the echo stays the same<select id="unchanged"></select></label>
+    <label>When the echo changes<select id="changed"></select></label>
+    <label>When the chosen edit misses<select id="guard">
+      <option value="true">Switch if the other edit passes</option>
+      <option value="false">Keep the chosen edit</option>
+    </select></label>
+  </div>
+  <p class="small">An unclear vote defaults to Bare. Unanimity requires three votes for Recall and otherwise uses Bare. The final check can override either choice.</p>
+  <div id="recount">
+    <section>
+      <table aria-label="Comparison with the recorded picks">
+        <thead><tr><th>All stories</th><th>Recorded</th><th>Replay</th><th>Change</th></tr></thead>
+        <tbody id="tallies"></tbody>
+      </table>
+      <p class="small">A different pick can have identical text. Only a text change affects the next election. Count each affected election once and stop there. No new votes are simulated.</p>
+    </section>
+    <section id="example" aria-live="polite">
+      <strong id="effect"></strong>
+      <p id="caseChange"></p>
+      <div class="row"><button id="inspect" class="primary">Inspect edit</button><button id="inspectVote">Recorded election</button><button id="another">Next example →</button></div>
+    </section>
+  </div>
+  <div class="bar"><button id="original">Use recorded rule</button><button id="saveChoices">Save selected replay as JSON</button></div>
+</details>
 <main id="app">
   <aside id="index">
     <div class="bar"><h2>Find a story</h2><button id="clear" class="link">Clear list filters</button></div>
@@ -593,11 +642,11 @@ function verdict(e){
 }
 // Following an alternative can leave the comparison. Save the precise return point locally.
 function linkTo(id){
-  if(chosen.events.includes(id)){
+  if(chosen?.events.includes(id)){
     select(id);
     return;
   }
-  back.push({ref:fragment(),query:val("find")});
+  if(chosen)back.push({ref:fragment(),query:val("find")});
   const c=owners.get(id);
   if(!visible.includes(c)){
     el("find").value="";
@@ -805,6 +854,95 @@ el("export").onclick=()=>{
   draft.cites=citations();
   download("draft.json","application/json",JSON.stringify(draft,null,2)+"\n");
   say("message","Run the command above with the matching inventory to verify the draft.");
+};
+// Mirror council_policy.tally over the fixed replies. Copy stays outside the election.
+function votingRules(){
+  const names={forward:"Original vote",reverse:"Reversed vote",same:"Repeat vote",
+               agreement:"Unanimity for Recall",bare:"Always Bare",recall:"Always Recall"};
+  for(const id of ["unchanged","changed"]){
+    for(const [k,name] of Object.entries(names))el(id).add(new Option(name,k));
+  }
+  el("changed").value="agreement";
+  say("population",fmt(cases.length));
+  const ballot=cases.map(c=>({
+    c,election:turn(c,"shortlist").id,
+    votes:Object.fromEntries(Object.keys(votes).map(k=>[k,vote(turn(c,k))]))
+  }));
+  function tally(unchanged,changed,guard){
+    const selected={unchanged,changed,guard,new_ballots:0,passed:0,protected:0,moved:0,text_changed:0};
+    const unsupported={};
+    const stories=ballot.map(({c,election,votes})=>{
+      const rule=swapped(c)?changed:unchanged;
+      const side=rule==="agreement" ? (Object.values(votes).every(v=>v==="recall")?"recall":"bare") :
+        edits[rule]?rule:votes[rule];
+      const pick=side==="?"?"bare":side;
+      const other=pick==="bare"?"recall":"bare";
+      const protect=guard&&!passed(c,pick)&&passed(c,other);
+      const source=turn(c,protect?other:pick);
+      const moved=source.stage!==c.pick;
+      const row={story:c.id,source:source.id,recorded:turn(c,c.pick).id,passed:source.check.passed,
+                 protected:protect,moved,text_changed:moved&&!identical(c),election};
+      if(row.text_changed)(unsupported[election]??=[]).push(c.id);
+      for(const k of ["passed","protected","moved","text_changed"])selected[k]+=Number(row[k]);
+      return row;
+    });
+    selected.new_ballots=Object.keys(unsupported).length;
+    return {revision,selected,stories,unsupported};
+  }
+  const recorded=tally("forward","forward",false).selected;
+  let current;
+  function update(){
+    current=tally(val("unchanged"),val("changed"),val("guard")==="true");
+    const labels={passed:"Passes",protected:"Check overrides",moved:"Different picks",
+                  text_changed:"Different texts",new_ballots:"New elections needed"};
+    say("tallies","");
+    for(const [key,label] of Object.entries(labels)){
+      const row=add(el("tallies"),"tr");
+      row.dataset.key=key;
+      const n=current.selected[key],delta=n-recorded[key];
+      add(row,"th",label);
+      for(const value of [fmt(recorded[key]),fmt(n),(delta>0?"+":"")+fmt(delta)])add(row,"td",value);
+    }
+    // Prioritize changed election inputs. A different source may still give identical text.
+    const examples=current.stories.filter(r=>r.text_changed);
+    if(!examples.length)examples.push(...current.stories.filter(r=>r.moved));
+    for(const id of ["inspect","inspectVote","another"])el(id).hidden=!examples.length;
+    if(!examples.length){
+      say("effect","No picks changed");
+      say("caseChange","Every recorded election keeps its inputs.");
+      return;
+    }
+    let index=0;
+    function show(){
+      const r=examples[index],c=storyById.get(r.story);
+      const before=events[r.recorded],after=events[r.source];
+      say("effect",title(c)+" · "+(swapped(c)?"Echo changed":"Echo unchanged")+" · "+r.election);
+      say("caseChange","Recorded "+caption(before)+" ("+result(before.check.passed)+") → "+
+        caption(after)+" ("+result(r.passed)+"). "+(r.protected?"The check overrode the rule. ":"")+
+        (r.text_changed?"This election needs a new vote.":"The election receives identical text."));
+      el("inspect").onclick=()=>linkTo(r.source);
+      el("inspectVote").onclick=()=>{
+        linkTo(r.source);
+        select(r.election);
+      };
+      el("another").disabled=examples.length===1;
+    }
+    el("another").onclick=()=>{index=(index+1)%examples.length;show();};
+    show();
+  }
+  for(const id of ["unchanged","changed","guard"])el(id).onchange=update;
+  el("original").onclick=()=>{
+    el("unchanged").value=el("changed").value="forward";
+    el("guard").value="false";
+    update();
+  };
+  el("saveChoices").onclick=()=>download("replay.json","application/json",JSON.stringify(current,null,2)+"\n");
+  update();
+}
+el("policy").ontoggle=()=>{
+  if(!el("policy").open)return;
+  el("policy").ontoggle=null;
+  votingRules();
 };
 window.onhashchange=openLink;
 openLink();

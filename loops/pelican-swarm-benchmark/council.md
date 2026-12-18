@@ -53,6 +53,15 @@ not necessarily in the critic's prompt. These measures cannot resolve reader
 preference, the author's intent, provider delivery or effects of timing and
 shared caches.
 
+## Try another voting rule
+
+Open **Try another voting rule** to change the policy for the entire population.
+Set the rule for unchanged words, the rule for replacement words and whether to
+keep the other edit when it alone passes. Inspect a changed story and its
+recorded election. Save the replay to compare the selected sources, the
+changed texts and the list of elections that would need new answers. The story
+ledger continues to show the actual decisions.
+
 ## Verify another run
 
 Only `council.py run` launches live model calls. It first checks the earlier
