@@ -224,7 +224,7 @@ def write_page(path,data):
 
 
 if __name__=="__main__":
-    args,paths = treaty.arguments(("petition",))
+    args,paths = treaty.arguments(("treaty",))
     require(args.out and not args.out.resolve().is_relative_to(audit.ROOT.parents[1]),"use private scratch")
     start = perf_counter()
     r = Review(args.root/"petition",args.pin,*paths)
