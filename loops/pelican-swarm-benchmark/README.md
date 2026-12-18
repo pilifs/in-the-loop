@@ -1,5 +1,6 @@
 # Pelican Swarm Benchmark
 
+[Check which rule reached a new edition](edition.md) ·
 [See which evidence a reviewer requested](access.md) ·
 [Ask 10,000 agents to review the handoff](jury.md) ·
 [Compare a reason with an identical repeat](roundtable.md) ·

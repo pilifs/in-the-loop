@@ -60,6 +60,9 @@ rebuilds the combined history, including the panel sample and question routes. T
 requires both score tables and keeps the old score inventory as a prefix.
 The [access trial](loops/pelican-swarm-benchmark/access.md) separates choosing evidence from scoring a rewrite.
 Its [reader](loops/pelican-swarm-benchmark/access_review.py) checks dispatch and byte-matched controls, withholds private text on export and keeps unsampled pitches visible.
+The [two-edition trial](loops/pelican-swarm-benchmark/edition.md) lets a peer return a line for repair.
+Its [reader](loops/pelican-swarm-benchmark/edition_review.py) checks each stage against its own
+wording card and keeps separate paths for what reached the writer and the peer.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. It retains first occurrences and
 group counts so `--ballots` can check eight settings in a pinned report without the full graph.
