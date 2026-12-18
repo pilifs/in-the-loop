@@ -94,6 +94,15 @@ class PressHistory(unittest.TestCase):
                 digest = revisit.execute(trial, requests, 2, manifest, 1)
         revisit.verify(trial, digest, h, originals, requests, manifest, 1)
         self.assertEqual(revisit.summary(h)["reason"]["label"]["same"], len(requests)//2)
+        page = root / "index.html"
+        revisit.viewer(root, trial, h, page)
+        payload = json.loads(page.read_text().split('id="data">')[1].split('</script>')[0])
+        self.assertEqual(payload["head"], h.revision)
+        for card in payload["cards"]:
+            self.assertEqual(len(card["cells"]), 8)
+            self.assertEqual(card["cells"][card["control"]]["choice"], "EDIT words")
+        with self.assertRaises(FileExistsError):
+            revisit.viewer(root, trial, h, page)
         key = next(k for k in requests if k.endswith("-000"))
         self.assertFalse(any(x[1].endswith("/reason") for x in h["fresh/"+key]["links"]))
         self.assertNotIn("original/"+requests[key][0]["case"],

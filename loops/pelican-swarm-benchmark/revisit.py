@@ -185,6 +185,44 @@ def summary(h):
     return counts
 
 
+def viewer(directory, trial, ledger, output):
+    """Build a private matrix from the same verified source bytes and masked settings."""
+    import replay
+    source = ledger["submission"]["facts"]["manifest_sha256"]
+    manifest = decode(_checked(directory / "submission/manifest.json", source))
+    digest = manifest["events_sha256"]
+    raw = _checked(directory / "events.jsonl", digest)
+    events = {row["id"]: (i, row) for i, row in enumerate(map(decode, raw.splitlines()), 1)}
+    cards = {}
+    for item in ledger.rows():
+        if item["kind"] != "reading" or not item["facts"]["fresh"]:
+            continue
+        row = item["facts"]
+        key = row["case"]
+        if key not in cards:
+            line, e = events[key]
+            prior, pitch = events[e["parents"][0]]
+            _, peer = events[e["parents"][1]]
+            cards[key] = dict(seat=e["agent"], model=e["model"], page=e["spread"],
+                              pitch=note(directory, pitch), review=note(directory, peer),
+                              reason=peer["reason"], other=peer["alternatives"], cells={},
+                              link=f"inspect.html#v1.{digest}.0.0.0.0.0.0.{line}.{prior}")
+        card = cards[key]
+        if row["control"]:
+            card["control"] = row["cell"]
+        answer = item["gaps"].get("label")
+        if answer is None:
+            raw = _checked(trial / (key + "-" + row["cell"] + ".out"), row["reply"])
+            answer = parse(raw.decode(), "note")[1]
+        card["cells"][row["cell"]] = dict(label=row.get("label"), repeats=row.get("repeats"),
+                                           choice=answer, reply=row.get("reply"), input=row["prepared"])
+    siblings = [name for name in ("inspect.html", "serial.html", "lookups.html", "press/viewer.html")
+                if (output.parent / name).is_file()]
+    data = dict(cards=list(cards.values()), head=ledger.revision, siblings=siblings,
+                seats=len(manifest["contributors"]), calls=manifest["calls"])
+    private(output, replay.viewer(data, template="revisit.html").encode())
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["plan", "run", "check"])
@@ -192,13 +230,16 @@ def main():
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--trial", type=Path)
     parser.add_argument("--pin")
+    parser.add_argument("--browse", type=Path, help="write a new private offline comparison page")
     parser.add_argument("--history", type=Path)
     parser.add_argument("--per-arm", type=int, default=6)
     parser.add_argument("--workers", type=int, default=16)
     args = parser.parse_args()
     if not 1 <= args.workers <= 32 or args.per_arm <= 0:
         parser.error("use 1–32 clients and positive cases per arm")
-    if args.action != "plan" and not args.trial or args.action == "check" and not args.pin:
+    if args.action == "plan" and (args.history or args.browse):
+        parser.error("choose check or run to export a completed comparison")
+    if (args.action != "plan" and not args.trial) or (args.action == "check" and not args.pin):
         parser.error("supply --trial and, on check, --pin")
     h, originals, requests = design(args.directory, args.manifest, args.per_arm)
     print(len(originals), "cases,", len(requests), "scheduled calls")
@@ -208,6 +249,8 @@ def main():
         args.pin = execute(args.trial, requests, args.workers, args.manifest, args.per_arm)
         print("Trial", args.pin)
     n = verify(args.trial, args.pin, h, originals, requests, args.manifest, args.per_arm)
+    if args.browse:
+        viewer(args.directory, args.trial, h, args.browse)
     if args.history:
         private(args.history, h.export())
     print(encode(dict(attempts=n, revision=h.revision, results=summary(h))).decode())

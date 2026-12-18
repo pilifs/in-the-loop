@@ -194,8 +194,14 @@ systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 -p CPUQuota=400
   timeout 670 python3 "$loop/revisit.py" run "$WORK/press" --manifest "$manifest" --trial "$WORK/variants"
 # Use the Trial digest reported by run.
 python3 "$loop/revisit.py" check "$WORK/press" --manifest "$manifest" --trial "$WORK/variants" \
-  --pin "$trial_digest" --history "$WORK/variants.jsonl"
+  --pin "$trial_digest" --history "$WORK/variants.jsonl" --browse "$WORK/index.html"
 ```
+
+Open `index.html` to change the three switches. The starred setting is the unchanged control for that
+pitch. Choose a metric and select **Show changes only**. All eight settings use saved replies, so the
+page can work without an account. The page contains private creative text. It links to the local
+`inspect.html`, `serial.html`, `lookups.html` and `press/viewer.html` when present at export time.
+Run the offline check with a new filename to pick up a later branch.
 
 Use [matched cases](../../engine/python/inference.md#compare-matched-cases) to investigate changes
 with the other two settings fixed. Use the reported revision as `head`. Replace `label` with
