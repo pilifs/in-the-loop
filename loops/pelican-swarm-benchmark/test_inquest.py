@@ -128,6 +128,8 @@ class Inquest(unittest.TestCase):
             reply = q.answer(self.h,d,encode(question))
             self.assertEqual(next(q.answers(self.h,d,[encode(question)])),reply)
             for v in reply["views"]:
+                self.assertEqual(len(v["original"]),8)
+                self.assertTrue(all(item["facts"]["input"] for item in v["original"]))
                 b = v["exact"]["factors"][0]["bounds"]
                 self.assertEqual((b["complete"]["net"],b["low"],b["high"]),(4,0,8))
                 self.assertEqual([r["facts"]["code"] for r in v["lookups"]],["3","?"])
