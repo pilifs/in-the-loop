@@ -1,5 +1,6 @@
 # Pelican Swarm Benchmark
 
+[How did a tie hide eight reversed votes? Open the worker debate](witness.md) ·
 [Did the right total come from the right votes? Follow a peer challenge](recount.md) ·
 [Did the question change the vote? Open the two drafts and challenge a reader](duet.md) ·
 [What survives a handoff? Follow the disputed drafts and compare two routes to the author](crossing.md) ·

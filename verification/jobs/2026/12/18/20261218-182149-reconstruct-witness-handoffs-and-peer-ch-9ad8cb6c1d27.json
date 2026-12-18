@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261218-182149-reconstruct-witness-handoffs-and-peer-ch-9ad8cb6c1d27",
+  "title": "Reconstruct Witness handoffs and peer challenges offline",
+  "description": "Use only the 21 public studio projections. Rebuild the pinned history, offline reader and 108 policy settings. Verify the compact reports, independently recompute the crossed comparisons, withhold and restore evidence and apply a late update. Repeat 432 fixed initial reports in 2500 batches to test bounds on 1080000 observations. Reopen a paired question, compare two independent reviewer drafts, challenge the selection against the real Commons Pool receipts. No model access.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "inference",
+      "replay",
+      "discovery"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-18T18:21:49+00:00",
+    "session": "01a28740-1b77-7650-a1ac-248e4eaa5763"
+  },
+  "requires": [
+    "python3"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "4G",
+    "duration": "4m",
+    "memoryLimit": "6G",
+    "disk": "2G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "reconstruct",
+      "run": "set -eu\nd=loops/pelican-swarm-benchmark/witness-study\no=verification/experiments/witness\nmkdir -p \"$o\"\npython3 \"$d/review.py\" --out \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"c3e95ab34caed4a91d86332aba56c0654fe85557228738d7d92d8d5681f0c13c  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{history.jsonl,policies.json,comparisons.json,discussion.json,witness.html} > digests.txt\ncat digests.txt\necho \"6b6478a2c656d4918def660496da57f3965d40b415e23f3e5953b14235eb6d67  review/witness.html\" | sha256sum -c -\ncd - >/dev/null\npython3 \"$d/check.py\" > \"$o/checks.txt\"\npython3 \"$d/challenge.py\" --repeat 2500 > \"$o/challenge.txt\"\npython3 \"$d/decisions.py\" > \"$o/decisions.txt\"\npython3 \"$d/review.py\" --question \"$d/question.json\" > \"$o/answer.json\"\npython3 \"$d/inbox.py\" \"$o/review\" \"$d/question.json\" > \"$o/reopened.jsonl\"\ncmp \"$o/answer.json\" \"$o/reopened.jsonl\"",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/witness/digests.txt",
+    "verification/experiments/witness/summary.txt",
+    "verification/experiments/witness/checks.txt",
+    "verification/experiments/witness/challenge.txt",
+    "verification/experiments/witness/decisions.txt",
+    "verification/experiments/witness/answer.json"
+  ]
+}
