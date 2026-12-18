@@ -100,3 +100,39 @@ class Accord(unittest.TestCase):
         rows[j] = b",".join(cells)
         with self.assertRaisesRegex(ValueError,"different lengths"):
             view.decode_rows(b"".join(rows),*self.earlier)
+
+    def test_new_veto_cuts_both_worker_replies_even_for_exact_copies(self):
+        import accord_policy as policy
+        replay = policy.compare(self.data)
+        self.assertEqual(len(replay["policies"]),72)
+        self.assertEqual(replay["selected"]["retained"],2)
+        changed = policy.replay(self.data,"never","both",3)
+        for row in changed["stories"]:
+            i = int(row["story"].split("-")[1])-1
+            t = self.data["cases"][i]["accord"]
+            self.assertEqual(row["paths"]["adopt"]["need"],"same")
+            r = next((r for r in t["vote"] if r["kept"]),None)
+            if r:
+                self.assertEqual(row["unsupported"],[r["critic"],r["defender"]])
+                self.assertEqual(row["paths"]["vote"]["rounds"],r["n"]-1)
+                self.assertNotIn("ruling",row)
+        shorter = policy.replay(self.data,cap=2)
+        for row in shorter["stories"]:
+            if row["status"]=="ballot":
+                self.assertEqual(len(row["unsupported"])%3,1)
+                self.assertNotIn("chosen",row)
+        for key in ({"rule":"never"},{"keep":"typo"},{"cap":3.0}):
+            with self.assertRaises(ValueError):
+                policy.replay(self.data,**key)
+
+    def test_compared_inputs_preserve_missing_branches_and_reject_mismatched_claims(self):
+        rows = self.raw.splitlines(keepends=True)
+        j = next(j for j,line in enumerate(rows) if line.startswith(b"avotecritic1-"))
+        rows[j] = rows[j].rstrip()[:-1]+b"X\n"
+        with self.assertRaisesRegex(ValueError,"different worker comparison"):
+            view.decode_rows(b"".join(rows),*self.earlier)
+        q = dict(view.PAIRS,where={"round":1,"first_keep":False})
+        watch = self.h.watch_patterns(**q)
+        self.assertEqual(watch.summary()["cases"]["same"],2)
+        for cell in watch.sensitivity(["choice","reason"])["cells"]:
+            self.assertEqual(cell["values"][0],[1,1])

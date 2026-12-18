@@ -1,5 +1,8 @@
 """Trace a proposal, its disposition, the resulting text and both outside readings."""
 
+import gc
+from time import perf_counter
+
 import accord
 import appeal_review
 import board_review
@@ -16,6 +19,21 @@ from itl_inference import pin, require
 QUESTION = dict(kind="accord-reading",by=["story"],arm="arm",arms=list(accord.ARMS),
                 where=dict(step="second"),measure="majority")
 REPEATS = dict(kind="accord-grade",by=["story","identity","reader"],measure="yes")
+
+
+PAIRS = dict(kind="accord-pair",by=["story","round","action"],arm="arm",arms=list(accord.ARMS),
+             measure="input")
+HEADER = prior.HEADER+",paired"
+FIELDS = ("initial","input","choice","reason")
+
+
+def workers(p,i):
+    for n in range(1,max(p.rounds[a,i] for a in accord.ARMS)+1):
+        stages = ("critic","defender")
+        if n>1:
+            stages = ("ask","defend","terms","edit","casekeep","casetake","left","right","chair",*stages)
+        for stage in stages:
+            yield n,stage,[accord.key(a,stage,n,i) for a in accord.ARMS if n<=p.rounds[a,i]]
 
 
 def versions(p,i):
@@ -67,10 +85,27 @@ class Review(hearing_check.Review):
                 require(not same or self.initial[keys[0]]==self.initial[keys[1]],"different control inputs")
         return p
 
+    def comparisons(self):
+        """Release four equality bits on aligned turns, with no reusable fingerprints."""
+        p = self.plan
+        result = {}
+        for i in p.active:
+            for _,_,keys in workers(p,i):
+                if len(keys)<2:
+                    continue
+                x,y = keys
+                l,r = p.answers[x],p.answers[y]
+                equal = (self.initial[x]==self.initial[y],
+                         self.events[l.id]["input_sha256"]==self.events[r.id]["input_sha256"],
+                         l.value==r.value,l.reason==r.reason)
+                result[x] = result[y] = "".join(str(int(v)) for v in equal)
+        return result
+
     def table(self):
         p = self.plan
         start = min(event["started"] for event in self.events.values())
-        rows = [f"accord/v1,{p.seed},{self.parent.digest}",prior.HEADER]
+        rows = [f"accord/v1,{p.seed},{self.parent.digest}",HEADER]
+        pairs = self.comparisons()
         for k,post in p.posts.items():
             i = post.stories[0]
             statuses,size,leading = appeal_review.attempts(self,k)
@@ -80,7 +115,7 @@ class Review(hearing_check.Review):
             timing = "+".join(audit.measure(self.events[f"{post.turn.agent.name}-{k}-{n}"],start)
                               for n in range(1,len(statuses)+1))
             cells = [k,len(statuses),post.code,leading,size,shape,*hearing_review.metrics(p,k,i),
-                     "+".join(statuses),timing]
+                     "+".join(statuses),timing,pairs.get(k,"-")]
             rows.append(",".join(map(str,cells)))
         return ("\n".join(rows)+"\n").encode("ascii")
 
@@ -116,7 +151,7 @@ def record(h,events,p,c,k,source,row):
     t = c["accord"]
     rounds = t["vote" if k.startswith("avote") else "adopt"]
     line,columns = row
-    *fields,status,stats = columns
+    *fields,status,stats,paired = columns
     seq = status.split("+")
     require(str(len(seq))==fields[0] and seq[-1]=="ok" and
             all(t in appeal_review.ERRORS for t in seq[:-1]),"invalid accord attempts")
@@ -136,6 +171,46 @@ def record(h,events,p,c,k,source,row):
               facts=dict(**values,stage=post.turn.stage,attempt=n,state=state,selected=state=="ok",
                          capture="prepared",form=accord.form(post.turn),
                          bytes=e["bytes"]+(n-1)*len(("\n"+production.RETRY).encode())),gaps=gaps)
+
+
+def compare_workers(h,c,events,p,i,source,table):
+    t = c["accord"]
+    for n,action,keys in workers(p,i):
+        mask = table[keys[0]][1][-1]
+        if len(keys)==2:
+            x,y = (events[k] for k in keys)
+            require(mask==table[keys[1]][1][-1] and len(mask)==len(FIELDS) and set(mask)<={"0","1"},
+                    "different worker comparison")
+            same = dict(zip(FIELDS,(b=="1" for b in mask),strict=True))
+            require(x["task"]==y["task"] and x["agent"]==y["agent"] and
+                    (not same["initial"] or x["bytes"]==y["bytes"]) and
+                    (same["input"]==(same["initial"] and x["attempts"]==y["attempts"])) and
+                    (not same["choice"] or x["code"]==y["code"]),"inconsistent identical input or choice")
+            require(n!=1 or t["vote"][0]["kept"] or same["initial"],"different control inputs")
+            if action=="edit":
+                require(same["choice"]==(ids_for(t,x["id"])==ids_for(t,y["id"])),"different edit identity")
+            x["same"] = y["same"] = same
+        else:
+            require(mask=="-","comparison without counterpart")
+        for k in keys:
+            arm = "adopt" if k.startswith("aadopt") else "vote"
+            facts = dict(story=c["id"],round=n,action=action,arm=arm,attempts=events[k]["attempts"],
+                         first_keep=t["vote"][0]["kept"],code=events[k]["code"])
+            gaps = {}
+            if len(keys)==2:
+                facts.update({f:1 if arm=="adopt" or same[f] else 2 for f in FIELDS})
+            else:
+                gaps.update({f:"other branch stopped" for f in FIELDS})
+            h.add("paired/"+k,"accord-pair",source(k),facts=facts,gaps=gaps,mode="derived",
+                  links=[("from","post/"+k,"worker contribution"),
+                         ("uses",f"accord/{k}/{events[k]['attempts']}","selected attempt"),
+                         *(("uses","post/"+v,"checked counterpart") for v in keys if v!=k),
+                         ("uses","prompt/"+t["vote"][0]["critic"],"first advancement")])
+
+
+def ids_for(t,book):
+    books = [t["base"],*(r["edit"] for r in t["adopt"]),*(r["edit"] for r in t["vote"][1:])]
+    return t["identities"][books.index(book)]
 
 
 def assess(h,c,events,p,i,source):
@@ -211,10 +286,10 @@ def decode_rows(raw,*before):
 
 def reconstruct(raw,parent,*before):
     lines = raw.decode("ascii").split("\n")
-    require(lines[:2]==[f"accord/v1,{accord.SEED},{pin(parent)}",prior.HEADER] and lines[-1]=="",
+    require(lines[:2]==[f"accord/v1,{accord.SEED},{pin(parent)}",HEADER] and lines[-1]=="",
             "wrong accord source")
     h,data,previous = prior.reconstruct(parent,*before)
-    p,table = board_review.schedule(lines[2:-1],15,previous,accord.SEED,accord.Accord)
+    p,table = board_review.schedule(lines[2:-1],16,previous,accord.SEED,accord.Accord)
     cases,events = data["cases"],data["events"]
     digest = pin(raw)
 
@@ -228,5 +303,38 @@ def reconstruct(raw,parent,*before):
             cases[i]["events"].append(k)
         record(h,events,p,cases[post.stories[0]],k,source(k),table[k])
     for i in p.active:
+        compare_workers(h,cases[i],events,p,i,source,table)
         assess(h,cases[i],events,p,i,source)
+    require(all(row[-1]=="-" or "same" in events[k] for k,(_,row) in table.items()),
+            "unexpected comparison")
     return h,dict(data,accord=h.revision,accordSeed=p.seed),p
+
+
+def write_page(path,data):
+    with path.open("x",encoding="utf-8") as out:
+        out.writelines(hearing_review.replay.viewer_chunks(data,template="accord.html",marker="__ACCORD_DATA__"))
+
+
+if __name__=="__main__":
+    args,paths = treaty.arguments(accord.PARENTS)
+    require(args.out and not args.out.resolve().is_relative_to(audit.ROOT.parents[1]),"use private scratch")
+    start = perf_counter()
+    r = Review(args.root/"accord",args.pin,*paths)
+    p = r.check()
+    raw = r.table()
+    args.out.mkdir(mode=0o700)
+    (args.out/"accord.csv").write_bytes(raw)
+    with (args.out/"attempts.jsonl").open("xb") as f:
+        r.h.write(f)
+    print("Checked",len(r.events),"attempts",round(perf_counter()-start,2),"seconds",
+          len(r.h),"observations",r.h.revision,"table",pin(raw),flush=True)
+    answers = p.answers.copy()
+    del r,p
+    gc.collect()
+    h,data = decode_rows(raw,*tables())
+    for k,e in data["events"].items():
+        if not e.get("missing"):
+            a = answers[k.removeprefix("worker-")]
+            e.update(choice=a.value,reason=a.reason)
+    write_page(args.out/"private.html",data)
+    print("Public revision",h.revision,len(h),"observations",round(perf_counter()-start,2),"seconds")
