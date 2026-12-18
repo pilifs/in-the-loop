@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261218-194922-rebuild-pact-votes-concessions-and-submi-3e1157ba8062",
+  "title": "Rebuild Pact votes, concessions and submissions offline",
+  "description": "Reconstruct 23 public projections and verify the exact ledger and viewer. Recompute 108 policies and reopen two questions including a three-rule change. Check the worker commitments against aligned words at four points, withhold and restore answers, compare incremental results with full scans and compare two assessments. Bound the paired change by role and transfer the comparison to Commons Pool. Check the incremental index on 2500 batches of the same 432 observations, with no model access.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "inference",
+      "replay",
+      "discovery"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-18T19:49:22+00:00",
+    "session": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+    "run": "single-getintheloop-discovery-north-star",
+    "turn": {
+      "leg": 2,
+      "cycle": 6
+    }
+  },
+  "requires": [
+    "python3"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "4G",
+    "duration": "6m",
+    "memoryLimit": "6G",
+    "disk": "2G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "reconstruct",
+      "run": "set -eu\nd=loops/pelican-swarm-benchmark/pact-study\no=verification/experiments/pact\nmkdir -p \"$o\"\npython3 \"$d/review.py\" --out \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"dce69ba7e04bea4ffa1274b12b53df215f55df3ff54811049239c69c1c4f2ba9  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{history.jsonl,policies.json,comparisons.json,discussion.json,pact.html} > digests.txt\ncat digests.txt\necho \"6e47da46b2accd7350605911043c59b7c9bda49251fb9ef9f4356bf44c7001b9  review/pact.html\" | sha256sum -c -\ncd - >/dev/null\npython3 \"$d/check.py\" > \"$o/checks.txt\"\npython3 \"$d/challenge.py\" --repeat 2500 > \"$o/challenge.txt\"\npython3 \"$d/decisions.py\" > \"$o/decisions.txt\"\npython3 \"$d/rounds.py\" >> \"$o/decisions.txt\"\npython3 \"$d/review.py\" --question \"$d/question.json\" > \"$o/answer.json\"\npython3 \"$d/review.py\" --question \"$d/replay.json\" > \"$o/replay.json\"\npython3 \"$d/receive.py\" \"$o/review\" \"$d/question.json\" \"$d/replay.json\" > \"$o/reopened.jsonl\"\ncat \"$o/answer.json\" \"$o/replay.json\" > \"$o/questions.jsonl\"\ncmp \"$o/questions.jsonl\" \"$o/reopened.jsonl\"",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/pact/digests.txt",
+    "verification/experiments/pact/summary.txt",
+    "verification/experiments/pact/checks.txt",
+    "verification/experiments/pact/challenge.txt",
+    "verification/experiments/pact/decisions.txt",
+    "verification/experiments/pact/questions.jsonl"
+  ],
+  "format": 10
+}

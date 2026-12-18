@@ -1,5 +1,6 @@
 # Pelican Swarm Benchmark
 
+[Which promises survived a full rewrite? Compare votes and replay the bargain](pact.md) ·
 [Which vote would you check? Compare a worker lookup with its repeat](inquest.md) ·
 [How did a tie hide eight reversed votes? Open the worker debate](witness.md) ·
 [Did the right total come from the right votes? Follow a peer challenge](recount.md) ·
