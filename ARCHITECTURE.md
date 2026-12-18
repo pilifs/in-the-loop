@@ -44,7 +44,9 @@ reads as well as the prepared requests. A [scorecard](loops/pelican-swarm-benchm
 lets another reviewer repeat the comparisons without creative content. Its source boundary is
 the shared table. The private files are needed to check what was sent to the clients.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
-exchanges and replays alternative ballot rules on fixed replies. Its simulations confer no provider or reader evidence.
+exchanges and replays alternative ballot rules on fixed replies. It retains first occurrences and
+group counts so `--ballots` can check eight settings in a pinned report without the full graph.
+Its simulations confer no provider or reader evidence.
 The [renderer](loops/pelican-swarm-benchmark/art.py) draws the screens from scene directions.
 The [replay](loops/pelican-swarm-benchmark/replay.py) checks a cover change through the public client, compares PDF bytes against a cold build and can verify retained runs without model access.
 The [pilot](loops/pelican-swarm-benchmark/pilot.py) schedules production before [blind synthetic comparisons](loops/pelican-swarm-benchmark/panel.py).

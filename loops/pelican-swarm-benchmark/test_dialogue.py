@@ -5,7 +5,7 @@ import json
 from press_history import read_events
 import unittest
 
-from dialogue import Ledger, Policy, editorial, key, network, production, run, season
+from dialogue import ensemble, summarize, variants, replay, ByteCount, Ledger, Policy, editorial, key, network, production, run, season
 
 
 class StudioDialogue(unittest.TestCase):
@@ -22,6 +22,27 @@ class StudioDialogue(unittest.TestCase):
         self.assertEqual(h["call/missing"]["links"][-1][0], "references")
         self.assertNotIn(b"private", h.export())
         self.assertEqual(len(h.search("attempt", "usd", "ge", 0).answer()["unknown"]), 3)
+
+    def test_grouped_ballots_match_all_eight_full_recounts_and_tie_order(self):
+        for rounds in (4, 7, 24, 37):
+            h = Ledger()
+            for _ in season(h, ensemble(10), rounds, 17):
+                pass
+            summary = json.loads(json.dumps(summarize(h)))
+            ballots = list(variants(summary))
+            self.assertEqual(len(ballots), 8)
+            for b in ballots:
+                self.assertEqual(b, editorial(h, Policy(**b["policy"]), rounds))
+            count = ByteCount()
+            h.write(count)
+            self.assertEqual(count.total, len(h.export()))
+            with self.assertRaisesRegex(ValueError, "more detail"):
+                replay(summary, Policy(0, 1, False))
+            summary["buckets"][0]["count"] += 1
+            with self.assertRaisesRegex(ValueError, "incomplete"):
+                list(variants(summary))
+        self.assertEqual(len(set(ensemble(10000))), 10000)
+        self.assertNotIn(10000, production.SIZES)
 
     def test_every_tier_has_a_way_to_receive_feedback(self):
         for size in production.SIZES:

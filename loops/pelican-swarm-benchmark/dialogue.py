@@ -4,6 +4,7 @@ from collections import Counter
 from dataclasses import asdict, dataclass
 import json
 import os
+from itertools import product
 from pathlib import Path
 from random import Random
 import resource
@@ -16,6 +17,8 @@ import production
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "engine/python"))
 from itl_inference import Ledger, encode, pin, require
+
+SIZES = (*production.SIZES, 10000)
 
 SOURCE = "pelican-dialogue/v1"
 PROPS = art.SCENE["prop"][:-1]
@@ -137,9 +140,90 @@ def editorial(h, policy, stop):
     return dict(policy=asdict(policy), stop=stop, counts=dict(counts), spreads=spreads)
 
 
+def ensemble(size):
+    if size == 10000:
+        return [production.Agent(f"{role}-{i+1:04}", role, *pair[i % 2])
+                for role, count, pair in zip(production.ROLES, (20, 80, 400, 9500),
+                                             production.providers.PROFILES["mixed"])
+                for i in range(count)]
+    return production.roster("mixed", "swarm", size)
+
+
+def summarize(h):
+    """Group by every distinction used by the eight ballots. Preserve tie order."""
+    size, stop = (h["studio"]["facts"][k] for k in ("size", "rounds"))
+    start, middle = stop//2, stop*3//4
+    buckets = {}
+    for slot, row in enumerate(h.rows(1 + start*size), start*size):
+        r = row["facts"]
+        window = start if slot < middle*size else middle
+        if "prop" not in r:
+            fields = (window, "missing")
+        elif r["action"] == "ask":
+            fields = (window, "excluded")
+        else:
+            fields = (window, "vote", r["page"], r["prop"], r["support"] > 0, r["supplied"])
+        if fields not in buckets:
+            buckets[fields] = dict(fields=list(fields), first=slot, count=0)
+        buckets[fields]["count"] += 1
+    return dict(size=size, stop=stop, buckets=list(buckets.values()))
+
+
+def replay(summary, policy):
+    """Replay from first occurrences and multiplicities, without the original ledger."""
+    size, stop = summary["size"], summary["stop"]
+    windows = (stop//2, stop*3//4)
+    require(policy.first in windows and policy.support in (0, 1) and type(policy.require_peer) is bool,
+            "ballot needs more detail than this summary retains")
+    counts, first = Counter(), {}
+    votes = [Counter() for _ in range(12)]
+    previous = -1
+    for b in summary["buckets"]:
+        window, kind, *fields = b["fields"]
+        slot, n = b["first"], b["count"]
+        require(window in windows and (window <= slot//size < (windows[1] if window == windows[0] else stop))
+                and previous < slot and type(n) is int and n > 0, "invalid bucket")
+        previous = slot
+        if window < policy.first:
+            continue
+        if kind in ("excluded", "missing"):
+            counts[kind] += n
+            continue
+        page, prop, supported, supplied = fields
+        require(kind == "vote" and type(page) is int and 1 <= page <= 12 and prop in PROPS
+                and type(supported) is bool and type(supplied) is bool, "invalid vote")
+        if supported < policy.support or policy.require_peer and not supplied:
+            counts["excluded"] += n
+            continue
+        counts["selected"] += n
+        first.setdefault((page, prop), key(*divmod(slot, size)))
+        votes[page-1][prop] += n
+    require(sum(counts.values()) == (stop-policy.first)*size, "incomplete ballot")
+    spreads = []
+    for page, ballot in enumerate(votes, 1):
+        winner = max(ballot, key=ballot.get, default=None)
+        spreads.append(dict(page=page, votes=dict(ballot), prop=winner, example=first.get((page, winner))))
+    return dict(policy=asdict(policy), stop=stop, counts=dict(counts), spreads=spreads)
+
+
+def variants(summary):
+    stop = summary["stop"]
+    for fields in product((stop//2, stop*3//4), (0, 1), (False, True)):
+        yield replay(summary, Policy(*fields))
+
+
+class ByteCount:
+    """Accept Ledger.write without materializing a second copy of a large inventory."""
+    def write(self, data):
+        self.total = len(data)
+
+    def writelines(self, lines):
+        self.total += sum(map(len, lines))
+
+
 def run(size, rounds, seed, *, history=None, binary=None):
-    require(rounds >= 4 and size in production.SIZES, "use at least four rounds and a supported team size")
-    agents = production.roster("mixed", "swarm", size)
+    require(rounds >= 4 and size in SIZES, "use at least four rounds and a supported team size")
+    agents = ensemble(size)
     h = Ledger()
     watch = h.search("attempt", "action", "eq", "adopt")
     started = perf_counter()
@@ -157,27 +241,33 @@ def run(size, rounds, seed, *, history=None, binary=None):
     base = Policy(rounds//2, 0, False)
     branch = Policy(rounds*3//4, 1, True)
     tick = perf_counter()
-    original = editorial(h, base, rounds)
-    alternate = editorial(h, branch, rounds)
-    replay = perf_counter()-tick
+    summary = summarize(h)
+    policies = list(variants(summary))
+    original, alternate = policies[0], policies[-1]
+    require(original["policy"] == asdict(base) and alternate["policy"] == asdict(branch), "wrong policies")
+    replay_time = perf_counter()-tick
     check = perf_counter()
+    revision = h.revision
     if history:
         with history.open("xb") as stream:
             h.write(stream)
+    del watch, h
+    if history:
         with history.open("rb") as stream:
-            restored = Ledger.read(stream, expected=h.revision)
-        require(restored.revision == h.revision, "history changed")
+            restored = Ledger.read(stream, expected=revision)
+        require(restored.revision == revision, "history changed")
         del restored
     # Cold reconstruction also rechecks every recorded draw, action and
     # handoff. Nothing from the original graph can satisfy a missing row.
-    cold = Ledger()
-    for _ in season(cold, agents, rounds, seed):
+    h = Ledger()
+    for _ in season(h, agents, rounds, seed):
         pass
-    require(cold.revision == h.revision, "simulation did not reproduce")
-    full = cold.search("attempt", "action", "eq", "adopt").answer()
+    require(h.revision == revision, "simulation did not reproduce")
+    full = h.search("attempt", "action", "eq", "adopt").answer()
     require(answer == full, "incremental search differs from full selection")
-    require(editorial(cold, base, rounds) == original and editorial(cold, branch, rounds) == alternate,
+    require(editorial(h, base, rounds) == original and editorial(h, branch, rounds) == alternate,
             "editorial replay differs")
+    del full
     verification = perf_counter()-check
     changed = [a["page"] for a, b in zip(original["spreads"], alternate["spreads"]) if a["prop"] != b["prop"]]
     native = None
@@ -188,8 +278,8 @@ def run(size, rounds, seed, *, history=None, binary=None):
     missing = sum("prop" not in row["facts"] for row in h.rows(1))
     require(len(answer["matches"]) + len(answer["excluded"]) == size * rounds and
             not answer["unknown"], "lost an action")
-    del cold
-    inventory_bytes = len(h.export())
+    count = ByteCount()
+    h.write(count)
     # A portable sample preserves all links for the opening two rounds.
     preview = Ledger()
     for pos, row in enumerate(h.rows()):
@@ -199,8 +289,8 @@ def run(size, rounds, seed, *, history=None, binary=None):
     result = dict(schema=SOURCE, seed=seed, size=size, rounds=rounds, attempts=size*rounds,
                   revision=h.revision, initial=initial["revision"], source=os.getenv("VERIFY_SOURCE_COMMIT"),
                   first_seconds=first, capture_seconds=recorded, verification_seconds=verification,
-                  p95_update_ms=1000*sorted(ticks)[int(0.95*len(ticks))], replay_seconds=replay,
-                  inventory_bytes=inventory_bytes,
+                  p95_update_ms=1000*sorted(ticks)[int(0.95*len(ticks))], replay_seconds=replay_time,
+                  inventory_bytes=count.total, summary=summary,
                   peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
                   adoptions=len(answer["matches"]), selection=pin(encode(answer)), native=native,
                   gaps=missing,
@@ -211,13 +301,31 @@ def run(size, rounds, seed, *, history=None, binary=None):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--size", type=int, choices=production.SIZES, default=10)
+    parser.add_argument("--size", type=int, choices=SIZES, default=10)
     parser.add_argument("--rounds", type=int, default=24)
     parser.add_argument("--seed", type=int, help="random when omitted, recorded in results")
+    parser.add_argument("--ballots", type=Path, help="replay eight fixed-reply policies from a report")
+    parser.add_argument("--pin", help="expected report SHA-256 for --ballots")
     parser.add_argument("--binary", help="also ask the native lineage index about three edits")
     parser.add_argument("--history", type=Path, help="keep the entire inventory in a new file")
     parser.add_argument("--out", type=Path, help="new directory for a report and the first two turns")
     args = parser.parse_args()
+    if args.ballots:
+        raw = args.ballots.read_bytes()
+        require(pin(raw) == args.pin, "check the results pin")
+        report = json.loads(raw)
+        ballots = list(variants(report["summary"]))
+        require(report["schema"] == SOURCE and report["original"] == ballots[0]
+                and report["alternate"] == ballots[-1], "recorded ballots differ")
+        print("First  Support  Peer  Selected  Excluded  Missing  Pages changed from first policy")
+        for b in ballots:
+            p, c = b["policy"], b["counts"]
+            pages = [str(y["page"]) for x,y in zip(ballots[0]["spreads"], b["spreads"]) if x["prop"] != y["prop"]]
+            print(f'{p["first"]:5}  {p["support"]:7}  {str(p["require_peer"]):5} {c.get("selected",0):8}  '
+                  f'{c.get("excluded",0):8}  {c.get("missing",0):7}  {",".join(pages) or "none"}')
+        return
+    if args.pin:
+        parser.error("--pin requires --ballots")
     seed = secrets.randbits(64) if args.seed is None else args.seed
     result, preview = run(args.size, args.rounds, seed, history=args.history, binary=args.binary)
     if args.out:
