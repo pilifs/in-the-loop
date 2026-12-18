@@ -44,6 +44,9 @@ Use `--at HEAD` to stop at a saved journal revision. `--json` exports all visibl
 pair, including picks, failed attempts, hashes and gaps. An experiment pin identifies a local plan.
 Keep this inventory private. Even a file hash might identify a short prompt.
 
+For a programmable search and independently replayable reviewer returns, add the
+[inference client](../python/inference.md) with `itl python --inference .`.
+
 ## Try a review in your browser
 
 Open the printed `review.html` path. The demo runs outside a project with no Git, Python, service or account.

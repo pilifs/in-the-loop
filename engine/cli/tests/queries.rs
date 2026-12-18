@@ -29,9 +29,26 @@ fn one_binary_supplies_a_matching_client_outside_the_checkout() {
     assert!(share().status.success());
     assert!(!share().status.success());
     assert_eq!(fs::read(folder.join("itl_share.py")).unwrap(), include_bytes!("../../python/itl_share.py"));
+    let inference = || Command::new(&exe).env_clear().current_dir(root)
+        .args(["python", "--inference", "my scripts"]).output().unwrap();
+    assert!(inference().status.success());
+    assert!(!inference().status.success());
+    assert_eq!(fs::read(folder.join("itl_inference.py")).unwrap(), include_bytes!("../../python/itl_inference.py"));
     let demo = folder.join("check.py");
     fs::write(&demo, r#"from itl import History, Node, Claim
 from itl_share import Review, read
+from itl_inference import Ledger
+h = Ledger()
+h.add("document", "source", "fixture")
+h.add("memory", "extract", "fixture", mode="derived", links=[("from", "document", "copy")])
+with h.native() as engine:
+    assert engine.plan(["document"])["refresh"] == ["memory"]
+    h.add("decision", "attempt", "fixture", facts={"capture": "complete"},
+          links=[("included", "memory", "observed")])
+    assert engine.plan(["document"])["stops"] == {"decision":"external"}
+    assert engine.plan(["document"], hold=["memory"])["held"] == ["memory"]
+with h.history(["decision"]) as graph:
+    assert graph.fork(["document"]).verify().status("decision") == "reopened"
 with History([Node("test"), Node("prompt")],
              [Claim("finding", ["test"], ["prompt"])], revision="local") as h:
     change = h.fork(["prompt"]).verify()
