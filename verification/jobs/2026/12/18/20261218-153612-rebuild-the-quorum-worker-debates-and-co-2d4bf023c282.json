@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261218-153612-rebuild-the-quorum-worker-debates-and-co-2d4bf023c282",
+  "title": "Rebuild the Quorum worker debates and competing assessments offline",
+  "description": "Reconstruct 17 Pelican stages from public projections. Require the pinned inventory digest, generate the offline page and all 72 policy scenarios, verify the compact votes, withhold and restore evidence, answer the two-view question and apply the independent selection to real Commons Pool receipts. No model clients, private inputs or network.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "inference",
+      "replay",
+      "discovery"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-18T15:36:12+00:00",
+    "session": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+    "run": "single-getintheloop-discovery-north-star",
+    "turn": {
+      "leg": 1,
+      "cycle": 21
+    }
+  },
+  "requires": [
+    "python3"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "4G",
+    "duration": "3m",
+    "memoryLimit": "6G",
+    "disk": "1G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "reconstruct",
+      "run": "set -eu\nd=loops/pelican-swarm-benchmark/quorum-study\no=verification/experiments/quorum\nmkdir -p \"$o\"\npython3 \"$d/review.py\" --out \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"d862a7d20bd11fef0bb47296fcf18aebb61c639b9df27ddf28b6955322ef859d  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{history.jsonl,policies.json,discussion.json,quorum.html} > digests.txt\ncat digests.txt\ncd - >/dev/null\npython3 \"$d/check.py\" > \"$o/checks.txt\"\npython3 \"$d/challenge.py\" > \"$o/challenge.txt\"\npython3 \"$d/review.py\" --question \"$d/question.json\" > \"$o/answer.json\"",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/quorum/digests.txt",
+    "verification/experiments/quorum/summary.txt",
+    "verification/experiments/quorum/checks.txt",
+    "verification/experiments/quorum/challenge.txt",
+    "verification/experiments/quorum/answer.json"
+  ],
+  "format": 10
+}
