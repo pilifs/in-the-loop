@@ -346,13 +346,17 @@ Read `briefs/artifacts/getintheloop-discovery-north-star/README.md` from the rep
 
 Not yet executed.
 
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| domain | 1 | original | running | codex / gpt-6.3-astra (ultra) | `daf1572a-401` | unknown | `nmkrkkkvvmvk` |
+
 ### Runtime Bindings
 
 | Phase | State | Rule | Binding Point | Session / Target | Receipt |
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | deferred | new | phase-start | `new` | — |
+| domain | running | new | phase-start | `daf1572a-4013-4f83-b5ec-ce8ed01401b2` | — |
 | review | inactive | disabled | admission | `—` | — |
 
 ### Durable Changelog
@@ -376,6 +380,24 @@ Not yet executed.
     "ev-c625b00fcf341c66": {
       "at": "2026-12-18T03:42:06Z",
       "kind": "settings-change"
+    },
+    "launch-bind-6cd846d4d02812": {
+      "at": "2026-12-18T03:44:13Z",
+      "causalOrder": [
+        "2026-12-18T03:44:13Z",
+        "0-launch",
+        "6cd846d4d02812"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-6cd846d4d02812": {
+      "at": "2026-12-18T03:44:13Z",
+      "causalOrder": [
+        "2026-12-18T03:44:13Z",
+        "0-launch",
+        "6cd846d4d02812"
+      ],
+      "kind": "run-recorded"
     }
   },
   "briefId": "getintheloop-discovery-north-star",
@@ -470,7 +492,31 @@ Not yet executed.
     "status": "open",
     "summary": "Not yet executed."
   },
-  "runs": [],
+  "runs": [
+    {
+      "at": "2026-12-18T03:44:13Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "nmkrkkkvvmvkvpqnsmsnwlwyumpxznyz",
+      "briefRevision": 2,
+      "causalOrder": [
+        "2026-12-18T03:44:13Z",
+        "0-launch",
+        "6cd846d4d02812"
+      ],
+      "client": "codex",
+      "definitionSha256": "e01d3c27b7beb746ce0d81acec60d0fdc1199d1858bcd5f5aebf5b6eb034ca83",
+      "effort": "ultra",
+      "eventId": "launch-run-6cd846d4d02812",
+      "model": "gpt-6.3-astra",
+      "phase": "domain",
+      "runId": "getintheloop-discovery-north-star",
+      "session": "daf1572a-4013-4f83-b5ec-ce8ed01401b2",
+      "startedAt": "2026-12-18T03:44:13Z",
+      "status": "running",
+      "workspace": "foundation-domain-streams"
+    }
+  ],
   "runtimeBindings": [
     {
       "bindingPoint": "admission",
@@ -485,14 +531,43 @@ Not yet executed.
       "state": "inactive"
     },
     {
+      "at": "2026-12-18T03:44:13Z",
+      "attempt": 1,
+      "baseRevision": "nmkrkkkvvmvkvpqnsmsnwlwyumpxznyz",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-18T03:44:13Z",
+        "0-launch",
+        "6cd846d4d02812"
+      ],
       "client": "codex",
+      "definitionSha256": "e01d3c27b7beb746ce0d81acec60d0fdc1199d1858bcd5f5aebf5b6eb034ca83",
       "effort": "ultra",
+      "eventId": "launch-bind-6cd846d4d02812",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "20G"
+        }
+      },
       "model": "gpt-6.3-astra",
       "phase": "domain",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "codex",
+        "session": "daf1572a-4013-4f83-b5ec-ce8ed01401b2"
+      },
+      "revision": 2,
+      "run": "getintheloop-discovery-north-star",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "foundation-domain-streams"
     },
     {
       "bindingPoint": "admission",
