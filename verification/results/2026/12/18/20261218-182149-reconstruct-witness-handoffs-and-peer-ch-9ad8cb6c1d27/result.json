@@ -1,0 +1,465 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261218-182149-reconstruct-witness-handoffs-and-peer-ch-9ad8cb6c1d27",
+  "title": "Reconstruct Witness handoffs and peer challenges offline",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m52s, peak 3.1 GiB (estimated 4m00s, 4.0 GiB); 6 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/18/20261218-182149-reconstruct-witness-handoffs-and-peer-ch-9ad8cb6c1d27.json",
+    "sha256": "a90bdb6aa966cf32381605de82105f18de408188c7107278e8b559ff61949902",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261218-182149-reconstruct-witness-handoffs-and-peer-ch-9ad8cb6c1d27",
+      "title": "Reconstruct Witness handoffs and peer challenges offline",
+      "description": "Use only the 21 public studio projections. Rebuild the pinned history, offline reader and 108 policy settings. Verify the compact reports, independently recompute the crossed comparisons, withhold and restore evidence and apply a late update. Repeat 432 fixed initial reports in 2500 batches to test bounds on 1080000 observations. Reopen a paired question, compare two independent reviewer drafts, challenge the selection against the real Commons Pool receipts. No model access.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "inference",
+          "replay",
+          "discovery"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-18T18:21:49+00:00",
+        "session": "01a28740-1b77-7650-a1ac-248e4eaa5763"
+      },
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "cpus": 1.0,
+        "memory": "4G",
+        "duration": "4m",
+        "memoryLimit": "6G",
+        "disk": "2G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "reconstruct",
+          "run": "set -eu\nd=loops/pelican-swarm-benchmark/witness-study\no=verification/experiments/witness\nmkdir -p \"$o\"\npython3 \"$d/review.py\" --out \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"c3e95ab34caed4a91d86332aba56c0654fe85557228738d7d92d8d5681f0c13c  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{history.jsonl,policies.json,comparisons.json,discussion.json,witness.html} > digests.txt\ncat digests.txt\necho \"6b6478a2c656d4918def660496da57f3965d40b415e23f3e5953b14235eb6d67  review/witness.html\" | sha256sum -c -\ncd - >/dev/null\npython3 \"$d/check.py\" > \"$o/checks.txt\"\npython3 \"$d/challenge.py\" --repeat 2500 > \"$o/challenge.txt\"\npython3 \"$d/decisions.py\" > \"$o/decisions.txt\"\npython3 \"$d/review.py\" --question \"$d/question.json\" > \"$o/answer.json\"\npython3 \"$d/inbox.py\" \"$o/review\" \"$d/question.json\" > \"$o/reopened.jsonl\"\ncmp \"$o/answer.json\" \"$o/reopened.jsonl\"",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/experiments/witness/digests.txt",
+        "verification/experiments/witness/summary.txt",
+        "verification/experiments/witness/checks.txt",
+        "verification/experiments/witness/challenge.txt",
+        "verification/experiments/witness/decisions.txt",
+        "verification/experiments/witness/answer.json"
+      ]
+    }
+  },
+  "sourceCommit": "2bad01a4547928be5f121cbcdb197cef993e2a08",
+  "runnerRoles": {
+    "source": "2bad01a4547928be5f121cbcdb197cef993e2a08",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "05f1b435b8c36297803078619d10ba840d00dad5",
+        "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+        "formatLevel": 10
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "05f1b435b8c36297803078619d10ba840d00dad5",
+        "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+        "formatLevel": 10
+      }
+    }
+  },
+  "startedAt": "2026-12-18T18:27:11+00:00",
+  "finishedAt": "2026-12-18T18:29:20+00:00",
+  "wallSeconds": 129.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 16320,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "0f6b5a984b694421a6ab6b1ff9901fa8",
+      "sequence": 1,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 81089187840
+        }
+      ]
+    },
+    "code": {
+      "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+      "commit": "05f1b435b8c36297803078619d10ba840d00dad5",
+      "formatLevel": 10
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 960.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3348762624,
+    "wallSeconds": 112.2,
+    "cpuSeconds": 112.0,
+    "memoryOfEstimate": 0.78,
+    "durationOfEstimate": 0.47
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "reconstruct",
+      "run": "set -eu\nd=loops/pelican-swarm-benchmark/witness-study\no=verification/experiments/witness\nmkdir -p \"$o\"\npython3 \"$d/review.py\" --out \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"c3e95ab34caed4a91d86332aba56c0654fe85557228738d7d92d8d5681f0c13c  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{history.jsonl,policies.json,comparisons.json,discussion.json,witness.html} > digests.txt\ncat digests.txt\necho \"6b6478a2c656d4918def660496da57f3965d40b415e23f3e5953b14235eb6d67  review/witness.html\" | sha256sum -c -\ncd - >/dev/null\npython3 \"$d/check.py\" > \"$o/checks.txt\"\npython3 \"$d/challenge.py\" --repeat 2500 > \"$o/challenge.txt\"\npython3 \"$d/decisions.py\" > \"$o/decisions.txt\"\npython3 \"$d/review.py\" --question \"$d/question.json\" > \"$o/answer.json\"\npython3 \"$d/inbox.py\" \"$o/review\" \"$d/question.json\" > \"$o/reopened.jsonl\"\ncmp \"$o/answer.json\" \"$o/reopened.jsonl\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 112.0039997228887,
+        "truncated": false
+      },
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 112.204,
+      "cpuSeconds": 111.993,
+      "cpuThrottledSeconds": 0.016,
+      "peakMemoryBytes": 3348762624,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-reconstruct.log",
+        "lines": 7,
+        "bytes": 488,
+        "sha256": "ea4f6ba61afa83bfe48a3111229fc6ad5eba3d0630f5ca24da741e2a662479b6",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "review/history.jsonl: OK",
+        "c3e95ab34caed4a91d86332aba56c0654fe85557228738d7d92d8d5681f0c13c  review/history.jsonl",
+        "3025230376731589816d95f6696472a34352b3db5a5e9376a87e19a23ba48246  review/policies.json",
+        "235c6db0c616f3dc2b4fdea7172a7fcf6e949b6de14b0473a0c0bd06ebdc04d0  review/comparisons.json",
+        "57d36d860dfa2761e7a697fcfa22d8df6ed1cd919e9800fd74c9f1002630dfeb  review/discussion.json",
+        "6b6478a2c656d4918def660496da57f3965d40b415e23f3e5953b14235eb6d67  review/witness.html",
+        "review/witness.html: OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/witness/digests.txt",
+      "change": "added",
+      "bytes": 439,
+      "sha256": "5125f68da2a99e80a09ed9057a4cb63b801ecbc564f1bed4a26ba8e89a59ed15",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/witness/summary.txt",
+      "change": "added",
+      "bytes": 4496,
+      "sha256": "8e250318e60cc3cc615a41f63d1105b180a4684918bb19c2b874f3773160ea65",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/witness/checks.txt",
+      "change": "added",
+      "bytes": 516,
+      "sha256": "9992611bf8301795624290bd369fc720b401906660bc96db5f07820641b209e7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/witness/challenge.txt",
+      "change": "added",
+      "bytes": 2536,
+      "sha256": "c68395afb37568e6a594fb9cca89bef374e973266ad45927a1769ed791f6ce75",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/witness/decisions.txt",
+      "change": "added",
+      "bytes": 2282,
+      "sha256": "a154460ebc6b01c11b19aeabdcdd84f73eee765effd58ea794be8197fe9c39f3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/witness/answer.json",
+      "change": "added",
+      "bytes": 150563,
+      "sha256": "ab3cf65348156cf5d560775be29a448a36d6c837bf35b7cc52de1719635340fc",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-18T18:59:48+00:00",
+    "applied": [
+      "verification/experiments/witness/digests.txt",
+      "verification/experiments/witness/summary.txt",
+      "verification/experiments/witness/checks.txt",
+      "verification/experiments/witness/challenge.txt",
+      "verification/experiments/witness/decisions.txt",
+      "verification/experiments/witness/answer.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "9bc961cec6baa0db77a5e5fa56934f9a50d9842a3dd156f1bf7d2fa48c6a9fd2",
+    "disk": {
+      "resultBytes": 192512,
+      "retainedBytes": 4373610496
+    }
+  },
+  "attempt": {
+    "id": "20261218-182149-reconstruct-witness-handoffs-and-peer-ch-9ad8cb6c1d27.001.f79943",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261218-182149-reconstruct-witness-handoffs-and-peer-ch-9ad8cb6c1d27/001-f79943",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 16.6,
+  "declared": [
+    {
+      "path": "verification/experiments/witness/digests.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-182149-reconstruct-witness-handoffs-and-peer-ch-9ad8cb6c1d27.001.f79943"
+    },
+    {
+      "path": "verification/experiments/witness/summary.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-182149-reconstruct-witness-handoffs-and-peer-ch-9ad8cb6c1d27.001.f79943"
+    },
+    {
+      "path": "verification/experiments/witness/checks.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-182149-reconstruct-witness-handoffs-and-peer-ch-9ad8cb6c1d27.001.f79943"
+    },
+    {
+      "path": "verification/experiments/witness/challenge.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-182149-reconstruct-witness-handoffs-and-peer-ch-9ad8cb6c1d27.001.f79943"
+    },
+    {
+      "path": "verification/experiments/witness/decisions.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-182149-reconstruct-witness-handoffs-and-peer-ch-9ad8cb6c1d27.001.f79943"
+    },
+    {
+      "path": "verification/experiments/witness/answer.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-182149-reconstruct-witness-handoffs-and-peer-ch-9ad8cb6c1d27.001.f79943"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 322.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 129.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 112.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 112.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 112.2
+    },
+    "queue": {
+      "writtenAt": "2026-12-18T18:21:49+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-18T18:27:09+00:00",
+      "admittedAt": "2026-12-18T18:27:11+00:00",
+      "startedAt": "2026-12-18T18:27:11+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 322.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261218T182920Z-5024311abdd1acfb",
+      "outputs": "20261218T182920Z-5493368b34523b8e",
+      "diff": "20261218T182920Z-58523194577d091f"
+    }
+  },
+  "storage": {
+    "allocation": "20261218-182149-reconstruct-witness-handoffs-and-peer-ch-9ad8cb6c1d27.001.f79943",
+    "generation": "c64aa3e14d22c261aee4ff0d9fdbd1ca",
+    "access": "ordinary",
+    "review": {
+      "members": 118,
+      "bytes": 557160996,
+      "allocation": "67456d4d30f26714b52a961e0fe9285c",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 85401042944,
+    "peakBytes": 4373594112,
+    "endBytes": 4373594112,
+    "retainedBytes": 4373594112,
+    "samples": 10,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4373573632,
+        "bytes": 4373573632,
+        "inodes": 142782
+      }
+    }
+  }
+}
