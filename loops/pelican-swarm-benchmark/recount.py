@@ -63,6 +63,11 @@ def threshold(n):
 
 
 class Recount(quorum.Quorum):
+    workflow, ballot_stage, displays = ARM, BALLOT, ARMS
+
+    def memo(self,i):
+        return audits(i,self.shown[i])[0]
+
     def __init__(self,agents,parent,seed,batch):
         rooms.Rooms.__init__(self,agents,seed,batch)
         self.parent = parent
@@ -76,13 +81,13 @@ class Recount(quorum.Quorum):
         self.books,self.proposals,self.orders,self.picks = {},{},{},{}
         self.shown = {}
         for j,i in enumerate(self.rng.sample(self.active,len(self.active))):
-            self.shown[i] = ARMS[j%2]
+            self.shown[i] = self.displays[j%2]
             self.orders[i] = self.rng.sample(duet.SLOTS,2)
             self.controls[i] = parent.controls[i].copy()
-            self.gates[ARM,i] = self.controls[i].copy()
-            self.books[ARM,i] = [self.original[i][0]]
-            self.proposals[ARM,0,i] = self.original[i][1]
-            self.logs[ARM,i] = [*self.original[i],audits(i,self.shown[i])[0]]
+            self.gates[self.workflow,i] = self.controls[i].copy()
+            self.books[self.workflow,i] = [self.original[i][0]]
+            self.proposals[self.workflow,0,i] = self.original[i][1]
+            self.logs[self.workflow,i] = [*self.original[i],self.memo(i)]
 
     def reports(self):
         for i in self.active:
@@ -168,7 +173,7 @@ class Recount(quorum.Quorum):
 
     def play(self):
         self.opening()
-        paths = [(ARM,i) for i in self.active]
+        paths = [(self.workflow,i) for i in self.active]
         self.rng.shuffle(paths)
         if self.parallel:
             with ThreadPoolExecutor(max_workers=self.parallel) as pool:
@@ -178,16 +183,16 @@ class Recount(quorum.Quorum):
                 self.lane(path)
         self.finalists = list(self.active)
         for j,i in enumerate(self.active):
-            books = self.books[ARM,i]
+            books = self.books[self.workflow,i]
             pair = dict(start=books[1],end=books[-1])
-            self.ballot(BALLOT,j,self.members[i][4],[i,i],[pair[s] for s in self.orders[i]],self.gates[ARM,i])
+            self.ballot(self.ballot_stage,j,self.members[i][4],[i,i],[pair[s] for s in self.orders[i]],self.gates[self.workflow,i])
         self.send()
         for j,i in enumerate(self.active):
-            vote = f"{BALLOT}-{j}"
+            vote = f"{self.ballot_stage}-{j}"
             self.picks[i] = self.pick(vote,self.orders[i])
             self.last[i] = self.pick(vote,self.posts[vote].parents)
-            self.history[i] = [*self.logs[ARM,i],*self.posts[vote].parents,vote,self.last[i]]
-        self.panel(prefix=ARM,ballot=BALLOT)
+            self.history[i] = [*self.logs[self.workflow,i],*self.posts[vote].parents,vote,self.last[i]]
+        self.panel(prefix=self.workflow,ballot=self.ballot_stage)
 
 
 def run(root,kit,size,workers,parent,expected,*earlier):

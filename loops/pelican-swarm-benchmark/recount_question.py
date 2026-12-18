@@ -22,20 +22,28 @@ def path(t,events,memo,access,keep,poll,cap):
     def stop(status,n,book,keys):
         return dict(status=status,rounds=n,book=book,unsupported=keys)
 
+    opening = t["opening"]
+    if memo!="chosen" and t["shown"]!=memo:
+        return stop("memo",0,None,opening[:2])
+    changed = [reply for request,reply in zip(opening[:2],opening[2:4],strict=True)
+               if access!="chosen" and (events[request]["code"]=="OPEN")!=(access=="always")]
+    if changed:
+        return stop("access",0,None,changed)
+    return revisions(t,events,keep,poll,cap,recount.ARM)
+
+
+def revisions(t,events,keep,poll,cap,workflow):
+    """Replay the three votes, continuation polls and ballot in any Recount workshop."""
+    def stop(status,n,book,keys):
+        return dict(status=status,rounds=n,book=book,unsupported=keys)
+
     def code(k):
         return events[k]["code"]
 
     def retained(keys):
         return sum(code(k)=="KEEP" for k in keys)>={"majority":2,"unanimous":3,"single":1}[keep]
 
-    opening = t["opening"]
-    if memo!="chosen" and t["shown"]!=memo:
-        return stop("memo",0,None,opening[:2])
-    changed = [reply for request,reply in zip(opening[:2],opening[2:4],strict=True)
-               if access!="chosen" and (code(request)=="OPEN")!=(access=="always")]
-    if changed:
-        return stop("access",0,None,changed)
-    votes = opening[-3:]
+    votes = t["opening"][-3:]
     brief = retained(votes)
     if brief!=(sum(code(k)=="KEEP" for k in votes)>=2):
         return stop("start",0,t["before"]["books"][0 if brief else 1],[t["rounds"][0]["ask"]])
@@ -50,7 +58,7 @@ def path(t,events,memo,access,keep,poll,cap):
             # An earlier submission changes ballot controls even on identical text.
             if again:
                 i = int(r["ask"].split("-")[-1])
-                return stop("continue",n,r["last"],[recount.key(recount.ARM,"ask",n+1,i)])
+                return stop("continue",n,r["last"],[recount.key(workflow,"ask",n+1,i)])
             return stop("selection",n,r["last"],[t["final"]])
     return dict(**stop("same",len(t["rounds"]),t["rounds"][-1]["last"],[]),
                 chosen=t["last"],ruling=t["ruling"])
