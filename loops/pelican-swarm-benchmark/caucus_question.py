@@ -15,4 +15,10 @@ DIMENSIONS = dict(prior="prior_keep",closed="closed_keep",kept="kept",texts="sam
                   pick="pick",room="room",split="split",turncoat="turncoat",retry="retried")
 _reader = Workshop("caucus",QUESTION,policy,DIMENSIONS,caucus.SLOTS,sources=reports,
                    extra=("initial_reversed","critic_changed","defender_changed"))
-validate,inspect,answer = _reader.validate,_reader.inspect,_reader.answer
+inspect,answer = _reader.inspect,_reader.answer
+
+
+def validate(q,*,interrupted=False):
+    _reader.validate(q)
+    if interrupted and ("pick" in q["where"] or q["where"]["step"]=="terminal"):
+        raise ValueError("decision not reached")

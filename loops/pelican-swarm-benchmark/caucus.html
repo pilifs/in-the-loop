@@ -287,6 +287,19 @@ dialog>p{margin:10px 0}
  #filters button{grid-column:1/-1}
  #filters select{font-size:12px}
 }
+#stopped{margin:0 0 14px;background:#fff2dc;border-left:4px solid #a14b22;padding:9px 14px;border-radius:4px}
+#stopped .bar{gap:6px}
+#stopped .small{max-width:none;margin:4px 0 0}
+#stopped strong{color:#813519}
+#stopped details{margin-top:5px}
+#stopped .sources{max-height:35vh;overflow:auto;padding:3px}
+#stopped button{font-size:13px}
+#stopped summary{font-size:14px}
+#paths.partial{grid-template-columns:1fr 1fr}
+button.gap,#timeline button.gap{color:#7b2c0c;background:#fee3c8;border-color:#ca956a}
+#timeline button.gap[aria-current=true]{background:#ffcf92}
+#outcome .sources{max-height:35vh;overflow:auto;padding:3px}
+#filters select:disabled{color:var(--muted);background-color:#f4f6f2}
 </style>
 </head>
 <body>
@@ -314,6 +327,17 @@ dialog>p{margin:10px 0}
   <h1>Who changed their vote?</h1>
   <p>The critic and defender voted on two drafts with one mediator’s memo. <b>Closed</b> repeats those requests exactly. <b>Open</b> adds six reader reports. Compare both with the original <b>Marks</b> vote, then follow the debate.</p>
 </section>
+<section id="stopped" hidden aria-label="Interrupted review">
+  <div class="bar">
+    <strong>Review interrupted after the rewrites</strong>
+    <button id="inspectGap">Inspect missing replies ↓</button>
+  </div>
+  <p id="stopReason" class="small"></p>
+  <details id="stopList"><summary id="stopSummary"></summary>
+    <p class="small" id="attemptSummary"></p>
+    <div id="stopTurns" class="sources"></div>
+  </details>
+</section>
 <section id="filters" aria-label="Study filters">
   <label>What to count<select id="test"><option value="initial_reversed">First vote reversed</option><option value="critic_changed">Critic switched</option><option value="defender_changed">Defender switched</option><option value="reversed">Binding vote reversed</option><option value="repeat">Repeat majority</option><option value="majority">First majority</option><option value="agreed">First unanimity</option><option value="first">First reader</option><option value="unchanged">Same as incumbent</option><option value="passed">Word test</option></select></label>
   <label>Original Marks vote<select id="prior"><option value="">All outcomes</option><option value="true">Kept draft</option><option value="false">Took proposal</option></select></label>
@@ -338,8 +362,8 @@ dialog>p{margin:10px 0}
       <div id="counts"></div>
       <div class="small" id="contrast"></div>
       <details><summary>How these counts work</summary>
-        <p class="small">Each story counts once. Binding vote retries checks all six binding votes after the opening debate on both paths. It ignores retries on rewrites. For the first four measures, compare against the original Marks vote, at the start of the debate. Later steps filter crews by the drafts they advanced then. Changing the submission counts as a reversal even if the writing is identical.</p>
-        <p class="small">For the other measures, check the submission that advanced at the selected step. Majority needs two matching YES or NO answers. Unanimity needs all three. First reader uses seat one. Only repeat majority uses second readings. The optional second rewrite has no second panel of its own.</p>
+        <p class="small">Each story counts once. Binding vote retries checks all six binding votes after the opening debate on both paths. It ignores retries on rewrites. For the first four measures, compare against the original Marks vote, at the start of the debate. The draft comparison uses the selected step. Changing the submission counts as a reversal even if the writing is identical.</p>
+        <p class="small">For the other measures, check the submission at the selected step. Majority needs two matching YES or NO answers. Unanimity needs all three. First reader uses seat one. Only repeat majority uses second readings. The optional second rewrite, if reached, has no repeat reading.</p>
         <p class="small">Gaps take priority over splits when a comparison needs an answer we lack. Open and Closed can reach the same outcome for different reasons.</p>
       </details>
     </section>
@@ -456,9 +480,9 @@ dialog>p{margin:10px 0}
   <p>Ten rooms wrote 100 whole manuscripts each. This comparison follows 100 crews. Find the other 900 manuscripts under Examples.</p>
   <p>Marks was a vote on two drafts in the Charter trial. Its mediator received six reader verdicts without reasons and sent a memo recommending KEEP the incumbent or TAKE the proposal. The critic and defender voted separately. The mediator read both votes before casting a third vote.</p>
   <p>Both new paths start from the same ledger and memo. Closed repeats the original critic and defender requests byte for byte before retries. Open adds the six verdicts with reasons just before the memo in those two requests. That changes length too. Neither task explained the order of the reports. Later turns have access to the peers’ replies. They receive no reader reports directly.</p>
-  <p>The three initial votes are advisory. After a challenge and answer, the workers vote again. Two KEEP votes retain the incumbent. Otherwise the proposal advances. The same rule defines the outcome of the first vote. Then the crew negotiates, rewrites the whole manuscript, debates and votes. A second rewrite requires both peers to ask for MORE.</p>
+  <p>The three initial votes are advisory. After a challenge and answer, the workers vote again. Two KEEP votes retain the incumbent. Otherwise the proposal advances. The same rule defines the outcome of the first vote. The plan calls for another negotiation, a full rewrite, debate and a vote. A second rewrite requires both peers to ask for MORE.</p>
   <p>A phrase match means three consecutive words from the six reasons recur in a worker’s choice or reason. For a rewrite, only the manuscript counts. We ignore case and exclude sequences already in the shared material. A match can be coincidental, and a paraphrase can escape the check.</p>
-  <p>All readers are models. Three readers judged each opening submission and required rewrite twice against one objection. Optional rewrites got one panel each. No new reading went to the crew or senior panel. The final ballot shuffled three slots including duplicates. An unclear vote advanced the first slot. Senior review was advisory.</p>
+  <p id="panels">All readers are models. Three readers judged each opening submission and required rewrite twice against one objection. Optional rewrites got one panel each. No new reading went to the crew or senior panel. The final ballot shuffled three slots including duplicates. An unclear vote advanced the first slot. Senior review was advisory.</p>
   <p>YES means a reader judged the objection resolved. The word test checks the spread count, the required word at the beginning and end, its absence from the middle and any ban on the old word. Use text numbers to spot exact copies within a story.</p>
   <p>Follow any turn to its earlier inputs and later uses. † marks a retry. Retries add instructions. Timing and model state can vary. Prepared inputs show what the client recorded. Delivery, influence and a child’s response are unknown.</p>
 </dialog>
@@ -503,7 +527,12 @@ const el=id=>document.getElementById(id);
 const val=id=>el(id).value;
 const say=(id,text)=>el(id).textContent=text;
 const fmt=n=>n.toLocaleString("en-US");
-const {caucus:revision,charter,caucusSeed,cases,events,discussion,startStory}=JSON.parse(el("data").textContent);
+const {caucus:revision,charter,caucusSeed,cases,events,discussion,startStory,caucusInterrupted=false,caucusMissing=[]}=JSON.parse(el("data").textContent);
+const interrupted=caucusInterrupted;
+const missing=new Set(caucusMissing);
+const proposal=r=>interrupted&&r.n===1;
+const compared=r=>proposal(r)?r.edit:r.last;
+const states=e=>Array.isArray(e.status)?e.status:e.status?e.status.split("+"):[];
 const label=id=>el(id).selectedOptions[0].text;
 const title=c=>"Story "+c.id.split("-").at(-1);
 const result=ok=>ok?"Pass":"Miss";
@@ -550,7 +579,7 @@ const owners=new Map(),uses=new Map(),index=new Map(),byTurn=new Map(),captions=
 const all=cases.filter(c=>c.caucus),outside=cases.filter(c=>!c.caucus);
 const code=k=>events[k].code;
 const mark=k=>events[k].attempts>1?" †":"";
-const callout=k=>read(code(k))+mark(k);
+const callout=k=>(events[k].missing?"No reply":read(code(k)))+mark(k);
 const votes=r=>[code(r.critic),code(r.defender)];
 const ballots=r=>[r.left,r.right,r.chair];
 const keepCount=r=>ballots(r).filter(k=>code(k)==="KEEP").length;
@@ -565,7 +594,7 @@ const unanimous=ids=>ids.every(k=>code(k)===code(ids[0]))?code(ids[0]):"mixed";
 const majority=(ids=[])=>["YES","NO"].find(v=>ids.filter(k=>code(k)===v).length>=2)||"?";
 const book=(t,id)=>booksByCase.get(t).get(id);
 const identity=(t,id)=>book(t,id).number;
-const grades=(t,r)=>t.grades[r.last];
+const grades=(t,r)=>t.grades[compared(r)];
 const differs=(x,y)=>x!=="?"&&y!=="?"&&x!==y;
 const reversed=(first,second)=>differs(majority(first),majority(second));
 const previous=t=>[...t.grades[t.base],...t.grades[t.proposal]];
@@ -617,10 +646,10 @@ for(const c of all){
       const name=names[a]+(r.n?" "+r.n:"");
       for(const k of workerKeys(r))labelTurn(r[k],name+" · "+labels[k]);
       if(r.n)record(r.edit,name);
-      const paths=readingsByEdit.get(r.last)||[];
+      const paths=readingsByEdit.get(compared(r))||[];
       if(r.n<2)paths.push("caucus/"+(r.n===0?"reopen":"first")+"/"+a+"/"+c.id);
-      if(!r.again)paths.push("caucus/terminal/"+a+"/"+c.id);
-      readingsByEdit.set(r.last,paths);
+      if(!interrupted&&!r.again)paths.push("caucus/terminal/"+a+"/"+c.id);
+      readingsByEdit.set(compared(r),paths);
     }
   }
   for(const [j,r] of t.closed.entries()){
@@ -659,7 +688,7 @@ function matches(t,a){
   const hits=new Map();
   for(const r of t[a])for(const key of workerKeys(r)){
     const k=r[key];
-    for(const n of events[k].phrases){
+    for(const n of events[k].phrases||[]){
       if(!hits.has(n))hits.set(n,[]);
       hits.get(n).push(k);
     }
@@ -697,6 +726,7 @@ function phraseTable(t){
   box.replaceChildren();
   add(box,"p","We checked "+t.vocabulary+" sequences of three words from the six reasons. None appeared in the shared entries, the memo or the verdicts. Numbers apply only to this story. Select any match to inspect its turn.","small");
   add(box,"p",ids.length+" distinct sequences matched. A phrase can recur on Closed even without direct access to the reasons. A paraphrase can leave no match.","small");
+  if(t.missing?.length)add(box,"p","Only available replies were checked. Missing turns have no phrase comparison.","small no");
   repeatedWords(box,t,ids);
 }
 function wordMatches(e,c){
@@ -738,8 +768,8 @@ function selected(t){
 }
 function include(c){
   const t=c.caucus,[a,b]=selected(t);
-  const values={prior:t.old===t.base,closed:a.kept,kept:b.kept,split:t.split,turncoat:t.turncoat,retry:t.retried,
-    texts:identity(t,a.last)===identity(t,b.last)?"same":"diff",pick:t.pick,room:c.room};
+  const values={prior:t.old===t.base,closed:interrupted?t.closed[0].kept:a.kept,kept:interrupted?t.open[0].kept:b.kept,split:t.split,turncoat:t.turncoat,retry:t.retried,
+    texts:identity(t,compared(a))===identity(t,compared(b))?"same":"diff",pick:t.pick,room:c.room};
   return Object.entries(values).every(([k,v])=>!val(k)||String(v)===val(k));
 }
 function measure(t,r,field,arm){
@@ -749,10 +779,10 @@ function measure(t,r,field,arm){
     const before=code(t.original[critic?0:1]),after=code(t[arm][0][critic?"scout":"guard"]);
     return before==="?"||after==="?"?"?":before!==after;
   }
-  if(field==="unchanged")return identity(t,r.last)===identity(t,t.base);
+  if(field==="unchanged")return identity(t,compared(r))===identity(t,t.base);
   if(field==="reversed")return t.old!==t[arm][0].last;
-  if(field==="passed")return events[r.last].check.passed;
-  const ids=field==="repeat"?t.repeat[r.last]:grades(t,r);
+  if(field==="passed")return events[compared(r)].check.passed;
+  const ids=field==="repeat"?t.repeat[compared(r)]:grades(t,r);
   if(!ids?.length)return "?";
   if(field==="agreed"&&ids.some(k=>code(k)==="?"))return "?";
   const vote=field==="first"?code(ids[0]):field==="agreed"?unanimous(ids):majority(ids);
@@ -767,15 +797,16 @@ function pattern(t,field=val("test")){
 const dissent=t=>t.closed[0].last!==t.open[0].last;
 const rejected=r=>r.kept?r.edit:r.base;
 const priorFlip=(t,id)=>reversed(t.grades[id],t.repeat[id]);
-const lost=t=>[...t.closed,...t.open].find(r=>[t.grades,t.repeat].every(scores=>
+const lost=t=>[...t.closed,...t.open].find(r=>!proposal(r)&&[t.grades,t.repeat].every(scores=>
   majority(scores[r.last])==="NO"&&majority(scores[rejected(r)])==="YES"));
-const recant=t=>[...t.closed,...t.open].find(r=>priorFlip(t,rejected(r)));
+const recant=t=>[...t.closed,...t.open].find(r=>!proposal(r)&&priorFlip(t,rejected(r)));
 const initialSplit=t=>t.open[0].initial_keep!==t.closed[0].initial_keep;
 const switched=(t,a)=>t[a][0].initial_keep!==t[a][0].kept;
 const peerChange=(t,a)=>["scout","guard"].some((k,j)=>differs(code(t[a][0][k]),code(t.original[j])));
 function storyStep(c){
   const t=c?.caucus;
   if(t){
+    if(["missing","unattempted","unanswered"].includes(val("filter")))return 1;
     if(val("filter")==="lost")return lost(t).n;
     if(val("filter")==="recant")return recant(t).n;
     if(["judge","converge","diverge","repeated","splitCrew","dispute","reread","flip","copy","recall","closed_change","open_change","initial","further"].includes(val("filter")))return 0;
@@ -813,7 +844,7 @@ function overview(){
     bar.value=list.length;
     add(b,"b",fmt(list.length));
   }
-  const same=t=>identity(t,selected(t)[0].last)===identity(t,selected(t)[1].last);
+  const same=t=>new Set(selected(t).map(r=>identity(t,compared(r)))).size===1;
   const challenges=[
     ["closed_change","Peer switched on repeat",t=>peerChange(t,"closed")],
     ["judge","Same peer votes, different mediator vote",t=>initialSplit(t)&&["scout","guard"].every(
@@ -853,11 +884,17 @@ function overview(){
     ["flip","Both paths reversed the earlier vote",t=>arms.every(a=>t[a][0].last!==t.old)],
     ["copy","Different decisions, identical drafts",t=>dissent(t)&&identity(t,t.base)===identity(t,t.proposal)],
     ["conflict","Same texts, opposite first majorities",t=>same(t)&&reversed(...selected(t).map(r=>grades(t,r)))],
+    ...(interrupted?[
+      ["missing","Missing review replies",t=>t.missing.length],
+      ["unanswered","No reply after attempt",t=>t.missing.some(k=>events[k].attempts)],
+      ["unattempted","No recorded attempt",t=>t.missing.some(k=>!events[k].attempts)]
+    ]:[
     ["cap","Both asked for more at the limit",t=>arms.some(a=>t[a].length===3&&votes(t[a][2]).every(v=>v==="MORE"))],
     ["short","Debates ended in different rounds",t=>t.closed.length!==t.open.length],
     ["retained","Ballot kept Marks winner verbatim",t=>identity(t,t.last)===identity(t,t.old)],
     ["no","Supervisor said NO",t=>t.ruling==="NO"],
     ["final","Reached executive advice",(_,c)=>c.events.some(k=>events[k].stage==="caucusrecommendhearing")]
+    ])
   ])group(key,name,pool.filter(c=>test(c.caucus,c)));
   group("excluded","Excluded by filters",all.filter(c=>!pool.includes(c)));
   group("outside","Outside this comparison",outside);
@@ -893,6 +930,7 @@ function refresh(preferred,id,query="",n){
   choose(visible.includes(preferred)?preferred:visible[0],id,n);
 }
 function initialTarget(r){
+  if(r&&proposal(r))return r.edit;
   return val("test")==="reversed"?r?.chair:r?.[val("test")==="defender_changed"?"guard":"scout"]||r?.chair;
 }
 function choose(c,id,n=storyStep(c)){
@@ -916,7 +954,9 @@ function choose(c,id,n=storyStep(c)){
       else el("results").querySelector("[aria-current=true]").focus({preventScroll:true});
     });
     b.setAttribute("aria-current",x===c);
-    add(b,"span",x.caucus?names[x.caucus.pick]+" · "+read(x.caucus.ruling):"Earlier story");
+    const t=x.caucus;
+    add(b,"span",!t?"Earlier story":!interrupted?names[t.pick]+" · "+read(t.ruling):
+      t.missing.length?t.missing.length+" missing":"Review paused");
     add(b,"small",x.theme);
   }
   reveal("results");
@@ -933,6 +973,9 @@ function choose(c,id,n=storyStep(c)){
   let target=initialTarget(r);
   if(r){
     const t=c.caucus,filter=val("filter");
+    if(filter==="missing")target=t.missing[0];
+    if(filter==="unanswered")target=t.missing.find(k=>events[k].attempts);
+    if(filter==="unattempted")target=t.missing.find(k=>!events[k].attempts);
     if(filter==="judge")target=t.open[0].judge;
     if(filter==="closed_change"||filter==="open_change"){
       const first=t[filter.split("_")[0]][0];
@@ -948,15 +991,26 @@ function choose(c,id,n=storyStep(c)){
   inspect(c.events.includes(id)?id:target||c.events.at(-1),false);
 }
 function go(parent,id,text){
-  const b=button(parent,text,()=>follow(id));
+  const b=button(parent,text,()=>{
+    follow(id);
+    if(missing.has(id)&&step!==1){
+      show(row,1);
+      inspect(id);
+    }
+  });
   b.value=id;
   b.setAttribute("aria-label",text+" · "+caption(events[id]));
+  if(missing.has(id))b.classList.add("gap");
   return b;
 }
 function badge(line,k){
   const b=go(line,k,callout(k));
   if(code(k)==="?")b.textContent="?"+mark(k);
-  b.className="reading "+(code(k)==="YES"?"yes":code(k)==="NO"?"no":"");
+  b.className+=" reading "+(code(k)==="YES"?"yes":code(k)==="NO"?"no":"");
+  if(missing.has(k)){
+    b.textContent="—"+mark(k);
+    b.title="Missing reply · "+idSummary(k);
+  }
   return b;
 }
 function counted(button){
@@ -974,7 +1028,7 @@ function argument(box,r){
   const line=add(box,"div","","row");
   for(const key of ["ask","defend","terms","casekeep","casetake"]){
     const id=r[key];
-    go(line,id,labels[key]+(code(id)==="-"?mark(id):" · "+callout(id)));
+    go(line,id,labels[key]+(missing.has(id)?" · No reply"+mark(id):code(id)==="-"?mark(id):" · "+callout(id)));
   }
 }
 function ballotsLine(line,r){
@@ -998,8 +1052,9 @@ function debate(t,a,r){
   if(r.n){
     const initial=go(header,t[a][0].last,"Binding vote · "+(t.old===t[a][0].last?"Upheld":"Reversed"));
     if(eligible&&val("test")==="reversed")counted(initial);
-    add(header,"span",phase(r.n),"tag");
+    if(!proposal(r))add(header,"span",phase(r.n),"tag");
     const details=add(box,"details");
+    if(proposal(r))details.open=true;
     add(details,"summary","Trace the arguments");
     argument(details,r);
     add(details,"p",changeNote(t,r),"small");
@@ -1010,33 +1065,38 @@ function debate(t,a,r){
     go(line,r.answer,"Defender replies"+mark(r.answer));
     add(box,"span",switched(t,a)?"Binding vote · Reversed first vote":"Binding vote · Upheld first vote","tag");
   }
-  ballotsLine(add(box,"div","","row"),r);
-  const votesFor=keepCount(r);
-  const decision=r.kept?"Kept the draft":"Took the proposal";
-  add(box,"p",decision+" · "+votesFor+" of 3 voted KEEP.", "decision");
+  const draft=compared(r);
+  if(proposal(r)){
+    add(box,"p","Proposal only · No vote on this rewrite", "decision");
+  }else{
+    ballotsLine(add(box,"div","","row"),r);
+    const votesFor=keepCount(r);
+    const decision=r.kept?"Kept the draft":"Took the proposal";
+    add(box,"p",decision+" · "+votesFor+" of 3 voted KEEP.", "decision");
+  }
   const gradeCard=add(box,"div","","score");
   add(gradeCard,"span","");
-  for(const [key,label] of [[r.last,"Advanced"],[rejected(r),"Set aside"]]){
+  const pair=proposal(r)?[[r.edit,"Proposed"],[r.base,"Previous"]]:[[r.last,"Advanced"],[rejected(r),"Set aside"]];
+  for(const [key,label] of pair){
     const name=r.n?(key===r.edit?"Rewrite":"Before"):book(t,key).name;
     const cell=add(gradeCard,"div","","scoreLabel");
     add(cell,"span",label,"tag");
     const b=go(cell,key,name+" · "+identity(t,key)+mark(key));
-    if(key===r.last&&eligible&&(["unchanged","passed"].includes(val("test"))||!r.n&&val("test")==="reversed"))counted(b);
+    if(key===draft&&eligible&&(["unchanged","passed"].includes(val("test"))||!r.n&&val("test")==="reversed"))counted(b);
     const check=events[key].check;
     add(cell,"small",check.words+" words · "+result(check.passed));
   }
   for(const [name,scores,observed] of [["First",t.grades,val("test")!=="repeat"],["Again",t.repeat,val("test")==="repeat"]]){
     add(gradeCard,"small",name);
-    for(const key of [r.last,rejected(r)]){
+    for(const key of pair.map(([key])=>key)){
       const cell=add(gradeCard,"div","","row");
-      if(scores[key]?.length)readings(cell,scores[key],eligible&&key===r.last&&observed);
+      if(scores[key]?.length)readings(cell,scores[key],eligible&&key===draft&&observed);
       else add(cell,"small","No repeat");
     }
   }
-  const flipped=[r.last,rejected(r)].filter(k=>priorFlip(t,k));
-  if(flipped.length)add(box,"p","Majority flipped on "+(flipped.length===2?"both drafts":
-    flipped[0]===r.last?"the draft that advanced":"the draft set aside")+".","small no");
-  if(!r.n)return;
+  const flipped=pair.filter(([k])=>priorFlip(t,k));
+  if(flipped.length)add(box,"p","Majority flipped · "+flipped.map(([,label])=>label).join(" and ")+".","small no");
+  if(!r.n||proposal(r))return;
   const decisions=add(box,"div","","row split");
   for(const key of ["critic","defender"])go(decisions,r[key],actors[key]+" · "+callout(r[key]));
   const more=votes(r).filter(v=>v==="MORE").length;
@@ -1146,12 +1206,13 @@ function manuscripts(t,pair){
   if(!privateText)return;
   const options=el("sheetMode").options;
   options[0].disabled=!pair.every(Boolean);
+  options[0].text=interrupted&&pair[0].n?"Incumbent and both proposals":"Incumbent and both advancing drafts";
   pair.forEach((r,j)=>options[j+1].disabled=!r);
   if(el("sheetMode").selectedOptions[0].disabled)
     el("sheetMode").selectedIndex=Array.from(options).findIndex(option=>!option.disabled);
   function redraw(){
     const a=val("sheetMode"),r=pair[arms.indexOf(a)];
-    const ids=r?[r.base,r.edit]:[t.base,...pair.map(p=>p.last)];
+    const ids=r?[r.base,r.edit]:[t.base,...pair.map(compared)];
     const labels=r?["Before","Proposal"]:["Incumbent","Closed","Open"];
     say("sheets","");
     el("sheets").classList.toggle("onePath",!!r);
@@ -1182,7 +1243,7 @@ function show(c,n){
   opening(el("start"),c);
   if(historyOpen)el("start").querySelector("details").open=true;
   const max=Math.max(...arms.map(a=>t[a].length));
-  for(let j=0;j<=max;j++){
+  for(let j=0;j<max+(interrupted?0:1);j++){
     const k=j===max?-1:j;
     const b=button(el("steps"),phase(k),()=>{
       show(c,k);
@@ -1192,19 +1253,23 @@ function show(c,n){
     });
     b.setAttribute("aria-current",k===n);
   }
-  say("compareTitle",n===0?"What held up after cross-examination?":n>0?"Did the rewrite survive?":"How did the debates end?");
+  say("compareTitle",n===0?"What held up after cross-examination?":interrupted?"How did readers judge the proposals?":n>0?"Did the rewrite survive?":"How did the debates end?");
+  say("guidance",interrupted&&n?
+    "A dash marks a missing reply. A question mark means the reply was unclear. Readers assessed whether the draft resolved the original objection.":
+    "Two KEEP votes retain a draft. YES means a reader judged the objection resolved. Numbers identify exact texts. Pass and Miss refer to the word test.");
   const pair=arms.map(a=>t[a].at(n));
   arms.forEach((a,i)=>debate(t,a,pair[i]));
   const together=pair.every(Boolean);
-  const same=together&&identity(t,pair[0].last)===identity(t,pair[1].last);
-  const contrast=same?(pair[0].last===pair[1].last?"Both paths advanced the same submission and share its readings.":
+  const same=together&&identity(t,compared(pair[0]))===identity(t,compared(pair[1]));
+  const contrast=interrupted&&n?(same?"The two proposals have identical text. Each has its own reading slots.":
+    "The two proposals differ. Neither received an advancement vote."):same?(pair[0].last===pair[1].last?"Both paths advanced the same submission and share its readings.":
     "The submissions that advanced match exactly. Each has separate readings."):"The manuscripts that advanced differ.";
   const lead=!n?(dissent(t)?(pair[0].last===t.old?"Only Open":"Only Closed")+" reversed the prior vote. ":
     pair[0].last===t.old?"Both votes upheld the original decision. ":"Both votes reversed the original decision. "):"";
   say("contrastStory",together?lead+contrast:"");
   const line=el("changedVotes");
   line.replaceChildren();
-  if(together&&pair[0].n===pair[1].n){
+  if(together&&!proposal(pair[0])&&pair[0].n===pair[1].n){
     for(const key of Object.keys(roles)){
       const [a,b]=pair.map(r=>r[key]);
       if(code(a)!==code(b)){
@@ -1216,6 +1281,10 @@ function show(c,n){
     if(line.childElementCount)add(line,"small","Each pair shows different recorded choices. Timing and model variation remain possible explanations.");
   }
   manuscripts(t,pair);
+  if(interrupted){
+    showBreak(c,n);
+    return;
+  }
   const out=el("outcome"),order=events[t.final].parents;
   add(out,"h3","Which manuscript advanced?");
   const ballot=add(out,"div","","row");
@@ -1235,6 +1304,66 @@ function show(c,n){
     const e=events[id];
     if(id!==t.final&&Object.hasOwn(panel,e.stage))go(route,id,panel[e.stage]+(e.code==="-"?mark(id):" · "+callout(id)));
   }
+}
+// One missing reply pauses every crew at the same review barrier.
+function idSummary(k){
+  const e=events[k];
+  if(!e.attempts)return "No recorded attempt. Only the plan is available.";
+  return "No usable reply after "+e.attempts+(e.attempts===1?" attempt":" attempts")+" · "+e.error;
+}
+function inspectGaps(){
+  el("stopList").open=true;
+  el("stopSummary").focus({preventScroll:true});
+  el("stopped").scrollIntoView({block:"start"});
+}
+function setupBreak(){
+  el("stopped").hidden=false;
+  const attempted=caucusMissing.filter(k=>events[k].attempts);
+  const unobserved=caucusMissing.filter(k=>!events[k].attempts);
+  const affected=all.filter(c=>c.caucus.missing.length).length;
+  const gaps=missing.size+(missing.size===1?" missing reply":" missing replies");
+  say("stopReason","Workers finished the binding votes and proposed "+fmt(2*all.length)+
+    " rewrites. The shared review stopped before any rewrite vote, final ballot or senior review.");
+  say("stopSummary",gaps+" across "+affected+(affected===1?" crew":" crews")+
+    (unobserved.length?" · "+unobserved.length+" without a recorded attempt":""));
+  say("attemptSummary",attempted.length+" after recorded attempts · "+unobserved.length+
+    " with no attempt recorded. The log cannot establish what happened outside those records.");
+  el("inspectGap").onclick=inspectGaps;
+  if(attempted.length){
+    const k=attempted[0],e=events[k];
+    const b=go(el("stopped").querySelector(".bar"),k,title(owners.get(k))+" · "+states(e).join(" → "));
+    b.title=k;
+    el("inspectGap").hidden=true;
+  }
+  for(const k of [...attempted,...unobserved]){
+    go(el("stopTurns"),k,title(owners.get(k))+" · "+k+mark(k)).title=idSummary(k);
+  }
+  el("when").remove(2);
+  el("when").options[1].text="Proposed rewrite";
+  el("pick").replaceChildren(new Option("Not reached",""));
+  el("pick").disabled=true;
+  el("closed").parentNode.firstChild.textContent="Closed binding vote";
+  el("kept").parentNode.firstChild.textContent="Open binding vote";
+  say("panels","All readers are models. Each proposal had two scheduled panels of three. A dash marks a missing reply and a question mark an unclear vote. Majority requires two matching votes. Either panel can have a majority with one missing reply. The two draft filters use binding votes even when comparing proposals. No rewrite was selected.");
+  el("scenario").querySelector("p").textContent="Change who can retain a draft in the binding vote. The continuation rule and rewrite limit come after the interrupted review.";
+  el("paths").classList.add("partial");
+  el("paths").nextElementSibling.textContent="Select a count to inspect another story. If either path needs a new debate it counts there. All other paths stop at the interrupted review.";
+}
+function showBreak(c,n){
+  const out=el("outcome"),t=c.caucus;
+  add(out,"h3","Where the review stopped");
+  add(out,"p",t.missing.length?"The following replies are missing from this story.":
+    "Both paths recorded their first arguments and readings. The next vote required replies across all crews.","small");
+  if(t.missing.length){
+    const row=add(out,"div","","sources");
+    for(const k of t.missing)go(row,k,caption(events[k])+" · "+idSummary(k));
+  }
+  const line=add(out,"div","","row");
+  if(!n)button(line,"Compare the proposals",()=>{
+    el("steps").children[1].click();
+    el("steps").scrollIntoView({block:"start"});
+  });
+  button(line,"Inspect missing replies across all crews",inspectGaps);
 }
 // Look for a shortest indirect path through earlier messages and checks.
 // Scheduling links alone never count as a supplied input.
@@ -1270,10 +1399,17 @@ function compareTurns(c,e){
   const line=add(box,"div","","sources");
   if(!row)for(const [j,turn] of [x,y].entries()){
     const value=turn.code!=="-"?" · "+callout(turn.id):turn.check?" · Text "+identity(c.caucus,turn.id):"";
-    const b=go(line,turn.id,names[arms[j]]+value+" · "+fmt(turn.bytes)+" bytes");
+    const b=go(line,turn.id,names[arms[j]]+value+" · "+(turn.attempts?fmt(turn.bytes)+" bytes":"planned only"));
     b.setAttribute("aria-current",turn===e);
   }
-  if(x.same){
+  if(x.missing||y.missing){
+    add(box,"p","At least one reply is missing. Choice and reason cannot be compared.","small no");
+    if(!x.attempts||!y.attempts){
+      add(box,"p","At least one request has no recorded attempt. Its links describe the planned inputs.","small");
+      return;
+    }
+  }
+  if(x.same&&!x.missing&&!y.missing){
     const m=x.same;
     const line=add(box,"div","","sources");
     for(const [label,match] of [["Initial input",m.initial],["Successful input",m.input],
@@ -1312,12 +1448,17 @@ function trace(c,e){
   const t=c.caucus,box=el("handoff");
   box.hidden=!t||!captions.has(e.id);
   if(box.hidden)return;
+  if(missing.has(e.id)&&!e.attempts){
+    add(box,"strong","Planned inputs only");
+    add(box,"p","The ledger identifies scheduled dependencies. No recorded attempt confirms preparation or delivery.","small");
+    return;
+  }
   const manuscript=readerBooks.get(e.id)||e.id;
   const shared=previous(t);
   if(book(t,manuscript)){
     const n=identity(t,manuscript);
     add(box,"strong","Readings on text "+n);
-    add(box,"p","Each panel received this anonymous manuscript and a common objection. Only the first verdicts on the incumbent and proposal entered the mediator’s request.","small");
+    add(box,"p","Each panel was assigned this anonymous manuscript and a common objection. Only the first verdicts on the incumbent and proposal entered the mediator’s request.","small");
     const slot=readerBooks.has(e.id)?events[e.id].agent:null;
     const votes=[];
     for(const [key,entry] of booksByCase.get(t))if(entry.number===n){
@@ -1331,7 +1472,7 @@ function trace(c,e){
       const line=add(box,"div","","sources");
       add(line,"b","Same seat · "+slot);
       for(const k of votes)badge(line,k);
-      add(box,"p","These calls started with identical prepared inputs. Delivery and model state remain unknown.","small");
+      add(box,"p","The recorded calls used matching initial inputs. A slot without an attempt has no observed request. Delivery and model state remain unknown.","small");
       if(shared.includes(e.id)){
         add(box,"strong","Where did this report appear?");
         const line=add(box,"div","","sources");
@@ -1339,7 +1480,7 @@ function trace(c,e){
           const report=events[k],i=report.parents.indexOf(e.id);
           if(i>=0)go(line,k,caption(report)+" · Input "+(i+1)+(report.fields[i]==="review"?" with reason":" choice only"));
         }
-      }else add(box,"strong","This grade stayed outside the debate.");
+      }else add(box,"strong",e.missing?"No grade recorded.":"This grade stayed outside the debate.");
       return;
     }
   }
@@ -1381,7 +1522,7 @@ function timeline(c){
   say("timeline","");
   for(const id of c.events){
     const e=events[id],b=go(el("timeline"),id,caption(e));
-    const decision=e.missing?"No reply":e.check?result(e.check.passed):e.code==="-"?"":read(e.code);
+    const decision=e.missing?(e.attempts?"No reply":"Planned"):e.check?result(e.check.passed):e.code==="-"?"":read(e.code);
     add(b,"span",decision,e.check?(e.check.passed?"yes":"no"):"");
     add(b,"small",e.model+" · "+e.agent);
     b.setAttribute("aria-label",[caption(e),decision,e.model,e.agent,id].join(" "));
@@ -1413,19 +1554,21 @@ function inspect(id,move=true){
   el("earlier").onclick=()=>follow(c.events[i-1]);
   el("laterTurn").onclick=()=>follow(c.events[i+1]);
   say("turnTitle",caption(e)+(e.missing?" · No reply":e.code==="-"?"":" · "+read(e.code)));
-  say("agent",[e.model,e.agent,e.id,...(e.line?[sourceTable(id)+".csv line "+e.line]:[]),...(e.bytes?[fmt(e.bytes)+" initial bytes"]:[]),e.attempts+(e.attempts===1?" attempt":" attempts"),...(e.status&&e.status!=="ok"?[e.status.split("+").join(" → ")]:[])].join(" · "));
-  say("task",e.missing?"The call has no usable reply.":e.task||"");
+  say("agent",[e.model,e.agent,e.id,...(e.line?[sourceTable(id)+".csv line "+e.line]:[]),...(e.bytes?[fmt(e.bytes)+" initial bytes"]:[]),e.attempts+(e.attempts===1?" attempt":" attempts"),...(states(e).length&&states(e).join()!=="ok"?[states(e).join(" → ")]:[])].join(" · "));
+  say("task",e.task||"");
+  if(e.missing)add(el("task"),"p",missing.has(id)?idSummary(id):"The call has no usable reply.","tip no");
   wordMatches(e,c);
   if(e.phrases&&!newTurns.has(e.id)){
     const words=e.phrases.length?"Matched phrases "+e.phrases.join(", "):"No matching phrases";
     add(el("task"),"p",words+" from an earlier comparison in this "+(e.check?"manuscript":"choice and reason")+". A match alone cannot show influence.","small");
   }
-  if(e.metrics){
+  if(e.metrics?.length){
     const timing=add(el("task"),"details");
+    timing.open=missing.has(id);
     add(timing,"summary","Time and reported tokens");
     for(const [j,m] of e.metrics.entries()){
       const tokens=k=>m[k]===undefined?"unknown":fmt(m[k]);
-      add(timing,"p","Attempt "+(j+1)+" · "+e.status.split("+")[j]+" · start +"+fmt(m.offset_ms)+
+      add(timing,"p","Attempt "+(j+1)+" · "+states(e)[j]+" · start +"+fmt(m.offset_ms)+
           " ms · duration "+fmt(m.duration_ms)+" ms · input "+tokens("input")+" · cached "+
           tokens("cached")+" · output "+tokens("output"),"small");
     }
@@ -1438,7 +1581,7 @@ function inspect(id,move=true){
     add(el("task"),"small",position[e.position]+(["front","end"].includes(e.position)?" · "+e.reminder:""));
   }else if(e.reminder)add(el("task"),"small"," Final reminder · "+e.reminder);
   if(e.code==="?"&&e.leading&&e.leading!=="?")add(el("task"),"small"," The reply began with "+e.leading+" but the full choice was unclear.");
-  if(e.attempts>1)add(el("task"),"small"," This reply required multiple attempts. Equal starting prompts can differ after a correction.","no");
+  if(e.attempts>1&&!e.missing)add(el("task"),"small"," The ledger records multiple attempts. Equal starting prompts can differ after a correction.","no");
   for(const key of ["stats","writing","inputs","report","routes","uses"])say(key,"");
   const vote=byTurn.get(id);
   el("stats").hidden=!e.check&&!vote&&typeof e.copy!=="boolean";
@@ -1470,8 +1613,8 @@ function inspect(id,move=true){
   showPin();
   compareTurns(c,e);
   trace(c,e);
-  add(el("inputs"),"strong","Prepared input · "+e.parents.length+" earlier messages"+(e.feedback?" + check":""));
-  add(el("inputs"),"p","The record ends at the client. Actual delivery and influence are unknown.","small");
+  add(el("inputs"),"strong",(missing.has(id)&&!e.attempts?"Planned input · ":"Prepared input · ")+e.parents.length+" earlier messages"+(e.feedback?" + check":""));
+  add(el("inputs"),"p",missing.has(id)&&!e.attempts?"No recorded attempt. The schedule alone gives these links.":"The record ends at the client. Actual delivery and influence are unknown.","small");
   let ordered=el("inputs");
   if(e.parents.length>15){
     ordered=add(ordered,"details");
@@ -1487,13 +1630,13 @@ function inspect(id,move=true){
   el("routes").hidden=!e.controls.length;
   if(e.controls.length){
     add(el("routes"),"strong","Routing decisions");
-    sources(el("routes"),"These choices controlled scheduling. Only the inputs above were prepared.",e.controls);
+    sources(el("routes"),"These choices controlled scheduling. See the inputs above for the message sequence.",e.controls);
   }
   const later=uses.get(id)||{};
   el("later").open=false;
-  say("laterTitle","Later uses in this view · "+Object.values(later).reduce((n,v)=>n+v.length,0));
+  say("laterTitle","Later links in this view · "+Object.values(later).reduce((n,v)=>n+v.length,0));
   for(const [k,v] of Object.entries(later))sources(el("uses"),{
-    messages:"Message supplied",reports:"Check supplied",controls:"Routing decision"
+    messages:interrupted?"Message links, including plans":"Message supplied",reports:"Check supplied",controls:"Routing decision"
   }[k],v);
   const refs=["post/"+id,"prompt/"+id];
   for(const path of readingsByEdit.get(id)||[])refs.push(path);
@@ -1522,6 +1665,7 @@ function wouldKeep(r){
 function replay(t,arm){
   const limit=Number(val("cap")),gates=[];
   for(const r of t[arm]){
+    if(proposal(r))return {gates,count:1,need:"interrupted",unsupported:caucusMissing};
     const keep=wouldKeep(r);
     if(keep!==r.kept){
       gates.push({r,keep,changed:true});
@@ -1541,15 +1685,17 @@ function replay(t,arm){
 }
 function scenario(){
   if(!row?.caucus)return;
-  const counts={debate:[],ballot:[],same:[]};
+  const counts={debate:[],ballot:[],same:[],interrupted:[]};
   const pool=groups.get("");
   const routes=c=>arms.map(a=>replay(c.caucus,a));
-  const kind=paths=>paths.some(p=>p.need==="debate")?"debate":paths.some(p=>p.need==="ballot")?"ballot":"same";
+  const kind=paths=>paths.some(p=>p.need==="debate")?"debate":interrupted?"interrupted":paths.some(p=>p.need==="ballot")?"ballot":"same";
   for(const c of pool)counts[kind(routes(c))].push(c);
   const paths=routes(row);
   say("population","All "+pool.length+" stories in scope");
   say("paths","");
-  for(const [key,text] of [["debate","New debate"],["ballot","New ballot"],["same","Same path"]]){
+  const categories=interrupted?[["debate","New debate"],["interrupted","At interruption"]]:
+    [["debate","New debate"],["ballot","New ballot"],["same","Same path"]];
+  for(const [key,text] of categories){
     const list=counts[key];
     const b=button(el("paths"),text,()=>{
       const next=list[(list.indexOf(row)+1)%list.length];
@@ -1590,9 +1736,16 @@ function scenario(){
     }
     if(need==="debate"){
       if(next)add(out,"p","Need a new challenge at a"+arm+"ask"+next+"-"+index.get(row)+".","small");
+    }else if(need==="interrupted"){
+      add(out,"p","This path reaches the incomplete review. It needs the missing replies before a rewrite vote.","small");
     }else add(out,"p",need==="ballot"?"Earlier stop. The original ballot is unsupported.":
       "The recorded draft still advances.","small");
   });
+  if(interrupted){
+    add(out,"p","The continuation rule and rewrite limit have no effect yet. No ballot or senior review is recorded.","tip");
+    if(paths.some(p=>p.need==="interrupted"))button(out,"Inspect missing replies",inspectGaps);
+    return;
+  }
   add(out,"p",kind(paths)==="same"?"This crew still reaches its recorded ballot and ruling.":
     kind(paths)==="ballot"?"Need a fresh ballot at "+row.caucus.final+". The panel outcome stays open.":
     "The ballot and panel outcome remain open under this rule.","tip");
@@ -1658,6 +1811,7 @@ function restore(ref,query=""){
   const q=new URLSearchParams(ref.slice(1));
   if(q.get("caucus1")!==revision)return false;
   const c=cases.find(c=>c.id===q.get("story")),n=Number(q.get("step"));
+  if(interrupted&&n!==0&&n!==1)return false;
   if(!c?.events.includes(q.get("turn"))||!(c.caucus?[-1,0,1,2].includes(n)&&arms.some(a=>c.caucus[a].length>n):n===0))return false;
   for(const k of keys){
     el(k).value=q.get(k);
@@ -1732,6 +1886,10 @@ function showInterval(other){
   if(!other)return;
   const id=new URLSearchParams(other.slice(1)).get("turn");
   if(!(newTurns.has(id)||priorTurns.has(id))||!(newTurns.has(active.id)||priorTurns.has(active.id)))return;
+  if(!events[id].attempts||!active.attempts){
+    add(box,"p","A planned turn has no recorded attempt. Its links cannot verify the actual input.");
+    return;
+  }
   const d=interval(events[id],active);
   if(!d.left.width&&!d.right.width){
     add(box,"p","Same sources, fields and order. Tasks and request bytes may still differ.");
@@ -1916,7 +2074,7 @@ for(const r of reviews){
     const priorStory=parts[0]==="charter"&&Object.values(steps).includes(parts[1])&&cases.find(c=>c.id===parts[3]);
     const old=parts[0]==="accord"&&["first","second","terminal"].includes(parts[1]);
     const earlier=old&&cases.find(c=>c.id===parts[3]);
-    const id=story?story.caucus[parts[2]].at(n).last:priorStory?
+    const id=story?compared(story.caucus[parts[2]].at(n)):priorStory?
       priorStory.charter[parts[2]].at({reopen:0,first:1,terminal:-1}[parts[1]]).last:earlier?
       earlier.accord[parts[2]].at({first:0,second:1,terminal:-1}[parts[1]]).last:
       ["caucus","charter"].includes(parts[0])&&parts[1]==="grade"?parts[2]:parts[1];
@@ -1934,6 +2092,7 @@ for(const r of reviews){
   add(card,"p","Assessment SHA-256 · "+r.sha256,"small");
 }
 window.onhashchange=openLink;
+if(interrupted)setupBreak();
 openLink();
 </script>
 </body>

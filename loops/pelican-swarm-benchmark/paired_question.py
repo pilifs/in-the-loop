@@ -37,6 +37,9 @@ class Workshop:
         case = next((c for c in data["cases"] if c["id"]==story),None)
         require(case and turn in case["events"],"turn outside story")
         t = case.get(self.name)
+        if data.get(self.name+"Interrupted"):
+            require(params["step"] in ("0","1") and params["when"] in ("0","1") and not params["pick"],
+                    "decision not reached")
         require(params["step"]=="0" or (t and (params["step"] in ("1","-1") or
                 params["step"]=="2" and any(len(t[a])==3 for a in self.question["arms"]))),"unknown debate")
         where = dict(step=WHEN.get(params["when"]))
@@ -84,7 +87,7 @@ class Workshop:
         require(len(refs)==1 or refs[0]!=refs[1],"duplicate view")
         views = [self.inspect(h,data,v) for v in refs]
         result = dict(revision=h.revision,sha256=pin(raw),question=question["question"],views=views)
-        if binary:
+        if binary and (self.sources or len(views)==2):
             targets = [v["input"]["id"] for v in views if "input" in v]
             with h.native(binary) as engine:
                 if len(targets)==2:

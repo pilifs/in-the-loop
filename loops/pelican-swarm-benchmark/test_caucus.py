@@ -59,6 +59,7 @@ class Caucus(unittest.TestCase):
         cls.raw = review.table()
         cls.earlier = parent.raw,*parent.earlier
         cls.h,cls.data = view.decode_rows(cls.raw,*cls.earlier)
+        cls.prepare,cls.reply = staticmethod(prepare),staticmethod(reply)
 
     def test_only_two_peers_get_reports_and_only_binding_votes_choose(self):
         self.assertNotIn(b"Private caucus",self.raw+self.h.export())
@@ -148,3 +149,53 @@ class Caucus(unittest.TestCase):
         self.assertNotIn(text,page)
         raw = page.split('id="data">')[1].split("</script>")[0]
         self.assertEqual(json.loads(raw)["question"],text)
+
+    def test_partial_hearing_keeps_arguments_failures_and_unattempted_slots_separate(self):
+        import caucus_policy
+        root = self.source.parent/"cut"
+        parent,*before = self.paths
+
+        def stop(cli,model,prompt,timeout):
+            if "Last two entries are incumbent then proposal." in prompt:
+                return providers.Reply(error="provider limit")
+            return self.reply(cli,model,prompt,timeout)
+
+        with (patch.object(packet,"prepare",self.prepare),patch("subprocess.check_output",return_value="cli"),
+              patch.object(providers,"invoke",side_effect=stop),redirect_stdout(io.StringIO())):
+            with self.assertRaisesRegex(RuntimeError,"provider limit"):
+                caucus.run(root,None,10,1,parent,packet.pin(parent/"lock.json"),*before)
+        d = root/"caucus"
+        self.assertFalse((d/"lock.json").exists())
+        digest = view.pin(view.encode(view.snapshot(d)))
+        with self.assertRaisesRegex(ValueError,"wrong interruption pin"):
+            view.Review(d,"old",*self.paths)
+        review = view.Review(d,digest,*self.paths)
+        plan = review.check()
+        raw = review.table()
+        h,data = view.decode_rows(raw,*self.earlier)
+        self.assertTrue(data["caucusInterrupted"])
+        self.assertEqual(set(data["caucusMissing"]),plan.missing)
+        failed,*unobserved = data["caucusMissing"]
+        self.assertTrue(unobserved)
+        self.assertEqual(h["prompt/"+failed]["facts"]["capture"],"prepared")
+        self.assertFalse(h["caucus/"+failed+"/1"]["facts"]["selected"])
+        for k in unobserved:
+            self.assertEqual(h["post/"+k]["mode"],"gap")
+            self.assertEqual(h["prompt/"+k]["mode"],"gap")
+            self.assertFalse(data["events"][k]["attempts"])
+            self.assertTrue(all(rel=="references" for rel,*_ in h["prompt/"+k]["links"]))
+        result = caucus_policy.replay(data)
+        self.assertEqual(result["selected"]["interrupted"],2)
+        self.assertEqual(result["selected"]["retained"],0)
+        for r in result["stories"]:
+            self.assertNotIn("ruling",r)
+            self.assertEqual(r["unsupported"],data["caucusMissing"])
+            for a in caucus.ARMS:
+                row = h[f"caucus/first/{a}/{r['story']}"]
+                self.assertTrue(row["facts"]["proposal_only"])
+                self.assertIn("pick",row["gaps"])
+        with self.assertRaisesRegex(ValueError,"interruption differs"):
+            view.decode_rows(raw.replace(b"-interruption",b"",1),*self.earlier)
+        with self.assertRaisesRegex(ValueError,"planned slot"):
+            view.decode_rows(raw.replace(b",0,-,-,-,-,-,-,-,-,unobserved",b",8,-,-,-,-,-,-,-,-,unobserved",1),
+                             *self.earlier)

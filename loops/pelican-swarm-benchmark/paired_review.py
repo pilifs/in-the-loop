@@ -9,15 +9,16 @@ from itl_inference import require
 FIELDS = ("initial","input","choice","reason")
 
 
-def table(review,header,ballot,books,workers,extra=None):
+def table(review,header,ballot,books,workers,extra=None,*,partial=False):
     """Expose equality only within a declared pair or the books of one case."""
     p = review.plan
     start = min(event["started"] for event in review.events.values())
-    rows = [f"{review.workflow}/v1,{p.seed},{review.parent.digest}",header]
+    version = review.workflow+("-interruption" if partial else "")
+    rows = [f"{version}/v1,{p.seed},{review.parent.digest}",header]
     pairs = {}
     for i in p.active:
         for _,_,keys in workers(p,i):
-            if len(keys)==2:
+            if len(keys)==2 and all(k in p.answers for k in keys):
                 x,y = keys
                 l,r = p.answers[x],p.answers[y]
                 equal = (review.initial[x]==review.initial[y],
@@ -33,23 +34,26 @@ def table(review,header,ballot,books,workers,extra=None):
         timing = "+".join(audit.measure(review.events[f"{post.turn.agent.name}-{k}-{n}"],start)
                           for n in range(1,len(statuses)+1))
         cells = [k,len(statuses),post.code,leading,size,shape,*hearing_review.metrics(p,k,i),
-                 "+".join(statuses),timing,pairs.get(k,"-")]
+                 "+".join(statuses) or "unobserved",timing or "-",pairs.get(k,"-")]
         if extra is not None:
             cells.extend(extra.get(k,["-"]))
         rows.append(",".join(map(str,cells)))
     return ("\n".join(rows)+"\n").encode("ascii")
 
 
-def record(h,events,p,k,c,source,row,workflow,form,ballot):
+def record(h,events,p,k,c,source,row,workflow,form,ballot,*,missing=False):
     line,columns = row
     *fields,status,stats,paired = columns
+    if missing and status=="unobserved":
+        planned(h,events,p,k,c,source,line,fields,stats)
+        return
     seq = status.split("+")
-    require(str(len(seq))==fields[0] and seq[-1]=="ok" and
-            all(t in appeal_review.ERRORS for t in seq[:-1]),"invalid "+workflow+" attempts")
+    require(str(len(seq))==fields[0] and (seq[-1]=="ok")!=missing and
+            all(t in appeal_review.ERRORS for t in (seq if missing else seq[:-1])),"invalid "+workflow+" attempts")
     post = p.posts[k]
     if post.turn.stage==ballot:
         fields[4] = "-"
-    hearing_review.record(h,events,p,k,c,source,fields)
+    hearing_review.record(h,events,p,k,c,source,fields,error=seq[-1] if missing else None)
     e = events[k]
     e.update(task=post.turn.task,status=status,line=line,metrics=audit.measurements(stats,len(seq)))
     for n,(state,values) in enumerate(zip(seq,e["metrics"]),1):
@@ -62,6 +66,28 @@ def record(h,events,p,k,c,source,row,workflow,form,ballot):
               facts=dict(**values,stage=post.turn.stage,attempt=n,state=state,selected=state=="ok",
                          capture="prepared",form=form(post.turn),
                          bytes=e["bytes"]+(n-1)*len(("\n"+production.RETRY).encode())),gaps=gaps)
+
+
+def planned(h,events,p,k,c,source,line,fields,stats):
+    """The barrier declared a slot. No recorded attempt establishes a client input."""
+    post = p.posts[k]
+    code = "?" if post.options else "-"
+    require(fields==["0",code,"?","0",*(["-"]*8)] and stats=="-" and k not in p.feedback,
+            "unexpected planned slot")
+    error = "no recorded attempt"
+    agent = post.turn.agent
+    labels = [item.field for item in post.turn.parents]
+    facts = dict(story=c["id"],room=c["room"],agent=agent.name,stage=post.turn.stage,
+                 model=room_review.MODELS[agent.model],attempts=0)
+    events[k] = dict(id=k,**facts,line=line,code=code,leading="?",parents=post.parents,fields=labels,
+                     controls=post.controls,feedback=None,options=list(post.options),missing=True,error=error,
+                     task=post.turn.task,status="unobserved",metrics=[],bytes=0)
+    h.add("prompt/"+k,"prompt",source,mode="gap",facts=dict(capture="unavailable",stage=post.turn.stage),
+          gaps=dict(request=error,delivery="unobserved"),
+          links=[("references","post/"+key,f"planned {j} {field}") for j,(key,field) in
+                 enumerate(zip(post.parents,labels,strict=True),1)])
+    h.add("post/"+k,"post",source,mode="gap",facts=facts,gaps=dict(text=error,code=error),
+          links=[("references","prompt/"+k,"planned input")])
 
 
 def equality(table,keys,events,column=-1):

@@ -4,6 +4,8 @@ from time import perf_counter
 
 import charter_review as prior
 import board_review
+import desk
+import packet
 import caucus
 import exchange_review as audit
 import hearing_check
@@ -13,7 +15,7 @@ from recall_review import triples
 from petition_review import majority
 import room_review
 import treaty
-from itl_inference import pin, require
+from itl_inference import encode, pin, require
 
 QUESTION = dict(kind="caucus-reading",by=["story"],arm="arm",arms=list(caucus.ARMS),
                 where=dict(step="reopen"),measure="initial_reversed")
@@ -37,6 +39,8 @@ def memo(i):
 def workers(p,i):
     for n in range(max(p.rounds[a,i] for a in caucus.ARMS)+1):
         for s in stages(n):
+            if n==1 and p.missing and s in (*caucus.VOTERS,"critic","defender"):
+                continue
             yield n,s,[caucus.key(a,s,n,i) for a in caucus.ARMS if n<=p.rounds[a,i]]
 
 
@@ -55,15 +59,57 @@ class Source(prior.Review):
         return p
 
 
+def snapshot(directory):
+    """Identify the interrupted recording separately from a completion receipt."""
+    require(not (directory/"lock.json").exists(),"expected an interruption")
+    files = {}
+    for name in ("contract.json","events.jsonl","resources.json","samples.jsonl"):
+        path = directory/name
+        require(path.is_file() and not path.is_symlink(),"missing interruption evidence")
+        files[name] = packet.pin(path)
+    return dict(schema="caucus-interruption/v1",files=files)
+
+
+class Capture(caucus.Caucus):
+    """Only the first batch of arguments and blind reports can stop here."""
+    def play(self):
+        self.missing = set()
+        try:
+            super().play()
+        except desk.IncompleteBatch as batch:
+            wave = {k for a in caucus.ARMS for i in self.active for k in
+                    (caucus.key(a,"casekeep",1,i),caucus.key(a,"casetake",1,i),
+                     *caucus.charter.readings(a,1,i),*caucus.charter.readings(a+"again",1,i))}
+            require(self.pending.keys()==wave,"interruption outside first review")
+            self.missing = wave-batch.answers.keys()
+            self.answers.update(batch.answers)
+            for k in wave:
+                post = self.posts[k]
+                if post.options:
+                    v = self.answers[k].value.strip().upper() if k in self.answers else ""
+                    post.code = v if v in post.options else "?"
+            self.rounds = {(a,i):1 for i in self.active for a in caucus.ARMS}
+            self.finalists = []
+
+
 class Review(hearing_check.Review):
     workflow, start, scheduler, predecessor = "caucus",13,caucus,Source
     form = staticmethod(caucus.form)
 
+    def receipt(self,directory,expected):
+        self.interrupted = not (directory/"lock.json").exists()
+        if not self.interrupted:
+            return super().receipt(directory,expected)
+        record = snapshot(directory)
+        require(pin(encode(record))==expected,"wrong interruption pin")
+        return record["files"]
+
     def check(self):
         require(self.contract["seed"]==caucus.SEED,"unexpected caucus seed")
-        p = self.plan = caucus.Caucus(self.agents,self.parent.plan,caucus.SEED,self.batch)
+        p = self.plan = Capture(self.agents,self.parent.plan,caucus.SEED,self.batch)
         p.play()
-        require(len(self.events)==len(self.lines),"extra caucus attempts")
+        require(len(self.events)==len(self.lines) and bool(p.missing)==self.interrupted,
+                "inconsistent end of caucus recording")
         for i in p.active:
             for role,stage in zip(caucus.VOTERS[:2],caucus.INITIAL[:2],strict=True):
                 old = self.parent.starts[caucus.key("marks",role,0,i)]
@@ -73,6 +119,9 @@ class Review(hearing_check.Review):
             requests,texts = [],[]
             for j,book in enumerate(books(p,i)):
                 for k in (p.repeat[book] if j<2 else p.grades[book]+p.repeat[book]):
+                    if k not in self.initial and j>=2:
+                        require(k in p.missing,"missing grade")
+                        continue
                     requests.append(self.parent.starts[k] if j<2 else self.initial[k])
                     texts.append(p.answers[book].value)
             require(room_review.identities(requests)==room_review.identities(texts),
@@ -80,7 +129,10 @@ class Review(hearing_check.Review):
         return p
 
     def table(self):
-        return pairs.table(self,HEADER,BALLOT,books,workers,overlap(self.plan))
+        # On an interruption the second completed rewrite holds the four
+        # text identities. No later ballot exists.
+        anchor = "aopenedit1" if self.interrupted else BALLOT
+        return pairs.table(self,HEADER,anchor,books,workers,overlap(self.plan),partial=self.interrupted)
 
 
 def tables():
@@ -88,6 +140,10 @@ def tables():
 
 
 def round_info(p,a,n,i):
+    if n and p.missing:
+        keys = {s:caucus.key(a,s,n,i) for s in ("ask","defend","terms","edit","casekeep","casetake")}
+        return dict(**keys,n=n,base=p.books[a,i][1],target=p.posts[keys["ask"]].code,
+                    protect=p.posts[keys["defend"]].code)
     if n:
         return prior.round_info(p,a,n,i)
     keys = {s:caucus.key(a,s,0,i) for s in stages(0)}
@@ -104,12 +160,16 @@ def debate(p,i,j,table):
     left,right,chair,advice = [p.parent.posts[k].code for k in (*original,memo(i))]
     split = {left,right}=={"KEEP","TAKE"}
     retried = any(table[caucus.key(a,s,0,i)][1][0]!="1" for a in caucus.ARMS for s in caucus.VOTERS)
-    return dict(base=p.base[i],proposal=p.candidate[i],objection=p.objection[i],retried=retried,
+    anchor = caucus.key("open","edit",1,i) if p.missing else final
+    return dict(anchor=anchor,missing=sorted(k for k in p.missing if p.posts[k].stories==[i]),
+                base=p.base[i],proposal=p.candidate[i],objection=p.objection[i],retried=retried,
                 old=p.parent.books["marks",i][1],original=original,split=split,
                 turncoat=split and {chair,advice}=={"KEEP","TAKE"},
                 grades={k:p.grades[k] for k in books(p,i)},repeat={k:p.repeat[k] for k in books(p,i)},
-                identities=table[final][1][4],order=p.orders[i],final=final,pick=p.picks[i],
-                last=p.last[i],ruling=p.posts[ruling].code,supervisor=ruling,
+                identities=table[anchor][1][4],order=[] if p.missing else p.orders[i],
+                final=None if p.missing else final,pick=p.picks.get(i),
+                last=None if p.missing else p.last[i],ruling=None if p.missing else p.posts[ruling].code,
+                supervisor=None if p.missing else ruling,
                 **{a:[round_info(p,a,n,i) for n in range(p.rounds[a,i]+1)] for a in caucus.ARMS})
 
 
@@ -123,6 +183,8 @@ def overlap(p):
         vocab = {term:(j,old[term][1]) for j,term in enumerate(keep,1)}
         for _,action,keys in workers(p,i):
             for k in keys:
+                if k in p.missing:
+                    continue
                 a = p.answers[k]
                 phrases = triples(a.value,"" if action=="edit" else a.reason)
                 hits = sorted(vocab[v] for v in phrases if v in vocab)
@@ -177,13 +239,14 @@ def compare_workers(h,c,events,p,i,source,table,ids):
                   links=[("from","post/"+k,"initial peer vote"),("uses","prompt/"+k,"prepared input"),
                          *(("uses","post/"+v,"original dispute") for v in (*t["original"],memo(i)))])
     for n,action,keys in workers(p,i):
-        same = pairs.equality(table,keys,events,-2)
+        observed = [k for k in keys if k not in p.missing]
+        same = pairs.equality(table,observed,events,-2) if observed else None
         if action in caucus.INITIAL[:2]:
             require(not same["initial"] and events[keys[0]]["bytes"]<events[keys[1]]["bytes"],
                     "missing change in peer disclosure")
         if action=="edit" and same:
             require(same["choice"]==(ids[keys[0]]==ids[keys[1]]),"different edit identity")
-        for k in keys:
+        for k in observed:
             arm = "closed" if k.startswith("aclosed") else "open"
             facts = dict(story=c["id"],round=n,action=action,arm=arm,attempts=events[k]["attempts"],
                          prior_keep=t["base"]==t["old"],code=events[k]["code"])
@@ -192,7 +255,8 @@ def compare_workers(h,c,events,p,i,source,table,ids):
             if same:
                 facts.update({f:1 if arm=="closed" or same[f] else 2 for f in pairs.FIELDS})
             else:
-                gaps.update({f:"other branch stopped" for f in pairs.FIELDS})
+                reason = "other reply missing" if len(observed)!=len(keys) else "other branch stopped"
+                gaps.update({f:reason for f in pairs.FIELDS})
             h.add("paired/"+k,"caucus-pair",source(k),facts=facts,gaps=gaps,mode="derived",
                   links=[("from","post/"+k,"worker contribution"),
                          ("uses",f"caucus/{k}/{events[k]['attempts']}","selected attempt"),
@@ -208,37 +272,49 @@ def assess(h,c,events,source,ids):
         for again,group in enumerate((t["grades"][book],t["repeat"][book])):
             for slot,k in enumerate(group,1):
                 e = events[k]
-                require(sizes.setdefault(identity,e["bytes"])==e["bytes"],"different lengths on equal grading inputs")
+                if e["attempts"]:
+                    require(sizes.setdefault(identity,e["bytes"])==e["bytes"],"different lengths on equal grading inputs")
                 facts = dict(**shared,identity=identity,book=book,slot=slot,reader=e["agent"],
                              model=e["model"],attempts=e["attempts"],repeat=bool(again))
                 gaps = {}
                 if e["code"]=="?":
-                    gaps["yes"] = "unclear verdict"
+                    gaps["yes"] = e.get("error","unclear verdict")
                 else:
                     facts["yes"] = e["code"]=="YES"
-                h.add("caucus/grade/"+k,"caucus-grade",source(t["final"]),mode="derived",facts=facts,gaps=gaps,
+                h.add("caucus/grade/"+k,"caucus-grade",source(t["anchor"]),
+                      mode="gap" if e.get("missing") else "derived",facts=facts,gaps=gaps,
                       links=[("from","post/"+k,"outside reading"),("uses","post/"+book,"anonymous manuscript"),
-                             ("uses","post/"+t["final"],"text identity from private comparison")])
-    for step,index in (("reopen",0),("first",1),("terminal",-1)):
-        left,right = paired = [t[a][index] for a in caucus.ARMS]
+                             ("uses","post/"+t["anchor"],"text identity from private comparison")])
+    interrupted = t["final"] is None
+    steps = [("reopen",0),("first",1)]
+    if not interrupted:
+        steps.append(("terminal",-1))
+    for step,index in steps:
+        paired = [t[a][index] for a in caucus.ARMS]
+        left,right = [t[a][0] for a in caucus.ARMS] if interrupted else paired
+        field = "edit" if interrupted and index else "last"
         for a,r in zip(caucus.ARMS,paired):
-            book = r["last"]
+            book = r[field]
             grades,repeat = t["grades"][book],t["repeat"][book]
             codes = [events[k]["code"] for k in grades]
-            facts = dict(**shared,step=step,arm=a,round=r["n"],identity=ids[book],pick=t["pick"],
+            facts = dict(**shared,step=step,arm=a,round=r["n"],identity=ids[book],submission=book,proposal_only=field=="edit",
                          prior_keep=t["base"]==t["old"],closed_keep=left["kept"],kept=right["kept"],
                          passed=events[book]["check"]["passed"],unchanged=ids[book]==1,
-                         reversed=t[a][0]["last"]!=t["old"],same_text=ids[left["last"]]==ids[right["last"]])
+                         reversed=t[a][0]["last"]!=t["old"],same_text=ids[paired[0][field]]==ids[paired[1][field]])
             initial = t[a][0]
             facts.update(initial_reversed=initial["initial_keep"]!=facts["prior_keep"],
                          split=t["split"],turncoat=t["turncoat"],retried=t["retried"])
             gaps = {}
-            for j,field in enumerate(("critic_changed","defender_changed")):
+            if interrupted:
+                gaps["pick"] = "ballot not reached"
+            else:
+                facts["pick"] = t["pick"]
+            for j,attribute in enumerate(("critic_changed","defender_changed")):
                 old,new = events[t["original"][j]]["code"],events[initial[caucus.INITIAL[j]]]["code"]
                 if "?" in (old,new):
-                    gaps[field] = "unclear peer vote"
+                    gaps[attribute] = "unclear peer vote"
                 else:
-                    facts[field] = old!=new
+                    facts[attribute] = old!=new
             measures = dict(first=codes[0],majority=majority(codes),
                             agreed=codes[0] if len(set(codes))==1 else "?",
                             repeat=majority([events[k]["code"] for k in repeat]))
@@ -248,17 +324,20 @@ def assess(h,c,events,source,ids):
                                   else "unclear or divided readings")
                 else:
                     facts[name] = code=="YES"
-            h.add(f"caucus/{step}/{a}/{c['id']}","caucus-reading",source(r["chair"]),mode="derived",
+            anchor = r["chair"] if "chair" in r else book
+            facts.update(readings=sum(not events[k].get("missing",False) for k in grades),
+                         rereadings=sum(not events[k].get("missing",False) for k in repeat))
+            h.add(f"caucus/{step}/{a}/{c['id']}","caucus-reading",source(anchor),mode="derived",
                   facts=facts,gaps=gaps,
-                  links=[("from","post/"+book,"advanced manuscript"),
-                         ("uses","post/"+t["final"],"preference and identity comparison"),
+                  links=[("from","post/"+book,"new proposal" if field=="edit" else "advanced manuscript"),
+                         ("uses","post/"+t["anchor"],"submission identities" if interrupted else "preference and identities"),
                          ("uses","prompt/"+c["charter"]["marks"][1]["ask"],"original advancement"),
                          *(("uses","post/"+k,"original vote or advice") for k in (*t["original"],initial["memo"])),
                          *(("uses","post/"+initial[s],"preliminary vote") for s in caucus.INITIAL),
                          *(("uses","post/"+t[b][0][s],"binding vote and attempts")
                            for b in caucus.ARMS for s in caucus.VOTERS),
-                         *(("uses","prompt/"+(q["critic"] if index else t[b][1]["ask"]),"recorded advancement")
-                           for b,q in zip(caucus.ARMS,paired)),
+                         *(("uses","prompt/"+(q["critic"] if index and not interrupted else t[b][1]["ask"]),
+                            "recorded advancement") for b,q in zip(caucus.ARMS,paired)),
                          *(("from","caucus/grade/"+k,"original reading") for k in grades),
                          *(("from","caucus/grade/"+k,"second reading") for k in repeat)])
 
@@ -269,10 +348,22 @@ def decode_rows(raw,*before):
 
 def reconstruct(raw,parent,*before):
     lines = raw.decode("ascii").split("\n")
-    require(lines[:2]==[f"caucus/v1,{caucus.SEED},{pin(parent)}",HEADER] and lines[-1]=="",
+    partial = lines[0].startswith("caucus-interruption/")
+    version = "caucus-interruption" if partial else "caucus"
+    require(lines[:2]==[f"{version}/v1,{caucus.SEED},{pin(parent)}",HEADER] and lines[-1]=="",
             "wrong caucus source")
     h,data,previous = prior.reconstruct(parent,*before)
-    p,table = board_review.schedule(lines[2:-1],17,previous,caucus.SEED,caucus.Caucus)
+    missing = set()
+    for line in lines[2:-1]:
+        cells = line.split(",")
+        require(len(cells)==17,"wrong caucus row width")
+        if cells[13].split("+")[-1]!="ok":
+            require(cells[-2:]==["-","-"],"unexpected missing reply comparison")
+            missing.add(cells[0])
+    require(partial==bool(missing),"interruption differs from declared slots")
+    p,table = board_review.schedule(lines[2:-1],17,previous,caucus.SEED,Capture,missing=missing)
+    require(missing==p.missing,"wrong interruption boundary")
+    anchor = "aopenedit1" if partial else BALLOT
     cases,events = data["cases"],data["events"]
     digest = pin(raw)
 
@@ -287,7 +378,7 @@ def reconstruct(raw,parent,*before):
             cases[i]["events"].append(k)
         c = cases[post.stories[0]]
         rounds = c["caucus"]["closed" if k.startswith("aclosed") else "open"]
-        pairs.record(h,events,p,k,dict(c,rounds=rounds[1:]),source(k),columns[k],"caucus",caucus.form,BALLOT)
+        pairs.record(h,events,p,k,dict(c,rounds=rounds[1:]),source(k),columns[k],"caucus",caucus.form,anchor,missing=k in missing)
     for i in p.active:
         c = cases[i]
         t = c["caucus"]
@@ -304,7 +395,8 @@ def reconstruct(raw,parent,*before):
         assess(h,c,events,source,ids)
     require(all(("phrases" in events[k]) or row[-2:]==["-","-"] for k,(_,row) in table.items()),
             "unexpected comparison")
-    return h,dict(data,caucus=h.revision,caucusSeed=p.seed),p
+    return h,dict(data,caucus=h.revision,caucusSeed=p.seed,caucusInterrupted=partial,
+                  caucusMissing=sorted(missing,key=lambda k:(not events[k]["attempts"],k))),p
 
 
 def write_page(path,data):
