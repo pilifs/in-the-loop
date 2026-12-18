@@ -138,11 +138,8 @@ dialog>p{margin:10px 0}
 }
 #scenario{padding:8px 10px;background:#f6efdd;border-radius:6px;margin:8px 0}
 #scenario h4{font:600 14px system-ui;margin:8px 0}
-#scenario label.row{flex-wrap:nowrap}
-#scenario .row input{width:auto;margin:0;accent-color:var(--sea)}
 #choices,#paths{display:grid;grid-template-columns:2fr 2fr 1fr;gap:6px;margin:6px 0 9px}
 #choices select{font-size:13px;padding-inline:6px}
-#paths{grid-template-columns:repeat(4,minmax(0,1fr))}
 #paths button{font-size:12px;padding:5px 2px}
 #paths button b{display:block;font-size:19px}
 #scenarioStory{border-top:1px solid #d5c7ac;padding-top:4px;margin-top:10px}
@@ -150,7 +147,6 @@ dialog>p{margin:10px 0}
 #scenarioStory .sources b{font-size:13px;flex-basis:68px}
 @media(max-width:720px){
  #choices{grid-template-columns:minmax(0,1fr)}
- #paths{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 #start{padding:10px 14px;margin-top:10px;background:#e1eee7;border-radius:6px}
 #start .row{gap:6px;margin:4px 0}
@@ -162,11 +158,12 @@ dialog>p{margin:10px 0}
 .branch .row{gap:6px;margin:5px 0}
 .branch .small{font-size:12px}
 .branch .reading{min-width:4em;font-size:15px;padding-block:4px}
-.branch label{font-weight:500}
 #start .earlier{font-weight:670}
-#debate .row b{font-size:13px}
-.branch .row .small{flex-basis:64px}
-.branch details{margin-top:8px}
+#debate .row .counted{box-shadow:inset 0 -3px var(--sea)}
+#debate .row .counted[aria-pressed=true]{box-shadow:inset 0 -3px #8ddfc7}
+#handoff{background:#e1eee7;border-radius:6px;padding:12px}
+#start summary{font-size:13px}
+#routes small{display:block}
 #debate .reading.no,#start .no{color:var(--ember)}
 #debate .reading.yes,#start .yes{color:var(--sea)}
 #debate .reading[aria-pressed=true]{background:var(--ink);color:white}
@@ -177,9 +174,7 @@ dialog>p{margin:10px 0}
 #scenarioStory h4{margin:12px 0 4px}
 #scenarioStory .sources + p{margin:3px 0}
 #scenarioStory .sources b{flex-basis:70px}
-#scenarioStory details{margin-top:8px}
 #steps button[aria-current=true]{background:var(--ink);color:white}
-#counts .muted{font-weight:550}
 #inspect>details:not([hidden]){margin-top:14px}
 @media(max-width:700px){
  #debate{grid-template-columns:minmax(0,1fr)}
@@ -340,6 +335,15 @@ dialog>p{margin:10px 0}
     <button id="copy">Copy fragment</button>
   </details>
   <div class="row"><button id="save" class="primary">Save question as JSON</button></div>
+  <details>
+    <summary>Return an assessment for the Python reader</summary>
+    <p class="small">This draft uses the comparison above the story list. Story search, the example group and replay settings only affect browsing. It cites the selected turn, even when outside that comparison. Check the evidence and your writing before sharing.</p>
+    <label>Your name or reviewer ID<input id="reviewer" maxlength="120"></label>
+    <label>How do you read the evidence?<textarea id="interpretation" rows="3" maxlength="3000"></textarea></label>
+    <label>What could contradict your account?<textarea id="challenge" rows="3" maxlength="3000"></textarea></label>
+    <label>What would you try next?<textarea id="experiment" rows="3" maxlength="3000"></textarea></label>
+    <button id="draft">Save assessment draft</button>
+  </details>
   <p id="message" role="status"></p>
 </dialog>
 <dialog id="receive" aria-labelledby="receiveTitle">
@@ -509,13 +513,14 @@ function overview(){
     ["doubt","Equal last edits, conflicting readings",t=>sameLast(t)&&new Set(finalGrades(t).map(code).filter(v=>v!=="?")).size===2],
     ["cap","A worker asked for more at the limit",t=>arms.some(a=>t[a].length===3&&votes(t[a][2]).includes("MORE"))],
     ["short","Debates ended in different rounds",t=>t.plain.length!==t.shared.length],
-    ["oppose","Workers split on round three",t=>arms.some(a=>new Set(votes(t[a][1]).filter(v=>v!=="?")).size===2)],
+    ["oppose","Workers split on opening round three",t=>arms.some(a=>new Set(votes(t[a][1]).filter(v=>v!=="?")).size===2)],
     ["lost","Pick lost a passing word test",t=>events[t.base].check.passed&&!events[t.last].check.passed],
     ["gained","Pick gained a passing word test",t=>!events[t.base].check.passed&&events[t.last].check.passed],
     ["kept","Pick kept starting text verbatim",t=>identity(t,t.last)===t.identities[0]],
     ["no","Supervisor said NO",t=>t.ruling==="NO"],
     ["final","Reached executive advice",(_,c)=>c.events.some(k=>events[k].stage==="treatyrecommendhearing")]
   ])group(key,name,pool.filter(c=>test(c.treaty,c)));
+  group("echo","An earlier phrase recurs in debate",pool.filter(c=>c.events.some(k=>events[k].phrases?.length)));
   group("excluded","Excluded by filters",all.filter(c=>!pool.includes(c)));
   group("outside","Outside this comparison",outside);
 }
@@ -581,6 +586,7 @@ function readings(line,ids,eligible=false){
   for(const [i,k] of ids.entries()){
     const b=go(line,k,callout(k));
     if(eligible&&(val("test")==="both"||i===Number(val("test")==="repeat")))b.classList.add("counted");
+    if(b.classList.contains("counted"))b.setAttribute("aria-label",b.getAttribute("aria-label")+" · counted");
     b.className+=" reading "+(code(k)==="YES"?"yes":code(k)==="NO"?"no":"");
   }
 }
@@ -618,13 +624,13 @@ function show(c,n){
   for(const id of ["start","steps","debate","outcome","sheets"])say(id,"");
   const start=el("start"),base=add(start,"div","","row");
   go(base,t.base,"Starting text");
-  go(base,t.objection,"Objection · "+callout(t.objection));
+  go(base,t.objection,"Objection · Spread "+callout(t.objection));
   go(base,t.advice,"Earlier verdict · "+callout(t.advice)).className="earlier";
   add(start,"p",(t.requested?"At least one worker wanted to keep editing.":"Neither worker asked to keep editing.")+
     " Only the second path gets the earlier verdict. Neither path gets the fresh readings.","small");
   const test=add(start,"div","","row");
   readings(test,t.grades);
-  add(test,"span","Starting text · "+(code(t.grades[0])===code(t.grades[1])?"same response code":"different codes"),"small");
+  add(test,"span","Starting text · "+(t.grades.some(k=>code(k)==="?")?"unclear reading":code(t.grades[0])===code(t.grades[1])?"readings agree":"readings disagree"),"small");
   const prior=c.exchange.rounds.at(-1),history=add(start,"details");
   add(history,"summary","Trace the two starting positions");
   const initial=add(history,"div","","sources");
@@ -633,7 +639,7 @@ function show(c,n){
     go(initial,k,"Earlier "+s+" · "+callout(k));
   }
   const [plain,shared]=arms.map(a=>t[a][0].ask);
-  add(history,"p","Both opening critics received those votes. The second request also included the outside verdict and reason as its first input. The earlier final ballot and panel stayed outside both paths.","small");
+  add(history,"p","Both opening requests included those votes. Only the second began with the outside verdict and reason. The earlier final ballot and panel stayed outside both paths.","small");
   const copies=add(history,"div","","sources");
   go(copies,plain,"Without · "+fmt(events[plain].bytes)+" bytes");
   go(copies,shared,"With · "+fmt(events[shared].bytes)+" bytes");
@@ -695,11 +701,18 @@ function trace(c,e){
     const ids=history?t.grades:reads;
     const original=ids===t.grades;
     add(box,"strong",original?"Same initial request on the original text":"Same initial request on this edit");
-    const row=add(box,"div","","sources");
-    if(original)go(row,t.advice,"Earlier verdict · "+callout(t.advice));
-    ids.forEach((k,j)=>go(row,k,(j?"Repeat":"First")+" · "+callout(k)));
+    const links=add(box,"div","","sources");
+    if(original)go(links,t.advice,"Earlier verdict · "+callout(t.advice));
+    ids.forEach((k,j)=>go(links,k,(j?"Repeat":"First")+" · "+callout(k)));
     add(box,"p","The private check compares prepared bytes. Retries add instructions. Only the earlier verdict enters the shared debate.","small");
     if(!history)return;
+    const vocab=t.vocabulary;
+    const hits=c.events.filter(k=>events[k].phrases?.length);
+    add(box,"strong","Did any of the reader’s words recur?");
+    add(box,"p",vocab+" distinct three-word phrases in the earlier reason were absent from the opening contributions. "+
+      hits.length+" later worker replies used at least one. Numbers below identify phrases within this story only. A match can occur independently.","small");
+    const links2=add(box,"div","","sources");
+    for(const id of hits)go(links2,id,caption(events[id])+" · "+events[id].phrases.join(", "));
   }
   if(history||e.id===t.base||e.id===t.objection){
     const recipients=uses.get(t.advice)?.messages||[];
@@ -723,7 +736,7 @@ function trace(c,e){
       const via=e.parents.filter(k=>events[k].check&&events[k].parents.includes(t.advice));
       if(via.length){
         const line=add(box,"div","","sources");
-        add(line,"span","An author received it when preparing this manuscript.","small");
+        add(line,"span","It was in the prepared request for this manuscript.","small");
         go(line,via[0],"Inspect "+via[0]);
       }else add(box,"p","Earlier work can carry information indirectly. Follow a prepared input to see its sources.","small");
     }
@@ -767,6 +780,10 @@ function inspect(id,move=true){
   say("turnTitle",caption(e)+(e.missing?" · No reply":e.code==="-"?"":" · "+read(e.code)));
   say("agent",[e.model,e.agent,e.id,...(e.line?[(treatyIds.has(id)?"treaty":"exchange")+".csv line "+e.line]:[]),...(e.bytes?[fmt(e.bytes)+" initial bytes"]:[]),e.attempts+(e.attempts===1?" attempt":" attempts"),...(e.status&&e.status!=="ok"?[e.status.split("+").join(" → ")]:[])].join(" · "));
   say("task",e.missing?"The call has no usable reply.":e.task||"");
+  if(e.phrases){
+    const words=e.phrases.length?"Matched phrases "+e.phrases.join(", "):"No matching phrases";
+    add(el("task"),"p",words+" from the earlier outside reason in this "+(e.check?"manuscript":"choice and reason")+". A match alone cannot show influence.","small");
+  }
   if(e.metrics){
     const timing=add(el("task"),"details");
     add(timing,"summary","Time and reported tokens");
@@ -1014,7 +1031,9 @@ el("ask").onclick=el("cite").onclick=()=>ask();
 function ask(){
   say("title","Ask a reviewer");
   const key=fragment();
-  if(key!==val("fragment"))el("note").value="";
+  if(key!==val("fragment")){
+    for(const k of ["note","interpretation","challenge","experiment"])el(k).value="";
+  }
   el("fragment").value=key;
   const item=caption(active)+" ("+active.id+")";
   say("about",[title(row),item,...keys.map(label),label("filter")].join(" · "));
@@ -1065,12 +1084,38 @@ el("copy").onclick=async()=>{
     say("message","Copy the selected fragment with your keyboard.");
   }
 };
-el("save").onclick=()=>{
+function download(data,filename){
   const link=document.createElement("a");
-  link.href=URL.createObjectURL(new Blob([JSON.stringify(exportQuestion(),null,2)],{type:"application/json"}));
-  link.download="treaty-"+row.id+".json";
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  link.download=filename;
   link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+el("save").onclick=()=>download(exportQuestion(),"treaty-"+row.id+".json");
+function comparison(){
+  const where={step:{"0":"terminal","1":"first","2":"second"}[val("when")]};
+  const advice=val("advice");
+  if(advice)where[["yes","no"].includes(advice)?"baseline":"prior"]=advice.toUpperCase();
+  if(val("request"))where.requested=val("request")==="true";
+  if(val("retry"))where.no_retries=val("retry")==="clean";
+  if(val("room"))where.room=Number(val("room"));
+  if(val("pick"))where.pick=val("pick");
+  if(val("texts"))where.same_text=val("texts")==="same";
+  return {kind:"treaty-reading",by:["story"],arm:"arm",arms,measure:val("test")==="both"?"agreed":val("test"),where};
+}
+function assessment(){
+  const d={revision,question:comparison(),cites:[["post/"+active.id,"stage"]]};
+  for(const k of ["reviewer","interpretation","challenge","experiment"])d[k]=val(k).trim();
+  return d;
+}
+el("draft").onclick=()=>{
+  const draft=assessment();
+  if(Object.values(draft).includes("")){
+    say("message","Complete all four fields for an assessment.");
+    return;
+  }
+  download(draft,"assessment-"+row.id+".json");
+  say("message","Use review.py --drafts with two assessment files to reproduce both readings.");
 };
 const reviews=discussion?.reviews||[];
 el("reviews").hidden=!reviews.length;

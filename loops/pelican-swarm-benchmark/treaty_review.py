@@ -8,17 +8,64 @@ import exchange_review as prior
 import hearing_check
 import hearing_review
 import production
+import recall_review
 import room_review
 import treaty
 from itl_inference import pin, require
 
-HEADER = appeal_review.HEADER+",metrics"
+HEADER = appeal_review.HEADER+",metrics,phrases"
 QUESTION = dict(kind="treaty-reading",by=["story"],arm="arm",arms=list(treaty.ARMS),
                 where=dict(step="second"),measure="first")
 
 
 def books(p,i):
     return [p.base[i],*(k for arm in treaty.ARMS for k in p.books[arm,i][1:])]
+
+
+def novel(p,i):
+    """Three-word sequences in the assessment reason absent from prior contributions."""
+    remaining = recall_review.triples(p.answers[p.advice[i]].reason)
+    for k in p.posts[f"tplainask1-{i}"].parents:
+        a = p.answers[k]
+        remaining -= recall_review.triples(a.value,a.reason)
+    return {phrase:j for j,phrase in enumerate(sorted(remaining),1)}
+
+
+def vocabulary(p):
+    return {i:novel(p,i) for i in p.active}
+
+
+def track(stage):
+    return stage.startswith(("tplain","tshared")) and not stage[:-1].endswith(("grade","echo"))
+
+
+def phrases(vocab,p,k,i):
+    if not track(p.posts[k].turn.stage):
+        return "-"
+    a = p.answers[k]
+    observed = recall_review.triples(a.value,"" if k in p.previous else a.reason)
+    terms = sorted(vocab[i][x] for x in observed if x in vocab[i])
+    return "+".join(map(str,[len(vocab[i]),*terms]))
+
+
+def record_phrases(h,k,e,t,source,cell):
+    if not track(e["stage"]):
+        require(cell=="-","unexpected phrase comparison")
+        return
+    size,*ids = [room_review.number(v) for v in cell.split("+")]
+    require(size<=700 and ids==sorted(set(ids)) and all(1<=v<=size for v in ids)
+            and t.setdefault("vocabulary",size)==size,"invalid phrase comparison")
+    e["phrases"] = ids
+    if "check" in e:
+        require(len(ids)<=max(0,e["check"]["words"]-2),"too many phrase matches")
+    shared = k.startswith("tshared")
+    h.add("phrase/"+k,"treaty-phrase",source,mode="derived",
+          facts=dict(story=e["story"],arm="shared" if shared else "plain",round=int(e["stage"][-1]),
+                     role=e["stage"][(7 if shared else 6):-1],size=size,ids=ids,matched=bool(ids)),
+          links=[("from","post/"+k,"manuscript only" if "check" in e else "choice and reason"),
+                 ("uses","post/"+t["advice"],"assessment reason"),
+                 ("uses","prompt/"+t["plain"][0]["ask"],"opening contributions")],
+          gaps=dict(text="distinct three-word sequences counted privately"))
 
 
 class Source(prior.Review):
@@ -58,6 +105,7 @@ class Review(hearing_check.Review):
     def table(self):
         p = self.plan
         start = min(event["started"] for event in self.events.values())
+        vocab = vocabulary(p)
         rows = [f"treaty/v1,{p.seed},{self.parent.digest}",HEADER]
         for k,post in p.posts.items():
             i = post.stories[0]
@@ -68,6 +116,7 @@ class Review(hearing_check.Review):
             cells = [k,len(statuses),post.code,leading,size,shape,*hearing_review.metrics(p,k,i),"+".join(statuses)]
             cells.append("+".join(prior.measure(self.events[f"{post.turn.agent.name}-{k}-{n}"],start)
                                   for n in range(1,len(statuses)+1)))
+            cells.append(phrases(vocab,p,k,i))
             rows.append(",".join(map(str,cells)))
         return ("\n".join(rows)+"\n").encode("ascii")
 
@@ -101,6 +150,7 @@ def assess(h,c,events,p,i,source):
     prior.check_versions(keys,t["identities"],events)
     identities = dict(zip(keys,t["identities"],strict=True))
     old = events[t["advice"]]
+    matches = {"1":[]}
     sizes = {"1":old["bytes"]}
     tests = [(r["edit"],r["grades"]) for a in treaty.ARMS for r in t[a]]
     for book,grades in [(t["base"],t["grades"]),*tests]:
@@ -114,14 +164,21 @@ def assess(h,c,events,p,i,source):
     stable = prior_code if prior_code!="?" and fresh==[prior_code]*2 else "mixed"
     for a in treaty.ARMS:
         for r in t[a]:
-            check = events[r["edit"]]["check"]
+            e = events[r["edit"]]
+            check = e["check"]
+            require(matches.setdefault(identities[r["edit"]],e["phrases"])==e["phrases"],
+                    "different phrases in identical books")
             check["identical"] = identities[r["edit"]]==identities[r["base"]]
             require(not (check["identical"] and check["changed"]),"changes on repeated text")
         for step,index in (("first",0),("second",1),("terminal",-1)):
             r = t[a][index]
             key = r["edit"]
             grade,echo = [events[k] for k in r["grades"]]
-            facts = dict(story=c["id"],room=c["room"],step=step,arm=a,round=r["n"],
+            paired = [t[branch][index] for branch in treaty.ARMS]
+            same = identities[paired[0]["edit"]]==identities[paired[1]["edit"]]
+            clean = all(events[k]["attempts"]==1 for step_row in paired for k in step_row["grades"])
+            facts = dict(pick=t["pick"],same_text=same,no_retries=clean,
+                         story=c["id"],room=c["room"],step=step,arm=a,round=r["n"],
                          requested=t["requested"],prior=prior_code,baseline=stable,
                          identity=int(identities[key]),unchanged=identities[key]=="1",
                          passed=events[key]["check"]["passed"],
@@ -137,6 +194,9 @@ def assess(h,c,events,p,i,source):
             else:
                 gaps["agreed"] = "unclear or split readings"
             links = [("from","post/"+key,"anonymous manuscript"),
+                     ("uses","post/"+t["final"],"blind preference and text comparison"),
+                     *(("uses","post/"+k,"other branch retry count")
+                       for other in paired if other!=r for k in other["grades"]),
                      ("uses","post/"+t["advice"],"earlier assessment for comparison"),
                      *(("uses","post/"+k,"baseline") for k in t["grades"]),
                      *(("from","post/"+k,"fresh reading") for k in r["grades"])]
@@ -149,7 +209,7 @@ def decode_rows(raw,parent,*before):
     require(lines[:2]==[f"treaty/v1,{treaty.SEED},{pin(parent)}",HEADER] and lines[-1]=="",
             "wrong treaty source")
     h,data,previous = prior.reconstruct(parent,*before)
-    p,table = board_review.schedule(lines[2:-1],15,previous,treaty.SEED,treaty.Treaty)
+    p,table = board_review.schedule(lines[2:-1],16,previous,treaty.SEED,treaty.Treaty)
     cases,events = data["cases"],data["events"]
     digest = pin(raw)
 
@@ -164,7 +224,7 @@ def decode_rows(raw,parent,*before):
         c = cases[post.stories[0]]
         t = c["treaty"]
         rounds = t["shared" if k.startswith("tshared") else "plain"]
-        *fields,status,stats = table[k][1]
+        *fields,status,stats,terms = table[k][1]
         seq = status.split("+")
         require(str(len(seq))==fields[0] and seq[-1]=="ok" and
                 all(t in appeal_review.ERRORS for t in seq[:-1]),"invalid treaty attempts")
@@ -173,6 +233,7 @@ def decode_rows(raw,parent,*before):
         hearing_review.record(h,events,p,k,dict(c,rounds=rounds),source(k),fields)
         e = events[k]
         e.update(task=post.turn.task,status=status,line=table[k][0],metrics=prior.measurements(stats,len(seq)))
+        record_phrases(h,k,e,t,source(k),terms)
         for n,(state,values) in enumerate(zip(seq,e["metrics"]),1):
             links = [("from","prompt/"+k,"initial prepared inputs")]
             if n>1:
@@ -186,6 +247,11 @@ def decode_rows(raw,parent,*before):
     for i in p.active:
         assess(h,cases[i],events,p,i,source)
     return h,dict(data,treaty=h.revision,treatySeed=p.seed)
+
+
+def write_page(path,data):
+    with path.open("x",encoding="utf-8") as out:
+        out.writelines(hearing_review.replay.viewer_chunks(data,template="treaty.html",marker="__TREATY_DATA__"))
 
 
 if __name__=="__main__":
@@ -209,6 +275,5 @@ if __name__=="__main__":
         if not e.get("missing"):
             a = answers[k.removeprefix("worker-")]
             e.update(choice=a.value,reason=a.reason)
-    with (args.out/"private.html").open("x",encoding="utf-8") as out:
-        out.writelines(hearing_review.replay.viewer_chunks(data,template="treaty.html",marker="__TREATY_DATA__"))
+    write_page(args.out/"private.html",data)
     print("Public revision",h.revision,len(h),"observations",round(perf_counter()-start,2),"seconds")

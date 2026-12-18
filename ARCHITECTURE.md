@@ -127,6 +127,7 @@ The [offline replay](loops/pelican-swarm-benchmark/exchange_policy.py) changes w
 The [Treaty comparison](loops/pelican-swarm-benchmark/treaty-study/plan.md) reopens the ledger before that ballot.
 Its [scheduler](loops/pelican-swarm-benchmark/treaty.py) supplies one earlier outside assessment to only one branch. New readings stay outside both debates.
 The [reader](loops/pelican-swarm-benchmark/treaty_review.py) checks the original and repeated client inputs and separates second-round comparisons from the endpoints selected by the workers.
+The Treaty table retains anonymous three-word matches against the earlier reason. The [viewer](loops/pelican-swarm-benchmark/treaty.html) can export a pinned comparison and a citation as a review draft. The [offline replay](loops/pelican-swarm-benchmark/treaty_policy.py) changes three conditions for a further debate and keeps unsupported ballots open.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. It retains first occurrences and
 group counts so `--ballots` can check eight settings in a pinned report without the full graph.

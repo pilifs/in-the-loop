@@ -80,3 +80,47 @@ class Treaty(unittest.TestCase):
             view.decode_rows(b"".join(rows[:pos]+[b",".join(cells)]+rows[pos+1:]),*self.earlier)
         with self.assertRaisesRegex(ValueError,"missing turn"):
             view.decode_rows(b"".join(rows[:-1]),*self.earlier)
+
+    def test_replay_stops_at_first_new_ballot_or_argument(self):
+        import treaty_policy as policy
+        result = policy.compare(self.data)
+        self.assertEqual(len(result["policies"]),30)
+        self.assertEqual(result["selected"]["retained"],2)
+        for row in policy.replay(self.data,cap=2)["stories"]:
+            self.assertNotIn("chosen",row)
+            self.assertTrue(row["unsupported"][0].startswith("treatyvote-"))
+            self.assertEqual(row["paths"]["shared"]["need"],"ballot")
+        for row in policy.replay(self.data,cap=4)["stories"]:
+            self.assertTrue(row["unsupported"][0].startswith("tsharedask4-"))
+            self.assertNotIn("ruling",row)
+        with self.assertRaises(ValueError):
+            policy.replay(self.data,minimum=True)
+
+    def test_review_filters_reproduce_joint_selection(self):
+        q = dict(view.QUESTION,measure="agreed",
+                 where=dict(step="second",baseline="mixed",same_text=True,no_retries=True))
+        w = self.h.watch_patterns(**q)
+        self.assertEqual(w.summary()["cases"]["same"],2)
+        self.assertEqual(w.summary()["excluded"],8)
+        self.assertEqual(w.strata("prior")["strata"][0]["value"],"YES")
+
+    def test_phrase_intersection_excludes_earlier_sources_and_counts_whole_book_only(self):
+        from types import SimpleNamespace
+        from production import Contribution
+        p = SimpleNamespace(advice={0:"prior"},previous={"new":"old"},answers={
+            "prior":Contribution("p","YES","left right center. One blue feather!"),
+            "old":Contribution("o","left right center|one blue|feather",""),
+            "new":Contribution("n","One blue|feather","ONE blue feather"),
+            "speaker":Contribution("s","MORE","One blue feather. ONE BLUE FEATHER")},
+            posts={"tplainask1-0":SimpleNamespace(parents=["old"]),
+                   "speaker":SimpleNamespace(turn=SimpleNamespace(stage="tplaincritic1")),
+                   "new":SimpleNamespace(turn=SimpleNamespace(stage="tsharededit1"))})
+        v = {0:view.novel(p,0)}
+        self.assertIn(("one","blue","feather"),v[0])
+        self.assertNotIn(("left","right","center"),v[0])
+        self.assertEqual(view.phrases(v,p,"new",0),str(len(v[0])))
+        self.assertEqual(view.phrases(v,p,"speaker",0).count("+"),1)
+        e = dict(stage="tplainask1")
+        for invalid in ("2+1+1","0+1","1+0","3+2+1"):
+            with self.assertRaisesRegex(ValueError,"invalid phrase"):
+                view.record_phrases(None,"tplainask1-0",e,{},None,invalid)
