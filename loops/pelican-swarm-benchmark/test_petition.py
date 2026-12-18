@@ -92,3 +92,31 @@ class Petition(unittest.TestCase):
         rows[j] = b",".join(cells)
         with self.assertRaisesRegex(ValueError,"different lengths"):
             view.decode_rows(b"".join(rows),*self.earlier)
+
+    def test_access_precedes_debate_and_keeps_other_branch(self):
+        import petition_policy as policy
+        result = policy.compare(self.data)
+        self.assertEqual(len(result["policies"]),60)
+        self.assertEqual(result["selected"]["retained"],2)
+        for row in policy.replay(self.data,access="never",rule="either")["stories"]:
+            self.assertNotIn("chosen",row)
+            self.assertNotIn("ruling",row)
+            self.assertEqual(row["paths"]["sealed"]["rounds"],2)
+            self.assertEqual(row["paths"]["choice"]["rounds"],0 if self.data["cases"][
+                int(row["story"].split("-")[1])-1]["petition"]["opened"] else 2)
+            self.assertEqual(len(row["unsupported"]),2)
+        for access,count in (("always",2),("either",2),("both",0),("never",0)):
+            self.assertEqual(policy.replay(self.data,access)["selected"]["opened"],count)
+        for key in ({"rule":"all"},{"access":"no"},{"cap":3.0}):
+            with self.assertRaises(ValueError):
+                policy.replay(self.data,**key)
+
+    def test_readers_can_pool_equal_text_or_follow_one_seat(self):
+        grouped = self.h.watch_repeats(**view.REPEATS)
+        summary = grouped.summary()
+        self.assertEqual(summary["measured"],30)
+        self.assertEqual(sum(summary["pairs"].values()),2*15*14//2)
+        self.assertEqual(len(grouped.answer()["groups"]),2)
+        self.assertGreater(summary["pairs"]["changed"],0)
+        slots = self.h.watch_repeats(**dict(view.REPEATS,by=["story","identity","slot"]))
+        self.assertEqual(sum(slots.summary()["pairs"].values()),6*5*4//2)

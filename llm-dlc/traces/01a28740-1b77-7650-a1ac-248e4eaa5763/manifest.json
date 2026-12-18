@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-18T03:44:15.758Z",
-  "ended": "2026-12-18T12:43:22.715Z",
-  "duration_seconds": 32347,
+  "ended": "2026-12-18T12:48:10.441Z",
+  "duration_seconds": 32635,
   "stats": {
     "turns": 17,
-    "api_calls": 2789,
-    "tool_calls": 4929,
+    "api_calls": 2817,
+    "tool_calls": 4980,
     "tool_errors": 60,
     "compactions": 16,
     "peak_context_tokens": 348470,
     "usage": {
-      "input_tokens": 4318050,
-      "output_tokens": 1033373,
-      "cache_read_input_tokens": 474418057,
+      "input_tokens": 4346155,
+      "output_tokens": 1039633,
+      "cache_read_input_tokens": 481248968,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2526,
-    "Bash": 2215,
+    "exec": 2554,
+    "Bash": 2238,
     "send_message": 99,
     "spawn_agent": 62,
     "followup_task": 21,
@@ -267,24 +267,24 @@
     {
       "index": 16,
       "started": "2026-12-18T12:20:43.138Z",
-      "ended": "2026-12-18T12:43:22.715Z",
+      "ended": "2026-12-18T12:48:10.441Z",
       "turns": 1,
-      "api_calls": 129,
+      "api_calls": 157,
       "usage": {
-        "input_tokens": 224360,
-        "output_tokens": 43298,
-        "cache_read_input_tokens": 20174590,
+        "input_tokens": 252465,
+        "output_tokens": 49558,
+        "cache_read_input_tokens": 27005501,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 229778
+      "peak_context_tokens": 257488
     }
   ],
   "log": {
-    "sha256": "46d8a3008872b02b89b7958d3585c478a51b7a57c88a36bf07b2e2e0cbad8479",
-    "bytes": 33155205,
-    "lines": 22014,
+    "sha256": "5a6a773d897334227bcd981ba1cc7675a85201d75ac6bb876148e74edd80bf59",
+    "bytes": 33393943,
+    "lines": 22237,
     "gzip_bytes": null,
-    "cutId": "a415dcef0a5bb56bf461e304d86db79450e5c314aff3a61633b4c965a5f12e6d",
+    "cutId": "04a2a05b3c03e4d120fd3d587bec67dd5c96acca435db2a2f8343fee239d1aea",
     "generation": 1,
     "stream": "01a28740-1b77-7650-a1ac-248e4eaa5763"
   },
@@ -857,6 +857,14 @@
       "summary": "Find disagreements across repeated inputs and skip unrelated comparisons",
       "body": "Add repeat queries to the Python ledger, CLI and pinned assessments. Count pairs from per-case frequencies and preserve gaps, first differences and suffix updates. Index both ends of each nonempty direct input list so the native classifier can count unrelated pairs in bulk. A test over every sequence up to length four exposed an ordering error for empty columns. Keeping the earliest witness fixed it.\n\nThe corrected build matched all counts and witnesses on 389,738,075 public Pelican comparisons. Median scan time after indexing went from 2.95 seconds to 90 ms in three runs each. The installed reader isolated different source records for changed verdicts and changed diagnostic observations in the Java Pool study. Verified with the offline release build and selected run 1bc707cbc92042f58a677f0982bcaa1e.",
       "log_sha256": "46d8a3008872b02b89b7958d3585c478a51b7a57c88a36bf07b2e2e0cbad8479"
+    },
+    {
+      "change_id": "qwtzsnqsqwsszlnwplmrwrqvulvtzlpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Inspect all readings of one text and replay who gets to open them",
+      "body": "The local reader follows the worker requests, compares manuscripts and votes side by side, and exports pinned questions or assessment drafts. Varying access, continuation votes and the round cap exposes the first unsupported action separately on each path. The rehearsal checked disclosure changes, repeated readings and all 60 policy combinations. Selected checks passed in a5fa50446e844160a25a170aa1cc3915.",
+      "log_sha256": "5a6a773d897334227bcd981ba1cc7675a85201d75ac6bb876148e74edd80bf59"
     }
   ],
   "logs": {
@@ -1496,6 +1504,15 @@
       "lines": 22014,
       "gzip_bytes": null,
       "cutId": "a415dcef0a5bb56bf461e304d86db79450e5c314aff3a61633b4c965a5f12e6d",
+      "stream": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+      "generation": 1
+    },
+    "5a6a773d897334227bcd981ba1cc7675a85201d75ac6bb876148e74edd80bf59": {
+      "url": null,
+      "bytes": 33393943,
+      "lines": 22237,
+      "gzip_bytes": null,
+      "cutId": "04a2a05b3c03e4d120fd3d587bec67dd5c96acca435db2a2f8343fee239d1aea",
       "stream": "01a28740-1b77-7650-a1ac-248e4eaa5763",
       "generation": 1
     }
