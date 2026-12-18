@@ -20,6 +20,8 @@ python3 "$java/test_job_packet.py"
 python3 "$pelican/test_pelican.py"
 python3 "$pelican/test_art.py"
 python3 "$pelican/test_meter.py"
+python3 "$pelican/test_dialogue.py"
+python3 engine/python/test_inference.py
 python3 "$pelican/test_production.py"
 python3 "$pelican/test_replay.py"
 python3 "$pelican/test_panel.py"

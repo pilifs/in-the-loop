@@ -9,6 +9,44 @@ Credit goes to [Simon Willison's bicycle prompt](https://simonwillison.net/2024/
 
 [Produce a book](#produce-a-book) · [Compare the runs](#compare-the-runs) · [Rehearse without a model](#try-the-runner-up-cover)
 
+## Follow a long studio conversation
+
+Use [dialogue.py](dialogue.py) to investigate the assignment locally without a kit, model or account.
+The rehearsal uses the mixed production roster, reporting lines and the press's allowed props.
+The artists are stochastic simulators. They pass drafts in both directions, sometimes open a message
+without including it, and can ask the same partner again after silence or an unresolved question.
+Every round reads the preceding round. Each agent gets a stable seat and a new attempt per round.
+A selection of a peer draft and an adoption of the same motif are separate fields.
+
+```sh
+loop=loops/pelican-swarm-benchmark
+export TMPDIR="$HOME/.cache/in-the-loop"
+mkdir -p "$TMPDIR"
+work=$(mktemp -d "$TMPDIR/pip.XXXXXXXX")
+python3 "$loop/dialogue.py" --seed 17 --out "$work/report" --history "$work/all.jsonl"
+head=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["revision"])' "$work/report/results.json")
+python3 engine/python/itl_inference.py "$work/all.jsonl" --pin "$head" --trace 1/0
+python3 engine/python/itl_inference.py "$work/all.jsonl" --pin "$head" --search attempt action eq '"ask"'
+```
+
+Omit the seed for a new draw. For a new question read the [public ledger](../../engine/python/inference.md)
+and pass it to `editorial(ledger, Policy(first, support, require_peer), stop)`.
+The two recorded policies change the first included round, minimum number of agreeing inputs and
+requirement for a supplied peer draft. A timeout has no vote. Unresolved questions are excluded.
+A tie goes to the first prop observed on that page. `results.json` retains each ballot and the first
+supporting attempt for its winner. These are calculations over fixed replies. They cannot predict
+how a new brief would change the proposals or which book readers would choose.
+
+For a full shard add `--size 1000 --rounds 512`. `--binary /path/to/itl` also tests the effect of
+editing three penultimate drafts. Without `--history`, keep the small report, two-round preview and
+seed. Repeat the same command with `--history` to retain every observation and compare its SHA-256
+to the original revision. Start with `--show TURN/SEAT` for a late turn with many ancestors.
+The [batch](dialogue-batch.json) requests four separate 16 GiB limits. Its 64 GiB aggregate ceiling
+does not require simultaneous admission. The stopwatches separate capture with incremental search,
+replaying two policies and full verification with a cold simulation. The first timing ends after
+one round and its selection. Update latency measures the suffix query without copying the result.
+Peak RSS is per Python process. The two-round preview has its own inventory pin.
+
 ## Produce a book
 
 Use Linux, Python 3.11+, an [itl executable](../../engine/cli/README.md), Cairo 1.16+, librsvg 2.46+ and DejaVu Serif.
