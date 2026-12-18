@@ -1302,6 +1302,73 @@ class Inference(unittest.TestCase):
             self.assertEqual(h.revision,selected.revision)
             self.assertEqual(output.stat().st_mode & 0o077, 0)
 
+    def test_selected_match_all_two_slot_completions(self):
+        from itertools import product
+        q = dict(kind="read", by=["item"], arm="slot", arms=list("ab"), measure="hit")
+        h = Ledger()
+        w = h.watch_patterns(**q)
+        expected = {}
+        low = high = 0
+        for i, values in enumerate(product((False, True, None), repeat=6)):
+            for slot, (hit, x, y) in zip("ab", (values[:3], values[3:])):
+                h.add(str(i)+slot, "read", "fixture", facts=dict(item=i, slot=slot, hit=hit, x=x, y=y))
+            completions = product(*[(False, True) if v is None else [v] for v in values])
+            pairs = frozenset(((a and x) or (b and u), (a and y) or (b and v))
+                              for a, x, y, b, u, v in completions)
+            changes = [b-a for a,b in pairs]
+            expected[pairs] = expected.get(pairs, 0) + 1
+            low += min(changes)
+            high += max(changes)
+            if i%20 == 0:
+                r = w.selected_match("x", "y", bounds=True)
+                self.assertEqual((r["low"], r["high"]), (low, high))
+        r = w.selected_match("x", "y", bounds=True)
+        self.assertEqual({frozenset(map(tuple, row["possible"])):row["cases"] for row in r["cells"]}, expected)
+        self.assertEqual(r, h.watch_patterns(**q).selected_match("x", "y", bounds=True))
+        for a,b,v in (("x","x",0), ("x","hit",True), (1,"y",True), ("x","y",None)):
+            with self.assertRaises(ValueError):
+                w.selected_match(a,b,bounds=v)
+
+    def test_selected_match_late_slots_unknown_flags_and_typed_values(self):
+        q = dict(kind="read", by=["item"], arm="slot", arms=list("ab"), measure="hit")
+        h = Ledger()
+        w = h.watch_patterns(**q)
+
+        def check(expected):
+            r = w.selected_match("x","y", bounds=1)
+            self.assertEqual((r["low"],r["high"]),expected)
+            self.assertEqual(r,h.watch_patterns(**q).selected_match("x","y", bounds=1))
+            return r
+
+        def add(slot,x,y,hit):
+            h.add(str(len(h)), "read","fixture",facts=dict(item=1,slot=slot,x=x,y=y,hit=hit))
+
+        add("a",False,True,True)
+        first = check((-1,1))
+        add("b",True,True,None)
+        r = check((0,0))
+        self.assertEqual(r["matches"]["left"],dict(low=0,high=1))
+        self.assertEqual(r["cells"][0]["possible"],[[False,False],[True,True]])
+        self.assertEqual(w.selected_match("y","x",bounds=True)["low"],-1)
+        add("a",True,False,1)
+        self.assertEqual(first["low"],-1)
+        check((-1,1))
+        h = Ledger()
+        w = h.watch_patterns(**q)
+        add("a",0,True,1)
+        add("b",True,False,False)
+        r = check((0,1))
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"history"
+            path.write_bytes(h.export())
+            args = ["reader",str(path),"--pin",h.revision,"--patterns",encode(q).decode(),
+                    "--spool",folder,"--selected-match","x","y"]
+            with patch("sys.argv",args), patch("sys.stderr",StringIO()), self.assertRaises(SystemExit):
+                main()
+            with patch("sys.argv",args+["--bounds","1"]), redirect_stdout(StringIO()) as out:
+                main()
+            self.assertEqual(encode(json.loads(out.getvalue())),encode(r))
+
     def test_any_match_uses_one_completion_per_shared_slot(self):
         from itertools import product
         q = dict(kind="read", by=["item"], arm="slot", arms=list("abcd"), measure="value")

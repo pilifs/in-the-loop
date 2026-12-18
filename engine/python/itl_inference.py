@@ -982,6 +982,7 @@ class Patterns(_Comparison):
         self._agreements = self._coverage = self._crossings = None
         self._other = self._joint = None
         self._measures = self._cells = None
+        self._selection = self._hits = self._possibilities = None
 
     def _last_change(self, group):
         # Only the first and second observations can change a slot's state.
@@ -1059,6 +1060,71 @@ class Patterns(_Comparison):
             for group in sorted(self._groups.values(), key=self._last_change):
                 self._crossing(group, 1)
         return result
+
+    def selected_match(self, left, right, *, bounds):
+        """Compare two per-case selections given by boolean fields on each slot."""
+        require(name(left) and name(right) and len({left, right, self._measure}) == 3,
+                "expected two distinct selection fields different from the measure")
+        require(bounds is not None, "expected a non-null comparison value")
+        fields = (left, right, encode(bounds))
+        if self._selection != fields:
+            self._selection = None
+            self.update()
+            self._selection, self._hits, self._possibilities = fields, {}, {}
+            for group in sorted(self._groups.values(), key=self._last_change):
+                for rows in group["slots"].values():
+                    if len(rows) == 1:
+                        self._remember_hit(self._ledger[rows[0]["id"]])
+                self._selected_case(group, 1)
+        result = self.summary()
+        matches = {k: dict(low=0, high=0) for k in ("left", "right")}
+        cells = []
+        low = high = 0
+        for states, bucket in sorted(self._possibilities.items()):
+            outcomes = [(bool(s & 1), bool(s & 2)) for s in states]
+            for i, side in enumerate(matches):
+                matches[side]["low"] += len(bucket) * all(v[i] for v in outcomes)
+                matches[side]["high"] += len(bucket) * any(v[i] for v in outcomes)
+            changes = [b - a for a, b in outcomes]
+            low += len(bucket) * min(changes)
+            high += len(bucket) * max(changes)
+            cells.append(dict(possible=[list(v) for v in outcomes], cases=len(bucket),
+                              low=min(changes), high=max(changes),
+                              example=decode(encode(next(iter(bucket.values()))))))
+        return dict(result, left=left, right=right, value=decode(fields[2]), matches=matches,
+                    low=low, high=high, cells=cells)
+
+    def _remember_hit(self, row):
+        # One bit per list. A missing outcome on a shared slot can
+        # contribute neither or both, never just one of the two.
+        left, right, target = self._selection
+        facts = row["facts"]
+        value = facts.get(self._measure)
+        if value is not None and encode(value) != target:
+            self._hits[row["id"]] = (0,)
+            return
+
+        def flag(field, bit):
+            v = facts.get(field)
+            return (bit * v,) if type(v) is bool else (0, bit)
+
+        hits = {x | y for x in flag(left, 1) for y in flag(right, 2)}
+        if value is None:
+            hits.add(0)
+        self._hits[row["id"]] = tuple(hits)
+
+    def _selected_case(self, group, delta):
+        states = {0}
+        for arm in self._sides.values():
+            rows = group["slots"].get(arm, ())
+            hits = self._hits[rows[0]["id"]] if len(rows) == 1 else range(4)
+            states = {s | hit for s in states for hit in hits}
+        self._index(self._possibilities, tuple(sorted(states)), group, delta)
+
+    def _append(self, group, case, row, side):
+        if self._selection is not None and side not in self._groups.get(group, {}).get("slots", {}):
+            self._remember_hit(row)
+        super()._append(group, case, row, side)
 
     def any_match(self, left, right, *, bounds):
         """Count cases with at least one match on each list. A shared unknown has one value."""
@@ -1277,6 +1343,8 @@ class Patterns(_Comparison):
             counter["same" if same else "changed"] += delta
 
     def _reclassify(self, group, delta):
+        if self._selection is not None:
+            self._selected_case(group, delta)
         if self._crossings is not None:
             self._crossing(group, delta)
         if self._coverage is not None:
@@ -2009,6 +2077,8 @@ def main():
                          help="count ordered outcomes for the --patterns measure and additional fields")
     summary.add_argument("--factor", action="append", nargs=3, metavar=("FIELD", "FIRST", "SECOND"),
                          help="compare binary factors in --patterns arm order, last factor varies fastest")
+    summary.add_argument("--selected-match", nargs=2, metavar=("LEFT_FIELD", "RIGHT_FIELD"),
+                         help="compare cases with any match in two selections given by boolean fields")
     summary.add_argument("--any-match", nargs=2, metavar=("LEFT", "RIGHT"),
                          help="bound the change in cases with any match across two JSON lists of pattern arms")
     summary.add_argument("--coverage", action="store_true",
@@ -2016,7 +2086,7 @@ def main():
     summary.add_argument("--strata", metavar="FIELD",
                          help="split --pairs or --patterns by a shared field after matching")
     parser.add_argument("--bounds", metavar="JSON",
-                        help="bound right minus left matches for a value with --pairs, --factor or --any-match")
+                        help="bound right minus left matches for a value with --pairs, --factor, --any-match or --selected-match")
     parser.add_argument("--interaction", nargs=2, metavar=("CHANGE", "ACROSS"),
                         help="compare the gains for CHANGE at the two levels of ACROSS with --factor and --bounds")
     summary.add_argument("--directions", action="store_true", help="count matched values with --pairs or --patterns")
@@ -2052,15 +2122,17 @@ def main():
         fields = set(args.interaction)
         if not args.factor or args.bounds is None or len(fields) != 2 or not fields <= args.factor.keys():
             parser.error("--interaction needs --bounds and two distinct --factor names")
+    if args.selected_match and (args.bounds is None or args.patterns is None):
+        parser.error("--selected-match needs --patterns and --bounds")
     if args.any_match and (args.bounds is None or args.patterns is None):
         parser.error("--any-match needs --patterns and --bounds")
     if args.coverage and args.patterns is None:
         parser.error("--coverage needs --patterns")
     if args.strata is not None and (not args.strata or (args.pairs is None and args.patterns is None)):
         parser.error("--strata FIELD needs --pairs or --patterns")
-    if args.bounds is not None and not (args.factor or args.any_match) and (
+    if args.bounds is not None and not (args.factor or args.any_match or args.selected_match) and (
             args.pairs is None or args.strata is not None or args.directions):
-        parser.error("--bounds needs --pairs alone or --patterns with --factor or --any-match")
+        parser.error("--bounds needs --pairs alone or --patterns with --factor, --any-match or --selected-match")
     if args.directions and args.pairs is None and args.patterns is None:
         parser.error("--directions needs --pairs or --patterns")
     if args.hold and not (args.edit or args.origins or args.via or args.bypass or args.frontier or args.consumers):
@@ -2161,6 +2233,9 @@ def _inspect(args, ledger):
             result = ledger.watch_patterns(**question).joint_agreements(args.joint_agreements)
         elif args.sensitivity:
             result = ledger.watch_patterns(**question).sensitivity(args.sensitivity)
+        elif args.selected_match:
+            result = ledger.watch_patterns(**question).selected_match(
+                *args.selected_match, bounds=decode(args.bounds))
         elif args.any_match:
             result = ledger.watch_patterns(**question).any_match(
                 *map(decode, args.any_match), bounds=decode(args.bounds))

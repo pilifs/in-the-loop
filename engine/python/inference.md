@@ -1340,6 +1340,55 @@ The installed reader accepts two JSON lists after `--any-match`
 with `--patterns` and `--bounds`. For example, for slots `a`,
 `b` and `c` use `--any-match '["a","b"]' '["b","c"]' --bounds true`.
 
+### What if each case has its own shortlist?
+
+A worker can open a reserve draft, inspect it and still submit the
+original. Put one row per draft in the ledger. Use two boolean fields
+to record which drafts each procedure actually put up for debate.
+
+```python
+from itl_inference import Ledger
+
+h = Ledger()
+for draft, original, invited, match in [
+    ("first", True, False, False),
+    ("other", True, True, None),
+    ("reserve", False, True, True),
+]:
+    h.add(draft, "draft", "reader", facts=dict(story=1, draft=draft,
+          original=original, invited=invited, match=match))
+w = h.watch_patterns(kind="draft", by=["story"], arm="draft",
+                     arms=["first","other","reserve"], measure="match")
+r = w.selected_match("original", "invited", bounds=True)
+print(r["low"], r["high"])  # 0 1
+print(r["cells"][0]["possible"])  # [[False, True], [True, True]]
+```
+
+Each pair gives one possible answer to “did either list contain a
+match?” in left, right order. The invited pair certainly contains a
+match. The original pair might already have had one. Each cell counts
+cases with the same possibilities and gives an example for `w.case`.
+`cases` still describes the underlying pattern across all slots.
+
+A shared draft has one outcome. An absent or duplicate slot leaves
+both membership flags and the outcome open. A missing or nonboolean
+flag can be true or false independently. The reader assumes no quota
+on either list. Use two distinct flag names separate from the measure.
+A missing measure can match or miss. An unselected draft contributes
+nothing even when its outcome is unknown. The watch retains the last
+selection and updates affected groups on append. There are at most
+four possible pairs at each step regardless of the number of slots.
+
+Use `--selected-match original invited --bounds true` with
+`--patterns` on the installed reader. For a different example,
+compare two ways to read the Commons Pool receipts. Keep the first
+opinion everywhere or substitute the status reading only after a
+recorded replay request. On the 14 missing decisions both rules
+choose the same missing slot. The number of “refuted” recommendations
+falls by exactly four even though both totals remain uncertain.
+That describes recommendations and leaves proof authority with
+the factory.
+
 ## Compare two reviewers
 
 Did the search change, or did new evidence arrive? Try the two [Commons Pool reviews](../../loops/discovery/README.md)

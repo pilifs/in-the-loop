@@ -43,6 +43,7 @@ A [crossed comparison](engine/python/inference.md#did-the-question-matter-more-t
 Optional [bounds per factor](engine/python/inference.md#which-factors-could-the-missing-replies-reverse) use the same ordered outcomes and the paired calculation. Each factor holds the other levels fixed and retains an example of every combination of measured and uncertain sides.
 The [interaction comparison](engine/python/inference.md#did-the-menu-change-both-models-choices-equally) compares one factor’s gain at two levels of another on matched groups of four slots, giving the observed difference on complete groups and its range across all groups.
 The [shortlist comparison](engine/python/inference.md#what-did-a-narrower-shortlist-leave-out) counts cases with any matching outcome in each of two sets of slots. It bounds the change while resolving each shared unknown only once.
+For [selections that vary by case](engine/python/inference.md#what-if-each-case-has-its-own-shortlist) two boolean fields per slot describe membership. The watch tracks the possible pairs of outcomes and updates their counts and examples as new records arrive.
 The [agreement summary](engine/python/inference.md#which-answers-stayed-together)
 groups complete cases by which measured values agree and retains a case key
 for inspection even when a later duplicate disqualifies an earlier example.
