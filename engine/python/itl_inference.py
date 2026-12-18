@@ -762,7 +762,7 @@ class Patterns(_Comparison):
         super().__init__(ledger, dict(arms=arms), **question)
         self._sides = {encode(value): value for value in arms}
         self._pairs, self._partners = {}, {}
-        self._agreements = self._coverage = None
+        self._agreements = self._coverage = self._crossings = None
         self._other = self._joint = None
         self._measures = self._cells = None
 
@@ -829,6 +829,64 @@ class Patterns(_Comparison):
             for group in sorted(self._groups.values(), key=self._last_change):
                 self._availability(group, 1)
         return self._examples("coverage", self._coverage)
+
+    def _crossing(self, group, delta):
+        # The empty byte string cannot be an encoded measurement. A gap,
+        # absent or duplicate slot cannot be an endpoint of a comparison.
+        slots = group["slots"]
+        shape = tuple(encode(slots[a][0]["value"]) if self._state(slots.get(a)) == "measured" else b""
+                      for a in self._sides.values())
+        self._index(self._crossings, shape, group, delta)
+
+    def crossed(self, factors):
+        """Compare one binary factor at a time. Arms follow product(*factors.values())."""
+        arms = tuple(self._sides.values())
+        require(isinstance(factors, dict) and len(arms) == 1 << len(factors) and all(map(name, factors))
+                and all(isinstance(pair, (tuple, list)) and len(pair) == 2 and all(map(name, pair))
+                        and pair[0] != pair[1] for pair in factors.values()),
+                "expected two named levels per factor and one arm per combination")
+        result = self.summary()
+        if self._crossings is None:
+            self._crossings = {}
+            for group in sorted(self._groups.values(), key=self._last_change):
+                self._crossing(group, 1)
+        # In product order, flipping one bit changes just that factor.
+        result["factors"] = [
+            dict(field=field, levels=list(levels), **self._factor(arms, len(arms) >> (bit + 1)))
+            for bit, (field, levels) in enumerate(factors.items())]
+        return result
+
+    def _factor(self, arms, stride):
+        pairs = [(i, i + stride) for i in range(len(arms)) if not i & stride]
+        cases = dict(same=0, changed=0, unresolved=self._counts["unresolved"])
+        edges = dict(same=0, changed=0, unresolved=0)
+        counts, examples = {}, {}
+        # Count each distinct outcome pattern once, weighted by case count.
+        for shape, bucket in self._crossings.items():
+            first = next(iter(bucket))
+            changed = False
+            for i, j in pairs:
+                a, b = shape[i], shape[j]
+                if not a or not b:
+                    edges["unresolved"] += len(bucket)
+                    continue
+                changed = changed or a != b
+                edges["changed" if a != b else "same"] += len(bucket)
+                counts[a, b] = counts.get((a, b), 0) + len(bucket)
+                # Keep the earliest still available example across patterns.
+                if (a, b) not in examples or first < examples[a, b][0]:
+                    examples[a, b] = (first, i, j, bucket[first])
+            if all(shape):
+                cases["changed" if changed else "same"] += len(bucket)
+        directions = []
+        for (a, b), count in sorted(counts.items()):
+            _, i, j, case = examples[a, b]
+            slots = [arms[i], arms[j]]
+            key = encode(case)
+            rows = self._groups[key]["slots"]
+            directions.append(dict(left=decode(a), right=decode(b), edges=count, slots=slots,
+                                   example=decode(key), ids=[rows[s][0]["id"] for s in slots]))
+        return dict(edges=edges, cases=cases, directions=directions)
 
     def _joint_pattern(self, group, delta):
         # Number the two fields independently, including measurements on
@@ -915,6 +973,8 @@ class Patterns(_Comparison):
             counter["same" if same else "changed"] += delta
 
     def _reclassify(self, group, delta):
+        if self._crossings is not None:
+            self._crossing(group, delta)
         if self._coverage is not None:
             self._availability(group, delta)
         if self._joint is not None:
@@ -1517,6 +1577,8 @@ def main():
                          help="compare agreement on the --patterns measure and another field")
     summary.add_argument("--sensitivity", nargs="+", metavar="FIELD",
                          help="count ordered outcomes for the --patterns measure and additional fields")
+    summary.add_argument("--factor", action="append", nargs=3, metavar=("FIELD", "FIRST", "SECOND"),
+                         help="compare binary factors in --patterns arm order, last factor varies fastest")
     summary.add_argument("--coverage", action="store_true",
                          help="group --patterns cases by missing, measured, unmeasured or duplicate slots")
     summary.add_argument("--strata", metavar="FIELD",
@@ -1542,6 +1604,13 @@ def main():
         parser.error("--joint-agreements needs --patterns")
     if args.sensitivity and args.patterns is None:
         parser.error("--sensitivity needs --patterns")
+    if args.factor:
+        if args.patterns is None:
+            parser.error("--factor needs --patterns")
+        factors = {k: [a, b] for k, a, b in args.factor}
+        if len(factors) != len(args.factor):
+            parser.error("duplicate factor name")
+        args.factor = factors
     if args.coverage and args.patterns is None:
         parser.error("--coverage needs --patterns")
     if args.strata is not None and (not args.strata or (args.pairs is None and args.patterns is None)):
@@ -1634,6 +1703,8 @@ def _inspect(args, ledger):
             result = ledger.watch_patterns(**question).joint_agreements(args.joint_agreements)
         elif args.sensitivity:
             result = ledger.watch_patterns(**question).sensitivity(args.sensitivity)
+        elif args.factor:
+            result = ledger.watch_patterns(**question).crossed(args.factor)
         elif args.coverage:
             result = ledger.watch_patterns(**question).coverage()
         else:

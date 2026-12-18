@@ -964,6 +964,81 @@ The watch keeps counters for the latest list of pairs. New observations
 adjust only pairs involving the new slot. Changing the list recalculates
 counts from the cases already on hand.
 
+### Did the question matter more than the presentation order?
+
+Ask one reader which of two stories a child could retell and which a
+family would reread. Present both orders and repeat each request.
+Record the identity of the chosen story in both orders. A choice of
+position 1 points to a different story when you reverse the pair.
+
+This invented reader always picks Elm for retelling and Ash for rereading.
+
+```python
+from itertools import product
+from itl_inference import Ledger
+
+h = Ledger()
+factors = dict(question=["retell", "reread"], order=["ab", "ba"], repeat=["first", "again"])
+arms = ["/".join(levels) for levels in product(*factors.values())]
+w = h.watch_patterns(kind="vote", by=["pair", "reader"], arm="slot", arms=arms, measure="book")
+for i, slot in enumerate(arms):
+    h.add(f"vote/{i}", "vote", "fixture",
+          facts=dict(pair=9, reader="Lee", slot=slot, book="Elm" if i < 4 else "Ash"))
+rows = w.crossed(factors)["factors"]
+for row in rows:
+    print(row["field"], row["edges"], row["cases"])
+change = rows[0]["directions"][0]
+print(change["slots"], change["ids"])
+print(w.case(change["example"]))
+```
+
+There are four comparisons, or **edges**, per factor for this one case.
+An edge changes one factor from its first to its second level while
+holding the other levels fixed. All four question edges changed.
+All four order edges and all four repeat edges agreed. The first
+question edge goes from Elm at `vote/0` to Ash at `vote/4`. The
+`directions` rows give counts and one example for each measured
+transition, including equal values.
+
+Give each factor two distinct level names. **Arm order defines the
+design.** Use the order from `product(*factors.values())`, with the last
+factor varying fastest. Preserve that order when sharing the design.
+Sorting dictionary keys can silently relabel the comparisons.
+Check against the recorded inputs that each slot actually received its
+intended treatment. For the repeat, check whether the requests were
+identical. Multiple edges from the same case share evidence.
+
+The top-level `cases` counts compare all slots. Each factor has a
+separate count. A complete case is `changed` for that factor if any
+of its edges changed. Otherwise it is `same`. Any absent, duplicate
+or unmeasured slot makes the case `unresolved` for all factors. The edge counts keep
+every comparison with two unambiguous measurements, even in those
+cases. Use `w.coverage()` to distinguish the gaps and `w.answer()` for
+exact IDs and exclusions.
+
+The watch indexes cases by their ordered outcomes. New observations
+update the affected cases. Each call counts edges once per distinct
+outcome pattern, weighted by its case count. Categorical outcomes keep
+this table small. Examples can change as evidence arrives.
+
+The installed reader takes one `--factor` in order for each pair of
+levels. For the example above save the inventory and question first.
+
+```python
+from pathlib import Path
+from itl_inference import encode
+Path("votes.jsonl").write_bytes(h.export())
+Path("query.json").write_bytes(encode(w.summary()["question"]))
+print(h.revision)
+```
+
+Set `revision` to that printed value, then run
+
+```sh
+python3 itl_inference.py votes.jsonl --pin "$revision" --patterns "$(cat query.json)" \
+    --factor question retell reread --factor order ab ba --factor repeat first again
+```
+
 ## Compare two reviewers
 
 Did the search change, or did new evidence arrive? Try the two [Commons Pool reviews](../../loops/discovery/README.md)

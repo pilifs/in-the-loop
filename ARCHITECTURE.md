@@ -37,6 +37,7 @@ the cases matched on the caller's key. Observations are indexed by kind. [Patter
 A [pairwise comparison](engine/python/inference.md#how-often-did-two-readers-disagree)
 uses the same roster for each requested pair and retains comparisons between
 observed slots even when another slot is missing.
+A [crossed comparison](engine/python/inference.md#did-the-question-matter-more-than-the-presentation-order) varies one binary factor at a time in the supplied slot order. The Python reader counts transitions among observed pairs and gives a cited example of each, including in partial cases.
 The [agreement summary](engine/python/inference.md#which-answers-stayed-together)
 groups complete cases by which measured values agree and retains a case key
 for inspection even when a later duplicate disqualifies an earlier example.
