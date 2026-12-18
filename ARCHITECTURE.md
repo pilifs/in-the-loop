@@ -14,6 +14,7 @@ The [frontier query](engine/python/inference.md#which-earlier-results-fed-each-r
 The [consumers query](engine/python/inference.md#which-decisions-would-need-new-evidence) walks forward from each proposed replacement independently to the first decisions, gaps, opaque steps or held records that each would reach.
 The [prefix query](engine/python/inference.md#where-do-the-shared-inputs-end) counts the initial run of equal input IDs and the run with matching evidence labels in the same native index.
 The [input change counts](engine/python/inference.md#what-changed-across-two-sets-of-requests) compare two lists in native blocks. They keep the first witness of each kind of change across the product.
+For [specified pairs](engine/python/inference.md#where-is-the-first-changed-input), the index trims shared labeled occurrences from both ends, returning each interval’s width and first changed source and label.
 A [handoff query](engine/python/inference.md#could-this-information-also-arrive-another-way)
 separates paths through one representation from paths that avoid it.
 An input can reach a target both ways.

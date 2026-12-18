@@ -137,6 +137,38 @@ reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "hist
 assert json.loads(reply) == prefixes
 with h.history(["decision"]) as graph:
     assert graph.fork(["document"]).verify().status("decision") == "reopened"
+with h.native() as engine:
+    old = engine.input_diffs([("later","switch")]*4097)
+    assert old["changes"] == {"inserted":dict(pairs=4097,example=["later","switch"])}
+    h.add("excerpt","request","fixture",links=[("uses","memory","choice"), ("uses","other","quote")])
+    h.add("lost","request","fixture",mode="gap",gaps=dict(input="deleted"))
+    diffs = engine.input_diffs(iter([("later","excerpt"), ("lost","excerpt")]))
+    assert diffs["changes"] == {"relabeled":dict(pairs=1,example=["later","excerpt"]),
+                                "unknown":dict(pairs=1,example=["lost","excerpt"])}
+    assert diffs["comparisons"][0] == dict(targets=["later","excerpt"], diff=dict(
+        change="relabeled",prefix=0,suffix=1,
+        left=dict(width=1,first=dict(id="memory",label="link")),
+        right=dict(width=1,first=dict(id="memory",label="choice"))))
+    assert diffs["comparisons"][1]["diff"] is None
+    assert engine.input_diffs([("later","switch")]*4097) == dict(old, revision=h.revision)
+    def stream():
+        for _ in range(4096):
+            yield "later","switch"
+        yield "lost","excerpt"
+        yield "switch","later"
+        yield "later","switch"
+    assert engine.input_diffs(stream(), counts=True) == dict(revision=h.revision, pairs=4099, changes={
+        "inserted":dict(pairs=4097,example=["later","switch"]),
+        "unknown":dict(pairs=1,example=["lost","excerpt"]),
+        "removed":dict(pairs=1,example=["switch","later"])})
+with open("extended", "xb") as out:
+    h.write(out)
+reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "extended", "--pin", h.revision,
+                                "--input-diff", "later", "excerpt", "--input-diff", "lost", "excerpt"])
+assert json.loads(reply) == diffs
+reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "extended", "--pin", h.revision,
+                                "--input-diff", "later", "excerpt", "--input-diff", "lost", "excerpt", "--counts"])
+assert json.loads(reply) == {k:v for k,v in diffs.items() if k != "comparisons"}
 with History([Node("test"), Node("prompt")],
              [Claim("finding", ["test"], ["prompt"])], revision="local") as h:
     change = h.fork(["prompt"]).verify()

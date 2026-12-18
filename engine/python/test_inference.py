@@ -213,6 +213,40 @@ class Inference(unittest.TestCase):
             self.assertEqual(result["comparisons"][-1],
                              dict(source="try", handoff="memo", target="source", through=True, bypass=True))
 
+    def test_direct_comparisons_stream_one_inventory_and_reject_shifted_targets(self):
+        h = Ledger()
+        for key in ("a", "b", "c"):
+            h.add(key, "source", "fixture")
+        index = h.native()
+        index.through = len(h)
+        responses = [dict(same=dict(pairs=4096,example=0)), dict(same=dict(pairs=1,example=0))]
+
+        def pairs():
+            for _ in range(4096):
+                yield "a","b"
+            # The first frame must be processed before pulling the next pair.
+            self.assertEqual(send.call_count, 1)
+            yield "b","c"
+
+        with patch.object(index, "_send", side_effect=responses) as send:
+            for malformed in ([], ["ab"], [("a","b","c")], [("a",None)]):
+                with self.assertRaises(ValueError):
+                    index.input_diffs(malformed, counts=True)
+            send.assert_not_called()
+            result = index.input_diffs(pairs(), counts=True)
+            self.assertEqual(send.call_args.args[0], dict(diffcounts=dict(head=3, pairs=[[1,2]])))
+            self.assertEqual(result, dict(revision=h.revision, pairs=4097,
+                             changes=dict(same=dict(pairs=4097,example=["a","b"]))))
+
+        def modified():
+            yield "a","b"
+            h.add("d", "source", "fixture")
+            yield "c","d"
+
+        with self.assertRaisesRegex(ValueError, "inventory changed"):
+            index.input_diffs(modified(), counts=True)
+        self.assertNotEqual(result["revision"], h.revision)
+
     def test_origin_comparison_preserves_cut_and_reached_source_identity(self):
         h = Ledger()
         h.add("rule", "source", "first")

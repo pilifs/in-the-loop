@@ -130,6 +130,48 @@ and check the recorded fields and client bytes separately. In particular,
 a repeated blind reading of a separately recorded copy can have identical
 request bytes and a different manuscript ID.
 
+## Where is the first changed input?
+
+Use `--input-diff` for each particular pair you care about. For example,
+compare the draft with the citation audit, then the audit with the chart.
+
+```sh
+python3 itl_inference.py history.jsonl --pin "$head" \
+  --input-diff 00000000000000000000000000000003 00000000000000000000000000000004 \
+  --input-diff 00000000000000000000000000000004 00000000000000000000000000000005
+```
+
+In Python, use `index.input_diffs([(draft,audit), (audit,chart)])`.
+Read `changes` for counts and first examples in the categories above.
+Only the supplied pairs count. Open `comparisons` to see each pair in
+order, including repeats. A missing or opaque target counts as `unknown`
+and returns a null `diff`. A link to a missing source still counts.
+
+For a large comparison, pass `counts=True` or add `--counts`. The
+answer omits `comparisons` and keeps the first pair of target IDs in
+each category. `index.input_diffs(pair_iterator, counts=True)` streams
+up to 4,096 pairs to the native index at a time. Keep the ledger fixed
+while the iterator runs. Follow up with `--input-diff LEFT RIGHT` on
+any example to inspect its evidence.
+
+For each visible pair, `diff` gives the length of the longest common
+`prefix` followed by the longest common `suffix` that fits in what
+remains. Both require matching IDs **and** exact evidence labels.
+Read `left` and `right` for each remaining interval. Its `width` counts
+all occurrences inside, including any matches between changes.
+Its `first` names the first remaining ID and label, or null for an empty
+interval. No full list of links has to cross the native interface.
+
+For example, a reviewer can see the same three reports with only
+the middle one switching from `2 choice` to `2 review`. Both intervals
+have width one and name the same source. This is a `relabeled` pair.
+If a new report precedes the second one, the pair may be `inserted`
+with a wider interval because the labels of later reports were
+renumbered. Compare the actual fields before inferring a disclosure.
+The index follows declared dependency order and ignores relation names,
+span coordinates and text. A match says nothing about other changes to
+request bytes or what reached a provider.
+
 ## Which earlier results fed each request?
 
 Both the citation audit and the chart have the measurements in their history.

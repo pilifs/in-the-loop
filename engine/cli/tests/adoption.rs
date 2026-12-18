@@ -1054,6 +1054,9 @@ fn demo_replays_every_stage_outside_a_project_without_a_search_path() {
             assert!(report.contains("First only · 0\n  Second only · 1"));
             assert!(report.contains(&format!("different routes · {}", id(1))));
             let roles = good(invoke(&dir, &["inference", "--offline", "history", &id(6), &id(10)]));
+            assert!(roles.contains("First difference in declared inputs · position"), "{roles}");
+            let same = good(invoke(&dir, &["inference", "--offline", "history", &id(6), &id(6)]));
+            assert!(same.contains("Declared input order and roles match."), "{same}");
             assert!(roles.contains(&format!("different routes · {}\n  First · file\n  Second · context", id(3))),
                     "{roles}");
             assert!(report.contains(&format!("Both · 1 · latest {}", id(1))));

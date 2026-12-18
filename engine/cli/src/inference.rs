@@ -18,6 +18,8 @@ enum Query {
     Via { head: u32, target: u32, handoff: u32, hold: Vec<u32>, #[serde(default)] exclude_labels: Vec<u32> },
     Bypass { head: u32, triples: Vec<(u32, u32, u32)>, hold: Vec<u32>, #[serde(default)] exclude_labels: Vec<u32> },
     Changes { head: u32, left: Vec<u32>, right: Vec<u32> },
+    DiffCounts { head: u32, pairs: Vec<(u32, u32)> },
+    Diffs { head: u32, pairs: Vec<(u32, u32)> },
     Prefixes { head: u32, pairs: Vec<(u32, u32)> },
     Align { head: u32, pairs: Vec<(u32, u32)> },
     Frontier { head: u32, targets: Vec<u32>, hold: Vec<u32> },
@@ -64,6 +66,10 @@ fn stream(mut input: impl BufRead, mut output: impl Write) -> Result<()> {
                 serde_json::to_writer(&mut output, &index.bypass_excluding(head, &triples, &hold, &exclude_labels)?)?,
             Query::Changes { head, left, right } =>
                 serde_json::to_writer(&mut output, &index.input_changes(head, &left, &right)?)?,
+            Query::DiffCounts { head, pairs } =>
+                serde_json::to_writer(&mut output, &index.input_diff_counts(head, &pairs)?)?,
+            Query::Diffs { head, pairs } =>
+                serde_json::to_writer(&mut output, &index.input_diffs(head, &pairs)?)?,
             Query::Prefixes { head, pairs } =>
                 serde_json::to_writer(&mut output, &index.prefixes(head, &pairs)?)?,
             Query::Align { head, pairs } =>
@@ -84,7 +90,11 @@ fn show_origins(workflow: &Workflow, left: usize, right: usize) -> Result<()> {
     let mut index = Lineage::default();
     let mut slots = HashMap::new();
     let mut parents = Vec::new();
-    for step in &workflow.steps[..=left.max(right)] {
+    // Labels matter only at the compared starts. Keep the journal's
+    // context-then-files order, including repeated uses of one source.
+    let mut roles: Vec<&str> = Vec::new();
+    let mut labels = Vec::new();
+    for (i,step) in workflow.steps[..=left.max(right)].iter().enumerate() {
         // A pick names candidate starts. Treat the pick as one input,
         // without assigning it the later results of pending candidates.
         parents.clear();
@@ -94,7 +104,36 @@ fn show_origins(workflow: &Workflow, left: usize, right: usize) -> Result<()> {
             }
         }
         let mode = if step.gap { Boundary::Gap } else { Boundary::External };
-        slots.insert(step.invocation, index.append(mode, &parents)?);
+        let slot = if i == left || i == right {
+            labels.clear();
+            for role in step.context.iter().map(|&id| step.context_role(id))
+                .chain(step.inputs.iter().map(|_| "file"))
+            {
+                if !roles.contains(&role) { roles.push(role); }
+                labels.push(roles.iter().position(|&r| r == role).unwrap() as u32 + 1);
+            }
+            index.append_labeled(mode, &parents, &labels)?
+        } else {
+            index.append(mode, &parents)?
+        };
+        slots.insert(step.invocation, slot);
+    }
+    let pair = [(left as u32, right as u32)];
+    match index.input_diffs(index.head(), &pair)?.pop().flatten() {
+        Some(diff) if diff.change != "same" => {
+            println!("First difference in declared inputs · position {} (context then files)", diff.prefix + 1);
+            for (side, window) in [("First", diff.left), ("Second", diff.right)] {
+                if let Some((id, role)) = window.first {
+                    let step = &workflow.steps[id as usize];
+                    println!("  {side} · {} {}", roles[role as usize - 1], step.invocation);
+                } else {
+                    println!("  {side} · no input in the changed interval");
+                }
+            }
+            if diff.suffix > 0 { println!("  Matching inputs at the end · {}", diff.suffix); }
+        }
+        Some(_) => println!("Declared input order and roles match."),
+        None => println!("Declared input comparison incomplete."),
     }
     let origins = index.origins(index.head(), left as u32, right as u32, &[])?;
     let mut counts = [0usize; 3];

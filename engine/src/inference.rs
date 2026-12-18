@@ -106,6 +106,55 @@ pub struct InputCount {
     pub example: (usize, usize),
 }
 
+/// Match count and first zero-based position in a list of supplied pairs.
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+pub struct PairCount {
+    pub pairs: u64,
+    pub example: usize,
+}
+
+/// The middle of a direct input list after trimming both shared ends.
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+pub struct InputWindow {
+    pub width: u32,
+    /// First remaining parent and evidence label, if any. Plain links use 0.
+    pub first: Option<(u32, u32)>,
+}
+
+/// One changed interval per side. Match the longest labeled prefix first,
+/// then the longest labeled suffix that does not overlap it. An interval
+/// can contain matches when two changes have unchanged inputs between them.
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+pub struct InputDiff {
+    /// Same categories as Lineage::input_changes. These classify ID changes
+    /// before label changes, even when renumbered labels widen a window.
+    pub change: &'static str,
+    pub prefix: u32,
+    pub suffix: u32,
+    pub left: InputWindow,
+    pub right: InputWindow,
+}
+
+fn input_prefix(a: &[u32], al: &[u32], b: &[u32], bl: &[u32]) -> InputPrefix {
+    let parents = prefix(a, b);
+    let n = parents as usize;
+    let labeled = if al.is_empty() { parents } else { prefix(&al[..n], &bl[..n]) };
+    InputPrefix { left: a.len() as u32, right: b.len() as u32, parents, labeled }
+}
+
+fn input_change(a: &[u32], al: &[u32], b: &[u32], bl: &[u32]) -> &'static str {
+    if a.len() == b.len() {
+        if a != b { "replaced" }
+        else if al != bl { "relabeled" }
+        else { "same" }
+    } else {
+        let tail = a.len().min(b.len()) - prefix(a,b) as usize;
+        if a[a.len()-tail..] != b[b.len()-tail..] { "replaced" }
+        else if a.len() < b.len() { "inserted" }
+        else { "removed" }
+    }
+}
+
 /// One pair's direct dependencies in link order, including repeated IDs.
 /// The nth occurrence of an ID on the left matches its nth on the right.
 #[derive(Debug, PartialEq, Eq, serde::Serialize)]
@@ -249,6 +298,13 @@ impl Lineage {
         &self.parents[start..self.ends[i] as usize]
     }
 
+    fn labeled_parents_of(&self, node: u32) -> (&[u32], &[u32]) {
+        let parents = self.parents_of(node);
+        let end = self.ends[node as usize] as usize;
+        let labels = if self.labels.is_empty() { &[] } else { &self.labels[end-parents.len()..end] };
+        (parents, labels)
+    }
+
     fn visible_parents<'a>(&'a self, node: u32, excluded: &'a HashSet<u32>)
         -> impl Iterator<Item = u32> + 'a
     {
@@ -266,20 +322,53 @@ impl Lineage {
         -> Result<Vec<Option<InputPrefix>>, &'static str>
     {
         self.compare_inputs(head, pairs, |a,b| {
-            let left = self.parents_of(a);
-            let right = self.parents_of(b);
-            let parents = prefix(left, right);
-            let labeled = if self.labels.is_empty() {
-                parents
-            } else {
-                let labels = |id: u32, len: usize| {
-                    let start = self.ends[id as usize] as usize - len;
-                    &self.labels[start..start + parents as usize]
-                };
-                prefix(labels(a, left.len()), labels(b, right.len()))
-            };
-            InputPrefix { left: left.len() as u32, right: right.len() as u32, parents, labeled }
+            let (left, ll) = self.labeled_parents_of(a);
+            let (right, rl) = self.labeled_parents_of(b);
+            input_prefix(left, ll, right, rl)
         })
+    }
+
+    /// Compare only the supplied pairs. The first record of each window
+    /// locates a witness even for an insertion between two long shared runs.
+    /// Each visible pair uses constant space, regardless of input count.
+    pub fn input_diffs(&self, head: u32, pairs: &[(u32, u32)])
+        -> Result<Vec<Option<InputDiff>>, &'static str>
+    {
+        self.compare_inputs(head, pairs, |a,b| {
+            let (left, ll) = self.labeled_parents_of(a);
+            let (right, rl) = self.labeled_parents_of(b);
+            let change = input_change(left, ll, right, rl);
+            let common = left.len().min(right.len());
+            let start = input_prefix(left, ll, right, rl).labeled as usize;
+            let suffix = (1..=common-start).take_while(|&n| {
+                let (i, j) = (left.len()-n, right.len()-n);
+                left[i] == right[j] && (ll.is_empty() || ll[i] == rl[j])
+            }).count();
+            let window = |ids: &[u32], labels: &[u32]| {
+                let width = (ids.len()-start-suffix) as u32;
+                let first = (width > 0).then(|| (ids[start], labels.get(start).copied().unwrap_or(0)));
+                InputWindow { width, first }
+            };
+            InputDiff { change, prefix: start as u32, suffix: suffix as u32,
+                        left: window(left, ll), right: window(right, rl) }
+        })
+    }
+
+    /// Count the same categories on a stream of specified pairs. Preserve
+    /// query order for witnesses, without allocating per-pair results.
+    pub fn input_diff_counts(&self, head: u32, pairs: &[(u32, u32)])
+        -> Result<BTreeMap<&'static str, PairCount>, &'static str>
+    {
+        let mut groups = BTreeMap::new();
+        for (i, pair) in self.visible_pairs(head, pairs)?.enumerate() {
+            let change = pair.map_or("unknown", |(a,b)| {
+                let (left, ll) = self.labeled_parents_of(a);
+                let (right, rl) = self.labeled_parents_of(b);
+                input_change(left, ll, right, rl)
+            });
+            groups.entry(change).or_insert(PairCount { pairs: 0, example: i }).pairs += 1;
+        }
+        Ok(groups)
     }
 
     /// Compare a Cartesian product without constructing its pair list or
@@ -297,10 +386,7 @@ impl Lineage {
             if matches!(self.modes[id as usize], Boundary::Gap | Boundary::Opaque) {
                 return None;
             }
-            let parents = self.parents_of(id);
-            let end = self.ends[id as usize] as usize;
-            let labels = if self.labels.is_empty() { &[] } else { &self.labels[end-parents.len()..end] };
-            Some((parents, labels))
+            Some(self.labeled_parents_of(id))
         };
         // A single contiguous insertion or deletion between two nonempty
         // lists leaves their first or last parent in common. The same holds
@@ -354,17 +440,7 @@ impl Lineage {
                 if first.first() == Some(&next) { first = &first[1..]; }
                 if last.first() == Some(&next) { last = &last[1..]; }
                 let (j,b,bl) = columns[next];
-                let change = if a.len() == b.len() {
-                    if a != b { "replaced" }
-                    else if al != bl { "relabeled" }
-                    else { "same" }
-                } else {
-                    let tail = a.len().min(b.len()) - prefix(a,b) as usize;
-                    if a[a.len()-tail..] != b[b.len()-tail..] { "replaced" }
-                    else if a.len() < b.len() { "inserted" }
-                    else { "removed" }
-                };
-                count(change, j, 1);
+                count(input_change(a, al, b, bl), j, 1);
                 start = next+1;
             }
         }
@@ -383,13 +459,18 @@ impl Lineage {
     fn compare_inputs<T>(&self, head: u32, pairs: &[(u32, u32)], inspect: impl Fn(u32, u32) -> T)
         -> Result<Vec<Option<T>>, &'static str>
     {
+        let pairs = self.visible_pairs(head, pairs)?;
+        Ok(pairs.map(|pair| pair.map(|(a,b)| inspect(a,b))).collect())
+    }
+
+    fn visible_pairs<'a>(&'a self, head: u32, pairs: &'a [(u32, u32)])
+        -> Result<impl Iterator<Item = Option<(u32, u32)>> + 'a, &'static str>
+    {
         if head > self.head() || pairs.is_empty() || pairs.iter().any(|&(a, b)| a >= head || b >= head) {
             return Err("expected pairs of targets at the given head");
         }
-        let visible = |id: u32| !matches!(self.modes[id as usize], Boundary::Opaque | Boundary::Gap);
-        Ok(pairs.iter().map(|&(a, b)| {
-            (visible(a) && visible(b)).then(|| inspect(a,b))
-        }).collect())
+        let visible = move |id: u32| !matches!(self.modes[id as usize], Boundary::Opaque | Boundary::Gap);
+        Ok(pairs.iter().map(move |&(a,b)| (visible(a) && visible(b)).then_some((a,b))))
     }
 
     /// Walk backwards from each target through derived records only.

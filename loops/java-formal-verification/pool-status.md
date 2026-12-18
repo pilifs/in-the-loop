@@ -49,6 +49,65 @@ which fields the adapter exposed. Follow `packet` in [the protocol](pool_trial.p
 the exact projection. The rule is a trial paraphrase. The route comes from the source record.
 A source link cannot establish what the model attended to.
 
+## Did each handoff actually change?
+
+Inspect two requests that led to a different recommendation and one where
+the recommendation held. Use the same shell as above.
+
+```sh
+python3 "$reader" "$history" --pin "$head" \
+  --input-diff 0-1-selected 0-1-status \
+  --input-diff 2-4-selected 2-4-repeat \
+  --input-diff 1-3-selected 1-3-status
+```
+
+The first comparison locates `status/diagnostic-54` between two shared
+links and one shared trailing link. This is dependency order. The
+protocol appends the rule and source at the end of the requested
+record. The second comparison finds identical links. Its prepared
+input hashes also match, yet the recommendation changed.
+The third comparison finds an insertion even though both recommendations
+were open.
+
+Repeat this question for all planned lookups, keeping the 14 that
+never got to a decision visible.
+
+```sh
+PYTHONPATH=engine/python python3 - "$history" "$head" <<'PYTHON'
+from itl_inference import Ledger
+import sys
+
+with open(sys.argv[1], "rb") as f:
+    h = Ledger.read(f, expected=sys.argv[2])
+lookups = [r["facts"]["lookup"] for r in h.rows() if r["kind"] == "lookup"]
+with h.native() as index:
+    for arm in ("repeat", "status"):
+        pairs = []
+        missing = []
+        for lookup in lookups:
+            base = lookup.removesuffix("ask")
+            ids = [base+"selected", base+arm]
+            if all(h["reading/"+k]["mode"] != "gap" for k in ids):
+                pairs.append(ids)
+            else:
+                missing.append(lookup)
+        report = index.input_diffs(pairs)
+        print(arm, report["changes"], "missing", missing)
+        for row in report["comparisons"]:
+            a, b = (h[k]["facts"] for k in row["targets"])
+            if a["parent"] != b["parent"]:
+                print(a["lookup"], row["diff"]["change"], a["parent"], b["parent"],
+                      "same prepared bytes by hash", a["prepared"] == b["prepared"])
+PYTHON
+```
+
+In all 22 completed comparisons with the repeat, the links and
+prepared input hashes matched. One recommendation changed. In the status
+comparison, 14 already had the rule and source. All 14 recommendations
+held. Eight acquired an extra input. Six of those recommendations
+changed. The decision to ask for the plan already selected which of
+these groups each reviewer joined.
+
 ## What changed on 18 December 2026?
 
 All **three** replay lookups on diagnostic 54 had the same pattern as `0-1-ask`.

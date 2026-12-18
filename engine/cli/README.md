@@ -33,6 +33,14 @@ Look at **Declared file producers** and **Output bytes**. The last two invocatio
 files even though both commands exited successfully. This is a lead for investigation.
 A different producer can supply identical bytes.
 
+Find **First difference in declared inputs**. Read the first source and
+role on each side. Positions start at one and count declared context
+before files. Any matching tail is set aside. An empty side of the
+changed interval can mean a new input appeared before that tail.
+This is the wrapper's inventory order. The model might have seen
+other inputs in another order. To compare a list of specific pairs,
+use [the Python reader](../python/inference.md#where-is-the-first-changed-input).
+
 Now look at **Both**. One input appears on both sides, the original measurements.
 The first attempt used the measurements directly. The second used the first attempt's
 draft, which explains why that draft also appears under **Second only**. The counts include

@@ -6,6 +6,7 @@ from array import array
 from bisect import bisect_left
 from collections import OrderedDict
 from hashlib import sha256
+from itertools import islice
 import os
 import json
 from pathlib import Path
@@ -957,12 +958,14 @@ class Native:
     def __init__(self, ledger, binary):
         self.ledger, self.binary = ledger, binary
         self._labels = {}
+        self._evidence = []
 
     def __enter__(self):
         self.worker = subprocess.Popen([self.binary, "inference", "--stdio"],
                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         self.through = 0
         self._labels.clear()
+        self._evidence.clear()
         return self
 
     def __exit__(self, *_):
@@ -989,7 +992,11 @@ class Native:
                 for link in row["links"]:
                     if link[0] in DEPENDENCIES:
                         parents.append(ledger._slots[link[1]])
-                        labels.append(self._labels.setdefault(link[2], len(self._labels)+1))
+                        label = self._labels.get(link[2])
+                        if label is None:
+                            self._evidence.append(link[2])
+                            label = self._labels[link[2]] = len(self._evidence)
+                        labels.append(label)
                 edges += len(parents)
                 batch.append([row["mode"], parents, labels])
                 if len(batch) == 4096:
@@ -1034,6 +1041,37 @@ class Native:
             cell["example"] = [left[x],right[y]]
         return dict(revision=self.ledger.revision,pairs=len(a)*len(b),changes=counts)
 
+    def input_diffs(self, pairs, *, counts=False):
+        """Find each changed interval, or stream just counts and first examples per category."""
+        require(type(counts) is bool, "expected a boolean counts option")
+        changes = {}
+        if counts:
+            total = 0
+            for block, rows in self._pair_frames(pairs, "diffcounts"):
+                total += len(block)
+                for change,row in rows.items():
+                    if change not in changes:
+                        example = [self.ledger._ids[i] for i in block[row["example"]]]
+                        changes[change] = dict(pairs=0, example=example)
+                    changes[change]["pairs"] += row["pairs"]
+            return dict(revision=self.ledger.revision, pairs=total, changes=changes)
+        answer = self._direct(pairs, "diffs", "diff")
+        answer["changes"] = changes
+        for row in answer["comparisons"]:
+            diff = row["diff"]
+            change = "unknown" if diff is None else diff["change"]
+            if change not in changes:
+                changes[change] = dict(pairs=0, example=row["targets"].copy())
+            changes[change]["pairs"] += 1
+            if diff is not None:
+                for side in ("left", "right"):
+                    window = diff[side]
+                    if window["first"] is not None:
+                        i,label = window["first"]
+                        window["first"] = dict(id=self.ledger._ids[i], label=self._evidence[label-1])
+        answer["pairs"] = len(answer["comparisons"])
+        return answer
+
     def prefixes(self, pairs):
         """Count common initial parent IDs and labels without fetching both link lists."""
         return self._direct(pairs, "prefixes", "prefix")
@@ -1042,22 +1080,38 @@ class Native:
         """Match repeated direct dependencies in occurrence order, without expanding ancestry."""
         return self._direct(pairs, "align", "alignment")
 
+    def _pair_frames(self, pairs, operation):
+        ledger = self.ledger
+        head = len(ledger)
+        error = "expected pairs of observation IDs"
+
+        def targets():
+            for pair in pairs:
+                require(isinstance(pair, (list, tuple)) and len(pair) == 2 and all(map(name,pair)), error)
+                yield [ledger._slots[pair[0]], ledger._slots[pair[1]]]
+
+        stream = targets()
+        first = True
+        while True:
+            block = list(islice(stream, 4096))
+            require(len(ledger) == head, "inventory changed while reading pairs")
+            if first:
+                require(block, error)
+                self._sync()
+                first = False
+            if not block:
+                return
+            yield block, self._send({operation:dict(head=head, pairs=block)})
+
     def _direct(self, pairs, operation, field):
         ledger = self.ledger
-        pairs = list(pairs)
-        require(pairs and all(isinstance(p, (list, tuple)) and len(p) == 2 and all(map(name,p))
-                              for p in pairs), "expected pairs of observation IDs")
-        self._sync()
         result = []
-        for start in range(0, len(pairs), 4096):
-            block = pairs[start:start+4096]
-            slots = [[ledger._slots[a], ledger._slots[b]] for a,b in block]
-            rows = self._send({operation:dict(head=self.through, pairs=slots)})
+        for block,rows in self._pair_frames(pairs, operation):
             for (a,b), row in zip(block, rows, strict=True):
                 if operation == "align" and row is not None:
                     for side in ("left", "right"):
                         row[side] = [ledger._ids[i] for i in row[side]]
-                result.append({"targets":[a,b], field:row})
+                result.append({"targets":[ledger._ids[a],ledger._ids[b]], field:row})
         return dict(revision=ledger.revision, comparisons=result)
 
     def frontier(self, targets, *, hold=()):
@@ -1211,6 +1265,8 @@ def main():
                        help="which decisions would need new evidence for each independent change?")
     group.add_argument("--input-changes", nargs=2, metavar=("LEFT_JSON", "RIGHT_JSON"),
                        help="count direct input changes across two lists of observation IDs")
+    group.add_argument("--input-diff", nargs=2, action="append", metavar=("LEFT", "RIGHT"),
+                       help="locate changed direct inputs and labels in each pair, repeat for multiple pairs")
     group.add_argument("--prefixes", nargs=2, action="append", metavar=("LEFT", "RIGHT"),
                        help="measure common initial dependencies with and without evidence labels")
     group.add_argument("--align", nargs=2, action="append", metavar=("LEFT", "RIGHT"),
@@ -1227,7 +1283,7 @@ def main():
                        help="compare two assessments, earlier inventory first")
     group.add_argument("--show", metavar="ID")
     summary = parser.add_mutually_exclusive_group()
-    summary.add_argument("--counts", action="store_true", help="summarize --repeats without full case records")
+    summary.add_argument("--counts", action="store_true", help="summarize --repeats or --input-diff without full case records")
     summary.add_argument("--agreements", action="store_true",
                          help="group complete --patterns by which measurements agree")
     summary.add_argument("--joint-agreements", metavar="FIELD",
@@ -1249,8 +1305,8 @@ def main():
     parser.add_argument("--at", help="journal revision for --local")
     parser.add_argument("--binary", default="itl")
     args = parser.parse_args()
-    if args.counts and args.repeats is None:
-        parser.error("--counts needs --repeats")
+    if args.counts and args.repeats is None and not args.input_diff:
+        parser.error("--counts needs --repeats or --input-diff")
     if args.agreements and args.patterns is None:
         parser.error("--agreements needs --patterns")
     if args.joint_agreements is not None and args.patterns is None:
@@ -1303,6 +1359,9 @@ def main():
         require(isinstance(left,list) and isinstance(right,list),"expected two lists of observation IDs")
         with ledger.native(args.binary) as index:
             result = index.input_changes(left,right)
+    elif args.input_diff:
+        with ledger.native(args.binary) as index:
+            result = index.input_diffs(args.input_diff, counts=args.counts)
     elif args.prefixes:
         with ledger.native(args.binary) as index:
             result = index.prefixes(args.prefixes)

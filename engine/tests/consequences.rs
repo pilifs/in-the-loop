@@ -1313,5 +1313,61 @@ fn sparse_input_changes_match_explicit_splices_in_query_order() {
             expected.entry(label).or_insert(InputCount { pairs: 0, example: (0,j) }).pairs += 1;
         }
         assert_eq!(index.input_changes(index.head(), &[left], &right).unwrap(), expected);
+        let pairs: Vec<_> = right.iter().map(|&r| (left,r)).collect();
+        let counts = index.input_diff_counts(index.head(), &pairs).unwrap();
+        assert_eq!(counts.len(), expected.len());
+        for (change,row) in expected {
+            assert_eq!((counts[change].pairs, counts[change].example), (row.pairs, row.example.1));
+        }
     }
+}
+
+#[test]
+fn paired_diffs_trim_matching_occurrences_and_preserve_label_changes() {
+    use itl_engine::inference::{Boundary::*, InputDiff, InputWindow, Lineage, PairCount};
+    let mut index = Lineage::default();
+    index.append(External, &[]).unwrap();
+    index.append(Gap, &[]).unwrap();
+    index.append(Opaque, &[0]).unwrap();
+    index.append(Derived, &[1,1]).unwrap();
+    index.append(Derived, &[1,1,1]).unwrap();
+    let plain = index.input_diffs(5, &[(3,4)]).unwrap();
+    let window = |width,first| InputWindow { width,first };
+    // Longest prefix first, even when the extra occurrence could go anywhere.
+    assert_eq!(plain, [Some(InputDiff {
+        change:"inserted", prefix:2, suffix:0,
+        left:window(0,None), right:window(1,Some((1,0))),
+    })]);
+    index.append_labeled(External, &[1,0,1], &[2,3,4]).unwrap();
+    index.append_labeled(External, &[1,0,1], &[2,5,4]).unwrap();
+    index.append_labeled(External, &[1,1], &[2,4]).unwrap();
+    index.append_labeled(External, &[1,1], &[2,3]).unwrap();
+    assert_eq!(index.input_diffs(5, &[(3,4)]).unwrap(), plain);
+    let pairs = [(5,6),(7,5),(5,8),(6,6),(1,5),(5,2),(0,5),(0,0),(3,7),(5,6)];
+    let rows = index.input_diffs(index.head(), &pairs).unwrap();
+    let diff = |change,prefix,suffix,left,right| Some(InputDiff { change,prefix,suffix,left,right });
+    assert_eq!(rows[0], diff("relabeled",1,1,window(1,Some((0,3))),window(1,Some((0,5)))));
+    assert_eq!(rows[1], diff("inserted",1,1,window(0,None),window(1,Some((0,3)))));
+    // The right-hand 1 survives the deletion but its label was renumbered.
+    assert_eq!(rows[2], diff("removed",1,0,window(2,Some((0,3))),window(1,Some((1,3)))));
+    assert_eq!(rows[3], diff("same",3,0,window(0,None),window(0,None)));
+    assert_eq!(&rows[4..6], &[None,None]);
+    assert_eq!(rows[6], diff("inserted",0,0,window(0,None),window(3,Some((1,2)))));
+    assert_eq!(rows[7], diff("same",0,0,window(0,None),window(0,None)));
+    assert_eq!(rows[8], diff("relabeled",0,0,window(2,Some((1,0))),window(2,Some((1,2)))));
+    assert_eq!(rows[9], rows[0]);
+    let counts = index.input_diff_counts(index.head(), &pairs).unwrap();
+    assert_eq!(counts["relabeled"], PairCount { pairs:3, example:0 });
+    assert_eq!(counts["inserted"], PairCount { pairs:2, example:1 });
+    assert_eq!(counts["removed"], PairCount { pairs:1, example:2 });
+    assert_eq!(counts["same"], PairCount { pairs:2, example:3 });
+    assert_eq!(counts["unknown"], PairCount { pairs:2, example:4 });
+    assert!(index.input_diff_counts(8, &pairs).is_err());
+    for ((left,right), row) in pairs.iter().zip(rows) {
+        let counts = index.input_changes(index.head(), &[*left], &[*right]).unwrap();
+        assert_eq!(counts[row.map_or("unknown", |r| r.change)].pairs, 1);
+    }
+    assert!(index.input_diffs(8, &pairs).is_err());
+    assert!(index.input_diffs(10, &pairs).is_err());
+    assert!(index.input_diffs(9, &[]).is_err());
 }
