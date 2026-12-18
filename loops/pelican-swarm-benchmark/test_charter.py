@@ -129,3 +129,36 @@ class Charter(unittest.TestCase):
                 posts={"amarksmemo0-0":Row(parents=["earlier",*reports])})
         p.answers["earlier"] = Row(value="Same THREE words",reason="")
         self.assertEqual(view.match_ids(p,0),{("new","shared","phrase"):(1,17)})
+
+    def test_question_preserves_two_scopes_and_replays_only_existing_choices(self):
+        import charter_question as question
+        from itl_inference import encode
+        i = self.plan.active[0]
+        c = self.data["cases"][i]
+        r = c["charter"]["marks"][0]
+        ref = (f"#charter1={self.h.revision}&story={c['id']}&turn={r['memo']}&step=0"
+               "&when=0&test=reversed&prior=&texts=&marks=&kept=&pick=&room=&filter=")
+        alternate = ref.replace(r["memo"],r["chair"])+"&keep=never&rule=either&cap=3"
+        record = dict(format="pelican-charter/1",question="</script> Inspect both",view=alternate,other=ref)
+        result = question.answer(self.h,self.data,encode(record))
+        earlier,later = result["views"]
+        self.assertNotIn("policy",earlier)
+        self.assertEqual(later["path"]["status"],"debate")
+        self.assertEqual(earlier["turn"],r["memo"])
+        self.assertEqual(later["input"]["id"],"prompt/"+r["chair"])
+        self.assertEqual(later["counts"],self.h.watch_patterns(**view.QUESTION).directions())
+        for other in (alternate,ref+"&when=1",ref.replace(self.h.revision,"old"),
+                      ref.replace("marks=&","marks=mistake&"),ref.replace(r["memo"],"missing")):
+            with self.assertRaises(ValueError):
+                question.answer(self.h,self.data,encode(dict(record,other=other)))
+        with self.assertRaises(ValueError):
+            question.answer(self.h,self.data,b"x"*32769)
+
+    def test_shared_page_quotes_imported_text(self):
+        path = self.source.parent/"question.html"
+        text = "</script> A review"
+        view.write_page(path,dict(self.data,question=text))
+        page = path.read_text()
+        self.assertNotIn(text,page)
+        raw = page.split('id="data">')[1].split("</script>")[0]
+        self.assertEqual(json.loads(raw)["question"],text)
