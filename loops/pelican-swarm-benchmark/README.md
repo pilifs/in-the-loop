@@ -1,5 +1,6 @@
 # Pelican Swarm Benchmark
 
+[Open the worker dispute and compare identical inputs](hearing.md) ·
 [Follow an editorial dispute through a mediator and test 64 decisions](board.md) ·
 [Give the writing crew a check and follow their response](clinic.md) ·
 [Reopen a worker debate and reverse the ballot](council.md) ·

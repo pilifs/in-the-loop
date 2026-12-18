@@ -95,3 +95,61 @@ class Hearing(unittest.TestCase):
             self.reopen(d,*previous)
         path.write_bytes(saved)
         self.assertEqual(self.reopen(d,*previous).h.revision,r.h.revision)
+
+    def test_replay_distinguishes_unsupported_rewrites_debates_and_worker_duels(self):
+        import hearing_policy
+        from copy import deepcopy
+        r = self.reopen(*self.fixture("SKIP","MORE"))
+        h,data = view.decode_rows(*view.tables(r))
+        baseline = deepcopy(data)
+        result = hearing_policy.compare(data)
+        self.assertEqual(len(result["policies"]),27)
+        self.assertEqual(result["selected"]["reusable"],2)
+        self.assertEqual(hearing_policy.replay(data,"always")["selected"]["rewrites"],4)
+        self.assertEqual(hearing_policy.replay(data,"never","both",3)["selected"]["duels"],2)
+        self.assertEqual(hearing_policy.replay(data,"optional","consensus",3)["selected"]["finals"],4)
+        self.assertEqual(baseline,data)
+        i = r.plan.active[0]
+        x = data["cases"][i]["rounds"][1]
+        x.update(left="?",right="DONE",again=False)
+        self.assertIn(f"raise3-{i}",hearing_policy.replay(data,extend="consensus")["unsupported"])
+        self.assertIn(f"duel-{data['cases'][i]['group']}",hearing_policy.replay(data)["unsupported"])
+        with self.assertRaises(ValueError):
+            hearing_policy.replay(data,cap=True)
+
+    def test_missing_reader_judgment_stays_unresolved_until_the_last_rating_arrives(self):
+        from itl_inference import Ledger
+        from pathlib import Path
+        import runpy
+        import sys
+        import tempfile
+        study = Path(__file__).with_name("hearing-study")
+        with patch.object(sys,"path",[str(study),*sys.path]), patch.dict(sys.modules):
+            reader = runpy.run_path(str(study/"review.py"))
+        h = Ledger()
+        q = reader["QUESTION"]
+        watch = h.watch_patterns(**q)
+        for arm in ("base","memo","link","push"):
+            if arm=="push":
+                first = watch.answer()
+            h.add("rating/"+arm+"1-0","hearing","fixture",facts=dict(
+                story="story-0001",arm=arm,round=1,request="SKIP",resolved=arm=="link"))
+        self.assertEqual(len(first["unresolved"]),1)
+        self.assertEqual(watch.answer(),h.patterns(**q))
+        draft = dict(question=dict(q,where={"round":1}),revision=h.revision,
+                     reviewer="One",cites=[["rating/base1-0","resolved"]],interpretation="</script>",
+                     challenge="Check the repeated input",experiment="Another reader")
+        with tempfile.TemporaryDirectory() as tmp:
+            a,b = Path(tmp)/"left",Path(tmp)/"right"
+            a.write_text(json.dumps(draft))
+            draft["question"]["where"] = {"request":"OPEN"}
+            b.write_text(json.dumps(draft))
+            result = reader["discussion"](h,[a,b])
+            left,right = result["reviews"]
+            self.assertEqual(len(left["answer"]["changed"]),1)
+            self.assertEqual(len(right["answer"]["excluded"]),4)
+            self.assertIn(b"\\u003c/script>",reader["annotated"]({},result))
+            draft["question"]["where"] = {"request":"ANY"}
+            b.write_text(json.dumps(draft))
+            with self.assertRaisesRegex(ValueError,"filter"):
+                reader["discussion"](h,[a,b])

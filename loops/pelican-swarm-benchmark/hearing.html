@@ -516,7 +516,10 @@ function overview(){
   }
   say("balance",count(same)+" agree across all four · "+count(groups.get("different"))+" differ · "+
       count(groups.get("unclear"))+" unclear judgments.");
-  group("repeat","Same initial input, split grades",complete.filter(r=>r.grades.link!==r.grades[twin(r)]));
+  group("repeat","Same writer input, split grades",complete.filter(r=>r.grades.link!==r.grades[twin(r)]));
+  group("identical","Same reader input, split grades",cohort.filter(r=>arms.some((a,j)=>
+    r.grades[a]!=="?"&&arms.some((b,k)=>k<j&&r.identities[j]===r.identities[k]&&
+      r.grades[b]!=="?"&&r.grades[b]!==r.grades[a]))));
   group("retries","At least one rewrite retried",cohort.filter(r=>edits.some(k=>post(r,k).attempts>1)));
   group("lost","Pick lost a passing check",cohort.filter(r=>r.scope.base_passed&&!post(r,r.pick).check.passed));
   group("fixed","Pick repaired a miss",cohort.filter(r=>!r.scope.base_passed&&post(r,r.pick).check.passed));
@@ -635,6 +638,13 @@ function showRound(r){
       changed.title="Changed spreads · "+(t.changed.join(", ")||"none");
       changed.setAttribute("aria-label",changed.title);
     }else diff.textContent="Incomparable";
+    const match=r.identities.indexOf(r.identities[index]);
+    if(match<index){
+      const first=arms[match];
+      const split=r.grades[first]!=="?"&&r.grades[k]!=="?"&&r.grades[first]!==r.grades[k];
+      add(diff,"small","Identical to "+versions[first]+" · same reader input"+(split?", opposite grade":""),
+          split?"no":"");
+    }
     add(tr,"td",result(t.passed),t.passed?"yes":"no");
     add(tr,"td",t.words??"—");
     const b=go(add(tr,"td"),grade(r,k).id,read(r.grades[k]));
