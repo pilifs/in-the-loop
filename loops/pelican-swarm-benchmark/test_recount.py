@@ -1,4 +1,4 @@
-"""Rehearse crossed anonymous choices and worker access without a provider."""
+"""Rehearse the mediator count, peer access and editorial choices without a provider."""
 from contextlib import redirect_stdout
 import io
 import json
@@ -35,7 +35,7 @@ class Recount(unittest.TestCase):
             if "OPEN the eight" in prompt:
                 code = "OPEN" if "As critic" in prompt else "SKIP"
             if "Rewrite the entire manuscript" in prompt:
-                code = "|".join(["duet revision"]*12)
+                code = "|".join(["recount revision"]*12)
             return providers.Reply(json.dumps(dict(choice=code,reason="Private recount")))
 
         with (patch.object(packet,"prepare",test_caucus.Caucus.prepare),
@@ -104,3 +104,60 @@ class Recount(unittest.TestCase):
                 lines[j] = b",".join(cols)
         with self.assertRaisesRegex(ValueError,"unexpected card size"):
             view.decode_rows(b"".join(lines),*self.earlier)
+
+    def test_policy_replay_stops_at_each_changed_input(self):
+        import recount_question as questions
+        from copy import deepcopy
+        data = deepcopy(view.compact(self.data))
+        self.assertEqual(len(questions.compare(data)),324)
+        self.assertEqual(questions.replay(data)["selected"]["retained"],2)
+        t = data["cases"][0]["recount"]
+        for settings,unsupported in (
+                (dict(memo="named" if t["shown"]=="raw" else "raw"),t["opening"][:2]),
+                (dict(access="always"),[t["opening"][3]]),
+                (dict(access="never"),[t["opening"][2]]),
+                (dict(cap=5),[t["final"]])):
+            cut = questions.replay(data,**settings)["stories"][0]
+            self.assertEqual(cut["unsupported"],unsupported)
+            self.assertNotIn("ruling",cut)
+        # Stop with a split poll at five. A single MORE would require a fresh debate.
+        sixth = t["rounds"][5]["ask"]
+        t["rounds"] = t["rounds"][:5]
+        t["rounds"][-1]["again"] = False
+        data["events"][t["rounds"][-1]["critic"]] = {"code":"DONE"}
+        self.assertEqual(questions.replay(data,poll="either")["stories"][0]["unsupported"],[sixth])
+
+    def test_saved_question_reopens_the_card_and_repeated_reports(self):
+        import recount_question as questions
+        from itl_inference import encode
+        data = view.compact(self.data)
+        c = data["cases"][0]
+        t = c["recount"]
+        def fragment(k):
+            return (f"#recount1={self.h.revision}&story={c['id']}&turn={k}"
+                    "&shown=&room=&texts=&filter=unknown")
+        q = dict(format="pelican-recount/1",question="Which ballots did the mediator count?",
+                 view=fragment(t["audits"]["raw"][0]),other=fragment(t["audits"]["named"][0]))
+        result = questions.answer(self.h,data,encode(q))
+        self.assertEqual(len(result["views"]),2)
+        for v in result["views"]:
+            self.assertTrue(v["in_scope"])
+            self.assertEqual(v["counts"]["factors"][0]["edges"]["changed"],4)
+            self.assertEqual(v["card"]["facts"]["names"],["Brief","Brief","File","File"]*2)
+        for a,b in (("room=","room=11"),("shown=","shown=wrong"),("unknown","none"),
+                    ("room=","room=&room="),(self.h.revision,"old")):
+            with self.assertRaises(ValueError):
+                questions.answer(self.h,data,encode(dict(q,view=q["view"].replace(a,b))))
+
+    def test_shared_page_escapes_text_and_keeps_only_the_selected_events(self):
+        data = view.compact(self.data)
+        t = data["cases"][0]["recount"]
+        self.assertIn(t["before"]["reads"][0],data["events"])
+        self.assertNotIn(next(iter(self.plan.parent.logs.values()))[-1],data["events"])
+        page = self.source.parent/"recount.html"
+        attack = "</script>test"
+        view.write_page(page,dict(data,question=attack))
+        html = page.read_text()
+        self.assertNotIn(attack,html)
+        embedded = json.loads(html.split('id="data">')[1].split("</script>")[0])
+        self.assertEqual(embedded["question"],attack)

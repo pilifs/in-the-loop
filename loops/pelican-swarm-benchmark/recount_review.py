@@ -205,7 +205,7 @@ def decode_rows(raw,*before):
 
 
 def compact(data):
-    """Only the active crews, their two earlier submissions and the Recount posts."""
+    """Only the active crews, the earlier submissions, readings and the Recount posts."""
     cases,events = [],{}
     for c in data["cases"]:
         t = c.get("recount")
@@ -215,7 +215,7 @@ def compact(data):
         cases.append(dict(id=c["id"],room=c["room"],events=keys,recount=t))
         for k in [*t["before"]["books"],*t["before"]["reads"],*keys]:
             events[k] = data["events"][k]
-    return dict(cases=cases,events=events,recount=data["recount"],startStory=562)
+    return dict(cases=cases,events=events,recount=data["recount"],startStory=699)
 
 
 def write_page(path,study):
