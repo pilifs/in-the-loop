@@ -1,29 +1,18 @@
 """Check all earlier contributions against the new requests for the same story."""
 from argparse import ArgumentParser
-from collections import Counter
+from collections import Counter, defaultdict
+from pathlib import Path
 from time import perf_counter
 
 from review import load
-from itl_inference import DEPENDENCIES, require
+from quick import load as quick_load
+from itl_inference import DEPENDENCIES, Ledger, require
 
 
-def histories(data):
-    # Exclude multi-story decisions, including group appointments.
-    events = data["events"]
-    for c in data["cases"]:
-        if "crossing" not in c:
-            continue
-        memo = c["crossing"]["memo"]
-        cut = c["events"].index(memo)
-        a,b = [],[]
-        for j,k in enumerate(c["events"]):
-            if events[k].get("story")==c["id"]:
-                (a if j<cut else b).append(k)
-        require(len(a+b)==len(set(a+b)),"duplicate contribution")
-        yield ["post/"+k for k in a],"post/"+memo,["prompt/"+k for k in b]
-
-
-def audit(engine,h,data):
+def audit(engine,h):
+    # Keep the whole recorded inventory, including planned and missing
+    # contributions. Exclude multi-story decisions from the route survey.
+    earlier,new,memos = defaultdict(list),defaultdict(list),{}
     # Direct references, including repeats, across every stage.
     expected,missing,targets,posts = Counter(),{},[],[]
     for row in h.rows():
@@ -35,6 +24,15 @@ def audit(engine,h,data):
                 expected.update(k for rel,k,*_ in row["links"] if rel in DEPENDENCIES)
         elif row["kind"]=="post":
             posts.append(row["id"])
+            story = row["facts"].get("story")
+            if story:
+                if row["source"].startswith("crossing.csv:"):
+                    if row["facts"]["stage"]=="crossingmemo":
+                        require(story not in memos,"duplicate handoff")
+                        memos[story] = row["id"]
+                    new[story].append("prompt/"+row["id"].removeprefix("post/"))
+                else:
+                    earlier[story].append(row["id"])
     start = perf_counter()
     observed = engine.occurrences(posts,targets,counts=True)
     require(observed["counts"]=={p:expected[p] for p in posts} and observed["unknown"]==missing,
@@ -48,7 +46,9 @@ def audit(engine,h,data):
     flags = individual = 0
     examples = {}
     omit = ["dispatch control"]
-    for sources,memo,requests in histories(data):
+    require(new.keys()==memos.keys(),"missing handoff")
+    for story,requests in new.items():
+        sources,memo = earlier[story],memos[story]
         for target in requests:
             start = perf_counter()
             triples = [(s,memo,target) for s in sources]
@@ -72,12 +72,28 @@ def audit(engine,h,data):
         print(r)
 
 
+def screen(h,binary):
+    print(h.revision,len(h),"observations",flush=True)
+    start = perf_counter()
+    with h.native(binary) as engine:
+        engine.input_diffs([("prompt/draft-0","prompt/draft-0")])
+        print("Index and first comparison (s)",round(perf_counter()-start,3),flush=True)
+        audit(engine,h)
+
+
 if __name__=="__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--binary",default="itl")
+    parser.add_argument("--history",type=Path,help="reuse an exported history at the study revision")
+    parser.add_argument("--spool",type=Path,help="keep verified rows in a temporary file here")
     args = parser.parse_args()
-    h,data = load()
-    print(h.revision)
-    with h.native(args.binary) as engine:
-        engine.input_diffs([("prompt/draft-0","prompt/draft-0")])
-        audit(engine,h,data)
+    if args.history:
+        start = perf_counter()
+        revision = quick_load()[0]["revision"]
+        with args.history.open("rb") as stream, Ledger.spool(stream,expected=revision,directory=args.spool) as h:
+            print("Verified spool (s)",round(perf_counter()-start,3),flush=True)
+            screen(h,args.binary)
+    else:
+        if args.spool:
+            parser.error("--spool needs --history")
+        screen(load()[0],args.binary)

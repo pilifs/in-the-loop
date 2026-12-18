@@ -5,12 +5,14 @@ import argparse
 from array import array
 from bisect import bisect_left
 from collections import OrderedDict
+from contextlib import contextmanager
 from hashlib import sha256
 from itertools import islice
 import os
 import json
 from pathlib import Path
 import subprocess
+from tempfile import TemporaryFile
 
 HEADER = b'{"schema":"itl-inference/v1"}\n'
 # These are recorded dependencies for refresh. Other relations are context
@@ -46,6 +48,39 @@ def _object(pairs):
 
 def decode(raw):
     return json.loads(raw, object_pairs_hook=_object)
+
+
+class _Spool:
+    """Private canonical rows. Historical windows share bytes, never a file cursor."""
+    def __init__(self, file, offsets=None):
+        self._file = file
+        self._writable = offsets is None
+        self._offsets = array("Q", [0]) if offsets is None else offsets
+
+    def __len__(self):
+        return len(self._offsets) - 1
+
+    def __getitem__(self, index):
+        if index < 0:
+            index += len(self)
+        if not 0 <= index < len(self):
+            raise IndexError(index)
+        start = self._offsets[index]
+        size = self._offsets[index+1] - start
+        raw = os.pread(self._file.fileno(), size, start)
+        if len(raw) != size:
+            raise OSError("short inventory read")
+        return raw
+
+    def append(self, raw):
+        require(self._writable, "read-only historical inventory")
+        start = self._offsets[-1]
+        if os.pwrite(self._file.fileno(), raw, start) != len(raw):
+            raise OSError("short inventory write")
+        self._offsets.append(start + len(raw))
+
+    def prefix(self, through):
+        return _Spool(self._file, self._offsets[:through+1])
 
 
 class Ledger:
@@ -112,14 +147,23 @@ class Ledger:
                 part = before.encode()[start:start+size]
                 require(len(part) == size and part == after.encode()[offset:offset+size], "span mismatch")
         raw = encode(dict(id=id, kind=kind, source=source, mode=mode, facts=facts, gaps=gaps, links=links)) + b"\n"
+        # A failed disk write must leave every index at the previous revision.
+        slot = len(self)
+        self._lines.append(raw)
         for link in links:
-            self._children.setdefault(link[1], []).append(len(self))
+            # Keep one forward reference per row and reuse both the parent's
+            # original ID and this slot. The row retains every labeled occurrence.
+            parent = self._ids[self._slots[link[1]]]
+            children = self._children.get(parent)
+            if children is None:
+                self._children[parent] = [slot]
+            elif children[-1] != slot:
+                children.append(slot)
         if kind not in self._kinds:
             self._kinds[kind] = array("Q")
-        self._kinds[kind].append(len(self))
-        self._slots[id] = len(self)
+        self._kinds[kind].append(slot)
+        self._slots[id] = slot
         self._ids.append(id)
-        self._lines.append(raw)
         self._hash.update(raw)
         return id
 
@@ -130,15 +174,26 @@ class Ledger:
     def export(self):
         return HEADER + b"".join(self._lines)
 
-    @classmethod
-    def read(cls, stream, *, expected):
-        result = cls()
+    def _read(self, stream, expected):
         require(stream.readline() == HEADER, "unknown inventory")
         for raw in stream:
-            result.add(**decode(raw))
-            require(raw == result._lines[-1], "expected canonical observation")
-        require(result.revision == expected, "history pin mismatch")
-        return result
+            self.add(**decode(raw))
+            require(raw == self._lines[-1], "expected canonical observation")
+        require(self.revision == expected, "history pin mismatch")
+        return self
+
+    @classmethod
+    def read(cls, stream, *, expected):
+        return cls()._read(stream, expected)
+
+    @classmethod
+    @contextmanager
+    def spool(cls, stream, *, expected, directory=None):
+        """Verify as for read(), retaining the rows in a private file for this scope."""
+        with TemporaryFile(dir=directory, buffering=0) as file:
+            result = cls()
+            result._lines = _Spool(file)
+            yield result._read(stream, expected)
 
     @classmethod
     def local(cls, directory=None, *, binary="itl", at=None):
@@ -195,7 +250,7 @@ class Ledger:
             seen.add(key)
             pending.extend(x[1] for x in self[key]["links"] if x[0] in DEPENDENCIES)
         order = sorted(seen, key=self._slots.get)
-        later = [self._ids[pos] for pos in dict.fromkeys(self._children.get(id, ()))]
+        later = [self._ids[pos] for pos in self._children.get(id, ())]
         return dict(revision=self.revision, observation=id, included=roots,
                     path=[self[k] for k in order], later=later)
 
@@ -285,7 +340,7 @@ class Ledger:
         if through == len(self):
             return self
         result = Ledger()
-        result._lines = self._lines[:through]
+        result._lines = self._lines.prefix(through) if isinstance(self._lines, _Spool) else self._lines[:through]
         for line in result._lines:
             result._hash.update(line)
         result._ids = self._ids[:through]
@@ -1414,6 +1469,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("history", type=Path, help="canonical inventory or a new path with --local")
     parser.add_argument("--pin", help="expected inventory SHA-256")
+    parser.add_argument("--spool", type=Path, metavar="DIR",
+                        help="keep verified inventory rows in a private temporary file here")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--local", action="store_true", help="read the verified local journal")
     group.add_argument("--trace", metavar="ID")
@@ -1500,6 +1557,8 @@ def main():
     if (args.explain is not None or args.routes) and not args.edit or (args.offline or args.at) and not args.local:
         parser.error("--routes and --explain need --edit, --at and --offline need --local")
     if args.local:
+        if args.spool is not None:
+            parser.error("--spool applies to an existing inventory")
         ledger = Ledger.local(args.offline, at=args.at, binary=args.binary)
         with open(args.history, "xb", opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
             ledger.write(stream)
@@ -1508,7 +1567,14 @@ def main():
     if not args.pin:
         parser.error("supply --pin from the inventory producer")
     with args.history.open("rb") as stream:
+        if args.spool is not None:
+            with Ledger.spool(stream, expected=args.pin, directory=args.spool) as ledger:
+                return _inspect(args, ledger)
         ledger = Ledger.read(stream, expected=args.pin)
+    return _inspect(args, ledger)
+
+
+def _inspect(args, ledger):
     if args.trace:
         result = ledger.trace(args.trace)
     elif args.compare:

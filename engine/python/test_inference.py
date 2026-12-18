@@ -501,6 +501,63 @@ class Inference(unittest.TestCase):
         self.assertEqual(result["evidence_change"]["unavailable"], ["a", "b"])
         self.assertEqual(result["reviews"][1]["answer"]["unresolved"][0]["left"][1]["id"], "c")
 
+    def test_spooled_rows_survive_input_edits_and_preserve_earlier_assessments(self):
+        h = fixture(json.loads(CASES.read_bytes()))
+        old = h.review(**draft(h))
+        original = h.export()
+        stream = BytesIO(original)
+        with TemporaryDirectory() as tmp, Ledger.spool(stream, expected=h.revision, directory=tmp) as disk:
+            stream.seek(0)
+            stream.write(b"changed")
+            self.assertEqual(disk.export(), original)
+            self.assertEqual(disk.review(**draft(disk)), old)
+            watch = query(disk)
+            before = watch.answer()
+            for ledger in (disk, h):
+                ledger.add("late", "case", "reader", facts={"reply": "ok", "text": "été a"},
+                           links=[("uses", "B", "reason"), ("cites", "A", "counterexample"),
+                                  ("uses", "B", "artifact")])
+            new = disk.review(**draft(disk))
+            self.assertEqual(new, h.review(**draft(h)))
+            self.assertEqual(watch.answer(), query(h).answer())
+            self.assertEqual(disk.trace("B")["later"], ["late"])
+            self.assertEqual(len(disk["late"]["links"]), 3)
+            with self.assertRaisesRegex(ValueError, "duplicate observation"):
+                disk.add("late", "case", "second")
+            with self.assertRaisesRegex(ValueError, "span mismatch"):
+                disk.add("copy", "extract", "reader", facts={"text": "ete"},
+                         links=[("span", "late", "copy", [0, 0, 5])])
+            for ledger in (disk, h):
+                ledger.add("copy", "extract", "reader", facts={"text": "été"},
+                           links=[("span", "late", "copy", [0, 0, 5])])
+            self.assertEqual(disk.trace("copy"), h.trace("copy"))
+            pair = [pin(old), pin(new)]
+            self.assertEqual(disk.discuss(old, new, expected=pair), h.discuss(old, new, expected=pair))
+            self.assertEqual(before["revision"], pin(original))
+            output = BytesIO()
+            disk.write(output)
+            self.assertEqual(output.getvalue(), h.export())
+        with self.assertRaises(ValueError):
+            disk["late"]
+
+    def test_spool_rejects_invalid_histories_and_writes_before_indexing(self):
+        h = fixture(json.loads(CASES.read_bytes()))
+        raw = h.export()
+        with TemporaryDirectory() as tmp:
+            for data, expected in ((raw, "wrong"), (raw[:-1], pin(raw[:-1])),
+                                   (raw.replace(b'"id":', b'"id":"a","id":'), h.revision)):
+                with self.assertRaises(ValueError):
+                    with Ledger.spool(BytesIO(data), expected=expected, directory=tmp):
+                        self.fail("invalid history accepted")
+            with Ledger.spool(BytesIO(raw), expected=h.revision, directory=tmp) as disk:
+                with patch("itl_inference.os.pwrite", return_value=1), self.assertRaises(OSError):
+                    disk.add("late", "case", "reader", links=[("uses", "B", "reason")])
+                self.assertEqual(disk.trace("B"), h.trace("B"))
+                self.assertEqual(disk.export(), raw)
+                disk.add("late", "case", "reader")
+                self.assertEqual(len(disk), len(h) + 1)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+
     def test_cli_returns_private_assessment_and_compares_offline(self):
         h = fixture(json.loads(CASES.read_bytes()))
         with TemporaryDirectory() as tmp:
@@ -523,6 +580,7 @@ class Inference(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 run("--review", request, output)
             result = json.loads(run("--discuss", output, digest, output, digest))
+            self.assertEqual(json.loads(run("--spool", tmp, "--discuss", output, digest, output, digest)), result)
             self.assertEqual(result["query_change"]["same"], ["A", "B", "D"])
             self.assertEqual(result["query_change"]["unavailable"], ["C"])
 

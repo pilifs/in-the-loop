@@ -125,6 +125,25 @@ its actual text. Follow **Prepared inputs in order** for what the client
 assembled. A new model request would be necessary to find out what a
 worker would do with different evidence.
 
+For a large survey, reuse the verified export. This command checks its
+digest against the study revision, keeps the rows in a [private temporary
+file](../../engine/python/inference.md#inspect-a-large-inventory-with-less-memory)
+and loads the dependency index once.
+
+```sh
+mkdir -p "$HOME/.cache/in-the-loop"
+python3 "$study/scale.py" --binary itl --history "$HOME/pelican-crossing/history.jsonl" \
+  --spool "$HOME/.cache/in-the-loop"
+```
+
+The survey checks every earlier post against each new request labeled
+with the same story. It counts paths through and around that story's
+memo, excluding dispatch controls. It keeps unobserved posts, checks
+the results against the full ancestry of each target and prints one
+example per combination. A planned post with no observed inputs
+can still be a search candidate. No path means the specified links
+do not connect these records at this revision.
+
 Ask another question without changing the engine. For example, group
 the first comparison by how many paths had asked for another round.
 

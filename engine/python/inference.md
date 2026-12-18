@@ -20,6 +20,44 @@ Use `--show ID` for a single row, `--compare ID ID` for fields and ordered links
 The two pins serve different purposes. The journal head identifies what the wrapper stored.
 The inventory hash identifies what this reader exported.
 
+## Inspect a large inventory with less memory
+
+Use `--spool DIR` with an existing inventory and a writable directory on
+disk. The reader validates the entire input and its pin before answering.
+It keeps the canonical rows in a private temporary file and removes the
+file on exit. Allow space for the inventory and any rows you add.
+
+```sh
+mkdir -p "$HOME/.cache/in-the-loop"
+python3 itl_inference.py history.jsonl --pin "$head" --spool "$HOME/.cache/in-the-loop" \
+  --compare 00000000000000000000000000000004 00000000000000000000000000000005
+```
+
+In Python, keep the same ledger open across questions. The underlying
+stream can close or change after import. Appends go to the private copy.
+Call `h.write(output)` inside the block to retain a new history. Read
+rows, update watches and compare historical assessments inside it too.
+Pass the pin from the inventory producer as `head`.
+
+```python
+from pathlib import Path
+from itl_inference import Ledger
+
+def inspect(head):
+    scratch = Path.home() / ".cache/in-the-loop"
+    scratch.mkdir(parents=True, exist_ok=True)
+    with Path("history.jsonl").open("rb") as stream:
+        with Ledger.spool(stream, expected=head, directory=scratch) as h:
+            print(len(h), h.revision)
+            print(h["00000000000000000000000000000004"])
+```
+
+The default `Ledger.read` keeps rows in memory. Both modes index IDs,
+offsets and references in memory. A large answer, `h.export()` or a
+native index can still need substantial space. Prefer `h.write` for
+streaming output. Omitting `directory` uses Python's temporary directory,
+which may itself reside in memory.
+
 ## Which inputs differ?
 
 Compare the citation audit with the chart from the demo above.

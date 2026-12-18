@@ -29,7 +29,10 @@ by different first hops when at least one route is direct. Picks count as single
 Conversation predecessors retain any additional independent use in the Python projection.
 The [Python inference reader](engine/python/inference.md), installed with `itl python --inference DIR`,
 checks spans and references, projects journal records, and binds versioned field queries and paths to an
-explicit inventory. Paired comparisons retain exclusions, missing values and ambiguous joins alongside
+explicit inventory. With [`--spool DIR`](engine/python/inference.md#inspect-a-large-inventory-with-less-memory)
+the reader validates the same rows into a private temporary file, retaining indexes in memory.
+Historical comparisons share that file within the reader's lifetime.
+Paired comparisons retain exclusions, missing values and ambiguous joins alongside
 the cases matched on the caller's key. Observations are indexed by kind. [Patterns](engine/python/inference.md#compare-a-change-with-an-unchanged-repeat) retain the joint measurements of several named conditions for each case.
 A [pairwise comparison](engine/python/inference.md#how-often-did-two-readers-disagree)
 uses the same roster for each requested pair and retains comparisons between
