@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261218-052836-replay-eight-pelican-ballot-policies-on-ae164b618576",
+  "title": "Replay eight Pelican ballot policies on 10,240,000 simulated turns",
+  "description": "Trace a 10,000-seat studio through 1,024 stochastic rounds in one history. Compare the incremental query with a fresh graph and the two endpoint policies with independent rescans, then export the compact evidence to replay all eight settings offline. No model clients.",
+  "purpose": "verify",
+  "labels": {
+    "kind": [
+      "other"
+    ],
+    "capability": [
+      "inference",
+      "replay",
+      "lineage"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-18T05:28:36+00:00",
+    "session": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+    "run": "single-getintheloop-discovery-north-star",
+    "turn": {
+      "leg": 1,
+      "cycle": 4
+    }
+  },
+  "requires": [
+    "python3"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "14G",
+    "duration": "10m",
+    "memoryLimit": "24G",
+    "disk": "1G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "studio",
+      "run": "python3 loops/pelican-swarm-benchmark/dialogue.py --seed 833721 --size 10000 --rounds 1024 --out verification/experiments/pelican-jury-scale",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/pelican-jury-scale/results.json"
+  ],
+  "format": 10
+}

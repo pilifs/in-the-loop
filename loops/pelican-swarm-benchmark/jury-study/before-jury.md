@@ -1,0 +1,9 @@
+# Can an editor rely on a reported change?
+
+I would keep the reason available on request. I would consider showing it by default if the advantage survived both fresh reader models and a second reading of the same text. A reader can endorse an action while missing its qualification.
+
+Use all 950 pitches in the original scorecard, SHA-256 `ad54ac33a39a9b33ff00f489e7174ebed23b05ecb492a4123a2e1119dacd8f3f`. Pair verdicts within each pitch and reader model. Count real-only and empty-only yeses, ties and unresolved pairs. Compare the net yes count with every unknown assigned against the real arm, then in its favor. Substitute the hidden duplicate for real and repeat the comparison. Keep the unchanged-request rewrite separate from the unchanged-text rereading. Include pitches with no panel review.
+
+My strongest counterexample would be both models rejecting real, its duplicate and the unchanged-request rewrite while endorsing empty. Count the reverse pattern too. Report the first pitch in numerical order in each direction, including an explicit zero if none qualify. Check whether either model marked the action Y and the condition N. An X means the reader saw no condition. Count how often the same reader model switches between X and a definite condition judgment on identical text. Even a stable verdict can conceal this change.
+
+Next, freeze edits with and without explicit conditions. Randomize whether authors receive the reason automatically, may request it or cannot see it. Record retrievals. Have independent reviewers identify applicable conditions before revealing a single rewrite. In the Pool case, separate recognizing a diagnostic observation from checking whether its registration permits a verdict. Include an allowed outcome that the earlier search missed. Compare requests for registration and justified decisions separately.

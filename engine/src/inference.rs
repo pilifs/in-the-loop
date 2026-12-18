@@ -29,6 +29,13 @@ pub struct Plan {
     pub held: Vec<u32>,
 }
 
+/// One shortest path per reached target, sharing common prefixes. Follow
+/// each node's parent back to a supplied edit (None). Parents appear first.
+#[derive(Default, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct Routes {
+    pub parents: Vec<(u32, Option<u32>)>,
+}
+
 const END: u32 = u32::MAX;
 
 /// Dense observation handles. A head is the exclusive count of visible
@@ -123,28 +130,73 @@ impl Lineage {
     pub fn explain(&self, head: u32, edits: &[u32], hold: &[u32], target: u32)
         -> Result<Vec<u32>, &'static str>
     {
+        let mut path = Vec::new();
+        self.search(head, edits, hold, target, |id, mut slot, queue| {
+            if id != target { return false; }
+            path.push(id);
+            while slot != END {
+                let (node, previous) = queue[slot as usize];
+                path.push(node);
+                slot = previous;
+            }
+            path.reverse();
+            true
+        })?;
+        Ok(path)
+    }
+
+    /// Explain many targets under the same edits and holds in one traversal.
+    /// The answer omits unreached targets and stores each node once, even
+    /// for repeated targets or targets that lie on one another's paths.
+    pub fn routes(&self, head: u32, edits: &[u32], hold: &[u32], targets: &[u32])
+        -> Result<Routes, &'static str>
+    {
+        let mut result = Routes::default();
+        let mut remaining: HashSet<_> = targets.iter().copied().collect();
+        let mut emitted = HashSet::new();
+        let limit = targets.iter().copied().max().unwrap_or(0);
+        self.search(head, edits, hold, limit, |mut id, mut slot, queue| {
+            if remaining.remove(&id) {
+                // A previously emitted prefix already reaches its edit.
+                let start = result.parents.len();
+                while emitted.insert(id) {
+                    if slot == END {
+                        result.parents.push((id, None));
+                        break;
+                    }
+                    let (via, previous) = queue[slot as usize];
+                    result.parents.push((id, Some(via)));
+                    id = via;
+                    slot = previous;
+                }
+                result.parents[start..].reverse();
+            }
+            remaining.is_empty()
+        })?;
+        Ok(result)
+    }
+
+    // Offer edits and then hops in shortest-path order. The visitor sees
+    // the destination and the slot of its parent in the queue. Stop once
+    // all requested paths are known, even partway through a large fan-out.
+    fn search(&self, head: u32, edits: &[u32], hold: &[u32], limit: u32,
+              mut visit: impl FnMut(u32, u32, &[(u32, u32)]) -> bool) -> Result<(), &'static str> {
         let (mut seen, fixed) = self.inputs(head, edits, hold)?;
-        if target >= head { return Err("target must exist at the given head"); }
-        if seen.contains(&target) { return Ok(vec![target]); }
+        if limit >= head { return Err("target must exist at the given head"); }
         // In observation order every hop increases the ID. The breadth-first
         // queue doubles as a predecessor table, one slot per visited input.
-        let mut queue: Vec<_> = edits.iter().filter(|&&id| id < target).map(|&id| (id, END)).collect();
+        let mut queue = Vec::new();
+        for &id in edits {
+            if visit(id, END, &queue) { return Ok(()); }
+            if id < limit { queue.push((id, END)); }
+        }
         let mut cursor = 0;
         while cursor < queue.len() {
             for child in self.children_of(queue[cursor].0) {
+                if child > limit { continue; }
                 // The last hop may itself lead to a hold or a stop.
-                if child == target {
-                    let mut path = vec![target];
-                    let mut slot = cursor as u32;
-                    while slot != END {
-                        let (id, previous) = queue[slot as usize];
-                        path.push(id);
-                        slot = previous;
-                    }
-                    path.reverse();
-                    return Ok(path);
-                }
-                if child < target && self.modes[child as usize] == Boundary::Derived
+                if visit(child, cursor as u32, &queue) { return Ok(()); }
+                if child < limit && self.modes[child as usize] == Boundary::Derived
                     && !fixed.contains(&child) && seen.insert(child)
                 {
                     queue.push((child, cursor as u32));
@@ -152,6 +204,6 @@ impl Lineage {
             }
             cursor += 1;
         }
-        Ok(vec![])
+        Ok(())
     }
 }

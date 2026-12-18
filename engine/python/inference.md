@@ -91,6 +91,15 @@ The engine returns one shortest path. Ties prefer the earlier edit in the suppli
 most recently appended child at the first difference. It never walks through an external, opaque,
 missing or held step unless the step itself is a supplied edit. Use `trace` for the full recorded ancestry.
 
+## Check many decisions together
+
+Use `--edit rule --routes short try` or call `engine.routes(["rule"], ["short", "try"])` on the example
+above. The result includes `parents` equal to `{"rule": null, "short": "rule", "try": "short"}`.
+Follow a target back to a null parent to reach its edit. Common steps appear once.
+Holding `short` leaves it in the tree and puts `try` in `unreached`. Repeated target IDs count once.
+No record beyond the current revision can enter the result. Use `--explain` for the supporting
+links and source of a particular path.
+
 ## Challenge a selection
 
 ```python
@@ -154,6 +163,7 @@ with open("history.jsonl", "rb") as stream:
 watch = h.watch_pairs(kind="reading", by=["case"], arm="arm",
                       left="real", right="repeat", measure="verdict")
 print(watch.summary())
+print(watch.directions())
 print(watch.case({"case": "pitch-001"}))
 before = watch.answer()
 ```
@@ -161,6 +171,14 @@ before = watch.answer()
 Each call incorporates new observations. `update()` returns the number of inventory rows
 covered since the previous update. The index decodes rows of the selected kind only.
 `summary()` reports counts of cases and separate counts of excluded and unknown observations.
+For a short table append `--directions` to the `--pairs` command above. The same calculation
+is available as `directions()`. Read each row from the left value to the right value. For instance,
+among the [Pool lookups](../../loops/java-formal-verification/pool-trial.md) four shifted from
+plan to replay. A count of changes alone loses that distinction. Only resolved pairs enter
+the table. Other counts remain in the summary. The first call indexes occupied cells.
+Later updates can retract an earlier count if a duplicate arrives. Choose a categorical field
+for a short answer. A measure with unique values can produce one row per case.
+
 `case(key)` returns one group or None when neither side has a known key in scope.
 `answer()` copies every group, exclusion and gap for a stable result equivalent to
 `h.pairs(**question)`. Keep a watch only for a comparison that will be reused. It retains

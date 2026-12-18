@@ -13,6 +13,7 @@ enum Query {
     Append(Vec<(Boundary, Vec<u32>)>),
     Plan { head: u32, edits: Vec<u32>, hold: Vec<u32> },
     Explain { head: u32, edits: Vec<u32>, hold: Vec<u32>, target: u32 },
+    Routes { head: u32, edits: Vec<u32>, hold: Vec<u32>, targets: Vec<u32> },
 }
 
 #[derive(serde::Serialize)]
@@ -42,6 +43,8 @@ fn stream(mut input: impl BufRead, mut output: impl Write) -> Result<()> {
                 let path = index.explain(head, &edits, &hold, target)?;
                 serde_json::to_writer(&mut output, &Explanation { path })?;
             }
+            Query::Routes { head, edits, hold, targets } =>
+                serde_json::to_writer(&mut output, &index.routes(head, &edits, &hold, &targets)?)?,
         }
         writeln!(output)?;
         output.flush()?;

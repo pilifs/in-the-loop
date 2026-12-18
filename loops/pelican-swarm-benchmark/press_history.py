@@ -105,7 +105,7 @@ def _handoffs(event, previous, *, extra_fields=()):
     return ["field/" + x["id"] + "/" + x["field"] for x in links], retries
 
 
-def _prompt(h, event, card, start, values, inputs, raw):
+def _prompt(h, event, card, start, values, inputs, raw, *, assignment="assignment"):
     """Verify the entire suffix. Matching a phrase somewhere in the task would be ambiguous."""
     import production
 
@@ -132,7 +132,7 @@ def _prompt(h, event, card, start, values, inputs, raw):
     stop = len(raw) - len(suffix)
     require(stop >= len(prefix) and raw.startswith(prefix) and raw.endswith(suffix) and
             pin(raw[len(prefix):stop]) == event["task_sha256"], "prepared prompt differs from handoffs")
-    links = [("uses", "assignment", "exact bytes after studio rules")]
+    links = [("uses", assignment, "exact bytes after studio rules")]
     for item in spans:
         item["offset"] += stop
         links.append(("from", item["id"], "checked JSON at byte " + str(item["offset"])))
@@ -146,7 +146,7 @@ def _prompt(h, event, card, start, values, inputs, raw):
                  links=links)
 
 
-def _fields(h, event, output, values):
+def _fields(h, event, output, values, *, combine=False):
     """Reapply the press projection to the actual answer, including its display limits."""
     import production
 
@@ -161,9 +161,14 @@ def _fields(h, event, output, values):
         fields["review"] = dict(choice=value, reason=reason)
     for field, projected in fields.items():
         data = production.compact(projected).encode()
+        links = [("from", "call/" + key, "press JSON projection")]
+        # The original press treated a review as one projection of the raw
+        # call. A later adapter can track its two input fields independently.
+        if combine and field == "review":
+            links = [("from", f"field/{key}/{part}", part) for part in ("choice", "reason")]
         item = h.add(f"field/{key}/{field}", "field", f'calls/{key}.out#{event["output_sha256"]}',
                      mode="derived", facts=dict(field=field, sha256=pin(data), bytes=len(data)),
-                     links=[("from", "call/" + key, "press JSON projection")])
+                     links=links)
         values[item] = data
 
 

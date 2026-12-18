@@ -1,5 +1,6 @@
 # Pelican Swarm Benchmark
 
+[Ask 10,000 agents to review the handoff](jury.md) ·
 [Compare a reason with an identical repeat](roundtable.md) ·
 [Inspect a live workshop](live-view.md) · [Revisit an author's decision](#revisit-an-authors-decision) ·
 [See the first live bicycle results](runs/bicycle.md) ·
@@ -38,6 +39,22 @@ requirement for a supplied peer draft. A timeout has no vote. Unresolved questio
 A tie goes to the first prop observed on that page. `results.json` retains each ballot and the first
 supporting attempt for its winner. These are calculations over fixed replies. They cannot predict
 how a new brief would change the proposals or which book readers would choose.
+
+The compact ballot in each new report records vote counts and first occurrences for each half
+of the review window, support flag and peer flag. Recount all eight combinations from a pinned
+report by running the following command. The pin must come independently from the producer.
+
+```sh
+python3 "$loop/dialogue.py" --ballots "$work/report/results.json" --pin "$report_sha256" --browse "$work/votes.html"
+```
+
+Open `votes.html` to switch each setting, compare the counts on a spread and find the first
+vote for a winner. The fragment in the address records the report pin, settings and spread.
+A row in the terminal compares its twelve page winners with the first policy. For a different cutoff or criterion,
+recreate the original inventory. The 10,000-seat rehearsal (`--size 10000 --rounds 1024`) uses
+20 executives, 80 department heads, 400 supervisors and 9,500 artists. Queue that workload.
+The report checks the two extreme settings with full scans of a new ledger built from the seed.
+The fixed draws say nothing about how a live reader would respond.
 
 For a full shard add `--size 1000 --rounds 512`. `--binary /path/to/itl` also tests the effect of
 editing three penultimate drafts. Without `--history`, keep the small report, two-round preview and

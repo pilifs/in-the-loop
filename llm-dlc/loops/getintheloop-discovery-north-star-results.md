@@ -3,6 +3,201 @@
 [Commission](../../briefs/accepted/getintheloop-discovery-north-star.md) ·
 [Portable investigation](../../loops/discovery/README.md) · [Python reader](../../engine/python/inference.md)
 
+## Can a second reader tell what survived?
+
+**Start at pitch 025.** Two fresh Luna readers saw exactly the same masked rewrite.
+Both said the action was taken. One said its conditions survived and the other said they did
+not. That alone reversed the verdict. Of 149 opposite verdicts on identical text, 117 had this
+pattern of agreement on the action and disagreement on its conditions.
+
+**Keep the reason available and ask about the conditions separately.** A good case exists for
+displaying the reason automatically when the goal is to adopt a proposed edit. An independent
+reviewer favors making it available on demand. No dispatch rule, book or publication decision changed.
+
+### Open both experiments offline
+
+Use Python 3.11+ and gzip from the repository root. The [jury guide](../../loops/pelican-swarm-benchmark/jury.md)
+explains the measurements. This command uses the two text-free tables and a compressed copy of the
+simulation report. It checks the panel sample and both reviewer returns. No signing in or model calls.
+
+```sh
+set -eu
+umask 077
+loop=loops/pelican-swarm-benchmark
+study=$loop/jury-study
+out=$(mktemp -d "$HOME/pelican-jury.XXXXXXXX")
+votes=deb72083687e0d64885eca3386314b7c59c16e4bc2a3dba312c408237e31c469
+python3 "$loop/jury_card.py" "$study/votes.csv" --pin "$votes" \
+  --scores "$loop/roundtable-study/scores.csv" --history "$out/history.jsonl" --browse "$out/jury.html"
+echo "$out/jury.html"
+PYTHONPATH="$loop" python3 - "$study/votes.csv" "$loop/roundtable-study/scores.csv" <<'PY'
+from pathlib import Path
+import sys, jury_card, jury_review
+h, data = jury_card.decode_rows(*(Path(p).read_bytes() for p in sys.argv[1:]))
+print(jury_review.check_selection(data["cases"], 833721), "panels")
+PY
+reader=engine/python/itl_inference.py
+head=713c317307b59919835e29a7b167187a53594a564e81f8e69bcaca6c8c41a898
+a=$(python3 "$reader" "$out/history.jsonl" --pin "$head" --review "$study/investigator.json" "$out/first.json")
+b=$(python3 "$reader" "$out/history.jsonl" --pin "$head" --review "$study/independent.json" "$out/second.json")
+python3 "$reader" "$out/history.jsonl" --pin "$head" --discuss \
+  "$out/first.json" "$a" "$out/second.json" "$b" > "$out/discussion.json"
+echo "$a" "$b"
+gzip -dc "$study/ballots.json.gz" > "$out/results.json"
+python3 "$loop/dialogue.py" --ballots "$out/results.json" \
+  --pin aecfecb1fbdfa2a908ee1dee27651c6a812431c8b80793902d71621175625758 --browse "$out/ballot.html"
+```
+
+Open `jury.html` in the printed folder, choose **Luna** and find `pitch-025`. Try **Conditions met**
+on `pitch-011`. Both models changed from no condition to condition met without changing their yes
+verdicts. This type of switch between no condition and a definite assessment occurred in 254
+pitch-model pairs on identical text. In 205 the resolved overall verdict stayed the same.
+Reset, select **Remove reason** and compare `pitch-365` with `pitch-026`.
+Choose **Ask about this case** to capture a question, citation or another review draft.
+
+Open `ballot.html` to change the review window, support threshold and peer requirement on fixed
+simulated drafts. Click a spread to see the votes and first supporting observation. A link fragment
+on either page identifies the inventory or report, so a colleague can reopen the same selection.
+
+### Separate reader variation from author variation
+
+The [live experiment](../../loops/pelican-swarm-benchmark/jury.py) reopened all 950 pitches of
+the earlier workshop. For each rewrite one Haiku and one Luna worker saw the pitch, the proposed
+edit and a single rewrite. Each model also judged a hidden duplicate of the rewrite made with the
+peer's reason. The order was shuffled. Initial client inputs on the duplicate were byte-identical
+to the corresponding first reading. No retries were needed. The earlier supervisors had seen
+four rewrites side by side, often with calibration notes. Their verdicts did not enter the new
+requests. The models, rubric and presentation changed together.
+
+There are 1,900 matched pitch-model pairs in each row. The first verdict always concerns the
+rewrite with the real reason. An opposite verdict counts only when both are resolved.
+All four rows share the first readings. The two readers of a pitch share the same underlying text.
+
+| Other reading | Both yes | Both no | Yes to no | No to yes | Unresolved | Net yes bounds for real |
+|---|---:|---:|---:|---:|---:|---:|
+| Identical text | 1,437 | 193 | 64 | 85 | 121 | −95 to +48 |
+| Fresh rewrite, same request | 1,335 | 101 | 166 | 175 | 123 | −90 to +44 |
+| Same-length filler | 1,175 | 138 | 292 | 149 | 146 | +82 to +234 |
+| Empty reason | 1,276 | 127 | 218 | 156 | 123 | −6 to +131 |
+
+An action alone tells a different story. Against an empty reason, 123 changed from yes to no
+and 61 from no to yes. The net yes difference on action ranges from +32 to +110, including
+every possible assignment of missing scores. The overall verdict can reverse under that same
+sensitivity check. These are arithmetic bounds, without a claim about sampling uncertainty.
+Using the hidden duplicate instead as the reference changes the overall bounds against empty
+to +16 through +156. A single fixed judgment can alter a recommendation.
+
+Across 9,500 readings, 909 reported action yes and condition no on 457 distinct pitches.
+This included 701 Haiku and 208 Luna readings. N on either question makes the combined verdict
+negative. Otherwise an unknown stays open. Nineteen replies were outside the two-character
+format and contributed two unknowns each. An X means the reader saw no condition.
+No gold labels establish whether an action was desirable or a condition really existed.
+
+### The challenge that the panel missed
+
+The [independent plan](../../loops/pelican-swarm-benchmark/jury-study/before-jury.md)
+was frozen before that reviewer received the new scores. The reviewer received the two
+score tables, public interface and question. Both models rejected the original rewrite,
+its duplicate and the same-request rewrite while accepting the empty-field alternative
+on **365 and 548**. Neither reached a panel. The reverse happened on 18 pitches, starting
+with 026. Twelve of those also had no panel. The opposite outcomes remain visible in the
+[review](../../loops/pelican-swarm-benchmark/jury-study/independent.json) and
+[alternative](../../loops/pelican-swarm-benchmark/jury-study/investigator.json).
+The respective bound assessment pins are
+`c317075b359853da307f1e45cf540839851006c6474a7998f95b4785c80a3f8f` and
+`d678d80b0b154612027fcb51d821540d9ebcc001cdd34271b452f085914b13ec`.
+
+| Trigger | Cases | Panel yes | Panel no | Panel unresolved |
+|---|---:|---:|---:|---:|
+| Opposite fresh verdicts | 261 | 62 | 193 | 6 |
+| At least one unknown | 26 | 7 | 13 | 6 |
+| Agreement | 113 | 97 | 13 | 3 |
+
+Every fifth supervisor preferred an agreement. The others preferred a split and then uncertainty.
+The panels selected 203 real, 82 repeat, 51 filler, 41 empty and 23 duplicate readings.
+The search order favors the first eligible rewrite. The result describes those cases only.
+None of the 400 chairs used the optional ASK route, even among the 15 unresolved decisions.
+The two-round follow-up path was exercised with invented responses. Live use remains open.
+A next trial could offer a separate request for evidence before the chair commits to a verdict.
+Give a third reader only the edit first and ask which conditions apply. Compare optional retrieval
+of reasons with automatic delivery and omission on an unscreened sample.
+
+The same [direction count](../../engine/python/inference.md#compare-matched-cases) on the
+[Java trial](../../loops/java-formal-verification/pool-trial.md) found four switches from
+plan to replay and two unchanged plan lookups, with 12 excluded attempts and two unknown.
+Checking the verdict alone can hide a wrongly classified observation. The earlier diagnostic
+26 includes an allowed outcome that an outside-only filter misses. Make the eligibility
+check independently inspectable even on a matching verdict.
+
+### Capture and verification
+
+The trial ran with seed 833721, 20 executives, 80 heads, 400 supervisors and 9,500 workers.
+Each role split evenly across its requested model pair. The 10,000 logical agents made
+10,480 successful calls with 40,580 ordered handoffs. Each executive had 25 turns with
+explicit notes and cross-department objections. A logical agent may make several fresh client calls.
+The runner saw 192 simultaneous calls at peak. A single 64 GiB scope with swap disabled
+covered the live driver and its clients for 1,442.14 seconds of metered work. The highest
+observed cgroup memory peak was 7,757,901,824 bytes (7.23 GiB). The sum of sampled process
+RSS peaked at 31,719,563,264 bytes and counts shared pages repeatedly. The run did not
+saturate memory. Luna median client latency was 44.52 seconds and Haiku 7.02 seconds.
+Only 5,040 calls reported prices, totaling $20.44579405 on those calls. Only these calls
+reported model IDs. Client-side preparation cannot establish provider delivery, hidden state
+or the reason for any difference.
+
+The private verifier reconstructed the parent table, prompts, replies, choices, roles,
+routing and output fields in 9.10 seconds on the first pass. In a second directory
+withholding a required input stopped export. Restoring it reproduced the votes, history
+and page byte for byte in a 6.50-second check. The vote CSV is 43,663 bytes. Its portable
+inventory extends the earlier 4,750 rows to 15,200 and occupies 7,152,455 bytes. Rebuilding
+it from the two tables took 138 ms in one warm run. The combined private inventory has
+106,494 observations, 216,206 links and 73,271,259 bytes. Earlier answers remain available
+at the same prefix digest.
+
+- The live watch saved 355 provisional snapshots starting at line 5,294. Offline replay
+  matched every snapshot. From a saved log the first count took 19 ms including contract
+  initialization. The first resolved duplicate pair arrived at line 177, 28 ms into replay.
+  Feeding one event and updating directions took 43 µs median, 91 µs p95 over 9,500 rows.
+  The final incremental counts matched cold and verified calculations. The watch uses reported
+  choices and never substitutes for verifying the message files.
+- Loading the private ledger into the release lineage index and asking the first plan took
+  471 ms. One batch of shortest paths from the jury assignment to all 10,480 calls took
+  11.1 ms after loading. Three simultaneous pitch edits reached 63 calculations and 51 stops,
+  including 33 jury calls. Holding the reached calculations left none of those calls reachable.
+  The batch for all 51 stops took 76 µs median and 98 µs p95 over 100 queries.
+- The study used `ae62ed4a1083`. All pinned live sources match that revision except
+  `desk.py`, captured at `8a2386e31911` before the offline verifier added explicit
+  dependencies for combined choice and reason fields. The older table retains its original
+  projections. Use its `review` field when editing a combined handoff. The [guide](../../loops/pelican-swarm-benchmark/jury.md)
+  describes the private replay. Completion pin
+  `403dbbb0b266b549cec7a2d6b43b7ce159495620d15dd92944d349d4340f7b27` binds the parent.
+  The combined ledger pin is `e2eddaa1295720541e8d8b2c8f77c0075343602c29c0ba05426670a0abccd947`.
+
+### Replaying three settings over ten million turns
+
+The [queued rehearsal](../../verification/jobs/2026/12/18/20261218-052836-replay-eight-pelican-ballot-policies-on-ae164b618576.json)
+at `b6d89f9d2e95` passed in 502.484 seconds with a 24 GiB job limit and
+11,329,650,688 bytes peak. Its 10,000 simulated agents made 1,024 rounds with
+1,200,063 adoptions and 319,753 missing replies. It made zero model calls.
+The incremental adoption query matched an independent full pass over a new ledger
+with the same digest. The two extreme ballots matched full recounts. All eight
+settings matched separate full recounts on four smaller histories.
+
+The 4,389,297,130-byte inventory had a first inspectable round at 190 ms. Capture took
+235.52 seconds, p95 update 54.91 ms per 10,000-row round, compact replay construction
+18.69 seconds and cold verification 211.93 seconds. The portable 119,393-byte report is
+a direct copy of the passed job output, compressed here for independent use. It has
+the same SHA-256 after decompression as the runner receipt. The runner reported
+the pass before collector admission. The ballot viewer at `98bd6b5e616c` and the
+jury viewer both ran in Chromium, including case links, draft export and a wrong-pin
+warning for the jury, and all eight settings on all twelve spreads for the ballot.
+
+Requiring a supplied peer draft alone changed eight spread winners. Moving the window
+alone changed four. Raising the support threshold alone changed six. Applying all three
+changed seven, leaving 391,235 votes from the final 2,560,000 attempts. The smaller
+report suffices for those questions because it retains group counts and first occurrences.
+A different cutoff requires the larger history. The simulation supplies no verdict on
+the live edits or how human readers would react.
+
 ## Did the reason change the decision?
 
 **Start with [pitches 515 and 662](../../loops/pelican-swarm-benchmark/roundtable.md).**
