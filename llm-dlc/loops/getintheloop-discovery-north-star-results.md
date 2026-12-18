@@ -3,6 +3,172 @@
 [Commission](../../briefs/accepted/getintheloop-discovery-north-star.md) ·
 [Portable investigation](../../loops/discovery/README.md) · [Python reader](../../engine/python/inference.md)
 
+## Did workers agree to stop after three rewrites?
+
+**Keep the full discussion available. Test a focused handoff when
+asking for a decision.** After three rounds, 175 of 200 branches
+advanced without another debate. Only **two** had explicit DONE votes
+from both workers. The remaining 173 had at least one unclear reply.
+The scheduler continued only on an exact MORE.
+
+```sh
+study=loops/pelican-swarm-benchmark/forum-study
+python3 "$study/review.py" --story 431 --reactions --out "$HOME/pelican-forum"
+python3 "$study/challenge.py"
+python3 "$study/check.py" --binary engine/target/release/itl --scale
+```
+
+Open **forum.html**. Expand round three on Hold. The critic asked
+for another rewrite. A fresh call on exactly the same prepared input
+said DONE. The fourth draft added the required word to an interior
+spread, breaking the rule. Both blind votes in each order picked
+second. Switching the order switched the winning manuscript. The
+separate three-way ballot sent Hold to the supervisor, who said NO.
+Use **Ask a reviewer** to share the selection and turn. The
+[guide](../../loops/pelican-swarm-benchmark/forum.md) explains the
+private evidence boundary and the three replay settings.
+
+### What reached the decision
+
+The [forum plan](../../loops/pelican-swarm-benchmark/forum-study/plan.md)
+takes one manuscript from each of 100 groups in the earlier ten rooms
+of 100 whole drafts. Each crew originally saw a single review.
+Hold kept the worker ledger through the first full edit. Open gave
+the same new crew access to all four reviews of the *preceding* text.
+The uncompleted rereadings and prior senior advice stayed outside
+both branches. The earlier Claude capacity limit stands. The mixed
+comparison needs renewed capacity for a full wave. It was left open.
+
+On each branch the critic and defender argued, the critic answered
+back, a mediator proposed a resolution, the author rewrote the whole
+book and both sides responded separately. Of 200 branches, 25 requested
+a fourth round and eight a fifth. Five of the last 16 responses still
+said MORE at the cap. The 633 revisions included 317 on Hold and 316
+on Open, median 94 and 95.5 word tokens. Starting from 91 literal passes
+on each side, 87 final Hold and 91 final Open manuscripts passed.
+
+The [second trial](../../loops/pelican-swarm-benchmark/forum-study/focus.md)
+interleaved two new calls at every third-round decision. Repeat kept
+all 93 to 154 earlier contributions. Recent kept the last six, including
+the two adjacent manuscript versions and four arguments between them.
+Both received the same literal check. No retry was needed on any of
+these 1,200 original and later calls. The verifier checked all 400
+full repeats against the original prepared bytes.
+
+| Condition | Median bytes | MORE | DONE | Unclear | Choice copied latest draft |
+|---|---:|---:|---:|---:|---:|
+| Original | 45,855 | 26 | 37 | 337 | 37 |
+| Repeat | 45,855 | 30 | 26 | 344 | 43 |
+| Recent | 4,858 | 96 | 140 | 164 | 7 |
+
+Recent gained a clear decision in 198 cases and lost one in 18 relative
+to Repeat. The two agreed on 22 of 38 jointly clear answers. Switching
+from the recorded reactions to Recent would change the continuation
+decision for 84 of 200 branches. No crew received those new answers.
+On **0519**, the original Hold critic and the repeat defender copied
+the draft into the choice field. Both recent replies said DONE.
+A successful call can still fail to answer the question. Test an option
+to reopen older arguments from the short view before adopting it.
+The shorter view also lost information. Clear replies alone cannot
+establish the quality of decisions or the value of a fourth draft.
+
+### What a single ballot would miss
+
+The [investigator](../../loops/pelican-swarm-benchmark/forum-study/investigator.json)
+started with 73 cases of earlier reader disagreement. Open won 39
+first ballots and all four ballots on 16. Across all 100, the first
+ballot split evenly between Hold and Open. Four anonymous calls per
+story picked the same manuscript 46 times. On 28 stories at least
+one unchanged repeat switched. On another 26 both repeats agreed
+within order and switched across orders. Of those, 22 always picked
+second. All 100 pairs had distinct final texts.
+
+The [independent reader](../../loops/pelican-swarm-benchmark/forum-study/independent.json)
+included 108 more votes and asked whether an unchanged third candidate
+could displace a unanimous rewrite. The three-way selections kept 26
+of the 46 winners, chose the starting text 12 times and the opposing
+rewrite eight times. On **0131** and **0841** the original came last and
+the other two retained their first relative order. Both switched,
+in opposite directions. A fresh call can also change a choice.
+On **0364** the starting manuscript and Open were identical. The
+[challenge](../../loops/pelican-swarm-benchmark/forum-study/challenge.py)
+excludes this duplicate from the three-distinct-text comparison.
+
+Supervisors recommended 11 of 29 unchanged starts, 16 of 35 Hold
+and 24 of 36 Open selections. Terra reviewed 40 and Hydrogen 60,
+with 10 and 41 YES respectively. They reviewed different books.
+No preference or model effect follows from these counts. On **0190**
+all four pairwise votes favored Open. The starting version won the
+three-way ballot and eventually the executive recommendation.
+There was no publication.
+
+The [policy replay](../../loops/pelican-swarm-benchmark/forum_policy.py)
+checks 45 scenarios. Requiring both DONE votes before advance, capping
+debate at four and overriding the shortlist on unanimity would need new
+debates on 97 stories and new ballots on two. Only one original hearing
+remains reusable. Overriding only on unanimity with the original round
+rules needs 20 new hearings. Each path stops at its first missing reply.
+
+### Transfer and verification
+
+* The installed [agreement summary](../../engine/python/inference.md#which-answers-stayed-together)
+  finds which answers agree within each case, even across unrelated
+  vocabularies. It retains an example key per pattern and replaces it
+  on late ambiguity. On the saved Commons Pool evidence, 21 complete
+  lookups had matching opening recommendations. All 14 with an identical
+  third input stayed the same. Five of seven with changed inputs switched.
+  One other lookup had already changed on the repeat. Fourteen more
+  remained unresolved. No Java proof was retried. In a separate ordinary
+  four-command wrapper session, `itl inference` reported added context
+  on matching outputs and showed the two routes to the same source.
+* The forum ran for 1,315.15 s with 200 simultaneous clients, 5,286
+  attempts and 5,284 replies. One timeout and one invalid response
+  recovered. Of 1,000 inherited seats, 475 Luna workers, 20 Terra and
+  20 Hydrogen supervisors, four Sol heads and one Astra executive
+  contributed. Up to 162 input references and 66,330 bytes per call.
+  Focus used 190 of those workers for 800 calls in 149.74 s at up to
+  160 simultaneous clients. First replies after 4.35 and 4.13 s from
+  first dispatch. Separate 32 GiB scopes with swap disabled and a
+  20 CPU quota reached sampled cgroup peaks of 8.89 and 7.67 GiB.
+  Summed process RSS includes shared pages. Neither run established
+  memory saturation. No dollar totals were reported. Client isolation
+  cannot establish independent provider state or delivery.
+* Forum lock `c0b766f94926c632087e78b8984a1da8a5178410305bc1575501c8474a919f82`.
+  Verification and export took 52.94 s, including 32.93 s to check the
+  seven runs. Focus lock `2cf9c4e152968f20b7ceed9fad47c2e292533b5a2d8001326c372861da96300d`.
+  Private verification and export took 27.53 s across all eight.
+  Earlier tables and both ledger prefixes matched byte for byte. Private
+  evidence covers 52,241 attempts, 264,643 observations and 1,947,344
+  links, SHA-256 `479d9e35d762654ada181c88ae2f6471452798086300f07bed43587da4c2daab`.
+* [Forum table](../../loops/pelican-swarm-benchmark/forum-study/forum.csv)
+  257,391 bytes. Inventory `db88bec29641fa0e660f354ffb2a5a24f835064481a47e5d4c00faa420b0475b`.
+  With [the replay](../../loops/pelican-swarm-benchmark/forum-study/focus.csv)
+  the public ledger has 145,708 observations, 1,811,902 links and
+  135,045,849 bytes, SHA-256 `a22125d25a305e20a53e0971cc1c5cb0bd73277eedcd9f77651917c1e6e4862c`.
+  A clean offline extraction reproduced both readings, all policies,
+  cited paths, Java comparison, page and ledger. The 10,263,595-byte
+  review archive has SHA-256 `aad09f2d0ea70827141ca9490243d99c5f8bd70ce54bd027b79498c6ddd5bc61`.
+  Reconstruction with both reviews and HTML took 9.60 s at 960,276
+  KiB peak RSS. Chromium opened the page in 534 ms locally and checked
+  1,188 filter combinations, 27 citations and all 400 replay inputs.
+* Native indexing and a first path took 1.68 s. The 1,584 route checks
+  took 14.65 ms, 300 alignments 3.17 ms. A single appended ballot with
+  updated counts and examples took 41.22 µs median and 93.74 µs p95.
+  A million replicated measurements in 25 independent shards took
+  25.73 s with fresh comparisons included, median 3.30 ms per update
+  of 400 rows. Each cold answer matched, including the surviving
+  examples. Replication adds no new behavioral evidence.
+* Tested reader `364303d947861756ead3903b4bec575bed572e4e`,
+  scheduler `e24aab040eb83c295ac238cb79912713704a2b25`,
+  focused comparison `548b574d376b1a711db7f40ca1a247332fced2c3`
+  and portable study `9eaba6816e4dd4f425be6161a1774e51236b4eba`.
+  The live contracts pinned the scheduler and plans before dispatch.
+  Local develop tracked `1559dffe`. Release build, cost lint and
+  selected checks passed. Runs `80bbaf75f12b40eaa4ef6d56bdd38dfc`
+  (720), `d87506760ac5485a84013eba426243a9` (279),
+  `d13f910ae93f4f4ca076bc660ad86708` (264) and
+  `8010daa797d84bc090d8db00c5503282` (53) overlap.
+
 ## Would another reader expose a disagreement?
 
 **Try a second model before treating a single review as consensus.**
