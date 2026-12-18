@@ -91,8 +91,8 @@ class Reader(Workshop):
                     in_scope=details is not None,case=details,example_filter=p["filter"],
                     input=h["prompt/"+turn],post=h["post/"+turn],
                     card=h["post/"+pact.card(i)],prior=[h["post/"+k] for k in prior],
-                    readings=[h["pact/reading/"+k] for block in t["audits"].values()
-                              for pair in block.values() for k in pair],
+                    readings=[h["pact/reading/"+k] for arm in pact.ARMS for peer in pact.PEERS
+                              for k in t["audits"][arm][peer]],
                     handed=[h["pact/reading/"+k] for k in t["opening"][:2]],
                     bargains=[h["pact/bargain/"+r["edit"]] for r in rounds],
                     outcomes=[h["pact/outcome/"+r["edit"]] for r in rounds])

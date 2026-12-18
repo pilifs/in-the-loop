@@ -129,6 +129,10 @@ class Pact(unittest.TestCase):
             self.assertEqual(y["path"],changed)
             self.assertNotIn("ruling",y["path"])
             self.assertEqual(next(q.answers(self.h,d,[modified])),q.answer(self.h,d,modified))
+            # Reformatting JSON objects must preserve the comparison order.
+            reordered = json.loads(encode(d))
+            self.assertEqual(q.answer(self.h,reordered,modified),q.answer(self.h,d,modified))
+            self.assertEqual([r["facts"]["slot"] for r in x["readings"]],view.DESIGN["arms"])
             for bad in ("&cap=04","&cap=3","&cap=4&keep=majority",""):
                 with self.assertRaises(ValueError):
                     q.answer(self.h,d,encode(dict(question,view=variant.replace("&cap=4",bad))))
