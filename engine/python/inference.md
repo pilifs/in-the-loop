@@ -163,6 +163,7 @@ with open("history.jsonl", "rb") as stream:
 watch = h.watch_pairs(kind="reading", by=["case"], arm="arm",
                       left="real", right="repeat", measure="verdict")
 print(watch.summary())
+print(watch.directions())
 print(watch.case({"case": "pitch-001"}))
 before = watch.answer()
 ```
@@ -170,6 +171,14 @@ before = watch.answer()
 Each call incorporates new observations. `update()` returns the number of inventory rows
 covered since the previous update. The index decodes rows of the selected kind only.
 `summary()` reports counts of cases and separate counts of excluded and unknown observations.
+For a short table append `--directions` to the `--pairs` command above. The same calculation
+is available as `directions()`. Read each row from the left value to the right value. For instance,
+among the [Pool lookups](../../loops/java-formal-verification/pool-trial.md) four shifted from
+plan to replay. A count of changes alone loses that distinction. Only resolved pairs enter
+the table. Other counts remain in the summary. The first call indexes occupied cells.
+Later updates can retract an earlier count if a duplicate arrives. Choose a categorical field
+for a short answer. A measure with unique values can produce one row per case.
+
 `case(key)` returns one group or None when neither side has a known key in scope.
 `answer()` copies every group, exclusion and gap for a stable result equivalent to
 `h.pairs(**question)`. Keep a watch only for a comparison that will be reused. It retains

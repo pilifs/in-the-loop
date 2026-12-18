@@ -11,7 +11,8 @@ The [Python inference reader](engine/python/inference.md), installed with `itl p
 checks spans and references, projects journal records, and binds versioned field queries and paths to an
 explicit inventory. Paired comparisons retain exclusions, missing values and ambiguous joins alongside
 the cases matched on the caller's key. Observations are indexed by kind. A running comparison
-updates the affected cases as rows arrive, retaining earlier snapshots. Reviewer returns have separate pins. The reader checks both at their
+updates the affected cases as rows arrive, retaining earlier snapshots. Its optional
+direction counts keep the two observed values for each transition and retract ambiguous pairs. Reviewer returns have separate pins. The reader checks both at their
 original observation counts and repeats the earlier search at the later count to isolate a changed filter
 from new evidence. Applications supply observation sources, request
 boundaries and domain checks. Only an explicit new input carries an interpretation into later work.
@@ -43,6 +44,11 @@ assignments, interleaves repeated handoffs and asks supervisors for blind assess
 reads as well as the prepared requests. A [scorecard](loops/pelican-swarm-benchmark/scorecard.py)
 lets another reviewer repeat the comparisons without creative content. Its source boundary is
 the shared table. The private files are needed to check what was sent to the clients.
+The [jury](loops/pelican-swarm-benchmark/jury.md) reuses those checked rewrites in independent
+single-text readings and conditional panel discussions. A [live watch](loops/pelican-swarm-benchmark/jury_watch.py)
+counts reported ratings on a complete prefix of the first stage. The [verifier](loops/pelican-swarm-benchmark/jury_review.py)
+rebuilds the combined history, including the panel sample and question routes. The [portable reader](loops/pelican-swarm-benchmark/jury_card.py)
+requires both score tables and keeps the old score inventory as a prefix.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. It retains first occurrences and
 group counts so `--ballots` can check eight settings in a pinned report without the full graph.

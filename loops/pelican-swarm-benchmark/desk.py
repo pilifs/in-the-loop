@@ -76,6 +76,7 @@ class Review:
         return self.dispatch[j]
 
     assignment = "assignment"
+    combine_fields = False
 
     def controls(self, job, t):
         if t.stage in ("second", "memo"):
@@ -119,7 +120,7 @@ class Review:
             history._attempt(self.h, event, f"events.jsonl:{n+1}#{pin(line)}", links)
             self.events[key] = event
             if event["ok"]:
-                history._fields(self.h, event, out, self.values)
+                history._fields(self.h, event, out, self.values, combine=self.combine_fields)
                 answer = Contribution(key, decode(self.values[f"field/{key}/choice"]), event["reason"])
                 projected(self.h, self.values, answer, t.stage)
                 answers[job] = answer

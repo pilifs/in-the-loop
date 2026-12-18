@@ -1,5 +1,6 @@
 # Pelican Swarm Benchmark
 
+[Ask 10,000 agents to review the handoff](jury.md) ·
 [Compare a reason with an identical repeat](roundtable.md) ·
 [Inspect a live workshop](live-view.md) · [Revisit an author's decision](#revisit-an-authors-decision) ·
 [See the first live bicycle results](runs/bicycle.md) ·

@@ -372,6 +372,7 @@ class Matched:
         self._sides = {encode(left): "left", encode(right): "right"}
         self._seen = 0
         self._counts = dict(changed=0, same=0, unresolved=0)
+        self._directions = None
         self._groups, self._unknown, self._excluded = {}, {}, []
 
     @staticmethod
@@ -380,6 +381,32 @@ class Matched:
         if len(a) != 1 or len(b) != 1 or "gap" in a[0] or "gap" in b[0]:
             return "unresolved"
         return "same" if encode(a[0]["value"]) == encode(b[0]["value"]) else "changed"
+
+    def _adjust(self, pair, delta):
+        status = self._status(pair)
+        self._counts[status] += delta
+        if self._directions is not None and status != "unresolved":
+            self._move(pair, delta)
+
+    def _move(self, pair, delta):
+        cell = (encode(pair["left"][0]["value"]), encode(pair["right"][0]["value"]))
+        count = self._directions.get(cell, 0) + delta
+        if count:
+            self._directions[cell] = count
+        else:
+            del self._directions[cell]
+
+    def directions(self):
+        """Count each resolved transition. Maintain only occupied cells after the first call."""
+        result = self.summary()
+        if self._directions is None:
+            self._directions = {}
+            for pair in self._groups.values():
+                if self._status(pair) != "unresolved":
+                    self._move(pair, 1)
+        result["directions"] = [dict(left=decode(a), right=decode(b), cases=n)
+                                for (a,b),n in sorted(self._directions.items())]
+        return result
 
     def update(self):
         """Return the number of new inventory rows covered since the previous update."""
@@ -402,12 +429,12 @@ class Matched:
             if pair is None:
                 pair = self._groups[group] = dict(case=case, left=[], right=[])
             else:
-                self._counts[self._status(pair)] -= 1
+                self._adjust(pair, -1)
             record = dict(id=key, value=facts.get(self._measure))
             if record["value"] is None:
                 record["gap"] = row["gaps"].get(self._measure, "unavailable")
             pair[side].append(record)
-            self._counts[self._status(pair)] += 1
+            self._adjust(pair, 1)
         self._seen = len(self._ledger)
         return self._seen - start
 
@@ -578,6 +605,7 @@ def main():
     group.add_argument("--discuss", nargs=4, metavar=("FIRST", "SHA256", "SECOND", "SHA256"),
                        help="compare two assessments, earlier inventory first")
     group.add_argument("--show", metavar="ID")
+    parser.add_argument("--directions", action="store_true", help="count matched values with --pairs")
     paths = parser.add_mutually_exclusive_group()
     paths.add_argument("--explain", metavar="TARGET", help="one shortest refresh path from --edit")
     paths.add_argument("--routes", nargs="+", metavar="TARGET", help="shared refresh paths from --edit")
@@ -586,6 +614,8 @@ def main():
     parser.add_argument("--at", help="journal revision for --local")
     parser.add_argument("--binary", default="itl")
     args = parser.parse_args()
+    if args.directions and args.pairs is None:
+        parser.error("--directions needs --pairs")
     if (args.hold or args.explain is not None or args.routes) and not args.edit or (args.offline or args.at) and not args.local:
         parser.error("--hold, --routes and --explain need --edit, --at and --offline need --local")
     if args.local:
@@ -603,7 +633,8 @@ def main():
     elif args.compare:
         result = ledger.compare(*args.compare)
     elif args.pairs is not None:
-        result = ledger.pairs(**decode(args.pairs))
+        question = decode(args.pairs)
+        result = ledger.watch_pairs(**question).directions() if args.directions else ledger.pairs(**question)
     elif args.search:
         kind, field, op, raw = args.search
         result = ledger.search(kind, field, op, decode(raw)).answer()

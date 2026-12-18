@@ -187,6 +187,37 @@ class Inference(unittest.TestCase):
         with self.assertRaises(ValueError):
             stream.case({"wrong": False})
 
+    def test_directions_keep_typed_values_and_retract_an_ambiguous_pair(self):
+        h = Ledger()
+        def add(i, side, value):
+            h.add(str(len(h)), "visit", "source", facts=dict(item=i, arm=side, read=value))
+        q = dict(kind="visit", by=["item"], arm="arm", left="a", right="b", measure="read")
+        w = h.watch_pairs(**q)
+        add(0,"a",0)
+        add(1,"a",False)
+        add(1,"b",True)
+        first = w.directions()
+        self.assertEqual(first["cases"]["unresolved"], 1)
+        add(0,"b",True)
+        add(2,"a",0)
+        add(2,"b",True)
+        add(3,"a",None)
+        add(3,"b",True)
+        second = w.directions()
+        self.assertEqual(second["directions"], [dict(left=0, right=True, cases=2),
+                                                dict(left=False, right=True, cases=1)])
+        add(1,"b",True)
+        add(2,"a",0)
+        add(4,"b",{"b":0,"a":1})
+        add(4,"a",{"a":1,"b":0})
+        fresh = w.directions()
+        self.assertEqual(fresh["cases"], dict(same=1,changed=1,unresolved=3))
+        self.assertEqual(len(fresh["directions"]), 2)
+        self.assertEqual(encode(fresh), encode(h.watch_pairs(**q).directions()))
+        fresh["directions"][1]["left"]["b"] = 5
+        self.assertEqual(w.directions()["directions"][1]["left"]["b"], 0)
+        self.assertIs(first["directions"][0]["left"], False)
+
     def test_match_controls_without_collapsing_repeats_or_losing_gaps(self):
         h = Ledger()
         def add(key, case, arm, verdict):
