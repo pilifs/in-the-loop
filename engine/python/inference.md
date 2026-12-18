@@ -160,6 +160,41 @@ boundaries and tie breaking apply as for origins. Check the direct links at each
 hop for the basis. A path through a selection rule may explain dispatch alone.
 The graph cannot tell you what a worker would reconstruct with different inputs.
 
+## Which sources can bypass a handoff?
+
+Compare several routes at once. In the demo, can the measurements (01)
+reach the audit (04) and chart (05) through the draft (03)? What if a
+worker kept the editing session (02) fixed?
+
+```sh
+source_id=00000000000000000000000000000001
+session=00000000000000000000000000000002
+draft=00000000000000000000000000000003
+python3 itl_inference.py history.jsonl --pin "$head" \
+  --bypass "$source_id" "$draft" 00000000000000000000000000000004 \
+  --bypass "$source_id" "$draft" 00000000000000000000000000000005 \
+  --hold "$session"
+```
+
+With the session fixed, the audit still has the route through the draft.
+The chart still gets the measurements directly. Remove the hold and the
+audit has both routes. Use `--via TARGET HANDOFF` for the individual
+hops and boundary records behind a comparison.
+
+Call `index.bypass([(source, handoff, target), ...], hold=[])` for the
+same check in Python. The `comparisons` list preserves query order and
+repeated triples. A row has `through=true` if some recorded path crosses
+the handoff and `bypass=true` if some recorded path avoids it. Two false
+values mean there is no visible path under these assumptions. Check the
+capture gaps before drawing a conclusion. An observed dependency says
+nothing about which information influenced the worker.
+
+Supply at least one triple of distinct IDs. Holds must be unique, present
+and separate from all handoffs and targets. A held, opaque or missing source
+can still have recorded links to later observations. Tracing stops there.
+The native index shares calculations across 64 triples at a time. Group
+queries on related histories together to take advantage of shared paths.
+
 ## Ask a different question
 
 An application can append observations while a search is open. The reader validates each reference against

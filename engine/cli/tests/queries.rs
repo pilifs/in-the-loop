@@ -68,6 +68,12 @@ with h.native() as engine:
     assert via["toward_handoff"] == {"document":"memory"}
     assert via["toward_target"] == {"memory":"later", "other":"later", "document":"other"}
     assert engine.via("later", "memory", hold=["other"])["through_only"] == ["document"]
+    triples = [("document","memory","later"), ("document","memory","other")]
+    paths = engine.bypass(iter(triples))
+    assert paths == dict(revision=h.revision, hold=[], comparisons=[
+        dict(source="document", handoff="memory", target="later", through=True, bypass=True),
+        dict(source="document", handoff="memory", target="other", through=False, bypass=True)])
+    assert not engine.bypass(triples[:1], hold=["other"])["comparisons"][0]["bypass"]
     after = engine.frontier(iter(["later", "other"]), hold=["memory"])
     assert after["revision"] == h.revision != before["revision"]
     assert after["inputs"] == {"later":["memory", "other"], "other":["document"]}
@@ -94,6 +100,10 @@ assert json.loads(reply) == dict(after,revision=h.revision)
 reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "history", "--pin", h.revision,
                                 "--consumers", "document", "other", "--hold", "memory"])
 assert json.loads(reply) == affected
+reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "history", "--pin", h.revision,
+                                "--bypass", *triples[0], "--bypass", *triples[1], "--hold", "document"])
+assert paths["revision"] != h.revision
+assert json.loads(reply) == dict(paths,revision=h.revision,hold=["document"])
 reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "history", "--pin", h.revision,
                                 "--align", "later", "switch", "--align", "switch", "later"])
 assert json.loads(reply) == align

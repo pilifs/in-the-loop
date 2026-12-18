@@ -318,6 +318,64 @@ impl Lineage {
         Ok(self.ancestry(&[target], &fixed, Some(handoff), VecDeque::from([(target, 0)])))
     }
 
+    /// For each (source, handoff, target), does a recorded path from source
+    /// to target pass through the handoff? Does one avoid it? These are the
+    /// two memberships in via() without collecting every ancestor and hop.
+    pub fn bypass(&self, head: u32, triples: &[(u32, u32, u32)], hold: &[u32])
+        -> Result<Vec<(bool, bool)>, &'static str>
+    {
+        let fixed: HashSet<_> = hold.iter().copied().collect();
+        if head > self.head() || triples.is_empty() || fixed.len() != hold.len()
+            || hold.iter().any(|&id| id >= head || self.modes[id as usize] == Boundary::Gap)
+            || triples.iter().any(|&(s, h, t)| s >= head || h >= head || t >= head
+                || s == h || s == t || h == t || fixed.contains(&h) || fixed.contains(&t))
+        {
+            return Err("expected triples of distinct IDs and valid holds at the given head");
+        }
+
+        // Walk up to 64 queries together. Each node is processed once per
+        // block, after all its children. Insert markers even at unreachable
+        // sources so a query never propagates past its source in that order.
+        #[derive(Default)]
+        struct Visit { through: u64, bypass: u64, sources: u64, handoffs: u64 }
+        let mut pending = BTreeMap::<u32, Visit>::new();
+        let mut result = Vec::with_capacity(triples.len());
+        for block in triples.chunks(u64::BITS as usize) {
+            let (mut through, mut bypass, mut active) = (0, 0, 0);
+            for (i, &(s, h, t)) in block.iter().enumerate() {
+                if s > t { continue; }
+                let bit = 1u64 << i;
+                active |= bit;
+                pending.entry(t).or_default().bypass |= bit;
+                pending.entry(h).or_default().handoffs |= bit;
+                pending.entry(s).or_default().sources |= bit;
+            }
+            while let Some((node, v)) = pending.pop_last() {
+                // A held, opaque or missing source can still be cited.
+                through |= v.through & v.sources;
+                bypass |= v.bypass & v.sources;
+                active &= !v.sources;
+                let crossed = (v.through | (v.bypass & v.handoffs)) & active;
+                let outside = v.bypass & !v.handoffs & active;
+                if crossed | outside == 0 || fixed.contains(&node)
+                    || matches!(self.modes[node as usize], Boundary::Opaque | Boundary::Gap)
+                {
+                    continue;
+                }
+                for &parent in self.parents_of(node) {
+                    let p = pending.entry(parent).or_default();
+                    p.through |= crossed;
+                    p.bypass |= outside;
+                }
+            }
+            result.extend((0..block.len()).map(|i| {
+                let bit = 1u64 << i;
+                (through & bit != 0, bypass & bit != 0)
+            }));
+        }
+        Ok(result)
+    }
+
     fn ancestry(&self, roots: &[u32], fixed: &HashSet<u32>, handoff: Option<u32>,
                 mut queue: VecDeque<(u32, usize)>) -> Origins {
         let mut next = HashMap::new();

@@ -1109,6 +1109,48 @@ fn consumers_match_single_edit_plans_across_shared_blocks() {
 }
 
 #[test]
+fn bypass_agrees_with_individual_handoffs_across_shared_paths_and_cuts() {
+    use itl_engine::inference::{Boundary::*, Lineage};
+    let mut index = Lineage::default();
+    for (mode, links) in [
+        (External, vec![]), (Gap, vec![0]), (Opaque, vec![0]), (External, vec![0, 1, 2]),
+        (Derived, vec![0, 2]), (Derived, vec![3]), (External, vec![5, 4, 0, 5]),
+        (Derived, vec![1, 3, 4]), (External, vec![6, 7]),
+    ] {
+        index.append(mode, &links).unwrap();
+    }
+    let sample = [(0, 3, 6), (1, 3, 6), (0, 2, 4), (0, 3, 2), (1, 3, 6)];
+    assert_eq!(index.bypass(7, &sample, &[]).unwrap(),
+               [(true,true), (true,false), (false,true), (false,false), (true,false)]);
+    // A held source still reaches the target, even though its ancestors
+    // cannot cross it. Include queries where the source is later as well.
+    for hold in [&[][..], &[3, 4]] {
+        let (mut triples, mut expected) = (Vec::new(), Vec::new());
+        for target in 0..9 {
+            for handoff in 0..9 {
+                if target == handoff || hold.contains(&handoff) || hold.contains(&target) { continue; }
+                let via = index.via(9, target, handoff, hold).unwrap();
+                for source in 0..9 {
+                    if source == handoff || source == target { continue; }
+                    triples.push((source, handoff, target));
+                    expected.push(via.inputs.iter().find(|r| r.0 == source)
+                        .map_or((false, false), |r| (r.2.is_some(), r.1.is_some())));
+                }
+            }
+        }
+        assert_eq!(index.bypass(9, &triples, hold).unwrap(), expected);
+    }
+    for hold in [&[1][..], &[3], &[6], &[4, 4], &[9]] {
+        assert!(index.bypass(9, &[(0, 3, 6)], hold).is_err());
+    }
+    for row in [(0, 0, 6), (0, 3, 0), (0, 3, 3), (0, 3, 9), (0, 9, 6), (9, 3, 6)] {
+        assert!(index.bypass(9, &[sample[0], row], &[]).is_err());
+    }
+    assert!(index.bypass(10, &sample, &[]).is_err());
+    assert!(index.bypass(9, &[], &[]).is_err());
+}
+
+#[test]
 fn handoff_separates_shared_origins_from_paths_around_it() {
     use itl_engine::inference::{Boundary::*, Lineage, Origins};
     let mut index = Lineage::default();

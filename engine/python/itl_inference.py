@@ -675,10 +675,34 @@ class Native:
         require(target != handoff, "expected a different handoff")
         return self._ancestry(target, handoff, list(hold), True)
 
+    def bypass(self, triples, *, hold=()):
+        """Check paths through and around each handoff, in (source, handoff, target) order."""
+        ledger = self.ledger
+        triples, hold = list(triples), list(hold)
+        fixed = self._holds(hold)
+        require(triples and all(isinstance(p, (list, tuple)) and len(p) == 3 and all(map(name, p))
+                                and len(set(p)) == 3 and p[1] not in fixed and p[2] not in fixed
+                                for p in triples), "expected triples of distinct IDs and valid holds")
+        self._sync()
+        query = dict(head=self.through, hold=[ledger._slots[k] for k in hold])
+        comparisons = []
+        for start in range(0, len(triples), 4096):
+            block = triples[start:start+4096]
+            query["triples"] = [[ledger._slots[k] for k in triple] for triple in block]
+            rows = self._send(dict(bypass=query))
+            for (s, h, t), (through, bypass) in zip(block, rows, strict=True):
+                comparisons.append(dict(source=s, handoff=h, target=t, through=through, bypass=bypass))
+        return dict(revision=ledger.revision, hold=hold, comparisons=comparisons)
+
+    def _holds(self, hold):
+        fixed = set(hold)
+        require(len(fixed) == len(hold) and all(self.ledger[k]["mode"] != "gap" for k in hold),
+                "invalid held inputs")
+        return fixed
+
     def _ancestry(self, left, right, hold, split):
         ledger = self.ledger
-        require(len(set(hold)) == len(hold) and not {left, right}.intersection(hold)
-                and all(ledger[k]["mode"] != "gap" for k in hold), "invalid held inputs")
+        require(self._holds(hold).isdisjoint((left, right)), "invalid held inputs")
         self._sync()
         query = dict(head=self.through, hold=[ledger._slots[k] for k in hold])
         a, b = ledger._slots[left], ledger._slots[right]
@@ -758,6 +782,8 @@ def main():
                        help="compare recorded dependencies and trace them to either decision")
     group.add_argument("--via", nargs=2, metavar=("TARGET", "HANDOFF"),
                        help="which sources reach a decision through this handoff or by another path?")
+    group.add_argument("--bypass", nargs=3, action="append", metavar=("SOURCE", "HANDOFF", "TARGET"),
+                       help="check paths through and around each handoff, repeat for multiple cases")
     group.add_argument("--frontier", nargs="+", metavar="TARGET",
                        help="which earlier results feed each target through calculations alone?")
     group.add_argument("--consumers", nargs="+", metavar="SOURCE",
@@ -785,8 +811,8 @@ def main():
     args = parser.parse_args()
     if args.directions and args.pairs is None and args.patterns is None:
         parser.error("--directions needs --pairs or --patterns")
-    if args.hold and not (args.edit or args.origins or args.via or args.frontier or args.consumers):
-        parser.error("--hold needs --edit, --origins, --via, --frontier or --consumers")
+    if args.hold and not (args.edit or args.origins or args.via or args.bypass or args.frontier or args.consumers):
+        parser.error("--hold needs --edit, --origins, --via, --bypass, --frontier or --consumers")
     if (args.explain is not None or args.routes) and not args.edit or (args.offline or args.at) and not args.local:
         parser.error("--routes and --explain need --edit, --at and --offline need --local")
     if args.local:
@@ -809,6 +835,9 @@ def main():
     elif args.via:
         with ledger.native(args.binary) as index:
             result = index.via(*args.via, hold=args.hold)
+    elif args.bypass:
+        with ledger.native(args.binary) as index:
+            result = index.bypass(args.bypass, hold=args.hold)
     elif args.frontier:
         with ledger.native(args.binary) as index:
             result = index.frontier(args.frontier, hold=args.hold)

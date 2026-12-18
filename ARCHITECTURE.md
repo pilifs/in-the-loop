@@ -13,6 +13,7 @@ An [alignment](engine/python/inference.md#did-the-input-order-change) pairs dire
 The [frontier query](engine/python/inference.md#which-earlier-results-fed-each-request) walks back through derived steps for many targets, keeping the first external, missing, opaque, held or parentless input on each path.
 The [consumers query](engine/python/inference.md#which-decisions-would-need-new-evidence) walks forward from each proposed replacement independently to the first decisions, gaps, opaque steps or held records that each would reach.
 A [handoff query](engine/python/inference.md#could-this-information-also-arrive-another-way)
+The [batch handoff comparison](engine/python/inference.md#which-sources-can-bypass-a-handoff) checks both routes for each specified source, handoff and target without expanding the full ancestry of each decision.
 separates paths through one representation from paths that avoid it. An input can reach a target both ways.
 The journal comparison reports one example of a shared source arriving in different roles or
 by different first hops when at least one route is direct. Picks count as single observations.
@@ -83,6 +84,7 @@ The [revision clinic](loops/pelican-swarm-benchmark/clinic.md) reopens the forwa
 delivers version-specific checks during worker debate. The [verifier](loops/pelican-swarm-benchmark/clinic_check.py)
 recomputes each report and checks its position in the client input. The [reader](loops/pelican-swarm-benchmark/clinic_review.py)
 replays the three schedules and separates reports sent to workers from tests used for routing.
+The [editorial board](loops/pelican-swarm-benchmark/board-study/plan.md) compares a decision memo with the same memo plus its source arguments. Its [verifier](loops/pelican-swarm-benchmark/board_check.py) checks the four nested runs. Its [reader](loops/pelican-swarm-benchmark/board_review.py) keeps demands, spread changes and blind choices separate. The [policy replay](loops/pelican-swarm-benchmark/board_policy.py) stops where a new edit selection would need fresh reactions.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. It retains first occurrences and
 group counts so `--ballots` can check eight settings in a pinned report without the full graph.

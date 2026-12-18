@@ -50,6 +50,29 @@ class Inference(unittest.TestCase):
         with self.assertRaises(ValueError):
             h.native().via("c", "c")
 
+    def test_bypass_validates_batches_and_preserves_repeated_queries(self):
+        h = Ledger()
+        for key in ("source", "memo", "try"):
+            h.add(key, "record", "fixture")
+        h.add("missing", "record", "fixture", mode="gap", gaps=dict(text="lost"))
+        index = h.native()
+        index.through = len(h)
+        triple = ("source", "memo", "try")
+        with patch.object(index, "_send", side_effect=[[[False, True]] * 4096, [[True, True]]]) as send:
+            for malformed in ([], ["abc"], [triple[:2]], [("memo", *triple[1:])], [(0, *triple[1:])]):
+                with self.assertRaises(ValueError):
+                    index.bypass(malformed)
+            for hold in (["memo"], ["try"], ["source", "source"], ["missing"]):
+                with self.assertRaises(ValueError):
+                    index.bypass([triple], hold=hold)
+            send.assert_not_called()
+            result = index.bypass([triple] * 4096 + [triple[::-1]], hold=iter([]))
+            self.assertEqual(send.call_args.args[0], dict(bypass=dict(head=4, triples=[[2, 1, 0]], hold=[])))
+            self.assertEqual(len(result["comparisons"]), 4097)
+            self.assertFalse(result["comparisons"][0]["through"])
+            self.assertEqual(result["comparisons"][-1],
+                             dict(source="try", handoff="memo", target="source", through=True, bypass=True))
+
     def test_origin_comparison_preserves_cut_and_reached_source_identity(self):
         h = Ledger()
         h.add("rule", "source", "first")

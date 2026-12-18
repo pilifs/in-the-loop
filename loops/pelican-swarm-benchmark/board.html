@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-__STYLE_HASH__'; script-src 'sha256-__SCRIPT_HASH__'">
+<title>Editorial board · Pelican Workshop</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#162f3a;--sea:#00655f;--water:#d9efeb;--coral:#9e361c;--peach:#ffdfcd;--soft:#536671;--rule:#cdd8d6;--sheet:#fffef8;--back:#f4f2e9}
+body{max-width:1500px;padding:0 clamp(12px,3.5vw,60px) 36px;margin:auto;background:var(--back);color:var(--ink);
+  font:15px/1.45 system-ui,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+h1,h2,h3,.brand{font:normal 28px/1.15 Georgia,serif;letter-spacing:-.03em;margin:0}
+h1{font-size:clamp(34px,3.8vw,54px)}
+h2{font-size:24px}h3{font-size:21px}p{margin:6px 0}
+small,.small,footer{font-size:13px;color:var(--soft)}
+label,.tag{font-size:12px;font-weight:650;color:var(--soft)}
+.tag{letter-spacing:.085em;text-transform:uppercase;color:var(--sea);font-size:11px}
+button,select,input,textarea{font:inherit;color:inherit;max-width:100%;min-width:0;background:var(--sheet);
+  border:1px solid #b5c5c4;border-radius:6px;padding:8px 10px}
+input,select,textarea{display:block;width:100%;margin-top:4px;color:var(--ink);font-size:14px}
+input,textarea{font-weight:400}textarea{resize:vertical}
+button,select,summary{cursor:pointer;font-size:14px;font-weight:600}
+button:disabled{opacity:.55;cursor:default}
+.primary{color:white;background:var(--ink);border-color:var(--ink)}
+.link{color:var(--sea);border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:3px;padding:5px}
+select:hover,button:enabled:hover{background:var(--water);border-color:var(--sea);color:var(--sea)}
+:focus-visible{outline:3px solid #196cac;outline-offset:2px}
+summary{color:var(--sea)}details p{max-width:95ch}
+.row,.bar,header{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.row>*,.bar>*,header>*{min-width:0}
+.bar,header{justify-content:space-between}
+header{padding:10px 0;border-bottom:1px solid var(--rule)}
+.brand{font-size:22px;font-weight:bold}
+#warning,#sensitive,.miss{color:var(--coral)}
+.pass{color:var(--sea)}
+#app{display:grid;grid-template-columns:minmax(260px,23%) minmax(0,1fr);gap:clamp(14px,2.5vw,38px);align-items:start;margin:20px 0}
+#filters{display:grid;gap:7px;margin:8px 0}
+#results,#timeline{padding:4px;margin:4px -4px;overflow:auto;max-height:54vh}
+#results button,#timeline button{display:block;width:100%;background:none;border-radius:0;border-color:transparent;
+  border-bottom-color:var(--rule);text-align:left;padding:8px;line-height:1.4}
+#results span,#timeline span{float:right;font-size:12px}
+#results small,#timeline small{display:block;font-size:12px;font-weight:450;margin-top:2px}
+#results button[aria-current=true],#results button:hover,#timeline button[aria-current=true],#timeline button:hover{
+  background:var(--water);border-color:transparent;border-radius:6px;color:var(--sea)}
+#results button[aria-current=true],#timeline button[aria-current=true]{box-shadow:inset 3px 0 var(--sea)}
+article,dialog{background:var(--sheet);padding:clamp(12px,1.6vw,24px);border:1px solid var(--rule);border-radius:9px;min-width:0}
+article{border-top:4px solid var(--sea);scroll-margin:12px}
+
+#debate{display:grid;grid-template-columns:minmax(200px,28%) minmax(0,1fr);gap:clamp(12px,1.8vw,28px);
+  border-top:1px solid var(--rule);padding-top:16px}
+#timeline{max-height:65vh}
+#timeline p{margin:12px 0 0 8px}
+#timeline p:first-child{margin-top:0}
+#timeline button{padding:6px 8px;font-size:13px}
+#turn{min-width:0;scroll-margin:10px}
+#turn>div,#turn>details{margin:10px 0}
+#turn>div:first-child{margin-top:0}
+#turn h3{font-size:23px}
+#turn p{max-width:78ch}
+#reading{white-space:pre-wrap}
+#reading blockquote{font:18px/1.45 Georgia,serif;margin:6px 0;padding-left:12px;border-left:3px solid #f49b68}
+#reading ol{margin:6px 0;padding-left:26px;font:18px/1.52 Georgia,serif}
+#reading li::marker{font:12px system-ui;color:var(--soft)}
+#reading li{padding:2px 0}
+#proposal{font-size:16px;color:var(--sea);font-weight:600}
+.sources{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+.sources button{padding:5px 8px;font-size:12px}
+#inputs,#later,#schedule,footer{padding-top:12px;border-top:1px solid var(--rule)}
+#return{margin-bottom:8px}
+code,#fragment{font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;display:block;background:var(--back);padding:8px;border-radius:5px;margin:8px 0}
+footer code{background:var(--sheet)}
+dialog{width:570px;max-width:94vw;color:var(--ink)}
+dialog::backdrop{background:#172e3b80}
+dialog label{display:block;margin:12px 0}
+.mobile{display:none}
+#compare{margin:8px 0}
+#compare table{width:100%;border-collapse:collapse;table-layout:fixed}
+#compare th,#compare td{padding:7px 6px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;font-size:13px}
+#compare tbody th,#compare thead th:first-child{width:32px}
+#compare .changed{background:#f9edda}
+#timeline button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 4px;align-items:center}
+#timeline small{grid-column:1/-1}
+#timeline span{max-width:80px}
+#uses>div,#uses p{width:100%;margin:0}
+#feedback{background:#e3eeea;border-radius:6px;padding:10px 12px;font-size:14px}
+#feedback button{font-size:13px;padding:4px 6px}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#f5f1e6;gap:6px;padding:12px;border-radius:6px}
+#metrics strong{font-size:19px;display:block}
+#metrics small{display:block}
+#metrics p{grid-column:1/-1;margin:0 0 6px;font-size:14px}
+#metrics button{padding:3px 6px;font-size:13px}
+#metrics .row{grid-column:1/-1}
+#reviews{margin:10px 0;padding:11px 14px;background:#e2ede7;border-radius:6px;font-size:14px}
+#accounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(390px,100%),1fr));gap:10px}
+#accounts article{background:var(--sheet);padding:14px;border-radius:6px;min-width:0;overflow-wrap:anywhere}
+#accounts p{max-width:75ch}
+#accounts button{font-size:13px;padding:5px 8px}
+#accounts .tag{display:block;margin-top:12px}
+#lead{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:10px 32px;margin:20px 0}
+#lead p{max-width:74ch}
+h1{max-width:17em;font-size:clamp(32px,3.3vw,50px)}
+#controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:10px}
+#controls label:last-child{grid-column:span 2}
+#scope{max-width:78%}
+#overview{display:grid;grid-template-columns:1fr 1.15fr;gap:16px 4%;padding:16px 0;border-block:1px solid var(--rule)}
+#totals{display:grid;gap:6px;margin-top:9px}
+#totals button{display:grid;grid-template-columns:46px minmax(90px,1fr) 44px minmax(40px,1fr) 44px;gap:8px;align-items:center;
+ text-align:right;padding:8px;border-color:transparent}
+#totals b,#totals small{text-align:left}
+#totals button:last-child b{color:var(--sea)}
+#totals button:last-child svg{color:var(--sea)}
+#totals svg{width:100%;height:9px;border-radius:3px;background:#162f3a16;color:#537389}
+#totals span{font-size:12px}
+#splits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:9px}
+#splits button{display:flex;flex-direction:column;gap:2px;align-items:flex-start;line-height:1.3;text-align:left;font-size:13px;
+ border-color:transparent;padding:7px 10px}
+#splits strong{font-size:22px;font-weight:650}
+#splits button:nth-child(1){background:var(--water);color:var(--sea)}
+#splits button:nth-child(2){background:var(--peach);color:var(--coral)}
+#overview button:enabled:hover,button[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
+#depth{padding:9px 0;border-bottom:1px solid var(--rule)}
+#depth button,#rounds button,#panel button,#votes button{font-size:13px;padding:5px 8px}
+#depth strong{margin-left:7px}
+#rounds{margin-top:12px;gap:4px}
+#rounds button[aria-current=true]{background:var(--ink);border-color:var(--ink);color:white}
+#summary{margin-top:12px;border-block:1px solid var(--rule);padding:14px 0}
+#path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+#path button{position:relative;border:1px solid var(--rule);text-align:left;padding:7px;color:var(--sea)}
+#path button+button::before{position:absolute;content:"→";left:-16px;top:50%;transform:translateY(-50%);color:var(--soft)}
+#path small,#branches small{display:block;font-size:12px}
+#path button:last-child{background:#f9edda;color:var(--ink)}
+#handoff{font-size:14px;margin:10px 0}
+#branches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
+#branches button{display:grid;gap:3px;text-align:left;align-content:start;min-width:0;line-height:1.3;padding:10px}
+#branches strong{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px}
+#branches button[aria-pressed=true],#votes button[aria-pressed=true],#panel button[aria-pressed=true]{background:var(--water);color:var(--sea)}
+.strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;margin:4px 0}
+.strip span{font-size:11px;font-weight:500;text-align:center;background:var(--back);border-radius:3px;padding:4px 0}
+.strip span.diff{background:var(--peach);color:var(--coral)}
+.strip span.fixed{box-shadow:inset 0 0 0 1px var(--sea);font-weight:700}
+#panel{gap:5px}
+#panel button{background:#eef2ef;color:var(--sea)}
+#turn h3{font-size:23px}
+#results,#timeline{overscroll-behavior:contain}
+#rounds .row{gap:5px}
+#results{max-height:62vh}
+#results strong{font-size:12px}
+#results p{font-size:12px;margin:2px 0 0}
+#reviews{margin:10px 0}
+@media(max-width:1150px){
+ #lead{grid-template-columns:1fr}
+ h1,#lead p{max-width:none}
+ #controls{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #controls label:last-child{grid-column:auto}
+ #overview{gap:16px}
+ #totals button{grid-template-columns:44px 1fr 34px minmax(42px,1fr) 40px}
+ #splits button{font-size:12px}
+ #debate{grid-template-columns:minmax(170px,28%) minmax(0,1fr)}
+ #branches button{padding:7px}
+ .strip{gap:1px}
+ .strip span{font-size:10px}
+}
+@media(max-width:950px){
+ #app,#overview{grid-template-columns:1fr}
+ #filters{grid-template-columns:1fr 1fr}
+ #results{max-height:25vh}
+ .mobile{display:inline-block}
+ #splits button{flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:4px;font-size:13px}
+ #totals button{grid-template-columns:50px 1fr 42px minmax(80px,2fr) 40px}
+}
+@media(max-width:690px){
+ #mode{display:none}.brand{font-size:17px;gap:4px}.brand svg{width:38px}
+ header button{padding:7px;font-size:13px}
+ #controls,#splits{grid-template-columns:1fr 1fr}
+ #controls label:last-child{grid-column:span 2}
+ #controls label:last-child select{font-size:14px}
+ #filters{grid-template-columns:1fr}
+ #depth{gap:4px}#depth button{padding:5px;font-size:12px}
+ #path{grid-template-columns:1fr 1fr}
+ #path button:nth-child(3)::before{display:none}
+ #branches{grid-template-columns:1fr}
+ #branches button{grid-template-columns:1fr 1fr;gap:3px 9px}
+ #branches strong,.strip{grid-column:span 2}
+ #branches strong{font-size:15px}
+ #debate{grid-template-columns:1fr}#timeline{max-height:27vh}
+ #metrics small{font-size:12px}#metrics{padding:8px}
+ #compare th,#compare td{font-size:12px;padding:6px 3px}
+ #totals button{grid-template-columns:44px 95px 36px minmax(30px,1fr) 40px;gap:4px;padding:6px}
+ #totals small{font-size:12px}
+ #splits button{padding:6px}
+ #splits strong{font-size:19px}
+}
+@media(max-width:440px){
+ #metrics{grid-template-columns:1fr 1fr}
+ #scope{max-width:72%}
+}
+#branches>small{grid-column:1/-1}
+#branches button{grid-template-columns:1fr 1fr}
+#branches button>small:first-child,#branches strong,.strip{grid-column:1/-1}
+#policy,#projection{margin:10px 0;padding:11px 14px;background:#e2ede7;border-radius:6px;font-size:14px}
+#policy>summary{font-size:15px}
+#policy>summary small{font-weight:450;margin-left:8px}
+#policy p{max-width:none}
+#rules,#recount{display:grid;gap:10px;margin:10px 0}
+#rules{grid-template-columns:repeat(3,minmax(0,1fr))}
+#recount{grid-template-columns:1fr 1fr;gap:24px;border-block:1px solid #b6cfc4;padding:12px 0}
+#recount table{border-collapse:collapse;width:100%}
+#recount th,#recount td{text-align:right;padding:4px}
+#recount th:first-child{text-align:left}
+#recount thead,#recount tr:nth-child(3){border-bottom:1px solid #bdd2c7}
+#recount thead th{color:var(--soft);font-weight:500}
+#recount td:nth-child(3){background:#ffffff73;font-weight:650}
+#coverage{font-weight:600;margin-top:10px}
+#impact{max-height:310px;overflow:auto;border-radius:6px;background:var(--sheet)}
+#impact>div{padding:8px 12px;border-bottom:1px solid var(--rule)}
+#impact p{margin:4px 0}
+#impact .sources{margin:4px 0 0}
+#policy button,#projection button{font-size:13px;padding:5px 8px}
+#projection .row{margin-top:8px}
+@media(max-width:925px){#recount{grid-template-columns:1fr;gap:12px}}
+@media(max-width:690px){
+  #rules{grid-template-columns:1fr}
+  #policy>summary small{display:block;margin:4px 0 0}
+  #recount table{font-size:12px}#recount th,#recount td{padding:5px 2px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand row">
+    <svg aria-hidden="true" width="55" height="42" viewBox="0 0 68 52">
+      <g fill="none" stroke="#00655f" stroke-width="2.7">
+        <circle cx="14" cy="39" r="11"/><circle cx="52" cy="39" r="11"/>
+        <path d="M14 39 27 22 33 39H14M33 39 46 21H27M52 39 45 17H40"/>
+      </g>
+      <path fill="#162f3a" d="M4 10Q22 20 29 9C36 -4 49 0 47 10L40 13Q34 25 22 26Q10 25 4 10"/>
+      <path fill="#fffef8" d="M10 15Q27 22 33 10Q26 28 10 15"/>
+      <path fill="#e66a32" d="M42 8 67 12Q50 24 42 8"/>
+      <circle cx="40" cy="5" r="1.7" fill="white"/>
+    </svg>Pelican Workshop
+  </div>
+  <div class="row"><span id="mode" class="tag"></span><button id="open" class="primary">Ask a reviewer</button></div>
+</header>
+<p id="sensitive" hidden>This file contains private replies. Share only with permitted readers.</p>
+<noscript>Enable JavaScript to inspect these saved results locally.</noscript>
+<p id="warning" role="alert" hidden>This link does not match the inventory or filters. Showing the initial view.</p>
+<section id="lead">
+  <div>
+    <h1>Does the memo tell the whole story?</h1>
+    <p>A critic names a spread to change. A defender names one to keep. A mediator condenses the dispute. Which version of that handoff helps the writer preserve the defended spread?</p>
+    <details>
+      <summary>How to read this experiment</summary>
+      <p>The writing rooms began with complete stories. The board takes each worker election winner and a randomly drawn rival from the same ballot. The rest remain under <b>Outside the board</b> in the list.</p>
+      <p>In each round, the author edits the same story three times. <b>Brief</b> and <b>Echo</b> start with identical prompts including the memo. <b>File</b> adds the critic’s and defender’s original arguments. A reader votes on Brief and File without seeing the authors’ reasons. Echo stays off the ballot.</p>
+      <p>We compare the words at the same spread position, ignoring case and punctuation. A missing position or an unclear defense can prevent comparison. Matching words alone cannot establish that a writer took advice. A different edit might be a better story.</p>
+      <p>The workers debate at least twice. After that, MORE from either side continues the exchange up to five rounds. Workers vote again before a supervisor gets involved. Later rounds reflect earlier choices. Select a single round to count each participating story once.</p>
+      <p>The separate word check requires 12 nonempty spreads. A specified word must appear at the opening and ending only. If the word changed, the previous word is forbidden. These counts ignore case.</p>
+      <p>The ledger records prepared inputs. It cannot establish what the provider received or which messages influenced an answer.</p>
+    </details>
+  </div>
+  <div>
+    <div id="controls">
+      <label>Round<select id="round"><option value="">All rounds</option></select></label>
+      <label>Room<select id="room"><option value="">All rooms</option></select></label>
+      <label>Author<select id="model"><option value="">Both models</option></select></label>
+      <label>Earlier election<select id="selected">
+        <option value="">All entrants</option><option value="true">Elected</option><option value="false">Rival</option>
+      </select></label>
+      <label>Memo and defender<select id="relayed">
+        <option value="">All memos</option><option value="true">Same spread number</option><option value="false">Different numbers</option>
+      </select></label>
+    </div>
+    <div class="bar"><span id="scope" class="small" role="status"></span><button class="link" id="reset">Reset all</button></div>
+  </div>
+</section>
+<section id="overview">
+  <div>
+    <h2>Kept the defended spread</h2>
+    <p class="small" id="denominator"></p>
+    <div id="totals"></div>
+  </div>
+  <div>
+    <h2>Where did the edits differ?</h2>
+    <p class="small">Select a count to see the rounds. Each round belongs to one group.</p>
+    <div id="splits"></div>
+  </div>
+</section>
+<div id="depth" class="row"></div>
+<details id="reviews" hidden>
+  <summary>Compare two reviewers</summary>
+  <p>Each reviewer chose a scope. Inspect their evidence or try their filters. The calculations and citations were checked against this inventory. The authors own their conclusions.</p>
+  <div id="accounts"></div>
+</details>
+<details id="policy">
+  <summary>Replay the worker rules <small>Change which manuscript advances, who can ask for more debate and when it stops.</small></summary>
+  <p>Replay all <b id="population"></b> entrants together, regardless of filters. Keep the same blind votes and test whether another rule would advance different texts.</p>
+  <div id="rules">
+    <label>Prefer the edit that<select id="prefer">
+      <option value="reader">Won the blind vote</option>
+      <option value="kept">Kept the defended spread</option>
+      <option value="addressed">Changed the critic’s spread</option>
+      <option value="passed">Passed the word rule</option>
+    </select></label>
+    <label>Who must request more debate?<select id="extend">
+      <option value="either">Either worker</option>
+      <option value="both">Both workers</option>
+      <option value="critic">The critic</option>
+      <option value="defender">The defender</option>
+    </select></label>
+    <label>Stop after<select id="cap">
+      <option value="2">2 rounds</option><option value="3">3 rounds</option>
+      <option value="4">4 rounds</option><option value="5" selected>5 rounds</option>
+    </select></label>
+  </div>
+  <div class="bar">
+    <div class="row"><button id="example">Try protecting the spread</button><button id="original">Use recorded rules</button></div>
+    <button class="primary" id="saveReplay">Save replay as JSON</button>
+  </div>
+  <div id="recount">
+    <section>
+      <table aria-label="Recorded and replayed worker choices">
+        <thead><tr><th>All entrants</th><th>Recorded</th><th>Replay</th><th>Change</th></tr></thead>
+        <tbody id="tallies"></tbody>
+      </table>
+      <p id="coverage" role="status"></p>
+      <p class="small">A lower pass total can reflect fewer known texts. The word rule measures spread count and word placement.</p>
+    </section>
+    <section>
+      <label>Inspect the effects<select id="effects"></select></label>
+      <p id="effectNote" class="small"></p>
+      <div id="impact"></div>
+    </section>
+  </div>
+  <details><summary>Where does replay stop?</summary>
+    <p>The alternative must meet a condition the winning edit missed. Ties and missing checks keep the recorded pick. A different choice changes both workers’ inputs. Replay stops at their missing reactions.</p>
+    <p>Require at least two rounds. After that, only an explicit MORE vote counts. Ending a debate earlier leaves a known manuscript. Putting another version on a ballot calls for a fresh vote, even when the two versions might have identical words. A ballot with an open debate must wait for both final texts. No panel judgments are predicted.</p>
+  </details>
+</details>
+<main id="app">
+  <aside id="index">
+    <div class="bar"><h2>Explore rounds</h2><button id="clear" class="link">Clear list filters</button></div>
+    <div id="filters">
+      <label>Look for<select id="filter"></select></label>
+      <label>Story, word or turn<input type="search" id="find" autocomplete="off" placeholder="Try a word or number" spellcheck="false"></label>
+    </div>
+    <p class="small" id="count" role="status"></p>
+    <div id="results"></div>
+    <div class="bar small"><button id="prev">← Back</button><span id="page"></span><button id="next">More →</button></div>
+  </aside>
+  <article id="story" tabindex="-1" aria-label="Story and debate">
+    <button id="return" class="link" hidden>← Return to previous view</button>
+    <div class="bar">
+      <h2 id="storyTitle"></h2>
+      <div class="row"><button id="list" class="link mobile">↑ List</button><button id="cite">Ask about this turn</button></div>
+    </div>
+    <p id="meta" class="small"></p>
+    <section id="projection" hidden></section><div class="tag" id="observed" hidden>Recorded debate</div>
+    <div class="bar" id="rounds"></div>
+    <div id="summary">
+      <div id="path"></div>
+      <p id="handoff"></p>
+      <div id="branches"></div>
+      <div class="row" id="votes"></div>
+      <p id="decision" class="small"></p>
+      <div class="row" id="panel"></div>
+    </div>
+    <details id="compare" hidden>
+      <summary>Read all three edits side by side</summary>
+      <p class="small">Highlighted spreads differ from the starting manuscript after trimming surrounding spaces. The check counts changes in words, ignoring case and punctuation.</p>
+      <table aria-label="Spread texts by edit"><thead><tr><th>#</th><th>Start</th><th>Brief</th><th>Echo</th><th>File</th></tr></thead><tbody id="texts"></tbody></table>
+    </details>
+    <p class="small">Choose a message or manuscript above to follow its sources in the ledger.</p>
+    <div id="debate">
+      <section>
+        <h3>Story ledger</h3>
+        <p class="small">Select a turn to see its inputs. Pass and Miss refer to the word check.</p>
+        <div id="timeline"></div>
+      </section>
+      <section id="turn" tabindex="-1" aria-label="Selected turn">
+        <div class="bar">
+          <h3 id="turnTitle"></h3>
+          <div class="row"><button id="earlier" aria-label="Earlier turn">←</button><button id="laterTurn" aria-label="Next turn">→</button></div>
+        </div>
+        <p id="agent" class="small"></p>
+        <p id="task"></p>
+        <p id="proposal"></p>
+        <div id="feedback" hidden></div>
+        <div id="metrics"></div>
+        <div id="reading"></div>
+        <div id="inputs"></div>
+        <div id="schedule"></div>
+        <details id="later"><summary id="laterTitle"></summary><div id="uses" class="sources"></div></details>
+        <details><summary>Ledger references</summary><code id="source"></code></details>
+      </section>
+    </div>
+  </article>
+  <p id="empty" hidden>No stories match these filters. Try clearing the list filters or changing the scope above.</p>
+</main>
+<footer>Saved observations · This file runs offline. Verifying the words and handoffs requires the private production files.
+  <details><summary>Inventory and seed</summary><code id="head"></code></details>
+</footer>
+<dialog id="question" aria-labelledby="title">
+  <div class="bar"><h2 id="title">Ask a reviewer</h2><button id="close">Close</button></div>
+  <p id="about"></p>
+  <label>What should they challenge?<textarea id="note" rows="3" spellcheck="false" placeholder="Which other story might change your reading?"></textarea></label>
+  <p class="small">Append this fragment to the address of the same offline file. It restores the comparison and selected turn. Your question and text search stay out of the address.</p>
+  <textarea id="fragment" aria-label="Link fragment" rows="4" readonly></textarea>
+  <div class="row"><button id="copy">Copy fragment</button><button id="save" class="primary">Save question as text</button></div>
+  <details id="draft">
+    <summary>Prepare an assessment for Python</summary>
+    <p class="small">The draft compares whether each edit kept the defended spread in the scope above. It cites this story’s results and the selected turn. List filters only narrow the examples.</p>
+    <label>Reviewer<input id="reviewer" autocomplete="off"></label>
+    <label>How do you read the evidence?<textarea id="interpretation" rows="2"></textarea></label>
+    <label>What would you test next?<textarea id="experiment" rows="2"></textarea></label>
+    <code id="command"></code>
+    <button id="export">Save draft.json</button>
+  </details>
+  <p id="message" role="status"></p>
+</dialog>
+<script type="application/json" id="data">__BOARD_DATA__</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const val=id=>el(id).value;
+const say=(id,text)=>el(id).textContent=text;
+const fmt=n=>n.toLocaleString("en-US");
+const {revision,seed,cases,events,accounts=[]}=JSON.parse(el("data").textContent);
+const label=id=>el(id).selectedOptions[0].text;
+const title=c=>"Story "+c.id.split("-").at(-1);
+const result=ok=>ok?"Pass":"Miss";
+const movement=n=>n+(n===1?" position changed":" positions changed");
+function read(v){
+  return v==="?"?"Unclear":v;
+}
+function spreads(n){
+  return n+(n===1?" spread":" spreads");
+}
+function add(parent,tag,text="",cls=""){
+  const child=document.createElement(tag);
+  child.textContent=text;
+  child.className=cls;
+  parent.append(child);
+  return child;
+}
+function button(parent,text,action){
+  const b=add(parent,"button",text);
+  b.onclick=action;
+  return b;
+}
+function focus(id){
+  el(id).focus({preventScroll:true});
+  el(id).scrollIntoView({block:"nearest"});
+}
+function reveal(id){
+  const list=el(id),row=list.querySelector("[aria-current=true]");
+  if(!row)return;
+  const a=list.getBoundingClientRect(),b=row.getBoundingClientRect();
+  if(b.top<a.top || b.bottom>a.bottom)list.scrollTop+=b.top-a.top-(a.height-b.height)/2;
+}
+const edits={brief:"Brief",echo:"Echo",file:"File"};
+const arms=Object.keys(edits);
+const scopeKeys=["round","room","model","selected","relayed"];
+const stages={
+  draft:"First draft",object:"Objection",reply:"Rebuttal",edit:"First edit",full:"Full edit",
+  short:"Short edit",repeat:"Repeat edit",blind:"Blind ballot",request:"Author’s request",
+  bare:"Bare",copy:"Copy",recall:"Recall",forward:"Original vote",
+  fault:"Critic’s challenge",defend:"Rebuttal",quiet:"Quiet",twin:"Twin",report:"Report",
+  choose:"Blind pick",appeal:"Reconsider?",attack:"Challenge",protect:"Defense",revise:"Revision",
+  advance:"Worker election",objectboard:"Critic",stand:"Defender",digest:"Mediator",...edits,
+  read:"Blind pick",left:"Critic’s vote",right:"Defender’s vote",match:"Worker ballot",
+  probe:"Chair’s question",testify:"Worker’s answer",assessboard:"Chair’s judgment",slateboard:"Nomination",
+  selectboard:"Department vote",counter:"Challenge",answerboard:"Response",advice:"Executive advice"
+};
+const role=e=>e.stage.replace(/\d+$/,"");
+const caption=e=>stages[role(e)]||e.stage;
+const during=e=>Number(/^(?:objectboard|stand|digest|brief|echo|file|read|left|right)(\d+)$/.exec(e.stage)?.[1]||0);
+function section(e){
+  if(during(e))return "Board · round "+during(e);
+  if(e.stage==="draft"||/^(object|reply|edit)1$/.test(e.stage))return "First debate";
+  if(/^(object2|reply2|full|short|repeat|blind)$/.test(e.stage))return "Second edit";
+  if(/^(request|bare|copy|recall|forward)$/.test(e.stage))return "Council";
+  if(e.stage==="match")return "New ballot";
+  if(["probe","testify","assessboard","slateboard"].includes(e.stage))return "Supervisors";
+  if(["selectboard","counter","answerboard","advice"].includes(e.stage))return "Leadership";
+  return "Revision clinic";
+}
+const decisions=e=>e.stage==="attack5"||e.stage==="advance"
+  ? e.controls.filter(id=>events[id].stage==="appeal").map(id=>events[id].feedback)
+  : [];
+const owners=new Map(),children=new Map(),reports=new Map(),controls=new Map(),rows=new Map();
+const storyById=new Map(cases.map(c=>[c.id,c])),all=[],outside=[];
+function record(map,source,id){
+  if(!map.has(source))map.set(source,[]);
+  map.get(source).push(id);
+}
+for(const [index,c] of cases.entries()){
+  const posts=c.events.map(id=>events[id]);
+  rows.set(c,posts);
+  for(const e of posts){
+    if(owners.has(e.id))continue;
+    owners.set(e.id,c);
+    for(const id of new Set(e.parents))record(children,id,e.id);
+    if(e.feedback)record(reports,e.feedback,e.id);
+    for(const id of new Set(e.controls))record(controls,id,e.id);
+  }
+  if(!c.active)outside.push({c,n:0});
+  for(const r of c.rounds){
+    const {protect,memo}=r;
+    const relayed=[protect,memo].includes("?")?null:protect===memo;
+    const row={...r,c,index,relayed};
+    const status=arms.map(k=>post(row,k).check.kept);
+    row.group=status.some(x=>x==null)?"unknown":status.every(Boolean)?"kept":
+      !status.some(Boolean)?"lost":status[0]!==status[1]?"split":status[2]?"fileOnly":"fileLost";
+    all.push(row);
+  }
+}
+function post(r,stage){return events[stage+r.n+"-"+r.index]}
+const step=(c,k)=>rows.get(c).find(e=>e.stage===k);
+const retained=t=>t==null?"Unclear":t?"Kept":"Changed";
+const perStory=c=>c.active?all.filter(x=>x.c===c):outside.filter(x=>x.c===c);
+const swapped=c=>c.old!==c.word;
+const privateText=Object.values(events).some(e=>typeof e.choice==="string");
+el("sensitive").hidden=!privateText;
+if(privateText)el("find").placeholder="Try a word, number or phrase";
+for(let n=1;n<=5;n++)el("round").add(new Option("Round "+n,n));
+for(const room of [...new Set(cases.map(c=>c.room))].sort((a,b)=>a-b))el("room").add(new Option("Room "+room,room));
+for(const model of [...new Set(cases.map(c=>c.model))].sort())el("model").add(new Option(model));
+say("mode",privateText ? "Private text · offline" : "Counts and votes · offline");
+say("head","SHA-256  "+revision+"\nSeed "+seed);
+say("command","python3 engine/python/itl_inference.py history.jsonl --pin "+revision+" --review draft.json assessment.json");
+const pageSize=16,filters=new Map();
+let cohort,visible,row,chosen,active,page,back=[];
+function scope(){
+  const where={};
+  for(const id of scopeKeys){
+    const v=val(id);
+    if(v)where[id]=id==="room"||id==="round"?Number(v):id==="model"?v:v==="true";
+  }
+  return where;
+}
+function facet(key,text,match,region){
+  const count=(key==="outside"?outside:cohort).filter(match).length;
+  filters.set(key,match);
+  el("filter").add(new Option(text+" · "+fmt(count),key));
+  if(!region)return;
+  const b=button(el(region),"",()=>{
+    el("filter").value=val("filter")===key?"":key;
+    el("find").value="";
+    refresh();
+    if(matchMedia("(max-width:950px)").matches)el("index").scrollIntoView();
+  });
+  b.value=key;
+  b.disabled=!count;
+  if(region==="splits")add(b,"strong",fmt(count));
+  if(region!=="totals")add(b,"span",text);
+  if(region==="depth")add(b,"strong",fmt(count));
+  return {b,count};
+}
+function overview(){
+  const where=scope();
+  let unknown=0;
+  cohort=all.filter(r=>{
+    const attrs={round:r.n,room:r.c.room,model:r.c.model,selected:r.c.selected,relayed:r.relayed};
+    if(Object.keys(where).some(k=>attrs[k]!=null&&attrs[k]!==where[k]))return false;
+    if(Object.keys(where).some(k=>attrs[k]==null)){unknown++;return false;}
+    return true;
+  });
+  const complete=cohort.filter(r=>r.group!=="unknown").length;
+  say("scope",fmt(cohort.length)+" of "+fmt(all.length)+" rounds · "+fmt(new Set(cohort.map(r=>r.c)).size)+" stories"+
+    (unknown?" · "+unknown+" with unclear number left out":""));
+  say("denominator",fmt(complete)+" rounds comparable across all three edits · "+fmt(cohort.length-complete)+" unresolved");
+  filters.clear();
+  for(const id of ["filter","splits","totals","depth"])say(id,"");
+  facet("","Every round in scope",r=>post(r,"file"));
+  for(const [k,desc] of [["brief","Memo only"],["echo","Same prompt"],["file","Memo + dispute"]]){
+    const {b,count}=facet(k,edits[k]+" kept the spread",r=>r.group!=="unknown"&&post(r,k).check.kept&&post(r,k),"totals");
+    add(b,"b",edits[k]);
+    add(b,"small",desc);
+    add(b,"strong",fmt(count));
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("aria-hidden","true");
+    const bar=document.createElementNS(svg.namespaceURI,"rect");
+    bar.setAttribute("fill","currentColor");
+    const pct=complete?100*count/complete:0;
+    bar.setAttribute("width",pct+"%");
+    bar.setAttribute("height","100%");
+    svg.append(bar);
+    b.append(svg);
+    add(b,"span",complete?Math.round(pct)+"%":"—");
+  }
+  for(const [key,text,k] of [
+    ["fileOnly","Only File kept it","file"],["fileLost","Only File changed it","file"],
+    ["split","Brief ≠ Echo","echo"],["kept","All kept it","brief"],
+    ["lost","All changed it","stand"],["unknown","Unresolved","stand"]]){
+    facet(key,text,r=>r.group===key&&post(r,k),"splits");
+  }
+  add(el("depth"),"span","Inspect rounds","tag");
+  facet("conflict","Same spread disputed",r=>r.target!=="?"&&r.target===r.protect&&post(r,"stand"),"depth");
+  facet("disagree","MORE vs DONE",r=>r.left!==r.right&&![r.left,r.right].includes("?")&&post(r,"left"),"depth");
+  facet("later","Extra debate",r=>r.n>2&&post(r,"objectboard"),"depth");
+  facet("panel","Last before panel",r=>r.n===r.c.rounds.length&&r.c.finalist&&step(r.c,"probe"),"depth");
+  facet("advice","Last before advice",r=>r.n===r.c.rounds.length&&step(r.c,"advice"),"depth");
+  facet("changed","Memo changed the number",r=>r.relayed===false&&post(r,"digest"));
+  facet("unclear","Unclear defender or memo",r=>r.relayed===null&&post(r,"digest"));
+  facet("open","MORE at round five",r=>r.n===5&&[r.left,r.right].includes("MORE")&&post(r,r.left==="MORE"?"left":"right"));
+  facet("lostPick","Blind pick lost the spread",r=>post(r,"read").code!=="?"&&
+    post(r,r.pick).check.kept===false&&post(r,r.pick==="brief"?"file":"brief").check.kept&&post(r,"read"));
+  facet("unclearPick","Unclear blind vote",r=>post(r,"read").code==="?"&&post(r,"read"));
+  facet("identical","Blind texts identical",r=>r.identities[0]===r.identities[2]&&post(r,"read"));
+  facet("unchanged","All three texts identical",r=>r.identities==="111"&&post(r,"read"));
+  facet("miss","Winning edit missed the word check",r=>!post(r,r.pick).check.passed&&post(r,r.pick));
+  facet("rival","Rival reached the panel",r=>r.n===r.c.rounds.length&&r.c.finalist&&!r.c.selected&&step(r.c,"match"));
+  facet("outside","Outside the board",r=>step(r.c,"advance"));
+}
+function searchEvent(r,q){
+  return rows.get(r.c).find(e=>(!during(e)||during(e)===r.n)&&[e.id,e.agent,e.choice,e.reason].some(s=>s?.toLowerCase().includes(q)));
+}
+function refresh(preferred,id){
+  const q=val("find").trim().toLowerCase();
+  const pool=val("filter")==="outside"?outside:cohort;
+  visible=pool.filter(r=>filters.get(val("filter"))(r)&&(!q||[r.c.id,r.c.old,r.c.word,r.c.theme].some(s=>s.toLowerCase().includes(q))||searchEvent(r,q)));
+  for(const b of document.querySelectorAll("#overview button,#depth button"))b.setAttribute("aria-pressed",b.value===val("filter"));
+  say("count",fmt(visible.length)+(pool===outside?" earlier stories · scope above applies only to rounds":
+      " rounds shown · "+fmt(cohort.length-visible.length)+" hidden by list filters"));
+  choose(visible.includes(preferred)?preferred:visible[0],id);
+}
+function choose(r,id){
+  row=r;
+  chosen=r?.c;
+  projection();
+  const q=val("find").trim().toLowerCase();
+  active=r&&(chosen.events.includes(id)?events[id]:(q&&searchEvent(r,q))||filters.get(val("filter"))(r));
+  for(const k of ["story","results","page"])el(k).hidden=!r;
+  el("empty").hidden=Boolean(r);
+  el("open").disabled=!r;
+  const lastPage=page;
+  page=Math.floor(visible.indexOf(r)/pageSize);
+  el("prev").disabled=page<=0;
+  el("next").disabled=(page+1)*pageSize>=visible.length;
+  if(!r)return;
+  say("page",fmt(page+1)+" / "+fmt(Math.ceil(visible.length/pageSize)));
+  const scroll=lastPage===page ? el("results").scrollTop : 0;
+  say("results","");
+  for(const x of visible.slice(page*pageSize,(page+1)*pageSize)){
+    const c=x.c;
+    const b=button(el("results"),title(c),()=>{
+      choose(x);
+      if(matchMedia("(max-width:950px)").matches)focus("story");
+      else el("results").querySelector("[aria-current=true]").focus({preventScroll:true});
+    });
+    b.setAttribute("aria-current",x===r);
+    add(b,"span",x.n?"Round "+x.n:"Earlier story");
+    add(b,"small",c.model+" · "+c.word+(x.n?(c.selected?" · Elected":" · Rival")+(c.finalist?" · Panel":""):""));
+    if(x.n)add(b,"p",arms.map(k=>edits[k]+" "+retained(post(x,k).check.kept).toLowerCase()).join(" / "));
+  }
+  el("results").scrollTop=scroll;
+  reveal("results");
+  const c=chosen;
+  say("storyTitle",title(c)+" · “"+c.word+"”");
+  say("meta","Room "+c.room+" · "+c.theme+" · "+c.model+" · "+
+     (c.active?(c.selected?"Elected":"Rival")+" · "+c.rounds.length+" rounds":"Outside the board")+
+     (swapped(c)?" · Previous word “"+c.old+"” now forbidden":""));
+  el("return").hidden=!back.length;
+  showRound(r);
+  say("timeline","");
+  let previous="";
+  for(const e of rows.get(c)){
+    const label=section(e);
+    if(label!==previous)add(el("timeline"),"p",label,"tag");
+    previous=label;
+    const b=button(el("timeline"),caption(e),()=>linkTo(e.id));
+    b.value=e.id;
+    b.setAttribute("aria-label",[label,caption(e),e.model,e.agent,e.id,e.check?result(e.check.passed):e.code].join(" "));
+    if(e.check)add(b,"span",result(e.check.passed),e.check.passed?"pass":"miss");
+    else if(e.code!=="-")add(b,"span",e.code);
+    add(b,"small",e.model+" · "+e.agent);
+  }
+  inspect(active.id,false);
+}
+const topic=["an unearned payoff","continuity of rider and bicycle","read-aloud rhythm",
+  "a moment that is hard to illustrate","a reason to demand another reading"];
+function showRound(r){
+  const c=r.c;
+  const go=(where,e,label)=>{
+    const b=button(el(where),label,()=>linkTo(e.id));
+    b.value=e.id;
+    return b;
+  };
+  for(const id of ["rounds","path","branches","votes","panel","handoff","decision"])say(id,"");
+  el("compare").hidden=true;
+  if(!r.n){
+    say("decision","Neither elected nor sampled for later debate. No board outcomes were observed.");
+    go("panel",events[c.base],"Earlier text");
+    go("panel",step(c,"advance"),"Earlier election");
+    return;
+  }
+  const list=add(el("rounds"),"div","","row");
+  add(list,"span","Round","tag");
+  for(const x of perStory(c)){
+    const b=button(list,x.n,()=>goTo(x,post(x,"file").id,"story"));
+    b.setAttribute("aria-current",r===x);
+    b.setAttribute("aria-label","Round "+x.n);
+  }
+  add(el("rounds"),"small","Dispute over "+topic[r.n-1]);
+  for(const [id,label,n] of [["base","Starting text"],["objectboard","Change",r.target],
+        ["stand","Protect",r.protect],["digest","Preserve",r.memo]]){
+    const e=id==="base"?events[r.base]:post(r,id);
+    const b=go("path",e,"");
+    add(b,"small",id==="base"?"Manuscript":caption(e));
+    add(b,"span",id==="base"?result(e.check.passed)+" · word rule":n==="?"?"Unclear":label+" "+n);
+  }
+  const relay=r.relayed==null?"Unclear whether the memo named the defender’s spread.":
+    r.relayed?"The memo named the defender’s spread.":"The memo named a different spread.";
+  say("handoff",relay+(r.target!=="?"&&r.target===r.protect?" The critic wanted that same defended spread changed.":""));
+  const versions=[events[r.base]];
+  for(const k of arms){
+    const e=post(r,k),t=e.check;
+    versions.push(e);
+    const b=go("branches",e,"");
+    add(b,"small",k==="file"?"Memo + dispute":k==="echo"?"Repeat of Brief":"Memo only");
+    const heading=add(b,"strong",edits[k]);
+    add(heading,"span",retained(t.kept)+(r.protect==="?"?"":" "+r.protect),t.kept==null?"":t.kept?"pass":"miss");
+    if(Array.isArray(t.changed)){
+      const strip=add(b,"div","","strip");
+      strip.setAttribute("aria-hidden","true");
+      for(let s=1;s<=12;s++)add(strip,"span",s,(t.changed.includes(s)?"diff":"")+(s===Number(r.protect)?" fixed":""));
+      strip.title=t.changed.length?"Changed spreads · "+t.changed.join(", "):"No spread changed";
+      add(b,"small",t.changed.length+" changed");
+    }else add(b,"small","Spreads incomparable");
+    add(b,"small",t.addressed==null?"Target unclear":"Target "+r.target+(t.addressed?" changed":" kept"));
+    add(b,"small",result(t.passed)+" · word rule");
+    add(b,"small",fmt(e.bytes)+" input bytes");
+  }
+  const same={"111":"All three texts are identical.","112":"Brief and Echo are identical.",
+    "121":"Brief and File are identical.","122":"Echo and File are identical.","123":"Three distinct texts."};
+  add(el("branches"),"small","Shading marks a word change. The outline marks the defense. "+same[r.identities]);
+  el("compare").hidden=!versions.every(e=>typeof e.choice==="string");
+  if(!el("compare").hidden){
+    const lines=versions.map(e=>e.choice.split("|").map(t=>t.trim()));
+    say("texts","");
+    for(let i=0;i<Math.max(...lines.map(s=>s.length));i++){
+      const tr=add(el("texts"),"tr");
+      add(tr,"th",i+1);
+      for(const col of lines)add(tr,"td",col[i]||"—",col[i]===lines[0][i]?"":"changed");
+    }
+  }
+  const vote=post(r,"read");
+  go("votes",vote,(vote.code==="?"?"Fallback · ":"Reader · ")+edits[r.pick]);
+  go("votes",post(r,"left"),"Critic · "+read(r.left));
+  go("votes",post(r,"right"),"Defender · "+read(r.right));
+  const wants=[r.left,r.right].includes("MORE");
+  say("decision",r.n===1?"A second round was required.":wants&&r.n===5?"Debate stopped at the cap with MORE outstanding.":
+     wants?"A request for more debate opened another round.":"Neither vote explicitly requested another round.");
+  add(el("panel"),"span","After round "+c.rounds.length,"tag");
+  go("panel",step(c,"match"),c.finalist?"Reached panel":"Lost ballot");
+  for(const e of rows.get(c)){
+    if(["probe","assessboard","selectboard","advice"].includes(e.stage)){
+      go("panel",e,e.stage==="advice"?e.model+" advice":e.stage==="selectboard"?"Department vote":
+        (e.stage==="probe"?"Ask · ":"Recommend · ")+read(e.code));
+    }
+  }
+}
+function task(e){
+  const k=e.stage,n=Number(k.match(/\d+$/)?.[0]);
+  const topics=["the reader’s reservation","what the rejected alternative got right","a visual contradiction",
+    "a line to speak aloud","a costly compromise","a reason to turn the final page"];
+  if(k.startsWith("attack"))return "Challenge the latest manuscript on "+topics[n-5]+". Revisit an earlier dispute.";
+  if(k.startsWith("protect"))return "Push back on a change that would weaken the story. Offer a compromise.";
+  if(k.startsWith("revise"))return "Revise the whole story in light of the latest objection and defense.";
+  if(k.startsWith("settle"))return "Did the edit answer the objection and keep the best idea? Name an unresolved risk.";
+  if(["forward","same","reverse","choose"].includes(k))return "Choose the story a family would most like to read again. Only the two texts are supplied.";
+  return {
+    draft:"Write a story about "+chosen.theme+" with a problem, turn and payoff.",
+    object1:"Challenge the story logic and motivation.",reply1:"Answer the challenge about story logic.",
+    edit1:"Revise the whole story after the first debate.",
+    object2:"Challenge the read-aloud rhythm and surprise.",reply2:"Answer the challenge about rhythm.",
+    full:"Revise the whole story using both debates.",short:"Revise from the first edit and latest exchange.",
+    repeat:"Start with the same two debates as Full.",blind:"Choose a second edit in a blind reading.",
+    request:"Choose a debate to reopen before revising this story. The new echo rule has yet to be supplied.",
+    bare:"Revise the latest story without reopening an earlier debate.",
+    copy:"Repeat the Bare prompt.",
+    recall:"Revise the latest story with any requested objection and reply.",
+    fault:"Question a compromise in the winning story. Would you ask for a mechanical check before revision?",
+    defend:"Answer the critic. Cite an earlier argument and suggest a competing edit.",
+    quiet:"Revise the winning story after the debate. No check result supplied.",
+    twin:"Repeat the Quiet prompt. Any variation here started from the same input.",
+    report:"Revise from the same debate with the starting story’s check added at the end.",
+    appeal:"Reconsider the blind pick after seeing its result. State one risk.",
+    advance:"Elect one story for further worker debate.",
+  }[k]||boardTasks(e,n);
+}
+function boardTasks(e,n){
+  return {
+    objectboard:"Challenge the latest story on "+topic[n-1]+". Choose one spread to change.",
+    stand:"Answer the criticism. Pick a spread to preserve and propose a compromise.",
+    digest:"Reconcile the demands into a memo. Name one spread to preserve verbatim.",
+    brief:"Revise the manuscript with the memo. Explain a concession or disagreement.",
+    echo:"Repeat the Brief request with identical initial inputs.",
+    file:"Revise with the original criticism and defense alongside the memo and manuscript.",
+    read:"Choose between Brief and File in shuffled order, using only the story texts.",
+    left:"As critic, decide independently if the winning edit needs more debate.",
+    right:"As defender, decide independently if the winning edit needs more debate.",
+    match:"Choose one of the two stories for the supervisor.",
+    probe:"Ask one participant to account for a lost condition or needless concession.",
+    testify:"Answer the chair’s question and trace a sacrifice to a disputed spread.",
+    assessboard:"Having heard the reply, recommend the story for family reading?",
+    slateboard:"Choose one complete story after reviewing the judgments.",
+    selectboard:"Choose one manuscript from the supervisors’ nominees.",
+    counter:"Ask a fellow department head to explain the weakness of their nominee.",
+    answerboard:"Address the objection to the department choice.",
+    advice:"Read the stories, challenges and responses. Make a recommendation."
+  }[role(e)]||"";
+}
+function verdict(e){
+  if(e.code==="-")return "";
+  const k=role(e);
+  if(["read","match","advance","slateboard","selectboard","advice"].includes(k)){
+    if(k==="advice"&&e.code==="?")return "Unclear recommendation";
+    const winner=events[e.parents[e.code==="?"?0:Number(e.code)-1]];
+    return (e.code==="?"?"Unclear · use first":"Position "+e.code)+" · "+title(storyById.get(winner.story))+" · "+winner.id;
+  }
+  return "Choice · "+read(e.code)+(e.code==="?"&&e.leading&&e.leading!=="?"?" · Starts with "+e.leading:"");
+}
+function linkTo(id){
+  const c=chosen?.events.includes(id)?chosen:owners.get(id);
+  const n=during(events[id]);
+  if(c===chosen&&(!n||n===row.n)){inspect(id);return;}
+  const options=perStory(c);
+  goTo(n?options[n-1]:options.at(-1),id,"turn");
+}
+function goTo(x,id,anchor){
+  if(row)back.push({ref:fragment(),query:val("find")});
+  if(!visible.includes(x)){
+    el("find").value="";
+    if(x.n&&!cohort.includes(x)){
+      for(const k of scopeKeys)el(k).value="";
+      overview();
+    }
+    el("filter").value=x.n?"":"outside";
+  }
+  refresh(x,id);
+  focus(anchor);
+}
+function sources(node,ids,fields){
+  ids.forEach((id,i)=>{
+    const item=events[id];
+    const story=storyById.get(item.story);
+    const label=[fields ? (i+1)+"." : "",caption(item),story && story!==chosen ? title(story) : "",id];
+    if(item.check)label.push("· "+result(item.check.passed));
+    if(fields)label.push(fields[i]==="review" ? "· with reason" : "· choice only");
+    const b=button(node,label.filter(Boolean).join(" "),()=>linkTo(id));
+    if(item.check)b.className=item.check.passed ? "pass" : "miss";
+  });
+}
+function showInputs(e){
+  say("inputs","");
+  const inputs=el("inputs");
+  add(inputs,"strong","Earlier messages in this input");
+  add(inputs,"p",e.parents.length ? fmt(e.parents.length)+" in prepared order. Select any source to follow it." :
+    "No earlier messages supplied.","small");
+  if(e.parents.length)sources(add(inputs,"div","","sources"),e.parents,e.fields);
+  say("schedule","");
+  el("schedule").hidden=!e.controls?.length;
+  if(e.controls?.length){
+    add(el("schedule"),"strong","Routing decisions");
+    add(el("schedule"),"p","These choices affected scheduling. Check the input list separately for what was sent.","small");
+    sources(add(el("schedule"),"div","","sources"),e.controls);
+    const checks=decisions(e);
+    if(checks.length){
+      add(el("schedule"),"p","Checks on these picks also controlled reopening. The worker did not get those reports with this input.","small");
+      sources(add(el("schedule"),"div","","sources"),checks);
+    }
+  }
+  const later=children.get(e.id)||[],tests=reports.get(e.id)||[],routes=controls.get(e.id)||[];
+  say("uses","");
+  el("later").open=false;
+  say("laterTitle","Later uses · "+fmt(later.length)+" as a message · "+fmt(tests.length)+" as a check · "+fmt(routes.length)+" for routing");
+  for(const [list,text] of [[later,"Messages in prepared inputs"],[tests,"Check results in prepared inputs"],[routes,"Scheduling decisions"]]){
+    if(list.length){
+      add(el("uses"),"p",text,"small");
+      sources(add(el("uses"),"div","","sources"),list);
+    }
+  }
+  if(!later.length&&!tests.length&&!routes.length)add(el("uses"),"small","No later input on this branch used this reply or its check.");
+  say("source",[e.id,"post/"+e.id,"prompt/"+e.id,"Inputs  "+(e.parents.join(", ")||"none"),
+    "Check  "+(e.feedback?"test/"+e.feedback:"none"),"Routing  "+(e.controls?.join(", ")||"none"),
+    "Routing checks  "+(decisions(e).map(id=>"test/"+id).join(", ")||"none"),
+    "SHA-256  "+revision].join("\n"));
+}
+function feedback(e){
+  const box=el("feedback");
+  box.hidden=!e.feedback;
+  say("feedback","");
+  if(!e.feedback)return;
+  const t=events[e.feedback].check;
+  const line=add(box,"div","","row");
+  add(line,"strong","Check supplied · "+result(t.passed),t.passed?"pass":"miss");
+  button(line,e.feedback,()=>linkTo(e.feedback));
+  add(box,"p",(t.beats?spreads(t.beats):"Empty spread")+" · “"+chosen.word+"” at start / middle / end · "+
+    [t.open,t.middle,t.close].join(" / ")+(swapped(chosen)?" · Forbidden “"+chosen.old+"” × "+t.stale:""));
+  add(box,"small","This result followed the earlier messages. Select the manuscript ID to see its source.");
+}
+function inspect(id,move=true){
+  const e=active=events[id];
+  for(const b of document.querySelectorAll("#summary button"))b.setAttribute("aria-pressed",b.value===id);
+  for(const b of el("timeline").querySelectorAll("button"))b.setAttribute("aria-current",b.value===id);
+  reveal("timeline");
+  const i=chosen.events.indexOf(id);
+  el("earlier").disabled=i===0;
+  el("laterTurn").disabled=i===chosen.events.length-1;
+  el("earlier").onclick=()=>linkTo(chosen.events[i-1]);
+  el("laterTurn").onclick=()=>linkTo(chosen.events[i+1]);
+  say("turnTitle",caption(e));
+  say("agent",e.model+" · "+e.agent+" · "+e.id+" · "+e.attempts+(e.attempts===1?" attempt":" attempts"));
+  say("task",task(e));
+  say("proposal",verdict(e));
+  const stats=el("metrics");
+  stats.hidden=!e.check;
+  say("metrics","");
+  if(e.check){
+    const {beats,open,middle,close,stale,passed,changed}=e.check;
+    const earlier=stale===undefined;
+    const headline=add(stats,"p");
+    add(headline,"strong",(earlier?"Previous word rule":"Word rule")+" · "+result(passed)+" · "+(beats?beats+" of 12 spreads":"Empty spread"),passed?"pass":"miss");
+    add(headline,"small","Whole-word counts for “"+(earlier?chosen.old:chosen.word)+"”");
+    const counts=[["Opening",open,true],["Middle",middle,false],["Ending",close,true]];
+    if(!earlier&&swapped(chosen))counts.push(["Old “"+chosen.old+"”",stale,false]);
+    for(const [name,n,required] of counts){
+      const item=add(stats,"div");
+      add(item,"small",name);
+      add(item,"strong",n,(required?n>0:n===0)?"pass":"miss");
+      add(item,"small",required?"Need ≥ 1":"Need zero");
+    }
+    if(Array.isArray(changed)){
+      const row=add(stats,"div","","row small");
+      add(row,"span","Changed spreads · "+(changed.join(", ")||"none"));
+      button(row,"Starting text",()=>linkTo(e.parents.at(-1)));
+    }else if(typeof changed==="number"&&e.check.previous){
+      const row=add(stats,"div","","row small");
+      add(row,"span",movement(changed)+" from");
+      button(row,e.check.previous,()=>linkTo(e.check.previous));
+    }
+  }
+  feedback(e);
+  say("reading","");
+  const reading=el("reading");
+  if(typeof e.choice==="string"){
+    if(e.check){
+      const list=add(reading,"ol");
+      for(const text of e.choice.split("|"))add(list,"li",text.trim()||"—");
+    }else add(reading,"blockquote",e.choice);
+    if(e.reason)add(reading,"p",e.reason);
+  }else add(reading,"p","Creative text and arguments are private.","small");
+  showInputs(e);
+  if(move)focus("turn");
+}
+function reset(){
+  el("policy").open=false;
+  defaults();
+  back=[];
+  el("warning").hidden=true;
+  for(const k of scopeKeys)el(k).value="";
+  el("find").value="";
+  overview();
+  refresh(all.find(r=>r.group==="fileOnly"&&r.relayed===false)||all.find(r=>r.group==="fileOnly"));
+}
+for(const id of scopeKeys)el(id).onchange=()=>{
+  el("find").value="";
+  overview();
+  refresh(row);
+};
+el("filter").onchange=()=>refresh();
+el("find").oninput=()=>refresh(row);
+el("reset").onclick=reset;
+el("clear").onclick=()=>{
+  el("filter").value=el("find").value="";
+  refresh(row,active?.id);
+};
+el("prev").onclick=()=>choose(visible[(page-1)*pageSize]);
+el("next").onclick=()=>choose(visible[(page+1)*pageSize]);
+el("list").onclick=()=>focus("filter");
+// The search may contain private prose. Share only checked filters and recorded IDs.
+function fragment(){
+  const q=new URLSearchParams({board1:revision,story:chosen.id,n:row.n,turn:active.id});
+  for(const id of [...scopeKeys,"filter"])q.set(id,val(id));
+  if(el("policy").open)for(const id of policyKeys)q.set(id,val(id));
+  return "#"+q;
+}
+function restore(hash,query=""){
+  const q=new URLSearchParams(hash.slice(1));
+  if(q.get("board1")!==revision)return false;
+  for(const id of scopeKeys){
+    el(id).value=q.get(id);
+    if(el(id).selectedIndex<0)return false;
+  }
+  overview();
+  el("filter").value=q.get("filter");
+  el("find").value=query;
+  const c=storyById.get(q.get("story"));
+  if(el("filter").selectedIndex<0||!c||!c.events.includes(q.get("turn")))return false;
+  const x=perStory(c).find(r=>r.n===Number(q.get("n")));
+  const n=during(events[q.get("turn")]);
+  if(!x||(n&&n!==x.n))return false;
+  el("policy").open=q.has("prefer");
+  if(el("policy").open){
+    for(const id of policyKeys){
+      el(id).value=q.get(id);
+      if(el(id).selectedIndex<0)return false;
+    }
+    updatePolicy();
+  }
+  refresh(x,q.get("turn"));
+  if(!chosen||hash!==fragment())return false;
+  el("warning").hidden=true;
+  focus("turn");
+  return true;
+}
+el("return").onclick=()=>{
+  const saved=back.pop();
+  if(saved)restore(saved.ref,saved.query);
+};
+function openLink(){
+  el("question").close();
+  back=[];
+  if(!location.hash||!restore(location.hash)){
+    reset();
+    el("warning").hidden=!location.hash;
+  }
+}
+function citations(){
+  const refs=[["post/"+active.id,"stage"]];
+  if(row.n)for(const k of arms){
+    const e=post(row,k);
+    refs.push([e.id,e.check.kept==null?"stage":"kept"]);
+  }
+  return refs;
+}
+el("open").onclick=el("cite").onclick=()=>{
+  const key=fragment();
+  if(key!==val("fragment"))for(const id of ["note","interpretation","experiment"])el(id).value="";
+  el("fragment").value=key;
+  el("draft").hidden=!row.n;
+  const comparison=row.n?["Round "+row.n,...arms.map(k=>edits[k]+" "+retained(post(row,k).check.kept).toLowerCase()),
+    ...scopeKeys.map(label)]:["Outside the board"];
+  say("about",[title(chosen),caption(active)+" ("+active.id+")",...comparison].join(" · "));
+  say("message","");
+  el("question").showModal();
+};
+el("close").onclick=()=>el("question").close();
+el("copy").onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(val("fragment"));
+    say("message","Fragment copied.");
+  }catch{
+    el("fragment").select();
+    say("message","Copy the selected fragment with your keyboard.");
+  }
+};
+function download(name,type,body){
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([body],{type}));
+  link.download=name;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+el("save").onclick=()=>{
+  const text=["Pelican Workshop · Editorial board",el("about").textContent,
+    "List filter  "+label("filter"),...(el("policy").open?["Replay · "+policyKeys.map(label).join(" · ")]:[]),val("note").trim(),"",
+    "Append this fragment to the address of the same offline file",fragment(),"",
+    "Inventory SHA-256  "+revision,...citations().map(([id,field])=>id+"  "+field),""];
+  download("board-question.txt","text/plain",text.join("\n"));
+};
+el("export").onclick=()=>{
+  const draft={revision,challenge:val("note").trim()};
+  for(const k of ["reviewer","interpretation","experiment"])draft[k]=val(k).trim();
+  if(!Object.values(draft).every(Boolean)){
+    say("message","Add a question, reviewer, interpretation and next experiment.");
+    return;
+  }
+  draft.question={kind:"retention",by:["story","round"],arm:"arm",arms,measure:"kept",where:scope()};
+  draft.cites=citations();
+  download("draft.json","application/json",JSON.stringify(draft,null,2)+"\n");
+  say("message","Run the command above with the matching inventory to verify the draft.");
+};
+// Mirror board_policy.py up to each first changed input. Keep later observations separate.
+const policyKeys=["prefer","extend","cap"];
+function replay(prefer,extend,cap){
+  const stories=[],unsupported={},changed=new Map(),unresolved=new Set();
+  const selected={prefer,extend,cap,overrides:0,finals:0,passes:0,matches:0};
+  for(const [i,c] of cases.entries()){
+    if(!c.active)continue;
+    const s={story:c.id,group:c.group};
+    stories.push(s);
+    for(const r of c.rounds){
+      const suffix=r.n+"-"+i;
+      const pick=r.pick+suffix,other=(r.pick==="brief"?"file":"brief")+suffix;
+      const swap=prefer!=="reader"&&events[pick].check[prefer]===false&&events[other].check[prefer]===true;
+      Object.assign(s,{round:r.n,edit:swap?other:pick,override:swap});
+      if(swap){
+        for(const side of ["left","right"])unsupported[side+suffix]=[c.id];
+        s.needs="reactions";
+        selected.overrides++;
+        break;
+      }
+      const critic=r.left==="MORE",defender=r.right==="MORE";
+      const more={either:critic||defender,both:critic&&defender,critic,defender}[extend];
+      if(r.n>=2&&(r.n>=cap||!more)){
+        s.final=pick;
+        s.passed=events[pick].check.passed;
+        selected.finals++;
+        if(s.passed)selected.passes++;
+        if(pick!==c.last)record(changed,c.group,c.id);
+        break;
+      }
+      if(!r.again){
+        unsupported["objectboard"+(r.n+1)+"-"+i]=[c.id];
+        s.needs="debate";
+        break;
+      }
+    }
+    if(s.needs)unresolved.add(c.group);
+  }
+  for(const [group,ids] of changed){
+    if(unresolved.has(group))continue;
+    unsupported["match-"+group]=ids;
+    selected.matches++;
+  }
+  selected.unchanged=stories.length/2-unresolved.size-selected.matches;
+  selected.stops=Object.keys(unsupported).length;
+  return {revision,selected,stories,unsupported};
+}
+const names={
+  overrides:"Picks replaced",finals:"Known final texts",passes:"Passes among known texts",
+  matches:"Fresh ballots needed",unchanged:"Reusable ballots",stops:"First missing replies"
+};
+let recorded,recount,byStory;
+function effect(s){
+  if(s.needs==="reactions")return "Changed pick in round "+s.round+". Fresh reactions needed from both workers.";
+  if(s.needs==="debate")return "A further debate needs a new objection.";
+  return "Round "+s.round+" · "+result(s.passed)+" · "+(storyById.get(s.story).last===s.final?"Same final version.":"Earlier final version.");
+}
+function projection(){
+  const box=el("projection");
+  box.hidden=!el("policy").open||!chosen?.active||!recount;
+  el("observed").hidden=box.hidden;
+  if(box.hidden)return;
+  say("projection","");
+  const s=byStory.get(chosen.id);
+  const line=add(box,"div","","bar");
+  add(line,"strong","Replay · "+title(chosen));
+  button(line,"Change rules ↑",()=>el("policy").scrollIntoView());
+  add(box,"p",effect(s));
+  const blocked=recount.stories.some(x=>x.group===s.group&&x.needs);
+  const fresh=!!recount.unsupported["match-"+s.group];
+  add(box,"p",blocked?"This pair still needs at least one final manuscript.":fresh?"The pair needs a new worker ballot.":"Both texts match the recorded ballot.");
+  const refs=add(box,"div","","row");
+  const pick=chosen.rounds[s.round-1].pick+s.round+"-"+row.index;
+  const show=(label,id)=>button(refs,label+" · "+id,()=>linkTo(id));
+  show("Recorded pick",pick);
+  if(s.override)show("Proposed",s.edit);
+  show("Recorded ballot","match-"+s.group);
+}
+function effects(){
+  const points=Object.entries(recount.unsupported).map(([key,ids])=>({key,ids}));
+  const groups=new Map([["all",["First missing replies",points]],
+    ["override",["Replaced picks",recount.stories.filter(s=>s.override)]],
+    ["early",["Earlier final texts",recount.stories.filter(s=>s.final&&s.final!==storyById.get(s.story).last)]],
+    ["match",["New ballots",points.filter(p=>p.key.startsWith("match-"))]],
+    ["pass",["Known word passes",recount.stories.filter(s=>s.passed)]]]);
+  const before=val("effects");
+  say("effects","");
+  for(const [key,[label,list]] of groups)el("effects").add(new Option(label+" · "+fmt(list.length),key));
+  el("effects").value=groups.get(before)?.[1].length?before:"all";
+  function render(){
+    const list=groups.get(val("effects"))[1];
+    const impact=el("impact");
+    say("impact","");
+    const empty=recount.selected.stops?"Choose another effect.":"All worker ballots stand. Try a different rule.";
+    say("effectNote",list.length?"Open the relevant manuscript in the recorded debate. A link can widen your filters.":empty);
+    for(const x of list){
+      const div=add(impact,"div");
+      if(x.key){
+        add(div,"strong",x.key);
+        const reason=x.key.startsWith("match-")?"New ballot":x.key.startsWith("left")?"Critic’s reaction":
+          x.key.startsWith("right")?"Defender’s reaction":"Next objection";
+        add(div,"p",reason+" needed","small");
+      }else add(div,"p",effect(x));
+      const refs=add(div,"div","","sources");
+      for(const id of x.ids||[x.story]){
+        const s=byStory.get(id);
+        button(refs,title(storyById.get(id))+" · "+s.edit,()=>{
+          linkTo(s.edit);
+          el("projection").scrollIntoView({block:"start"});
+        });
+      }
+    }
+    impact.scrollTop=0;
+  }
+  el("effects").onchange=render;
+  render();
+}
+function updatePolicy(){
+  if(!el("policy").open){projection();return;}
+  recorded??=replay("reader","either",5).selected;
+  recount=replay(val("prefer"),val("extend"),Number(val("cap")));
+  byStory=new Map(recount.stories.map(r=>[r.story,r]));
+  const totals=recount.selected;
+  say("population",fmt(recount.stories.length));
+  say("tallies","");
+  for(const [key,label] of Object.entries(names)){
+    const tr=add(el("tallies"),"tr");
+    tr.dataset.key=key;
+    const delta=totals[key]-recorded[key];
+    add(tr,"th",label);
+    for(const value of [fmt(recorded[key]),fmt(totals[key]),(delta>0?"+":"")+fmt(delta)])add(tr,"td",value);
+  }
+  say("coverage",fmt(recount.stories.length/2-totals.unchanged-totals.matches)+" ballots waiting for complete pairs.");
+  effects();
+  projection();
+}
+function defaults(){
+  el("prefer").value="reader";
+  el("extend").value="either";
+  el("cap").value="5";
+}
+for(const id of policyKeys)el(id).onchange=updatePolicy;
+el("original").onclick=()=>{defaults();updatePolicy();};
+el("example").onclick=()=>{defaults();el("prefer").value="kept";updatePolicy();};
+el("saveReplay").onclick=()=>download("board-replay.json","application/json",JSON.stringify(recount,null,2)+"\n");
+el("policy").ontoggle=updatePolicy;
+// Accounts contain only checked counts, citations and reviewer-supplied text.
+el("reviews").hidden=!accounts.length;
+for(const r of accounts){
+  const card=add(el("accounts"),"article");
+  add(card,"h2",r.reviewer);
+  const n=r.counts;
+  add(card,"p",fmt(n.same)+" agree across edits · "+fmt(n.changed)+" differ · "+fmt(n.unresolved)+" unresolved","small");
+  const labels=Object.entries(r.where).map(([k,v])=>el(k).closest("label").firstChild.textContent+" · "+
+    Array.from(el(k).options).find(o=>o.value===String(v)).textContent);
+  button(card,labels.length?"Show scope · "+labels.join(" / "):"Show all rounds",()=>{
+    for(const k of scopeKeys)el(k).value=k in r.where?String(r.where[k]):"";
+    el("find").value="";
+    overview();
+    refresh();
+    el("overview").scrollIntoView();
+  });
+  for(const [field,label] of [["interpretation","Reading"],["challenge","Challenge"],["experiment","Next experiment"]]){
+    add(card,"span",label,"tag");
+    add(card,"p",r[field]);
+  }
+  add(card,"span","Cited records","tag");
+  const refs=add(card,"div","","sources");
+  for(const [key,field] of r.cites){
+    const id=key.replace(/^(post|prompt|test)\//,"");
+    if(owners.has(id))button(refs,key+" · "+field,()=>{linkTo(id);focus("turn");});
+    else add(refs,"span",key+" · "+field+" · earlier inventory","small");
+  }
+  add(card,"p","Assessment SHA-256 · "+r.sha256,"small");
+}
+window.onhashchange=openLink;
+openLink();
+</script>
+</body>
+</html>

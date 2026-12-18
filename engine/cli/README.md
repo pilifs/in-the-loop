@@ -105,6 +105,14 @@ The first hop column leads to the target without crossing the handoff.
 The second leads to the handoff. At the handoff itself follow the first column.
 See [the two-route example](../python/inference.md#could-this-information-also-arrive-another-way).
 
+To check [many handoffs](../python/inference.md#which-sources-can-bypass-a-handoff), send
+`{"bypass":{"head":3,"triples":[[0,1,2],[0,2,1]],"hold":[]}}`.
+The reply is `[[true,false],[false,true]]`. Each triple names a source, handoff and
+target. The first boolean means there is a path through the handoff, the second
+that there is a path around it. Both can be true. The IDs within a triple must
+be distinct. Send at least one triple and keep held IDs separate from every
+handoff and target.
+
 To find the [nearest upstream results](../python/inference.md#which-earlier-results-fed-each-request)
 for a nonempty list of distinct targets, send
 `{"frontier":{"head":3,"targets":[1,2],"hold":[]}}`.

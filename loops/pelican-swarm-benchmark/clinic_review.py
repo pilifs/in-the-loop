@@ -56,7 +56,7 @@ def counts(fields, changed):
                 passed=n == 12 and start > 0 and end > 0 and not inside and not stale)
 
 
-def decode_rows(raw, parent, original):
+def reconstruct(raw, parent, original):
     lines = raw.decode("ascii").split("\n")
     version, seed, prior = lines[0].split(",")
     require(version == "clinic/v1" and lines[1] == HEADER and lines[-1] == "", "invalid clinic table")
@@ -89,7 +89,11 @@ def decode_rows(raw, parent, original):
     p = clinic.Clinic(agents, previous, int(seed), batch, measure=measure)
     p.play()
     require(list(table) == list(p.posts), "unexpected, missing or reordered clinic turn")
-    return project(h, data, p, table, pin(raw))
+    return h, data, p, table
+
+
+def decode_rows(raw, parent, original):
+    return project(*reconstruct(raw, parent, original), pin(raw))
 
 
 def public_key(key):
