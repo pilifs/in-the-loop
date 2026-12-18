@@ -1,0 +1,92 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a28b4c-cfa1-7c83-b756-f0d32db80997",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Here's an observation from our advisor agent on the latest run. I'd like you to analyze and plan for how to do this work. My feeling is that the study kit should be very extensible. It'd be great for ",
+  "client": {
+    "tool": "codex",
+    "version": "0.179.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-18T23:05:47.442Z",
+  "ended": "2026-12-18T23:16:50.604Z",
+  "duration_seconds": 663,
+  "stats": {
+    "turns": 2,
+    "api_calls": 65,
+    "tool_calls": 110,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 160315,
+    "usage": {
+      "input_tokens": 145822,
+      "output_tokens": 23758,
+      "cache_read_input_tokens": 6705039,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 60,
+    "Bash": 43,
+    "spawn_agent": 3,
+    "apply_patch": 2,
+    "followup_task": 1,
+    "send_message": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/study-kit-design-review.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-18T23:05:47.442Z",
+      "ended": "2026-12-18T23:16:50.604Z",
+      "turns": 2,
+      "api_calls": 65,
+      "usage": {
+        "input_tokens": 145822,
+        "output_tokens": 23758,
+        "cache_read_input_tokens": 6705039,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 160315
+    }
+  ],
+  "log": {
+    "sha256": "8f6fc8a962465c901cb33224279a814754c669e88d6a2cb083b4a63a0dc7f8b5",
+    "bytes": 1313697,
+    "lines": 509,
+    "gzip_bytes": null,
+    "cutId": "38a56d1ea567fb198a1c2eaa7f84d123961b84b39cb751a3bcda3b0bb2966952",
+    "generation": 1,
+    "stream": "01a28b4c-cfa1-7c83-b756-f0d32db80997"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "ovoktmxtlwmoqqkwvwozlwxwpzvuomxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Review the study kit and where reusable ITL code belongs",
+      "body": "Trace native and Python query ownership, measure repetition in Pelican and compare two measures on the same public Reserve and Commons Pool populations. Propose an offline starter, project and scratch workflows, promotion criteria and a staged build with independent controls. This is a design review only.\n\nBuilt the current CLI offline and exercised the demo, matching Python export and native comparison outside the checkout. Reproduced the case counts, factor order hazard and repeated citation expansion, ran the documented example and checked the links and evidence digests. The changed-test selector chose no tests for these documents.",
+      "log_sha256": "8f6fc8a962465c901cb33224279a814754c669e88d6a2cb083b4a63a0dc7f8b5"
+    }
+  ],
+  "logs": {
+    "8f6fc8a962465c901cb33224279a814754c669e88d6a2cb083b4a63a0dc7f8b5": {
+      "url": null,
+      "bytes": 1313697,
+      "lines": 509,
+      "gzip_bytes": null,
+      "cutId": "38a56d1ea567fb198a1c2eaa7f84d123961b84b39cb751a3bcda3b0bb2966952",
+      "stream": "01a28b4c-cfa1-7c83-b756-f0d32db80997",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}
