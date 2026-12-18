@@ -1,5 +1,6 @@
 # Pelican Swarm Benchmark
 
+[Follow a disputed edit, reopen its sources and compare clear votes](recall.md) ·
 [Did the crew agree to stop? Compare paired rewrites and replay the vote](forum.md) ·
 [Ask why the same reader changed its mind](appeal.md) ·
 [Open the worker dispute and compare identical inputs](hearing.md) ·

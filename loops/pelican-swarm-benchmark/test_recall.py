@@ -70,6 +70,12 @@ class Recall(unittest.TestCase):
 
     def test_older_sources_and_recent_votes_are_new_inputs_only_on_the_new_branch(self):
         self.assertEqual(len(self.p.previous),9)
+        self.assertEqual(self.h.watch_patterns(**view.QUESTION).summary()["unknown"],0)
+        for key,e in self.data["events"].items():
+            if key.startswith("repeat") and key.removeprefix("repeat") in self.data["events"]:
+                if key.removeprefix("repeat").startswith(("hold","open")):
+                    self.assertEqual(e["parents"],self.data["events"][key.removeprefix("repeat")]["parents"])
+                    self.assertTrue(all(j in self.data["events"] for j in e["parents"]))
         self.assertNotIn(b"Private response",self.raw+self.h.export())
         for (arm,i),archive in self.p.opened.items():
             row = self.data["cases"][i]["recall"]["branches"][arm]

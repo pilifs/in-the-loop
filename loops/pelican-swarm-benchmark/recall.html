@@ -44,6 +44,9 @@ header{border-bottom:1px solid var(--line);padding:10px 0}
 main{display:grid;grid-template-columns:clamp(305px,26%,355px) minmax(0,1fr);gap:clamp(18px,2.4vw,32px);align-items:start}
 aside{min-width:0}
 aside button,article button{font-size:13px;padding:5px 8px}
+#comparison table{font-size:12px;width:100%;margin:5px 0 10px;text-align:center}
+#comparison th,#comparison td{padding:3px 1px;border-bottom:1px solid var(--line);font-size:11px}
+#comparison th:first-child{text-align:left}
 #examples{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 #examples label{display:block;margin:6px 0}
 #summary h2{font-size:clamp(21px,1.7vw,25px)}
@@ -120,7 +123,10 @@ thead th{font-weight:550;color:var(--soft);font-size:12px}
 }
 @media(max-width:640px){
  aside,#branches{grid-template-columns:1fr;gap:8px}
- #examples{margin-top:12px}
+ #comparison table{font-size:12px;width:100%;margin:5px 0 10px;text-align:center}
+#comparison th,#comparison td{padding:3px 1px;border-bottom:1px solid var(--line);font-size:11px}
+#comparison th:first-child{text-align:left}
+#examples{margin-top:12px}
  #results{max-height:21vh}
  #filters{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -188,6 +194,12 @@ table button{width:100%}
       <p class="small" id="legend"></p>
       <div id="counts"></div>
       <p class="small" id="contrast"></p>
+      <details id="comparison" hidden>
+        <summary>Did moving the choices help?</summary>
+        <p class="small">Each worker voted again with the same evidence. Plain repeats the original request. Front and End add the same sentence before the evidence or after the format instructions.</p>
+        <div id="placements"></div>
+        <p class="small">Worker counts use the filters above. Each mediator counts once per branch. Original means the recorded decision. The new answers changed no assignments.</p>
+      </details>
     </section>
     <section id="examples">
       <div class="bar"><h3>Find a story</h3><button id="clear" class="link">Clear list filters</button></div>
@@ -359,6 +371,28 @@ function group(key,text,entries,stories=[...new Set(entries.map(v=>v.c))]){
   groups.set(key,{entries,stories});
   el("filter").add(new Option(text+" · "+fmt(stories.length),key));
 }
+function responses(k){
+  const e=events[k];
+  return Object.values(e.replays).map(id=>events[id].code);
+}
+function comparePlacement(pool){
+  el("comparison").hidden=!placement;
+  if(!placement)return;
+  say("placements","");
+  const workers=pool.map(v=>responses(v.ids.linked));
+  const mediators=Array.from(new Set(pool.map(v=>v.b.lookup)),responses);
+  for(const [name,rows,codes] of [["Worker votes",workers,["MORE","DONE"]],["Mediator requests",mediators,["READERS","FIRST","PASS"]]]){
+    add(el("placements"),"strong",name+" · "+rows.length);
+    const t=add(el("placements"),"table");
+    const header=add(add(t,"thead"),"tr");
+    for(const label of ["Input",...codes,"?"])add(header,"th",label);
+    const body=add(t,"tbody");
+    ["Original","Plain","Front","End"].forEach((label,i)=>{
+      const line=add(body,"tr");add(line,"th",label);
+      for(const code of [...codes,"?"])add(line,"td",rows.filter(r=>r[i]===code).length);
+    });
+  }
+}
 function overview(){
   say("counts","");
   say("filter","");
@@ -366,6 +400,7 @@ function overview(){
   const pool=votes.filter(v=>keys.every(k=>k==="other"||!val(k)||String(v[k])===val(k)||
     k==="request"&&val(k)===(v.b.opened.length?"added":"empty")));
   group("","In scope",pool);
+  comparePlacement(pool);
   const n=groups.get("").stories.length;
   say("coverage",fmt(pool.length)+" of "+fmt(votes.length)+" worker comparisons across "+n+" of "+all.length+
     " stories · "+fmt(votes.length-pool.length)+" comparisons excluded · "+fmt(outside.length)+" earlier stories outside this study.");
@@ -403,6 +438,16 @@ function overview(){
     ["earlier","Supervisor ruling changed",v=>v.c.recall.ruling!==v.c.forum.ruling],
     ["final","Reached executive advice",v=>v.c.events.some(id=>events[id].stage==="recallrecommendhearing")]
   ])group(key,name,pool.filter(test));
+  if(placement){
+    group("clarified","Unclear at Front, explicit at End",pool.filter(v=>{
+      const [, ,front,end]=responses(v.ids.linked);
+      return front==="?"&&end!=="?";
+    }));
+    group("reverse","Explicit vote switched at End",pool.filter(v=>{
+      const [, ,front,end]=responses(v.ids.linked);
+      return front!=="?"&&end!=="?"&&front!==end;
+    }));
+  }
   const subset=new Set(pool);
   group("excluded","Excluded comparisons",votes.filter(v=>!subset.has(v)));
   group("outside","Outside this study",[],outside);
@@ -504,6 +549,7 @@ function branch(c,arm){
     add(box,"small","* The choice exactly copied the current manuscript.");
   if(events[b.lookup].replays){
     const box2=add(box,"details");
+    box2.open=["clarified","reverse"].includes(val("filter"));
     add(box2,"summary","Would a reminder change these answers?");
     add(box2,"small","Fresh calls on the original evidence. Plain repeats the input. Front adds the choices before the evidence. End adds the same words after the format instruction. Only the historical answers above governed dispatch.");
     const grid=add(box2,"table");
@@ -532,8 +578,8 @@ function branch(c,arm){
     const check=events[r.edit].check;
     const n=roles(r.edit);
     add(d,"summary",r.n+" · "+rounds[r.n-1]+" · "+result(check.passed)+
-      (check.phrases?" · "+n+" role"+(n===1?"":"s"):""));
-    d.open=val("filter")==="overlap"&&n>=2;
+      (check.identical?" · Same text":n?" · Phrase match with "+n+" role"+(n===1?"":"s"):""));
+    d.open=(val("filter")==="overlap"&&n>=2)||(val("filter")==="unchanged"&&check.identical);
     const actions=add(d,"div","","row");
     for(const [stage,text] of [["object","Change "+r.target],["guard","Keep "+r.protect],["answer","Reply"],
          ["mediate","Mediate"],["rewrite","Edit"],["critic","Critic · "+read(r.left)],["defender","Defender · "+read(r.right)]]){
@@ -597,6 +643,7 @@ function caption(e){
       rebut:"Critic’s vote",defend:"Defender’s vote"};
     if(Object.hasOwn(original,stage))return paths[arm]+" · Earlier "+n+" · "+original[stage];
   }
+  if(e.replays&&e.position!=="original")return e.position+" · "+caption(events[e.replays.original]);
   if(e.stage==="recallvote")return "Blind vote";
   if(Object.hasOwn(panel,e.stage))return panel[e.stage];
   return e.stage;

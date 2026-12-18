@@ -16,7 +16,7 @@ import recall
 import room_review
 from itl_inference import pin, require
 
-QUESTION = dict(kind="decision", by=["story","branch","speaker"], arm="view",
+QUESTION = dict(kind="recall-decision", by=["story","branch","speaker"], arm="view",
                 arms=list(recall.VIEWS), measure="more")
 HEADER = appeal_review.HEADER+",copied,triples"
 
@@ -119,9 +119,15 @@ def restore_focus(h,data,parent,raw,expected):
     for k,post in p.posts.items():
         i = post.stories[0]
         facts = h["post/"+k]["facts"]
+        # The earlier clinic disambiguates its worker defense from the
+        # department head's turn. Use the already projected public names.
+        prompt = h["prompt/"+k]
+        parents = [link[1].removeprefix("post/") for link in prompt["links"][:-1]]
+        require(len(parents)==len(post.parents) and all(j in data["events"] for j in parents),
+                "unknown earlier worker in the repeated history")
         data["cases"][i]["events"].append(k)
-        data["events"][k] = dict(id=k, **facts, bytes=h["prompt/"+k]["facts"]["bytes"],
-                                 parents=post.parents, fields=["review"]*len(post.parents),
+        data["events"][k] = dict(id=k, **facts, bytes=prompt["facts"]["bytes"],
+                                 parents=parents, fields=["review"]*len(parents),
                                  task=post.turn.task, controls=post.controls, options=list(post.options),
                                  feedback=p.feedback[k])
     return p
@@ -169,7 +175,7 @@ def assess(h,events,c,source):
                     facts["more"] = e["code"]=="MORE"
                 else:
                     gaps["more"] = "no exact MORE or DONE"
-                h.add("decision/"+k,"decision",source(k),mode="derived",facts=facts,gaps=gaps,
+                h.add("decision/"+k,"recall-decision",source(k),mode="derived",facts=facts,gaps=gaps,
                       links=[("from","post/"+k,"worker response"),("uses","post/"+b["lookup"],"request"),
                              ("uses","post/"+b["base"],"draft compared")])
 
