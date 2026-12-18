@@ -34,6 +34,103 @@ def draft(h):
 
 
 class Inference(unittest.TestCase):
+    def test_shared_requirements_count_absence_and_update_only_declared_inputs(self):
+        class Counting(Ledger):
+            def __getitem__(self, key):
+                visited.append(key)
+                return super().__getitem__(key)
+
+        visited = []
+        h = Counting()
+        q = dict(kind="reply", modes=["external"], field="vote", value=True,
+                 groups={"right": ["shared", "b"], "left": ["shared", "a"],
+                         "other": ["b", "none", "number", "opaque", "missing", "wrong", "late"]})
+        watch = h.watch_requirements(**q)
+        self.assertIsNone(watch.case("untested"))
+        before = watch.answer()
+        self.assertEqual(watch.case("right")["absent"], ["shared", "b"])
+        self.assertEqual(watch.summary()["absent"], 9)
+        self.assertEqual(watch.summary()["ready"], 0)
+        self.assertEqual(watch.summary()["query"], pin(encode(before["question"])))
+        for i in range(20):
+            h.add(str(i), "reply", "unrelated")
+        h.add("a", "reply", "adapter", facts={"vote": True})
+        h.add("b", "reply", "adapter", facts={"vote": True})
+        self.assertEqual(watch.update(), 22)
+        self.assertCountEqual(visited, ["a", "b"])
+        self.assertEqual(watch.case("left")["absent"], ["shared"])
+        h.add("shared", "reply", "adapter", facts={"vote": True})
+        self.assertEqual(watch.summary()["ready"], 2)
+        self.assertEqual(visited[-1:], ["shared"])
+        self.assertEqual(len(visited), 3)
+        h.add("none", "reply", "adapter", facts={"vote": None})
+        h.add("number", "reply", "adapter", facts={"vote": 1})
+        h.add("opaque", "reply", "adapter", mode="opaque", facts={"vote": True})
+        h.add("missing", "reply", "adapter", mode="gap", gaps={"vote": "timeout"})
+        h.add("wrong", "memo", "adapter", facts={"vote": True})
+        case = watch.case("other")
+        self.assertEqual(case["met"], ["b"])
+        self.assertEqual(case["unknown"], {"none": "unavailable", "opaque": "opaque", "missing": "timeout"})
+        self.assertEqual(case["excluded"], {"number": "different value", "wrong": "different kind"})
+        self.assertEqual(case["absent"], ["late"])
+        self.assertEqual(watch.answer(), h.requirements(**q))
+        self.assertEqual(watch.update(), 0)
+        self.assertEqual(len(before["absent"]), 9)
+        after = watch.answer()
+        q["groups"].clear()
+        case["unknown"].clear()
+        after["question"]["groups"].clear()
+        self.assertEqual(watch.answer(), h.requirements(**before["question"]))
+        for spec in (dict(groups={}), dict(groups={"g": []}), dict(groups={"g": "id"}),
+                     dict(groups={"g": ["id", "id"]}), dict(modes=["other"]), dict(field=None)):
+            with self.assertRaises(ValueError):
+                h.watch_requirements(**dict(before["question"], **spec))
+
+    def test_requirements_separate_a_changed_group_from_a_restored_input_at_pinned_heads(self):
+        h = Ledger()
+        h.add("a", "reply", "adapter", facts={"vote": False})
+        q = dict(kind="reply", modes=["external"], groups={"crew": ["a", "b"], "first": ["a"]})
+        draft = dict(reviewer="editor", cites=[["a", "vote"]], interpretation="Wait.",
+                     challenge="A single vote may suffice.", experiment="Compare the two boundaries.")
+        watch = h.watch_requirements(**q)
+        old = h.review(q, **draft)
+        frozen = h.export()
+        h.add("b", "reply", "adapter", facts={"vote": True})
+        self.assertEqual(watch.answer(), h.requirements(**q))
+        self.assertEqual(watch.answer()["ready"], ["crew", "first"])
+        changed = dict(q, groups={"crew": ["a"], "next": ["b"]}, field="vote", value=True)
+        now = h.review(changed, **draft)
+        self.assertEqual(h.verify(now, expected=pin(now))["answer"], h.requirements(**changed))
+        h.add("later", "reply", "reader", links=[("cites", "a", "read first response")])
+        comparison = h.discuss(old, now, expected=[pin(old), pin(now)])
+        self.assertEqual(comparison["appended"], ["b"])
+        self.assertEqual(comparison["evidence_change"]["became_ready"], ["crew"])
+        self.assertEqual(comparison["query_change"]["became_blocked"], ["crew"])
+        self.assertEqual(comparison["query_change"]["removed"], ["first"])
+        self.assertEqual(comparison["query_change"]["new"], ["next"])
+        earlier = Ledger.read(BytesIO(frozen), expected=pin(frozen))
+        simpler = earlier.review(dict(q, groups={"crew": ["a"]}), **draft)
+        same = h.discuss(old, simpler, expected=[pin(old), pin(simpler)])
+        self.assertIsNone(same["evidence_change"])
+        self.assertEqual(same["query_change"]["became_ready"], ["crew"])
+        with self.assertRaises(ValueError):
+            h.verify(old, expected=pin(old))
+
+    def test_requirement_file_keeps_negative_answers_and_unseen_roles(self):
+        h = Ledger()
+        h.add("answer", "reply", "adapter", facts={"vote": False})
+        q = dict(kind="reply", modes=["external"], groups={"panel": ["answer", "absent"]}, field="vote")
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "history"
+            path.write_bytes(h.export())
+            rule = path.with_name("rule.json")
+            rule.write_bytes(encode(q))
+            args = ["reader", str(path), "--pin", h.revision, "--requirements", str(rule)]
+            for flags, expected in (([], h.requirements(**q)), (["--counts"], h.watch_requirements(**q).summary())):
+                with patch("sys.argv", args + flags), redirect_stdout(StringIO()) as out:
+                    main()
+                self.assertEqual(json.loads(out.getvalue()), expected)
+
     def test_repeats_count_unordered_pairs_without_losing_cases_or_gaps(self):
         h = Ledger()
         q = dict(kind="grade", by=["story", "text"], measure="vote", where=dict(round=1))

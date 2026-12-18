@@ -216,6 +216,12 @@ class Ledger:
     def search(self, kind, field, op, value):
         return Search(self, kind, field, op, value)
 
+    def watch_requirements(self, **question):
+        return Requirements(self, **question)
+
+    def requirements(self, **question):
+        return self.watch_requirements(**question).answer()
+
     def watch_repeats(self, **question):
         return Repeats(self, **question)
 
@@ -248,6 +254,8 @@ class Ledger:
         return History(nodes, [Claim(k, [k]) for k in targets], revision=self.revision, binary=binary)
 
     def _answer(self, question):
+        if "groups" in question:
+            return self.requirements(**question)
         if "arms" in question:
             return self.patterns(**question)
         if "by" in question:
@@ -333,6 +341,12 @@ class Ledger:
 
     def _changes(self, before, after):
         """Track category membership by observation ID, including all ambiguous pairs."""
+        if before["schema"] == "itl-requirements/v1":
+            old, new = (set(r["question"]["groups"]) for r in (before, after))
+            a, b = set(before["ready"]), set(after["ready"])
+            return dict(new=sorted(new - old), removed=sorted(old - new),
+                        became_ready=sorted((b - a) & old), became_blocked=sorted((a - b) & new),
+                        still_ready=sorted(a & b), still_blocked=sorted((old - a) & (new - b)))
         # One byte per observation per answer. The full answers retain the gap
         # reasons, case keys, sides and values for readers to inspect.
         outside, excluded, unavailable, selected, different = range(5)
@@ -907,6 +921,92 @@ class Patterns(_Comparison):
         return dict(values=[decode(value) for value in cell], cases=n)
 
 
+class Requirements:
+    """All named inputs, once per group. Preserve unobserved slots from the outset."""
+    def __init__(self, ledger, *, kind, groups, modes, field=None, value=None):
+        require(name(kind) and isinstance(groups, dict) and groups and all(map(name, groups)),
+                "supply a kind and named groups")
+        require(isinstance(modes, (list, tuple)) and modes and all(map(name, modes))
+                and len(set(modes)) == len(modes) and set(modes) <= MODES, "expected distinct allowed modes")
+        require(name(field) or (field is None and value is None), "specify the field to test")
+        self._ledger, self._seen = ledger, 0
+        self._kind, self._modes, self._field = kind, set(modes), field
+        self._value = None if value is None else encode(value)
+        self._groups, self._waiting, self._users = {}, {}, {}
+        for group, ids in groups.items():
+            require(isinstance(ids, (list, tuple)) and ids and all(map(name, ids))
+                    and len(set(ids)) == len(ids), "expected distinct input IDs per group")
+            self._groups[group] = tuple(ids)
+            self._waiting[group] = len(ids)
+            for key in ids:
+                self._users.setdefault(key, []).append(group)
+        self._question = encode(dict(kind=kind, groups=groups, modes=sorted(modes), field=field, value=value))
+        self._pin = pin(self._question)
+        self._met, self._unknown, self._excluded = set(), {}, {}
+        self._ready = 0
+
+    def _observe(self, key):
+        row = self._ledger[key]
+        mode, field = row["mode"], self._field
+        if row["kind"] != self._kind:
+            self._excluded[key] = "different kind"
+        elif mode not in self._modes:
+            if mode in ("gap", "opaque"):
+                self._unknown[key] = row["gaps"].get(field, mode)
+            else:
+                self._excluded[key] = mode
+        elif field and row["facts"].get(field) is None:
+            self._unknown[key] = row["gaps"].get(field, "unavailable")
+        elif self._value is not None and encode(row["facts"][field]) != self._value:
+            self._excluded[key] = "different value"
+        else:
+            self._met.add(key)
+            for group in self._users[key]:
+                self._waiting[group] -= 1
+                if not self._waiting[group]:
+                    self._ready += 1
+
+    def update(self):
+        """Probe required IDs or scan the new suffix, whichever is smaller."""
+        start, end = self._seen, len(self._ledger)
+        if end - start > len(self._users):
+            for key in self._users:
+                if self._ledger._slots.get(key, -1) >= start:
+                    self._observe(key)
+        else:
+            for i in range(start, end):
+                key = self._ledger._ids[i]
+                if key in self._users:
+                    self._observe(key)
+        self._seen = end
+        return end - start
+
+    def summary(self):
+        self.update()
+        absent = len(self._users) - len(self._met) - len(self._excluded) - len(self._unknown)
+        return dict(revision=self._ledger.revision, through=self._seen, query=self._pin,
+                    groups=len(self._groups), ready=self._ready, met=len(self._met), absent=absent,
+                    unknown=len(self._unknown), excluded=len(self._excluded))
+
+    def case(self, group):
+        if group not in self._groups:
+            return None
+        self.update()
+        ids = self._groups[group]
+        return dict(revision=self._ledger.revision, query=self._pin, group=group, ready=not self._waiting[group],
+                    met=[k for k in ids if k in self._met], absent=[k for k in ids if k not in self._ledger._slots],
+                    unknown={k: self._unknown[k] for k in ids if k in self._unknown},
+                    excluded={k: self._excluded[k] for k in ids if k in self._excluded})
+
+    def answer(self):
+        """Keep one status per distinct input. The question maps each group to its inputs."""
+        self.update()
+        return dict(schema="itl-requirements/v1", revision=self._ledger.revision, through=self._seen,
+                    question=decode(self._question), ready=sorted(g for g, n in self._waiting.items() if not n),
+                    met=sorted(self._met), absent=sorted(k for k in self._users if k not in self._ledger._slots),
+                    unknown=self._unknown.copy(), excluded=self._excluded.copy())
+
+
 class Search:
     """One field over one named population. Append visits the suffix only."""
     def __init__(self, ledger, kind, field, op, value):
@@ -1328,6 +1428,8 @@ def main():
     group.add_argument("--align", nargs=2, action="append", metavar=("LEFT", "RIGHT"),
                        help="align direct inputs in order, including repeated occurrences")
     group.add_argument("--repeats", metavar="JSON", help="compare measurements within each case")
+    group.add_argument("--requirements", type=Path, metavar="FILE",
+                       help="which groups have all of the inputs in this JSON question?")
     group.add_argument("--patterns", metavar="JSON", help="compare multiple named conditions per case")
     group.add_argument("--pairs", metavar="JSON", help="match two conditions on explicit case fields")
     group.add_argument("--search", nargs=4, metavar=("KIND", "FIELD", "OP", "JSON"))
@@ -1340,7 +1442,7 @@ def main():
     group.add_argument("--show", metavar="ID")
     summary = parser.add_mutually_exclusive_group()
     summary.add_argument("--counts", action="store_true",
-                         help="summarize --repeats, --input-diff or --occurrences without details")
+                         help="summarize --requirements, --repeats, --input-diff or --occurrences without details")
     summary.add_argument("--agreements", action="store_true",
                          help="group complete --patterns by which measurements agree")
     summary.add_argument("--joint-agreements", metavar="FIELD",
@@ -1362,8 +1464,8 @@ def main():
     parser.add_argument("--at", help="journal revision for --local")
     parser.add_argument("--binary", default="itl")
     args = parser.parse_args()
-    if args.counts and args.repeats is None and not args.input_diff and not args.occurrences:
-        parser.error("--counts needs --repeats, --input-diff or --occurrences")
+    if args.counts and args.requirements is None and args.repeats is None and not args.input_diff and not args.occurrences:
+        parser.error("--counts needs --requirements, --repeats, --input-diff or --occurrences")
     if args.agreements and args.patterns is None:
         parser.error("--agreements needs --patterns")
     if args.joint_agreements is not None and args.patterns is None:
@@ -1428,6 +1530,11 @@ def main():
     elif args.align:
         with ledger.native(args.binary) as index:
             result = index.align(args.align)
+    elif args.requirements is not None:
+        question = decode(args.requirements.read_bytes())
+        require(isinstance(question, dict), "expected a requirements question")
+        watch = ledger.watch_requirements(**question)
+        result = watch.summary() if args.counts else watch.answer()
     elif args.repeats is not None:
         watch = ledger.watch_repeats(**decode(args.repeats))
         result = watch.summary() if args.counts else watch.answer()

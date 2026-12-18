@@ -183,6 +183,24 @@ whether they still mistake incomplete coverage for proof. These few correlated r
 cannot establish a general effect. Five missing lookups on diagnostic 54 alone could
 reverse the observed difference in refutation counts.
 
+## Which comparisons have all three readings?
+
+The offline reader asks which planned groups have a parent recommendation
+in every slot, even if the answer is “unknown”. With the case and menu order
+fixed, 22 of 36 individual lookups have all three readings. Requiring both
+menus for the same model leaves 10 of 18 pairs. Requiring both models on the
+same menu leaves 4 of 18 pairs. Requiring both menus and both models leaves
+only diagnostic 26 in plan, replay, coverage order, one of nine groups.
+A rule requiring complete groups would lose the diagnostic 54 disagreement.
+
+From the Java loop directory, inspect the lookup that blocked three readings.
+
+```python
+import pool_status as status
+h = status.inventory(status.RECEIPTS.read_bytes(), status.PIN)
+print(status.reading_groups(h, "lookup").case("0-5-ask"))
+```
+
 ## The first blocker and what would justify another run
 
 The full comparison failed its completeness check. Luna's `0-5-ask` reply could not be

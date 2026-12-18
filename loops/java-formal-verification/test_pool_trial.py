@@ -89,6 +89,19 @@ class PoolTrial(unittest.TestCase):
         self.assertEqual(pairs["cases"], dict(changed=3, same=4, unresolved=5))
         self.assertIn(dict(left="refuted", right="open", cases=3), pairs["directions"])
 
+    def test_complete_status_comparisons_depend_on_which_menu_and_model_must_return(self):
+        h = status.inventory(status.RECEIPTS.read_bytes(), status.PIN)
+        for scope, total, ready in (("lookup", 36, 22), ("both menus", 18, 10),
+                                    ("both models", 18, 4), ("both menus and models", 9, 1)):
+            w = status.reading_groups(h, scope)
+            counts = w.summary()
+            self.assertEqual([counts[k] for k in ("groups", "ready", "unknown", "met")],
+                             [total, ready, 42, 66])
+        self.assertEqual(w.answer()["ready"], ["diagnostic-26/plan-replay-coverage"])
+        detail = status.reading_groups(h, "lookup").case("0-5-ask")
+        self.assertEqual(detail["unknown"], {f"reading/0-5-{a}": "no valid choice" for a in t.ARMS})
+        self.assertEqual(detail["absent"], [])
+
     def test_public_check_replays_the_route_and_private_check_binds_answers(self):
         def reply(cli, model, prompt, timeout):
             if t.ASK in prompt:

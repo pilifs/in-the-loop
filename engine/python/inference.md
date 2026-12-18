@@ -474,6 +474,68 @@ remain independent. Store a prefix with `h.write(stream)` and its revision to re
 The reader expects canonical JSON lines in order and retains one copy of each line in memory.
 For very large histories split at independent sessions or use a bounded window with explicit missing inputs.
 
+## Which groups have all their inputs?
+
+An editor can read a draft once the author replies. A panel also needs a critic.
+Declare both rules before any replies arrive.
+
+```python
+from itl_inference import Ledger
+
+h = Ledger()
+q = dict(kind="reply", modes=["external"], field="vote",
+         groups={"editor": ["author"], "panel": ["author", "critic"]})
+w = h.watch_requirements(**q)
+print(w.case("panel")["absent"])  # ['author', 'critic']
+h.add("author", "reply", "ledger:1", facts={"vote": "no"})
+print(w.answer()["ready"])        # ['editor']
+h.add("critic", "reply", "ledger:2", mode="gap", gaps={"vote": "timeout"})
+print(w.case("panel")["unknown"]) # {'critic': 'timeout'}
+```
+
+A negative vote still counts as a returned vote. Add `value="yes"` to require
+that exact typed JSON value. Omit `field` and `value` to check only kind and
+mode. Each group needs a nonempty list of distinct observation IDs.
+Shared inputs count once across the inventory. An ID that never appeared
+is `absent`. A different kind is `excluded`. A gap or opaque observation
+outside the allowed modes is `unknown`. Other disallowed modes are
+`excluded`. Among accepted rows, null or missing fields are `unknown`
+and mismatched values are `excluded`. Inspect `h[id]` for the source.
+Only named IDs enter this calculation. Readiness describes the proposed rule.
+No action, delivery or permission follows from it.
+
+After the first update, `w.summary()` returns counts and pins without copying
+the lists. Each update probes required IDs or scans newly appended IDs,
+whichever set is smaller. It decodes only new relevant rows.
+`w.answer()` reproduces `h.requirements(**q)` with the question and all IDs.
+Use `h.review(q, ...)` to share an assessment. If a correction arrives with
+a new ID, change the question to cite it. Keep the previous answer pinned.
+
+For the installed reader, put the question in a JSON file. Large groups
+can use the same command as small ones. Omit `--counts` for the input IDs.
+
+```sh
+python3 "$reader" "$history" --pin "$head" --requirements rule.json --counts
+```
+
+For example, on the Pool history below, ask about the three expected
+recommendations after the missing lookup.
+
+```json
+{"kind":"reading","modes":["derived"],"field":"parent","groups":{"lookup":["reading/0-5-selected","reading/0-5-repeat","reading/0-5-status"]}}
+```
+
+The [Caucus check](../../loops/pelican-swarm-benchmark/caucus-study/requirements.py)
+tests six ways of grouping replies and repeats each calculation with first
+attempts alone. The [Pool reader](../../loops/java-formal-verification/pool_status.py)
+groups parent recommendations by the menus and models required for comparison.
+Run both offline from the repository root.
+
+```sh
+python3 loops/pelican-swarm-benchmark/caucus-study/requirements.py
+python3 loops/java-formal-verification/pool_status.py
+```
+
 ## Compare matched cases
 
 To ask whether the same reviewer requested a different record after the menu changed,
@@ -853,7 +915,7 @@ The second asks for a registered disposition. All 16 diagnostics lack that field
 negative results would hide why the reviewers disagree.
 
 To return a third view, save a draft as `draft.json` in a private folder. Set `dir` to that folder. Use the `question` object
-from a search, repeat, pair or pattern query, changing its filter if you wish.
+from a search, requirements, repeat, pair or pattern query, changing its filter if you wish.
 For a draft to send to another reviewer, add a top-level `revision` with the SHA-256 of the
 inventory you were looking at. Both `--review` and `Ledger.review` reject a different inventory
 even when it contains the same observation IDs. Omit this optional field to ask the question
@@ -881,7 +943,7 @@ The reader creates a new private file with the answer and full cited paths.
 Share only permitted material. Obtain each review's SHA-256 separately. In Python call
 `h.discuss(first_bytes, second_bytes, expected=[first_pin, second_pin])`. The reader verifies each
 assessment at its original cutoff in this ledger. Put the earlier one first. A rewritten prefix fails.
-Both questions must use the same observation kind and query type (search, repeats, pairs or patterns).
+Both questions must use the same observation kind and query type (search, requirements, repeats, pairs or patterns).
 
 - `reviews` retains both accounts, original answers, citations, source locations and pins.
 - `appended` lists all new observations through the second cutoff. `later` maps earlier IDs to new
@@ -890,7 +952,12 @@ Both questions must use the same observation kind and query type (search, repeat
   `query_change` compares the searches at that cutoff. When both changed, `replay` holds the intermediate
   answer. An unnecessary comparison is null.
 
-Each comparison groups IDs by category. `same` includes unchanged exclusions, `added` and `left` cross
+For requirements, comparisons report group names by readiness. Inspect
+`became_ready`, `became_blocked`, `still_ready`, `still_blocked`, `new` and
+`removed`. A group can stay blocked while its outstanding inputs change.
+Compare the two answers for the specific IDs.
+
+Other comparisons group observation IDs by category. `same` includes unchanged exclusions, `added` and `left` cross
 the selection boundary, and `changed` switches between equal and different measurements.
 An unknown field or unresolved pair on either side goes to `unavailable`. For repeats this includes
 each missing measurement and any case with fewer than two known measurements. Newly observed IDs of the
