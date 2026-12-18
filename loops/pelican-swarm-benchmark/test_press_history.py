@@ -68,6 +68,26 @@ class PressHistory(unittest.TestCase):
         run = root / "run.json"
         dump(run, dict(json.loads(run.read_bytes()), manifest_sha256=pin(manifest)))
 
+    def test_an_apparent_twelve_spread_book_can_be_a_prefix(self):
+        text = "|".join(["🪶"]*11 + ["a"*778])
+        self.assertEqual(len(text),800)
+        self.assertEqual(production.choice_preview(text,"manuscript"),(text,"complete"))
+        self.assertEqual(production.choice_preview(text+"|extra","manuscript"),(text,"prefix"))
+        self.assertEqual(production.choice_preview(dict(title=text+"!"),"book"),(text,"title-prefix"))
+        root, events = self.production()
+        h = verified(root)
+        self.assertEqual(h["call/"+events[-1]["id"]]["facts"]["choice_view"],"title")
+        event = next(e for e in events if e["choice_view"]=="complete")
+        event["choice_view"] = "prefix"
+        self.repin(root,events)
+        with self.assertRaisesRegex(ValueError,"choice preview differs"):
+            verified(root)
+        # Earlier logs had the same display cap and no declaration.
+        for event in events:
+            del event["choice_view"]
+        self.repin(root,events)
+        self.assertNotIn("choice_view",verified(root)["call/"+events[-1]["id"]]["facts"])
+
     def test_words_can_disagree_with_the_opening_label(self):
         compare = workshop.compare
         self.assertTrue(compare("one two three", "one two four", "KEEP one two four")["repeats"])

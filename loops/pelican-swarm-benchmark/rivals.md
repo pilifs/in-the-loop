@@ -150,6 +150,24 @@ the words and reasons. An input record establishes preparation.
 Provider delivery, hidden context and the source of a worker's
 idea remain open.
 
+### A preview can look like a complete book
+
+In story 0841 a defender's second Protect draft looked like
+twelve spreads in the short event display. The answer contained
+23. The checked comparison is unknown. Read the public
+`changes` field or use the private verifier with the complete
+answer. Counting separators in the event display can turn a
+missing measurement into a false observation.
+
+On newer private events `choice_view` describes the display
+of `choice`. It is `complete` for a full string or rendered
+number, `prefix` for a clipped value, `title` or `title-prefix`
+for the title of a structured book, and `unavailable` on a
+failed attempt. Older events including this study have no
+such declaration. A display of exactly 800 characters could
+have ended there or been clipped. Full verification reopens
+the captured answer and checks the display against it.
+
 The final ballot row labels the incumbent, eight competing
 drafts in priority, peer and copy order, then each proposal.
 Protect comes before Change, critic before defender. For exact

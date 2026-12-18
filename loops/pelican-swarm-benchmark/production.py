@@ -81,6 +81,15 @@ def response_rule(form):
     raise ValueError("unknown response form")
 
 
+def choice_preview(value, form):
+    """Keep the event display bounded and identify which representation it holds."""
+    title = form == "book"
+    text = str(value["title"] if title else value)
+    if len(text) > 800:
+        return text[:800], "title-prefix" if title else "prefix"
+    return text, "title" if title else "complete"
+
+
 def parse(text, form):
     text = re.sub(r'^\s*```(?:json)?\s*|\s*```\s*$', '', text, flags=re.I)
     obj = json.loads(text)
@@ -169,12 +178,13 @@ class Studio:
             path.with_suffix(".out").write_text(answer.text)
             error = answer.error
             reason = alternatives = choice = ""
+            choice_view = "unavailable"
             if not error:
                 try:
                     obj, value = parse(answer.text, form)
                     reason = str(obj.get("reason", ""))[:700]
                     alternatives = str(obj.get("alternatives", ""))[:700]
-                    choice = str(value["title"] if form == "book" else value)[:800]
+                    choice, choice_view = choice_preview(value, form)
                 except (ValueError, RecursionError):
                     error = "invalid response"
             links = [dict(id=p.id, field=p.field) for p in parents]
@@ -187,7 +197,8 @@ class Studio:
                          parents=[p.id for p in parents] + ([previous] if previous else []),
                          input_sha256=sha256(prompt.encode()).hexdigest(),
                          output_sha256=sha256(answer.text.encode()).hexdigest(),
-                         choice=choice, reason=reason, alternatives=alternatives, usage=answer.usage,
+                         choice=choice, choice_view=choice_view, reason=reason, alternatives=alternatives,
+                         usage=answer.usage,
                          evidence=[row["sha256"] for row in evidence],
                          evidence_bytes=sum(row["bytes"] for row in evidence))
             with self.lock:

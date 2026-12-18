@@ -15,6 +15,11 @@ def _attempt(h, event, source, links):
     facts = {k: event[k] for k in ("agent", "role", "cli", "model", "effort", "reported_models",
              "started", "seconds", "ok", "run", "attempt", "input_sha256", "output_sha256",
              "stage", "route", "form", "spread", "task_sha256") if k in event}
+    if "choice_view" in event:
+        view = event["choice_view"]
+        require(view in ("title","title-prefix","prefix","complete","unavailable") and
+                (view == "unavailable") == (not event["ok"]), "invalid choice preview")
+        facts["choice_view"] = view
     usage = event.get("usage") or {}
     facts.update({k: usage[k] for k in ("input", "output", "cached", "written", "reasoning", "usd")
                   if type(usage.get(k)) in (float, int)})
@@ -152,7 +157,8 @@ def _fields(h, event, output, values, *, combine=False):
     key, form = event["id"], event["form"]
     obj, value = production.parse(output.decode(), form)
     reason = str(obj.get("reason", ""))[:700]
-    choice = str(value["title"] if form == "book" else value)[:800]
+    choice, view = production.choice_preview(value, form)
+    require(event.get("choice_view",view)==view, "choice preview differs")
     require(choice == event["choice"] and reason == event["reason"] and
             str(obj.get("alternatives", ""))[:700] == event["alternatives"], "answer fields differ")
     fields = {"reason": reason, "book" if form == "book" else "choice": value}
