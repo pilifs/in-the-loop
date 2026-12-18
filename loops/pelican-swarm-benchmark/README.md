@@ -1,5 +1,6 @@
 # Pelican Swarm Benchmark
 
+[What survives a handoff? Follow the disputed drafts and compare two routes to the author](crossing.md) ·
 [Should a defender vote independently? Compare three replies, rewind the debate and follow a rejected draft](quorum.md) ·
 [Who changed their vote? Compare the same memo with and without six reviews](caucus.md) ·
 [Should the mediator see the reasons? Compare two votes and ask about a pair of turns](charter.md) ·
