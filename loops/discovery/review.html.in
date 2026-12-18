@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-@DIGEST@'; base-uri 'none'; form-action 'none'">
+<title>Where did this decision come from? · itl</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1240px;background:#f8f6f0;color:#222e2e;font:16px/1.5 system-ui;padding:2rem}
+h1,h2,h3,p{margin:.2em 0 .6em}h1{font:normal clamp(2rem,4vw,3.5rem)/1.05 Georgia,serif;letter-spacing:-.04em}
+header,section{border-bottom:1px solid #bdbfb8;padding:1em 0}small,summary,label{color:#52645d}
+small.top{font-weight:750;letter-spacing:.13em}nav{display:flex;flex-wrap:wrap;gap:.45em;margin:.5em 0}
+button,select,input{font:inherit;color:inherit;border:1px solid #abafa6;background:white;border-radius:.4em;padding:.36em .7em;max-width:100%;overflow-wrap:anywhere}
+button,summary,select{cursor:pointer}button:hover{background:#dce8d8}button[aria-pressed=true]{background:#164b40;color:#fff}
+main{display:grid;grid-template-columns: minmax(17em,1fr) minmax(0,1.6fr);gap:2em}article{padding-top:1.25em;min-width:0}
+code,pre,.pin{overflow-wrap:anywhere;white-space:pre-wrap;font: .86rem/1.45 monospace}#ids{display:flex;flex-wrap:wrap;gap:.35em;max-height:52vh;overflow:auto}#ids button{font: .9rem monospace;padding:.5rem}
+input{width:100%;margin-bottom:.8em}pre{background:white;padding:1em;border-radius:.5em;margin:.5em 0}#gaps{color:#8a3416}
+#record{border-top:4px solid #164b40}.statement{font:1.3em/1.4 Georgia,serif}#account{max-width:92ch}
+#links div{margin:.4em 0}#links button{margin:0 .5em .25em 0}#source{font-size:.78rem}
+@media(max-width:720px){body{padding:1em}main{display:block}#ids{max-height:10em}article{margin-top:1em}}
+</style>
+<header><small class="top">ITL &nbsp; / &nbsp; OFFLINE REVIEW</small>
+<h1>Where did this decision come from?</h1>
+<nav id="cases" aria-label="Investigation"></nav>
+<details><summary>Verified inventory at export</summary><div class="pin" id="pin"></div></details></header>
+<section><nav id="readers" aria-label="Reviewer"></nav><div id="account">
+<p class="statement" id="view"></p><p id="challenge"></p><p id="experiment"></p>
+<nav id="citations" aria-label="Citations"></nav></div></section>
+<main><article><h2>Check the selection</h2><code id="rule"></code>
+<nav id="groups" aria-label="Selection"></nav>
+<label for="filter">Filter these records by any text</label><input type="search" id="filter">
+<div id="ids"></div></article>
+<article id="record"><small id="kind"></small><h2 id="key"></h2>
+<div id="gaps"></div><div id="links"></div><pre id="facts"></pre>
+<small>Source</small><div class="pin" id="source"></div></article></main>
+<script type="application/json" id="data">@DATA@</script>
+<script>@SCRIPT@</script>
+</html>

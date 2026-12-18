@@ -1,11 +1,28 @@
 """Control draws are independent of the editorial rule under test."""
 import io
+import json
+
+from press_history import read_events
 import unittest
 
 from dialogue import Ledger, Policy, editorial, key, network, production, run, season
 
 
 class StudioDialogue(unittest.TestCase):
+    def test_retries_are_not_draft_handoffs(self):
+        def event(key, parents, attempt=1):
+            return json.dumps(dict(id=key, run="pilot", attempt=attempt, parents=parents,
+                                   evidence=["a"*64], input_sha256="b"*64, choice="private draft",
+                                   reason="private reason", usage=dict(input=4))).encode()
+        h = read_events([event("one", ["missing"]), event("two", ["missing","one"], 2),
+                         event("missing", [])])
+        self.assertIsNone(h.trace("call/two")["included"])
+        self.assertEqual(h["call/two"]["links"][-1][:2], ["retry", "call/one"])
+        self.assertEqual(h["call/two"]["links"][1][:2], ["selected", "missing/missing"])
+        self.assertEqual(h["call/missing"]["links"][-1][0], "references")
+        self.assertNotIn(b"private", h.export())
+        self.assertEqual(len(h.search("attempt", "usd", "ge", 0).answer()["unknown"]), 3)
+
     def test_every_tier_has_a_way_to_receive_feedback(self):
         for size in production.SIZES:
             team = production.roster("mixed", "swarm", size)

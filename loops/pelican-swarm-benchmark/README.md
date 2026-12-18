@@ -47,6 +47,20 @@ replaying two policies and full verification with a cold simulation. The first t
 one round and its selection. Update latency measures the suffix query without copying the result.
 Peak RSS is per Python process. The two-round preview has its own inventory pin.
 
+### Ask about a retained production
+
+Use [press_history.py](press_history.py) to inspect one private run without reading a prompt or response.
+Keep the exported inventory private too. Its hashes, run IDs, models and costs can identify work.
+
+```sh
+head=$(python3 "$loop/press_history.py" "$OUT/mixed/events.jsonl" "$work/production.jsonl")
+python3 engine/python/itl_inference.py "$work/production.jsonl" --pin "$head" --search attempt usd ge 0
+```
+
+Unreported cost stays unknown. A recorded parent can supply selected fields of a draft, or identify
+an earlier failed attempt. The adapter distinguishes the retry link and stops at the client input hash.
+It cannot establish delivery to the model. Use [replay.py](replay.py) separately for production integrity.
+
 ## Produce a book
 
 Use Linux, Python 3.11+, an [itl executable](../../engine/cli/README.md), Cairo 1.16+, librsvg 2.46+ and DejaVu Serif.

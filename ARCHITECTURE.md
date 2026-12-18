@@ -10,6 +10,12 @@ checks spans and references, projects journal records, and binds versioned field
 explicit inventory. Reviewer returns have separate pins. Applications supply observation sources, request
 boundaries and domain checks. Only an explicit new input carries an interpretation into later work.
 
+[Decision review](loops/discovery/README.md) rechecks the portable observations and independent returns
+before writing an offline view. [Commons Pool](loops/java-formal-verification/pool_discovery.py)
+joins public session and handoff records to the registered assessment and collector hashes.
+The [Pelican adapter](loops/pelican-swarm-benchmark/press_history.py) reads client event metadata,
+separating retries from selected contributions. Neither reader treats a prepared input as provider delivery.
+
 [Applications](loops/README.md) own domain questions and evidence.
 [Java protection](loops/java-formal-verification/README.md) compares pinned budget and attempt citations by question identity.
 [Pelican](loops/pelican-swarm-benchmark/README.md) owns a private picture book experiment.

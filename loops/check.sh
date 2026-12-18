@@ -22,6 +22,7 @@ python3 "$pelican/test_art.py"
 python3 "$pelican/test_meter.py"
 python3 "$pelican/test_dialogue.py"
 python3 engine/python/test_inference.py
+python3 loops/discovery/test_discovery.py
 python3 "$pelican/test_production.py"
 python3 "$pelican/test_replay.py"
 python3 "$pelican/test_panel.py"
