@@ -957,6 +957,30 @@ fn routes_share_prefixes_and_leave_unrelated_observations_out() {
 }
 
 #[test]
+fn input_prefixes_separate_identity_from_evidence_on_repeated_links() {
+    use itl_engine::inference::{Boundary::*, InputPrefix, Lineage};
+    let mut index = Lineage::default();
+    index.append(External, &[]).unwrap();
+    index.append(Gap, &[0]).unwrap();
+    index.append(Derived, &[0, 0, 1]).unwrap();
+    index.append(External, &[0, 0]).unwrap();
+    let plain = Some(InputPrefix { left: 3, right: 2, parents: 2, labeled: 2 });
+    assert_eq!(index.prefixes(4, &[(2,3)]).unwrap()[0], plain);
+    index.append_labeled(Derived, &[0, 0, 1], &[4, 5, 6]).unwrap();
+    index.append_labeled(External, &[0, 0, 1], &[4, 6, 5]).unwrap();
+    index.append_labeled(Derived, &[0, 1, 1], &[4, 5, 6]).unwrap();
+    index.append(Opaque, &[]).unwrap();
+    assert_eq!(index.prefixes(8, &[(4,5), (4,6), (2,4), (2,3), (1,2), (7,4), (0,5)]).unwrap(),
+        vec![Some(InputPrefix { left: 3, right: 3, parents: 3, labeled: 1 }),
+             Some(InputPrefix { left: 3, right: 3, parents: 1, labeled: 1 }),
+             Some(InputPrefix { left: 3, right: 3, parents: 3, labeled: 0 }),
+             plain, None, None, Some(InputPrefix { left: 0, right: 3, parents: 0, labeled: 0 })]);
+    assert!(index.prefixes(4, &[(3,4)]).is_err());
+    assert!(index.prefixes(9, &[(0,0)]).is_err());
+    assert!(index.prefixes(8, &[]).is_err());
+}
+
+#[test]
 fn align_matches_direct_inputs_by_occurrence_across_reordering_and_missing_targets() {
     use itl_engine::inference::{Alignment, Boundary::*, Lineage};
     let mut index = Lineage::default();

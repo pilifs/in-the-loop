@@ -93,6 +93,9 @@ with h.native() as engine:
     assert filtered["unmatched_labels"] == ["third"]
     assert engine.via("switch", "memory", exclude_labels=["third"])["both"] == ["document"]
     assert engine.via("switch", "memory", exclude_labels=["first", "third"])["through_only"] == ["document"]
+    prefixes = engine.prefixes(iter([("later","switch"), ("switch","switch")]))
+    assert prefixes["comparisons"][0]["prefix"] == {"left":2,"right":3,"parents":0,"labeled":0}
+    assert prefixes["comparisons"][1]["prefix"] == {"left":3,"right":3,"parents":3,"labeled":3}
     align = engine.align([("later","switch"), ("switch","later")])
     assert align["comparisons"][0]["alignment"] == {"left":["memory","other"],
         "right":["other","memory","other"],"positions":[1,0],"added":[2]}
@@ -123,6 +126,9 @@ assert json.loads(reply) == fresh
 reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "history", "--pin", h.revision,
                                 "--align", "later", "switch", "--align", "switch", "later"])
 assert json.loads(reply) == align
+reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "history", "--pin", h.revision,
+                                "--prefixes", "later", "switch", "--prefixes", "switch", "switch"])
+assert json.loads(reply) == prefixes
 with h.history(["decision"]) as graph:
     assert graph.fork(["document"]).verify().status("decision") == "reopened"
 with History([Node("test"), Node("prompt")],

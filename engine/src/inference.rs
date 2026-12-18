@@ -82,6 +82,22 @@ struct Boundaries {
     held: Vec<u32>,
 }
 
+/// Lengths and shared initial occurrences. The labeled prefix ends
+/// at the first change of either parent or evidence label.
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+pub struct InputPrefix {
+    pub left: u32,
+    pub right: u32,
+    pub parents: u32,
+    pub labeled: u32,
+}
+
+fn prefix(a: &[u32], b: &[u32]) -> u32 {
+    let n = a.len().min(b.len());
+    if a[..n] == b[..n] { return n as u32; }
+    a.iter().zip(b).take_while(|(x, y)| x == y).count() as u32
+}
+
 /// One pair's direct dependencies in link order, including repeated IDs.
 /// The nth occurrence of an ID on the left matches its nth on the right.
 #[derive(Debug, PartialEq, Eq, serde::Serialize)]
@@ -236,18 +252,46 @@ impl Lineage {
         })
     }
 
+    /// Batch comparison with constant output size per pair. Shares the
+    /// existing contiguous adjacency and label arrays, including parallel edges.
+    pub fn prefixes(&self, head: u32, pairs: &[(u32, u32)])
+        -> Result<Vec<Option<InputPrefix>>, &'static str>
+    {
+        self.compare_inputs(head, pairs, |a,b| {
+            let left = self.parents_of(a);
+            let right = self.parents_of(b);
+            let parents = prefix(left, right);
+            let labeled = if self.labels.is_empty() {
+                parents
+            } else {
+                let labels = |id: u32, len: usize| {
+                    let start = self.ends[id as usize] as usize - len;
+                    &self.labels[start..start + parents as usize]
+                };
+                prefix(labels(a, left.len()), labels(b, right.len()))
+            };
+            InputPrefix { left: left.len() as u32, right: right.len() as u32, parents, labeled }
+        })
+    }
+
     /// Compare direct input IDs in query order. A gap or opaque target
     /// yields None. A recorded link to such an input still has a position.
     /// This compares occurrences only, without traversing their ancestry.
     pub fn align(&self, head: u32, pairs: &[(u32, u32)])
         -> Result<Vec<Option<Alignment>>, &'static str>
     {
+        self.compare_inputs(head, pairs, |a,b| Alignment::new(self.parents_of(a), self.parents_of(b)))
+    }
+
+    fn compare_inputs<T>(&self, head: u32, pairs: &[(u32, u32)], inspect: impl Fn(u32, u32) -> T)
+        -> Result<Vec<Option<T>>, &'static str>
+    {
         if head > self.head() || pairs.is_empty() || pairs.iter().any(|&(a, b)| a >= head || b >= head) {
             return Err("expected pairs of targets at the given head");
         }
         let visible = |id: u32| !matches!(self.modes[id as usize], Boundary::Opaque | Boundary::Gap);
         Ok(pairs.iter().map(|&(a, b)| {
-            (visible(a) && visible(b)).then(|| Alignment::new(self.parents_of(a), self.parents_of(b)))
+            (visible(a) && visible(b)).then(|| inspect(a,b))
         }).collect())
     }
 

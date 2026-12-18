@@ -257,6 +257,56 @@ class Inference(unittest.TestCase):
         with self.assertRaises(ValueError):
             stream.case({"wrong": False})
 
+    def test_joint_agreements_retract_both_labels_only_on_the_changed_case(self):
+        h = Ledger()
+        q = dict(kind="review",by=["story"],arm="view",arms=["a","b","c"],measure="reply")
+        w = h.watch_patterns(**q)
+        w.coverage()
+        w.agreements()
+        w.joint_agreements("input")
+
+        def add(story, view, **facts):
+            h.add(str(len(h)),"review","test",facts=dict(story=story,view=view,**facts))
+
+        add(1,"b",input=False,reply="same")
+        add(1,"a",input=0)
+        add(2,"b",input=[1],reply="same")
+        add(2,"a",input={"count":1})
+        before = w.joint_agreements("input")
+        self.assertEqual(before["joint"],[dict(pattern=["gap",1,"absent"],other=[1,2,"absent"],
+                                              example=dict(story=1),cases=2)])
+        add(1,"a",reply="same")
+        add(1,"c",reply="same")
+        add(3,"c",input=[1],reply=False)
+        add(3,"a",input=[1],reply=False)
+        add(3,"b",input=[1],reply=0)
+        add(3,"outside")
+        after = w.joint_agreements("input")
+        self.assertEqual(after["cases"],dict(changed=1,same=0,unresolved=2))
+        self.assertEqual(after["excluded"],1)
+        self.assertCountEqual(after["joint"],[
+            dict(pattern=["duplicate",1,1],other=["duplicate",1,"gap"],example=dict(story=1),cases=1),
+            dict(pattern=["gap",1,"absent"],other=[1,2,"absent"],example=dict(story=2),cases=1),
+            dict(pattern=[1,2,1],other=[1,1,1],example=dict(story=3),cases=1)])
+        self.assertEqual(after,h.watch_patterns(**q).joint_agreements("input"))
+        self.assertEqual(before["joint"][0]["cases"],2)
+        after["joint"][0]["example"]["story"] = 99
+        add(1,"a",reply="other")
+        for field in ("input","view","input"):
+            self.assertEqual(w.joint_agreements(field),h.watch_patterns(**q).joint_agreements(field))
+        self.assertEqual(w.coverage(),h.watch_patterns(**q).coverage())
+        for field in ("",None,"reply"):
+            with self.assertRaises(ValueError):
+                w.joint_agreements(field)
+        with TemporaryDirectory() as directory:
+            path = Path(directory)/"history"
+            path.write_bytes(h.export())
+            args = ["reader",str(path),"--pin",h.revision,"--patterns",encode(q).decode(),
+                    "--joint-agreements","input"]
+            with patch("sys.argv",args), redirect_stdout(StringIO()) as out:
+                main()
+            self.assertEqual(json.loads(out.getvalue()),w.joint_agreements("input"))
+
     def test_agreements_keep_the_first_still_unambiguous_example(self):
         h = Ledger()
         q = dict(kind="read", by=["item"], arm="slot", arms=["a","b","c"], measure="v")

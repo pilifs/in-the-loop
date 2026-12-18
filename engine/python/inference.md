@@ -77,6 +77,25 @@ as origins, in recorded order. A reference to text on file is excluded.
 Equal IDs establish neither equal projected fields nor equal request bytes.
 Check link evidence with `--show` and compare prepared prompt digests when available.
 
+## Where do the shared inputs end?
+
+For long histories, replace `--align` above with `--prefixes`, or
+call `index.prefixes(pairs)`. The native index compares two recorded
+dependency lists directly. Each non-null `prefix` contains their two
+lengths (`left`, `right`) and two counts of consecutive matches from
+the beginning. `parents` compares input IDs. `labeled` also requires
+identical evidence labels. For instance, a reader might receive a
+story with its author's explanation, then just the story. If the ledger
+records the same two source IDs but the second label changes from
+`review` to `choice`, the counts are 2 and 1. Inspect the second link.
+
+Only dependency occurrences count. A missing or opaque target returns
+null. An empty list is observable and has length zero. The comparison
+ignores relation names, span coordinates and request text. Two requests
+can have the same recorded dependencies in the same roles and still
+ask different questions. Use `--compare` to inspect the full links and
+fields for a particular pair.
+
 ## Which earlier results fed each request?
 
 Both the citation audit and the chart have the measurements in their history.
@@ -487,6 +506,46 @@ The optional index keeps one entry per resolved case so that a late
 duplicate can retract an example and expose the next one. Requesting
 it on a watch with existing results sorts those cases once by completion.
 After that only affected cases change.
+
+### Did the two fields change together?
+
+Were different decisions made on the same material? Did people who
+disagreed on a finding still recommend the same action? Separate totals
+cannot tell you whether the changes happened in the same cases.
+
+Use `--joint-agreements seen` in place of `--directions` above.
+The first pattern describes the recommendation (`parent`). The other
+describes the finding (`seen`) on exactly those readings. In Pool six
+lookups have varying recommendations with one consistent finding.
+Two have varying findings and one consistent recommendation. Fourteen
+agree on both. Another fourteen lack both measurements throughout.
+
+```python
+watch = h.watch_patterns(kind="reading", by=["lookup"], arm="arm",
+                         arms=["selected", "repeat", "status"], measure="parent")
+for row in watch.joint_agreements("seen")["joint"]:
+    print(row["pattern"], row["other"], row["cases"])
+    case = watch.case(row["example"])
+    for arm, records in case["slots"].items():
+        for record in records:
+            print(arm, record, h[record["id"]]["facts"].get("seen"))
+```
+
+The two lists assign numbers **independently** in the requested arm
+order. A pattern of `[1, 1, 2]` alongside `[1, 1, 1]` means the first
+measurement changed only on the third reading while the other stayed
+constant. It says nothing about equality between fields. A field can
+be a text identity, input digest, choice or any other recorded JSON value.
+A missing or null measurement gets `gap` in that list alone. An
+`absent` or `duplicate` slot has that label in both lists. These labels
+never consume a number. The headline case counts still apply to the
+first measure. No observation in scope for any slot means no case.
+
+The watch keeps one joint index for the latest second field. Changing
+that field rebuilds the index. Each new observation updates only
+the affected case. Examples use the same rule as coverage. Inspect
+their sources before inferring that two equal fields establish a
+shared request. In particular a retry may have changed the text.
 
 ### How often did two readers disagree?
 

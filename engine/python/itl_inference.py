@@ -522,6 +522,7 @@ class Patterns(_Comparison):
         self._sides = {encode(value): value for value in arms}
         self._pairs, self._partners = {}, {}
         self._agreements = self._coverage = None
+        self._other = self._joint = None
 
     def _last_change(self, group):
         # Only the first and second observations can change a slot's state.
@@ -587,6 +588,43 @@ class Patterns(_Comparison):
                 self._availability(group, 1)
         return self._examples("coverage", self._coverage)
 
+    def _joint_pattern(self, group, delta):
+        # Number the two fields independently, including measurements on
+        # rows where only one field is available. Never pair duplicates.
+        labels, other = {}, {}
+        left, right = [], []
+        for arm in self._sides.values():
+            rows = group["slots"].get(arm, ())
+            if len(rows) != 1:
+                state = self._state(rows)
+                left.append(state)
+                right.append(state)
+                continue
+            row = rows[0]
+            value = self._ledger[row["id"]]["facts"].get(self._other)
+            left.append("gap" if "gap" in row else labels.setdefault(encode(row["value"]), len(labels)+1))
+            right.append("gap" if value is None else other.setdefault(encode(value), len(other)+1))
+        self._index(self._joint, (tuple(left), tuple(right)), group, delta)
+
+    def joint_agreements(self, field):
+        """Cross two agreement patterns on the same slots, retaining incomplete cases."""
+        require(name(field) and field != self._measure, "expected a second field")
+        if self._other != field:
+            # Read the backlog once before indexing, without building
+            # intermediate patterns or maintaining the discarded index.
+            self._joint = None
+            self.update()
+            self._other, self._joint = field, {}
+            for group in sorted(self._groups.values(), key=self._last_change):
+                self._joint_pattern(group, 1)
+        result = self.summary()
+        result["field"] = field
+        result["joint"] = [
+            dict(pattern=list(shape[0]), other=list(shape[1]), cases=len(bucket),
+                 example=decode(encode(next(iter(bucket.values())))))
+            for shape, bucket in sorted(self._joint.items(), key=lambda item: encode(item[0]))]
+        return result
+
     @staticmethod
     def _new(case):
         return dict(case=case, slots={})
@@ -605,12 +643,17 @@ class Patterns(_Comparison):
         track = self._coverage is not None and len(rows) < 2
         if track and slots:
             self._availability(group, -1)
+        joint = self._joint is not None and len(rows) < 2
+        if joint and slots:
+            self._joint_pattern(group, -1)
         if len(rows) < 2:
             for other, counter in self._partners.get(side, ()):
                 self._count(counter, rows or [record], slots.get(other, ()), -1 if rows else 1)
         slots.setdefault(side, []).append(record)
         if track:
             self._availability(group, 1)
+        if joint:
+            self._joint_pattern(group, 1)
 
     def pairwise(self, pairs):
         """Compare selected slots on the same case roster, even in incomplete patterns."""
@@ -756,21 +799,30 @@ class Native:
         stops.update((ids[i], "held") for i in response["held"])
         return stops
 
+    def prefixes(self, pairs):
+        """Count common initial parent IDs and labels without fetching both link lists."""
+        return self._direct(pairs, "prefixes", "prefix")
+
     def align(self, pairs):
         """Match repeated direct dependencies in occurrence order, without expanding ancestry."""
+        return self._direct(pairs, "align", "alignment")
+
+    def _direct(self, pairs, operation, field):
         ledger = self.ledger
         pairs = list(pairs)
         require(pairs and all(isinstance(p, (list, tuple)) and len(p) == 2 and all(map(name,p))
                               for p in pairs), "expected pairs of observation IDs")
-        slots = [[ledger._slots[a], ledger._slots[b]] for a,b in pairs]
         self._sync()
-        rows = self._send(dict(align=dict(head=self.through, pairs=slots)))
         result = []
-        for (a,b), row in zip(pairs, rows, strict=True):
-            if row is not None:
-                for side in ("left", "right"):
-                    row[side] = [ledger._ids[i] for i in row[side]]
-            result.append(dict(targets=[a,b], alignment=row))
+        for start in range(0, len(pairs), 4096):
+            block = pairs[start:start+4096]
+            slots = [[ledger._slots[a], ledger._slots[b]] for a,b in block]
+            rows = self._send({operation:dict(head=self.through, pairs=slots)})
+            for (a,b), row in zip(block, rows, strict=True):
+                if operation == "align" and row is not None:
+                    for side in ("left", "right"):
+                        row[side] = [ledger._ids[i] for i in row[side]]
+                result.append({"targets":[a,b], field:row})
         return dict(revision=ledger.revision, comparisons=result)
 
     def frontier(self, targets, *, hold=()):
@@ -922,6 +974,8 @@ def main():
                        help="which earlier results feed each target through calculations alone?")
     group.add_argument("--consumers", nargs="+", metavar="SOURCE",
                        help="which decisions would need new evidence for each independent change?")
+    group.add_argument("--prefixes", nargs=2, action="append", metavar=("LEFT", "RIGHT"),
+                       help="measure common initial dependencies with and without evidence labels")
     group.add_argument("--align", nargs=2, action="append", metavar=("LEFT", "RIGHT"),
                        help="align direct inputs in order, including repeated occurrences")
     group.add_argument("--patterns", metavar="JSON", help="compare multiple named conditions per case")
@@ -937,6 +991,8 @@ def main():
     summary = parser.add_mutually_exclusive_group()
     summary.add_argument("--agreements", action="store_true",
                          help="group complete --patterns by which measurements agree")
+    summary.add_argument("--joint-agreements", metavar="FIELD",
+                         help="compare agreement on the --patterns measure and another field")
     summary.add_argument("--coverage", action="store_true",
                          help="group --patterns cases by missing, measured, unmeasured or duplicate slots")
     summary.add_argument("--directions", action="store_true", help="count matched values with --pairs or --patterns")
@@ -952,6 +1008,8 @@ def main():
     args = parser.parse_args()
     if args.agreements and args.patterns is None:
         parser.error("--agreements needs --patterns")
+    if args.joint_agreements is not None and args.patterns is None:
+        parser.error("--joint-agreements needs --patterns")
     if args.coverage and args.patterns is None:
         parser.error("--coverage needs --patterns")
     if args.directions and args.pairs is None and args.patterns is None:
@@ -991,6 +1049,9 @@ def main():
     elif args.consumers:
         with ledger.native(args.binary) as index:
             result = index.consumers(args.consumers, hold=args.hold)
+    elif args.prefixes:
+        with ledger.native(args.binary) as index:
+            result = index.prefixes(args.prefixes)
     elif args.align:
         with ledger.native(args.binary) as index:
             result = index.align(args.align)
@@ -998,6 +1059,8 @@ def main():
         question = decode(args.patterns)
         if args.agreements:
             result = ledger.watch_patterns(**question).agreements()
+        elif args.joint_agreements is not None:
+            result = ledger.watch_patterns(**question).joint_agreements(args.joint_agreements)
         elif args.coverage:
             result = ledger.watch_patterns(**question).coverage()
         else:
