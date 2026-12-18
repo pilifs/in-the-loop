@@ -433,6 +433,32 @@ the group unresolved. Only complete groups contribute to joint counts.
 Measurements compare as typed JSON, so false and zero differ. As with pairs,
 a group absent from every condition needs an independent roster.
 
+### Which answers stayed together?
+
+Replace `--directions` in the command above with `--agreements` to
+find repeated patterns even when each case has its own possible answers.
+Each distinct measurement within a case gets the next number starting
+at 1, in the requested order. For example, both `open, open, refuted`
+and `refuted, refuted, open` give **1, 1, 2**. In Pool there are five
+such cases. One other case already changed at the repeat and stayed
+there (**1, 2, 2**). Sixteen agree throughout. Fourteen are unresolved.
+
+```python
+watch = h.watch_patterns(kind="reading", by=["lookup"], arm="arm",
+                         arms=["selected", "repeat", "status"], measure="parent")
+for row in watch.agreements()["agreements"]:
+    print(row["pattern"], row["cases"], watch.case(row["example"]))
+```
+
+Each example identifies the earliest completed case that still qualifies.
+Use its slot IDs to check the original requests. The numbers describe
+equality alone. They carry no preference, and do not identify the reason
+two decisions differed. Ask for `directions()` to retain the values.
+The optional index keeps one entry per resolved case so that a late
+duplicate can retract an example and expose the next one. Requesting
+it on a watch with existing results sorts those cases once by completion.
+After that only affected cases change.
+
 ### How often did two readers disagree?
 
 Using the Pool history above, ask about the observation and the recommended

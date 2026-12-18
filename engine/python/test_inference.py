@@ -257,6 +257,48 @@ class Inference(unittest.TestCase):
         with self.assertRaises(ValueError):
             stream.case({"wrong": False})
 
+    def test_agreements_keep_the_first_still_unambiguous_example(self):
+        h = Ledger()
+        q = dict(kind="read", by=["item"], arm="slot", arms=["a","b","c"], measure="v")
+        w = h.watch_patterns(**q)
+
+        def add(i, slot, v):
+            h.add(str(len(h)), "read", "test", facts=dict(item=i, slot=slot, v=v))
+
+        add(0,"a",False)
+        add(1,"b",{"id":2})
+        add(1,"c",[1])
+        add(1,"a",[1])
+        add(0,"b",0)
+        add(0,"c",False)
+        add(2,"a",None)
+        add(2,"b",1)
+        add(2,"c",1)
+        w.directions()
+        early = w.agreements()
+        self.assertEqual(early["agreements"], [dict(pattern=[1,2,1], cases=2, example=dict(item=1))])
+        self.assertEqual(early["cases"]["unresolved"], 1)
+        early["agreements"][0]["example"]["item"] = 99
+        self.assertEqual(w.agreements(), h.watch_patterns(**q).agreements())
+        add(1,"b",{"id":2})
+        for key in "abc":
+            add(3,key,"same")
+        self.assertEqual(w.pairwise([["a","b"]])["cases"]["unresolved"], 2)
+        result = w.agreements()
+        self.assertEqual(result["agreements"], [
+            dict(pattern=[1,1,1], cases=1, example=dict(item=3)),
+            dict(pattern=[1,2,1], cases=1, example=dict(item=0))])
+        add(0,"b",True)
+        self.assertEqual(w.agreements()["agreements"], result["agreements"][:1])
+        self.assertEqual(w.agreements(), h.watch_patterns(**q).agreements())
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"reading"
+            path.write_bytes(h.export())
+            args = ["reader", str(path), "--pin", h.revision, "--patterns", encode(q).decode(), "--agreements"]
+            with patch("sys.argv", args), redirect_stdout(StringIO()) as out:
+                main()
+            self.assertEqual(json.loads(out.getvalue()), w.agreements())
+
     def test_pairwise_keeps_partial_cases_and_retracts_only_affected_pairs(self):
         h = Ledger()
         q = dict(kind="read", by=["item"], arm="slot", arms=["a", "b", "c", "d"], measure="value")

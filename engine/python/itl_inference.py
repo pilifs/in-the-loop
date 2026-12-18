@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from array import array
 from bisect import bisect_left
+from collections import OrderedDict
 from hashlib import sha256
 import os
 import json
@@ -392,7 +393,11 @@ class _Comparison:
     def _adjust(self, pair, delta):
         status = self._status(pair)
         self._counts[status] += delta
-        if self._directions is not None and status != "unresolved":
+        if status != "unresolved":
+            self._resolved(pair, delta)
+
+    def _resolved(self, pair, delta):
+        if self._directions is not None:
             self._move(pair, delta)
 
     def _move(self, pair, delta):
@@ -516,6 +521,42 @@ class Patterns(_Comparison):
         super().__init__(ledger, dict(arms=arms), **question)
         self._sides = {encode(value): value for value in arms}
         self._pairs, self._partners = {}, {}
+        self._agreements = None
+
+    def _completion(self, group):
+        return max(self._ledger._slots[r[0]["id"]] for r in group["slots"].values())
+
+    def _agreement(self, group, delta):
+        labels = {}
+        shape = tuple(labels.setdefault(value, len(labels)+1) for value in self._cell(group))
+        last = self._completion(group)
+        if delta > 0:
+            self._agreements.setdefault(shape, OrderedDict())[last] = group["case"]
+        else:
+            bucket = self._agreements[shape]
+            del bucket[last]
+            if not bucket:
+                del self._agreements[shape]
+
+    def _resolved(self, group, delta):
+        super()._resolved(group, delta)
+        if self._agreements is not None:
+            self._agreement(group, delta)
+
+    def agreements(self):
+        """Count equal-value positions across cases and retain a key for each pattern."""
+        if self._agreements is None:
+            # On an existing watch, recreate completion order. A complete
+            # case can only be retracted, never completed a second time.
+            self._agreements = {}
+            ready = (g for g in self._groups.values() if self._status(g) != "unresolved")
+            for group in sorted(ready, key=self._completion):
+                self._agreement(group, 1)
+        result = self.summary()
+        result["agreements"] = [
+            dict(pattern=list(shape), cases=len(bucket), example=decode(encode(next(iter(bucket.values())))))
+            for shape, bucket in sorted(self._agreements.items())]
+        return result
 
     @staticmethod
     def _new(case):
@@ -859,7 +900,10 @@ def main():
     group.add_argument("--discuss", nargs=4, metavar=("FIRST", "SHA256", "SECOND", "SHA256"),
                        help="compare two assessments, earlier inventory first")
     group.add_argument("--show", metavar="ID")
-    parser.add_argument("--directions", action="store_true", help="count matched values with --pairs or --patterns")
+    summary = parser.add_mutually_exclusive_group()
+    summary.add_argument("--agreements", action="store_true",
+                         help="group complete --patterns by which measurements agree")
+    summary.add_argument("--directions", action="store_true", help="count matched values with --pairs or --patterns")
     paths = parser.add_mutually_exclusive_group()
     paths.add_argument("--explain", metavar="TARGET", help="one shortest refresh path from --edit")
     paths.add_argument("--routes", nargs="+", metavar="TARGET", help="shared refresh paths from --edit")
@@ -870,6 +914,8 @@ def main():
     parser.add_argument("--at", help="journal revision for --local")
     parser.add_argument("--binary", default="itl")
     args = parser.parse_args()
+    if args.agreements and args.patterns is None:
+        parser.error("--agreements needs --patterns")
     if args.directions and args.pairs is None and args.patterns is None:
         parser.error("--directions needs --pairs or --patterns")
     if args.hold and not (args.edit or args.origins or args.via or args.bypass or args.frontier or args.consumers):
@@ -912,7 +958,10 @@ def main():
             result = index.align(args.align)
     elif args.patterns is not None:
         question = decode(args.patterns)
-        result = ledger.watch_patterns(**question).directions() if args.directions else ledger.patterns(**question)
+        if args.agreements:
+            result = ledger.watch_patterns(**question).agreements()
+        else:
+            result = ledger.watch_patterns(**question).directions() if args.directions else ledger.patterns(**question)
     elif args.pairs is not None:
         question = decode(args.pairs)
         result = ledger.watch_pairs(**question).directions() if args.directions else ledger.pairs(**question)

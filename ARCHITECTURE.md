@@ -28,6 +28,9 @@ the cases matched on the caller's key. Observations are indexed by kind. [Patter
 A [pairwise comparison](engine/python/inference.md#how-often-did-two-readers-disagree)
 uses the same roster for each requested pair and retains comparisons between
 observed slots even when another slot is missing.
+The [agreement summary](engine/python/inference.md#which-answers-stayed-together)
+groups complete cases by which measured values agree and retains a case key
+for inspection even when a later duplicate disqualifies an earlier example.
 A running comparison
 updates the affected cases as rows arrive, retaining earlier snapshots. Its optional
 direction counts keep the two observed values for each transition and retract ambiguous pairs. Reviewer returns have separate pins. The reader checks both at their
