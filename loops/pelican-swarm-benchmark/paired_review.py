@@ -1,10 +1,12 @@
 """Project and check aligned contributions without exposing text or reusable hashes."""
+from collections import defaultdict
+
 import appeal_review
 import exchange_review as audit
 import hearing_review
 import production
 import room_review
-from itl_inference import require
+from itl_inference import decode, require
 
 FIELDS = ("initial","input","choice","reason")
 
@@ -105,3 +107,66 @@ def equality(table,keys,events,column=-1):
             (not same["choice"] or x["code"]==y["code"]),"inconsistent identical input or choice")
     x["same"] = y["same"] = same
     return same
+
+
+class Lanes:
+    def verify_lanes(self, schedule, repeats):
+        """Check recorded time as well as the seeded reconstruction order."""
+        require(self.contract["seed"]==self.scheduler.SEED and self.contract["workers"]<=108,
+                "unexpected peer configuration")
+        self.original,self.lines,self.positions,self.index = self.lines,[],[],defaultdict(list)
+        for j,line in enumerate(self.original):
+            self.index[decode(line)["id"].rsplit("-",1)[0]].append(j)
+        p = self.plan = schedule(self.agents,self.parent.plan,self.scheduler.SEED,self.batch)
+        p.play()
+        require(not self.index and len(self.events)==len(self.original),"extra peer events")
+        self.original.clear()
+        for i in p.active:
+            for _,_,(x,y) in repeats(p,i):
+                require(self.initial[x]==self.initial[y],"repeat differs")
+        times = {}
+        for k in p.posts:
+            last = self.events[p.answers[k].id]
+            first = self.events[last["id"].rsplit("-",1)[0]+"-1"]
+            times[k] = (first["started"]*1000,(last["started"]+last["seconds"])*1000)
+        p.check_times(times)
+        return p
+
+
+def identities(h,c,events,source,table,keys,workflow,previous):
+    t = c[workflow]
+    shape = table[t["final"]][1][4]
+    audit.check_versions(keys,shape,events)
+    ids = t["ids"] = dict(zip(keys,map(int,shape),strict=True))
+    x,y = t["before"]["books"]
+    earlier = c[previous]["ids"]
+    require((ids[x]==ids[y])==(earlier[x]==earlier[y]),"changed earlier identity")
+    h.add(workflow+"/books/"+c["id"],workflow+"-books",source(t["final"]),mode="derived",
+          facts=dict(story=c["id"],books=keys,identities=shape),
+          links=[("from","post/"+k,"submission") for k in dict.fromkeys(keys)],
+          gaps=dict(text="private manuscripts"))
+    for r in t["rounds"]:
+        k = r["edit"]
+        check = events[k]["check"]
+        check["identical"] = ids[k]==ids[r["base"]]
+        require(not (check["identical"] and check["changed"]),"changes on identical text")
+
+    return ids[x]==ids[y]
+
+
+def posts(h,cases,events,p,table,source,workflow,on_post=None):
+    times = {}
+    for k,post in p.posts.items():
+        require(k not in events,"duplicate post")
+        for i in dict.fromkeys(post.stories):
+            cases[i]["events"].append(k)
+        c = cases[post.stories[0]]
+        record(h,events,p,k,dict(c,rounds=c[workflow.ARM]["rounds"]),source(k),table[k],
+                     workflow.ARM,workflow.form,workflow.BALLOT)
+        if on_post:
+            on_post(k,post,c)
+        metrics = events[k]["metrics"]
+        times[k] = (metrics[0]["offset_ms"],metrics[-1]["offset_ms"]+metrics[-1]["duration_ms"])
+        require(all(v["offset_ms"]+1>=u["offset_ms"]+u["duration_ms"]
+                    for u,v in zip(metrics,metrics[1:])),"retry before attempt")
+    p.check_times(times)
