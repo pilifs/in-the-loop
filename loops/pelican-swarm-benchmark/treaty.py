@@ -167,9 +167,9 @@ def run(root,kit,size,workers,parent,expected,*earlier):
                     Path(__file__).with_name("treaty-study")/"plan.md"))
 
 
-def arguments():
+def arguments(prefix=()):
     parser = argparse.ArgumentParser(description=__doc__)
-    names = ("exchange","placement","recall","focus","forum","appeal","hearing","board","clinic","council","original")
+    names = (*prefix,"exchange","placement","recall","focus","forum","appeal","hearing","board","clinic","council","original")
     for name in ("root",*names):
         parser.add_argument("--"+name,type=Path,required=True)
     parser.add_argument("--pin",required=True)

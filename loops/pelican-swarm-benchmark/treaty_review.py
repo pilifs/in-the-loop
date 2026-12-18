@@ -204,7 +204,11 @@ def assess(h,c,events,p,i,source):
                   links=links,facts=facts,gaps=gaps)
 
 
-def decode_rows(raw,parent,*before):
+def decode_rows(raw,*before):
+    return reconstruct(raw,*before)[:2]
+
+
+def reconstruct(raw,parent,*before):
     lines = raw.decode("ascii").split("\n")
     require(lines[:2]==[f"treaty/v1,{treaty.SEED},{pin(parent)}",HEADER] and lines[-1]=="",
             "wrong treaty source")
@@ -246,7 +250,7 @@ def decode_rows(raw,parent,*before):
                              bytes=e["bytes"]+(n-1)*len(("\n"+production.RETRY).encode())),gaps=gaps)
     for i in p.active:
         assess(h,cases[i],events,p,i,source)
-    return h,dict(data,treaty=h.revision,treatySeed=p.seed)
+    return h,dict(data,treaty=h.revision,treatySeed=p.seed),p
 
 
 def write_page(path,data):

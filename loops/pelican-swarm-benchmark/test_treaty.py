@@ -42,6 +42,7 @@ class Treaty(unittest.TestCase):
               patch.object(providers,"invoke",side_effect=reply),redirect_stdout(io.StringIO())):
             treaty.run(output,None,10,1,parent.source,packet.pin(parent.source/"lock.json"),*parent.paths)
         d = output/"treaty"
+        cls.source,cls.paths = d,(parent.source,*parent.paths)
         review = view.Review(d,packet.pin(d/"lock.json"),parent.source,*parent.paths)
         cls.plan = review.check()
         cls.raw = review.table()
