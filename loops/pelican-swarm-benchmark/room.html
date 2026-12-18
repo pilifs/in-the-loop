@@ -264,6 +264,7 @@ dialog label{display:block;margin:12px 0}
         <option value="missed">Worker chose a miss over a pass</option>
         <option value="unknown">Unreadable worker pick</option>
         <option value="continued">SEND in round three, then more debate</option>
+        <option value="earlyExit">AGAIN with extra text ended debate</option>
         <option value="capped">AGAIN at the six-round limit</option>
         <option value="splitDecision">Workers said SEND, supervisor said NO</option>
         <option value="outside">Stopped at worker election</option>
@@ -470,6 +471,7 @@ function matches(c){
     case "missed":return c.pick!=="?" && !first && Object.keys(arms).some(k=>check(c,k));
     case "unknown":return c.pick==="?";
     case "continued":return manuscript(c,"vote3")?.code==="SEND";
+    case "earlyExit":return eventsOf(c).some(e=>e.extra_round);
     case "capped":return manuscript(c,"vote6")?.code==="AGAIN";
     case "splitDecision":return manuscript(c,"assess")?.code==="NO"&&manuscript(c,"vote"+c.rounds)?.code==="SEND";
     case "outside":return !c.selected;
@@ -721,6 +723,14 @@ function select(id,move=true){
   }
   say("reading","");
   const reading=el("reading");
+  if(e.code==="?" && e.leading && e.leading!=="?"){
+    const note=add(reading,"p");
+    add(note,"strong","The reply began with "+e.leading+" and continued.");
+    add(note,"br");
+    add(note,"small",e.extra_round ?
+      "The studio required an exact vote. Accepting the first word would have scheduled another debate. Its result is unknown." :
+      "Only exact choices counted. The first word alone cannot establish the worker’s intent.");
+  }
   if(e.stage==="blind"){
     const summary=add(reading,"p");
     add(summary,"strong",e.distinct+" distinct "+(e.distinct===1?"story":"stories")+" on the ballot");

@@ -57,6 +57,16 @@ for this check. Compare with **Three different edits** before interpreting a
 choice as a preference. A tie in wording can coexist with three distinct sources.
 The receipt keeps each occurrence.
 
+## Why did the discussion end?
+
+Try **AGAIN with extra text ended debate**. The scheduler strips outer whitespace
+and uppercases the entire choice. Only an exact AGAIN triggers another round at
+votes four and five. Unknown votes stay unknown. The offline check separately
+extracts the first run of word characters if it starts the trimmed response.
+A first word of AGAIN can be followed by qualifications or even a question mark.
+On these stories the alternative rule would dispatch a new challenger. The record
+cannot tell us the reply or which story a later panel would pick.
+
 ## Replay a policy
 
 Open **Replay a policy**. Choose whether to stop at a passing first draft, what

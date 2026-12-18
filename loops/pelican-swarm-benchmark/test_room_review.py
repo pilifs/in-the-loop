@@ -113,7 +113,25 @@ class Reader(unittest.TestCase):
         self.assertEqual(data["events"]["blind-0"]["identities"],"111")
         self.assertEqual(view.identities(["A","B","A"]),"121")
         self.assertEqual(view.identities(["A","a","a "]),"123")
-        for bad in (raw.replace(b",111\n",b",211\n"),
+        for bad in (raw.replace(b",111,",b",211,"),
                     raw.replace(b"full-0,1,-,1,0,0,0,",b"full-0,1,-,1,1,0,1,")):
             with self.assertRaises(ValueError):
                 view.decode_rows(bad)
+
+    def test_leading_word_does_not_rewrite_the_worker_decision(self):
+        self.assertEqual(view.leading("AGAINST",("AGAIN",)),"?")
+        self.assertEqual(view.leading(" again. but ask first",("AGAIN",)),"AGAIN")
+        _,review = self.fixture()
+        i = review.plan.finalists[0]
+        k = f"vote4-{i}"
+        review.plan.answers[k].value = "AGAIN? Ask first"
+        review.plan.posts[k].code = "?"
+        raw = view.extract(review)
+        h,data = view.decode_rows(raw)
+        self.assertTrue(h[k]["facts"]["extra_round"])
+        self.assertEqual(h["post/"+k]["facts"]["code"],"?")
+        self.assertNotIn("leading",h["post/"+k]["facts"])
+        self.assertNotIn(f"edit5-{i}", data["events"])
+        self.assertEqual(data["cases"][i]["rounds"],4)
+        with self.assertRaises(ValueError):
+            view.decode_rows(raw.replace(b",AGAIN\n",b",UNKNOWN\n"))
