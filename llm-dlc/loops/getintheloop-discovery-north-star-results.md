@@ -3,6 +3,239 @@
 [Commission](../../briefs/accepted/getintheloop-discovery-north-star.md) ·
 [Portable investigation](../../loops/discovery/README.md) · [Python reader](../../engine/python/inference.md)
 
+## Should both peers get the reports behind one memo?
+
+**Keep the reports available for inspection. Test a smaller synchronization
+boundary before making disclosure automatic.** We got a different
+preliminary majority on 15 of 100 stories. On 11 of the 15, the critic
+and defender gave the same votes on both paths. Their reasons differed.
+In each of those 11 the mediator broke the tie differently without
+having received the reports directly.
+
+[What to open](../../loops/pelican-swarm-benchmark/caucus.md) ·
+[Plan before dispatch](../../loops/pelican-swarm-benchmark/caucus-study/plan.md)
+
+```sh
+study=loops/pelican-swarm-benchmark/caucus-study
+python3 "$study/quick.py"
+python3 "$study/barriers.py" --story 440
+python3 "$study/review.py" --out "$HOME/pelican-caucus"
+python3 "$study/review.py" --question "$study/question.json" --binary engine/target/release/itl
+python3 "$study/challenge.py"
+python3 "$study/check.py" --binary engine/target/release/itl
+python3 "$study/scale.py" --binary engine/target/release/itl
+```
+
+Open **caucus.html** and import
+[question.json](../../loops/pelican-swarm-benchmark/caucus-study/question.json).
+**0131** shows the difference between giving a peer more evidence
+and giving the mediator a new answer. Compare the critic's two turns.
+They share 130 inputs. Closed ends with the Marks memo, while Open first
+inserts judgments on the incumbent and the proposal at positions 131
+through 136. The memo moves to 137. The peers still split TAKE and
+KEEP. The mediator heard both replies and voted TAKE on Closed and
+KEEP on Open. After cross-examination all three voted TAKE on each path.
+
+### The first blocker
+
+The live trial stopped during the joint review of the first rewrites.
+At [line 3553](../../loops/pelican-swarm-benchmark/caucus-study/caucus.csv#L3553)
+on **0778**, Luna worker 750 exhausted three attempts at
+`aopencasekeep1-777`. The defender was to argue for the incumbent.
+The 64,133-byte initial request timed out after 90.132 seconds.
+Two retries, each appending a 79-byte correction, timed out after
+90.046 and 90.056 seconds. The last failure was event 3,727.
+Already running work continued to return. The batch closed with one
+exhausted turn and 155 planned turns without recorded attempts.
+
+There was **no vote on the new proposals, final ballot or senior
+review**. The earlier binding votes were complete. The interruption
+snapshot is separate from a completion lock. Leave the trial closed.
+A new trial would be justified by independent evidence that long
+requests like these can complete reliably inside the client deadline
+under the proposed load. Start with fewer concurrent calls and compare
+timeout rates at the same prompt sizes. The observed timeouts do not
+identify their cause. The earlier Claude provider stop and missing
+Java decisions also remain closed.
+
+### What could have continued?
+
+The first review batch required two arguments and six blind readings
+per path. Workers never saw the new blind readings. A missing
+reading anywhere blocked debate everywhere. The [prerequisite
+calculation](../../loops/pelican-swarm-benchmark/caucus-study/barriers.py)
+holds every actual reply fixed and returns the missing IDs for each
+proposed rule.
+
+| Replies required before the next peer vote | Paths with inputs out of 200 | Crews with both out of 100 |
+|---|---:|---:|
+| All crews, arguments and readings | 0 | 0 |
+| All crews, arguments alone | 0 | 0 |
+| One crew, arguments and readings | 44 | 22 |
+| One crew, arguments alone | 130 | 65 |
+| One path, arguments and readings | 88 | 22 |
+| One path, arguments alone | 163 | 65 |
+
+I would let each path proceed after both arguments, with the blind
+readings still required for senior review. A competing reason to keep
+crews together is to reduce differences in when the two paths meet
+the service. An eligible path still needs actual worker decisions.
+These counts supply no counterfactual replies or timing estimates.
+
+### What changed when the workers debated?
+
+The ten original rooms each wrote 100 books. We continued the same
+100 crews after the Marks memo, before the peers voted. The other
+900 stories remain available. Closed repeated all 200 original peer
+requests with identical initial bytes. Open inserted six reports
+with retained reasons into each peer request. Their order was implicit.
+Length changed too. No retries affected those opening requests.
+The mediator received only the peer handoffs and shared ledger.
+All three then voted again after a critic's challenge and the
+defender's answer. Only these last votes chose a book for rewriting.
+
+| Changed from original Marks | Closed alone | Open alone | Both | Neither |
+|---|---:|---:|---:|---:|
+| Individual peer votes, 200 | 12 | 17 | 7 | 164 |
+| Preliminary majorities, 100 | 5 | 10 | 6 | 79 |
+| Binding majorities, 100 | 4 | 6 | 7 | 83 |
+| Binding, no crew retries on these votes, 79 | 4 | 3 | 7 | 65 |
+
+Just five of 15 initial differences persisted. Five other disagreements
+appeared. Two of the ten binding differences handed over identical
+prose, including **0841** where all four submissions had the same text.
+The [independent reviewer](../../loops/pelican-swarm-benchmark/caucus-study/independent.json)
+looked for a peer switching only in Open and a majority switching only
+in Open. The two sets of 17 and ten crews overlap only on **0672**,
+where the original peers agreed. Selecting previous tie breakers alone
+misses it. On 12 earlier splits decided against the memo, four preliminary
+majorities changed only on Open. In all four both peers kept their votes
+across all three settings.
+
+The same reviewer asked what remained without retried votes.
+Withholding only those responses leaves five crews without a definite
+majority on at least one path. Withholding also the later mediator
+answers that had those votes as inputs leaves **21**. The same distinction
+arises on [Pool](../../loops/java-formal-verification/pool-status.md#which-requests-named-the-rule-directly).
+When the plan or status entered a decision, a change in recommendation
+could leave the reported finding untouched. Of eight added status
+reports, five changed only the recommendation relative to two agreeing
+controls. One changed only the finding. Fourteen of 36 lookups lack
+decisions. No new proof ran.
+
+### What happened to the books?
+
+Each path negotiated a new ending, protected a scene and asked the
+author for a twelve-spread book. Authors had a median 146 input entries.
+Of 200 proposals, 40 copied the incumbent exactly, 25 changed one spread,
+120 changed at least two, and 15 lacked comparable structures.
+The two blind panels of three had 1,085 usable judgments across
+1,200 slots. Both panels reached a majority on 172 proposals.
+They differed on 23 of those. A majority needs two matching answers
+and may survive a missing third response.
+
+Compare **0440** and **0778**. In both stories every opening vote was
+KEEP. Both have all twelve new judgments. On 0440 both panels found
+only the Open rewrite answered the fixed objection. On 0778 both
+found only Closed answered it. The latter proposal copied an earlier
+submission with mixed verdicts. This is a reason to inspect competing
+drafts before treating any of the votes as evidence of a better book.
+
+A three-word phrase from a report, absent from the common contributions,
+verdicts and memo, appeared in 13 Open and 12 Closed first peer
+replies. A matching phrase appeared in a subsequent mediator reply
+in two crews on each path. Wording can coincide even when the worker
+had no direct access. Try showing the mediator identical split votes
+with no explanations, Closed explanations and Open explanations.
+Repeat each condition and review unfamiliar cases where the caveat
+changes the decision. Keep automatic adoption and publication separate.
+
+### Find the same source in an ordinary session
+
+Start with `itl inference`. Copy a changed producer ID into
+`itl inference --source ID`. The [CLI](../../engine/cli/README.md#why-did-todays-run-differ)
+lists the later attempts that declare the source, with position and
+role for each use. On the installed demo draft 03 appears in four
+attempts, three times as a file and once as context. In a fresh
+four-action session using the Pool history, the last two outputs
+matched. Both used the same file producer. Only the second directly
+declared the original evidence as context. The first had a path to it
+via that file producer. The wrapper does not establish provider delivery.
+
+The [Python reader](../../engine/python/inference.md#where-does-a-source-appear-directly)
+uses the same native index for many sources. The engine counts every
+direct occurrence. Unobserved targets stay unknown. In the 4,000
+Caucus slots we queried 2,400 reports in 13.4 ms on the warm index.
+Only the expected 200 requests had direct report links, six each.
+The 155 unobserved inputs were marked unknown. We checked
+14,400 paths with and without dispatch links.
+
+### Evidence and limits
+
+- The [scheduler](../../loops/pelican-swarm-benchmark/caucus.py)
+  was fixed on parent `246595e682d7` and matches `225b6334d418`,
+  SHA-256 `85abb00bd231ce055b725ee3ad7a18d2f0e37557413e89f2e904736d94f9bc2e`.
+  The CLI and adapter are `38c1499f50bf`, question reader
+  `86664daebc58`, interruption support `b67a0f0dab7a` and portable
+  study `ecf373c57703`. All commits are local submissions.
+- The live process group had a 20 CPU quota, **32 GiB** memory limit
+  and swap disabled. Peak memory was 14,377,140,224 bytes (13.39 GiB).
+  The 39,989,489,664-byte sum of process RSS counts shared pages more
+  than once. Elapsed 919.21 seconds. First result 4.79 seconds after
+  dispatch. Peak concurrency 224. Largest request 76,819 bytes.
+  Of 1,000 inherited seats, 475 Luna workers acted. The other models
+  did not run in this continuation.
+- **3,844 usable replies in 3,972 attempts**. Of the successful
+  turns, 3,722 succeeded on the first attempt, 119 on the second and
+  three on the third. There were 128 timeouts. The clients reported
+  43,221,885 input, 28,068,855 cached and 351,408 output tokens on
+  3,844 calls. Complete cost and unreported usage are unknown.
+- Interruption pin
+  `6a408741cae59bd70510aa3a68cfb96d462406f6050fda788c46e10f142ae7ab`.
+  Verification through 16 stages yielded private revision
+  `2c51258efdb87454b3968e319422682f379eaea90c89fb8f61a9c7455d3a7a88`.
+  Its 96,057 attempts produced 484,728 observations and 6,341,831
+  links in 1,319,818,766 bytes. Check and export took 104.18 seconds.
+  An independent invocation including the private page took 207.45
+  seconds wall time and peaked at 3,563,400 KiB RSS.
+- The [public table](../../loops/pelican-swarm-benchmark/caucus-study/caucus.csv)
+  has 342,918 bytes and SHA-256
+  `f97801302651abb6d5f28264f10600814b53cc0837f5d4b8f52286061b3d246e`.
+  It reconstructs public revision
+  `a6c8c839f10eace614b6fb36620369f8a17361166daf209876acd176d40ee2ea`
+  in 17.77 seconds with 314,619 observations and 6,214,149 links in
+  424,393,866 bytes. Both histories preserve the Charter byte prefix.
+  The compact reader gave a first answer in 47 ms. The full page
+  loaded in 1.94 seconds in Chromium. Browser results agreed with
+  the checked ledger on 6,200 scopes, 72 policies and 3,161 input
+  comparisons. Both saved views and a returned assessment replayed.
+- Withholding Open on **0021** left 16 first-panel comparisons
+  unresolved. Restoring it left 15. Adding a duplicate with no second
+  reading left 16. The earlier answer remained unchanged. Incremental
+  and full calculations agreed. On this projected selection, 201
+  updates including the sensitivity query took 202 µs median and
+  321 µs at the 95th percentile.
+- [Scaling check](../../loops/pelican-swarm-benchmark/caucus-study/scale.py).
+  Counting 4,052,400 visible direct contribution uses across 95,773
+  prompt records took 275 ms including transfer on the warm index.
+  An independent scan agreed. On 2,218,000 distinct same-story pairs,
+  grouped and streamed comparisons agreed on all counts and first
+  witnesses in 109 ms and 2.20 seconds respectively. Grouping the
+  entire 91,773 × 4,000 product took 168 ms. These counts describe
+  comparisons over the same observations.
+- Changed-test runs passed 278, 978, 280, 281 and 232 checks in
+  overlapping selections. The offline checks used the real receipts
+  above and exercised the earlier Java record. No promotion or
+  external publication was requested.
+
+The small offline handoff took 94,941 bytes including the barrier
+calculation. The complete de-identified handoff took 37,095,148 bytes.
+Its SHA-256 was
+`73b2e7452936ae4737557ca86dfb05e19c85efe87ec49769d4b85f6864eceaab`.
+A clean extraction reproduced the page, ledger, discussion, policies,
+answer and challenge offline. Original requests and writing remain
+private.
+
 ## Should mediators get the readers’ reasons?
 
 **Keep the reasons available for review.** I would leave automatic
