@@ -418,13 +418,13 @@ Use judgment about where to push next. Favor advances that make a new kind of co
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `dc97b3bd9cc724faf94121642cfef1cc9a7216c1`
 
-Not yet executed.
+Domain run getintheloop-causal-graph-north-star landed at dc97b3bd9cc724faf94121642cfef1cc9a7216c1.
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
-| domain | 1 | original | running | codex / gpt-6.3-astra (ultra) | `c0428e51-cac` | unknown | `knuwslvrlstt` |
+| domain | 1 | original | established | codex / gpt-6.3-astra (ultra) | `c0428e51-cac` | $283.26 | `dc97b3bd9cc7` |
 
 ### Runtime Bindings
 
@@ -432,7 +432,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | running | new | phase-start | `c0428e51-cac6-479d-b90f-3bb80969d0b3` | — |
+| domain | completed | new | phase-start | `c0428e51-cac6-479d-b90f-3bb80969d0b3` | — |
 | review | inactive | disabled | admission | `—` | — |
 
 ### Durable Changelog
@@ -440,6 +440,7 @@ Not yet executed.
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
 | 2026-12-17T14:52:07Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Third north-star pass for getintheloop.org: make consequences (the causal graph) a first-class primitive of the engine and its Python interf… |
+| 2026-12-18T03:43:18Z | 1 → 1 | result-recorded | brief_queue.py | result-recorded | Landed getintheloop-causal-graph-north-star at dc97b3bd9cc724faf94121642cfef1cc9a7216c1 |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -451,6 +452,32 @@ Not yet executed.
     "ev-dc78f6dad338c716": {
       "at": "2026-12-17T14:52:07Z",
       "kind": "created"
+    },
+    "land-bind-f2e5bf8a74117a": {
+      "at": "2026-12-18T03:43:18Z",
+      "causalOrder": [
+        "2026-12-18T03:43:18Z",
+        "1-land",
+        "f2e5bf8a74117a"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-res-f2e5bf8a74117a": {
+      "at": "2026-12-18T03:43:18Z",
+      "causalOrder": [
+        "2026-12-18T03:43:18Z",
+        "land-res-f2e5bf8a74117a"
+      ],
+      "kind": "result-recorded"
+    },
+    "land-run-f2e5bf8a74117a": {
+      "at": "2026-12-18T03:43:18Z",
+      "causalOrder": [
+        "2026-12-18T03:43:18Z",
+        "1-land",
+        "f2e5bf8a74117a"
+      ],
+      "kind": "run-recorded"
     },
     "launch-bind-4e206bc92a84fa": {
       "at": "2026-12-17T14:53:52Z",
@@ -489,44 +516,97 @@ Not yet executed.
       "priorDefinitionSha256": null,
       "priorRevision": null,
       "reason": "Third north-star pass for getintheloop.org: make consequences (the causal graph) a first-class primitive of the engine and its Python interface, build toward the user and agent experience on the new architecture, and address leftovers from earlier reviews; the user reviews on develop (no review phase)."
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-18T03:43:18Z",
+      "causalOrder": [
+        "2026-12-18T03:43:18Z",
+        "land-res-f2e5bf8a74117a"
+      ],
+      "changes": [],
+      "eventId": "land-res-f2e5bf8a74117a",
+      "eventRef": "land-res-f2e5bf8a74117a",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "176b3a7e97a36a02ec0ff5d5d0f2c05037f717d31da81c87318feceb7d14ae11",
+      "newRevision": 1,
+      "priorDefinitionSha256": "176b3a7e97a36a02ec0ff5d5d0f2c05037f717d31da81c87318feceb7d14ae11",
+      "priorRevision": 1,
+      "reason": "Landed getintheloop-causal-graph-north-star at dc97b3bd9cc724faf94121642cfef1cc9a7216c1"
     }
   ],
   "definitionSha256": "176b3a7e97a36a02ec0ff5d5d0f2c05037f717d31da81c87318feceb7d14ae11",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-18T03:43:18Z",
+        "land-res-f2e5bf8a74117a"
+      ],
+      "consumedRevision": [
+        "2026-12-18T03:43:18Z",
+        "land-res-f2e5bf8a74117a"
+      ],
+      "publicationState": [
+        "2026-12-18T03:43:18Z",
+        "land-res-f2e5bf8a74117a"
+      ],
+      "resultRevision": [
+        "2026-12-18T03:43:18Z",
+        "land-res-f2e5bf8a74117a"
+      ],
+      "status": [
+        "2026-12-18T03:43:18Z",
+        "land-res-f2e5bf8a74117a"
+      ],
+      "summary": [
+        "2026-12-18T03:43:18Z",
+        "land-res-f2e5bf8a74117a"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "176b3a7e97a36a02ec0ff5d5d0f2c05037f717d31da81c87318feceb7d14ae11",
+    "consumedRevision": 1,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "dc97b3bd9cc724faf94121642cfef1cc9a7216c1",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run getintheloop-causal-graph-north-star landed at dc97b3bd9cc724faf94121642cfef1cc9a7216c1."
   },
   "runs": [
     {
-      "at": "2026-12-17T14:53:52Z",
+      "at": "2026-12-18T03:43:18Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "knuwslvrlsttupzsxkpmnmkzzxtmrvrk",
       "briefRevision": 1,
       "causalOrder": [
-        "2026-12-17T14:53:52Z",
-        "0-launch",
-        "4e206bc92a84fa"
+        "2026-12-18T03:43:18Z",
+        "1-land",
+        "f2e5bf8a74117a"
       ],
       "client": "codex",
       "definitionSha256": "176b3a7e97a36a02ec0ff5d5d0f2c05037f717d31da81c87318feceb7d14ae11",
       "effort": "ultra",
-      "eventId": "launch-run-4e206bc92a84fa",
+      "endedAt": "2026-12-17T22:58:34Z",
+      "eventId": "land-run-f2e5bf8a74117a",
+      "landedRevision": "dc97b3bd9cc724faf94121642cfef1cc9a7216c1",
       "model": "gpt-6.3-astra",
       "phase": "domain",
       "runId": "getintheloop-causal-graph-north-star",
       "session": "c0428e51-cac6-479d-b90f-3bb80969d0b3",
       "startedAt": "2026-12-17T14:53:52Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-getintheloop-causal-graph-north-star/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 283.2589
+      },
       "workspace": "foundation-domain-streams"
     }
   ],
@@ -544,19 +624,19 @@ Not yet executed.
       "state": "inactive"
     },
     {
-      "at": "2026-12-17T14:53:52Z",
+      "at": "2026-12-18T03:43:18Z",
       "attempt": 1,
       "baseRevision": "knuwslvrlsttupzsxkpmnmkzzxtmrvrk",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-17T14:53:52Z",
-        "0-launch",
-        "4e206bc92a84fa"
+        "2026-12-18T03:43:18Z",
+        "1-land",
+        "f2e5bf8a74117a"
       ],
       "client": "codex",
       "definitionSha256": "176b3a7e97a36a02ec0ff5d5d0f2c05037f717d31da81c87318feceb7d14ae11",
       "effort": "ultra",
-      "eventId": "launch-bind-4e206bc92a84fa",
+      "eventId": "land-bind-f2e5bf8a74117a",
       "hostAdmission": {
         "admitted": {
           "cycles": null,
@@ -568,6 +648,7 @@ Not yet executed.
           "memory": "20G"
         }
       },
+      "landedRevision": "dc97b3bd9cc724faf94121642cfef1cc9a7216c1",
       "model": "gpt-6.3-astra",
       "phase": "domain",
       "requestedSession": "new",
@@ -579,7 +660,7 @@ Not yet executed.
       "revision": 1,
       "run": "getintheloop-causal-graph-north-star",
       "selectionRule": "new",
-      "state": "running",
+      "state": "completed",
       "workspace": "foundation-domain-streams"
     },
     {

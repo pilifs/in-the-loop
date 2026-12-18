@@ -12,37 +12,37 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-17T14:35:25.465Z",
-  "duration_seconds": 2599062,
+  "ended": "2026-12-18T03:43:20.319Z",
+  "duration_seconds": 2646337,
   "stats": {
-    "turns": 921,
-    "api_calls": 11041,
-    "tool_calls": 9578,
+    "turns": 935,
+    "api_calls": 11175,
+    "tool_calls": 9705,
     "tool_errors": 91,
-    "compactions": 41,
+    "compactions": 43,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 126033,
-      "output_tokens": 7667377,
-      "cache_read_input_tokens": 3479852131,
-      "cache_creation_input_tokens": 21370712
+      "input_tokens": 126365,
+      "output_tokens": 7822588,
+      "cache_read_input_tokens": 3512625579,
+      "cache_creation_input_tokens": 21870949
     }
   },
   "tools": {
-    "Bash": 8711,
+    "Bash": 8826,
     "SendMessage": 290,
     "Edit": 133,
-    "Read": 118,
-    "Write": 117,
-    "ToolSearch": 57,
+    "Read": 119,
+    "Write": 119,
+    "ToolSearch": 61,
     "AskUserQuestion": 29,
     "ListAgents": 23,
-    "TaskStop": 21,
+    "TaskStop": 22,
     "Agent": 18,
-    "CronCreate": 16,
-    "CronDelete": 15,
+    "CronCreate": 18,
+    "CronDelete": 16,
     "Monitor": 13,
-    "CronList": 8,
+    "CronList": 9,
     "Skill": 3,
     "PushNotification": 2,
     "ScheduleWakeup": 2,
@@ -58,6 +58,8 @@
     "verification/findings.md",
     "~/.cache/in-the-loop/advisor/agent-started-runs-writeup.md",
     "~/.cache/in-the-loop/advisor/brief-generation-quality-takeaway.md",
+    "~/.cache/in-the-loop/advisor/brief-progress-2026-12-18.md",
+    "~/.cache/in-the-loop/advisor/causal-graph-north-star-progress-2026-12-17.md",
     "~/.cache/in-the-loop/advisor/domain-prompt-scaffold-first.md",
     "~/.cache/in-the-loop/advisor/handoff-check-cache-merge.md",
     "~/.cache/in-the-loop/advisor/north-star-cleanup-handoff-2026-12-16.md",
@@ -775,24 +777,52 @@
     {
       "index": 41,
       "started": "2026-12-17T01:56:29.001Z",
-      "ended": "2026-12-17T14:35:25.465Z",
-      "turns": 7,
-      "api_calls": 117,
+      "ended": "2026-12-17T17:49:59.975Z",
+      "turns": 12,
+      "api_calls": 157,
       "usage": {
-        "input_tokens": 298,
-        "output_tokens": 139370,
-        "cache_read_input_tokens": 30402383,
-        "cache_creation_input_tokens": 358679
+        "input_tokens": 400,
+        "output_tokens": 188045,
+        "cache_read_input_tokens": 47121306,
+        "cache_creation_input_tokens": 441239
       },
-      "peak_context_tokens": 380786
+      "peak_context_tokens": 465284
+    },
+    {
+      "index": 42,
+      "started": "2026-12-17T17:50:01.046Z",
+      "ended": "2026-12-17T23:14:47.654Z",
+      "turns": 7,
+      "api_calls": 71,
+      "usage": {
+        "input_tokens": 178,
+        "output_tokens": 89595,
+        "cache_read_input_tokens": 14114386,
+        "cache_creation_input_tokens": 251309
+      },
+      "peak_context_tokens": 274216
+    },
+    {
+      "index": 43,
+      "started": "2026-12-18T00:09:40.311Z",
+      "ended": "2026-12-18T03:43:20.319Z",
+      "turns": 2,
+      "api_calls": 23,
+      "usage": {
+        "input_tokens": 52,
+        "output_tokens": 16941,
+        "cache_read_input_tokens": 1940139,
+        "cache_creation_input_tokens": 166368
+      },
+      "peak_context_tokens": 110897
     }
   ],
   "log": {
-    "sha256": "20c2a52e1bd6e6182cd7330a1f664c1d7286a198f8b5193e48830b85a2d83169",
-    "bytes": 52368777,
-    "lines": 50422,
+    "sha256": "4563963e890abcb131d3ae84a3b8b9aa9c21e49efc1573c81e78a06ae0beff61",
+    "bytes": 53254703,
+    "lines": 51151,
     "gzip_bytes": null,
-    "cutId": "d2a5a7abdb52ea9cb808c94ec4d85ae4c7690db84380d0ae872fe6f0a2b534e6",
+    "cutId": "fcdc3038ede897c442479a733f747c18d3aebeb11c41697161406d1dda83304b",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -44558,6 +44588,14 @@
       "summary": "Keep engine test coverage across sparse inventory renders",
       "body": "A running pre-split renderer supplied only the verifier Rust files and erased the engine rows after landing. Carry the same revision's engine test names, calls and ignore declarations across that partial input. Complete renders supply the manifests and take removals from source. Both paths now produce identical inventory bytes with all 174 engine tests.\n\nThe inventory lint passed. All 184 selected suites passed, including one verified retry of the Antigravity loop stand-in.",
       "log_sha256": "20c2a52e1bd6e6182cd7330a1f664c1d7286a198f8b5193e48830b85a2d83169"
+    },
+    {
+      "change_id": "nmkrkkkvvmvkvpqnsmsnwlwyumpxznyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "4563963e890abcb131d3ae84a3b8b9aa9c21e49efc1573c81e78a06ae0beff61"
     }
   ],
   "logs": {
@@ -55634,6 +55672,15 @@
       "lines": 50422,
       "gzip_bytes": null,
       "cutId": "d2a5a7abdb52ea9cb808c94ec4d85ae4c7690db84380d0ae872fe6f0a2b534e6",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "4563963e890abcb131d3ae84a3b8b9aa9c21e49efc1573c81e78a06ae0beff61": {
+      "url": null,
+      "bytes": 53254703,
+      "lines": 51151,
+      "gzip_bytes": null,
+      "cutId": "fcdc3038ede897c442479a733f747c18d3aebeb11c41697161406d1dda83304b",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }
