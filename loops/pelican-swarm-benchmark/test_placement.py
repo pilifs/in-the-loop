@@ -39,6 +39,7 @@ class Placement(unittest.TestCase):
               patch.object(providers,"invoke",side_effect=reply), redirect_stdout(io.StringIO())):
             placement.run(output,None,10,1,source,packet.pin(source/"lock.json"),*paths)
         d = output/"placement"
+        cls.source,cls.paths = d,[source,*paths]
         r = placement.Review(d,packet.pin(d/"lock.json"),source,*paths)
         r.check()
         cls.raw = r.table()

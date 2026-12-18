@@ -181,6 +181,10 @@ def assess(h,events,c,source):
 
 
 def decode_rows(raw,parent,*before):
+    return reconstruct(raw,parent,*before)[:2]
+
+
+def reconstruct(raw,parent,*before):
     lines = raw.decode("ascii").split("\n")
     require(lines[:2]==[f"recall/v1,{recall.SEED},{pin(parent)}",HEADER] and lines[-1]=="",
             "wrong recall source")
@@ -242,7 +246,7 @@ def decode_rows(raw,parent,*before):
             require(copied=="-","unexpected draft comparison")
     for i in p.active:
         assess(h,events,cases[i],source)
-    return h,dict(data,revision=h.revision,parent=base,seed=p.seed)
+    return h,dict(data,revision=h.revision,parent=base,seed=p.seed),p
 
 
 def write_page(path,data):

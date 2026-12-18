@@ -114,6 +114,9 @@ The [reader](loops/pelican-swarm-benchmark/recall_review.py) verifies those inpu
 The [replay](loops/pelican-swarm-benchmark/recall_policy.py) varies which votes govern dispatch, the stopping rule and the round cap. It stops at the first new argument or ballot.
 A [second trial](loops/pelican-swarm-benchmark/recall-study/placement.md) varies the position of a decision reminder while keeping the evidence fixed.
 The [press adapter](loops/pelican-swarm-benchmark/production.py) renders the allowed codes and preserves replies outside that vocabulary. The [verifier](loops/pelican-swarm-benchmark/placement.py) checks every original input against the new control.
+The [Exchange](loops/pelican-swarm-benchmark/exchange-study/plan.md) reopens one of those requests per crew.
+Its [scheduler](loops/pelican-swarm-benchmark/exchange.py) keeps blind tests of the objection separate from the reader ballot and preassigns the votes the crew will see.
+The [reader](loops/pelican-swarm-benchmark/exchange_review.py) checks the repeated inputs and the anonymous manuscript identities and reconstructs the decisions from public tables.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. It retains first occurrences and
 group counts so `--ballots` can check eight settings in a pinned report without the full graph.

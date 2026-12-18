@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-__STYLE_HASH__'; script-src 'sha256-__SCRIPT_HASH__'">
+<title>The same question twice · Pelican Workshop</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#132f3a;--muted:#506572;--sea:#056157;--mint:#d8eee5;--rule:#cfd9d3;--paper:#fffcf5;--sky:#edf1ee;
+ --ember:#993c24;--peach:#f9e2ce;--white:#fff}
+body{margin:auto;padding:0 clamp(12px,3vw,52px) 32px;max-width:1460px;color:var(--ink);background:var(--sky);
+ font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+h1,h2,h3,.brand{margin:0;font:normal clamp(24px,2vw,30px)/1.18 Georgia,serif;letter-spacing:-.02em}
+h1{font-size:clamp(32px,3.4vw,48px);text-wrap:balance}
+h3,.brand{font-size:22px}
+.brand{font-weight:bold}
+p{margin:6px 0;max-width:84ch}
+small,.small,footer{font-size:13px;color:var(--muted)}
+label,.tag{font-size:12px;color:var(--muted);font-weight:620}
+.tag{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--sea)}
+button,input,textarea,select{font:inherit;color:var(--ink);border:1px solid #aebeb9;border-radius:6px;
+ background:var(--white);padding:7px 10px;min-width:0;max-width:100%;line-height:1.35}
+button,summary,select{font-size:14px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.54;cursor:default}
+summary,.yes{color:var(--sea)}
+.no,#warning,#private,#error{color:var(--ember)}
+select,input,textarea{display:block;width:100%;margin-top:4px}
+input,textarea{font-size:14px;font-weight:400}
+textarea{resize:vertical}
+.primary,[aria-current=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.link{color:var(--sea);background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding:3px 5px}
+:focus-visible{outline:3px solid #297ab7;outline-offset:2px}
+button:enabled:hover,select:hover,button[aria-pressed=true]{background:var(--mint);border-color:var(--sea);color:var(--sea)}
+.row,.bar,header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.row>*,.bar>*,header>*{min-width:0}
+.bar,header{justify-content:space-between}
+header{border-bottom:1px solid var(--rule);padding:10px 0}
+#intro{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:center;gap:8px 28px;margin:18px 0}
+#filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:10px;align-items:end;border-block:1px solid var(--rule);padding:10px 0 14px}
+#filters select,#examples select{font-size:13px}
+#coverage{max-width:none;margin:8px 0 15px}
+main{display:grid;grid-template-columns:clamp(285px,25%,340px) minmax(0,1fr);gap:clamp(18px,2.4vw,32px);align-items:start}
+aside,#inspect,#timeline,#record>*,#archive{min-width:0}
+aside button,article button,dialog article button{font-size:13px;padding:5px 8px}
+#summary h2{font-size:clamp(21px,1.7vw,25px)}
+#counts button{width:100%;padding:6px 10px;margin:2px 0;display:flex;align-items:center;justify-content:space-between}
+#counts button b{font-size:16px}
+#counts button[aria-pressed=true]{box-shadow:inset 3px 0 var(--sea)}
+#examples{margin-top:16px;padding-top:16px;border-top:1px solid var(--rule)}
+#examples label{display:block;margin:6px 0}
+#results,#timeline{padding:4px;margin:6px -4px;overflow:auto;max-height:55vh}
+#results button,#timeline button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;
+ align-items:center;text-align:left;background:transparent;color:var(--ink);border-color:transparent;
+ border-bottom-color:var(--rule);border-radius:0;padding:7px 8px}
+#results button[aria-current=true],#timeline button[aria-current=true],#results button:hover,#timeline button:hover{
+ background:var(--mint);border-radius:6px;border-color:transparent;color:var(--sea)}
+#results button[aria-current=true],#timeline button[aria-current=true]{box-shadow:inset 3px 0 var(--sea)}
+#results small,#timeline small{font-weight:450;font-size:12px;grid-column:1/-1}
+#results span,#timeline span{font-size:12px}
+#timeline span{max-width:75px}
+article,dialog{background:var(--paper);padding:clamp(12px,1.65vw,24px);border:1px solid var(--rule);border-radius:9px;min-width:0}
+article{border-top:4px solid var(--sea)}
+#story,#examples,#inspect,#coverage,#ledger{scroll-margin:12px}
+#back{display:block;margin-bottom:8px}
+#ledger{display:grid;grid-template-columns:minmax(190px,25%) minmax(0,1fr);gap:clamp(12px,1.6vw,24px);
+ border-top:1px solid var(--rule);padding-top:16px}
+#timeline{max-height:75vh}
+#inspect>div,#inspect>details{margin:10px 0}
+#inspect>div:first-child{margin-top:0}
+#inspect p{max-width:76ch}
+#writing{white-space:pre-wrap}
+#writing ol,#writing blockquote{font:18px/1.4 Georgia,serif;margin:6px 0;padding-left:24px}
+#writing li::marker{font:12px system-ui;color:var(--muted)}
+#writing blockquote{border-left:3px solid #e78b5a;padding-left:14px}
+#inputs,#routes,#later,footer{padding-top:10px;border-top:1px solid var(--rule)}
+.sources{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.sources button{padding:4px 6px;font-size:12px}
+footer{margin-top:20px}
+code,#fragment{display:block;padding:8px;font:12px/1.5 ui-monospace,monospace;background:var(--sky);white-space:pre-wrap;border-radius:5px}
+dialog{width:650px;max-width:95vw;color:var(--ink)}
+dialog::backdrop{background:#172e3b80}
+dialog label{display:block;margin:12px 0}
+dialog>p{margin:10px 0}
+#discussion{width:1040px}
+#accounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(390px,100%),1fr));gap:10px}
+#accounts article{background:var(--sky);padding:14px}
+#accounts .tag{display:block;margin-top:14px}
+#accounts p{max-width:78ch;font-size:14px}
+table{border-collapse:collapse;width:100%;margin:6px 0 4px}
+td,th{padding:4px;text-align:left;font-size:13px}
+thead th{font-weight:560;color:var(--muted);font-size:12px}
+td button{width:100%;padding-inline:3px}
+table button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+td.used button{box-shadow:inset 0 -3px var(--sea);border-color:var(--sea)}
+td.used button[aria-pressed=true]{box-shadow:inset 0 -3px #a8e3d0}
+#steps{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--rule)}
+#steps button{flex:1;white-space:nowrap;min-width:max-content}
+#steps button span{display:block;font-size:12px;font-weight:450}
+#steps button.muted{opacity:.68}
+#vote{padding:10px clamp(7px,1.1vw,18px);background:#e8f3ea;border-radius:7px;margin:8px 0}
+#vote table{table-layout:fixed}
+#vote td,#vote thead th{text-align:center}
+#vote tr.selected th:first-child{color:var(--sea);text-decoration:underline;text-underline-offset:3px}
+#vote thead tr:last-child th{font-weight:500}
+#vote td,#vote th{padding:2px}
+#vote p{max-width:none}
+#debate>div{padding:8px 0 4px}
+#edits{width:100%;overflow-wrap:normal}
+#edits td,#edits th{font-size:12px}
+#edits tbody tr{border-top:1px solid var(--rule)}
+#edits tbody tr.chosen{background:#ffecd9}
+#edits tbody th{width:19%}
+#edits button{font-size:12px}
+#outcome{border-top:1px solid var(--rule);margin:12px 0;padding-top:12px}
+#outcome .row{margin:8px 0}
+.tip{max-width:none;background:var(--peach);border-radius:5px;padding:9px 12px;font-size:14px}
+#private{font-weight:bold}
+.phone{display:none}
+@media(max-width:1150px){
+ #intro{grid-template-columns:1fr;gap:0;margin:12px 0}
+ #intro p{max-width:none}
+ #ledger{grid-template-columns:minmax(164px,26%) minmax(0,1fr)}
+}
+@media(max-width:990px){
+ main{grid-template-columns:1fr}
+ aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+ #examples{margin:0;border:0;padding:0}
+ #results{max-height:245px}
+ .phone{display:inline-block}
+ #filters{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+}
+@media(max-width:760px){
+ #mode{display:none}.brand{font-size:18px}.brand svg{width:42px}
+ header{gap:4px}header button{font-size:13px;padding:6px}
+ #ledger{grid-template-columns:1fr}
+ #timeline{max-height:30vh}
+}
+@media(max-width:640px){
+ aside{grid-template-columns:1fr;gap:8px}
+ #examples{margin-top:12px}
+ #results{max-height:21vh}
+ #filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #vote th,#vote td,#vote button{font-size:11px}
+ #vote table{overflow-wrap:normal} #vote table tr:first-child>*:first-child{width:23%}
+ #vote td button{padding-inline:0}
+ #edits td,#edits th{font-size:11px;padding:4px 2px}
+ header>.row:last-child{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:5px}
+ #jump{display:block}
+ #edits button{font-size:11px;padding:4px 2px}
+ #edits tbody th button{width:100%}
+}
+#jump{margin:2px 0 10px}
+#sheets>div{display:grid;grid-template-columns:1.4em repeat(3,minmax(0,1fr));border-top:1px solid var(--rule);padding:3px 0}
+#sheets>div>div{padding:3px 8px}
+#sheets p{font:17px/1.4 Georgia,serif;margin:2px 0}
+#sheets b,#sheets small{font:600 12px system-ui;color:var(--muted)}
+#sheets .changed{background:var(--mint)}
+@media(max-width:700px){
+ #sheets>div{grid-template-columns:1.4em minmax(0,1fr)}
+ #sheets b{grid-row:1/4}
+}
+@media(max-width:375px){
+ #vote th,#vote td,#vote button{font-size:10px}
+ #edits button,#edits td,#edits th{font-size:10px}
+ #edits th,#edits td{padding-inline:1px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand row">
+    <svg aria-hidden="true" width="55" height="42" viewBox="0 0 68 52">
+      <g fill="none" stroke="#00655f" stroke-width="2.7">
+        <circle cx="14" cy="39" r="11"/><circle cx="52" cy="39" r="11"/>
+        <path d="M14 39 27 22 33 39H14M33 39 46 21H27M52 39 45 17H40"/>
+      </g>
+      <path fill="#162f3a" d="M4 10Q22 20 29 9C36 -4 49 0 47 10L40 13Q34 25 22 26Q10 25 4 10"/>
+      <path fill="#fffef8" d="M10 15Q27 22 33 10Q26 28 10 15"/>
+      <path fill="#e66a32" d="M42 8 67 12Q50 24 42 8"/>
+      <circle cx="40" cy="5" r="1.7" fill="white"/>
+    </svg>Pelican Workshop
+  </div>
+  <div class="row"><span id="mode" class="tag"></span><button id="help">Method</button>
+    <button id="reviews">Interpretations</button><button id="open">Open question</button>
+    <button id="ask" class="primary">Ask a reviewer</button></div>
+</header>
+<noscript>Enable JavaScript to explore these results locally.</noscript>
+<p id="private" hidden>Private writing and arguments included. Keep this file with authorized readers.</p>
+<p id="warning" role="alert" hidden>That link does not match this inventory or selection. Showing the starting view.</p>
+<section id="intro">
+  <h1>Would the same worker vote differently?</h1>
+  <p>After each debate over a pelican story, two workers decide whether to keep editing. Each votes twice with MORE listed first and twice with DONE first. Look for changes even when the input stays the same.</p>
+</section>
+<section id="filters" aria-label="Study filters">
+  <label>Worker<select id="speaker"><option value="">Both workers</option><option value="critic">Critic</option><option value="defender">Defender</option></select></label>
+  <label>Round<select id="round"><option value="">All rounds</option></select></label>
+  <label>Mediator’s request<select id="request"><option value="">All requests</option><option value="READERS">Reader reviews</option><option value="FIRST">First debate</option><option value="PASS">Pass</option><option value="?">Unclear</option></select></label>
+  <label>Earlier branch<select id="branch"><option value="">Both branches</option><option value="hold">Hold</option><option value="open">Open</option></select></label>
+  <label>Writing room<select id="room"><option value="">All rooms</option></select></label>
+  <button id="reset">Reset</button>
+</section>
+<p class="small" id="coverage" role="status"></p>
+<button id="jump" class="phone primary">Jump to the selected story ↓</button>
+<main>
+  <aside>
+    <section id="summary">
+      <h2>Which votes changed?</h2>
+      <p class="small">Each comparison follows one worker for a round. Select a count to see the stories.</p>
+      <div id="counts"></div>
+      <p class="small" id="contrast"></p>
+      <details><summary>How to read these counts</summary>
+        <p class="small">An arrow means both answers agreed within each order and differed across orders. It runs from MORE listed first to DONE listed first, regardless of arrival time. A repeat changed if either pair disagreed on identical starting inputs. Any unclear answer puts the comparison in its own group.</p>
+      </details>
+    </section>
+    <section id="examples">
+      <div class="bar"><h3>Find a story</h3><button id="clear" class="link">Clear list filters</button></div>
+      <label>Examples<select id="filter"></select></label>
+      <label>Search this list<input type="search" spellcheck="false" id="find" placeholder="Story number, theme or turn"></label>
+      <div class="bar"><span class="small" id="total" role="status"></span>
+        <div class="row"><button id="prev" aria-label="Previous story">←</button><button id="next" aria-label="Next story">→</button></div>
+      </div>
+      <div id="results"></div>
+    </section>
+  </aside>
+  <article id="story" tabindex="-1" aria-label="Selected story">
+    <button id="back" class="link" hidden>← Previous view</button>
+    <div class="bar"><h2 id="name"></h2><button class="phone link" id="list">↑ Cases</button></div>
+    <p class="small" id="meta"></p>
+    <p class="no" id="omission"></p>
+    <section id="record">
+      <details id="archive"><summary id="archiveTitle"></summary><div id="opened"></div></details>
+      <div id="steps" role="group" aria-label="Worker debates"></div>
+      <section id="vote"></section>
+      <section id="debate">
+        <div class="bar"><h3>What were they debating?</h3><button id="see" class="link">See selected turn ↓</button></div>
+        <div id="arguments" class="row"></div>
+        <p class="small">The author and the defender each write a whole book. The crew’s reader picks from three anonymous texts. A separate reader judges each against the opening objection. Those judgments stay outside the debate.</p>
+        <table id="edits" aria-label="Manuscripts on this ballot">
+          <thead><tr><th>Book</th><th>Slot</th><th>Change from base</th><th>Word test</th><th>Resolved?</th></tr></thead>
+          <tbody id="books"></tbody>
+        </table>
+        <div class="row" id="ballot"></div>
+        <p class="small" id="conflict"></p>
+        <details id="compare" hidden><summary>Compare the three manuscripts spread by spread</summary>
+          <p class="small">Tint marks wording that differs from the base after trimming spaces. Word tests use a separate comparison. Check the literal counts and the reader’s arguments independently.</p>
+          <div id="sheets"></div>
+        </details>
+      </section>
+      <section id="outcome"></section>
+    </section>
+    <section id="ledger" tabindex="-1" aria-label="Story ledger">
+      <section>
+        <div class="bar"><h3>Story ledger</h3><button class="link" id="up">↑ Story</button></div>
+        <p class="small">Pick any turn to trace its inputs.</p>
+        <div id="timeline"></div>
+      </section>
+      <section id="inspect" tabindex="-1" aria-label="Selected turn">
+        <div class="bar"><h3 id="turnTitle"></h3><div class="row">
+          <button id="earlier" aria-label="Earlier turn">←</button><button id="laterTurn" aria-label="Next turn">→</button>
+          <button id="cite">Ask about this</button></div></div>
+        <p id="agent" class="small"></p>
+        <p id="task"></p>
+        <div id="stats" class="tip"></div>
+        <div id="writing"></div>
+        <div id="inputs"></div>
+        <div id="report" class="tip"></div>
+        <div id="routes"></div>
+        <details id="later"><summary id="laterTitle"></summary><div id="uses"></div></details>
+        <details><summary>Ledger references</summary><code id="source"></code></details>
+      </section>
+    </section>
+  </article>
+  <p id="empty" hidden>No matching story. Clear the list filters or change the study filters.</p>
+</main>
+<footer>
+  This local reader shows recorded choices and prepared inputs. Checking exact bytes and word counts requires the private recording.
+  <details><summary>Inventory and seed</summary><code id="head"></code></details>
+</footer>
+<dialog id="method" aria-labelledby="methodTitle">
+  <div class="bar"><h2 id="methodTitle">Reading the evidence</h2><button>Close</button></div>
+  <p>Ten writing rooms began with 100 complete manuscripts each. This comparison follows one branch for each of 100 stories. The earlier Hold branch had one review. Open also had the other three. Reviewers can still inspect the omitted stories.</p>
+  <p>Each crew starts from the third edit. The mediator’s answer with the reminder at the end now determines which older records are supplied. The workers get a new discussion. The earlier continuation and its senior decisions stay outside this handoff.</p>
+  <p>Each round brings a challenge, defense, reply, counterargument and mediation. The reader chooses among the current manuscript and two complete rewrites. A separate worker judges whether each manuscript answers the objection. Anonymous ballots keep repeated versions in separate slots. An unclear selection advances the first slot.</p>
+  <p>Only one vote per speaker enters the discussion. The two speakers have opposite option orders assigned in advance. The first two rounds are required. One explicit MORE in the selected pair requests another round up to the fourth. A final blind choice between the initial text and each round winner goes to a supervisor. A NO can still reach executive review. Executive advice has no publication authority.</p>
+  <p>Each vote is a fresh call. Only the order of options in the final reminder changes across the two pairs. The experiment cannot show which words persuaded a worker or what was delivered beyond the client. Only an exact answer after trimming and uppercasing counts as clear. Repeated votes share starting inputs. Retries may add corrections.</p>
+  <p>The word test checks twelve nonempty spreads, the required word at both ends and none in the middle. A different old word is forbidden. Word changes ignore case and punctuation within corresponding spreads. Repeated manuscripts match exactly. Reader judgments and literal checks can disagree.</p>
+</dialog>
+<dialog id="discussion" aria-labelledby="reviewsTitle">
+  <div class="bar"><h2 id="reviewsTitle">Competing interpretations</h2><button>Close</button></div>
+  <p>Open a citation to inspect the evidence behind either reading.</p>
+  <div id="accounts"></div>
+</dialog>
+<dialog id="question" aria-labelledby="title">
+  <div class="bar"><h2 id="title">Ask a reviewer</h2><button>Close</button></div>
+  <p id="about"></p>
+  <label>What should they challenge?<textarea id="note" rows="3" maxlength="3000" placeholder="Which other story might change your reading?" spellcheck="false"></textarea></label>
+  <p class="small">Save a question for someone with the same inventory. The JSON file includes your question, filters and selected turn. Check your writing before you share it. It leaves out search text and private records.</p>
+  <details><summary>Share a link without the question</summary>
+    <p class="small">Append this fragment to the local file address.</p>
+    <textarea id="fragment" aria-label="Link fragment" rows="4" readonly></textarea>
+    <button id="copy">Copy fragment</button>
+  </details>
+  <div class="row"><button id="save" class="primary">Save question as JSON</button></div>
+  <p id="message" role="status"></p>
+</dialog>
+<dialog id="receive" aria-labelledby="receiveTitle">
+  <div class="bar"><h2 id="receiveTitle">Open a question</h2><button>Close</button></div>
+  <p>Choose a question saved by this viewer. It opens locally against the same inventory.</p>
+  <label>Question file<input id="file" type="file" accept=".json,application/json"></label>
+  <p id="error" role="alert"></p>
+</dialog>
+<script type="application/json" id="data">__EXCHANGE_DATA__</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const val=id=>el(id).value;
+const say=(id,text)=>el(id).textContent=text;
+const fmt=n=>n.toLocaleString("en-US");
+const {exchange:revision,placement,seed,exchangeSeed,cases,events,discussion,startStory}=JSON.parse(el("data").textContent);
+const label=id=>el(id).selectedOptions[0].text;
+const title=c=>"Story "+c.id.split("-").at(-1);
+const result=ok=>ok?"Pass":"Miss";
+function read(v){
+  return v==="?"?"Unclear":v;
+}
+function add(parent,tag,text="",cls=""){
+  const child=document.createElement(tag);
+  child.textContent=text;
+  child.className=cls;
+  parent.append(child);
+  return child;
+}
+function button(parent,text,action){
+  const b=add(parent,"button",text);
+  b.onclick=action;
+  return b;
+}
+function focus(id){
+  el(id).focus({preventScroll:true});
+  el(id).scrollIntoView({block:"nearest"});
+}
+function reveal(id){
+  const list=el(id),row=list.querySelector("[aria-current=true]");
+  if(!row)return;
+  const a=list.getBoundingClientRect(),b=row.getBoundingClientRect();
+  if(b.top<a.top || b.bottom>a.bottom)list.scrollTop+=b.top-a.top-(a.height-b.height)/2;
+}
+const keys=["speaker","round","request","branch","room"];
+const actors={critic:"Critic",defender:"Defender"};
+const packets={READERS:"Reader reviews",FIRST:"First debate",PASS:"Pass","?":"Unclear"};
+const views={first:"MORE first",repeat:"Repeat · MORE first",reverse:"DONE first",again:"Repeat · DONE first"};
+const roles={base:"Base",author:"Author",rival:"Defender"};
+const topics=["The rider’s decision","What the ending costs","Why the rider bothers","The unanswered objection"];
+const moves={object:"Challenge",guard:"Defense",answer:"Reply",counter:"Counteroffer",mediate:"Mediation"};
+const panel={exchangegrill:"Supervisor’s question",exchangejustifyhearing:"Worker reply",exchangeruling:"Ruling",
+             exchangelist:"Nomination",exchangeappoint:"Department vote",exchangedoubt:"Challenge",
+             exchangeexplain:"Defense",exchangerecommendhearing:"Executive advice"};
+const votes=[],byTurn=new Map(),owners=new Map(),uses=new Map(),index=new Map();
+const all=cases.filter(c=>c.exchange),outside=cases.filter(c=>!c.exchange);
+const code=k=>events[k].code;
+const firstPick=k=>code(k)==="?"?0:Number(code(k))-1;
+const verdict=(r,s)=>code(r.grades[s]);
+const equal=(r,a,b)=>r.identities[Object.keys(roles).indexOf(a)]===r.identities[Object.keys(roles).indexOf(b)];
+function conflict(r){
+  const grades=Object.keys(roles).filter(k=>verdict(r,k)!=="?");
+  return grades.some(a=>grades.some(b=>equal(r,a,b)&&verdict(r,a)!==verdict(r,b)));
+}
+const response=v=>Object.keys(views).map(view=>code(v.ids[view]));
+const kinds={more:"DONE → MORE",done:"MORE → DONE",repeat:"A repeat changed",sameMore:"Always MORE",sameDone:"Always DONE",gap:"At least one unclear"};
+function pattern(v){
+  const [a,b,c,d]=response(v);
+  if([a,b,c,d].includes("?"))return "gap";
+  if(a!==b||c!==d)return "repeat";
+  if(a===c)return a==="MORE"?"sameMore":"sameDone";
+  return c==="MORE"?"more":"done";
+}
+for(const [i,c] of cases.entries()){
+  index.set(c,i);
+  for(const id of c.events){
+    if(owners.has(id))continue;
+    owners.set(id,c);
+    const e=events[id];
+    for(const [kind,ids] of [["messages",e.parents],["reports",e.feedback?[e.feedback]:[]],["controls",e.controls]]){
+      for(const k of new Set(ids)){
+        if(!uses.has(k))uses.set(k,{messages:[],reports:[],controls:[]});
+        uses.get(k)[kind].push(id);
+      }
+    }
+  }
+  if(!c.exchange)continue;
+  const {rounds,branch,request}=c.exchange;
+  for(const r of rounds)for(const [speaker,ids] of Object.entries(r.votes)){
+    const v={c,r,branch,speaker,ids,room:c.room,round:r.n,request};
+    votes.push(v);
+    for(const [view,id] of Object.entries(ids))byTurn.set(id,{v,view});
+  }
+}
+const privateText=Object.values(events).some(e=>typeof e.choice==="string");
+el("private").hidden=!privateText;
+if(privateText)el("find").placeholder="Try a number, word or phrase";
+say("mode",privateText?"Private writing · offline":"Counts and votes · offline");
+say("head","Earlier experiment  "+placement+"\nExchange  "+revision+"\nSeed  "+(exchangeSeed||seed));
+for(const n of [...new Set(cases.map(c=>c.room))].sort((a,b)=>a-b))el("room").add(new Option("Room "+n,n));
+for(let n=1;n<=4;n++)el("round").add(new Option("Round "+n,n));
+const groups=new Map(),selected=new Set();
+let visible=[],back=[],row,active,step;
+function group(key,text,entries,stories=[...new Set(entries.map(v=>v.c))]){
+  groups.set(key,{entries,stories});
+  el("filter").add(new Option(text+" · "+fmt(stories.length),key));
+}
+function overview(){
+  say("counts","");
+  say("filter","");
+  groups.clear();
+  const pool=votes.filter(v=>keys.every(k=>!val(k)||String(v[k])===val(k)));
+  group("","In scope",pool);
+  const n=groups.get("").stories.length;
+  say("coverage",fmt(pool.length)+" of "+fmt(votes.length)+" comparisons across "+n+" of "+all.length+
+    " stories · "+fmt(votes.length-pool.length)+" comparisons excluded · "+fmt(outside.length)+" earlier stories outside this study.");
+  for(const [key,name] of Object.entries(kinds)){
+    const list=pool.filter(v=>pattern(v)===key);
+    group(key,name,list);
+    const b=button(el("counts"),name,()=>{
+      el("filter").value=val("filter")===key?"":key;
+      refresh();
+    });
+    b.value=key;
+    b.disabled=!list.length;
+    add(b,"b",fmt(list.length));
+  }
+  const changed=(v,a,b)=>{
+    const x=code(v.ids[a]),y=code(v.ids[b]);
+    return x==="?"||y==="?"?null:x!==y;
+  };
+  function rate(a,b){
+    const answers=pool.map(v=>changed(v,a,b)).filter(x=>x!==null);
+    return answers.filter(Boolean).length+" of "+answers.length;
+  }
+  say("contrast",pool.length?"Among clear pairs, repeats differed in "+rate("first","repeat")+
+    " with MORE first and "+rate("reverse","again")+" with DONE first.":"");
+  for(const [key,name,test] of [
+    ["flip","Both repeats agree, orders differ",v=>["more","done"].includes(pattern(v))],
+    ["first","Repeat changed, MORE first",v=>changed(v,"first","repeat")],
+    ["reverse","Repeat changed, DONE first",v=>changed(v,"reverse","again")],
+    ["split","Disputed the same spread",v=>v.r.target!=="?"&&v.r.protect===v.r.target],
+    ["equal","Equal texts, different judgments",v=>conflict(v.r)],
+    ["opposed","Chose NO over a YES",({r})=>verdict(r,r.pick)==="NO"&&Object.values(r.grades).some(k=>code(k)==="YES")],
+    ["repaired","Pick fixed a word test",({r})=>!events[r.base].check.passed&&events[r.last].check.passed],
+    ["lost","Pick lost a passing word test",({r})=>events[r.base].check.passed&&!events[r.last].check.passed],
+    ["same","Picked unchanged text",({r})=>equal(r,"base",r.pick)],
+    ["cap","Selected MORE at limit",({r,speaker,ids})=>r.n===4&&code(ids[r.used[speaker]])==="MORE"],
+    ["back","Advanced an earlier turn",({c})=>c.exchange.last!==c.exchange.rounds.at(-1).last],
+    ["no","Supervisor said NO",v=>v.c.exchange.ruling==="NO"],
+    ["final","Reached executive advice",v=>v.c.events.some(id=>events[id].stage==="exchangerecommendhearing")]
+  ])group(key,name,pool.filter(test));
+  const subset=new Set(pool);
+  group("excluded","Excluded comparisons",votes.filter(v=>!subset.has(v)));
+  group("outside","Outside this study",[],outside);
+}
+function search(c,q){
+  const match=value=>typeof value==="string"&&value.toLowerCase().includes(q);
+  if([c.id,title(c),c.theme,c.old,c.word].some(match))return true;
+  return c.events.some(id=>{
+    const e=events[id];
+    return [id,e.agent,e.model,e.choice,e.reason].some(match);
+  });
+}
+function refresh(preferred,id,query="",n){
+  el("find").value=query;
+  const {stories,entries}=groups.get(val("filter"));
+  visible=query?stories.filter(c=>search(c,query.trim().toLowerCase())):stories;
+  selected.clear();
+  for(const v of entries)selected.add(v.ids.first);
+  for(const b of el("counts").children)b.setAttribute("aria-pressed",b.value===val("filter"));
+  choose(visible.includes(preferred)?preferred:visible[0],id,n);
+}
+function choose(c,id,n){
+  const changed=c!==row;
+  row=c;
+  el("ask").disabled=!c;
+  el("story").hidden=!c;
+  el("jump").disabled=!c;
+  el("empty").hidden=!!c;
+  say("results","");
+  const at=visible.indexOf(c);
+  el("prev").disabled=at<1;
+  el("next").disabled=!c||at===visible.length-1;
+  say("total",fmt(at+1)+" of "+fmt(visible.length)+" stories");
+  if(!c)return;
+  const start=Math.floor(at/16)*16;
+  for(const x of visible.slice(start,start+16)){
+    const b=button(el("results"),title(x),()=>{
+      choose(x);
+      if(matchMedia("(max-width:990px)").matches)focus("story");
+      else el("results").querySelector("[aria-current=true]").focus({preventScroll:true});
+    });
+    b.setAttribute("aria-current",x===c);
+    add(b,"span",x.exchange?x.exchange.rounds.length+" rounds · "+read(x.exchange.ruling):"Earlier story");
+    add(b,"small",x.theme);
+  }
+  reveal("results");
+  el("back").hidden=!back.length;
+  say("name",title(c)+" · "+c.theme);
+  say("meta","Room "+c.room+" · Word “"+c.word+"”"+(c.old!==c.word?" · Forbid “"+c.old+"”":""));
+  say("omission",!c.exchange?(c.active?"The earlier crew saw all four reviews.":"Outside the earlier appeal.")+
+    " No new comparison.":val("filter")==="excluded"?"Underlining shows comparisons excluded from the current counts.":"");
+  el("record").hidden=!c.exchange;
+  if(changed)timeline(c);
+  const matches=groups.get(val("filter")).entries.filter(v=>v.c===c);
+  const v=matches.find(v=>["more","done"].includes(pattern(v)))||matches[0];
+  step=0;
+  if(v)show(c,n||v.r.n);
+  inspect(c.events.includes(id)?id:v?.ids.reverse||c.events.at(-1),false);
+}
+function go(parent,id,text){
+  const b=button(parent,text,()=>follow(id));
+  b.value=id;
+  return b;
+}
+function show(c,n){
+  const x=c.exchange,i=index.get(c);
+  const r=x.rounds[n-1];
+  step=n;
+  for(const key of ["opened","steps","vote","arguments","books","ballot","outcome"])say(key,"");
+  say("archiveTitle",(x.branch==="open"?"Open · Four earlier reviews":"Hold · One earlier review")+
+    " · Mediator’s request · "+packets[x.request]);
+  const box=el("opened"),before=c.recall.branches[x.branch];
+  const a=add(box,"div","","sources");
+  go(a,x.base,"Starting text · Edit 3");
+  go(a,x.lookup,"End reminder · "+read(x.request));
+  go(a,before.lookup,"Earlier request · "+read(before.request));
+  sources(box,"Records supplied first",x.opened);
+  sources(box,"What the mediator received",events[x.lookup].parents);
+  add(box,"p","The workers received "+(x.opened.length?"the six older entries, ":"no older packet, ")+
+    "the mediator’s inputs and the End reply. The earlier request stayed outside this discussion.","small");
+  x.rounds.forEach(s=>{
+    const b=button(el("steps"),"Round "+s.n,()=>{
+      show(c,s.n);
+      const ids=Object.values(s.votes).find(v=>selected.has(v.first))||s.votes.critic;
+      inspect(ids.reverse,false);
+      el("steps").querySelector("[aria-current=true]").focus({preventScroll:true});
+    });
+    add(b,"span",roles[s.pick]+" picked");
+    b.setAttribute("aria-current",s===r);
+    if(!Object.values(s.votes).some(v=>selected.has(v.first)))b.className="muted";
+  });
+  const vote=el("vote");
+  add(vote,"h3",n+" · "+topics[n-1]);
+  const lines=[];
+  for(const [speaker,ids] of Object.entries(r.votes)){
+    const key=pattern({ids});
+    const help={repeat:"gave different answers to the same prompt",more:"said DONE twice with MORE first and MORE twice with DONE first",
+      done:"said MORE twice with MORE first and DONE twice with DONE first",gap:"had an unclear vote",
+      sameMore:"asked for more debate every time",sameDone:"voted to stop every time"};
+    lines.push(actors[speaker]+" "+help[key]+".");
+  }
+  add(vote,"p",lines.join(" "));
+  const t=add(vote,"table");
+  t.setAttribute("aria-label","Worker votes by order of choices");
+  const h=add(t,"thead"),tr=add(h,"tr");
+  add(tr,"th","Worker").rowSpan=2;
+  for(const name of ["MORE, DONE","DONE, MORE"])add(tr,"th",name).colSpan=2;
+  const rep=add(h,"tr");
+  for(const name of ["Vote","Repeat","Vote","Repeat"])add(rep,"th",name);
+  const rows=add(t,"tbody");
+  for(const [speaker,ids] of Object.entries(r.votes)){
+    const tr=add(rows,"tr","",selected.has(ids.first)?"selected":"");
+    add(tr,"th",actors[speaker]);
+    for(const [view,name] of Object.entries(views)){
+      const used=view===r.used[speaker];
+      const id=ids[view],word=read(code(id));
+      const b=go(add(tr,"td","",used?"used":""),id,(used?"★ ":"")+word);
+      b.setAttribute("aria-label",[actors[speaker],name,word,used?"entered debate":"comparison only"].join(" · "));
+    }
+  }
+  const again=Object.entries(r.votes).some(([s,ids])=>code(ids[r.used[s]])==="MORE");
+  const why=n===1?"The first two rounds are required.":n===4?"Round four ends the debate even if someone asks for more.":
+    again?"A starred MORE opened another round.":"Neither starred vote asked for more. The debate ended.";
+  add(vote,"p","★ marks the preassigned votes that entered the ledger. "+why,"small");
+  add(vote,"small","Underlined workers match the list selection. Each pair shares starting inputs. Select a vote to trace its sources.");
+  for(const [move,name] of Object.entries(moves)){
+    const k="x"+move+n+"-"+i;
+    go(el("arguments"),k,name+(move==="object"?" · Change "+read(r.target):move==="guard"?" · Keep "+read(r.protect):""));
+  }
+  for(const [s,k] of Object.entries(r.versions)){
+    const line=add(el("books"),"tr","",s===r.pick?"chosen":"");
+    const check=events[k].check;
+    go(add(line,"th"),k,roles[s]);
+    add(line,"td",r.order.indexOf(s)+1);
+    const wordChanges=check.changed;
+    const change=s==="base"?"Starting text":equal(r,s,"base")?"Identical text":wordChanges==null?"Unknown positions":
+      wordChanges.length?"Spreads "+wordChanges.join(", "):"Same words";
+    add(line,"td",change);
+    add(line,"td",result(check.passed),check.passed?"yes":"no");
+    go(add(line,"td"),r.grades[s],read(verdict(r,s)));
+  }
+  go(el("ballot"),r.ballot,code(r.ballot)==="?"?"Unclear vote · First slot advanced":"Reader picked slot "+code(r.ballot));
+  add(el("ballot"),"span",new Set(r.identities).size+" distinct texts","small");
+  say("conflict",conflict(r)?"The separate reader gave YES and NO on identical text. Inspect both judgments.":"");
+  compareManuscripts(r);
+  const box2=el("outcome"),decision=events[x.final];
+  const slot=firstPick(x.final),finals=decision.parents;
+  add(box2,"h3","Which version reached the supervisor?");
+  const key=x.last;
+  const origin=k=>k===x.base?"Initial text":"Round "+events[k].stage.slice(-1)+" "+(k.startsWith("xauthor")?"author":"defender");
+  add(box2,"p",(decision.code==="?"?"An unclear vote advanced slot 1":"The crew reader chose slot "+(slot+1))+
+    " ("+origin(key)+"). "+(key===x.rounds.at(-1).last?"It also won the last round.":"It came from an earlier turn.")+
+    " The supervisor "+(x.ruling==="?"?"gave an unclear ruling.":"said "+x.ruling+"."),"tip");
+  add(box2,"small","Blind ballot · One slot for the initial manuscript and one per round winner. "+
+    new Set(x.identities).size+" distinct texts in "+finals.length+" slots.");
+  const ballot=add(box2,"div","","row");
+  finals.forEach((k,j)=>go(ballot,k,(j+1)+" · "+origin(k)+(slot===j?" ✓":"")).className=j===slot?"primary":"");
+  go(ballot,x.final,"Final vote");
+  const route=add(box2,"div","","row");
+  add(route,"span","Senior review","tag");
+  for(const id of c.events){
+    const e=events[id];
+    if(Object.hasOwn(panel,e.stage))go(route,id,panel[e.stage]+(e.code==="-"?"":" · "+read(e.code)));
+  }
+}
+function compareManuscripts(r){
+  const texts=Object.keys(roles).map(s=>events[r.versions[s]].choice);
+  el("compare").hidden=!texts.every(t=>typeof t==="string");
+  say("sheets","");
+  if(el("compare").hidden)return;
+  const books=texts.map(t=>t.split("|").map(v=>v.trim()));
+  const count=Math.max(...books.map(b=>b.length));
+  for(let j=0;j<count;j++){
+    const line=add(el("sheets"),"div");
+    add(line,"b",j+1);
+    books.forEach((book,k)=>{
+      const cell=add(line,"div","",book[j]===books[0][j]?"":"changed");
+      add(cell,"small",Object.values(roles)[k]);
+      add(cell,"p",book[j]||"—");
+    });
+  }
+}
+function caption(e){
+  const vote=byTurn.get(e.id);
+  if(vote)return ["Round "+vote.v.round,actors[vote.v.speaker],views[vote.view]].join(" · ");
+  const part=e.stage.match(/^x([a-z]+)([1-4])$/);
+  if(part){
+    const [,stage,n]=part;
+    const name={...moves,author:"Author’s text",rival:"Defender’s text",read:"Blind ballot",
+      gradebase:"Judge base",gradeauthor:"Judge author",graderival:"Judge defender"}[stage];
+    return "Round "+n+" · "+(name||stage);
+  }
+  if(e.stage==="exchangevote")return "Final ballot";
+  if(Object.hasOwn(panel,e.stage))return panel[e.stage];
+  return e.stage;
+}
+function timeline(c){
+  say("timeline","");
+  for(const id of c.events){
+    const e=events[id],b=go(el("timeline"),id,caption(e));
+    const decision=e.missing?"No reply":e.check?result(e.check.passed):e.code==="-"?"":read(e.code);
+    add(b,"span",decision,e.check?(e.check.passed?"yes":"no"):"");
+    add(b,"small",e.model+" · "+e.agent);
+    b.setAttribute("aria-label",[caption(e),decision,e.model,e.agent,id].join(" "));
+  }
+}
+function describe(t,c){
+  const old=t.stale===undefined;
+  return result(t.passed)+" · "+(t.beats?t.beats+" spreads":"Empty spread")+" · “"+(old?c.old:c.word)+
+    "” in first / middle / last · "+[t.open,t.middle,t.close].join(" / ")+
+    (!old&&c.old!==c.word?" · Forbidden “"+c.old+"” × "+t.stale:"")+
+    (t.words==null?"":" · "+t.words+" words");
+}
+function sources(box,label,ids,fields){
+  if(!ids.length)return;
+  add(box,"small",label);
+  const links=add(box,"div","","sources");
+  ids.forEach((id,i)=>{
+    const text=fields?(i+1)+". "+id+(fields[i]==="review"?" · with reason":" · choice only"):id;
+    go(links,id,text);
+  });
+}
+function inspect(id,move=true){
+  const c=row,e=active=events[id],i=c.events.indexOf(id);
+  for(const b of document.querySelectorAll("#record button"))if(b.value)b.setAttribute("aria-pressed",b.value===id);
+  for(const b of el("timeline").querySelectorAll("button"))b.setAttribute("aria-current",b.value===id);
+  reveal("timeline");
+  el("earlier").disabled=i===0;
+  el("laterTurn").disabled=i===c.events.length-1;
+  el("earlier").onclick=()=>follow(c.events[i-1]);
+  el("laterTurn").onclick=()=>follow(c.events[i+1]);
+  say("turnTitle",caption(e)+(e.missing?" · No reply":e.code==="-"?"":" · "+read(e.code)));
+  say("agent",[e.model,e.agent,e.id,...(e.bytes?[fmt(e.bytes)+" initial bytes"]:[]),e.attempts+(e.attempts===1?" attempt":" attempts"),...(e.status&&e.status!=="ok"?[e.status.split("+").join(" → ")]:[])].join(" · "));
+  say("task",e.missing?"The call has no usable reply.":e.task||"");
+  if(e.replays){
+    const actions=add(el("task"),"span","","row");
+    for(const [name,key] of Object.entries(e.replays))go(actions,key,name+" · "+read(code(key)));
+    const position={original:"Historical response",plain:"Unchanged repeat",front:"Added before the evidence",end:"Added after the format instruction"};
+    add(el("task"),"small",position[e.position]+(["front","end"].includes(e.position)?" · "+e.reminder:""));
+  }else if(e.reminder)add(el("task"),"small"," Final reminder · "+e.reminder);
+  if(e.code==="?"&&e.leading&&e.leading!=="?")add(el("task"),"small"," The reply began with "+e.leading+" but the full choice was unclear.");
+  for(const key of ["stats","writing","inputs","report","routes","uses"])say(key,"");
+  const vote=byTurn.get(id);
+  el("stats").hidden=!e.check&&!vote&&typeof e.copy!=="boolean";
+  if(vote){
+    const {v,view}=vote;
+    const actions=add(el("stats"),"div","","row");
+    for(const [s,name] of Object.entries(views)){
+      const k=v.ids[s],used=v.r.used[v.speaker]===s;
+      const b=go(actions,k,(used?"★ ":"")+name+" · "+read(code(k)));
+      b.setAttribute("aria-current",s===view);
+    }
+    add(el("stats"),"p","★ entered this discussion. The other three answers were held out.","small");
+  }
+  if(e.check){
+    add(el("stats"),"strong",describe(e.check,c),e.check.passed?"yes":"no");
+    const {changed}=e.check;
+    if(Array.isArray(changed))add(el("stats"),"p","Changed positions · "+(changed.join(", ")||"none"));
+    if(typeof e.check.identical==="boolean")add(el("stats"),"p",e.check.identical?"Exactly the same manuscript.":"The manuscript text differs.");
+  }
+  if(typeof e.copy==="boolean")
+    add(el("stats"),"p",e.copy?"The choice exactly copied the latest manuscript.":"The choice differs from the latest manuscript.");
+  if(typeof e.choice==="string"){
+    if(e.check){
+      const list=add(el("writing"),"ol");
+      for(const text of e.choice.split("|"))add(list,"li",text.trim()||"—");
+    }else add(el("writing"),"blockquote",e.choice);
+    if(e.reason)add(el("writing"),"p",e.reason);
+  }else if(!e.missing)add(el("writing"),"small","The original writing and reasons are private.");
+  add(el("inputs"),"strong","Prepared input · "+e.parents.length+" earlier messages"+(e.feedback?" + check":""));
+  add(el("inputs"),"p","The record ends at the client. Actual delivery and influence are unknown.","small");
+  let ordered=el("inputs");
+  if(e.parents.length>15){
+    ordered=add(ordered,"details");
+    add(ordered,"summary","Show all "+e.parents.length+" messages");
+  }
+  sources(ordered,"In order, with repeated uses",e.parents,e.fields);
+  el("report").hidden=!e.feedback;
+  if(e.feedback){
+    add(el("report"),"strong","Check supplied last · ");
+    go(el("report"),e.feedback,e.feedback);
+    add(el("report"),"p",describe(events[e.feedback].check,c));
+  }
+  el("routes").hidden=!e.controls.length;
+  if(e.controls.length){
+    add(el("routes"),"strong","Routing decisions");
+    sources(el("routes"),"These choices controlled scheduling. Only the inputs above were prepared.",e.controls);
+  }
+  const later=uses.get(id)||{};
+  el("later").open=false;
+  say("laterTitle","Later uses in this view · "+Object.values(later).reduce((n,v)=>n+v.length,0));
+  for(const [k,v] of Object.entries(later))sources(el("uses"),{
+    messages:"Message supplied",reports:"Check supplied",controls:"Routing decision"
+  }[k],v);
+  const refs=["post/"+id,"prompt/"+id];
+  if(vote)refs.push("vote/"+id);
+  if(e.stage.startsWith("xgrade"))refs.push("grade/"+id);
+  if(e.replays)refs.push("reminder/"+id);
+  if(e.feedback)refs.push(events[e.feedback].literal||"test/"+e.feedback);
+  say("source",[...refs,"SHA-256  "+revision].join("\n"));
+  if(move){
+    el("inspect").focus({preventScroll:true});
+    el("inspect").scrollIntoView({block:"start"});
+  }
+}
+function reset(){
+  back=[];
+  el("warning").hidden=true;
+  for(const k of keys)el(k).selectedIndex=0;
+  overview();
+  const start=cases[startStory-1];
+  if(start&&!start.exchange)el("filter").value="outside";
+  refresh(start||groups.get("flip").stories[0]);
+}
+for(const k of keys)el(k).onchange=()=>{
+  overview();
+  refresh(row);
+};
+el("filter").onchange=()=>refresh();
+el("find").oninput=()=>refresh(row,active?.id,val("find"));
+el("reset").onclick=reset;
+el("clear").onclick=()=>{
+  el("filter").value="";
+  refresh(row);
+};
+el("prev").onclick=()=>choose(visible[visible.indexOf(row)-1]);
+el("next").onclick=()=>choose(visible[visible.indexOf(row)+1]);
+el("list").onclick=()=>focus("filter");
+el("jump").onclick=el("up").onclick=()=>el("story").scrollIntoView();
+el("see").onclick=()=>inspect(active.id);
+function follow(id){
+  if(row?.events.includes(id)){
+    inspect(id);
+    return;
+  }
+  const c=owners.get(id);
+  if(row)back.push([fragment(),val("find")]);
+  if(!visible.includes(c)){
+    el("filter").value=!c.exchange?"outside":groups.get("").stories.includes(c)?"":"excluded";
+    refresh(c,id);
+  }else choose(c,id);
+  focus("inspect");
+}
+// A question binds the same view in both the public and private copies.
+// Only fixed identifiers enter a link. Search terms and writing stay local.
+function fragment(){
+  const q=new URLSearchParams({exchange1:revision,story:row.id,turn:active.id,step});
+  for(const k of [...keys,"filter"])q.set(k,val(k));
+  return "#"+q;
+}
+function restore(ref,query=""){
+  const q=new URLSearchParams(ref.slice(1));
+  if(q.get("exchange1")!==revision)return false;
+  const c=cases.find(c=>c.id===q.get("story")),n=Number(q.get("step"));
+  if(!c?.events.includes(q.get("turn"))||!(c.exchange?c.exchange.rounds.some(r=>r.n===n):n===0))return false;
+  for(const k of keys){
+    el(k).value=q.get(k);
+    if(el(k).selectedIndex<0)return false;
+  }
+  overview();
+  el("filter").value=q.get("filter");
+  if(el("filter").selectedIndex<0||!groups.get(val("filter")).stories.includes(c))return false;
+  refresh(c,q.get("turn"),query,n);
+  if(!row||ref!==fragment())return false;
+  el("warning").hidden=true;
+  focus("inspect");
+  return true;
+}
+el("back").onclick=()=>{
+  const saved=back.pop();
+  if(saved)restore(...saved);
+};
+function openLink(){
+  document.querySelectorAll("dialog").forEach(d=>d.close());
+  back=[];
+  if(!location.hash||!restore(location.hash)){
+    reset();
+    el("warning").hidden=!location.hash;
+  }
+}
+for(const d of document.querySelectorAll("dialog"))d.querySelector("button").onclick=()=>d.close();
+el("help").onclick=()=>el("method").showModal();
+el("reviews").onclick=()=>el("discussion").showModal();
+el("ask").onclick=el("cite").onclick=()=>ask();
+function ask(){
+  say("title","Ask a reviewer");
+  const key=fragment();
+  if(key!==val("fragment"))el("note").value="";
+  el("fragment").value=key;
+  const item=caption(active)+" ("+active.id+")";
+  say("about",[title(row),item,...keys.map(label),label("filter")].join(" · "));
+  say("message","");
+  el("question").showModal();
+}
+el("open").onclick=()=>{
+  el("file").value="";
+  say("error","");
+  el("receive").showModal();
+};
+function exportQuestion(){
+  return {format:"pelican-exchange/1",question:val("note").trim(),view:fragment()};
+}
+function receive(d){
+  if(!d||d.format!=="pelican-exchange/1"||typeof d.view!=="string"||typeof d.question!=="string"||
+      d.question.length>3000||d.view.length>1024)return false;
+  const previous=row&&fragment(),query=val("find");
+  if(!restore(d.view)){
+    if(previous)restore(previous,query);
+    else reset();
+    return false;
+  }
+  back=[];
+  el("back").hidden=true;
+  el("receive").close();
+  ask();
+  el("note").value=d.question;
+  say("title","A reviewer’s question");
+  say("message","Close to inspect the cited turn. You can edit the question and save a new copy.");
+  return true;
+}
+
+el("file").onchange=async()=>{
+  const file=el("file").files[0];
+  if(!file)return;
+  let data;
+  try{if(file.size<=32768)data=JSON.parse(await file.text());}catch{}
+  if(el("receive").open&&file===el("file").files[0]&&!receive(data))
+    say("error","Choose a valid Exchange question from this inventory.");
+};
+el("copy").onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(val("fragment"));
+    say("message","Fragment copied.");
+  }catch{
+    el("fragment").select();
+    say("message","Copy the selected fragment with your keyboard.");
+  }
+};
+el("save").onclick=()=>{
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(exportQuestion(),null,2)],{type:"application/json"}));
+  link.download="exchange-"+row.id+".json";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+const reviews=discussion?.reviews||[];
+el("reviews").hidden=!reviews.length;
+for(const r of reviews){
+  const card=add(el("accounts"),"article");
+  add(card,"h3",r.reviewer);
+  if(r.answer?.question){
+    const q=add(card,"details");
+    add(q,"summary","Inspect this reviewer’s question");
+    add(q,"code",JSON.stringify(r.answer.question,null,2));
+  }
+  for(const [field,label] of [["interpretation","Reading"],["challenge","Challenge"],["experiment","Next experiment"]]){
+    add(card,"span",label,"tag");
+    add(card,"p",r[field]);
+  }
+  add(card,"span","Cited records","tag");
+  const refs=add(card,"div","","sources");
+  for(const [key,field] of r.cites){
+    const id=key.slice(key.indexOf("/")+1);
+    if(owners.has(id))button(refs,key+" · "+field,()=>{
+      el("discussion").close();
+      follow(id);
+    });
+    else add(refs,"span",key+" · "+field+" · elsewhere in the inventory","small");
+  }
+  add(card,"p","Assessment SHA-256 · "+r.sha256,"small");
+}
+window.onhashchange=openLink;
+openLink();
+</script>
+</body>
+</html>
