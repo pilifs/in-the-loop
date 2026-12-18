@@ -104,6 +104,9 @@ The [forum](loops/pelican-swarm-benchmark/forum-study/plan.md) forks the last cl
 Its [verifier](loops/pelican-swarm-benchmark/forum_check.py) checks repeated and reversed anonymous ballots.
 The [reader](loops/pelican-swarm-benchmark/forum_review.py) distinguishes those diagnostic votes from the three-way selection that sent a version to a supervisor.
 The [replay](loops/pelican-swarm-benchmark/forum_policy.py) identifies missing debates, ballots and hearings when the continuation or selection rule changes.
+A [focused replay](loops/pelican-swarm-benchmark/forum-study/focus.md) repeats the decisions that controlled a fourth round and contrasts them with a shorter handoff.
+The [checker](loops/pelican-swarm-benchmark/focus.py) compares the original and repeated client bytes.
+The [reader](loops/pelican-swarm-benchmark/focus_review.py) keeps both later answers outside the original dispatch.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. It retains first occurrences and
 group counts so `--ballots` can check eight settings in a pinned report without the full graph.
