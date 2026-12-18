@@ -7,7 +7,17 @@ Those 100 stories continue for at least two more rounds. A worker can ask for tw
 more before the supervisors see anything. The [schedule](rooms.py) keeps all the posts,
 even rejected manuscripts, as well as the exact order and fields of each handoff.
 
-Start in **room.html**. Try **Only Short** to see a story whose latest exchange kept
+Reopen the [completed live trial](room-study/posts.csv) from the repository root with
+Python 3.11 or later. Use a new output folder. This command checks the table and
+both assessments and writes an offline page, an inference history and policy totals.
+
+```sh
+study=loops/pelican-swarm-benchmark/room-study
+python3 "$study/review.py" --out "$HOME/pelican-rooms"
+python3 "$study/challenge.py"
+```
+
+Start in **room.html** in that folder. Try **Only Short** to see a story whose latest exchange kept
 the echo while the full discussion missed it. Switch the comparison to Full and
 Repeat to see what varied with identical starting prompts. Select a manuscript,
 an objection and its reply. Follow the links to see what the author got to read.
@@ -81,6 +91,26 @@ This calculation assumes an unchanged author reply to an unchanged prompt with
 the other branches removed. It cannot predict new votes, provider state or the
 effect of changing the load. It stops before the election among stories.
 
+On the command line, add `--early --passing keep --missing blind` to the review
+command and give it another output directory. Inspect `policies.json`. Omit
+`--early` to revise every first draft. The other choices are `full`, `short`
+and `repeat`. The browser starts with its own defaults.
+
+## Inspect the source of a decision
+
+With the matching `itl` on PATH, verify the input lists across all stories and
+compare them with the [Commons Pool readings](../java-formal-verification/pool-status.md).
+The second command compares the short prompt on story 0055 with the later
+calculation that measured it. The first objection feeds only the calculation
+through a path that avoids intervening worker judgments.
+
+```sh
+python3 "$study/frontier.py"
+python3 engine/python/itl_inference.py "$HOME/pelican-rooms/history.jsonl" \
+  --pin e382f67e32970f39dee6d0a5d925df92d64f44eea5e852598fee33195d053494 \
+  --frontier prompt/short-54 short-54
+```
+
 ## Open a checked copy
 
 With Python 3.11 or later, run the following from the repository root. A recipient
@@ -88,7 +118,8 @@ needs only the text-free table, its digest and the source checkout.
 
 ```sh
 loop=loops/pelican-swarm-benchmark
-python3 "$loop/room_review.py" posts.csv --pin "$counts" --out "$HOME/pelican-copy"
+counts=dcedf76220d8867d20afbb283d949da578264b355c04950169f4a16a23533f5a
+python3 "$loop/room_review.py" "$loop/room-study/posts.csv" --pin "$counts" --out "$HOME/pelican-copy"
 ```
 
 [The reader](room_review.py) regenerates assignments and the conditional schedule

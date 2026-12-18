@@ -3,6 +3,245 @@
 [Commission](../../briefs/accepted/getintheloop-discovery-north-star.md) ·
 [Portable investigation](../../loops/discovery/README.md) · [Python reader](../../engine/python/inference.md)
 
+## Where did the writing room stop debating?
+
+**Keep the full debate available. Give the next editor a short working view and
+a way to call back an earlier objection.** Test that retrieval option before
+adopting it. Keep a passing first edit available when a later version breaks
+a requirement. A worker vote is evidence about a worker’s preference. It is
+a poor substitute for enforcing a literal condition.
+
+### Try the decision
+
+From the repository root with Python 3.11 or later and a fresh output folder, run
+
+```sh
+study=loops/pelican-swarm-benchmark/room-study
+python3 "$study/review.py" --out "$HOME/pelican-rooms"
+python3 "$study/challenge.py"
+```
+
+Open **room.html** locally. The [guide](../../loops/pelican-swarm-benchmark/rooms.md)
+walks through a debate, a changed filter, a policy replay and a question to a
+reviewer. Choose **Ask a reviewer** to save a link fragment or draft an assessment
+for the pinned inventory. The 900 stories that went no further are still available.
+All pages work without account access. The portable copy withholds the writing.
+The private page also shows the story at each step and the competing arguments.
+
+### Ten rooms, 100 stories each
+
+The [schedule](../../loops/pelican-swarm-benchmark/rooms.py) gave each room a
+different theme. Each author drafted a complete twelve-spread text with an assigned
+word to appear on the first and last spreads only. Each thread had a challenger,
+a defender and its original author. They argued over story logic before the first
+edit and rhythm before the second. A fourth worker saw the three second edits
+in a randomized order, with the explanations removed. Worker editors then picked
+ten of the 100 stories in each room.
+
+All 100 shortlisted stories went through two more debates on drawable action and
+emotional payoff. The workers kept 24 for a fifth debate on predictability and
+12 for a sixth on the relationship between opening and ending. Seven still asked
+to continue at the limit. Only after all those choices did supervisors receive
+candidate histories. They questioned one participant per story and assessed
+readiness before nomination. Heads challenged one another's choices. Executives
+made separate recommendations from the same eight stories.
+
+Each invocation starts fresh, with the ordered fields the studio selects from
+the thread. There is no persistent provider conversation in the protocol.
+A seat is a role with explicit, branch-specific history. An earlier placement,
+cached tokens, provider isolation and exactly what reached the model remain
+outside the evidence. The experiment produced manuscript candidates. It measured
+neither illustration quality nor caregiver preferences.
+
+### Did a shorter exchange work?
+
+The [measurement plan](../../loops/pelican-swarm-benchmark/room-study/plan.md)
+was recorded during round one before counting results. Compare second edits
+within each story. Full sees the initial manuscript, first objection, defense,
+first edit, new objection and new defense. Short sees only the last three.
+Repeat starts with the exact same prepared bytes as Full. All three carry the
+same assignment and echo instruction. Their dispatch order was shuffled.
+
+| Author | Stories | Draft | First edit | Full | Short | Repeat |
+|---|---:|---:|---:|---:|---:|---:|
+| Haiku | 497 | 459 | 463 | 463 | 467 | 461 |
+| Luna | 503 | 238 | 309 | 298 | 328 | 304 |
+| Total | 1,000 | 697 | 772 | 761 | 795 | 765 |
+
+The entries count passes on the twelve-spread echo check. Five authors took a
+second story in each room. The 475 seats of each model therefore wrote different
+numbers of drafts. Short alone passed against Full in 43 cases and lost in nine.
+Both full attempts missed while Short passed in 32 cases. The reverse happened
+in nine. Full and Repeat disagreed 24 times, ten passes exclusive to Full and
+fourteen exclusive to Repeat. The service and timing were uncontrolled.
+No single flip identifies its cause.
+
+### Read one actual thread
+
+Search for **0637**. Its author had missed *ring* on the first draft and every
+edit before selection. Round three changed three spread positions and restored
+the echo. The fourth vote requested another round. A supervisor questioned the
+critic and approved the fifth revision. Fable chose this manuscript. Astra chose
+**0356**, where the opening still lacked *roll* despite changing eight positions
+in the fourth round. Both had been marked ready.
+
+On **0173** the worker asked for more even on the sixth round. That edit left
+every spread's word sequence intact. The supervisor questioned the author and
+voted NO. Across the 100 finalists, round three changed at least one position
+on 69 stories and round four on 74. The fifth and sixth rounds changed 22 of 24
+and nine of twelve respectively. The checker compares case-folded word sequences
+in corresponding positions. A single insertion can shift many positions.
+
+The 40 supervisors questioned 87 challengers, twelve authors and one defender.
+Of 67 final SEND votes, supervisors marked 32 unready. All seven final AGAIN
+votes at the six-round limit received NO. Of the 46 ready stories, 14 still
+missed the echo check. These decisions have different criteria. Nine unready
+stories nevertheless advanced to department review and one, **0908**, to the
+executives. Each desk had to nominate one story.
+
+### Two decisions we could change
+
+**How does a worker request another round?** In rounds four and five, 24 and
+twelve exact AGAIN votes respectively extended the debate. Another 17 and two
+began with AGAIN but contained other text. They fell through to supervision.
+On **0085** the worker’s fourth vote began that way. The supervisor questioned
+the author, voted NO and still nominated the manuscript. On **0829** a similar
+fifth vote preceded YES on a 13-spread story that reached the executives.
+Select **AGAIN with extra text ended debate**. A different parser would schedule
+19 new challenges. We cannot answer them from this history. Test a clarification
+turn before giving any initial word the force of a decision.
+
+**What should we freeze?** The worker ballot and the first edit each produced
+772 passes. Following the vote fixed 18 misses and lost 18 passes. The
+[independent reviewer](../../loops/pelican-swarm-benchmark/room-study/independent.json)
+[specified a different selection](../../loops/pelican-swarm-benchmark/room-study/challenge.md)
+before seeing the edits. Of 78 first edits that fixed misses, the vote lost
+eleven repairs. Nine of those ballots included a passing alternative. On **0013**
+Full dropped the opening *hop*, Repeat preserved it on the same prompt and
+the worker chose Full. On **0107** Short lost an entire spread.
+
+The vote asked which book a family might want to reread. Across all three options
+the workers picked a miss over an available pass 35 times. Workers chose the first
+option 497 times. All 137 triples of identical stories went to the first position.
+When all three texts differed, it won 243 of 635. Counterbalance a fresh ballot
+on distinct texts before drawing conclusions about preference.
+
+| Observed paths reused through the second edit | Passes | Calls | Earlier messages |
+|---|---:|---:|---:|
+| Always take the blind choice | 772 | 10,001 | 33,005 |
+| Always use Short | 795 | 7,001 | 18,005 |
+| Keep a passing first edit, use the ballot on misses | 790 | 5,368 | 12,156 |
+| Keep a passing first edit, use Short on misses | 810 | 4,684 | 8,736 |
+| Also stop at a passing draft, use Short for remaining misses after revision | 812 | 2,584 | 4,518 |
+
+**Replay a policy** recombines recorded replies and counts repeated inputs and
+retries. It assumes the same answers would be available in isolation. None of the
+40 policies simulates an election on a changed selection. I would keep later
+creative work alongside the last passing version and offer reviewers the choice.
+Ask independent readers to compare continuity and appeal before taking an early
+stop for two additional literal passes.
+
+### What reached a worker and what reached the checker?
+
+On **0055** Short restored *hop* at the opening and changed all twelve spread
+positions. It also used a pair of words from the first debate, absent from the
+initial draft and all three messages it received. The blind reader chose Full,
+which still missed the opening. The [investigator](../../loops/pelican-swarm-benchmark/room-study/investigator.json)
+wants to keep the arguments retrievable even on the shorter path.
+
+With the matching binary on PATH, run these two checks.
+
+```sh
+python3 "$study/frontier.py"
+python3 "$study/scale.py" itl
+```
+
+The new [input query](../../engine/python/inference.md#which-earlier-results-fed-each-request)
+walks backward through calculations to the nearest worker result or other
+boundary. It checks up to 64 targets together. On story 0055, compare
+`prompt/short-54` with `short-54`. The first objection reaches the second
+record through an offline count. Only the previous edit, current objection
+and reply appear as message sources on the short prompt. Counting matches
+without checking this boundary could turn a coincidence into apparent access.
+Of 34 stories with a match in Short, twelve matched only across a spread
+break. In Full 45 matched, 34 within a spread, and in Repeat 41 and 30.
+A match cannot show that the earlier idea survived.
+
+The same script reopens the [Commons Pool trial](../../loops/java-formal-verification/pool-status.md).
+Of 108 decision slots, 42 stay gaps. In fourteen of 22 complete triples the
+selected path already had a route to registration without another model
+decision. Eight gained one through the status projection. Holding that
+projection cuts the new route on all eight. On **0-1** the two refuted
+readings became open when status was added. On **3-2** the two open readings
+became established, an unjustified strengthening. An additional input can
+invite either move. This uses the saved partial history and leaves the earlier
+Java proof blocked. No retry was made.
+
+For an ordinary local comparison I recorded a Pool export and two queries
+against its verified file with `itl run`. Only the second query also named
+the first as its conversation predecessor. `itl inference` reported a shared
+file producer, a changed predecessor and identical output bytes. The Python
+frontier on the two wrapper records returned one and two inputs respectively.
+The exported history digest is
+`e063706ac30411ca37355b0b8ec0c256c5fbc2c7a6b2ef25c1f8b3f875c6fc38`.
+
+### Evidence and limits
+
+* Tested local revisions `ae0d306a03de` (native and installed reader),
+  `53e8d7c4d09d` (studio and verifier), `4b7c6665de4b` (changes and replay),
+  `6db0f0c51b1d` (ballot identities) and `94a358b21901` (vote interpretation).
+  The live schedule was hashed at dispatch and matches the committed file
+  `85d82c8c5eb3d2231e3a1b2b9127311b03de4e0e85c6b7721dcc3da3c569d91d`.
+  Changed runs passed 828, 269, five, six and seven checks respectively.
+* Seed 315879, 1,000 active seats, 475 Haiku and 475 Luna workers,
+  20 Terra and 20 Hydrogen supervisors, four Sol and four Sonnet heads,
+  one Astra and one Fable executive. Requested models, low effort, Codex CLI
+  0.179.0, Claude Code 2.1.348 and agy 1.6.0. One Luna timeout on the second
+  defense of story 0981 recovered on the scheduled retry. All 11,410 posts
+  completed in 11,411 attempts. Of those attempts 11,045 preceded any supervisor.
+  The longest worker assignment had 27 posts. Prepared inputs carried 50,549
+  earlier contributions, up to 25 per request, plus one retry link.
+* Elapsed 1,479.46 seconds. The first reply completed 5.82 seconds after the
+  first start. The Linux scope limited memory to 32 GiB, swap to zero and CPU to
+  18 cores. Peak concurrent calls 192. The highest observed cgroup memory peak
+  was 7,741,513,728 bytes (7.21 GiB). Summing process RSS reached 31,527,161,856
+  bytes and can count shared pages repeatedly. The run did not exhaust memory.
+  The launcher shell exited during the first test run. The original scoped driver
+  continued to completion. The interrupted test run was repeated in isolation.
+* Client usage covered 11,410 replies. Reported totals were 11,585,717 input,
+  56,542,532 cached and 8,994,673 output tokens in the adapter's separate fields.
+  USD coverage was 5,513 calls, so no full price is inferred. The event log used
+  16,748,233 bytes. The saved input and answer files used 44,143,139 bytes.
+  The private completion pin is
+  `6adb01fe2541ee1e08f5163940813e2ac51d94077d68b5d3fb1ca997f952704f`.
+* Checking all attempts and extracting counts took 5.29 seconds. Withholding
+  the first objection input stopped checking after 1,000 drafts. Restoring
+  access reproduced 57,053 private observations and 120,820 links at
+  `7c577386f60829ba5917f33854aead6da86da064ebf6eaed9dfb0d397605dc95`.
+  The live reader kept two possibly clipped drafts unresolved. The full
+  responses showed both missed and 958 drafts had twelve nonempty spreads.
+* [Public table](../../loops/pelican-swarm-benchmark/room-study/posts.csv)
+  `dcedf76220d8867d20afbb283d949da578264b355c04950169f4a16a23533f5a`
+  is 475,602 bytes. Rebuilding the page and inventory took 0.47 seconds
+  in process. The 34,230 observations and 99,880 links occupy 15,793,328 bytes
+  at `e382f67e32970f39dee6d0a5d925df92d64f44eea5e852598fee33195d053494`.
+  The two assessments replay against this inventory.
+  Neither reviewer authorized a policy. A clean extracted copy reproduced
+  both returns, page, history and 40 policies. Chromium matched Python on
+  198 comparisons, all policy totals and both full policy exports tested.
+* Building the native index from the public inventory and requesting the first
+  answer took 115 ms. Checking all 11,410 prepared source lists took 18.55 ms
+  for the batch query. Appending the last Short measurement to the running
+  comparison and updating counts took 149 microseconds. The answer matched
+  full recalculation and the prior answer retained one unresolved case.
+  Changing three early contributions on story 0001 stopped at the next objection,
+  reply and all three second edits.
+* The scale check repeated the graph 180 times. Loading 6,161,400 observations
+  and 17,978,400 edges including encoding took 6.50 seconds. Over 180,000
+  requests in batches of 1,000, median query time per batch was 1.67 ms
+  and p95 was 3.25 ms including transport. Peak native RSS 272,112 KiB.
+  The copies contributed no new model observations.
+
 ## Is a peer enough when a rule changes?
 
 **Hand the writer the current rule.** Retain the option to check a line and ask for
