@@ -112,6 +112,8 @@ In the [next debate](loops/pelican-swarm-benchmark/recall-study/plan.md), mediat
 The [scheduler](loops/pelican-swarm-benchmark/recall.py) brings the shorter reactions into a new decision and keeps the two control votes outside the worker ledger.
 The [reader](loops/pelican-swarm-benchmark/recall_review.py) verifies those inputs and compares worker phrases with subsequent edits.
 The [replay](loops/pelican-swarm-benchmark/recall_policy.py) varies which votes govern dispatch, the stopping rule and the round cap. It stops at the first new argument or ballot.
+A [second trial](loops/pelican-swarm-benchmark/recall-study/placement.md) varies the position of a decision reminder while keeping the evidence fixed.
+The [press adapter](loops/pelican-swarm-benchmark/production.py) renders the allowed codes and preserves replies outside that vocabulary. The [verifier](loops/pelican-swarm-benchmark/placement.py) checks every original input against the new control.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. It retains first occurrences and
 group counts so `--ballots` can check eight settings in a pinned report without the full graph.

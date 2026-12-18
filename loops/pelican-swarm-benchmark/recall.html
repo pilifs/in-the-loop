@@ -272,7 +272,7 @@ const el=id=>document.getElementById(id);
 const val=id=>el(id).value;
 const say=(id,text)=>el(id).textContent=text;
 const fmt=n=>n.toLocaleString("en-US");
-const {revision,seed,cases,events,accounts=[],discussion,startStory}=JSON.parse(el("data").textContent);
+const {revision:baseRevision,placement,seed,cases,events,accounts=[],discussion,startStory}=JSON.parse(el("data").textContent);
 const label=id=>el(id).selectedOptions[0].text;
 const title=c=>"Story "+c.id.split("-").at(-1);
 const result=ok=>ok?"Pass":"Miss";
@@ -301,6 +301,7 @@ function reveal(id){
   const a=list.getBoundingClientRect(),b=row.getBoundingClientRect();
   if(b.top<a.top || b.bottom>a.bottom)list.scrollTop+=b.top-a.top-(a.height-b.height)/2;
 }
+const revision=placement||baseRevision;
 const keys=["other","request","branch","speaker","room"];
 const actors={critic:"Critic",defender:"Defender"};
 const versions={hold:"Hold final",open:"Open final",hold3:"Hold 3",open3:"Open 3"};
@@ -335,7 +336,7 @@ const privateText=Object.values(events).some(e=>typeof e.choice==="string");
 el("private").hidden=!privateText;
 if(privateText)el("find").placeholder="Try a number, word or phrase";
 say("mode",privateText?"Private writing · offline":"Counts and votes · offline");
-say("head","SHA-256  "+revision+"\nSeed  "+seed);
+say("head","Debate  "+baseRevision+"\nSeed  "+seed+(placement?"\nWith reminder trial  "+revision:""));
 for(const n of [...new Set(cases.map(c=>c.room))].sort((a,b)=>a-b))el("room").add(new Option("Room "+n,n));
 
 const exchanges={object:"Critic",guard:"Defender",answer:"Critic’s reply",mediate:"Mediator"};
@@ -500,6 +501,24 @@ function branch(c,arm){
   }
   if(Object.values(b.votes).some(ids=>Object.values(ids).some(id=>events[id].copy)))
     add(box,"small","* The choice exactly copied the current manuscript.");
+  if(events[b.lookup].replays){
+    const box2=add(box,"details");
+    add(box2,"summary","Would a reminder change these answers?");
+    add(box2,"small","Fresh calls on the original evidence. Plain repeats the input. Front adds the choices before the evidence. End adds the same words after the format instruction. Only the historical answers above governed dispatch.");
+    const grid=add(box2,"table");
+    const header=add(add(grid,"thead"),"tr");
+    for(const name of ["Role","Plain","Front","End"])add(header,"th",name);
+    const body=add(grid,"tbody");
+    for(const [name,key] of [["Mediator",b.lookup],["Critic",b.votes.critic.linked],["Defender",b.votes.defender.linked]]){
+      const line=add(body,"tr");
+      add(line,"th",name);
+      for(const pos of ["plain","front","end"]){
+        const id=events[key].replays[pos];
+        go(add(line,"td"),id,read(events[id].code));
+      }
+    }
+    add(box2,"small","Each vote still uses the original mediator’s request and any packet it retrieved.");
+  }
   const last=b.rounds.at(-1);
   const pair=last?[last.left,last.right]:Object.values(b.votes).map(ids=>events[ids.linked].code);
   const stop=pair.every(x=>x==="DONE")?"Both voted DONE":pair.includes("MORE")?"MORE at the limit":"Unclear at the limit";
@@ -629,6 +648,12 @@ function inspect(id,move=true){
   say("turnTitle",caption(e)+(e.missing?" · No reply":e.code==="-"?"":" · "+read(e.code)));
   say("agent",[e.model,e.agent,e.id,...(e.bytes?[fmt(e.bytes)+" initial bytes"]:[]),e.attempts+(e.attempts===1?" attempt":" attempts"),...(e.status&&e.status!=="ok"?[e.status.split("+").join(" → ")]:[])].join(" · "));
   say("task",e.missing?"The call has no usable reply.":e.task||"");
+  if(e.replays){
+    const actions=add(el("task"),"span","","row");
+    for(const [name,key] of Object.entries(e.replays))go(actions,key,name+" · "+read(events[key].code));
+    const position={original:"Historical response",plain:"Unchanged repeat",front:"Added before the evidence",end:"Added after the format instruction"};
+    add(el("task"),"small",position[e.position]+(["front","end"].includes(e.position)?" · "+e.reminder:""));
+  }
   if(e.code==="?"&&e.leading&&e.leading!=="?")add(el("task"),"small"," The reply began with "+e.leading+" but the full choice was unclear.");
   for(const key of ["stats","writing","inputs","report","routes","uses"])say(key,"");
   const vote=byTurn.get(id);
@@ -687,6 +712,8 @@ function inspect(id,move=true){
   }[k],v);
   const refs=["post/"+id,"prompt/"+id];
   if(vote)refs.push("decision/"+id);
+  if(e.replays)refs.push("reminder/"+id);
+  if(e.check?.phrases)refs.push("overlap/"+id);
   if(e.feedback)refs.push(events[e.feedback].literal||"test/"+e.feedback);
   say("source",[...refs,"SHA-256  "+revision].join("\n"));
   if(move){

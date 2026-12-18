@@ -59,6 +59,7 @@ class Recall(unittest.TestCase):
             paths = [root/"focus",source,*trial.paths]
             recall.run(output,None,10,1,paths[0],packet.pin(paths[0]/"lock.json"),*paths[1:])
         d = output/"recall"
+        cls.source, cls.paths = d, paths
         r = view.Review(d,packet.pin(d/"lock.json"),*paths)
         cls.p = r.check()
         cls.raw = r.table()

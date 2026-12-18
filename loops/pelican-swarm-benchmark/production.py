@@ -62,6 +62,25 @@ def compact(data):
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
 
+def reminder(options):
+    """Repeat a closed vocabulary. Keep unclear responses observable."""
+    if len(options)<2 or len(set(options))!=len(options) or not all(
+            re.fullmatch("[A-Z0-9]{1,24}",s) for s in options):
+        raise ValueError("expected distinct choice codes")
+    return ("In choice return exactly one of "+", ".join(options)+
+            ". Put explanations only in reason and alternatives.")
+
+
+def response_rule(form):
+    if type(form) is int:
+        return PICK
+    if form in ("book","note","manuscript"):
+        return {"book":BOOK,"note":NOTE,"manuscript":MANUSCRIPT}[form]
+    if isinstance(form,str) and form.startswith("note:"):
+        return NOTE+"\n"+reminder(form[5:].split(","))
+    raise ValueError("unknown response form")
+
+
 def parse(text, form):
     text = re.sub(r'^\s*```(?:json)?\s*|\s*```\s*$', '', text, flags=re.I)
     obj = json.loads(text)
@@ -131,12 +150,7 @@ class Studio:
             prompt += "\nResearch (optional): " + compact([{k: row[k] for k in ("note", "rows")} for row in evidence])
         if parents:
             prompt += "\nInputs in order: " + compact([p.value for p in parents])
-        if form == "book":
-            prompt += "\n" + BOOK
-        elif form in ("note", "manuscript"):
-            prompt += "\n" + (NOTE if form == "note" else MANUSCRIPT)
-        else:
-            prompt += "\n" + PICK
+        prompt += "\n" + response_rule(form)
         previous = None
         for attempt in range(3):
             with self.lock:
