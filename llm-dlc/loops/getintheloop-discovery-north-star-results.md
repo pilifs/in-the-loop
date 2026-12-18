@@ -3,9 +3,202 @@
 [Commission](../../briefs/accepted/getintheloop-discovery-north-star.md) ·
 [Portable investigation](../../loops/discovery/README.md) · [Python reader](../../engine/python/inference.md)
 
-## Where the work stands
+## Did the reason change the decision?
 
-**The live comparison is complete.** One 64 GiB scope covered a mixed 1,000-seat Pelican production.
+**Start with [pitches 515 and 662](../../loops/pelican-swarm-benchmark/roundtable.md).**
+Both writers said EDIT in all four replies. On 515 both blind readers said the specific change
+survived with the reason and disappeared with an empty field. On 662 both readers saw the reverse.
+On 662 both readers also saw the change on the identical-input repeat. Removing
+the reason cannot be singled out as the cause. The two authors, peer suggestions and spreads differ. No single label explains either case.
+
+The new [roundtable](../../loops/pelican-swarm-benchmark/roundtable.py) used 1,000 live seats under
+one 64 GiB limit. It held the input shape fixed, crossed author and reader models on every spread,
+and added a fresh repeat of each control. The endpoint was a recommendation and a challenge,
+with no change to the book, publication rules or dispatch. The earlier production below supplied
+the question. All 950 pitches and their reviews were fresh.
+
+### Open the comparison without an account
+
+From the checkout root with Python 3.11+, run
+
+```sh
+umask 077
+loop=loops/pelican-swarm-benchmark
+study=$loop/roundtable-study
+out=$(mktemp -d "$HOME/pelican-review.XXXXXXXX")
+digest=ad54ac33a39a9b33ff00f489e7174ebed23b05ecb492a4123a2e1119dacd8f3f
+python3 "$loop/scorecard.py" "$study/scores.csv" --pin "$digest" \
+  --history "$out/history.jsonl" --browse "$out/desk.html"
+echo "$out/desk.html"
+```
+
+Open the printed file and enter `pitch-515` under **Find in list**. Select **Blind assessment**.
+Check the real reason against the empty field, switch to **Fresh repeat**, then try `pitch-662`.
+To see independent readers disagree, open `pitch-508`. Click **Ask about this case** to share
+a filter and a citation. This scorecard withholds the private writing. It reproduces the
+calculations, including gaps, from recorded categories. It cannot verify the wording or scores
+against the private originals.
+
+### The decision
+
+Keep reasons selectable. Show the repeat beside any comparison and make the criteria explicit.
+The matched data support trying real reasons first when the objective is preserving a suggestion.
+The case for making that the default remains open. A proposal can merit rejection.
+Never silently replace removed context with padding. The supposedly neutral field produced
+the largest shift in this trial.
+
+Each row compares the same 950 pitches with the real reason. A blind yes means that a supervisor
+judged the specific requested change, including its conditions, to have survived. A missing score
+on either side makes that pair unresolved. The three rows share their real-reason replies.
+
+| Other handoff | Label changed | Shared wording changed | Both yes | Both no | Only real yes | Only other yes | Unresolved blind |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Same request again | 95 | 138 | 564 | 71 | 87 | 90 | 138 |
+| Same-length placeholder | 209 | 210 | 460 | 82 | 199 | 77 | 132 |
+| Empty reason | 141 | 175 | 508 | 74 | 138 | 89 | 141 |
+
+Two real-reason labels were unclear, leaving 948 usable pairs per label comparison. All 950
+wording pairs were measurable. Wording tests presence of a new three-word sequence from the edit.
+All 950 repeats had identical prepared bytes and different full reply bytes. In 36 repeats the
+masked pitch text was identical. No change in visible inputs is needed to get a different answer.
+Provider-side prompts, cache effects, prior training and sampling were outside the observation boundary.
+
+**An independent challenge.** Before seeing the scores another agent proposed counting each
+direction separately and checking whether identical masked texts drew opposite marks.
+Restricting to resolved pairs, the real reason beat the empty field by 49 decisions.
+Across all pitches the real arm had 690 yes and 89 uncertain, the empty arm 644 yes and 69 uncertain.
+Assign every uncertain score against the real arm and the net becomes −23. Assign them all in its
+favor and it becomes +135. These are logical bounds. They provide no sampling confidence level.
+Against the placeholder the range was +52 to +195. The placeholder repeats fixed text and dots to
+match UTF-8 length before JSON escaping. Token counts and the cues it gives remain uncontrolled.
+
+Of the 227 blind changes between real and empty, **149 kept the same author label**. The converse
+occurred in 43 pitches where the label changed but the blind decision stayed the same.
+The first readers saw four masked rewrites together in shuffled order, plus their own earlier notes.
+For 123 within-pitch pairs with identical masked texts, 96 scored yes twice, 25 no twice and two
+were both uncertain. Each supervisor's first mixed or uncertain score triggered a second assessment
+with the same order and no notes. Of 160 positions, the two readers agreed on 117, disagreed on
+nine across seven pitches and left 34 unresolved. This selection cannot estimate general reliability.
+
+Next, draw cases independently of scores, including unanimous cases. Give fresh readers one rewrite
+at a time, repeat some identical texts and ask separately about the proposed action and its conditions.
+A single recommendation about creative quality or child preference would need different evidence.
+
+### Replay the disagreement
+
+Use the same shell after the scorecard command. The reviewer returns bind their own answers,
+field citations and paths. The drafts let a third investigator change the search.
+
+```sh
+reader=engine/python/itl_inference.py
+head=cf6748ea9b14af7bf6a897b57f443a1abf3bdecd18ace1ed1a6db5c7fc1f07ab
+first=$(python3 "$reader" "$out/history.jsonl" --pin "$head" --review "$study/author.json" "$out/first.json")
+second=$(python3 "$reader" "$out/history.jsonl" --pin "$head" --review "$study/peer.json" "$out/second.json")
+python3 "$reader" "$out/history.jsonl" --pin "$head" --discuss "$out/first.json" "$first" \
+  "$out/second.json" "$second" > "$out/discussion.json"
+```
+
+The [author-label review](../../loops/pelican-swarm-benchmark/roundtable-study/author.json)
+returns `b7db1b5f43ea841060518140992d56647f37cd39ab3472a73ed31dbfad540a98`.
+The [blind review](../../loops/pelican-swarm-benchmark/roundtable-study/peer.json)
+returns `5aecceea394e72bef8d3dbbd1e9b4bf722207f720f086c426c2878c9d659d84d`.
+Its [initial questions](../../loops/pelican-swarm-benchmark/roundtable-study/before-scores.md)
+preceded receipt of the scores. Each review compares 950 pairs, excluding 1,900 observations from
+the other settings. Both measures were settled for 808 pitches. Among those, both measures changed on 78 pitches
+and both stayed the same on 538. The other 192 pitches explain the 384 observation IDs in
+`query_change.changed`. A further 284 IDs belong to pairs with at least one unsettled measurement.
+
+**Transfer to Java.** The same independent reader challenged the earlier Commons Pool selection
+using [a different query](../../loops/pelican-swarm-benchmark/roundtable-study/pool-draft.json).
+Searching for `reached=false` adds diagnostic 26, a previously missed allowed outcome B.
+Four missed occurrences collapse to two terminal outcomes. Only the second primary refuted the parent.
+An inspection UI could group by outcome and let reviewers expand the separate paths, leaving the
+authority to publish a verdict with the registered search. Test that proposal on two equal outcomes
+with different eligibility before making it a default.
+
+```sh
+pool=loops/discovery
+source=40f2d4e91671ea75d2de63310ea5de847eaed25cbc6842af964a7e4a40cc6e3e
+peer=$(python3 "$reader" "$pool/pool.jsonl" --pin "$source" --review "$study/pool-draft.json" "$out/pool.json")
+python3 "$reader" "$pool/pool.jsonl" --pin "$source" --discuss "$pool/proposal.json" \
+  3f71760b8eacde0e249a615d3aca17d7c813f31e2363f74c304576cc5ad2eb13 "$out/pool.json" "$peer" > "$out/pool-diff.json"
+```
+
+### What ran and what was checked
+
+The [protocol](../../loops/pelican-swarm-benchmark/roundtable.md) used the original practice kit,
+bicycle start 3 without additional research, seed 71431, low effort, 64 concurrent calls at peak,
+a 7,414-call cap and a 2,400-second deadline. Requested seats were one each of Astra and Fable,
+four each of Sol and Sonnet, twenty each of Terra and Hydrogen, 475 Haiku and 475 Luna.
+Each worker pitched once, reviewed another pitch and answered four times. Across 12 spreads there
+were 242 Haiku author and Haiku reviewer pairs, 242 Luna and Luna, and 233 in each cross-model direction.
+Supervisors each completed 25 or 26 turns, carrying prior calibration notes explicitly through the
+23 or 24 first readings. All 40 desks requested a second reader and produced a memo, followed by
+eight department proposals, an executive recommendation and an executive challenge.
+These were logical sessions with fresh CLI processes.
+
+- **6,741 attempts, 6,740 usable replies, 26,647 ordered links.** One invalid supervisor response
+  was retained. Its retry carried a formatting instruction without the failed text. Parsing a usable
+  reply checks its shape. Labels or judgments can still be unresolved.
+- The first return arrived 3.16 seconds after the first launch. The whole run took 1,008.97 seconds.
+  The outer scope had 68,719,476,736 bytes effective memory, no swap and ten CPUs of quota.
+  The highest cgroup peak observed was 4,913,119,232 bytes. Summed process RSS peaked at
+  10,584,031,232 bytes and can count shared pages repeatedly. The launching terminal ended before
+  the scope. The same driver continued and wrote the final lock. No second production was started.
+- 2,855 attempts reported the requested model among returned model names and a price, totaling
+  USD 2.03374454 on that subset. The remaining 3,886 prices and returned model identities are unknown.
+  The eight model counts describe requests. Usage counters have client-specific semantics.
+- The private table directory contained 30,491,621 bytes of files. The 43,243-row inventory used
+  28,311,055 bytes. The 58,197-byte CSV yielded a separate 4,750-row inventory of 2,101,989 bytes.
+  The latter retains all pitches and settings. Omissions include response text, earlier notes, prices,
+  individual timing, prompt hashes and source files.
+- Offline reconstruction and verification took 1.50 seconds before exporting. Withholding the prepared
+  input for worker 003's real response stopped verification. Restoring access reproduced the history,
+  scorecard and private page byte for byte. The nine comparisons agreed on both inventories.
+  Chromium checked all three metrics, the filters, a second reading, pin rejection, the narrow view
+  and a downloaded draft. The CLI verified that draft independently from each page.
+- Replaying the observation rows in order, a running real versus repeat comparison of blind scores
+  took 9.8 μs median and 23.6 μs p95 per summary after each of 3,800 readings. This excludes append
+  time. The full comparison from a loaded ledger took 21.4 ms. Its canonical answer matched the
+  incremental one. Earlier checks compared 48 partial inventories with the original reader.
+- Loading the native topology, planning three edits and explaining one reached response took 167 ms.
+  For 950 triples of successive pitch choices, wrapping at the last, plan plus one explanation took
+  146 μs median and 178 μs p95 including Python IPC. This measures short paths ending at external
+  decisions. The requests did not create replacement model outputs.
+
+With the authorized private directory as `ROOT`, this command checks the independent lock, rebuilds
+the large inventory and exposes a first stop. Use the optimized executable on PATH or pass `--binary`.
+
+```sh
+python3 "$loop/desk.py" "$ROOT/table" \
+  --pin 578a6162a7c04ba55192db94fb0e0cfe4db0af03437d8af108504502b5c799bf \
+  --history "$out/private.jsonl" --browse "$out/private.html" --scores "$out/checked.csv"
+cmp "$study/scores.csv" "$out/checked.csv"
+python3 "$reader" "$out/private.jsonl" --pin aa028cb33c3555df9ca3cb92dd8277eb5955dc78bd363f0d2cbb73dfa37de1b8 \
+  --edit field/worker-067-pitch-66-1/choice field/worker-797-pitch-796-1/choice field/worker-674-pitch-673-1/choice \
+  --explain call/worker-674-response-673-absent-1
+```
+
+The path starts with the third edit, passes through the checked JSON at byte 1,874 of that prompt
+and stops at the external client attempt. It makes no claim about which idea influenced the author.
+
+
+### Revisions and regression evidence
+
+The native and Python discussion support is at `3a24c1713298b3e1f974974a81e2746769d51acc`.
+Its clean rerun passed 675 tests across 37 targets (`80e6a0dc755243ebbc1ec005b3bf0dfe`)
+after the template changed during an earlier run. The roundtable and incremental reader are at
+`3f69935e3d8166a9a7468afaf9500fb38cdd8a32`. The four driver source hashes matched the private contract.
+The broader test selection found a stale checkout-local bridge after the change to the core.
+Rebuilding it with `cargo build --locked --offline --release --manifest-path engine/Cargo.toml -p itl-bridge -j 1`
+restored the reader. The clean rerun passed 653 selected tests (`5ecde3f6e1a940da87db3211ba69b62c`).
+All 77 loop tests passed separately. Cost lint passed. The optimized CLI distributed an identical reader.
+The full default suite, full loop build and new formal proofs were outside this experiment.
+No proof awaits a retry.
+
+## Earlier live production and response trials
+
+One 64 GiB scope covered a mixed 1,000-seat Pelican production.
 The book and two later editorial branches can be followed from a decision to the fields prepared for
 each client. A matched trial repeated the response to 24 pitches under eight conditions. A separate
 [Java investigation](../../loops/java-formal-verification/pool-trial.md) exposes what a fresh reviewer
@@ -333,6 +526,12 @@ on turn 511 (4, 3, 3 and 3 reached seats). These 1,000 calls took 38.2 ms includ
 The operation is sparse and the four inputs repeat. This timing cannot estimate a broad early edit
 or the time needed to collect a fresh model response.
 
+The roundtable revision repeated this measurement and additionally saved one candidate edge per
+turn for a targeted path check. Generating and loading the four simulations took 5.31 seconds.
+The native child peaked at 46,304 KiB RSS. The repeated 1,000 plans took 43.2 ms, and 2,000
+explanations at the original observation cuts took 82.2 ms. Each checked path was a direct edge
+to an external attempt. The code below includes this later check.
+
 <details>
 <summary>Reproduce the measurement on Linux with the optimized CLI</summary>
 
@@ -365,6 +564,8 @@ class Routes:
         self.rows.append(["external",parents])
         if key == "studio":
             self.prior[key] = self.next[key]
+        if self.rows and key != "studio":
+            self.samples.append((self.next[key],parents[0] if len(parents)==1 else parents[-1]))
         if facts.get("turn")==511:
             if set(parents) & self.edits:
                 self.expected.add(self.next[key])
@@ -374,10 +575,15 @@ class Routes:
         assert all(reason=="external" for _,reason in r["stops"])
         return {x for x,_ in r["stops"]}
     def collect(self, seed):
-        self.prior, self.next, self.rows = {},{},[]
+        self.prior, self.next, self.rows, self.samples = {},{},[],[]
         self.edits = {self.head + 1 + 510*1000 + i for i in range(3)}
         self.expected = set()
         for turn in season(self,production.roster("mixed","swarm",1000),512,seed):
+            if self.samples:
+                child, parent = self.samples[(self.head//1000*97)%len(self.samples)]
+                if parent != self.next.get("studio", self.prior.get("studio")):
+                    examples.append((self.head+len(self.rows), child, parent))
+                self.samples = []
             self.head += len(self.rows)
             assert self.send({"append":self.rows}) == {"head": self.head}
             self.next["studio"] = self.prior["studio"]
@@ -385,6 +591,7 @@ class Routes:
         assert self.plan(self.head, self.edits) == self.expected
         return self.head, self.edits, self.expected
 
+examples = []
 start = time.perf_counter()
 with subprocess.Popen([sys.argv[1],"inference","--stdio"],stdin=subprocess.PIPE,stdout=subprocess.PIPE) as w:
     h=Routes(w)
@@ -394,6 +601,10 @@ with subprocess.Popen([sys.argv[1],"inference","--stdio"],stdin=subprocess.PIPE,
         for cut,edits,expected in cases:
             assert h.plan(cut, edits) == expected
     elapsed = time.perf_counter()
+    for head, target, parent in examples:
+        assert h.send({"explain":{"head":head,"edits":[parent,parent+1,parent+2],"hold":[],"target":target}})["path"] == [parent,target]
+    explain = time.perf_counter()
+    print("checked paths",len(examples), "seconds",explain-elapsed)
     w.stdin.close()
     assert w.wait()==0
 print(h.head,h.edges,[len(x[2]) for x in cases],loaded-start,elapsed-loaded,resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)
