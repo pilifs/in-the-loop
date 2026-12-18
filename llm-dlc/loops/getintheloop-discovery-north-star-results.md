@@ -3,6 +3,165 @@
 [Commission](../../briefs/accepted/getintheloop-discovery-north-star.md) ·
 [Portable investigation](../../loops/discovery/README.md) · [Python reader](../../engine/python/inference.md)
 
+## Does it matter when you offer evidence?
+
+**Try Luna on pitch 161.** The reviewer asked for the peer's reason. It found the action
+in the rewrite but said a condition was lost. Another Luna reader received the same scoring
+prompt automatically and said the condition survived. On **165** the automatic and requested
+author readings agreed on yes, while the combined offer and no-reason readings both said no.
+On **009** the decision changed even though nobody requested anything.
+
+**Make the choice explicit when studying what a worker seeks.** Keep a one-step scoring
+path available. Asking first doubled the number of calls and produced 101 requests where
+a combined offer elicited zero. Of 117 opposite verdicts between the policies, 91 involved
+no extra reason on either side. No independent check establishes which readings were right.
+
+### Open a saved review
+
+Use Python 3.11+ in the repository root. The first command below that runs Python checks
+the two score tables, replays both reviewer returns and writes a self-contained browser
+page, a ledger, a discussion and the eight panel selections. All work offline.
+
+```sh
+study=loops/pelican-swarm-benchmark/access-study
+python3 "$study/reselect.py" --out "$HOME/pelican-access-review"
+python3 "$study/challenge.py"
+python3 loops/java-formal-verification/pool_status.py
+```
+
+Use a fresh output directory. Open `access.html` there. Choose **Luna**, find `pitch-161`
+and click **Compare with Always peer**. Reset and try **Verdict differs on matched prompt**.
+Select **Outside sample** to see all 570 omitted pitches. **Ask about this case** saves a
+question with the case reference or a draft another reader can check. See the
+[review guide](../../loops/pelican-swarm-benchmark/access.md) for the codebook and the
+[origin comparison](../../engine/python/inference.md#which-inputs-differ) for the paths.
+
+The [investigator](../../loops/pelican-swarm-benchmark/access-study/investigator.json) asks
+which reason reached the scoring step. An [independent reader](../../loops/pelican-swarm-benchmark/access-study/independent.json)
+asks what a simpler policy could uncover. The reader froze a [challenge](../../loops/pelican-swarm-benchmark/access-study/challenge.md)
+before seeing any scores. Both drafts name the same inventory. Its public source is a table
+of choices and scores. The private prompts and returned explanations stay with the operator.
+A different inventory now rejects these drafts even if every case ID still exists.
+
+### What the 4,000 agents did
+
+[Seed 594782](../../loops/pelican-swarm-benchmark/access-study/plan.md) selected 380 of 950
+roundtable rewrites without replacement. Each had one fresh reader per policy and requested
+model. The roster comprised 4 Astra and 4 Fable executives, 16 Sol and 16 Sonnet heads,
+80 Terra and 80 Hydrogen supervisors, 1,900 Haiku and 1,900 Luna workers. All 160 supervisors
+routed a question to a reader and received an answer. They questioned 78 combined-offer
+readings and 82 separate-choice readings. Three closing judgments remained unclear. Each
+executive had 25 turns with shared notes, department objections and other executives' proposals.
+
+| Reader | Offered while scoring | Separate peer | Separate author | Separate skip | Unrecognized choice |
+|---|---:|---:|---:|---:|---:|
+| Haiku | 380 direct ratings | 0 | 6 | 347 | 27 |
+| Luna | 380 direct ratings | 62 | 33 | 285 | 0 |
+
+Each menu order appeared 190 times per model per policy. Of Luna's 62 peer requests,
+51 came when peer was second. Position varied across pitches, so a repeat should reverse
+the order on each pitch. The separate arm used 1,520 calls for 760 scores. Each other arm
+used 760. Unrecognized separate choices proceeded without an additional reason.
+The comparison also changed instructions, number of turns and timing. Shared accounts,
+caches and service-side state could affect separate invocations.
+
+| First reading → second reading | Both yes | Both no | Yes to no | No to yes | Unresolved |
+|---|---:|---:|---:|---:|---:|
+| Offer while rating → ask first | 530 | 66 | 34 | 83 | 47 |
+| No reason → always peer | 608 | 41 | 24 | 48 | 39 |
+| No reason → always author | 577 | 59 | 45 | 33 | 46 |
+| Always peer → always author | 593 | 44 | 53 | 23 | 47 |
+| Matching preset → ask first | 583 | 61 | 44 | 36 | 36 |
+
+In the last row each choice selects the fixed arm with the same initial scoring input.
+**80 opposite verdicts on identical bytes** include 18 where the reader explicitly chose a
+reason. The same comparison had 68 pairs where the condition mark changed between resolved
+values while the overall verdict stayed the same. The two models share the same underlying
+pitches. Counts describe this trial and give no estimate of a causal effect.
+
+### Challenge the review queue
+
+On 74 pitch-model pairs, all fixed verdicts resolved and just one of the two reasons had a
+verdict opposite the no-reason verdict. The separate choice reached that reason in **10**
+pairs, always peer would cover **33**, and always author **41**. Only four of the ten
+selections reproduced the opposite verdict. Selecting a source of disagreement and
+reproducing that disagreement are different objectives. The [independent calculation](../../loops/pelican-swarm-benchmark/access-study/challenge.py)
+also keeps the 56 unresolved triples, 596 unanimous triples and 34 where both disagreed.
+
+Only **50 of 117** opposite verdicts reached a supervisor. Desk 159 advanced pitch 322 and
+omitted the Luna split on 009. Supervisors also saw 32 pairs with a stable resolved verdict
+but different marks. Haiku on 037 switched from condition met to no condition.
+The [replay](../../loops/pelican-swarm-benchmark/access-study/reselect.py) changes three
+priorities independently while preserving the desk, reviewer model, candidate order and
+first-candidate fallback. Focus on the combined verdict, require resolved verdicts for
+priority and prefer an actual request among disagreements. Applying all three changes
+brings 57 opposites and 18 requests to review, compared with 50 and 14. It replaces 29
+of 160 assignments. In `policies.json`, each decision names both readings and marks
+`stops` where a new supervisor call is required. The unchanged policy reproduced every desk.
+
+**Next decision.** A team studying discovery has a reason to expose a deliberate lookup.
+A team trying to surface alternative readings can challenge that choice with the cheaper
+fixed policy. Record the choice, randomize which reason reaches the worker, hold turns
+and time comparable and check the applicable conditions before showing any rewrites.
+No book, dispatch rule or publication decision changed.
+
+### Transfer to the Java factory
+
+The [Pool status trial](../../loops/java-formal-verification/pool-status.md) asked which
+record to retrieve. It compared that projection, an unchanged repeat and a reading with
+the source and governing rule supplied if missing. Only 8 of 36 planned lookups received
+new information. Fourteen already chose the plan. Fourteen yielded no usable choice.
+All three replay lookups on diagnostic 54 changed from refuted on both unchanged readings
+to open on the third. On diagnostic 26 a reader proposed establishing the claim despite
+incomplete coverage. On the later primary case one shift to open happened on an identical
+repeat too. The source comparison on `0-1-selected` and `0-1-status` isolates
+`status/diagnostic-54`. Comparing with `0-1-repeat` adds no inputs.
+
+**Incomplete live comparison.** The first blocker was Luna's unparseable `0-5-ask`.
+Two malformed choices and twelve 45-second timeouts left 42 decisions undispatched.
+The receipt check preserved all 36 lookups, 66 observed decisions and the gaps. Both
+readers reproduced 345 observations. Retry only after demonstrating reliable bounded
+choices within the window at the intended concurrent load. Use a new balanced plan.
+The Java trial overlapped the Pelican run. The reason for the timeouts is unknown.
+
+### Verification and scale
+
+Source revision `2e49838205b7` matches every pinned Pelican driver file.
+The private completion SHA-256 is `c195defae8441c3aea2e340acd1b22661fbf30eb9a28605e84668ccc7ef785ec`.
+The verified ledger extends the original roundtable byte for byte. Its SHA-256 is
+`d504097618bddaf7b0cf4b2336af3feceaa757202ff318beb9750c0eb7e9dff0`.
+
+- The 64 GiB scope had no swap, an 18-CPU quota and at most 192 concurrent clients.
+  It ran for 825.03 metered seconds. Peak observed cgroup memory was 7,640,334,336 bytes
+  (7.12 GiB). Memory did not saturate. There were 5,272 successful calls, 22,059 handoffs
+  and no client retries. Only 2,476 Claude calls reported prices and model IDs, totaling
+  $8.09341007 on those calls. The client boundary cannot establish provider receipt.
+- Private verification took 5.84 seconds for 76,034 observations, 153,417 links and
+  51,542,814 inventory bytes. Withholding 161's scoring prompt on a copy prevented export.
+  Restoring it reproduced the history, CSV and page byte for byte in 2.73 seconds.
+  Reopening the 46,216-byte [ratings](../../loops/pelican-swarm-benchmark/access-study/ratings.csv)
+  with the original scorecard took 86 ms for 9,820 public observations in 4,370,402 bytes.
+  SHA-256 `3baf79ad37174736c23233386c3be69f1748b8beceaf1f1318ce26d4f4f0a441`.
+- Live updates began after 1,938 initial readings. Offline replay reproduced all 232
+  snapshots and the final cold query. From the saved log a first matched lookup appeared
+  at event 111 in 2.77 ms. Reading an event and updating the comparison took 30 µs median
+  and 78 µs p95. Chromium agreed with Python on 60 ordered policy and score comparisons.
+  Three exported drafts verified, including a citation to an omitted pitch.
+- The native index loaded the private ledger and compared 161's Luna readings in 306 ms.
+  Their 15 shared upstream records include the peer reason. The separate branch adds a
+  lookup decision outside the scoring prompt. Repeating the query took 57 µs median and
+  72 µs p95 over 1,000 calls. Editing pitch fields 009, 161 and 165 together reached 71
+  calculations and 59 first stops, including 41 access calls. Holding the calculations
+  fixed cut those paths.
+- The [native benchmark](../../loops/pelican-swarm-benchmark/access-study/scale.py)
+  indexed 10,240,000 synthetic observations in 2.83 seconds, returning the first comparison
+  after 4,096 rows in 3.45 ms. Across 10,000 sessions it checked every next hop to two
+  targets and repeated an earlier query at the old head. Median 330 µs, p95 478 µs
+  including Python decoding, native peak 330,884 KiB. This measures indexing on independent
+  chains with a shared assignment per chain. The earlier [stochastic replay](#replaying-three-settings-over-ten-million-turns)
+  measures a different workload. The changed suite passed 817 checks across 50 targets.
+  The reviewer returns and new desk regression were checked separately.
+
 ## Can a second reader tell what survived?
 
 **Start at pitch 025.** Two fresh Luna readers saw exactly the same masked rewrite.

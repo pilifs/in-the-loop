@@ -3,6 +3,7 @@ from contextlib import redirect_stdout
 import io
 import json
 from pathlib import Path
+import runpy
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -16,6 +17,26 @@ import test_roundtable
 
 
 class Access(unittest.TestCase):
+    def test_desk_priority_changes_only_the_selected_cases_without_supplying_a_new_opinion(self):
+        study = Path(__file__).resolve().parent / "access-study"
+        reselect = runpy.run_path(str(study / "reselect.py"))["reselect"]
+        def case(n, left, right, request="skip"):
+            a = reader.rating("bundled", "direct", left, 1)
+            b = reader.rating("separate", request, right, 2)
+            votes = dict(bundled=dict(a, id=f"left{n}"), separate=dict(b, id=f"right{n}"))
+            return dict(id=str(n), position=n, selected=True, votes={"Luna":votes})
+        cases = [dict(case(0,"YY","YX"), panel_model="Luna"), case(1,"YY","Y?"),
+                 case(2,"YN","YY"), case(3,"YY","YN","peer"), dict(selected=False)]
+        options = {}
+        for n, option in enumerate([None, "verdict_only", "resolved_only", "prefer_request"]):
+            if option:
+                options[option] = True
+            rows = reselect(cases[::-1], **options)
+            self.assertEqual(rows[0]["case"], str(n))
+            self.assertEqual(rows[0]["stops"], n != 0)
+            self.assertEqual(rows[0]["reads"], [f"left{n}", f"right{n}"])
+            self.assertNotIn("chair", rows[0])
+
     def fixture(self, choose=True):
         folder, parent, _ = test_roundtable.Roundtable.fixture(self)
         self.parent = folder
