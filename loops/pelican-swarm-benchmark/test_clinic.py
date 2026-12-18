@@ -125,3 +125,38 @@ class Clinic(unittest.TestCase):
         self.assertFalse(clinic.inspect(text.replace("bird","roll"), "ring", "roll")["passed"])
         self.assertEqual(view.interior(text, text.replace("bird","pelican",1)),1)
         self.assertEqual(view.interior(text, text.replace("a bird","")), "-")
+
+    def test_policy_reuse_stops_at_changed_history_even_when_ballot_bytes_survive(self):
+        import importlib.util
+        from pathlib import Path
+        path = Path(__file__).with_name("clinic-study") / "policies.py"
+        spec = importlib.util.spec_from_file_location("clinic_policies",path)
+        policy = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(policy)
+        r = self.reopen(*self.fixture(repeat=True))
+        _,data = view.decode_rows(*self.tables(r))
+        original = policy.compare(data)
+        self.assertEqual(len(original["policies"]),50)
+        self.assertEqual(original["unsupported"],{})
+        self.assertEqual(original["selected"]["known_finals"],2)
+        repair = policy.replay(data, preserve=True)
+        self.assertEqual(repair["selected"]["election_passes"],10)
+        self.assertEqual(repair["selected"]["preserved"],10)
+        self.assertEqual(repair["selected"]["elections"],2)
+        self.assertEqual(repair["selected"]["known_finals"],0)
+        for i,c in enumerate(data["cases"]):
+            prior = data["events"][c["chosen"]]["check"]
+            data["events"][f"revise5-{i}"]["check"] = dict(prior,identical=True,previous=c["chosen"])
+        skipped = policy.replay(data, "miss")
+        self.assertEqual(skipped["selected"]["elections"],0)
+        self.assertEqual([v["needs"] for v in skipped["unsupported"].values()],["different history"]*2)
+        i = r.plan.finalists[0]
+        data["events"][f"settle6-{i}"]["code"] = "SEND"
+        shorter = policy.replay(data,minimum=1)
+        self.assertEqual(shorter["unsupported"][f"inquire-{i}"]["needs"],"supervisor question")
+        for n in (8,9,10):
+            del data["events"][f"settle{n}-{i}"]
+        longer = policy.replay(data,minimum=4)
+        self.assertEqual(longer["unsupported"][f"attack8-{i}"]["needs"],"another debate")
+        with self.assertRaises(ValueError):
+            policy.replay(data,minimum=True)

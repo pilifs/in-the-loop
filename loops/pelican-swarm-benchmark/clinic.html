@@ -156,6 +156,32 @@ dialog label{display:block;margin:12px 0}
   #metrics{grid-template-columns:1fr 1fr}
   #branches strong{flex-direction:column}
 }
+#policy,#projection{margin:10px 0;padding:11px 14px;background:#e2ede7;border-radius:6px;font-size:14px}
+#policy>summary{font-size:15px}
+#policy>summary small{font-weight:450;margin-left:8px}
+#policy p{max-width:none}
+#rules,#recount{display:grid;gap:10px;margin:10px 0}
+#rules{grid-template-columns:repeat(3,minmax(0,1fr))}
+#recount{grid-template-columns:1fr 1fr;gap:24px;border-block:1px solid #b6cfc4;padding:12px 0}
+#recount table{border-collapse:collapse;width:100%}
+#recount th,#recount td{text-align:right;padding:4px}
+#recount th:first-child{text-align:left}
+#recount thead,#recount tr:nth-child(6){border-bottom:1px solid #bdd2c7}
+#recount thead th{color:var(--soft);font-weight:500}
+#recount td:nth-child(3){background:#ffffff73;font-weight:650}
+#coverage{font-weight:600;margin-top:10px}
+#impact{max-height:310px;overflow:auto;border-radius:6px;background:var(--sheet)}
+#impact>div{padding:8px 12px;border-bottom:1px solid var(--rule)}
+#impact p{margin:4px 0}
+#impact .sources{margin:4px 0 0}
+#policy button,#projection button{font-size:13px;padding:5px 8px}
+#projection .row{margin-top:8px}
+@media(max-width:925px){#recount{grid-template-columns:1fr;gap:12px}}
+@media(max-width:690px){
+  #rules{grid-template-columns:1fr}
+  #policy>summary small{display:block;margin:4px 0 0}
+  #recount table{font-size:12px}#recount th,#recount td{padding:5px 2px}
+}
 </style>
 </head>
 <body>
@@ -236,6 +262,53 @@ dialog label{display:block;margin:12px 0}
   </section>
 </div>
 <div id="depth" class="row"></div>
+<details id="policy">
+  <summary>Replay the worker rules <small>Try a different appeal or debate policy</small></summary>
+  <p>Replay all <b id="population"></b> stories together, regardless of filters. The recorded rule reopens on a miss or a reader’s FIX, uses the revision and requires two further debates for election winners.</p>
+  <div id="rules">
+    <label>Reopen before election<select id="rule">
+      <option value="either">Miss or FIX</option>
+      <option value="miss">On any miss</option>
+      <option value="fix">On any FIX</option>
+      <option value="both">Miss and FIX together</option>
+      <option value="never">Never reopen</option>
+    </select></label>
+    <label>If the revision loses a pass<select id="preserve">
+      <option value="false">Use the revision</option>
+      <option value="true">Keep the passing pick</option>
+    </select></label>
+    <label>Minimum debates after election<select id="minimum">
+      <option value="1">1 debate</option>
+      <option value="2" selected>2 debates</option>
+      <option value="3">3 debates</option>
+      <option value="4">4 debates</option>
+      <option value="5">5 debates</option>
+    </select></label>
+  </div>
+  <div class="bar">
+    <div class="row"><button id="example">Try misses only</button><button id="original">Use recorded rules</button></div>
+    <button class="primary" id="saveReplay">Save replay as JSON</button>
+  </div>
+  <div id="recount">
+    <section>
+      <table aria-label="Recorded and replayed worker choices">
+        <thead><tr><th>All stories</th><th>Recorded</th><th>Replay</th><th>Change</th></tr></thead>
+        <tbody id="tallies"></tbody>
+      </table>
+      <p id="coverage" role="status"></p>
+      <p class="small">Final passes cover known texts only. A lower total can reflect fewer known outcomes. The check measures wording and spread count.</p>
+    </section>
+    <section>
+      <label>Inspect the effects<select id="effects"></select></label>
+      <p id="effectNote" class="small"></p>
+      <div id="impact"></div>
+    </section>
+  </div>
+  <details><summary>When does replay need a new reply?</summary>
+    <p>Worker elections use manuscript text alone. A changed text needs a new vote for its entire group. An identical text can leave the vote intact. If the winner skipped a debate, its next critic faces different history and needs to answer again.</p>
+    <p>After the minimum, only AGAIN adds a debate, up to five. Asking for more rounds than the workers completed needs a new exchange. Ending earlier can leave a known final manuscript and an open supervisor question. Each thread stops at its first missing reply. The replay supplies no new votes or recommendations.</p>
+  </details>
+</details>
 <main id="app">
   <aside id="index">
     <div class="bar"><h2>Find a story</h2><button id="clear" class="link">Clear list filters</button></div>
@@ -254,6 +327,7 @@ dialog label{display:block;margin:12px 0}
       <div class="row"><button id="list" class="link mobile">↑ List</button><button id="cite">Ask about this turn</button></div>
     </div>
     <p id="meta" class="small"></p>
+    <section id="projection" hidden></section><div class="tag" id="observed" hidden>Recorded debate</div>
     <div id="path" class="row"></div>
     <div id="branches"></div>
     <details id="compare" hidden>
@@ -300,7 +374,7 @@ dialog label{display:block;margin:12px 0}
   <div class="row"><button id="copy">Copy fragment</button><button id="save" class="primary">Save question as text</button></div>
   <details id="draft">
     <summary>Prepare an assessment for Python</summary>
-    <p class="small">The draft compares echo checks for all three edits in the scope above. It cites this story’s results and the selected turn. List filters only narrow the examples.</p>
+    <p class="small">The draft compares echo checks for all three edits in the scope above. It cites this story’s results and the selected turn. List filters only narrow the examples. The replay stays separate.</p>
     <label>Reviewer<input id="reviewer" autocomplete="off"></label>
     <label>How do you read the evidence?<textarea id="interpretation" rows="2"></textarea></label>
     <label>What would you test next?<textarea id="experiment" rows="2"></textarea></label>
@@ -515,6 +589,7 @@ function refresh(preferred,id){
 }
 function choose(c,id){
   chosen=c;
+  projection();
   const q=val("find").trim().toLowerCase();
   active=c&&(c.events.includes(id)?events[id]:(q&&matchingTurn(c,q))||matches(c));
   for(const id of ["story","results","page"])el(id).hidden=!c;
@@ -819,6 +894,8 @@ function select(id,move=true){
   if(move)focus("turn");
 }
 function reset(){
+  el("policy").open=false;
+  defaults();
   for(const id of controls)el(id).selectedIndex=0;
   el("find").value="";
   el("warning").hidden=true;
@@ -847,6 +924,7 @@ el("list").onclick=()=>focus("filter");
 function fragment(){
   const q=new URLSearchParams({clinic1:revision,story:chosen.id,turn:active.id});
   for(const id of controls)q.set(id,val(id));
+  if(el("policy").open)for(const id of policyKeys)q.set(id,val(id));
   return "#"+q;
 }
 function restore(hash,query=""){
@@ -861,6 +939,14 @@ function restore(hash,query=""){
   el("find").value=query;
   const c=storyById.get(q.get("story"));
   if(el("filter").selectedIndex<0||!c||!c.events.includes(q.get("turn")))return false;
+  el("policy").open=q.has("rule");
+  if(el("policy").open){
+    for(const id of policyKeys){
+      el(id).value=q.get(id);
+      if(el(id).selectedIndex<0)return false;
+    }
+    updatePolicy();
+  }
   refresh(c,q.get("turn"));
   if(!chosen || hash!==fragment())return false;
   el("warning").hidden=true;
@@ -911,7 +997,8 @@ function download(name,type,body){
 }
 el("save").onclick=()=>{
   const text=["Pelican Workshop · Revision clinic",el("about").textContent,
-    label("pair"),label("step"),"List filter  "+label("filter"),val("note").trim(),"",
+    label("pair"),label("step"),"List filter  "+label("filter"),
+    ...(el("policy").open?["Replay · "+policyKeys.map(label).join(" · ")]:[]),val("note").trim(),"",
     "Append this fragment to the address of the same offline file",fragment(),"",
     "Inventory SHA-256  "+revision,...citations().map(([id,field])=>id+"  "+field),""];
   download("clinic-question.txt","text/plain",text.join("\n"));
@@ -928,6 +1015,187 @@ el("export").onclick=()=>{
   download("draft.json","application/json",JSON.stringify(draft,null,2)+"\n");
   say("message","Run the command above with the matching inventory to verify the draft.");
 };
+// Mirror clinic-study/policies.py. Preserve exact text identity separately from word counts.
+const policyKeys=["rule","preserve","minimum"];
+const needs={
+  election:"New election",
+  "different history":"Same text, different history",
+  "another debate":"Another debate",
+  "supervisor question":"New supervisor question"
+};
+function replay(rule,preserve,minimum){
+  const selected={rule,preserve,minimum,reopen:0,saved:0,preserved:0,changed:0,
+    election_passes:0,elections:0,known_finals:0,final_passes:0,first_stops:0};
+  const unsupported={},affected=new Map();
+  const stories=cases.map(c=>{
+    const miss=!steps.pick(c).check.passed,fix=c.appeal==="FIX";
+    const reopen={either:miss||fix,miss,fix,both:miss&&fix,never:false}[rule];
+    const recorded=steps.ballot(c);
+    const preserved=preserve&&reopen&&!miss&&!recorded.check.passed;
+    const proposed=reopen&&!preserved?recorded:steps.pick(c);
+    const election=turn(c,"advance").id;
+    const changed=proposed!==recorded&&!recorded.check.identical;
+    if(changed)record(affected,election,c.id);
+    const r={story:c.id,recorded:recorded.id,proposed:proposed.id,election,reopen,
+             saved:c.reopened&&!reopen,preserved,changed,passed:proposed.check.passed};
+    for(const k of ["reopen","saved","preserved","changed"])selected[k]+=Number(r[k]);
+    selected.election_passes+=Number(r.passed);
+    return r;
+  });
+  selected.elections=affected.size;
+  for(const [i,c] of cases.entries()){
+    if(!c.selected)continue;
+    const r=stories[i];
+    if(affected.has(r.election)){
+      unsupported[r.election]={needs:"election",stories:affected.get(r.election)};
+    }else if(r.saved){
+      unsupported["attack6-"+i]={needs:"different history",stories:[c.id]};
+    }else{
+      for(let n=6;n<=10;n++){
+        const vote=events["settle"+n+"-"+i];
+        if(!vote){
+          unsupported["attack"+n+"-"+i]={needs:"another debate",stories:[c.id]};
+          break;
+        }
+        if(n===10||(n-5>=minimum&&vote.code!=="AGAIN")){
+          r.final="revise"+n+"-"+i;
+          r.final_passed=events[r.final].check.passed;
+          selected.known_finals++;
+          selected.final_passes+=Number(r.final_passed);
+          if(r.final!==c.last)unsupported["inquire-"+i]={needs:"supervisor question",stories:[c.id]};
+          break;
+        }
+      }
+    }
+  }
+  selected.first_stops=Object.keys(unsupported).length;
+  return {revision,selected,unsupported,stories};
+}
+const names={
+  reopen:"Reopened",saved:"Debates skipped",preserved:"Picks preserved",
+  changed:"Changed texts",election_passes:"Passes at election",elections:"New elections needed",
+  known_finals:"Known finals",final_passes:"Passes among known finals",first_stops:"First missing replies"
+};
+let recorded,recount,byStory,stops;
+function entry(r){
+  const action=r.preserved?"Kept the passing pick":r.saved?"Skipped the appeal debate":r.reopen?"Used the revision":"Kept the pick";
+  const effect=r.changed?"Election text changed.":r.proposed!==r.recorded?"Different source, identical text.":"Same source.";
+  return action+". "+effect+" "+result(r.passed)+" at election.";
+}
+function projection(){
+  const box=el("projection");
+  box.hidden=!el("policy").open||!chosen||!recount;
+  el("observed").hidden=box.hidden;
+  if(box.hidden)return;
+  say("projection","");
+  const r=byStory.get(chosen.id);
+  const affected=stops.get(r.election);
+  const point=affected||stops.get(chosen.id);
+  const line=add(box,"div","","bar");
+  add(line,"strong","Replay · "+title(chosen));
+  button(line,"Change rules ↑",()=>el("policy").scrollIntoView());
+  add(box,"p",entry(r));
+  if(point){
+    const {key,reason}=point;
+    const next={
+      election:"The proposed texts need a new vote. The winner is open.",
+      "different history":"The vote still holds. The critic would see a shorter history.",
+      "another debate":"The requested minimum goes beyond the recorded exchange.",
+      "supervisor question":"An earlier final needs a fresh supervisor question."
+    }[reason];
+    add(box,"p",next+" First missing reply · "+key+".","miss");
+  }else if(!chosen.selected){
+    add(box,"p","The election stands. This story stopped there.");
+  }
+  if(r.final)add(box,"p","Known final · "+r.final+" · "+result(r.final_passed)+".");
+  const links=add(box,"div","","row");
+  const inspect=(text,id)=>button(links,text+" · "+id,()=>select(id));
+  inspect(r.recorded===r.proposed?"Election text":"Recorded",r.recorded);
+  if(r.recorded!==r.proposed)inspect("Proposed",r.proposed);
+  inspect("Recorded vote",r.election);
+  if(r.final)inspect("Final",r.final);
+  if(affected){
+    add(box,"small","Changed election inputs");
+    sources(add(box,"div","","sources"),affected.ids.map(id=>byStory.get(id).proposed));
+  }
+}
+function effects(){
+  const points=Object.entries(recount.unsupported).map(([key,p])=>({key,reason:p.needs,ids:p.stories}));
+  stops=new Map(points.map(p=>[p.reason==="election"?p.key:p.ids[0],p]));
+  const groups=new Map([["all",["First missing replies",points]]]);
+  for(const [key,label] of Object.entries(needs))groups.set(key,[label,points.filter(p=>p.reason===key)]);
+  for(const key of ["saved","preserved","changed"]){
+    groups.set(key,[names[key],recount.stories.filter(r=>r[key])]);
+  }
+  const before=val("effects");
+  say("effects","");
+  for(const [key,[label,list]] of groups)el("effects").add(new Option(label+" · "+fmt(list.length),key));
+  el("effects").value=groups.get(before)?.[1].length?before:"all";
+  function render(){
+    const list=groups.get(val("effects"))[1];
+    const impact=el("impact");
+    say("impact","");
+    const empty=recount.selected.first_stops?"Choose another effect to see those decisions.":
+      "No new replies needed through finalist review. Try a different rule.";
+    say("effectNote",list.length?"Open a story at the relevant manuscript. A link can broaden your filters.":empty);
+    for(const item of list){
+      const div=add(impact,"div");
+      if(item.ids){
+        add(div,"strong",needs[item.reason]+" · "+item.key);
+        if(item.reason==="election")add(div,"p","Changed texts in this group","small");
+      }else{
+        add(div,"strong",title(storyById.get(item.story))+" · "+item.election);
+        add(div,"p",entry(item),"small");
+      }
+      const links=add(div,"div","","sources");
+      for(const id of item.ids||[item.story]){
+        const r=byStory.get(id);
+        const target=item.reason==="supervisor question"?r.final:
+          item.reason==="another debate"?storyById.get(id).last:r.proposed;
+        button(links,title(storyById.get(id))+" · "+target,()=>{
+          linkTo(target);
+          el("projection").scrollIntoView({block:"start"});
+        });
+      }
+    }
+    impact.scrollTop=0;
+  }
+  el("effects").onchange=render;
+  render();
+}
+function updatePolicy(){
+  if(!el("policy").open){
+    projection();
+    return;
+  }
+  recorded??=replay("either",false,2).selected;
+  recount=replay(val("rule"),val("preserve")==="true",Number(val("minimum")));
+  byStory=new Map(recount.stories.map(r=>[r.story,r]));
+  const totals=recount.selected;
+  say("population",fmt(cases.length));
+  say("tallies","");
+  for(const [key,label] of Object.entries(names)){
+    const tr=add(el("tallies"),"tr");
+    tr.dataset.key=key;
+    const delta=totals[key]-recorded[key];
+    add(tr,"th",label);
+    for(const value of [fmt(recorded[key]),fmt(totals[key]),(delta>0?"+":"")+fmt(delta)])add(tr,"td",value);
+  }
+  say("coverage","Known final texts · "+fmt(totals.known_finals)+" of "+fmt(recorded.known_finals)+
+    " · "+fmt(recorded.known_finals-totals.known_finals)+" open");
+  effects();
+  projection();
+}
+function defaults(){
+  el("rule").value="either";
+  el("preserve").value="false";
+  el("minimum").value="2";
+}
+for(const id of policyKeys)el(id).onchange=updatePolicy;
+el("original").onclick=()=>{defaults();updatePolicy();};
+el("example").onclick=()=>{defaults();el("rule").value="miss";updatePolicy();};
+el("saveReplay").onclick=()=>download("clinic-replay.json","application/json",JSON.stringify(recount,null,2)+"\n");
+el("policy").ontoggle=updatePolicy;
 window.onhashchange=openLink;
 openLink();
 </script>

@@ -97,3 +97,34 @@ distinguishes the new worker from the old department head at `defend-0`.
 The private ledger uses role and attempt IDs. A report is an input to a
 worker only where the prompt links it. An author’s reason can also mention
 a rule. No capture establishes what influenced the next choice.
+
+## Change three rules
+
+In the completed study open **Replay the worker rules** or try the same calculation from the
+repository root. Choose a new output directory.
+
+```sh
+study=loops/pelican-swarm-benchmark/clinic-study
+python3 "$study/review.py" --reopen miss --preserve --minimum 3 --out "$HOME/pelican-policy"
+```
+
+* **Reopen** selects which blind choices the crew reworks before the
+  election. Choose a literal miss, a reader’s FIX, either, both or never.
+  Every available choice uses a subset of the observed debates.
+* **Preserve** keeps the blind choice on the election ballot if it passed
+  and its appeal revision failed. It can still cost a debate. With a
+  miss-only trigger the guard has nothing to protect.
+* **Minimum** gives each winner one through five debates. The recorded
+  rule requires two. Once the minimum is reached only AGAIN extends debate,
+  through the fifth at most.
+
+Inspect the 50 combinations and the selected story decisions in
+`policies.json`. The baseline uses either trigger, no preservation and
+a minimum of two. Read the number of known finals with every pass count.
+A new election leaves the winner unknown. Identical choice strings preserve
+the inputs to the election even when removing a debate would change the
+winner’s subsequent conversation. A longer mandatory discussion can
+require a new objection. A shorter one can require a fresh supervisor
+question. Each entry in `unsupported` identifies the first reply that would
+be needed along that path. A worker could choose differently on the very
+same inputs. This calculation reuses the recorded reply in that case.
