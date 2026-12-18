@@ -8,7 +8,6 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 from run_review import Card, Catalog, Comparison, directories, files, read, strict_json
 import sweeps
-from phase_history import history
 
 LOOP = "java-formal-verification"
 BASE = "llm-dlc/loops"
@@ -111,7 +110,15 @@ def catalog(root: Path) -> Catalog:
     flat = set(files(root, BASE))
     counts = _inventory(root, flat)
     notes = []
-    entries = history(root, counts, notes)
+    # The factory reader brings its own tool and policy files. A portable copy
+    # can omit them and retain report navigation and roster comparisons.
+    try:
+        from phase_history import history
+    except (ModuleNotFoundError, FileNotFoundError):
+        notes.append("Factory reader unavailable. Showing documents without queue attribution.")
+        entries = {}
+    else:
+        entries = history(root, counts, notes)
     by_pin = {e.admission.sha256: e.card for e in entries.values()}
     source, links = _links(root)
     reports = []

@@ -13,6 +13,11 @@ python3 "$java_runs" browse "$HOME/java-runs.html"
 
 Open the printed file in a browser. Search by title or ID, filter by work or phase, and expand the sources for the exact files and digests. The page is private. Source links open local files which can change after export.
 
+For a smaller copy, keep the `loops/` readers and the visible Java documents in their original relative layout.
+Without the factory history tools or their supporting policy files, review still opens reports and compares the recorded sweeps.
+It identifies reports by `report:NAME` and leaves out the queue associations.
+For full attribution, retain the factory tools and their local data files, including `llm-dlc/site/policy.json`.
+
 ## Follow a result
 
 | Question | Try after `python3 "$java_runs"` |

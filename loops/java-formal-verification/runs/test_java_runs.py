@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import java_runs as app
@@ -120,6 +121,14 @@ class JavaHistory(unittest.TestCase):
         tail.unlink()
         self.log.write_bytes(self.add + b'{"action":"done","action":"done"}')
         self.assertIn("Invalid", str(app.catalog(self.root).notes))
+
+    def test_a_copy_without_the_factory_reader_still_opens_reports(self):
+        self.link(self.add)
+        with patch.dict(sys.modules, {"phase_history": None}):
+            index = app.catalog(self.root)
+        self.assertIn("Factory reader unavailable", str(index.notes))
+        self.assertFalse(any(c.phases for c in index.cards))
+        self.assertEqual([c.title for c in index.cards if c.id == "report:report"], ["Did it work?"])
 
     def test_new_reports_are_visible_without_inferring_any_launch(self):
         self.log.unlink()
