@@ -55,6 +55,13 @@ thead th{color:var(--muted);font-size:12px}
 #bars td button:hover{background:var(--paper);border-color:var(--teal)}
 #bars td button:disabled{opacity:1}
 #bars th small{font-weight:400;display:block}
+#replay{background:#e7f0e8;margin:0 0 20px;border-radius:8px;padding:12px 16px}
+#replay summary{font-size:16px}#replay p{max-width:none}
+#replay summary small{font-weight:450;display:inline-block;margin-left:.5em}
+#policies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#exceptions{white-space:pre-line;font:12px/1.6 ui-monospace,monospace}
+@media(max-width:600px){#policies{display:block}#policies label{display:block;margin:6px 0}
+  #replay summary small{margin-left:0}}
 main{display:grid;grid-template-columns:minmax(300px,28%) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);align-items:start}
 #filters,#pairFilters{display:grid;gap:8px;margin:8px 0}
 #pairFilters{margin:0}
@@ -129,7 +136,7 @@ dialog label{display:block;margin:12px 0}
   <label>Word rule<select id="changed"><option value="">All rules</option><option value="yes">Swapped</option><option value="no">Unchanged</option></select></label>
   <label>Compare at<select id="metric"><option value="initial">First draft</option><option value="final">After review</option></select></label>
 </div>
-<div class="bar"><p class="small" id="scope"></p><button id="reset" class="link">Reset all</button></div>
+<div class="bar"><p class="small" id="scope"></p><button id="reset" class="link">Reset comparison</button></div>
 <div id="study">
   <section>
     <h2>How many met the rule?</h2>
@@ -147,6 +154,21 @@ dialog label{display:block;margin:12px 0}
     <p class="small" id="tally"></p>
   </section>
 </div>
+<details id="replay">
+  <summary>Replay a handoff policy <small id="policyPreview"></small></summary>
+  <p>Choose one handoff for each rule and decide when to stop. Replay uses saved results for <b id="population"></b>, regardless of the comparison filters. It makes no new calls.</p>
+  <div id="policies">
+    <label>When the words swap<select id="swapped"></select></label>
+    <label>When they stay the same<select id="stable"></select></label>
+    <label>Stop after<select id="stop"><option value="draft">First draft</option><option value="reviewed" selected>Peer review and any revision</option></select></label>
+  </div>
+  <p id="policyTotals" role="status"></p>
+  <p class="small">Calls count all attempts through your stopping point, including retries. Supervisor decisions and later work stay outside this replay. Using different handoffs assumes you can tell when the rule changes.</p>
+  <div class="bar">
+    <span id="exceptions"></span>
+    <button id="savePolicy">Save selected rows as JSON</button>
+  </div>
+</details>
 <main>
   <aside id="index">
     <div class="bar"><h2>Find a case</h2><button class="link" id="clear">Clear list filters</button></div>
@@ -260,12 +282,46 @@ function add(parent,tag,text="",cls="") {
   parent.append(child);
   return child;
 }
-for (const side of ["left","right"]) for (const [k,name] of Object.entries(arms)) el(side).add(new Option(name,k));
+for (const side of ["left","right","swapped","stable"]) for (const [k,name] of Object.entries(arms)) el(side).add(new Option(name,k));
 const privateText = rows.some(r=>Object.keys(arms).some(k=>record(r,k).draft));
 if (!privateText) say("mode","Word counts · offline");
 else el("find").placeholder="Pitch, word or private phrase";
 say("head",revision+"\nSeed "+seed);
 say("command","python3 engine/python/itl_inference.py history.jsonl --pin "+revision+" --review draft.json assessment.json");
+
+// Replay one observed path per pitch and writer, independent of the A/B comparison.
+function selection() {
+  const changed=val("swapped"), stable=val("stable"), stop=val("stop");
+  const reviewed=stop==="reviewed";
+  const selected_rows=rows.map(({c,model})=>{
+    const arm=c.changed ? changed : stable;
+    const v=c.votes[model][arm];
+    return {case:c.id,model,source:v.id,arm,passed:reviewed ? v.final : v.initial,
+            calls:reviewed ? v.calls : v.draft_calls, repairs:Number(reviewed && v.repair)};
+  });
+  const sum=field=>selected_rows.reduce((n,r)=>n+r[field],0);
+  const selected_policy={changed,stable,stop,lines:selected_rows.length,
+    passed:selected_rows.filter(r=>r.passed===true).length,
+    missing:selected_rows.filter(r=>r.passed===null).length,
+    calls:sum("calls"),repairs:sum("repairs")};
+  return {revision,seed,selected_policy,selected_rows};
+}
+function replay() {
+  const {selected_policy:p,selected_rows}=selection();
+  const headline=fmt(p.passed)+" of "+fmt(p.lines)+" passed · "+fmt(p.calls)+" calls";
+  say("policyPreview",headline);
+  say("policyTotals",headline+" · "+fmt(p.repairs)+" revisions · "+fmt(p.lines-p.passed-p.missing)+
+      " misses · "+fmt(p.missing)+" missing results");
+  const exceptions=selected_rows.filter(r=>r.passed!==true);
+  say("exceptions",exceptions.length ? "Misses or missing results · first "+Math.min(3,exceptions.length)+
+      "\n"+exceptions.slice(0,3).map(r=>r.source).join("\n") : "Every selected line passed the word check.");
+}
+el("swapped").value="fresh";
+el("stable").value="carry";
+say("population","all "+fmt(rows.length)+" pitch and writer pairs");
+for (const id of ["swapped","stable","stop"]) el(id).onchange=replay;
+el("savePolicy").onclick=()=>download("edition-policy.json","application/json",JSON.stringify(selection(),null,2)+"\n");
+replay();
 
 function narrow(key,metric) {
   const clear=!outside() && val("direction")===key && val("metric")===metric;

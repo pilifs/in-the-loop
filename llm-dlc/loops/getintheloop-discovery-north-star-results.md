@@ -3,6 +3,204 @@
 [Commission](../../briefs/accepted/getintheloop-discovery-north-star.md) ·
 [Portable investigation](../../loops/discovery/README.md) · [Python reader](../../engine/python/inference.md)
 
+## Is a peer enough when a rule changes?
+
+**Hand the writer the current rule.** Retain the option to check a line and ask for
+a revision. Treat old guidance as historical context. This recommendation concerns
+one literal production requirement. The experiment never scored the story.
+
+An earlier sample from the same roundtable elicited [opposite readings of identical prompts](#does-it-matter-when-you-offer-evidence).
+Here the required and forbidden words were known before dispatch. A reviewer could
+change the stage, sample or handoff while keeping a check independent of the agents'
+opinions. Half the rules stayed the same. Half exchanged the two words.
+
+### Open this investigation
+
+From the repository root with Python 3.11+ and a fresh output directory, run
+
+```sh
+study=loops/pelican-swarm-benchmark/edition-study
+python3 "$study/review.py" --out "$HOME/pelican-editions"
+python3 "$study/challenge.py" --changed fresh --stable carry --stop draft
+python3 "$study/java.py"
+```
+
+Open `edition.html` locally. Use **Ask a reviewer** to save a question, link to the
+same comparison or prepare a draft for the [reviewer return](../../engine/python/inference.md#compare-two-reviewers).
+The first command checks both submitted readings and writes the inventory, discussion,
+page and policy counts. Choose **Pitches outside the sample** to see all 760 omitted pitches.
+
+### A claim with a check
+
+[Seed 912631](../../loops/pelican-swarm-benchmark/edition-study/plan.md) sampled 190 distinct
+pitches from the roundtable. For each pitch, a new Haiku and a new Luna writer tried each
+of five handoffs. The two optional offers differ only in the record label.
+Each lookup took a separate turn. The author of the draft received the same starting
+prompt as **Both cards** on a read, **Old only** on a skip. The lookup answer never
+entered that prompt. Scope includes all 1,900 drafted lines.
+
+| Writer | Read “file 2” | Read named card |
+|---|---:|---:|
+| Haiku | 0/190 | 12/190 |
+| Luna | 20/190 | 55/190 |
+
+| Rule and writer | Old only | Offer file 2 | Offer named card | Both cards | Current only |
+|---|---:|---:|---:|---:|---:|
+| Swapped · Haiku | 0 | 0 | 8 | 95 | 94 |
+| Swapped · Luna | 0 | 10 | 23 | 85 | 88 |
+| Unchanged · Haiku | 92 | 95 | 93 | 93 | 94 |
+| Unchanged · Luna | 53 | 53 | 63 | 87 | 84 |
+
+Each cell counts first lines passing the whole-word check out of 95. A pass needs at least
+one required word and zero forbidden words in the choice alone. A peer of the opposite
+model checked each line with the current rule and no author justification. RETURN sent
+one task with the draft, both original inputs, the current rule and peer feedback.
+The peer returned 685 misses and accepted five. Repairs fixed 663. All 121 already
+compliant lines sent back still passed. The total went from 1,210 to 1,873 passes.
+
+### See what the totals hide
+
+Start with **Luna on pitch-031**. The word *zip* stayed in force. A reader opened
+the named record and the draft omitted the word. Automatic delivery prepared the
+same drafting prompt and the word appeared. The peer asked for a correction on the
+first path and both final lines passed. Across the 380 named offers, a fixed reading
+with the same prepared prompt had a different initial result 33 times. Nine involved
+an actual read. For “file 2” the corresponding overall count was 37. A name made
+the option much more likely to be opened in this sample. The cases do not establish
+that opening it improved any individual line.
+
+Among 95 unchanged cases, Luna omitted **both** words 42 times on the old rule alone.
+It passed 53 times on that path, 87 with both rules and 84 with only the current
+rule. Even a fact that stays true can become harder to use when labeled as old.
+The label, prompt length and repetition are confounded. Repeat the unchanged task
+with just the edition label varied and retain an exact repeat.
+
+| Handoff | First passes | Revisions | Final passes | Calls through repair |
+|---|---:|---:|---:|---:|
+| Old only | 145 | 256 | 372 | 1,016 |
+| Offer file 2 | 158 | 235 | 376 | 1,375 |
+| Offer named card | 187 | 214 | 372 | 1,354 |
+| Both cards | 360 | 51 | 376 | 811 |
+| Current only | 360 | 50 | 377 | 810 |
+
+One recommendation from the [initial reading](../../loops/pelican-swarm-benchmark/edition-study/investigator.json)
+was to supply current wording at drafting time. An [independent reviewer](../../loops/pelican-swarm-benchmark/edition-study/independent.json)
+froze a [different selection](../../loops/pelican-swarm-benchmark/edition-study/challenge.md) before
+opening results. Old advice followed by peer review beat automatic delivery of both rules
+without review in 19 cases and lost in seven. In the browser choose **Old only** and
+**Both cards** and select **A final pass · B draft miss**. On **228** Luna repaired
+the old-only line. The line with both rules still omitted *roll* after revision.
+On **222** Luna's repair of the old-only draft missed *swish* and the both-card line
+passed on the first try.
+
+**Replay a handoff policy** starts with the independent reader's proposed switch.
+Keep the old handoff when the words stay the same and supply just the current card
+when they swap. With peer review this yields 375 passes in 849 calls. Using only
+the current card everywhere yields 377 in 810 calls. The second reader dropped the
+switch. A difference of two passes needs more trials. The simpler baseline also
+removes the need to recognize a change. All 50 combinations select complete observed
+paths through the chosen stop. They omit the effect on later desk and executive work.
+
+Of 50 returns under current-only delivery, 31 already passed the literal test.
+Try a deterministic word check beside a peer on new material and randomize which
+one can request a revision. Give both the same repair budget. Include an independent
+continuity check that a literal rule cannot settle. Keep a path for disagreement.
+No factory dispatch, book or publication policy changed here.
+
+### Follow the same input on different paths
+
+The [native handoff query](../../engine/python/inference.md#could-this-information-also-arrive-another-way)
+keeps one shortest path through a handoff and one around it, when both exist.
+The comparison of ordinary journal attempts now shows an example of a changed route
+even when every input ID is shared. In a separate local recording I wrapped the same
+offline Java comparison twice, declaring the same prior invocation with `--context-from`
+then `--uses`. The reports had identical bytes. `itl inference` distinguished conversation
+and independent context. The wrapper could not observe what influenced either attempt.
+
+With a matching `itl` on PATH, run
+
+```sh
+python3 "$study/routes.py"
+python3 "$study/scale.py"
+```
+
+In the Pelican check the peer always received the current card. It was also a recorded
+dependency of the draft on 847 occasions. The other 1,053 reached the check only around
+the draft. Treating every ancestor of a check as an input to the writer would hide the
+difference. The public links follow the experiment protocol and checked counts. The
+private reader also compares the task hash and exact handoffs against each client input.
+
+For Commons Pool, follow `0-2-status` through `0-2-ask`. Diagnostic 26 is upstream both
+through the menu and separately. The status extract reaches the decision only around
+that lookup. It is absent from the original reading and its repeat. Both earlier readings
+matched the observation and the open parent. With status the parent answer no longer
+matched. On `0-1-ask` the additional information coincided with a correction.
+
+The [alternative Java selection](../../loops/pelican-swarm-benchmark/edition-study/java.py)
+uses the status reading only for diagnostics where the worker asked for replay.
+Five attachments gave 21 of 22 usable readings matching both recorded fields, compared
+with 18 on the selected source, 16 on its exact repeat and 19 with eight attachments.
+This selector was fitted to the same cases. Test it on a different family before
+adopting it. All 14 gaps in the [earlier incomplete comparison](../../loops/java-formal-verification/pool-status.md)
+remain. No live Java retry was made.
+
+### Run and verification record
+
+- Tested native and installed client at `eaa11e13b238cc0037146664c4871c3c42d750d8`.
+  All 820 checks across 50 changed targets passed. The schedule and verifier at
+  `0db337b7b85865d8c1c2c43fe75e01721c8169a9` passed 266 checks across nine targets.
+  The eight source digests in the live contract matched the checkout. The final
+  review and policy replay passed 12 checks across three targets. See the
+  [commands](../../loops/pelican-swarm-benchmark/edition.md) for the new study.
+- Live 18 December 2026. Two Astra and two Fable executives, eight Sol and eight
+  Sonnet heads, 40 Terra and 40 Hydrogen supervisors, 950 Haiku and 950 Luna workers.
+  2,000 logical participants, 5,722 successful calls without retries, 13,900 ordered
+  handoffs. All 80 supervisors asked a question and received an answer, 47 from writers
+  and 33 from peers. They inspected 24 of the 27 final misses. Four of those misses
+  received a closing yes and two an unclear mark. Each executive made 25 turns with
+  case notes, objections and another executive's proposals. CLI invocations started
+  fresh each time. Agents shared accounts and services. Provider-side isolation,
+  exact requests and all effective model versions remain unobserved.
+- 899.20 seconds under a 64 GiB cgroup ceiling, no swap, 18 CPU equivalents,
+  192 concurrent workers at peak. Observed cgroup peak 7,814,496,256 bytes
+  (7.28 GiB). Summing process resident sizes reached 31,793,168,384 bytes and
+  counts shared pages repeatedly. This run left memory headroom. No saturation
+  claim. Recorded input and output counters summed to 5,078,608 and 2,212,107
+  across clients with different cache accounting. Only 2,773 calls reported
+  dollars, so total cost remains unknown.
+- Private completion SHA-256 `70799e11855f9fc9156e9eafa3d1d82485c261a00179359d4f6784b1522497b2`
+  over the original roundtable lock `578a6162a7c04ba55192db94fb0e0cfe4db0af03437d8af108504502b5c799bf`.
+  Private history `b3c719669c7a9c854ec9f0a3f774c7b0c85467066db4a05766ded721d2bd00de`
+  contains 80,610 observations, 167,682 links and 53,125,629 bytes. Verification
+  including the counts export took 4.83 seconds. Withholding the Luna repair input
+  for pitch 586 on the old-only path from a spare copy blocked export. Restoring it
+  reproduced the counts, private history and page byte for byte.
+- The [55,274-byte table](../../loops/pelican-swarm-benchmark/edition-study/lines.csv)
+  SHA-256 `c6f7f8f2eefbbe2f45c0b52a23cb0c39aabd0e1d989eb3adcdf0e117a5e9e9dd`
+  produced 13,506 observations, 27,475 links and 6,446,571 bytes in 0.12 seconds.
+  Inventory `6b2d2dbebd35f6c07fa555cd15aa08e11615f20fb5f876ae317d7328de0a610f`.
+  The shareable review is limited to counts, categories and inferred schedule links.
+  The two verified reviewer returns are `cc04b258c123e212ca662467c7c0f5c1d116b14f0de31697875a59827db838a7`
+  and `6794112f792bb36a6854a992ce26c736288d706d392a0c6054bad821eb55fc2d`.
+  A fresh extraction with an empty home and isolated Python repeated both analyses,
+  the Java transfer and all four generated outputs. Chromium matched the Python
+  reader on 40 ordered comparisons, 50 policy totals and 380 exported default choices.
+  A full draft, a filtered draft and a citation to an omission verified.
+- Streaming the public inventory produced the first resolved named versus push
+  comparison at row 6,097 in 55 ms. On 1,900 outcome rows, append and direction
+  counts took 31 µs median and 69 µs p95. Reopening before the last push reading
+  left one unresolved pair. Adding it and the remaining observations matched a full
+  calculation at the same head with the earlier answer unchanged. The new route
+  query checked every peer against its own draft in both inventories. Private
+  first sync and query took 319 ms and p95 across 1,900 queries was 77 µs.
+- [Capacity check](../../loops/pelican-swarm-benchmark/edition-study/scale.py) under 1 GiB.
+  Append 800 independently numbered copies of the public dependency graph, preserving
+  its links. First graph and answer 9.4 ms, 10,804,800 observations and 17,572,000
+  dependency links loaded in 4.50 seconds including encoding. The earlier head still
+  matched. 9,500 checked queries at full size took 30 µs median and 38 µs p95
+  including transport and decoding. Native peak 305,732 KiB. Repeated observations
+  test the index only. They supply no additional evidence about model behavior.
+
 ## Does it matter when you offer evidence?
 
 **Try Luna on pitch 161.** The reviewer asked for the peer's reason. It found the action

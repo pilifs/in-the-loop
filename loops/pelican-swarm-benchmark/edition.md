@@ -6,6 +6,43 @@ edit from the [roundtable](roundtable.md). Can they write a new read-aloud line?
 Can a peer catch a missed rule? The literal check is small enough for a reviewer
 to dispute and repeat. It makes no judgment about the story.
 
+## Reopen the 2,000-agent comparison
+
+Run these commands from the repository root with Python 3.11 or later. Use a new
+output folder. The reader checks the pinned counts, parent scorecard, assignments,
+panel sample and both reviewer returns before writing the offline page.
+
+```sh
+study=loops/pelican-swarm-benchmark/edition-study
+python3 "$study/review.py" --out "$HOME/pelican-editions"
+python3 "$study/challenge.py" --changed fresh --stable carry --stop draft
+```
+
+Open `edition.html` in that folder. Compare **Old only** and **Both cards** for
+**Luna** on **Unchanged** rules. Switch between **First draft** and **After review**.
+Click a cell to find cases that went in one direction. Select **Peer accepted a miss**
+to inspect the literal counts after a peer accepted the draft. **Ask a reviewer**
+can save a question with a link fragment for another copy of this page. The draft
+export binds the broad comparison, model and rule filters, and cites the selected
+case. Narrowing the list alone keeps the full comparison as the question.
+
+**Replay a handoff policy** picks one of the five observed paths when the rule
+changes, another when it stays the same and one of two stopping points.
+The comparison filters above it leave this population intact. Try **Current only**
+on changes, **Old only** on stable rules, then remove peer review. The selected
+line IDs and attempt totals are available as JSON. The same options on
+`challenge.py` accept `fresh`, `carry`, `plain`, `named` or `push` for each
+handoff and `draft` or `reviewed` for the stop. Add `--json` for all 50 totals
+and the current selection. This replay assumes the studio knows when the rule
+changed and can recombine independent paths. A new prompt, writer or panel
+requires new work.
+
+Use `python3 "$study/routes.py"` with the matching `itl` on PATH to check how
+a current card can reach the peer around the draft. It repeats a running comparison
+after a late observation and shows a similar route in Commons Pool. The [study
+record](../../llm-dlc/loops/getintheloop-discovery-north-star-results.md#is-a-peer-enough-when-a-rule-changes)
+includes measurements, contrary examples and limitations.
+
 ## What reaches the peer?
 
 The [schedule](edition_trial.py) assigns five different writers of each model

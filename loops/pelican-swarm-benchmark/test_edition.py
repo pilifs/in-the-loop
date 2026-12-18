@@ -109,3 +109,20 @@ class Edition(unittest.TestCase):
         self.assertFalse(trial.passes((3,1)))
         self.assertTrue(trial.passes((2,0)))
         self.assertFalse(trial.passes((0,0)))
+
+    def test_replay_preserves_stage_sources_and_counts_only_work_before_stop(self):
+        import runpy
+        path = Path(__file__).parent / "edition-study/challenge.py"
+        policy = runpy.run_path(str(path))
+        _, data, _, _, _ = self.fixture(True)
+        choices = policy["report"](data, changed="named", stable="fresh", stop="draft")
+        self.assertEqual(len(choices["policies"]),50)
+        self.assertEqual(len(choices["outside"]),2)
+        before = choices["selected_rows"]
+        after = policy["replay"](data["cases"],changed="named",stable="fresh")
+        self.assertEqual([r["source"] for r in before],[r["source"] for r in after])
+        self.assertEqual(sorted(r["arm"] for r in before), ["fresh","fresh","named","named"])
+        for a,b in zip(before,after):
+            self.assertFalse(a["passed"])
+            self.assertTrue(b["passed"])
+            self.assertEqual((a["repairs"],b["repairs"],b["calls"]-a["calls"]),(0,1,2))
