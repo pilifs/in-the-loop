@@ -694,6 +694,7 @@ class Patterns(_Comparison):
         self._pairs, self._partners = {}, {}
         self._agreements = self._coverage = None
         self._other = self._joint = None
+        self._measures = self._cells = None
 
     def _last_change(self, group):
         # Only the first and second observations can change a slot's state.
@@ -796,6 +797,43 @@ class Patterns(_Comparison):
             for shape, bucket in sorted(self._joint.items(), key=lambda item: encode(item[0]))]
         return result
 
+    def _outcomes(self, group, delta):
+        slots = []
+        values = [[] for _ in self._measures]
+        for arm in self._sides.values():
+            rows = group["slots"].get(arm, ())
+            if len(rows) == 1:
+                slots.append("single")
+                facts = self._ledger[rows[0]["id"]]["facts"]
+            else:
+                slots.append(self._state(rows))
+                facts = {}
+            for column, field in zip(values, self._measures):
+                column.append(facts.get(field))
+        # Keep typed values, even when Python would merge False and 0.
+        self._index(self._cells, encode([slots, values]), group, delta)
+
+    def sensitivity(self, measures):
+        """Cross the watched measure with other fields on exactly the same case roster."""
+        require(isinstance(measures, (list, tuple)) and measures and all(map(name, measures))
+                and self._measure not in measures and len(set(measures)) == len(measures),
+                "expected distinct additional measures")
+        fields = (self._measure, *measures)
+        if fields != self._measures:
+            self._cells = None
+            self.update()
+            self._measures, self._cells = fields, {}
+            for group in sorted(self._groups.values(), key=self._last_change):
+                self._outcomes(group, 1)
+        result = self.summary()
+        result["measures"] = list(fields)
+        result["cells"] = []
+        for shape, bucket in sorted(self._cells.items()):
+            slots, values = decode(shape)
+            result["cells"].append(dict(slots=slots, values=values, cases=len(bucket),
+                                        example=decode(encode(next(iter(bucket.values()))))))
+        return result
+
     @staticmethod
     def _new(case):
         return dict(case=case, slots={})
@@ -806,25 +844,28 @@ class Patterns(_Comparison):
             same = encode(first[0]["value"]) == encode(second[0]["value"])
             counter["same" if same else "changed"] += delta
 
+    def _reclassify(self, group, delta):
+        if self._coverage is not None:
+            self._availability(group, delta)
+        if self._joint is not None:
+            self._joint_pattern(group, delta)
+        if self._cells is not None:
+            self._outcomes(group, delta)
+
     def _store(self, group, side, record):
         slots = group["slots"]
         rows = slots.get(side, ())
         # Only the first occurrence can complete a pair. The second retracts
         # that contribution. Later occurrences leave this slot ambiguous.
-        track = self._coverage is not None and len(rows) < 2
-        if track and slots:
-            self._availability(group, -1)
-        joint = self._joint is not None and len(rows) < 2
-        if joint and slots:
-            self._joint_pattern(group, -1)
-        if len(rows) < 2:
-            for other, counter in self._partners.get(side, ()):
-                self._count(counter, rows or [record], slots.get(other, ()), -1 if rows else 1)
+        if len(rows) >= 2:
+            rows.append(record)
+            return
+        if slots:
+            self._reclassify(group, -1)
+        for other, counter in self._partners.get(side, ()):
+            self._count(counter, rows or [record], slots.get(other, ()), -1 if rows else 1)
         slots.setdefault(side, []).append(record)
-        if track:
-            self._availability(group, 1)
-        if joint:
-            self._joint_pattern(group, 1)
+        self._reclassify(group, 1)
 
     def pairwise(self, pairs):
         """Compare selected slots on the same case roster, even in incomplete patterns."""
@@ -1191,6 +1232,8 @@ def main():
                          help="group complete --patterns by which measurements agree")
     summary.add_argument("--joint-agreements", metavar="FIELD",
                          help="compare agreement on the --patterns measure and another field")
+    summary.add_argument("--sensitivity", nargs="+", metavar="FIELD",
+                         help="count ordered outcomes for the --patterns measure and additional fields")
     summary.add_argument("--coverage", action="store_true",
                          help="group --patterns cases by missing, measured, unmeasured or duplicate slots")
     summary.add_argument("--strata", metavar="FIELD",
@@ -1212,6 +1255,8 @@ def main():
         parser.error("--agreements needs --patterns")
     if args.joint_agreements is not None and args.patterns is None:
         parser.error("--joint-agreements needs --patterns")
+    if args.sensitivity and args.patterns is None:
+        parser.error("--sensitivity needs --patterns")
     if args.coverage and args.patterns is None:
         parser.error("--coverage needs --patterns")
     if args.strata is not None and (not args.strata or (args.pairs is None and args.patterns is None)):
@@ -1279,6 +1324,8 @@ def main():
             result = ledger.watch_patterns(**question).agreements()
         elif args.joint_agreements is not None:
             result = ledger.watch_patterns(**question).joint_agreements(args.joint_agreements)
+        elif args.sensitivity:
+            result = ledger.watch_patterns(**question).sensitivity(args.sensitivity)
         elif args.coverage:
             result = ledger.watch_patterns(**question).coverage()
         else:

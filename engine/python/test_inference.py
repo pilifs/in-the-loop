@@ -394,6 +394,70 @@ class Inference(unittest.TestCase):
         with self.assertRaises(ValueError):
             stream.case({"wrong": False})
 
+    def test_sensitivity_preserves_reversals_and_retracts_ambiguous_examples(self):
+        h = Ledger()
+        q = dict(kind="read", by=["story"], arm="view", arms=["a","b"], measure="vote", where={"round":2})
+        w = h.watch_patterns(**q)
+        fields = ["repeat", "check"]
+
+        def add(story, view, vote, repeat, n=2):
+            h.add(str(len(h)), "read", "test", facts=dict(story=story, view=view, vote=vote,
+                                                         repeat=repeat, check={"x":[1]}, round=n))
+
+        add(0,"a",False,True)
+        add(1,"b",True,False)
+        add(1,"a",False,True)
+        add(0,"b",True,False)
+        initial = w.sensitivity(fields)
+        self.assertEqual(initial["measures"], ["vote","repeat","check"])
+        self.assertEqual(initial["cells"], [dict(slots=["single","single"], cases=2, example=dict(story=1),
+                                                values=[[False,True],[True,False],[{"x":[1]},{"x":[1]}]])])
+        w.coverage()
+        w.joint_agreements("repeat")
+        add(2,"a",0,True)
+        add(2,"b",True,False)
+        add(1,"b",True,False)
+        add(1,"b",False,True)
+        add(3,"a",True,None)
+        add(4,"b",None,"gap")
+        add(5,"a",True,False,3)
+        add(6,"c",True,False)
+        add(None,"b",True,True)
+        current = w.sensitivity(fields)
+        self.assertEqual(current["cases"], dict(changed=2,same=0,unresolved=3))
+        self.assertEqual((current["excluded"],current["unknown"]), (2,1))
+        cells = {cell["example"]["story"]:cell for cell in current["cells"]}
+        self.assertEqual(set(cells), set(range(5)))
+        self.assertIs(cells[0]["values"][0][0], False)
+        self.assertIs(type(cells[2]["values"][0][0]), int)
+        self.assertEqual(cells[1]["slots"], ["single","duplicate"])
+        self.assertEqual(cells[1]["values"][1], [True,None])
+        self.assertEqual(cells[3]["slots"], ["single","absent"])
+        self.assertEqual(cells[3]["values"][:2], [[True,None],[None,None]])
+        self.assertEqual(cells[4]["values"][:2], [[None,None],[None,"gap"]])
+        self.assertEqual(len(w.case(cells[1]["example"])["slots"]["b"]), 3)
+        self.assertEqual(initial["cells"][0]["cases"], 2)
+        cells[0]["values"][2][0]["x"].clear()
+        cells[0]["example"].clear()
+        current["measures"].clear()
+        add(3,"b",True,True)
+        for spec in (fields, ("check","repeat"), ["repeat"], fields):
+            self.assertEqual(encode(w.sensitivity(spec)), encode(h.watch_patterns(**q).sensitivity(spec)))
+        self.assertEqual(w.coverage(), h.watch_patterns(**q).coverage())
+        self.assertEqual(w.joint_agreements("repeat"), h.watch_patterns(**q).joint_agreements("repeat"))
+        for spec in ("repeat", [], ["repeat","repeat"], ["vote"], [None], [""]):
+            with self.assertRaises(ValueError):
+                w.sensitivity(spec)
+
+        with TemporaryDirectory() as directory:
+            path = Path(directory)/"history"
+            path.write_bytes(h.export())
+            args = ["reader",str(path),"--pin",h.revision,"--patterns",encode(q).decode(),
+                    "--sensitivity",*fields]
+            with patch("sys.argv",args), redirect_stdout(StringIO()) as out:
+                main()
+            self.assertEqual(json.loads(out.getvalue()),w.sensitivity(fields))
+
     def test_joint_agreements_retract_both_labels_only_on_the_changed_case(self):
         h = Ledger()
         q = dict(kind="review",by=["story"],arm="view",arms=["a","b","c"],measure="reply")

@@ -35,6 +35,7 @@ groups complete cases by which measured values agree and retains a case key
 for inspection even when a later duplicate disqualifies an earlier example.
 The [coverage summary](engine/python/inference.md#why-is-a-comparison-unresolved) shows which measurements are absent, ambiguous or unavailable in each combination of conditions and gives an example of each.
 A [joint comparison](engine/python/inference.md#did-the-two-fields-change-together) groups the same cases by agreement on two fields. It keeps a gap in either field visible and updates the example when a late record changes the group.
+The [sensitivity summary](engine/python/inference.md#would-another-measurement-reverse-the-comparison) counts the actual outcomes across several fields on that same roster. It distinguishes reversals from repeated agreement, retaining examples of incomplete cases.
 Both pairs and patterns can [group outcomes by another observation field](engine/python/inference.md#which-cases-accounted-for-the-change) after matching. The reader preserves conflicts and missing values alongside unresolved cases.
 A [repeat query](engine/python/inference.md#did-the-same-input-get-different-answers) groups any number of observations by caller-selected fields. It counts equal, conflicting and unresolved pairs from value frequencies and returns the first disagreement without enumerating the pairs.
 A running comparison

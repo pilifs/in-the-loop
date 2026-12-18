@@ -676,6 +676,48 @@ the affected case. Examples use the same rule as coverage. Inspect
 their sources before inferring that two equal fields establish a
 shared request. In particular a retry may have changed the text.
 
+### Would another measurement reverse the comparison?
+
+An agreement pattern groups both `[true, false]` and `[false, true]`
+under `[1, 2]`. To spot a reversal, count the actual values together.
+Use a pattern watch in Python and name the extra measures in the
+order you want them. For example, in the Pool history above, compare
+the recommended disposition with the finding on the same readings.
+
+```python
+watch = h.watch_patterns(kind="reading", by=["lookup"], arm="arm",
+                         arms=["selected", "repeat", "status"], measure="parent")
+table = watch.sensitivity(["seen"])
+for cell in table["cells"]:
+    disposition, finding = cell["values"]
+    print(cell["cases"], disposition, finding, cell["example"])
+```
+
+For the command line, add `--sensitivity seen` after `--patterns`
+and its JSON question. Supply several field names to see how the
+answers move together. The computation uses only observed values.
+
+Two lookups had `open, open` and a different third disposition, with
+three `no` findings. Which way did they move? In `3-2-ask` the third
+recommendation was `established`. In `0-2-ask` it was `unknown`.
+Fourteen lookups lacked both measures. Use `watch.case(cell["example"])`
+to get the observation IDs and inspect each with `h[id]`.
+
+Each cell counts cases with the same ordered values, preserving JSON
+types. The first list in `values` gives the watched measure in arm
+order. Each further list gives an additional field in the same order.
+The names are in `table["measures"]`. For a comparison of two arms
+with a second vote, `[[False, True], [True, False]]` records a reversal.
+The caller decides what that means for the decision.
+
+Each entry in `slots` describes one arm. A `single` observation can
+have a missing or null field, shown as `None` for that measure alone.
+An `absent` or `duplicate` slot has `None` for every measure. The usual
+case totals refer to the watched measure alone. The watch indexes the
+latest selection of additional fields. New observations update only
+the affected cases and can replace the example, as in coverage. Use
+fields with few distinct values to keep the table small.
+
 ### How often did two readers disagree?
 
 Using the Pool history above, ask about the observation and the recommended
