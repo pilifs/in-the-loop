@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261218-203735-check-the-rivals-shortlist-and-replay-54-89a991991422",
+  "title": "Check the Rivals shortlist and replay 54 worker debates offline",
+  "description": "Rebuild 24 public tables. Verify the history, offline page and both reviewer pins. Compare all eight manuscripts with the two released drafts, bound unaligned cases and repeat the same operation on Commons Pool. Cross-check the compact timeline, the two frozen predictions, late evidence, 108 replay settings and two shared questions. Exercise the incremental comparison on 1,080,000 observations copied from the same 432 drafts.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "inference",
+      "replay",
+      "discovery"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-18T20:37:35+00:00",
+    "session": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+    "run": "single-getintheloop-discovery-north-star",
+    "turn": {
+      "leg": 2,
+      "cycle": 7
+    }
+  },
+  "requires": [
+    "python3"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "4G",
+    "duration": "6m",
+    "memoryLimit": "6G",
+    "disk": "2G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "reconstruct",
+      "run": "set -eu\nd=loops/pelican-swarm-benchmark/rivals-study\no=verification/experiments/rivals\nmkdir -p \"$o\"\npython3 \"$d/review.py\" --out \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"d9ac5387a74c8804e5b0032f8300e8f760b0fbada96118615d4c6833511dba80  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{history.jsonl,drafts.jsonl,policies.json,comparisons.json,discussion.json,rivals.html} > digests.txt\ncat digests.txt\necho \"a55ef3c96b99c76389f98d194cffa95ead28b28083636267e427ce8564f2375f  review/rivals.html\" | sha256sum -c -\ncd - >/dev/null\npython3 \"$d/check.py\" > \"$o/checks.txt\"\npython3 \"$d/challenge.py\" \"$o/review/history.jsonl\" > \"$o/challenge.txt\"\npython3 \"$d/repeat.py\" --batches 2500 >> \"$o/challenge.txt\"\npython3 \"$d/shortlist.py\" \"$o/review/drafts.jsonl\" >> \"$o/challenge.txt\"\npython3 \"$d/decisions.py\" > \"$o/decisions.txt\"\npython3 \"$d/rounds.py\" >> \"$o/decisions.txt\"\npython3 \"$d/review.py\" --question \"$d/question.json\" > \"$o/answer.json\"\npython3 \"$d/review.py\" --question \"$d/replay.json\" > \"$o/replay.json\"\npython3 \"$d/receive.py\" \"$o/review\" \"$d/question.json\" \"$d/replay.json\" > \"$o/reopened.jsonl\"\ncat \"$o/answer.json\" \"$o/replay.json\" > \"$o/questions.jsonl\"\ncmp \"$o/questions.jsonl\" \"$o/reopened.jsonl\"",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/rivals/digests.txt",
+    "verification/experiments/rivals/summary.txt",
+    "verification/experiments/rivals/checks.txt",
+    "verification/experiments/rivals/challenge.txt",
+    "verification/experiments/rivals/decisions.txt",
+    "verification/experiments/rivals/questions.jsonl"
+  ],
+  "format": 10
+}

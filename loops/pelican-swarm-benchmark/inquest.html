@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-__STYLE_HASH__'; script-src 'sha256-__SCRIPT_HASH__'">
+<title>Inquest · Pelican Workshop</title>
+<style>
+:root{--ink:#172f3e;--slate:#4c606d;--teal:#00655b;--mist:#ddf1e9;--clay:#993f22;--sand:#fae9d3;--paper:#fffcf6;--rule:#d3dad7;
+ --type:Georgia,"Liberation Serif",serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+body>div{max-width:1420px;padding:0 clamp(14px,3vw,50px) 28px;margin:auto}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.brand{font:500 26px/1.12 var(--type);letter-spacing:-.02em}
+h1{font-size:clamp(31px,3.4vw,48px);text-wrap:balance}
+h3,.brand{font-size:22px}
+.brand{font-weight:bold}
+p{max-width:84ch}
+small,.hint,label{font-size:13px;color:var(--slate)}
+.tag{font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
+code{font:13px/1.6 ui-monospace,monospace;white-space:pre-wrap;display:block;padding:9px;background:#f1f5f3}
+button,select,input,textarea{font:inherit;border:1px solid #b9c6c6;background:white;color:var(--ink);border-radius:5px;padding:7px 10px;max-width:100%}
+button,summary,select{cursor:pointer;font-size:14px;font-weight:590;line-height:1.4}
+textarea{resize:vertical}
+button:disabled{cursor:default;opacity:.6}
+button:enabled:hover,select:hover{background:var(--mist);color:var(--teal);border-color:var(--teal)}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #337fb3;outline-offset:2px}
+label{display:block;font-weight:620}
+select,input,textarea{display:block;margin-top:4px;font-size:14px;font-weight:450;width:100%}
+summary{color:var(--teal)}
+[tabindex='-1']:focus{outline:none}
+[tabindex='-1']:focus-visible{outline:2px solid var(--teal);outline-offset:5px}
+details[open]>summary{margin-bottom:8px}
+details>p{margin:6px 0}
+.primary,[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.link{background:none;border-color:transparent;color:var(--teal);padding:4px;text-decoration:underline;text-underline-offset:3px}
+.warn,#warning,#private,#error{color:var(--clay)}
+#private{font-weight:600;background:var(--sand);padding:6px 10px;max-width:none}
+.row,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.bar{justify-content:space-between}
+header{padding:12px 0;border-bottom:2px solid var(--ink)}
+#intro{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:16px 40px;margin:20px 0}
+#intro>p{font-size:16px}
+#scope{border-block:1px solid var(--rule);padding:10px 0}
+#scope label,#scope select{display:inline-block}
+#scope select{width:auto;margin:0 6px}
+#overview{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:14px 0 6px}
+#overview div{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 6px;padding:9px 0;border-bottom:1px solid var(--rule)}
+#overview span{font-weight:630}
+#overview b{font-size:21px;color:var(--teal)}
+#overview small{grid-column:1/-1}
+#signal{margin-bottom:14px}
+#signal button{font-size:13px}
+#signal p{display:inline}
+main{display:grid;grid-template-columns:clamp(190px,17%,226px) 1fr minmax(320px,30%);align-items:start;gap:20px}
+article,dialog,#evidence{background:white;border:1px solid var(--rule);border-radius:9px;padding:clamp(12px,1.4vw,22px)}
+article{border-top:4px solid var(--ink)}
+article p,#evidence p{margin:6px 0 10px}
+article button,#evidence button{padding:6px 8px;font-size:13px}
+section,article,aside{scroll-margin-top:10px}
+#stories{margin:6px -4px;padding:4px;max-height:54vh;overflow:auto}
+#stories button{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;background:none;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:10px 6px;text-align:left}
+#stories span{font-size:13px;text-align:right;font-weight:470}
+#stories button:hover,#stories button[aria-current=true],button[aria-current=true]{background:var(--mist);color:var(--teal);box-shadow:inset 3px 0 var(--teal)}
+aside label,dialog label,#ledger{margin-block:10px}
+#books{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#books button{text-align:left}
+#books b{display:block;font-size:18px}
+#books button span{font-weight:500}
+#route{margin:10px 0}
+#route button{font-size:13px;background-color:#f1f5f3;border:0;color:var(--teal)}
+#route button:enabled:hover,#route button[aria-current=true]{background-color:var(--mist)}
+#route span{color:var(--slate)}
+table{width:100%;table-layout:fixed;border-collapse:collapse;margin:12px 0}
+td,th{font-size:13px;padding:6px 4px;text-align:center;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left;width:27%}
+th small{display:block;font-weight:400}
+td button{width:100%}
+#signals{display:grid;grid-template-columns:104px repeat(8,1fr);gap:5px;align-items:stretch;margin:12px 0}
+#signals .name{justify-content:flex-start;text-align:left}
+#signals>button,#signals>span{padding:5px 0;text-align:center;display:flex;align-items:center;justify-content:center;font-size:14px}
+#signals>button.name{padding-left:6px;font-size:13px}
+#signals>button.ballot{background:#f2f5f3;font-weight:600}
+#signals .asked{background:var(--ink);color:white;font-weight:630}
+#signals .asked:enabled:hover{background:var(--teal);color:white}
+#signals span:not(.name){border-radius:4px;font-weight:600}
+#signals .miss,.mark.miss{background:#fbe2cc;color:#8e3415;text-decoration:underline;text-underline-offset:2px}
+#signals .ok,.mark.ok{background:var(--mist);color:var(--teal)}
+#signals .origin{font-weight:700;border-bottom:1px solid var(--rule)}
+#signals .muted,.mark.muted{background:#f2f5f3;color:var(--slate)}
+.mark{font-size:13px;padding:3px 5px;border-radius:4px}
+.mark.asked{background:var(--ink);color:white}
+#matrix{margin:10px 0}
+#matrix .group{background:var(--paper);padding:10px 12px;border-radius:6px;margin:8px 0;border:1px solid var(--rule)}
+#matrix .group h3{font-size:19px}
+#matrix .group p{margin:8px 0}
+#matrix td,#matrix th{padding:4px 2px;border:0}
+#matrix th:first-child{width:20%}
+#matrix button[aria-current=true]{outline-color:var(--teal)}
+#matrix button.link{padding:4px 1px}
+#matrix table{margin:2px 0}
+#matrix td>button{padding:6px 2px}
+#matrix button.miss{background:#fbe2cc;border-color:#dbb399;color:#8e3415}
+#matrix .shared{color:var(--teal);font-size:11px;display:block}
+#matrix .right{border-color:var(--teal);color:var(--teal)}
+#turn .row{margin:5px 0}
+#turn .verdict{padding:10px;border-radius:6px;background:#f1f5f3;border-left:3px solid var(--teal)}
+#turn .verdict p{margin:5px 0}
+#turn .verdict.miss{background:#fff5e9;border-left-color:var(--clay)}
+.round{border-top:1px solid var(--rule);padding-top:8px}
+.round summary>.row{display:inline-flex;gap:4px;margin-left:6px}
+.round .mark{font-size:12px}
+#signals .asked[aria-current=true]{outline:2px solid white;outline-offset:-4px}
+#listKey{display:block;padding-top:7px}
+#breakdown h3{margin-top:18px}
+.settings{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#highlights{margin-bottom:14px}
+#signal{margin:0}
+#compareCounts[open]{width:100%}
+#breakdown{max-width:730px;padding:8px 0}
+#breakdown p{max-width:none}
+#breakdown th:first-child{width:22%}
+#evidence .row{margin:6px 0}
+button[aria-current=true]{outline:2px solid var(--ink);outline-offset:-2px}
+.block,footer{border-top:1px solid var(--rule);margin-top:16px;padding-top:14px}
+.block .row{margin:8px 0}
+#evidence{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;border-top:4px solid var(--teal)}
+#evidence details{margin:8px 0}
+#turn h3{margin-top:10px}
+#evidence .ref{margin-top:4px;display:block;text-align:left;width:100%}
+#pinned{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:10px;margin:10px 0}
+.words{white-space:pre-wrap;font:18px/1.46 var(--type);background:var(--paper);border-left:3px solid var(--clay);padding:8px 12px}
+ol.words{padding-left:34px}
+.words li::marker{font:12px system-ui;color:var(--slate)}
+#letter{padding:12px 0;border-bottom:1px solid var(--rule)}
+#questionText{white-space:pre-wrap}
+dialog{color:var(--ink);width:540px;max-width:96%}
+dialog::backdrop{background:#0f2535a3}
+dialog details{margin-top:10px}
+#jump{display:none}
+@media(max-width:1180px){
+ main{gap:14px;grid-template-columns:186px 1fr 300px}
+ #intro{grid-template-columns:1fr;gap:8px}
+ #scope{gap:4px}
+ th,td{padding:5px 2px}
+}
+@media(max-width:1010px){
+ main{grid-template-columns:206px 1fr}
+ #evidence{position:static;max-height:none;grid-column:2}
+ #scope label{flex:1}
+ #scope select{display:block;width:100%;margin:4px 0}
+ #scope{align-items:end;gap:10px}
+}
+@media(max-width:710px){
+ main{grid-template-columns:1fr}
+ #evidence{grid-column:1}
+ #stories{max-height:152px;display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+ #jump{display:block}
+ aside .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ #overview{gap:12px}
+ #overview div{grid-template-columns:1fr;gap:0;padding:0 0 6px;font-size:14px;align-content:start}
+ #overview small{font-size:12px}
+ #overview b{font-size:18px}
+ #intro{margin:14px 0}
+ #intro p{font-size:14px}
+ #scope label{flex:1 1 40%}
+ #scope select{font-size:13px}
+ header button{padding:7px 6px;font-size:13px}
+}
+@media(max-width:480px){
+ #overview{gap:8px}
+ #overview div{font-size:13px}
+ #overview small{font-size:11px}
+ #signal button,#signal p{font-size:12px}
+ #stories button{font-size:13px;padding:8px 4px}
+ article button,#evidence button,td,th,summary{font-size:12px;padding:6px 3px}
+ #signals{grid-template-columns:74px repeat(8,1fr);gap:3px}
+ #signals>span,#signals>button,#signals>button.name{font-size:12px;padding:6px 0}
+ #signals>button.name{padding-left:3px}
+ #matrix .group{padding:8px}
+ #matrix button,#matrix th,#matrix td{font-size:12px}
+ #matrix td>button{padding:5px 0}
+ .settings select{font-size:12px;padding:7px 5px}
+ #books b{font-size:15px}
+ #route{gap:3px}
+ #route button{font-size:12px}
+ th small{font-size:11px}
+ td,th{padding:5px 2px}
+ aside select,aside input{font-size:13px}
+}
+</style>
+</head>
+<body>
+<div>
+<header class="bar">
+  <div class="brand row">
+    <svg width="50" height="40" viewBox="0 0 64 51" aria-hidden="true">
+      <g fill="none" stroke="#00655b" stroke-width="2.8">
+        <circle cx="13" cy="38" r="11"/><circle cx="50" cy="38" r="11"/>
+        <path d="M13 38 24 21 32 38H13M32 38 44 20H24M50 38 43 17H39"/>
+      </g>
+      <path fill="#172f3e" d="M2 9Q19 18 28 9C34 -3 47 0 45 10L38 13Q32 26 20 25Q7 24 2 9"/>
+      <path fill="#fff" d="M10 14Q23 20 30 10Q25 27 10 14"/>
+      <path fill="#d96331" d="M40 8 64 12Q48 23 40 8"/>
+      <circle cx="39" cy="5" r="1.8" fill="white"/>
+    </svg>
+    Pelican Workshop <span class="tag">Inquest</span>
+  </div>
+  <div class="row">
+    <button id="open">Open question</button><button id="ask" class="primary">Ask a reviewer</button></div>
+</header>
+<noscript>Enable JavaScript to read this file offline.</noscript>
+<p id="private" hidden>Private writing included. Keep this page with authorized reviewers.</p>
+<section id="letter" hidden tabindex="-1"><div class="bar"><b>Question for review</b><div class="row">
+  <button id="return">Reopen saved view</button><button id="dismiss">Dismiss</button>
+</div></div><p id="questionText"></p></section>
+<p id="warning" role="alert" hidden>That view does not belong to this inventory. Showing the starting story.</p>
+<section id="intro">
+  <h1>Which votes got a second look?</h1>
+  <p>A model reader voted eight times on two drafts. Each worker could check one vote, its reason and the order of the drafts. Did adding the draft’s name help identify the reader’s pick?</p>
+</section>
+<section class="row" id="scope" aria-label="Study filters">
+  <label>Replies shared<select id="shown"><option value="">Either format</option><option value="raw">Raw</option><option value="named">Named</option></select></label>
+  <label>Drafts<select id="texts"><option value="">Any writing</option><option value="diff">Different writing</option><option value="same">Identical writing</option></select></label>
+  <label>Room<select id="room"><option value="">All rooms</option></select></label>
+  <button id="reset" class="link">Reset</button>
+  <b id="total" class="tag" role="status"></b>
+</section>
+<div id="overview" aria-label="Vote checks in scope">
+  <div id="raw"><span>Raw vote</span><b></b><small></small></div>
+  <div id="named"><span>Named draft</span><b></b><small></small></div>
+  <div id="coverage"><span>Votes requested</span><b></b><small></small></div>
+</div>
+<section class="bar" id="highlights">
+  <div id="signal"></div>
+  <details id="compareCounts"><summary>Compare the same votes</summary><div id="breakdown"></div></details>
+</section>
+<main>
+  <aside id="examples" tabindex="-1">
+    <div class="bar"><h3>Find a story</h3><button id="jump" class="link">See story ↓</button></div>
+    <div class="fields">
+      <label>Examples<select id="filter">
+        <option value="">All in scope</option>
+        <option value="conflict">Peers disagreed earlier</option>
+        <option value="overlap">Same vote requested</option>
+        <option value="overlooked">Both missed, neither asked</option>
+        <option value="unstable">Repeat disagrees</option>
+        <option value="exact">All 8 replies correct</option>
+        <option value="miss">At least one miss</option>
+        <option value="unknown">Unclear check</option>
+        <option value="minority">Minority draft chosen</option>
+      </select></label>
+      <label>Search list<input id="find" type="search" placeholder="Story, turn, worker" spellcheck="false"></label>
+    </div>
+    <div class="bar"><small id="visible" role="status"></small><button id="clear" class="link">Clear list</button></div>
+    <small id="listKey">Story · Critic / Defender vote requests</small>
+    <div id="stories"></div>
+  </aside>
+  <article id="selection" tabindex="-1" aria-label="Selected story"></article>
+  <section id="evidence" tabindex="-1" aria-label="Story ledger">
+    <div class="bar"><h3>Story ledger</h3><button id="up" class="link">↑ Story</button></div>
+    <label>Inspect a turn<select id="ledger"></select></label>
+    <div class="row">
+      <button id="back">← Back</button><button id="pin">Pin turn</button><button id="askHere">Ask about this</button>
+    </div>
+    <div id="pinned" hidden></div>
+    <div id="turn"></div>
+  </section>
+  <p id="empty" hidden>No stories match this selection. Broaden the filters or clear the list.</p>
+</main>
+<footer class="hint">
+  <p>Prepared client inputs show what was assembled. Delivery to the model, influence on its choices and a child’s response are unknown. All calculations run locally.</p>
+  <details><summary>Inventory revision</summary><code id="inventory"></code></details>
+</footer>
+<dialog id="share" aria-labelledby="shareTitle">
+  <div class="bar"><h2 id="shareTitle">Ask a reviewer</h2><button>Close</button></div>
+  <p id="about"></p>
+  <label>What would you like them to investigate?<textarea id="note" maxlength="3000" rows="3" spellcheck="false"></textarea></label>
+  <p class="hint">This file carries your question, filters, selected turn and pin. It leaves out writing, replies, search text and replay settings. Check your words before sharing.</p>
+  <button id="save" class="primary">Save question</button>
+  <details><summary>Copy this view only</summary>
+    <p class="hint">Append this fragment to the same local page address.</p>
+    <textarea id="fragment" aria-label="Current link fragment" readonly rows="3"></textarea>
+  </details>
+</dialog>
+<dialog id="receive" aria-labelledby="openTitle">
+  <div class="bar"><h2 id="openTitle">Open a question</h2><button>Close</button></div>
+  <label>Choose a saved question for this inventory<input type="file" id="file" accept=".json,application/json"></label>
+  <p id="error" role="alert"></p>
+</dialog>
+<script type="application/json" id="data">__INQUEST_DATA__</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const val=id=>el(id).value;
+const say=(id,text)=>el(id).textContent=text;
+const fmt=n=>n.toLocaleString("en-US");
+const {inquest:revision,cases,events,startStory}=JSON.parse(el("data").textContent);
+// Drop the encoded text node once the structured data is in memory.
+el("data").remove();
+function put(parent,tag,text="",css=""){
+  const node=document.createElement(tag);
+  node.textContent=text;
+  node.className=css;
+  parent.append(node);
+  return node;
+}
+function action(parent,label,run,css=""){
+  const b=put(parent,"button",label,css);
+  b.onclick=run;
+  return b;
+}
+function show(id){
+  el(id).focus({preventScroll:true});
+  el(id).scrollIntoView({block:"start"});
+}
+function details(parent,title){
+  const d=put(parent,"details");
+  put(d,"summary",title);
+  return d;
+}
+const controls=["shown","room","texts","filter"];
+const displays={raw:"Raw",named:"Named"},roles={critic:"Critic",defender:"Defender"};
+const books=["Brief","File"];
+const steps={ask:"Critic",defend:"Defender",terms:"Bargain",edit:"Rewrite",casekeep:"For keeping",
+  casetake:"For taking",left:"Critic’s vote",right:"Defender’s vote",chair:"Mediator’s vote",
+  critic:"Critic’s poll",defender:"Defender’s poll"};
+const leaders={inquestvote:"Blind ballot",inquestgrill:"Supervisor asks",inquestjustifyhearing:"Worker answers",
+  inquestruling:"Supervisor rules",inquestlist:"Nomination",inquestappoint:"Department picks",inquestdoubt:"Challenge",
+  inquestexplain:"Response",inquestrecommendhearing:"Executive advice"};
+const rolesList=Object.keys(roles),arms=Object.keys(displays);
+const opening=["Critic challenges","Defender challenges","Critic replies","Defender replies",
+  "Author weighs in","Critic’s vote","Defender’s vote","Mediator’s vote"];
+const casesByID=new Map(cases.map(c=>[c.id,c])),caption=new Map(),ledger=new Map(),owners=new Map();
+const readings=new Map(),audits=new Map(),reports=new Map(),requests=new Map(),examples=new Map();
+const title=k=>caption.get(k)||events[k]?.stage||k;
+const code=k=>events[k].code;
+const vote=k=>code(k)==="?"?"Unclear":code(k);
+const number=c=>c.id.split("-").at(-1);
+const identity=(t,k)=>"Text "+t.ids[k];
+const equal=t=>t.ids[t.before.books[0]]===t.ids[t.before.books[1]];
+
+const keep=t=>t.opening.slice(-3).filter(k=>code(k)==="KEEP").length>=2;
+const reverse=j=>(j%4)>=2;
+const positions=j=>reverse(j)?"File then Brief":"Brief then File";
+const topic=j=>j<4?"Retell":"Reread";
+function pick(k){
+  const n=code(k);
+  if(n!=="1"&&n!=="2")return null;
+  return books[reverse(readings.get(k).j)?2-Number(n):Number(n)-1];
+}
+const count=t=>t.truth.includes("?")?null:t.truth.split("B").length-1;
+const asked=(t,role)=>/^[1-8]$/.test(code(t.lookups[role]))?Number(code(t.lookups[role]))-1:null;
+const requested=t=>new Set(rolesList.map(role=>asked(t,role)).filter(j=>j!==null));
+const original=(t,role)=>t.before.reads[asked(t,role)]||null;
+const earlier=(t,j)=>t.prior.slice(0,2).map(k=>code(k).length===8?code(k)[j]:"?");
+const overlooked=t=>t.before.reads.flatMap((_,j)=>t.truth[j]!=="?"&&!requested(t).has(j)&&
+  earlier(t,j).every(x=>x!=="?"&&x!==t.truth[j])?[j]:[]);
+const checks=(t,a)=>rolesList.flatMap(role=>t.audits[a][role]);
+const all=t=>arms.flatMap(a=>checks(t,a));
+const formatDraft=s=>({BRIEF:"Brief",FILE:"File",UNKNOWN:"Abstained",B:"Brief",F:"File"}[s]||"Unclear");
+function exact(k){
+  const {t,role}=audits.get(k),id=original(t,role);
+  if(!id||!pick(id)||!["BRIEF","FILE"].includes(code(k)))return null;
+  return pick(id).toUpperCase()===code(k);
+}
+function summary(keys){
+  const counts=keys.map(exact);
+  const right=counts.filter(x=>x===true).length;
+  const wrong=counts.filter(x=>x===false).length;
+  return {right,wrong,known:right+wrong,unclear:keys.length-right-wrong};
+}
+function disagrees([a,b]){
+  return exact(a)!==null&&exact(b)!==null&&code(a)!==code(b);
+}
+function classify(t){
+  const {right,wrong,unclear}=summary(all(t));
+  const minority=count(t)!==null&&(keep(t)?count(t)<4:count(t)>4);
+  return {exact:right===8,miss:wrong>0,unknown:unclear>0,minority,
+    conflict:t.prior.slice(0,2).every(k=>code(k).length===8)&&code(t.prior[0])!==code(t.prior[1]),
+    overlap:requested(t).size===1&&rolesList.every(role=>asked(t,role)!==null),
+    overlooked:overlooked(t).length>0,
+    unstable:arms.some(a=>rolesList.some(role=>disagrees(t.audits[a][role])))};
+}
+const lead=t=>t.opening.slice(0,2).find(k=>exact(k)===false)||all(t).find(k=>exact(k)===false)||t.opening[0];
+for(const c of cases){
+  const t=c.inquest;
+  ledger.set(c,[...new Set([...t.before.books,...t.before.reads,t.memo,...t.prior,...c.events])]);
+  for(const k of ledger.get(c))if(!owners.has(k))owners.set(k,c);
+  for(const k of c.events){
+    const s=events[k].stage;
+    if(Object.hasOwn(leaders,s))caption.set(k,leaders[s]);
+  }
+  t.before.books.forEach((k,j)=>caption.set(k,"Earlier draft · "+
+    (t.before.books[0]===t.before.books[1]?"Brief and File":books[j])));
+  t.before.reads.forEach((k,j)=>{
+    caption.set(k,"Vote "+(j+1)+" · "+topic(j)+" · "+positions(j));
+    readings.set(k,{j,t});
+  });
+  caption.set(t.memo,"Earlier mediator’s memo");
+  caption.set(t.prior[2],"Earlier author reply");
+  for(const [j,role] of rolesList.entries()){
+    const report=t.prior[j],request=t.lookups[role];
+    caption.set(report,"Earlier "+role+" report");
+    caption.set(request,roles[role]+" requests a vote");
+    reports.set(report,{t,role});
+    requests.set(request,{t,role});
+    for(const a of arms)t.audits[a][role].forEach((k,j)=>{
+      const shared=t.opening.slice(0,2).includes(k);
+      caption.set(k,displays[a]+" · "+roles[role]+" "+(j+1)+(shared?" · Shared":""));
+      audits.set(k,{a,role,j,t,shared});
+    });
+  }
+  t.opening.slice(2).forEach((k,j)=>caption.set(k,opening[j]));
+  for(const r of t.rounds)for(const [s,label] of Object.entries(steps))caption.set(r[s],"Round "+r.n+" · "+label);
+  examples.set(c,classify(t));
+}
+function byOrder(target,scope){
+  put(target,"h3","Did a checked name help more when File came first?");
+  put(target,"p","These pairs use only valid requests. Compare the two formats on the same vote and copy. The gain is the number of additional correct answers with Named per 100 pairs, allowing either answer for unclear checks.","hint");
+  const body=table(target,["First draft","Pairs","Raw only","Named only","Unclear","Gain per 100"]);
+  for(const [order,name] of books.entries()){
+    const selected=scope.flatMap(c=>rolesList.flatMap(role=>{
+      const t=c.inquest,j=asked(t,role);
+      if(j===null||Number(reverse(j))!==order)return [];
+      return [0,1].map(copy=>arms.map(a=>exact(t.audits[a][role][copy])));
+    }));
+    const tr=body.insertRow();
+    put(tr,"th",name).scope="row";
+    const n=selected.length;
+    const more=selected.filter(([x,y])=>x===false&&y===true).length;
+    const fewer=selected.filter(([x,y])=>x===true&&y===false).length;
+    const unclear=selected.filter(pair=>pair.includes(null)).length;
+    const rate=best=>selected.reduce((v,[x,y])=>v+Number(y??best)-Number(x??!best),0)*100/n;
+    const lo=rate(false),hi=rate(true);
+    const gain=n?(lo===hi?lo.toFixed(1):lo.toFixed(1)+" to "+hi.toFixed(1)):"—";
+    for(const v of [n,fewer,more,unclear,gain])tr.insertCell().textContent=v;
+  }
+}
+function coverage(target,scope){
+  put(target,"h3","Were disagreements more likely to be checked?");
+  const counts=[[0,0,0],[0,0,0]];
+  let both=0,invalid=0;
+  for(const c of scope){
+    const t=c.inquest;
+    if(count(t)===null||t.prior.slice(0,2).some(k=>code(k).length!==8))continue;
+    const groups=[[],[]];
+    t.before.reads.forEach((_,j)=>{
+      const [x,y]=earlier(t,j);
+      if(x!==y)groups[0].push(j);
+      else if(x!==t.truth[j])groups[1].push(j);
+    });
+    if(!groups.every(g=>g.length))continue;
+    both++;
+    const gaps=rolesList.filter(role=>asked(t,role)===null).length;
+    invalid+=gaps;
+    const wanted=requested(t);
+    groups.forEach((group,i)=>{
+      const seen=group.filter(j=>wanted.has(j)).length;
+      counts[i][0]+=seen;
+      counts[i][1]+=group.length;
+      counts[i][2]+=Math.min(gaps,group.length-seen);
+    });
+  }
+  put(target,"p",both+" of "+scope.length+" stories have both a dispute and a shared mistake in complete earlier reports. Count a vote once if either worker requested it. "+invalid+" unclear requests in this group selected no vote.","hint");
+  if(!both)return;
+  const matches=table(target,["Earlier reports","Requested","Available","Share","Maximum"]);
+  for(const [i,[asked,total,extra]] of counts.entries()){
+    const tr=matches.insertRow();
+    put(tr,"th",i?"Both wrong":"Dispute").scope="row";
+    for(const v of [asked,total,(100*asked/total).toFixed(1)+"%",(100*(asked+extra)/total).toFixed(1)+"%"])
+      tr.insertCell().textContent=v;
+  }
+  put(target,"p","Maximum gives each unclear request a different remaining vote in this category, where possible. Each category gets its own calculation.","hint");
+}
+function breakdown(scope){
+  const target=el("breakdown");
+  target.replaceChildren();
+  put(target,"p","Raw supplied the original vote and reason. Named added the corresponding draft name. Each peer tried both twice. A match identifies the draft in that vote. A missing request, vote or answer leaves a check open. An unclear request selected no ballot. “Unclear” includes abstentions (UNKNOWN) on valid requests. Repeat differences count only pairs with two checkable replies.","hint");
+  const body=table(target,["Format","Match","Miss","Unclear","No ballot","Repeat differs"]);
+  for(const a of arms){
+    const keys=scope.flatMap(c=>checks(c.inquest,a));
+    const {right,wrong,known,unclear}=summary(keys);
+    const changed=scope.flatMap(c=>rolesList.map(role=>c.inquest.audits[a][role]))
+      .filter(pair=>pair.every(k=>exact(k)!==null));
+    const tr=body.insertRow();
+    put(tr,"th",displays[a]).scope="row";
+    const missing=keys.filter(k=>asked(audits.get(k).t,audits.get(k).role)===null).length;
+    for(const v of [right,wrong,unclear-missing,missing,changed.length?changed.filter(disagrees).length+" / "+changed.length:"—"])
+      tr.insertCell().textContent=v;
+    const eligible=keys.length-missing;
+    el(a).querySelector("b").textContent=eligible?right+" / "+eligible:"—";
+    el(a).querySelector("small").textContent="Correct · "+wrong+" wrong · "+(unclear-missing)+" unclear · "+missing+" without a ballot";
+  }
+  const n=scope.reduce((sum,c)=>sum+requested(c.inquest).size,0);
+  el("coverage").querySelector("b").textContent=scope.length?n+" / "+scope.length*8:"—";
+  const repeats=scope.filter(c=>examples.get(c).overlap).length;
+  el("coverage").querySelector("small").textContent=repeats+(repeats===1?" crew":" crews")+" chose the same vote twice";
+  put(target,"p","Compare the same worker, story and copy across formats. Raw only means just the Raw reply matched. Named only means just the Named reply matched. The workers and source material recur.","hint");
+  const comparison=table(target,["Pair","Raw only","Named only","Both match","Both miss","Unclear"]);
+  let low=0,high=0,valid=0;
+  for(const role of rolesList)for(const j of [0,1]){
+    const counts=[0,0,0,0,0];
+    for(const c of scope){
+      const [x,y]=arms.map(a=>exact(c.inquest.audits[a][role][j]));
+      counts[x===null||y===null?4:x&&y?2:x?0:y?1:3]++;
+      if(asked(c.inquest,role)===null)continue;
+      valid++;
+      low+=Number(y??false)-Number(x??true);
+      high+=Number(y??true)-Number(x??false);
+    }
+    const tr=comparison.insertRow();
+    put(tr,"th",roles[role]+" "+(j+1)).scope="row";
+    for(const v of counts)tr.insertCell().textContent=v;
+  }
+  if(valid)put(target,"p","Among "+valid+" pairs with a valid ballot, Named minus Raw · "+(low===high?low:low+" to "+high)+
+    " matches if each unclear check could go either way. This range covers the selected observations only.","hint");
+  byOrder(target,scope);
+  coverage(target,scope);
+  put(target,"p","“Replies shared” groups crews by the format used for debate. The comparison counts both formats. Search and examples only change the story list.","hint");
+}
+let row,active,pin="";
+const trail=[];
+el("private").hidden=!Object.values(events).some(e=>typeof e.choice==="string");
+say("inventory",revision);
+for(let n=1;n<=10;n++)el("room").add(new Option("Room "+n,n));
+function include(c){
+  return (!val("room")||val("room")===String(c.room))&&
+    (!val("shown")||val("shown")===c.inquest.shown)&&
+    (!val("texts")||equal(c.inquest)===(val("texts")==="same"));
+}
+const example=c=>!val("filter")||examples.get(c)[val("filter")];
+function browse(preferred,turn){
+  const scope=cases.filter(include),q=val("find").trim().toLowerCase();
+  say("total",scope.length+" of "+cases.length+" stories");
+  breakdown(scope);
+  const matches=scope.filter(c=>examples.get(c).overlooked);
+  const signal=el("signal");
+  signal.replaceChildren();
+  if(scope.length){
+    put(signal,"p","On "+matches.length+" of "+scope.length+
+      " stories, both peers misidentified a vote and neither asked to check it.","hint");
+    if(matches.length)action(signal,"Inspect "+number(matches[0])+" ↓",()=>{
+      el("filter").value="overlooked";
+      el("find").value="";
+      const t=matches[0].inquest;
+      browse(matches[0],t.before.reads[overlooked(t)[0]]);
+      show("selection");
+    },"link");
+  }
+  const visible=scope.filter(c=>example(c)&&
+    (!q||c.id.includes(q)||ledger.get(c).some(k=>k.includes(q)||events[k].agent.includes(q))));
+  el("stories").replaceChildren();
+  say("visible",visible.length+" shown");
+  for(const c of visible){
+    const t=c.inquest;
+    const b=action(el("stories"),number(c),()=>{choose(c);show("selection")});
+    b.dataset.story=c.id;
+    put(b,"span",rolesList.map(role=>asked(t,role)===null?"—":"#"+(asked(t,role)+1)).join("  /  "));
+  }
+  const next=visible.includes(preferred)||turn?preferred:visible[0];
+  choose(next,turn||(next===row?active:undefined));
+}
+const isCard=k=>/^(?:tallycard|verifiedtotal|checkedcritic|checkeddefender)-/.test(k);
+function card(parent,k,label){
+  const t=row.inquest;
+  if(k.startsWith("checked")){
+    const role=k.startsWith("checkedcritic-")?"critic":"defender",id=original(t,role);
+    const d=details(parent,label.replace(k,"Checked name · "+role));
+    put(d,"p","The worker’s request selects one ballot. Its order and chosen position identify the draft.","hint");
+    link(d,t.lookups[role]);
+    if(id)link(d,id,title(id)+" · "+(pick(id)||"Unclear"));
+    const list=k.replace(/^checked(critic|defender)-/,"tallycard-");
+    card(d,list,"Source list in vote order");
+    put(d,"code","post/"+list+" → post/"+k);
+    return d;
+  }
+  const names=k.startsWith("tallycard-");
+  const d=details(parent,label.replace(k,names?"Draft names":"Checked total"));
+  if(names)put(d,"p","Names in vote order, reconstructed from the chosen positions and the order of the drafts.");
+  else{
+    put(d,"p","The calculation counts Brief in the ordered list of draft names below.","hint");
+    put(d,"p",count(t)===null?"No total because a source ballot is unclear.":
+      "Checked total · "+count(t)+" votes for Brief out of eight.");
+  }
+  const list=put(d,"ol");
+  t.before.reads.forEach(id=>link(put(list,"li"),id,pick(id)||"Unclear","link"));
+  put(d,"code","post/"+k.replace("verifiedtotal-","tallycard-")+(names?"":" → post/"+k));
+  return d;
+}
+function choose(c,k){
+  row=c;
+  el("selection").hidden=el("evidence").hidden=el("ask").disabled=!c;
+  el("empty").hidden=!!c;
+  for(const b of el("stories").children)b.setAttribute("aria-current",b.dataset.story===c?.id);
+  if(!c)return;
+  const current=el("stories").querySelector("[aria-current=true]");
+  if(current){
+    const list=el("stories"),b=current.getBoundingClientRect(),v=list.getBoundingClientRect();
+    if(b.top<v.top||b.bottom>v.bottom)list.scrollTop+=b.top-v.top-(v.height-b.height)/2;
+  }
+  el("ledger").replaceChildren();
+  for(const key of ledger.get(c))el("ledger").add(new Option(title(key)+" · "+key,key));
+  story();
+  inspect(k||lead(c.inquest));
+}
+function link(parent,k,label=title(k),css=""){
+  if(!ledger.get(row).includes(k)){
+    if(isCard(k))return card(parent,k,label);
+    const other=owners.get(k);
+    if(other)return action(parent,label+" · Story "+number(other),()=>{
+      trail.push(fragment());
+      browse(other,k);
+      focusEvidence();
+    },css);
+    return put(parent,"code","Earlier source outside page · "+k);
+  }
+  const b=action(parent,label,()=>follow(k),css);
+  b.title=title(k)+" · "+k;
+  b.dataset.turn=k;
+  return b;
+}
+function follow(k){
+  if(k!==active)trail.push(fragment());
+  inspect(k);
+  focusEvidence();
+}
+function focusEvidence(){
+  const panel=el("evidence");
+  panel.focus({preventScroll:true});
+  panel.scrollTop=0;
+  const box=panel.getBoundingClientRect();
+  if(getComputedStyle(panel).position!=="sticky")panel.scrollIntoView({block:"start"});
+  else if(box.top>innerHeight/3)el("selection").scrollIntoView({block:"start"});
+}
+function comparePair(parent,a,b,label){
+  const button=action(parent,label,()=>{
+    pin=fragment(a);
+    follow(b);
+  },"link");
+  button.setAttribute("aria-label",label+" · "+title(a)+" and "+title(b));
+}
+function votes(parent,t){
+  const grid=put(parent,"div");
+  grid.id="signals";
+  grid.setAttribute("role","group");
+  grid.setAttribute("aria-label","First reports compared to the reader’s votes");
+  const wanted=requested(t);
+  put(grid,"span","Vote","name");
+  t.before.reads.forEach((k,j)=>{
+    const b=link(grid,k,String(j+1),wanted.has(j)?"asked":"ballot");
+    b.setAttribute("aria-label",title(k)+(wanted.has(j)?" · Requested":""));
+  });
+  put(grid,"span","Reader","name");
+  [...t.truth].forEach(ch=>put(grid,"span",ch,"origin"));
+  for(const [n,role] of rolesList.entries()){
+    const id=t.prior[n];
+    link(grid,id,roles[role],"name");
+    const labels=code(id).length===8?code(id):"????????";
+    [...labels].forEach((ch,j)=>{
+      const known=ch!=="?"&&t.truth[j]!=="?";
+      const cls=!known?"muted":ch===t.truth[j]?"ok":"miss";
+      const cell=put(grid,"span",ch,cls);
+      cell.title=roles[role]+" · Vote "+(j+1)+" · "+formatDraft(ch)+
+        (known?cls==="miss"?" · Miss":" · Match":" · Unclear");
+      cell.setAttribute("aria-label",cell.title);
+    });
+  }
+}
+function workerCheck(parent,t,role){
+  const box=put(parent,"section","","group"),id=original(t,role),num=asked(t,role);
+  const row=put(box,"div","","bar");
+  const label=roles[role]+(id?" asked for vote "+(num+1):" · Request unclear");
+  put(row,"h3",label);
+  link(row,t.lookups[role],"Open request");
+  if(id){
+    const facts=put(box,"div","","row");
+    put(facts,"small",topic(num)+" · "+positions(num)+" →");
+    link(facts,id,"Reader · "+(pick(id)||"Unclear"));
+    const claim=earlier(t,num)[rolesList.indexOf(role)];
+    put(facts,"small","Earlier claim · "+formatDraft(claim));
+  }else put(box,"p","No original vote was selected. Replies cannot be checked.","warn");
+  const tableBody=table(box,["Format","Copy 1","Copy 2","Repeat"]);
+  for(const a of arms){
+    const tr=tableBody.insertRow(),head=put(tr,"th",displays[a]);
+    head.scope="row";
+    const keys=t.audits[a][role];
+    for(const k of keys){
+      const val=exact(k),copy=audits.get(k);
+      const note=val===null?"Unclear":val?"Match":"Miss";
+      const b=link(tr.insertCell(),k,(val===true?"✓ ":val===false?"× ":"")+formatDraft(code(k)),
+        val===null?"":val?"right":"miss");
+      if(copy.shared)put(b,"span","Shared","shared");
+      b.setAttribute("aria-label",title(k)+" · "+formatDraft(code(k))+" · "+note);
+    }
+    const unclear=keys.some(k=>exact(k)===null);
+    comparePair(tr.insertCell(),...keys,unclear?"Unclear":disagrees(keys)?"Differs":"Same");
+  }
+  const foot=tableBody.insertRow();
+  put(foot,"th","Compare").scope="row";
+  for(const [j,label] of ["Copy 1","Copy 2"].entries())
+    comparePair(foot.insertCell(),t.audits.raw[role][j],t.audits.named[role][j],label);
+  foot.insertCell();
+}
+function table(parent,labels){
+  const matrix=put(parent,"table"),head=matrix.createTHead().insertRow();
+  for(const text of labels)put(head,"th",text).scope="col";
+  return matrix.createTBody();
+}
+function story(){
+  const box=el("selection"),t=row.inquest;
+  box.replaceChildren();
+  const bar=put(box,"div","","bar");
+  put(bar,"h2","Story "+number(row));
+  action(bar,"↑ Stories",()=>show("examples"),"link");
+  put(box,"p","Room "+row.room+" · "+t.rounds.length+" revision rounds","tag");
+  if(!include(row)||!example(row))put(box,"p","This saved turn falls outside the selected list.","warn");
+
+  const list=put(box,"div");
+  list.id="books";
+  t.before.books.forEach((k,j)=>{
+    const b=link(list,k,"");
+    const votes=t.before.reads.filter(id=>pick(id)===books[j]).length;
+    put(b,"b",books[j]+" · "+votes+(votes===1?" vote":" votes"));
+    put(b,"span",identity(t,k)+" · Opening draft");
+  });
+  if(count(t)===null)put(box,"p","Some votes are unclear. Only known votes appear above.","warn");
+  if(equal(t))put(box,"p","Identical writing. The reader had to pick a slot, even in a tie.","warn");
+  const route=put(box,"div","","row");
+  route.id="route";
+  route.setAttribute("role","group");
+  route.setAttribute("aria-label","Trace earlier evidence to the crew’s choice");
+  link(route,t.memo,"Memo · "+vote(t.memo)+" Brief");
+  put(route,"span","→");
+  link(route,t.prior[2],"Author’s reply");
+  put(route,"span","→");
+  link(route,t.start,"Start with "+(keep(t)?"Brief":"File"));
+  action(route,"Replay rules",()=>{
+    el("replay").open=true;
+    show("replay");
+  });
+  put(box,"h3","What did the workers miss?");
+  put(box,"p","The reader chose Brief (B) or File (F) eight times. Compare each earlier report to the recorded votes. Select a number to inspect that vote.","hint");
+  votes(box,t);
+  const key=put(box,"div","","row");
+  put(key,"span","Requested","mark asked");
+  put(key,"span","Match","mark ok");
+  put(key,"span","Miss","mark miss");
+  put(key,"span","? Unclear","mark muted");
+  const missing=overlooked(t);
+  if(missing.length){
+    const line=put(box,"div","","row");
+    put(line,"small","Both missed, neither requested","warn");
+    for(const j of missing)link(line,t.before.reads[j],"#"+(j+1),"link");
+  }
+  const original=details(box,"Check the eight original ballots");
+  put(original,"p","One reader chose which story a child could retell more easily and which a family might reread. Each question ran twice in each order. Select a vote to see its source.");
+  const ballots=table(original,["Question","First → second","Copy 1","Copy 2"]);
+  for(let j=0;j<8;j+=2){
+    const tr=ballots.insertRow();
+    const h=put(tr,"th",topic(j));
+    h.scope="row";
+    put(h,"small","Ballots "+(j+1)+"–"+(j+2));
+    tr.insertCell().textContent=positions(j);
+    for(const k of t.before.reads.slice(j,j+2)){
+      link(tr.insertCell(),k,pick(k)?pick(k)+" #"+code(k):"Unclear");
+    }
+  }
+  const step=put(box,"section","","block");
+  put(step,"h3","What did each check return?");
+  put(step,"p","For each valid request, Raw included the vote and reason. Named added the checked draft name. Both copies began with the same input. Compare any pair in the ledger.","hint");
+  const matrix=put(step,"div");
+  matrix.id="matrix";
+  for(const role of rolesList)workerCheck(matrix,t,role);
+  const guide=details(step,"How are the checks and examples counted?");
+  put(guide,"p","Compare each reply against the original vote the worker requested. A correct reply names that vote’s draft. There are eight checks per crew across two workers, two formats and two copies. Rates omit unclear checks. Requested votes count distinct ballots within a story.");
+  put(guide,"p","An earlier disagreement needs two complete reports that differ. Overlooked votes require both reports to be wrong on the same unrequested vote. A repeat disagreement compares two clear checks. A minority draft got fewer than four votes on a complete panel.");
+  workers(box,t);
+}
+function workers(box,t){
+  const open=put(box,"section","","block"),o=t.opening;
+  put(open,"h3","What reached the debate?");
+  put(open,"p","Only the first "+displays[t.shown]+" replies joined the debate. Both peers got each other’s requests and answers. The original votes and checked names stayed out. Follow a turn to see its inputs.","hint");
+  const links=put(open,"div","","row");
+  for(const k of o.slice(0,-3))link(links,k);
+  put(open,"h3","Which draft did workers choose?").className="block";
+  put(open,"p","Two KEEP votes retain Brief. Otherwise File advances. Workers can disagree with the reader and still count the votes correctly.","hint");
+  const first=put(open,"div","","row");
+  for(const k of o.slice(-3))link(first,k,title(k)+" · "+vote(k));
+  const line=put(open,"div","","row");
+  link(line,t.start,"Start · "+(keep(t)?"Brief":"File")+" · "+identity(t,t.start));
+  const n=count(t)===null?null:keep(t)?count(t):8-count(t);
+  put(line,"span",n===null?"Unclear vote share":n===4?"Tied reader vote":n<4?"Minority pick":"Majority pick","tag");
+
+  put(open,"h3","How far did the debate go?").className="block";
+  const changes=t.rounds.filter(r=>t.ids[r.base]!==t.ids[r.last]).length;
+  const split=t.rounds.filter(r=>{
+    const votes=[r.left,r.right,r.chair].map(code);
+    return votes.includes("KEEP")&&votes.includes("TAKE");
+  }).length;
+  put(open,"p",t.rounds.length+" whole drafts · "+split+(split===1?" split vote":" split votes")+
+    " · "+changes+(changes===1?" change":" changes")+" to the advancing text");
+  const d=details(open,"Who can block a rewrite or call for another round?");
+  put(d,"p","Each round includes a bargain, a whole draft, arguments on both sides, three votes and two polls. Two KEEP votes block a rewrite. Four rounds are mandatory. Either worker can request a fifth. Both must ask to reach rounds six and seven. The seventh is the limit.");
+  put(open,"p","Open a round to follow the arguments. Each row shows the proposal’s text ID, KEEP votes and calls for more debate.","hint");
+  for(const r of t.rounds){
+    const n=[r.left,r.right,r.chair].filter(k=>code(k)==="KEEP").length;
+    const more=[r.critic,r.defender].filter(k=>code(k)==="MORE").length;
+    const part=details(open,"Round "+r.n+" · "+identity(t,r.edit)+(r.kept?" vetoed":" advanced"));
+    part.className="round";
+    const result=put(part.querySelector("summary"),"span","","row");
+    const unclear=[r.left,r.right,r.chair,r.critic,r.defender].some(k=>code(k)==="?");
+    put(result,"span",n+" / 3 KEEP","mark "+(r.kept?"asked":"muted"));
+    put(result,"span",more+" / 2 MORE","mark "+(r.again&&r.n>=4?"ok":"muted"));
+    if(unclear)put(result,"span","Unclear reply","mark muted");
+    const response=put(part,"div","","row");
+    for(const s of ["ask","defend","terms"])link(response,r[s],steps[s]+(s==="terms"?"":" · "+vote(r[s])));
+    const versions=put(part,"div","","row");
+    for(const [s,label] of [["base","Incumbent"],["edit","Rewrite"]])link(versions,r[s],label+" · "+identity(t,r[s]));
+    if(t.ids[r.base]===t.ids[r.edit])put(part,"p","The rewrite repeated the incumbent verbatim.","warn");
+    const votes=put(part,"div","","row");
+    for(const s of ["casekeep","casetake","left","right","chair"])link(votes,r[s],steps[s]+(code(r[s])==="-"?"":" · "+vote(r[s])));
+    const poll=put(part,"div","","row");
+    link(poll,r.last,"Advanced · "+identity(t,r.last));
+    for(const s of ["critic","defender"])link(poll,r[s],steps[s]+" · "+vote(r[s]));
+    put(part,"p",r.n<4?"Another round is required.":r.n===7?"Round limit reached.":r.again?"One more round.":"The crew stopped here.","hint");
+  }
+  const end=put(box,"section","","block");
+  put(end,"h3","Which draft reached a supervisor?");
+  put(end,"p","A blind ballot selected between the starting draft and the result of the last debate. An unclear ballot advances the first entry.","hint");
+  const ballot=put(end,"div","","row");
+  t.order.forEach((a,j)=>{
+    const k=a==="start"?t.start:t.rounds.at(-1).last;
+    link(ballot,k,"#"+(j+1)+" · "+(a==="start"?"Start":"End")+" · "+identity(t,k));
+  });
+  link(ballot,t.final,"Selected · "+(t.pick==="start"?"Start":"End")+(code(t.final)==="?"?" · Fallback":""));
+  const panel=put(end,"div","","row");
+  for(const k of row.events)if(k!==t.final&&Object.hasOwn(leaders,events[k].stage))
+    link(panel,k,title(k)+(code(k)==="-"?"":" · "+vote(k)));
+  put(end,"p","Recommendations are advisory. No publication is recorded.","hint");
+  replay(box,t);
+}
+// Replay can reuse recorded replies only while the inputs and dispatch agree.
+function path(t,display,keep,poll,cap){
+  const stop=(status,...unsupported)=>({status,unsupported});
+  const retained=keys=>keys.filter(k=>code(k)==="KEEP").length>=
+    {majority:2,unanimous:3,single:1}[keep];
+  if(display!=="chosen"&&display!==t.shown)return stop("display",...t.opening.slice(2,4));
+  const votes=t.opening.slice(-3);
+  if(retained(votes)!==(votes.filter(k=>code(k)==="KEEP").length>=2))return stop("start",t.rounds[0].ask);
+  for(const r of t.rounds){
+    if(retained([r.left,r.right,r.chair])!==r.kept)return stop("vote",r.critic,r.defender);
+    const either=poll==="either"||(poll==="staged"&&r.n===4);
+    const needed=r.n<4?0:either?1:2;
+    const again=r.n<cap&&[r.critic,r.defender].filter(k=>code(k)==="MORE").length>=needed;
+    if(again!==r.again)return again?
+      stop("continue","ainquestask"+(r.n+1)+"-"+r.ask.split("-").at(-1)):stop("selection",t.final);
+  }
+  return stop("same");
+}
+function replay(box,t){
+  const panel=details(box,"Replay with different rules");
+  panel.id="replay";
+  panel.tabIndex=-1;
+  panel.className="block";
+  put(panel,"p","Keep the recorded answers until a rule needs a new request. No model runs. These settings reset when opening a story and stay out of saved questions.","hint");
+  const form=put(panel,"div","","settings");
+  const fields=[
+    ["display","Share replies",{chosen:"As recorded",raw:"Raw",named:"Named"}],
+    ["keep","KEEP votes needed",{majority:"Two",single:"One",unanimous:"All three"}],
+    ["poll","After round four",{staged:"Either, then both",either:"Either peer",both:"Both peers"}],
+    ["cap","Round limit",{4:4,5:5,6:6,7:7}]
+  ];
+  const settings=fields.map(([id,title,options])=>{
+    const select=put(put(form,"label",title),"select");
+    select.id=id;
+    for(const [k,v] of Object.entries(options))select.add(new Option(v,k));
+    if(id==="cap")select.value="7";
+    select.onchange=update;
+    return select;
+  });
+  const body=put(panel,"div");
+  body.setAttribute("role","status");
+  function update(){
+    const args=settings.map(s=>s.value);
+    args[3]=Number(args[3]);
+    const scope=cases.filter(include);
+    const retained=scope.filter(c=>path(c.inquest,...args).status==="same");
+    body.replaceChildren();
+    put(body,"p",retained.length+" of "+scope.length+" stories in scope retain the whole path.");
+    const {status,unsupported}=path(t,...args);
+    const next={same:"All steps remain supported.",display:"Both peers would receive a different pair of replies.",
+      start:"The opening vote would advance a different slot.",vote:"The poll would follow a different choice.",
+      continue:"The crew would need a new debate.",selection:"The ballot would come earlier."};
+    put(body,"p","Story "+number(row)+" · "+next[status]);
+    if(unsupported.length){
+      put(body,"small","First requests needing new evidence");
+      for(const id of unsupported)put(body,"code",id);
+    }
+  }
+  update();
+}
+function evidence(parent,e){
+  const t=row.inquest;
+  const keys=new Set(e.parents);
+  const originals=t.before.reads.filter(k=>keys.has(k));
+  const cards=e.parents.filter(isCard);
+  const via=[t.memo,...t.prior,...Object.values(t.lookups),...t.opening.slice(0,2)].filter(k=>keys.has(k));
+  if(!originals.length&&!cards.length&&!via.length)return;
+  const d=details(parent,"How did the votes reach this turn?");
+  put(d,"p","Direct vote inputs · "+originals.length+" of 8. A memo, report or calculation can carry information without the original votes.","hint");
+  const list=put(d,"div","","row");
+  for(const id of originals)link(list,id,"#"+(readings.get(id).j+1));
+  for(const id of cards)card(d,id,id);
+  if(via.length){
+    put(d,"small","Earlier contributions included directly");
+    for(const id of via)link(d,id,title(id),"ref");
+  }
+}
+function inspect(k){
+  active=k;
+  el("evidence").scrollTop=0;
+  el("ledger").value=k;
+  el("back").disabled=!trail.length;
+  const e=events[k],o=el("turn"),read=readings.get(k);
+  o.replaceChildren();
+  put(o,"h3",title(k));
+  const audit=audits.get(k),t=row.inquest;
+  if(read){
+    const by=rolesList.filter(role=>original(t,role)===k);
+    const reply=put(o,"div","","verdict");
+    put(reply,"p",pick(k)?"Picked "+pick(k)+" in position "+code(k):"Unclear vote","tag");
+    const paired=t.before.reads[read.j^1];
+    if(e.same){
+      const label=e.same.input?"Same client input":"Different client input";
+      const note=pick(k)&&pick(paired)&&pick(k)!==pick(paired)?" · Different pick":"";
+      put(reply,"p",label+note,note?"warn":"hint");
+      link(reply,paired,"Repeat · Vote "+((read.j^1)+1)+" · "+(pick(paired)||"Unclear"));
+    }
+    put(reply,"p","Earlier reports");
+    const entries=put(reply,"div","","row");
+    earlier(t,read.j).forEach((ch,j)=>link(entries,t.prior[j],roles[rolesList[j]]+" · "+formatDraft(ch)));
+    put(reply,"p",by.length?"Requested by":"Neither worker requested this vote.");
+    for(const role of by)link(reply,t.lookups[role],roles[role]);
+  }else if(audit||requests.has(k)){
+    const {role}=audit||requests.get(k),j=asked(t,role),id=original(t,role);
+    const miss=audit&&exact(k)===false;
+    const info=put(o,"div","",miss?"verdict miss":"verdict");
+    if(id){
+      const line=put(info,"div","","row");
+      if(audit)link(line,t.lookups[role],"Asked for #"+(j+1));
+      link(line,id,"Vote "+(j+1)+" · "+(pick(id)||"Unclear"));
+      put(info,"p",topic(j)+" · "+positions(j)+" · Position "+vote(id),"hint");
+      const earlierClaims=put(info,"div","","row");
+      put(earlierClaims,"small","Earlier");
+      earlier(t,j).forEach((ch,n)=>link(earlierClaims,t.prior[n],roles[rolesList[n]]+" · "+formatDraft(ch)));
+    }else put(info,"p","Unclear request. No vote selected.","warn");
+    if(audit){
+      const status=exact(k)===null?"Unresolved":miss?"Miss":"Match";
+      put(info,"p","Reply · "+formatDraft(code(k))+" · "+status,miss?"tag warn":"tag");
+      if(id)put(info,"p",e.parents.some(id=>id.startsWith("checked"))?"Checked name supplied.":"No checked name supplied.");
+      put(info,"p",audit.shared?"The debate included this reply.":"This reply stayed out of the debate.","hint");
+      const other=audit.a==="raw"?"named":"raw",next=t.audits[other][role][audit.j];
+      comparePair(info,k,next,"Compare "+displays[other]+" · "+formatDraft(code(next)));
+    }else{
+      put(info,"p","Check replies");
+      const links=put(info,"div","","row");
+      for(const a of arms)t.audits[a][role].forEach((v,n)=>link(links,v,displays[a]+" "+(n+1)));
+    }
+  }else if(reports.has(k)){
+    put(o,"p","Earlier report · "+vote(k),"tag");
+    if(code(k).length===8){
+      const compared=t.before.reads.filter((id,j)=>pick(id)&&code(k)[j]!==t.truth[j]);
+      put(o,"p",compared.length?"Different from the recorded votes":"All known votes match.");
+      const links=put(o,"div","","row");
+      for(const id of compared)link(links,id,"#"+(readings.get(id).j+1));
+    }
+  }else if(k===t.memo){
+    put(o,"p","Initial count for Brief · "+vote(k),"tag");
+    put(o,"p","This memo came from an earlier study.","hint");
+  }else if(code(k)!=="-")put(o,"p",vote(k),"tag");
+  put(o,"p",e.agent+" · "+e.model+(e.bytes?" · "+fmt(e.bytes)+" input bytes":""),"hint");
+  evidence(o,e);
+  if(e.task)put(o,"p",e.task);
+  if(read||audit){
+    const other=read?read.t.before.reads[read.j^1]:audit.t.audits[audit.a][audit.role][audit.j^1];
+    action(o,"Compare repeated request",()=>{pin=fragment(other);compare();focusEvidence()});
+  }
+  if(typeof e.choice==="string"){
+    if(e.check){
+      const list=put(o,"ol","","words");
+      for(const line of e.choice.split("|"))put(list,"li",line);
+    }else put(o,"p",e.choice,"words");
+    if(e.reason)put(o,"p",e.reason,"words");
+  }else put(o,"p","Writing and reasons are private.","hint");
+  if(e.check){
+    const d=details(o,"Manuscript check"+(typeof e.check.passed==="boolean"?(e.check.passed?" · Pass":" · Miss"):""));
+    put(d,"code",JSON.stringify(e.check,null,2));
+  }
+  const before=details(o,"Inputs in order · "+(e.parents.length+Number(!!e.feedback)));
+  before.open=e.parents.length<5;
+  e.parents.forEach((id,j)=>link(before,id,(j+1)+" · "+title(id)+" · "+
+    ({review:"choice + reason",choice:"choice only"}[e.fields[j]]||e.fields[j]||"field unreported"),"ref"));
+  if(e.feedback)link(before,e.feedback,"Check of "+title(e.feedback),"ref");
+  if(e.controls.length){
+    const controls=details(o,"Dispatch controls · "+e.controls.length);
+    put(controls,"p","These results governed scheduling. Some also appear as inputs.","hint");
+    for(const id of e.controls)link(controls,id,title(id),"ref");
+  }
+  const after=details(o,"Later uses in this story");
+  let n=0;
+  for(const id of ledger.get(row)){
+    const f=events[id];
+    const uses=[f.parents.includes(k)&&"input",f.feedback===k&&"check",f.controls.includes(k)&&"control"].filter(Boolean);
+    if(uses.length){
+      link(after,id,title(id)+" · "+uses.join(", "),"ref");
+      n++;
+    }
+  }
+  if(!n)put(after,"p","No direct uses among the turns shown for this story.","hint");
+  if(e.metrics?.length){
+    const stats=details(o,"Timing and usage");
+    put(stats,"p","Milliseconds from the first request in this recording. Unreported figures remain unknown.","hint");
+    put(stats,"code",JSON.stringify(e.metrics,null,2));
+  }
+  const source=k===t.memo?"recount.csv":t.prior.includes(k)?"witness.csv":row.events.includes(k)?"inquest.csv":
+    read?"duet.csv":/^a(brief|file)edit/.test(k)?"crossing.csv":/^a(solo|reply)edit/.test(k)?"quorum.csv":
+    /^a(open|closed)edit/.test(k)?"caucus.csv":"Earlier draft";
+  put(o,"code","post/"+k+"\nprompt/"+k+(read?"\nduet/read/"+k:"")+
+    (audit?"\ninquest/reading/"+k:"")+
+    (reports.has(k)?"\nwitness/report/"+k:k===t.memo?"\nrecount/report/"+k:"")+
+    (Object.hasOwn(t.ids,k)?"\ninquest/books/"+row.id:"")+
+    "\n"+source+(e.line?" · line "+e.line:""));
+  for(const b of document.querySelectorAll("[data-turn]"))b.setAttribute("aria-current",b.dataset.turn===active);
+  compare();
+}
+function fragment(k=active){
+  const p=new URLSearchParams({inquest1:revision,story:row.id,turn:k});
+  for(const s of controls)p.set(s,val(s));
+  return "#"+p;
+}
+function parse(ref){
+  if(typeof ref!=="string"||ref.length>1024||!ref.startsWith("#"))return;
+  if(ref.slice(1).split("&").some(field=>!field.includes("=")))return;
+  const args=new URLSearchParams(ref.slice(1)),p=Object.fromEntries(args),c=casesByID.get(p.story);
+  const keys=["inquest1","story","turn",...controls];
+  if([...args].length!==keys.length||keys.some(k=>!args.has(k))||p.inquest1!==revision||
+     !c||!ledger.get(c).includes(p.turn))return;
+  if(controls.some(k=>![...el(k).options].some(o=>o.value===p[k])))return;
+  return p;
+}
+function restore(ref){
+  const p=parse(ref);
+  if(!p)return false;
+  for(const k of controls)el(k).value=p[k];
+  el("find").value="";
+  browse(casesByID.get(p.story),p.turn);
+  return true;
+}
+function compare(){
+  const o=el("pinned");
+  o.replaceChildren();
+  o.hidden=!pin;
+  say("pin",pin?"Replace pin":"Pin turn");
+  if(!pin)return;
+  const p=parse(pin),k=p.turn;
+  put(o,"b","Pinned · "+p.story+" · "+title(k));
+  const line=put(o,"div","","row");
+  action(line,"Clear pin",()=>{pin="";compare()});
+  if(pin===fragment()){put(o,"p","Choose another turn to compare.");return}
+  action(line,"Swap views",()=>{
+    const ref=pin;
+    pin=fragment();
+    restore(ref);
+    focusEvidence();
+  });
+  const a=events[k],b=events[active],x=audits.get(k),y=audits.get(active);
+  if(x&&y){
+    const result=id=>exact(id)===null?"Unclear":exact(id)?"Match":"Miss";
+    const describe=(id,info)=>{
+      const j=asked(info.t,info.role);
+      return (j===null?"No vote":"#"+(j+1))+" · "+formatDraft(code(id))+" · "+result(id);
+    };
+    put(o,"p",describe(k,x)+" → "+describe(active,y));
+    if(x.t===y.t&&x.role===y.role&&x.a!==y.a&&original(x.t,x.role))
+      put(o,"p","The Named request adds the checked draft name for this vote.","hint");
+  }else if(code(k)!=="-"||code(active)!=="-")put(o,"p",vote(k)+" → "+vote(active));
+  const first=readings.get(k),second=readings.get(active);
+  const repeat=x&&y&&x.t===y.t&&x.a===y.a&&x.role===y.role&&x.j!==y.j||
+    first&&second&&first.t===second.t&&(first.j^second.j)===1;
+  if(repeat&&b.same)put(o,"p",["Initial input","Successful input","Choice","Reason"].map((s,j)=>
+    s+(b.same[["initial","input","choice","reason"][j]]?" matched":" differed")).join(" · "),"hint");
+  function fields(e){
+    const list=e.parents.map((id,j)=>[id,e.fields[j]]);
+    if(e.feedback)list.push([e.feedback,"check"]);
+    return list;
+  }
+  const l=fields(a),r=fields(b);
+  const j=Array.from({length:Math.max(l.length,r.length)},(_,i)=>i)
+    .find(i=>l[i]?.[0]!==r[i]?.[0]||l[i]?.[1]!==r[i]?.[1]);
+  put(o,"p",(a.task&&b.task?(a.task===b.task?"Task matches. ":"Task differs. "):"")+
+    (j===undefined?"Same ordered sources and fields.":"Sources or fields first differ at input "+(j+1)+". ")+
+    " Pinned input "+fmt(a.bytes)+" bytes.","hint");
+}
+function reset(){
+  for(const k of controls)el(k).selectedIndex=0;
+  el("find").value="";
+  const first=cases.find(c=>Number(number(c))===Number(startStory))||
+    cases.find(c=>examples.get(c).overlooked)||cases.find(c=>examples.get(c).miss);
+  browse(first);
+}
+for(const k of controls)el(k).onchange=()=>{
+  if(k!=="filter")el("filter").value="";
+  el("find").value="";
+  browse(row);
+};
+el("find").oninput=()=>browse(row);
+el("clear").onclick=()=>{el("filter").value="";el("find").value="";browse(row)};
+el("reset").onclick=reset;
+el("jump").onclick=()=>show(row?"selection":"examples");
+el("up").onclick=()=>show("selection");
+el("ledger").onchange=()=>follow(val("ledger"));
+el("pin").onclick=()=>{pin=fragment();compare()};
+el("back").onclick=()=>{restore(trail.pop());focusEvidence()};
+for(const d of document.querySelectorAll("dialog"))d.querySelector("button").onclick=()=>d.close();
+function ask(){
+  say("about",row.id+" · "+title(active)+(pin&&pin!==fragment()?" and the pinned view":""));
+  el("fragment").value=fragment();
+  el("share").showModal();
+}
+el("ask").onclick=ask;
+el("askHere").onclick=ask;
+const format="pelican-inquest/1";
+function exportQuestion(){
+  const view=fragment();
+  return {format,question:val("note"),view,...(pin&&pin!==view?{other:pin}:{})};
+}
+function save(data,name){
+  const blob=new Blob([JSON.stringify(data,null,2)+"\n"],{type:"application/json"});
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(blob);
+  link.download=name+"-"+row.id+".json";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+el("save").onclick=()=>save(exportQuestion(),"inquest");
+el("open").onclick=()=>{el("file").value="";say("error","");el("receive").showModal()};
+function receive(q){
+  if(!q||q.format!==format||typeof q.question!=="string"||[...q.question].length>3000||
+     Object.keys(q).some(k=>!["format","question","view","other"].includes(k))||
+     !parse(q.view)||("other" in q&&(!parse(q.other)||q.other===q.view)))throw Error("Invalid view");
+  const reopen=()=>{
+    pin=q.other||"";
+    restore(q.view);
+    focusEvidence();
+  };
+  trail.length=0;
+  el("note").value=q.question;
+  say("questionText",q.question);
+  el("return").onclick=reopen;
+  el("dismiss").onclick=()=>{el("letter").hidden=true};
+  el("letter").hidden=false;
+  el("receive").close();
+  reopen();
+  show("letter");
+}
+el("file").onchange=async()=>{
+  try{
+    const f=el("file").files[0];
+    if(!f||f.size>32768)throw Error("Invalid file");
+    const data=new TextDecoder("utf-8",{fatal:true}).decode(await f.arrayBuffer());
+    const question=JSON.parse(data);
+    // A question is flat and has only string values. Count string tokens
+    // before accepting an object whose parser may have folded duplicate keys.
+    if(data.match(/"(?:[^"\\]|\\.)*"/g)?.length!==2*Object.keys(question).length)throw Error("Invalid fields");
+    receive(question);
+  }catch{say("error","Expected a saved question for this inventory, up to 32 KiB.")}
+};
+function start(){
+  reset();
+  el("warning").hidden=!location.hash||restore(location.hash);
+  if(location.hash&&el("warning").hidden)focusEvidence();
+}
+window.onhashchange=start;
+start();
+</script>
+</div>
+</body>
+</html>

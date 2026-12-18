@@ -128,9 +128,27 @@ class Inquest(unittest.TestCase):
             reply = q.answer(self.h,d,encode(question))
             self.assertEqual(next(q.answers(self.h,d,[encode(question)])),reply)
             for v in reply["views"]:
+                self.assertEqual(len(v["original"]),8)
+                self.assertTrue(all(item["facts"]["input"] for item in v["original"]))
                 b = v["exact"]["factors"][0]["bounds"]
                 self.assertEqual((b["complete"]["net"],b["low"],b["high"]),(4,0,8))
                 self.assertEqual([r["facts"]["code"] for r in v["lookups"]],["3","?"])
             for bad in ("&room=0","&room=11","&room=1&room=2"):
                 with self.assertRaises(ValueError):
                     q.answer(self.h,d,encode(dict(question,view=question["view"].replace("&room=",bad))))
+
+    def test_page_preserves_the_prior_votes_and_escapes_private_answers(self):
+        from copy import deepcopy
+        import inquest_review as view
+        data = deepcopy(view.compact(self.data))
+        t = data["cases"][0]["inquest"]
+        for k in (*t["prior"],*t["before"]["reads"]):
+            self.assertIn(k,data["events"])
+        self.assertNotIn(self.plan.parent.history[self.plan.active[0]][-1],data["events"])
+        path = self.source.parent/"inquest.html"
+        injection = "</script><script>unsafe()"
+        data["events"][t["opening"][0]]["reason"] = injection
+        view.write_page(path,data)
+        html = path.read_text()
+        self.assertNotIn(injection,html)
+        self.assertEqual(json.loads(html.split('id="data">')[1].split("</script>")[0]),data)

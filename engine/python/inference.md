@@ -20,6 +20,40 @@ Use `--show ID` for a single row, `--compare ID ID` for fields and ordered links
 The two pins serve different purposes. The journal head identifies what the wrapper stored.
 The inventory hash identifies what this reader exported.
 
+## Send a smaller history
+
+Choose an explicit list of observations. Keep the originals for
+checking the selection or expanding it later. For example, after
+the local demo above, save a single attempt and trace it again.
+
+```sh
+printf '%s\n' '["00000000000000000000000000000004"]' > ids.json
+part=$(python3 itl_inference.py history.jsonl --pin "$head" --excerpt ids.json selected.jsonl)
+python3 itl_inference.py selected.jsonl --pin "$part" --trace 00000000000000000000000000000004
+```
+
+In Python use `selected = h.excerpt(ids)`. Supply a nonempty list
+of distinct IDs. The new ledger copies each named row intact in
+inventory order. The first reference to a direct parent outside
+the list inserts a single gap under that parent's ID. Its source
+identifies the original revision. Deeper ancestors stay out unless
+named. A checked span requires explicitly selecting its source so
+the recipient can verify the bytes. A fresh excerpt can restore a
+missing input without changing an earlier export.
+
+Review the selection before sharing. **All fields and links on each
+selected row remain visible**, including labels, text, parent IDs
+and any private details. Use an inventory already cleared for the
+recipient. Send the ID list and both pins with the excerpt. The
+recipient can check its own pin and search the included rows.
+Anyone with the full ledger can repeat the selection and compare
+pins. The excerpt alone cannot prove completeness or establish how
+well the selection answers the question.
+
+For a small selection from a large file use `--spool DIR` as below.
+After validating the file, the reader looks up the selected rows by
+ID and keeps the new ledger in memory.
+
 ## Inspect a large inventory with less memory
 
 Use `--spool DIR` with an existing inventory and a writable directory on
@@ -1225,6 +1259,171 @@ slot includes edges where **both** sides are absent. Keys with no
 record in scope remain outside the calculation. Each range considers
 its factor separately. The same observation belongs to several edges,
 so their extremes across factors may be incompatible.
+
+### Did the menu change both models' choices equally?
+
+Keep the same four slots for each item and presentation order. For each
+model, count how many more times it requested replay on the domain menu
+than on the plain menu. Compare the two gains on the **same** cases.
+Add these lines inside the Pool example above after the loop.
+
+```python
+r = w.interaction(factors, "menu", "model", bounds="replay")
+print(r["groups"], r["complete"], r["low"], r["high"])
+for cell in r["cells"]:
+    print(cell["pattern"], cell["groups"], cell["slots"], cell["example"])
+```
+
+Only one of nine groups has all four choices. On `diagnostic-26` with
+the plan first, both models switched to replay. Each gained one, so
+the difference was zero. Across all nine, Luna's gain minus Haiku's
+could be **−10 to +4**. The ten complete menu comparisons above
+include eight for which the other model lacks at least one reply.
+
+Give `interaction` the factor to change and the factor to compare
+across. It holds the remaining factors fixed, so two repeats give two
+groups per case. Each cell lists the four slots in comparison order.
+The first two give the change at level one and the last two give the
+change at level two.
+`complete.first` and `complete.second` count the gains on complete
+groups. `complete.net` is second minus first. Each group can contribute
+−2 to +2. For example, losing one replay request at the first level
+and gaining one at the second contributes +2.
+
+The bounds keep every measured choice fixed. Since the groups have
+disjoint slots, assigning each `absent`, `gap` or `duplicate` slot
+either outcome independently can attain each endpoint. These limits
+describe the selected inventory and make no claim about future choices.
+Inspect `w.case(cell["example"])` for the underlying records. With the
+installed reader, append `--interaction menu model --bounds '"replay"'`
+to the corresponding `--patterns` and ordered `--factor` options.
+
+### What did a narrower shortlist leave out?
+
+Suppose we want at least one worker to request replay. Among
+the nine Commons Pool cases above, compare the two plain replies
+with all four replies, including the same two. Use the same
+watch and the arm order from that example.
+
+```python
+r = w.any_match(arms[:2], arms, bounds="replay")
+print(r["matches"], r["low"], r["high"])
+for cell in r["cells"]:
+    print(cell)
+    print(w.case(cell["example"])["slots"])
+```
+
+Adding the domain replies yields **one to nine** additional cases
+with a replay request. On the plan-first `diagnostic-26` both plain
+replies chose something else. On five more cases we saw a replay
+request in the domain replies and lack at least one plain reply.
+We cannot tell if the narrow selection missed those opportunities.
+Starting with the domain replies instead gives a gain of **zero
+to two** from adding the plain replies.
+
+Each list names distinct slots from the original question. An
+empty list never matches. A case enters the roster if any of the
+question's slots was observed, even outside both lists. Each case
+counts once per list, however many slots matched. `matches` gives
+ranges for the two counts. `low` and `high` bound right minus left.
+
+The reader partitions the slots into left only, shared and right
+only. A part with a measured match counts as a match. Otherwise a
+missing, duplicate or unmeasured slot makes that part unknown.
+A shared unknown can resolve only once. For example, two identical
+lists have zero difference even if every reply is missing on both.
+Each cell gives its possible per-case difference and a key to
+inspect. The calculation describes recorded options. It cannot
+predict which option a worker would pick.
+
+The installed reader accepts two JSON lists after `--any-match`
+with `--patterns` and `--bounds`. For example, for slots `a`,
+`b` and `c` use `--any-match '["a","b"]' '["b","c"]' --bounds true`.
+
+### Do both workers have to ask?
+
+Try a stricter rule on the same Commons Pool observations. Count an
+item and menu order once only if **both** models requested replay.
+The caller sets this rule. It carries no authority over a verdict.
+
+```python
+r = w.threshold_match(arms[:2], arms[2:], minimum=2, bounds="replay")
+print(r["matches"], r["low"], r["high"])
+for cell in r["cells"]:
+    print(cell, w.case(cell["example"])["slots"])
+```
+
+With the plain menu, even filling every gap with a replay request
+leaves **zero of nine** cases with two requests. With the domain menu,
+**one to five** qualify. On plan-first `diagnostic-26`, both requested
+replay only with the domain menu. On four more cases one model did
+and the other reply is missing. This result can coexist with the
+[earlier comparison](#which-factors-could-the-missing-replies-reverse),
+where missing replies could erase the difference in individual calls.
+
+Each list names distinct slots. Give `minimum` a positive integer.
+A shorter list can never qualify. The roster and gap rules are the
+same as for `any_match`. Each cell reports the range of matching slots
+in each of three parts, `left_only`, `shared` and `right_only`.
+The calculation lets each absent, duplicate or unmeasured slot take
+either outcome, with one answer for a slot on both lists. If both
+lists already have two hits and share one unknown, requiring three
+can leave both totals open while their difference stays exactly zero.
+
+The watch indexes these ranges for the last two lists and target.
+Varying the minimum reuses them. A late observation updates its
+own case and can replace a cell's cited example. With the installed
+reader use `--patterns`, `--threshold-match 2 '["a","b"]' '["b","c"]'`
+and `--bounds true` for a boolean measure.
+
+### What if each case has its own shortlist?
+
+A worker can open a reserve draft, inspect it and still submit the
+original. Put one row per draft in the ledger. Use two boolean fields
+to record which drafts each procedure actually put up for debate.
+
+```python
+from itl_inference import Ledger
+
+h = Ledger()
+for draft, original, invited, match in [
+    ("first", True, False, False),
+    ("other", True, True, None),
+    ("reserve", False, True, True),
+]:
+    h.add(draft, "draft", "reader", facts=dict(story=1, draft=draft,
+          original=original, invited=invited, match=match))
+w = h.watch_patterns(kind="draft", by=["story"], arm="draft",
+                     arms=["first","other","reserve"], measure="match")
+r = w.selected_match("original", "invited", bounds=True)
+print(r["low"], r["high"])  # 0 1
+print(r["cells"][0]["possible"])  # [[False, True], [True, True]]
+```
+
+Each pair gives one possible answer to “did either list contain a
+match?” in left, right order. The invited pair certainly contains a
+match. The original pair might already have had one. Each cell counts
+cases with the same possibilities and gives an example for `w.case`.
+`cases` still describes the underlying pattern across all slots.
+
+A shared draft has one outcome. An absent or duplicate slot leaves
+both membership flags and the outcome open. A missing or nonboolean
+flag can be true or false independently. The reader assumes no quota
+on either list. Use two distinct flag names separate from the measure.
+A missing measure can match or miss. An unselected draft contributes
+nothing even when its outcome is unknown. The watch retains the last
+selection and updates affected groups on append. There are at most
+four possible pairs at each step regardless of the number of slots.
+
+Use `--selected-match original invited --bounds true` with
+`--patterns` on the installed reader. For a different example,
+compare two ways to read the Commons Pool receipts. Keep the first
+opinion everywhere or substitute the status reading only after a
+recorded replay request. On the 14 missing decisions both rules
+choose the same missing slot. The number of “refuted” recommendations
+falls by exactly four even though both totals remain uncertain.
+That describes recommendations and leaves proof authority with
+the factory.
 
 ## Compare two reviewers
 

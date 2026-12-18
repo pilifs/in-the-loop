@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261218-213316-check-the-reserve-shortlist-and-replay-5-7cedf3dd0055",
+  "title": "Check the Reserve shortlist and replay 54 worker debates offline",
+  "description": "Rebuild 25 public tables. Verify the history, offline page and both reviewer pins. Compare all eight manuscripts with the original pair and both private replacement routes, bound unaligned cases and repeat the same operation on Commons Pool. Cross-check the compact timeline, the two frozen predictions, late evidence, 144 replay settings and two shared questions. Exercise the incremental comparison on 1,080,000 observations copied from the same 432 drafts.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "inference",
+      "replay",
+      "discovery"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-18T21:33:16+00:00",
+    "session": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+    "run": "single-getintheloop-discovery-north-star",
+    "turn": {
+      "leg": 2,
+      "cycle": 8
+    }
+  },
+  "requires": [
+    "python3"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "4G",
+    "duration": "5m",
+    "memoryLimit": "6G",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "reconstruct",
+      "run": "set -eu\nd=loops/pelican-swarm-benchmark/reserve-study\no=verification/experiments/reserve\nmkdir -p \"$o\"\npython3 \"$d/rebuild.py\" \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"67986cd52405e30e7ea23ef1293bea54179a22c3829716598f9a37ce4d44fd6e  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{compact.json,history.jsonl,drafts.jsonl,policies.json,comparisons.json,discussion.json,reserve.html} > digests.txt\ncat digests.txt\necho \"21b81eacbdb043cbe9fdfafb6bbb70109c415dccdaaae5cb53a9290c581dfdde  review/reserve.html\" | sha256sum -c -\ncd - >/dev/null\npython3 \"$d/quick.py\" --summary > \"$o/checks.txt\"\npython3 \"$d/quick.py\" 151 --why plain swap >> \"$o/checks.txt\"\npython3 \"$d/transfer.py\" >> \"$o/checks.txt\"\npython3 \"$d/challenge.py\" \"$o/review/compact.json\" > \"$o/challenge.txt\"\npython3 \"$d/repeat.py\" --batches 2500 >> \"$o/challenge.txt\"\npython3 \"$d/shortlist.py\" \"$o/review/drafts.jsonl\" >> \"$o/challenge.txt\"\npython3 \"$d/decisions.py\" > \"$o/decisions.txt\"\npython3 \"$d/rounds.py\" >> \"$o/decisions.txt\"\npython3 \"$d/receive.py\" \"$o/review\" \"$d/question.json\" \"$d/replay.json\" > \"$o/reopened.jsonl\"\ncp \"$o/review/questions.jsonl\" \"$o/questions.jsonl\"\ncmp \"$o/questions.jsonl\" \"$o/reopened.jsonl\"",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/reserve/digests.txt",
+    "verification/experiments/reserve/summary.txt",
+    "verification/experiments/reserve/checks.txt",
+    "verification/experiments/reserve/challenge.txt",
+    "verification/experiments/reserve/decisions.txt",
+    "verification/experiments/reserve/questions.jsonl"
+  ],
+  "format": 10
+}

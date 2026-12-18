@@ -1184,6 +1184,334 @@ class Inference(unittest.TestCase):
                 main()
             self.assertEqual(encode(json.loads(out.getvalue())), encode(w.crossed(factors, bounds={"x": 0})))
 
+    def test_interaction_compares_gains_at_fixed_repeat_and_replaces_late_examples(self):
+        h = Ledger()
+        q = dict(kind="read", by=["item"], arm="slot", arms=list("abcdefgh"), measure="value")
+        factors = dict(menu=["plain", "named"], repeat=["first", "second"], reader=["lee", "sam"])
+        w = h.watch_patterns(**q)
+
+        def add(item, slot, value):
+            h.add(str(len(h)), "read", "fixture", facts=dict(item=item, slot=slot, value=value))
+
+        def compare(watch):
+            return watch.interaction(factors, "menu", "reader", bounds=False)
+
+        self.assertEqual(compare(w)["groups"], 0)
+        for item in (2, 1):
+            for slot, value in zip("abef", [False, 0, 0, False]):
+                add(item, slot, value)
+        add(None, "a", False)
+        add(3, "x", False)
+        result = compare(w)
+        self.assertEqual((result["unknown"], result["excluded"]), (1, 1))
+        self.assertEqual(result["cases"]["unresolved"], 2)
+        self.assertEqual(result["groups"], 4)
+        self.assertEqual(result["complete"], dict(groups=2, first=-2, second=2, net=4))
+        self.assertEqual((result["low"], result["high"]), (0, 8))
+        self.assertEqual(result["cells"], [
+            dict(pattern=["absent"]*4, groups=2, slots=list("cgdh"), example=dict(item=2)),
+            dict(pattern=["match","other","other","match"], groups=2, slots=list("aebf"), example=dict(item=2))])
+        frozen = encode(result)
+        for row in ((2,"a",False), (2,"a",0), (2,"b",None), (1,"c",None), (1,"g",False), (1,"h",0)):
+            add(*row)
+            w.crossed(factors, bounds=0)
+            self.assertEqual(encode(compare(w)), encode(compare(h.watch_patterns(**q))))
+        later = compare(w)
+        self.assertEqual(later["complete"], dict(groups=1, first=-1, second=1, net=2))
+        # Item 2 contributes [0,2] and [-2,2]. Item 1 contributes 2 and [-2,0].
+        self.assertEqual((later["low"], later["high"]), (-2, 6))
+        self.assertIn(dict(pattern=["gap","match","absent","other"], groups=1, slots=list("cgdh"),
+                           example=dict(item=1)), later["cells"])
+        self.assertIn(dict(result["cells"][1], groups=1, example=dict(item=1)), later["cells"])
+        self.assertEqual(encode(result), frozen)
+        later["cells"][0]["example"].clear()
+        self.assertEqual(compare(w), compare(h.watch_patterns(**q)))
+        for x, y, target in (("menu", "menu", 0), ("order", "menu", 0), ("menu", "reader", None)):
+            with self.assertRaises(ValueError):
+                w.interaction(factors, x, y, bounds=target)
+
+    def test_interaction_bounds_match_all_completions_and_reader_options(self):
+        from itertools import product
+        h = Ledger()
+        q = dict(kind="read", by=["item"], arm="slot", arms=list("abcd"), measure="value")
+        factors = dict(menu=["plain", "named"], reader=["lee", "sam"])
+        low = high = 0
+        for i, values in enumerate(product((0, 1, None), repeat=4)):
+            for slot, value in zip("abcd", values):
+                h.add(str(i)+slot, "read", "fixture", facts=dict(item=i, slot=slot, value=value))
+            outcomes = product(*[(0, 1) if v is None else [v] for v in values])
+            possible = [(d-b)-(c-a) for a,b,c,d in outcomes]
+            low += min(possible)
+            high += max(possible)
+        result = h.watch_patterns(**q).interaction(factors, "menu", "reader", bounds=1)
+        self.assertEqual((result["low"], result["high"], result["complete"]["groups"]), (low, high, 16))
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"history"
+            path.write_bytes(h.export())
+            args = ["reader", str(path), "--pin", h.revision, "--patterns", encode(q).decode(), "--spool", folder]
+            design = ["--factor", "menu", "plain", "named", "--factor", "reader", "lee", "sam"]
+            option = ["--interaction", "menu", "reader"]
+            for extra in (option, design + option, design + ["--bounds", "1", "--interaction", "menu", "menu"]):
+                with patch("sys.argv", args + extra), patch("sys.stderr", StringIO()), self.assertRaises(SystemExit):
+                    main()
+            with patch("sys.argv", args + design + option + ["--bounds", "1"]), redirect_stdout(StringIO()) as out:
+                main()
+            self.assertEqual(encode(json.loads(out.getvalue())), encode(result))
+
+    def test_excerpt_leaves_the_boundary_visible_and_restores_the_source(self):
+        h = Ledger()
+        h.add("base","original","private-source",facts={"text":"unselected body"})
+        h.add("peer","memo","worker",links=[("from","base","report")])
+        h.add("reply","choice","agent",links=[("uses","base","first"),("uses","peer","second"),
+                                              ("uses","base","third")])
+        with Ledger.spool(BytesIO(h.export()),expected=h.revision) as disk:
+            part = disk.excerpt(["reply","peer"])
+        self.assertEqual([r["id"] for r in part.rows()], ["base","peer","reply"])
+        self.assertEqual(part["reply"], h["reply"])
+        self.assertEqual(part["base"]["mode"], "gap")
+        self.assertEqual(part["base"]["source"], "excerpt/"+h.revision)
+        self.assertNotIn(b"private-source", part.export())
+        self.assertNotIn(b"unselected body", part.export())
+        old = part.revision
+        self.assertEqual(h.excerpt(["reply","base","peer"]).export(), h.export())
+        self.assertEqual(old,part.revision)
+        for bad in (None, [], "base", ["peer","peer"], ["new"], [["peer"]]):
+            with self.assertRaises(ValueError):
+                h.excerpt(bad)
+
+    def test_excerpt_requires_span_sources_and_writes_a_new_pinned_file(self):
+        h = Ledger()
+        h.add("a","text","fixture",facts=dict(text="abc"))
+        h.add("b","copy","fixture",facts=dict(text="bc"),links=[("span","a","excerpt",[1,0,2])])
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            ids,output = root/"ids",root/"selection"
+            (root/"in").write_bytes(h.export())
+            args = ["reader", str(root/"in"), "--pin", h.revision, "--spool", folder,
+                    "--excerpt", str(ids), str(output)]
+            with patch("sys.argv",args), redirect_stdout(StringIO()) as out:
+                ids.write_bytes(encode(["b"]))
+                with self.assertRaisesRegex(ValueError, "checked span"):
+                    main()
+                self.assertFalse(output.exists())
+                ids.write_bytes(encode(["b","a"]))
+                main()
+                with self.assertRaises(FileExistsError):
+                    main()
+            selected = Ledger.read(BytesIO(output.read_bytes()),expected=out.getvalue().strip())
+            self.assertEqual(h.revision,selected.revision)
+            self.assertEqual(output.stat().st_mode & 0o077, 0)
+
+    def test_selected_match_all_two_slot_completions(self):
+        from itertools import product
+        q = dict(kind="read", by=["item"], arm="slot", arms=list("ab"), measure="hit")
+        h = Ledger()
+        w = h.watch_patterns(**q)
+        expected = {}
+        low = high = 0
+        for i, values in enumerate(product((False, True, None), repeat=6)):
+            for slot, (hit, x, y) in zip("ab", (values[:3], values[3:])):
+                h.add(str(i)+slot, "read", "fixture", facts=dict(item=i, slot=slot, hit=hit, x=x, y=y))
+            completions = product(*[(False, True) if v is None else [v] for v in values])
+            pairs = frozenset(((a and x) or (b and u), (a and y) or (b and v))
+                              for a, x, y, b, u, v in completions)
+            changes = [b-a for a,b in pairs]
+            expected[pairs] = expected.get(pairs, 0) + 1
+            low += min(changes)
+            high += max(changes)
+            if i%20 == 0:
+                r = w.selected_match("x", "y", bounds=True)
+                self.assertEqual((r["low"], r["high"]), (low, high))
+        r = w.selected_match("x", "y", bounds=True)
+        self.assertEqual({frozenset(map(tuple, row["possible"])):row["cases"] for row in r["cells"]}, expected)
+        self.assertEqual(r, h.watch_patterns(**q).selected_match("x", "y", bounds=True))
+        for a,b,v in (("x","x",0), ("x","hit",True), (1,"y",True), ("x","y",None)):
+            with self.assertRaises(ValueError):
+                w.selected_match(a,b,bounds=v)
+
+    def test_selected_match_late_slots_unknown_flags_and_typed_values(self):
+        q = dict(kind="read", by=["item"], arm="slot", arms=list("ab"), measure="hit")
+        h = Ledger()
+        w = h.watch_patterns(**q)
+
+        def check(expected):
+            r = w.selected_match("x","y", bounds=1)
+            self.assertEqual((r["low"],r["high"]),expected)
+            self.assertEqual(r,h.watch_patterns(**q).selected_match("x","y", bounds=1))
+            return r
+
+        def add(slot,x,y,hit):
+            h.add(str(len(h)), "read","fixture",facts=dict(item=1,slot=slot,x=x,y=y,hit=hit))
+
+        add("a",False,True,True)
+        first = check((-1,1))
+        add("b",True,True,None)
+        r = check((0,0))
+        self.assertEqual(r["matches"]["left"],dict(low=0,high=1))
+        self.assertEqual(r["cells"][0]["possible"],[[False,False],[True,True]])
+        self.assertEqual(w.selected_match("y","x",bounds=True)["low"],-1)
+        add("a",True,False,1)
+        self.assertEqual(first["low"],-1)
+        check((-1,1))
+        h = Ledger()
+        w = h.watch_patterns(**q)
+        add("a",0,True,1)
+        add("b",True,False,False)
+        r = check((0,1))
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"history"
+            path.write_bytes(h.export())
+            args = ["reader",str(path),"--pin",h.revision,"--patterns",encode(q).decode(),
+                    "--spool",folder,"--selected-match","x","y"]
+            with patch("sys.argv",args), patch("sys.stderr",StringIO()), self.assertRaises(SystemExit):
+                main()
+            with patch("sys.argv",args+["--bounds","1"]), redirect_stdout(StringIO()) as out:
+                main()
+            self.assertEqual(encode(json.loads(out.getvalue())),encode(r))
+
+    def test_threshold_match_shared_slots_against_all_completions(self):
+        from collections import Counter
+        from itertools import product
+        h = Ledger()
+        q = dict(kind="vote", by=["case"], arm="slot", arms=list("abcd"), measure="hit")
+        w = h.watch_patterns(**q)
+        values = list(product((0, 1, None), repeat=4))
+        for i, votes in enumerate(values):
+            for arm, hit in zip("abcd", votes):
+                h.add(str(i)+arm, "vote", "fixture", facts=dict(case=i, slot=arm, hit=hit))
+        left, right = list("abc"), list("bcd")
+        for minimum in range(1, 5):
+            expected = Counter()
+            for votes in values:
+                completions = product(*[(0, 1) if v is None else [v] for v in votes])
+                pairs = [(sum(v[:3]) >= minimum, sum(v[1:]) >= minimum) for v in completions]
+                for endpoint in (min, max):
+                    expected[endpoint] += endpoint(b-a for a,b in pairs)
+                    for j, side in enumerate(("left", "right")):
+                        expected[endpoint, side] += endpoint(p[j] for p in pairs)
+            r = w.threshold_match(left, right, minimum=minimum, bounds=1)
+            self.assertEqual(sum(cell["cases"] for cell in r["cells"]), len(values))
+            for field, endpoint in (("low", min), ("high", max)):
+                self.assertEqual(r[field], expected[endpoint])
+                for side in ("left", "right"):
+                    self.assertEqual(r["matches"][side][field], expected[endpoint, side])
+            if minimum == 1:
+                previous = w.any_match(left, right, bounds=1)
+                for k in ("low", "high", "matches"):
+                    self.assertEqual(previous[k], r[k])
+        for invalid in (0, -1, 1.0, True, "2", None):
+            with self.assertRaises(ValueError):
+                w.threshold_match(left, right, minimum=invalid, bounds=1)
+
+    def test_threshold_match_reuses_counts_and_retracts_a_late_duplicate(self):
+        h = Ledger()
+        q = dict(kind="vote", by=["case"], arm="slot", arms=list("abcd"), measure="hit")
+        w = h.watch_patterns(**q)
+        left, right = ["a", "b"], ["b", "c"]
+
+        def answer(watch):
+            return watch.threshold_match(left, right, minimum=2, bounds=True)
+
+        def add(case, slot, hit):
+            h.add(str(len(h)), "vote", "fixture", facts=dict(case=case, slot=slot, hit=hit))
+
+        for case in ("x", "y"):
+            add(case, "a", True)
+            add(case, "c", True)
+        first = answer(w)
+        self.assertEqual((first["low"], first["high"]), (0, 0))
+        self.assertEqual(first["cells"][0]["shared"], dict(low=0, high=1))
+        self.assertEqual(first["cells"][0]["example"], {"case":"x"})
+        add("x", "b", True)
+        with patch.object(w, "_hit_ranges", wraps=w._hit_ranges) as visit:
+            self.assertEqual(answer(w), answer(h.watch_patterns(**q)))
+            self.assertEqual(visit.call_count, 2)
+            w.threshold_match(left, right, minimum=1, bounds=True)
+            self.assertEqual(visit.call_count, 2)
+        add("x", "b", True)
+        self.assertEqual(answer(w)["cells"][0]["example"], {"case":"y"})
+        add("y", "c", True)
+        self.assertEqual((answer(w)["low"], answer(w)["high"]), (-1, 0))
+        add("x", "d", None)
+        add("y", "b", 1)
+        add("z", "d", False)
+        late = answer(w)
+        self.assertEqual((late["low"], late["high"]), (-1, 1))
+        self.assertEqual(late["matches"]["left"], dict(low=0, high=2))
+        self.assertEqual(first["cells"][0]["cases"], 2)
+        self.assertEqual(late, answer(h.watch_patterns(**q)))
+        self.assertEqual(w.threshold_match([], right, minimum=2, bounds=True)["low"], 0)
+        self.assertEqual(w.threshold_match(left, left, minimum=2, bounds=True)["high"], 0)
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"history"
+            path.write_bytes(h.export())
+            args = ["reader", str(path), "--pin", h.revision, "--patterns", encode(q).decode(),
+                    "--spool", folder, "--threshold-match", "2", '["a","b"]', '["b","c"]']
+            with patch("sys.argv",args), patch("sys.stderr",StringIO()), self.assertRaises(SystemExit):
+                main()
+            with patch("sys.argv",args+["--bounds","true"]), redirect_stdout(StringIO()) as out:
+                main()
+            self.assertEqual(encode(json.loads(out.getvalue())), encode(late))
+
+    def test_any_match_uses_one_completion_per_shared_slot(self):
+        from itertools import product
+        q = dict(kind="read", by=["item"], arm="slot", arms=list("abcd"), measure="value")
+        h = Ledger()
+        w = h.watch_patterns(**q)
+        lo = hi = 0
+        for i, values in enumerate(product((0, 1, None), repeat=4)):
+            for slot, value in zip("abcd", values):
+                h.add(str(i)+slot, "read", "fixture", facts=dict(item=i, slot=slot, value=value))
+            completions = product(*[(0, 1) if v is None else [v] for v in values])
+            possible = [any((b,c,d))-any((a,b,c)) for a,b,c,d in completions]
+            lo += min(possible)
+            hi += max(possible)
+            r = w.any_match(list("abc"), list("bcd"), bounds=1)
+            self.assertEqual((r["low"], r["high"]), (lo, hi))
+        for left, right in (([], []), (["a"], ["a"]), (["a","d"], list("abcd"))):
+            r = w.any_match(left, right, bounds=1)
+            self.assertGreaterEqual(r["low"], 0)
+            if left == right:
+                self.assertEqual(r["high"], 0)
+            self.assertEqual(sum(c["cases"] for c in r["cells"]), 81)
+        for bad in ("a", [1], ["x"], ["a","a"]):
+            with self.assertRaises(ValueError):
+                w.any_match(bad, [], bounds=0)
+        with self.assertRaises(ValueError):
+            w.any_match([], [], bounds=None)
+
+    def test_any_match_retracts_a_duplicate_and_reopens_from_disk(self):
+        q = dict(kind="read", by=["item"], arm="slot", arms=list("abc"), measure="value")
+        h = Ledger()
+        w = h.watch_patterns(**q)
+
+        def result(watch):
+            return watch.any_match(["a"], ["a", "b"], bounds=False)
+
+        for key in ("one","two"):
+            for slot, value in (("a",0), ("b",False)):
+                h.add(key+slot, "read", "fixture", facts=dict(item=key, slot=slot, value=value))
+        old = result(w)
+        self.assertEqual(old["low"], 2)
+        self.assertEqual(old["cells"][0]["example"], {"item":"one"})
+        h.add("late", "read", "fixture", facts=dict(item="one", slot="b", value=False))
+        r = result(w)
+        self.assertEqual((r["low"],r["high"]), (1,2))
+        self.assertEqual(r["matches"]["right"], dict(low=1, high=2))
+        self.assertEqual(r["cells"][0]["example"], {"item":"two"})
+        self.assertEqual(old["cells"][0]["cases"], 2)
+        self.assertEqual(encode(r), encode(result(h.watch_patterns(**q))))
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"history"
+            path.write_bytes(h.export())
+            args = ["reader", str(path), "--pin", h.revision, "--patterns", encode(q).decode(), "--spool", folder,
+                    "--any-match", '["a"]', '["a","b"]']
+            with patch("sys.argv",args), patch("sys.stderr",StringIO()), self.assertRaises(SystemExit):
+                main()
+            with patch("sys.argv",args+["--bounds","false"]), redirect_stdout(StringIO()) as out:
+                main()
+            self.assertEqual(encode(json.loads(out.getvalue())), encode(r))
+
     def test_pairwise_keeps_partial_cases_and_retracts_only_affected_pairs(self):
         h = Ledger()
         q = dict(kind="read", by=["item"], arm="slot", arms=["a", "b", "c", "d"], measure="value")

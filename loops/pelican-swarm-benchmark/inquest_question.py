@@ -86,7 +86,8 @@ class Reader(Workshop):
                     in_scope=details is not None,case=details,example_filter=p["filter"],
                     input=h["prompt/"+turn],post=h["post/"+turn],card=h[f"post/tallycard-{i}"],
                     total=h[f"post/verifiedtotal-{i}"],memo=h["post/"+t["memo"]],
-                    lookups=[h["post/"+k] for k in t["lookups"].values()],
+                    original=[h["duet/read/"+k] for k in t["before"]["reads"]],
+                    lookups=[h["post/"+t["lookups"][peer]] for peer in inquest.PEERS],
                     handed=[h["inquest/reading/"+k] for k in t["opening"][:2]])
 
     def explain(self,engine,data,views,result):

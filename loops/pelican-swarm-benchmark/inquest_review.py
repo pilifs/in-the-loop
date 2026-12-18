@@ -1,5 +1,4 @@
 """Verify one requested reference per worker and reconstruct the ensuing debate."""
-from collections import defaultdict
 from itertools import product
 from time import perf_counter
 
@@ -40,7 +39,7 @@ class Source(prior.Review):
         return p
 
 
-class Review(quorum_review.Review):
+class Review(pairs.Lanes,quorum_review.Review):
     workflow, start, scheduler, predecessor = "inquest",13,inquest,Source
     form = staticmethod(inquest.form)
 
@@ -63,25 +62,7 @@ class Review(quorum_review.Review):
         return super().batch(turns)
 
     def check(self):
-        require(self.contract["seed"]==inquest.SEED and self.contract["workers"]<=108,
-                "unexpected Inquest configuration")
-        self.original,self.lines,self.positions,self.index = self.lines,[],[],defaultdict(list)
-        for j,line in enumerate(self.original):
-            self.index[decode(line)["id"].rsplit("-",1)[0]].append(j)
-        p = self.plan = Schedule(self.agents,self.parent.plan,inquest.SEED,self.batch)
-        p.play()
-        require(not self.index and len(self.events)==len(self.original),"extra Inquest events")
-        self.original.clear()
-        for i in p.active:
-            for _,_,(x,y) in repeats(p,i):
-                require(self.initial[x]==self.initial[y],"repeat differs")
-        times = {}
-        for k in p.posts:
-            last = self.events[p.answers[k].id]
-            first = self.events[last["id"].rsplit("-",1)[0]+"-1"]
-            times[k] = (first["started"]*1000,(last["started"]+last["seconds"])*1000)
-        p.check_times(times)
-        return p
+        return self.verify_lanes(Schedule,repeats)
 
     def table(self):
         return pairs.table(self,HEADER,inquest.BALLOT,books,repeats)
@@ -163,23 +144,8 @@ def readings(h,c,events,p,i,source,table,identical,refs):
 def assess(h,c,events,p,i,source,table,refs):
     t = c["inquest"]
     keys = books(p,i)
-    shape = table[t["final"]][1][4]
-    audit.check_versions(keys,shape,events)
-    ids = t["ids"] = dict(zip(keys,map(int,shape),strict=True))
-    x,y = t["before"]["books"]
-    earlier = c["witness"]["ids"]
-    require((ids[x]==ids[y])==(earlier[x]==earlier[y]),"changed earlier identity")
-    h.add("inquest/books/"+c["id"],"inquest-books",source(t["final"]),mode="derived",
-          facts=dict(story=c["id"],books=keys,identities=shape),
-          links=[("from","post/"+k,"submission") for k in dict.fromkeys(keys)],
-          gaps=dict(text="private manuscripts"))
-    for r in t["rounds"]:
-        k = r["edit"]
-        check = events[k]["check"]
-        check["identical"] = ids[k]==ids[r["base"]]
-        require(not (check["identical"] and check["changed"]),"changes on identical text")
-
-    readings(h,c,events,p,i,source,table,ids[x]==ids[y],refs)
+    identical = pairs.identities(h,c,events,source,table,keys,"inquest","witness")
+    readings(h,c,events,p,i,source,table,identical,refs)
 
 
 def reconstruct(raw,parent,*before):
@@ -196,23 +162,15 @@ def reconstruct(raw,parent,*before):
 
     for j,i in enumerate(p.active):
         cases[i]["inquest"] = debate(cases[i],p,i,j)
-    times,refs = {},{}
-    for k,post in p.posts.items():
-        require(k not in events,"duplicate post")
-        for i in dict.fromkeys(post.stories):
-            cases[i]["events"].append(k)
-        c = cases[post.stories[0]]
-        pairs.record(h,events,p,k,dict(c,rounds=c["inquest"]["rounds"]),source(k),table[k],
-                     "inquest",inquest.form,inquest.BALLOT)
+    refs = {}
+
+    def index(k,post,c):
         for peer,request in c["inquest"]["lookups"].items():
             if k==request:
                 i = post.stories[0]
                 refs[i,peer] = reference(h,c["inquest"],p,i,peer)
-        metrics = events[k]["metrics"]
-        times[k] = (metrics[0]["offset_ms"],metrics[-1]["offset_ms"]+metrics[-1]["duration_ms"])
-        require(all(v["offset_ms"]+1>=u["offset_ms"]+u["duration_ms"]
-                    for u,v in zip(metrics,metrics[1:])),"retry before attempt")
-    p.check_times(times)
+
+    pairs.posts(h,cases,events,p,table,source,inquest,index)
     for i in p.active:
         assess(h,cases[i],events,p,i,source,table,refs)
     require(all("same" in events[k] or row[-1]=="-" for k,(_,row) in table.items()),
@@ -234,7 +192,7 @@ def compact(data):
         cases.append(dict(id=c["id"],room=c["room"],events=keys,inquest=t))
         for k in [*t["before"]["books"],*t["before"]["reads"],t["memo"],*t["prior"],*keys]:
             events[k] = data["events"][k]
-    return dict(cases=cases,events=events,inquest=data["inquest"],startStory=390)
+    return dict(cases=cases,events=events,inquest=data["inquest"],startStory=86)
 
 
 def write_page(path,study):

@@ -1,5 +1,13 @@
 # Pelican Swarm Benchmark
 
+[What happened after both workers wanted to stop?](recess.md) · Reopen an early agreement, compare the vote with and without reasons, then follow the rewrite.
+
+[Why did the winning manuscript change?](reserve.md) · Follow optional replacements and compare three worker debates on the same two starting books.
+
+[Which drafts reached the debate?](rivals.md) · Compare eight whole books per crew and trace the ones workers never saw.
+
+[Which promises survived a full rewrite? Compare votes and replay the bargain](pact.md) ·
+[Which vote would you check? Compare a worker lookup with its repeat](inquest.md) ·
 [How did a tie hide eight reversed votes? Open the worker debate](witness.md) ·
 [Did the right total come from the right votes? Follow a peer challenge](recount.md) ·
 [Did the question change the vote? Open the two drafts and challenge a reader](duet.md) ·

@@ -64,10 +64,20 @@ def movement(plan, key):
     return changed,len(critic-defense),len(defense-critic),len(critic & defense)
 
 
+LABELS = "123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+
+def label(seen, value):
+    """One character per version, even with ten or more distinct alternatives."""
+    n = seen.setdefault(value,len(seen))
+    require(n<len(LABELS),"too many versions for a single label")
+    return LABELS[n]
+
+
 def identities(values):
     """Label exact choice strings by first occurrence in the anonymous ballot."""
     seen = {}
-    return "".join(str(seen.setdefault(value,len(seen)+1)) for value in values)
+    return "".join(label(seen,value) for value in values)
 
 
 def leading(answer, options):

@@ -1,0 +1,1349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-__STYLE_HASH__'; script-src 'sha256-__SCRIPT_HASH__'">
+<title>Rivals · Pelican Workshop</title>
+<style>
+:root{--ink:#172f3e;--slate:#4c606d;--teal:#00655b;--mist:#ddf1e9;--clay:#993f22;--sand:#fae9d3;--paper:#fffcf6;--rule:#d3dad7;
+ --type:Georgia,"Liberation Serif",serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+body>div{max-width:1420px;padding:0 clamp(14px,3vw,50px) 28px;margin:auto}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.brand{font:500 26px/1.12 var(--type);letter-spacing:-.02em}
+h1{font-size:clamp(31px,3.4vw,48px);text-wrap:balance}
+h3,.brand{font-size:22px}
+.brand{font-weight:bold}
+p{max-width:84ch}
+small,.hint,label{font-size:13px;color:var(--slate)}
+.tag{font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
+code{font:13px/1.6 ui-monospace,monospace;white-space:pre-wrap;display:block;padding:9px;background:#f1f5f3}
+button,select,input,textarea{font:inherit;border:1px solid #b9c6c6;background:white;color:var(--ink);border-radius:5px;padding:7px 10px;max-width:100%}
+button,summary,select{cursor:pointer;font-size:14px;font-weight:590;line-height:1.4}
+textarea{resize:vertical}
+button:disabled{cursor:default;opacity:.6}
+button:enabled:hover,select:hover{background:var(--mist);color:var(--teal);border-color:var(--teal)}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #337fb3;outline-offset:2px}
+label{display:block;font-weight:620}
+select,input,textarea{display:block;margin-top:4px;font-size:14px;font-weight:450;width:100%}
+summary{color:var(--teal)}
+[tabindex='-1']:focus{outline:none}
+[tabindex='-1']:focus-visible{outline:2px solid var(--teal);outline-offset:5px}
+details[open]>summary{margin-bottom:8px}
+details>p{margin:6px 0}
+.primary,[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.link{background:none;border-color:transparent;color:var(--teal);padding:4px;text-decoration:underline;text-underline-offset:3px}
+.warn,#warning,#private,#error{color:var(--clay)}
+#private{font-weight:600;background:var(--sand);padding:6px 10px;max-width:none}
+.row,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.bar{justify-content:space-between}
+header{padding:12px 0;border-bottom:2px solid var(--ink)}
+#intro{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:16px 40px;margin:20px 0}
+#intro>p{font-size:16px}
+#scope{border-block:1px solid var(--rule);padding:10px 0}
+#scope label,#scope select{display:inline-block}
+#scope select{width:auto;margin:0 6px}
+#overview{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:14px 0 6px}
+#overview div{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 6px;padding:9px 0;border-bottom:1px solid var(--rule)}
+#overview span{font-weight:630}
+#overview b{font-size:21px;color:var(--teal)}
+#overview small{grid-column:1/-1}
+#signal{margin-bottom:14px}
+#signal button{font-size:13px}
+#signal p{display:inline}
+main{display:grid;grid-template-columns:clamp(190px,17%,226px) 1fr minmax(320px,30%);align-items:start;gap:20px}
+article,dialog,#evidence{background:white;border:1px solid var(--rule);border-radius:9px;padding:clamp(12px,1.4vw,22px)}
+article{border-top:4px solid var(--ink)}
+article p,#evidence p{margin:6px 0 10px}
+article button,#evidence button{padding:6px 8px;font-size:13px}
+section,article,aside{scroll-margin-top:10px}
+#stories{margin:6px -4px;padding:4px;max-height:54vh;overflow:auto}
+#stories button{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;background:none;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:10px 6px;text-align:left}
+#stories span{font-size:13px;text-align:right;font-weight:470}
+#stories button:hover,#stories button[aria-current=true],button[aria-current=true]{background:var(--mist);color:var(--teal);box-shadow:inset 3px 0 var(--teal)}
+aside label,dialog label,#ledger{margin-block:10px}
+#books{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#books button{text-align:left}
+#books b{display:block;font-size:18px}
+#books button span{font-weight:500}
+#route{margin:10px 0}
+#route button{font-size:13px;background-color:#f1f5f3;border:0;color:var(--teal)}
+#route button:enabled:hover,#route button[aria-current=true]{background-color:var(--mist)}
+#route span{color:var(--slate)}
+table{width:100%;table-layout:fixed;border-collapse:collapse;margin:12px 0}
+td,th{font-size:13px;padding:6px 4px;text-align:center;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left;width:27%}
+th small{display:block;font-weight:400}
+td button{width:100%}
+.spread-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:8px 0}
+.spread-grid>span{border:1px solid #ced8d2;border-radius:3px 7px 3px 3px;text-align:center;padding:3px 0;color:var(--slate);font-size:13px}
+.spread-grid .changed{background:var(--ink);color:white;border-color:var(--ink);font-weight:700}
+.spread-grid small{display:block;min-height:17px;font-size:11px;color:inherit}
+.spread-grid .wanted{box-shadow:0 3px var(--teal)}
+.spread-grid .protected{box-shadow:0 3px #cf642f}
+.demands button{text-align:left;font-weight:460}
+.demands button b{display:block;font-weight:700}
+.demands{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.demands .ok,.mark.ok{background:var(--mist);color:var(--teal)}
+.demands .miss,.mark.miss{background:#fbe2cc;color:#8e3415}
+.mark.muted{background:#f2f5f3;color:var(--slate)}
+#stories button span{font-size:12px}
+#stories button.split>span{color:var(--clay);font-weight:610}
+.mark{font-size:13px;padding:3px 5px;border-radius:4px}
+.mark.asked{background:var(--ink);color:white}
+#matrix{margin:10px 0}
+#matrix .drafts{display:grid;gap:3px;margin:7px 0}
+.draft{display:grid;grid-template-columns:86px repeat(12,1fr) 52px;align-items:center;gap:2px;width:100%;font-size:12px;text-align:center}
+button.draft{border:1px solid transparent;color:var(--ink);background:#f7f8f7;padding:3px 0}
+.draft>:first-child{text-align:left;padding-left:4px}
+.draft.shared{border-color:#69a99b}
+.draft.shared>:first-child{color:var(--teal)}
+.spot{border-radius:3px;line-height:2.15;background:#edf0ef;color:var(--slate)}
+.spot.edit{background:var(--ink);color:white}
+.spot.target{box-shadow:inset 0 -3px #29bda3}
+.spot.save{box-shadow:inset 0 -3px #de7f52}
+.spot.save.target{box-shadow:inset 0 -3px #29bda3,inset 0 3px #de7f52}
+.draft strong{color:var(--teal);font-size:11px}
+#matrix .links{display:flex;flex-wrap:wrap;gap:1px}
+#matrix button.link{padding:1px 4px;font-size:12px}
+#matrix .writer{margin:14px 0}
+@media(max-width:510px){
+ .draft{grid-template-columns:71px repeat(12,1fr);gap:1px}
+ button.draft{font-size:12px;padding:3px 0}
+ .draft>:first-child{padding-left:2px}
+ .draft strong{grid-row:2;grid-column:1/-1;text-align:left;padding-left:2px}
+ .draft strong:empty{display:none}
+ .draft small{font-size:11px}
+}
+.returns .ref,#omission .ref{display:block;text-align:left;width:100%;margin:4px 0}
+.draft .requested{font-weight:750;color:var(--ink)}
+#turn .row{margin:5px 0}
+#turn .verdict{padding:10px;border-radius:6px;background:#f1f5f3;border-left:3px solid var(--teal)}
+#turn .verdict p{margin:5px 0}
+#turn .verdict.miss{background:#fff5e9;border-left-color:var(--clay)}
+.round{border-top:1px solid var(--rule);padding-top:8px}
+.round summary>.row{display:inline-flex;gap:4px;margin-left:6px}
+.round .mark{font-size:12px}
+
+#listKey{display:block;padding-top:7px}
+#breakdown h3{margin-top:18px}
+.settings{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#highlights{margin-bottom:14px}
+#signal{margin:0}
+#compareCounts[open]{width:100%}
+#breakdown{max-width:730px;padding:8px 0}
+#breakdown p{max-width:none}
+#breakdown th:first-child{width:22%}
+#evidence .row{margin:6px 0}
+button[aria-current=true]{outline:2px solid var(--ink);outline-offset:-2px}
+.block,footer{border-top:1px solid var(--rule);margin-top:16px;padding-top:14px}
+.block .row{margin:8px 0}
+#evidence{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;border-top:4px solid var(--teal)}
+#evidence details{margin:8px 0}
+#turn h3{margin-top:10px}
+#evidence .ref{margin-top:4px;display:block;text-align:left;width:100%}
+#pinned{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:10px;margin:10px 0}
+.words{white-space:pre-wrap;font:18px/1.46 var(--type);background:var(--paper);border-left:3px solid var(--clay);padding:8px 12px}
+ol.words{padding-left:34px}
+.words li::marker{font:12px system-ui;color:var(--slate)}
+#letter{padding:12px 0;border-bottom:1px solid var(--rule)}
+#questionText{white-space:pre-wrap}
+dialog{color:var(--ink);width:540px;max-width:96%}
+dialog::backdrop{background:#0f2535a3}
+dialog details{margin-top:10px}
+#jump{display:none}
+@media(max-width:1180px){
+ main{gap:14px;grid-template-columns:186px 1fr 300px}
+ #intro{grid-template-columns:1fr;gap:8px}
+ #scope{gap:4px}
+ th,td{padding:5px 2px}
+}
+@media(max-width:1010px){
+ main{grid-template-columns:206px 1fr}
+ #evidence{position:static;max-height:none;grid-column:2}
+ #scope label{flex:1}
+ #scope select{display:block;width:100%;margin:4px 0}
+ #scope{align-items:end;gap:10px}
+}
+@media(max-width:710px){
+ main{grid-template-columns:1fr}
+ #evidence{grid-column:1}
+ #stories{max-height:152px;display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+ #jump{display:block}
+ aside .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ #overview{gap:12px}
+ #overview div{grid-template-columns:1fr;gap:0;padding:0 0 6px;font-size:14px;align-content:start}
+ #overview small{font-size:12px}
+ #overview b{font-size:18px}
+ #intro{margin:14px 0}
+ #intro p{font-size:14px}
+ #scope label{flex:1 1 40%}
+ #scope select{font-size:13px}
+ header button{padding:7px 6px;font-size:13px}
+}
+@media(max-width:480px){
+ #overview{gap:8px}
+ #overview div{font-size:13px}
+ #overview small{font-size:11px}
+ #signal button,#signal p{font-size:12px}
+ #stories button{font-size:13px;padding:8px 4px}
+ article button,#evidence button,td,th,summary{font-size:12px;padding:6px 3px}
+ .spread-grid{grid-template-columns:repeat(6,1fr);gap:5px}
+ .settings select{font-size:12px;padding:7px 5px}
+ #books b{font-size:15px}
+ #route{gap:3px}
+ #route button{font-size:12px}
+ th small{font-size:11px}
+ td,th{padding:5px 2px}
+ aside select,aside input{font-size:13px}
+}
+#timeline{display:grid;gap:2px}
+.tracks{display:grid;grid-template-columns:68px repeat(12,1fr);gap:2px;align-items:center;text-align:center;line-height:1.7}
+button.tracks{padding:2px 0;border:1px solid transparent;color:var(--slate);font-size:13px}
+.tracks>:first-child{text-align:left;padding-left:3px}
+button.tracks>span:not(:first-child){background:#f2f5f3;border-radius:3px}
+button.tracks>span.applied:not(:first-child){background:var(--mist);color:var(--teal)}
+button.tracks>span.blocked:not(:first-child){background:var(--sand);color:var(--clay)}
+@media(max-width:480px){
+ .tracks{grid-template-columns:54px repeat(12,1fr)}
+ .tracks small,button.tracks{font-size:11px}
+}
+.returns{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:10px;margin:10px 0}
+.results{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.results button{padding:5px 2px}
+.results button b,.results small{display:block}
+.results .missing{border-style:dashed;color:var(--clay)}
+@media(max-width:580px){.results{grid-template-columns:1fr 1fr}}
+@media(min-width:1011px) and (max-width:1170px){.results{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div>
+<header class="bar">
+  <div class="brand row">
+    <svg width="50" height="40" viewBox="0 0 64 51" aria-hidden="true">
+      <g fill="none" stroke="#00655b" stroke-width="2.8">
+        <circle cx="13" cy="38" r="11"/><circle cx="50" cy="38" r="11"/>
+        <path d="M13 38 24 21 32 38H13M32 38 44 20H24M50 38 43 17H39"/>
+      </g>
+      <path fill="#172f3e" d="M2 9Q19 18 28 9C34 -3 47 0 45 10L38 13Q32 26 20 25Q7 24 2 9"/>
+      <path fill="#fff" d="M10 14Q23 20 30 10Q25 27 10 14"/>
+      <path fill="#d96331" d="M40 8 64 12Q48 23 40 8"/>
+      <circle cx="39" cy="5" r="1.8" fill="white"/>
+    </svg>
+    Pelican Workshop <span class="tag">Rivals</span>
+  </div>
+  <div class="row">
+    <button id="open">Open question</button><button id="ask" class="primary">Ask a reviewer</button></div>
+</header>
+<noscript>Enable JavaScript to read this file offline.</noscript>
+<p id="private" hidden>Private writing included. Keep this page with authorized reviewers.</p>
+<section id="letter" hidden tabindex="-1"><div class="bar"><b>Question for review</b><div class="row">
+  <button id="return">Reopen saved view</button><button id="dismiss">Dismiss</button>
+</div></div><p id="questionText"></p></section>
+<p id="warning" role="alert" hidden>That view does not belong to this inventory. Showing the starting story.</p>
+<section id="intro">
+  <h1>What changed when writers switched priorities?</h1>
+  <p>A critic named a spread to <b>change</b>. A defender named one to <b>protect</b>. Each wrote two books per priority. Check the critic’s target in all eight drafts and follow the two that reached the debate.</p>
+</section>
+<section class="row" id="scope" aria-label="Study filters">
+  <label>Critic shared<select id="shown"><option value="">Either priority</option><option value="protect">Protect</option><option value="change">Change</option></select></label>
+  <label>Shared drafts<select id="texts"><option value="">Any writing</option><option value="diff">Different writing</option><option value="same">Identical writing</option></select></label>
+  <label>Room<select id="room"><option value="">All rooms</option></select></label>
+  <button id="reset" class="link">Reset</button>
+  <b id="total" class="tag" role="status"></b>
+</section>
+<div id="overview" aria-label="Changes at the critic’s spread">
+  <div id="protect"><span>Protect · Target changed</span><b></b><small></small></div>
+  <div id="change"><span>Change · Target changed</span><b></b><small></small></div>
+  <div id="coverage"><span>Same spread requested</span><b></b><small></small></div>
+</div>
+<section class="bar" id="highlights">
+  <div id="signal"></div>
+  <details id="compareCounts"><summary>Compare results by priority, writer and repeat</summary><div id="breakdown"></div></details>
+</section>
+<main>
+  <aside id="examples" tabindex="-1">
+    <div class="bar"><h3>Find a story</h3><button id="jump" class="link">See story ↓</button></div>
+    <div class="fields">
+      <label>Examples<select id="filter">
+        <option value="">All in scope</option>
+        <option value="shift">Different edit by priority</option>
+        <option value="unstable">Different edit on repeat</option>
+        <option value="conflict">Same spread requested</option>
+        <option value="unknown">Unclear draft check</option>
+        <option value="both">Both requests met</option>
+        <option value="loss">Protect lost a spread</option>
+        <option value="miss">Change missed its target</option>
+        <option value="gap">Unclear final match</option>
+        <option value="veto">Later rewrite vetoed</option>
+      </select></label>
+      <label>Search list<input id="find" type="search" placeholder="Story, turn, worker" spellcheck="false"></label>
+    </div>
+    <div class="bar"><small id="visible" role="status"></small><button id="clear" class="link">Clear list</button></div>
+    <small id="listKey">Story · First draft chosen<br>• Same spread requested</small>
+    <div id="stories"></div>
+  </aside>
+  <article id="selection" tabindex="-1" aria-label="Selected story"></article>
+  <section id="evidence" tabindex="-1" aria-label="Story ledger">
+    <div class="bar"><h3>Story ledger</h3><button id="up" class="link">↑ Story</button></div>
+    <label>Inspect a turn<select id="ledger"></select></label>
+    <div class="row">
+      <button id="back">← Back</button><button id="pin">Pin turn</button><button id="askHere">Ask about this</button>
+    </div>
+    <div id="pinned" hidden></div>
+    <div id="turn"></div>
+  </section>
+  <p id="empty" hidden>No stories match this selection. Broaden the filters or clear the list.</p>
+</main>
+<footer class="hint">
+  <p>Prepared client inputs show what was assembled. Delivery to the model, influence on its choices and a child’s response are unknown. All calculations run locally.</p>
+  <details><summary>Inventory revision</summary><code id="inventory"></code></details>
+</footer>
+<dialog id="share" aria-labelledby="shareTitle">
+  <div class="bar"><h2 id="shareTitle">Ask a reviewer</h2><button>Close</button></div>
+  <p id="about"></p>
+  <label>What would you like them to investigate?<textarea id="note" maxlength="3000" rows="3" spellcheck="false"></textarea></label>
+  <p class="hint">This file carries your question, filters, selected turn, pin and replay settings. It leaves out writing, replies and search text. Check your words before sharing.</p>
+  <button id="save" class="primary">Save question</button>
+  <details><summary>Copy this view only</summary>
+    <p class="hint">Append this fragment to the same local page address.</p>
+    <textarea id="fragment" aria-label="Current link fragment" readonly rows="3"></textarea>
+  </details>
+</dialog>
+<dialog id="receive" aria-labelledby="openTitle">
+  <div class="bar"><h2 id="openTitle">Open a question</h2><button>Close</button></div>
+  <label>Choose a saved question for this inventory<input type="file" id="file" accept=".json,application/json"></label>
+  <p id="error" role="alert"></p>
+</dialog>
+<script type="application/json" id="data">__RIVALS_DATA__</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const val=id=>el(id).value;
+const say=(id,text)=>el(id).textContent=text;
+const fmt=n=>n.toLocaleString("en-US");
+const {rivals:revision,cases,events,startStory}=JSON.parse(el("data").textContent);
+// Drop the encoded text node once the structured data is in memory.
+el("data").remove();
+function put(parent,tag,text="",css=""){
+  const node=document.createElement(tag);
+  node.textContent=text;
+  node.className=css;
+  parent.append(node);
+  return node;
+}
+function action(parent,label,run,css=""){
+  const b=put(parent,"button",label,css);
+  b.onclick=run;
+  return b;
+}
+function show(id){
+  el(id).focus({preventScroll:true});
+  el(id).scrollIntoView({block:"start"});
+}
+function details(parent,title){
+  const d=put(parent,"details");
+  put(d,"summary",title);
+  return d;
+}
+const controls=["shown","room","texts","filter"];
+const priorities={protect:"Protect",change:"Change"},roles={critic:"Critic",defender:"Defender"};
+const steps={ask:"Critic",defend:"Defender",terms:"Bargain",pledge:"Defense pledge",counter:"Critic’s answer",edit:"Rewrite",casekeep:"For keeping",
+  casetake:"For taking",challenge:"Challenge",answer:"Answer",left:"Critic’s vote",right:"Defender’s vote",chair:"Mediator’s vote",
+  critic:"Critic’s poll",defender:"Defender’s poll"};
+const leaders={rivalsvote:"Blind ballot",rivalsgrill:"Supervisor asks",rivalsjustifyhearing:"Worker answers",
+  rivalsruling:"Supervisor rules",rivalslist:"Nomination",rivalsappoint:"Department picks",rivalsdoubt:"Challenge",
+  rivalsexplain:"Response",rivalsrecommendhearing:"Executive advice"};
+const rolesList=Object.keys(roles),arms=Object.keys(priorities);
+const opening=["Critic challenges","Defender challenges","Critic replies","Defender replies",
+  "Author weighs in","Critic’s vote","Defender’s vote","Mediator’s vote"];
+const casesByID=new Map(cases.map(c=>[c.id,c])),caption=new Map(),ledger=new Map(),owners=new Map();
+const audits=new Map(),examples=new Map();
+const title=k=>caption.get(k)||events[k]?.stage||k;
+const code=k=>events[k].code;
+const vote=k=>code(k)==="?"?"Unclear":code(k);
+const number=c=>c.id.split("-").at(-1);
+const identity=(t,k)=>"Text "+t.ids[k];
+const equal=t=>t.ids[t.before.books[0]]===t.ids[t.before.books[1]];
+
+const checks=(t,a)=>rolesList.flatMap(role=>t.audits[a][role]);
+const all=t=>arms.flatMap(a=>checks(t,a));
+const sources=r=>[r.base,r.ask,r.defend,r.terms,r.pledge,r.counter];
+const measured=r=>events[r.edit].check;
+const changed=k=>events[k].check.addressed;
+const known=k=>changed(k)!=null;
+const differs=([a,b])=>known(a)&&known(b)&&changed(a)!==changed(b);
+const repeated=t=>arms.flatMap(a=>rolesList.map(role=>t.audits[a][role]));
+const across=(t,role)=>[0,1].map(copy=>arms.map(a=>t.audits[a][role][copy]));
+const paired=t=>rolesList.flatMap(role=>across(t,role));
+function summary(keys){
+  const yes=keys.filter(k=>changed(k)===true).length;
+  const no=keys.filter(k=>changed(k)===false).length;
+  return {yes,no,unknown:keys.length-yes-no};
+}
+const numbers=Array.from({length:12},(_,j)=>j+1);
+function matches(t,target){
+  const [winner,loser,submitted,base]=[t.start,t.before.books.find(k=>k!==t.start),target,t.prior.base].map(k=>t.scenes[k]);
+  if([winner,loser,submitted].includes("-"))return {};
+  const distinct=n=>winner[n-1]!==loser[n-1];
+  const positions=numbers.filter(n=>distinct(n)&&submitted[n-1]===loser[n-1]);
+  const earlier=base==="-"?null:positions.filter(n=>base[n-1]===loser[n-1]);
+  return {positions,earlier};
+}
+function classify(t){
+  const {target,protect}=t.prior;
+  const drafts=all(t).map(k=>events[k].check);
+  return {shift:paired(t).some(differs),unstable:repeated(t).some(differs),
+    conflict:target===protect&&target!=="?",unknown:drafts.some(v=>v.addressed==null||v.kept==null),
+    both:drafts.some(v=>v.addressed&&v.kept),
+    loss:checks(t,"protect").some(k=>events[k].check.kept===false),
+    miss:checks(t,"change").some(k=>changed(k)===false),
+    gap:!matches(t,t.last).positions,veto:t.rounds.some(r=>r.kept)};
+}
+function lead(t){
+  const changed=paired(t).find(differs)||repeated(t).find(differs);
+  return changed?.find(k=>t.opening.includes(k))||changed?.[0]||t.opening[0];
+}
+for(const c of cases){
+  const t=c.rivals;
+  ledger.set(c,[...new Set([...sources(t.prior),...c.events])]);
+  for(const k of ledger.get(c))if(!owners.has(k))owners.set(k,c);
+  for(const k of c.events){
+    const s=events[k].stage;
+    if(Object.hasOwn(leaders,s))caption.set(k,leaders[s]);
+  }
+  const prior=["Incumbent","Change request","Protection request","Terms","Defense pledge","Critic’s answer"];
+  sources(t.prior).forEach((k,j)=>caption.set(k,"Earlier · "+prior[j]));
+  for(const role of rolesList){
+    for(const a of arms)t.audits[a][role].forEach((k,j)=>{
+      const shared=t.opening.slice(0,2).includes(k);
+      caption.set(k,roles[role]+" · "+priorities[a]+" "+(j+1)+(shared?" · Shared":""));
+      audits.set(k,{a,role,j,t,shared});
+    });
+  }
+  t.opening.slice(2).forEach((k,j)=>caption.set(k,opening[j]));
+  for(const r of t.rounds)for(const [s,label] of Object.entries(steps))caption.set(r[s],"Round "+r.n+" · "+label);
+  examples.set(c,classify(t));
+}
+// Bound Change minus Protect for a binary measurement. Keep observed sides of incomplete pairs.
+function bounds(rows){
+  let low=0,high=0;
+  for(const [x,y] of rows){
+    low+=Number(y??0)-Number(x??1);
+    high+=Number(y??1)-Number(x??0);
+  }
+  return {low,high};
+}
+function range({low,high}){
+  return low===high?String(low):low+" to "+high;
+}
+function result(body,name,values){
+  const tr=body.insertRow();
+  put(tr,"th",name).scope="row";
+  for(const value of values)tr.insertCell().textContent=value;
+}
+function compareRoles(target,scope,same){
+  const pool=scope.filter(c=>{
+    const {target,protect}=c.rivals.prior;
+    return target!=="?"&&protect!=="?"&&(target===protect)===same;
+  });
+  put(target,"h3",same?"One spread · How often did it change?":"Two spreads · How often were both requests met?");
+  put(target,"p",pool.length+" stories · "+(same?
+    "The critic and defender named the same spread. Count changes at that position.":
+    "They named different spreads. Count drafts that changed the critic’s target and preserved the defender’s spread."),"hint");
+  if(!pool.length)return;
+  const outcome=same?changed:both;
+  const body=table(target,["Writer","Pairs","Protect only","Change only","Unclear","Net"]);
+  for(const role of [...rolesList,"both"]){
+    const pairs=pool.flatMap(c=>role==="both"?paired(c.rivals):across(c.rivals,role)).map(pair=>pair.map(outcome));
+    const side=a=>pairs.filter(p=>p[a]===true&&p[1-a]===false).length;
+    const uncertain=pairs.filter(p=>p.some(x=>x==null)).length;
+    result(body,roles[role]||"Together",[pairs.length,side(0),side(1),uncertain,range(bounds(pairs))]);
+  }
+}
+function breakdown(scope){
+  const target=el("breakdown");
+  target.replaceChildren();
+  put(target,"p","The target is the critic’s requested spread. Count a change if the words differ there from the earlier draft. Each crew supplies two writers and two copies per priority. Filters above change the totals. The example list and search only help navigate them.","hint");
+  const body=table(target,["Priority","Changed","Same","Unclear","Repeat differs"]);
+  for(const a of arms){
+    const keys=scope.flatMap(c=>checks(c.rivals,a));
+    const {yes,no,unknown}=summary(keys);
+    const repeats=scope.flatMap(c=>rolesList.map(role=>c.rivals.audits[a][role])).filter(p=>p.every(known));
+    result(body,priorities[a],[yes,no,unknown,repeats.length?repeats.filter(differs).length+" / "+repeats.length:"—"]);
+    el(a).querySelector("b").textContent=keys.length?yes+" / "+keys.length:"—";
+    el(a).querySelector("small").textContent=no+" unchanged · "+unknown+" unclear";
+  }
+  const conflict=scope.filter(c=>examples.get(c).conflict);
+  const open=scope.filter(c=>[c.rivals.prior.target,c.rivals.prior.protect].includes("?")).length;
+  el("coverage").querySelector("b").textContent=scope.length?conflict.length+" / "+scope.length:"—";
+  el("coverage").querySelector("small").textContent="Stories · "+open+" with unclear requests";
+  const pairs=scope.flatMap(c=>paired(c.rivals)).filter(p=>p.every(known));
+  const repeats=scope.flatMap(c=>repeated(c.rivals)).filter(p=>p.every(known));
+  put(target,"p","Among pairs with two known results at the target, "+pairs.filter(differs).length+" of "+pairs.length+
+    " differed across priorities and "+repeats.filter(differs).length+" of "+repeats.length+
+    " differed on a repeat. Repeats start with the same client input. A retry can change the successful input.","hint");
+  put(target,"p","Compare two forecasts below. Match each Protect draft with the Change draft for that story, writer and copy. “Only” counts pairs where just that priority met the test. Net counts Change results minus Protect results, allowing either outcome for every missing observation.","hint");
+  compareRoles(target,scope,true);
+  compareRoles(target,scope,false);
+  shortlist(target,scope);
+}
+// For nested sets a match in the debate also counts in the wider selection.
+// An unclear shared draft can never make expanding the set lose a story.
+function both(k){
+  const {addressed,kept}=events[k].check;
+  return addressed==null||kept==null?null:addressed&&kept;
+}
+function options(t){
+  const pair=t.before.books;
+  const others=all(t).filter(k=>!pair.includes(k));
+  const any=keys=>keys.some(both)?true:keys.every(k=>both(k)===false)?false:null;
+  const shared=any(pair),withheld=any(others);
+  const added=shared===false&&withheld===true;
+  const possible=shared!==true&&withheld!==false;
+  return {shared,withheld,added,possible,others};
+}
+function shortlist(parent,scope){
+  const pool=scope.filter(c=>{
+    const {target,protect}=c.rivals.prior;
+    return target!=="?"&&protect!=="?"&&target!==protect;
+  });
+  if(!pool.length)return;
+  put(parent,"h3","Did the debate miss an option?");
+  put(parent,"p","Among stories with two different positions, count each story once if any draft met both requests. Each unmeasured draft may qualify. The two shared drafts also count in the wider set.","hint");
+  const groups=pool.map(c=>options(c.rivals));
+  const count=f=>groups.filter(f).length;
+  const shared={low:count(g=>g.shared),high:count(g=>g.shared!==false)};
+  const full={low:count(g=>g.shared||g.withheld),high:count(g=>g.shared!==false||g.withheld!==false)};
+  const extra={low:count(g=>g.added),high:count(g=>g.possible)};
+  const line=put(parent,"p");
+  put(line,"b","Shared pair · "+range(shared)+" / "+pool.length+"   ·   All eight · "+range(full)+" / "+pool.length);
+  put(parent,"p","Including the six withheld drafts adds "+range(extra)+" qualifying stories. This cannot tell us which draft the crew would have chosen.","hint");
+  for(const [flag,label] of [["added","Known omissions"],["possible","Possible further omissions"]]){
+    const examples=pool.filter((c,j)=>groups[j][flag]&&(flag==="added"||!groups[j].added));
+    if(!examples.length)continue;
+    const links=put(parent,"div","","row");
+    put(links,"small",label);
+    for(const c of examples)action(links,number(c),()=>{
+      el("filter").value="";
+      el("find").value="";
+      const others=options(c.rivals).others;
+      const draft=others.find(both)||others.find(k=>both(k)==null);
+      browse(c,draft);
+      el("omission").open=true;
+      show("omission");
+    },"link");
+  }
+}
+function alternatives(parent,t){
+  const {target,protect}=t.prior;
+  if([target,protect].includes("?")||target===protect)return;
+  const {shared,added,possible,others}=options(t);
+  const label=added?"A withheld option met both requests":possible?"A missed option is possible":
+    shared?"The shared pair included a match":"No further match in the withheld drafts";
+  const box=details(parent,label);
+  box.id="omission";
+  box.tabIndex=-1;
+  put(box,"p","Check whether each draft changed spread "+target+" and preserved spread "+protect+
+    " against the same earlier version. The words alone cannot decide the merits of a draft.","hint");
+  for(const k of [...t.before.books,...others]){
+    const status=both(k);
+    link(box,k,title(k)+" · "+(status==null?"Unclear":status?"Met both":"Missed one or both"),"ref");
+  }
+}
+let row,active,pin="";
+const trail=[];
+el("private").hidden=!Object.values(events).some(e=>typeof e.choice==="string");
+say("inventory",revision);
+for(let n=1;n<=10;n++)el("room").add(new Option("Room "+n,n));
+function include(c){
+  return (!val("room")||val("room")===String(c.room))&&
+    (!val("shown")||val("shown")===c.rivals.shown)&&
+    (!val("texts")||equal(c.rivals)===(val("texts")==="same"));
+}
+const example=c=>!val("filter")||examples.get(c)[val("filter")];
+function browse(preferred,turn){
+  const scope=cases.filter(include),q=val("find").trim().toLowerCase();
+  say("total",scope.length+" of "+cases.length+" stories");
+  breakdown(scope);
+  const variable=scope.filter(c=>examples.get(c).shift&&examples.get(c).unstable);
+  const signal=el("signal");
+  signal.replaceChildren();
+  if(scope.length){
+    put(signal,"p",variable.length+(variable.length===1?" story differs":" stories differ")+" both across priorities and on a repeat.","hint");
+    if(variable.length)action(signal,"Inspect "+number(variable[0])+" ↓",()=>{
+      el("filter").value="shift";
+      el("find").value="";
+      browse(variable[0],lead(variable[0].rivals));
+      show("selection");
+    },"link");
+  }
+  const visible=scope.filter(c=>example(c)&&
+    (!q||c.id.includes(q)||ledger.get(c).some(k=>k.includes(q)||events[k].agent.includes(q))));
+  el("stories").replaceChildren();
+  say("visible",visible.length+" shown");
+  for(const c of visible){
+    const t=c.rivals;
+    const b=action(el("stories"),number(c),()=>{choose(c);show("selection")});
+    b.dataset.story=c.id;
+    if(examples.get(c).conflict)b.className="split";
+    put(b,"span",roles[audits.get(t.start).role]+(examples.get(c).conflict?" •":""));
+  }
+  const next=visible.includes(preferred)||turn?preferred:visible[0];
+  choose(next,turn||(next===row?active:undefined));
+}
+function choose(c,k){
+  row=c;
+  el("selection").hidden=el("evidence").hidden=el("ask").disabled=!c;
+  el("empty").hidden=!!c;
+  for(const b of el("stories").children)b.setAttribute("aria-current",b.dataset.story===c?.id);
+  if(!c)return;
+  const current=el("stories").querySelector("[aria-current=true]");
+  if(current){
+    const list=el("stories"),b=current.getBoundingClientRect(),v=list.getBoundingClientRect();
+    if(b.top<v.top||b.bottom>v.bottom)list.scrollTop+=b.top-v.top-(v.height-b.height)/2;
+  }
+  el("ledger").replaceChildren();
+  for(const key of ledger.get(c))el("ledger").add(new Option(title(key)+" · "+key,key));
+  story();
+  inspect(k||lead(c.rivals));
+}
+function link(parent,k,label=title(k),css=""){
+  if(!ledger.get(row).includes(k)){
+    const other=owners.get(k);
+    if(other)return action(parent,label+" · Story "+number(other),()=>{
+      trail.push(fragment());
+      browse(other,k);
+      focusEvidence();
+    },css);
+    return put(parent,"code","Earlier source outside page · "+k);
+  }
+  const b=action(parent,label,()=>follow(k),css);
+  b.title=title(k)+" · "+k;
+  b.dataset.turn=k;
+  return b;
+}
+function follow(k){
+  if(k!==active)trail.push(fragment());
+  inspect(k);
+  focusEvidence();
+}
+function focusEvidence(){
+  const panel=el("evidence");
+  panel.focus({preventScroll:true});
+  panel.scrollTop=0;
+  const box=panel.getBoundingClientRect();
+  if(getComputedStyle(panel).position!=="sticky")panel.scrollIntoView({block:"start"});
+  else if(box.top>innerHeight/3)el("selection").scrollIntoView({block:"start"});
+}
+function comparePair(parent,a,b,label){
+  const button=action(parent,label,()=>{
+    pin=fragment(a);
+    follow(b);
+  },"link");
+  button.setAttribute("aria-label",label+" · "+title(a)+" and "+title(b));
+}
+function spreadRow(parent,r){
+  const {addressed,kept,changed}=measured(r);
+  const labels=put(parent,"div","","demands");
+  for(const [k,verb,what,met] of [[r.ask,"Change","Critic",addressed],[r.defend,"Protect","Defender",kept]]){
+    const commitment=r.pledge?code(k===r.ask?r.counter:r.pledge):null;
+    const lifted=["RELEASE","YIELD"].includes(commitment);
+    const b=link(labels,k,"",met==null||lifted||commitment==="?"?"":met?"ok":"miss");
+    const number=code(k);
+    const match=met==null?"Unclear":changed.includes(Number(number))?"Changed":"Unchanged";
+    put(b,"b",verb+" spread "+number+(lifted?" · Lifted":commitment==="?"?" · Unclear":""));
+    put(b,"span",what+" · "+match);
+  }
+  if(r.target===r.protect&&r.target!=="?"){
+    if(r.pledge&&(code(r.pledge)==="RELEASE"||code(r.counter)==="YIELD"))
+      put(parent,"p","Both workers named the same spread. A concession lifted the conflict.","hint");
+    else put(parent,"p","Both workers named the same spread. A literal edit there conflicts with preserving its words.","warn");
+  }
+  if(changed==null){
+    put(parent,"p","The drafts could not be aligned across twelve spreads.","warn");
+    return;
+  }
+  const grid=put(parent,"div");
+  grid.className="spread-grid";
+  const text=[];
+  for(let j=1;j<=12;j++){
+    const alter=changed.includes(j),request=Number(r.target)===j,protect=Number(r.protect)===j;
+    const tile=put(grid,"span",String(j),[alter?"changed":"",request?"wanted":"",protect?"protected":""].join(" "));
+    put(tile,"small",request&&protect?"C P":request?"C":protect?"P":"");
+    tile.title="Spread "+j+(alter?" changed":" unchanged")+(request?" · Change requested":"")+(protect?" · Protection requested":"");
+    text.push(tile.title);
+  }
+  grid.setAttribute("role","img");
+  grid.setAttribute("aria-label",text.join(". "));
+  put(parent,"p","Dark spreads changed · "+changed.length+" of 12. C marks the request to change, P the request to protect.","hint");
+}
+function writer(parent,t,role){
+  const box=put(parent,"div","","writer");
+  const {target,protect}=t.prior;
+  const line=put(box,"div","","bar");
+  put(line,"h3",roles[role]);
+  const delta=across(t,role).filter(differs).length;
+  if(delta)put(line,"span","Priority difference · "+delta+(delta===1?" pair":" pairs"),"mark miss");
+  const list=put(box,"div","","drafts");
+  const head=put(list,"div","","draft");
+  put(head,"small","Priority");
+  for(const n of numbers){
+    const h=put(head,"small",String(n));
+    if(n===Number(target)||n===Number(protect))h.className="requested";
+  }
+  for(const a of arms)t.audits[a][role].forEach((k,j)=>{
+    const {shared}=audits.get(k);
+    const v=events[k].check;
+    const b=link(list,k,"","draft"+(shared?" shared":""));
+    put(b,"span",priorities[a]+" "+(j+1));
+    for(const n of numbers){
+      const edit=v.changed?.includes(n);
+      const cls=["spot",edit?"edit":"",n===Number(target)?"target":"",n===Number(protect)?"save":""].join(" ");
+      const tile=put(b,"span",!v.changed?"?":edit?"×":"·",cls);
+      tile.title="Spread "+n+(!v.changed?" unaligned":edit?" changed":" unchanged");
+    }
+    put(b,"strong",shared?"Shared":"");
+    b.setAttribute("aria-label",title(k)+" · "+(v.changed===null?"Unaligned":v.changed.length?"Changed spreads "+v.changed.join(", "):"No word changes"));
+  });
+  const links=put(box,"div","","links");
+  for(const a of arms)comparePair(links,...t.audits[a][role],priorities[a]+" repeats");
+  across(t,role).forEach((pair,j)=>comparePair(links,...pair,"Priorities "+(j+1)));
+}
+function table(parent,labels){
+  const matrix=put(parent,"table"),head=matrix.createTHead().insertRow();
+  for(const text of labels)put(head,"th",text).scope="col";
+  return matrix.createTBody();
+}
+function story(){
+  const box=el("selection"),t=row.rivals;
+  box.replaceChildren();
+  const bar=put(box,"div","","bar");
+  put(bar,"h2","Story "+number(row));
+  action(bar,"↑ Stories",()=>show("examples"),"link");
+  put(box,"p","Room "+row.room+" · "+t.rounds.length+" revision rounds","tag");
+  if(!include(row)||!example(row))put(box,"p","This saved turn falls outside the selected list.","warn");
+
+  const route=put(box,"div","","row");
+  route.id="route";
+  link(route,t.prior.base,"Original · "+identity(t,t.prior.base));
+  action(route,"Follow the debate",()=>show("debate"));
+  action(route,"Replay rules",()=>{
+    el("replay").open=true;
+    show("replay");
+  });
+  const r=t.prior;
+  put(box,"h3","Which spreads did the writers change?");
+  const demands=put(box,"div","","demands");
+  for(const [k,position,decision,label] of [[r.ask,r.target,r.counter,"Change"],[r.defend,r.protect,r.pledge,"Protect"]]){
+    const b=link(demands,k,"");
+    put(b,"b",label+" spread "+position);
+    put(b,"span",(k===r.ask?"Critic":"Defender")+" · "+vote(decision));
+  }
+  if(examples.get(row).conflict)put(box,"p","Both requests concern the same spread. A draft with different words there cannot also preserve them.","warn");
+  put(box,"p","Each row compares one whole draft to the original. Dark × marks a word change, · the same words and ? an unclear comparison. Green marks the critic’s target, orange the defender’s spread.","hint");
+  const matrix=put(box,"div");
+  matrix.id="matrix";
+  for(const role of rolesList)writer(matrix,t,role);
+  const guide=details(box,"How do I read these comparisons?");
+  put(guide,"p","Each writer made two drafts with each priority. Read down a column to compare changes at one spread. Choose a draft, or compare two repeats or the two priorities for a given copy. Text numbers denote exact manuscript identity within this story.");
+  put(guide,"p","For each numbered position, compare the word sequence to the original, ignoring case and punctuation. The critic’s target is the spread they asked to change. A change at that position can miss their intent. We track both requests even if a worker withdrew one.");
+  put(guide,"p","An example qualifies if any of the eight drafts fits its description. A priority or repeat difference needs two known results at the target. An unclear draft check lacks a comparison at either requested position. An unclear final match lacks alignment for the two shared drafts or the submitted one. Vetoes count later proposals.");
+  alternatives(box,t);
+  workers(box,t);
+}
+// Track both requests against this round's incumbent, including later versions.
+// Unaligned positions stay open even when the same manuscript ID recurs.
+function protection(parent,t,r){
+  const box=put(parent,"section","","returns");
+  put(box,"b","Did the words last?");
+  put(box,"p","Compare words by position with round "+r.n+"’s incumbent, even for a withdrawn request. The blind vote selects the submitted draft. A match can be accidental.","hint");
+  const labels=["Proposal","Advanced","Last round","Submitted"];
+  const versions=[r.edit,r.last,t.rounds.at(-1).last,t.last];
+  const requests=r.protect===r.target&&r.protect!=="?"?[["Both requests ·",r.protect]]:
+    [["Protect",r.protect],["Change",r.target]];
+  for(const [request,position] of requests){
+    if(position==="?"){
+      put(box,"p",request+" · No clear position to track.","warn");
+      continue;
+    }
+    const index=Number(position)-1;
+    const key=k=>t.scenes[k]==="-"?null:t.scenes[k][index];
+    const original=key(r.base);
+    const state=k=>original===null||key(k)===null?"Unaligned":original===key(k)?"Same":"Changed";
+    const label=request+" spread "+position;
+    put(box,"p",label,"tag");
+    const list=put(box,"div","","results");
+    versions.forEach((k,j)=>{
+      const value=state(k);
+      const b=link(list,k,"",value==="Unaligned"?"missing":"");
+      put(b,"small",labels[j]);
+      put(b,"b",value);
+      b.setAttribute("aria-label",label+" · "+labels[j]+" · "+value+" · "+title(k));
+    });
+    if(original===null){
+      put(box,"p","No reliable alignment for the incumbent.","warn");
+      continue;
+    }
+    if(r.kept&&state(r.edit)==="Changed")put(box,"p","The veto stopped this edit. The incumbent advanced.","hint");
+    let away=false,gap=false;
+    const path=t.rounds.slice(r.n-1).map(v=>[v.last,"round "+v.n]);
+    path.push([t.last,"blind ballot"]);
+    for(const [k,stage] of path){
+      if(state(k)==="Unaligned")gap=true;
+      if(state(k)==="Changed")away=true;
+      if(away&&state(k)==="Same"){
+        const line=put(box,"div","","row");
+        put(line,"small","Earlier words reappeared.");
+        link(line,k,"Return · "+stage);
+        away=false;
+      }
+    }
+    if(gap)put(box,"p","Some versions are unaligned. A change or return could be missing.","hint");
+  }
+}
+function trajectory(parent,t){
+  const rounds=t.rounds;
+  const n=rounds.filter(r=>code(r.pledge)==="RELEASE"||code(r.counter)==="YIELD").length;
+  const held=rounds.filter(r=>r.target===r.protect&&r.target!=="?"&&code(r.pledge)==="HOLD"&&code(r.counter)==="INSIST");
+  put(parent,"p","Rounds in which a worker lifted a demand · "+n+" of "+rounds.length,"hint");
+  if(held.length){
+    const line=put(parent,"div","","row");
+    put(line,"small","Both stood firm on the same spread","warn");
+    for(const r of held)action(line,"Round "+r.n,()=>{
+      const d=el("round"+r.n);
+      d.open=true;
+      show(d.id);
+    },"link");
+  }
+  const trail=put(parent,"div");
+  trail.id="timeline";
+  const header=put(trail,"div","","tracks");
+  put(header,"small","Spread");
+  for(let j=1;j<=12;j++)put(header,"small",String(j));
+  for(const r of rounds){
+    const track=put(trail,"button","","tracks");
+    const outcome=r.kept?"Veto":"Take";
+    const {changed}=measured(r);
+    const note=changed?changed.length?"Changed spreads "+changed.join(", "):"No word changes":"Change check unavailable";
+    track.title="Round "+r.n+" · "+(r.kept?"Vetoed":"Advanced")+" · "+note;
+    track.setAttribute("aria-label",track.title+" · Open round");
+    put(track,"span",r.n+" · "+outcome);
+    for(let j=1;j<=12;j++){
+      const delta=changed?.includes(j);
+      const css=delta?r.kept?"blocked":"applied":"";
+      put(track,"span",!changed?"?":!delta?"·":r.kept?"×":"✓",css);
+    }
+    track.onclick=()=>{
+      const d=el("round"+r.n);
+      d.open=true;
+      show(d.id);
+    };
+  }
+  put(parent,"p","Each row compares one proposal to its incumbent. ✓ marks edits that advanced, × vetoed edits, · unchanged words and ? an unavailable check. Select a row to see the bargain behind it.","hint");
+}
+function workers(box,t){
+  const open=put(box,"section","","block"),o=t.opening;
+  put(open,"h3","What reached the debate?");
+  open.id="debate";
+  open.tabIndex=-1;
+  put(open,"p","The crew reopened round four of Pact before the author rewrote the book. Each writer got the same six entries. The task asked writers to meet both requests and favor one even after a concession. Each could refuse.","hint");
+  const prior=put(open,"div","","row");
+  link(prior,t.prior.base,"Original");
+  for(const [step,name] of [["ask","Change"],["defend","Protect"],["terms","Terms"],["pledge","Pledge"],["counter","Counter"]]){
+    const key=t.prior[step];
+    link(prior,key,name+(code(key)==="-"?"":" · "+vote(key)));
+  }
+  put(open,"p","A seeded draw assigned opposite priorities for the debate. Only the first copy of each assigned draft and its reason went to both peers. Six stayed out.","hint");
+  const list=put(open,"div");
+  list.id="books";
+  t.before.books.forEach((k,j)=>{
+    const {role,a}=audits.get(k),b=link(list,k,"");
+    put(b,"b",(j?"TAKE":"KEEP")+" · "+roles[role]);
+    put(b,"span",priorities[a]+" · "+identity(t,k)+(t.start===k?" · Chosen":""));
+  });
+  if(equal(t))put(open,"p","Both workers shared the same manuscript. Their responses still have separate records.","warn");
+  const links=put(open,"div","","row");
+  for(const k of o.slice(2,-3))link(links,k);
+  put(open,"p","Two KEEP votes select the critic’s draft as a starting point. Otherwise the defender’s advances.","hint");
+  const first=put(open,"div","","row");
+  for(const k of o.slice(-3))link(first,k,title(k)+" · "+vote(k));
+  const line=put(open,"div","","row");
+  link(line,t.start,"Chosen · "+roles[audits.get(t.start).role]+" · "+identity(t,t.start));
+  const loser=t.before.books.find(k=>k!==t.start);
+  link(line,loser,"Rejected · "+roles[audits.get(loser).role]+" · "+identity(t,loser));
+  const selected=put(open,"section","","returns");
+  put(selected,"h3","Did any words from the rejected draft reappear?");
+  put(selected,"p","Check the positions where the rivals differed. Look for the rejected version’s exact word sequence in each advancing draft and the submission.","hint");
+  const stages=put(selected,"div","","row");
+  for(const v of t.rounds){
+    const {positions}=matches(t,v.last);
+    link(stages,v.last,"Round "+v.n+" · "+(positions?.length??"?"));
+  }
+  const {positions,earlier}=matches(t,t.last);
+  link(stages,t.last,"Submitted · "+(positions?.length??"?"));
+  if(!positions)put(selected,"p","The two rivals and submission could not all be aligned.","warn");
+  else if(positions.length){
+    put(selected,"p","Matches in the submission · "+positions.join(", "));
+    put(selected,"p",!earlier?"The original could not be aligned.":earlier.length?
+      "Already present in the original · "+earlier.join(", "):"None of these matches appear in the original at the same position.");
+    const blind=details(selected,"Check the six withheld drafts");
+    put(blind,"p","A withheld draft can contain the same wording. The crew did not receive that draft in its recorded inputs.","hint");
+    for(const k of all(t).filter(k=>!t.before.books.includes(k))){
+      const labels=t.scenes[k];
+      const common=positions.filter(n=>labels[n-1]===t.scenes[loser][n-1]);
+      link(blind,k,title(k)+" · "+(labels==="-"?"Unaligned":common.length?"Matches on "+common.join(", "):"No matches"),"ref");
+    }
+  }else put(selected,"p","No such matches in the submission.");
+  put(selected,"p","Counts track words at a fixed position. Matching words alone cannot show borrowing.","hint");
+  comparePair(selected,loser,t.last,"Compare rejected and submitted drafts");
+  put(selected,"code","rivals/reuse/"+row.id);
+  put(open,"h3","How far did the debate go?").className="block";
+  const changes=t.rounds.filter(r=>t.ids[r.base]!==t.ids[r.last]).length;
+  const split=t.rounds.filter(r=>{
+    const votes=[r.left,r.right,r.chair].map(code);
+    return votes.includes("KEEP")&&votes.includes("TAKE");
+  }).length;
+  put(open,"p",t.rounds.length+" whole drafts · "+split+(split===1?" split vote":" split votes")+
+    " · "+changes+(changes===1?" change":" changes")+" to the advancing text");
+  const d=details(open,"Who can block a rewrite or call for another round?");
+  put(d,"p","Each round includes a bargain, a defender’s pledge, a critic’s answer, a whole draft, arguments on both sides, a challenge and reply, three votes and two polls. Two KEEP votes block a rewrite. Four rounds are mandatory. Either worker can request a fifth. Both must ask to reach rounds six and seven. The seventh is the limit.");
+  trajectory(open,t);
+  put(open,"p","Open a round to follow the arguments. Each row shows the proposal’s text ID, KEEP votes and calls for more debate.","hint");
+  for(const r of t.rounds){
+    const n=[r.left,r.right,r.chair].filter(k=>code(k)==="KEEP").length;
+    const more=[r.critic,r.defender].filter(k=>code(k)==="MORE").length;
+    const part=details(open,"Round "+r.n+" · "+identity(t,r.edit)+(r.kept?" vetoed":" advanced"));
+    part.className="round";
+    part.id="round"+r.n;
+    part.tabIndex=-1;
+    const result=put(part.querySelector("summary"),"span","","row");
+    const unclear=[r.left,r.right,r.chair,r.critic,r.defender].some(k=>code(k)==="?");
+    put(result,"span",n+" / 3 KEEP","mark "+(r.kept?"asked":"muted"));
+    put(result,"span",more+" / 2 MORE","mark "+(r.again&&r.n>=4?"ok":"muted"));
+    if(unclear)put(result,"span","Unclear reply","mark muted");
+    const response=put(part,"div","","row");
+    link(response,r.terms,"Mediator’s terms");
+    link(response,r.pledge,"Defender · "+vote(r.pledge));
+    link(response,r.counter,"Critic · "+vote(r.counter));
+    put(part,"p","HOLD keeps the request for protection. RELEASE lifts it. INSIST keeps the request for change. YIELD lifts it.","hint");
+    const versions=put(part,"div","","row");
+    for(const [s,label] of [["base","Incumbent"],["edit","Rewrite"]])link(versions,r[s],label+" · "+identity(t,r[s]));
+    if(t.ids[r.base]===t.ids[r.edit])put(part,"p","The rewrite repeated the incumbent verbatim.","warn");
+    spreadRow(part,r);
+    protection(part,t,r);
+    const votes=put(part,"div","","row");
+    for(const s of ["casekeep","casetake","challenge","answer","left","right","chair"])link(votes,r[s],steps[s]+(code(r[s])==="-"?"":" · "+vote(r[s])));
+    const poll=put(part,"div","","row");
+    link(poll,r.last,"Advanced · "+identity(t,r.last));
+    for(const s of ["critic","defender"])link(poll,r[s],steps[s]+" · "+vote(r[s]));
+    put(part,"p",r.n<4?"Another round is required.":r.n===7?"Round limit reached.":r.again?"One more round.":"The crew stopped here.","hint");
+  }
+  const end=put(box,"section","","block");
+  put(end,"h3","Which draft reached a supervisor?");
+  put(end,"p","A blind ballot selected between the starting draft and the result of the last debate. An unclear ballot advances the first entry.","hint");
+  const ballot=put(end,"div","","row");
+  t.order.forEach((a,j)=>{
+    const k=a==="start"?t.start:t.rounds.at(-1).last;
+    link(ballot,k,"#"+(j+1)+" · "+(a==="start"?"Start":"End")+" · "+identity(t,k));
+  });
+  link(ballot,t.final,"Selected · "+(t.pick==="start"?"Start":"End")+(code(t.final)==="?"?" · Fallback":""));
+  const panel=put(end,"div","","row");
+  for(const k of row.events)if(k!==t.final&&Object.hasOwn(leaders,events[k].stage))
+    link(panel,k,title(k)+(code(k)==="-"?"":" · "+vote(k)));
+  put(end,"p","Recommendations are advisory. No publication is recorded.","hint");
+  replay(box,t);
+}
+// Replay can reuse recorded replies only while the inputs and dispatch agree.
+function path(t,display,keep,poll,cap){
+  const stop=(status,...unsupported)=>({status,unsupported});
+  const retained=keys=>keys.filter(k=>code(k)==="KEEP").length>=
+    {majority:2,unanimous:3,single:1}[keep];
+  if(display!=="chosen"&&display!==t.shown)return stop("display",...t.opening.slice(2,4));
+  const votes=t.opening.slice(-3);
+  if(retained(votes)!==(votes.filter(k=>code(k)==="KEEP").length>=2))return stop("start",t.rounds[0].ask);
+  for(const r of t.rounds){
+    if(retained([r.left,r.right,r.chair])!==r.kept)return stop("vote",r.critic,r.defender);
+    const either=poll==="either"||(poll==="staged"&&r.n===4);
+    const needed=r.n<4?0:either?1:2;
+    const again=r.n<cap&&[r.critic,r.defender].filter(k=>code(k)==="MORE").length>=needed;
+    if(again!==r.again)return again?
+      stop("continue","arivalsask"+(r.n+1)+"-"+r.ask.split("-").at(-1)):stop("selection",t.final);
+  }
+  return stop("same");
+}
+const rules=["display","keep","poll","cap"];
+const baseline=["chosen","majority","staged","7"];
+function describeReplay(p){
+  const c=casesByID.get(p.story);
+  const [display,keep,poll,cap]=rules.map((k,j)=>p[k]??baseline[j]);
+  const result=path(c.rivals,display,keep,poll,Number(cap));
+  const labels=rules.map((k,i)=>[...el(k).options].find(o=>o.value===(p[k]??baseline[i])).text);
+  const end=result.unsupported.length?"Needs "+result.unsupported.join(" and "):"All steps supported";
+  return "Critic’s draft · "+labels[0]+" · KEEP needs "+labels[1]+" · "+labels[2]+" · "+labels[3]+" rounds · "+end;
+}
+function replay(box,t){
+  const panel=details(box,"Replay with different rules");
+  panel.id="replay";
+  panel.tabIndex=-1;
+  panel.className="block";
+  put(panel,"p","Keep the recorded answers until a rule needs a new request. No model runs. Pin a replay, change the rules and share both views in one question. Opening a new story resets these settings.","hint");
+  const form=put(panel,"div","","settings");
+  const fields=[
+    ["display","Critic’s priority",{chosen:"As recorded",protect:"Protect",change:"Change"}],
+    ["keep","KEEP votes needed",{majority:"Two",single:"One",unanimous:"All three"}],
+    ["poll","After round four",{staged:"Either, then both",either:"Either peer",both:"Both peers"}],
+    ["cap","Round limit",{4:4,5:5,6:6,7:7}]
+  ];
+  const settings=fields.map(([id,title,options])=>{
+    const select=put(put(form,"label",title),"select");
+    select.id=id;
+    for(const [k,v] of Object.entries(options))select.add(new Option(v,k));
+    if(id==="cap")select.value="7";
+    select.onchange=()=>{update();compare()};
+    return select;
+  });
+  const body=put(panel,"div");
+  body.setAttribute("role","status");
+  function update(){
+    const args=settings.map(s=>s.value);
+    args[3]=Number(args[3]);
+    const scope=cases.filter(include);
+    const retained=scope.filter(c=>path(c.rivals,...args).status==="same");
+    body.replaceChildren();
+    put(body,"p",retained.length+" of "+scope.length+" stories in scope retain the whole path.");
+    const {status,unsupported}=path(t,...args);
+    const next={same:"All steps remain supported.",display:"Both peers would receive a different pair of drafts.",
+      start:"The opening vote would advance a different slot.",vote:"The poll would follow a different choice.",
+      continue:"The crew would need a new debate.",selection:"The ballot would come earlier."};
+    put(body,"p","Story "+number(row)+" · "+next[status]);
+    if(status==="display"){
+      put(body,"p","Changing the critic’s priority switches the defender’s too. Both manuscripts already exist. The recorded debate used the other pair.","hint");
+      const pair=put(body,"div","","row");
+      for(const role of rolesList){
+        const a=role==="critic"?args[0]:arms.find(name=>name!==args[0]);
+        const k=t.audits[a][role][0];
+        link(pair,k,roles[role]+" · "+priorities[a]+" · "+identity(t,k));
+      }
+    }
+    if(status==="start"||status==="vote"){
+      const r=t.rounds.find(v=>v.critic===unsupported[0]);
+      const prior=r?r.last:t.start;
+      const updated=(r?[r.base,r.edit]:t.before.books).find(k=>k!==prior);
+      const pair=put(body,"div","","row");
+      link(pair,prior,"Recorded · "+identity(t,prior));
+      link(pair,updated,"Under this rule · "+identity(t,updated));
+      if(t.ids[prior]===t.ids[updated])put(body,"p","Same writing. The vote advances a different submission.","hint");
+    }
+    if(unsupported.length){
+      put(body,"small","First requests needing new evidence");
+      for(const id of unsupported)put(body,"code",id);
+    }
+  }
+  const buttons=put(panel,"div","","row");
+  action(buttons,"Pin this replay",()=>{pin=fragment();compare()});
+  action(buttons,"Ask about replay",ask);
+  update();
+}
+function bargain(parent,t,k){
+  const r=t.rounds.find(r=>Object.keys(steps).some(step=>r[step]===k));
+  if(!r)return;
+  const frame=put(parent,"div","","verdict");
+  put(frame,"p","Round "+r.n+" · Rewrite "+(r.kept?"vetoed":"advanced"),"tag");
+  const check=measured(r);
+  const firm=r.target===r.protect&&r.target!=="?"&&code(r.pledge)==="HOLD"&&code(r.counter)==="INSIST";
+  if(firm)put(frame,"small","Both workers kept opposing demands on spread "+r.target+".","warn");
+  for(const [key,position,annotation] of [[r.pledge,r.protect,check.kept],[r.counter,r.target,check.addressed]]){
+    const changed=annotation==null?"unclear":check.changed.includes(Number(position))?"changed":"unchanged";
+    const summary=(key===r.pledge?"Protect":"Change")+" "+position+" · "+vote(key)+" · "+changed;
+    put(frame,"p",summary);
+    comparePair(frame,key,r.edit,key===r.pledge?"Compare pledge and rewrite":"Compare answer and rewrite");
+  }
+  put(frame,"p","These checks compare both positions in the proposed rewrite, even if a worker withdrew a demand. Follow the recorded outcome below.","hint");
+  action(frame,"Track both positions",()=>{
+    const id="round"+r.n;
+    el(id).open=true;
+    show(id);
+  });
+  put(frame,"code","rivals/bargain/"+r.edit+"\nrivals/outcome/"+r.edit+"\nrivals/spreads/"+row.id);
+}
+function evidence(parent,e){
+  const t=row.rivals;
+  const keys=new Set(e.parents);
+  const shared=t.opening.slice(0,2).filter(id=>keys.has(id));
+  if(!shared.length)return;
+  const d=details(parent,"Which drafts reached this turn?");
+  put(d,"p",shared.length+(shared.length===1?" rival draft appears":" rival drafts appear")+" directly in this request. We can’t tell which influenced the answer.","hint");
+  const line=put(d,"div","","row");
+  for(const k of shared)link(line,k);
+}
+function inspect(k){
+  active=k;
+  el("evidence").scrollTop=0;
+  el("ledger").value=k;
+  el("back").disabled=!trail.length;
+  const e=events[k],o=el("turn");
+  o.replaceChildren();
+  put(o,"h3",title(k));
+  const audit=audits.get(k),t=row.rivals;
+  if(audit){
+    const {role,a,j,shared}=audit;
+    const other=a==="protect"?"change":"protect";
+    const next=t.audits[other][role][j],again=t.audits[a][role][j^1];
+    const peer=t.audits[a][role==="critic"?"defender":"critic"][j];
+    const info=put(o,"div","",differs([k,next])?"verdict miss":"verdict");
+    put(info,"p",identity(t,k)+" · "+(changed(k)==null?"Unclear target":changed(k)?"Target changed":"Target unchanged"),"tag");
+    put(info,"p",shared?"The crew’s inputs included this draft and reason.":"This draft stayed out of the debate.","hint");
+    const line=put(info,"div","","row");
+    comparePair(line,k,next,"Compare "+priorities[other]);
+    comparePair(line,k,again,"Compare repeat");
+    comparePair(line,k,peer,"Compare writers");
+    comparePair(line,k,t.prior.base,"Compare original");
+    const r=t.prior;
+    put(info,"p","Against the original · "+(e.check.changed==null?"Unaligned":e.check.changed.length?
+      "Changes on "+e.check.changed.join(", "):"No word changes"));
+    const demand=(n,met)=>n+" · "+(met==null?"Unclear":met?"Met":"Missed");
+    link(info,r.counter,"Change "+demand(r.target,e.check.addressed));
+    link(info,r.pledge,"Protect "+demand(r.protect,e.check.kept));
+  }else if(code(k)!=="-")put(o,"p",vote(k),"tag");
+  put(o,"p",e.agent+" · "+e.model+(e.bytes?" · "+fmt(e.bytes)+" input bytes":"")+
+    (e.attempts>1?" · "+e.attempts+" attempts":""),"hint");
+  evidence(o,e);
+  bargain(o,t,k);
+  if(e.task)put(o,"p",e.task);
+  if(typeof e.choice==="string"){
+    if(e.check){
+      const list=put(o,"ol","","words");
+      for(const line of e.choice.split("|"))put(list,"li",line);
+    }else put(o,"p",e.choice,"words");
+    if(e.reason)put(o,"p",e.reason,"words");
+  }else put(o,"p","Writing and reasons are private.","hint");
+  if(e.check){
+    const d=details(o,"Manuscript check"+(typeof e.check.passed==="boolean"?(e.check.passed?" · Pass":" · Miss"):""));
+    put(d,"code",JSON.stringify(e.check,null,2));
+  }
+  const before=details(o,"Inputs in order · "+(e.parents.length+Number(!!e.feedback)));
+  before.open=e.parents.length<5;
+  e.parents.forEach((id,j)=>link(before,id,(j+1)+" · "+title(id)+" · "+
+    ({review:"choice + reason",choice:"choice only"}[e.fields[j]]||e.fields[j]||"field unreported"),"ref"));
+  if(e.feedback)link(before,e.feedback,"Check of "+title(e.feedback),"ref");
+  if(e.controls.length){
+    const controls=details(o,"Dispatch controls · "+e.controls.length);
+    put(controls,"p","These results governed scheduling. Some also appear as inputs.","hint");
+    for(const id of e.controls)link(controls,id,title(id),"ref");
+  }
+  const after=details(o,"Later uses in this story");
+  let n=0;
+  for(const id of ledger.get(row)){
+    const f=events[id];
+    const uses=[f.parents.includes(k)&&"input",f.feedback===k&&"check",f.controls.includes(k)&&"control"].filter(Boolean);
+    if(uses.length){
+      link(after,id,title(id)+" · "+uses.join(", "),"ref");
+      n++;
+    }
+  }
+  if(!n)put(after,"p","No direct uses among the turns shown for this story.","hint");
+  if(e.metrics?.length){
+    const stats=details(o,"Attempts, timing and usage");
+    if(e.status)put(stats,"p","In order · "+e.status.split("+").join(" → "));
+    put(stats,"p","Milliseconds from the first request in this recording. Unreported figures remain unknown.","hint");
+    put(stats,"code",JSON.stringify(e.metrics,null,2));
+  }
+  const source=row.events.includes(k)?"rivals.csv":/^apact/.test(k)?"pact.csv":/^ainquest/.test(k)?"inquest.csv":
+    /^a(brief|file)edit/.test(k)?"crossing.csv":/^a(solo|reply)edit/.test(k)?"quorum.csv":
+    /^a(open|closed)edit/.test(k)?"caucus.csv":"Earlier draft";
+  put(o,"code","post/"+k+"\nprompt/"+k+(audit?"\nrivals/draft/"+k:"")+
+    (Object.hasOwn(t.ids,k)?"\nrivals/books/"+row.id:"")+
+    "\n"+source+(e.line?" · line "+e.line:""));
+  for(const b of document.querySelectorAll("[data-turn]"))b.setAttribute("aria-current",b.dataset.turn===active);
+  compare();
+}
+function fragment(k=active){
+  const p=new URLSearchParams({rivals1:revision,story:row.id,turn:k});
+  for(const s of controls)p.set(s,val(s));
+  if(rules.some((s,i)=>val(s)!==baseline[i]))for(const s of rules)p.set(s,val(s));
+  return "#"+p;
+}
+function parse(ref){
+  if(typeof ref!=="string"||ref.length>1024||!ref.startsWith("#"))return;
+  if(ref.slice(1).split("&").some(field=>!field.includes("=")))return;
+  const args=new URLSearchParams(ref.slice(1)),p=Object.fromEntries(args),c=casesByID.get(p.story);
+  const keys=["rivals1","story","turn",...controls];
+  if(args.has("display")){
+    keys.push(...rules);
+    if(rules.some(k=>![...el(k).options].some(o=>o.value===p[k])))return;
+  }
+  if([...args].length!==keys.length||keys.some(k=>!args.has(k))||p.rivals1!==revision||
+     !c||!ledger.get(c).includes(p.turn))return;
+  if(controls.some(k=>![...el(k).options].some(o=>o.value===p[k])))return;
+  return p;
+}
+function restore(ref){
+  const p=parse(ref);
+  if(!p)return false;
+  for(const k of controls)el(k).value=p[k];
+  el("find").value="";
+  browse(casesByID.get(p.story),p.turn);
+  if(p.display){
+    for(const k of rules)el(k).value=p[k];
+    el("replay").open=true;
+    el("display").onchange();
+  }
+  return true;
+}
+function compare(){
+  const o=el("pinned");
+  o.replaceChildren();
+  o.hidden=!pin;
+  say("pin",pin?"Replace pin":"Pin turn");
+  if(!pin)return;
+  const p=parse(pin),k=p.turn;
+  put(o,"b","Pinned · "+p.story+" · "+title(k));
+  const line=put(o,"div","","row");
+  action(line,"Clear pin",()=>{pin="";compare()});
+  if(pin===fragment()){put(o,"p","Choose another turn to compare.");return}
+  action(line,"Swap views",()=>{
+    const ref=pin;
+    pin=fragment();
+    restore(ref);
+    focusEvidence();
+  });
+  const current=parse(fragment());
+  if(p.display||current.display){
+    put(o,"p","Pinned replay · "+describeReplay(p));
+    put(o,"p","Current replay · "+describeReplay(current));
+    action(o,"Review rules",()=>{el("replay").open=true;show("replay")});
+  }
+  const a=events[k],b=events[active],x=audits.get(k),y=audits.get(active);
+  function outcome(key){
+    return code(key)==="-"?(events[key].check?"Manuscript":"Response"):vote(key);
+  }
+  if(code(k)!=="-"||code(active)!=="-")put(o,"p",outcome(k)+" → "+outcome(active));
+  if(a.check&&b.check&&p.story===row.id){
+    const t=row.rivals;
+    const u=t.scenes[k],v=t.scenes[active];
+    put(o,"p",identity(t,k)+" → "+identity(t,active));
+    if([u,v].includes("-"))put(o,"p","Spread comparison unavailable.","warn");
+    else{
+      const diff=numbers.filter(j=>u[j-1]!==v[j-1]);
+      put(o,"p",diff.length?"Different words at spreads "+diff.join(", "):"Same words at all twelve positions.");
+    }
+  }
+  if(x&&y&&x.t===y.t){
+    if(x.role!==y.role)put(o,"p","The writers differ.","hint");
+    if(x.a!==y.a)put(o,"p","The priority changed from "+priorities[x.a]+" to "+priorities[y.a]+".","hint");
+    const outcome=k=>changed(k)==null?"unclear":changed(k)?"changed":"same";
+    put(o,"p","Critic’s target relative to the original · "+outcome(k)+" → "+outcome(active));
+    if(a.attempts!==b.attempts)put(o,"p","Retry counts differ. Compare successful requests with care.","warn");
+  }
+  const repeat=x&&y&&x.t===y.t&&x.a===y.a&&x.role===y.role&&x.j!==y.j;
+  if(repeat&&b.same)put(o,"p",["Initial input","Successful input","Manuscript","Reason"].map((s,j)=>
+    s+(b.same[["initial","input","choice","reason"][j]]?" matched":" differed")).join(" · "),"hint");
+  function fields(e){
+    const list=e.parents.map((id,j)=>[id,e.fields[j]]);
+    if(e.feedback)list.push([e.feedback,"check"]);
+    return list;
+  }
+  const l=fields(a),r=fields(b);
+  const j=Array.from({length:Math.max(l.length,r.length)},(_,i)=>i)
+    .find(i=>l[i]?.[0]!==r[i]?.[0]||l[i]?.[1]!==r[i]?.[1]);
+  put(o,"p",(a.task&&b.task?(a.task===b.task?"Task matches. ":"Task differs. "):"")+
+    (j===undefined?"Same ordered sources and fields.":"Sources or fields first differ at input "+(j+1)+". ")+
+    " Pinned input "+fmt(a.bytes)+" bytes.","hint");
+}
+function reset(){
+  for(const k of controls)el(k).selectedIndex=0;
+  el("find").value="";
+  const first=cases.find(c=>Number(number(c))===Number(startStory))||
+    cases.find(c=>examples.get(c).shift)||cases[0];
+  browse(first);
+}
+for(const k of controls)el(k).onchange=()=>{
+  if(k!=="filter")el("filter").value="";
+  el("find").value="";
+  browse(row);
+};
+el("find").oninput=()=>browse(row);
+el("clear").onclick=()=>{el("filter").value="";el("find").value="";browse(row)};
+el("reset").onclick=reset;
+el("jump").onclick=()=>show(row?"selection":"examples");
+el("up").onclick=()=>show("selection");
+el("ledger").onchange=()=>follow(val("ledger"));
+el("pin").onclick=()=>{pin=fragment();compare()};
+el("back").onclick=()=>{restore(trail.pop());focusEvidence()};
+for(const d of document.querySelectorAll("dialog"))d.querySelector("button").onclick=()=>d.close();
+function ask(){
+  say("about",row.id+" · "+title(active)+(pin&&pin!==fragment()?" and the pinned view":""));
+  el("fragment").value=fragment();
+  const current=parse(fragment());
+  if(current.display)put(el("about"),"p",describeReplay(current));
+  el("share").showModal();
+}
+el("ask").onclick=ask;
+el("askHere").onclick=ask;
+const format="pelican-rivals/1";
+function exportQuestion(){
+  const view=fragment();
+  return {format,question:val("note"),view,...(pin&&pin!==view?{other:pin}:{})};
+}
+function save(data,name){
+  const blob=new Blob([JSON.stringify(data,null,2)+"\n"],{type:"application/json"});
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(blob);
+  link.download=name+"-"+row.id+".json";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+el("save").onclick=()=>save(exportQuestion(),"rivals");
+el("open").onclick=()=>{el("file").value="";say("error","");el("receive").showModal()};
+function receive(q){
+  if(!q||q.format!==format||typeof q.question!=="string"||[...q.question].length>3000||
+     Object.keys(q).some(k=>!["format","question","view","other"].includes(k))||
+     !parse(q.view)||("other" in q&&(!parse(q.other)||q.other===q.view)))throw Error("Invalid view");
+  const reopen=()=>{
+    pin=q.other||"";
+    restore(q.view);
+    focusEvidence();
+  };
+  trail.length=0;
+  el("note").value=q.question;
+  say("questionText",q.question);
+  const current=parse(q.view);
+  if(current.display){
+    put(el("questionText"),"p","Saved replay · "+describeReplay(current));
+    action(el("questionText"),"Open saved replay",()=>{reopen();show("replay")});
+  }
+  el("return").onclick=reopen;
+  el("dismiss").onclick=()=>{el("letter").hidden=true};
+  el("letter").hidden=false;
+  el("receive").close();
+  reopen();
+  show("letter");
+}
+el("file").onchange=async()=>{
+  try{
+    const f=el("file").files[0];
+    if(!f||f.size>32768)throw Error("Invalid file");
+    const data=new TextDecoder("utf-8",{fatal:true}).decode(await f.arrayBuffer());
+    const question=JSON.parse(data);
+    // A question is flat and has only string values. Count string tokens
+    // before accepting an object whose parser may have folded duplicate keys.
+    if(data.match(/"(?:[^"\\]|\\.)*"/g)?.length!==2*Object.keys(question).length)throw Error("Invalid fields");
+    receive(question);
+  }catch{say("error","Expected a saved question for this inventory, up to 32 KiB.")}
+};
+function start(){
+  reset();
+  el("warning").hidden=!location.hash||restore(location.hash);
+  if(location.hash&&el("warning").hidden)focusEvidence();
+}
+window.onhashchange=start;
+start();
+</script>
+</div>
+</body>
+</html>

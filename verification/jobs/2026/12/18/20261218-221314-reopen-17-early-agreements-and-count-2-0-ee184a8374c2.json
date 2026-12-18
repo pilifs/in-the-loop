@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261218-221314-reopen-17-early-agreements-and-count-2-0-ee184a8374c2",
+  "title": "Reopen 17 early agreements and count 2,040,000 copied observations",
+  "description": "Rebuild the 26 public tables offline. Check the history, paired questions, evidence page, two reviewers and all 108 policies. Test withholding and late arrival of a ballot and compare threshold counts in the excerpt and full inventory. Run an independent recount with Commons Pool transfer and a file-backed load measurement on copies of 136 blind votes.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "inference",
+      "replay",
+      "discovery"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-18T22:13:14+00:00",
+    "session": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+    "run": "single-getintheloop-discovery-north-star",
+    "turn": {
+      "leg": 2,
+      "cycle": 9
+    }
+  },
+  "requires": [
+    "python3"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "5G",
+    "duration": "6m",
+    "memoryLimit": "7G",
+    "disk": "4G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "reconstruct",
+      "run": "set -eu\nd=loops/pelican-swarm-benchmark/recess-study\no=verification/experiments/recess\nmkdir -p \"$o\"\npython3 \"$d/rebuild.py\" \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"26854ec3b6d3e5d98e0f33223449d12fc56a587b1bea64b03ef1c9548b21fe62  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{compact.json,history.jsonl,ballots.jsonl,policies.json,comparisons.json,discussion.json,recess.html} > digests.txt\ncat digests.txt\necho \"bb5c3b6520c7ea31bdac17c1bdd81d95a72a0c7348966dc1452844cb775df2a9  review/recess.html\" | sha256sum -c -\ncd - >/dev/null\npython3 \"$d/quick.py\" --summary > \"$o/checks.txt\"\npython3 \"$d/quick.py\" 503 >> \"$o/checks.txt\"\npython3 \"$d/quick.py\" 680 >> \"$o/checks.txt\"\npython3 \"$d/rounds.py\" >> \"$o/checks.txt\"\npython3 \"$d/rounds.py\" --after done >> \"$o/checks.txt\"\npython3 \"$d/ballots.py\" \"$o/review/ballots.jsonl\" --group new >> \"$o/checks.txt\"\npython3 \"$d/challenge.py\" \"$o/review/compact.json\" > \"$o/challenge.txt\"\npython3 \"$d/repeat.py\" --batches 15000 > \"$o/scale.txt\"\npython3 \"$d/receive.py\" \"$o/review\" \"$d/question.json\" \"$d/replay.json\" > \"$o/reopened.jsonl\"\ncp \"$o/review/questions.jsonl\" \"$o/questions.jsonl\"\ncmp \"$o/questions.jsonl\" \"$o/reopened.jsonl\"",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/recess/digests.txt",
+    "verification/experiments/recess/summary.txt",
+    "verification/experiments/recess/checks.txt",
+    "verification/experiments/recess/challenge.txt",
+    "verification/experiments/recess/scale.txt",
+    "verification/experiments/recess/questions.jsonl"
+  ],
+  "format": 10
+}
