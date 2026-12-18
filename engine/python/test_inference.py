@@ -1369,6 +1369,90 @@ class Inference(unittest.TestCase):
                 main()
             self.assertEqual(encode(json.loads(out.getvalue())),encode(r))
 
+    def test_threshold_match_shared_slots_against_all_completions(self):
+        from collections import Counter
+        from itertools import product
+        h = Ledger()
+        q = dict(kind="vote", by=["case"], arm="slot", arms=list("abcd"), measure="hit")
+        w = h.watch_patterns(**q)
+        values = list(product((0, 1, None), repeat=4))
+        for i, votes in enumerate(values):
+            for arm, hit in zip("abcd", votes):
+                h.add(str(i)+arm, "vote", "fixture", facts=dict(case=i, slot=arm, hit=hit))
+        left, right = list("abc"), list("bcd")
+        for minimum in range(1, 5):
+            expected = Counter()
+            for votes in values:
+                completions = product(*[(0, 1) if v is None else [v] for v in votes])
+                pairs = [(sum(v[:3]) >= minimum, sum(v[1:]) >= minimum) for v in completions]
+                for endpoint in (min, max):
+                    expected[endpoint] += endpoint(b-a for a,b in pairs)
+                    for j, side in enumerate(("left", "right")):
+                        expected[endpoint, side] += endpoint(p[j] for p in pairs)
+            r = w.threshold_match(left, right, minimum=minimum, bounds=1)
+            self.assertEqual(sum(cell["cases"] for cell in r["cells"]), len(values))
+            for field, endpoint in (("low", min), ("high", max)):
+                self.assertEqual(r[field], expected[endpoint])
+                for side in ("left", "right"):
+                    self.assertEqual(r["matches"][side][field], expected[endpoint, side])
+            if minimum == 1:
+                previous = w.any_match(left, right, bounds=1)
+                for k in ("low", "high", "matches"):
+                    self.assertEqual(previous[k], r[k])
+        for invalid in (0, -1, 1.0, True, "2", None):
+            with self.assertRaises(ValueError):
+                w.threshold_match(left, right, minimum=invalid, bounds=1)
+
+    def test_threshold_match_reuses_counts_and_retracts_a_late_duplicate(self):
+        h = Ledger()
+        q = dict(kind="vote", by=["case"], arm="slot", arms=list("abcd"), measure="hit")
+        w = h.watch_patterns(**q)
+        left, right = ["a", "b"], ["b", "c"]
+
+        def answer(watch):
+            return watch.threshold_match(left, right, minimum=2, bounds=True)
+
+        def add(case, slot, hit):
+            h.add(str(len(h)), "vote", "fixture", facts=dict(case=case, slot=slot, hit=hit))
+
+        for case in ("x", "y"):
+            add(case, "a", True)
+            add(case, "c", True)
+        first = answer(w)
+        self.assertEqual((first["low"], first["high"]), (0, 0))
+        self.assertEqual(first["cells"][0]["shared"], dict(low=0, high=1))
+        self.assertEqual(first["cells"][0]["example"], {"case":"x"})
+        add("x", "b", True)
+        with patch.object(w, "_hit_ranges", wraps=w._hit_ranges) as visit:
+            self.assertEqual(answer(w), answer(h.watch_patterns(**q)))
+            self.assertEqual(visit.call_count, 2)
+            w.threshold_match(left, right, minimum=1, bounds=True)
+            self.assertEqual(visit.call_count, 2)
+        add("x", "b", True)
+        self.assertEqual(answer(w)["cells"][0]["example"], {"case":"y"})
+        add("y", "c", True)
+        self.assertEqual((answer(w)["low"], answer(w)["high"]), (-1, 0))
+        add("x", "d", None)
+        add("y", "b", 1)
+        add("z", "d", False)
+        late = answer(w)
+        self.assertEqual((late["low"], late["high"]), (-1, 1))
+        self.assertEqual(late["matches"]["left"], dict(low=0, high=2))
+        self.assertEqual(first["cells"][0]["cases"], 2)
+        self.assertEqual(late, answer(h.watch_patterns(**q)))
+        self.assertEqual(w.threshold_match([], right, minimum=2, bounds=True)["low"], 0)
+        self.assertEqual(w.threshold_match(left, left, minimum=2, bounds=True)["high"], 0)
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"history"
+            path.write_bytes(h.export())
+            args = ["reader", str(path), "--pin", h.revision, "--patterns", encode(q).decode(),
+                    "--spool", folder, "--threshold-match", "2", '["a","b"]', '["b","c"]']
+            with patch("sys.argv",args), patch("sys.stderr",StringIO()), self.assertRaises(SystemExit):
+                main()
+            with patch("sys.argv",args+["--bounds","true"]), redirect_stdout(StringIO()) as out:
+                main()
+            self.assertEqual(encode(json.loads(out.getvalue())), encode(late))
+
     def test_any_match_uses_one_completion_per_shared_slot(self):
         from itertools import product
         q = dict(kind="read", by=["item"], arm="slot", arms=list("abcd"), measure="value")

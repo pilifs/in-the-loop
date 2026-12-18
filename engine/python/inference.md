@@ -1340,6 +1340,42 @@ The installed reader accepts two JSON lists after `--any-match`
 with `--patterns` and `--bounds`. For example, for slots `a`,
 `b` and `c` use `--any-match '["a","b"]' '["b","c"]' --bounds true`.
 
+### Do both workers have to ask?
+
+Try a stricter rule on the same Commons Pool observations. Count an
+item and menu order once only if **both** models requested replay.
+The caller sets this rule. It carries no authority over a verdict.
+
+```python
+r = w.threshold_match(arms[:2], arms[2:], minimum=2, bounds="replay")
+print(r["matches"], r["low"], r["high"])
+for cell in r["cells"]:
+    print(cell, w.case(cell["example"])["slots"])
+```
+
+With the plain menu, even filling every gap with a replay request
+leaves **zero of nine** cases with two requests. With the domain menu,
+**one to five** qualify. On plan-first `diagnostic-26`, both requested
+replay only with the domain menu. On four more cases one model did
+and the other reply is missing. This result can coexist with the
+[earlier comparison](#which-factors-could-the-missing-replies-reverse),
+where missing replies could erase the difference in individual calls.
+
+Each list names distinct slots. Give `minimum` a positive integer.
+A shorter list can never qualify. The roster and gap rules are the
+same as for `any_match`. Each cell reports the range of matching slots
+in each of three parts, `left_only`, `shared` and `right_only`.
+The calculation lets each absent, duplicate or unmeasured slot take
+either outcome, with one answer for a slot on both lists. If both
+lists already have two hits and share one unknown, requiring three
+can leave both totals open while their difference stays exactly zero.
+
+The watch indexes these ranges for the last two lists and target.
+Varying the minimum reuses them. A late observation updates its
+own case and can replace a cell's cited example. With the installed
+reader use `--patterns`, `--threshold-match 2 '["a","b"]' '["b","c"]'`
+and `--bounds true` for a boolean measure.
+
 ### What if each case has its own shortlist?
 
 A worker can open a reserve draft, inspect it and still submit the

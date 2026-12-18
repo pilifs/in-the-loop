@@ -866,6 +866,18 @@ def _delta(a, b):
     return (b == "match") - (a != "other"), (b != "other") - (a == "match")
 
 
+def _threshold_gain(before, after, shared, minimum):
+    # Minimize hits unique to the first list and maximize those unique to
+    # the second. Can the same shared count put only the second over the line?
+    first = minimum - before[0]
+    second = minimum - after[1]
+    if max(shared[0], second) < min(shared[1] + 1, first):
+        return 1
+    if first <= shared[0] and second > shared[1]:
+        return -1
+    return 0
+
+
 def _bounds(target, cells, unit):
     complete = left = right = low = high = 0
     for cell in cells:
@@ -983,6 +995,7 @@ class Patterns(_Comparison):
         self._other = self._joint = None
         self._measures = self._cells = None
         self._selection = self._hits = self._possibilities = None
+        self._partition = self._ranges = None
 
     def _last_change(self, group):
         # Only the first and second observations can change a slot's state.
@@ -1126,17 +1139,67 @@ class Patterns(_Comparison):
             self._remember_hit(row)
         super()._append(group, case, row, side)
 
-    def any_match(self, left, right, *, bounds):
-        """Count cases with at least one match on each list. A shared unknown has one value."""
+    def _hit_ranges(self, group, delta):
+        parts, target = self._partition
+
+        def hits(arms):
+            low = high = 0
+            for arm in arms:
+                outcome = self._endpoint(group["slots"].get(arm))
+                if outcome == target:
+                    low += 1
+                    high += 1
+                elif isinstance(outcome, str):
+                    high += 1
+            return low, high
+
+        self._index(self._ranges, tuple(map(hits, parts)), group, delta)
+
+    def _shortlists(self, left, right, bounds):
         require(bounds is not None, "expected a non-null comparison value")
         target = encode(bounds)
-        arms = tuple(self._sides.values())
-        known = set(arms)
+        known = set(self._sides.values())
         for group in (left, right):
             require(isinstance(group, (tuple, list)) and all(name(k) and k in known for k in group)
                     and len(group) == len(set(group)), "expected a list of distinct pattern conditions")
-        before, after = set(left), set(right)
-        parts = [before - after, before & after, after - before]
+        a, b = frozenset(left), frozenset(right)
+        return (a - b, a & b, b - a), target
+
+    def threshold_match(self, left, right, *, minimum, bounds):
+        """Compare counts of cases with at least minimum hits, resolving shared slots once."""
+        require(type(minimum) is int and minimum > 0, "expected a positive integer minimum")
+        parts, target = self._shortlists(left, right, bounds)
+        if self._partition != (parts, target):
+            # The hit ranges are sufficient for every threshold on these slots.
+            self._partition = None
+            self.update()
+            self._partition, self._ranges = (parts, target), {}
+            for group in sorted(self._groups.values(), key=self._last_change):
+                self._hit_ranges(group, 1)
+        result = self.summary()
+        matches = {k: dict(low=0, high=0) for k in ("left", "right")}
+        cells = []
+        low = high = 0
+        for (a, shared, b), bucket in sorted(self._ranges.items()):
+            n = len(bucket)
+            for side, part in (("left", a), ("right", b)):
+                matches[side]["low"] += n * (part[0] + shared[0] >= minimum)
+                matches[side]["high"] += n * (part[1] + shared[1] >= minimum)
+
+            lower = -_threshold_gain(b, a, shared, minimum)
+            upper = _threshold_gain(a, b, shared, minimum)
+            low += n * lower
+            high += n * upper
+            cells.append(dict(left_only=dict(low=a[0], high=a[1]), right_only=dict(low=b[0], high=b[1]),
+                              shared=dict(low=shared[0], high=shared[1]), low=lower, high=upper,
+                              cases=n, example=decode(encode(next(iter(bucket.values()))))))
+        return dict(result, minimum=minimum, left=list(left), right=list(right), value=decode(target),
+                    matches=matches, low=low, high=high, cells=cells)
+
+    def any_match(self, left, right, *, bounds):
+        """Count cases with at least one match on each list. A shared unknown has one value."""
+        parts, target = self._shortlists(left, right, bounds)
+        arms = tuple(self._sides.values())
         indices = [[i for i, arm in enumerate(arms) if arm in part] for part in parts]
 
         def state(shape, positions):
@@ -1343,6 +1406,8 @@ class Patterns(_Comparison):
             counter["same" if same else "changed"] += delta
 
     def _reclassify(self, group, delta):
+        if self._partition is not None:
+            self._hit_ranges(group, delta)
         if self._selection is not None:
             self._selected_case(group, delta)
         if self._crossings is not None:
@@ -2081,12 +2146,15 @@ def main():
                          help="compare cases with any match in two selections given by boolean fields")
     summary.add_argument("--any-match", nargs=2, metavar=("LEFT", "RIGHT"),
                          help="bound the change in cases with any match across two JSON lists of pattern arms")
+    summary.add_argument("--threshold-match", nargs=3, metavar=("MINIMUM", "LEFT", "RIGHT"),
+                         help="compare cases with at least MINIMUM matches in two JSON lists of pattern arms")
     summary.add_argument("--coverage", action="store_true",
                          help="group --patterns cases by missing, measured, unmeasured or duplicate slots")
     summary.add_argument("--strata", metavar="FIELD",
                          help="split --pairs or --patterns by a shared field after matching")
     parser.add_argument("--bounds", metavar="JSON",
-                        help="bound right minus left matches for a value with --pairs, --factor, --any-match or --selected-match")
+                        help="bound right minus left matches for a value with --pairs, --factor, "
+                             "--any-match, --threshold-match or --selected-match")
     parser.add_argument("--interaction", nargs=2, metavar=("CHANGE", "ACROSS"),
                         help="compare the gains for CHANGE at the two levels of ACROSS with --factor and --bounds")
     summary.add_argument("--directions", action="store_true", help="count matched values with --pairs or --patterns")
@@ -2126,13 +2194,16 @@ def main():
         parser.error("--selected-match needs --patterns and --bounds")
     if args.any_match and (args.bounds is None or args.patterns is None):
         parser.error("--any-match needs --patterns and --bounds")
+    if args.threshold_match and (args.bounds is None or args.patterns is None):
+        parser.error("--threshold-match needs --patterns and --bounds")
     if args.coverage and args.patterns is None:
         parser.error("--coverage needs --patterns")
     if args.strata is not None and (not args.strata or (args.pairs is None and args.patterns is None)):
         parser.error("--strata FIELD needs --pairs or --patterns")
-    if args.bounds is not None and not (args.factor or args.any_match or args.selected_match) and (
+    if args.bounds is not None and not (args.factor or args.any_match or args.threshold_match or args.selected_match) and (
             args.pairs is None or args.strata is not None or args.directions):
-        parser.error("--bounds needs --pairs alone or --patterns with --factor, --any-match or --selected-match")
+        parser.error("--bounds needs --pairs alone or --patterns with --factor, --any-match, "
+                     "--threshold-match or --selected-match")
     if args.directions and args.pairs is None and args.patterns is None:
         parser.error("--directions needs --pairs or --patterns")
     if args.hold and not (args.edit or args.origins or args.via or args.bypass or args.frontier or args.consumers):
@@ -2236,6 +2307,10 @@ def _inspect(args, ledger):
         elif args.selected_match:
             result = ledger.watch_patterns(**question).selected_match(
                 *args.selected_match, bounds=decode(args.bounds))
+        elif args.threshold_match:
+            minimum, left, right = map(decode, args.threshold_match)
+            result = ledger.watch_patterns(**question).threshold_match(
+                left, right, minimum=minimum, bounds=decode(args.bounds))
         elif args.any_match:
             result = ledger.watch_patterns(**question).any_match(
                 *map(decode, args.any_match), bounds=decode(args.bounds))
