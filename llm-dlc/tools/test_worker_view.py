@@ -165,17 +165,19 @@ class TheCheckoutHoldsOnlyTheView(unittest.TestCase):
     def test_a_blind_view_hides_later_project_work_its_sibling_and_the_evaluators_records_and_keeps_what_stood_at_the_snapshot(self):
         earlier = "itl/changes/2026/12/prior.md"
         later = "itl/highlights/another.md"
-        self.put({earlier: "Original conclusion", "itl/guide.md": "Ordinary guidance"})
+        demo = "loops/java-formal-verification/runs/demo"
+        self.put({earlier: "Original conclusion", "itl/guide.md": "Ordinary guidance",
+                  demo + "/index.html": "Earlier reviews", "loops/java-formal-verification/runs/review.py": "reader"})
         snapshot = self.commit("An earlier result")
         self.put({later: "A sibling result"})
         self.commit("A later story")
         reassessment = self.entry("blind")
         reassessment["view"]["snapshot"] = snapshot
         earlier_view = worker_view.hidden(self.root, reassessment)
-        self.assertTrue({"itl/changes", "itl/highlights"} <= set(earlier_view["hide"]))
+        self.assertTrue({"itl/changes", "itl/highlights", demo} <= set(earlier_view["hide"]))
         tree = worker_view.hidden(self.root, self.entry("blind"))
         self.assertEqual(tree["hide"], sorted([
-            "itl/changes", "itl/highlights",
+            "itl/changes", "itl/highlights", demo,
             f"{PROJECT}/8", f"{PROJECT}/assets", f"{PROJECT}/hints.md", self.other_arm, "llm-dlc/loops/campaign-brief.md",
             "llm-dlc/loops/pr-up-9-r4-assisted-brief-generation.md", "llm-dlc/loops/rounds/campaign", "llm-dlc/loops/pr-up-8-brief.md",
             # and, of what runs record outside their cases, whatever is later than the snapshot and not this worker's own
@@ -195,11 +197,12 @@ class TheCheckoutHoldsOnlyTheView(unittest.TestCase):
         stored.write_bytes(b"the sibling session's stored log")
         seen = worker_view.materialize(self.root, folder, tree)
         self.assertEqual((seen["enforced"], seen["hidden"], seen["hide"], seen["watch"], seen["line"]),
-                         (True, 18, tree["hide"], tree["watch"], tree["line"]), seen)
+                         (True, 19, tree["hide"], tree["watch"], tree["line"]), seen)
         for path in tree["hide"]:
             self.assertFalse((folder / path).exists(), path)
         self.assertTrue(stored.is_file() and (folder / "llm-dlc/traces/11111111-sib/summary.md").is_file())
         self.assertTrue((folder / "itl/guide.md").is_file())
+        self.assertTrue((folder / "loops/java-formal-verification/runs/review.py").is_file())
         hint = {"path": earlier, "sha256": sha((self.root / earlier).read_bytes())}
         approved = worker_view.hidden(self.root, self.entry("assisted", [hint]))
         self.assertTrue(worker_view.materialize(self.root, folder, approved)["enforced"])
