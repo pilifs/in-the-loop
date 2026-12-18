@@ -8,6 +8,7 @@ import board_review
 import quorum_review as prior
 import charter_review
 import exchange_review as audit
+import hearing_review
 import paired_review as pairs
 from petition_review import majority
 import crossing
@@ -272,6 +273,11 @@ def reconstruct(raw,parent,*before):
     return h,dict(data,crossing=h.revision,crossingSeed=p.seed),p
 
 
+def write_page(path,data):
+    with path.open("x",encoding="utf-8") as out:
+        out.writelines(hearing_review.replay.viewer_chunks(data,template="crossing.html",marker="__CROSSING_DATA__"))
+
+
 if __name__=="__main__":
     args,paths = treaty.arguments(crossing.PARENTS)
     require(args.out and not args.out.resolve().is_relative_to(audit.ROOT.parents[1]),"use private scratch")
@@ -285,7 +291,13 @@ if __name__=="__main__":
         r.h.write(f)
     print("Checked",len(r.events),"attempts",round(perf_counter()-start,2),"seconds",
           len(r.h),"observations",r.h.revision,"table",pin(raw),flush=True)
+    answers = p.answers.copy()
     del r,p
     gc.collect()
     h,data = decode_rows(raw,*tables())
+    for k,e in data["events"].items():
+        if not e.get("missing"):
+            a = answers[k.removeprefix("worker-")]
+            e.update(choice=a.value,reason=a.reason)
+    write_page(args.out/"private.html",data)
     print("Public revision",h.revision,len(h),"observations",round(perf_counter()-start,2),"seconds")

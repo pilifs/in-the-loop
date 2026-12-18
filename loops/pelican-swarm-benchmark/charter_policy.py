@@ -8,7 +8,7 @@ from accord_policy import KEEP, RULES, decide
 CAP = (1,2,3)
 
 
-def path(t,events,a,i,keep,rule,cap):
+def path(t,events,a,i,keep,rule,cap,minimum=1):
     gates = []
     for r in t[a]:
         n = r["n"]
@@ -27,7 +27,7 @@ def path(t,events,a,i,keep,rule,cap):
         if not n:
             continue
         polls = [events[r[s]]["code"] for s in ("critic","defender")]
-        more = n<cap and decide(rule,*(v=="MORE" for v in polls))
+        more = n<cap and (n<minimum or decide(rule,*(v=="MORE" for v in polls)))
         gate.update(polls=polls,observed_more=r["again"],more=more)
         if not more:
             return dict(gates=gates,rounds=n,last=r["last"],need="ballot" if r["again"] else "same",
@@ -38,16 +38,16 @@ def path(t,events,a,i,keep,rule,cap):
     raise ValueError("incomplete path")
 
 
-def compare_paths(data,study,arms,keep,rule,cap):
+def compare_paths(data,study,arms,keep,rule,cap,*,minimum=1):
     """Replay a binding vote followed by a required rewrite and optional rounds."""
-    if keep not in KEEP or rule not in RULES or type(cap) is not int or cap not in CAP:
+    if keep not in KEEP or rule not in RULES or type(cap) is not int or cap not in CAP or type(minimum) is not int or minimum not in CAP:
         raise ValueError(f"unknown {study} rule")
     stories = []
     for i,c in enumerate(data["cases"]):
         if study not in c:
             continue
         t = c[study]
-        paths = {a:path(t,data["events"],a,i,keep,rule,cap) for a in arms}
+        paths = {a:path(t,data["events"],a,i,keep,rule,cap,minimum) for a in arms}
         needs = [k for p in paths.values() for k in p["unsupported"]]
         status = "same"
         if any(p["need"]=="debate" for p in paths.values()):

@@ -88,3 +88,43 @@ class Crossing(unittest.TestCase):
                      (("book","rose and fell"),("lost","inside the nest|a gull lands"),
                       ("adoubleedit1-1","A gull lands again"))}
         self.assertEqual(view.phrases(p,1),"0+1+1")
+
+    def test_two_views_replay_without_using_the_browsing_filter(self):
+        import crossing_question
+        from itl_inference import encode
+        c = self.data["cases"][self.plan.active[0]]
+        t = c["crossing"]
+        def fragment(a):
+            return (f"#crossing1={self.h.revision}&story={c['id']}&turn={t[a][0]['edit']}"
+                    "&step=1&test=matched&when=first&eligible=both&path=&room=&pick=&filter=neither")
+        raw = dict(format="pelican-crossing/1",question="Which version reached the author?",
+                   view=fragment("file"),other=fragment("brief"))
+        result = crossing_question.answer(self.h,self.data,encode(raw))
+        self.assertEqual(len(result["views"]),2)
+        self.assertTrue(all(x["in_scope"] for x in result["views"]))
+        self.assertEqual(result["views"][0]["counts"]["cases"]["same"],2)
+        for old,new in (("both","other"),("step=1","step=0"),("first","reopen"),
+                        (self.h.revision,"wrong"),("fileedit","briefedit")):
+            with self.assertRaises(ValueError):
+                crossing_question.answer(self.h,self.data,encode(dict(raw,view=raw["view"].replace(old,new))))
+
+    def test_replay_ends_at_the_first_changed_input(self):
+        import crossing_question
+        result = crossing_question.compare(self.data)
+        self.assertEqual(len(result["policies"]),72)
+        self.assertEqual(result["selected"]["retained"],2)
+        for row in crossing_question.replay(self.data,"never","either",2)["stories"]:
+            t = next(c["crossing"] for c in self.data["cases"] if c["id"]==row["story"])
+            self.assertEqual(row["unsupported"],[t[a][0][s] for a in crossing.ARMS for s in ("critic","defender")])
+            self.assertNotIn("ruling",row)
+        cut = crossing_question.replay(self.data,cap=1)["selected"]
+        self.assertEqual((cut["new_ballot"],cut["recorded_rounds"]),(2,4))
+
+    def test_private_text_cannot_become_active_markup(self):
+        path = self.source.parent/"crossing.html"
+        text = "</script> A review"
+        view.write_page(path,dict(self.data,question=text))
+        page = path.read_text()
+        self.assertNotIn(text,page)
+        raw = page.split('id="data">')[1].split("</script>")[0]
+        self.assertEqual(json.loads(raw)["question"],text)

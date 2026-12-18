@@ -26,6 +26,17 @@ class Workshop:
         for k,v in q["where"].items():
             require(k in options and any(encode(v)==encode(choice) for choice in options[k]),"unknown reading filter")
 
+    def step(self,data,t,params):
+        if data.get(self.name+"Interrupted"):
+            require(params["step"] in ("0","1") and params["when"] in ("0","1") and not params["pick"],
+                    "decision not reached")
+        require(params["step"]=="0" or (t and (params["step"] in ("1","-1") or
+                params["step"]=="2" and any(len(t[a])==3 for a in self.question["arms"]))),"unknown debate")
+        return WHEN.get(params["when"])
+
+    def boolean(self,field):
+        return self.options[field]==(True,False)
+
     def inspect(self,h,data,fragment):
         require(type(fragment) is str and len(fragment)<=1024 and fragment.startswith("#"),"invalid view")
         pairs = parse_qsl(fragment[1:],keep_blank_values=True,strict_parsing=True,max_num_fields=10+len(self.dimensions))
@@ -37,12 +48,7 @@ class Workshop:
         case = next((c for c in data["cases"] if c["id"]==story),None)
         require(case and turn in case["events"],"turn outside story")
         t = case.get(self.name)
-        if data.get(self.name+"Interrupted"):
-            require(params["step"] in ("0","1") and params["when"] in ("0","1") and not params["pick"],
-                    "decision not reached")
-        require(params["step"]=="0" or (t and (params["step"] in ("1","-1") or
-                params["step"]=="2" and any(len(t[a])==3 for a in self.question["arms"]))),"unknown debate")
-        where = dict(step=WHEN.get(params["when"]))
+        where = dict(step=self.step(data,t,params))
         for name,field in self.dimensions.items():
             value = params[name]
             if value:
@@ -51,7 +57,7 @@ class Workshop:
                     value = int(value)
                 elif name=="texts":
                     value = {"same":True,"diff":False}.get(value)
-                elif name!="pick":
+                elif self.boolean(field):
                     value = {"true":True,"false":False}.get(value)
                 where[field] = value
         query = dict(self.question,where=where,measure=params["test"])
@@ -67,7 +73,7 @@ class Workshop:
         else:
             result["in_scope"] = False
         if "rule" in params:
-            require(t and params["cap"] in ("1","2","3"),"scenario outside comparison")
+            require(t and self.policy and params["cap"] in ("1","2","3"),"scenario outside comparison")
             replay = self.policy.replay(data,params["keep"],params["rule"],int(params["cap"]))
             result.update(policy=replay["selected"],path=next(s for s in replay["stories"] if s["story"]==story))
         try:
@@ -96,4 +102,8 @@ class Workshop:
                     sources = self.sources(data,views)
                     if sources:
                         result["direct"] = engine.occurrences(sources,targets)
+                        self.explain(engine,data,views,result)
         return result
+
+    def explain(self,engine,data,views,result):
+        """A domain can add paths specific to its saved question."""
