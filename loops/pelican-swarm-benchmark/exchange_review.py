@@ -6,6 +6,8 @@ from time import perf_counter
 import appeal_review
 import board_review
 import exchange
+import exchange_policy
+import exchange_watch
 import hearing_check
 import hearing_review
 import placement
@@ -121,6 +123,7 @@ def assess(h,events,c,source):
         require((x["identities"][n-1]==x["identities"][n])==
                 (shape[0]==shape[exchange.VERSIONS.index(r["pick"])]),"different round and final identities")
         shared = dict(story=c["id"],room=c["room"],branch=x["branch"],round=n)
+        clean = all(events[g]["attempts"]==1 for g in r["grades"].values())
         for j,(s,k) in enumerate(r["grades"].items()):
             version = r["versions"][s]
             if j:
@@ -131,6 +134,7 @@ def assess(h,events,c,source):
             same = r["grades"][exchange.VERSIONS[shape.index(shape[j])]]
             require(e["bytes"]==events[same]["bytes"],"different lengths on equal text")
             facts = dict(**shared,version=s,manuscript=version,identity=int(shape[j]),
+                         prepared=[int(shape[j]),e["attempts"]],attempts=e["attempts"],clean=clean,
                          chosen=s==r["pick"],passed=events[version]["check"]["passed"],code=e["code"])
             gaps = {}
             if e["code"]=="?":
@@ -142,9 +146,11 @@ def assess(h,events,c,source):
                          ("uses","post/"+r["ballot"],"selection compared after both replies")])
         for s,group in r["votes"].items():
             require(len({events[k]["bytes"] for k in group.values()})==1,"unequal vote request lengths")
+            clean = all(events[v]["attempts"]==1 for v in group.values())
             for v,k in group.items():
                 e = events[k]
                 facts = dict(**shared,speaker=s,view=v,used=v==r["used"][s],code=e["code"],
+                             clean=clean,prepared=[e["reminder"],e["attempts"]],
                              order=e["reminder"],bytes=e["bytes"],attempts=e["attempts"])
                 gaps = {}
                 if e["code"]=="?":
@@ -186,7 +192,19 @@ def decode_rows(raw,parent,*before):
             fields[4] = "-"
         hearing_review.record(h,events,p,k,dict(c,rounds=c["exchange"]["rounds"]),source(k),fields)
         e = events[k]
-        e.update(task=post.turn.task,status=status)
+        e.update(task=post.turn.task,status=status,line=table[k][0])
+        # Expose corrective text and the status of each attempt independently.
+        # These rows describe what the recorder verified in private.
+        for n,state in enumerate(seq,1):
+            ref = f"exchange/{k}/{n}"
+            links = [("from","prompt/"+k,"initial prepared inputs")]
+            if n>1:
+                links.append(("retry",f"exchange/{k}/{n-1}","previous failure"))
+            h.add(ref,"exchange-attempt",source(k),mode="derived",links=links,
+                  facts=dict(stage=post.turn.stage,attempt=n,state=state,selected=state=="ok",
+                             capture="prepared",form=exchange.form(post.turn),
+                             bytes=e["bytes"]+(n-1)*len(("\n"+production.RETRY).encode())),
+                  gaps=dict(delivery="unobserved",response="withheld" if state=="ok" else state))
         form = exchange.form(post.turn)
         if form.startswith("note:"):
             e["reminder"] = production.reminder(form[5:].split(","))
@@ -214,6 +232,11 @@ if __name__=="__main__":
     print("Checked",len(r.events),"attempts",round(perf_counter()-start,2),"seconds",
           len(r.h),"observations",r.h.revision,"table",pin(raw),flush=True)
     answers = p.answers.copy()
+    monitor = exchange_watch.Watch(r.contract)
+    with (args.root/"exchange/events.jsonl").open("rb") as f:
+        monitor.poll(f)
+    receipt = r.receipt(args.root/"exchange",args.pin)
+    require(monitor.digest.hexdigest()==receipt["events.jsonl"],"changed event stream")
     del r,p
     gc.collect()
     h,data = decode_rows(raw,*tables())
@@ -221,5 +244,7 @@ if __name__=="__main__":
         if not e.get("missing"):
             a = answers[k.removeprefix("worker-")]
             e.update(choice=a.value,reason=a.reason)
+    exchange_watch.compare(monitor.report(),h,QUESTION,GRADES)
+    data["scenarios"] = exchange_policy.scenarios(data)
     write_page(args.out/"private.html",data)
     print("Public revision",h.revision,len(h),"observations",round(perf_counter()-start,2),"seconds")

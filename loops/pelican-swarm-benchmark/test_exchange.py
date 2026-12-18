@@ -49,9 +49,13 @@ class Exchange(unittest.TestCase):
         recall = test_placement.test_recall.Recall
         cls.earlier = parent.raw,recall.raw,*recall.prior
         cls.h,cls.data = view.decode_rows(cls.raw,*cls.earlier)
+        cls.monitor = view.exchange_watch.Watch(review.contract)
+        with (d/"events.jsonl").open("rb") as f:
+            cls.monitor.poll(f)
 
     def test_worker_ballots_enter_only_the_assigned_history(self):
         self.assertEqual(len(self.plan.posts),exchange.maximum(10))
+        view.exchange_watch.compare(self.monitor.report(),self.h,view.QUESTION,view.GRADES)
         self.assertNotIn(b"Private exchange",self.raw+self.h.export())
         events = self.data["events"]
         self.assertEqual(self.h.watch_patterns(**view.QUESTION).agreements()["agreements"],

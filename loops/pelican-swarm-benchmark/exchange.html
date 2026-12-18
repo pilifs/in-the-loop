@@ -38,7 +38,7 @@ button:enabled:hover,select:hover,button[aria-pressed=true]{background:var(--min
 .bar,header{justify-content:space-between}
 header{border-bottom:1px solid var(--rule);padding:10px 0}
 #intro{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:center;gap:8px 28px;margin:18px 0}
-#filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:10px;align-items:end;border-block:1px solid var(--rule);padding:10px 0 14px}
+#filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:10px;align-items:end;border-block:1px solid var(--rule);padding:10px 0 14px}
 #filters select,#examples select{font-size:13px}
 #coverage{max-width:none;margin:8px 0 15px}
 main{display:grid;grid-template-columns:clamp(285px,25%,340px) minmax(0,1fr);gap:clamp(18px,2.4vw,32px);align-items:start}
@@ -119,6 +119,8 @@ td.used button[aria-pressed=true]{box-shadow:inset 0 -3px #a8e3d0}
 #private{font-weight:bold}
 .phone{display:none}
 @media(max-width:1150px){
+ #filters{grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px}
+ #filters button{grid-area:1/4/3/5}
  #intro{grid-template-columns:1fr;gap:0;margin:12px 0}
  #intro p{max-width:none}
  #ledger{grid-template-columns:minmax(164px,26%) minmax(0,1fr)}
@@ -129,7 +131,6 @@ td.used button[aria-pressed=true]{box-shadow:inset 0 -3px #a8e3d0}
  #examples{margin:0;border:0;padding:0}
  #results{max-height:245px}
  .phone{display:inline-block}
- #filters{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 }
 @media(max-width:760px){
  #mode{display:none}.brand{font-size:18px}.brand svg{width:42px}
@@ -142,6 +143,7 @@ td.used button[aria-pressed=true]{box-shadow:inset 0 -3px #a8e3d0}
  #examples{margin-top:12px}
  #results{max-height:21vh}
  #filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #filters button{grid-area:auto / span 2}
  #vote th,#vote td,#vote button{font-size:11px}
  #vote table{overflow-wrap:normal} #vote table tr:first-child>*:first-child{width:23%}
  #vote td button{padding-inline:0}
@@ -165,6 +167,22 @@ td.used button[aria-pressed=true]{box-shadow:inset 0 -3px #a8e3d0}
  #vote th,#vote td,#vote button{font-size:10px}
  #edits button,#edits td,#edits th{font-size:10px}
  #edits th,#edits td{padding-inline:1px}
+}
+#scenario{padding:8px 10px;background:#f6efdd;border-radius:6px;margin:8px 0}
+#scenario h4{font:600 14px system-ui;margin:8px 0}
+#scenario label.row{flex-wrap:nowrap}
+#scenario .row input{width:auto;margin:0;accent-color:var(--sea)}
+#choices,#paths{display:grid;grid-template-columns:2fr 2fr 1fr;gap:6px;margin:6px 0 9px}
+#choices select{font-size:13px;padding-inline:6px}
+#paths{grid-template-columns:repeat(4,minmax(0,1fr))}
+#paths button{font-size:12px;padding:5px 2px}
+#paths button b{display:block;font-size:19px}
+#scenarioStory{border-top:1px solid #d5c7ac;padding-top:4px;margin-top:10px}
+#scenarioStory .sources{align-items:center}
+#scenarioStory .sources b{font-size:13px;flex-basis:68px}
+@media(max-width:720px){
+ #choices{grid-template-columns:minmax(0,1fr)}
+ #paths{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 </head>
@@ -191,7 +209,7 @@ td.used button[aria-pressed=true]{box-shadow:inset 0 -3px #a8e3d0}
 <p id="warning" role="alert" hidden>That link does not match this inventory or selection. Showing the starting view.</p>
 <section id="intro">
   <h1>Would the same worker vote differently?</h1>
-  <p>After each debate over a pelican story, two workers decide whether to keep editing. Each votes twice with MORE listed first and twice with DONE first. Look for changes even when the input stays the same.</p>
+  <p>After each debate over a pelican story, two workers decide whether to keep editing. Each votes twice with MORE listed first and twice with DONE first. Look for changes even when the initial request stays the same.</p>
 </section>
 <section id="filters" aria-label="Study filters">
   <label>Worker<select id="speaker"><option value="">Both workers</option><option value="critic">Critic</option><option value="defender">Defender</option></select></label>
@@ -199,6 +217,14 @@ td.used button[aria-pressed=true]{box-shadow:inset 0 -3px #a8e3d0}
   <label>Mediator’s request<select id="request"><option value="">All requests</option><option value="READERS">Reader reviews</option><option value="FIRST">First debate</option><option value="PASS">Pass</option><option value="?">Unclear</option></select></label>
   <label>Earlier branch<select id="branch"><option value="">Both branches</option><option value="hold">Hold</option><option value="open">Open</option></select></label>
   <label>Writing room<select id="room"><option value="">All rooms</option></select></label>
+  <label>Attempts<select id="retry">
+    <option value="">Include retries</option>
+    <option value="votes">No retries in 4 votes</option>
+    <option value="grades">No retries in 3 grades</option>
+    <option value="neither">No retries in either</option>
+    <option value="voteRetry">Vote retried</option>
+    <option value="gradeRetry">Grade retried</option>
+  </select></label>
   <button id="reset">Reset</button>
 </section>
 <p class="small" id="coverage" role="status"></p>
@@ -231,6 +257,32 @@ td.used button[aria-pressed=true]{box-shadow:inset 0 -3px #a8e3d0}
     <p class="no" id="omission"></p>
     <section id="record">
       <details id="archive"><summary id="archiveTitle"></summary><div id="opened"></div></details>
+      <details id="scenario" hidden>
+        <summary>Replay with different votes or a new stopping rule</summary>
+        <p class="small">Change three settings locally. The first two rounds stay fixed. A new input ends each replay at the first turn that would need a fresh response. The full recorded debate remains visible below.</p>
+        <div id="choices">
+          <label>Votes to use<select id="cast">
+            <option value="assigned">Starred pair</option>
+            <option value="echo">Repeat the starred pair</option>
+            <option value="opposite">Swap the two orders</option>
+            <option value="first">Both use MORE first</option>
+            <option value="repeat">Both repeat MORE first</option>
+            <option value="reverse">Both use DONE first</option>
+            <option value="again">Both repeat DONE first</option>
+          </select></label>
+          <label>Continue when<select id="rule">
+            <option value="either">Either says MORE</option><option value="both">Both say MORE</option>
+            <option value="clear">Fewer than two DONE</option>
+          </select></label>
+          <label>Round limit<select id="cap"><option selected>4</option><option>2</option><option>3</option><option>5</option></select></label>
+        </div>
+        <label class="row"><input type="checkbox" id="disclose">Also change which two votes later workers receive</label>
+        <p class="small" id="assumption"></p>
+        <div class="bar"><h4 id="population"></h4><button class="link" id="actual">Recorded settings</button></div>
+        <div id="paths"></div>
+        <p class="small">Select any nonzero count to visit its next example, including stories outside the filters.</p>
+        <section id="scenarioStory" aria-live="polite"></section>
+      </details>
       <div id="steps" role="group" aria-label="Worker debates"></div>
       <section id="vote"></section>
       <section id="debate">
@@ -284,7 +336,7 @@ td.used button[aria-pressed=true]{box-shadow:inset 0 -3px #a8e3d0}
   <p>Each crew starts from the third edit. The mediator’s answer with the reminder at the end now determines which older records are supplied. The workers get a new discussion. The earlier continuation and its senior decisions stay outside this handoff.</p>
   <p>Each round brings a challenge, defense, reply, counterargument and mediation. The reader chooses among the current manuscript and two complete rewrites. A separate worker judges whether each manuscript answers the objection. Anonymous ballots keep repeated versions in separate slots. An unclear selection advances the first slot.</p>
   <p>Only one vote per speaker enters the discussion. The two speakers have opposite option orders assigned in advance. The first two rounds are required. One explicit MORE in the selected pair requests another round up to the fourth. A final blind choice between the initial text and each round winner goes to a supervisor. A NO can still reach executive review. Executive advice has no publication authority.</p>
-  <p>Each vote is a fresh call. Only the order of options in the final reminder changes across the two pairs. The experiment cannot show which words persuaded a worker or what was delivered beyond the client. Only an exact answer after trimming and uppercasing counts as clear. Repeated votes share starting inputs. Retries may add corrections.</p>
+  <p>Each vote is a fresh call. Only the order of options in the final reminder changes across the two pairs. The experiment cannot show which words persuaded a worker or what was delivered beyond the client. Only an exact answer after trimming and uppercasing counts as clear. Repeated votes share starting inputs. So do readings of identical texts in a round. Later attempts can include corrections. A vote filter checks all four votes by one worker. A grade filter checks all three independent readings in the round.</p>
   <p>The word test checks twelve nonempty spreads, the required word at both ends and none in the middle. A different old word is forbidden. Word changes ignore case and punctuation within corresponding spreads. Repeated manuscripts match exactly. Reader judgments and literal checks can disagree.</p>
 </dialog>
 <dialog id="discussion" aria-labelledby="reviewsTitle">
@@ -318,7 +370,7 @@ const el=id=>document.getElementById(id);
 const val=id=>el(id).value;
 const say=(id,text)=>el(id).textContent=text;
 const fmt=n=>n.toLocaleString("en-US");
-const {exchange:revision,placement,seed,exchangeSeed,cases,events,discussion,startStory}=JSON.parse(el("data").textContent);
+const {exchange:revision,placement,seed,scenarios,exchangeSeed,cases,events,discussion,startStory}=JSON.parse(el("data").textContent);
 const label=id=>el(id).selectedOptions[0].text;
 const title=c=>"Story "+c.id.split("-").at(-1);
 const result=ok=>ok?"Pass":"Miss";
@@ -347,7 +399,7 @@ function reveal(id){
   const a=list.getBoundingClientRect(),b=row.getBoundingClientRect();
   if(b.top<a.top || b.bottom>a.bottom)list.scrollTop+=b.top-a.top-(a.height-b.height)/2;
 }
-const keys=["speaker","round","request","branch","room"];
+const keys=["speaker","round","request","branch","room","retry"];
 const actors={critic:"Critic",defender:"Defender"};
 const packets={READERS:"Reader reviews",FIRST:"First debate",PASS:"Pass","?":"Unclear"};
 const views={first:"MORE first",repeat:"Repeat · MORE first",reverse:"DONE first",again:"Repeat · DONE first"};
@@ -363,6 +415,13 @@ const code=k=>events[k].code;
 const firstPick=k=>code(k)==="?"?0:Number(code(k))-1;
 const verdict=(r,s)=>code(r.grades[s]);
 const equal=(r,a,b)=>r.identities[Object.keys(roles).indexOf(a)]===r.identities[Object.keys(roles).indexOf(b)];
+const retried=ids=>Object.values(ids).some(k=>events[k].attempts>1);
+const mark=k=>events[k].attempts>1?" †":"";
+function include(v){
+  const a=retried(v.ids),b=retried(v.r.grades);
+  const retry={votes:!a,grades:!b,neither:!a&&!b,voteRetry:a,gradeRetry:b};
+  return keys.every(k=>!val(k)||(k==="retry"?retry[val(k)]:String(v[k])===val(k)));
+}
 function conflict(r){
   const grades=Object.keys(roles).filter(k=>verdict(r,k)!=="?");
   return grades.some(a=>grades.some(b=>equal(r,a,b)&&verdict(r,a)!==verdict(r,b)));
@@ -414,7 +473,7 @@ function overview(){
   say("counts","");
   say("filter","");
   groups.clear();
-  const pool=votes.filter(v=>keys.every(k=>!val(k)||String(v[k])===val(k)));
+  const pool=votes.filter(include);
   group("","In scope",pool);
   const n=groups.get("").stories.length;
   say("coverage",fmt(pool.length)+" of "+fmt(votes.length)+" comparisons across "+n+" of "+all.length+
@@ -511,7 +570,7 @@ function choose(c,id,n){
   const matches=groups.get(val("filter")).entries.filter(v=>v.c===c);
   const v=matches.find(v=>["more","done"].includes(pattern(v)))||matches[0];
   step=0;
-  if(v)show(c,n||v.r.n);
+  if(v){show(c,n||v.r.n);scenario();}
   inspect(c.events.includes(id)?id:v?.ids.reverse||c.events.at(-1),false);
 }
 function go(parent,id,text){
@@ -551,7 +610,7 @@ function show(c,n){
   const lines=[];
   for(const [speaker,ids] of Object.entries(r.votes)){
     const key=pattern({ids});
-    const help={repeat:"gave different answers to the same prompt",more:"said DONE twice with MORE first and MORE twice with DONE first",
+    const help={repeat:"changed votes on repeated starting inputs",more:"said DONE twice with MORE first and MORE twice with DONE first",
       done:"said MORE twice with MORE first and DONE twice with DONE first",gap:"had an unclear vote",
       sameMore:"asked for more debate every time",sameDone:"voted to stop every time"};
     lines.push(actors[speaker]+" "+help[key]+".");
@@ -571,7 +630,7 @@ function show(c,n){
     for(const [view,name] of Object.entries(views)){
       const used=view===r.used[speaker];
       const id=ids[view],word=read(code(id));
-      const b=go(add(tr,"td","",used?"used":""),id,(used?"★ ":"")+word);
+      const b=go(add(tr,"td","",used?"used":""),id,(used?"★ ":"")+word+mark(id));
       b.setAttribute("aria-label",[actors[speaker],name,word,used?"entered debate":"comparison only"].join(" · "));
     }
   }
@@ -579,6 +638,8 @@ function show(c,n){
   const why=n===1?"The first two rounds are required.":n===4?"Round four ends the debate even if someone asks for more.":
     again?"A starred MORE opened another round.":"Neither starred vote asked for more. The debate ended.";
   add(vote,"p","★ marks the preassigned votes that entered the ledger. "+why,"small");
+  if(Object.values(r.votes).some(retried))
+    add(vote,"p","† A vote required a retry. Only the initial requests were identical within each pair.","small no");
   add(vote,"small","Underlined workers match the list selection. Each pair shares starting inputs. Select a vote to trace its sources.");
   for(const [move,name] of Object.entries(moves)){
     const k="x"+move+n+"-"+i;
@@ -594,11 +655,12 @@ function show(c,n){
       wordChanges.length?"Spreads "+wordChanges.join(", "):"Same words";
     add(line,"td",change);
     add(line,"td",result(check.passed),check.passed?"yes":"no");
-    go(add(line,"td"),r.grades[s],read(verdict(r,s)));
+    go(add(line,"td"),r.grades[s],read(verdict(r,s))+mark(r.grades[s]));
   }
   go(el("ballot"),r.ballot,code(r.ballot)==="?"?"Unclear vote · First slot advanced":"Reader picked slot "+code(r.ballot));
   add(el("ballot"),"span",new Set(r.identities).size+" distinct texts","small");
   say("conflict",conflict(r)?"The separate reader gave YES and NO on identical text. Inspect both judgments.":"");
+  if(retried(r.grades))add(el("conflict"),"span"," † A judgment required a retry. Grades on identical texts share initial requests only.","no");
   compareManuscripts(r);
   const box2=el("outcome"),decision=events[x.final];
   const slot=firstPick(x.final),finals=decision.parents;
@@ -687,7 +749,7 @@ function inspect(id,move=true){
   el("earlier").onclick=()=>follow(c.events[i-1]);
   el("laterTurn").onclick=()=>follow(c.events[i+1]);
   say("turnTitle",caption(e)+(e.missing?" · No reply":e.code==="-"?"":" · "+read(e.code)));
-  say("agent",[e.model,e.agent,e.id,...(e.bytes?[fmt(e.bytes)+" initial bytes"]:[]),e.attempts+(e.attempts===1?" attempt":" attempts"),...(e.status&&e.status!=="ok"?[e.status.split("+").join(" → ")]:[])].join(" · "));
+  say("agent",[e.model,e.agent,e.id,...(e.line?["exchange.csv line "+e.line]:[]),...(e.bytes?[fmt(e.bytes)+" initial bytes"]:[]),e.attempts+(e.attempts===1?" attempt":" attempts"),...(e.status&&e.status!=="ok"?[e.status.split("+").join(" → ")]:[])].join(" · "));
   say("task",e.missing?"The call has no usable reply.":e.task||"");
   if(e.replays){
     const actions=add(el("task"),"span","","row");
@@ -696,6 +758,7 @@ function inspect(id,move=true){
     add(el("task"),"small",position[e.position]+(["front","end"].includes(e.position)?" · "+e.reminder:""));
   }else if(e.reminder)add(el("task"),"small"," Final reminder · "+e.reminder);
   if(e.code==="?"&&e.leading&&e.leading!=="?")add(el("task"),"small"," The reply began with "+e.leading+" but the full choice was unclear.");
+  if(e.attempts>1)add(el("task"),"small"," This reply required multiple attempts. Equal starting prompts can differ after a correction.","no");
   for(const key of ["stats","writing","inputs","report","routes","uses"])say(key,"");
   const vote=byTurn.get(id);
   el("stats").hidden=!e.check&&!vote&&typeof e.copy!=="boolean";
@@ -760,7 +823,66 @@ function inspect(id,move=true){
     el("inspect").scrollIntoView({block:"start"});
   }
 }
+// Replay paths come from the same offline evaluator as the command line.
+const settings=["cast","rule","cap"];
+const labels={debate:"New debate",ballot:"New ballot",supervisor:"New question",retained:"Ruling retained"};
+function scenario(){
+  if(!scenarios||!row?.exchange)return;
+  const p=scenarios.settings.find(s=>s.vote===val("cast")&&s.rule===val("rule")&&
+    s.cap===Number(val("cap"))&&s.disclose===el("disclose").checked);
+  const path=c=>scenarios.paths[p.route[c.id]];
+  const kind=c=>path(c).needs||"retained";
+  const item=path(row);
+  say("assumption",p.disclose?
+    "Changing the shared discussion can require new answers even when the choice codes agree.":
+    "Only the stopping decision uses the selected pair. Later workers still receive the recorded discussion.");
+  say("population","All "+all.length+" stories · "+p.supported_rounds+" rounds supported");
+  say("paths","");
+  for(const [key,label] of Object.entries(labels)){
+    const examples=all.filter(c=>kind(c)===key);
+    const pick=button(el("paths"),label,()=>{
+      const next=examples[(examples.indexOf(row)+1)%examples.length];
+      if(next===row)return;
+      back.push([fragment(),val("find")]);
+      const r=path(next),id=r.gates.at(-1)?.[1]||next.exchange.rounds[r.rounds-1].ballot;
+      if(!visible.includes(next)){
+        el("filter").value=groups.get("").stories.includes(next)?"":"excluded";
+        refresh(next,id,"",r.rounds);
+      }else choose(next,id,r.rounds);
+      el("scenario").scrollIntoView({block:"nearest"});
+      el("paths").querySelector("[aria-pressed=true]").focus({preventScroll:true});
+    });
+    pick.disabled=!examples.length;
+    pick.setAttribute("aria-pressed",key===kind(row));
+    add(pick,"b",examples.length);
+  }
+  say("scenarioStory","");
+  const out=el("scenarioStory");
+  add(out,"h4",title(row)+" · "+item.rounds+" of "+row.exchange.rounds.length+" recorded rounds supported");
+  for(const [n,left,right,more] of item.gates){
+    const line=add(out,"div","","sources");
+    add(line,"b","Round "+n);
+    for(const [i,id] of [left,right].entries())go(line,id,(i?"Defender":"Critic")+" · "+read(code(id)));
+    add(line,"small",more?"Continue":"Stop");
+  }
+  if(item.limit)add(out,"small","The limit ended the debate after round "+item.limit+" without consulting those votes.");
+  if(item.needs){
+    add(out,"p",item.why+". A new response is needed at "+item.next+".");
+    if(item.needs==="supervisor")go(out,row.exchange.final,"Inspect the retained final ballot");
+  }else{
+    go(out,"exchangeruling-"+index.get(row),"Retained ruling · "+read(row.exchange.ruling));
+  }
+}
+function original(){
+  for(const id of settings)el(id).selectedIndex=0;
+  el("disclose").checked=false;
+}
+el("scenario").hidden=!scenarios;
+for(const k of [...settings,"disclose"])el(k).onchange=scenario;
+el("actual").onclick=()=>{original();scenario()};
 function reset(){
+  original();
+  el("scenario").open=false;
   back=[];
   el("warning").hidden=true;
   for(const k of keys)el(k).selectedIndex=0;
@@ -803,6 +925,10 @@ function follow(id){
 function fragment(){
   const q=new URLSearchParams({exchange1:revision,story:row.id,turn:active.id,step});
   for(const k of [...keys,"filter"])q.set(k,val(k));
+  if(scenarios&&row.exchange&&el("scenario").open){
+    for(const k of settings)q.set(k,val(k));
+    q.set("disclose",el("disclose").checked?"1":"0");
+  }
   return "#"+q;
 }
 function restore(ref,query=""){
@@ -817,6 +943,15 @@ function restore(ref,query=""){
   overview();
   el("filter").value=q.get("filter");
   if(el("filter").selectedIndex<0||!groups.get(val("filter")).stories.includes(c))return false;
+  el("scenario").open=q.has("cast");
+  if(el("scenario").open){
+    if(!scenarios||!c.exchange)return false;
+    for(const k of settings){
+      el(k).value=q.get(k);
+      if(el(k).selectedIndex<0)return false;
+    }
+    el("disclose").checked=q.get("disclose")==="1";
+  }else original();
   refresh(c,q.get("turn"),query,n);
   if(!row||ref!==fragment())return false;
   el("warning").hidden=true;
