@@ -1163,6 +1163,17 @@ fn bypass_agrees_with_individual_handoffs_across_shared_paths_and_cuts() {
             }
         }
         assert_eq!(index.bypass(9, &triples, hold).unwrap(), expected);
+        let paths = index.bypass_witnesses(9, &triples, hold, &[]).unwrap();
+        assert_eq!(paths.len(), expected.len());
+        for (((through, around), found), (s, h, t)) in paths.iter().zip(expected).zip(triples) {
+            assert_eq!((!through.ids.is_empty(), !around.ids.is_empty()), found);
+            for (path, crossed) in [(through, true), (around, false)] {
+                if path.ids.is_empty() { continue; }
+                assert_eq!((path.ids[0], path.ids.last()), (s, Some(&t)));
+                assert_eq!(path.ids.contains(&h), crossed);
+                assert_eq!(path.labels, vec![0; path.ids.len()-1]);
+            }
+        }
     }
     for hold in [&[1][..], &[3], &[6], &[4, 4], &[9]] {
         assert!(index.bypass(9, &[(0, 3, 6)], hold).is_err());
@@ -1172,6 +1183,35 @@ fn bypass_agrees_with_individual_handoffs_across_shared_paths_and_cuts() {
     }
     assert!(index.bypass(10, &sample, &[]).is_err());
     assert!(index.bypass(9, &[], &[]).is_err());
+}
+
+#[test]
+fn handoff_witnesses_take_the_shortest_eligible_route_and_keep_its_labels() {
+    use itl_engine::inference::{Boundary::*, Lineage, Witness};
+    let mut index = Lineage::default();
+    index.append(External, &[]).unwrap();
+    index.append_labeled(External, &[0], &[10]).unwrap();
+    index.append_labeled(Derived, &[0], &[20]).unwrap();
+    index.append_labeled(External, &[1, 0, 0], &[31, 30, 32]).unwrap();
+    index.append_labeled(External, &[3], &[43]).unwrap();
+    index.append_labeled(External, &[4, 2, 1, 3], &[54, 52, 51, 53]).unwrap();
+    // Prefer a later direct link over an earlier detour. The equally short
+    // paths avoiding 3 use the order at the target, even on a held source.
+    let triples = [(0, 3, 5), (1, 3, 5), (0, 3, 5)];
+    let before = index.bypass_witnesses(6, &triples, &[0], &[]).unwrap();
+    assert_eq!(before[0].0, Witness { ids: vec![0,3,5], labels: vec![30,53] });
+    assert_eq!(before[0].1, Witness { ids: vec![0,2,5], labels: vec![20,52] });
+    assert_eq!(before[1].0, Witness { ids: vec![1,3,5], labels: vec![31,53] });
+    assert_eq!(before[1].1, Witness { ids: vec![1,5], labels: vec![51] });
+    assert_eq!(before[0], before[2]);
+    let cut = index.bypass_witnesses(6, &triples, &[2], &[30,53]).unwrap();
+    assert_eq!(cut[0].0, Witness { ids: vec![0,3,4,5], labels: vec![32,43,54] });
+    assert_eq!(cut[0].1, Witness { ids: vec![0,1,5], labels: vec![10,51] });
+    index.append(External, &[0, 3]).unwrap();
+    assert_eq!(index.bypass_witnesses(6, &triples, &[0], &[]).unwrap(), before);
+    assert!(index.bypass_witnesses(5, &triples, &[], &[]).is_err());
+    assert!(index.bypass_witnesses(6, &triples, &[3], &[]).is_err());
+    assert!(index.bypass_witnesses(6, &triples, &[], &[0]).is_err());
 }
 
 #[test]

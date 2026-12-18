@@ -302,6 +302,8 @@ class Inference(unittest.TestCase):
             for labels in ("label", [None], [""]):
                 with self.assertRaises(ValueError):
                     index.bypass([triple], exclude_labels=labels)
+            with self.assertRaises(ValueError):
+                index.bypass([triple], witnesses=1)
             send.assert_not_called()
             result = index.bypass([triple] * 4096 + [triple[::-1]], hold=iter([]))
             self.assertEqual(send.call_args.args[0], dict(bypass=dict(head=4, triples=[[2, 1, 0]], hold=[])))

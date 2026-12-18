@@ -320,8 +320,39 @@ nothing about which information influenced the worker.
 Supply at least one triple of distinct IDs. Holds must be unique, present
 and separate from all handoffs and targets. A held, opaque or missing source
 can still have recorded links to later observations. Tracing stops there.
-The native index shares calculations across 64 triples at a time. Group
+By default the native index shares calculations across 64 triples at a time. Group
 queries on related histories together to take advantage of shared paths.
+
+## How did the source get there?
+
+The audit has two routes. Which one relies on the conversation?
+Ask for the paths in the same demo inventory.
+
+```sh
+python3 itl_inference.py history.jsonl --pin "$head" --witnesses \
+  --bypass 00000000000000000000000000000001 \
+           00000000000000000000000000000003 \
+           00000000000000000000000000000004
+```
+
+| Path | IDs from source to audit | Evidence on the two hops |
+|---|---|---|
+| Through the draft | 01 → 03 → 04 | declared file → declared file |
+| Around the draft | 01 → 02 → 04 | declared file → conversation predecessor |
+
+In Python, call `index.bypass(triples, witnesses=True)`. The extra fields
+`through_path` and `bypass_path` give one shortest path for each true
+flag. Each hop has an entry in `through_labels` or `bypass_labels`, in
+the same order. A false flag gives two empty lists. Ties favor the first
+eligible dependency walking back from the target. To inspect the relation,
+source record or byte span behind a hop, use `--show` on the ID it leads to.
+The selected chain shows one way the recorded dependencies connect.
+It leaves the worker's use of the information open.
+
+The same holds and label exclusions apply at every hop. The index shares
+a search across sources for each handoff and target in a batch. When
+screening many cases, ask for flags first and request paths on the cases
+you want to inspect. The output repeats the full path for every match.
 
 ## Which paths depend on a particular label?
 

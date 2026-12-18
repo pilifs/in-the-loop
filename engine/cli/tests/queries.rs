@@ -73,6 +73,13 @@ with h.native() as engine:
     assert paths == dict(revision=h.revision, hold=[], comparisons=[
         dict(source="document", handoff="memory", target="later", through=True, bypass=True),
         dict(source="document", handoff="memory", target="other", through=False, bypass=True)])
+    routes = engine.bypass(triples, witnesses=True)
+    assert routes == dict(paths, comparisons=[
+        dict(paths["comparisons"][0], through_path=["document", "memory", "later"],
+             through_labels=["copy", "link"], bypass_path=["document", "other", "later"],
+             bypass_labels=["excerpt", "quote"]),
+        dict(paths["comparisons"][1], through_path=[], through_labels=[],
+             bypass_path=["document", "other"], bypass_labels=["excerpt"])])
     assert not engine.bypass(triples[:1], hold=["other"])["comparisons"][0]["bypass"]
     filtered = engine.bypass(triples, exclude_labels=iter(["quote", "third", "quote"]))
     assert filtered["exclude_labels"] == ["quote", "third"] and filtered["unmatched_labels"] == ["third"]
@@ -93,6 +100,10 @@ with h.native() as engine:
     assert filtered["unmatched_labels"] == ["third"]
     assert engine.via("switch", "memory", exclude_labels=["third"])["both"] == ["document"]
     assert engine.via("switch", "memory", exclude_labels=["first", "third"])["through_only"] == ["document"]
+    witness = engine.bypass([("document","memory","switch")], witnesses=True,
+                            hold=["document"], exclude_labels=["first"])
+    assert witness["comparisons"][0]["bypass_labels"] == ["excerpt", "third"]
+    assert routes["revision"] != witness["revision"]
     prefixes = engine.prefixes(iter([("later","switch"), ("switch","switch")]))
     changes = engine.input_changes(iter(["later","switch"]), ["switch"]*2048+["later"])
     assert changes["pairs"] == 4098
@@ -129,6 +140,10 @@ reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "hist
                                 "--bypass", *triples[0], "--bypass", *triples[1],
                                 "--exclude-label", "quote", "--exclude-label", "third"])
 assert json.loads(reply) == fresh
+reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "history", "--pin", h.revision,
+                                "--bypass", "document", "memory", "switch", "--witnesses",
+                                "--exclude-label", "first", "--hold", "document"])
+assert json.loads(reply) == witness
 reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "history", "--pin", h.revision,
                                 "--align", "later", "switch", "--align", "switch", "later"])
 assert json.loads(reply) == align

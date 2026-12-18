@@ -1294,8 +1294,9 @@ class Native:
         require(target != handoff, "expected a different handoff")
         return self._ancestry(target, handoff, list(hold), True, exclude_labels)
 
-    def bypass(self, triples, *, hold=(), exclude_labels=()):
-        """Check paths through and around each handoff, in (source, handoff, target) order."""
+    def bypass(self, triples, *, hold=(), exclude_labels=(), witnesses=False):
+        """Check (source, handoff, target) routes. Optionally return shortest paths and labels."""
+        require(type(witnesses) is bool, "expected a boolean witnesses option")
         ledger = self.ledger
         triples, hold = list(triples), list(hold)
         fixed = self._holds(hold)
@@ -1303,13 +1304,23 @@ class Native:
                                 and len(set(p)) == 3 and p[1] not in fixed and p[2] not in fixed
                                 for p in triples), "expected triples of distinct IDs and valid holds")
         query, scope = self._scope(hold, exclude_labels)
+        if witnesses:
+            query["witnesses"] = True
         comparisons = []
         for start in range(0, len(triples), 4096):
             block = triples[start:start+4096]
             query["triples"] = [[ledger._slots[k] for k in triple] for triple in block]
             rows = self._send(dict(bypass=query))
             for (s, h, t), (through, bypass) in zip(block, rows, strict=True):
-                comparisons.append(dict(source=s, handoff=h, target=t, through=through, bypass=bypass))
+                item = dict(source=s, handoff=h, target=t)
+                if witnesses:
+                    for side, route in (("through", through), ("bypass", bypass)):
+                        item[side] = bool(route["ids"])
+                        item[side+"_path"] = [ledger._ids[i] for i in route["ids"]]
+                        item[side+"_labels"] = [self._evidence[i-1] for i in route["labels"]]
+                else:
+                    item.update(through=through, bypass=bypass)
+                comparisons.append(item)
         return dict(revision=ledger.revision, hold=hold, comparisons=comparisons, **scope)
 
     def _holds(self, hold):
@@ -1457,6 +1468,8 @@ def main():
     paths = parser.add_mutually_exclusive_group()
     paths.add_argument("--explain", metavar="TARGET", help="one shortest refresh path from --edit")
     paths.add_argument("--routes", nargs="+", metavar="TARGET", help="shared refresh paths from --edit")
+    parser.add_argument("--witnesses", action="store_true",
+                        help="show a shortest path and evidence labels for each route found by --bypass")
     parser.add_argument("--hold", nargs="+", default=[])
     parser.add_argument("--exclude-label", action="append", default=[],
                         help="ignore dependencies with this exact evidence label, repeat for multiple labels")
@@ -1482,6 +1495,8 @@ def main():
         parser.error("--hold needs --edit, --origins, --via, --bypass, --frontier or --consumers")
     if args.exclude_label and not (args.origins or args.via or args.bypass):
         parser.error("--exclude-label needs --origins, --via or --bypass")
+    if args.witnesses and not args.bypass:
+        parser.error("--witnesses needs --bypass")
     if (args.explain is not None or args.routes) and not args.edit or (args.offline or args.at) and not args.local:
         parser.error("--routes and --explain need --edit, --at and --offline need --local")
     if args.local:
@@ -1506,7 +1521,8 @@ def main():
             result = index.via(*args.via, hold=args.hold, exclude_labels=args.exclude_label)
     elif args.bypass:
         with ledger.native(args.binary) as index:
-            result = index.bypass(args.bypass, hold=args.hold, exclude_labels=args.exclude_label)
+            result = index.bypass(args.bypass, hold=args.hold, exclude_labels=args.exclude_label,
+                                  witnesses=args.witnesses)
     elif args.frontier:
         with ledger.native(args.binary) as index:
             result = index.frontier(args.frontier, hold=args.hold)

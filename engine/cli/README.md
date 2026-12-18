@@ -150,6 +150,16 @@ Use the same optional field on `via` and `origins`. The caller owns the label
 dictionary. The index stores one number per link once labels are in use.
 Plain `append` links are always eligible. Each filter lasts one question.
 
+To [see one shortest path](../python/inference.md#how-did-the-source-get-there)
+for each true flag, send
+`{"bypass":{"head":4,"triples":[[0,1,3]],"hold":[],"witnesses":true}}`.
+The same index replies
+`[[{"ids":[0,1,3],"labels":[0,7]},{"ids":[0,3],"labels":[8]}]]`.
+Each pair lists the path through the handoff first and the path around it
+second, with two empty lists for an absent path. Labels follow source-to-target
+hop order. Zero denotes a plain append link. Ties prefer the first eligible
+link walking back from the target.
+
 To find the [nearest upstream results](../python/inference.md#which-earlier-results-fed-each-request)
 for a nonempty list of distinct targets, send
 `{"frontier":{"head":3,"targets":[1,2],"hold":[]}}`.

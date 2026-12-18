@@ -48,6 +48,17 @@ pub struct Origins {
     pub held: Vec<u32>,
 }
 
+/// A recorded path in source-to-target order, or two empty lists if absent.
+#[derive(Clone, Default, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct Witness {
+    pub ids: Vec<u32>,
+    /// One evidence label per hop. Plain append links have label zero.
+    pub labels: Vec<u32>,
+}
+
+// Edge slots retain the exact dependency occurrence, including its label.
+type Hops = HashMap<u32, [Option<u32>; 2]>;
+
 /// First upstream boundaries for one or more targets. A row contains
 /// distinct strict ancestors, in observation order, including held inputs.
 #[derive(Default, Debug, PartialEq, Eq, serde::Serialize)]
@@ -319,14 +330,14 @@ impl Lineage {
         (parents, labels)
     }
 
-    fn visible_parents<'a>(&'a self, node: u32, excluded: &'a HashSet<u32>)
-        -> impl Iterator<Item = u32> + 'a
+    fn visible_edges<'a>(&'a self, node: u32, excluded: &'a HashSet<u32>)
+        -> impl Iterator<Item = (u32, u32)> + 'a
     {
         let parents = self.parents_of(node);
         let start = self.ends[node as usize] as usize - parents.len();
         parents.iter().enumerate().filter_map(move |(i, &id)| {
             (excluded.is_empty() || self.labels.is_empty()
-                || !excluded.contains(&self.labels[start + i])).then_some(id)
+                || !excluded.contains(&self.labels[start + i])).then_some((id, (start + i) as u32))
         })
     }
 
@@ -685,11 +696,9 @@ impl Lineage {
         self.bypass_excluding(head, triples, hold, &[])
     }
 
-    /// As bypass(), skipping links with any of the supplied labels.
-    pub fn bypass_excluding(&self, head: u32, triples: &[(u32, u32, u32)], hold: &[u32], labels: &[u32])
-        -> Result<Vec<(bool, bool)>, &'static str>
+    fn handoff_scope(&self, head: u32, triples: &[(u32, u32, u32)], hold: &[u32])
+        -> Result<HashSet<u32>, &'static str>
     {
-        let excluded = exclude(labels)?;
         let fixed: HashSet<_> = hold.iter().copied().collect();
         if head > self.head() || triples.is_empty() || fixed.len() != hold.len()
             || hold.iter().any(|&id| id >= head || self.modes[id as usize] == Boundary::Gap)
@@ -698,6 +707,15 @@ impl Lineage {
         {
             return Err("expected triples of distinct IDs and valid holds at the given head");
         }
+        Ok(fixed)
+    }
+
+    /// As bypass(), skipping links with any of the supplied labels.
+    pub fn bypass_excluding(&self, head: u32, triples: &[(u32, u32, u32)], hold: &[u32], labels: &[u32])
+        -> Result<Vec<(bool, bool)>, &'static str>
+    {
+        let excluded = exclude(labels)?;
+        let fixed = self.handoff_scope(head, triples, hold)?;
 
         // Walk up to 64 queries together. Each node is processed once per
         // block, after all its children. Insert markers even at unreachable
@@ -728,7 +746,7 @@ impl Lineage {
                 {
                     continue;
                 }
-                for parent in self.visible_parents(node, &excluded) {
+                for (parent, _) in self.visible_edges(node, &excluded) {
                     let p = pending.entry(parent).or_default();
                     p.through |= crossed;
                     p.bypass |= outside;
@@ -742,26 +760,76 @@ impl Lineage {
         Ok(result)
     }
 
-    fn ancestry(&self, roots: &[u32], fixed: &HashSet<u32>, handoff: Option<u32>,
-                mut queue: VecDeque<(u32, usize)>, excluded: HashSet<u32>) -> Origins {
-        let mut next = HashMap::new();
+    /// For each (source, handoff, target) give one shortest path through
+    /// the handoff and one avoiding it, respectively. As in via(), ties
+    /// prefer the first eligible link walking backwards from the target.
+    pub fn bypass_witnesses(&self, head: u32, triples: &[(u32, u32, u32)], hold: &[u32], labels: &[u32])
+        -> Result<Vec<(Witness, Witness)>, &'static str>
+    {
+        let excluded = exclude(labels)?;
+        let fixed = self.handoff_scope(head, triples, hold)?;
+        let mut result = vec![(Witness::default(), Witness::default()); triples.len()];
+        // Share one search across all sources of a given handoff and
+        // target. Retain just the requested paths between searches.
+        let mut groups = HashMap::new();
+        for (row, &(source, handoff, target)) in triples.iter().enumerate() {
+            if source < target {
+                groups.entry((handoff, target)).or_insert_with(Vec::new).push(row);
+            }
+        }
+        for ((handoff, target), rows) in groups {
+            let earliest = rows.iter().map(|&i| triples[i].0).min().unwrap();
+            let next = self.hops(VecDeque::from([(target, 0)]), Some(handoff), &fixed, &excluded, earliest);
+            for row in rows {
+                let path = |mut side: usize| {
+                    let mut node = triples[row].0;
+                    let mut answer = Witness::default();
+                    while node != target {
+                        let Some(edge) = next.get(&node).and_then(|pair| pair[side]) else {
+                            return Witness::default();
+                        };
+                        answer.ids.push(node);
+                        answer.labels.push(self.labels.get(edge as usize).copied().unwrap_or(0));
+                        node = self.children[edge as usize].0;
+                        if node == handoff { side = 0; }
+                    }
+                    answer.ids.push(target);
+                    answer
+                };
+                result[row] = (path(1), path(0));
+            }
+        }
+        Ok(result)
+    }
+
+    fn hops(&self, mut queue: VecDeque<(u32, usize)>, handoff: Option<u32>,
+            fixed: &HashSet<u32>, excluded: &HashSet<u32>, earliest: u32) -> Hops {
+        let mut next = Hops::new();
         while let Some((node, side)) = queue.pop_front() {
             let i = node as usize;
-            if matches!(self.modes[i], Boundary::Opaque | Boundary::Gap) || fixed.contains(&node) {
+            if node <= earliest || matches!(self.modes[i], Boundary::Opaque | Boundary::Gap) || fixed.contains(&node) {
                 continue;
             }
             // Switch columns only when we actually reach the handoff.
             // No path can cross it twice in observation order.
             let side = if Some(node) == handoff { 1 } else { side };
-            for parent in self.visible_parents(node, &excluded) {
+            for (parent, edge) in self.visible_edges(node, excluded) {
+                if parent < earliest { continue; }
                 let hops = next.entry(parent).or_insert([None, None]);
                 if hops[side].is_none() {
-                    hops[side] = Some(node);
+                    hops[side] = Some(edge);
                     queue.push_back((parent, side));
                 }
             }
         }
-        let inputs = next.into_iter().map(|(id, [a, b])| (id, a, b)).collect();
+        next
+    }
+
+    fn ancestry(&self, roots: &[u32], fixed: &HashSet<u32>, handoff: Option<u32>,
+                queue: VecDeque<(u32, usize)>, excluded: HashSet<u32>) -> Origins {
+        let next = self.hops(queue, handoff, fixed, &excluded, 0);
+        let child = |edge: u32| self.children[edge as usize].0;
+        let inputs = next.into_iter().map(|(id, [a, b])| (id, a.map(child), b.map(child))).collect();
         let mut result = Origins { inputs, ..Origins::default() };
         result.inputs.sort_unstable_by_key(|r| r.0);
         for id in result.inputs.iter().map(|r| r.0).chain(roots.iter().copied()) {
