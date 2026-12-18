@@ -129,7 +129,11 @@ def assess(h,events,p,c,i,source):
     require(len(sizes)<=1,"different paired ballot lengths")
 
 
-def decode_rows(raw, parent, *before):
+def decode_rows(*tables):
+    return reconstruct(*tables)[:2]
+
+
+def reconstruct(raw, parent, *before):
     lines = raw.decode("ascii").split("\n")
     version,seed,prev = lines[0].split(",")
     require(version in ("forum/v1","forum-interruption/v1") and lines[1]==appeal.HEADER
@@ -178,7 +182,7 @@ def decode_rows(raw, parent, *before):
         events[k]["status"] = cols[-1]
     for i in p.active:
         assess(h,events,p,cases[i],i,source)
-    return h,dict(revision=h.revision,seed=p.seed,cases=cases,events=events,interrupted=bool(missing))
+    return h,dict(revision=h.revision,seed=p.seed,cases=cases,events=events,interrupted=bool(missing)),p
 
 
 def write_page(path,data):

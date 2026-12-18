@@ -108,6 +108,10 @@ The [replay](loops/pelican-swarm-benchmark/forum_policy.py) identifies missing d
 A [focused replay](loops/pelican-swarm-benchmark/forum-study/focus.md) repeats the decisions that controlled a fourth round and contrasts them with a shorter handoff.
 The [checker](loops/pelican-swarm-benchmark/focus.py) compares the original and repeated client bytes.
 The [reader](loops/pelican-swarm-benchmark/focus_review.py) keeps both later answers outside the original dispatch.
+In the [next debate](loops/pelican-swarm-benchmark/recall-study/plan.md), mediators may request earlier sources.
+The [scheduler](loops/pelican-swarm-benchmark/recall.py) brings the shorter reactions into a new decision and keeps the two control votes outside the worker ledger.
+The [reader](loops/pelican-swarm-benchmark/recall_review.py) verifies those inputs and compares worker phrases with subsequent edits.
+The [replay](loops/pelican-swarm-benchmark/recall_policy.py) varies which votes govern dispatch, the stopping rule and the round cap. It stops at the first new argument or ballot.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. It retains first occurrences and
 group counts so `--ballots` can check eight settings in a pinned report without the full graph.
