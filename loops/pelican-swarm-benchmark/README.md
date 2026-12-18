@@ -45,10 +45,12 @@ of the review window, support flag and peer flag. Recount all eight combinations
 report by running the following command. The pin must come independently from the producer.
 
 ```sh
-python3 "$loop/dialogue.py" --ballots "$work/report/results.json" --pin "$report_sha256"
+python3 "$loop/dialogue.py" --ballots "$work/report/results.json" --pin "$report_sha256" --browse "$work/votes.html"
 ```
 
-A row compares its twelve page winners with the first policy. For a different cutoff or criterion,
+Open `votes.html` to switch each setting, compare the counts on a spread and find the first
+vote for a winner. The fragment in the address records the report pin, settings and spread.
+A row in the terminal compares its twelve page winners with the first policy. For a different cutoff or criterion,
 recreate the original inventory. The 10,000-seat rehearsal (`--size 10000 --rounds 1024`) uses
 20 executives, 80 department heads, 400 supervisors and 9,500 artists. Queue that workload.
 The report checks the two extreme settings with full scans of a new ledger built from the seed.

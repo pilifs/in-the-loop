@@ -52,6 +52,7 @@ requires both score tables and keeps the old score inventory as a prefix.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. It retains first occurrences and
 group counts so `--ballots` can check eight settings in a pinned report without the full graph.
+The [ballot page](loops/pelican-swarm-benchmark/ballot.html) displays those eight recounts by spread.
 Its simulations confer no provider or reader evidence.
 The [renderer](loops/pelican-swarm-benchmark/art.py) draws the screens from scene directions.
 The [replay](loops/pelican-swarm-benchmark/replay.py) checks a cover change through the public client, compares PDF bytes against a cold build and can verify retained runs without model access.

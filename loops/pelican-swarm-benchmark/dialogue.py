@@ -305,6 +305,7 @@ def main():
     parser.add_argument("--rounds", type=int, default=24)
     parser.add_argument("--seed", type=int, help="random when omitted, recorded in results")
     parser.add_argument("--ballots", type=Path, help="replay eight fixed-reply policies from a report")
+    parser.add_argument("--browse", type=Path, help="write an offline page with --ballots")
     parser.add_argument("--pin", help="expected report SHA-256 for --ballots")
     parser.add_argument("--binary", help="also ask the native lineage index about three edits")
     parser.add_argument("--history", type=Path, help="keep the entire inventory in a new file")
@@ -317,6 +318,12 @@ def main():
         ballots = list(variants(report["summary"]))
         require(report["schema"] == SOURCE and report["original"] == ballots[0]
                 and report["alternate"] == ballots[-1], "recorded ballots differ")
+        if args.browse:
+            from replay import viewer
+            from workshop import private
+            data = dict(ballots=ballots, props=PROPS, size=report["summary"]["size"],
+                        rounds=report["summary"]["stop"], revision=report["revision"], digest=args.pin)
+            private(args.browse, viewer(data, template="ballot.html", marker="__BALLOTS__").encode())
         print("First  Support  Peer  Selected  Excluded  Missing  Pages changed from first policy")
         for b in ballots:
             p, c = b["policy"], b["counts"]
@@ -324,8 +331,8 @@ def main():
             print(f'{p["first"]:5}  {p["support"]:7}  {str(p["require_peer"]):5} {c.get("selected",0):8}  '
                   f'{c.get("excluded",0):8}  {c.get("missing",0):7}  {",".join(pages) or "none"}')
         return
-    if args.pin:
-        parser.error("--pin requires --ballots")
+    if args.pin or args.browse:
+        parser.error("--pin and --browse require --ballots")
     seed = secrets.randbits(64) if args.seed is None else args.seed
     result, preview = run(args.size, args.rounds, seed, history=args.history, binary=args.binary)
     if args.out:
