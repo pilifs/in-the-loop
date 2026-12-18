@@ -361,6 +361,45 @@ can still have recorded links to later observations. Tracing stops there.
 By default the native index shares calculations across 64 triples at a time. Group
 queries on related histories together to take advantage of shared paths.
 
+## How many sources reach each target both ways?
+
+To check the same source list against many handoffs, send the sources
+once per batch. This example checks two sources against both the audit
+and the chart. Run it from the demo directory above.
+
+```sh
+python3 - "$head" <<'PY'
+import sys
+from itl_inference import Ledger
+
+with open("history.jsonl", "rb") as f:
+    h = Ledger.read(f, expected=sys.argv[1])
+measures, session, draft, audit, chart = [f"{n:032x}" for n in range(1, 6)]
+with h.native() as index:
+    rows = index.handoffs([measures, session], [(draft, audit), (draft, chart)])["comparisons"]
+    for row in rows:
+        print(row["target"], row["counts"], row["examples"])
+    source = rows[0]["examples"]["both"]
+    print(index.bypass([(source, draft, audit)], witnesses=True))
+PY
+```
+
+The measurements reach the audit both through the draft and around
+it. The chart has only paths around the draft. Each pair is in
+`(handoff, target)` order. Its counts partition the distinct supplied
+sources into `through_only`, `bypass_only`, `both` and `neither`. Each
+nonempty group gives its first source in input order. A `neither`
+result means no visible path under the query assumptions. Inspect
+`index.via(target, handoff)` for gaps and other stopping points.
+
+Supply at least one source and one pair. Keep sources separate from
+all handoff and target IDs. The result preserves pair order and repeats.
+The same `hold` and `exclude_labels` options apply as for `bypass`.
+Use them again when requesting paths. The native index shares one
+backward search per distinct pair in a batch. Requests split into
+bounded batches along either dimension. The reader keeps one row per
+pair even when a source list would generate millions of triples.
+
 ## How did the source get there?
 
 The audit has two routes. Which one relies on the conversation?
@@ -409,7 +448,7 @@ the last line with `--exclude-label 'declared file'` and both disappear.
 Use `--show ID` to see the label in the third position of each link.
 
 In Python, pass `exclude_labels=["dispatch control"]` to `index.bypass`,
-`index.via` or `index.origins` to try leaving out decisions that the
+`index.handoffs`, `index.via` or `index.origins` to try leaving out decisions that the
 [Pelican reader](../../loops/pelican-swarm-benchmark/board.md) recorded
 as routing work. Each label matches the full evidence string, case included,
 on dependency links at **every hop**. Two links to the same source can carry

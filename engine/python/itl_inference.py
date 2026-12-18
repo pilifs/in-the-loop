@@ -1236,24 +1236,24 @@ class Native:
     # Two such lists of decimal u32 handles fit in the 16 MiB request frame.
     _scope_size = 524288
 
+    def _handles(self, keys):
+        message = "expected a nonempty collection of known observation IDs"
+        require(not isinstance(keys, str), message)
+        unique = {}
+        for key in keys:
+            require(name(key) and key in self.ledger._slots, message)
+            unique[key] = self.ledger._slots[key]
+        require(unique, message)
+        return list(unique), list(unique.values())
+
     def occurrences(self, sources, targets, *, counts=False):
         """Find each direct use of these sources. Count only visible dependency lists."""
         ledger = self.ledger
         head = len(ledger)
         require(type(counts) is bool, "expected a boolean counts option")
 
-        def scope(keys):
-            message = "expected a nonempty collection of known observation IDs"
-            require(not isinstance(keys, str), message)
-            unique = {}
-            for key in keys:
-                require(name(key) and key in ledger._slots, message)
-                unique[key] = ledger._slots[key]
-            require(unique, message)
-            return list(unique), list(unique.values())
-
-        sources, a = scope(sources)
-        targets, b = scope(targets)
+        sources, a = self._handles(sources)
+        targets, b = self._handles(targets)
         require(len(ledger) == head, "inventory changed while reading scope")
         self._sync()
         totals = dict.fromkeys(sources, 0)
@@ -1408,6 +1408,52 @@ class Native:
         """Find upstream inputs that also have a route around a particular handoff."""
         require(target != handoff, "expected a different handoff")
         return self._ancestry(target, handoff, list(hold), True, exclude_labels)
+
+    def handoffs(self, sources, pairs, *, hold=(), exclude_labels=()):
+        """Count distinct source routes for each (handoff, target). Keep one example per class."""
+        ledger = self.ledger
+        head = len(ledger)
+        sources, handles = self._handles(sources)
+        hold = list(hold)
+        forbidden = self._holds(hold).union(sources)
+
+        def targets():
+            for pair in pairs:
+                require(isinstance(pair, (list, tuple)) and len(pair) == 2 and pair[0] != pair[1]
+                        and all(name(k) and k in ledger._slots and k not in forbidden for k in pair),
+                        "expected distinct handoff and target IDs separate from sources and holds")
+                yield [ledger._slots[k] for k in pair]
+
+        # Limit both request handles and the number of comparisons per
+        # frame. A large source roster gets split independently of pairs.
+        size = self._scope_size
+        step = min(4096, 4_194_304 // min(size, len(handles)))
+        pending = targets()
+        block = list(islice(pending, step))
+        require(block, "expected one or more handoff and target pairs")
+        query, scope = self._scope(hold, exclude_labels)
+        # Every frame needs the complete hold and exclusion set. Allow
+        # 24 bytes per pair, 11 per source and 128 for the JSON envelope.
+        available = 16 * 1024 * 1024 - len(encode(query)) - 128 - 24 * step
+        size = min(size, available // 11)
+        require(size > 0, "too many holds or exclusions for the native frame")
+        comparisons = []
+        while block:
+            require(len(ledger) == head, "inventory changed while reading handoffs")
+            rows = [dict(handoff=ledger._ids[h], target=ledger._ids[t], counts={}, examples={}) for h, t in block]
+            for i in range(0, len(handles), size):
+                request = dict(query, pairs=block, sources=handles[i:i+size])
+                answers = self._send(dict(handoffs=request))
+                for row, answer in zip(rows, answers, strict=True):
+                    counts = row["counts"]
+                    for kind, cell in answer.items():
+                        counts[kind] = counts.get(kind, 0) + cell["count"]
+                        if cell["example"] is not None:
+                            row["examples"].setdefault(kind, ledger._ids[cell["example"]])
+            comparisons.extend(rows)
+            block = list(islice(pending, step))
+        require(len(ledger) == head, "inventory changed while reading handoffs")
+        return dict(revision=ledger.revision, sources=sources, hold=hold, comparisons=comparisons, **scope)
 
     def bypass(self, triples, *, hold=(), exclude_labels=(), witnesses=False):
         """Check (source, handoff, target) routes. Optionally return shortest paths and labels."""

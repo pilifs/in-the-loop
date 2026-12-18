@@ -1186,6 +1186,61 @@ fn bypass_agrees_with_individual_handoffs_across_shared_paths_and_cuts() {
 }
 
 #[test]
+fn handoffs_partition_requested_sources_and_match_explicit_triples() {
+    use itl_engine::inference::{Boundary::*, HandoffCounts, Lineage, SourceCount};
+    let mut index = Lineage::default();
+    index.append(External, &[]).unwrap();
+    index.append(Gap, &[0]).unwrap();
+    index.append(Opaque, &[0]).unwrap();
+    index.append(External, &[]).unwrap();
+    index.append_labeled(Derived, &[0, 1, 3], &[10, 11, 13]).unwrap();
+    index.append_labeled(External, &[4, 0, 2, 2], &[54, 50, 52, 53]).unwrap();
+    index.append(External, &[4]).unwrap();
+    let sources = [6, 3, 0, 2, 1];
+    let pairs = [(4, 5), (5, 4), (4, 5)];
+    let before = index.handoffs(7, &[6, 3, 0, 2, 1, 3], &pairs, &[]).unwrap();
+    assert_eq!(before[0], HandoffCounts {
+        through_only: SourceCount { count: 2, example: Some(3) },
+        bypass_only: SourceCount { count: 1, example: Some(2) },
+        both: SourceCount { count: 1, example: Some(0) },
+        neither: SourceCount { count: 1, example: Some(6) },
+    });
+    assert_eq!(before[0], before[2]);
+    assert_eq!(index.handoffs(7, &[3, 0], &[(4, 2)], &[]).unwrap()[0].neither.count, 2);
+    for hold in [&[][..], &[0], &[3]] {
+        for labels in [&[][..], &[50], &[54, 52], &[10, 13, 52, 53]] {
+            let rows = index.handoffs_excluding(7, &sources, &pairs, hold, labels).unwrap();
+            for ((h, t), row) in pairs.into_iter().zip(rows) {
+                let triples = sources.map(|s| (s, h, t));
+                let flags = index.bypass_excluding(7, &triples, hold, labels).unwrap();
+                let group = |both| {
+                    let ids: Vec<_> = sources.iter().copied().zip(&flags)
+                        .filter_map(|(s, &p)| (p == both).then_some(s)).collect();
+                    SourceCount { count: ids.len() as u32, example: ids.first().copied() }
+                };
+                assert_eq!(row, HandoffCounts {
+                    through_only: group((true, false)), bypass_only: group((false, true)),
+                    both: group((true, true)), neither: group((false, false)),
+                });
+            }
+        }
+    }
+    index.append(External, &[5, 6]).unwrap();
+    assert_eq!(index.handoffs(7, &sources, &pairs, &[]).unwrap(), before);
+    for hold in [&[1][..], &[3, 3], &[4], &[5], &[7]] {
+        assert!(index.handoffs(7, &sources, &pairs, hold).is_err());
+    }
+    for pair in [(4, 4), (1, 5), (4, 6), (4, 7), (7, 5)] {
+        assert!(index.handoffs(7, &sources, &[pairs[0], pair], &[]).is_err());
+    }
+    assert!(index.handoffs(7, &[], &pairs, &[]).is_err());
+    assert!(index.handoffs(7, &[7], &pairs, &[]).is_err());
+    assert!(index.handoffs(7, &sources, &[], &[]).is_err());
+    assert!(index.handoffs(9, &sources, &pairs, &[]).is_err());
+    assert!(index.handoffs_excluding(7, &sources, &pairs, &[], &[0]).is_err());
+}
+
+#[test]
 fn handoff_witnesses_take_the_shortest_eligible_route_and_keep_its_labels() {
     use itl_engine::inference::{Boundary::*, Lineage, Witness};
     let mut index = Lineage::default();

@@ -312,6 +312,47 @@ class Inference(unittest.TestCase):
             self.assertEqual(result["comparisons"][-1],
                              dict(source="try", handoff="memo", target="source", through=True, bypass=True))
 
+    def test_handoffs_merge_sources_in_order_and_preserve_repeated_pairs(self):
+        h = Ledger()
+        for key in ("a", "b", "c", "memo", "target"):
+            h.add(key, "record", "fixture")
+        h.add("gap", "record", "fixture", mode="gap", gaps=dict(text="lost"))
+        index = h.native()
+        index.through = len(h)
+        index._scope_size = 2
+        pair = ("memo", "target")
+        zero = dict(count=0, example=None)
+        first = dict(through_only=zero, bypass_only=zero, both=dict(count=1, example=2),
+                     neither=dict(count=1, example=0))
+        last = dict(through_only=zero, bypass_only=zero, both=dict(count=1, example=1), neither=zero)
+        with patch.object(index, "_send", side_effect=[[first]*2, [last]*2]) as send:
+            for sources in ([], "ab", [["a"]], ["unknown"], [None], ["memo"], ["target"]):
+                with self.assertRaises(ValueError):
+                    index.handoffs(sources, [pair])
+            for pairs in ([], ["ab"], [("a", "b")], [(0, "target")], [("b", "b")], [("b", "X")]):
+                with self.assertRaises(ValueError):
+                    index.handoffs(["a"], pairs)
+            for hold in (["gap"], ["a", "a"], ["memo"], ["target"]):
+                with self.assertRaises(ValueError):
+                    index.handoffs(["a"], [pair], hold=hold)
+            send.assert_not_called()
+            answer = index.handoffs(iter(["c", "a", "b", "a"]), iter([pair, pair]), hold=["c"])
+            self.assertEqual(send.call_args.args[0], dict(handoffs=dict(
+                head=6, sources=[1], pairs=[[3,4], [3,4]], hold=[2])))
+            row = dict(handoff="memo", target="target", counts=dict(through_only=0, bypass_only=0, both=2, neither=1),
+                       examples=dict(both="c", neither="a"))
+            self.assertEqual(answer, dict(revision=h.revision, sources=["c","a","b"], hold=["c"],
+                                          comparisons=[row, row]))
+
+        def changed():
+            yield from [pair]*4096
+            self.assertEqual(send.call_count, 1)
+            h.add("late", "record", "fixture")
+
+        with patch.object(index, "_send", return_value=[first]*4096) as send:
+            with self.assertRaisesRegex(ValueError, "inventory changed"):
+                index.handoffs(["a", "c"], changed())
+
     def test_direct_occurrences_merge_source_blocks_in_original_input_order(self):
         h = Ledger()
         for key in ("a", "b", "c"):

@@ -56,6 +56,23 @@ pub struct Witness {
     pub labels: Vec<u32>,
 }
 
+/// Number of distinct requested sources and the first in query order.
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct SourceCount {
+    pub count: u32,
+    pub example: Option<u32>,
+}
+
+/// Partition the supplied sources by their visible paths to one target.
+/// "Neither" includes any source hidden behind an observation boundary.
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct HandoffCounts {
+    pub through_only: SourceCount,
+    pub bypass_only: SourceCount,
+    pub both: SourceCount,
+    pub neither: SourceCount,
+}
+
 // Edge slots retain the exact dependency occurrence, including its label.
 type Hops = HashMap<u32, [Option<u32>; 2]>;
 
@@ -696,12 +713,21 @@ impl Lineage {
         self.bypass_excluding(head, triples, hold, &[])
     }
 
+    fn handoff_holds(&self, head: u32, hold: &[u32]) -> Result<HashSet<u32>, &'static str> {
+        let fixed: HashSet<_> = hold.iter().copied().collect();
+        if head > self.head() || fixed.len() != hold.len()
+            || hold.iter().any(|&id| id >= head || self.modes[id as usize] == Boundary::Gap)
+        {
+            return Err("expected valid holds at the given head");
+        }
+        Ok(fixed)
+    }
+
     fn handoff_scope(&self, head: u32, triples: &[(u32, u32, u32)], hold: &[u32])
         -> Result<HashSet<u32>, &'static str>
     {
-        let fixed: HashSet<_> = hold.iter().copied().collect();
-        if head > self.head() || triples.is_empty() || fixed.len() != hold.len()
-            || hold.iter().any(|&id| id >= head || self.modes[id as usize] == Boundary::Gap)
+        let fixed = self.handoff_holds(head, hold)?;
+        if triples.is_empty()
             || triples.iter().any(|&(s, h, t)| s >= head || h >= head || t >= head
                 || s == h || s == t || h == t || fixed.contains(&h) || fixed.contains(&t))
         {
@@ -758,6 +784,51 @@ impl Lineage {
             }));
         }
         Ok(result)
+    }
+
+    /// Count the sources in each class of bypass() for every (handoff, target).
+    /// Deduplicate sources in query order. Preserve repeated pairs.
+    pub fn handoffs(&self, head: u32, sources: &[u32], pairs: &[(u32, u32)], hold: &[u32])
+        -> Result<Vec<HandoffCounts>, &'static str>
+    {
+        self.handoffs_excluding(head, sources, pairs, hold, &[])
+    }
+
+    /// As handoffs(), skipping links with any of the supplied labels.
+    pub fn handoffs_excluding(&self, head: u32, sources: &[u32], pairs: &[(u32, u32)],
+                              hold: &[u32], labels: &[u32]) -> Result<Vec<HandoffCounts>, &'static str>
+    {
+        let excluded = exclude(labels)?;
+        let fixed = self.handoff_holds(head, hold)?;
+        let mut seen = HashSet::new();
+        let distinct: Vec<_> = sources.iter().copied().filter(|&id| seen.insert(id)).collect();
+        if distinct.is_empty() || distinct.iter().any(|&id| id >= head) || pairs.is_empty()
+            || pairs.iter().any(|&(h, t)| h >= head || t >= head || h == t
+                || fixed.contains(&h) || fixed.contains(&t) || seen.contains(&h) || seen.contains(&t))
+        {
+            return Err("expected sources separate from each handoff and target at the given head");
+        }
+        let earliest = *distinct.iter().min().unwrap();
+        // Share one backwards search per pair. Only the four counters
+        // and their examples need to survive the next search.
+        let mut cache = HashMap::new();
+        Ok(pairs.iter().map(|&(handoff, target)| {
+            *cache.entry((handoff, target)).or_insert_with(|| {
+                let next = self.hops(VecDeque::from([(target, 0)]), Some(handoff), &fixed, &excluded, earliest);
+                let mut row = HandoffCounts::default();
+                for &source in &distinct {
+                    let group = match next.get(&source) {
+                        Some([Some(_), Some(_)]) => &mut row.both,
+                        Some([None, Some(_)]) => &mut row.through_only,
+                        Some([Some(_), None]) => &mut row.bypass_only,
+                        _ => &mut row.neither,
+                    };
+                    group.count += 1;
+                    group.example.get_or_insert(source);
+                }
+                row
+            })
+        }).collect())
     }
 
     /// For each (source, handoff, target) give one shortest path through

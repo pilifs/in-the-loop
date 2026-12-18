@@ -86,6 +86,16 @@ with h.native() as engine:
     assert filtered["comparisons"] == [dict(paths["comparisons"][0], bypass=False), paths["comparisons"][1]]
     assert engine.via("later", "memory", exclude_labels=["quote"])["through_only"] == ["document"]
     assert engine.origins("decision", "other", exclude_labels=["excerpt"])["left_only"] == ["document", "memory"]
+    summary = engine.handoffs(["decision", "document", "decision"], [(h, t) for _, h, t in triples])
+    assert summary == dict(revision=h.revision, hold=[], sources=["decision", "document"], comparisons=[
+        dict(handoff="memory", target="later", counts=dict(through_only=0, bypass_only=0, both=1, neither=1),
+             examples=dict(both="document", neither="decision")),
+        dict(handoff="memory", target="other", counts=dict(through_only=0, bypass_only=1, both=0, neither=1),
+             examples=dict(bypass_only="document", neither="decision"))])
+    narrowed = engine.handoffs(["document"], [("memory","later")], hold=["document"],
+                               exclude_labels=filtered["exclude_labels"])
+    assert narrowed["comparisons"][0]["examples"] == {"through_only":"document"}
+    assert narrowed["unmatched_labels"] == ["third"]
     # An earlier selection and the full graph are unchanged by the filter.
     assert engine.bypass(triples) == paths
     after = engine.frontier(iter(["later", "other"]), hold=["memory"])
