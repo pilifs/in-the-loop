@@ -173,3 +173,34 @@ def posts(h,cases,events,p,table,source,workflow,on_post=None,*,opening=None):
         require(all(v["offset_ms"]+1>=u["offset_ms"]+u["duration_ms"]
                     for u,v in zip(metrics,metrics[1:])),"retry before attempt")
     p.check_times(times)
+
+
+def local_identities(review,keys):
+    """Publish equality only within one supplied sequence, never a reusable digest."""
+    replies = [review.plan.answers[k] for k in keys]
+    return "".join(room_review.identities(group) for group in (
+        [review.initial[k] for k in keys],
+        [review.events[a.id]["input_sha256"] for a in replies],
+        [a.value for a in replies],
+        [a.reason for a in replies]))
+
+
+def checked_identities(events,keys,labels):
+    """Check the four partitions against observable constraints within a group."""
+    n = len(keys)
+    require(n>0 and len(labels)==len(FIELDS)*n and len(set(keys))==n,"wrong comparison width")
+    rows = [events[k] for k in keys]
+    values = {}
+    for j,field in enumerate(FIELDS):
+        column = labels[n*j:n*(j+1)]
+        require(column==room_review.identities(column),"unexpected comparison labels")
+        values[field] = column
+    for field in ("agent","task","options"):
+        require(all(e[field]==rows[0][field] for e in rows),"different comparison task")
+    require(values["input"]==room_review.identities(zip(values["initial"],(e["attempts"] for e in rows))),
+            "unexpected successful inputs")
+    sizes,codes = {},{}
+    for j,e in enumerate(rows):
+        require(sizes.setdefault(values["initial"][j],e["bytes"])==e["bytes"],"different input length")
+        require(codes.setdefault(values["choice"][j],e["code"])==e["code"],"different choice code")
+    return {k:{f:col[j] for f,col in values.items()} for j,k in enumerate(keys)}

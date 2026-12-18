@@ -12,10 +12,11 @@ from recount_question import CAP, KEEP, POLL, revisions
 
 class Debate(Workshop):
     """Each workshop defines the opening evidence and measures on its selected slots."""
-    def __init__(self,protocol,question,filters,previous,record):
+    def __init__(self,protocol,question,filters,previous,record,*,drafts=None):
         super().__init__(protocol.ARM,question,None,{},duet.SLOTS,sources=self.sources)
         self.arms,self.peers = protocol.ARMS,protocol.PEERS
         self.display = ("chosen",*self.arms)
+        self.drafts = self.arms if drafts is None else drafts
         self.filters,self.previous,self.record = filters,previous,record
 
     def path(self,t,events,display,keep,poll,cap):
@@ -69,7 +70,7 @@ class Debate(Workshop):
         require(case and self.name in case,"unknown story")
         t = case[self.name]
         prior = [t["prior"][s] for s in self.previous]
-        start = case["events"].index(t["audits"][self.arms[0]][self.peers[0]][0])
+        start = case["events"].index(t["audits"][self.drafts[0]][self.peers[0]][0])
         require(turn in prior or turn in case["events"][start:],"turn outside story")
         query = self.selection(p["shown"],p["texts"],p["room"])
         watch,reports = self.reports(h,query)
@@ -79,7 +80,7 @@ class Debate(Workshop):
                     in_scope=details is not None,case=details,example_filter=p["filter"],
                     input=h["prompt/"+turn],post=h["post/"+turn],
                     prior=[h["post/"+k] for k in prior],
-                    readings=[h[self.record+k] for arm in self.arms for peer in self.peers
+                    readings=[h[self.record+k] for arm in self.drafts for peer in self.peers
                               for k in t["audits"][arm][peer]],
                     handed=[h[self.record+k] for k in t["opening"][:2]],
                     bargains=[h[self.name+"/bargain/"+r["edit"]] for r in rounds],
