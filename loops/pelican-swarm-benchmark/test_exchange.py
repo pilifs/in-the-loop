@@ -90,3 +90,16 @@ class Exchange(unittest.TestCase):
         lines[pos] = b",".join(fields)
         with self.assertRaisesRegex(ValueError,"unequal vote request"):
             view.decode_rows(b"".join(lines),*self.earlier)
+
+    def test_time_and_usage_keep_unknown_counts_separate_from_zero(self):
+        event = dict(started=11.25,seconds=1.1,usage=dict(input=0,cached=None,output=13,other="private"))
+        raw = view.measure(event,10)
+        self.assertEqual(raw,"1250/1100/0/-/13")
+        self.assertEqual(view.measurements(raw,1),[dict(offset_ms=1250,duration_ms=1100,input=0,output=13)])
+        for bad in (raw+"+"+raw,"1/2/3","-/1/2/3/4","1/2/3/4/not-a-count"):
+            with self.assertRaises(ValueError):
+                view.measurements(bad,1)
+        k = next(iter(self.plan.posts))
+        row = self.h["exchange/"+k+"/1"]
+        self.assertIn("duration_ms",row["facts"])
+        self.assertEqual(row["gaps"]["cached"],"unreported")

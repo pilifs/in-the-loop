@@ -33,6 +33,30 @@ def grades(n,i):
     return {s:f"xgrade{s}{n}-{i}" for s in exchange.VERSIONS}
 
 
+METRICS = ("offset_ms","duration_ms","input","cached","output")
+
+
+def measure(event,start):
+    counts = event.get("usage") or {}
+    fields = [round((event["started"]-start)*1000),round(event["seconds"]*1000)]
+    for field in METRICS[2:]:
+        value = counts.get(field)
+        fields.append(value if type(value) is int and 0<=value<10**9 else "-")
+    return "/".join(map(str,fields))
+
+
+def measurements(raw,count):
+    """Only relative clocks and explicit token counts can leave the private record."""
+    parts = raw.split("+")
+    require(len(parts)==count,"missing or extra attempt measurements")
+    result = []
+    for part in parts:
+        row = part.split("/")
+        require(len(row)==len(METRICS) and "-" not in row[:2],"invalid attempt measurements")
+        result.append({k:room_review.number(v) for k,v in zip(METRICS,row) if v!="-"})
+    return result
+
+
 class Source(placement.Review):
     def check(self):
         p = super().check()
@@ -62,7 +86,8 @@ class Review(hearing_check.Review):
 
     def table(self):
         p = self.plan
-        rows = [f"exchange/v1,{p.seed},{self.parent.digest}",appeal_review.HEADER]
+        start = min(event["started"] for event in self.events.values())
+        rows = [f"exchange/v2,{p.seed},{self.parent.digest}",appeal_review.HEADER+",metrics"]
         for k,post in p.posts.items():
             i,stage = post.stories[0],post.turn.stage
             statuses,size,leading = appeal_review.attempts(self,k)
@@ -73,6 +98,8 @@ class Review(hearing_check.Review):
             elif stage=="exchangevote":
                 shape = room_review.identities(p.answers[j].value for j in p.winners[i])
             cells = [k,len(statuses),post.code,leading,size,shape,*hearing_review.metrics(p,k,i),"+".join(statuses)]
+            cells.append("+".join(measure(self.events[f"{post.turn.agent.name}-{k}-{n}"],start)
+                                  for n in range(1,len(statuses)+1)))
             rows.append(",".join(map(str,cells)))
         return ("\n".join(rows)+"\n").encode("ascii")
 
@@ -164,10 +191,12 @@ def assess(h,events,c,source):
 
 def decode_rows(raw,parent,*before):
     lines = raw.decode("ascii").split("\n")
-    require(lines[:2]==[f"exchange/v1,{exchange.SEED},{pin(parent)}",appeal_review.HEADER]
+    timed = lines[0].startswith("exchange/v2,")
+    version,header = ("v2",appeal_review.HEADER+",metrics") if timed else ("v1",appeal_review.HEADER)
+    require(lines[:2]==[f"exchange/{version},{exchange.SEED},{pin(parent)}",header]
             and lines[-1]=="","wrong exchange source")
     h,data,previous = restore(parent,*before)
-    p,table = board_review.schedule(lines[2:-1],14,previous,exchange.SEED,exchange.Exchange)
+    p,table = board_review.schedule(lines[2:-1],15 if timed else 14,previous,exchange.SEED,exchange.Exchange)
     cases,events = data["cases"],data["events"]
     digest = pin(raw)
 
@@ -184,7 +213,7 @@ def decode_rows(raw,parent,*before):
         for i in dict.fromkeys(post.stories):
             cases[i]["events"].append(k)
         c = cases[post.stories[0]]
-        *fields,status = table[k][1]
+        *fields,status = table[k][1][:-1] if timed else table[k][1]
         seq = status.split("+")
         require(str(len(seq))==fields[0] and seq[-1]=="ok" and
                 all(t in appeal_review.ERRORS for t in seq[:-1]),"invalid exchange attempts")
@@ -193,6 +222,8 @@ def decode_rows(raw,parent,*before):
         hearing_review.record(h,events,p,k,dict(c,rounds=c["exchange"]["rounds"]),source(k),fields)
         e = events[k]
         e.update(task=post.turn.task,status=status,line=table[k][0])
+        if timed:
+            e["metrics"] = measurements(table[k][1][-1],len(seq))
         # Expose corrective text and the status of each attempt independently.
         # These rows describe what the recorder verified in private.
         for n,state in enumerate(seq,1):
@@ -200,11 +231,15 @@ def decode_rows(raw,parent,*before):
             links = [("from","prompt/"+k,"initial prepared inputs")]
             if n>1:
                 links.append(("retry",f"exchange/{k}/{n-1}","previous failure"))
+            stats = e["metrics"][n-1] if timed else {}
+            gaps = dict(delivery="unobserved",response="withheld" if state=="ok" else state)
+            if timed:
+                gaps.update({key:"unreported" for key in METRICS if key not in stats})
             h.add(ref,"exchange-attempt",source(k),mode="derived",links=links,
-                  facts=dict(stage=post.turn.stage,attempt=n,state=state,selected=state=="ok",
+                  facts=dict(**stats,stage=post.turn.stage,attempt=n,state=state,selected=state=="ok",
                              capture="prepared",form=exchange.form(post.turn),
                              bytes=e["bytes"]+(n-1)*len(("\n"+production.RETRY).encode())),
-                  gaps=dict(delivery="unobserved",response="withheld" if state=="ok" else state))
+                  gaps=gaps)
         form = exchange.form(post.turn)
         if form.startswith("note:"):
             e["reminder"] = production.reminder(form[5:].split(","))

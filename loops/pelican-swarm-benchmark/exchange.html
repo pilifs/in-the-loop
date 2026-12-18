@@ -751,6 +751,17 @@ function inspect(id,move=true){
   say("turnTitle",caption(e)+(e.missing?" · No reply":e.code==="-"?"":" · "+read(e.code)));
   say("agent",[e.model,e.agent,e.id,...(e.line?["exchange.csv line "+e.line]:[]),...(e.bytes?[fmt(e.bytes)+" initial bytes"]:[]),e.attempts+(e.attempts===1?" attempt":" attempts"),...(e.status&&e.status!=="ok"?[e.status.split("+").join(" → ")]:[])].join(" · "));
   say("task",e.missing?"The call has no usable reply.":e.task||"");
+  if(e.metrics){
+    const timing=add(el("task"),"details");
+    add(timing,"summary","Time and reported tokens");
+    for(const [j,m] of e.metrics.entries()){
+      const tokens=k=>m[k]===undefined?"unknown":fmt(m[k]);
+      add(timing,"p","Attempt "+(j+1)+" · "+e.status.split("+")[j]+" · start +"+fmt(m.offset_ms)+
+          " ms · duration "+fmt(m.duration_ms)+" ms · input "+tokens("input")+" · cached "+
+          tokens("cached")+" · output "+tokens("output"),"small");
+    }
+    add(timing,"p","Offsets start at the first dispatch. Luna, Terra, Sol and Astra input counts exclude cache hits. Provider accounting may differ.","small");
+  }
   if(e.replays){
     const actions=add(el("task"),"span","","row");
     for(const [name,key] of Object.entries(e.replays))go(actions,key,name+" · "+read(code(key)));

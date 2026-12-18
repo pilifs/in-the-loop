@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-18T03:44:15.758Z",
-  "ended": "2026-12-18T11:27:47.360Z",
-  "duration_seconds": 27812,
+  "ended": "2026-12-18T11:34:55.209Z",
+  "duration_seconds": 28239,
   "stats": {
     "turns": 15,
-    "api_calls": 2387,
-    "tool_calls": 4208,
+    "api_calls": 2423,
+    "tool_calls": 4276,
     "tool_errors": 54,
     "compactions": 14,
-    "peak_context_tokens": 293475,
+    "peak_context_tokens": 309304,
     "usage": {
-      "input_tokens": 3729627,
-      "output_tokens": 893097,
-      "cache_read_input_tokens": 395171086,
+      "input_tokens": 3767539,
+      "output_tokens": 905545,
+      "cache_read_input_tokens": 405674312,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2144,
-    "Bash": 1892,
+    "exec": 2180,
+    "Bash": 1924,
     "send_message": 93,
     "spawn_agent": 55,
     "followup_task": 18,
@@ -239,24 +239,24 @@
     {
       "index": 14,
       "started": "2026-12-18T11:02:56.103Z",
-      "ended": "2026-12-18T11:27:47.360Z",
+      "ended": "2026-12-18T11:34:55.209Z",
       "turns": 1,
-      "api_calls": 143,
+      "api_calls": 179,
       "usage": {
-        "input_tokens": 267775,
-        "output_tokens": 54328,
-        "cache_read_input_tokens": 24120866,
+        "input_tokens": 305687,
+        "output_tokens": 66776,
+        "cache_read_input_tokens": 34624092,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 271734
+      "peak_context_tokens": 309304
     }
   ],
   "log": {
-    "sha256": "f318cb1eab957d759ee028231c353fb052ee2e9d975bed6d674353bb0cfc83ec",
-    "bytes": 28795382,
-    "lines": 18894,
+    "sha256": "80b75d5848dd3b063cb45441bc6a85ac67f43dd95bbfe88dfcdcd2646fe75f10",
+    "bytes": 29106649,
+    "lines": 19175,
     "gzip_bytes": null,
-    "cutId": "d1c34db6a4a537064c54dc641396e0db54ce533ed9fd367dcf4f5d851228ef82",
+    "cutId": "4c776c946f603627ac3d7931b711039bc8f3e294954189d594c52978261fc281",
     "generation": 1,
     "stream": "01a28740-1b77-7650-a1ac-248e4eaa5763"
   },
@@ -749,6 +749,14 @@
       "summary": "Replay stopping decisions with or without sharing the new votes",
       "body": "Track the successful request in the live stream and compare it with verified vote and grade identities. Expose retries on the offline page and allow 168 ways to revisit the stopping rule. Record the first unsupported request even when two votes agree or a ballot has repeated books. All 270 checks passed, including a partial line, late reply, changed supervisor input and every replay setting.",
       "log_sha256": "f318cb1eab957d759ee028231c353fb052ee2e9d975bed6d674353bb0cfc83ec"
+    },
+    {
+      "change_id": "mwqvurqnxonowvmxtpxqtqwvlurxoykm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve per-attempt time and reported token counts in Exchange",
+      "body": "Show dispatch offsets, durations and available client usage on the offline page. Keep unknowns, zero counts and failures distinct. Identical prepared input can be associated with different reported token counts. The earlier table remains readable. All 266 checks passed.",
+      "log_sha256": "80b75d5848dd3b063cb45441bc6a85ac67f43dd95bbfe88dfcdcd2646fe75f10"
     }
   ],
   "logs": {
@@ -1298,6 +1306,15 @@
       "lines": 18894,
       "gzip_bytes": null,
       "cutId": "d1c34db6a4a537064c54dc641396e0db54ce533ed9fd367dcf4f5d851228ef82",
+      "stream": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+      "generation": 1
+    },
+    "80b75d5848dd3b063cb45441bc6a85ac67f43dd95bbfe88dfcdcd2646fe75f10": {
+      "url": null,
+      "bytes": 29106649,
+      "lines": 19175,
+      "gzip_bytes": null,
+      "cutId": "4c776c946f603627ac3d7931b711039bc8f3e294954189d594c52978261fc281",
       "stream": "01a28740-1b77-7650-a1ac-248e4eaa5763",
       "generation": 1
     }

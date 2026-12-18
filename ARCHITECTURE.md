@@ -120,6 +120,7 @@ The [Exchange](loops/pelican-swarm-benchmark/exchange-study/plan.md) reopens one
 Its [scheduler](loops/pelican-swarm-benchmark/exchange.py) keeps blind tests of the objection separate from the reader ballot and preassigns the votes the crew will see.
 The [reader](loops/pelican-swarm-benchmark/exchange_review.py) checks the repeated inputs and the anonymous manuscript identities and reconstructs the decisions from public tables.
 An [incremental monitor](loops/pelican-swarm-benchmark/exchange_watch.py) compares the recorded inputs of successful attempts before the run closes. The reader reconciles these counts against the verified history, including retries.
+The version two Exchange table also retains relative start times, durations and available client token counts per attempt. Missing usage remains unknown.
 The [offline replay](loops/pelican-swarm-benchmark/exchange_policy.py) changes which votes govern dispatch and whether to disclose them, stopping at the first new argument, ballot or supervisor question.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. It retains first occurrences and
