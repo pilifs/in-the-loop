@@ -1,7 +1,5 @@
 # Review editorial rehearsals
 
-[Open the offline demo](demo/index.html) in a local checkout. On GitHub, download the page and open it in a browser. Source links need the checkout layout.
-
 [Keep the title](cover-only/results.md) · [Change the title](cover-and-title/results.md)
 
 What does the editor need to reopen when choosing the runner-up cover?

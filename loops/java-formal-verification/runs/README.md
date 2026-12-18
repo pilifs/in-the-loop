@@ -1,7 +1,5 @@
 # Review Java runs
 
-[Open the offline demo](demo/index.html) in a local checkout. On GitHub, download the page and open it in a browser. Source links need the checkout layout.
-
 What happened to the one assignment left on hold? Which measurements counted? What did the reviewer know when the work ended?
 
 Run from the repository root on Linux with Python 3.11 or later. No Git history, watcher, private queue, proof tools or installed itl binary are needed.

@@ -230,7 +230,7 @@ def reused_inputs(root, entry):
 
 
 # Even older editorial records can give away the answer to a blind reassessment.
-PINNED_ONLY = ("briefs", "itl/changes", "itl/highlights", "loops/java-formal-verification/runs/demo")
+PINNED_ONLY = ("briefs", "itl/changes", "itl/highlights")
 
 
 def _pinned_assets(tree: dict) -> dict[str, str]:
