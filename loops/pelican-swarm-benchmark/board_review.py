@@ -162,6 +162,10 @@ def project(h, parent, p, table, digest):
             facts.update(arm=stage[:-1],round=n,selected=c["selected"],base=row["base"],
                          base_passed=before["passed"],bytes=e["bytes"])
             gaps = {}
+            if "?" not in (row["target"],row["protect"]):
+                facts["conflict"] = row["target"]==row["protect"]
+            else:
+                gaps["conflict"] = "unclear critic or defender position"
             if "?" not in (row["protect"],row["memo"]):
                 facts["relayed"] = row["protect"]==row["memo"]
             else:

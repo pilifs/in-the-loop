@@ -102,7 +102,7 @@ dialog label{display:block;margin:12px 0}
 #lead p{max-width:74ch}
 h1{max-width:17em;font-size:clamp(32px,3.3vw,50px)}
 #controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:10px}
-#controls label:last-child{grid-column:span 2}
+
 #scope{max-width:78%}
 #overview{display:grid;grid-template-columns:1fr 1.15fr;gap:16px 4%;padding:16px 0;border-block:1px solid var(--rule)}
 #totals{display:grid;gap:6px;margin-top:9px}
@@ -152,8 +152,8 @@ h1{max-width:17em;font-size:clamp(32px,3.3vw,50px)}
 @media(max-width:1150px){
  #lead{grid-template-columns:1fr}
  h1,#lead p{max-width:none}
- #controls{grid-template-columns:repeat(5,minmax(0,1fr))}
- #controls label:last-child{grid-column:auto}
+ #controls{grid-template-columns:repeat(3,minmax(0,1fr))}
+
  #overview{gap:16px}
  #totals button{grid-template-columns:44px 1fr 34px minmax(42px,1fr) 40px}
  #splits button{font-size:12px}
@@ -174,7 +174,7 @@ h1{max-width:17em;font-size:clamp(32px,3.3vw,50px)}
  #mode{display:none}.brand{font-size:17px;gap:4px}.brand svg{width:38px}
  header button{padding:7px;font-size:13px}
  #controls,#splits{grid-template-columns:1fr 1fr}
- #controls label:last-child{grid-column:span 2}
+
  #controls label:last-child select{font-size:14px}
  #filters{grid-template-columns:1fr}
  #depth{gap:4px}#depth button{padding:5px;font-size:12px}
@@ -271,6 +271,9 @@ h1{max-width:17em;font-size:clamp(32px,3.3vw,50px)}
       <label>Memo and defender<select id="relayed">
         <option value="">All memos</option><option value="true">Same spread number</option><option value="false">Different numbers</option>
       </select></label>
+      <label>Critic and defender<select id="conflict">
+        <option value="">All demands</option><option value="true">Same spread</option><option value="false">Different spreads</option>
+      </select></label>
     </div>
     <div class="bar"><span id="scope" class="small" role="status"></span><button class="link" id="reset">Reset all</button></div>
   </div>
@@ -287,6 +290,12 @@ h1{max-width:17em;font-size:clamp(32px,3.3vw,50px)}
     <div id="splits"></div>
   </div>
 </section>
+<details>
+  <summary>Could the writer meet both demands?</summary>
+  <p id="compatible"></p>
+  <div class="row" id="both"></div>
+  <p class="small">These counts require a word change on the critic’s spread and the same words on the defender’s spread. Select a count to inspect the edits. A change can leave the objection unanswered.</p>
+</details>
 <div id="depth" class="row"></div>
 <details id="reviews" hidden>
   <summary>Compare two reviewers</summary>
@@ -461,7 +470,7 @@ function reveal(id){
 }
 const edits={brief:"Brief",echo:"Echo",file:"File"};
 const arms=Object.keys(edits);
-const scopeKeys=["round","room","model","selected","relayed"];
+const scopeKeys=["round","room","model","selected","relayed","conflict"];
 const stages={
   draft:"First draft",object:"Objection",reply:"Rebuttal",edit:"First edit",full:"Full edit",
   short:"Short edit",repeat:"Repeat edit",blind:"Blind ballot",request:"Author’s request",
@@ -509,7 +518,8 @@ for(const [index,c] of cases.entries()){
   for(const r of c.rounds){
     const {protect,memo}=r;
     const relayed=[protect,memo].includes("?")?null:protect===memo;
-    const row={...r,c,index,relayed};
+    const conflict=[protect,r.target].includes("?")?null:protect===r.target;
+    const row={...r,c,index,relayed,conflict};
     const status=arms.map(k=>post(row,k).check.kept);
     row.group=status.some(x=>x==null)?"unknown":status.every(Boolean)?"kept":
       !status.some(Boolean)?"lost":status[0]!==status[1]?"split":status[2]?"fileOnly":"fileLost";
@@ -555,14 +565,14 @@ function facet(key,text,match,region){
   b.disabled=!count;
   if(region==="splits")add(b,"strong",fmt(count));
   if(region!=="totals")add(b,"span",text);
-  if(region==="depth")add(b,"strong",fmt(count));
+  if(region==="depth"||region==="both")add(b,"strong",fmt(count));
   return {b,count};
 }
 function overview(){
   const where=scope();
   let unknown=0;
   cohort=all.filter(r=>{
-    const attrs={round:r.n,room:r.c.room,model:r.c.model,selected:r.c.selected,relayed:r.relayed};
+    const attrs={round:r.n,room:r.c.room,model:r.c.model,selected:r.c.selected,relayed:r.relayed,conflict:r.conflict};
     if(Object.keys(where).some(k=>attrs[k]!=null&&attrs[k]!==where[k]))return false;
     if(Object.keys(where).some(k=>attrs[k]==null)){unknown++;return false;}
     return true;
@@ -596,6 +606,19 @@ function overview(){
     ["lost","All changed it","stand"],["unknown","Unresolved","stand"]]){
     facet(key,text,r=>r.group===key&&post(r,k),"splits");
   }
+  const eligible=r=>r.group!=="unknown"&&r.conflict===false;
+  const meets=(r,k)=>post(r,k).check.kept&&post(r,k).check.addressed;
+  const conflicts=cohort.filter(r=>r.group!=="unknown"&&r.conflict).length;
+  const compatible=cohort.filter(eligible).length;
+  say("compatible",fmt(conflicts)+" rounds put opposite demands on one spread. In "+
+    fmt(compatible)+" the workers picked different spreads. "+
+    fmt(cohort.length-conflicts-compatible)+" lack a readable position or comparable texts.");
+  say("both","");
+  for(const k of arms)facet(k+"Both",edits[k]+" met both",r=>eligible(r)&&meets(r,k)&&post(r,k),"both");
+  facet("onlyFileBoth","Only File met both",r=>eligible(r)&&meets(r,"file")&&!meets(r,"brief")&&
+    !meets(r,"echo")&&post(r,"file"),"both");
+  facet("bothControls","Both controls alone",r=>eligible(r)&&!meets(r,"file")&&meets(r,"brief")&&
+    meets(r,"echo")&&post(r,"brief"),"both");
   add(el("depth"),"span","Inspect rounds","tag");
   facet("conflict","Same spread disputed",r=>r.target!=="?"&&r.target===r.protect&&post(r,"stand"),"depth");
   facet("disagree","MORE vs DONE",r=>r.left!==r.right&&![r.left,r.right].includes("?")&&post(r,"left"),"depth");
@@ -607,6 +630,7 @@ function overview(){
   facet("open","MORE at round five",r=>r.n===5&&[r.left,r.right].includes("MORE")&&post(r,r.left==="MORE"?"left":"right"));
   facet("lostPick","Blind pick lost the spread",r=>post(r,"read").code!=="?"&&
     post(r,r.pick).check.kept===false&&post(r,r.pick==="brief"?"file":"brief").check.kept&&post(r,"read"));
+  facet("retry","At least one edit retried",r=>arms.map(k=>post(r,k)).find(e=>e.attempts>1));
   facet("unclearPick","Unclear blind vote",r=>post(r,"read").code==="?"&&post(r,"read"));
   facet("identical","Blind texts identical",r=>r.identities[0]===r.identities[2]&&post(r,"read"));
   facet("unchanged","All three texts identical",r=>r.identities==="111"&&post(r,"read"));
@@ -964,7 +988,7 @@ function reset(){
   for(const k of scopeKeys)el(k).value="";
   el("find").value="";
   overview();
-  refresh(all.find(r=>r.group==="fileOnly"&&r.relayed===false)||all.find(r=>r.group==="fileOnly"));
+  refresh(all.find(r=>r.c.id==="story-0618"&&r.n===1)||all.find(r=>r.group==="fileOnly"));
 }
 for(const id of scopeKeys)el(id).onchange=()=>{
   el("find").value="";
