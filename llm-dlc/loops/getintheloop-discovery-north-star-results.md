@@ -3,6 +3,300 @@
 [Commission](../../briefs/accepted/getintheloop-discovery-north-star.md) ·
 [Portable investigation](../../loops/discovery/README.md) · [Python reader](../../engine/python/inference.md)
 
+## Can a repeated vote hide a preference for position?
+
+**Keep both manuscript orders beside a reader's recommendation.
+Keep the vote for a starting point separate from the vote for a
+finished book.** In [0390](../../loops/pelican-swarm-benchmark/duet-study/reading.md)
+both answers repeated. Both recommendations reversed when the
+manuscripts switched places.
+
+[Open the study](../../loops/pelican-swarm-benchmark/duet.md) ·
+[Plan](../../loops/pelican-swarm-benchmark/duet-study/plan.md) ·
+[Forecast](../../loops/pelican-swarm-benchmark/duet-study/forecast.md) ·
+[Independent reading](../../loops/pelican-swarm-benchmark/duet-study/reading.md)
+
+```sh
+study=loops/pelican-swarm-benchmark/duet-study
+python3 "$study/quick.py" 390
+python3 "$study/decisions.py"
+python3 "$study/challenge.py"
+python3 "$study/review.py" --out "$HOME/pelican-duet"
+python3 "$study/review.py" --story 530 --access never --keep single --poll both
+python3 "$study/review.py" --question "$study/question.json" --binary itl
+python3 "$study/scale.py" --history "$HOME/pelican-duet/history.jsonl" --spool "$HOME/pelican-duet" --binary itl
+```
+
+Open **duet.html** in the new folder. Load
+[question.json](../../loops/pelican-swarm-benchmark/duet-study/question.json).
+Pin a turn and save a different question. The recipient can replay
+both views and trace their sources locally.
+
+### What was the reader choosing?
+
+Ten rooms had each written 100 complete stories. The latest comparison
+kept all 54 crews in Crossing, which had continued a dispute at workers'
+request. Earlier votes, grades and senior decisions after the two
+worker submissions stayed out. Each crew got its first neighboring
+reader from the earlier retelling panel. The same seat compared the
+two anonymous submissions eight times. The other 946 stories remain
+in the history. No claim about them follows from this selection.
+
+The [earlier comparison](#should-an-author-get-the-original-dispute-behind-a-handoff)
+used different readers and different ballot formats. Duet asked which
+book a child could more easily retell or a family would more eagerly
+reread. It varied only that wording, the order of two stories and
+the scheduled copy. All eight requests were shuffled with those of
+the other crews. The reader had to choose, including on identical
+writing. No child or family took part.
+
+| One factor varied, others held fixed | Changed question | Reversed order | Repeated request |
+|---|---:|---:|---:|
+| Opening pair, all 54 crews | 58 / 216 | 122 / 216 | 48 / 216 |
+| Opening pair, 49 with different writing | 58 / 196 | 102 / 196 | 48 / 196 |
+| After debate, all 54 crews | 33 / 216 | 117 / 216 | 33 / 216 |
+
+The counts track manuscript slots through reordering. The four
+comparisons per factor share evidence. Among different opening texts
+the reader picked second 254 times in 392 votes. On the five identical
+pairs, **all 40 votes picked first**. A switch of slots in that last
+group says nothing about differences in writing. The later panel
+compared the starting and ending submissions. Its different numbers
+cannot establish that the revisions improved the stories.
+
+* **0530** had split the previous questions. Only one of four
+  matched comparisons reproduced that split, as the independent
+  reviewer had predicted would be possible. Of 49 different opening
+  pairs, 31 split somewhere. Thirteen repeated a split in the same
+  direction in at least one order. None kept it across both.
+* **0256** got eight votes for File, then three workers voted to
+  start from Brief. **0562** got eight votes for Brief, then three
+  workers chose File. Four crews chose the book with zero reader
+  votes. The starting votes were unanimous in 53 of 54 crews.
+  A reader selecting only disputed votes would miss these examples.
+* **0461** needed a retry on the first direct rereading choice after
+  debate. The initial inputs matched. One successful input included
+  a retry instruction. [Both attempts](../../loops/pelican-swarm-benchmark/duet-study/duet.csv#L3487)
+  are in the history. Setting those two copies aside leaves
+  32 of 214 question comparisons changed, 115 of 214 order
+  comparisons and 33 of 215 repeat comparisons.
+
+### Who saw the earlier votes?
+
+Critic, defender and author challenged the evidence before two peers
+and a mediator voted. Each of 209 subsequent cycles required a
+bargain, a complete rewrite, two arguments, two replies, a third
+vote and two polls. Workers vetoed 84 proposals and took 125.
+Of those accepted, 89 changed the text. Workers still wanted
+another cycle after three on 47 stories, with 11 split polls.
+At the fourth-round cap both peers wanted more on 30 stories, one
+wanted more on 13 and both said DONE on four. The fourth vote
+changed the text on 19 of 47 stories. On **0728** both peers had
+said DONE after one. They eventually took the fourth revision,
+then both asked to continue. That revision won the ballot and the
+supervisor recommended it.
+
+The author could ask for all eight original judgments before each
+rewrite. The shared context retained the opening exchange and the
+previous cycle. There were 80 direct retrievals and 129 declines.
+Of the 129, 39 followed a prior retrieval in the same debate.
+The ledger distinguishes a new disclosure from a path through
+earlier work. A link cannot tell us what the author attended to.
+
+The second reading panel was held out. A separate ballot chose
+between the starting manuscript and the workers' last submission.
+The last submission had different writing on 43 of 54 stories.
+Only 22 books sent to a supervisor differed from the starting text.
+The first supervisor question arrived 887.50 seconds after the first
+request. Supervisors questioned 44 authors, seven mediators, two
+defenders and a critic, then recommended 22 submissions. Four heads
+challenged department choices before one executive advised.
+Four supervisor nominations were unclear. The seeded schedule used
+the first entry for each. No book was published.
+
+For **0562** the author opened the evidence in round one and declined
+it in round two. Compare [the two lookups and rewrites](../../loops/pelican-swarm-benchmark/duet-study/duet.csv#L2943-L2959).
+Even after holding all six opening responses fixed, the earlier edit
+could carry a dependency on the readings. In the compact view there
+were 1,672 possible reading and rewrite pairs. All had a path through
+the mediator and another around the mediator. Holding the entire opening
+exchange fixed left 640 directly supplied pairs, another 312 reachable
+from previous work and 720 with neither route. The omitted older inputs
+are gaps. No direct occurrence of the second panel appeared in the
+requests checked.
+
+Reproduce the compact calculation in a checkout with `itl` on the
+path after building the page above. This uses only links in the new
+turns. The two incoming manuscripts per story are source records.
+
+```sh
+loop=loops/pelican-swarm-benchmark
+PYTHONPATH="$loop/duet-study:$loop:engine/python" python3 - "$HOME/pelican-duet/duet.html" <<'PY'
+from pathlib import Path
+import json, sys
+from check import routes
+from itl_inference import Ledger
+from quick import load
+
+html = Path(sys.argv[1]).read_text()
+data = json.loads(html.split('id="data">')[1].split("</script>")[0])
+assert data["duet"] == load()[0]["revision"]
+events = data["events"]
+h = Ledger()
+active = {k for c in data["cases"] for k in c["events"]}
+known = set(events) - active
+for k in sorted(known):
+    h.add("post/"+k, "book", "earlier")
+for k in sorted(active, key=lambda k: events[k]["line"]):
+    event = events[k]
+    parents = list(event["parents"])
+    if event["feedback"]:
+        parents.append(event["feedback"])
+    for source in parents:
+        if source not in known:
+            assert source not in active
+            h.add("post/"+source, "older", "outside", mode="gap",
+                  gaps=dict(source="outside the compact view"))
+            known.add(source)
+    h.add("prompt/"+k, "prompt", "duet", mode="derived",
+          links=[("from","post/"+p,"supplied") for p in parents])
+    h.add("post/"+k, "post", "duet", links=[("uses","prompt/"+k,"request")])
+    known.add(k)
+with h.native() as engine:
+    routes(engine,data)
+PY
+```
+
+Under the observed rules all 54 paths replayed through the vote and
+ruling. Requiring both peers for another debate left 43 intact.
+Always showing the original readings left ten. Never showing them
+left 19. Turning off retrieval, granting a single KEEP vote a veto
+and requiring both peers retained nine. Of the other 45, 33 first
+needed a different author response, ten needed new reactions to the
+vote and two needed new selection decisions. These are missing
+observations under alternative rules. No answers were imputed.
+
+### Would the same screen miss a lead in Java?
+
+The [independent reviewer](../../loops/pelican-swarm-benchmark/duet-study/selection.md)
+would attach the reversed order to a quoted split. I would also
+surface mismatches between the reader and the crew, even on a
+unanimous panel. Test whether mediators correctly report the vote
+count when given a table of manuscript identities alongside the
+original reasons. A team can disagree with a correctly counted vote.
+
+On earlier Commons Pool receipts, five of 20 comparable plain versus
+domain menu readings differed. Sixteen planned comparisons were
+incomplete. Checking only the first display order missed both
+case and model combinations with a disagreement. So did requiring the same split
+on all six readings. Diagnostic 54 produced four differences in the
+other two record orders. Primary 2 differed just once. One unchanged
+repeat on the domain menu switched from refuted to open. These
+recommendations have no authority over the Java verdict.
+
+### Checks and costs
+
+The scheduler in `193202649cf2` matches the file frozen on parent
+`1307007d5132` at SHA-256
+`f7bef1e509164b56b666c620f8d06b490d77ddf08da422a75be006cc9bfaa0f6`.
+The [crossed comparison](../../engine/python/inference.md#did-the-question-matter-more-than-the-presentation-order)
+is at `8503fd0c5705`, the [viewer](../../loops/pelican-swarm-benchmark/duet.html)
+at `7ed52247238d` and the [native summary](../../engine/python/inference.md#how-many-sources-reach-each-target-both-ways)
+at `258fa0a19a9a`. Changed checks passed with 266, 849, 269 and 1,006
+tests respectively. The sets overlap. The full promotion suite was
+outside this comparison.
+
+* The live lock is
+  `4a4c9095a34869f842f878665b92d20081e0e3f9fadbc9eb33e31d19a300f45e`.
+  The stage took 958.61 seconds with a first response in 3.92 seconds.
+  It produced 3,965 posts in 3,966 attempts. The largest client
+  request was 24,168 bytes. The longest had 47 input entries.
+  The clients reported 14,332,823 input, 28,452,224 cached and
+  388,232 output tokens under adapter conventions. Cost was unavailable.
+* The 1,000-seat roster retained the requested mix. Active seats
+  included 285 Luna workers, 20 Terra and 20 Hydrogen supervisors,
+  four Sol heads and one Astra executive. Workers carried the
+  discussion in explicit ledger entries across fresh calls.
+  With at most 108 concurrent calls, a 20 CPU quota and a 32 GiB
+  cap with swap off, charged memory peaked at 9.77 GiB. Sampled
+  process RSS summed to 19.35 GiB at peak and can count shared
+  pages more than once. Saturation remains open.
+* A seven-step journal captured two commands using a memo made
+  from the Commons Pool record and the studio plan. The second
+  command also declared the record as context and read the
+  forecast. `itl inference` found both changes. The new query
+  classified the plan as reaching the second command through the
+  memo alone, the forecast around it, the Pool record both ways
+  and an unused note neither way.
+* The private verifier checked the new attempts against the previous
+  18 stages in 178.38 seconds including export. The previous
+  inventory is a byte-for-byte prefix. With the new stage there
+  are 111,373 attempts, 561,879 observations and 7,112,733 links in
+  1,463,806,385 bytes. SHA-256
+  `90ada3aea2f44db43692b84e0f2f5d130b44341ad6bc0e93a4cca6fc74d820c3`.
+  Including a private page the command took 211.52 seconds, peak
+  process RSS 3,685,656 KiB. The new projection is
+  [310,083 bytes](../../loops/pelican-swarm-benchmark/duet-study/duet.csv),
+  SHA-256
+  `2db77fa818edfe8ae23a938b7d1244764ba014258837a1641f7f8aaadb9caeb1`.
+* The quick reader returned in 47 ms including startup. The new
+  public page is 9,571,749 bytes. SHA-256
+  `331a907b004bf85b5e9a4ce76d35e21a61d82f96be8540323806d2ce3cc488c8`.
+  Chromium checks covered 18 widths, all turns, 198 scopes, 1,296
+  comparison links, saved questions and invalid inputs. The public
+  inventory has 371,422 observations, 6,968,420 links and 484,981,900
+  bytes. Its revision is
+  `f48d8b11b99aade63fb6fcc65a1aacb50c4141f8ebdba30102509e8a26198d72`.
+* The small reader reproduced all 864 anonymous votes. Withholding
+  `duet/read/duetbefore1-20` left a comparison unresolved in each
+  dimension. Restoration resolved it and an additional vote reopened
+  it. Incremental and full answers agreed at all three revisions.
+  For 865 updates with a summary, median latency was 242 µs and
+  p95 was 328 µs on the reading projection.
+* Checking the public inventory in file-backed mode took 13.77 seconds.
+  Indexing and first comparison took 5.58 seconds. The full survey
+  verified 4,374,847 direct uses across 111,088 prompts. The history
+  contains 155 prompts with unavailable inputs. All 3,082,351
+  earlier source, opening memo and request combinations matched
+  separate searches on counts and first examples. Grouped queries
+  took 1.95 seconds, separate searches 3.04 seconds before Python
+  classification. Including the checks, 29.04 seconds at 228,824
+  KiB peak process RSS. On Crossing, the previous 3,158,120
+  combinations also agreed in all four categories.
+* The 608,445-byte quick archive has SHA-256
+  `3d212e8a753b65ff9b01eb67c6de2224db72dcdf9d0821b79044f34b5a164b36`.
+  The 29,354,714-byte local review kit has SHA-256
+  `9aa0cb7e4ec3c89d5e208e829373f91878965f6b83c579a2d48a98c59d1db616`.
+* The [offline reconstruction](../../verification/jobs/2026/12/18/20261218-165534-reconstruct-duet-judgments-and-repeated-48fb31180748.json)
+  passed on `018a2067ee3c` in 76 seconds with networking off and
+  2.9 GiB peak memory. The runner staged six outputs at 17:02:34 UTC.
+  It required the exact history and page digests, recomputed both
+  assessments and the saved question, checked missing evidence and
+  exercised the Java selection. The study's 584 changed checks passed.
+
+### What remains open
+
+Two optional combined checks reached the 1 GiB scope limit and were
+killed. One combined the full file-backed history, discussion, routes
+and browser comparison. The other combined archive extraction and
+compact recipient verification including reconstruction of both
+assessments. Neither completed under that cap. The independent
+review's 27 distinct citations expand to 31,214 occurrences of 3,509
+unique observations, about 46.6 MB of canonical rows versus 5.2 MB
+shared. This is one possible source of pressure. The kill alone
+does not locate the allocation. Leave both tests for a later attempt
+after measuring per-step memory and sharing ancestry across citations
+or streaming verification. The compact reader archive worked after
+extraction and all 254 full archive file digests matched.
+
+Previous stopped trials remain closed. The provider limit at
+`worker-877-h11-518-1` needs independent evidence of renewed Claude
+capacity under sustained mixed waves. The Caucus timeouts at
+`aopencasekeep1-777` need evidence at comparable prompt lengths
+and load. The Java lookup at `0-5-ask` returned an unparseable
+answer. Test again only with evidence of reliable bounded choices
+within 45 seconds under that load.
+
 ## Should an author get the original dispute behind a handoff?
 
 **Make the disputed versions available when a writer is trying to
