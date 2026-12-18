@@ -40,6 +40,8 @@ def locked(directory):
               "workers", "research", "inputs", "sources", "versions", "agents")
     if any(k not in contract or contract[k] != run.get(k) for k in fields):
         raise ValueError("run differs from the locked contract")
+    if any(contract.get(k) != run.get(k) for k in ("workshop", "seed")):
+        raise ValueError("workshop differs from the locked contract")
     for name, key in (("evidence.json", "evidence_sha256"), ("events.jsonl", "events_sha256")):
         if pin(directory / name) != manifest.get(key):
             raise ValueError(f"record lock mismatch for {name}")
@@ -67,6 +69,7 @@ def differences(a, b):
     """Flag unequal production terms without revealing them to a judge."""
     labels = [k for k in ("credits", "deadline", "workers", "effort", "research", "profile")
               if a[k] != b[k]]
+    labels.extend(k for k in ("workshop", "seed") if a.get(k) != b.get(k))
     if a["inputs"] != b["inputs"]:
         labels.append("assignment or packet")
     if a["sources"]["art.py"] != b["sources"]["art.py"]:

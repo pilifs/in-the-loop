@@ -118,6 +118,47 @@ The cap bounds attempts, not dollars, tokens or provider-internal retries. A fai
 A hard client or quota error stops new calls. The deadline covers startup through submission, with up to 90 seconds per call.
 Use the outer limit for the process tree. A hard kill can leave an unfinished record.
 
+### Run the live workshop
+
+Add `--workshop 10` to the swarm workflow for a peer critique and author response on every
+pitch, then up to ten more question and reply rounds per team. To preview the admission limits
+without using a model, run
+
+```sh
+python3 loops/pelican-swarm-benchmark/press.py plan --size 1000 --profile mixed \
+  --workshop 10 --workers 48 --deadline 2000 --credits 4100
+```
+
+For a live run with authorized accounts use the private kit and a **new** private output path.
+This example applies one 64 GiB ceiling to the driver and its children. Use the recorded seed
+to reproduce the assignment. Model output and the number of follow-ups can vary.
+
+```sh
+umask 077
+export TMPDIR="$HOME/.cache/in-the-loop"
+mkdir -p "$TMPDIR"
+WORK=$(mktemp -d "$TMPDIR/workshop.XXXXXXXX")
+systemd-run --user --scope -q -p MemoryMax=64G -p MemorySwapMax=0 -p CPUQuota=1000% -p CPUWeight=40 -- \
+  timeout 2070 python3 loops/pelican-swarm-benchmark/press.py run \
+  --kit "$HOME/code/scripts/analysis/pelican-swarm-offline-kit.zip" --itl "$PWD/engine/target/release/itl" \
+  --output "$WORK/press" --profile mixed --size 1000 --workshop 10 --workers 48 \
+  --deadline 2000 --credits 4100 --start 2 --seed 2263170913874045
+```
+
+Each logical worker remembers only the handoffs listed for that turn. Every invocation starts a fresh client.
+Authors rotate within a spread, across specialties and teams where available. At ten seats a worker reads
+the next pitch because no two artists share a spread. Within each author model a shuffled half, rounded
+down, receives a peer's choice and reason as a JSON object. The rest receive the choice string.
+This varies both content and representation. KEEP, EDIT and OTHER are self-descriptions.
+A supervisor can begin a choice with REOPEN to ask a seeded team member a question. Any other
+prefix ends the discussion. Each subsequent chair sees the team's revisions and the entire discussion.
+The last permitted answer goes to the department head even if a question remains.
+The winning line describes the assigned team. Outside reviewers can also be ancestors of the chosen draft.
+
+The event's `links` name the exact ordered fields selected for the client and any earlier failure.
+A retry adds a formatting instruction without forwarding the failed reply. The last executive gets
+the selected book and the selector's reason. A prepared client input leaves actual provider delivery open.
+
 ### What reaches a contestant
 
 [Issuance](issue.py) checks the pinned ZIP. [Packet preparation](packet.py) rechecks the shared Pilot 0.1 copy under the output parent and creates a fresh assignment.

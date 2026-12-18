@@ -3,6 +3,7 @@ from argparse import ArgumentParser
 from collections import Counter
 import json
 from pathlib import Path
+import secrets
 import shutil
 import subprocess
 import time
@@ -108,10 +109,18 @@ def main():
     parser.add_argument("--start", type=int, default=1)
     parser.add_argument("--deadline", type=int, default=300)
     parser.add_argument("--credits", type=int, help="maximum CLI invocations, including retries")
+    parser.add_argument("--workshop", type=int, default=0, metavar="ROUNDS",
+                        help="swarm peer reviews and at most this many follow-up rounds per team")
+    parser.add_argument("--seed", type=int, help="workshop assignment seed, drawn when omitted")
     parser.add_argument("--no-research", dest="research", action="store_false")
     args = parser.parse_args()
     agents = production.roster(args.profile, args.workflow, args.size)
     minimum = max(2, len(agents))
+    if args.workshop < 0 or (args.workshop and args.workflow != "swarm") or (args.seed is not None and not args.workshop):
+        parser.error("workshop needs a swarm, positive round count and optional seed")
+    if args.workshop:
+        _, _, chairs, artists = production.SIZES[args.size]
+        minimum += 2 * artists + 2 * args.workshop * chairs
     credits = args.credits if args.credits is not None else minimum + max(2, minimum // 10)
     if not 1 <= args.workers <= 64 or min(args.start, args.deadline) <= 0 or credits < minimum:
         parser.error(f"need 1–64 workers, positive start and deadline, at least {minimum} credits")
@@ -119,6 +128,8 @@ def main():
                vehicle=args.vehicle, start=args.start, credits=credits, deadline=args.deadline,
                research=args.research, effort="low", models=Counter(a.model for a in agents),
                roles=Counter(a.role for a in agents))
+    if args.workshop:
+        run.update(workshop=args.workshop, seed=args.seed if args.seed is not None else secrets.randbits(52))
     print(json.dumps(run), flush=True)
     if args.action == "run":
         if not args.kit or not args.output:

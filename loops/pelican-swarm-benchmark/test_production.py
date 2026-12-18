@@ -40,11 +40,11 @@ class Production(unittest.TestCase):
             for size in production.SIZES:
                 self.assertEqual({p.cli for p in production.roster(profile, "swarm", size)}, {profile})
 
-    def publish(self, workflow, respond, credits=12):
+    def publish(self, workflow, respond, credits=12, **settings):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         path = Path(tmp.name)
-        config = dict(id="demo", workflow=workflow, credits=credits, workers=2, start=1)
+        config = dict(id="demo", workflow=workflow, credits=credits, workers=2, start=1, **settings)
         with meter.Meter(path) as m, patch.object(providers, "invoke", side_effect=respond):
             studio = production.Studio(path, config, "Assignment", [], m, time.monotonic()+10)
             result = studio.publish(production.roster("mixed", workflow, 10))
@@ -71,6 +71,48 @@ class Production(unittest.TestCase):
         self.assertEqual(len(events[-1]["parents"]), 2)
         with self.assertRaisesRegex(RuntimeError, "credit limit"):
             self.publish("swarm", respond, credits=10)
+
+    def test_peers_rotate_within_page_and_reasons_balance_by_model(self):
+        for size in (10, 100, 1000):
+            workers = [a for a in production.roster("mixed", "swarm", size) if a.role == "worker"]
+            ids = set(range(len(workers)))
+            mapping, full = production.pairings(workers, 123)
+            self.assertEqual((mapping, full), production.pairings(workers, 123))
+            self.assertEqual(set(mapping), ids)
+            self.assertEqual(set(mapping.values()), ids)
+            for i, j in mapping.items():
+                self.assertNotEqual(i, j)
+                if size > 10:
+                    self.assertEqual(i % 12, j % 12)
+            for model, n in Counter(w.model for w in workers).items():
+                self.assertEqual(sum(workers[i].model == model for i in full), n // 2)
+
+    def test_workshop_tracks_fields_and_ends_each_team_independently(self):
+        def respond(cli, model, prompt, timeout):
+            if "1-based" in prompt:
+                return providers.Reply('{"choice":1,"reason":"edit"}')
+            if "Book JSON" in prompt:
+                return providers.Reply(json.dumps(book()))
+            if "Read a peer" in prompt:
+                return providers.Reply('{"choice":"hat","reason":"specific reason"}')
+            if "Revisit spread" in prompt:
+                self.assertEqual("specific reason" in prompt, '{"choice":"hat"' in prompt)
+            if "REOPEN followed" in prompt and cli == "agy":
+                return providers.Reply('{"choice":"REOPEN why?"}')
+            return providers.Reply('{"choice":"SETTLE fine"}')
+
+        events, _ = self.publish("swarm", respond, credits=22, workshop=2, seed=55)
+        self.assertEqual(len(events), 22)
+        rows = {e["id"]: e for e in events}
+        self.assertEqual(len(rows), len(events))
+        self.assertEqual(Counter(e["links"][1]["field"] for e in events if e["stage"] == "response"),
+                         {"review": 2, "choice": 2})
+        self.assertEqual([x["field"] for x in events[-1]["links"]], ["book", "reason"])
+        self.assertEqual(rows["supervisor-002-round-2-1"]["route"], "limit")
+        self.assertNotIn("supervisor-001-round-1-1", rows)
+        self.assertEqual(len(rows["supervisor-002-round-2-1"]["links"]), 6)
+        for e in events:
+            self.assertEqual(e["parents"], [p["id"] for p in e["links"]])
 
     def test_portfolio_editor_cannot_change_the_selected_book(self):
         def respond(cli, model, prompt, timeout):

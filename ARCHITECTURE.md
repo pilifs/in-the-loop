@@ -20,6 +20,9 @@ separating retries from selected contributions. Neither reader treats a prepared
 [Java protection](loops/java-formal-verification/README.md) compares pinned budget and attempt citations by question identity.
 [Pelican](loops/pelican-swarm-benchmark/README.md) owns a private picture book experiment.
 Its [press](loops/pelican-swarm-benchmark/press.py) freezes the contract and book, its [studio](loops/pelican-swarm-benchmark/production.py) directs low-effort [CLI calls](loops/pelican-swarm-benchmark/providers.py), and its [packet reader](loops/pelican-swarm-benchmark/packet.py) supplies pinned local extracts.
+In the [live workshop](loops/pelican-swarm-benchmark/README.md#run-the-live-workshop), the studio
+assigns peer readers and handoff variants from the contract seed. Each chair controls its own follow-ups
+within the round cap. Events name the selected fields, earlier failure and task digest for each client turn.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. Its simulations confer no provider or reader evidence.
 The [renderer](loops/pelican-swarm-benchmark/art.py) draws the screens from scene directions.
