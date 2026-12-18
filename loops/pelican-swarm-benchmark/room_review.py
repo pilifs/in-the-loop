@@ -113,7 +113,7 @@ def story(i):
     return f"story-{i+1:04}"
 
 
-def decode_rows(raw):
+def reconstruct(raw):
     """Regenerate the plan and all conditional selections. Never execute a source record."""
     lines = raw.decode("ascii").split("\n")
     schema, size, seed = lines[0].split(",")
@@ -138,7 +138,11 @@ def decode_rows(raw):
     p = rooms.Rooms(rooms.studio.roster("mixed","swarm",size), seed, batch)
     p.play()
     require(list(table)==list(p.posts), "unexpected, missing or reordered room turn")
-    return project(p,table,pin(raw))
+    return p, table
+
+
+def decode_rows(raw):
+    return project(*reconstruct(raw),pin(raw))
 
 
 def project(p, table, digest):

@@ -72,6 +72,12 @@ provisional changes. The [private verifier](loops/pelican-swarm-benchmark/room_c
 the schedule and checks the prepared inputs. Its [portable projection](loops/pelican-swarm-benchmark/room_review.py)
 distinguishes prompt fields, dispatch choices and retrospective checks. The [policy comparison](loops/pelican-swarm-benchmark/room-study/policies.py)
 stops before a changed story would need a new election.
+The [continuation](loops/pelican-swarm-benchmark/council.md) branches before the election.
+Authors request an earlier debate. Workers read both ballot orders, revise the shortlist
+and can clarify a vote to extend discussion. The [verifier](loops/pelican-swarm-benchmark/council_check.py)
+binds both runs and checks identical control inputs. The [reader](loops/pelican-swarm-benchmark/council_review.py)
+keeps the earlier ledger intact and the [policy replay](loops/pelican-swarm-benchmark/council_policy.py)
+identifies the first elections that need new votes.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. It retains first occurrences and
 group counts so `--ballots` can check eight settings in a pinned report without the full graph.
