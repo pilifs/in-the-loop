@@ -11,6 +11,7 @@ The [origins comparison](engine/python/inference.md#which-inputs-differ) follows
 It separates inputs unique to either action from shared inputs and keeps one shortest route per side.
 An [alignment](engine/python/inference.md#did-the-input-order-change) pairs direct dependency occurrences in order, preserving repeated inputs and missing positions.
 The [frontier query](engine/python/inference.md#which-earlier-results-fed-each-request) walks back through derived steps for many targets, keeping the first external, missing, opaque, held or parentless input on each path.
+The [consumers query](engine/python/inference.md#which-decisions-would-need-new-evidence) walks forward from each proposed replacement independently to the first decisions, gaps, opaque steps or held records that each would reach.
 A [handoff query](engine/python/inference.md#could-this-information-also-arrive-another-way)
 separates paths through one representation from paths that avoid it. An input can reach a target both ways.
 The journal comparison reports one example of a shared source arriving in different roles or

@@ -17,6 +17,7 @@ enum Query {
     Via { head: u32, target: u32, handoff: u32, hold: Vec<u32> },
     Align { head: u32, pairs: Vec<(u32, u32)> },
     Frontier { head: u32, targets: Vec<u32>, hold: Vec<u32> },
+    Consumers { head: u32, sources: Vec<u32>, hold: Vec<u32> },
     Origins { head: u32, left: u32, right: u32, hold: Vec<u32> },
 }
 
@@ -55,6 +56,8 @@ fn stream(mut input: impl BufRead, mut output: impl Write) -> Result<()> {
                 serde_json::to_writer(&mut output, &index.align(head, &pairs)?)?,
             Query::Frontier { head, targets, hold } =>
                 serde_json::to_writer(&mut output, &index.frontier(head, &targets, &hold)?)?,
+            Query::Consumers { head, sources, hold } =>
+                serde_json::to_writer(&mut output, &index.consumers(head, &sources, &hold)?)?,
             Query::Origins { head, left, right, hold } =>
                 serde_json::to_writer(&mut output, &index.origins(head, left, right, &hold)?)?,
         }

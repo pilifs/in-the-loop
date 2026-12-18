@@ -651,13 +651,20 @@ class Native:
 
     def frontier(self, targets, *, hold=()):
         """First boundaries behind each target, following derived dependencies only."""
-        targets, hold = list(dict.fromkeys(targets)), list(hold)
-        query = self._query(targets, hold, starts="targets")
-        response = self._send(dict(frontier=query))
+        return self._boundaries(targets, hold, "frontier", "targets", "inputs")
+
+    def consumers(self, sources, *, hold=()):
+        """First stops and holds for each source replaced independently."""
+        return self._boundaries(sources, hold, "consumers", "sources", "consumers")
+
+    def _boundaries(self, starts, hold, operation, keys, rows):
+        starts, hold = list(dict.fromkeys(starts)), list(hold)
+        query = self._query(starts, hold, starts=keys)
+        response = self._send({operation: query})
         ids = self.ledger._ids
-        inputs = {key: [ids[i] for i in row] for key, row in zip(targets, response["inputs"], strict=True)}
-        return dict(revision=self.ledger.revision, targets=targets, hold=hold,
-                    inputs=inputs, stops=self._stops(response))
+        found = {key: [ids[i] for i in row] for key, row in zip(starts, response[rows], strict=True)}
+        return {"revision": self.ledger.revision, keys: starts, "hold": hold,
+                rows: found, "stops": self._stops(response)}
 
     def origins(self, left, right, *, hold=()):
         """Compare recorded dependencies. A next hop names the observation containing the link."""
@@ -753,6 +760,8 @@ def main():
                        help="which sources reach a decision through this handoff or by another path?")
     group.add_argument("--frontier", nargs="+", metavar="TARGET",
                        help="which earlier results feed each target through calculations alone?")
+    group.add_argument("--consumers", nargs="+", metavar="SOURCE",
+                       help="which decisions would need new evidence for each independent change?")
     group.add_argument("--align", nargs=2, action="append", metavar=("LEFT", "RIGHT"),
                        help="align direct inputs in order, including repeated occurrences")
     group.add_argument("--patterns", metavar="JSON", help="compare multiple named conditions per case")
@@ -776,8 +785,8 @@ def main():
     args = parser.parse_args()
     if args.directions and args.pairs is None and args.patterns is None:
         parser.error("--directions needs --pairs or --patterns")
-    if args.hold and not (args.edit or args.origins or args.via or args.frontier):
-        parser.error("--hold needs --edit, --origins, --via or --frontier")
+    if args.hold and not (args.edit or args.origins or args.via or args.frontier or args.consumers):
+        parser.error("--hold needs --edit, --origins, --via, --frontier or --consumers")
     if (args.explain is not None or args.routes) and not args.edit or (args.offline or args.at) and not args.local:
         parser.error("--routes and --explain need --edit, --at and --offline need --local")
     if args.local:
@@ -803,6 +812,9 @@ def main():
     elif args.frontier:
         with ledger.native(args.binary) as index:
             result = index.frontier(args.frontier, hold=args.hold)
+    elif args.consumers:
+        with ledger.native(args.binary) as index:
+            result = index.consumers(args.consumers, hold=args.hold)
     elif args.align:
         with ledger.native(args.binary) as index:
             result = index.align(args.align)

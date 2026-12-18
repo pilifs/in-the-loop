@@ -1050,6 +1050,65 @@ fn frontier_carries_distinct_targets_across_blocks_of_shared_history() {
 }
 
 #[test]
+fn consumers_keep_each_edit_separate_at_cuts_bypasses_and_late_arrivals() {
+    use itl_engine::inference::{Boundary::*, Consumers, Lineage};
+    let mut index = Lineage::default();
+    for (mode, links) in [
+        (External, vec![]), (Derived, vec![0]), (Derived, vec![0, 1, 1]),
+        (Opaque, vec![2]), (Gap, vec![2]), (External, vec![2, 1]),
+        (External, vec![3, 4, 5]), (Derived, vec![3, 5]), (External, vec![1, 7]),
+        (Derived, vec![1]),
+    ] {
+        index.append(mode, &links).unwrap();
+    }
+    // 0 reaches 8 directly through 1. Naming 3, 4 and 5 as independent
+    // replacements cannot give 0 a path past any of them to 6.
+    let sources = [5, 0, 4, 2, 3, 9];
+    let before = index.consumers(10, &sources, &[]).unwrap();
+    assert_eq!(before, Consumers {
+        consumers: vec![vec![6, 8], vec![3, 4, 5, 8], vec![6], vec![3, 4, 5], vec![6, 8], vec![]],
+        stops: vec![(3, Opaque), (4, Gap), (5, External), (6, External), (8, External)],
+        held: vec![],
+    });
+    assert_eq!(index.consumers(10, &[0, 3], &[5, 2, 9]).unwrap(), Consumers {
+        consumers: vec![vec![2, 5, 8, 9], vec![6, 8]],
+        stops: vec![(6, External), (8, External)], held: vec![2, 5, 9],
+    });
+    assert_eq!(index.consumers(3, &[0], &[]).unwrap().consumers, [Vec::<u32>::new()]);
+    for hold in [&[4][..], &[3, 3], &[0], &[10]] {
+        assert!(index.consumers(10, &[0], hold).is_err());
+    }
+    assert!(index.consumers(10, &[], &[]).is_err());
+    assert!(index.consumers(10, &[0, 0], &[]).is_err());
+    assert!(index.consumers(9, &[9], &[]).is_err());
+    assert!(index.consumers(11, &[9], &[]).is_err());
+    index.append(External, &[0, 9]).unwrap();
+    assert_eq!(index.consumers(10, &sources, &[]).unwrap(), before);
+    assert_eq!(index.consumers(11, &[0, 9], &[]).unwrap().consumers, [vec![3, 4, 5, 8, 10], vec![10]]);
+}
+
+#[test]
+fn consumers_match_single_edit_plans_across_shared_blocks() {
+    use itl_engine::inference::{Boundary::*, Lineage};
+    let mut index = Lineage::default();
+    let sources: Vec<_> = (0..129).map(|_| index.append(External, &[]).unwrap()).collect();
+    let mut joint = index.append(Derived, &sources).unwrap();
+    for _ in 0..256 {
+        joint = index.append(Derived, &[joint, joint]).unwrap();
+    }
+    index.append(External, &[joint]).unwrap();
+    let cut = index.append(Derived, &sources.iter().step_by(3).copied().collect::<Vec<_>>()).unwrap();
+    index.append(External, &[cut]).unwrap();
+    let result = index.consumers(index.head(), &sources, &[cut]).unwrap();
+    assert_eq!(result.consumers.len(), sources.len());
+    for (&source, row) in sources.iter().zip(&result.consumers) {
+        let plan = index.plan(index.head(), &[source], &[cut]).unwrap();
+        let expected: Vec<_> = plan.stops.iter().map(|p| p.0).chain(plan.held).collect();
+        assert_eq!(row, &expected);
+    }
+}
+
+#[test]
 fn handoff_separates_shared_origins_from_paths_around_it() {
     use itl_engine::inference::{Boundary::*, Lineage, Origins};
     let mut index = Lineage::default();

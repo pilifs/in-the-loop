@@ -57,6 +57,9 @@ with h.native() as engine:
     before = engine.frontier(["other", "decision", "other"])
     assert before["targets"] == ["other", "decision"]
     assert before["inputs"] == {"other":["document"], "decision":["document"]}
+    consumers = engine.consumers(iter(["memory", "document", "memory"]))
+    assert consumers["sources"] == ["memory", "document"]
+    assert consumers["consumers"] == {"memory":["decision"], "document":["decision", "other"]}
     split = engine.via("other", "memory")
     assert not split["reached"] and split["bypass_only"] == ["document"]
     h.add("later", "request", "fixture", links=[("uses","memory","link"), ("uses","other","quote")])
@@ -76,12 +79,21 @@ with h.native() as engine:
     assert align["comparisons"][0]["alignment"] == {"left":["memory","other"],
         "right":["other","memory","other"],"positions":[1,0],"added":[2]}
     assert align["comparisons"][1]["alignment"]["positions"] == [1,0,None]
+    affected = engine.consumers(["document", "other"], hold=["memory"])
+    assert affected["revision"] == h.revision != consumers["revision"]
+    assert affected["consumers"] == {"document":["memory", "other"], "other":["later", "switch"]}
+    assert affected["stops"] == {"memory":"held", "other":"external", "later":"external", "switch":"external"}
+    assert engine.consumers(["memory"])["consumers"]["memory"] == ["decision", "later", "switch"]
+    assert consumers["consumers"]["memory"] == ["decision"]
 import json, subprocess
 with open("history", "xb") as out:
     h.write(out)
 reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "history", "--pin", h.revision,
                                 "--frontier", "later", "other", "--hold", "memory"])
 assert json.loads(reply) == dict(after,revision=h.revision)
+reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "history", "--pin", h.revision,
+                                "--consumers", "document", "other", "--hold", "memory"])
+assert json.loads(reply) == affected
 reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "history", "--pin", h.revision,
                                 "--align", "later", "switch", "--align", "switch", "later"])
 assert json.loads(reply) == align

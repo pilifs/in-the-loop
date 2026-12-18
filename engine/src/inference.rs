@@ -61,6 +61,27 @@ pub struct Frontier {
     pub held: Vec<u32>,
 }
 
+/// First downstream boundaries for independent source replacements.
+#[derive(Default, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct Consumers {
+    /// One row per source, in query order. Each row lists distinct
+    /// strict descendants in observation order, including held records.
+    pub consumers: Vec<Vec<u32>>,
+    /// External, missing or opaque steps reached by at least one source.
+    pub stops: Vec<(u32, Boundary)>,
+    /// Deliberate cuts reached on at least one path.
+    pub held: Vec<u32>,
+}
+
+enum Direction { Upstream, Downstream }
+
+#[derive(Default)]
+struct Boundaries {
+    rows: Vec<Vec<u32>>,
+    stops: Vec<(u32, Boundary)>,
+    held: Vec<u32>,
+}
+
 /// One pair's direct dependencies in link order, including repeated IDs.
 /// The nth occurrence of an ID on the left matches its nth on the right.
 #[derive(Debug, PartialEq, Eq, serde::Serialize)]
@@ -198,43 +219,71 @@ impl Lineage {
     pub fn frontier(&self, head: u32, targets: &[u32], hold: &[u32])
         -> Result<Frontier, &'static str>
     {
-        let (_, fixed) = self.inputs(head, targets, hold)?;
-        let mut result = Frontier::default();
+        let Boundaries { rows, stops, held } = self.boundaries(head, targets, hold, Direction::Upstream)?;
+        Ok(Frontier { inputs: rows, stops, held })
+    }
+
+    /// Each source gets the stops and holds of its own single-edit plan.
+    /// A source can stop another source's path. Terminal calculations
+    /// alone never require new evidence.
+    pub fn consumers(&self, head: u32, sources: &[u32], hold: &[u32])
+        -> Result<Consumers, &'static str>
+    {
+        let Boundaries { rows, stops, held } = self.boundaries(head, sources, hold, Direction::Downstream)?;
+        Ok(Consumers { consumers: rows, stops, held })
+    }
+
+    fn boundaries(&self, head: u32, starts: &[u32], hold: &[u32], direction: Direction)
+        -> Result<Boundaries, &'static str>
+    {
+        let (_, fixed) = self.inputs(head, starts, hold)?;
+        let mut result = Boundaries { rows: vec![Vec::new(); starts.len()], ..Boundaries::default() };
         let mut reached = BTreeSet::new();
-        // One bit per target. Process newest first: every route to a
-        // parent has arrived by the time we pop it. Shared work happens
-        // once per block, with no allocation proportional to the head.
+        // One bit per start. Process nodes in traversal order so every
+        // route to a node has arrived by the time we pop it. Shared work
+        // happens once per block, with no allocation proportional to the head.
         let mut pending = BTreeMap::<u32, u64>::new();
-        for block in targets.chunks(u64::BITS as usize) {
-            let offset = result.inputs.len();
-            for (bit, &target) in block.iter().enumerate() {
-                result.inputs.push(Vec::new());
-                if matches!(self.modes[target as usize], Boundary::Opaque | Boundary::Gap) {
-                    reached.insert(target);
-                    continue;
-                }
-                for &parent in self.parents_of(target) {
-                    *pending.entry(parent).or_insert(0) |= 1u64 << bit;
+        let extend = |pending: &mut BTreeMap<u32, u64>, node, mask: u64| {
+            match direction {
+                Direction::Upstream => for &parent in self.parents_of(node) {
+                    *pending.entry(parent).or_default() |= mask;
+                },
+                Direction::Downstream => for child in self.children_of(node) {
+                    if child < head { *pending.entry(child).or_default() |= mask; }
+                },
+            }
+        };
+        let size = u64::BITS as usize;
+        for (block, rows) in starts.chunks(size).zip(result.rows.chunks_mut(size)) {
+            for (bit, &start) in block.iter().enumerate() {
+                if matches!(direction, Direction::Upstream)
+                    && matches!(self.modes[start as usize], Boundary::Opaque | Boundary::Gap)
+                {
+                    reached.insert(start);
+                } else {
+                    extend(&mut pending, start, 1u64 << bit);
                 }
             }
-            while let Some((node, mut mask)) = pending.pop_last() {
-                let parents = self.parents_of(node);
-                if self.modes[node as usize] == Boundary::Derived && !parents.is_empty()
-                    && !fixed.contains(&node)
+            while let Some((node, mut mask)) = match direction {
+                Direction::Upstream => pending.pop_last(),
+                Direction::Downstream => pending.pop_first(),
+            } {
+                if self.modes[node as usize] == Boundary::Derived && !fixed.contains(&node)
+                    && (matches!(direction, Direction::Downstream) || !self.parents_of(node).is_empty())
                 {
-                    for &parent in parents {
-                        *pending.entry(parent).or_insert(0) |= mask;
-                    }
+                    extend(&mut pending, node, mask);
                 } else {
                     reached.insert(node);
                     while mask != 0 {
-                        result.inputs[offset + mask.trailing_zeros() as usize].push(node);
+                        rows[mask.trailing_zeros() as usize].push(node);
                         mask &= mask - 1;
                     }
                 }
             }
         }
-        for row in &mut result.inputs { row.reverse(); }
+        if matches!(direction, Direction::Upstream) {
+            for row in &mut result.rows { row.reverse(); }
+        }
         for id in reached {
             if fixed.contains(&id) {
                 result.held.push(id);

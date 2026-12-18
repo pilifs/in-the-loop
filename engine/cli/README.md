@@ -112,6 +112,14 @@ The reply is `{"inputs":[[0],[0]],"stops":[[0,"external"]],"held":[]}`.
 Each list in `inputs` follows one target back through derived steps only.
 Holding 1 with just 2 as the target gives `{"inputs":[[1]],"stops":[],"held":[1]}`.
 
+To find the [first downstream decisions](../python/inference.md#which-decisions-would-need-new-evidence)
+for a nonempty list of distinct sources, send
+`{"consumers":{"head":3,"sources":[0,1],"hold":[]}}`.
+The reply is `{"consumers":[[2],[2]],"stops":[[2,"external"]],"held":[]}`.
+Each list treats one source as a supplied replacement and follows derived steps
+to the first stops or holds. Holding 1 with just 0 as the source gives
+`{"consumers":[[1]],"stops":[],"held":[1]}`.
+
 To [compare the direct inputs in order](../python/inference.md#did-the-input-order-change),
 send `{"align":{"head":3,"pairs":[[1,2]]}}`.
 The reply is `[{"left":[0],"right":[1],"positions":[null],"added":[0]}]`.

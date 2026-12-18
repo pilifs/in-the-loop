@@ -108,6 +108,32 @@ appearing in the prompt. Query the prepared prompt by its own ID and inspect
 the links with `--show`. The result establishes neither delivery to a provider
 nor the influence of an earlier answer.
 
+## Which decisions would need new evidence?
+
+Try changing the editing session (02) and the draft (03) separately.
+
+```sh
+python3 itl_inference.py history.jsonl --pin "$head" --consumers \
+  00000000000000000000000000000002 00000000000000000000000000000003
+```
+
+Look at `consumers`. The editing session leads to the draft (03), citation audit
+(04) and chart (05). The draft also reaches the audit, and three more tasks
+(06, 08 and 0a). The audit has two reasons to reopen. The chart has only one.
+Inspect either route with `--edit SOURCE --explain TARGET` using the full IDs.
+
+In Python, call `index.consumers(sources, hold=[])`. Each source counts once.
+Treat its replacement as supplied, even if the original was missing or opaque.
+Each list gives the first external, missing, opaque or held records on the
+downstream paths, once each in observation order. Read their types in `stops`.
+A derived calculation with no further use contributes nothing unless held.
+The same dependency links and hold rules apply as for `frontier`.
+
+Each row agrees with the stops and holds of a separate `index.plan([source])`
+under the same assumptions. Use `--edit` with multiple IDs for simultaneous
+replacements. For example, supplying both 02 and 03 together leaves no need to
+produce 03 again. Neither query runs a worker or predicts a different answer.
+
 ## Could this information also arrive another way?
 
 Suppose you remove the editing session (02) from the audit's handoff. Could the
