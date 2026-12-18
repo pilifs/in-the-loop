@@ -542,6 +542,69 @@ class Inference(unittest.TestCase):
         self.assertEqual(result["evidence_change"]["unavailable"], ["a", "b"])
         self.assertEqual(result["reviews"][1]["answer"]["unresolved"][0]["left"][1]["id"], "c")
 
+    def test_streamed_assessment_keeps_shared_paths_and_exact_v1_bytes(self):
+        class Counting(Ledger):
+            reads = 0
+
+            def __getitem__(self, key):
+                if key == "root":
+                    self.reads += 1
+                return super().__getitem__(key)
+
+        h = Counting()
+        h.add("root", "source", "first", facts=dict(text="été", paths=[{"path": []}]))
+        h.add("copy", "memo", "writer", facts=dict(text="été"),
+              links=[("span", "root", "text", (0, 0, 5))])
+        for k in ["a", "b"]:
+            h.add(k, "attempt", "source " + k, facts=dict(capture="partial", vote=False),
+                  links=[("included", "copy", "first"), ("included", "copy", "again"),
+                         ("uses", "root", "context")])
+        h.add("follow", "memo", "later", links=[("references", "b", "comment")])
+        q = dict(kind="attempt", field="vote", op="eq", value=False)
+        fields = dict(reviewer="é", cites=[["b","vote"], ["a","vote"], ["b","capture"]],
+                      interpretation='Try "paths":[]', challenge="Why?", experiment="Read together.")
+        note = dict(fields, question=q, revision=h.revision)
+        expected = encode(dict(schema="itl-assessment/v1", answer=h.search(**q).answer(),
+                               paths=[h.trace("b"), h.trace("a")], **fields))
+        self.assertEqual(h.review(**note), expected)
+        pair = [pin(expected)] * 2
+        ordinary = h.discuss(expected, expected, expected=pair)
+        h.reads = 0
+        with patch.object(h, "trace", side_effect=AssertionError("expanded a path")), \
+                patch.object(h, "review", side_effect=AssertionError("expanded a packet")):
+            checked = h.discuss_drafts(note, note, expected=pair)
+        self.assertEqual(checked, ordinary)
+        self.assertEqual(h.reads, 2)  # once per assessment despite multiple routes and citations
+        self.assertEqual(checked["reviews"][0]["sources"], {"b": "source b", "a": "source a"})
+        for wrong in (dict(note, challenge="Changed"), dict(note, cites=fields["cites"][::-1]),
+                      dict(note, question=dict(q, value=True)), dict(note, cites=[["b","missing"]])):
+            with self.assertRaises(ValueError):
+                h.discuss_drafts(note, wrong, expected=pair)
+        with self.assertRaisesRegex(ValueError, "pin"):
+            h.discuss_drafts(note, note, expected=[pin(encode(note)), pair[1]])
+
+    def test_discuss_drafts_checks_both_windows_on_disk(self):
+        h = fixture(json.loads(CASES.read_bytes()))
+        first = dict(draft(h), revision=h.revision)
+        old = h.review(**first)
+        h.add("E", "case", "editor", facts={"reply": "ok"}, links=[("uses", "B", "reuse")])
+        second = dict(draft(h), question=dict(first["question"], value="ok"), revision=h.revision)
+        new = h.review(**second)
+        h.add("F", "case", "outside", links=[("uses", "B", "later")])
+        expected = [pin(old), pin(new)]
+        usual = h.discuss(old, new, expected=expected)
+        with TemporaryDirectory() as tmp, Ledger.spool(BytesIO(h.export()), expected=h.revision,
+                                                       directory=tmp) as disk:
+            self.assertEqual(disk.discuss_drafts(first, second, expected=expected, through=[4, 5]), usual)
+            self.assertEqual(usual["later"], {"B": ["E"]})
+            for cutoffs in (None, [4], [4, 6], [True, 5], [4, 7]):
+                with self.assertRaises(ValueError):
+                    disk.discuss_drafts(first, second, expected=expected, through=cutoffs)
+            with self.assertRaisesRegex(ValueError, "earlier"):
+                disk.discuss_drafts(second, first, expected=expected[::-1], through=[5, 4])
+            with self.assertRaisesRegex(ValueError, "unavailable citation"):
+                disk.discuss_drafts(dict(first, cites=[["E","reply"]]), second, expected=expected, through=[4, 5])
+
     def test_spooled_rows_survive_input_edits_and_preserve_earlier_assessments(self):
         h = fixture(json.loads(CASES.read_bytes()))
         old = h.review(**draft(h))
@@ -617,11 +680,16 @@ class Inference(unittest.TestCase):
                 missing.review(**json.loads(request.read_bytes()))
             digest = run("--review", request, output)
             self.assertEqual(digest, pin(h.review(**draft(h))))
+            self.assertEqual(run("--review-pin", request), digest)
             self.assertEqual(output.stat().st_mode & 0o077, 0)
             with self.assertRaises(FileExistsError):
                 run("--review", request, output)
             result = json.loads(run("--discuss", output, digest, output, digest))
             self.assertEqual(json.loads(run("--spool", tmp, "--discuss", output, digest, output, digest)), result)
+            self.assertEqual(json.loads(run("--spool", tmp, "--discuss-drafts",
+                                            request, digest, request, digest)), result)
+            with self.assertRaisesRegex(ValueError, "pin"):
+                run("--discuss-drafts", request, pin(request.read_bytes()), request, digest)
             self.assertEqual(result["query_change"]["same"], ["A", "B", "D"])
             self.assertEqual(result["query_change"]["unavailable"], ["C"])
 

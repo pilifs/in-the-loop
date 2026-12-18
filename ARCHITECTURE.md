@@ -52,7 +52,7 @@ A running comparison
 updates the affected cases as rows arrive, retaining earlier snapshots. Its optional
 direction counts keep the two observed values for each transition and retract ambiguous pairs. Reviewer returns have separate pins. The reader checks both at their
 original observation counts and repeats the earlier search at the later count to isolate a changed filter
-from new evidence. Applications supply observation sources, request
+from new evidence. The [draft comparison](engine/python/inference.md#compare-drafts-that-cite-overlapping-paths) streams overlapping evidence paths into the same assessment hashes for `--review-pin` and `--discuss-drafts`. The caller supplies both expected hashes for discussion. Applications supply observation sources, request
 boundaries and domain checks. Only an explicit new input carries an interpretation into later work.
 
 [Decision review](loops/discovery/README.md) rechecks the portable observations and independent returns

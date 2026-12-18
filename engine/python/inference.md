@@ -1146,3 +1146,46 @@ An unknown field or unresolved pair on either side goes to `unavailable`. For re
 each missing measurement and any case with fewer than two known measurements. Newly observed IDs of the
 requested kind go to `new` first, including gaps. Inspect the answers for actual values and reasons.
 Agreement on a category says nothing about whether to adopt a recommendation.
+
+### Compare drafts that cite overlapping paths
+
+Many cited decisions can share thousands of earlier observations. If you have both
+reviewers' drafts and the pins for their completed assessments, you can replay the
+discussion directly. The reader rebuilds every cited path in inventory order and
+streams the same assessment bytes into SHA-256. It returns the same comparison as
+`h.discuss`. The expected pins are the hashes of the **complete assessments** from
+`--review` or `h.review_pin(**draft)`. A hash of the draft itself will fail.
+
+```python
+from pathlib import Path
+from itl_inference import Ledger, decode
+
+def compare(head, first_pin, second_pin, scratch, through=None):
+    first = decode(Path("first-draft.json").read_bytes())
+    second = decode(Path("second-draft.json").read_bytes())
+    with Path("history.jsonl").open("rb") as stream:
+        with Ledger.spool(stream, expected=head, directory=scratch) as h:
+            return h.discuss_drafts(first, second, expected=[first_pin, second_pin],
+                                    through=through)
+```
+
+A reviewer can compute their pin with `--review-pin` and send it separately
+with their draft. As the recipient, set `first` and `second` to the pins
+you received. For two drafts on the current inventory run
+
+```sh
+python3 itl_inference.py history.jsonl --pin "$head" --review-pin first-draft.json
+python3 itl_inference.py history.jsonl --pin "$head" --spool "$HOME/.cache/in-the-loop" \
+  --discuss-drafts first-draft.json "$first" second-draft.json "$second"
+```
+
+The default uses the current inventory for both drafts. For earlier cuts, pass
+`through=[first_count, second_count]` using the original observation counts,
+earlier first. The reader checks each draft's optional `revision` at its cut.
+To check the bytes of a received assessment file itself, use `h.verify` or
+`h.discuss` with that file.
+
+The draft comparison keeps the answers and the positions for one path at a time.
+It caches up to 8 MiB of encoded rows per assessment plus their parent positions.
+A large answer, a single large row or a large history index can still require
+substantial memory. Use `h.trace(id)` to inspect a cited path at the current head.

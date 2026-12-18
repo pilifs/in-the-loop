@@ -29,8 +29,8 @@ def discussion(h,drafts=None):
         q = d["question"]
         require(isinstance(q,dict) and q.get("kind")=="duet-reading" and "arms" in q,
                 "expected a Duet pattern question")
-        raw.append(h.review(**d))
-    return h.discuss(*raw,expected=[pin(b) for b in raw] if drafts else PINS)
+        raw.append(d)
+    return h.discuss_drafts(*raw,expected=[h.review_pin(**d) for d in raw] if drafts else PINS)
 
 
 def counts(h,data):

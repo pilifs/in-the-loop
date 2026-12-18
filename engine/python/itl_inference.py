@@ -7,6 +7,7 @@ from bisect import bisect_left
 from collections import OrderedDict
 from contextlib import contextmanager
 from hashlib import sha256
+from io import BytesIO
 from itertools import islice
 import os
 import json
@@ -234,25 +235,30 @@ class Ledger:
                        gaps=gaps, links=links, mode="gap" if step["gap"] else "external")
         return result
 
-    def trace(self, id):
-        """Direct representations, dependency DAG and later references, without path explosion."""
+    def _parents(self, row):
+        return tuple(self._slots[x[1]] for x in row["links"] if x[0] in DEPENDENCIES)
+
+    def _trace(self, id, parents):
         row = self[id]
         links = row["links"]
         roots = [x[1] for x in links if x[0] == "included"]
         if row["facts"].get("capture") in (None, "unavailable", "prepared"):
             roots = None
-        pending = [id]
-        seen = set()
+        pending = [self._slots[id]]
+        seen = set(pending)
         while pending:
-            key = pending.pop()
-            if key in seen:
-                continue
-            seen.add(key)
-            pending.extend(x[1] for x in self[key]["links"] if x[0] in DEPENDENCIES)
-        order = sorted(seen, key=self._slots.get)
+            for slot in parents(pending.pop()):
+                if slot not in seen:
+                    seen.add(slot)
+                    pending.append(slot)
         later = [self._ids[pos] for pos in self._children.get(id, ())]
-        return dict(revision=self.revision, observation=id, included=roots,
-                    path=[self[k] for k in order], later=later)
+        return dict(revision=self.revision, observation=id, included=roots, later=later), sorted(seen)
+
+    def trace(self, id):
+        """Direct representations, dependency DAG and later references, without path explosion."""
+        info, slots = self._trace(id, lambda i: self._parents(self[self._ids[i]]))
+        later = info.pop("later")
+        return dict(**info, path=[self[self._ids[i]] for i in slots], later=later)
 
     def compare(self, left, right):
         a, b = self[left], self[right]
@@ -319,6 +325,22 @@ class Ledger:
 
     def review(self, question, *, reviewer, cites, interpretation, challenge, experiment, revision=None):
         """Version an assessment separately. No inference of endorsement or adoption."""
+        data = self._assessment(question, reviewer=reviewer, cites=cites, interpretation=interpretation,
+                                challenge=challenge, experiment=experiment, revision=revision)
+        output = BytesIO()
+        self._write_assessment(data, output.write)
+        return output.getvalue()
+
+    def review_pin(self, **draft):
+        """Pin the full v1 assessment without retaining its expanded paths."""
+        return self._assessment_pin(self._assessment(**draft))
+
+    def _assessment_pin(self, data):
+        check = sha256()
+        self._write_assessment(data, check.update)
+        return check.hexdigest()
+
+    def _assessment(self, question, *, reviewer, cites, interpretation, challenge, experiment, revision=None):
         require(revision is None or revision == self.revision, "draft inventory differs")
         require(all(map(name, (reviewer, interpretation, challenge, experiment))), "incomplete assessment")
         citations = []
@@ -329,10 +351,47 @@ class Ledger:
             require(key in self._slots and self[key]["facts"].get(field) is not None, "unavailable citation")
             citations.append([key, field])
         require(citations, "cite a recorded field")
-        answer = self._answer(question)
-        return encode(dict(schema="itl-assessment/v1", answer=answer, reviewer=reviewer,
-                           cites=citations, paths=[self.trace(k) for k in dict.fromkeys(k for k, _ in citations)],
-                           interpretation=interpretation, challenge=challenge, experiment=experiment))
+        return dict(schema="itl-assessment/v1", answer=self._answer(question), reviewer=reviewer,
+                    cites=citations, interpretation=interpretation, challenge=challenge, experiment=experiment)
+
+    def _write_assessment(self, data, write):
+        # Produce the same sorted v1 bytes for an export and for a digest.
+        # Each of these two arrays has fields on both sides in canonical order.
+        @contextmanager
+        def array_field(record, field):
+            write(encode({k: v for k, v in record.items() if k < field})[:-1])
+            write(b',' + encode(field) + b':[')
+            yield
+            write(b'],')
+            write(encode({k: v for k, v in record.items() if k > field})[1:])
+
+        # Overlapping paths often revisit the same observations. Share encoded
+        # rows and parent slots within this one export, bounding the row bytes.
+        cache = {}
+        remaining = 8 << 20
+
+        def node(slot):
+            nonlocal remaining
+            if slot in cache:
+                return cache[slot]
+            row = self[self._ids[slot]]
+            raw = encode(row)
+            entry = raw, self._parents(row)
+            if len(raw) <= remaining:
+                cache[slot] = entry
+                remaining -= len(raw)
+            return entry
+
+        with array_field(data, "paths"):
+            for i, key in enumerate(dict.fromkeys(k for k, _ in data["cites"])):
+                if i:
+                    write(b',')
+                info, slots = self._trace(key, lambda slot: node(slot)[1])
+                with array_field(info, "path"):
+                    for j, slot in enumerate(slots):
+                        if j:
+                            write(b',')
+                        write(node(slot)[0])
 
     def _prefix(self, through):
         """Share immutable rows. Exclude even forward references beyond the requested head."""
@@ -367,9 +426,33 @@ class Ledger:
 
     def discuss(self, left, right, *, expected):
         """Replay both assessments. Separate new evidence from a different selection rule."""
+        def checked(packet, digest):
+            head, data = self._verified(packet, digest, historical=True)
+            del data["paths"]
+            return head, data
+
+        return self._discuss(left, right, expected, checked)
+
+    def discuss_drafts(self, left, right, *, expected, through=None):
+        """Check complete assessment pins from drafts without retaining expanded paths."""
+        if through is None:
+            through = (len(self), len(self))
+        require(isinstance(through, (list, tuple)) and len(through) == 2, "supply both observation windows")
+
+        def checked(item, digest):
+            draft, count = item
+            require(isinstance(draft, dict), "expected an assessment draft")
+            head = self._prefix(count)
+            data = head._assessment(**draft)
+            require(head._assessment_pin(data) == digest, "assessment pin mismatch")
+            return head, data
+
+        return self._discuss((left, through[0]), (right, through[1]), expected, checked)
+
+    def _discuss(self, left, right, expected, checked):
         require(isinstance(expected, (list, tuple)) and len(expected) == 2, "supply both assessment pins")
-        first = self._verified(left, expected[0], historical=True)[1]
-        head, second = self._verified(right, expected[1], historical=True)
+        first = checked(left, expected[0])[1]
+        head, second = checked(right, expected[1])
         a, b = first["answer"], second["answer"]
         require(a["schema"] == b["schema"] and a["question"]["kind"] == b["question"]["kind"],
                 "compare the same query type and observation kind")
@@ -383,7 +466,7 @@ class Ledger:
         for review, digest in zip((first, second), expected):
             del review["schema"]
             review["sha256"] = digest
-            review["sources"] = {p["observation"]: p["path"][-1]["source"] for p in review.pop("paths")}
+            review["sources"] = {k: head[k]["source"] for k in dict.fromkeys(k for k, _ in review["cites"])}
         # If both dimensions moved, isolate the effect of changing the question
         # by also running the old one at the exact head of the second review.
         extended = start < len(head)
@@ -1610,6 +1693,9 @@ def main():
     group.add_argument("--edit", nargs="+", metavar="ID")
     group.add_argument("--review", nargs=2, metavar=("DRAFT", "OUTPUT"),
                        help="answer a JSON review draft and write a new pinned assessment")
+    group.add_argument("--review-pin", metavar="DRAFT", help="hash the full assessment without exporting it")
+    group.add_argument("--discuss-drafts", nargs=4, metavar=("FIRST", "SHA256", "SECOND", "SHA256"),
+                       help="recheck two drafts at this inventory using their full assessment pins")
     group.add_argument("--verify", nargs=2, metavar=("ASSESSMENT", "SHA256"))
     group.add_argument("--discuss", nargs=4, metavar=("FIRST", "SHA256", "SECOND", "SHA256"),
                        help="compare two assessments, earlier inventory first")
@@ -1776,6 +1862,13 @@ def _inspect(args, ledger):
             stream.write(raw)
         print(pin(raw))
         return
+    elif args.review_pin is not None:
+        print(ledger.review_pin(**decode(Path(args.review_pin).read_bytes())))
+        return
+    elif args.discuss_drafts:
+        left, left_pin, right, right_pin = args.discuss_drafts
+        result = ledger.discuss_drafts(decode(Path(left).read_bytes()), decode(Path(right).read_bytes()),
+                                       expected=[left_pin, right_pin])
     elif args.verify:
         path, expected = args.verify
         result = ledger.verify(Path(path).read_bytes(), expected=expected)
