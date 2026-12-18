@@ -27,7 +27,7 @@ python3 "$study/challenge.py"
 python3 "$study/decisions.py"
 python3 "$study/review.py" --out "$HOME/pelican-witness"
 python3 "$study/review.py" --story 390 --timing early --keep single --cap 4
-python3 "$study/inbox.py" "$HOME/pelican-witness" "$study/question.json"
+(cd "$study" && python3 -m inbox "$HOME/pelican-witness" question.json)
 bash "$study/trace.sh"
 ```
 

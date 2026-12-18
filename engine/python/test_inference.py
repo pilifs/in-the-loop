@@ -1106,6 +1106,84 @@ class Inference(unittest.TestCase):
         repeat["directions"][1]["example"]["item"] = 42
         self.assertEqual(w.crossed(factors), h.watch_patterns(**q).crossed(factors))
 
+    def test_crossed_bounds_count_known_partners_even_in_partial_cases(self):
+        h = Ledger()
+        q = dict(kind="read", by=["item"], arm="slot", arms=list("abcd"), measure="value")
+        w = h.watch_patterns(**q)
+        factors = dict(menu=["plain", "named"], repeat=["first", "second"])
+
+        def add(item, slot, value):
+            h.add(str(len(h)), "read", "fixture", facts=dict(item=item, slot=slot, value=value))
+
+        self.assertEqual(w.crossed(factors, bounds=False)["factors"][0]["bounds"]["cells"], [])
+        add(1, "a", 0)
+        add(1, "c", False)
+        add(2, "b", False)
+        add(2, "d", None)
+        add(3, "c", "gap")
+        add(3, "c", "gap")
+        add(None, "c", False)
+        add(4, "e", False)
+        result = w.crossed(factors, bounds=False)
+        self.assertEqual((result["unknown"], result["excluded"]), (1, 1))
+        menu, repeat = result["factors"]
+        self.assertEqual(menu["cases"], dict(same=0, changed=0, unresolved=3))
+        self.assertEqual(menu["bounds"]["complete"], dict(edges=1, left=0, right=1, net=1))
+        self.assertEqual(repeat["bounds"]["complete"]["edges"], 0)
+        cells = menu["bounds"]["cells"]
+        self.assertEqual(sum(c["edges"] for c in cells), 6)
+        self.assertIn(dict(left="absent", right="duplicate", edges=1, slots=["a","c"], example={"item":3}), cells)
+        self.assertIn(dict(left="match", right="gap", edges=1, slots=["b","d"], example={"item":2}), cells)
+        # One match gained, one vulnerable to loss and four edges free to move either way.
+        self.assertEqual((menu["bounds"]["low"], menu["bounds"]["high"]), (-4, 5))
+        self.assertEqual((repeat["bounds"]["low"], repeat["bounds"]["high"]), (-4, 5))
+
+        frozen = encode(result)
+        for row in ((2,"a",0), (2,"c",False), (1,"a",0), (1,"a",False), (1,"d","gap")):
+            add(*row)
+            for target in (False, 0, "gap"):
+                current = w.crossed(factors, bounds=target)
+                self.assertEqual(encode(current), encode(h.watch_patterns(**q).crossed(factors, bounds=target)))
+                for factor in current["factors"]:
+                    factor.pop("bounds")
+                self.assertEqual(encode(current), encode(w.crossed(factors)))
+        later = w.crossed(factors, bounds=False)["factors"][0]["bounds"]
+        self.assertIn(dict(left="other", right="match", edges=1, slots=["a","c"], example={"item":2}),
+                      later["cells"])
+        self.assertEqual(len(w.case({"item": 1})["slots"]["a"]), 3)
+        self.assertEqual(encode(result), frozen)
+        with self.assertRaises(ValueError):
+            w.crossed(factors, bounds=None)
+
+    def test_crossed_bounds_use_typed_values_in_the_installed_reader(self):
+        h = Ledger()
+        q = dict(kind="read", by=["item"], arm="slot", arms=list("abcd"), measure="value")
+        factors = dict(menu=["plain", "named"], repeat=["first", "second"])
+        for slot, value in zip("abcd", [False, True, 0, 0]):
+            h.add(slot, "read", "fixture", facts=dict(item=1, slot=slot, value={"x": value}))
+        w = h.watch_patterns(**q)
+        expected = w.crossed(factors, bounds={"x": 0})
+        menu = expected["factors"][0]["bounds"]
+        self.assertEqual((menu["low"], menu["high"]), (2, 2))
+        self.assertEqual(menu["complete"], dict(edges=2, left=0, right=2, net=2))
+        menu["value"]["x"] = False
+        menu["cells"][0]["example"].clear()
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"history"
+            path.write_bytes(h.export())
+            args = ["reader", str(path), "--pin", h.revision, "--bounds", '{"x":0}', "--spool", folder]
+            patterns = ["--patterns", encode(q).decode()]
+            pair = dict(kind="read", by=["item"], arm="slot", left="a", right="b", measure="value")
+            pairs = ["--pairs", encode(pair).decode()]
+            for extra in (patterns, pairs + ["--strata", "team"], pairs + ["--directions"]):
+                with patch("sys.argv", args + extra), patch("sys.stderr", StringIO()), self.assertRaises(SystemExit):
+                    main()
+            for field, levels in factors.items():
+                patterns.extend(["--factor", field, *levels])
+            with patch("sys.argv", args + patterns), redirect_stdout(StringIO()) as out:
+                main()
+            self.assertEqual(encode(json.loads(out.getvalue())), encode(w.crossed(factors, bounds={"x": 0})))
+
     def test_pairwise_keeps_partial_cases_and_retracts_only_affected_pairs(self):
         h = Ledger()
         q = dict(kind="read", by=["item"], arm="slot", arms=["a", "b", "c", "d"], measure="value")

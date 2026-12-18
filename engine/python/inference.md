@@ -1171,6 +1171,60 @@ python3 itl_inference.py votes.jsonl --pin "$revision" --patterns "$(cat query.j
     --factor question retell reread --factor order ab ba --factor repeat first again
 ```
 
+### Which factors could the missing replies reverse?
+
+When comparing several factors, give `crossed` a non-null JSON outcome.
+For example, try `w.crossed(factors, bounds="Ash")` above or append
+`--bounds '"Ash"'` to the command. Changing the question added four
+choices of Ash. Switching the order or repeating the request added zero.
+
+For real observations, cross the two menus and two models from the
+[Pool investigation](../../loops/java-formal-verification/pool-status.md).
+Run this from the repository root. Each lookup keeps a link to its
+original record, including any gap.
+
+```sh
+PYTHONPATH=loops/java-formal-verification python3 - <<'PY'
+from itertools import product
+import pool_status
+
+h = pool_status.inventory(pool_status.RECEIPTS.read_bytes(), pool_status.PIN)
+factors = dict(menu=["plain", "domain"], model=["claude-haiku-5-5", "gpt-6-luna"])
+arms = ["/".join(values) for values in product(*factors.values())]
+for r in list(h.rows()):
+    if r["kind"] != "lookup":
+        continue
+    f = r["facts"]
+    h.add("slot/"+r["id"], "slot", "menu-by-model/v1", mode="derived",
+          facts=dict(f, slot=f["view"]+"/"+f["model"]), gaps=r["gaps"],
+          links=[("from", r["id"], "lookup")])
+w = h.watch_patterns(kind="slot", by=["item", "order"], arm="slot", arms=arms, measure="route")
+for row in w.crossed(factors, bounds="replay")["factors"]:
+    b = row["bounds"]
+    print(row["field"], b["complete"], b["low"], b["high"])
+    for cell in b["cells"]:
+        print(cell["left"], cell["right"], cell["edges"], cell["slots"], cell["example"])
+PY
+```
+
+| Change | Complete edges out of 18 | Replay requests on complete edges | Possible change across all edges |
+|---|---:|---:|---:|
+| Plain → domain, same model | 10 | 0 → 6 | 0 to 14 |
+| Haiku → Luna, same menu | 4 | 1 → 2 | −3 to 11 |
+
+Missing replies could erase the menu difference and could reverse
+the model difference. Try `w.case(cell["example"])` to inspect the
+measurements, gaps and source IDs at the two slots.
+
+Each factor's `bounds` gives the count at the second level minus the
+count at the first. Each edge contributes at most one in either
+direction. The [paired rule](#could-missing-observations-reverse-the-comparison)
+keeps every measured partner fixed. A case with just one recorded
+slot includes edges where **both** sides are absent. Keys with no
+record in scope remain outside the calculation. Each range considers
+its factor separately. The same observation belongs to several edges,
+so their extremes across factors may be incompatible.
+
 ## Compare two reviewers
 
 Did the search change, or did new evidence arrive? Try the two [Commons Pool reviews](../../loops/discovery/README.md)

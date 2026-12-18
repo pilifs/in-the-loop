@@ -39,6 +39,7 @@ A [pairwise comparison](engine/python/inference.md#how-often-did-two-readers-dis
 uses the same roster for each requested pair and retains comparisons between
 observed slots even when another slot is missing.
 A [crossed comparison](engine/python/inference.md#did-the-question-matter-more-than-the-presentation-order) varies one binary factor at a time in the supplied slot order. The Python reader counts transitions among observed pairs and gives a cited example of each, including in partial cases.
+Optional [bounds per factor](engine/python/inference.md#which-factors-could-the-missing-replies-reverse) use the same ordered outcomes and the paired calculation. Each factor holds the other levels fixed and retains an example of every combination of measured and uncertain sides.
 The [agreement summary](engine/python/inference.md#which-answers-stayed-together)
 groups complete cases by which measured values agree and retains a case key
 for inspection even when a later duplicate disqualifies an earlier example.
@@ -162,6 +163,7 @@ The [Recount viewer](loops/pelican-swarm-benchmark/recount.html) follows individ
 The [Witness scheduler](loops/pelican-swarm-benchmark/witness.py) varies when a checked total reaches two peers. The [reader](loops/pelican-swarm-benchmark/witness_review.py) verifies the ordered ballot labels and identifies possible substitutions behind an unchanged count. Its [replay](loops/pelican-swarm-benchmark/witness_question.py) stops at the author when a different pair would enter the debate.
 The offline [Witness viewer](loops/pelican-swarm-benchmark/witness.html) compares repeated reports against each ballot, shows how missing replies affect a conclusion and exports paired questions at a pinned inventory.
 The [Witness question reader](loops/pelican-swarm-benchmark/witness_question.py) shares up to eight recent comparisons within a batch of questions. Each answer belongs to the same inventory and is independent of changes to earlier answers.
+The [Inquest crews](loops/pelican-swarm-benchmark/inquest.py) choose individual ballots to open. The [verifier](loops/pelican-swarm-benchmark/inquest_review.py) checks each selected reference against its original order. The [question reader](loops/pelican-swarm-benchmark/inquest_question.py) distinguishes a ballot from the checked name a peer saw and stops a changed handoff at the two unanswered challenges.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. It retains first occurrences and
 group counts so `--ballots` can check eight settings in a pinned report without the full graph.
