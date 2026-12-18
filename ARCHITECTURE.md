@@ -7,6 +7,9 @@ follows explicit refresh dependencies up to the first external, missing or opaqu
 It accepts edits and deliberate stale inputs and never dispatches work. A targeted explanation
 retrieves one shortest dependency path to a reached observation under the same cuts.
 A routes query returns a shared tree of such paths to many targets in one traversal.
+The [origins comparison](engine/python/inference.md#which-inputs-differ) follows recorded dependencies backward through external results, stopping at missing, opaque or explicitly held inputs.
+It separates inputs unique to either action from shared inputs and keeps one shortest route per side.
+The journal comparison summarizes those groups and treats each pick as a single observation.
 The [Python inference reader](engine/python/inference.md), installed with `itl python --inference DIR`,
 checks spans and references, projects journal records, and binds versioned field queries and paths to an
 explicit inventory. Paired comparisons retain exclusions, missing values and ambiguous joins alongside
@@ -22,6 +25,8 @@ before writing an offline view. [Commons Pool](loops/java-formal-verification/po
 joins public session and handoff records to the registered assessment and collector hashes.
 Its [menu trial](loops/java-formal-verification/pool-trial.md) records which projection a reviewer
 requested and compares the reported observation and parent disposition separately.
+The [status reader](loops/java-formal-verification/pool_status.py) contrasts each retrieved record with an unchanged repeat and a reading with the rule and source supplied if missing.
+It keeps every planned slot including those never dispatched.
 The [Pelican adapter](loops/pelican-swarm-benchmark/press_history.py) reads client event metadata,
 separating retries from selected contributions. Verified mode checks the source fields against
 the private input bytes, seed assignments and frozen submission. Neither reader treats a prepared input as provider delivery.
@@ -49,6 +54,8 @@ single-text readings and conditional panel discussions. A [live watch](loops/pel
 counts reported ratings on a complete prefix of the first stage. The [verifier](loops/pelican-swarm-benchmark/jury_review.py)
 rebuilds the combined history, including the panel sample and question routes. The [portable reader](loops/pelican-swarm-benchmark/jury_card.py)
 requires both score tables and keeps the old score inventory as a prefix.
+The [access trial](loops/pelican-swarm-benchmark/access.md) separates choosing evidence from scoring a rewrite.
+Its [reader](loops/pelican-swarm-benchmark/access_review.py) checks dispatch and byte-matched controls, withholds private text on export and keeps unsampled pitches visible.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. It retains first occurrences and
 group counts so `--ballots` can check eight settings in a pinned report without the full graph.

@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-__STYLE_HASH__'; script-src 'sha256-__SCRIPT_HASH__'">
+<title>Pelican Workshop · Asking for evidence</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#183947;--teal:#116554;--muted:#50636b;--line:#cfd7d2;--rust:#a3381a;--mint:#e1efe6;--paper:#fffef9}
+body{margin:auto;max-width:1360px;padding:0 clamp(14px,4vw,56px) 42px;background:#f6f5ed;color:var(--ink);
+  font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+h1,h2,h3,.brand{margin:0;font:normal clamp(32px,3.6vw,50px)/1.1 Georgia,serif;letter-spacing:-.035em}
+h2{font-size:25px}h3{font-size:21px;letter-spacing:-.02em}
+p{margin:6px 0 10px}small,.small,footer{font-size:13px;color:var(--muted)}
+header,.row,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.bar{justify-content:space-between}
+header{padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:19px}
+.brand{font-size:22px;font-weight:600}
+.tag{font-size:11px;font-weight:750;color:var(--teal);text-transform:uppercase;letter-spacing:.1em}
+button,select,input,textarea{padding:8px 10px;min-width:0;max-width:100%;font:inherit;background:var(--paper);
+  border:1px solid #bac8bf;border-radius:6px;color:var(--ink)}
+button,select,summary{font-weight:600;cursor:pointer;font-size:14px}
+select,input,textarea{display:block;width:100%;margin-top:4px}
+input,textarea{font-weight:400;font-size:15px;resize:vertical}
+button:disabled{opacity:.55;cursor:default}
+label{font-size:12px;font-weight:650;color:var(--muted)}
+select:hover,button:enabled:hover{background:var(--mint);border-color:var(--teal);color:var(--teal)}
+:focus-visible{outline:3px solid #1b69a0;outline-offset:2px}
+.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.link{background:transparent;border-color:transparent;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.alert{color:var(--rust)}
+summary{color:var(--teal)}details p{max-width:100ch}
+#controls{display:grid;grid-template-columns:1.55fr 1.55fr 1fr .8fr 1.25fr;gap:10px;margin:14px 0 6px}
+#controls label{min-width:0}#scope{color:var(--teal);margin:0}
+#study,.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+#study{padding:16px 0;border-block:1px solid var(--line);margin:4px 0 20px;gap:4%}
+table{width:100%;font-size:14px;border-spacing:0}
+th,td{text-align:center;padding:6px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+thead th{color:var(--muted);font-size:12px}
+#grid{border-spacing:4px;table-layout:fixed}
+#grid td,#grid th{padding:0;border:none}
+#grid button{width:100%;border:1px solid transparent;padding:6px;background:var(--mint);color:var(--teal)}
+#grid .changed{background:#fae3d6;color:var(--rust)}
+#grid .gap{background:#e4e8e6;color:var(--muted)}
+#grid button:hover,button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+#routes{display:grid;gap:10px;margin:10px 0}
+#routes svg{width:100%;height:10px;background:var(--line);border-radius:2px;display:block;margin:5px 0}
+#routes button{font-size:13px;border:1px solid transparent;padding:3px 6px;background:transparent}
+#routes button:hover{background:var(--paper);border-color:var(--ink)}
+#routes .row{gap:2px}
+.dot{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:50%}
+.peer{background:#207664}.author{background:#c75029}.none{background:#a9b4ae}
+main{display:grid;grid-template-columns:minmax(300px,28%) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);align-items:start}
+#filters,#pairFilters{display:grid;gap:8px;margin:8px 0}
+#pairFilters{margin:0;grid-template-columns:1fr 1fr}
+#pairFilters label:nth-child(-n+2){grid-column:1/-1}
+#results{max-height:45vh;overflow:auto;padding:4px;margin:6px -4px}
+#results button{display:block;width:100%;text-align:left;background:transparent;border-color:transparent;border-bottom-color:var(--line);border-radius:0}
+#results small{display:block;margin-top:2px;font-weight:450}
+#results span{float:right;font-size:13px}
+#results button[aria-current=true],#results button:hover{background:var(--mint);border-color:#b8c9bb;border-radius:6px}
+#results button[aria-current=true]{box-shadow:inset 4px 0 var(--teal)}
+article,dialog{background:var(--paper);padding:clamp(14px,1.8vw,24px);border:1px solid var(--line);border-radius:9px}
+article{border-top:4px solid var(--teal);scroll-margin:12px}
+article section,footer{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+#finding{background:#f5f1e4;padding:10px 12px;border-radius:5px;margin:10px 0 14px}
+#given p,#replies blockquote{font:18px/1.4 Georgia,serif;margin:4px 0 12px;white-space:pre-wrap}
+#given{margin-bottom:14px}#given summary{margin-bottom:8px}
+#replies h3{margin:6px 0}#replies>div+div{border-left:1px solid var(--line);padding-left:18px}
+#scores{margin-top:6px}#scores .active{background:var(--mint)}
+#scores .link,#replies .link{font-size:inherit;text-align:left;padding:2px 0}
+code,#fragment{display:block;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;background:#f1f1e9;border-radius:5px;padding:10px;margin-top:8px}
+dialog{width:560px;max-width:95vw;color:var(--ink)}
+dialog::backdrop{background:#17374466}
+dialog label{display:block;margin:12px 0}
+#mobile{display:none}
+@media(max-width:1040px){
+  #controls{grid-template-columns:1fr 1fr 1fr}#controls label:nth-child(4){grid-column:1}#controls label:last-child{grid-column:2/-1}
+  #scores th,#scores td{font-size:12px;padding:6px 2px}
+  .split{display:block}#replies>div+div{border:none;padding:8px 0 0;margin-top:8px;border-top:1px solid var(--line)}
+}
+@media(max-width:820px){
+  main,#study{display:block}#results{max-height:25vh}#mobile{display:inline-block}
+  #study>div+div,article{margin-top:16px}#study{padding-bottom:6px}
+}
+@media(max-width:600px){
+  .brand{font-size:17px;gap:5px}.brand svg{width:36px}header .tag{display:none}
+  #controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #controls label:nth-child(4){grid-column:auto}#controls label:last-child{grid-column:1/-1}
+  #controls select{font-size:13px;padding:8px 4px}
+  #routes button{font-size:12px;padding:4px}h2{font-size:22px}
+  #scores .wide{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand row">
+    <svg viewBox="0 0 62 48" width="50" height="39" aria-hidden="true">
+      <path d="M2 26q14 5 22-10C26-2 45 0 44 16l-7 8q3 20-16 20Q8 44 2 26" fill="#142f40"/>
+      <path d="M8 29q12 4 22-6-1 21-22 6" fill="#fffaf0"/>
+      <path d="M36 13l25 5q-17 17-25-5" fill="#e45d3a"/><circle cx="36" cy="9" r="2" fill="white"/>
+    </svg>Pelican Workshop
+  </div>
+  <div class="row"><span id="mode" class="tag">Private · offline</span><button id="ask" class="primary">Ask a reviewer</button></div>
+</header>
+<noscript>Enable JavaScript to inspect this local file.</noscript>
+<p id="warning" role="alert" class="alert" hidden>This link does not match the inventory and filters. Showing the default comparison.</p>
+<h1>When did readers ask for a reason?</h1>
+<p>Fresh readers judged the same rewrite five ways. Compare what they requested, what reached them and how their scores differed.</p>
+<details class="small">
+  <summary>How did this work?</summary>
+  <p>Each reader got an original pitch, a peer’s edit and the author’s rewrite. In <b>Offer while rating</b> a reader could give a score immediately or request one recorded reason first. In <b>Ask first</b> a separate step asked the reader to choose the peer’s reason, the author’s reason or neither. A follow-up rating used the corresponding fixed instructions. The reader’s explanation of the lookup choice stayed out of that prompt.</p>
+  <p>The three fixed versions always supplied the peer’s reason for the edit, always supplied the author’s reason for the rewrite, or supplied neither. Each pair compares the same pitch and reader model. A and B label the versions you choose. Their order on this page says nothing about when the calls ran.</p>
+  <p>With a separate choice, an unrecognized reply proceeds without either reason. When the offer comes alongside the score, an unrecognized reply leaves the score open. For each routed rating, compare the verdict with an independent call that had the same starting prompt. Both calls may have retried.</p>
+  <p>Each chair saw two assessments from one reader model, one for each lookup option. Selection favored different ratings. The chair could question one reader before deciding. Chair verdicts remain separate from reader scores.</p>
+  <p>The action score asks if the rewrite made the requested change. The condition score asks if it preserved explicit qualifications. “None” means the reader saw no condition. A No on either score gives a No verdict. Yes on action and Yes or None on conditions give a Yes verdict. All remaining verdicts stay open. A question mark means uncertainty or an unreadable score.</p>
+  <p>We can check what the client was given. We cannot infer what the provider received or what influenced the reader. A changed score alone does not show whether the advice helped. Calls include retries. Each pitch contributes one pair per reader model.</p>
+</details>
+<div id="controls">
+  <label>A · Starting point<select id="left"></select></label>
+  <label>B · Compare with<select id="right"></select></label>
+  <label>Reader<select id="model"><option value="">Both models</option><option>Haiku</option><option>Luna</option></select></label>
+  <label>Spread<select id="spread"><option value="">All</option></select></label>
+  <label>Score<select id="metric"><option value="verdict">Overall verdict</option>
+    <option value="action">Action taken</option><option value="condition">Conditions met</option></select></label>
+</div>
+<div class="bar">
+  <p class="small" id="scope"></p>
+  <button id="reset" class="link">Reset all</button>
+</div>
+<section id="study" aria-label="Comparison">
+  <div>
+    <h2>Which reason reached the reader?</h2>
+    <p class="small">Choose a count to filter the list. Each bar covers the full comparison.</p>
+    <div id="routes"></div>
+    <p class="small" id="requests"></p>
+  </div>
+  <div>
+    <h2>How did the scores compare?</h2>
+    <p class="small">Read from A down the side to B across the top. Choose a count to inspect.</p>
+    <table id="grid" aria-label="Score A in rows, score B in columns"></table>
+    <p id="tally"></p>
+    <p class="small" id="scoresNote"></p>
+  </div>
+</section>
+<main>
+  <aside id="index" aria-label="Filter cases">
+    <div class="bar"><h2>Inspect cases</h2><button id="clear" class="link">Clear list filters</button></div>
+    <div id="filters">
+      <label>Inventory<select id="sample"><option value="in">Sampled pairs</option><option value="out">Outside sample</option></select></label>
+      <div id="pairFilters">
+        <label>Score direction<select id="direction"></select></label>
+        <label>Look for exceptions<select id="challenge">
+          <option value="">All pairs</option>
+          <option value="different">Different reasons shown</option>
+          <option value="same">Same reason shown or both absent</option>
+          <option value="request">A reader requested evidence</option>
+          <option value="invalid">Unrecognized lookup choice</option>
+          <option value="preset">Verdict differs on matched prompt</option>
+          <option value="first">First option requested</option>
+          <option value="second">Second option requested</option>
+          <option value="split">Reader models disagree on verdict</option>
+          <option value="hidden">Verdict stable, condition score changed</option>
+          <option value="missed">Action taken, condition missed</option>
+          <option value="chair">Chair reviewed this model’s pair</option>
+          <option value="omission">No chair for this pitch</option>
+        </select></label>
+        <label>A · Reason<select id="a"></select></label>
+        <label>B · Reason<select id="b"></select></label>
+      </div>
+      <label>Find a case<input id="find" type="search" placeholder="Pitch or observation ID" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <div id="count" class="small" role="status"></div>
+    <div id="results"></div>
+    <div class="bar small"><button id="prev">← Back</button><span id="pages"></span><button id="next">More →</button></div>
+  </aside>
+  <article id="sheet" tabindex="-1" aria-label="Review a pitch">
+    <div class="bar">
+      <h2 id="case"></h2>
+      <div class="row"><button class="link" id="mobile">↑ List</button><button id="pin">Ask about this case</button></div>
+    </div>
+    <p id="meta" class="small"></p>
+    <p id="finding"></p>
+    <details id="given"><summary>Read the pitch, edit and rewrite</summary></details>
+    <div id="replies" class="split"></div>
+    <section id="all">
+      <h3>All five readings</h3>
+      <table id="scores">
+        <thead><tr><th>Version</th><th class="wide">Choice</th><th>Reason shown</th><th class="wide">Calls</th><th>Haiku</th><th>Luna</th></tr></thead>
+        <tbody id="votes"></tbody>
+      </table>
+      <p id="legend" class="small"></p>
+      <p id="panel"></p>
+    </section>
+    <details><summary>Observation IDs</summary><code id="source"></code></details>
+  </article>
+</main>
+<footer>
+  This file reads saved observations locally. The private source files are needed to check the underlying client inputs.
+  <details><summary>Inventory SHA-256 and sample seed</summary><code id="head"></code></details>
+</footer>
+<dialog id="question" aria-labelledby="title">
+  <div class="bar"><h2 id="title">Ask a reviewer</h2><button id="close">Close</button></div>
+  <p id="about"></p>
+  <label>What should they challenge?<textarea id="note" rows="2" spellcheck="false" placeholder="Which missing case might change your answer?"></textarea></label>
+  <p class="small">Append the fragment to the address of this offline file. It restores the inventory, filters and citation. Your question and local search stay out of the address.</p>
+  <textarea id="fragment" rows="4" readonly aria-label="Pinned case fragment"></textarea>
+  <div class="row"><button id="copy">Copy fragment</button><button id="save" class="primary">Save question as text</button></div>
+  <p class="small">The text file includes your question, references and fragment. Share only with permitted readers. This page sends nothing.</p>
+  <details id="draft">
+    <summary>Prepare a review for the Python reader</summary>
+    <p class="small">The draft covers the full comparison under the model and spread filters. List filters only help find examples. The citation identifies this pair or an omitted pitch.</p>
+    <label>Compare<select id="measure"><option value="">Selected score</option><option value="shown">Reason shown</option>
+      <option value="request">Lookup decision</option><option value="calls">Calls including retries</option></select></label>
+    <label>Reviewer<input id="reviewer" autocomplete="off" spellcheck="false"></label>
+    <label>Your interpretation<textarea id="interpretation" rows="2" spellcheck="false"></textarea></label>
+    <label>Next experiment<textarea id="experiment" rows="2" spellcheck="false"></textarea></label>
+    <button id="export">Save review draft</button>
+    <code id="command"></code>
+  </details>
+  <p class="small" id="message" role="status"></p>
+</dialog>
+<script type="application/json" id="data">__ACCESS_DATA__</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const say = (id,text) => el(id).textContent = text;
+const val = id => el(id).value;
+const fmt = n => n.toLocaleString("en-US");
+const {revision,seed,cases} = JSON.parse(el("data").textContent);
+const versions = {bundled:"Offer while rating",separate:"Ask first",closed:"No reason",peer:"Always peer",author:"Always author"};
+const shown = {peer:"Peer",author:"Author",none:"None"};
+const choices = {direct:"Rated directly",skip:"Skipped",peer:"Requested peer’s reason",author:"Requested author’s reason",invalid:"Unrecognized",fixed:"Preset"};
+const scores = {Y:"Yes",N:"No",X:"None","?":"?"};
+const models = ["Haiku","Luna"];
+const sides = ["left","right"];
+const filters = ["direction","challenge","a","b"];
+const controls = [...sides,"model","spread","metric","sample",...filters];
+const versionsForPair = () => sides.map(val);
+const symbols = () => val("metric")==="condition" ? "YNX?" : "YN?";
+const metric = () => el("metric").selectedOptions[0].text;
+const outside = () => val("sample")==="out";
+const pair = (r,field=val("metric")) => versionsForPair().map(k=>r.c.votes[r.model][k][field]).join("");
+const label = p => scores[p[0]]+" → "+scores[p[1]];
+const state = p => p.includes("?") ? "gap" : p[0]===p[1] ? "same" : "changed";
+const requested = vote => vote.request==="peer" || vote.request==="author";
+const rows = cases.flatMap(c=>c.selected ? models.map(model=>({c,model,id:c.votes[model].closed.id})) : []);
+const omitted = cases.filter(c=>!c.selected).map(c=>({c,id:c.source_id}));
+const privateText = cases.some(c=>typeof c.pitch==="string");
+const pageSize = 16;
+let chosen,visible=[],page=0;
+function add(parent,tag,text="",cls="") {
+  const child=document.createElement(tag);
+  child.textContent=text;
+  child.className=cls;
+  parent.append(child);
+  return child;
+}
+function options(id,names) {
+  for (const [k,name] of Object.entries(names)) el(id).add(new Option(name,k));
+}
+function directions() {
+  el("direction").replaceChildren();
+  options("direction",{"":"All directions",changed:"Changed",same:"Same",gap:"Unresolved"});
+  for (const a of symbols()) for (const b of symbols()) el("direction").add(new Option(label(a+b),a+b));
+}
+if (privateText) el("find").placeholder="Case, ID or phrase";
+else say("mode","Scores only · offline");
+say("head",revision+"\nSeed "+seed);
+say("command","python3 engine/python/itl_inference.py history.jsonl --pin "+revision+" --review draft.json assessment.json");
+for (const id of sides) options(id,versions);
+for (const id of ["a","b"]) options(id,{"":"All",...shown});
+for (const n of [...new Set(cases.map(c=>c.spread))].sort((a,b)=>a-b)) el("spread").add(new Option(n,n));
+
+function toggle(id,key) {
+  if (outside()) clearList();
+  el(id).value = val(id)===key ? "" : key;
+  el("find").value="";
+  chosen=undefined;
+  refresh();
+  if (matchMedia("(max-width:820px)").matches) el("index").scrollIntoView();
+}
+function chart(group) {
+  const root=el("routes");
+  root.replaceChildren();
+  const ns="http://www.w3.org/2000/svg";
+  const notes=[];
+  for (const [i,k] of versionsForPair().entries()) {
+    const side=i ? "B" : "A", filter=side.toLowerCase();
+    const votes=group.map(r=>r.c.votes[r.model][k]);
+    const calls=votes.reduce((total,v)=>total+v.calls,0);
+    const box=add(root,"div"), top=add(box,"div","","bar");
+    add(top,"b",side+" · "+versions[k]);
+    add(top,"small",fmt(calls)+" calls");
+    const bar=document.createElementNS(ns,"svg");
+    bar.setAttribute("aria-hidden","true");
+    box.append(bar);
+    const line=add(box,"div","","row");
+    let start=0;
+    for (const [key,color] of Object.entries({peer:"#207664",author:"#c75029",none:"#a9b4ae"})) {
+      const n=votes.filter(v=>v.shown===key).length;
+      const pct=votes.length ? 100*n/votes.length : 0;
+      const rect=document.createElementNS(ns,"rect");
+      rect.setAttribute("x",start+"%");
+      rect.setAttribute("width",pct+"%");
+      rect.setAttribute("height","10");
+      rect.setAttribute("fill",color);
+      bar.append(rect);
+      start+=pct;
+      const button=add(line,"button");
+      add(button,"span","","dot "+key);
+      button.append(shown[key]+" "+fmt(n));
+      button.setAttribute("aria-pressed",String(!outside() && val(filter)===key));
+      button.setAttribute("aria-label","Reason shown in "+side+" · "+shown[key]+" · "+fmt(n));
+      button.onclick=()=>toggle(filter,key);
+    }
+    const invalid=votes.filter(v=>v.request==="invalid").length;
+    notes.push(side+" · "+fmt(votes.filter(requested).length)+" requests"+(invalid ? ", "+invalid+" unrecognized" : ""));
+  }
+  say("requests",notes.join("  /  ")+". Preset reasons require no request.");
+}
+function grid(group) {
+  const counts={}, total={gap:0,same:0,changed:0};
+  for (const r of group) {
+    const p=pair(r);
+    counts[p]=(counts[p]||0)+1;
+    total[state(p)]++;
+  }
+  const table=el("grid");
+  table.replaceChildren();
+  const top=add(add(table,"thead"),"tr");
+  add(top,"th","A ↓  B →");
+  for (const b of symbols()) add(top,"th",scores[b]).scope="col";
+  const body=add(table,"tbody");
+  for (const a of symbols()) {
+    const tr=add(body,"tr");
+    add(tr,"th",scores[a]).scope="row";
+    for (const b of symbols()) {
+      const p=a+b, n=counts[p]||0;
+      const button=add(add(tr,"td"),"button",fmt(n),state(p));
+      button.setAttribute("aria-pressed",String(!outside() && val("direction")===p));
+      button.setAttribute("aria-label",label(p)+" · "+fmt(n));
+      button.onclick=()=>toggle("direction",p);
+    }
+  }
+  say("tally",fmt(total.changed)+" changed · "+fmt(total.same)+" same · "+fmt(total.gap)+" unresolved");
+  say("scoresNote",fmt(counts.YN||0)+" went from Yes to No. "+fmt(counts.NY||0)+" went from No to Yes."+
+      (val("metric")==="condition" ? " None means the reader saw no condition." : ""));
+}
+// A routed rating starts with the same client input as a preset call.
+function control(votes,k) {
+  const vote=votes[k];
+  if (k==="separate" || k==="bundled" && requested(vote)) return vote.shown==="none" ? "closed" : vote.shown;
+}
+function match(r) {
+  const p=pair(r), v=r.c.votes[r.model], [a,b]=versionsForPair().map(k=>v[k]);
+  if (val("direction") && ![state(p),p].includes(val("direction"))) return false;
+  if (val("a") && val("a")!==a.shown || val("b") && val("b")!==b.shown) return false;
+  switch(val("challenge")) {
+    case "different": return a.shown!==b.shown;
+    case "same": return a.shown===b.shown;
+    case "request": return [a,b].some(requested);
+    case "invalid": return [a,b].some(v=>v.request==="invalid");
+    case "preset": return versionsForPair().some(k=>{
+      const ref=control(v,k);
+      return ref && state(v[k].verdict+v[ref].verdict)==="changed";
+    });
+    case "first": return [a,b].some(v=>requested(v) && v.request===v.first);
+    case "second": return [a,b].some(v=>requested(v) && v.request!==v.first);
+    case "split": return versionsForPair().some(k=>state(models.map(m=>r.c.votes[m][k].verdict).join(""))==="changed");
+    case "hidden": return state(pair(r,"verdict"))==="same" && state(pair(r,"condition"))==="changed";
+    case "missed": return [a,b].some(v=>v.action==="Y" && v.condition==="N");
+    case "chair": return r.c.panel_model===r.model;
+    case "omission": return r.c.asked==="-";
+    default: return true;
+  }
+}
+function refresh() {
+  for (const side of sides) el(side).dataset.previous=val(side);
+  const spread=r=>!val("spread") || val("spread")===String(r.c.spread);
+  const group=rows.filter(r=>spread(r) && (!val("model") || val("model")===r.model));
+  const removed=omitted.filter(spread);
+  const n=new Set(group.map(r=>r.c)).size;
+  say("scope",fmt(group.length)+" pairs · "+fmt(n)+" of "+fmt(n+removed.length)+" pitches sampled · "+
+    fmt(removed.length)+" outside the sample");
+  chart(group);
+  grid(group);
+  el("pairFilters").hidden=outside();
+  const term=val("find").trim().toLowerCase();
+  visible=(outside() ? removed : group.filter(match)).filter(({c,model})=>
+    !term || [c.id,c.source_id,c.pitch,c.edit,c.rewrite,c.peer_reason,c.author_reason,
+      ...Object.values(c.votes?.[model]||{}).flatMap(v=>[v.id,v.reason])].some(t=>t?.toLowerCase().includes(term)));
+  const rank={changed:0,gap:1,same:2};
+  if (!outside()) visible.sort((a,b)=>rank[state(pair(a))]-rank[state(pair(b))]);
+  say("count",fmt(visible.length)+" of "+(outside() ? fmt(removed.length)+" omitted pitches" : fmt(group.length)+" pairs")+" shown");
+  if (!visible.includes(chosen)) chosen=visible[0];
+  page=Math.max(0,Math.floor(visible.indexOf(chosen)/pageSize));
+  list();
+  inspect();
+}
+function list() {
+  const root=el("results"), start=page*pageSize, chunk=visible.slice(start,start+pageSize);
+  root.replaceChildren();
+  el("prev").disabled=!start;
+  el("next").disabled=start+pageSize>=visible.length;
+  say("pages",chunk.length ? fmt(start+1)+"–"+fmt(start+chunk.length)+" of "+fmt(visible.length) : "No matches");
+  if (!chunk.length) add(root,"p","No matches here. Clear the list filters or widen the comparison.");
+  for (const r of chunk) {
+    const button=add(root,"button");
+    button.setAttribute("aria-current",String(r===chosen));
+    if (r.c.selected) {
+      const p=pair(r);
+      add(button,"span",label(p),state(p)==="changed" ? "alert" : "");
+      button.append(r.c.id+" · "+r.model);
+      add(button,"small","Spread "+r.c.spread+" · Reason "+versionsForPair().map(k=>shown[r.c.votes[r.model][k].shown]).join(" → "));
+    } else {
+      button.append(r.c.id+" · Spread "+r.c.spread);
+      add(button,"small","Author "+r.c.author+" · Peer "+r.c.reader);
+    }
+    button.onclick=()=>{
+      chosen=r;
+      for (const item of root.children) item.setAttribute("aria-current",String(item===button));
+      inspect();
+      el("sheet").focus({preventScroll:true});
+      if (matchMedia("(max-width:820px)").matches || el("sheet").getBoundingClientRect().top<0) el("sheet").scrollIntoView();
+    };
+  }
+  root.scrollTop=0;
+  const active=root.querySelector('[aria-current="true"]');
+  if (active && active.getBoundingClientRect().bottom>root.getBoundingClientRect().bottom)
+    root.scrollTop=active.getBoundingClientRect().top-root.getBoundingClientRect().top-root.clientHeight/2;
+}
+function compareCase(left,right) {
+  el("left").value=left;
+  el("right").value=right;
+  clearList();
+  refresh();
+  el("sheet").focus({preventScroll:true});
+  el("sheet").scrollIntoView({block:"nearest"});
+}
+function inspect() {
+  el("sheet").hidden=!chosen;
+  el("ask").disabled=!chosen;
+  if (!chosen) return;
+  const {c,model}=chosen;
+  say("case",c.id+(model ? " · "+model+" reader" : ""));
+  say("meta","Spread "+c.spread+" · Author "+c.author+" · Peer "+c.reader);
+  const given=el("given");
+  given.hidden=!c.pitch;
+  given.replaceChildren(given.firstElementChild);
+  if (!given.hidden) for (const [name,value] of [["Original pitch",c.pitch],["Proposed edit",c.edit],["Rewrite",c.rewrite]]) {
+    add(given,"div",name,"tag");
+    add(given,"p",value);
+  }
+  el("replies").replaceChildren();
+  el("all").hidden=!c.selected;
+  const sources=["Sample  "+c.source_id,"Earlier reading  "+c.prior];
+  say("source",sources.join("\n"));
+  if (!c.selected) {
+    say("finding","This pitch fell outside the seeded sample. There is no fresh rating to compare. Ask a reviewer whether to include it in another trial.");
+    return;
+  }
+  const keys=versionsForPair(), votes=c.votes[model], p=pair(chosen);
+  const summary=state(p)==="gap" ? " is unresolved" : state(p)==="same" ? " stayed the same" : " changed";
+  say("finding",metric()+summary+" · "+label(p)+". "+
+    ["action","condition","verdict"].filter(k=>k!==val("metric")).map(k=>
+      ({action:"Action",condition:"Conditions",verdict:"Verdict"})[k]+" "+label(pair(chosen,k))).join(" · "));
+  for (const [i,k] of keys.entries()) {
+    const v=votes[k], box=add(el("replies"),"div");
+    add(box,"div",(i ? "B" : "A")+" · "+versions[k],"tag");
+    add(box,"h3",choices[v.request]+" · "+v.calls+(v.calls===1 ? " call" : " calls"));
+    if (v.first) add(box,"small",shown[v.first]+" appeared first on the menu.");
+    const who={peer:"The peer’s reason",author:"The author’s reason",none:"No additional reason"};
+    add(box,"p",who[v.shown]+" reached the rating step.");
+    if (v.shown!=="none" && privateText) add(box,"blockquote",c[v.shown+"_reason"]||"Empty reason");
+    add(box,"b","Action "+scores[v.action]+" · Conditions "+scores[v.condition]+" · Verdict "+scores[v.verdict]);
+    if (v.reason) add(box,"p",v.reason);
+    const fixed=control(votes,k);
+    if (fixed) {
+      const note=add(box,"p","Another reader started with the same rating prompt. Verdict · "+scores[votes[fixed].verdict]+". ","small");
+      if (!keys.includes(fixed)) {
+        const link=add(note,"button","Compare with “"+versions[fixed]+"”","link");
+        link.title="Keep this pitch and clear list filters";
+        link.onclick=()=>compareCase(k,fixed);
+      }
+    }
+    if (v.calls>v.turns) add(box,"p","A retry may have changed the final instructions.","small alert");
+  }
+  el("votes").replaceChildren();
+  for (const [k,name] of Object.entries(versions)) {
+    const v=votes[k], tr=add(el("votes"),"tr","",keys.includes(k) ? "active" : "");
+    const th=add(tr,"th");
+    if (keys.includes(k)) th.textContent=(k===keys[0] ? "A" : "B")+" · "+name;
+    else {
+      const button=add(th,"button",name,"link");
+      button.title="Use as B and clear list filters";
+      button.onclick=()=>compareCase(keys[0],k);
+    }
+    add(tr,"td",choices[v.request],"wide");
+    add(tr,"td",shown[v.shown]);
+    add(tr,"td",v.calls,"wide");
+    for (const m of models) add(add(tr,"td"),m===model ? "b" : "span",scores[c.votes[m][k][val("metric")]]);
+    sources.push([name,...models.map(m=>c.votes[m][k].id)].join("  "));
+  }
+  say("legend",metric()+" for both reader models. Reason and call details apply to "+model+". Choose another version for B.");
+  say("panel",c.asked==="-" ? "No chair reviewed this pitch." :
+    "A chair compared the two "+c.panel_model+" assessments with lookup options. "+
+    (c.asked==="invalid" ? "No follow-up was routed." : "The chair questioned the reader from “"+versions[c.asked]+"”.")+
+    " Chair verdict · "+scores[c.chair]);
+  say("source",sources.join("\n"));
+}
+function clearList() {
+  for (const id of ["sample",...filters]) el(id).selectedIndex=0;
+  el("find").value="";
+}
+function reset() {
+  chosen=undefined;
+  for (const id of controls) el(id).selectedIndex=0;
+  el("right").value="separate";
+  directions();
+  clearList();
+  el("warning").hidden=true;
+}
+for (const id of controls) el(id).onchange=()=>{
+  if (id==="metric") directions();
+  if (sides.includes(id)) {
+    const other=id==="left" ? "right" : "left";
+    if (val(id)===val(other)) el(other).value=el(id).dataset.previous;
+    clearList();
+  }
+  if (id==="sample") for (const k of filters) el(k).selectedIndex=0;
+  chosen=undefined;
+  refresh();
+};
+el("prev").onclick=()=>{chosen=visible[(page-1)*pageSize];refresh()};
+el("next").onclick=()=>{chosen=visible[(page+1)*pageSize];refresh()};
+el("find").oninput=refresh;
+el("reset").onclick=()=>{reset();refresh()};
+el("clear").onclick=()=>{clearList();refresh()};
+el("mobile").onclick=()=>{el("index").scrollIntoView();el("sample").focus({preventScroll:true})};
+
+function fragment() {
+  const q=new URLSearchParams({access1:revision,pair:chosen.id});
+  for (const id of controls) q.set(id,val(id));
+  return "#"+q;
+}
+function restore() {
+  reset();
+  if (location.hash) {
+    const q=new URLSearchParams(location.hash.slice(1));
+    if (q.get("access1")===revision && q.get("left")!==q.get("right")) {
+      for (const id of controls) {
+        el(id).value=q.get(id);
+        if (id==="metric") directions();
+      }
+      chosen=(outside() ? omitted : rows).find(r=>r.id===q.get("pair"));
+      if (chosen && controls.every(id=>el(id).selectedIndex>=0) && location.hash===fragment()) {
+        refresh();
+        if (chosen?.id===q.get("pair")) {
+          el("sheet").scrollIntoView();
+          return;
+        }
+      }
+    }
+    reset();
+    el("warning").hidden=false;
+  }
+  refresh();
+}
+el("ask").onclick=el("pin").onclick=()=>{
+  const key=fragment();
+  if (key!==val("fragment")) {
+    for (const id of ["note","interpretation","experiment"]) el(id).value="";
+    el("measure").selectedIndex=0;
+  }
+  el("fragment").value=key;
+  say("about",el("case").textContent+" · "+versionsForPair().map(k=>versions[k]).join(" → ")+
+     " · "+metric()+" · "+(outside() ? "Outside sample" : label(pair(chosen))));
+  say("message","");
+  el("question").showModal();
+};
+el("close").onclick=()=>el("question").close();
+el("copy").onclick=async()=>{
+  try {
+    await navigator.clipboard.writeText(val("fragment"));
+    say("message","Fragment copied.");
+  } catch {
+    el("fragment").select();
+    say("message","Copy the selected fragment with your keyboard.");
+  }
+};
+function download(name,type,body) {
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([body],{type}));
+  link.download=name;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+function citations(field=val("metric")) {
+  const {c,model}=chosen;
+  if (!c.selected) return [[c.source_id,"selected"]];
+  return versionsForPair().map(k=>{
+    const vote=c.votes[model][k];
+    return [vote.id,vote[field]==="?" ? "model" : field];
+  });
+}
+el("save").onclick=()=>{
+  const text=["Pelican Workshop · reason access",el("about").textContent,val("note").trim(),"",
+    "Append to the address of the same offline file",fragment(),"","Inventory SHA-256  "+revision,
+    ...citations().map(([id,field])=>id+"  "+field),""];
+  download("access-question.txt","text/plain",text.join("\n"));
+};
+el("export").onclick=()=>{
+  const review={revision,challenge:val("note").trim()};
+  for (const k of ["reviewer","interpretation","experiment"]) review[k]=val(k).trim();
+  if (!Object.values(review).every(Boolean)) {
+    say("message","Add a question, reviewer, interpretation and next experiment.");
+    return;
+  }
+  const where={};
+  if (val("model")) where.model=val("model");
+  if (val("spread")) where.spread=chosen.c.spread;
+  const measure=val("measure")||val("metric");
+  review.question={kind:"access",by:["case","model"],arm:"arm",left:val("left"),right:val("right"),measure,where};
+  review.cites=citations(measure);
+  download("draft.json","application/json",JSON.stringify(review,null,2)+"\n");
+  say("message","Run the command above with the matching inventory to verify the draft.");
+};
+window.onhashchange=()=>{el("question").close();restore()};
+restore();
+</script>
+</body>
+</html>

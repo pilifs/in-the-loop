@@ -229,8 +229,9 @@ class Ledger:
     def _answer(self, question):
         return self.pairs(**question) if "by" in question else self.search(**question).answer()
 
-    def review(self, question, *, reviewer, cites, interpretation, challenge, experiment):
+    def review(self, question, *, reviewer, cites, interpretation, challenge, experiment, revision=None):
         """Version an assessment separately. No inference of endorsement or adoption."""
+        require(revision is None or revision == self.revision, "draft inventory differs")
         require(all(map(name, (reviewer, interpretation, challenge, experiment))), "incomplete assessment")
         citations = []
         for citation in cites:
@@ -535,9 +536,8 @@ class Native:
         require(line, "native lineage index closed")
         return decode(line)
 
-    def _query(self, edits, hold):
+    def _sync(self):
         ledger = self.ledger
-        require(edits and len(set(edits + hold)) == len(edits + hold), "expected disjoint unique inputs")
         while self.through < len(ledger):
             batch = []
             for row in ledger.rows(self.through):
@@ -547,8 +547,40 @@ class Native:
                     break
             require(self._send(dict(append=batch)) == dict(head=self.through + len(batch)), "wrong native head")
             self.through += len(batch)
+
+    def _query(self, edits, hold):
+        ledger = self.ledger
+        require(edits and len(set(edits + hold)) == len(edits + hold), "expected disjoint unique inputs")
+        self._sync()
         return dict(head=self.through, edits=[ledger._slots[k] for k in edits],
                     hold=[ledger._slots[k] for k in hold])
+
+    def origins(self, left, right, *, hold=()):
+        """Compare recorded dependencies. A next hop names the observation containing the link."""
+        ledger = self.ledger
+        hold = list(hold)
+        require(len(set(hold)) == len(hold) and not {left, right}.intersection(hold)
+                and all(ledger[k]["mode"] != "gap" for k in hold), "invalid held inputs")
+        self._sync()
+        query = dict(head=self.through, left=ledger._slots[left], right=ledger._slots[right],
+                     hold=[ledger._slots[k] for k in hold])
+        response = self._send(dict(origins=query))
+        ids = ledger._ids
+        left_only, right_only, shared = [], [], []
+        toward_left, toward_right = {}, {}
+        for i, a, b in response["inputs"]:
+            key = ids[i]
+            if a is not None:
+                toward_left[key] = ids[a]
+            if b is not None:
+                toward_right[key] = ids[b]
+            group = right_only if a is None else left_only if b is None else shared
+            group.append(key)
+        stops = {ids[i]: mode for i, mode in response["stops"]}
+        stops.update((ids[i], "held") for i in response["held"])
+        return dict(revision=ledger.revision, left=left, right=right, hold=hold,
+                    left_only=left_only, right_only=right_only, shared=shared,
+                    toward_left=toward_left, toward_right=toward_right, stops=stops)
 
     def explain(self, edits, target, *, hold=()):
         """One shortest dependency path within a refresh plan, including field evidence."""
@@ -596,6 +628,8 @@ def main():
     group.add_argument("--local", action="store_true", help="read the verified local journal")
     group.add_argument("--trace", metavar="ID")
     group.add_argument("--compare", nargs=2, metavar=("FROM", "TO"))
+    group.add_argument("--origins", nargs=2, metavar=("LEFT", "RIGHT"),
+                       help="compare recorded dependencies and trace them to either decision")
     group.add_argument("--pairs", metavar="JSON", help="match two conditions on explicit case fields")
     group.add_argument("--search", nargs=4, metavar=("KIND", "FIELD", "OP", "JSON"))
     group.add_argument("--edit", nargs="+", metavar="ID")
@@ -616,8 +650,10 @@ def main():
     args = parser.parse_args()
     if args.directions and args.pairs is None:
         parser.error("--directions needs --pairs")
-    if (args.hold or args.explain is not None or args.routes) and not args.edit or (args.offline or args.at) and not args.local:
-        parser.error("--hold, --routes and --explain need --edit, --at and --offline need --local")
+    if args.hold and not (args.edit or args.origins):
+        parser.error("--hold needs --edit or --origins")
+    if (args.explain is not None or args.routes) and not args.edit or (args.offline or args.at) and not args.local:
+        parser.error("--routes and --explain need --edit, --at and --offline need --local")
     if args.local:
         ledger = Ledger.local(args.offline, at=args.at, binary=args.binary)
         with open(args.history, "xb", opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
@@ -632,6 +668,9 @@ def main():
         result = ledger.trace(args.trace)
     elif args.compare:
         result = ledger.compare(*args.compare)
+    elif args.origins:
+        with ledger.native(args.binary) as index:
+            result = index.origins(*args.origins, hold=args.hold)
     elif args.pairs is not None:
         question = decode(args.pairs)
         result = ledger.watch_pairs(**question).directions() if args.directions else ledger.pairs(**question)

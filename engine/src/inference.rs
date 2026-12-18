@@ -1,7 +1,7 @@
 //! A growing DAG of representations, in observation order. Only relationships
 //! selected by the caller for refresh enter this index. Merely being available
 //! in a store or selected by a tool does not make a request depend on an item.
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet, VecDeque};
 
 /// A boundary says what would be needed to refresh an observation. Nothing
 /// here invokes a transformation or predicts a replacement value.
@@ -36,6 +36,18 @@ pub struct Routes {
     pub parents: Vec<(u32, Option<u32>)>,
 }
 
+/// Distinct recorded inputs, in observation order. Each entry gives an
+/// input and its next hop toward each target, or None on an absent side.
+/// Only strict ancestors count. A target may be an input to the other.
+#[derive(Default, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct Origins {
+    pub inputs: Vec<(u32, Option<u32>, Option<u32>)>,
+    /// Reached gaps and opaque observations, including either target.
+    pub stops: Vec<(u32, Boundary)>,
+    /// Deliberate cuts that were actually reached.
+    pub held: Vec<u32>,
+}
+
 const END: u32 = u32::MAX;
 
 /// Dense observation handles. A head is the exclusive count of visible
@@ -46,6 +58,9 @@ pub struct Lineage {
     first: Vec<u32>,
     // Intrusive lists of children keep appends allocation-free per parent.
     children: Vec<(u32, u32)>,
+    // A contiguous reverse index in the caller's original link order.
+    parents: Vec<u32>,
+    ends: Vec<u32>,
 }
 
 impl Lineage {
@@ -62,6 +77,8 @@ impl Lineage {
         }
         self.modes.push(mode);
         self.first.push(END);
+        self.parents.extend_from_slice(parents);
+        self.ends.push(self.parents.len() as u32);
         for &parent in parents {
             let prev = &mut self.first[parent as usize];
             self.children.push((id, *prev));
@@ -95,6 +112,49 @@ impl Lineage {
             edge = next;
             Some(child)
         })
+    }
+
+    /// Compare recorded origins. Unlike refresh, this walks backwards
+    /// through dependencies of external results. Stop at a hold, gap or
+    /// opaque transformation. For each side keep one shortest path per
+    /// input. Ties prefer the first link when walking back from the target.
+    pub fn origins(&self, head: u32, left: u32, right: u32, hold: &[u32])
+        -> Result<Origins, &'static str>
+    {
+        let roots = [left, right];
+        let unique = if left == right { &roots[..1] } else { &roots[..] };
+        let (_, fixed) = self.inputs(head, unique, hold)?;
+        let mut next = HashMap::new();
+        let mut queue = VecDeque::from([(left, 0), (right, 1)]);
+        while let Some((node, side)) = queue.pop_front() {
+            let i = node as usize;
+            if matches!(self.modes[i], Boundary::Opaque | Boundary::Gap) || fixed.contains(&node) {
+                continue;
+            }
+            let start = if i == 0 { 0 } else { self.ends[i - 1] as usize };
+            for &parent in &self.parents[start..self.ends[i] as usize] {
+                let hops = next.entry(parent).or_insert([None, None]);
+                if hops[side].is_none() {
+                    hops[side] = Some(node);
+                    queue.push_back((parent, side));
+                }
+            }
+        }
+        let inputs = next.into_iter().map(|(id, [a, b])| (id, a, b)).collect();
+        let mut result = Origins { inputs, ..Origins::default() };
+        result.inputs.sort_unstable_by_key(|r| r.0);
+        for id in result.inputs.iter().map(|r| r.0).chain(roots) {
+            let mode = self.modes[id as usize];
+            if fixed.contains(&id) {
+                result.held.push(id);
+            } else if matches!(mode, Boundary::Opaque | Boundary::Gap) {
+                result.stops.push((id, mode));
+            }
+        }
+        // A target may also occur in the input list or be named twice.
+        result.stops.sort_unstable_by_key(|r| r.0);
+        result.stops.dedup();
+        Ok(result)
     }
 
     /// Treat the edits as supplied replacements. Follow each path only to

@@ -33,6 +33,14 @@ Look at **Declared file producers** and **Output bytes**. The last two invocatio
 files even though both commands exited successfully. This is a lead for investigation.
 A different producer can supply identical bytes.
 
+Now look at **Both**. One input appears on both sides, the original measurements.
+The first attempt used the measurements directly. The second used the first attempt's
+draft, which explains why that draft also appears under **Second only**. The counts include
+earlier steps reached through declared dependencies. Each step counts once per group.
+The summary gives the latest ID in journal order for each nonempty group.
+Tracing stops at a capture gap and treats a pick as one input.
+Use the [origins comparison](../python/inference.md#which-inputs-differ) for all the IDs and paths.
+
 In a Git worktree, put `itl run --instructions AGENTS.md --` before your usual command on two occasions.
 Use a file that exists, or omit `--instructions AGENTS.md`. Include `--output PATH` before `--` to
 fingerprint a result on success. Run `itl inference` to compare the last two starts or supply two IDs.
@@ -70,6 +78,14 @@ For many targets under the same assumptions, send
 `{"routes":{"head":3,"edits":[0],"hold":[],"targets":[1,2]}}`.
 One traversal returns `{"parents":[[0,null],[1,0],[2,1]]}`. Each pair gives an observation and
 its predecessor. Shared prefixes appear once. An absent target has no path under this cut.
+
+To go backward from two observations, send
+`{"origins":{"head":3,"left":1,"right":2,"hold":[]}}`.
+The reply is `{"inputs":[[0,1,1],[1,null,2]],"stops":[],"held":[]}`.
+Each triple gives an input and its next step toward the left and right targets.
+A null means no such path. The search can follow an external result to its recorded
+inputs. It stops at opaque and missing records, listed as ID and boundary in `stops`,
+and at deliberate cuts, listed by ID in `held`.
 
 Keep one process open for multiple queries. Send one JSON object per line, up to 16 MiB.
 Each append row gives a boundary (`derived`, `external`, `opaque` or `gap`) and earlier parent IDs.

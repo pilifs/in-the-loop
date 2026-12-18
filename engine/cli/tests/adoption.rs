@@ -1050,6 +1050,10 @@ fn demo_replays_every_stage_outside_a_project_without_a_search_path() {
         assert_eq!(projection["records"].as_array().unwrap().len(), 10 + index);
         let report = good(invoke(&dir, &["inference", "--offline", "history", "--at", at]));
         assert!(report.contains("provider request") && report.contains("Declared file producers"));
+        if index == 2 {
+            assert!(report.contains("First only · 0\n  Second only · 1"));
+            assert!(report.contains(&format!("Both · 1 · latest {}", id(1))));
+        }
         assert!(!invoke(&dir, &["inference", "--offline", "history", "--at", "missing"]).status.success());
         let budget = (2 - index).to_string();
         let args = ["impact", "--offline", "history", "--request", "request.json", &pin, "--at", at,
@@ -1099,12 +1103,16 @@ fn inspect_a_refresh_path_in_the_live_index_before_and_after_a_hold() {
 {"explain":{"head":3,"edits":[0],"hold":[],"target":2}}
 {"routes":{"head":4,"edits":[0],"hold":[1],"targets":[3,2,3,1]}}
 {"routes":{"head":3,"edits":[0],"hold":[],"targets":[2,1]}}
+{"origins":{"head":4,"left":2,"right":3,"hold":[1]}}
+{"origins":{"head":3,"left":1,"right":2,"hold":[]}}
 "#).unwrap();
     let output = good(child.wait_with_output().unwrap());
     let rows: Vec<serde_json::Value> = output.lines().map(|line| serde_json::from_str(line).unwrap()).collect();
     assert_eq!(serde_json::Value::Array(rows), serde_json::json!([
         {"head":3}, {"refresh":[1],"stops":[[2,"external"]],"held":[]},
         {"path":[0,1,2]}, {"path":[]}, {"head":4}, {"path":[0,1,2]},
-        {"parents":[[0,null],[3,0],[1,0]]}, {"parents":[[0,null],[1,0],[2,1]]}
+        {"parents":[[0,null],[3,0],[1,0]]}, {"parents":[[0,null],[1,0],[2,1]]},
+        {"inputs":[[1,2,null]],"stops":[[3,"opaque"]],"held":[1]},
+        {"inputs":[[0,1,1],[1,null,2]],"stops":[],"held":[]}
     ]));
 }

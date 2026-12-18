@@ -40,11 +40,11 @@ def check_selection(cases, seed):
     return len(seen)
 
 
-class Review(desk.Review):
-    assignment = "jury/assignment"
+class Reopened(desk.Review):
     combine_fields = True
 
-    def __init__(self, directory, expected, table):
+    def __init__(self, directory, expected, table, workflow, roster):
+        self.assignment = workflow + "/assignment"
         self.directory = directory
         require(not (directory / "calls").is_symlink(), "unexpected link")
         lock = decode(press_history._checked(directory / "lock.json", expected))
@@ -54,22 +54,27 @@ class Review(desk.Review):
         original = desk.Review(table, c["parent"])
         self.cases = original.check()["cases"]
         self.h, self.values = original.h, original.values
-        self.agents = jury.roster(len(self.cases))
-        require(self.h.revision == c["inventory"] and c["schema"] == "jury/v1" and
-                c["profile"] == "mixed" and c["workflow"] == "jury" and c["effort"] == "low" and
+        self.agents = roster(len(self.cases))
+        require(self.h.revision == c["inventory"] and c["schema"] == workflow + "/v1" and
+                c["profile"] == "mixed" and c["workflow"] == workflow and c["effort"] == "low" and
                 c["research"] is False and c["start"] == 4 and c["agents"] == len(self.agents) and
-                c["roster"] == [vars(a) for a in self.agents], "jury contract differs")
+                c["roster"] == [vars(a) for a in self.agents], "review contract differs")
         self.lines = checked("events.jsonl").splitlines(keepends=True)
         stats = decode(checked("resources.json"))
         require(stats["calls"] == len(self.lines) <= c["credits"] and stats["exception"] is None
                 and len(checked("samples.jsonl").splitlines()) == stats["samples"], "incomplete log")
         self.card = press_history._checked(directory / "assignment.md", c["inputs"]["assignment"])
-        self.h.add(self.assignment, "assignment", "jury/assignment.md", facts=dict(
+        self.h.add(self.assignment, "assignment", workflow + "/assignment.md", facts=dict(
             sha256=pin(self.card), contract_sha256=lock["contract.json"], lock=expected,
             parent=c["parent"], inventory=c["inventory"], seed=c["seed"],
             sources=c["sources"], versions=c["versions"]))
         self.events, self.answers, self.initial = {}, {}, {}
-        self.teams = teams(len(self.cases), c["seed"])
+
+
+class Review(Reopened):
+    def __init__(self, directory, expected, table):
+        super().__init__(directory, expected, table, "jury", jury.roster)
+        self.teams = teams(len(self.cases), self.contract["seed"])
 
     def controls(self, job, t):
         if t.stage == "chair" and job.endswith("-0"):

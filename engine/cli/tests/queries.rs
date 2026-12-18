@@ -47,6 +47,13 @@ with h.native() as engine:
           links=[("included", "memory", "observed")])
     assert engine.plan(["document"])["stops"] == {"decision":"external"}
     assert engine.plan(["document"], hold=["memory"])["held"] == ["memory"]
+    h.add("other", "attempt", "fixture", facts={"capture": "prepared"},
+          links=[("uses", "document", "excerpt"), ("available", "memory", "on file")])
+    origins = engine.origins("decision", "other")
+    assert origins["shared"] == ["document"] and origins["left_only"] == ["memory"]
+    assert origins["toward_left"] == {"document":"memory", "memory":"decision"}
+    assert origins["toward_right"] == {"document":"other"}
+    assert engine.origins("decision", "other", hold=["memory"])["right_only"] == ["document"]
 with h.history(["decision"]) as graph:
     assert graph.fork(["document"]).verify().status("decision") == "reopened"
 with History([Node("test"), Node("prompt")],

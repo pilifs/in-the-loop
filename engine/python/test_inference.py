@@ -34,6 +34,31 @@ def draft(h):
 
 
 class Inference(unittest.TestCase):
+    def test_origin_comparison_preserves_cut_and_reached_source_identity(self):
+        h = Ledger()
+        h.add("rule", "source", "first")
+        h.add("unknown", "source", "second", gaps=dict(text="withheld"), mode="gap")
+        h.add("memo", "summary", "third", links=[("uses", "rule", "excerpt")])
+        h.add("a", "answer", "fourth", links=[("uses", "memo", "sent"), ("from", "unknown", "declared")])
+        h.add("b", "answer", "fifth", links=[("uses", "rule", "direct"), ("uses", "unknown", "declared"),
+                                            ("references", "memo", "mentioned")])
+        index = h.native()
+        index.through = 0
+        with patch.object(index, "_send", side_effect=[
+                dict(head=5), dict(inputs=[[0, None, 4], [1, 3, 4], [2, 3, None]],
+                                   stops=[[1, "gap"]], held=[2])]) as send:
+            for hold in (["a"], ["unknown"], ["memo", "memo"]):
+                with self.assertRaises(ValueError):
+                    index.origins("a", "b", hold=hold)
+            send.assert_not_called()
+            result = index.origins("a", "b", hold=iter(["memo"]))
+            self.assertEqual(send.call_args_list[0].args[0]["append"][-1], ["external", [0, 1]])
+            self.assertEqual(send.call_args.args[0], dict(origins=dict(head=5, left=3, right=4, hold=[2])))
+            self.assertEqual(result, dict(revision=h.revision, left="a", right="b", hold=["memo"],
+                left_only=["memo"], right_only=["rule"], shared=["unknown"],
+                toward_left={"memo":"a", "unknown":"a"}, toward_right={"rule":"b", "unknown":"b"},
+                stops={"unknown":"gap", "memo":"held"}))
+
     def test_batch_routes_translate_once_and_preserve_unreached_targets(self):
         h = Ledger()
         h.add("rule", "check", "initial")
@@ -130,7 +155,7 @@ class Inference(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             inventory, request, output = (Path(tmp) / f for f in ("history.jsonl", "draft.json", "review.json"))
             inventory.write_bytes(h.export())
-            request.write_bytes(encode(draft(h)))
+            request.write_bytes(encode(dict(draft(h), revision=h.revision)))
 
             def run(*args):
                 argv = ["reader", str(inventory), "--pin", h.revision, *map(str, args)]
@@ -138,6 +163,9 @@ class Inference(unittest.TestCase):
                     main()
                 return stdout.getvalue().strip()
 
+            missing = fixture(json.loads(CASES.read_bytes()), withheld=True)
+            with self.assertRaisesRegex(ValueError, "draft inventory"):
+                missing.review(**json.loads(request.read_bytes()))
             digest = run("--review", request, output)
             self.assertEqual(digest, pin(h.review(**draft(h))))
             self.assertEqual(output.stat().st_mode & 0o077, 0)

@@ -885,6 +885,52 @@ fn explain_uses_a_shortest_path_and_stops_at_the_same_boundaries_as_refresh() {
 }
 
 #[test]
+fn origins_compare_recorded_paths_until_an_opaque_missing_or_held_input() {
+    use itl_engine::inference::{Boundary::*, Lineage, Origins};
+    let mut index = Lineage::default();
+    for (mode, links) in [
+        (External, vec![]), (External, vec![]), (Derived, vec![0, 1]),
+        (External, vec![0, 0]), (Opaque, vec![1]), (Gap, vec![1]),
+        (Derived, vec![4, 5, 0]), (External, vec![3, 2, 0]), (External, vec![6, 3]),
+    ] {
+        index.append(mode, &links).unwrap();
+    }
+    // The direct 0 -> 7 wins over two longer paths. Both shortest paths
+    // to 8 have length two, so 6 wins by input order.
+    let both = index.origins(9, 7, 8, &[]).unwrap();
+    assert_eq!(both, Origins {
+        inputs: vec![(0,Some(7),Some(6)), (1,Some(2),None), (2,Some(7),None),
+                     (3,Some(7),Some(8)), (4,None,Some(6)), (5,None,Some(6)), (6,None,Some(8))],
+        stops: vec![(4,Opaque), (5,Gap)], held: vec![],
+    });
+    let held = index.origins(9, 7, 8, &[6, 2, 4]).unwrap();
+    assert_eq!(held.inputs, [(0,Some(7),Some(3)), (2,Some(7),None),
+                             (3,Some(7),Some(8)), (6,None,Some(8))]);
+    assert_eq!(held.held, [2, 6]);
+    assert!(held.stops.is_empty());
+    // An earlier target may itself be an input, once, on the other side.
+    assert_eq!(index.origins(8, 3, 7, &[2]).unwrap().inputs,
+               [(0,Some(3),Some(7)), (2,None,Some(7)), (3,None,Some(7))]);
+    assert_eq!(index.origins(7, 6, 6, &[]).unwrap().inputs,
+               [(0,Some(6),Some(6)), (4,Some(6),Some(6)), (5,Some(6),Some(6))]);
+    let stopped = index.origins(7, 4, 5, &[]).unwrap();
+    assert!(stopped.inputs.is_empty());
+    assert_eq!(stopped.stops, [(4,Opaque), (5,Gap)]);
+    assert!(index.origins(8, 7, 8, &[]).is_err());
+    assert!(index.origins(10, 7, 8, &[]).is_err());
+    for hold in [&[5][..], &[3,3], &[7], &[8], &[9]] {
+        assert!(index.origins(9, 7, 8, hold).is_err());
+    }
+    for id in 9..=4_096 {
+        index.append(Derived, &[id-1, id-1]).unwrap();
+    }
+    assert_eq!(index.origins(9, 7, 8, &[]).unwrap(), both);
+    let deep = index.origins(4_097, 4_095, 4_096, &[]).unwrap();
+    assert_eq!(deep.inputs.len(), 4_093); // 1, 2 and 7 are outside the ancestry of 8
+    assert_eq!(deep.inputs.last(), Some(&(4_095, None, Some(4_096))));
+}
+
+#[test]
 fn routes_share_prefixes_and_leave_unrelated_observations_out() {
     use itl_engine::inference::{Boundary::*, Lineage};
     let mut index = Lineage::default();

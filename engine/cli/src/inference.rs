@@ -5,7 +5,7 @@ use itl_local::Store;
 use itl_standard::{workflow::Workflow, Client, Index, Id};
 use serde::Deserialize;
 use serde_json::{json, Value};
-use std::{env, io::{self, BufRead, Read, Write}, path::PathBuf};
+use std::{collections::HashMap, env, io::{self, BufRead, Read, Write}, path::PathBuf};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "lowercase", deny_unknown_fields)]
@@ -14,6 +14,7 @@ enum Query {
     Plan { head: u32, edits: Vec<u32>, hold: Vec<u32> },
     Explain { head: u32, edits: Vec<u32>, hold: Vec<u32>, target: u32 },
     Routes { head: u32, edits: Vec<u32>, hold: Vec<u32>, targets: Vec<u32> },
+    Origins { head: u32, left: u32, right: u32, hold: Vec<u32> },
 }
 
 #[derive(serde::Serialize)]
@@ -45,10 +46,47 @@ fn stream(mut input: impl BufRead, mut output: impl Write) -> Result<()> {
             }
             Query::Routes { head, edits, hold, targets } =>
                 serde_json::to_writer(&mut output, &index.routes(head, &edits, &hold, &targets)?)?,
+            Query::Origins { head, left, right, hold } =>
+                serde_json::to_writer(&mut output, &index.origins(head, left, right, &hold)?)?,
         }
         writeln!(output)?;
         output.flush()?;
     }
+}
+
+fn show_origins(workflow: &Workflow, left: usize, right: usize) -> Result<()> {
+    let mut index = Lineage::default();
+    let mut slots = HashMap::new();
+    let mut parents = Vec::new();
+    for step in &workflow.steps[..=left.max(right)] {
+        // A pick names candidate starts. Treat the pick as one input,
+        // without assigning it the later results of pending candidates.
+        parents.clear();
+        if step.pick.is_none() {
+            for id in step.context.iter().chain(&step.inputs) {
+                parents.push(*slots.get(id).ok_or("unknown earlier dependency")?);
+            }
+        }
+        let mode = if step.gap { Boundary::Gap } else { Boundary::External };
+        slots.insert(step.invocation, index.append(mode, &parents)?);
+    }
+    let origins = index.origins(index.head(), left as u32, right as u32, &[])?;
+    let mut counts = [0usize; 3];
+    let mut example = [None; 3];
+    for (id, a, b) in origins.inputs {
+        let group = if a.is_none() { 1 } else if b.is_none() { 0 } else { 2 };
+        counts[group] += 1;
+        example[group] = Some(workflow.steps[id as usize].invocation);
+    }
+    println!("Declared dependencies, including earlier steps");
+    for (i, label) in ["First only", "Second only", "Both"].iter().enumerate() {
+        let latest = example[i].map(|id| format!(" · latest {id}")).unwrap_or_default();
+        println!("  {label} · {}{latest}", counts[i]);
+    }
+    if !origins.stops.is_empty() {
+        println!("Incomplete records where tracing stopped · {}", origins.stops.len());
+    }
+    Ok(())
 }
 
 pub fn run(mut args: &[&str]) -> Result<()> {
@@ -102,14 +140,15 @@ pub fn run(mut args: &[&str]) -> Result<()> {
                               "opaque":workflow.opaque, "records":rows}));
         return Ok(());
     }
-    let attempts = rows.iter().filter(|r| r["pick"].is_null()).collect::<Vec<_>>();
-    let find = |id: &Id| attempts.iter().copied().find(|r| r["id"] == id.to_string()).ok_or("unknown invocation");
-    let (a, b) = match ids.as_slice() {
+    let attempts = (0..rows.len()).filter(|&i| workflow.steps[i].pick.is_none()).collect::<Vec<_>>();
+    let find = |id: &Id| attempts.iter().copied().find(|&i| workflow.steps[i].invocation == *id).ok_or("unknown invocation");
+    let (left, right) = match ids.as_slice() {
         [] if attempts.len() >= 2 => (attempts[attempts.len()-2], attempts[attempts.len()-1]),
         [] => return Err("record two attempts with itl run first".into()),
         [a, b] => (find(a)?, find(b)?),
         _ => return Err("expected two invocation IDs or neither".into()),
     };
+    let (a, b) = (&rows[left], &rows[right]);
     println!("What changed between these attempts?\n{} → {}\nJournal {head}", a["id"], b["id"]);
     for (key, label) in [("client","Client"), ("base","Starting commit"), ("instructions","Instruction bytes"),
         ("session","Local session"), ("context","Declared context"), ("files","Declared file producers"),
@@ -120,6 +159,7 @@ pub fn run(mut args: &[&str]) -> Result<()> {
             (x, y) => println!("  {label} · changed  {x} → {y}"),
         }
     }
+    show_origins(&workflow, left, right)?;
     if a["gap"] == true || b["gap"] == true { println!("Capture gap reported."); }
     if workflow.opaque != 0 { println!("{} unrecognized extensions.", workflow.opaque); }
     println!("The wrapper did not observe the model, provider request or sampling. The cause remains open.");

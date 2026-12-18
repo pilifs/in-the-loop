@@ -20,6 +20,37 @@ Use `--show ID` for a single row, `--compare ID ID` for fields and ordered links
 The two pins serve different purposes. The journal head identifies what the wrapper stored.
 The inventory hash identifies what this reader exported.
 
+## Which inputs differ?
+
+Compare the citation audit with the chart from the demo above.
+
+```sh
+python3 itl_inference.py history.jsonl --pin "$head" --origins \
+  00000000000000000000000000000004 00000000000000000000000000000005
+```
+
+Both depend on the measurements (01) and the earlier editing session (02).
+The audit alone depends on the draft (03). The chart names the measurements directly.
+The audit reaches them through 02 and also through 03. The answer keeps one shortest
+route per input and side. Follow `toward_left` from 01 to 02 and then 04.
+Run `--show` on 04 to see the links behind the final step. Use `--trace` for the full
+recorded graph including other routes.
+
+In Python, call `index.origins(left, right)` inside `with h.native() as index:`.
+The index sends only new rows after the first call. Three lists in observation order
+identify `left_only`, `right_only` and `shared` inputs. Each ID counts once regardless
+of how many paths or links reach it. Either target can be an input to the other.
+Different IDs may stand for identical bytes. An ancestor need never have appeared in
+the model request. Check capture and direct inclusion separately with `h.trace(id)`.
+
+The search walks backward through `included`, `from`, `span` and `uses`, including the
+recorded inputs of external steps. When several shortest paths exist, the first link
+in recorded order wins at each tie walking backward. Missing and opaque records end
+a path, including at a target. To treat a summary or other input as fixed, pass
+`hold=[id]` or add `--hold ID`. Holds must be distinct records in the inventory.
+They exclude targets and gaps. The `stops` map names reached boundaries, including held IDs.
+Anything beyond such a stop can still appear through another route.
+
 ## Ask a different question
 
 An application can append observations while a search is open. The reader validates each reference against
@@ -205,7 +236,12 @@ The second asks for a registered disposition. All 16 diagnostics lack that field
 negative results would hide why the reviewers disagree.
 
 To return a third view, save a draft as `draft.json` in a private folder. Set `dir` to that folder. Use the `question` object
-from a search or paired comparison, changing its filter if you wish. Here is one possible draft.
+from a search or paired comparison, changing its filter if you wish.
+For a draft to send to another reviewer, add a top-level `revision` with the SHA-256 of the
+inventory you were looking at. Both `--review` and `Ledger.review` reject a different inventory
+even when it contains the same observation IDs. Omit this optional field to ask the question
+over the caller's current inventory. The completed assessment always pins its answer.
+Here is one possible draft.
 
 ```json
 {

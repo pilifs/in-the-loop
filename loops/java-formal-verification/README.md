@@ -4,6 +4,8 @@
 
 [Start a Java review](../../llm-dlc/project-proof.md) · [Follow a claim to a verdict](../../ARCHITECTURE.md#how-a-change-is-proven) · [Explore the examples](../../examples/README.md)
 
+[Commons Pool #452](pool-status.md) examines what happens when a reviewer receives the governing rule alongside a requested record.
+
 ## Which refutations does a review protect?
 
 Run from the repository root with Python 3.11 or later. These commands read checked-in evidence and need no Git history, agents, model checker or running service.
