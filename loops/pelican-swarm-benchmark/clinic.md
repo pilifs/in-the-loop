@@ -5,6 +5,65 @@ third edits. All ten rooms get back all 100 stories each. The same 950
 workers inherit the debates that led there. Nobody gets the old election,
 later reactions or the two control ballots. The old history remains intact.
 
+## Open the live comparison
+
+Run these from the repository root with Python 3.11 or later. No credentials
+or network connection are needed. Choose a new directory.
+
+```sh
+study=loops/pelican-swarm-benchmark/clinic-study
+python3 "$study/review.py" --story 690 --out "$HOME/pelican-clinic"
+python3 "$study/challenge.py"
+python3 "$study/appeals.py"
+```
+
+Open **clinic.html** locally. Find **0690**. Both earlier executives
+recommended a version missing the word *ring*. In the new branch all three
+fourth edits still missed it at the start. Select **Reader** and **Revision**
+to see what happened after the reader asked for another debate. Try **0839**
+for a repair that lost something else. **Compare two reviewers** opens two
+readings of this same inventory. Select a scope or follow a cited record.
+Selecting a citation outside the current scope can widen the filters.
+
+Use **Ask a reviewer** to save a question and a link to the current evidence.
+The recipient needs the same inventory. The link carries the filters and
+rule choices. It leaves out the search box, which can contain private text.
+Save an assessment draft to record a different view. The five scope controls
+set the population for a comparison of Quiet, Twin and Report. A list filter
+or one selected story narrows navigation only. To compare two drafts, run
+
+```sh
+python3 "$study/review.py" --drafts "$study/investigator.json" draft.json --out "$HOME/pelican-discussion"
+```
+
+Open the new **clinic.html**. This rechecks the answers and cited fields
+and puts both accounts on the page. Read **discussion.json** for omissions,
+changed membership, gaps, sources and the two assessment pins. Drafts name
+their reviewers. The command does not authenticate them. Inspect free text
+before sharing. To verify independently pinned assessment files or to use
+other queries, see [the inference reader](../../engine/python/inference.md#compare-two-reviewers).
+
+## Where would changed evidence matter?
+
+With a matching `itl` executable on PATH, try
+
+```sh
+python3 "$study/routes.py"
+python3 engine/python/itl_inference.py "$HOME/pelican-clinic/history.jsonl" \
+  --pin 1483b4324c2b5df8d5d83af390ff28f0d9f02ef86395287013027ebd8097f6e8 \
+  --consumers test/bare-689 test/quiet-689
+```
+
+One report was on the third edit. The other was on the blind choice.
+Inspect `prompt/report-689` or `prompt/appeal-689` with `--show` to see
+the extra field. Look at `post/attack5-689` and its prompt separately.
+The literal check helped decide who would speak next. That critic got the
+reader’s response, without a separate copy of the report. The author gets
+it again before the next edit. See [consumers](../../engine/python/inference.md#which-decisions-would-need-new-evidence)
+for how independent changes differ from simultaneous replacements.
+`scale.py` repeats this dependency graph 50 times and checks one million
+source queries against known report recipients. It adds no observations.
+
 ## Follow one case
 
 A critic challenges a compromise and says whether to check the text. The

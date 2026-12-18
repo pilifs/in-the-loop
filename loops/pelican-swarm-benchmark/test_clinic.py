@@ -160,3 +160,39 @@ class Clinic(unittest.TestCase):
         self.assertEqual(longer["unsupported"][f"attack8-{i}"]["needs"],"another debate")
         with self.assertRaises(ValueError):
             policy.replay(data,minimum=True)
+
+    def test_reviewer_filters_are_checked_and_returned_prose_remains_data(self):
+        from pathlib import Path
+        import runpy
+        import sys
+        import tempfile
+        from itl_inference import Ledger
+        study = Path(__file__).with_name("clinic-study")
+        with patch.object(sys,"path",[str(study),*sys.path]), patch.dict(sys.modules):
+            reader = runpy.run_path(str(study/"review.py"))
+        h = Ledger()
+        for stage in clinic.EDITS:
+            h.add(stage+"-0","revision","fixture",
+                  facts=dict(story="story-0001",stage=stage,ask="SKIP",passed=stage=="report"))
+        q = dict(kind="revision",by=["story"],arm="stage",arms=list(clinic.EDITS),measure="passed")
+        draft = dict(reviewer="Reader",revision=h.revision,question=q,cites=[["report-0","passed"]],
+                     interpretation="Test </script> this",challenge="Recheck",experiment="Repeat")
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = [Path(tmp)/k for k in ("one","two")]
+            paths[0].write_text(json.dumps(draft))
+            q["where"] = {"ask":"CHECK"}
+            paths[1].write_text(json.dumps(draft))
+            discussion = reader["discussion"](h,paths)
+            a,b = discussion["reviews"]
+            self.assertEqual(len(a["answer"]["changed"]),1)
+            self.assertEqual(len(b["answer"]["excluded"]),3)
+            page = reader["annotated"]({},discussion)
+            self.assertNotIn(b"Test </script>",page)
+            self.assertIn(b"Test \\u003c/script>",page)
+            q["where"] = {"unsupported":"yes"}
+            paths[1].write_text(json.dumps(draft))
+            with self.assertRaisesRegex(ValueError,"filter"):
+                reader["discussion"](h,paths)
+            paths[1].write_text(json.dumps(dict(draft,revision="different")))
+            with self.assertRaisesRegex(ValueError,"inventory"):
+                reader["discussion"](h,paths)

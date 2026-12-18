@@ -156,7 +156,12 @@ dialog label{display:block;margin:12px 0}
   #metrics{grid-template-columns:1fr 1fr}
   #branches strong{flex-direction:column}
 }
-#policy,#projection{margin:10px 0;padding:11px 14px;background:#e2ede7;border-radius:6px;font-size:14px}
+#reviews,#policy,#projection{margin:10px 0;padding:11px 14px;background:#e2ede7;border-radius:6px;font-size:14px}
+#accounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(390px,100%),1fr));gap:10px}
+#accounts article{background:var(--sheet);padding:14px;border-radius:6px;min-width:0;overflow-wrap:anywhere}
+#accounts p{max-width:75ch}
+#accounts button{font-size:13px;padding:5px 8px}
+#accounts .tag{display:block;margin-top:12px}
 #policy>summary{font-size:15px}
 #policy>summary small{font-weight:450;margin-left:8px}
 #policy p{max-width:none}
@@ -262,6 +267,11 @@ dialog label{display:block;margin:12px 0}
   </section>
 </div>
 <div id="depth" class="row"></div>
+<details id="reviews" hidden>
+  <summary>Compare two reviewers</summary>
+  <p>Each reviewer chose a scope. Inspect their evidence or try their filters. The calculations and citations were checked against this inventory. The authors own their conclusions.</p>
+  <div id="accounts"></div>
+</details>
 <details id="policy">
   <summary>Replay the worker rules <small>Try a different appeal or debate policy</small></summary>
   <p>Replay all <b id="population"></b> stories together, regardless of filters. The recorded rule reopens on a miss or a reader’s FIX, uses the revision and requires two further debates for election winners.</p>
@@ -390,7 +400,7 @@ const el=id=>document.getElementById(id);
 const val=id=>el(id).value;
 const say=(id,text)=>el(id).textContent=text;
 const fmt=n=>n.toLocaleString("en-US");
-const {revision,seed,cases,events}=JSON.parse(el("data").textContent);
+const {revision,seed,cases,events,accounts=[]}=JSON.parse(el("data").textContent);
 const label=id=>el(id).selectedOptions[0].text;
 const title=c=>"Story "+c.id.split("-").at(-1);
 const result=ok=>ok?"Pass":"Miss";
@@ -1196,6 +1206,35 @@ el("original").onclick=()=>{defaults();updatePolicy();};
 el("example").onclick=()=>{defaults();el("rule").value="miss";updatePolicy();};
 el("saveReplay").onclick=()=>download("clinic-replay.json","application/json",JSON.stringify(recount,null,2)+"\n");
 el("policy").ontoggle=updatePolicy;
+// Accounts contain only checked counts, citations and reviewer-supplied text.
+el("reviews").hidden=!accounts.length;
+for(const r of accounts){
+  const card=add(el("accounts"),"article");
+  add(card,"h2",r.reviewer);
+  const n=r.counts;
+  add(card,"p",fmt(n.same)+" agree across edits · "+fmt(n.changed)+" differ · "+fmt(n.unresolved)+" unresolved","small");
+  const labels=Object.entries(r.where).map(([k,v])=>el(k).closest("label").firstChild.textContent+" · "+
+    Array.from(el(k).options).find(o=>o.value===String(v)).textContent);
+  button(card,labels.length?"Show scope · "+labels.join(" / "):"Show all stories",()=>{
+    for(const k of scopeKeys)el(k).value=k in r.where?String(r.where[k]):"";
+    el("find").value="";
+    overview();
+    refresh();
+    el("overview").scrollIntoView();
+  });
+  for(const [field,label] of [["interpretation","Reading"],["challenge","Challenge"],["experiment","Next experiment"]]){
+    add(card,"span",label,"tag");
+    add(card,"p",r[field]);
+  }
+  add(card,"span","Cited records","tag");
+  const refs=add(card,"div","","sources");
+  for(const [key,field] of r.cites){
+    const id=key.replace(/^(post|prompt|test)\//,"");
+    if(owners.has(id))button(refs,key+" · "+field,()=>{linkTo(id);focus("turn");});
+    else add(refs,"span",key+" · "+field+" · earlier inventory","small");
+  }
+  add(card,"p","Assessment SHA-256 · "+r.sha256,"small");
+}
 window.onhashchange=openLink;
 openLink();
 </script>

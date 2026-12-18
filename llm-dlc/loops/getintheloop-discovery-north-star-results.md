@@ -3,6 +3,226 @@
 [Commission](../../briefs/accepted/getintheloop-discovery-north-star.md) ·
 [Portable investigation](../../loops/discovery/README.md) · [Python reader](../../engine/python/inference.md)
 
+## Should a check interrupt a creative debate?
+
+**Give the author the check, recheck the selected manuscript and preserve the
+last passing alternative for comparison.** A result on yesterday’s draft
+can prompt an effective repair. It can also draw attention away from a
+requirement that was already satisfied. A worker vote and a literal check
+answer different questions.
+
+### Inspect the decision
+
+From the repository root with Python 3.11 or later, use a fresh directory.
+
+```sh
+study=loops/pelican-swarm-benchmark/clinic-study
+python3 "$study/review.py" --out "$HOME/pelican-clinic"
+python3 "$study/review.py" --story 690
+python3 "$study/challenge.py"
+python3 "$study/appeals.py"
+```
+
+Open **clinic.html**. Start with **0690**, the previous executives’
+recommendation. Both controls missed *ring* at both ends. Report restored
+the ending alone. The reader chose Quiet, then saw the result on that
+version and asked for another debate. The next revision had *ring* twice
+at each end and nowhere inside. That passes the stated rule, which says
+nothing about whether four occurrences sound right to a child.
+
+**Compare two reviewers** lets a reader follow the evidence and reopen
+either selection. The [first reading](../../loops/pelican-swarm-benchmark/clinic-study/investigator.json)
+and [independent challenge](../../loops/pelican-swarm-benchmark/clinic-study/independent.json)
+are pinned separately from the observations. **Ask a reviewer** saves
+a question or an assessment. The [guide](../../loops/pelican-swarm-benchmark/clinic.md)
+shows how to verify two new drafts and view their disagreement offline.
+
+### The same story and debate, with one more piece of information
+
+Reopen all 1,000 council stories at the forward vote. This keeps 100
+complete manuscripts per room and three earlier edits per story. Leave
+the old elections and later discussions outside the workers’ inputs.
+A critic disputed the choice and asked for a check on 931 stories,
+declined on 37 and gave an unclear response on 32. A defender answered
+before the new edits. The [plan](../../loops/pelican-swarm-benchmark/clinic-study/plan.md)
+kept three alternatives regardless of the critic’s preference.
+
+| Before revision | Stories | Quiet passes | Twin passes | Report passes |
+|---|---:|---:|---:|---:|
+| Pass | 801 | 782 | 780 | 784 |
+| Miss | 199 | 32 | 31 | 68 |
+| All | 1,000 | 814 | 811 | 852 |
+
+Quiet and Twin started with identical prepared inputs and disagreed on
+35 results. Report appended counts on the starting manuscript. On 41
+stories Report alone passed. On 11 it alone missed. The assignment,
+argument and edition rules were shared across edits. The critic could
+already have identified a problem. Clients ran concurrently with uncontrolled
+timing and caches. There is no evidence about a reader’s enjoyment.
+
+A second agent independently analyzed a provisional export before the
+election. The final reconstruction matched all 3,000 measurements.
+Among the 179 starting misses where a critic explicitly requested a check,
+the three edits passed 30, 28 and 63 times respectively. On 99 missing
+only the two end words they passed 9, 4 and 32 times. On 16 with just an
+extra interior occurrence they passed 6, 6 and 4 times. All 16 used Luna.
+This small subgroup was identified after seeing outcomes. On **0839** the
+Report edit fixed the middle and lost the opening while both controls
+passed. On **0289** only Report passed. This argues for measuring new
+errors alongside repairs and testing timing on fresh cases by defect and
+author model.
+
+### What happened after the blind choice?
+
+The reader got the two manuscripts in randomized order, without their
+reasons or scores. Twin stayed off the ballot. A single version passed
+on 68 stories. The reader chose that version on 34. Report advanced on
+29 of the 53 occasions when it alone passed on the ballot. Quiet advanced
+on five of the 15 with the opposite result. The vote advanced 833 passes.
+
+The same reader now received the result on the actual winner. Reopen on
+a literal miss or an explicit FIX. Each of 403 reopened stories got
+another challenge, defense and whole revision before the election.
+
+| Worker request | Newly passing | Still missing | Lost a pass | Still passing |
+|---|---:|---:|---:|---:|
+| FIX | 50 | 71 | 12 | 224 |
+| KEEP | 1 | 2 | 0 | 0 |
+| Unclear | 17 | 26 | 0 | 0 |
+
+The check reopened 46 misses without a clear request, recovering 18.
+On **0034** the reader even said KEEP. Among 236 passing stories the
+reader wanted reopened, 12 lost a pass, including **0130**. Taken together,
+889 passes entered the election. Both the request and the rule mattered.
+Of 244 unclear requests, 107 began with FIX. Accepting a leading word
+would reopen 68 more passing stories. The [alternate count](../../loops/pelican-swarm-benchmark/clinic-study/appeals.py)
+names the missing turns. A first word cannot tell us whether the rest of
+the answer qualified it.
+
+### How much history survives another rule?
+
+Every elected crew went through at least two further objections, defenses,
+edits and votes. Seven crews chose a third and three went through all five.
+Two still wanted another at the cap. Including the original drafts and
+optional appeal, two stories reached ten rounds of revision. Each new
+client received its assigned history. One supervisor assessment had 44
+inputs. These are continuing worker identities with reconstructed context.
+
+At the second vote 55 workers said SEND, seven said AGAIN and 38 responses
+were unclear. Only AGAIN extended the discussion. Reading just the first
+word would find nine AGAIN votes and leave 22 unclear. The supervisor
+question went to 39 authors, 32 critics, 21 readers and eight defenders.
+Supervisors recommended 81 texts, including nine misses, and declined
+ten of the 82 passes. Each had to nominate someone. Of the 40 nominees,
+four had received NO. Astra advised **0736** and Fable **0618**. Both pass.
+The exercise stopped at advice. There is no new rendered book or publication.
+
+Open **Replay the worker rules**. The [policy calculation](../../loops/pelican-swarm-benchmark/clinic-study/policies.py)
+holds the recorded replies fixed up to each first missing input.
+
+| Appeal rule with two required finalist debates | Reopenings | Passes entering election | Elections requiring new votes | Known final texts |
+|---|---:|---:|---:|---:|
+| Miss or FIX as run | 403 | 889 | 0 | 100 |
+| Same, protect an earlier pass | 403 | 901 | 12 | 88 |
+| Miss alone | 167 | 901 | 87 | 13 |
+| FIX alone | 357 | 871 | 30 | 68 |
+| Both required | 121 | 883 | 91 | 9 |
+| Never | 0 | 833 | 97 | 3 |
+
+Two routes deliver 901 passes. Suppressing all requests on passing texts
+would save 236 debates and change 187 election texts. Protecting the last
+pass instead would leave 175 of those changes in contention. We have no
+evidence whether they improved the stories. Under FIX alone two winners
+still have identical ballot texts but lose part of their debate. Their
+next objection needs a new call even where their election can be reused.
+A minimum of three instead of two with the recorded appeal rule leaves
+93 crews needing new replies. The policies make that uncertainty visible.
+
+### Where the evidence stops
+
+The new [consumers query](../../engine/python/inference.md#which-decisions-would-need-new-evidence)
+takes several independent changes through calculated inputs to the first
+records needing new evidence. Its bit sets share routes in batches of 64.
+The [route checks](../../loops/pelican-swarm-benchmark/clinic-study/routes.py)
+matched all 2,260 distinct report inputs against the schedule. Each report
+on the starting text reached only the Report edit. The one on the chosen
+text could reach the reader and a later author, and also control dispatch
+without being sent. Holding one election leaves other routes intact.
+
+On the existing [Pool history](../../loops/java-formal-verification/pool-status.md),
+22 choices led to three subsequent calls each, and 14 stopped at a missing
+choice. The successful lookup **2-4-ask** has three consumers. Its later
+summary **choice/2-4-ask** has none requiring new evidence. The distinction
+also matters for the content of the reply. Of eight complete lookups where
+status added information, four matched both recorded fields where both
+controls missed one. Two lost agreement on the parent while retaining the
+highlighted observation. The [independent script](../../loops/pelican-swarm-benchmark/clinic-study/challenge.py)
+prints all eight. This is a comparison of existing evidence. No new Java
+proof was attempted. The first blocker remains Luna’s unreadable lookup
+on **0-5**. Resume only with separate evidence of reliable choices within
+45 seconds at the intended load.
+
+I used an installed client and a fresh local journal to run the Pool export
+and two identical consumer queries reading that file. Only the second
+declared the first as context. `itl inference` identified the changed
+predecessor with identical outputs. The producer reaches both readers
+while the earlier reader reaches only the later one. Local inventory
+`fe157d33ede4d96cbe1936d18c5ec499a58c21f16d9ea7be5813308c7d11d30a`.
+The wrapper does not establish what a provider received.
+
+### Reproduction and limits
+
+* Tested local revisions `87c02b0e102a` (engine, installed reader and bridge),
+  `76a2a7287807` (dispatch and verification), `f80647d8a8be` (policy replay).
+  Changed checks passed 845, 271 and 11 executions respectively. The
+  [driver](../../loops/pelican-swarm-benchmark/clinic.py) at dispatch had
+  SHA-256 `bc535cd099f41933a498be14d659ea0341aa71f6d7532919678035c85d790269`.
+  The plan had `005c9a09ba9cc5007a267416777f47a751d952c8a4a86aeb6c591b578ee7b001`.
+  Both were unchanged after the run.
+* Seed 227417. All 1,000 roles made calls. One Astra and one Fable, four
+  Sol and four Sonnet, 20 Terra and 20 Hydrogen, 475 Haiku and 475 Luna.
+  Low effort with Codex CLI 0.179.0, Claude Code 2.1.348 and agy 1.6.0.
+  Requested models are known. Only the Claude client supplied model
+  identities and dollar amounts, totaling $6.37 for 4,514 calls. There is
+  no reliable total spend figure.
+* The run took 1,325.90 seconds, peaked at 192 concurrent calls and used
+  8,391,778,304 bytes at the cgroup high water mark under a 32 GiB cap,
+  no swap and an 18 CPU quota. Summed process RSS reached 31,901,560,832
+  bytes and double counts shared pages. This run left memory headroom.
+  Two invalid Haiku ballots succeeded on retry. The 9,529 new calls
+  produced 9,527 posts with 137,055 input and retry links. First response
+  at 4.71 seconds. First complete triple at 258.19 seconds. The Quiet
+  and Twin requests each totaled 6,346,391 bytes, Report 6,501,119.
+* The completion digest
+  `23bed3aa3b24e735991eeebdc161469e7b81d54d69d72e034ed1814856d49883`
+  binds both earlier runs. The [private verifier](../../loops/pelican-swarm-benchmark/clinic_check.py)
+  checked 29,310 calls across the three histories in 17.19 seconds and
+  produced 148,801 observations with 430,835 links. Withholding the first
+  Report input stopped verification after 2,000 new calls. Restoring it
+  reproduced the table and private inventory
+  `f1b2411560e55c2e17592374a0e89e4358d1a22260af5aa5ae4437446012f813`.
+* The [351,832 byte table](../../loops/pelican-swarm-benchmark/clinic-study/clinic.csv)
+  has SHA-256 `0f954382f799bb36dfa82613ec03781550099cea0d56136d1a034c87edcd59e9`.
+  With both parent tables the reader rebuilt 90,178 records and the
+  unannotated page in 1.65 seconds. Public inventory
+  `1483b4324c2b5df8d5d83af390ff28f0d9f02ef86395287013027ebd8097f6e8`.
+  Both prior inventories remain byte-for-byte prefixes in their respective
+  histories. Only the private files allow checking the original writing.
+* Index load and first query took 505 ms, all report routes 4.37 ms.
+  Adding the last Report to the incremental comparison took 307 µs and
+  resolved the final incomplete triple. The earlier answer stayed intact
+  and a fresh calculation matched. The [scale check](../../loops/pelican-swarm-benchmark/clinic-study/scale.py)
+  replicated the graph 50 times to 4,508,900 nodes and 18,515,400 links
+  in 6.85 seconds. One million source queries in batches of 1,000 took a
+  median 0.395 ms and 95th percentile 0.516 ms per batch including
+  transport and decoding. Native peak RSS was 292,444 KiB. Repetition
+  tests query cost without adding behavioral evidence.
+* Chromium matched 1,188 comparisons, 50 complete policies with all 1,000
+  decisions apiece, both reviewer scopes and citation links. A fresh
+  browser draft rechecked and reopened alongside the original. An offline
+  recipient reconstructed the evidence, assessments and page from the
+  small tables and reader alone.
+
 ## Should a writer look back before the next edit?
 
 **Keep earlier debates available on demand. Give the author a short default
