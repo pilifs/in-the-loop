@@ -593,7 +593,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 |---|---|---|---|---|
 | 2026-12-17 14:53 UTC | [01a2847e-d3d1-7783-912b-71df98874140](traces/01a2847e-d3d1-7783-912b-71df98874140/summary.md) | 15 | 64 | open |
 | 2026-12-16 14:58 UTC | [01a27f5c-ee78-73b2-9efc-7da67962e776](traces/01a27f5c-ee78-73b2-9efc-7da67962e776/summary.md) | 41 | 148 | open |
-| 2026-12-16 13:50 UTC | [01a27f0f-a392-7401-982e-5c073d972ce9](traces/01a27f0f-a392-7401-982e-5c073d972ce9/summary.md) | 5 | 10 | open |
+| 2026-12-16 13:50 UTC | [01a27f0f-a392-7401-982e-5c073d972ce9](traces/01a27f0f-a392-7401-982e-5c073d972ce9/summary.md) | 9 | 14 | open |
 | 2026-12-15 21:24 UTC | [01a27b98-0b89-7d01-8b6b-68756fae76f6](traces/01a27b98-0b89-7d01-8b6b-68756fae76f6/summary.md) | 34 | 93 | open |
 | 2026-12-15 07:49 UTC | [01a278a9-fae1-74d1-8e57-fe1fd5bc31b3](traces/01a278a9-fae1-74d1-8e57-fe1fd5bc31b3/summary.md) | 2 | 3 | open |
 | 2026-12-15 07:38 UTC | [Main:7 setup commit fixes](traces/a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201/summary.md) | 13 | 24 | open |
