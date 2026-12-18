@@ -1244,3 +1244,32 @@ fn handoff_separates_shared_origins_from_paths_around_it() {
     index.append(Derived, &[6]).unwrap();
     assert_eq!(index.via(7, 6, 3, &[]).unwrap(), before);
 }
+
+#[test]
+fn input_change_counts_respect_repeats_unknowns_and_scope() {
+    use itl_engine::inference::{Boundary::*, InputCount, Lineage};
+    let mut index = Lineage::default();
+    index.append(External, &[]).unwrap();
+    index.append(Gap, &[0]).unwrap();
+    index.append(Derived, &[0, 1]).unwrap();
+    index.append(Derived, &[1, 0, 1]).unwrap();
+    index.append(Derived, &[0, 0, 1]).unwrap();
+    index.append(Derived, &[0, 1, 1]).unwrap();
+    index.append(Derived, &[1, 0, 1, 0]).unwrap();
+    index.append(Opaque, &[]).unwrap();
+    let before = index.input_changes(8, &[2, 2], &[1, 7, 2, 3, 4, 5, 6, 0]).unwrap();
+    assert_eq!(before["unknown"], InputCount { pairs: 4, example: (0,0) });
+    assert_eq!(before["same"], InputCount { pairs: 2, example: (0,2) });
+    assert_eq!(before["inserted"], InputCount { pairs: 6, example: (0,3) });
+    assert_eq!(before["replaced"], InputCount { pairs: 2, example: (0,6) });
+    assert_eq!(before["removed"], InputCount { pairs: 2, example: (0,7) });
+    index.append_labeled(External, &[0, 1], &[2, 3]).unwrap();
+    let later = index.input_changes(9, &[2, 8, 4], &[8, 2]).unwrap();
+    assert_eq!(later["relabeled"], InputCount { pairs: 2, example: (0,0) });
+    assert_eq!(later["same"], InputCount { pairs: 2, example: (0,1) });
+    assert_eq!(later["removed"], InputCount { pairs: 2, example: (2,0) });
+    assert_eq!(index.input_changes(8, &[2, 2], &[1, 7, 2, 3, 4, 5, 6, 0]).unwrap(), before);
+    assert!(index.input_changes(8, &[8], &[1]).is_err());
+    assert!(index.input_changes(8, &[1], &[]).is_err());
+    assert!(index.input_changes(10, &[1], &[1]).is_err());
+}

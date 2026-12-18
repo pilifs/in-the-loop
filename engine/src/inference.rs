@@ -98,6 +98,14 @@ fn prefix(a: &[u32], b: &[u32]) -> u32 {
     a.iter().zip(b).take_while(|(x, y)| x == y).count() as u32
 }
 
+/// The first witness in left-major query order for a class of changes.
+/// Both offsets name entries of the supplied lists, even on repeated IDs.
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+pub struct InputCount {
+    pub pairs: u64,
+    pub example: (usize, usize),
+}
+
 /// One pair's direct dependencies in link order, including repeated IDs.
 /// The nth occurrence of an ID on the left matches its nth on the right.
 #[derive(Debug, PartialEq, Eq, serde::Serialize)]
@@ -272,6 +280,52 @@ impl Lineage {
             };
             InputPrefix { left: left.len() as u32, right: right.len() as u32, parents, labeled }
         })
+    }
+
+    /// Compare a Cartesian product without constructing its pair list or
+    /// transporting per-pair answers. A single contiguous addition preserves
+    /// the entire shorter list before and after the inserted block.
+    pub fn input_changes(&self, head: u32, left: &[u32], right: &[u32])
+        -> Result<BTreeMap<&'static str, InputCount>, &'static str>
+    {
+        if head > self.head() || left.is_empty() || right.is_empty()
+            || left.iter().chain(right).any(|&i| i >= head)
+        {
+            return Err("expected two lists of targets at the given head");
+        }
+        let inputs = |id: u32| {
+            if matches!(self.modes[id as usize], Boundary::Gap | Boundary::Opaque) {
+                return None;
+            }
+            let parents = self.parents_of(id);
+            let end = self.ends[id as usize] as usize;
+            let labels = if self.labels.is_empty() { &[] } else { &self.labels[end-parents.len()..end] };
+            Some((parents, labels))
+        };
+        let columns: Vec<_> = right.iter().copied().map(inputs).collect();
+        let mut groups = BTreeMap::new();
+        for (i, row) in left.iter().copied().map(inputs).enumerate() {
+            for (j, &column) in columns.iter().enumerate() {
+                let change = match (row, column) {
+                    (Some((a, al)), Some((b, bl))) => {
+                        let n = prefix(a, b) as usize;
+                        if a.len() == b.len() {
+                            if n < a.len() { "replaced" }
+                            else if al != bl { "relabeled" }
+                            else { "same" }
+                        } else {
+                            let tail = a.len().min(b.len()) - n;
+                            if a[a.len()-tail..] != b[b.len()-tail..] { "replaced" }
+                            else if a.len() < b.len() { "inserted" }
+                            else { "removed" }
+                        }
+                    }
+                    _ => "unknown",
+                };
+                groups.entry(change).or_insert(InputCount { pairs: 0, example: (i,j) }).pairs += 1;
+            }
+        }
+        Ok(groups)
     }
 
     /// Compare direct input IDs in query order. A gap or opaque target

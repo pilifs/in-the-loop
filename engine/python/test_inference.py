@@ -34,6 +34,61 @@ def draft(h):
 
 
 class Inference(unittest.TestCase):
+    def test_strata_preserve_disputed_fields_and_update_only_the_changed_case(self):
+        h = Ledger()
+        q = dict(kind="review",by=["story"],arm="view",measure="reply")
+        pair = dict(q,left="a",right="b")
+        group = dict(q,arms=["a","b","c"])
+        a,b = h.watch_pairs(**pair),h.watch_patterns(**group)
+
+        def add(story, view, ctx, reply=False):
+            h.add(str(len(h)),"review","test",facts=dict(story=story,view=view,context=ctx,reply=reply))
+
+        a.strata("context")
+        add(1,"b",0)
+        add(2,"a",False)
+        add(3,"b",None)
+        add(3,"a",0)
+        add(1,"a",False)
+        add(2,"b",False,True)
+        add(4,"c",{"i":0})
+        add(5,"other",None)
+        add(None,"b",0)
+        before = a.strata("context")
+        self.assertEqual((before["unknown"],before["excluded"]),(1,2))
+        self.assertCountEqual(before["strata"],[
+            dict(state="conflict",status="same",cases=1,example=dict(story=1),left=False,right=False),
+            dict(state="known",value=False,status="changed",cases=1,example=dict(story=2),left=False,right=True),
+            dict(state="gap",status="same",cases=1,example=dict(story=3),left=False,right=False)])
+        add(3,"c",False)
+        add(2,"c",False)
+        add(1,"c",None)
+        add(4,"b",{"i":0})
+        add(4,"a",{"i":0})
+        b.directions()
+        initial = b.strata("context")
+        self.assertEqual(initial["cases"],dict(same=3,changed=1,unresolved=0))
+        self.assertEqual(next(r for r in initial["strata"] if r["state"]=="conflict")["cases"],2)
+        for v in (None,0,False):
+            add(2,"a",v)
+            for watch,make,spec in ((a,h.watch_pairs,pair),(b,h.watch_patterns,group)):
+                self.assertEqual(encode(watch.strata("context")),encode(make(**spec).strata("context")))
+        late = a.strata("context")
+        self.assertIn(dict(state="conflict",status="unresolved",cases=1,example=dict(story=2)),late["strata"])
+        self.assertEqual(before["cases"]["changed"],1)
+        for field in ("story","context"):
+            self.assertEqual(b.strata(field),h.watch_patterns(**group).strata(field))
+        with self.assertRaises(ValueError):
+            b.strata("")
+        with TemporaryDirectory() as directory:
+            path = Path(directory)/"history"
+            path.write_bytes(h.export())
+            for slot,spec,watch in (("--patterns",group,b),("--pairs",pair,a)):
+                args = ["reader",str(path),"--pin",h.revision,slot,encode(spec).decode(),"--strata","context"]
+                with patch("sys.argv",args), redirect_stdout(StringIO()) as out:
+                    main()
+                self.assertEqual(json.loads(out.getvalue()),watch.strata("context"))
+
     def test_local_conversation_and_independent_reuse_keep_each_basis(self):
         def step(key, **extra):
             row = dict(id=key, context=[], files=[], outcome=None, gap=False)

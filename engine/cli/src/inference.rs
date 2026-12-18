@@ -17,6 +17,7 @@ enum Query {
     Routes { head: u32, edits: Vec<u32>, hold: Vec<u32>, targets: Vec<u32> },
     Via { head: u32, target: u32, handoff: u32, hold: Vec<u32>, #[serde(default)] exclude_labels: Vec<u32> },
     Bypass { head: u32, triples: Vec<(u32, u32, u32)>, hold: Vec<u32>, #[serde(default)] exclude_labels: Vec<u32> },
+    Changes { head: u32, left: Vec<u32>, right: Vec<u32> },
     Prefixes { head: u32, pairs: Vec<(u32, u32)> },
     Align { head: u32, pairs: Vec<(u32, u32)> },
     Frontier { head: u32, targets: Vec<u32>, hold: Vec<u32> },
@@ -61,6 +62,8 @@ fn stream(mut input: impl BufRead, mut output: impl Write) -> Result<()> {
                 serde_json::to_writer(&mut output, &index.via_excluding(head, target, handoff, &hold, &exclude_labels)?)?,
             Query::Bypass { head, triples, hold, exclude_labels } =>
                 serde_json::to_writer(&mut output, &index.bypass_excluding(head, &triples, &hold, &exclude_labels)?)?,
+            Query::Changes { head, left, right } =>
+                serde_json::to_writer(&mut output, &index.input_changes(head, &left, &right)?)?,
             Query::Prefixes { head, pairs } =>
                 serde_json::to_writer(&mut output, &index.prefixes(head, &pairs)?)?,
             Query::Align { head, pairs } =>

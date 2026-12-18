@@ -13,6 +13,7 @@ An [alignment](engine/python/inference.md#did-the-input-order-change) pairs dire
 The [frontier query](engine/python/inference.md#which-earlier-results-fed-each-request) walks back through derived steps for many targets, keeping the first external, missing, opaque, held or parentless input on each path.
 The [consumers query](engine/python/inference.md#which-decisions-would-need-new-evidence) walks forward from each proposed replacement independently to the first decisions, gaps, opaque steps or held records that each would reach.
 The [prefix query](engine/python/inference.md#where-do-the-shared-inputs-end) counts the initial run of equal input IDs and the run with matching evidence labels in the same native index.
+The [input change counts](engine/python/inference.md#what-changed-across-two-sets-of-requests) compare two lists in native blocks. They keep the first witness of each kind of change across the product.
 A [handoff query](engine/python/inference.md#could-this-information-also-arrive-another-way)
 separates paths through one representation from paths that avoid it.
 An input can reach a target both ways.
@@ -34,6 +35,7 @@ groups complete cases by which measured values agree and retains a case key
 for inspection even when a later duplicate disqualifies an earlier example.
 The [coverage summary](engine/python/inference.md#why-is-a-comparison-unresolved) shows which measurements are absent, ambiguous or unavailable in each combination of conditions and gives an example of each.
 A [joint comparison](engine/python/inference.md#did-the-two-fields-change-together) groups the same cases by agreement on two fields. It keeps a gap in either field visible and updates the example when a late record changes the group.
+Both pairs and patterns can [group outcomes by another observation field](engine/python/inference.md#which-cases-accounted-for-the-change) after matching. The reader preserves conflicts and missing values alongside unresolved cases.
 A running comparison
 updates the affected cases as rows arrive, retaining earlier snapshots. Its optional
 direction counts keep the two observed values for each transition and retract ambiguous pairs. Reviewer returns have separate pins. The reader checks both at their

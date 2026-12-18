@@ -94,6 +94,12 @@ with h.native() as engine:
     assert engine.via("switch", "memory", exclude_labels=["third"])["both"] == ["document"]
     assert engine.via("switch", "memory", exclude_labels=["first", "third"])["through_only"] == ["document"]
     prefixes = engine.prefixes(iter([("later","switch"), ("switch","switch")]))
+    changes = engine.input_changes(iter(["later","switch"]), ["switch"]*2048+["later"])
+    assert changes["pairs"] == 4098
+    assert changes["changes"] == {
+        "same":dict(pairs=2049,example=["later","later"]),
+        "inserted":dict(pairs=2048,example=["later","switch"]),
+        "removed":dict(pairs=1,example=["switch","later"])}
     assert prefixes["comparisons"][0]["prefix"] == {"left":2,"right":3,"parents":0,"labeled":0}
     assert prefixes["comparisons"][1]["prefix"] == {"left":3,"right":3,"parents":3,"labeled":3}
     align = engine.align([("later","switch"), ("switch","later")])

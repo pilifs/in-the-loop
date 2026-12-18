@@ -372,6 +372,64 @@ class Ledger:
                         links=[("cites", k, field) for k, field in data["cites"]])
 
 
+class _Strata:
+    """A second grouping after matching. Keep even cases with unknown or inconsistent fields."""
+    def __init__(self, watch, field):
+        self.field = field
+        self.watch = watch
+        self.states, self.cells = {}, {}
+        # Match completion order on a fresh or already running watch. Each
+        # bucket's first remaining key is a reproducible example.
+        def records(group):
+            slots = group.get("slots",group)
+            for arm in watch._sides.values():
+                yield from slots.get(arm,())
+
+        def last(item):
+            return max(watch._ledger._slots[r["id"]] for r in records(item[1]))
+
+        for key, group in sorted(watch._groups.items(),key=last):
+            for r in records(group):
+                self.observe(key,watch._ledger[r["id"]]["facts"])
+            self.adjust(key,group,1)
+
+    def observe(self, key, facts):
+        # Summarize every occurrence, including a third duplicate. Inspecting
+        # the full list after each append would make one crowded slot quadratic.
+        first, gap, conflict = self.states.get(key,(None,False,False))
+        value = facts.get(self.field)
+        if value is None:
+            gap = True
+        elif first is None:
+            first = encode(value)
+        elif first != encode(value):
+            conflict = True
+        self.states[key] = first,gap,conflict
+
+    def adjust(self, key, group, delta):
+        first, gap, conflict = self.states[key]
+        state = "conflict" if conflict else "gap" if gap else "known"
+        status = self.watch._status(group)
+        values = () if status=="unresolved" else self.watch._cell(group)
+        cell = state,first if state=="known" else b"",status,values
+        if delta>0:
+            self.cells.setdefault(cell,OrderedDict())[key] = None
+        else:
+            bucket = self.cells[cell]
+            del bucket[key]
+            if not bucket:
+                del self.cells[cell]
+
+    def rows(self):
+        for (state,value,status,values),bucket in sorted(self.cells.items()):
+            row = dict(state=state,status=status,example=decode(next(iter(bucket))),cases=len(bucket))
+            if state=="known":
+                row["value"] = decode(value)
+            if values:
+                row.update(self.watch._describe(values,len(bucket)))
+            yield row
+
+
 class _Comparison:
     """One pass over a kind. Retain every occurrence, even after a duplicate."""
     def __init__(self, ledger, conditions, *, kind, by, arm, measure, where=None):
@@ -387,10 +445,19 @@ class _Comparison:
         self._filters = {k: encode(v) for k,v in where.items()}
         self._seen = 0
         self._counts = dict(changed=0, same=0, unresolved=0)
-        self._directions = None
+        self._directions = self._strata = None
         self._groups, self._unknown, self._excluded = {}, {}, []
 
-    def _adjust(self, pair, delta):
+    def strata(self, field):
+        """Count matched outcomes by a field on all observations of the case."""
+        require(name(field), "expected a field for stratification")
+        if self._strata is None or self._strata.field != field:
+            self._strata = _Strata(self,field)
+        return dict(self.summary(), field=field, strata=list(self._strata.rows()))
+
+    def _adjust(self, key, pair, delta):
+        if self._strata is not None:
+            self._strata.adjust(key,pair,delta)
         status = self._status(pair)
         self._counts[status] += delta
         if status != "unresolved":
@@ -440,12 +507,14 @@ class _Comparison:
             if pair is None:
                 pair = self._groups[group] = self._new(case)
             else:
-                self._adjust(pair, -1)
+                self._adjust(group, pair, -1)
             record = dict(id=key, value=facts.get(self._measure))
             if record["value"] is None:
                 record["gap"] = row["gaps"].get(self._measure, "unavailable")
+            if self._strata is not None:
+                self._strata.observe(group,facts)
             self._store(pair, side, record)
-            self._adjust(pair, 1)
+            self._adjust(group, pair, 1)
         self._seen = len(self._ledger)
         return self._seen - start
 
@@ -799,6 +868,29 @@ class Native:
         stops.update((ids[i], "held") for i in response["held"])
         return stops
 
+    def input_changes(self, left, right):
+        """Classify every left × right direct input comparison, retaining one witness per class."""
+        left, right = list(left), list(right)
+        require(left and right and all(map(name,left)) and all(map(name,right)),
+                "expected two nonempty lists of observation IDs")
+        self._sync()
+        slots = self.ledger._slots
+        a,b = [slots[k] for k in left],[slots[k] for k in right]
+        counts = {}
+        # Bound both the request and the work in a single native frame.
+        for i in range(0,len(a),2048):
+            for j in range(0,len(b),2048):
+                block = self._send(dict(changes=dict(head=self.through,left=a[i:i+2048],right=b[j:j+2048])))
+                for change,row in block.items():
+                    x,y = row["example"]
+                    cell = counts.setdefault(change,dict(pairs=0,example=(i+x,j+y)))
+                    cell["pairs"] += row["pairs"]
+                    cell["example"] = min(cell["example"],(i+x,j+y))
+        for cell in counts.values():
+            x,y = cell["example"]
+            cell["example"] = [left[x],right[y]]
+        return dict(revision=self.ledger.revision,pairs=len(a)*len(b),changes=counts)
+
     def prefixes(self, pairs):
         """Count common initial parent IDs and labels without fetching both link lists."""
         return self._direct(pairs, "prefixes", "prefix")
@@ -974,6 +1066,8 @@ def main():
                        help="which earlier results feed each target through calculations alone?")
     group.add_argument("--consumers", nargs="+", metavar="SOURCE",
                        help="which decisions would need new evidence for each independent change?")
+    group.add_argument("--input-changes", nargs=2, metavar=("LEFT_JSON", "RIGHT_JSON"),
+                       help="count direct input changes across two lists of observation IDs")
     group.add_argument("--prefixes", nargs=2, action="append", metavar=("LEFT", "RIGHT"),
                        help="measure common initial dependencies with and without evidence labels")
     group.add_argument("--align", nargs=2, action="append", metavar=("LEFT", "RIGHT"),
@@ -995,6 +1089,8 @@ def main():
                          help="compare agreement on the --patterns measure and another field")
     summary.add_argument("--coverage", action="store_true",
                          help="group --patterns cases by missing, measured, unmeasured or duplicate slots")
+    summary.add_argument("--strata", metavar="FIELD",
+                         help="split --pairs or --patterns by a shared field after matching")
     summary.add_argument("--directions", action="store_true", help="count matched values with --pairs or --patterns")
     paths = parser.add_mutually_exclusive_group()
     paths.add_argument("--explain", metavar="TARGET", help="one shortest refresh path from --edit")
@@ -1012,6 +1108,8 @@ def main():
         parser.error("--joint-agreements needs --patterns")
     if args.coverage and args.patterns is None:
         parser.error("--coverage needs --patterns")
+    if args.strata is not None and (not args.strata or (args.pairs is None and args.patterns is None)):
+        parser.error("--strata FIELD needs --pairs or --patterns")
     if args.directions and args.pairs is None and args.patterns is None:
         parser.error("--directions needs --pairs or --patterns")
     if args.hold and not (args.edit or args.origins or args.via or args.bypass or args.frontier or args.consumers):
@@ -1049,12 +1147,23 @@ def main():
     elif args.consumers:
         with ledger.native(args.binary) as index:
             result = index.consumers(args.consumers, hold=args.hold)
+    elif args.input_changes:
+        left,right = map(decode,args.input_changes)
+        require(isinstance(left,list) and isinstance(right,list),"expected two lists of observation IDs")
+        with ledger.native(args.binary) as index:
+            result = index.input_changes(left,right)
     elif args.prefixes:
         with ledger.native(args.binary) as index:
             result = index.prefixes(args.prefixes)
     elif args.align:
         with ledger.native(args.binary) as index:
             result = index.align(args.align)
+    elif args.strata is not None:
+        if args.patterns is not None:
+            watch = ledger.watch_patterns(**decode(args.patterns))
+        else:
+            watch = ledger.watch_pairs(**decode(args.pairs))
+        result = watch.strata(args.strata)
     elif args.patterns is not None:
         question = decode(args.patterns)
         if args.agreements:

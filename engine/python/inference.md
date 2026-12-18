@@ -96,6 +96,36 @@ can have the same recorded dependencies in the same roles and still
 ask different questions. Use `--compare` to inspect the full links and
 fields for a particular pair.
 
+## What changed across two sets of requests?
+
+Use `index.input_changes(left, right)` to count every pairing of two
+lists of observation IDs. For example, compare two versions of a handoff
+in every crew. To compare only the two versions **within** one crew,
+give one ID on each side. The equivalent CLI takes two JSON arrays.
+
+```sh
+python3 itl_inference.py history.jsonl --pin "$head" \
+  --input-changes '["00000000000000000000000000000003"]' \
+    '["00000000000000000000000000000004","00000000000000000000000000000005"]'
+```
+
+Each entry under `changes` gives a pair count and the first example in
+left then right list order. Repeated IDs count each time. The native
+index keeps counts and examples while scanning the product in blocks.
+
+* `same` means identical ordered direct input IDs and evidence labels.
+  `relabeled` means equal IDs with different labels.
+* `inserted` and `removed` mean one contiguous block of IDs accounts
+  for the difference. These categories allow label changes, including
+  renumbered positions after an insertion. A block may be the whole list.
+* `replaced` covers every other change to the IDs, including a reorder.
+  `unknown` means either target is a gap or opaque.
+
+These categories describe links. Inspect an example with `--align`
+and check the recorded fields and client bytes separately. In particular,
+a repeated blind reading of a separately recorded copy can have identical
+request bytes and a different manuscript ID.
+
 ## Which earlier results fed each request?
 
 Both the citation audit and the chart have the measurements in their history.
@@ -451,6 +481,38 @@ no occurrence. Missing measurements, missing conditions and duplicates leave
 the group unresolved. Only complete groups contribute to joint counts.
 Measurements compare as typed JSON, so false and zero differ. As with pairs,
 a group absent from every condition needs an independent roster.
+
+### Which cases accounted for the change?
+
+Replace `--directions` with `--strata view` in the Pool command.
+All six changes were in the domain view. There were eleven complete
+lookups and seven unresolved in each view. One of the six changed
+even on a repeated request. Try `--strata seen` instead. Two lookups
+have conflicting findings alongside three identical recommendations.
+
+```python
+watch = h.watch_patterns(kind="reading", by=["lookup"], arm="arm",
+                         arms=["selected", "repeat", "status"], measure="parent")
+for row in watch.strata("view")["strata"]:
+    print(row.get("value", row["state"]), row["status"], row["cases"])
+    print(watch.case(row["example"]))
+```
+
+Both `--patterns` and `--pairs` support this summary. Match first,
+then group outcomes by the requested field across all in-scope
+observations of the case. A `known` value requires every occurrence
+to supply the same typed value. Two distinct recorded values give
+`conflict`, even if another occurrence lacks the field. Otherwise
+a missing or null value gives `gap`. An absent arm leaves the
+comparison unresolved, with the grouping based on the rows present.
+A late duplicate can change the group and retract the earlier result.
+
+Every row includes the earliest example by last observation order.
+Resolved rows include the measured values in query order. The watch
+keeps one grouping field at a time and updates only the affected
+case on append. Changing the field rebuilds the grouping. Selecting
+on an outcome or on a later assessment can describe a difference
+without explaining what caused it.
 
 ### Why is a comparison unresolved?
 
