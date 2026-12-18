@@ -1,0 +1,199 @@
+{
+  "description": "Synthetic reviewer exercise. No historical tool name, operation, cost or outcome is asserted.",
+  "windows": {
+    "initial": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "later": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ]
+  },
+  "comparison": "The caller supplies the case inventory and the opaque tool response code to look up. An illustrative search also selects cases with at least twelve recorded tool calls. The call count is supplied by a separate local counter, with no claim about the purpose of any call.",
+  "cases": [
+    {
+      "id": "A",
+      "task": "Exercise a module with generated descriptors.",
+      "resolver": "demo/1",
+      "receipt": "bundle-R1",
+      "request": "generated module",
+      "reply": "unsupported_layout",
+      "observed_calls": 12,
+      "action": "created a local descriptor",
+      "artifact": "descriptor-A@1",
+      "check": "caller launched",
+      "remark": "No evidence about other configurations."
+    },
+    {
+      "id": "B",
+      "task": "Compare a released sibling with a locally built one.",
+      "resolver": "demo/2",
+      "receipt": "bundle-R2",
+      "request": "default sibling",
+      "reply": "ready",
+      "observed_calls": 12,
+      "action": "selected a declared replacement",
+      "artifact": "variant-B@1",
+      "check": "caller launched",
+      "declared_reason": "Compare the released core.",
+      "remark": "The check establishes a launch. It says nothing about which variant is preferable."
+    },
+    {
+      "id": "C",
+      "task": "Identify a missing runtime entry.",
+      "resolver": "demo/2",
+      "receipt": "bundle-R3",
+      "request": "parser module",
+      "reply": null,
+      "reply_gap": "transcript truncated before response",
+      "observed_calls": 12,
+      "action": "supplied host module",
+      "artifact": "deployment-C@1",
+      "check": "caller launched"
+    },
+    {
+      "id": "D",
+      "task": "Exercise a second generated module.",
+      "resolver": "demo/1",
+      "receipt": "bundle-R4",
+      "request": "generated module",
+      "reply": "unsupported_layout",
+      "observed_calls": 1,
+      "action": null,
+      "action_gap": "recording ended after refusal",
+      "artifact": null,
+      "check": null
+    },
+    {
+      "id": "E",
+      "task": "Evaluate a proposed comparison option.",
+      "resolver": "demo/3",
+      "receipt": "bundle-R5",
+      "request": "recorded variant",
+      "reply": "ready",
+      "observed_calls": 2,
+      "action": "added a regression fixture",
+      "artifact": "test-E@1",
+      "uses": [
+        "variant-B@1"
+      ],
+      "check": "variant reproduced",
+      "remark": "Independent follow-up. No adoption decision recorded."
+    }
+  ],
+  "transformations": [
+    {
+      "id": "T1",
+      "kind": "summary",
+      "inputs": [
+        "A.check",
+        "A.artifact"
+      ],
+      "output": "memory@1",
+      "text": "The caller launched.",
+      "note": "The summary omits the identity of the descriptor."
+    },
+    {
+      "id": "T2",
+      "kind": "compaction",
+      "inputs": [
+        "memory@1",
+        "B.declared_reason"
+      ],
+      "output": "opaque@1",
+      "text": null,
+      "note": "Only the transformation boundary and its source references are observable."
+    }
+  ],
+  "contexts": [
+    {
+      "id": "K1",
+      "available": [
+        "memory@1"
+      ],
+      "selected": [],
+      "included": [],
+      "request_source": "complete local fixture"
+    },
+    {
+      "id": "K2",
+      "available": [
+        "memory@1"
+      ],
+      "selected": [
+        "memory@1"
+      ],
+      "included": [],
+      "request_source": "complete local fixture"
+    },
+    {
+      "id": "K3",
+      "available": [
+        "memory@1"
+      ],
+      "selected": [
+        "memory@1"
+      ],
+      "included": [
+        "memory@1"
+      ],
+      "request_source": "complete local fixture"
+    },
+    {
+      "id": "K4",
+      "available": [
+        "opaque@1"
+      ],
+      "selected": [
+        "opaque@1"
+      ],
+      "included": [
+        "opaque@1"
+      ],
+      "request_source": "local reference only"
+    },
+    {
+      "id": "K5",
+      "available": [
+        "memory@1"
+      ],
+      "selected": [
+        "memory@1"
+      ],
+      "included": null,
+      "request_source": "request unavailable"
+    }
+  ],
+  "assessments": [
+    {
+      "id": "J1",
+      "reviewer": "tool maintainer",
+      "history": "initial",
+      "cites": [
+        "A.reply",
+        "A.action",
+        "D.reply"
+      ],
+      "interpretation": "Try supporting generated descriptors in the resolver.",
+      "challenge": "Check whether both requests should have used a different supported input first."
+    },
+    {
+      "id": "J2",
+      "reviewer": "factory designer",
+      "history": "initial",
+      "cites": [
+        "A.reply",
+        "A.action",
+        "A.check"
+      ],
+      "interpretation": "Preserve the alternate route and observe more cases before extending the tool.",
+      "challenge": "A second use of the same descriptor under comparable inputs might change my view."
+    }
+  ]
+}
