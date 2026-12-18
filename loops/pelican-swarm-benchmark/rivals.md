@@ -1,4 +1,106 @@
-# What did the two rivals leave out?
+# Which drafts reached the debate?
+
+The defender in **0461** received the same instruction twice.
+In the first book, none of the twelve spreads changed by the
+word check. In the second, spreads 9, 10 and 11 changed.
+That met both requests. The critic wanted spread 11 rewritten.
+The defender wanted 8 preserved. **Only the first book reached
+the other worker.**
+
+In **0086**, neither shared book nor its repeat met both
+requests. Switching which worker had priority to change
+spread 12 put two qualifying books in reach. Neither entered
+the debate.
+
+## Check a story in seconds
+
+From the repository root with Python 3.11 or later, run
+
+```sh
+study=loops/pelican-swarm-benchmark/rivals-study
+python3 "$study/quick.py" 461
+python3 "$study/quick.py" 86
+python3 "$study/decisions.py"
+python3 "$study/rounds.py"
+```
+
+The first command only needs [quick.py](rivals-study/quick.py),
+[rivals.csv](rivals-study/rivals.csv) and [selection.json](rivals-study/selection.json).
+An asterisk marks the two shared drafts. Read each round's
+four symbols from left to right. They show the proposal,
+the vote winner, the winner of the last round and the blind
+submission. Compare each position to the book that entered
+that round. An equals sign keeps the words, x changes them,
+and a question mark leaves the comparison open.
+
+The [rounds report](rivals-study/rounds.py) asks a different
+question. It keeps the original two requests fixed, including
+when a later debate names different positions. Follow the
+seven stories where only the sealed drafts met both requests.
+A crew could still reach its own solution later.
+
+## Open a question
+
+Rebuild the ledger from 24 public projections. Allow several
+GB of memory for the full reconstruction. Use a new folder.
+
+```sh
+out="$HOME/pelican-rivals"
+python3 "$study/review.py" --out "$out"
+python3 "$study/receive.py" "$out" "$study/question.json" "$study/replay.json"
+```
+
+Open **rivals.html** in that folder. Choose **Open question**
+and load [question.json](rivals-study/question.json). Follow
+the two attempts to the first challenge. Pin a turn, move to
+another one and choose **Ask a reviewer**. Check your own
+words before sharing the saved file. Anyone with this edition
+can open it offline. A separate [replay](rivals-study/replay.json)
+asks what happens when one vote can veto a rewrite, both workers
+must agree to continue and the limit is four rounds.
+
+```sh
+python3 "$study/review.py" --story 461 --keep single --poll both --cap 4
+python3 "$study/review.py" --question "$study/question.json" --binary itl
+```
+
+The second command needs a built ITL binary. It checks which
+paths from the six original inputs to the selected requests
+went through each rival and which bypassed it. These paths
+exclude dispatch controls. An opportunity to see a manuscript
+cannot tell us how a worker used it.
+
+## Change the selection
+
+```sh
+python3 "$study/shortlist.py" "$out/drafts.jsonl" --add repeat
+python3 "$study/shortlist.py" "$out/drafts.jsonl" --add swap
+python3 "$study/shortlist.py" "$out/drafts.jsonl" --room 5 --json
+python3 "$study/challenge.py" "$out/history.jsonl"
+```
+
+The [small reader](rivals-study/shortlist.py) needs only the
+draft excerpt and the installed Python inference reader.
+It uses the [same comparison](../../engine/python/inference.md#what-did-a-narrower-shortlist-leave-out)
+for the two books in the debate and a wider selection. Repeats
+add four to six crews with a match. Adding the first copies
+with assignments reversed also adds four to six, with different
+examples. Adding all six gives seven to nine more. This is a
+comparison of recorded options. No worker saw that larger menu.
+
+The last command tests the [second reading](rivals-study/reading.md)
+and the interrupted Java lookup trial. Edit copies of
+[investigator.json](rivals-study/investigator.json) and
+[independent.json](rivals-study/independent.json) to compare
+another question on the same ledger. Pass both filenames after
+`review.py --drafts`. This leaves the original assessments intact.
+
+With a built `itl` on PATH, `bash "$study/trace.sh"` records
+two local selections from the same public source in a fresh
+journal. It checks shared ancestry and installs the reader.
+The equality of the historical client inputs comes from the
+pinned draft comparison. The local journal covers the selections.
+
 
 A crew needs to change one spread and protect another. Its two
 workers can debate for hours and never see the one book that
