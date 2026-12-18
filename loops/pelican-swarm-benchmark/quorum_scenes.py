@@ -12,7 +12,7 @@ def project(texts):
         if len(parts)!=12 or not all(parts):
             labels.append("-")
             continue
-        labels.append("".join(str(d.setdefault(part,len(d)+1)) for part,d in zip(parts,seen,strict=True)))
+        labels.append("".join(room_review.label(d,part) for part,d in zip(parts,seen,strict=True)))
     return "+".join(labels)
 
 

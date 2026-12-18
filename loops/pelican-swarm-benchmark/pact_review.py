@@ -132,9 +132,9 @@ def assess(h,c,events,p,i,source,table,labels):
         follow(h,c,r,source)
 
 
-def follow(h,c,r,source):
+def follow(h,c,r,source,workflow="pact"):
     """The proposal, vote, terminal text and submission can give different answers."""
-    t = c["pact"]
+    t = c[workflow]
     labels = t["scenes"]
     versions = dict(proposed=r["edit"],advanced=r["last"],terminal=t["rounds"][-1]["last"],
                     submitted=t["last"])
@@ -151,14 +151,14 @@ def follow(h,c,r,source):
                 j = int(r[field])-1
                 same = labels[r["base"]][j]==labels[k][j]
                 facts[key] = same if role=="defender" else not same
-    h.add("pact/outcome/"+r["edit"],"pact-outcome",source(t["final"]),mode="derived",
-          facts=facts,gaps=gaps,links=[("uses","pact/bargain/"+r["edit"],"demands and decision"),
-            ("uses","pact/spreads/"+c["id"],"compare aligned tokens"),
+    h.add(workflow+"/outcome/"+r["edit"],workflow+"-outcome",source(t["final"]),mode="derived",
+          facts=facts,gaps=gaps,links=[("uses",workflow+"/bargain/"+r["edit"],"demands and decision"),
+            ("uses",workflow+"/spreads/"+c["id"],"compare aligned tokens"),
             ("uses","post/"+t["final"],"blind choice"),
             ("uses","prompt/"+t["final"],"terminal versions and dispatch controls")])
 
 
-def record_bargain(h,c,r,events,source):
+def record_bargain(h,c,r,events,source,workflow="pact"):
     check = events[r["edit"]]["check"]
     facts = dict(story=c["id"],room=c["room"],round=r["n"],veto=r["kept"],
                  identical=check["identical"],advanced=r["last"],again=r["again"])
@@ -174,11 +174,12 @@ def record_bargain(h,c,r,events,source):
             gaps[k] = "unavailable comparison"
         else:
             facts[k] = check[k]
-    h.add("pact/bargain/"+r["edit"],"pact-bargain",source(r["edit"]),mode="derived",
+    exchange = [k for k in ("challenge","answer") if k in r]
+    h.add(workflow+"/bargain/"+r["edit"],workflow+"-bargain",source(r["edit"]),mode="derived",
           links=[("from","post/"+r[k],k) for k in
                  ("base","ask","defend","terms","pledge","counter","edit",
-                  "casekeep","casetake","left","right","chair","critic","defender")]+
-                [("uses","pact/books/"+c["id"],"text identity")],facts=facts,gaps=gaps)
+                  "casekeep","casetake",*exchange,"left","right","chair","critic","defender")]+
+                [("uses",workflow+"/books/"+c["id"],"text identity")],facts=facts,gaps=gaps)
 
 
 def reconstruct(raw,parent,*before):

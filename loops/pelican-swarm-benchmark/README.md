@@ -1,5 +1,7 @@
 # Pelican Swarm Benchmark
 
+[Which drafts reached the debate?](rivals.md) · Compare eight whole books per crew and trace the ones workers never saw.
+
 [Which promises survived a full rewrite? Compare votes and replay the bargain](pact.md) ·
 [Which vote would you check? Compare a worker lookup with its repeat](inquest.md) ·
 [How did a tie hide eight reversed votes? Open the worker debate](witness.md) ·

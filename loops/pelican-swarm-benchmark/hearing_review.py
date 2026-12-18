@@ -134,7 +134,7 @@ def record(h, events, p, k, c, source, columns, *, error=None):
           gaps=dict(text=error or "private contribution"),
           links=[("uses",prompt,"prepared fields"),*(("uses","post/"+x,"dispatch control") for x in post.controls)])
     if k in p.previous and not error:
-        r = c["rounds"][int(stage[-1])-1]
+        r = c.get("comparison") or c["rounds"][int(stage[-1])-1]
         counts = clinic_review.counts(values,c["word"]!=c["old"])
         before = events[r["base"]]["check"]
         e["check"] = board.compare(counts,before,values[5],r)

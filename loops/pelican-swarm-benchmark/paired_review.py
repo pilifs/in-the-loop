@@ -137,10 +137,11 @@ def identities(h,c,events,source,table,keys,workflow,previous):
     t = c[workflow]
     shape = table[t["final"]][1][4]
     audit.check_versions(keys,shape,events)
-    ids = t["ids"] = dict(zip(keys,map(int,shape),strict=True))
+    ids = t["ids"] = dict(zip(keys,(int(v,36) for v in shape),strict=True))
     x,y = t["before"]["books"]
-    earlier = c[previous]["ids"]
-    require((ids[x]==ids[y])==(earlier[x]==earlier[y]),"changed earlier identity")
+    if previous is not None:
+        earlier = c[previous]["ids"]
+        require((ids[x]==ids[y])==(earlier[x]==earlier[y]),"changed earlier identity")
     h.add(workflow+"/books/"+c["id"],workflow+"-books",source(t["final"]),mode="derived",
           facts=dict(story=c["id"],books=keys,identities=shape),
           links=[("from","post/"+k,"submission") for k in dict.fromkeys(keys)],
@@ -154,14 +155,16 @@ def identities(h,c,events,source,table,keys,workflow,previous):
     return ids[x]==ids[y]
 
 
-def posts(h,cases,events,p,table,source,workflow,on_post=None):
+def posts(h,cases,events,p,table,source,workflow,on_post=None,*,opening=None):
     times = {}
     for k,post in p.posts.items():
         require(k not in events,"duplicate post")
         for i in dict.fromkeys(post.stories):
             cases[i]["events"].append(k)
         c = cases[post.stories[0]]
-        record(h,events,p,k,dict(c,rounds=c[workflow.ARM]["rounds"]),source(k),table[k],
+        story = c[workflow.ARM]
+        base = opening(story,k) if opening and k in p.previous else None
+        record(h,events,p,k,dict(c,rounds=story["rounds"],comparison=base),source(k),table[k],
                      workflow.ARM,workflow.form,workflow.BALLOT)
         if on_post:
             on_post(k,post,c)
