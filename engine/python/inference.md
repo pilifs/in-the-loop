@@ -1264,6 +1264,48 @@ Inspect `w.case(cell["example"])` for the underlying records. With the
 installed reader, append `--interaction menu model --bounds '"replay"'`
 to the corresponding `--patterns` and ordered `--factor` options.
 
+### What did a narrower shortlist leave out?
+
+Suppose we want at least one worker to request replay. Among
+the nine Commons Pool cases above, compare the two plain replies
+with all four replies, including the same two. Use the same
+watch and the arm order from that example.
+
+```python
+r = w.any_match(arms[:2], arms, bounds="replay")
+print(r["matches"], r["low"], r["high"])
+for cell in r["cells"]:
+    print(cell)
+    print(w.case(cell["example"])["slots"])
+```
+
+Adding the domain replies yields **one to nine** additional cases
+with a replay request. On the plan-first `diagnostic-26` both plain
+replies chose something else. On five more cases we saw a replay
+request in the domain replies and lack at least one plain reply.
+We cannot tell if the narrow selection missed those opportunities.
+Starting with the domain replies instead gives a gain of **zero
+to two** from adding the plain replies.
+
+Each list names distinct slots from the original question. An
+empty list never matches. A case enters the roster if any of the
+question's slots was observed, even outside both lists. Each case
+counts once per list, however many slots matched. `matches` gives
+ranges for the two counts. `low` and `high` bound right minus left.
+
+The reader partitions the slots into left only, shared and right
+only. A part with a measured match counts as a match. Otherwise a
+missing, duplicate or unmeasured slot makes that part unknown.
+A shared unknown can resolve only once. For example, two identical
+lists have zero difference even if every reply is missing on both.
+Each cell gives its possible per-case difference and a key to
+inspect. The calculation describes recorded options. It cannot
+predict which option a worker would pick.
+
+The installed reader accepts two JSON lists after `--any-match`
+with `--patterns` and `--bounds`. For example, for slots `a`,
+`b` and `c` use `--any-match '["a","b"]' '["b","c"]' --bounds true`.
+
 ## Compare two reviewers
 
 Did the search change, or did new evidence arrive? Try the two [Commons Pool reviews](../../loops/discovery/README.md)

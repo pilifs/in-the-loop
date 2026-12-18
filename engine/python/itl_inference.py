@@ -1030,13 +1030,67 @@ class Patterns(_Comparison):
                 and all(isinstance(pair, (tuple, list)) and len(pair) == 2 and all(map(name, pair))
                         and pair[0] != pair[1] for pair in factors.values()),
                 "expected two named levels per factor and one arm per combination")
+        # In product order, flipping one bit changes just that factor.
+        return self._patterns(), arms, {field: len(arms) >> (bit + 1) for bit, field in enumerate(factors)}
+
+    def _patterns(self):
         result = self.summary()
         if self._crossings is None:
             self._crossings = {}
             for group in sorted(self._groups.values(), key=self._last_change):
                 self._crossing(group, 1)
-        # In product order, flipping one bit changes just that factor.
-        return result, arms, {field: len(arms) >> (bit + 1) for bit, field in enumerate(factors)}
+        return result
+
+    def any_match(self, left, right, *, bounds):
+        """Count cases with at least one match on each list. A shared unknown has one value."""
+        require(bounds is not None, "expected a non-null comparison value")
+        target = encode(bounds)
+        arms = tuple(self._sides.values())
+        known = set(arms)
+        for group in (left, right):
+            require(isinstance(group, (tuple, list)) and all(name(k) and k in known for k in group)
+                    and len(group) == len(set(group)), "expected a list of distinct pattern conditions")
+        before, after = set(left), set(right)
+        parts = [before - after, before & after, after - before]
+        indices = [[i for i, arm in enumerate(arms) if arm in part] for part in parts]
+
+        def state(shape, positions):
+            outcome = "other"
+            for i in positions:
+                if shape[i] == target:
+                    return "match"
+                if isinstance(shape[i], str):
+                    outcome = "unknown"
+            return outcome
+
+        result = self._patterns()
+        counts = _Transitions()
+        for shape, bucket in self._crossings.items():
+            pattern = tuple(state(shape, part) for part in indices)
+            counts.add(pattern, (), next(iter(bucket)), bucket)
+
+        cells = []
+        low = high = 0
+        matches = {k: dict(low=0, high=0) for k in ("left", "right")}
+        for (a, shared, b), _, row in counts.rows(arms, "cases"):
+            for side, part in (("left", a), ("right", b)):
+                if "match" in (part, shared):
+                    matches[side]["low"] += row["cases"]
+                if part != "other" or shared != "other":
+                    matches[side]["high"] += row["cases"]
+            # A shared hit makes both lists match. With a possible
+            # shared hit, zero is reachable alongside the exclusive gains.
+            lower, upper = _delta(a, b)
+            if shared == "match":
+                lower = upper = 0
+            elif shared == "unknown":
+                lower, upper = min(0, lower), max(0, upper)
+            low += row["cases"] * lower
+            high += row["cases"] * upper
+            cells.append(dict(left_only=a, shared=shared, right_only=b, low=lower, high=upper,
+                              cases=row["cases"], example=row["example"]))
+        return dict(result, left=list(left), right=list(right), value=decode(target), matches=matches,
+                    low=low, high=high, cells=cells)
 
     def crossed(self, factors, *, bounds=_NO_BOUNDS):
         """Vary one binary factor at a time in product order. Optionally bound a chosen outcome."""
@@ -1934,12 +1988,14 @@ def main():
                          help="count ordered outcomes for the --patterns measure and additional fields")
     summary.add_argument("--factor", action="append", nargs=3, metavar=("FIELD", "FIRST", "SECOND"),
                          help="compare binary factors in --patterns arm order, last factor varies fastest")
+    summary.add_argument("--any-match", nargs=2, metavar=("LEFT", "RIGHT"),
+                         help="bound the change in cases with any match across two JSON lists of pattern arms")
     summary.add_argument("--coverage", action="store_true",
                          help="group --patterns cases by missing, measured, unmeasured or duplicate slots")
     summary.add_argument("--strata", metavar="FIELD",
                          help="split --pairs or --patterns by a shared field after matching")
     parser.add_argument("--bounds", metavar="JSON",
-                        help="bound right minus left matches for a value with --pairs or --factor")
+                        help="bound right minus left matches for a value with --pairs, --factor or --any-match")
     parser.add_argument("--interaction", nargs=2, metavar=("CHANGE", "ACROSS"),
                         help="compare the gains for CHANGE at the two levels of ACROSS with --factor and --bounds")
     summary.add_argument("--directions", action="store_true", help="count matched values with --pairs or --patterns")
@@ -1975,13 +2031,15 @@ def main():
         fields = set(args.interaction)
         if not args.factor or args.bounds is None or len(fields) != 2 or not fields <= args.factor.keys():
             parser.error("--interaction needs --bounds and two distinct --factor names")
+    if args.any_match and (args.bounds is None or args.patterns is None):
+        parser.error("--any-match needs --patterns and --bounds")
     if args.coverage and args.patterns is None:
         parser.error("--coverage needs --patterns")
     if args.strata is not None and (not args.strata or (args.pairs is None and args.patterns is None)):
         parser.error("--strata FIELD needs --pairs or --patterns")
-    if args.bounds is not None and not args.factor and (
+    if args.bounds is not None and not (args.factor or args.any_match) and (
             args.pairs is None or args.strata is not None or args.directions):
-        parser.error("--bounds needs --pairs alone or --patterns with --factor")
+        parser.error("--bounds needs --pairs alone or --patterns with --factor or --any-match")
     if args.directions and args.pairs is None and args.patterns is None:
         parser.error("--directions needs --pairs or --patterns")
     if args.hold and not (args.edit or args.origins or args.via or args.bypass or args.frontier or args.consumers):
@@ -2075,6 +2133,9 @@ def _inspect(args, ledger):
             result = ledger.watch_patterns(**question).joint_agreements(args.joint_agreements)
         elif args.sensitivity:
             result = ledger.watch_patterns(**question).sensitivity(args.sensitivity)
+        elif args.any_match:
+            result = ledger.watch_patterns(**question).any_match(
+                *map(decode, args.any_match), bounds=decode(args.bounds))
         elif args.interaction:
             result = ledger.watch_patterns(**question).interaction(
                 args.factor, *args.interaction, bounds=decode(args.bounds))

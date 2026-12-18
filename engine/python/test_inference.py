@@ -1258,6 +1258,65 @@ class Inference(unittest.TestCase):
                 main()
             self.assertEqual(encode(json.loads(out.getvalue())), encode(result))
 
+    def test_any_match_uses_one_completion_per_shared_slot(self):
+        from itertools import product
+        q = dict(kind="read", by=["item"], arm="slot", arms=list("abcd"), measure="value")
+        h = Ledger()
+        w = h.watch_patterns(**q)
+        lo = hi = 0
+        for i, values in enumerate(product((0, 1, None), repeat=4)):
+            for slot, value in zip("abcd", values):
+                h.add(str(i)+slot, "read", "fixture", facts=dict(item=i, slot=slot, value=value))
+            completions = product(*[(0, 1) if v is None else [v] for v in values])
+            possible = [any((b,c,d))-any((a,b,c)) for a,b,c,d in completions]
+            lo += min(possible)
+            hi += max(possible)
+            r = w.any_match(list("abc"), list("bcd"), bounds=1)
+            self.assertEqual((r["low"], r["high"]), (lo, hi))
+        for left, right in (([], []), (["a"], ["a"]), (["a","d"], list("abcd"))):
+            r = w.any_match(left, right, bounds=1)
+            self.assertGreaterEqual(r["low"], 0)
+            if left == right:
+                self.assertEqual(r["high"], 0)
+            self.assertEqual(sum(c["cases"] for c in r["cells"]), 81)
+        for bad in ("a", [1], ["x"], ["a","a"]):
+            with self.assertRaises(ValueError):
+                w.any_match(bad, [], bounds=0)
+        with self.assertRaises(ValueError):
+            w.any_match([], [], bounds=None)
+
+    def test_any_match_retracts_a_duplicate_and_reopens_from_disk(self):
+        q = dict(kind="read", by=["item"], arm="slot", arms=list("abc"), measure="value")
+        h = Ledger()
+        w = h.watch_patterns(**q)
+
+        def result(watch):
+            return watch.any_match(["a"], ["a", "b"], bounds=False)
+
+        for key in ("one","two"):
+            for slot, value in (("a",0), ("b",False)):
+                h.add(key+slot, "read", "fixture", facts=dict(item=key, slot=slot, value=value))
+        old = result(w)
+        self.assertEqual(old["low"], 2)
+        self.assertEqual(old["cells"][0]["example"], {"item":"one"})
+        h.add("late", "read", "fixture", facts=dict(item="one", slot="b", value=False))
+        r = result(w)
+        self.assertEqual((r["low"],r["high"]), (1,2))
+        self.assertEqual(r["matches"]["right"], dict(low=1, high=2))
+        self.assertEqual(r["cells"][0]["example"], {"item":"two"})
+        self.assertEqual(old["cells"][0]["cases"], 2)
+        self.assertEqual(encode(r), encode(result(h.watch_patterns(**q))))
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"history"
+            path.write_bytes(h.export())
+            args = ["reader", str(path), "--pin", h.revision, "--patterns", encode(q).decode(), "--spool", folder,
+                    "--any-match", '["a"]', '["a","b"]']
+            with patch("sys.argv",args), patch("sys.stderr",StringIO()), self.assertRaises(SystemExit):
+                main()
+            with patch("sys.argv",args+["--bounds","false"]), redirect_stdout(StringIO()) as out:
+                main()
+            self.assertEqual(encode(json.loads(out.getvalue())), encode(r))
+
     def test_pairwise_keeps_partial_cases_and_retracts_only_affected_pairs(self):
         h = Ledger()
         q = dict(kind="read", by=["item"], arm="slot", arms=["a", "b", "c", "d"], measure="value")
