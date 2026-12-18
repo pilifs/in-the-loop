@@ -1,7 +1,7 @@
 //! A growing DAG of representations, in observation order. Only relationships
 //! selected by the caller for refresh enter this index. Merely being available
 //! in a store or selected by a tool does not make a request depend on an item.
-use std::collections::HashSet;
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 
 /// A boundary says what would be needed to refresh an observation. Nothing
 /// here invokes a transformation or predicts a replacement value.
@@ -36,7 +36,126 @@ pub struct Routes {
     pub parents: Vec<(u32, Option<u32>)>,
 }
 
+/// Distinct recorded inputs, in observation order. Each entry gives an
+/// input and its next hop toward each target, or None on an absent side.
+/// Only strict ancestors count. A target may be an input to the other.
+#[derive(Default, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct Origins {
+    pub inputs: Vec<(u32, Option<u32>, Option<u32>)>,
+    /// Reached gaps and opaque observations, including either target.
+    pub stops: Vec<(u32, Boundary)>,
+    /// Deliberate cuts that were actually reached.
+    pub held: Vec<u32>,
+}
+
+/// First upstream boundaries for one or more targets. A row contains
+/// distinct strict ancestors, in observation order, including held inputs.
+#[derive(Default, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct Frontier {
+    /// One row per target, in query order. No parents gives an empty row.
+    pub inputs: Vec<Vec<u32>>,
+    /// Reached boundaries, including blocked (gap or opaque) targets.
+    /// A derived entry has no recorded dependencies.
+    pub stops: Vec<(u32, Boundary)>,
+    /// Deliberate cuts reached on at least one path.
+    pub held: Vec<u32>,
+}
+
+/// First downstream boundaries for independent source replacements.
+#[derive(Default, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct Consumers {
+    /// One row per source, in query order. Each row lists distinct
+    /// strict descendants in observation order, including held records.
+    pub consumers: Vec<Vec<u32>>,
+    /// External, missing or opaque steps reached by at least one source.
+    pub stops: Vec<(u32, Boundary)>,
+    /// Deliberate cuts reached on at least one path.
+    pub held: Vec<u32>,
+}
+
+enum Direction { Upstream, Downstream }
+
+#[derive(Default)]
+struct Boundaries {
+    rows: Vec<Vec<u32>>,
+    stops: Vec<(u32, Boundary)>,
+    held: Vec<u32>,
+}
+
+/// Lengths and shared initial occurrences. The labeled prefix ends
+/// at the first change of either parent or evidence label.
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+pub struct InputPrefix {
+    pub left: u32,
+    pub right: u32,
+    pub parents: u32,
+    pub labeled: u32,
+}
+
+fn prefix(a: &[u32], b: &[u32]) -> u32 {
+    let n = a.len().min(b.len());
+    if a[..n] == b[..n] { return n as u32; }
+    a.iter().zip(b).take_while(|(x, y)| x == y).count() as u32
+}
+
+/// The first witness in left-major query order for a class of changes.
+/// Both offsets name entries of the supplied lists, even on repeated IDs.
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+pub struct InputCount {
+    pub pairs: u64,
+    pub example: (usize, usize),
+}
+
+/// One pair's direct dependencies in link order, including repeated IDs.
+/// The nth occurrence of an ID on the left matches its nth on the right.
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+pub struct Alignment {
+    pub left: Vec<u32>,
+    pub right: Vec<u32>,
+    /// Zero-based right index for each left occurrence, or None if absent.
+    pub positions: Vec<Option<u32>>,
+    /// Unmatched right indices in right-hand order.
+    pub added: Vec<u32>,
+}
+
+impl Alignment {
+    fn new(left: &[u32], right: &[u32]) -> Self {
+        let mut positions = vec![None; left.len()];
+        let mut added = Vec::new();
+        let common = left.len().min(right.len());
+        // Repeats, truncations and simple appends need no lookup table.
+        if left[..common] == right[..common] {
+            for (i, slot) in positions[..common].iter_mut().enumerate() {
+                *slot = Some(i as u32);
+            }
+            added.extend(common as u32..right.len() as u32);
+        } else {
+            // Link each left occurrence to the next of its ID. Consuming
+            // these queues in right order takes one lookup per input.
+            let mut first = HashMap::with_capacity(left.len());
+            let mut next = vec![END; left.len()];
+            for (i, &id) in left.iter().enumerate().rev() {
+                next[i] = first.insert(id, i as u32).unwrap_or(END);
+            }
+            for (j, &id) in right.iter().enumerate() {
+                if let Some(i) = first.get_mut(&id).filter(|i| **i != END) {
+                    positions[*i as usize] = Some(j as u32);
+                    *i = next[*i as usize];
+                } else {
+                    added.push(j as u32);
+                }
+            }
+        }
+        Self { left: left.to_vec(), right: right.to_vec(), positions, added }
+    }
+}
+
 const END: u32 = u32::MAX;
+
+fn exclude(labels: &[u32]) -> Result<HashSet<u32>, &'static str> {
+    if labels.contains(&0) { return Err("only positive labels can be excluded"); }
+    Ok(labels.iter().copied().collect())
+}
 
 /// Dense observation handles. A head is the exclusive count of visible
 /// observations. Append never copies a prefix or changes an earlier answer.
@@ -46,6 +165,11 @@ pub struct Lineage {
     first: Vec<u32>,
     // Intrusive lists of children keep appends allocation-free per parent.
     children: Vec<(u32, u32)>,
+    // A contiguous reverse index in the caller's original link order.
+    parents: Vec<u32>,
+    ends: Vec<u32>,
+    // Allocated only for labeled histories. Zero denotes a plain append.
+    labels: Vec<u32>,
 }
 
 impl Lineage {
@@ -53,6 +177,26 @@ impl Lineage {
 
     /// Parents must precede the new observation. Parallel routes are legal.
     pub fn append(&mut self, mode: Boundary, parents: &[u32]) -> Result<u32, &'static str> {
+        let id = self.push(mode, parents)?;
+        if !self.labels.is_empty() { self.labels.resize(self.parents.len(), 0); }
+        Ok(id)
+    }
+
+    /// One caller-defined positive label per dependency occurrence. Two
+    /// links to the same parent may have different labels.
+    pub fn append_labeled(&mut self, mode: Boundary, parents: &[u32], labels: &[u32])
+        -> Result<u32, &'static str>
+    {
+        if parents.len() != labels.len() || labels.contains(&0) {
+            return Err("expected one positive label per dependency");
+        }
+        let id = self.push(mode, parents)?;
+        self.labels.resize(self.parents.len() - labels.len(), 0);
+        self.labels.extend_from_slice(labels);
+        Ok(id)
+    }
+
+    fn push(&mut self, mode: Boundary, parents: &[u32]) -> Result<u32, &'static str> {
         let id = self.head();
         if id == END || parents.len() > END as usize - self.children.len() {
             return Err("lineage capacity exceeded");
@@ -62,6 +206,8 @@ impl Lineage {
         }
         self.modes.push(mode);
         self.first.push(END);
+        self.parents.extend_from_slice(parents);
+        self.ends.push(self.parents.len() as u32);
         for &parent in parents {
             let prev = &mut self.first[parent as usize];
             self.children.push((id, *prev));
@@ -95,6 +241,376 @@ impl Lineage {
             edge = next;
             Some(child)
         })
+    }
+
+    fn parents_of(&self, node: u32) -> &[u32] {
+        let i = node as usize;
+        let start = if i == 0 { 0 } else { self.ends[i - 1] as usize };
+        &self.parents[start..self.ends[i] as usize]
+    }
+
+    fn visible_parents<'a>(&'a self, node: u32, excluded: &'a HashSet<u32>)
+        -> impl Iterator<Item = u32> + 'a
+    {
+        let parents = self.parents_of(node);
+        let start = self.ends[node as usize] as usize - parents.len();
+        parents.iter().enumerate().filter_map(move |(i, &id)| {
+            (excluded.is_empty() || self.labels.is_empty()
+                || !excluded.contains(&self.labels[start + i])).then_some(id)
+        })
+    }
+
+    /// Batch comparison with constant output size per pair. Shares the
+    /// existing contiguous adjacency and label arrays, including parallel edges.
+    pub fn prefixes(&self, head: u32, pairs: &[(u32, u32)])
+        -> Result<Vec<Option<InputPrefix>>, &'static str>
+    {
+        self.compare_inputs(head, pairs, |a,b| {
+            let left = self.parents_of(a);
+            let right = self.parents_of(b);
+            let parents = prefix(left, right);
+            let labeled = if self.labels.is_empty() {
+                parents
+            } else {
+                let labels = |id: u32, len: usize| {
+                    let start = self.ends[id as usize] as usize - len;
+                    &self.labels[start..start + parents as usize]
+                };
+                prefix(labels(a, left.len()), labels(b, right.len()))
+            };
+            InputPrefix { left: left.len() as u32, right: right.len() as u32, parents, labeled }
+        })
+    }
+
+    /// Compare a Cartesian product without constructing its pair list or
+    /// transporting per-pair answers. A single contiguous addition preserves
+    /// the entire shorter list before and after the inserted block.
+    pub fn input_changes(&self, head: u32, left: &[u32], right: &[u32])
+        -> Result<BTreeMap<&'static str, InputCount>, &'static str>
+    {
+        if head > self.head() || left.is_empty() || right.is_empty()
+            || left.iter().chain(right).any(|&i| i >= head)
+        {
+            return Err("expected two lists of targets at the given head");
+        }
+        let inputs = |id: u32| {
+            if matches!(self.modes[id as usize], Boundary::Gap | Boundary::Opaque) {
+                return None;
+            }
+            let parents = self.parents_of(id);
+            let end = self.ends[id as usize] as usize;
+            let labels = if self.labels.is_empty() { &[] } else { &self.labels[end-parents.len()..end] };
+            Some((parents, labels))
+        };
+        // A single contiguous insertion or deletion between two nonempty
+        // lists leaves their first or last parent in common. The same holds
+        // for an exact match or a change of labels. Count the disjoint rows
+        // together, retaining the first witness in original query order.
+        let mut heads: HashMap<u32, Vec<usize>> = HashMap::new();
+        let mut tails: HashMap<u32, Vec<usize>> = HashMap::new();
+        let mut columns = Vec::new();
+        let mut empty = Vec::new();
+        let mut unknown = Vec::new();
+        for (j, &id) in right.iter().enumerate() {
+            match inputs(id) {
+                None => unknown.push(j),
+                Some(([], _)) => empty.push(j),
+                Some((b, bl)) => {
+                    heads.entry(b[0]).or_default().push(columns.len());
+                    tails.entry(b[b.len()-1]).or_default().push(columns.len());
+                    columns.push((j,b,bl));
+                }
+            }
+        }
+        let mut groups = BTreeMap::new();
+        for (i, row) in left.iter().copied().map(inputs).enumerate() {
+            let mut count = |change, j, amount: usize| {
+                // Empty and nonempty columns can both witness a removal.
+                let cell = groups.entry(change).or_insert(InputCount { pairs: 0, example: (i,j) });
+                cell.example = cell.example.min((i,j));
+                cell.pairs += amount as u64;
+            };
+            let Some((a, al)) = row else {
+                count("unknown", 0, right.len());
+                continue;
+            };
+            if let Some(&j) = unknown.first() { count("unknown", j, unknown.len()); }
+            if let Some(&j) = empty.first() {
+                count(if a.is_empty() { "same" } else { "removed" }, j, empty.len());
+            }
+            if a.is_empty() {
+                if let Some(&(j, ..)) = columns.first() { count("inserted", j, columns.len()); }
+                continue;
+            }
+            // Merge the two lists. An occurrence matching both ends
+            // contributes once. Runs between candidates are replacements.
+            let mut first = heads.get(&a[0]).map_or(&[][..], Vec::as_slice);
+            let mut last = tails.get(&a[a.len()-1]).map_or(&[][..], Vec::as_slice);
+            let mut start = 0;
+            while start < columns.len() {
+                let next = first.first().into_iter().chain(last.first()).copied().min().unwrap_or(columns.len());
+                if start < next { count("replaced", columns[start].0, next-start); }
+                if next == columns.len() { break; }
+                if first.first() == Some(&next) { first = &first[1..]; }
+                if last.first() == Some(&next) { last = &last[1..]; }
+                let (j,b,bl) = columns[next];
+                let change = if a.len() == b.len() {
+                    if a != b { "replaced" }
+                    else if al != bl { "relabeled" }
+                    else { "same" }
+                } else {
+                    let tail = a.len().min(b.len()) - prefix(a,b) as usize;
+                    if a[a.len()-tail..] != b[b.len()-tail..] { "replaced" }
+                    else if a.len() < b.len() { "inserted" }
+                    else { "removed" }
+                };
+                count(change, j, 1);
+                start = next+1;
+            }
+        }
+        Ok(groups)
+    }
+
+    /// Compare direct input IDs in query order. A gap or opaque target
+    /// yields None. A recorded link to such an input still has a position.
+    /// This compares occurrences only, without traversing their ancestry.
+    pub fn align(&self, head: u32, pairs: &[(u32, u32)])
+        -> Result<Vec<Option<Alignment>>, &'static str>
+    {
+        self.compare_inputs(head, pairs, |a,b| Alignment::new(self.parents_of(a), self.parents_of(b)))
+    }
+
+    fn compare_inputs<T>(&self, head: u32, pairs: &[(u32, u32)], inspect: impl Fn(u32, u32) -> T)
+        -> Result<Vec<Option<T>>, &'static str>
+    {
+        if head > self.head() || pairs.is_empty() || pairs.iter().any(|&(a, b)| a >= head || b >= head) {
+            return Err("expected pairs of targets at the given head");
+        }
+        let visible = |id: u32| !matches!(self.modes[id as usize], Boundary::Opaque | Boundary::Gap);
+        Ok(pairs.iter().map(|&(a, b)| {
+            (visible(a) && visible(b)).then(|| inspect(a,b))
+        }).collect())
+    }
+
+    /// Walk backwards from each target through derived records only.
+    /// An external result can be a target in its own right while cutting
+    /// off access to its inputs on another target's path.
+    pub fn frontier(&self, head: u32, targets: &[u32], hold: &[u32])
+        -> Result<Frontier, &'static str>
+    {
+        let Boundaries { rows, stops, held } = self.boundaries(head, targets, hold, Direction::Upstream)?;
+        Ok(Frontier { inputs: rows, stops, held })
+    }
+
+    /// Each source gets the stops and holds of its own single-edit plan.
+    /// A source can stop another source's path. Terminal calculations
+    /// alone never require new evidence.
+    pub fn consumers(&self, head: u32, sources: &[u32], hold: &[u32])
+        -> Result<Consumers, &'static str>
+    {
+        let Boundaries { rows, stops, held } = self.boundaries(head, sources, hold, Direction::Downstream)?;
+        Ok(Consumers { consumers: rows, stops, held })
+    }
+
+    fn boundaries(&self, head: u32, starts: &[u32], hold: &[u32], direction: Direction)
+        -> Result<Boundaries, &'static str>
+    {
+        let (_, fixed) = self.inputs(head, starts, hold)?;
+        let mut result = Boundaries { rows: vec![Vec::new(); starts.len()], ..Boundaries::default() };
+        let mut reached = BTreeSet::new();
+        // One bit per start. Process nodes in traversal order so every
+        // route to a node has arrived by the time we pop it. Shared work
+        // happens once per block, with no allocation proportional to the head.
+        let mut pending = BTreeMap::<u32, u64>::new();
+        let extend = |pending: &mut BTreeMap<u32, u64>, node, mask: u64| {
+            match direction {
+                Direction::Upstream => for &parent in self.parents_of(node) {
+                    *pending.entry(parent).or_default() |= mask;
+                },
+                Direction::Downstream => for child in self.children_of(node) {
+                    if child < head { *pending.entry(child).or_default() |= mask; }
+                },
+            }
+        };
+        let size = u64::BITS as usize;
+        for (block, rows) in starts.chunks(size).zip(result.rows.chunks_mut(size)) {
+            for (bit, &start) in block.iter().enumerate() {
+                if matches!(direction, Direction::Upstream)
+                    && matches!(self.modes[start as usize], Boundary::Opaque | Boundary::Gap)
+                {
+                    reached.insert(start);
+                } else {
+                    extend(&mut pending, start, 1u64 << bit);
+                }
+            }
+            while let Some((node, mut mask)) = match direction {
+                Direction::Upstream => pending.pop_last(),
+                Direction::Downstream => pending.pop_first(),
+            } {
+                if self.modes[node as usize] == Boundary::Derived && !fixed.contains(&node)
+                    && (matches!(direction, Direction::Downstream) || !self.parents_of(node).is_empty())
+                {
+                    extend(&mut pending, node, mask);
+                } else {
+                    reached.insert(node);
+                    while mask != 0 {
+                        rows[mask.trailing_zeros() as usize].push(node);
+                        mask &= mask - 1;
+                    }
+                }
+            }
+        }
+        if matches!(direction, Direction::Upstream) {
+            for row in &mut result.rows { row.reverse(); }
+        }
+        for id in reached {
+            if fixed.contains(&id) {
+                result.held.push(id);
+            } else {
+                result.stops.push((id, self.modes[id as usize]));
+            }
+        }
+        Ok(result)
+    }
+
+    /// Compare recorded origins. Unlike refresh, this walks backwards
+    /// through dependencies of external results. Stop at a hold, gap or
+    /// opaque transformation. For each side keep one shortest path per
+    /// input. Ties prefer the first link when walking back from the target.
+    pub fn origins(&self, head: u32, left: u32, right: u32, hold: &[u32])
+        -> Result<Origins, &'static str>
+    {
+        self.origins_excluding(head, left, right, hold, &[])
+    }
+
+    /// As origins(), skipping links with any of the supplied labels.
+    pub fn origins_excluding(&self, head: u32, left: u32, right: u32, hold: &[u32], labels: &[u32])
+        -> Result<Origins, &'static str>
+    {
+        let roots = [left, right];
+        let unique = if left == right { &roots[..1] } else { &roots[..] };
+        let (_, fixed) = self.inputs(head, unique, hold)?;
+        Ok(self.ancestry(unique, &fixed, None, VecDeque::from([(left, 0), (right, 1)]), exclude(labels)?))
+    }
+
+    /// Partition one target's ancestry around a handoff. The first hop
+    /// column leads to the target without crossing the handoff, the
+    /// second leads to the handoff. If reached, the handoff itself has
+    /// a first-column hop. A common source can have both witnesses.
+    pub fn via(&self, head: u32, target: u32, handoff: u32, hold: &[u32])
+        -> Result<Origins, &'static str>
+    {
+        self.via_excluding(head, target, handoff, hold, &[])
+    }
+
+    /// As via(), skipping links with any of the supplied labels.
+    pub fn via_excluding(&self, head: u32, target: u32, handoff: u32, hold: &[u32], labels: &[u32])
+        -> Result<Origins, &'static str>
+    {
+        let (_, fixed) = self.inputs(head, &[target, handoff], hold)?;
+        Ok(self.ancestry(&[target], &fixed, Some(handoff), VecDeque::from([(target, 0)]), exclude(labels)?))
+    }
+
+    /// For each (source, handoff, target), does a recorded path from source
+    /// to target pass through the handoff? Does one avoid it? These are the
+    /// two memberships in via() without collecting every ancestor and hop.
+    pub fn bypass(&self, head: u32, triples: &[(u32, u32, u32)], hold: &[u32])
+        -> Result<Vec<(bool, bool)>, &'static str>
+    {
+        self.bypass_excluding(head, triples, hold, &[])
+    }
+
+    /// As bypass(), skipping links with any of the supplied labels.
+    pub fn bypass_excluding(&self, head: u32, triples: &[(u32, u32, u32)], hold: &[u32], labels: &[u32])
+        -> Result<Vec<(bool, bool)>, &'static str>
+    {
+        let excluded = exclude(labels)?;
+        let fixed: HashSet<_> = hold.iter().copied().collect();
+        if head > self.head() || triples.is_empty() || fixed.len() != hold.len()
+            || hold.iter().any(|&id| id >= head || self.modes[id as usize] == Boundary::Gap)
+            || triples.iter().any(|&(s, h, t)| s >= head || h >= head || t >= head
+                || s == h || s == t || h == t || fixed.contains(&h) || fixed.contains(&t))
+        {
+            return Err("expected triples of distinct IDs and valid holds at the given head");
+        }
+
+        // Walk up to 64 queries together. Each node is processed once per
+        // block, after all its children. Insert markers even at unreachable
+        // sources so a query never propagates past its source in that order.
+        #[derive(Default)]
+        struct Visit { through: u64, bypass: u64, sources: u64, handoffs: u64 }
+        let mut pending = BTreeMap::<u32, Visit>::new();
+        let mut result = Vec::with_capacity(triples.len());
+        for block in triples.chunks(u64::BITS as usize) {
+            let (mut through, mut bypass, mut active) = (0, 0, 0);
+            for (i, &(s, h, t)) in block.iter().enumerate() {
+                if s > t { continue; }
+                let bit = 1u64 << i;
+                active |= bit;
+                pending.entry(t).or_default().bypass |= bit;
+                pending.entry(h).or_default().handoffs |= bit;
+                pending.entry(s).or_default().sources |= bit;
+            }
+            while let Some((node, v)) = pending.pop_last() {
+                // A held, opaque or missing source can still be cited.
+                through |= v.through & v.sources;
+                bypass |= v.bypass & v.sources;
+                active &= !v.sources;
+                let crossed = (v.through | (v.bypass & v.handoffs)) & active;
+                let outside = v.bypass & !v.handoffs & active;
+                if crossed | outside == 0 || fixed.contains(&node)
+                    || matches!(self.modes[node as usize], Boundary::Opaque | Boundary::Gap)
+                {
+                    continue;
+                }
+                for parent in self.visible_parents(node, &excluded) {
+                    let p = pending.entry(parent).or_default();
+                    p.through |= crossed;
+                    p.bypass |= outside;
+                }
+            }
+            result.extend((0..block.len()).map(|i| {
+                let bit = 1u64 << i;
+                (through & bit != 0, bypass & bit != 0)
+            }));
+        }
+        Ok(result)
+    }
+
+    fn ancestry(&self, roots: &[u32], fixed: &HashSet<u32>, handoff: Option<u32>,
+                mut queue: VecDeque<(u32, usize)>, excluded: HashSet<u32>) -> Origins {
+        let mut next = HashMap::new();
+        while let Some((node, side)) = queue.pop_front() {
+            let i = node as usize;
+            if matches!(self.modes[i], Boundary::Opaque | Boundary::Gap) || fixed.contains(&node) {
+                continue;
+            }
+            // Switch columns only when we actually reach the handoff.
+            // No path can cross it twice in observation order.
+            let side = if Some(node) == handoff { 1 } else { side };
+            for parent in self.visible_parents(node, &excluded) {
+                let hops = next.entry(parent).or_insert([None, None]);
+                if hops[side].is_none() {
+                    hops[side] = Some(node);
+                    queue.push_back((parent, side));
+                }
+            }
+        }
+        let inputs = next.into_iter().map(|(id, [a, b])| (id, a, b)).collect();
+        let mut result = Origins { inputs, ..Origins::default() };
+        result.inputs.sort_unstable_by_key(|r| r.0);
+        for id in result.inputs.iter().map(|r| r.0).chain(roots.iter().copied()) {
+            let mode = self.modes[id as usize];
+            if fixed.contains(&id) {
+                result.held.push(id);
+            } else if matches!(mode, Boundary::Opaque | Boundary::Gap) {
+                result.stops.push((id, mode));
+            }
+        }
+        // A target may also occur in the input list or be named twice.
+        result.stops.sort_unstable_by_key(|r| r.0);
+        result.stops.dedup();
+        result
     }
 
     /// Treat the edits as supplied replacements. Follow each path only to

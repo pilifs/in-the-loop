@@ -1,5 +1,17 @@
 # Pelican Swarm Benchmark
 
+[Should writers see a reader’s verdict? Compare both debates](treaty.md) ·
+[Would the same worker vote differently? Replay a whole-book debate](exchange.md) ·
+[Follow a disputed edit, reopen its sources and compare clear votes](recall.md) ·
+[Did the crew agree to stop? Compare paired rewrites and replay the vote](forum.md) ·
+[Ask why the same reader changed its mind](appeal.md) ·
+[Open the worker dispute and compare identical inputs](hearing.md) ·
+[Follow an editorial dispute through a mediator and test 64 decisions](board.md) ·
+[Give the writing crew a check and follow their response](clinic.md) ·
+[Reopen a worker debate and reverse the ballot](council.md) ·
+[Follow a story through six rounds of debate](rooms.md) ·
+[Check which rule reached a new edition](edition.md) ·
+[See which evidence a reviewer requested](access.md) ·
 [Ask 10,000 agents to review the handoff](jury.md) ·
 [Compare a reason with an identical repeat](roundtable.md) ·
 [Inspect a live workshop](live-view.md) · [Revisit an author's decision](#revisit-an-authors-decision) ·

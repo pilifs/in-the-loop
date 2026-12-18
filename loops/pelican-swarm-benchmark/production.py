@@ -25,6 +25,8 @@ PICK = ('Choose one unchanged book by its 1-based position. '
 RETRY = "Try again. Return valid JSON in the exact format. Check every field and count."
 NOTE = ('Give a concrete creative recommendation, a short reason and a rejected alternative. '
         'Use {"choice":"...", "reason":"...", "alternatives":"..."}, at most 50 words total.')
+MANUSCRIPT = ('Use {"choice":"...", "reason":"...", "alternatives":"..."}. '
+              'Allow up to 180 words total. Put the whole story in choice and keep the two explanations concise.')
 BOOK = (art.FORMAT + ' Add "reason" and "alternatives" strings to the book object explaining your '
         'editorial decision and rejected idea in one sentence each. '
         'Make the riding pelican unmistakable in the words. Use varied scenes and a satisfying ending. '
@@ -58,6 +60,25 @@ def groups(items, count):
 
 def compact(data):
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+
+
+def reminder(options):
+    """Repeat a closed vocabulary. Keep unclear responses observable."""
+    if len(options)<2 or len(set(options))!=len(options) or not all(
+            re.fullmatch("[A-Z0-9]{1,24}",s) for s in options):
+        raise ValueError("expected distinct choice codes")
+    return ("In choice return exactly one of "+", ".join(options)+
+            ". Put explanations only in reason and alternatives.")
+
+
+def response_rule(form):
+    if type(form) is int:
+        return PICK
+    if form in ("book","note","manuscript"):
+        return {"book":BOOK,"note":NOTE,"manuscript":MANUSCRIPT}[form]
+    if isinstance(form,str) and form.startswith("note:"):
+        return NOTE+"\n"+reminder(form[5:].split(","))
+    raise ValueError("unknown response form")
 
 
 def parse(text, form):
@@ -129,12 +150,7 @@ class Studio:
             prompt += "\nResearch (optional): " + compact([{k: row[k] for k in ("note", "rows")} for row in evidence])
         if parents:
             prompt += "\nInputs in order: " + compact([p.value for p in parents])
-        if form == "book":
-            prompt += "\n" + BOOK
-        elif form == "note":
-            prompt += "\n" + NOTE
-        else:
-            prompt += "\n" + PICK
+        prompt += "\n" + response_rule(form)
         previous = None
         for attempt in range(3):
             with self.lock:

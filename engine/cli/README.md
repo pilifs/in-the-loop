@@ -33,6 +33,25 @@ Look at **Declared file producers** and **Output bytes**. The last two invocatio
 files even though both commands exited successfully. This is a lead for investigation.
 A different producer can supply identical bytes.
 
+Now look at **Both**. One input appears on both sides, the original measurements.
+The first attempt used the measurements directly. The second used the first attempt's
+draft, which explains why that draft also appears under **Second only**. The counts include
+earlier steps reached through declared dependencies. Each step counts once per group.
+The summary gives the latest ID in journal order for each nonempty group.
+If a shared source arrived directly on one side and through an intermediate step
+on the other, the summary can show the first hop from that source. It gives priority
+to a direct role change, such as a file becoming declared context. To see that example
+with **three shared inputs and no unique ones**, try
+
+```sh
+itl inference --offline my-first-run/history 00000000000000000000000000000006 0000000000000000000000000000000a
+```
+
+The same draft (03) appears as a file and as context. A conversation predecessor
+can also be a separate declared dependency, shown as `conversation+uses`.
+Tracing stops at a capture gap and treats a pick as one input.
+Use the [origins comparison](../python/inference.md#which-inputs-differ) for all the IDs and paths.
+
 In a Git worktree, put `itl run --instructions AGENTS.md --` before your usual command on two occasions.
 Use a file that exists, or omit `--instructions AGENTS.md`. Include `--output PATH` before `--` to
 fingerprint a result on success. Run `itl inference` to compare the last two starts or supply two IDs.
@@ -70,6 +89,65 @@ For many targets under the same assumptions, send
 `{"routes":{"head":3,"edits":[0],"hold":[],"targets":[1,2]}}`.
 One traversal returns `{"parents":[[0,null],[1,0],[2,1]]}`. Each pair gives an observation and
 its predecessor. Shared prefixes appear once. An absent target has no path under this cut.
+
+To go backward from two observations, send
+`{"origins":{"head":3,"left":1,"right":2,"hold":[]}}`.
+The reply is `{"inputs":[[0,1,1],[1,null,2]],"stops":[],"held":[]}`.
+Each triple gives an input and its next step toward the left and right targets.
+A null means no such path. The search can follow an external result to its recorded
+inputs. It stops at opaque and missing records, listed as ID and boundary in `stops`,
+and at deliberate cuts, listed by ID in `held`.
+
+To split the paths to 2 around step 1, send
+`{"via":{"head":3,"target":2,"handoff":1,"hold":[]}}`.
+The reply is `{"inputs":[[0,null,1],[1,2,null]],"stops":[],"held":[]}`.
+The first hop column leads to the target without crossing the handoff.
+The second leads to the handoff. At the handoff itself follow the first column.
+See [the two-route example](../python/inference.md#could-this-information-also-arrive-another-way).
+
+To check [many handoffs](../python/inference.md#which-sources-can-bypass-a-handoff), send
+`{"bypass":{"head":3,"triples":[[0,1,2],[0,2,1]],"hold":[]}}`.
+The reply is `[[true,false],[false,true]]`. Each triple names a source, handoff and
+target. The first boolean means there is a path through the handoff, the second
+that there is a path around it. Both can be true. The IDs within a triple must
+be distinct. Send at least one triple and keep held IDs separate from every
+handoff and target.
+
+To [exclude specific kinds of evidence](../python/inference.md#which-paths-depend-on-a-particular-label)
+from an ancestry question, give each dependency a positive 32-bit label.
+For example, continue the stream above with
+
+```json
+{"labeled":[["external",[1,0],[7,8]]]}
+{"bypass":{"head":4,"triples":[[0,1,3]],"hold":[],"exclude_labels":[8]}}
+```
+
+The new record has a link to 1 labeled 7 and a link to 0 labeled 8.
+The answer is `[[true,false]]`. Omit `exclude_labels` to get `[[true,true]]`.
+Use the same optional field on `via` and `origins`. The caller owns the label
+dictionary. The index stores one number per link once labels are in use.
+Plain `append` links are always eligible. Each filter lasts one question.
+
+To find the [nearest upstream results](../python/inference.md#which-earlier-results-fed-each-request)
+for a nonempty list of distinct targets, send
+`{"frontier":{"head":3,"targets":[1,2],"hold":[]}}`.
+The reply is `{"inputs":[[0],[0]],"stops":[[0,"external"]],"held":[]}`.
+Each list in `inputs` follows one target back through derived steps only.
+Holding 1 with just 2 as the target gives `{"inputs":[[1]],"stops":[],"held":[1]}`.
+
+To find the [first downstream decisions](../python/inference.md#which-decisions-would-need-new-evidence)
+for a nonempty list of distinct sources, send
+`{"consumers":{"head":3,"sources":[0,1],"hold":[]}}`.
+The reply is `{"consumers":[[2],[2]],"stops":[[2,"external"]],"held":[]}`.
+Each list treats one source as a supplied replacement and follows derived steps
+to the first stops or holds. Holding 1 with just 0 as the source gives
+`{"consumers":[[1]],"stops":[],"held":[1]}`.
+
+To [compare the direct inputs in order](../python/inference.md#did-the-input-order-change),
+send `{"align":{"head":3,"pairs":[[1,2]]}}`.
+The reply is `[{"left":[0],"right":[1],"positions":[null],"added":[0]}]`.
+A nonempty batch returns one result per pair. Positions start at zero. An opaque
+or missing target yields a null result for that pair.
 
 Keep one process open for multiple queries. Send one JSON object per line, up to 16 MiB.
 Each append row gives a boundary (`derived`, `external`, `opaque` or `gap`) and earlier parent IDs.

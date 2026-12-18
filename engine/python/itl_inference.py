@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from array import array
 from bisect import bisect_left
+from collections import OrderedDict
 from hashlib import sha256
 import os
 import json
@@ -161,7 +162,14 @@ class Ledger:
                 links = [("references", x, "candidate start only") for x in step["context"]]
                 result.add(key, "choice", source, facts=step, links=links)
                 continue
-            links = [("uses", x, "declared context") for x in step["context"]]
+            links = []
+            conversation = step.get("conversation")
+            for parent in step["context"]:
+                if conversation and conversation["previous"] == parent:
+                    links.append(("uses", parent, "conversation predecessor"))
+                    if not conversation["also_used"]:
+                        continue
+                links.append(("uses", parent, "declared context"))
             links += [("uses", x, "declared file") for x in step["files"]]
             gaps = dict(request="wrapper only", model="provider unobserved")
             if step["outcome"] is None:
@@ -207,6 +215,12 @@ class Ledger:
     def search(self, kind, field, op, value):
         return Search(self, kind, field, op, value)
 
+    def watch_repeats(self, **question):
+        return Repeats(self, **question)
+
+    def repeats(self, **question):
+        return self.watch_repeats(**question).answer()
+
     def watch_pairs(self, **question):
         return Matched(self, **question)
 
@@ -214,6 +228,12 @@ class Ledger:
         """One snapshot. A one-shot query can transfer its lists directly to the caller."""
         return self.watch_pairs(kind=kind, by=by, arm=arm, left=left, right=right,
                                 measure=measure, where=where)._materialize()
+
+    def watch_patterns(self, **question):
+        return Patterns(self, **question)
+
+    def patterns(self, **question):
+        return self.watch_patterns(**question)._materialize()
 
     def native(self, binary="itl"):
         return Native(self, binary)
@@ -227,10 +247,15 @@ class Ledger:
         return History(nodes, [Claim(k, [k]) for k in targets], revision=self.revision, binary=binary)
 
     def _answer(self, question):
-        return self.pairs(**question) if "by" in question else self.search(**question).answer()
+        if "arms" in question:
+            return self.patterns(**question)
+        if "by" in question:
+            return self.pairs(**question) if "arm" in question else self.repeats(**question)
+        return self.search(**question).answer()
 
-    def review(self, question, *, reviewer, cites, interpretation, challenge, experiment):
+    def review(self, question, *, reviewer, cites, interpretation, challenge, experiment, revision=None):
         """Version an assessment separately. No inference of endorsement or adoption."""
+        require(revision is None or revision == self.revision, "draft inventory differs")
         require(all(map(name, (reviewer, interpretation, challenge, experiment))), "incomplete assessment")
         citations = []
         for citation in cites:
@@ -320,11 +345,17 @@ class Ledger:
             if answer["schema"] == "itl-selection/v1":
                 for key in answer["matches"]:
                     labels[self._slots[key]] = selected
+            elif answer["schema"] == "itl-repeats/v1":
+                for group in answer["groups"]:
+                    label = {"same": selected, "changed": different}.get(group["status"], unavailable)
+                    for record in group["records"]:
+                        labels[self._slots[record["id"]]] = unavailable if "gap" in record else label
             else:
                 for status, label in (("unresolved", unavailable), ("same", selected), ("changed", different)):
                     for pair in answer[status]:
-                        for side in ("left", "right"):
-                            for record in pair[side]:
+                        slots = pair["slots"].values() if "slots" in pair else (pair["left"], pair["right"])
+                        for records in slots:
+                            for record in records:
                                 labels[self._slots[record["id"]]] = label
             return labels
 
@@ -354,42 +385,225 @@ class Ledger:
                         links=[("cites", k, field) for k, field in data["cites"]])
 
 
-class Matched:
-    """Incrementally classify pairs. Preserve every occurrence, even after a duplicate."""
-    def __init__(self, ledger, *, kind, by, arm, left, right, measure, where=None):
+class _Strata:
+    """A second grouping after matching. Keep even cases with unknown or inconsistent fields."""
+    def __init__(self, watch, field):
+        self.field = field
+        self.watch = watch
+        self.states, self.cells = {}, {}
+        # Match completion order on a fresh or already running watch. Each
+        # bucket's first remaining key is a reproducible example.
+        def records(group):
+            slots = group.get("slots",group)
+            for arm in watch._sides.values():
+                yield from slots.get(arm,())
+
+        def last(item):
+            return max(watch._ledger._slots[r["id"]] for r in records(item[1]))
+
+        for key, group in sorted(watch._groups.items(),key=last):
+            for r in records(group):
+                self.observe(key,watch._ledger[r["id"]]["facts"])
+            self.adjust(key,group,1)
+
+    def observe(self, key, facts):
+        # Summarize every occurrence, including a third duplicate. Inspecting
+        # the full list after each append would make one crowded slot quadratic.
+        first, gap, conflict = self.states.get(key,(None,False,False))
+        value = facts.get(self.field)
+        if value is None:
+            gap = True
+        elif first is None:
+            first = encode(value)
+        elif first != encode(value):
+            conflict = True
+        self.states[key] = first,gap,conflict
+
+    def adjust(self, key, group, delta):
+        first, gap, conflict = self.states[key]
+        state = "conflict" if conflict else "gap" if gap else "known"
+        status = self.watch._status(group)
+        values = () if status=="unresolved" else self.watch._cell(group)
+        cell = state,first if state=="known" else b"",status,values
+        if delta>0:
+            self.cells.setdefault(cell,OrderedDict())[key] = None
+        else:
+            bucket = self.cells[cell]
+            del bucket[key]
+            if not bucket:
+                del self.cells[cell]
+
+    def rows(self):
+        for (state,value,status,values),bucket in sorted(self.cells.items()):
+            row = dict(state=state,status=status,example=decode(next(iter(bucket))),cases=len(bucket))
+            if state=="known":
+                row["value"] = decode(value)
+            if values:
+                row.update(self.watch._describe(values,len(bucket)))
+            yield row
+
+
+class _Cases:
+    """Index the requested kind once, preserving uncertain keys separately from exclusions."""
+    def __init__(self, ledger, conditions, *, kind, by, measure, where=None):
+        arm = conditions.get("arm")
         where = {} if where is None else where
         require(isinstance(by, (tuple, list)) and by and all(map(name, by)) and len(set(by)) == len(by)
-                and all(map(name, (kind, arm, measure))) and arm not in by and isinstance(where, dict)
-                and all(map(name, where)) and all(v is not None for v in where.values())
-                and left is not None and right is not None and encode(left) != encode(right),
-                "expected case keys, distinct conditions and a measure")
-        self._question = encode(dict(kind=kind, by=by, arm=arm, left=left, right=right,
-                                     measure=measure, where=where))
+                and name(kind) and name(measure) and arm not in by and isinstance(where, dict)
+                and all(map(name, where)) and all(v is not None for v in where.values()),
+                "expected case keys, conditions and a measure")
+        self._question = encode(dict(kind=kind, by=by, measure=measure, where=where, **conditions))
         self._ledger = ledger
         self._kind, self._arm, self._measure = kind, arm, measure
         self._by = tuple(by)
         self._filters = {k: encode(v) for k,v in where.items()}
-        self._sides = {encode(left): "left", encode(right): "right"}
+        self._required = (*self._filters, *by) if arm is None else (*self._filters, arm, *by)
         self._seen = 0
-        self._counts = dict(changed=0, same=0, unresolved=0)
-        self._directions = None
         self._groups, self._unknown, self._excluded = {}, {}, []
 
-    @staticmethod
-    def _status(pair):
-        a, b = pair["left"], pair["right"]
-        if len(a) != 1 or len(b) != 1 or "gap" in a[0] or "gap" in b[0]:
-            return "unresolved"
-        return "same" if encode(a[0]["value"]) == encode(b[0]["value"]) else "changed"
+    def update(self):
+        """Return the number of new inventory rows covered since the previous update."""
+        start = self._seen
+        for row in self._ledger._of_kind(self._kind, start):
+            key, facts = row["id"], row["facts"]
+            side = None
+            if self._arm is not None and facts.get(self._arm) is not None:
+                side = self._sides.get(encode(facts[self._arm]))
+                if side is None:
+                    self._excluded.append(key)
+                    continue
+            if any(facts.get(k) is not None and encode(facts[k]) != v for k,v in self._filters.items()):
+                self._excluded.append(key)
+                continue
+            missing = {k: row["gaps"].get(k, "unavailable") for k in self._required if facts.get(k) is None}
+            if missing:
+                self._unknown[key] = missing
+                continue
+            case = {k: facts[k] for k in self._by}
+            self._append(encode(case), case, row, side)
+        self._seen = len(self._ledger)
+        return self._seen - start
 
-    def _adjust(self, pair, delta):
+    def summary(self):
+        """Case counts and out-of-scope observation counts. No copy of the answer lists."""
+        self.update()
+        return dict(revision=self._ledger.revision, through=self._seen, question=decode(self._question),
+                    cases=self._counts.copy(), excluded=len(self._excluded), unknown=len(self._unknown))
+
+    def _record(self, row):
+        record = dict(id=row["id"], value=row["facts"].get(self._measure))
+        if record["value"] is None:
+            record["gap"] = row["gaps"].get(self._measure, "unavailable")
+        return record
+
+    def case(self, key):
+        """Inspect one exact key. Absent from the watch is distinct from an incomplete case."""
+        require(isinstance(key, dict) and set(key) == set(self._by), "expected all case fields")
+        self.update()
+        raw = encode(key)
+        group = self._groups.get(raw)
+        if group is None:
+            return None
+        return dict(revision=self._ledger.revision, **self._detail(raw, group))
+
+
+class _Repeat:
+    __slots__ = ("slots", "counts", "measured", "first", "conflict")
+
+    def __init__(self):
+        self.slots = array("Q")
+        self.counts = {}
+        self.measured = 0
+        self.first = self.conflict = None
+
+    def status(self):
+        if self.measured < 2:
+            return "single" if self.measured else "empty"
+        return "changed" if self.conflict else "same"
+
+
+class Repeats(_Cases):
+    """Count every unordered pair within a case without enumerating the pairs."""
+    def __init__(self, ledger, **question):
+        super().__init__(ledger, {}, **question)
+        self._counts = dict(empty=0, single=0, same=0, changed=0)
+        self._pairs = dict(same=0, changed=0, unresolved=0)
+        self._measured = self._gaps = 0
+        self._first_change = None
+
+    def _append(self, key, case, row, side):
+        group = self._groups.get(key)
+        if group is None:
+            group = self._groups[key] = _Repeat()
+        else:
+            self._counts[group.status()] -= 1
+        value = row["facts"].get(self._measure)
+        if value is None:
+            self._gaps += 1
+            self._pairs["unresolved"] += len(group.slots)
+        else:
+            # Pair this observation with each previous one exactly once.
+            raw = encode(value)
+            same = group.counts.get(raw, 0)
+            self._pairs["same"] += same
+            self._pairs["changed"] += group.measured - same
+            self._pairs["unresolved"] += len(group.slots) - group.measured
+            if not group.measured:
+                group.first = row["id"]
+            elif not same and group.conflict is None:
+                group.conflict = [group.first, row["id"]]
+                if self._first_change is None:
+                    self._first_change = group.conflict
+            group.counts[raw] = same + 1
+            group.measured += 1
+            self._measured += 1
+        group.slots.append(self._ledger._slots[row["id"]])
+        self._counts[group.status()] += 1
+
+    def summary(self):
+        return dict(super().summary(), pairs=self._pairs.copy(), measured=self._measured, gaps=self._gaps,
+                    first_change=self._first_change and self._first_change.copy())
+
+    def _detail(self, key, group):
+        return dict(case=decode(key), status=group.status(), first_change=group.conflict and group.conflict.copy(),
+                    records=[self._record(self._ledger[self._ledger._ids[i]]) for i in group.slots])
+
+    def answer(self):
+        result = self.summary()
+        return dict(result, schema="itl-repeats/v1", excluded=self._excluded.copy(),
+                    unknown={k: v.copy() for k,v in self._unknown.items()},
+                    groups=[self._detail(k,g) for k,g in self._groups.items()])
+
+
+class _Comparison(_Cases):
+    """One pass over a kind. Retain every occurrence, even after a duplicate."""
+    def __init__(self, ledger, conditions, *, arm, **question):
+        require(name(arm), "expected a condition field")
+        super().__init__(ledger, dict(conditions, arm=arm), **question)
+        self._counts = dict(changed=0, same=0, unresolved=0)
+        self._directions = self._strata = None
+
+    def strata(self, field):
+        """Count matched outcomes by a field on all observations of the case."""
+        require(name(field), "expected a field for stratification")
+        if self._strata is None or self._strata.field != field:
+            self._strata = _Strata(self,field)
+        return dict(self.summary(), field=field, strata=list(self._strata.rows()))
+
+    def _adjust(self, key, pair, delta):
+        if self._strata is not None:
+            self._strata.adjust(key,pair,delta)
         status = self._status(pair)
         self._counts[status] += delta
-        if self._directions is not None and status != "unresolved":
+        if status != "unresolved":
+            self._resolved(pair, delta)
+
+    def _resolved(self, pair, delta):
+        if self._directions is not None:
             self._move(pair, delta)
 
     def _move(self, pair, delta):
-        cell = (encode(pair["left"][0]["value"]), encode(pair["right"][0]["value"]))
+        cell = self._cell(pair)
         count = self._directions.get(cell, 0) + delta
         if count:
             self._directions[cell] = count
@@ -404,58 +618,26 @@ class Matched:
             for pair in self._groups.values():
                 if self._status(pair) != "unresolved":
                     self._move(pair, 1)
-        result["directions"] = [dict(left=decode(a), right=decode(b), cases=n)
-                                for (a,b),n in sorted(self._directions.items())]
+        result["directions"] = [self._describe(cell, n) for cell,n in sorted(self._directions.items())]
         return result
 
-    def update(self):
-        """Return the number of new inventory rows covered since the previous update."""
-        start = self._seen
-        for row in self._ledger._of_kind(self._kind, start):
-            key, facts = row["id"], row["facts"]
-            side = self._sides.get(encode(facts.get(self._arm)))
-            if ((side is None and facts.get(self._arm) is not None)
-                    or any(facts.get(k) is not None and encode(facts[k]) != v for k,v in self._filters.items())):
-                self._excluded.append(key)
-                continue
-            missing = {k: row["gaps"].get(k, "unavailable") for k in [*self._filters, self._arm, *self._by]
-                       if facts.get(k) is None}
-            if missing:
-                self._unknown[key] = missing
-                continue
-            case = {k: facts[k] for k in self._by}
-            group = encode(case)
-            pair = self._groups.get(group)
-            if pair is None:
-                pair = self._groups[group] = dict(case=case, left=[], right=[])
-            else:
-                self._adjust(pair, -1)
-            record = dict(id=key, value=facts.get(self._measure))
-            if record["value"] is None:
-                record["gap"] = row["gaps"].get(self._measure, "unavailable")
-            pair[side].append(record)
-            self._adjust(pair, 1)
-        self._seen = len(self._ledger)
-        return self._seen - start
-
-    def summary(self):
-        """Case counts and out-of-scope observation counts. No copy of the answer lists."""
-        self.update()
-        return dict(revision=self._ledger.revision, through=self._seen, question=decode(self._question),
-                    cases=self._counts.copy(), excluded=len(self._excluded), unknown=len(self._unknown))
-
-    def case(self, key):
-        """Inspect one exact key. Missing on both sides is distinct from an incomplete pair."""
-        require(isinstance(key, dict) and set(key) == set(self._by), "expected all case fields")
-        self.update()
-        pair = self._groups.get(encode(key))
+    def _append(self, group, case, row, side):
+        pair = self._groups.get(group)
         if pair is None:
-            return None
-        return dict(revision=self._ledger.revision, status=self._status(pair), **decode(encode(pair)))
+            pair = self._groups[group] = self._new(case)
+        else:
+            self._adjust(group, pair, -1)
+        if self._strata is not None:
+            self._strata.observe(group, row["facts"])
+        self._store(pair, side, self._record(row))
+        self._adjust(group, pair, 1)
+
+    def _detail(self, key, pair):
+        return dict(status=self._status(pair), **decode(encode(pair)))
 
     def _materialize(self):
         self.update()
-        answer = dict(schema="itl-pairs/v1", revision=self._ledger.revision, through=self._seen,
+        answer = dict(schema=self.schema, revision=self._ledger.revision, through=self._seen,
                       question=decode(self._question), changed=[], same=[], unresolved=[],
                       excluded=self._excluded, unknown=self._unknown)
         for pair in self._groups.values():
@@ -465,6 +647,222 @@ class Matched:
     def answer(self):
         """An independent snapshot. A later occurrence may reclassify an earlier pair."""
         return decode(encode(self._materialize()))
+
+
+class Matched(_Comparison):
+    schema = "itl-pairs/v1"
+
+    def __init__(self, ledger, *, left, right, **question):
+        super().__init__(ledger, dict(left=left, right=right), **question)
+        require(left is not None and right is not None and encode(left) != encode(right),
+                "expected distinct conditions")
+        self._sides = {encode(left): "left", encode(right): "right"}
+
+    @staticmethod
+    def _new(case):
+        return dict(case=case, left=[], right=[])
+
+    @staticmethod
+    def _store(pair, side, record):
+        pair[side].append(record)
+
+    @staticmethod
+    def _cell(pair):
+        return (encode(pair["left"][0]["value"]), encode(pair["right"][0]["value"]))
+
+    @staticmethod
+    def _describe(cell, n):
+        return dict(left=decode(cell[0]), right=decode(cell[1]), cases=n)
+
+    @staticmethod
+    def _status(pair):
+        a, b = pair["left"], pair["right"]
+        if len(a) != 1 or len(b) != 1 or "gap" in a[0] or "gap" in b[0]:
+            return "unresolved"
+        return "same" if encode(a[0]["value"]) == encode(b[0]["value"]) else "changed"
+
+
+class Patterns(_Comparison):
+    """Keep sparse named slots. Only complete, unambiguous cases enter the joint counts."""
+    schema = "itl-patterns/v1"
+
+    def __init__(self, ledger, *, arms, **question):
+        require(isinstance(arms, (tuple, list)) and len(arms) >= 2 and all(map(name, arms))
+                and len(set(arms)) == len(arms), "expected distinct condition names")
+        super().__init__(ledger, dict(arms=arms), **question)
+        self._sides = {encode(value): value for value in arms}
+        self._pairs, self._partners = {}, {}
+        self._agreements = self._coverage = None
+        self._other = self._joint = None
+
+    def _last_change(self, group):
+        # Only the first and second observations can change a slot's state.
+        # On a resolved case this is the position that completed the group.
+        return max(self._ledger._slots[rows[1 if len(rows) > 1 else 0]["id"]]
+                   for rows in group["slots"].values())
+
+    def _index(self, buckets, shape, group, delta):
+        last = self._last_change(group)
+        if delta > 0:
+            buckets.setdefault(shape, OrderedDict())[last] = group["case"]
+        else:
+            bucket = buckets[shape]
+            del bucket[last]
+            if not bucket:
+                del buckets[shape]
+
+    def _examples(self, key, buckets):
+        result = self.summary()
+        result[key] = [
+            dict(pattern=list(shape), cases=len(bucket), example=decode(encode(next(iter(bucket.values())))))
+            for shape, bucket in sorted(buckets.items())]
+        return result
+
+    def _agreement(self, group, delta):
+        labels = {}
+        shape = tuple(labels.setdefault(value, len(labels)+1) for value in self._cell(group))
+        self._index(self._agreements, shape, group, delta)
+
+    def _resolved(self, group, delta):
+        super()._resolved(group, delta)
+        if self._agreements is not None:
+            self._agreement(group, delta)
+
+    def agreements(self):
+        """Count equal-value positions across cases and retain a key for each pattern."""
+        if self._agreements is None:
+            # On an existing watch, recreate completion order. A complete
+            # case can only be retracted, never completed a second time.
+            self._agreements = {}
+            ready = (g for g in self._groups.values() if self._status(g) != "unresolved")
+            for group in sorted(ready, key=self._last_change):
+                self._agreement(group, 1)
+        return self._examples("agreements", self._agreements)
+
+    @staticmethod
+    def _state(rows):
+        if not rows:
+            return "absent"
+        if len(rows) > 1:
+            return "duplicate"
+        return "gap" if "gap" in rows[0] else "measured"
+
+    def _availability(self, group, delta):
+        shape = tuple(self._state(group["slots"].get(arm)) for arm in self._sides.values())
+        self._index(self._coverage, shape, group, delta)
+
+    def coverage(self):
+        """Count all observed cases by slot availability, in requested arm order."""
+        if self._coverage is None:
+            self._coverage = {}
+            for group in sorted(self._groups.values(), key=self._last_change):
+                self._availability(group, 1)
+        return self._examples("coverage", self._coverage)
+
+    def _joint_pattern(self, group, delta):
+        # Number the two fields independently, including measurements on
+        # rows where only one field is available. Never pair duplicates.
+        labels, other = {}, {}
+        left, right = [], []
+        for arm in self._sides.values():
+            rows = group["slots"].get(arm, ())
+            if len(rows) != 1:
+                state = self._state(rows)
+                left.append(state)
+                right.append(state)
+                continue
+            row = rows[0]
+            value = self._ledger[row["id"]]["facts"].get(self._other)
+            left.append("gap" if "gap" in row else labels.setdefault(encode(row["value"]), len(labels)+1))
+            right.append("gap" if value is None else other.setdefault(encode(value), len(other)+1))
+        self._index(self._joint, (tuple(left), tuple(right)), group, delta)
+
+    def joint_agreements(self, field):
+        """Cross two agreement patterns on the same slots, retaining incomplete cases."""
+        require(name(field) and field != self._measure, "expected a second field")
+        if self._other != field:
+            # Read the backlog once before indexing, without building
+            # intermediate patterns or maintaining the discarded index.
+            self._joint = None
+            self.update()
+            self._other, self._joint = field, {}
+            for group in sorted(self._groups.values(), key=self._last_change):
+                self._joint_pattern(group, 1)
+        result = self.summary()
+        result["field"] = field
+        result["joint"] = [
+            dict(pattern=list(shape[0]), other=list(shape[1]), cases=len(bucket),
+                 example=decode(encode(next(iter(bucket.values())))))
+            for shape, bucket in sorted(self._joint.items(), key=lambda item: encode(item[0]))]
+        return result
+
+    @staticmethod
+    def _new(case):
+        return dict(case=case, slots={})
+
+    @staticmethod
+    def _count(counter, first, second, delta):
+        if len(first) == len(second) == 1 and "gap" not in first[0] and "gap" not in second[0]:
+            same = encode(first[0]["value"]) == encode(second[0]["value"])
+            counter["same" if same else "changed"] += delta
+
+    def _store(self, group, side, record):
+        slots = group["slots"]
+        rows = slots.get(side, ())
+        # Only the first occurrence can complete a pair. The second retracts
+        # that contribution. Later occurrences leave this slot ambiguous.
+        track = self._coverage is not None and len(rows) < 2
+        if track and slots:
+            self._availability(group, -1)
+        joint = self._joint is not None and len(rows) < 2
+        if joint and slots:
+            self._joint_pattern(group, -1)
+        if len(rows) < 2:
+            for other, counter in self._partners.get(side, ()):
+                self._count(counter, rows or [record], slots.get(other, ()), -1 if rows else 1)
+        slots.setdefault(side, []).append(record)
+        if track:
+            self._availability(group, 1)
+        if joint:
+            self._joint_pattern(group, 1)
+
+    def pairwise(self, pairs):
+        """Compare selected slots on the same case roster, even in incomplete patterns."""
+        pairs = list(pairs)
+        require(pairs and all(isinstance(p, (list, tuple)) and len(p) == 2 and p[0] != p[1]
+                              and all(name(s) and encode(s) in self._sides for s in p) for p in pairs),
+                "expected pairs of distinct pattern conditions")
+        keys = tuple(map(tuple, pairs))
+        require(len(set(map(frozenset, keys))) == len(keys), "duplicate comparison")
+        if keys != tuple(self._pairs):
+            # Retain only the latest selection. Index existing groups once.
+            self._partners = {}
+            self._pairs = {}
+            for a, b in keys:
+                counter = self._pairs[a, b] = dict(same=0, changed=0)
+                self._partners.setdefault(a, []).append((b, counter))
+                self._partners.setdefault(b, []).append((a, counter))
+            for group in self._groups.values():
+                slots = group["slots"]
+                for (a, b), counter in self._pairs.items():
+                    self._count(counter, slots.get(a, ()), slots.get(b, ()), 1)
+        result = self.summary()
+        result["pairs"] = [dict(left=a, right=b, **counter, unresolved=len(self._groups) - sum(counter.values()))
+                           for (a, b), counter in self._pairs.items()]
+        return result
+
+    def _status(self, group):
+        slots = group["slots"]
+        if len(slots) != len(self._sides) or any(len(r) != 1 or "gap" in r[0] for r in slots.values()):
+            return "unresolved"
+        return "same" if len(set(self._cell(group))) == 1 else "changed"
+
+    def _cell(self, group):
+        return tuple(encode(group["slots"][arm][0]["value"]) for arm in self._sides.values())
+
+    @staticmethod
+    def _describe(cell, n):
+        return dict(values=[decode(value) for value in cell], cases=n)
 
 
 class Search:
@@ -517,11 +915,13 @@ class Native:
     """Keep one dense native index across questions and successive appends."""
     def __init__(self, ledger, binary):
         self.ledger, self.binary = ledger, binary
+        self._labels = {}
 
     def __enter__(self):
         self.worker = subprocess.Popen([self.binary, "inference", "--stdio"],
                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         self.through = 0
+        self._labels.clear()
         return self
 
     def __exit__(self, *_):
@@ -535,20 +935,182 @@ class Native:
         require(line, "native lineage index closed")
         return decode(line)
 
-    def _query(self, edits, hold):
+    def _sync(self):
         ledger = self.ledger
-        require(edits and len(set(edits + hold)) == len(edits + hold), "expected disjoint unique inputs")
         while self.through < len(ledger):
-            batch = []
+            batch, edges = [], 0
             for row in ledger.rows(self.through):
-                parents = [ledger._slots[x[1]] for x in row["links"] if x[0] in DEPENDENCIES]
-                batch.append([row["mode"], parents])
+                # Bound the frame by both records and links. Each dependency
+                # contributes two u32 handles. Evidence strings remain local.
+                if batch and edges + len(row["links"]) > 700000:
+                    break
+                parents, labels = [], []
+                for link in row["links"]:
+                    if link[0] in DEPENDENCIES:
+                        parents.append(ledger._slots[link[1]])
+                        labels.append(self._labels.setdefault(link[2], len(self._labels)+1))
+                edges += len(parents)
+                batch.append([row["mode"], parents, labels])
                 if len(batch) == 4096:
                     break
-            require(self._send(dict(append=batch)) == dict(head=self.through + len(batch)), "wrong native head")
+            require(self._send(dict(labeled=batch)) == dict(head=self.through + len(batch)), "wrong native head")
             self.through += len(batch)
-        return dict(head=self.through, edits=[ledger._slots[k] for k in edits],
-                    hold=[ledger._slots[k] for k in hold])
+
+    def _query(self, edits, hold, *, starts="edits"):
+        ledger = self.ledger
+        require(edits and len(set(edits + hold)) == len(edits + hold), "expected disjoint unique inputs")
+        require(all(ledger[k]["mode"] != "gap" for k in hold), "cannot hold a missing observation")
+        self._sync()
+        return {"head":self.through, starts:[ledger._slots[k] for k in edits],
+                "hold":[ledger._slots[k] for k in hold]}
+
+    def _stops(self, response):
+        ids = self.ledger._ids
+        stops = {ids[i]: mode for i, mode in response["stops"]}
+        stops.update((ids[i], "held") for i in response["held"])
+        return stops
+
+    def input_changes(self, left, right):
+        """Classify every left × right direct input comparison, retaining one witness per class."""
+        left, right = list(left), list(right)
+        require(left and right and all(map(name,left)) and all(map(name,right)),
+                "expected two nonempty lists of observation IDs")
+        self._sync()
+        slots = self.ledger._slots
+        a,b = [slots[k] for k in left],[slots[k] for k in right]
+        counts = {}
+        # Bound both the request and the work in a single native frame.
+        for i in range(0,len(a),2048):
+            for j in range(0,len(b),2048):
+                block = self._send(dict(changes=dict(head=self.through,left=a[i:i+2048],right=b[j:j+2048])))
+                for change,row in block.items():
+                    x,y = row["example"]
+                    cell = counts.setdefault(change,dict(pairs=0,example=(i+x,j+y)))
+                    cell["pairs"] += row["pairs"]
+                    cell["example"] = min(cell["example"],(i+x,j+y))
+        for cell in counts.values():
+            x,y = cell["example"]
+            cell["example"] = [left[x],right[y]]
+        return dict(revision=self.ledger.revision,pairs=len(a)*len(b),changes=counts)
+
+    def prefixes(self, pairs):
+        """Count common initial parent IDs and labels without fetching both link lists."""
+        return self._direct(pairs, "prefixes", "prefix")
+
+    def align(self, pairs):
+        """Match repeated direct dependencies in occurrence order, without expanding ancestry."""
+        return self._direct(pairs, "align", "alignment")
+
+    def _direct(self, pairs, operation, field):
+        ledger = self.ledger
+        pairs = list(pairs)
+        require(pairs and all(isinstance(p, (list, tuple)) and len(p) == 2 and all(map(name,p))
+                              for p in pairs), "expected pairs of observation IDs")
+        self._sync()
+        result = []
+        for start in range(0, len(pairs), 4096):
+            block = pairs[start:start+4096]
+            slots = [[ledger._slots[a], ledger._slots[b]] for a,b in block]
+            rows = self._send({operation:dict(head=self.through, pairs=slots)})
+            for (a,b), row in zip(block, rows, strict=True):
+                if operation == "align" and row is not None:
+                    for side in ("left", "right"):
+                        row[side] = [ledger._ids[i] for i in row[side]]
+                result.append({"targets":[a,b], field:row})
+        return dict(revision=ledger.revision, comparisons=result)
+
+    def frontier(self, targets, *, hold=()):
+        """First boundaries behind each target, following derived dependencies only."""
+        return self._boundaries(targets, hold, "frontier", "targets", "inputs")
+
+    def consumers(self, sources, *, hold=()):
+        """First stops and holds for each source replaced independently."""
+        return self._boundaries(sources, hold, "consumers", "sources", "consumers")
+
+    def _boundaries(self, starts, hold, operation, keys, rows):
+        starts, hold = list(dict.fromkeys(starts)), list(hold)
+        query = self._query(starts, hold, starts=keys)
+        response = self._send({operation: query})
+        ids = self.ledger._ids
+        found = {key: [ids[i] for i in row] for key, row in zip(starts, response[rows], strict=True)}
+        return {"revision": self.ledger.revision, keys: starts, "hold": hold,
+                rows: found, "stops": self._stops(response)}
+
+    def origins(self, left, right, *, hold=(), exclude_labels=()):
+        """Compare recorded dependencies. A next hop names the observation containing the link."""
+        return self._ancestry(left, right, list(hold), False, exclude_labels)
+
+    def via(self, target, handoff, *, hold=(), exclude_labels=()):
+        """Find upstream inputs that also have a route around a particular handoff."""
+        require(target != handoff, "expected a different handoff")
+        return self._ancestry(target, handoff, list(hold), True, exclude_labels)
+
+    def bypass(self, triples, *, hold=(), exclude_labels=()):
+        """Check paths through and around each handoff, in (source, handoff, target) order."""
+        ledger = self.ledger
+        triples, hold = list(triples), list(hold)
+        fixed = self._holds(hold)
+        require(triples and all(isinstance(p, (list, tuple)) and len(p) == 3 and all(map(name, p))
+                                and len(set(p)) == 3 and p[1] not in fixed and p[2] not in fixed
+                                for p in triples), "expected triples of distinct IDs and valid holds")
+        query, scope = self._scope(hold, exclude_labels)
+        comparisons = []
+        for start in range(0, len(triples), 4096):
+            block = triples[start:start+4096]
+            query["triples"] = [[ledger._slots[k] for k in triple] for triple in block]
+            rows = self._send(dict(bypass=query))
+            for (s, h, t), (through, bypass) in zip(block, rows, strict=True):
+                comparisons.append(dict(source=s, handoff=h, target=t, through=through, bypass=bypass))
+        return dict(revision=ledger.revision, hold=hold, comparisons=comparisons, **scope)
+
+    def _holds(self, hold):
+        fixed = set(hold)
+        require(len(fixed) == len(hold) and all(self.ledger[k]["mode"] != "gap" for k in hold),
+                "invalid held inputs")
+        return fixed
+
+    def _scope(self, hold, exclude_labels):
+        require(not isinstance(exclude_labels, str), "expected a sequence of labels")
+        labels = list(exclude_labels)
+        require(all(map(name, labels)), "expected nonempty link labels")
+        self._sync()
+        query = dict(head=self.through, hold=[self.ledger._slots[k] for k in hold])
+        if not labels:
+            return query, {}
+        labels = list(dict.fromkeys(labels))
+        query["exclude_labels"] = [self._labels[x] for x in labels if x in self._labels]
+        return query, dict(exclude_labels=labels, unmatched_labels=[x for x in labels if x not in self._labels])
+
+    def _ancestry(self, left, right, hold, split, exclude_labels):
+        ledger = self.ledger
+        require(self._holds(hold).isdisjoint((left, right)), "invalid held inputs")
+        query, scope = self._scope(hold, exclude_labels)
+        a, b = ledger._slots[left], ledger._slots[right]
+        if split:
+            response = self._send(dict(via=dict(query, target=a, handoff=b)))
+        else:
+            response = self._send(dict(origins=dict(query, left=a, right=b)))
+        ids = ledger._ids
+        left_only, right_only, shared = [], [], []
+        toward_left, toward_right = {}, {}
+        for i, a, b in response["inputs"]:
+            key = ids[i]
+            if a is not None:
+                toward_left[key] = ids[a]
+            if b is not None:
+                toward_right[key] = ids[b]
+            if split and key == right:
+                continue
+            group = right_only if a is None else left_only if b is None else shared
+            group.append(key)
+        stops = self._stops(response)
+        if split:
+            return dict(revision=ledger.revision, target=left, handoff=right, hold=hold,
+                        reached=right in toward_left, bypass_only=left_only, through_only=right_only,
+                        both=shared, toward_target=toward_left, toward_handoff=toward_right, stops=stops, **scope)
+        return dict(revision=ledger.revision, left=left, right=right, hold=hold,
+                    left_only=left_only, right_only=right_only, shared=shared,
+                    toward_left=toward_left, toward_right=toward_right, stops=stops, **scope)
 
     def explain(self, edits, target, *, hold=()):
         """One shortest dependency path within a refresh plan, including field evidence."""
@@ -596,6 +1158,24 @@ def main():
     group.add_argument("--local", action="store_true", help="read the verified local journal")
     group.add_argument("--trace", metavar="ID")
     group.add_argument("--compare", nargs=2, metavar=("FROM", "TO"))
+    group.add_argument("--origins", nargs=2, metavar=("LEFT", "RIGHT"),
+                       help="compare recorded dependencies and trace them to either decision")
+    group.add_argument("--via", nargs=2, metavar=("TARGET", "HANDOFF"),
+                       help="which sources reach a decision through this handoff or by another path?")
+    group.add_argument("--bypass", nargs=3, action="append", metavar=("SOURCE", "HANDOFF", "TARGET"),
+                       help="check paths through and around each handoff, repeat for multiple cases")
+    group.add_argument("--frontier", nargs="+", metavar="TARGET",
+                       help="which earlier results feed each target through calculations alone?")
+    group.add_argument("--consumers", nargs="+", metavar="SOURCE",
+                       help="which decisions would need new evidence for each independent change?")
+    group.add_argument("--input-changes", nargs=2, metavar=("LEFT_JSON", "RIGHT_JSON"),
+                       help="count direct input changes across two lists of observation IDs")
+    group.add_argument("--prefixes", nargs=2, action="append", metavar=("LEFT", "RIGHT"),
+                       help="measure common initial dependencies with and without evidence labels")
+    group.add_argument("--align", nargs=2, action="append", metavar=("LEFT", "RIGHT"),
+                       help="align direct inputs in order, including repeated occurrences")
+    group.add_argument("--repeats", metavar="JSON", help="compare measurements within each case")
+    group.add_argument("--patterns", metavar="JSON", help="compare multiple named conditions per case")
     group.add_argument("--pairs", metavar="JSON", help="match two conditions on explicit case fields")
     group.add_argument("--search", nargs=4, metavar=("KIND", "FIELD", "OP", "JSON"))
     group.add_argument("--edit", nargs="+", metavar="ID")
@@ -605,19 +1185,45 @@ def main():
     group.add_argument("--discuss", nargs=4, metavar=("FIRST", "SHA256", "SECOND", "SHA256"),
                        help="compare two assessments, earlier inventory first")
     group.add_argument("--show", metavar="ID")
-    parser.add_argument("--directions", action="store_true", help="count matched values with --pairs")
+    summary = parser.add_mutually_exclusive_group()
+    summary.add_argument("--counts", action="store_true", help="summarize --repeats without full case records")
+    summary.add_argument("--agreements", action="store_true",
+                         help="group complete --patterns by which measurements agree")
+    summary.add_argument("--joint-agreements", metavar="FIELD",
+                         help="compare agreement on the --patterns measure and another field")
+    summary.add_argument("--coverage", action="store_true",
+                         help="group --patterns cases by missing, measured, unmeasured or duplicate slots")
+    summary.add_argument("--strata", metavar="FIELD",
+                         help="split --pairs or --patterns by a shared field after matching")
+    summary.add_argument("--directions", action="store_true", help="count matched values with --pairs or --patterns")
     paths = parser.add_mutually_exclusive_group()
     paths.add_argument("--explain", metavar="TARGET", help="one shortest refresh path from --edit")
     paths.add_argument("--routes", nargs="+", metavar="TARGET", help="shared refresh paths from --edit")
     parser.add_argument("--hold", nargs="+", default=[])
+    parser.add_argument("--exclude-label", action="append", default=[],
+                        help="ignore dependencies with this exact evidence label, repeat for multiple labels")
     parser.add_argument("--offline", type=Path, help="journal snapshot for --local")
     parser.add_argument("--at", help="journal revision for --local")
     parser.add_argument("--binary", default="itl")
     args = parser.parse_args()
-    if args.directions and args.pairs is None:
-        parser.error("--directions needs --pairs")
-    if (args.hold or args.explain is not None or args.routes) and not args.edit or (args.offline or args.at) and not args.local:
-        parser.error("--hold, --routes and --explain need --edit, --at and --offline need --local")
+    if args.counts and args.repeats is None:
+        parser.error("--counts needs --repeats")
+    if args.agreements and args.patterns is None:
+        parser.error("--agreements needs --patterns")
+    if args.joint_agreements is not None and args.patterns is None:
+        parser.error("--joint-agreements needs --patterns")
+    if args.coverage and args.patterns is None:
+        parser.error("--coverage needs --patterns")
+    if args.strata is not None and (not args.strata or (args.pairs is None and args.patterns is None)):
+        parser.error("--strata FIELD needs --pairs or --patterns")
+    if args.directions and args.pairs is None and args.patterns is None:
+        parser.error("--directions needs --pairs or --patterns")
+    if args.hold and not (args.edit or args.origins or args.via or args.bypass or args.frontier or args.consumers):
+        parser.error("--hold needs --edit, --origins, --via, --bypass, --frontier or --consumers")
+    if args.exclude_label and not (args.origins or args.via or args.bypass):
+        parser.error("--exclude-label needs --origins, --via or --bypass")
+    if (args.explain is not None or args.routes) and not args.edit or (args.offline or args.at) and not args.local:
+        parser.error("--routes and --explain need --edit, --at and --offline need --local")
     if args.local:
         ledger = Ledger.local(args.offline, at=args.at, binary=args.binary)
         with open(args.history, "xb", opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
@@ -632,6 +1238,51 @@ def main():
         result = ledger.trace(args.trace)
     elif args.compare:
         result = ledger.compare(*args.compare)
+    elif args.origins:
+        with ledger.native(args.binary) as index:
+            result = index.origins(*args.origins, hold=args.hold, exclude_labels=args.exclude_label)
+    elif args.via:
+        with ledger.native(args.binary) as index:
+            result = index.via(*args.via, hold=args.hold, exclude_labels=args.exclude_label)
+    elif args.bypass:
+        with ledger.native(args.binary) as index:
+            result = index.bypass(args.bypass, hold=args.hold, exclude_labels=args.exclude_label)
+    elif args.frontier:
+        with ledger.native(args.binary) as index:
+            result = index.frontier(args.frontier, hold=args.hold)
+    elif args.consumers:
+        with ledger.native(args.binary) as index:
+            result = index.consumers(args.consumers, hold=args.hold)
+    elif args.input_changes:
+        left,right = map(decode,args.input_changes)
+        require(isinstance(left,list) and isinstance(right,list),"expected two lists of observation IDs")
+        with ledger.native(args.binary) as index:
+            result = index.input_changes(left,right)
+    elif args.prefixes:
+        with ledger.native(args.binary) as index:
+            result = index.prefixes(args.prefixes)
+    elif args.align:
+        with ledger.native(args.binary) as index:
+            result = index.align(args.align)
+    elif args.repeats is not None:
+        watch = ledger.watch_repeats(**decode(args.repeats))
+        result = watch.summary() if args.counts else watch.answer()
+    elif args.strata is not None:
+        if args.patterns is not None:
+            watch = ledger.watch_patterns(**decode(args.patterns))
+        else:
+            watch = ledger.watch_pairs(**decode(args.pairs))
+        result = watch.strata(args.strata)
+    elif args.patterns is not None:
+        question = decode(args.patterns)
+        if args.agreements:
+            result = ledger.watch_patterns(**question).agreements()
+        elif args.joint_agreements is not None:
+            result = ledger.watch_patterns(**question).joint_agreements(args.joint_agreements)
+        elif args.coverage:
+            result = ledger.watch_patterns(**question).coverage()
+        else:
+            result = ledger.watch_patterns(**question).directions() if args.directions else ledger.patterns(**question)
     elif args.pairs is not None:
         question = decode(args.pairs)
         result = ledger.watch_pairs(**question).directions() if args.directions else ledger.pairs(**question)

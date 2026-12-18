@@ -139,6 +139,11 @@ def decisions(cases, agents, seed, batch):
         for j in reports:
             reports[j] = answers.get(f"chair-{j}-{n}", reports[j])
 
+    conference(chiefs, heads, chairs, memory, reports, batch)
+    return selected, groups
+
+
+def conference(chiefs, heads, chairs, memory, reports, batch):
     packages = studio.groups(list(range(len(chairs))), len(heads))
     proposals = batch({f"head-{j}": Turn(a, "head",
         "Each group of four inputs is a pitch, edit, rewrite and final chair assessment. "
@@ -169,7 +174,6 @@ def decisions(cases, agents, seed, batch):
     batch({f"final-{j}": Turn(a, "final",
         "Your case notes include pairs of proposals, yours and a colleague's, after each group. "
         + FINAL, history[j]) for j,a in enumerate(chiefs)})
-    return selected, groups
 
 
 def maximum(size):
@@ -178,22 +182,28 @@ def maximum(size):
 
 
 def run(root, kit, prior, lock, seed, workers, credits, deadline):
+    return run_review(root, kit, prior, lock, seed, workers, credits, deadline,
+                      "jury", roster, maximum, decisions, [jury_card.__file__])
+
+
+def run_review(root, kit, prior, lock, seed, workers, credits, deadline,
+               workflow, make_agents, bound, schedule, sources):
     require(not root.resolve().is_relative_to(Path(__file__).resolve().parents[2]), "use private scratch")
     original = desk.Review(prior, lock)
     cases = original.check()["cases"]
     size = len(cases)
-    agents = roster(size)
-    require(1 <= workers <= 192 and deadline > 0 and credits >= maximum(size), "invalid limits")
+    agents = make_agents(size)
+    require(1 <= workers <= 192 and deadline > 0 and credits >= bound(size), "invalid limits")
     root.mkdir(mode=0o700)
-    directory = root / "jury"
+    directory = root / workflow
     directory.mkdir(mode=0o700)
-    contract = dict(schema="jury/v1", id=uuid4().hex, start=4, vehicle="bicycle", effort="low",
-                    seed=seed, agents=len(agents), workers=workers, profile="mixed", workflow="jury",
+    contract = dict(schema=workflow + "/v1", id=uuid4().hex, start=4, vehicle="bicycle", effort="low",
+                    seed=seed, agents=len(agents), workers=workers, profile="mixed", workflow=workflow,
                     credits=credits, deadline=deadline, research=False, roster=[vars(a) for a in agents],
                     parent=lock, inventory=original.h.revision,
                     sources={p.name: packet.pin(p) for p in map(Path, (
                         __file__, studio.__file__, studio.providers.__file__, packet.__file__,
-                        table.__file__, desk.__file__, jury_card.__file__))})
+                        table.__file__, desk.__file__, *sources))})
     with meter.Meter(directory) as resources:
         card, _ = packet.prepare(kit, directory, contract)
         contract["versions"] = {cli: subprocess.check_output([cli, "--version"], text=True, timeout=10,
@@ -208,11 +218,11 @@ def run(root, kit, prior, lock, seed, workers, credits, deadline):
             limit = workers if next(iter(turns.values())).agent.role == "worker" else min(workers, 48)
             with ThreadPoolExecutor(max_workers=limit) as pool:
                 return dict(pool.map(invoke, turns))
-        decisions(cases, agents, seed, batch)
+        schedule(cases, agents, seed, batch)
     receipt = {name: packet.pin(directory / name) for name in
                ("contract.json", "events.jsonl", "resources.json", "samples.jsonl")}
     packet.dump(directory / "lock.json", receipt)
-    print("Jury", packet.pin(directory / "lock.json"), len(studio_run.events), "calls")
+    print(workflow.title(), packet.pin(directory / "lock.json"), len(studio_run.events), "calls")
 
 
 if __name__ == "__main__":

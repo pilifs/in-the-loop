@@ -57,13 +57,27 @@ def history(manifest, events, evidence, binary):
 
 def viewer(data, *, template="viewer.html", marker="__DATA__"):
     """Embed only displayed fields. The browser treats SVGs as images and text as data."""
+    payload = json.dumps(data, allow_nan=False).replace("<", r"\u003c")
+    return _template(template).replace(marker, payload)
+
+
+def _template(template):
     page = Path(__file__).with_name(template).read_text(encoding="utf-8")
     for tag in ("style", "script"):
         block = page.split(f"<{tag}>", 1)[1].split(f"</{tag}>", 1)[0]
         pin = b64encode(sha256(block.encode()).digest()).decode()
         page = page.replace(f"__{tag.upper()}_HASH__", pin)
-    payload = json.dumps(data, allow_nan=False).replace("<", r"\u003c")
-    return page.replace(marker, payload)
+    return page
+
+
+def viewer_chunks(data, *, template, marker):
+    """Stream a large event map without allocating a second copy of its JSON."""
+    before, after = _template(template).split(marker)
+    yield before
+    encoder = json.JSONEncoder(allow_nan=False)
+    for part in encoder.iterencode(data):
+        yield part.replace("<", r"\u003c")
+    yield after
 
 
 def _timed(render, path):

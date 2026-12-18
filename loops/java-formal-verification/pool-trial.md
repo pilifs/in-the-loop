@@ -6,6 +6,8 @@ The same two idle objects appear at diagnostic position 54 and in the later prim
 Only the latter changed the registered parent verdict. Can a fresh reviewer recover that distinction
 when it has time to open only one record?
 
+The [follow-up trial](pool-status.md) keeps each lookup fixed and varies the accompanying rule.
+
 ## Observed on 18 December 2026
 
 **All six plain-menu lookups selected the plan. Only two of six domain-menu lookups did.**

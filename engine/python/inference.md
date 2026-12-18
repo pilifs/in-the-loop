@@ -20,6 +20,276 @@ Use `--show ID` for a single row, `--compare ID ID` for fields and ordered links
 The two pins serve different purposes. The journal head identifies what the wrapper stored.
 The inventory hash identifies what this reader exported.
 
+## Which inputs differ?
+
+Compare the citation audit with the chart from the demo above.
+
+```sh
+python3 itl_inference.py history.jsonl --pin "$head" --origins \
+  00000000000000000000000000000004 00000000000000000000000000000005
+```
+
+Both depend on the measurements (01) and the earlier editing session (02).
+The audit alone depends on the draft (03). The chart names the measurements directly.
+The audit reaches them through 02 and also through 03. The answer keeps one shortest
+route per input and side. Follow `toward_left` from 01 to 02 and then 04.
+Run `--show` on 04 to see the links behind the final step. Use `--trace` for the full
+recorded graph including other routes.
+
+In Python, call `index.origins(left, right)` inside `with h.native() as index:`.
+The index sends only new rows after the first call. Three lists in observation order
+identify `left_only`, `right_only` and `shared` inputs. Each ID counts once regardless
+of how many paths or links reach it. Either target can be an input to the other.
+Different IDs may stand for identical bytes. An ancestor need never have appeared in
+the model request. Check capture and direct inclusion separately with `h.trace(id)`.
+
+The search walks backward through `included`, `from`, `span` and `uses`, including the
+recorded inputs of external steps. When several shortest paths exist, the first link
+in recorded order wins at each tie walking backward. Missing and opaque records end
+a path, including at a target. To treat a summary or other input as fixed, pass
+`hold=[id]` or add `--hold ID`. Holds must be distinct records in the inventory.
+They exclude targets and gaps. The `stops` map names reached boundaries, including held IDs.
+Anything beyond such a stop can still appear through another route.
+
+## Did the input order change?
+
+Two votes can cite the very same sources in opposite orders. Try two decisions
+from the demo. To inspect more pairs in the same call, repeat `--align`.
+
+```sh
+python3 itl_inference.py history.jsonl --pin "$head" --align \
+  00000000000000000000000000000004 00000000000000000000000000000005
+```
+
+Read the direct dependencies in `left` and `right`. Each entry in `positions`
+answers where the corresponding left input appears on the right. Positions
+start at zero. A missing occurrence has a null position. The `added` list
+gives positions on the right with no partner. For example, moving from
+`[A,B,A]` to `[B,A,C]` gives `positions=[1,0,null]` and `added=[2]`.
+The first occurrence of A matches the first, the second matches the second,
+and so on. No attempt is made to infer why an order changed.
+
+In Python, call `index.align([(left, right), (other, another)])` within
+`with h.native() as index:`. Results follow the supplied order. An opaque or
+missing target has a null alignment. A direct link to a missing parent still
+identifies that occurrence. The list covers the same dependency relations
+as origins, in recorded order. A reference to text on file is excluded.
+Equal IDs establish neither equal projected fields nor equal request bytes.
+Check link evidence with `--show` and compare prepared prompt digests when available.
+
+## Where do the shared inputs end?
+
+For long histories, replace `--align` above with `--prefixes`, or
+call `index.prefixes(pairs)`. The native index compares two recorded
+dependency lists directly. Each non-null `prefix` contains their two
+lengths (`left`, `right`) and two counts of consecutive matches from
+the beginning. `parents` compares input IDs. `labeled` also requires
+identical evidence labels. For instance, a reader might receive a
+story with its author's explanation, then just the story. If the ledger
+records the same two source IDs but the second label changes from
+`review` to `choice`, the counts are 2 and 1. Inspect the second link.
+
+Only dependency occurrences count. A missing or opaque target returns
+null. An empty list is observable and has length zero. The comparison
+ignores relation names, span coordinates and request text. Two requests
+can have the same recorded dependencies in the same roles and still
+ask different questions. Use `--compare` to inspect the full links and
+fields for a particular pair.
+
+## What changed across two sets of requests?
+
+Use `index.input_changes(left, right)` to count every pairing of two
+lists of observation IDs. For example, compare two versions of a handoff
+in every crew. To compare only the two versions **within** one crew,
+give one ID on each side. The equivalent CLI takes two JSON arrays.
+
+```sh
+python3 itl_inference.py history.jsonl --pin "$head" \
+  --input-changes '["00000000000000000000000000000003"]' \
+    '["00000000000000000000000000000004","00000000000000000000000000000005"]'
+```
+
+Each entry under `changes` gives a pair count and the first example in
+left then right list order. Repeated IDs count each time. The native
+index counts the product in blocks. For two nonempty lists, a single
+insertion or removal preserves the first or last input ID. The index
+counts pairs with neither end in common as replacements in bulk.
+If all requests share an endpoint, comparison can still take time
+proportional to the number of pairs.
+
+* `same` means identical ordered direct input IDs and evidence labels.
+  `relabeled` means equal IDs with different labels.
+* `inserted` and `removed` mean one contiguous block of IDs accounts
+  for the difference. These categories allow label changes, including
+  renumbered positions after an insertion. A block may be the whole list.
+* `replaced` covers every other change to the IDs, including a reorder.
+  `unknown` means either target is a gap or opaque.
+
+These categories describe links. Inspect an example with `--align`
+and check the recorded fields and client bytes separately. In particular,
+a repeated blind reading of a separately recorded copy can have identical
+request bytes and a different manuscript ID.
+
+## Which earlier results fed each request?
+
+Both the citation audit and the chart have the measurements in their history.
+Did each have a route to those measurements without going through another
+worker? On the same demo, run
+
+```sh
+python3 itl_inference.py history.jsonl --pin "$head" --frontier \
+  00000000000000000000000000000004 00000000000000000000000000000005
+```
+
+Look at `inputs`. The chart (05) names the measurements (01) and the editing
+session (02). The audit (04) names the editing session and the draft (03).
+To check the earlier route, add 03 as a third target. Its own inputs include
+01. Each row answers a separate question, even when one target supplies another.
+
+Call `index.frontier(targets, hold=[])` to check a whole group. For each target
+the index walks backward through derived steps such as field projections. It
+stops on each path at the first external result, missing or opaque record, held
+input or derived record with no dependencies. The `stops` map gives the reason
+for each of those IDs using `external`, `gap`, `opaque`, `held` or `derived`.
+Each input appears once per target in observation order. Repeated targets
+count once. A target with no parents has an empty list. An opaque or missing
+target also has an empty list and its own entry in `stops`.
+
+Use the same dependency links and hold rules as for origins. If a scheduler
+used a vote to assign a reviewer, the vote can be an input to dispatch without
+appearing in the prompt. Query the prepared prompt by its own ID and inspect
+the links with `--show`. The result establishes neither delivery to a provider
+nor the influence of an earlier answer.
+
+## Which decisions would need new evidence?
+
+Try changing the editing session (02) and the draft (03) separately.
+
+```sh
+python3 itl_inference.py history.jsonl --pin "$head" --consumers \
+  00000000000000000000000000000002 00000000000000000000000000000003
+```
+
+Look at `consumers`. The editing session leads to the draft (03), citation audit
+(04) and chart (05). The draft also reaches the audit, and three more tasks
+(06, 08 and 0a). The audit has two reasons to reopen. The chart has only one.
+Inspect either route with `--edit SOURCE --explain TARGET` using the full IDs.
+
+In Python, call `index.consumers(sources, hold=[])`. Each source counts once.
+Treat its replacement as supplied, even if the original was missing or opaque.
+Each list gives the first external, missing, opaque or held records on the
+downstream paths, once each in observation order. Read their types in `stops`.
+A derived calculation with no further use contributes nothing unless held.
+The same dependency links and hold rules apply as for `frontier`.
+
+Each row agrees with the stops and holds of a separate `index.plan([source])`
+under the same assumptions. Use `--edit` with multiple IDs for simultaneous
+replacements. For example, supplying both 02 and 03 together leaves no need to
+produce 03 again. Neither query runs a worker or predicts a different answer.
+
+## Could this information also arrive another way?
+
+Suppose you remove the editing session (02) from the audit's handoff. Could the
+measurements (01) still reach the audit (04)? From the demo inventory, run
+
+```sh
+python3 itl_inference.py history.jsonl --pin "$head" --via \
+  00000000000000000000000000000004 00000000000000000000000000000002
+```
+
+Yes. The measurements appear in `both`. Follow `toward_handoff` from 01 to 02,
+then `toward_target` from 02 to 04. Follow `toward_target` directly from 01
+and you get 01 → 03 → 04, through the draft. The same audit can depend on
+02 indirectly through 03 as well. The second route tells you that removing
+one handoff alone need not isolate a worker from a particular source.
+
+Call `index.via(target, handoff, hold=[])` for this partition in Python.
+`through_only` lists inputs whose recorded paths to the target all pass through
+the handoff. `bypass_only` lists inputs whose paths all avoid it. The two named
+records are distinct and excluded from these lists and from `both`. An unreachable
+handoff gives `reached=false` and contributes no ancestry. A reached opaque or
+missing handoff has a path to the target but exposes no sources. The same holds,
+boundaries and tie breaking apply as for origins. Check the direct links at each
+hop for the basis. A path through a selection rule may explain dispatch alone.
+The graph cannot tell you what a worker would reconstruct with different inputs.
+
+## Which sources can bypass a handoff?
+
+Compare several routes at once. In the demo, can the measurements (01)
+reach the audit (04) and chart (05) through the draft (03)? What if a
+worker kept the editing session (02) fixed?
+
+```sh
+source_id=00000000000000000000000000000001
+session=00000000000000000000000000000002
+draft=00000000000000000000000000000003
+python3 itl_inference.py history.jsonl --pin "$head" \
+  --bypass "$source_id" "$draft" 00000000000000000000000000000004 \
+  --bypass "$source_id" "$draft" 00000000000000000000000000000005 \
+  --hold "$session"
+```
+
+With the session fixed, the audit still has the route through the draft.
+The chart still gets the measurements directly. Remove the hold and the
+audit has both routes. Use `--via TARGET HANDOFF` for the individual
+hops and boundary records behind a comparison.
+
+Call `index.bypass([(source, handoff, target), ...], hold=[])` for the
+same check in Python. The `comparisons` list preserves query order and
+repeated triples. A row has `through=true` if some recorded path crosses
+the handoff and `bypass=true` if some recorded path avoids it. Two false
+values mean there is no visible path under these assumptions. Check the
+capture gaps before drawing a conclusion. An observed dependency says
+nothing about which information influenced the worker.
+
+Supply at least one triple of distinct IDs. Holds must be unique, present
+and separate from all handoffs and targets. A held, opaque or missing source
+can still have recorded links to later observations. Tracing stops there.
+The native index shares calculations across 64 triples at a time. Group
+queries on related histories together to take advantage of shared paths.
+
+## Which paths depend on a particular label?
+
+Can the measurements still reach the audit if we follow only the declared
+file inputs? In the demo, leave out the conversation links and any other
+declared context.
+
+```sh
+python3 itl_inference.py history.jsonl --pin "$head" \
+  --bypass "$source_id" "$draft" 00000000000000000000000000000004 \
+  --exclude-label 'conversation predecessor' --exclude-label 'declared context'
+```
+
+The path through the draft survives. The path around it disappears. Replace
+the last line with `--exclude-label 'declared file'` and both disappear.
+Use `--show ID` to see the label in the third position of each link.
+
+In Python, pass `exclude_labels=["dispatch control"]` to `index.bypass`,
+`index.via` or `index.origins` to try leaving out decisions that the
+[Pelican reader](../../loops/pelican-swarm-benchmark/board.md) recorded
+as routing work. Each label matches the full evidence string, case included,
+on dependency links at **every hop**. Two links to the same source can carry
+different labels. If either survives, the source is still reachable from
+that step. The answer echoes the distinct labels and lists in
+`unmatched_labels` any absent from all dependencies at this revision.
+Repeating the question after an append can pick up a previously absent label.
+Other questions and refresh plans still see the full history.
+
+Try the [Commons Pool example](../../loops/java-formal-verification/pool-status.md#start-at-one-lookup)
+in its own shell with the history and variables from that guide.
+
+```sh
+python3 "$reader" "$history" --pin "$head" --via 0-1-status status/diagnostic-54 \
+  --exclude-label 'registration underlying the trial rule'
+```
+
+`plan-1` still appears in `both`. Follow `toward_handoff` and its first hop
+has changed from the status record to `job-1`. The job produced the diagnostic
+that supplied a field to the status record. Also exclude `source field` and the
+plan moves to `bypass_only`. A path can survive even when the specific basis
+for claiming a rule was supplied has gone. Inspect the prepared fields
+separately before drawing that conclusion.
+
 ## Ask a different question
 
 An application can append observations while a search is open. The reader validates each reference against
@@ -185,6 +455,267 @@ for a short answer. A measure with unique values can produce one row per case.
 the selected measurements and IDs in memory. For independent shards, use complete cases per
 shard or reconcile by full case identity before counting.
 
+## Did the same input get different answers?
+
+Group repeated attempts by the fields that identify the input. A case
+can have any number of observations. For example, use the
+[Pool status study](../../loops/java-formal-verification/pool-status.md)
+to find decisions on the same prepared request and model. Run from
+the repository root with a new output path.
+
+```sh
+history="$HOME/pool-repeats.jsonl"
+python3 loops/java-formal-verification/pool_status.py --history "$history"
+python3 engine/python/itl_inference.py "$history" \
+  --pin ec5b62aeee299777da7488249c9c17e43c3fb11c646e1433ef6a585dfe2646ae \
+  --repeats '{"kind":"attempt","by":["model","prepared"],"where":{"stage":"decide"},"measure":"parent"}' \
+  --counts
+```
+
+The 66 decisions form 30 groups. Eight have one decision. Of the 22
+repeated requests, 21 give the same disposition every time. For the
+remaining request, `2-4-selected` says refuted and `2-4-repeat` says
+open. Inspect those IDs with `--compare`. Switch the measure to
+`seen` and one group still disagrees. It is a different group.
+Three readings say no, no and yes. That contributes one matching
+pair and two conflicting pairs. Large groups carry more weight in
+pair counts. For the 14 lookups that yielded no decisions, inspect
+the planned slots in [the matched comparison](#compare-a-change-with-an-unchanged-repeat).
+
+In Python, a Pelican reviewer can pool all readings of each distinct
+manuscript within its story, including exact copies across revisions.
+
+```python
+q = dict(kind="petition-grade", by=["story", "identity"], measure="yes")
+watch = h.watch_repeats(**q)
+summary = watch.summary()
+if summary["first_change"]:
+    left, right = summary["first_change"]
+    print(h.compare(left, right))
+    row = h[left]["facts"]
+    print(watch.case({key: row[key] for key in q["by"]}))
+```
+
+Choose the case key carefully. Pooling readers asks whether anyone
+disagreed. Add `reader` to `by` to ask whether the same
+reader seat returned different answers. The same text can come with different
+questions. Even matching prepared bytes leave provider state unobserved.
+
+| Field | Meaning |
+|---|---|
+| `cases` | Groups with zero (`empty`), one (`single`) or several known measurements. Several are `same` if all agree and `changed` if any disagree. |
+| `pairs` | All unordered pairs within each group. A missing measurement makes only its own pairs `unresolved`. |
+| `measured`, `gaps` | Counts of grouped observations with and without a known measurement. |
+| `first_change` | First conflicting pair of observation IDs in ledger order, or null. |
+| `excluded`, `unknown` | Definite filter mismatches and remaining observations with missing keys or filters. |
+
+Values compare as typed JSON. False and zero differ. Null measurements
+are gaps. The watch indexes each new observation of the chosen kind
+once. It counts pairs from value frequencies and retains positions to
+retrieve the records on demand. Use `where` to restrict the population,
+such as `where={"round": 1}`. Omit `--counts` for the full
+`itl-repeats/v1` snapshot with `groups`, exclusions and unknowns.
+The same snapshot is available from `watch.answer()` or `h.repeats(**q)`.
+Pass `q` to `h.review` to share the evidence for your interpretation.
+
+## Compare a change with an unchanged repeat
+
+Did both originals agree before the variation gave a different answer?
+For the [Commons Pool status study](../../loops/java-formal-verification/pool-status.md)
+run these commands in the repository root. Supply a new file path.
+
+```sh
+history="$HOME/pool-readings.jsonl"
+python3 loops/java-formal-verification/pool_status.py --history "$history"
+python3 engine/python/itl_inference.py "$history" \
+  --pin ec5b62aeee299777da7488249c9c17e43c3fb11c646e1433ef6a585dfe2646ae \
+  --patterns '{"kind":"reading","by":["lookup"],"arm":"arm","arms":["selected","repeat","status"],"measure":"parent"}' \
+  --directions
+```
+
+Read the values in the requested order. Three lookups returned
+`refuted, refuted, open`. One returned `refuted, open, open`. The latter
+changed on a repeat even before considering the status condition. Fourteen of
+36 lookups lack complete readings. Omit `--directions` to see individual IDs,
+including `reading/2-4-selected` under lookup `2-4-ask`.
+
+The same question works with `h.patterns(**question)`, `h.review` and
+`h.watch_patterns(**question)`. The watch supports the same operations as
+the two-condition watch. The `arms` field takes two or more distinct names.
+Its order defines the columns, independently of observation or dispatch order.
+Each group's `slots` maps names to lists of occurrences. An absent name means
+no occurrence. Missing measurements, missing conditions and duplicates leave
+the group unresolved. Only complete groups contribute to joint counts.
+Measurements compare as typed JSON, so false and zero differ. As with pairs,
+a group absent from every condition needs an independent roster.
+
+### Which cases accounted for the change?
+
+Replace `--directions` with `--strata view` in the Pool command.
+All six changes were in the domain view. There were eleven complete
+lookups and seven unresolved in each view. One of the six changed
+even on a repeated request. Try `--strata seen` instead. Two lookups
+have conflicting findings alongside three identical recommendations.
+
+```python
+watch = h.watch_patterns(kind="reading", by=["lookup"], arm="arm",
+                         arms=["selected", "repeat", "status"], measure="parent")
+for row in watch.strata("view")["strata"]:
+    print(row.get("value", row["state"]), row["status"], row["cases"])
+    print(watch.case(row["example"]))
+```
+
+Both `--patterns` and `--pairs` support this summary. Match first,
+then group outcomes by the requested field across all in-scope
+observations of the case. A `known` value requires every occurrence
+to supply the same typed value. Two distinct recorded values give
+`conflict`, even if another occurrence lacks the field. Otherwise
+a missing or null value gives `gap`. An absent arm leaves the
+comparison unresolved, with the grouping based on the rows present.
+A late duplicate can change the group and retract the earlier result.
+
+Every row includes the earliest example by last observation order.
+Resolved rows include the measured values in query order. The watch
+keeps one grouping field at a time and updates only the affected
+case on append. Changing the field rebuilds the grouping. Selecting
+on an outcome or on a later assessment can describe a difference
+without explaining what caused it.
+
+### Why is a comparison unresolved?
+
+Replace `--directions` above with `--coverage` to count cases by which
+measurements are available. In Pool, 22 lookups have three measured
+recommendations. All 14 unresolved lookups have three gaps. Start with
+`0-5-ask`. Its first reading has the recorded reason `no valid choice`.
+Follow the link to the lookup. The trial recorded a slot for every
+planned reading, even when a failed lookup prevented all three calls.
+
+```python
+watch = h.watch_patterns(kind="reading", by=["lookup"], arm="arm",
+                         arms=["selected", "repeat", "status"], measure="parent")
+for row in watch.coverage()["coverage"]:
+    print(row["pattern"], row["cases"], watch.case(row["example"]))
+```
+
+Read the labels in the requested order. **Absent** means there was no
+observation in scope for that slot. A single occurrence is **measured**
+if it has a non-null value or a **gap** otherwise. Two or more occurrences
+always count as **duplicate**, even with equal values. Use the example
+to inspect each occurrence and any recorded reason. Absence alone cannot
+establish whether a call ran.
+
+Each known case counts once. Excluded and unknown observations stay
+separate. A case absent on every arm remains invisible. The optional
+index keeps one entry per known case, sorting existing cases once when
+first requested. A new occurrence updates only its case. Each example
+is the earliest case to reach that pattern and still have it.
+
+### Which answers stayed together?
+
+Replace `--directions` in the command above with `--agreements` to
+find repeated patterns even when each case has its own possible answers.
+Each distinct measurement within a case gets the next number starting
+at 1, in the requested order. For example, both `open, open, refuted`
+and `refuted, refuted, open` give **1, 1, 2**. In Pool there are five
+such cases. One other case already changed at the repeat and stayed
+there (**1, 2, 2**). Sixteen agree throughout. Fourteen are unresolved.
+
+```python
+watch = h.watch_patterns(kind="reading", by=["lookup"], arm="arm",
+                         arms=["selected", "repeat", "status"], measure="parent")
+for row in watch.agreements()["agreements"]:
+    print(row["pattern"], row["cases"], watch.case(row["example"]))
+```
+
+Each example identifies the earliest completed case that still qualifies.
+Use its slot IDs to check the original requests. The numbers describe
+equality alone. They carry no preference, and do not identify the reason
+two decisions differed. Ask for `directions()` to retain the values.
+The optional index keeps one entry per resolved case so that a late
+duplicate can retract an example and expose the next one. Requesting
+it on a watch with existing results sorts those cases once by completion.
+After that only affected cases change.
+
+### Did the two fields change together?
+
+Were different decisions made on the same material? Did people who
+disagreed on a finding still recommend the same action? Separate totals
+cannot tell you whether the changes happened in the same cases.
+
+Use `--joint-agreements seen` in place of `--directions` above.
+The first pattern describes the recommendation (`parent`). The other
+describes the finding (`seen`) on exactly those readings. In Pool six
+lookups have varying recommendations with one consistent finding.
+Two have varying findings and one consistent recommendation. Fourteen
+agree on both. Another fourteen lack both measurements throughout.
+
+```python
+watch = h.watch_patterns(kind="reading", by=["lookup"], arm="arm",
+                         arms=["selected", "repeat", "status"], measure="parent")
+for row in watch.joint_agreements("seen")["joint"]:
+    print(row["pattern"], row["other"], row["cases"])
+    case = watch.case(row["example"])
+    for arm, records in case["slots"].items():
+        for record in records:
+            print(arm, record, h[record["id"]]["facts"].get("seen"))
+```
+
+The two lists assign numbers **independently** in the requested arm
+order. A pattern of `[1, 1, 2]` alongside `[1, 1, 1]` means the first
+measurement changed only on the third reading while the other stayed
+constant. It says nothing about equality between fields. A field can
+be a text identity, input digest, choice or any other recorded JSON value.
+A missing or null measurement gets `gap` in that list alone. An
+`absent` or `duplicate` slot has that label in both lists. These labels
+never consume a number. The headline case counts still apply to the
+first measure. No observation in scope for any slot means no case.
+
+The watch keeps one joint index for the latest second field. Changing
+that field rebuilds the index. Each new observation updates only
+the affected case. Examples use the same rule as coverage. Inspect
+their sources before inferring that two equal fields establish a
+shared request. In particular a retry may have changed the text.
+
+### How often did two readers disagree?
+
+Using the Pool history above, ask about the observation and the recommended
+disposition separately. Run this from the repository root.
+
+```sh
+PYTHONPATH=engine/python python3 - "$history" <<'PY'
+from itertools import combinations
+import sys
+from itl_inference import Ledger
+
+with open(sys.argv[1], "rb") as stream:
+    h = Ledger.read(stream, expected="ec5b62aeee299777da7488249c9c17e43c3fb11c646e1433ef6a585dfe2646ae")
+arms = ["selected", "repeat", "status"]
+for field in ("parent", "seen"):
+    w = h.watch_patterns(kind="reading", by=["lookup"], arm="arm", arms=arms, measure=field)
+    print(field, w.pairwise(combinations(arms, 2))["pairs"])
+    print(w.case({"lookup": "0-3-ask"}))
+print([h["0-3-" + arm]["facts"]["prepared"] for arm in arms])
+PY
+```
+
+The three recommendations agree at `0-3-ask`. All three prepared inputs
+had the same digest. The judgments on the highlighted observation were
+**no, yes, no**. Across all 36 lookups, comparing selected with repeat
+finds one split on each question. They occurred on different lookups.
+Fourteen are unresolved for each pair.
+
+Give `pairwise` one or more distinct pairs of condition names, such as
+`[("selected", "repeat")]`. Each pair covers the whole pattern roster.
+A missing, repeated or unmeasured slot makes only comparisons involving
+that slot unresolved. Other slots may still disagree. The top-level
+`cases` counts refer to the complete pattern. The `pairs` counts can
+overlap. Use `case` or `answer` to inspect IDs and gaps. Verify shared
+inputs separately. Equal measurements alone say nothing about input identity.
+
+The watch keeps counters for the latest list of pairs. New observations
+adjust only pairs involving the new slot. Changing the list recalculates
+counts from the cases already on hand.
+
 ## Compare two reviewers
 
 Did the search change, or did new evidence arrive? Try the two [Commons Pool reviews](../../loops/discovery/README.md)
@@ -205,7 +736,12 @@ The second asks for a registered disposition. All 16 diagnostics lack that field
 negative results would hide why the reviewers disagree.
 
 To return a third view, save a draft as `draft.json` in a private folder. Set `dir` to that folder. Use the `question` object
-from a search or paired comparison, changing its filter if you wish. Here is one possible draft.
+from a search, repeat, pair or pattern query, changing its filter if you wish.
+For a draft to send to another reviewer, add a top-level `revision` with the SHA-256 of the
+inventory you were looking at. Both `--review` and `Ledger.review` reject a different inventory
+even when it contains the same observation IDs. Omit this optional field to ask the question
+over the caller's current inventory. The completed assessment always pins its answer.
+Here is one possible draft.
 
 ```json
 {
@@ -228,7 +764,7 @@ The reader creates a new private file with the answer and full cited paths.
 Share only permitted material. Obtain each review's SHA-256 separately. In Python call
 `h.discuss(first_bytes, second_bytes, expected=[first_pin, second_pin])`. The reader verifies each
 assessment at its original cutoff in this ledger. Put the earlier one first. A rewritten prefix fails.
-Both questions must use the same observation kind and both must be field searches or both paired comparisons.
+Both questions must use the same observation kind and query type (search, repeats, pairs or patterns).
 
 - `reviews` retains both accounts, original answers, citations, source locations and pins.
 - `appended` lists all new observations through the second cutoff. `later` maps earlier IDs to new
@@ -238,7 +774,8 @@ Both questions must use the same observation kind and both must be field searche
   answer. An unnecessary comparison is null.
 
 Each comparison groups IDs by category. `same` includes unchanged exclusions, `added` and `left` cross
-the selection boundary, and `changed` switches between equal and different paired measurements.
-An unknown field or unresolved pair on either side goes to `unavailable`. Newly observed IDs of the
+the selection boundary, and `changed` switches between equal and different measurements.
+An unknown field or unresolved pair on either side goes to `unavailable`. For repeats this includes
+each missing measurement and any case with fewer than two known measurements. Newly observed IDs of the
 requested kind go to `new` first, including gaps. Inspect the answers for actual values and reasons.
 Agreement on a category says nothing about whether to adopt a recommendation.

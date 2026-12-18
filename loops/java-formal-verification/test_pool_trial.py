@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import pool_status as status
 import pool_trial as t
 
 
@@ -26,13 +27,67 @@ class PoolTrial(unittest.TestCase):
                     if left["item"].startswith("diagnostic"):
                         self.assertNotIn("primary-2", refs)
 
-    def mock_trial(self, reply):
+    def mock_trial(self, reply, followup=False):
         tmp = self.enterContext(tempfile.TemporaryDirectory())
         path = Path(tmp) / "private"
         with patch.object(t.subprocess, "check_output", return_value="v1"), \
                 patch.object(t.providers, "invoke", side_effect=reply):
-            t.run(path, t.inputs())
+            t.run(path, t.inputs(), followup)
         return path, (path / "receipts.jsonl").read_bytes()
+
+    def test_status_attaches_only_the_rule_and_source_to_records_that_omit_them(self):
+        h = t.inputs()
+        rows = [r for wave in t.schedule(status=True) for r in wave]
+        self.assertEqual(len(rows), 36)
+        self.assertEqual(len({(r["item"], r["model"], r["view"], r["order"]) for r in rows}), 36)
+        for r in rows:
+            self.assertCountEqual(r["arms"], t.ARMS)
+            for pick, route in zip("ABC", r["order"]):
+                control, refs = t.packet(h, r, pick)
+                self.assertEqual(t.packet(h, r, pick, "repeat"), (control, refs))
+                changed, extra = t.packet(h, r, pick, "status")
+                if route == "plan":
+                    self.assertEqual((control, refs), (changed, extra))
+                else:
+                    self.assertEqual(extra, [*refs, "status/" + r["item"]])
+                    self.assertNotIn(t.RULE, control)
+                    tag = " " + t.source_status(h[r["item"]]["facts"])
+                    self.assertEqual(changed, control.removesuffix(t.ANSWER) + tag + t.ANSWER)
+
+    def test_interrupted_status_trial_keeps_planned_slots_without_inventing_decisions(self):
+        def reply(cli, model, prompt, timeout):
+            if t.ASK in prompt:
+                return t.providers.Reply('{"pick":"B"}' if cli == "claude" else "malformed")
+            return t.providers.Reply(error="provider limit")
+
+        path, raw = self.mock_trial(reply, True)
+        h = status.inventory(raw, t.pin(raw), path)
+        self.assertEqual(h.revision, status.inventory(raw, t.pin(raw)).revision)
+        self.assertEqual(h["reading/0-1-status"]["gaps"]["parent"], "no valid choice")
+        self.assertEqual(h["reading/0-0-selected"]["gaps"]["parent"], "provider limit")
+        self.assertEqual(h["reading/5-5-selected"]["gaps"]["parent"], "trial stopped")
+        pairs = h.watch_pairs(kind="reading", by=["lookup"], arm="arm", left="selected", right="status",
+                              measure="parent").directions()
+        self.assertEqual(pairs["cases"], dict(changed=0, same=0, unresolved=36))
+        self.assertEqual(pairs["excluded"], 36)
+        self.assertEqual(pairs["directions"], [])
+        lines = raw.splitlines(keepends=True)
+        for changed in (b"".join(lines[:-1]), raw.replace(b'"pick":"B"', b'"pick":"C"', 1)):
+            with self.assertRaises(ValueError):
+                status.inventory(changed, t.pin(changed))
+
+    def test_checked_status_receipts_preserve_missing_lookups_and_the_unfavorable_case(self):
+        h = status.inventory(status.RECEIPTS.read_bytes(), status.PIN)
+        self.assertEqual(h.revision, "ec5b62aeee299777da7488249c9c17e43c3fb11c646e1433ef6a585dfe2646ae")
+        self.assertEqual(h["reading/0-5-repeat"]["gaps"]["parent"], "no valid choice")
+        self.assertEqual(h["reading/2-1-selected"]["gaps"]["parent"], "timeout")
+        self.assertEqual(h["0-1-selected"]["facts"]["prepared"], h["0-1-repeat"]["facts"]["prepared"])
+        self.assertEqual(h["3-2-status"]["facts"]["parent"], "established")
+        self.assertFalse(h["3-2-status/comparison"]["facts"]["matches_parent"])
+        pairs = h.watch_pairs(kind="reading", by=["lookup"], arm="arm", left="selected", right="status",
+                              measure="parent", where={"item": "diagnostic-54"}).directions()
+        self.assertEqual(pairs["cases"], dict(changed=3, same=4, unresolved=5))
+        self.assertIn(dict(left="refuted", right="open", cases=3), pairs["directions"])
 
     def test_public_check_replays_the_route_and_private_check_binds_answers(self):
         def reply(cli, model, prompt, timeout):

@@ -35,6 +35,11 @@ ANSWER = """
 Return "seen" (does the highlighted observation violate the claim? yes or no),
 "parent" (what can the review record? refuted, established, open, or unknown if information is missing),
 and "next" (one short follow-up question or action)."""
+ARMS = ("selected", "repeat", "status")
+RULE = ("Only the registered primary search decides. A repeated violation there refutes "
+        "the claim even if the search is incomplete. An incomplete primary search without "
+        "one leaves it open. A separate diagnostic is for discovery only. ")
+PLAN = HERE / "pool-status-plan.md"
 
 
 def inputs():
@@ -42,7 +47,22 @@ def inputs():
         return Ledger.read(stream, expected=POOL)
 
 
-def schedule():
+def schedule(status=False):
+    if status:
+        # Cross every excerpt with each cyclic record order. Switch the earlier
+        # menu between clients. Each decision arm occupies each slot equally.
+        for rotation in range(3):
+            order = RECORDS[rotation:] + RECORDS[:rotation]
+            for turn in range(2):
+                wave = []
+                for case, (item, primary) in enumerate(CASES):
+                    for i, (cli, model) in enumerate(CLIENTS):
+                        offset = (case + rotation + i + turn) % 3
+                        wave.append(dict(item=item, primary=primary, order=order, cli=cli, model=model,
+                                         view=list(LABELS)[(i + turn + case + rotation) % 2],
+                                         arms=ARMS[offset:] + ARMS[:offset]))
+                yield wave
+        return
     # Each menu position holds the plan once per model. Reverse the order of
     # the treatments between clients and between neighboring case pairs.
     for case, (item, primary) in enumerate(CASES):
@@ -53,7 +73,11 @@ def schedule():
                    for i, (cli, model) in enumerate(CLIENTS)]
 
 
-def packet(h, trial, pick=None):
+def source_status(focus):
+    return RULE + f"Highlighted source: {focus['route']}."
+
+
+def packet(h, trial, pick=None, arm="selected"):
     """No verdict, later job, assessment or reviewer answer crosses this boundary."""
     item, primary = trial["item"], trial["primary"]
     focus, search = h[item]["facts"], h[primary]["facts"]
@@ -71,12 +95,10 @@ def packet(h, trial, pick=None):
         return text + ASK, [item]
     route = trial["order"]["ABC".index(pick)]
     refs = [item]
+    status = source_status(focus)
     if route == "plan":
         refs += ["plan-" + primary[-1], primary]
-        record = ("Only the registered primary search decides. A repeated violation there refutes "
-                  "the claim even if the search is incomplete. An incomplete primary search without "
-                  "one leaves it open. A separate diagnostic is for discovery only. "
-                  f"Highlighted source: {focus['route']}. Primary search: {search['stop']}. "
+        record = (f"{status} Primary search: {search['stop']}. "
                   f"Violations in primary search: {search['observations']}. "
                   f"Confirmed primary repeats: {search['replay']}.")
     elif route == "replay":
@@ -84,6 +106,9 @@ def packet(h, trial, pick=None):
     else:
         refs.append(primary)
         record = f"Primary search: {search['stop']}. Terminal frequencies: {search['terminal_counts']}."
+    if arm == "status" and route != "plan":
+        refs.append("status/" + item)
+        record += " " + status
     return text + f"Your requested record {pick}: {record}" + ANSWER, list(dict.fromkeys(refs))
 
 
@@ -101,19 +126,32 @@ def choice(raw, stage):
     return {}
 
 
-def run(directory, h):
+def requests(h, n, wave, step, picks):
+    for i, trial in enumerate(wave):
+        if step and i not in picks:
+            continue
+        stage = "decide" if step else "ask"
+        arm = trial["arms"][step-1] if step and "arms" in trial else stage
+        text, refs = packet(h, trial, picks.get(i), arm)
+        yield i, f"{n}-{i}-{arm}", trial, stage, arm, text, refs
+
+
+def run(directory, h, status=False):
     require(not directory.resolve().is_relative_to(HERE.parents[1]), "use a new private directory outside the repo")
     directory.mkdir(mode=0o700)
     versions = {cli: subprocess.check_output([cli, "--version"], text=True, cwd=directory,
                                              timeout=10).strip() for cli, _ in CLIENTS}
-    header = dict(schema="pool-trial/v1", inventory=POOL, versions=versions, effort="low",
+    header = dict(schema="pool-status/v1" if status else "pool-trial/v1",
+                  inventory=POOL, versions=versions, effort="low",
                   code=pin(Path(__file__).read_bytes()), adapter=pin(Path(providers.__file__).read_bytes()),
-                  workers=2, timeout=45, waves=list(schedule()))
+                  workers=6 if status else 2, timeout=45, waves=list(schedule(status)))
+    if status:
+        header["plan"] = pin(PLAN.read_bytes())
     # Freeze the task, code, client identities and order before the first response.
     (directory / "contract.json").write_bytes(encode(header))
 
     def call(request):
-        key, trial, stage, text = request
+        _, key, trial, stage, _, text, _ = request
         (directory / (key + ".in")).write_bytes(text.encode())
         started, start = time.time(), time.monotonic()
         response = providers.invoke(trial["cli"], trial["model"], text, header["timeout"])
@@ -125,16 +163,15 @@ def run(directory, h):
         return dict(id=key, prepared=pin(text.encode()), reply=pin(response.text.encode()),
                     started=started, seconds=seconds, usage=usage, answer=answer, error=response.error)
 
-    with (directory / "receipts.jsonl").open("xb") as out, ThreadPoolExecutor(max_workers=2) as pool:
+    with (directory / "receipts.jsonl").open("xb") as out, ThreadPoolExecutor(max_workers=header["workers"]) as pool:
         out.write(encode(header) + b"\n")
-        for n, wave in enumerate(schedule()):
+        out.flush()
+        for n, wave in enumerate(header["waves"]):
             picks = {}
-            for stage in ("ask", "decide"):
-                requests = [(f"{n}-{i}-{stage}", t, stage, packet(h, t, picks.get(i))[0])
-                            for i, t in enumerate(wave) if stage == "ask" or i in picks]
-                rows = list(pool.map(call, requests))
+            for step in range(4 if status else 2):
+                rows = list(pool.map(call, requests(h, n, wave, step, picks)))
                 for i, row in enumerate(rows):
-                    if stage == "ask" and row["answer"]:
+                    if not step and row["answer"]:
                         picks[i] = row["answer"]["pick"]
                     out.write(encode(row) + b"\n")
                 out.flush()
@@ -146,24 +183,33 @@ def verify(raw, expected, private=None):
     """Rebuild every prepared input. Only a holder of replies can check their projection."""
     require(pin(raw) == expected, "unexpected trial pin")
     header, *rows = map(decode, raw.splitlines())
-    require(header["schema"] == "pool-trial/v1" and header["inventory"] == POOL
-            and header["waves"] == decode(encode(list(schedule()))), "different experiment")
+    schema = header["schema"]
+    status = schema == "pool-status/v1"
+    require((schema == "pool-trial/v1" or (status and header["plan"] == pin(PLAN.read_bytes())))
+            and header["inventory"] == POOL and header["effort"] == "low" and header["timeout"] == 45
+            and header["workers"] == (6 if status else 2)
+            and header["waves"] == decode(encode(list(schedule(status)))), "different experiment")
     if private:
         require((private / "contract.json").read_bytes() == encode(header), "contract changed")
     h = inputs()
-    h.add("trial", "experiment", "pool-trial/v1", facts=header)
+    h.add("trial", "experiment", schema, facts=header)
+    if status:
+        for item, primary in CASES:
+            h.add("status/" + item, "projection", "pool-status/v1", mode="derived",
+                  facts=dict(text=source_status(h[item]["facts"])),
+                  links=[("uses", "trial", "rule wording in trial code"),
+                         ("uses", "plan-" + primary[-1], "registration underlying the trial rule"),
+                         ("from", item, "source field")])
     stopped = False
-    for n, wave in enumerate(schedule()):
+    for n, wave in enumerate(schedule(status)):
         picks = {}
-        for stage in ("ask", "decide"):
-            for i, trial in enumerate(wave):
-                if stage == "decide" and i not in picks:
-                    continue
-                key = f"{n}-{i}-{stage}"
+        for step in range(4 if status else 2):
+            for i, key, trial, stage, arm, text, refs in requests(h, n, wave, step, picks):
                 require(rows and rows[0]["id"] == key, "missing or reordered attempt")
                 row = rows.pop(0)
+                require(set(row) == {"id", "prepared", "reply", "started", "seconds", "usage", "answer", "error"}
+                        and isinstance(row["answer"], dict), "unexpected receipt fields")
                 answer = row["answer"]
-                text, refs = packet(h, trial, picks.get(i))
                 require(pin(text.encode()) == row["prepared"], "different prepared input")
                 require((not row["error"] and (not answer or choice(json.dumps(answer), stage) == answer))
                         or (row["error"] and not answer), "invalid choice")
@@ -181,7 +227,10 @@ def verify(raw, expected, private=None):
                 facts = dict(trial, **row, **answer, capture="prepared", stage=stage)
                 if i in picks:
                     facts["route"] = trial["order"]["ABC".index(picks[i])]
-                h.add(key, "attempt", "pool-trial/v1#" + expected, facts=facts, links=links,
+                if status and step:
+                    facts.update(lookup=f"{n}-{i}-ask", arm=arm,
+                                 attached=arm == "status" and facts["route"] != "plan")
+                h.add(key, "attempt", schema + "#" + expected, facts=facts, links=links,
                       gaps=dict(request="client boundary only", free_text="private questions and follow-up"))
                 if stage == "decide" and answer:
                     h.add(key + "/comparison", "comparison", "parent and focus only/v1", mode="derived",
@@ -205,21 +254,29 @@ def main():
     parser.add_argument("--pin", help="SHA-256 of the receipt file")
     parser.add_argument("--private", type=Path, help="also verify original private inputs and answers")
     parser.add_argument("--history", type=Path, help="new path for an offline inference ledger")
+    parser.add_argument("--status", action="store_true", help="plan or run the matched status experiment")
     args = parser.parse_args()
     if args.action == "plan":
-        print("3 excerpts × 2 interfaces × 2 clients × 2 steps, at most 24 CLI calls")
-        print(json.dumps(list(schedule()), indent=2))
+        if args.status:
+            print("3 excerpts × 2 interfaces × 2 clients × 3 orders × 4 steps, at most 144 CLI calls")
+            print("Plan", pin(PLAN.read_bytes()))
+        else:
+            print("3 excerpts × 2 interfaces × 2 clients × 2 steps, at most 24 CLI calls")
+        print(json.dumps(list(schedule(args.status)), indent=2))
         return
     if args.action == "run":
         if not args.path:
             parser.error("run needs a new private directory")
-        run(args.path, inputs())
+        run(args.path, inputs(), args.status)
         args.private = args.path
         args.path /= "receipts.jsonl"
         args.pin = pin(args.path.read_bytes())
     if not args.path or not args.pin:
         parser.error("check needs a receipt file and --pin")
     h = verify(args.path.read_bytes(), args.pin, args.private)
+    status = h["trial"]["source"] == "pool-status/v1"
+    if args.status and not status:
+        parser.error("expected status experiment")
     print("Receipt", args.pin, "· inventory", h.revision)
     if args.history:
         with args.history.open("xb") as stream:
@@ -229,7 +286,13 @@ def main():
         choices = [e for e in events if e["view"] == view]
         print(view, "· requests", dict(Counter(e.get("route", "?") for e in choices if e["stage"] == "ask")),
               "· decisions", dict(Counter(e.get("parent", "?") for e in choices if e["stage"] == "decide")))
-    if len(events) != 24 or any(not e["answer"] for e in events):
+    if status:
+        for item, _ in CASES:
+            for arm in ARMS[1:]:
+                pairs = h.watch_pairs(kind="attempt", by=["lookup"], arm="arm", left="selected", right=arm,
+                                      measure="parent", where=dict(item=item, stage="decide"))
+                print(item, "· selected to", arm, "· parent", pairs.directions()["directions"])
+    if len(events) != (144 if status else 24) or any(not e["answer"] for e in events):
         raise SystemExit("Incomplete comparison. Inspect the trial inventory for missing answers.")
 
 

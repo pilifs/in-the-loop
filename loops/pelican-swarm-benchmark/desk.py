@@ -31,6 +31,13 @@ def projected(h, values, answer, stage):
         values[key + item.field] = data
 
 
+class IncompleteBatch(Exception):
+    """An explicit interrupted recording ended before this barrier closed."""
+    def __init__(self, answers):
+        super().__init__("unfinished batch")
+        self.answers = answers
+
+
 class Review:
     """Replay the turn barriers and exact payload projections, including the audit order."""
     def __init__(self, directory, expected):
@@ -78,6 +85,8 @@ class Review:
     assignment = "assignment"
     combine_fields = False
 
+    interrupted = False
+
     def controls(self, job, t):
         if t.stage in ("second", "memo"):
             j = self.judges.index(t.agent)
@@ -85,12 +94,17 @@ class Review:
                 j = (j-1) % len(self.judges)
             yield ("uses", self.route(j), "dispatch control, withheld from prompt")
 
+    def form(self, turn):
+        return "note"
+
     def batch(self, turns):
         """One success per logical turn in any completion order. Track each retry separately."""
         by_key = {t.agent.name + "-" + k: k for k,t in turns.items()}
         answers, attempts = {}, Counter()
         while len(answers) < len(turns):
             n = len(self.events)
+            if n == len(self.lines) and self.interrupted:
+                raise IncompleteBatch(answers)
             require(n < len(self.lines), "unfinished roundtable")
             line = self.lines[n]
             event = decode(line)
@@ -105,7 +119,7 @@ class Review:
                     event["run"] == self.contract["id"] and event["agent"] == t.agent.name and
                     (event["role"], event["cli"], event["model"]) == (t.agent.role, t.agent.cli, t.agent.model)
                     and (event["stage"], event["route"], event["spread"]) == (t.stage, t.route, t.page)
-                    and event["task_sha256"] == pin(t.task.encode()) and event["form"] == "note"
+                    and event["task_sha256"] == pin(t.task.encode()) and event["form"] == self.form(t)
                     and event["effort"] == "low" and event["evidence"] == [] and
                     event["ok"] is (not event["error"]), "turn differs from plan")
             inputs, retries = history._handoffs(event, self.events, extra_fields=("body", "neutral", "absent"))

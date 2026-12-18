@@ -126,8 +126,7 @@ def _prompt(h, event, card, start, values, inputs, raw, *, assignment="assignmen
             suffix.extend(data)
         suffix.extend(b"]")
     form = event["form"]
-    require(form in ("book", "note") or type(form) is int, "unknown response form")
-    rule = {"book": production.BOOK, "note": production.NOTE}.get(form, production.PICK)
+    rule = production.response_rule(form)
     suffix.extend(("\n" + rule + ("\n" + production.RETRY) * (event["attempt"] - 1)).encode())
     stop = len(raw) - len(suffix)
     require(stop >= len(prefix) and raw.startswith(prefix) and raw.endswith(suffix) and
@@ -157,7 +156,7 @@ def _fields(h, event, output, values, *, combine=False):
     require(choice == event["choice"] and reason == event["reason"] and
             str(obj.get("alternatives", ""))[:700] == event["alternatives"], "answer fields differ")
     fields = {"reason": reason, "book" if form == "book" else "choice": value}
-    if form == "note":
+    if isinstance(form,str) and form!="book":
         fields["review"] = dict(choice=value, reason=reason)
     for field, projected in fields.items():
         data = production.compact(projected).encode()
