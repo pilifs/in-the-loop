@@ -3,6 +3,195 @@
 [Commission](../../briefs/accepted/getintheloop-discovery-north-star.md) ·
 [Portable investigation](../../loops/discovery/README.md) · [Python reader](../../engine/python/inference.md)
 
+## Should an earlier reader’s verdict enter the debate?
+
+**Keep the earlier reading available for a worker to challenge. Test
+optional access before making it a default.** The clearest difference
+was in how often the two workers agreed on continuing. The evidence
+for a general improvement in the writing is much weaker.
+
+```sh
+study=loops/pelican-swarm-benchmark/treaty-study
+python3 "$study/quick.py" 697
+python3 "$study/review.py" --out "$HOME/pelican-treaty"
+python3 "$study/challenge.py"
+python3 "$study/check.py" --binary engine/target/release/itl
+```
+
+Open **treaty.html** locally. Use [the guide](../../loops/pelican-swarm-benchmark/treaty.md)
+to trace the verdict, exchange a question or reproduce two assessments.
+
+### A grade became a worker input
+
+On **0697** the earlier outside reader and both fresh readings of
+the starting text said NO. The [plan](../../loops/pelican-swarm-benchmark/treaty-study/plan.md)
+gave only one branch the earlier verdict and reason. The original
+objection stayed fixed. After two rewrites, both readings of the
+Shared edit said YES. Both workers withdrew. Without the advice
+both readings said NO and both workers demanded another round.
+A rule requiring two MORE votes still reopens only the latter path.
+On **0279** the starting verdict held at YES on both new readings.
+At round two only the Shared rewrite received two NOs. On **0160**
+all three texts were identical and the Shared readings disagreed.
+
+These were the same 100 crews selected from ten rooms of 100 original
+manuscripts. Each resumed before the Exchange final ballot with the
+recorded worker discussion and two assigned votes. The two branches
+ran interleaved. Workers proposed conditions for withdrawing a demand,
+defended a competing sequence, cross-examined one another and negotiated
+terms with a peer mediator before each complete rewrite. The two votes
+afterward were independent requests. Every new reading stayed out of
+the debate. The panel saw the two negotiations after a blind preference
+ballot. Model readers cannot establish a child's response.
+
+| Second-round comparison | Only with advice | Only without | Both YES | Both NO | Unresolved |
+|---|---:|---:|---:|---:|---:|
+| First scheduled reading | 12 | 10 | 68 | 10 | 0 |
+| Repeat | 20 | 11 | 64 | 5 | 0 |
+| Both readings must agree | 7 | 2 | 52 | 2 | 37 |
+
+All 100 baseline checks used the same reader and initial prepared
+bytes as the earlier reading. On the unchanged text **22** pairs of
+fresh judgments split. Of 26 earlier NOs only seven received two new
+NOs. The [investigator](../../loops/pelican-swarm-benchmark/treaty-study/investigator.json)
+focused on those seven. Three gave two positive readings on Shared
+alone, one on both and three had a split pair.
+
+The [independent reviewer](../../loops/pelican-swarm-benchmark/treaty-study/independent.json)
+asked what happens if an identical text must receive the same label
+within a story. When fresh readings conflict, allow either label.
+For the seven confirmed NOs the net advantage for Shared is between
+two and five YES labels using the starting text and second edits.
+Include first-round readings of those same texts and the range
+becomes **zero to five**. On 0697 the Shared rewrite repeated its first
+text exactly. It had already received YES and NO. The Plain rewrite
+on **0347** also repeated a disputed text. Across all 100 cases the
+wider range is −21 to +33. These are bounds under the proposed rule.
+They assign no probabilities. On **0398** all three Shared edits
+received two YES readings and all three Plain edits two NOs.
+The blind vote picked Shared. The supervisor advised against it.
+
+Both workers requested more debate in **83** Plain branches and **62**
+Shared branches. But either could keep the discussion open. That rule
+sent **92** and **86** into round three. Requiring both votes would
+remove 33 debates and require 29 fresh ballots.
+The [replay](../../loops/pelican-swarm-benchmark/treaty_policy.py)
+preserves the first unsupported action in each case. Changing the
+limit or the compulsory rounds can also require a new argument.
+
+At the three-round limit at least one worker still wanted more
+on 90 of 92 Plain paths and 77 of 86 Shared paths. Raising the
+limit to four under the original rule would require new debate in
+97 crews. Comparing the **last** edits changed the first-reading
+contrast to 17 versus 10. Repeats went 12 versus 13. The endpoints
+cost different numbers of rounds in 20 stories.
+
+Of 578 manuscript submissions, 212 copied the preceding text exactly.
+252 changed words on multiple spreads. In 23 comparisons at least
+one version lacked twelve nonempty spreads. The critic targeted the
+same spread the defender protected 407 times. Of 1,870 distinct
+three-word sequences counted within stories in the earlier reasons
+and absent from the opening contributions, some recurred in worker
+replies in 43 Shared stories and 29 Plain stories. Six Shared
+manuscripts across three stories had such a match. No Plain manuscript
+did. On **0530**, sequences 6 and 18 occur in both second-round votes,
+the next argument, reply, terms and complete book. The blind ballot
+picked Plain. The same words can arrive by several paths. A match
+does not identify the source of an idea.
+
+Blind ballots picked 36 Shared, 36 Plain and 28 starting slots.
+Seven selections lost a literal pass and two gained one. Supervisors
+questioned 86 authors, ten defenders and four mediators. They
+recommended 59 books. After cross-examination among four department
+heads, executive advice favored **0989** from Plain. To test optional
+access, randomize the availability of the full assessment or just its
+reason against an unchanged control. Have different readers evaluate
+distinct texts in shuffled order. Leave the decision with the operator.
+
+### What can be independently checked
+
+* The [native index](../../engine/python/inference.md#what-changed-across-two-sets-of-requests)
+  groups direct changes across two lists. A fresh four-command session
+  produced two identical output files. Only the latter command declared
+  the earlier source separately. The reader identified a single insertion
+  and aligned it at position zero. A separate randomized calculation
+  matched all counts and first examples for 493,500 pairs at six revisions.
+  The [common reader](../../engine/python/inference.md#which-cases-accounted-for-the-change)
+  groups outcomes **after** matching, retaining conflicting fields and
+  unresolved cases. In [Commons Pool](../../loops/java-formal-verification/pool-status.md)
+  all six altered recommendations were in the domain view, one already
+  changed on repeat, and seven cases per view were unresolved. Two
+  groups kept the same recommendation across conflicting findings.
+  Allow either outcome for missing lookups on diagnostic-54 and the net
+  change in refutation recommendations ranges from −8 to +2.
+* In 1,370.55 s, 5,856 calls yielded 5,855 completed turns. The first
+  reply came after 4.21 s. A malformed response on
+  `worker-460-treatyvote-77-1` recovered with one corrective retry.
+  No timeouts. Peak concurrency 176. The 32 GiB scope had swap off,
+  a 20-core CPU limit and a sampled cgroup peak of 9.69 GiB. The run
+  stayed well below saturation. Summed process RSS counted shared
+  pages repeatedly. The largest prepared input had 73,209 bytes.
+  One request had 139 references. The inherited 1,000 seats included
+  520 active in this continuation, 475 Luna workers, 20 Terra and
+  20 Hydrogen supervisors, four Sol heads and one Astra executive.
+  Token counts follow the client conventions in the adapter.
+  The studio lock is
+  `4c8b657c63f665e7d9590d11110b1f2cf1138e6eb42a01e5cae9f1de0465645c`.
+* [Treaty table](../../loops/pelican-swarm-benchmark/treaty-study/treaty.csv)
+  475,259 bytes, SHA-256
+  `e130ab8d3faabd113d329234a91c9e6578d0c00ce30536bc905d2d6403074818`.
+  Verification and export of the twelve private stages took 40.05 s,
+  55.32 s through generating the private page. The private ledger had
+  72,729 attempts, 367,684 observations and 3,286,870 links in
+  712,811,320 bytes, SHA-256
+  `77d407bcad1dcbd8e1f74364ae5b5634ba9f05e732deab488aeb72d7872f5ad3`.
+  Reconstructing the public ledger took 9.76 s. It has 214,569
+  observations and 3,091,582 links in 224,956,505 bytes, SHA-256
+  `94194157ad1cb093bdc92965f6b3d63f1bc19d22a6e79be8c2f6e6650a42aa13`.
+  Both retained their byte-identical Exchange prefixes. Public readers
+  rely on the private check for equality of text, wording and request
+  bytes. Provider assembly, caches and delivery remain uncontrolled.
+* The [scale check](../../loops/pelican-swarm-benchmark/treaty-study/check.py)
+  measured 2.65 s including the native index for the first request
+  comparison. It verified 4,068 paths with and without dispatch and
+  6,764,472 pairs across branches in 79 ms for the pair scan. Exactly
+  100 had a single insertion, all opening challenges. After indexing,
+  comparing 66,565 earlier to 5,855 new prepared inputs took 2.902 s
+  for **389,738,075 pairs**. A second calculation confirmed 200 exact
+  matches on ordered dependency IDs and labels. The scan counts links,
+  independent of text equality. Appending one reading and updating a
+  grouped answer cost 72.4 µs median and 121.53 µs p95. Withholding
+  the Shared result for 0029 left 38 unresolved cases. Restoring it
+  gave 37. A late duplicate returned the count to 38. Incremental
+  and full answers agreed and the held snapshot remained unchanged.
+* The minimal reader opened 0697 in 45 ms. Chromium loaded the
+  65,491-turn offline page in 973 ms. Checks covered 156 citations,
+  narrow layouts, question import and export, all 30 stopping
+  policies and 2,686 selections. The corresponding ledger queries
+  agreed. A saved draft reproduced the investigator's selection.
+  A clean extraction reproduced the ledger, HTML, policies, discussion,
+  counts and Java challenge. The review archive was 20,389,200 bytes,
+  SHA-256 `3444f4326136d7b81b9410ae31193003997766686d49566c1864b722589c317c`.
+  The three-file reader was 116,746 bytes zipped, SHA-256
+  `cfa43792bace3ff5c33e20f5c5e3f9679517428d209924fd40292d29f66514b4`.
+* Local develop tracked `1559dffe`. Tested schedule
+  `a4a2333c533ebb1472e2e2c883de93606d99ce81`,
+  engine `37d6ea6313d215ae9730d26e9c2f07d51928e3fa`,
+  replay `5fca72acc285cbcdcb0307904cf4092829afbe30` and
+  portable study `110004a5031d73ba9f02a5132eab04eddbc932cb`. The offline release build passed.
+  Overlapping selected runs passed
+  `ae7af44887f841dfb9c8973d75fd1aea` (274 checks),
+  `22d60ab2161a4dfaaeb470f81036e4fb` (922),
+  `397734148bd64725ba81838d381b1386` (268) and
+  `f2bf549c11a64f5f992fc6c5bdfdd022` (54). Cost lint passed.
+* Earlier blockers remain. No new attempts on the interrupted mixed
+  roster or the incomplete Java comparison. The Claude provider
+  limit at `worker-877-h11-518-1` needs renewed capacity for sustained
+  mixed waves. The malformed Luna JSON at Pool lookup `0-5-ask` needs
+  independent evidence of reliable choices inside that trial's
+  45-second window under load. This experiment used 90-second calls.
+  No publication or automatic policy change followed.
+
 ## Would the same worker vote differently?
 
 **Keep the debate, the rule for dispatch and the outside reader's test
