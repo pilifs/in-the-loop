@@ -100,6 +100,10 @@ The [appeal](loops/pelican-swarm-benchmark/appeal-study/plan.md) assigns access 
 Its [reader](loops/pelican-swarm-benchmark/appeal_review.py) can also verify an interrupted first rereading against a separate snapshot.
 The [barrier](loops/pelican-swarm-benchmark/appeal_check.py) retains completed calls without letting an incomplete wave enter later worker inputs.
 The [disclosure replay](loops/pelican-swarm-benchmark/appeal_policy.py) reports what dissent would be visible and which crews would need new arguments.
+The [forum](loops/pelican-swarm-benchmark/forum-study/plan.md) forks the last closed worker edit into two separate debates.
+Its [verifier](loops/pelican-swarm-benchmark/forum_check.py) checks repeated and reversed anonymous ballots.
+The [reader](loops/pelican-swarm-benchmark/forum_review.py) distinguishes those diagnostic votes from the three-way selection that sent a version to a supervisor.
+The [replay](loops/pelican-swarm-benchmark/forum_policy.py) identifies missing debates, ballots and hearings when the continuation or selection rule changes.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. It retains first occurrences and
 group counts so `--ballots` can check eight settings in a pinned report without the full graph.

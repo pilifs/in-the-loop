@@ -93,7 +93,10 @@ def opening(parent, p):
 def record(h, events, p, k, c, source, columns, *, error=None):
     post = p.posts[k]
     attempts, code, leading, size, shape, *values = columns
-    require(leading==code if code!="?" else leading in (*post.options,"?"), "invalid leading word")
+    if error:
+        require(leading=="?" and code==("?" if post.options else "-"), "unexpected failed vote")
+    else:
+        require(leading==code if code!="?" else leading in (*post.options,"?"), "invalid leading word")
     agent, stage = post.turn.agent, post.turn.stage
     parents = list(map(clinic_review.public_key,post.parents))
     fields = [t.field for t in post.turn.parents[:len(parents)]]
@@ -125,11 +128,12 @@ def record(h, events, p, k, c, source, columns, *, error=None):
     if error:
         e.update(missing=True,error=error)
         facts.update(error=error)
-        del facts["code"], facts["leading"]
+        if post.options:
+            del facts["code"], facts["leading"]
     h.add("post/"+k,"post",source,facts=facts,mode="gap" if error else "external",
           gaps=dict(text=error or "private contribution"),
           links=[("uses",prompt,"prepared fields"),*(("uses","post/"+x,"dispatch control") for x in post.controls)])
-    if k in p.previous:
+    if k in p.previous and not error:
         r = c["rounds"][int(stage[-1])-1]
         counts = clinic_review.counts(values,c["word"]!=c["old"])
         before = events[r["base"]]["check"]

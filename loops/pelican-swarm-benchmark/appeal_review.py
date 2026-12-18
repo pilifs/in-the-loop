@@ -22,6 +22,21 @@ HEADER = prior.HEADER+",status"
 ERRORS = ("invalid response","timeout","provider limit","other failure")
 
 
+def attempts(review,k):
+    p = review.plan
+    post = p.posts[k]
+    base = f"{post.turn.agent.name}-{k}-"
+    status = []
+    for n in range(1,4):
+        event = review.events.get(base+str(n))
+        if event:
+            error = event["error"]
+            status.append("ok" if event["ok"] else error if error in ERRORS else "other failure")
+    size = review.h["prompt/"+base+"1"]["facts"]["bytes"] if status else 0
+    leading = room.leading(p.answers[k].value,post.options) if k in p.answers else "?"
+    return status,size,leading
+
+
 def tables(review):
     parent = prior.tables(review.parent)
     p = review.plan
@@ -29,15 +44,7 @@ def tables(review):
     rows = [f"{schema}/v1,{p.seed},{pin(parent[0])}", HEADER]
     for k,post in p.posts.items():
         i = post.stories[0]
-        base = f"{post.turn.agent.name}-{k}-"
-        status = []
-        for n in range(1,4):
-            event = review.events.get(base+str(n))
-            if event:
-                error = event["error"]
-                status.append("ok" if event["ok"] else error if error in ERRORS else "other failure")
-        size = review.h["prompt/"+base+"1"]["facts"]["bytes"] if status else 0
-        leading = room.leading(p.answers[k].value,post.options) if k in p.answers else "?"
+        status, size, leading = attempts(review,k)
         shape = "-"
         if k in p.previous:
             keys = editions(p,i)[:int(post.turn.stage[-1])+1]
@@ -131,7 +138,12 @@ def missing_slots(lines):
     return missing
 
 
-def decode_rows(raw, parent, *before):
+def decode_rows(*tables):
+    h, data, _ = reconstruct(*tables)
+    return h, data
+
+
+def reconstruct(raw, parent, *before):
     lines = raw.decode("ascii").split("\n")
     version, seed, prev = lines[0].split(",")
     require(version in ("appeal/v1","appeal-interruption/v1") and lines[1]==HEADER and lines[-1]=="", "invalid appeal table")
@@ -171,7 +183,7 @@ def decode_rows(raw, parent, *before):
         events[k]["status"] = columns[-1]
     for i in p.active:
         assess(h, events, p, cases[i], i, table, digest)
-    return h, dict(revision=h.revision, seed=p.seed, cases=cases, events=events, interrupted=interrupted)
+    return h, dict(revision=h.revision, seed=p.seed, cases=cases, events=events, interrupted=interrupted), p
 
 
 def write_page(path, data):
