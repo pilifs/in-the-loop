@@ -299,7 +299,7 @@ button.tracks>span.blocked:not(:first-child){background:var(--sand);color:var(--
   <div class="bar"><h2 id="shareTitle">Ask a reviewer</h2><button>Close</button></div>
   <p id="about"></p>
   <label>What would you like them to investigate?<textarea id="note" maxlength="3000" rows="3" spellcheck="false"></textarea></label>
-  <p class="hint">This file carries your question, filters, selected turn and pin. It leaves out writing, replies, search text and replay settings. Check your words before sharing.</p>
+  <p class="hint">This file carries your question, filters, selected turn, pin and replay settings. It leaves out writing, replies and search text. Check your words before sharing.</p>
   <button id="save" class="primary">Save question</button>
   <details><summary>Copy this view only</summary>
     <p class="hint">Append this fragment to the same local page address.</p>
@@ -894,12 +894,22 @@ function path(t,display,keep,poll,cap){
   }
   return stop("same");
 }
+const rules=["display","keep","poll","cap"];
+const baseline=["chosen","majority","staged","7"];
+function describeReplay(p){
+  const c=casesByID.get(p.story);
+  const [display,keep,poll,cap]=rules.map((k,j)=>p[k]??baseline[j]);
+  const result=path(c.pact,display,keep,poll,Number(cap));
+  const labels=rules.map((k,i)=>[...el(k).options].find(o=>o.value===(p[k]??baseline[i])).text);
+  const end=result.unsupported.length?"Needs "+result.unsupported.join(" and "):"All steps supported";
+  return labels[0]+" · KEEP needs "+labels[1]+" · "+labels[2]+" · "+labels[3]+" rounds · "+end;
+}
 function replay(box,t){
   const panel=details(box,"Replay with different rules");
   panel.id="replay";
   panel.tabIndex=-1;
   panel.className="block";
-  put(panel,"p","Keep the recorded answers until a rule needs a new request. No model runs. These settings reset when opening a story and stay out of saved questions.","hint");
+  put(panel,"p","Keep the recorded answers until a rule needs a new request. No model runs. Pin a replay, change the rules and share both views in one question. Opening a new story resets these settings.","hint");
   const form=put(panel,"div","","settings");
   const fields=[
     ["display","Share replies",{chosen:"As recorded",plain:"Plain",card:"Card"}],
@@ -912,7 +922,7 @@ function replay(box,t){
     select.id=id;
     for(const [k,v] of Object.entries(options))select.add(new Option(v,k));
     if(id==="cap")select.value="7";
-    select.onchange=update;
+    select.onchange=()=>{update();compare()};
     return select;
   });
   const body=put(panel,"div");
@@ -934,6 +944,9 @@ function replay(box,t){
       for(const id of unsupported)put(body,"code",id);
     }
   }
+  const buttons=put(panel,"div","","row");
+  action(buttons,"Pin this replay",()=>{pin=fragment();compare()});
+  action(buttons,"Ask about replay",ask);
   update();
 }
 function bargain(parent,t,k){
@@ -1044,6 +1057,7 @@ function inspect(k){
 function fragment(k=active){
   const p=new URLSearchParams({pact1:revision,story:row.id,turn:k});
   for(const s of controls)p.set(s,val(s));
+  if(rules.some((s,i)=>val(s)!==baseline[i]))for(const s of rules)p.set(s,val(s));
   return "#"+p;
 }
 function parse(ref){
@@ -1051,6 +1065,10 @@ function parse(ref){
   if(ref.slice(1).split("&").some(field=>!field.includes("=")))return;
   const args=new URLSearchParams(ref.slice(1)),p=Object.fromEntries(args),c=casesByID.get(p.story);
   const keys=["pact1","story","turn",...controls];
+  if(args.has("display")){
+    keys.push(...rules);
+    if(rules.some(k=>![...el(k).options].some(o=>o.value===p[k])))return;
+  }
   if([...args].length!==keys.length||keys.some(k=>!args.has(k))||p.pact1!==revision||
      !c||!ledger.get(c).includes(p.turn))return;
   if(controls.some(k=>![...el(k).options].some(o=>o.value===p[k])))return;
@@ -1062,6 +1080,11 @@ function restore(ref){
   for(const k of controls)el(k).value=p[k];
   el("find").value="";
   browse(casesByID.get(p.story),p.turn);
+  if(p.display){
+    for(const k of rules)el(k).value=p[k];
+    el("replay").open=true;
+    el("display").onchange();
+  }
   return true;
 }
 function compare(){
@@ -1081,6 +1104,12 @@ function compare(){
     restore(ref);
     focusEvidence();
   });
+  const current=parse(fragment());
+  if(p.display||current.display){
+    put(o,"p","Pinned replay · "+describeReplay(p));
+    put(o,"p","Current replay · "+describeReplay(current));
+    action(o,"Review rules",()=>{el("replay").open=true;show("replay")});
+  }
   const a=events[k],b=events[active],x=audits.get(k),y=audits.get(active);
   function outcome(key){
     return code(key)==="-"?(events[key].check?"Manuscript":"Response"):vote(key);
@@ -1129,6 +1158,8 @@ for(const d of document.querySelectorAll("dialog"))d.querySelector("button").onc
 function ask(){
   say("about",row.id+" · "+title(active)+(pin&&pin!==fragment()?" and the pinned view":""));
   el("fragment").value=fragment();
+  const current=parse(fragment());
+  if(current.display)put(el("about"),"p",describeReplay(current));
   el("share").showModal();
 }
 el("ask").onclick=ask;
@@ -1160,6 +1191,11 @@ function receive(q){
   trail.length=0;
   el("note").value=q.question;
   say("questionText",q.question);
+  const current=parse(q.view);
+  if(current.display){
+    put(el("questionText"),"p","Saved replay · "+describeReplay(current));
+    action(el("questionText"),"Open saved replay",()=>{reopen();show("replay")});
+  }
   el("return").onclick=reopen;
   el("dismiss").onclick=()=>{el("letter").hidden=true};
   el("letter").hidden=false;

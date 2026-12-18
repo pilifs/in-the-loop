@@ -122,6 +122,16 @@ class Pact(unittest.TestCase):
             for v in reply["views"]:
                 self.assertEqual(len(v["readings"]),8)
                 self.assertEqual(v["answers"]["factors"][0]["bounds"]["complete"]["net"],-8)
+            variant = question["view"]+f"&display={other}&keep=single&poll=both&cap=4"
+            modified = encode(dict(question,view=variant))
+            x,y = q.answer(self.h,d,modified)["views"]
+            self.assertEqual(x["policy"]["retained"],2)
+            self.assertEqual(y["path"],changed)
+            self.assertNotIn("ruling",y["path"])
+            self.assertEqual(next(q.answers(self.h,d,[modified])),q.answer(self.h,d,modified))
+            for bad in ("&cap=04","&cap=3","&cap=4&keep=majority",""):
+                with self.assertRaises(ValueError):
+                    q.answer(self.h,d,encode(dict(question,view=variant.replace("&cap=4",bad))))
             for bad in ("&room=0","&room=11","&room=1&room=2"):
                 with self.assertRaises(ValueError):
                     q.answer(self.h,d,encode(dict(question,view=question["view"].replace("&room=",bad))))

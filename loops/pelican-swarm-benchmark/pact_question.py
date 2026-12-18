@@ -68,9 +68,11 @@ class Reader(Workshop):
 
     def inspect(self,h,data,fragment):
         require(type(fragment) is str and len(fragment)<=1024 and fragment.startswith("#"),"invalid view")
-        pairs = parse_qsl(fragment[1:],keep_blank_values=True,strict_parsing=True,max_num_fields=7)
+        pairs = parse_qsl(fragment[1:],keep_blank_values=True,strict_parsing=True,max_num_fields=11)
         p = dict(pairs)
-        require(set(p)=={"pact1","story","turn","shown","room","texts","filter"}
+        required = {"pact1","story","turn","shown","room","texts","filter"}
+        rules = {"display","keep","poll","cap"}
+        require(len(p)==len(pairs) and set(p) in (required,required|rules)
                 and p["pact1"]==h.revision==data["pact"] and p["filter"] in FILTERS,
                 "wrong view or revision")
         story,turn = p["story"],p["turn"]
@@ -85,7 +87,7 @@ class Reader(Workshop):
         details = watch.case(dict(story=story))
         i = int(story.removeprefix("story-"))-1
         rounds = [r for r in t["rounds"] if turn in r.values()]
-        return dict(story=story,turn=turn,query=query,answers=answers,loss=loss,
+        result = dict(story=story,turn=turn,query=query,answers=answers,loss=loss,
                     in_scope=details is not None,case=details,example_filter=p["filter"],
                     input=h["prompt/"+turn],post=h["post/"+turn],
                     card=h["post/"+pact.card(i)],prior=[h["post/"+k] for k in prior],
@@ -94,6 +96,26 @@ class Reader(Workshop):
                     handed=[h["pact/reading/"+k] for k in t["opening"][:2]],
                     bargains=[h["pact/bargain/"+r["edit"]] for r in rounds],
                     outcomes=[h["pact/outcome/"+r["edit"]] for r in rounds])
+
+        cap = p.get("cap","7")
+        require(cap in map(str,CAP),"unknown round limit")
+        policy = p.get("display","chosen"),p.get("keep","majority"),p.get("poll","staged"),int(cap)
+        # Example filters navigate within the scope. A cited story may
+        # be outside the current scope and still have a supported path.
+        result.update(policy=self.scenario(data,query,policy),path=path(t,data["events"],*policy))
+        return result
+
+    def scenario(self,data,query,policy):
+        where = query["where"]
+
+        def included(c):
+            t = c["pact"]
+            facts = dict(room=c["room"],shown=t["shown"],
+                         identical=data["events"][t["prior"]["edit"]]["check"]["identical"])
+            return all(facts[k]==v for k,v in where.items())
+
+        cases = [c for c in data["cases"] if "pact" in c and included(c)]
+        return replay(dict(data,cases=cases),*policy)["selected"]
 
     def explain(self,engine,data,views,result):
         triples = [(k["id"],v["card"]["id"],v["input"]["id"]) for v in views for k in v["prior"]]
@@ -112,7 +134,14 @@ def answers(h,data,questions):
         watch,answers,loss = Reader().reports(h,decode(raw))
         return watch,encode(answers),encode(loss)
 
+    @lru_cache(maxsize=32)
+    def scenario(raw,policy):
+        return encode(Reader().scenario(data,decode(raw),policy))
+
     class Batch(Reader):
+        def scenario(self,data,query,policy):
+            return decode(scenario(encode(query),policy))
+
         def reports(self,h,query):
             watch,answers,loss = scope(encode(query))
             return watch,decode(answers),decode(loss)

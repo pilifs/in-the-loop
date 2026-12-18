@@ -168,6 +168,7 @@ The [Inquest crews](loops/pelican-swarm-benchmark/inquest.py) choose individual 
 The offline [Inquest viewer](loops/pelican-swarm-benchmark/inquest.html) compares each selected vote with its repeat, shows overlooked mistakes and reopens a saved pair of turns on the same inventory.
 The [Pact workers](loops/pelican-swarm-benchmark/pact.py) negotiate which demands still stand before each full rewrite. Their [verifier](loops/pelican-swarm-benchmark/pact_review.py) checks the spread comparison against the two manuscripts, then tracks word sequences through the proposal, vote, final revision and blind selection.
 The [offline reader](loops/pelican-swarm-benchmark/pact.html) and [saved questions](loops/pelican-swarm-benchmark/pact_question.py) compare votes across displays and repeats, follow a concession and identify the first missing reply under changed rules.
+Each saved Pact view can carry its own evidence choice, veto threshold, continuation rule and round limit. The reader computes support across the selected crews and stops each changed path at the first unanswered request.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. It retains first occurrences and
 group counts so `--ballots` can check eight settings in a pinned report without the full graph.
