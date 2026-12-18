@@ -234,7 +234,7 @@ def compact(data):
         cases.append(dict(id=c["id"],room=c["room"],events=keys,inquest=t))
         for k in [*t["before"]["books"],*t["before"]["reads"],t["memo"],*t["prior"],*keys]:
             events[k] = data["events"][k]
-    return dict(cases=cases,events=events,inquest=data["inquest"],startStory=390)
+    return dict(cases=cases,events=events,inquest=data["inquest"],startStory=86)
 
 
 def write_page(path,study):

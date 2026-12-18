@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-18T03:44:15.758Z",
-  "ended": "2026-12-18T18:55:02.883Z",
-  "duration_seconds": 54647,
+  "ended": "2026-12-18T18:59:26.651Z",
+  "duration_seconds": 54911,
   "stats": {
     "turns": 27,
-    "api_calls": 4652,
-    "tool_calls": 8340,
+    "api_calls": 4678,
+    "tool_calls": 8391,
     "tool_errors": 127,
     "compactions": 25,
     "peak_context_tokens": 411857,
     "usage": {
-      "input_tokens": 7888584,
-      "output_tokens": 1710968,
-      "cache_read_input_tokens": 873271933,
+      "input_tokens": 7903604,
+      "output_tokens": 1716953,
+      "cache_read_input_tokens": 880128389,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4261,
-    "Bash": 3781,
+    "exec": 4287,
+    "Bash": 3806,
     "send_message": 158,
     "spawn_agent": 97,
     "followup_task": 33,
@@ -393,24 +393,24 @@
     {
       "index": 25,
       "started": "2026-12-18T18:34:01.452Z",
-      "ended": "2026-12-18T18:55:02.883Z",
+      "ended": "2026-12-18T18:59:26.651Z",
       "turns": 1,
-      "api_calls": 133,
+      "api_calls": 159,
       "usage": {
-        "input_tokens": 250736,
-        "output_tokens": 46377,
-        "cache_read_input_tokens": 23015528,
+        "input_tokens": 265756,
+        "output_tokens": 52362,
+        "cache_read_input_tokens": 29871984,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 256858
+      "peak_context_tokens": 271710
     }
   ],
   "log": {
-    "sha256": "39804048582d184dd0a3cca0302f6ff4f6df7d1b4c5279cb7f3c0d855e699184",
-    "bytes": 55551695,
-    "lines": 36573,
+    "sha256": "511b8dc35284aabfa83296bdb9c3ee6f33a1e07e8871fe092708e80489c2030f",
+    "bytes": 55694091,
+    "lines": 36774,
     "gzip_bytes": null,
-    "cutId": "194717514172b69e778ef846fdb0b25667de996030e757c8a738f50804cedfa9",
+    "cutId": "d84b3bbad659c98b7e872b8dbabff46d955fa28ea48a4c80e7f9d13d1622f9d3",
     "generation": 1,
     "stream": "01a28740-1b77-7650-a1ac-248e4eaa5763"
   },
@@ -1399,6 +1399,14 @@
       "summary": "Share inference ancestry searches across handoff comparisons",
       "body": "Walk up to 64 distinct handoff and target pairs together. Retain the first requested source in each partition, keep repeated pairs in order and respect opaque, missing and held inputs. Use the smaller individual search on short batches.\n\nCompared 4,411,154 combinations from the Witness ledger with separate searches and reproduced the earlier counts and example paths. The differential test spans two blocks with repeated queries, cuts and label filters. Changed checks passed in 5a2b0108f40f424d88779e6c41df798e.",
       "log_sha256": "39804048582d184dd0a3cca0302f6ff4f6df7d1b4c5279cb7f3c0d855e699184"
+    },
+    {
+      "change_id": "zmqyxnykxzrspyuovxyzokkvwyxwuprz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Open a requested vote beside its repeat and follow the debate",
+      "body": "Show which ballots the workers sought, earlier mistakes neither reopened, and replies that stayed outside the shared ledger exchange. Compare two turns, save a question, or change disclosure, vetoes and stopping rules locally.\n\nExercised 18 viewport widths, 99 scopes, nine example filters, 16 comparisons on ten seats and 108 replay policies against the Python reader. Changed checks passed in cfac8c19faaa4984b6c8a6d7829ad30e.",
+      "log_sha256": "511b8dc35284aabfa83296bdb9c3ee6f33a1e07e8871fe092708e80489c2030f"
     }
   ],
   "logs": {
@@ -2506,6 +2514,15 @@
       "lines": 36573,
       "gzip_bytes": null,
       "cutId": "194717514172b69e778ef846fdb0b25667de996030e757c8a738f50804cedfa9",
+      "stream": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+      "generation": 1
+    },
+    "511b8dc35284aabfa83296bdb9c3ee6f33a1e07e8871fe092708e80489c2030f": {
+      "url": null,
+      "bytes": 55694091,
+      "lines": 36774,
+      "gzip_bytes": null,
+      "cutId": "d84b3bbad659c98b7e872b8dbabff46d955fa28ea48a4c80e7f9d13d1622f9d3",
       "stream": "01a28740-1b77-7650-a1ac-248e4eaa5763",
       "generation": 1
     }

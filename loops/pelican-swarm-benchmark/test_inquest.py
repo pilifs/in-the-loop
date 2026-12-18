@@ -134,3 +134,19 @@ class Inquest(unittest.TestCase):
             for bad in ("&room=0","&room=11","&room=1&room=2"):
                 with self.assertRaises(ValueError):
                     q.answer(self.h,d,encode(dict(question,view=question["view"].replace("&room=",bad))))
+
+    def test_page_preserves_the_prior_votes_and_escapes_private_answers(self):
+        from copy import deepcopy
+        import inquest_review as view
+        data = deepcopy(view.compact(self.data))
+        t = data["cases"][0]["inquest"]
+        for k in (*t["prior"],*t["before"]["reads"]):
+            self.assertIn(k,data["events"])
+        self.assertNotIn(self.plan.parent.history[self.plan.active[0]][-1],data["events"])
+        path = self.source.parent/"inquest.html"
+        injection = "</script><script>unsafe()"
+        data["events"][t["opening"][0]]["reason"] = injection
+        view.write_page(path,data)
+        html = path.read_text()
+        self.assertNotIn(injection,html)
+        self.assertEqual(json.loads(html.split('id="data">')[1].split("</script>")[0]),data)

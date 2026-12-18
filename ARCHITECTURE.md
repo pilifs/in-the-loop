@@ -164,6 +164,7 @@ The [Witness scheduler](loops/pelican-swarm-benchmark/witness.py) varies when a 
 The offline [Witness viewer](loops/pelican-swarm-benchmark/witness.html) compares repeated reports against each ballot, shows how missing replies affect a conclusion and exports paired questions at a pinned inventory.
 The [Witness question reader](loops/pelican-swarm-benchmark/witness_question.py) shares up to eight recent comparisons within a batch of questions. Each answer belongs to the same inventory and is independent of changes to earlier answers.
 The [Inquest crews](loops/pelican-swarm-benchmark/inquest.py) choose individual ballots to open. The [verifier](loops/pelican-swarm-benchmark/inquest_review.py) checks each selected reference against its original order. The [question reader](loops/pelican-swarm-benchmark/inquest_question.py) distinguishes a ballot from the checked name a peer saw and stops a changed handoff at the two unanswered challenges.
+The offline [Inquest viewer](loops/pelican-swarm-benchmark/inquest.html) compares each selected vote with its repeat, shows overlooked mistakes and reopens a saved pair of turns on the same inventory.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. It retains first occurrences and
 group counts so `--ballots` can check eight settings in a pinned report without the full graph.
