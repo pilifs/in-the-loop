@@ -664,6 +664,53 @@ class Catalog(unittest.TestCase):
         self.ask(*template, "--expect", '"yes"', "--draft", "single", "trial")
         self.assertEqual(self.ask("ask", "one/single", "--draft", "trial")["results"][0]["unresolved_ids"], ["B"])
 
+    def test_same_as_draft_replays_both_ratings_and_suggests_fixture_checks(self):
+        old = self.h.revision
+        self.h.add("late", "vote", "line 7", facts=dict(phase="a", answer="yes", second="no"))
+        self.put("projects/one/fixtures/data.jsonl", self.h.export())
+        self.manifest.write_text(self.config.replace(old, self.h.revision))
+        base = ("questions", "fields", "--project", "one")
+        cmd = (*base, "--template", "vote", "answer", "--same-as", "second")
+        for extra in (("--by", "second"), ("--where", "second", '"no"'), ("--repeats", "--by", "user"),
+                      ("--pair", "phase", "z", "a"), ("--matches", "from", "data", "seen"),
+                      ("--expect", "1")):
+            with self.assertRaises(ValueError):
+                self.ask(*cmd, *extra)
+        with self.assertRaisesRegex(ValueError, "--template"):
+            self.ask(*base, "--same-as", "second")
+        with self.assertRaisesRegex(ValueError, "unknown"):
+            self.ask(*cmd[:-1], "absent")
+        trial = self.ask(*cmd, "--group-by", "phase", "--draft", "ratings", "first")
+        saved = self.ask("ask", trial["question"], "--draft", "first", "--save", "both")
+        row, = saved["results"]
+        self.assertEqual(row["counts"], dict(expected=0, unexpected=1, unresolved=2))
+        self.assertEqual(row["unresolved_ids"], ["a", "z"])
+        lookup = self.ask("questions", "where", "late", "--answer", "both")
+        study = lookup["lookup"]["studies"]["one/ratings"]
+        self.assertEqual(study["same_as"], "second")
+        self.assertEqual(study["matches"][0]["record"]["values"], dict(answer="yes", second="no"))
+        with redirect_stdout(StringIO()) as text:
+            cli.show(self.ask(*base))
+            cli.show(saved)
+            cli.show(lookup)
+        for phrase in ("--same-as OTHER_FIELD", "answer matches second on the same record",
+                       "2 · second (unavailable)", 'second · "no"', "late · line 7",
+                       "itl questions diff one/ratings first --input default --check=late --check=a"):
+            self.assertIn(phrase, text.getvalue())
+        self.ask(*cmd, "--expect", "false", "--draft", "different", "other")
+        report = self.ask("questions", "challenge", "both", "--draft", "one/different", "other", "--case", "late")
+        self.assertEqual(report["comparison"]["cleared"], ["late"])
+        Path(trial["created"]).unlink()
+        with redirect_stdout(StringIO()) as text:
+            cli.show(self.ask("questions", "verify", "both", "--pin", saved["saved"]["sha256"], "--show"))
+        self.assertNotIn("--check=", text.getvalue())
+        path = self.ws.answer("both")
+        altered = json.loads(path.read_bytes())
+        altered["report"]["results"][0]["cases"]["late"]["records"][0]["values"]["second"] = "changed"
+        path.write_bytes(encode(altered) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            self.ask("questions", "verify", "both")
+
     def test_repeats_draft_keeps_the_late_conflict_visible_in_preview_lookup_and_replay(self):
         old = self.h.revision
         for i in range(7):

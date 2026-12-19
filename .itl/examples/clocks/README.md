@@ -18,6 +18,26 @@ Use `--json` for the full lists after looking at the text.
 
 ## Does the choice of clock matter?
 
+For a direct comparison on each job, try
+
+```sh
+itl questions fields --project timing --template job withinWhole --same-as withinCommand --draft clocks trial
+itl ask timing/clocks --draft trial --save commands-only
+itl questions fields --project timing --template job withinWhole --same-as withinStep --draft steps trial
+itl questions challenge commands-only --draft timing/steps trial --save steps
+itl questions compare commands-only steps --case 20261205-070248-formal-stream-method-ranges-eof-bom-d919857f
+```
+
+The command clock disagrees with the whole job on 12 of 56 comparable
+jobs. All 41 jobs missing command times become comparable with the
+step clock. Four of them disagree, including the job above. Across
+the original 56, no agreement changes. To propose a check, review
+the `questions diff` command printed after asking the private draft.
+It creates a patch on standard output. The checks are independent of
+the draft's list of illustrative cases.
+
+### Change the clock on the maintained question
+
 Inspect one flagged job. Then make a private copy.
 
 ```sh

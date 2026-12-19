@@ -93,7 +93,9 @@ by comparing against the worker's own prior draft instead.
   accept several values. Repeat `--where FIELD JSON` for exact filters and
   `--group-by FIELD` for a breakdown. Each grouping field enters the saved
   context. Review which values the answer can disclose.
-* **Compare.** Instead of `--expect`, choose a listed `--matches` line.
+* **Compare.** For two fields on the same observation, use
+  [`--same-as FIELD`](#compare-two-fields-on-one-record). For a field
+  on an earlier observation, choose a listed `--matches` line.
   In the example `attempt` is the current record kind, `included` the link
   relation and `draft supplied` its exact label. The two occurrences of
   `prop` select the current and earlier fields respectively. Expect equality
@@ -110,6 +112,31 @@ The comparison records values at this inventory cutoff. It cannot establish
 what a worker knew then. Use `global/picks` to check the candidates visible
 at a local selection. A new declaration using these options needs a reader
 that supports them. Earlier readers can report an unsupported declaration.
+
+### Compare two fields on one record
+
+In the [Roundtable example](../../.itl/examples/roundtable/README.md)
+each reading has two supervisor ratings. Use the observation ID to
+count each rewrite once, then inspect one disagreement.
+
+```sh
+itl questions fields --project desk --template reading verdict --same-as second \
+  --group-by arm --draft disagreement trial
+itl ask desk/disagreement --draft trial --save first
+itl questions where reading/pitch-156-repeat --answer first
+```
+
+Both fields must be present. The draft expects exact equality and
+flags a difference. Add `--expect false` to flag agreement instead.
+Each unresolved case counts once even if both fields are missing.
+The summary lists reasons with example IDs. In JSON, each record
+keeps the available `values` and any `gaps` by field. Check that both
+fields can be disclosed before sharing an answer or proposing checks.
+
+Use `--by` for a stable case key if record IDs change between inputs.
+Keep both outcome fields out of the key and `--where`. To see what
+changes when one field is replaced, try [three clocks on the same
+jobs](../../.itl/examples/clocks/README.md#does-the-choice-of-clock-matter).
 
 ### Explore the input behind an answer
 
@@ -731,7 +758,8 @@ or the string `"observation"` for the record ID,
 `where` to a table of exact field matches (use `{}` for all), and `measure` to a separate field.
 V2 also accepts several distinct fields in `by`. Roster and example IDs
 then use the compact JSON array in field order, encoded as a string.
-The template selects v2 only for combined keys. Older installations need an update to read v2.
+The template selects v2 for combined keys, `--repeats` or `--same-as`.
+Readers predating a feature require an update to read declarations that use it.
 `expected` is an ordered list of distinct non-null JSON values. Zero, false and the string
 “unknown” are three different responses. Missing and null values are gaps. An optional
 `context` array names additional fields to display and save with each record. Choose fields
@@ -740,7 +768,8 @@ you have permission to share. Context has no effect on classification.
 With a roster, missing cases remain visible and matching cases beyond the plan appear in
 `outside`. Otherwise the population is the observed case IDs in sorted order. A conflicting
 filter excludes a record. Missing filter or key fields leave membership unknown. Neither
-group contributes to outcome counts. Zero or multiple matching records leave a case unresolved.
+group contributes to outcome counts. Zero or multiple matching records leave a case unresolved
+unless the question explicitly [tests repeats](#did-repeated-observations-agree).
 Only a complete `choice` qualifies, including in filters and context. Use `--json` for the
 IDs behind each count, including zero counts for expected outcomes.
 

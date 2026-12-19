@@ -3252,13 +3252,161 @@ for the two calculations.
 The changed-test run `83a2cf48e2c34cf784db7f4dee7128bc` passed 592
 tests across 25 targets with zero skips. Cost inventory lint passed.
 
+## Did the supervisors disagree on the same rewrite?
+
+In the public [Roundtable scorecard](../../loops/pelican-swarm-benchmark/roundtable-study/scores.csv#L157),
+`reading/pitch-156-repeat` has a first judgment of N and a second
+judgment of Y. Both ratings belong to one observation. The pitch it
+references has neither. The existing scorecard reader from this tree
+projected 950 pitches and 3,800 rewrites without changes.
+
+**Nine of the 126 definite pairs disagree**. The disagreements concern
+seven pitches. Three are rewrites of pitch 508. Of the other 3,674
+rewrite readings, 3,640 had no second review. Among the remaining 34,
+12 lack a definite first judgment, 15 a definite second and seven
+both. These are deliberately selected second reviews. No rate for all
+rewrites, decision about editorial quality or inference about one
+supervisor's influence on another follows.
+
+### The first attempt and the correction
+
+Four fresh Terra agents worked from nested service directories with
+an installed binary, the CLI guide, the project manifest and a checked
+input. They could inspect CLI output but had no scripts, original
+conversation or answer key. Effort here counts shell calls, each of
+which can contain multiple commands. No human trial was run.
+
+* On `92f0a992ac6d` the first reader tried a linked comparison. Changing
+  the key from pitch to pitch and arm fixed the unit, but all 3,800
+  cases stayed unresolved. Two separate filters found four disagreements
+  in one direction and five in the other. Call six gave an ID, call seven
+  the source at line 158. There was no reusable calculation.
+* With [`--same-as`](../../engine/cli/README.md#compare-two-fields-on-one-record)
+  and the same guide, another reader drafted a question, saved an
+  answer and cited line 157 on call three. Call four checked the gap at
+  line 49 and replayed the answer. The reader distinguished 3/29 absent,
+  1/31 real, 5/32 repeat and 0/34 neutral disagreements. The text now
+  explains why an expectation of equality flags disagreement.
+* Two readers independently tried the [job clocks](../../.itl/examples/clocks/README.md#does-the-choice-of-clock-matter).
+  Both initially guessed the project name incorrectly, got a useful
+  private draft and citation on call four and replayed on call five.
+  One stopped at an empty `examples` array. After the CLI began showing
+  a specific fixture check command with the answer, the next reader
+  produced the two checks. A diff prints a proposal and leaves the
+  draft alone. I separately applied that proposal and verified both
+  cases in a fresh project.
+
+Follow the [scorecard guide](../../.itl/examples/roundtable/README.md)
+to prepare the bound desk and run the trial. The [patch](../../.itl/examples/roundtable/disagreement.patch)
+keeps the second agent's calculation and adds the selection caveat and
+three examples. For the first reader's mistaken link and a correction
+on exactly the same case key, run in the bound project with fresh names
+
+```sh
+itl questions fields --project desk --template reading verdict \
+  --matches references 'scorecard row' second --by case --by arm \
+  --group-by arm --draft linked trial
+itl ask desk/linked --draft trial --save linked
+itl questions fields --answer linked --template reading verdict --same-as second \
+  --by case --by arm --group-by arm --draft desk/qualified trial
+itl questions challenge linked --draft desk/qualified trial \
+  --case '["pitch-156","repeat"]' --save qualified
+itl questions compare linked qualified
+```
+
+I also replayed the actual old answer with the new installation.
+The reader flagged the implementation change. The challenge on a
+single installed implementation gained 126 resolved cases without
+moving any rewrite between groups. No previously resolved outcome
+changed. The first answer still replayed. A declaration containing
+`same_as` needs a reader that recognizes this v2 option.
+
+### Independent controls
+
+The [public scorecard](../../loops/pelican-swarm-benchmark/roundtable.md)
+has SHA-256 `ad54ac33a39a9b33ff00f489e7174ebed23b05ecb492a4123a2e1119dacd8f3f`.
+The [manifest](../../.itl/examples/roundtable/project.toml) pins the
+derived ledger separately. Run from the trusted checkout with the
+installed CLI on PATH and a private scratch directory.
+
+```sh
+python3 -I -S -B .itl/examples/roundtable/check.py "$(command -v itl)"
+modules=$(mktemp -d "$TMPDIR/clock-modules.XXXXXXXX")
+itl python --inference "$modules"
+itl python --questions "$modules"
+python3 -I -S -B .itl/examples/clocks/check.py "$PWD" "$modules"
+```
+
+The first check matched IDs, both fields, omission reasons, source
+lines and groups against all four cells per pitch. A new project
+adopted the patch and asked the question with the original packet,
+pin and inventory, without a local binding. The second check read
+the 97 timing receipts and archived attempts. Whole-job and command
+limits differed on 12 of 56 comparable jobs. The first clock reader
+compared whole job with step and found 16 of 97. The next compared
+command with step and found zero of 56. All three are consistent.
+At line 3 the whole job took 691 seconds, the step 597.725 and the
+command 557.508. At line 4 command time is missing. Switching from
+command to step as the substitute for whole-job time restores 41
+comparisons. Four of the restored cases disagree.
+
+In a local fork and linked worktree, the declaration traveled alone.
+Neither inherited drafts, answers or bindings. Changed bytes and a
+wrong pin were rejected. In a separately pinned **simulation** I
+changed four readings, marking their sources as simulated. The
+resolved count remained 126 and disagreements fell to seven.
+
+| Reading after `reading/pitch-` | Simulated edit | Effect |
+| --- | --- | --- |
+| 043-real | Supply first N | Newly comparable, agrees |
+| 043-absent | Change both Y to N | Still agrees, changed evidence |
+| 156-repeat | Change second to N | Disagreement clears |
+| 157-absent | Remove second | Newly unresolved |
+
+The comparison kept all four case details. The upstream scan found
+all four changed records. Returning to the original input reproduced
+the result digest in both projects. No historical judgment changed.
+
+### Repeated investigation
+
+On Linux with Python 3.14.4 and a debug CLI without default features,
+five fresh processes per command on the bound 2,101,989-byte scorecard
+inventory gave the following medians. These include process startup
+and output. The first row times two commands together.
+
+| Operation | Milliseconds |
+| --- | ---: |
+| Create draft and ask for its first text citations | 393 |
+| Ask, save and emit the full JSON report | 240 |
+| Verify a supplied packet against both pins | 239 |
+
+The private packet was 1,702,637 bytes, the full JSON output 3,033,640
+bytes and the text answer 2,894 bytes. Peak child RSS was 58,492 KiB.
+With the exported [Python reader](../../engine/python/inference.md#compare-two-fields-on-one-record)
+on one checked ledger, `evaluate` took 25 ms median over eleven calls.
+Changing only the expectation to false took 57 ms median with
+`challenge` versus 72 ms with two evaluations and `compare_frequency`
+over nine calls each. The comparisons agreed. The shared scan reads
+both facts on each selected record once. No new index is required.
+
+A separate typed reader checked 6,480 shuffled pairs including nulls,
+booleans, signed zero and nested arrays and objects, plus membership
+changes across 19 transitions. The earlier Java and Pelican reference
+checks, exhibition, npm and picker controls passed. Fifteen earlier
+answer packets still matched direct calculations and replayed outside Git.
+
+The changed-test run `9b28f766c77c4f56b04c0e692d8fa8b3` passed 1,042
+tests across 80 targets with zero skips. Cost inventory lint passed.
+
 ## Where this cycle leaves the work
 
 This works for offline investigation. A reader can follow a cited decision,
 change the standard privately, review a proposed declaration and replay
-an earlier answer on its original evidence. A recipient can start with a trace or overview, follow the underlying
-sources and save a different question on the same input without rebinding. A second checkout can test
-changed evidence and find which single return would help or undermine
+an earlier answer on its original evidence. A recipient can start with a
+trace or overview, follow the underlying sources and save a different
+question on the same input without rebinding. When two judgments share
+a record, the comparison keeps each value or its reason for abstaining.
+A second checkout can test changed evidence and find which single return would help or undermine
 a conclusion. Java, Pelican, the exhibition, the picker and the word test
 have separate source checks. The picker exercise uses a simulated outage with known
 originals. It cannot predict the content of a genuinely missing row.

@@ -1033,6 +1033,37 @@ the returned object goes under `examples` beside the qualified question
 ID, project and fixture input. A reviewer can supply separately derived
 expectations in the same format.
 
+### Compare two fields on one record
+
+Use a v2 frequency question when a record carries both observations.
+For example, a desk might ask whether two supervisors agreed.
+
+```python
+from itl_inference import Ledger
+from itl_questions import evaluate
+
+h = Ledger()
+h.add("one", "reading", "sheet#2", facts={"verdict": "Y", "second": "N"})
+h.add("two", "reading", "sheet#3", facts={"verdict": "Y"}, gaps={"second": "not selected"})
+q = dict(kind="reading", by="observation", where={}, measure="verdict", same_as="second")
+spec = dict(schema="itl-frequency/v2", title="Agreement?", operation="frequency",
+            question=q, expected=[True], assumptions="Require both ratings.",
+            input="default", examples=["one", "two"])
+answer = evaluate(h, spec, {})
+assert answer["unexpected_ids"] == ["one"]
+assert answer["cases"]["two"]["records"][0]["gaps"] == {"second": "not selected"}
+```
+
+For a custom rule, `h.readings(**q)["groups"]` keeps each record's
+`values`, any `gaps` and the comparison `value` (true, false or null).
+Equality uses canonical JSON. Objects ignore key order, arrays keep
+order and booleans differ from numbers. Null, absent fields and opaque
+or gap records cannot establish agreement. The catalog also requires
+a complete `choice` on either side. Keep both measurements out of
+case keys and filters. Only one matching record per case can settle
+the question. See the [scorecard](../../.itl/examples/roundtable/README.md)
+for a check against the public source.
+
 ### Compare a field across a recorded link
 
 A turn can be its own case. Use `by="observation"` for the ledger ID,

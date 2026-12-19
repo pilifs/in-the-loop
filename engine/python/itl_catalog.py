@@ -80,9 +80,10 @@ Keep private sources outside Git. Omit fixture and use `itl questions bind demo 
 With a checked input, try `itl questions fields --project demo`. This lists names
 and direct links. To print a first editable question for an expected exit of zero,
 add `--template command exit --expect 0`. Substitute your own kind, field and JSON
-expectation. Add `--matches RELATION LABEL FIELD` instead of --expect to compare
-with one linked field. Set question.where to filter cases and context and group_by
-to break counts down by other fields. To create a private draft before any
+expectation. Use `--same-as FIELD` to compare two fields on one observation
+or `--matches RELATION LABEL FIELD` for one linked field. Set question.where to
+filter cases and context and group_by to break counts down by other fields.
+To create a private draft before any
 question is in Git, use the following with your own field names.
 
     itl questions fields --project demo --template command exit --expect 0 --draft results trial
@@ -476,11 +477,17 @@ def frequency_template(args, slot, q, data):
     require(q["where"].keys() <= data["fields"].keys(), "unknown filter field")
     require(set(args.by or ()) <= data["fields"].keys(), "unknown case field")
     require(not args.also, "use --also FIELD with --pair")
-    require(args.matches or args.expect or args.repeats, "choose --expect JSON, --matches RELATION LABEL FIELD or --repeats")
+    require(args.matches or args.expect or args.repeats or args.same_as,
+            "choose --expect JSON, --same-as FIELD, --matches RELATION LABEL FIELD or --repeats")
     expected = [decode(v) for v in args.expect] if args.expect else [True]
     assumptions = "Review the expected outcomes and any filters."
     title = f"Which {kind} observations have unexpected {measure} values?"
-    if args.matches:
+    if args.same_as:
+        require(args.same_as in data["fields"], "unknown --same-as field · check questions fields")
+        q["same_as"] = args.same_as
+        title = f"Do {measure} and {args.same_as} agree on each selected {kind}?"
+        assumptions = "Compare exact values on the same observation. Both must be available."
+    elif args.matches:
         relation, label, field = args.matches
         relations = [r["relation"] for r in data["links"] if r["label"] == label]
         if relation not in relations:
@@ -506,7 +513,7 @@ def frequency_template(args, slot, q, data):
         assumptions = "Require one matching observation per case. " + assumptions
     elif not args.matches:
         assumptions = "Count each recorded observation once. " + assumptions
-    schema = "itl-frequency/v2" if args.repeats or len(args.by or ()) > 1 else "itl-frequency/v1"
+    schema = "itl-frequency/v2" if args.same_as or args.repeats or len(args.by or ()) > 1 else "itl-frequency/v1"
     spec = dict(schema=schema, title=title, operation="frequency", input=slot, question=q,
                 expected=expected, assumptions=assumptions, examples=[])
     if args.group_by:
@@ -600,6 +607,9 @@ def explore(ws, projects, args, modules):
     support_rule = args.complete or args.agreement is not None or args.threshold
     require(args.support is not None or not support_rule, "use --support GROUP with a support rule")
     require(not args.when or args.pair, "use --when ARM FIELD JSON with --pair")
+    if args.same_as is not None:
+        require(args.same_as and args.template and not (args.matches or args.pair or args.repeats),
+                "use --same-as FIELD with --template KIND FIELD and without --matches, --pair or --repeats")
     require(not args.repeats or (args.by and not args.pair and not args.matches),
             "use --repeats with --by KEY and without --pair or --matches")
     require(args.template or not any((args.matches, args.expect, args.group_by, args.by, args.pair, args.also)),
@@ -1553,6 +1563,8 @@ def answer_heading(packet, name, drafts):
     if spec["operation"] in ("patterns", "frequency"):
         heading["measure"] = arguments.get("measure", spec["question"]["measure"])
         require(isinstance(heading["measure"], str), "invalid saved measure")
+        if "same_as" in spec["question"]:
+            heading["same_as"] = spec["question"]["same_as"]
     if spec["operation"] == "support":
         heading["rule"] = spec["rule"]["type"]
     # Keep large withdrawals out of the listing, but distinguish one view from another.
@@ -2004,7 +2016,7 @@ def show_groups(table, focus=None, cases=None):
                                    + (" (expected)" if b["expected"] else " (unexpected)")
                                    for b in values[:5]) + (" …" if len(values) > 5 else ""))
         if cases and not focus:
-            # For linked comparisons, show a way into each outcome even
+            # For field comparisons, show a way into each outcome even
             # when the group contains both matches and differences.
             examples = {}
             for key in group["ids"]:
@@ -2047,6 +2059,8 @@ def show_group_changes(table):
 
 def measure_label(selection):
     field = selection["measure"]
+    if "same_as" in selection:
+        return f'{field} matches {selection["same_as"]} on the same record'
     if "repeats" in selection:
         return "agreement across repeats of " + field
     if "matches" not in selection:
@@ -2056,6 +2070,10 @@ def measure_label(selection):
 
 
 def show_match(record, linked):
+    if "values" in record:
+        for key, value in record["values"].items():
+            print("   ", key, "·", json.dumps(value, ensure_ascii=False))
+        return
     if "observed" not in record:
         return
     observed = record["observed"]
@@ -2099,6 +2117,33 @@ def sample_records(reading, focus):
     return [r for r in records if r["id"] in keys]
 
 
+def show_field_gaps(row):
+    # One count per case. Two unavailable fields can describe different omissions.
+    reasons = {}
+    for key in row["unresolved_ids"]:
+        case = row["cases"][key]
+        records = case["records"]
+        reason = tuple(records[0]["gaps"].items()) if len(records) == 1 else case["reason"]
+        reasons.setdefault(reason, [0, key])[0] += 1
+    print("Unresolved cases by reason")
+    for count, key in sorted(reasons.values(), key=lambda item: -item[0])[:8]:
+        print(" ", count, "·", row["cases"][key]["reason"], "· try --case", shlex.quote(key))
+    if len(reasons) > 8:
+        print("  Showing 8 of", len(reasons), "reasons · use --json for every case")
+
+
+def suggest_examples(report, row):
+    cases = row["unexpected_ids"][:1] + row["unresolved_ids"][:1]
+    if not cases or any(not key.isprintable() or len(key) > 160 for key in cases):
+        return
+    args = ["itl", "questions", "diff", report["question"], report["draft"]]
+    if report["question"].startswith("global/"):
+        args.extend(["--project", row["project"]])
+    args.extend(["--input", row["input"]])
+    print("Review a separate fixture check alongside the draft. Choose public cases and verify their values.")
+    print(" ", shlex.join(args + ["--check=" + key for key in cases]))
+
+
 def show_frequency(row, focus, *, replayed=False, target=None):
     selection = row["selection"]
     print(len(row["roster"]), row["population"], "cases ·", measure_label(selection),
@@ -2109,6 +2154,11 @@ def show_frequency(row, focus, *, replayed=False, target=None):
         print("Cases use record IDs. If IDs differ across inputs, draft with --by for each shared case field.")
     if "matches" in selection:
         print("True means equal recorded values. Link positions start at 0. Equality does not establish influence.")
+        if (selection["matches"]["field"] != selection["measure"] and row["linked"]
+                and all("gap" in item for item in row["linked"].values())):
+            print("No linked value available. If both fields are on this record, try --same-as FIELD in a new draft.")
+    if "same_as" in selection:
+        print("True means the fields agree. False means they differ. The expectation only sets which result to flag.")
     print(row["assumptions"])
     counts = row["counts"]
     known = counts["expected"] + counts["unexpected"]
@@ -2129,10 +2179,13 @@ def show_frequency(row, focus, *, replayed=False, target=None):
         duplicates = sum(len(row["cases"][k]["records"]) > 1 for k in row["unresolved_ids"])
         if duplicates:
             print(duplicates, "cases with multiple records. Check for another --by key or --where filter.")
-            if selection["by"] != "observation":
+            if selection["by"] != "observation" and "same_as" not in selection and "matches" not in selection:
                 print("To test agreement across all records per case, draft with --repeats.")
+    if not focus and row["unresolved_ids"] and "same_as" in selection:
+        show_field_gaps(row)
     if "breakdown" in row:
-        show_groups(row["breakdown"], focus, row["cases"] if "matches" in selection else None)
+        compare = "matches" in selection or "same_as" in selection
+        show_groups(row["breakdown"], focus, row["cases"] if compare else None)
     if row["context"]:
         print("Use --group-by FIELD once or repeat to combine fields · choose from", ", ".join(row["context"]))
     samples = row["unexpected_ids"][:1] + row["example_order"] + row["unresolved_ids"][:1] + row["roster"][:1]
@@ -2180,12 +2233,12 @@ def show_frequency_comparison(delta):
     print("Roster added", len(delta["added"]), "· removed", len(delta["removed"]),
           "· newly resolved", len(delta["gained"]), "· newly unresolved", len(delta["lost"]))
     print("Expected in both answers", delta["both_expected"])
-    label = "case results" if "repeats" in delta else "raw values"
+    label = "case results" if "repeats" in delta or "same_as" in delta["same"] else "raw values"
     print("Among cases resolved in both ·", label, "differ", len(delta["changed"]),
           "· became unexpected", len(delta["flagged"]), "· became expected", len(delta["cleared"]))
     if "breakdown" in delta:
         show_group_changes(delta["breakdown"])
-    if not all(delta["same"].get(k, True) for k in ("measure", "matches", "repeats")):
+    if not all(delta["same"].get(k, True) for k in ("measure", "matches", "repeats", "same_as")):
         print("Different measures · a difference in raw values alone does not mean the decision changed.")
     if "linked" in delta:
         print("Linked readings added, removed or changed", len(delta["linked"]))
@@ -2285,7 +2338,7 @@ def show_case(report, case):
     for side, answer in zip(("before", "after"), report["answers"]):
         row = case[side]
         print(" ", side, "·", answer["question"], "· input", answer["input"])
-        if "linked" in answer:
+        if "linked" in answer or "same_as" in answer["definition"].get("question", {}):
             print(" ", measure_label(answer["definition"]["question"]))
         show_cited(answer, row)
     if "upstream" in case:
@@ -2641,7 +2694,7 @@ def show_lookup(report):
             users = study.get("consulted_by", [])
             print("  Cases consulting this linked field", len(users), "·", ", ".join(users[:8]) or "none",
                   "…" if len(users) > 8 else "")
-        if "repeats" in study:
+        if "repeats" in study or "same_as" in study:
             print(" ", measure_label(study))
         unit = "direct case or requirement matches" if study["operation"] == "support" else "matching records"
         print("  Roster size", study["roster_size"], "·", unit, str(len(matches)) + (" (first 8 shown)" if len(matches) > 8 else ""))
@@ -3026,6 +3079,7 @@ def show_fields(report):
             print("  --matches", group["relation"], shlex.quote(label) if label.isprintable() else "[see --json]",
                   "FIELD ·", group["occurrences"],
                   "occurrences in", group["records"], "records ·", group["multiple"], "with multiple matches")
+    print("Compare two fields on the same record with --template KIND FIELD --same-as OTHER_FIELD.")
     if cases.get("support_groups"):
         print("For other observations use --template KIND FIELD or --values KIND FIELD.")
         print("Add", draft_flag(scope), "to start privately.")
@@ -3064,6 +3118,8 @@ def show_private(report):
         labels = [source, row["question"], row["operation"]]
         if "measure" in row:
             labels.insert(0, "measure " + json.dumps(row["measure"]))
+        if "same_as" in row:
+            labels.insert(1, "same as " + json.dumps(row["same_as"]))
         if "rule" in row:
             labels.append(row["rule"])
         for key, option in row["options"].items():
@@ -3203,7 +3259,7 @@ def show(report, *, root=None, replayed=False):
             print("Ask with --input NAME --save second, then try itl questions compare first second.")
         print("Review a new declaration with itl questions diff", report["question"], report["trial"])
         if scope["binding"] == "fixture" and "answer" not in scope:
-            print("Add --check CASE for each public example you want to test after adoption.")
+            print("Add --check CASE for each public example. This proposes separate checks even if examples is empty.")
         else:
             print("Review assumptions and add approved case IDs to examples in the draft before sharing.")
         return
@@ -3418,6 +3474,9 @@ def show(report, *, root=None, replayed=False):
             print(r["error"])
         elif "distribution" in r:
             show_frequency(r, report.get("focus"), replayed=replayed, target=target)
+            if (not replayed and not earlier and report["origin"] == "draft" and r["binding"] == "fixture"
+                    and not report.get("focus") and not r["arguments"]):
+                suggest_examples(report, r)
         elif "view" in r:
             show_support(r, report.get("focus"))
         elif "records" in r:
@@ -3574,13 +3633,15 @@ def parser():
                        help="name the --threshold outcomes in order, e.g. --outcomes critic defender")
     names.add_argument("--by", action="append", metavar="KEY",
                        help="repeat to identify one case by several fields. Required with --pair. "
-                            "Omit to count individual records with --expect or --matches")
+                            "Omit to count individual records with --expect, --same-as or --matches")
     names.add_argument("--pair", nargs=3, metavar=("ARM_FIELD", "LEFT", "RIGHT"),
                        help="compare two named arms per case, e.g. --by task --pair trial before after")
     names.add_argument("--also", action="append", metavar="FIELD",
                        help="offer another measure with --pair, repeatable")
     names.add_argument("--expect", action="append", metavar="JSON",
-                       help="an expected JSON value, repeatable. Required unless using --matches, --repeats or --pair")
+                       help="an expected JSON value, repeatable. Required unless comparing fields, repeats or arms")
+    names.add_argument("--same-as", metavar="FIELD",
+                       help="compare with another field on the same record. Expect equality unless overridden")
     names.add_argument("--repeats", action="store_true",
                        help="compare every record per --by case, expecting agreement. A disagreement settles "
                             "the case. Agreement needs at least two records and no gaps")

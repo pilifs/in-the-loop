@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T01:26:19.167Z",
-  "ended": "2026-12-19T11:41:27.975Z",
-  "duration_seconds": 36909,
+  "ended": "2026-12-19T11:59:51.568Z",
+  "duration_seconds": 38012,
   "stats": {
-    "turns": 28,
-    "api_calls": 3038,
-    "tool_calls": 5457,
-    "tool_errors": 46,
-    "compactions": 27,
+    "turns": 29,
+    "api_calls": 3139,
+    "tool_calls": 5636,
+    "tool_errors": 51,
+    "compactions": 28,
     "peak_context_tokens": 273621,
     "usage": {
-      "input_tokens": 6283508,
-      "output_tokens": 1241040,
-      "cache_read_input_tokens": 470168694,
+      "input_tokens": 6500455,
+      "output_tokens": 1279196,
+      "cache_read_input_tokens": 485661863,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2775,
-    "Bash": 2087,
-    "apply_patch": 386,
-    "spawn_agent": 151,
-    "list_agent_models": 25,
+    "exec": 2869,
+    "Bash": 2158,
+    "apply_patch": 395,
+    "spawn_agent": 155,
+    "list_agent_models": 26,
     "followup_task": 15,
     "send_message": 13,
     "list_agents": 4,
@@ -45,6 +45,7 @@
     ".itl/examples/batches/check.py",
     ".itl/examples/batches/projects/setup/questions/outcomes.json",
     ".itl/examples/batches/retries.md",
+    ".itl/examples/clocks/README.md",
     ".itl/examples/clocks/check.py",
     ".itl/examples/clocks/project.toml",
     ".itl/examples/editions/returns.patch",
@@ -54,6 +55,8 @@
     ".itl/examples/readers/check.py",
     ".itl/examples/requests/README.md",
     ".itl/examples/requests/check.py",
+    ".itl/examples/roundtable/README.md",
+    ".itl/examples/roundtable/check.py",
     ".itl/examples/zones/README.md",
     ".itl/examples/zones/check.py",
     ".itl/projects/java/questions/settled.json",
@@ -470,24 +473,38 @@
     {
       "index": 27,
       "started": "2026-12-19T11:27:20.594Z",
-      "ended": "2026-12-19T11:41:27.975Z",
+      "ended": "2026-12-19T11:44:38.482Z",
       "turns": 1,
-      "api_calls": 79,
+      "api_calls": 86,
       "usage": {
-        "input_tokens": 203737,
-        "output_tokens": 31070,
-        "cache_read_input_tokens": 11597165,
+        "input_tokens": 205837,
+        "output_tokens": 37371,
+        "cache_read_input_tokens": 13075146,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 210299
+      "peak_context_tokens": 212299
+    },
+    {
+      "index": 28,
+      "started": "2026-12-19T11:44:38.489Z",
+      "ended": "2026-12-19T11:59:51.568Z",
+      "turns": 1,
+      "api_calls": 94,
+      "usage": {
+        "input_tokens": 214847,
+        "output_tokens": 31855,
+        "cache_read_input_tokens": 14015188,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 221325
     }
   ],
   "log": {
-    "sha256": "a56544e5e570964453f748a8ae872bdfdc4d335a9415e7c8fef0ac57f41edc83",
-    "bytes": 46978223,
-    "lines": 23526,
+    "sha256": "b90d66199acbf1a0564d3a74498b97b9e648140a9a16d358768f9bb3bea989a6",
+    "bytes": 48598010,
+    "lines": 24295,
     "gzip_bytes": null,
-    "cutId": "cbc969449473d0a56a0483a27f33a54ca35656ee0bc0e7d50f5bbace7622cc2d",
+    "cutId": "a3a8e1b2d98dfc2b693536ba35cca6f8f92d5f3f5eabda2545abcb37800ede9b",
     "generation": 1,
     "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9"
   },
@@ -788,6 +805,14 @@
       "summary": "Ask a new question on the inventory behind a saved answer",
       "body": "A reader with a trace could draft a pair but needed a current binding to run it. Let ask replay a saved or received answer, share its checked inventory and retain any withdrawal while resolving the new question independently. Keep the earlier digest as an origin and leave the supplied file external.\n\nA fresh reader verified all 36 Pool comparisons without rebinding. Another showed where a character length check misses two changed references. The independent reader checked 2,125 names. Replaying and asking together matched 760 direct Access pairs and took a median 238 ms versus 455 ms separately. Fork, linked worktree, older packet and journal checks passed along with 592 changed tests and cost lint.",
       "log_sha256": "a56544e5e570964453f748a8ae872bdfdc4d335a9415e7c8fef0ac57f41edc83"
+    },
+    {
+      "change_id": "qtustzynpszokmxooswzmnvnyxrtlwpx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare two judgments on the same recorded observation",
+      "body": "A reader followed a pitch reference and lost every second review. Add --same-as and the equivalent Python selection to compare both typed fields directly in one pass. Keep separate reasons for missing ratings, cite the readings and suggest checkable examples for drafts on approved fixtures.\n\nA second reader produced a question and citation on the third shell call. The public Roundtable scorecard confirmed nine disagreements among 126 comparable rewrites. Two more readers tried the operation on job clocks. Checked all 3,800 readings and 97 job receipts, simulated corrections in a fork and linked worktree, and replayed 15 older answers. The changed suite passed 1,042 tests across 80 targets without skips.",
+      "log_sha256": "b90d66199acbf1a0564d3a74498b97b9e648140a9a16d358768f9bb3bea989a6"
     }
   ],
   "logs": {
@@ -1121,6 +1146,15 @@
       "lines": 23526,
       "gzip_bytes": null,
       "cutId": "cbc969449473d0a56a0483a27f33a54ca35656ee0bc0e7d50f5bbace7622cc2d",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "b90d66199acbf1a0564d3a74498b97b9e648140a9a16d358768f9bb3bea989a6": {
+      "url": null,
+      "bytes": 48598010,
+      "lines": 24295,
+      "gzip_bytes": null,
+      "cutId": "a3a8e1b2d98dfc2b693536ba35cca6f8f92d5f3f5eabda2545abcb37800ede9b",
       "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
       "generation": 1
     }

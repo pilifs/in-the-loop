@@ -25,6 +25,78 @@ FREQUENCY = dict(schema="itl-frequency/v1", operation="frequency", title="Expect
 
 
 class Questions(unittest.TestCase):
+    def test_same_record_comparison_retains_both_missing_sides_and_whole_choice_limits(self):
+        h = Ledger()
+        for key, left, right in (("both", [False], [False]), ("change", [0], [False]),
+                                 ("no", False, False), ("absent", None, None)):
+            h.add(key, "reading", "sheet", facts=dict(active=True, value=left, choice=right, choice_view="complete"))
+        h.add("two", "reading", "sheet", facts=dict(active=True), gaps=dict(value="blank", choice="no review"))
+        h.add("cut", "reading", "sheet", facts=dict(active=True, value="ok", choice="clipped", choice_view="prefix"))
+        h.add("hidden", "reading", "sheet", mode="opaque",
+              facts=dict(active=True, value=0, choice=0, choice_view="complete"))
+        h.add("missing", "reading", "sheet", mode="gap", facts=dict(active=True), gaps=dict(value="lost"))
+        h.add("exclude", "reading", "sheet", facts=dict(active=False))
+        h.add("unknown", "reading", "sheet", gaps=dict(active="not recorded"))
+        q = dict(FREQUENCY["question"], by="observation", same_as="choice")
+        spec = dict(FREQUENCY, schema="itl-frequency/v2", question=q, expected=[True])
+        with patch.object(Ledger, "__getitem__", side_effect=AssertionError):
+            answer = evaluate(h, spec, {})
+        self.assertEqual(answer["counts"], dict(expected=2, unexpected=1, unresolved=5))
+        self.assertEqual(answer["unexpected_ids"], ["change"])
+        self.assertEqual(answer["excluded"], ["exclude"])
+        self.assertEqual(answer["unknown"], {"unknown": {"active": "not recorded"}})
+        self.assertNotIn("clipped", str(answer))
+        self.assertNotIn("linked", answer)
+        self.assertEqual(case_targets(answer, "change"), ["change"])
+        records = {k: c["records"][0] for k, c in answer["cases"].items()}
+        self.assertEqual(records["cut"]["values"], dict(value="ok"))
+        self.assertEqual(records["cut"]["gaps"], dict(choice="text limited for display"))
+        self.assertEqual(records["two"]["gaps"], dict(value="blank", choice="no review"))
+        self.assertEqual(records["absent"]["gaps"], dict(value="unavailable", choice="unavailable"))
+        self.assertEqual(records["missing"]["gaps"]["value"], "lost")
+        self.assertEqual(records["hidden"]["values"], {})
+        self.assertIn("opaque record", records["hidden"]["gap"])
+        reverse = dict(spec, question=dict(q, measure="choice", same_as="value"))
+        self.assertEqual(evaluate(h, reverse, {})["unresolved_ids"], answer["unresolved_ids"])
+        self.assertEqual(h["cut"]["facts"]["choice"], "clipped")
+        for edit in (dict(same_as="value"), dict(same_as=None), dict(same_as=""),
+                     dict(by=["choice"]), dict(where={"choice": "yes"}), dict(repeats="all", by=["key"]),
+                     dict(matches=dict(relation="references", label="other", field="value"))):
+            with self.assertRaises(ValueError):
+                validate(dict(spec, question=dict(q, **edit)))
+        for edit in (dict(expected=[1]), dict(schema="itl-frequency/v1")):
+            with self.assertRaises(ValueError):
+                validate(dict(spec, **edit))
+
+    def test_same_record_corrections_can_change_both_fields_without_changing_agreement(self):
+        def observed(a, b):
+            h = Ledger()
+            for key, left, right in (("one", a, b), ("two", False, a), ("three", True, b)):
+                h.add(key, "reading", "sheet", facts=dict(key=key, active=True, value=left, review=right, prior=True))
+            return h
+
+        q = dict(FREQUENCY["question"], same_as="review")
+        spec = dict(FREQUENCY, schema="itl-frequency/v2", question=q, expected=[True])
+        first, later = observed(False, False), observed(True, True)
+        a, b = (evaluate(ledger, spec, {}) for ledger in (first, later))
+        delta = compare_frequency(a, b)
+        self.assertEqual(delta["changed"], ["three", "two"])
+        self.assertIn("one", delta["details"])
+        self.assertEqual(delta["citation_only"], [])
+        altered = dict(spec, question=dict(q, same_as="prior"))
+        self.assertFalse(challenge(first, spec, {}, altered)["comparison"]["same"]["same_as"])
+        cross = crossed((first, spec, {}), (later, altered, {}), case="one")
+        self.assertEqual([cell["case"]["value"] for cell in cross["cells"]], [True, False, True, True])
+        with patch.object(first, "readings", wraps=first.readings) as read:
+            opposite = challenge(first, spec, {}, dict(spec, expected=[False]))
+            self.assertEqual(read.call_count, 1)
+        self.assertEqual(opposite["comparison"]["cleared"], ["three"])
+        examples = case_examples(first, spec, ["one"])
+        examples["cases"]["one"]["records"][0]["values"]["review"] = 0
+        self.assertEqual(check_examples(first, spec, examples)[0]["status"], "mismatch")
+        first.add("again", "reading", "sheet", facts=dict(key="one", active=True, value=False, review=False))
+        self.assertEqual(evaluate(first, spec, {})["cases"]["one"]["reason"], "multiple matching records")
+
     def test_record_fields_keep_link_positions_and_restrict_choice_previews(self):
         h = Ledger()
         h.add("a", "source", "sheet:12", facts=dict(text="parent body"))

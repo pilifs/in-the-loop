@@ -216,6 +216,8 @@ the underlying recommendations.
 To group by two fields, try `itl ask java/settled --group-by route --group-by attached`.
 See [which jobs ran over ten minutes](examples/clocks/README.md) to
 try a different clock and see which jobs become unresolved.
+When both judgments are on the same record, use
+[`--same-as` to find disagreements](examples/roundtable/README.md).
 Try [your own outcomes](../engine/python/inference.md#count-one-outcome-per-case)
 or [compare two real sets of setup receipts](examples/batches/README.md) where a zero exit
 code concealed a failed test obligation.

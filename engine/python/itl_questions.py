@@ -3,7 +3,8 @@ from collections import ChainMap, Counter
 from copy import deepcopy
 import re
 
-from itl_inference import DEPENDENCIES, case_id, decode, encode, pin, repeat_summary, require, route_path, validate_match
+from itl_inference import (DEPENDENCIES, case_id, decode, encode, pin, repeat_summary, require, route_path,
+                           same_value, validate_match)
 
 
 def _name(value):
@@ -61,7 +62,7 @@ def validate(spec):
                 and _name(spec["input"]) and re.fullmatch("[a-z][a-z0-9-]*", spec["input"])
                 and _name(spec["assumptions"]), "expected a frequency declaration with input and assumptions")
         q = spec["question"]
-        require(isinstance(q, dict) and set(q) - {"matches", "repeats"} == {"kind", "by", "where", "measure"}
+        require(isinstance(q, dict) and set(q) - {"matches", "repeats", "same_as"} == {"kind", "by", "where", "measure"}
                 and _name(q["kind"]) and _name(q["measure"]), "expected kind, by, where and measure")
         if q["by"] != "observation":
             _names(q["by"], "by")
@@ -75,6 +76,13 @@ def validate(spec):
         if "matches" in q:
             validate_match(q["matches"])
             require(all(type(v) is bool for v in values), "matches requires boolean expectations")
+        if "same_as" in q:
+            other = q["same_as"]
+            require(v2 and _name(other) and other != q["measure"] and not {"matches", "repeats"}.intersection(q),
+                    "same_as needs itl-frequency/v2 and a distinct field without matches or repeats")
+            require(other not in q["where"] and (q["by"] == "observation" or other not in q["by"]),
+                    "do not select cases by either measured outcome")
+            require(all(type(v) is bool for v in values), "same_as requires boolean expectations")
         if "repeats" in q:
             require(v2 and q["repeats"] == "all" and q["by"] != "observation" and "matches" not in q,
                     "repeats needs itl-frequency/v2, all, case fields and no matches")
@@ -305,7 +313,7 @@ def _grouped(h, q, context, observations, baseline=None, arm_context=None):
             groups = detail.pop("also")
             observations[other] = dict(detail, groups=groups)
     else:
-        fields = {q["measure"], *q["where"], *context, q.get("matches", {}).get("field")}
+        fields = {q["measure"], *q["where"], *context, q.get("matches", {}).get("field"), q.get("same_as")}
         if q["by"] != "observation":
             fields.update(q["by"])
         prepare = _whole_choice if "choice" in fields else None
@@ -684,11 +692,6 @@ def _compare_routes(left, right, delta):
     return delta
 
 
-def _different_value(a, b):
-    # Python equality alone can conflate 0 and false, including inside arrays.
-    return a != b or (not isinstance(a, str) and encode(a) != encode(b))
-
-
 def _same_reading(x, y):
     # When both classifications share the very same observations there
     # is no need to serialize every nested record twice to check its types.
@@ -709,8 +712,9 @@ def compare_frequency(left, right):
                 filters=encode(q["where"]) == encode(r["where"]), measure=q["measure"] == r["measure"],
                 expectations=expectations(left) == expectations(right), context=left["context"] == right["context"])
     linked, revised = {}, set()
-    if "repeats" in q or "repeats" in r:
-        same["repeats"] = q.get("repeats") == r.get("repeats")
+    for field in ("repeats", "same_as"):
+        if field in q or field in r:
+            same[field] = q.get(field) == r.get(field)
     if "matches" in q or "matches" in r:
         same["matches"] = q.get("matches") == r.get("matches")
         before, after = left.get("linked", {}), right.get("linked", {})
@@ -737,7 +741,7 @@ def compare_frequency(left, right):
             else:
                 if x["state"] == y["state"] == "expected":
                     both_expected += 1
-                if _different_value(x["value"], y["value"]):
+                if not same_value(x["value"], y["value"]):
                     changed.append(k)
                 if x["state"] != y["state"]:
                     (flagged if y["state"] == "unexpected" else cleared).append(k)
@@ -871,7 +875,7 @@ def _eligibility(cases, when):
             for field, expected in conditions.items():
                 if field not in observed:
                     state = "unknown"
-                elif _different_value(observed[field], expected):
+                elif not same_value(observed[field], expected):
                     return "excluded"
         return state
 
@@ -889,7 +893,7 @@ def _pair_state(slots, first, second):
     left, right = _value(slots[first]), _value(slots[second])
     if left is None or right is None:
         return "unresolved"
-    return "changed" if _different_value(left, right) else "same"
+    return "same" if same_value(left, right) else "changed"
 
 
 def _comparison(h, spec, measure, observations):
@@ -952,7 +956,7 @@ def _example_readings(h, spec, keys, view):
                                     if k in ("state", "value", "possible", "inputs", "gaps", "repeats") or k == "reason" and v}
             if op == "frequency":
                 # Keep repeated record IDs and link positions. Leave unrelated context in the fixture.
-                reading["records"] = [{k: r[k] for k in ("id", "links", "compared_to", "gap") if k in r}
+                reading["records"] = [{k: r[k] for k in ("id", "links", "compared_to", "gap", "values", "gaps") if k in r}
                                       for r in case["records"]]
     # Read the classifications that were actually reported. Scan each partition
     # once, even if every case was requested.
@@ -1235,7 +1239,7 @@ def _changed_values(left, right):
     def differ(a, b):
         if a is None or b is None:
             return False
-        return _different_value(a, b)
+        return not same_value(a, b)
 
     changed = []
     first, second = _membership(left), _membership(right)
@@ -1367,8 +1371,9 @@ class QuestionIndex:
                 study["targets"] = answer["routes"]["targets"]
             if op == "frequency":
                 info["counts"] = answer["counts"]
-                if "repeats" in answer:
-                    info["repeats"] = spec["question"]["repeats"]
+                for field in ("repeats", "same_as"):
+                    if field in spec["question"]:
+                        info[field] = spec["question"][field]
                 if "breakdown" in answer:
                     table = answer["breakdown"]
                     info["group_by"] = table["fields"]

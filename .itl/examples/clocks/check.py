@@ -104,6 +104,17 @@ def check(root, modules):
     delta = compare_frequency(whole, command)
     require(len(delta["cleared"]) == 12 and len(delta["lost"]) == 41 and not delta["breakdown"]["moved"],
             "wrong command comparison")
+    for other in ("withinCommand", "withinStep"):
+        proposal = dict(spec, schema="itl-frequency/v2", question=dict(spec["question"], same_as=other),
+                        assumptions="Expect the other clock and the whole job to give the same classification.")
+        result = evaluate(history, proposal, {})
+        for job, data in jobs.items():
+            seconds = data[CLOCKS[other]]
+            same = None if seconds is None else (data["wholeSeconds"] <= 600) == (seconds <= 600)
+            case = result["cases"][job]
+            require(case.get("value") is same and (same is not None or case["state"] == "unresolved"),
+                    f"wrong agreement for {other} at {job}")
+        print("withinWhole compared to", other, result["counts"])
     pairs(history, jobs, decode((project_dir / "questions/change.json").read_bytes()))
     with TemporaryDirectory() as directory:
         subprocess.run(["git", "apply", "--no-index", str(BASE / "deadline.patch")], cwd=directory, check=True)

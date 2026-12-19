@@ -31,6 +31,11 @@ def encode(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
 
 
+def same_value(a, b):
+    """Use canonical JSON equality. Python alone conflates 0 and false even in arrays."""
+    return a == b and (isinstance(a, str) or encode(a) == encode(b))
+
+
 def pin(raw):
     return sha256(raw).hexdigest()
 
@@ -649,14 +654,14 @@ class Ledger:
     def repeats(self, **question):
         return self.watch_repeats(**question).answer()
 
-    def readings(self, *, kind, by, measure, where=None, context=(), matches=None, prepare=None):
+    def readings(self, *, kind, by, measure, where=None, context=(), matches=None, same_as=None, prepare=None):
         """Group by one string field, several typed fields, or by="observation" for record IDs.
 
-        matches tests equality with a field on one direct link occurrence. A
-        caller can qualify fields on fresh rows via prepare before either read.
+        same_as tests another field on this row. matches follows one direct
+        link occurrence instead. prepare can qualify fields on fresh rows.
         """
         scan = _Readings(self, {}, kind=kind, by=by, measure=measure, where=where)
-        return scan.collect(context, matches, prepare)
+        return scan.collect(context, matches, same_as, prepare)
 
     def value_counts(self, kind, field, *, where=None, prepare=None):
         """Count observations by exact value. Keep only one ID per distinct value."""
@@ -1167,11 +1172,15 @@ class _Readings(_Slots):
     def _case_fields(self, by):
         return () if by == "observation" else super()._case_fields(by)
 
-    def collect(self, context, matches, prepare):
+    def collect(self, context, matches, same_as, prepare):
         require(isinstance(context, (list, tuple)) and all(map(name, context))
                 and len(context) == len(set(context)), "expected distinct context fields")
         self._context = context
         self._matches = matches
+        self._same_as = same_as
+        if same_as is not None:
+            require(name(same_as) and same_as != self._measure and matches is None,
+                    "same_as needs a distinct field on this record, without matches")
         if matches is not None:
             validate_match(matches)
             self._linked, self._encoded = {}, {}
@@ -1215,8 +1224,26 @@ class _Readings(_Slots):
             item["value"] = value
             self._encoded[key] = encode(value)
 
+    def _compare_fields(self, row):
+        """Read the two facts together, retaining each side of an abstention."""
+        values, gaps = {}, {}
+        record = dict(id=row["id"], value=None, values=values)
+        blocked = row["mode"] in ("opaque", "gap")
+        for field in (self._measure, self._same_as):
+            value = row["facts"].get(field)
+            if blocked or value is None:
+                fallback = row["mode"] + " record" if blocked else "unavailable"
+                gaps[field] = row["gaps"].get(field, fallback)
+            else:
+                values[field] = value
+        if gaps:
+            record.update(gaps=gaps, gap=" · ".join(f"{k} ({v})" for k, v in gaps.items()))
+        else:
+            record["value"] = same_value(values[self._measure], values[self._same_as])
+        return record
+
     def _record(self, row):
-        record = super()._record(row)
+        record = self._compare_fields(row) if self._same_as is not None else super()._record(row)
         record["source"] = row["source"]
         if self._matches is not None:
             self._compare(row, record)

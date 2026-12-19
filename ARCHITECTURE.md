@@ -88,6 +88,14 @@ records and no gaps for agreement. A contradictory pair settles disagreement eve
 with other values missing. The [lock check](.itl/examples/revisions/check.py)
 enumerates each pair from two Git trees, separating changes in reported signature
 status from gaps in what a batch checked.
+For [two fields on the same record](engine/python/inference.md#compare-two-fields-on-one-record),
+`--same-as FIELD` sets `question.same_as` in a v2 frequency declaration.
+The ledger compares both typed values in a single visit and records the
+available values and separate gaps. The question reader checks whole choices
+on either side and requires a unique reading. The catalog summarizes unresolved
+cases by reason. For frequency drafts on fixtures it can suggest checks for
+an unexpected and an unresolved case. The [Roundtable check](.itl/examples/roundtable/check.py)
+reads both supervisor ratings directly from the public scorecard.
 With
 [`matches`](engine/python/inference.md#compare-a-field-across-a-recorded-link) the ledger
 compares the selected field to one earlier field by exact relation and label.
