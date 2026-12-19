@@ -1344,6 +1344,21 @@ fn catalog_replays_picks_at_their_own_cutoffs_and_never_reuses_a_late_finish() {
     let file = Path::new(paths["paths"]["answers"].as_str().unwrap()).join("early.json");
     let inventory = Path::new(paths["paths"]["inventories"].as_str().unwrap())
         .join(format!("{}.jsonl", early["results"][0]["revision"].as_str().unwrap()));
+    // Inspection of a received packet can run outside Git. The later
+    // completion is absent even when inspecting a record directly.
+    let outside = tmp.path().join("recipient");
+    fs::create_dir(&outside).unwrap();
+    let record: serde_json::Value = serde_json::from_str(&read(&outside,
+        &["questions", "fields", "--file", file.to_str().unwrap(), "--pin", early["saved"]["sha256"].as_str().unwrap(),
+          "--inventory", inventory.to_str().unwrap(), "--id", &late, "--json"])).unwrap();
+    assert_eq!(record["scope"]["source_id"], head.trim());
+    assert_eq!(record["detail"]["record"]["gaps"]["outcome"], "completion not recorded");
+    let proposed = json(&["questions", "fields", "--file", file.to_str().unwrap(),
+                          "--pin", early["saved"]["sha256"].as_str().unwrap(), "--inventory", inventory.to_str().unwrap(),
+                          "--template", "attempt", "outcome", "--by", "record", "--expect", r#"{"Exit":0}"#,
+                          "--draft", "global/exits", "private", "--json"]);
+    assert!(Path::new(proposed["created"].as_str().unwrap()).is_file());
+    assert_eq!(proposed["scope"]["answer"]["comparable"], true);
     let draft = read(&repo, &["questions", "copy", "global/outcomes", "edits"]);
     let mut spec: serde_json::Value = serde_json::from_slice(&fs::read(draft.trim()).unwrap()).unwrap();
     spec["expected"] = serde_json::json!([{"Exit": 0}, {"Exit": 3}]);

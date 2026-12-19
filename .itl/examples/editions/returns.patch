@@ -1,0 +1,31 @@
+--- /dev/null
++++ b/.itl/projects/lines/questions/returned.json
+@@ -0,0 +1,28 @@
++{
++  "schema": "itl-frequency/v1",
++  "title": "How often did a peer return a draft that passed the word test?",
++  "operation": "frequency",
++  "input": "default",
++  "question": {
++    "kind": "edition",
++    "by": "observation",
++    "where": {
++      "initial": true
++    },
++    "measure": "review"
++  },
++  "expected": [
++    "return"
++  ],
++  "assumptions": "Count one review per passing first draft. Group by writer model. The peer used the other model. Return is the event counted as expected, with no judgment of editorial quality.",
++  "examples": [
++    "edition/pitch-011-Haiku-named",
++    "edition/pitch-011-Luna-named"
++  ],
++  "context": [
++    "model"
++  ],
++  "group_by": [
++    "model"
++  ]
++}

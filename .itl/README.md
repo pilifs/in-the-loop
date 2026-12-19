@@ -10,6 +10,12 @@ to [recover its question](../engine/cli/README.md#return-to-private-work)
 even if the original draft changed. To try another team's question in a
 new project, see [the Cargo transfer](examples/consumers/README.md).
 
+Have only an earlier answer and its original input? Try
+`itl questions fields --answer NAME --inventory FILE --id RECORD`
+to inspect one observation and follow its direct sources.
+[Start from a colleague's answer](examples/editions/README.md) to
+find a failed word check and count peer returns on already passing drafts.
+
 ```sh
 itl questions list
 itl questions inspect

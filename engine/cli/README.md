@@ -59,6 +59,9 @@ Earlier saved answers use the default.
 
 ### Start with an inventory
 
+Have a prior answer? [Explore the original input](#explore-the-input-behind-an-answer)
+even if the project has moved on.
+
 Even with an empty catalog, you can build the first question privately.
 In this checkout, try comparing the prop returned by each simulated worker
 with the prop in a supplied peer draft.
@@ -107,6 +110,49 @@ The comparison records values at this inventory cutoff. It cannot establish
 what a worker knew then. Use `global/picks` to check the candidates visible
 at a local selection. A new declaration using these options needs a reader
 that supports them. Earlier readers can report an unsupported declaration.
+
+### Explore the input behind an answer
+
+Run `itl questions verify NAME --show` and pick a record ID. Use
+`itl questions fields --answer NAME --id RECORD` for its values, gaps
+and direct sources. A derived result may cite a calculation. Follow a
+link by repeating the command with the linked ID. Each link keeps its
+original position. A recorded source can still be inaccurate.
+
+For a received answer, supply an independent pin and the permitted
+inventory. These read-only commands also work outside Git. In the
+[word test example](../../.itl/examples/editions/README.md), try
+
+```sh
+itl questions fields --file prior.json --pin "$expected" --inventory edition.jsonl \
+  --id edition/pitch-029-Luna-named
+itl questions fields --file prior.json --pin "$expected" --inventory edition.jsonl \
+  --values edition review --where initial true
+```
+
+Omit the last option and its arguments to list fields, or use
+`--template` to print a new question. In an initialized worktree,
+**use a qualified destination with either answer option**. For example,
+add `--template edition review --where initial true --expect '"accept"' --group-by model --draft global/returns trial`.
+Choose `global` or the original registered project. Journals use `global`.
+Use [challenge](#challenge-a-single-answer) with `--draft global/returns trial`
+to test a compatible operation and case key. A different case key needs
+a separate study. No declaration or binding is installed.
+
+Each call replays the original calculation first. A named answer uses
+the pinned project input or retained journal projection unless you supply
+`--inventory FILE`. Add `--pin SHA256` to check the answer bytes too.
+Discovery covers the **whole input before question filters**, including
+observations outside the earlier roster. Current catalog notes are omitted.
+Values and IDs can be private. The [Python operations](../python/inference.md#keep-distinct-readers-on-the-same-case)
+work on an already checked ledger.
+
+For an answer with withdrawals, only support plans are available.
+Run `itl questions fields --answer NAME --support GROUP` to see
+visible values, gaps and a separate count of withheld IDs. A sweep
+uses its starting view. The draft itself carries no withdrawals.
+Use `challenge` to retain them. Only [recovery](#which-records-would-restore-a-conclusion)
+should be used to test the contents of withheld evidence.
 
 ### Start with a plan
 

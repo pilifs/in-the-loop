@@ -108,8 +108,6 @@ def check(binary, home):
     inventory = home / "zones.jsonl"
     inventory.write_bytes(h.export())
     subprocess.run([binary, "questions", "bind", "picker", inventory], cwd=repo, env=env, check=True)
-    run("questions", "fields", "--project", "picker", "--support", "locations",
-        "--complete", "--draft", "complete", "trial")
     spec = json.loads((repo / ".itl/projects/picker/questions/section.json").read_bytes())
     study = Study(h, spec)
     plans, rows = control()
@@ -133,7 +131,15 @@ def check(binary, home):
             verify(table, areas, rule, plans, rows)
             if rule == "section":
                 assert table == study.restorations(without_origin=areas)
+                inspect = ["questions", "fields", "--answer", name, "--support", "locations"]
+                profile = run(*inspect)["support"]
+                sections = [zone.split("/")[0] for _, zone in rows.values()]
+                visible = Counter(s for s in sections if s not in areas)
+                assert {b["value"]: b["count"] for b in profile["values"]} == visible
+                assert profile["withheld"] == len(rows) - visible.total()
+                assert profile == study.profile(without_origin=areas)
                 if i == 0:
+                    run(*inspect, "--complete", "--draft", "picker/complete", "trial")
                     focus = run(*command, "--id", "row/40")["recovery"]
                     assert focus["trials"][0]["counts"] == {"restored": 4, "lost": 1}
                     assert table["summary"]["leaders"] == ["row/305"]

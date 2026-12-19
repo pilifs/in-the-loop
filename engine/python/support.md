@@ -27,7 +27,13 @@ slots per nonempty case. The distribution counts each distinct ID once,
 including separate counts for JSON `false` and `0`. Origins are counted
 across the values in the group. Each case must meet its own minimum.
 With an existing study, `study.profile()` reuses the index at its original
-cutoff. Both forms read the intact plan before any withdrawal or rule.
+cutoff. Both forms read the intact plan by default. To inspect the
+visible evidence before applying a rule, pass `without=[id]` or
+`without_origin=[name]` as for `study.answer`. The full plan and widths
+remain fixed. For a nonempty withdrawal, `withheld` counts distinct
+required IDs hidden in this group, even those already illegible.
+The profile counts those separately from remaining `gaps`. Only visible
+records contribute to values, origins and example citations.
 
 Explain the group in the project manifest if its name needs context.
 For another input use `[projects.lab.inputs.redo.group_notes]`.

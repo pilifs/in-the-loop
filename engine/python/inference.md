@@ -1463,8 +1463,10 @@ operations.
 
 ```python
 from itl_inference import case_id
-from itl_questions import field_values, preview_pair, evaluate, compare_patterns
+from itl_questions import record_fields, field_values, preview_pair, evaluate, compare_patterns
 
+detail = record_fields(h, "access/pitch-009-Luna-bundled")
+print(detail["record"]["links"], detail["sources"])
 print(field_values(h, "access", "arm", where={"first": "peer"}))
 spec = dict(schema="itl-inference-study/v2", title="Different verdicts?",
             operation="patterns", assumptions="One public rating per side for each pitch and model.",
@@ -1479,6 +1481,13 @@ pair, = compare_patterns(a, b, left_spec=spec, right_spec=spec)["pairs"]
 print(len(pair["both_different"]), len(pair["became_equal"]))  # 26 and 91
 print(a["cases"][case_id("pitch-009", "Luna")])
 ```
+
+`record_fields` reads just one observation and its direct parents.
+Each distinct parent contributes its source, kind and mode once.
+Repeated links retain their positions. The returned record is a fresh
+copy with incomplete choices represented as gaps. This reads the intact
+inventory. For a hypothetical withdrawal use the
+[support profile](support.md#inspect-a-plan).
 
 `field_values` uses the whole-choice rule and distinguishes missing
 values from unknown filters. `preview_pair` checks a single observed

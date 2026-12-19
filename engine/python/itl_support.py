@@ -320,20 +320,57 @@ class _Selection:
             self._origins = origins
         return self._origins
 
+    def view(self, without):
+        return dict(base=self.revision, without=without, kind="hypothetical" if without else "recorded")
 
-def profile(ledger, group):
-    """Inspect one complete plan before choosing a rule. Each required ID counts once."""
+    def resolve_view(self, without, without_origin):
+        require(isinstance(without, (tuple, list)), "expected an array of IDs to withhold")
+        without = list(without)
+        _ids(without, "without")
+        require(isinstance(without_origin, (tuple, list)), "expected an array of origins to withhold")
+        without_origin = list(without_origin)
+        _ids(without_origin, "without_origin")
+        require(not (without and without_origin), "choose either evidence IDs or origins")
+        if without_origin:
+            origins = self.by_origin()
+            for name in without_origin:
+                require(name in origins, f"no evidence with origin {name!r} in this inventory")
+                without.extend(origins[name])
+        require(set(without) <= self.available.keys(), "can only withhold evidence IDs present in this inventory")
+        view = self.view(without)
+        if without_origin:
+            view["without_origin"] = without_origin
+        return view
+
+
+def _select(ledger, group, observations):
     require(_name(group), "expected a support group")
-    return _profile(_Selection(ledger, group), group)
+    if observations is None:
+        return _Selection(ledger, group)
+    key = ledger.revision, "support", group
+    if key not in observations:
+        observations[key] = _Selection(ledger, group)
+    return observations[key]
 
 
-def _profile(selected, group):
+def profile(ledger, group, *, without=(), without_origin=(), _observations=None):
+    """Inspect one plan before choosing a rule. Count each distinct required ID once."""
+    return _profile(_select(ledger, group, _observations), group, without, without_origin)
+
+
+def _profile(selected, group, without, without_origin):
+    view = selected.resolve_view(without, without_origin)
     widths = Counter(len(ids) for ids in selected.groups.values() if ids)
     values, origins = {}, set()
     unidentified = 0
+    gaps = 0
     first_gap = None
+    hidden = set(view["without"])
     for key, users in selected.users.items():
+        if key in hidden:
+            continue
         if key in selected.gaps:
+            gaps += 1
             if first_gap is None:
                 first_gap = dict(id=key, case=users[0], source=selected.gap_sources.get(key),
                                  reason=selected.gaps[key])
@@ -349,12 +386,15 @@ def _profile(selected, group):
         else:
             unidentified += 1
     excluded = len(selected.excluded)
-    return dict(group=group, revision=selected.revision, cases=len(selected.groups), excluded=excluded,
-                empty=len(selected.groups) - excluded - sum(widths.values()),
-                widths=[dict(inputs=n, cases=widths[n]) for n in sorted(widths)],
-                slots=sum(n * count for n, count in widths.items()), distinct=len(selected.users),
-                gaps=len(selected.gaps), first_gap=first_gap, values=list(values.values()),
-                origins=len(origins), unidentified=unidentified)
+    result = dict(group=group, revision=selected.revision, cases=len(selected.groups),
+                  excluded=excluded, empty=len(selected.groups) - excluded - sum(widths.values()),
+                  widths=[dict(inputs=n, cases=widths[n]) for n in sorted(widths)],
+                  slots=sum(n * count for n, count in widths.items()), distinct=len(selected.users),
+                  gaps=gaps, first_gap=first_gap, values=list(values.values()),
+                  origins=len(origins), unidentified=unidentified)
+    if hidden:
+        result["withheld"] = len(hidden & selected.users.keys())
+    return result
 
 
 class Study:
@@ -363,13 +403,7 @@ class Study:
         validate(spec)
         self._legacy = _legacy
         self._spec = deepcopy(spec)
-        key = ledger.revision, "support", spec["group"]
-        selected = _observations.get(key) if _observations is not None else None
-        if selected is None:
-            selected = _Selection(ledger, spec["group"])
-            if _observations is not None:
-                _observations[key] = selected
-        self._selected = selected
+        selected = self._selected = _select(ledger, spec["group"], _observations)
         self._evidence = selected.evidence
         self._gaps = selected.gaps
         self._gap_sources = selected.gap_sources
@@ -389,9 +423,9 @@ class Study:
                     continue
                 self._gap_sources[key] = item["source"]
 
-    def profile(self):
-        """Use this index to inspect requirements before any choice filtering or withdrawal."""
-        return _profile(self._selected, self._spec["group"])
+    def profile(self, *, without=(), without_origin=()):
+        """Inspect requirements before choice filtering, optionally withholding evidence."""
+        return _profile(self._selected, self._spec["group"], without, without_origin)
 
     def origins(self):
         """Evidence row counts by exact origin, across the entire frozen inventory."""
@@ -466,13 +500,10 @@ class Study:
                 hidden.remove(item)
                 yield item, rows
 
-    def _view(self, without):
-        return dict(base=self._selected.revision, without=without, kind="hypothetical" if without else "recorded")
-
     def _trial_pin(self, view):
         # Each trial pins the expanded IDs just as a direct withdrawal
         # would. Reuse the common prefix across both sweeps and lookups.
-        prefix, _, suffix = encode(self._view([*view["without"], None])).rpartition(b"null")
+        prefix, _, suffix = encode(self._selected.view([*view["without"], None])).rpartition(b"null")
         base = sha256(prefix)
 
         def trial_pin(item):
@@ -505,23 +536,7 @@ class Study:
         return dict(trials=trials, counts=dict(counts), memberships=sum(counts.values()))
 
     def _resolve_view(self, without, without_origin):
-        require(isinstance(without, (tuple, list)), "expected an array of IDs to withhold")
-        without = list(without)
-        _ids(without, "without")
-        require(isinstance(without_origin, (tuple, list)), "expected an array of origins to withhold")
-        without_origin = list(without_origin)
-        _ids(without_origin, "without_origin")
-        require(not (without and without_origin), "choose either evidence IDs or origins")
-        if without_origin:
-            origins = self._selected.by_origin()
-            for name in without_origin:
-                require(name in origins, f"no evidence with origin {name!r} in this inventory")
-                without.extend(origins[name])
-        require(set(without) <= self._selected.available.keys(), "can only withhold evidence IDs present in this inventory")
-        view = self._view(without)
-        if without_origin:
-            view["without_origin"] = without_origin
-        return view
+        return self._selected.resolve_view(without, without_origin)
 
     def _recovery_view(self, without, without_origin):
         view = self._resolve_view(without, without_origin)

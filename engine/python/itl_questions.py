@@ -400,6 +400,21 @@ def field_values(h, kind, field, *, where=None):
     return h.value_counts(kind, field, where=where, prepare=prepare)
 
 
+def record_fields(h, key):
+    """Show one observation and the sources it links to, without expanding its ancestry."""
+    require(_name(key) and key in h, "expected a record ID from this inventory, not a case key")
+    row = h[key]
+    if "choice" in row["facts"]:
+        _whole_choice(row)
+    sources = {}
+    for link in row["links"]:
+        parent = link[1]
+        if parent not in sources:
+            item = h[parent]
+            sources[parent] = {k: item[k] for k in ("source", "kind", "mode")}
+    return dict(revision=h.revision, record=row, sources=sources)
+
+
 def fields(h, *, kind=None):
     """Describe the recorded vocabulary without sampling values or inferring an expectation."""
     kinds = {}

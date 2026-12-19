@@ -14,8 +14,8 @@ import tomllib
 
 from itl_inference import Ledger, decode, encode, pin, require, upstream_path
 from itl_questions import (QuestionIndex, _challenge, _compare, _crossed, _evaluate, case_examples, case_records,
-                           check_examples, compare_inputs, field_values, fields, linked_fields, preview_pair, route_detail,
-                           setting_changes, template, validate)
+                           check_examples, compare_inputs, field_values, fields, linked_fields, preview_pair,
+                           record_fields, route_detail, setting_changes, template, validate)
 from itl_support import Study, impact_summary, profile
 from itl_workspace import LIMIT, Workspace, digest, directory, inventory, opened, read, slug, write
 
@@ -25,6 +25,8 @@ Run `itl questions list` from anywhere in this Git worktree.
 `itl questions inspect` shows the active definitions, bindings and private paths.
 
 Use `itl questions private` to find this worktree's drafts and saved answers.
+Use `itl questions fields --answer NAME` to explore the original evidence.
+For a received answer replace --answer NAME with --file ANSWER --pin SHA256 --inventory FILE.
 Use `itl questions resume NAME --draft TRIAL` to replay a saved study and
 edit its question again. Review the suggested command before asking on new data.
 
@@ -568,7 +570,29 @@ def field_notes(projects, scope):
     return notes
 
 
-def explore(ws, projects, args):
+def saved_inventory(ws, args, modules, observations):
+    require(args.input is None and args.at is None, "the saved answer fixes the input and cutoff · omit --input and --at")
+    packet, verified, history = replay(ws, args, modules, observations=observations)
+    row, = packet["report"]["results"]
+    spec = packet["resolved"]
+    answer = dict(verified=verified, operation=spec["operation"], received=bool(args.file),
+                  name=args.name, supplied_inventory=args.inventory is not None)
+    if "question" in spec:
+        answer["key"] = case_key(spec)
+    scope = dict(project=row["project"], input=row.get("input", "default"), binding=row["binding"],
+                 source_id=row["source_id"], expected=history.revision, answer=answer)
+    if "view" in row:
+        scope.update(view_sha256=row["view_sha256"], withheld=len(row["view"]["without"]))
+        if row["arguments"].get("withdraw_each"):
+            scope["sweep"] = True
+    return history, scope, row.get("view", {}).get("without", [])
+
+
+def case_key(spec):
+    return {k: spec["question"][k] for k in ("kind", "by", "arm") if k in spec["question"]}
+
+
+def explore(ws, projects, args, modules):
     require(args.support is None or not args.local, "a support study needs a project inventory with a case roster")
     require(not args.outcomes or args.threshold, "use --outcomes MET BELOW with --threshold N YES NO")
     support_rule = args.complete or args.agreement is not None or args.threshold
@@ -584,14 +608,29 @@ def explore(ws, projects, args):
     where = {}
     for field, raw in args.where or ():
         add_filter(where, field, raw, "--where")
-    h, scope = selected_inventory(ws, projects, args)
+    observations = {} if args.support is not None else None
+    if projects is None:
+        h, scope, hidden = saved_inventory(ws, args, modules, observations)
+    else:
+        h, scope = selected_inventory(ws, projects, args)
+        hidden = []
+    if hidden:
+        # Withdrawals apply only to evidence used by support rules. Other
+        # record types may carry derived answers. Do not expose them here.
+        require(not (args.values or args.template or args.id is not None),
+                "this view withholds evidence · inspect the visible plan with --support GROUP")
+        if args.support is None:
+            cases = fields(h, kind="case")["case"]
+            return dict(fields={"case": {k: cases[k] for k in ("records", "support_groups")}}, scope=scope)
+    if args.id is not None:
+        return dict(detail=record_fields(h, args.id), scope=scope)
     if args.support is not None:
+        require(scope["binding"] != "journal", "a support study needs a project inventory with a case roster")
         try:
-            plan = profile(h, args.support)
+            plan = profile(h, args.support, without=hidden, _observations=observations)
         except ValueError as exc:
-            raise ValueError(f"{exc} · inspect groups with itl questions fields --project {args.project} "
-                             f"--input {scope['input']}") from None
-        notes = group_notes(projects, scope)
+            raise ValueError(f"{exc} · inspect groups with itl questions fields {fields_target(scope)}") from None
+        notes = group_notes(projects, scope) if args.project else {}
         if args.support in notes:
             plan["project_note"] = notes[args.support]
         if not support_rule:
@@ -599,8 +638,8 @@ def explore(ws, projects, args):
         spec, review = support_template(args, scope["input"], plan)
         return write_template(ws, projects, args, scope, spec, support=review)
 
-    notes = {} if args.local else field_notes(projects, scope)
-    if not args.local and projects[args.project].get("inputs"):
+    notes = field_notes(projects, scope) if args.project else {}
+    if args.project and projects[args.project].get("inputs"):
         scope["other_inputs"] = [k for k in ["default", *sorted(projects[args.project]["inputs"])]
                                  if k != scope["input"]]
     if args.values:
@@ -616,7 +655,7 @@ def explore(ws, projects, args):
                 if key in notes.get(kind, {}):
                     stats["project_note"] = notes[kind][key]
         groups = vocabulary.get("case", {}).get("support_groups", {})
-        if groups and not args.local:
+        if groups and args.project:
             hints = group_notes(projects, scope)
             for key, stats in groups.items():
                 if key in hints:
@@ -642,10 +681,21 @@ def explore(ws, projects, args):
 def write_template(ws, projects, args, scope, spec, *, preview=None, support=None):
     data = json.dumps(spec, indent=2, allow_nan=False) + "\n"
     require(len(data) <= LIMIT, "template too large")
+    if "answer" in scope:
+        answer = scope["answer"]
+        answer["comparable"] = ("legacy" not in answer["verified"] and answer["operation"] == spec["operation"]
+                                and ("key" not in answer or answer["key"] == case_key(spec)))
     if args.draft:
         key, trial = args.draft
-        require("/" not in key, "use --draft NAME TRIAL without the project prefix · the inventory selects the scope")
-        name = ("global" if args.local else args.project) + "/" + slug(key)
+        if "answer" in scope:
+            require("/" in key, "choose --draft SCOPE/NAME TRIAL for an earlier answer, e.g. --draft global/review trial")
+            question_path(key, scope["project"])
+            require(scope["binding"] != "journal" or key.startswith("global/"), "use --draft global/NAME TRIAL for a journal")
+            name = key
+            projects, _ = settings(ws)
+        else:
+            require("/" not in key, "use --draft NAME TRIAL without the project prefix · the inventory selects the scope")
+            name = ("global" if args.local else args.project) + "/" + slug(key)
         target = new_target(ws, projects, name)
         path = ws.draft(name, trial)
         write(path, data.encode(), ws.private("work").parents[1])
@@ -657,6 +707,7 @@ def write_template(ws, projects, args, scope, spec, *, preview=None, support=Non
         return report
     print(data, end="")
     with redirect_stdout(sys.stderr):
+        show_exploration(scope)
         if support is not None:
             show_support_rule(support)
         elif preview is not None:
@@ -664,7 +715,9 @@ def write_template(ws, projects, args, scope, spec, *, preview=None, support=Non
             print("Review the case key, ordered arms and assumptions.")
         else:
             print("Edit question.where to filter records. Set context and group_by to lists of fields for a breakdown.")
-        print("To try this privately, repeat with --draft NAME TRIAL.")
+        if "answer" in scope and scope["answer"]["comparable"]:
+            print("Try this declaration with itl questions challenge", challenge_target(scope), "--with QUESTION.json")
+        print("To try this privately in a worktree, repeat with", draft_flag(scope))
 
 
 def selected_inventory(ws, projects, args):
@@ -1037,11 +1090,15 @@ def replayed_impact(history, info, row, observations):
     return study._impact(row["cases"], row["view"], None)
 
 
-def lookup_hint(args, key="ID"):
+def answer_target(args):
     source = "--file ANSWER --pin SHA256 --inventory FILE" if args.file else "--answer " + args.name
     if args.inventory and not args.file:
         source += " --inventory FILE"
-    return "itl questions where " + shlex.quote(key) + " " + source
+    return source
+
+
+def lookup_hint(args, key="ID"):
+    return "itl questions where " + shlex.quote(key) + " " + answer_target(args)
 
 
 def question_path(name, project):
@@ -1885,6 +1942,7 @@ def show_groups(table, focus=None, cases=None):
         values = group["distribution"]
         if values:
             print("   ", ", ".join(f'{b["count"]} × {json.dumps(b["value"], ensure_ascii=False)}'
+                                   + (" (expected)" if b["expected"] else " (unexpected)")
                                    for b in values[:5]) + (" …" if len(values) > 5 else ""))
         if cases and not focus:
             # For linked comparisons, show a way into each outcome even
@@ -1982,7 +2040,7 @@ def sample_records(reading, focus):
     return [r for r in records if r["id"] in keys]
 
 
-def show_frequency(row, focus):
+def show_frequency(row, focus, *, replayed=False):
     selection = row["selection"]
     print(len(row["roster"]), row["population"], "cases ·", measure_label(selection),
           "where", selection["where"] or "(all)")
@@ -2036,12 +2094,15 @@ def show_frequency(row, focus):
                 show_match(record, row.get("linked"))
                 if row["context"]:
                     show_context(record, row["context"], row["binding"] == "journal")
-    if not focus and selection["by"] != "observation" and len(selection["by"]) > 1:
+    if replayed:
+        print("For one case use questions challenge with --template --case ID.")
+    elif not focus and selection["by"] != "observation" and len(selection["by"]) > 1:
         key = next((case for case in cases if case in row["cases"]), row["roster"][0])
         print("Use --case=" + shlex.quote(key) + " for one case or --json for all memberships.")
     else:
         print("Use --case ID for one case or --json for all memberships.")
-    print("With global/trace installed, run itl ask global/trace", trace_options(row), "--id ID")
+    if not replayed:
+        print("With global/trace installed, run itl ask global/trace", trace_options(row), "--id ID")
     print("Unexpected means outside the declared expectations. Source truth and interpretation unchecked.")
 
 
@@ -2734,6 +2795,61 @@ def show_preview(data):
         print("If a filter applies to one arm only, use --when ARM FIELD JSON in place of --where FIELD JSON.")
 
 
+def challenge_target(scope):
+    answer = scope["answer"]
+    if answer["received"]:
+        return "--file ANSWER --pin SHA256 --inventory FILE"
+    return answer["name"] + (" --inventory FILE" if answer["supplied_inventory"] else "")
+
+
+def fields_target(scope):
+    if "answer" in scope:
+        return ("" if scope["answer"]["received"] else "--answer ") + challenge_target(scope)
+    return "--project " + scope["project"] + " --input " + scope["input"]
+
+
+def draft_flag(scope):
+    return "--draft SCOPE/NAME TRIAL" if "answer" in scope else "--draft NAME TRIAL"
+
+
+def show_exploration(scope):
+    if "answer" not in scope:
+        return
+    answer = scope["answer"]
+    show(answer["verified"])
+    if scope["binding"] == "journal":
+        print("Saved journal head", scope["source_id"])
+    if scope.get("sweep"):
+        print("Using the starting view before individual trials.")
+    if scope.get("withheld"):
+        print("Hypothetical view ·", scope["withheld"], "withheld ·", scope["view_sha256"])
+        print("Only support groups are available. Value counts exclude withheld records.")
+    else:
+        print("Exploring the entire checked inventory, before question filters.")
+    if "key" in answer:
+        print("For a challenge keep the", answer["operation"], "case key", json.dumps(answer["key"]))
+
+
+def show_record(detail, scope):
+    row = detail["record"]
+    print(scope["project"], "· input", scope["input"], "· checked inventory", detail["revision"])
+    print(json.dumps(row["id"]), "·", json.dumps(row["kind"]), "·", row["mode"], "·", json.dumps(row["source"]))
+    for key, value in islice(row["facts"].items(), 32):
+        text = encode(value).decode()
+        print(" ", json.dumps(key), "·", text if len(text) <= 160 else "[long value · see --json]")
+    for key, gap in islice(row["gaps"].items(), 12):
+        print(" ", json.dumps(key), "· gap ·", json.dumps(gap))
+    print(len(row["links"]), "direct links · positions start at 0")
+    for i, link in enumerate(row["links"][:12]):
+        parent = detail["sources"][link[1]]
+        print(f"  link[{i}]", json.dumps(link), "·", parent["mode"], "·", json.dumps(parent["source"]))
+    if len(row["facts"]) > 32 or len(row["gaps"]) > 12 or len(row["links"]) > 12:
+        print("Showing at most 32 facts, 12 gaps and 12 links. Use --json for the full record.")
+    print("Use --id with a linked record to inspect it. A citation alone does not establish source contents.")
+    print("Use --values KIND FIELD for counts or --template KIND FIELD --expect JSON for a new question.")
+    print("Add --where FIELD JSON to filter, --group-by FIELD to group and", draft_flag(scope), "to keep it.")
+
+
 def show_values(report):
     scope, table = report["scope"], report["discovery"]
     print(scope["project"], "· input", scope["input"], "· checked inventory", table["revision"])
@@ -2772,6 +2888,8 @@ def show_plan(plan, scope):
         print("IDs per case → case count ·", ", ".join(f'{r["inputs"]} → {r["cases"]}' for r in widths[:12]),
               "…" if len(widths) > 12 else "")
     print(plan["slots"], "slots ·", plan["distinct"], "distinct required IDs ·", plan["gaps"], "without values")
+    if "withheld" in plan:
+        print("Counted separately ·", plan["withheld"], "distinct required IDs withheld in this group")
     if gap := plan["first_gap"]:
         print("  First gap", json.dumps(gap["id"]), "in", json.dumps(gap["case"]), "·", json.dumps(gap["reason"]),
               "·", json.dumps(gap["source"]) if gap["source"] else "no record")
@@ -2789,14 +2907,14 @@ def show_plan(plan, scope):
         if all(isinstance(v, str) and v.isprintable() and v.strip()
                and not v.startswith("-") and len(v) <= 50 for v in choices):
             print("To count", json.dumps(choices[0]), "per case, replace N with a positive integer in")
-            print("  itl questions fields --project", scope["project"], "--input", scope["input"],
-                  support_flag(plan["group"]), "--threshold N", shlex.join(choices), "--draft count trial")
-    print("Add --draft NAME TRIAL without a project prefix to save the question privately.")
+            print("  itl questions fields", fields_target(scope), support_flag(plan["group"]),
+                  "--threshold N", shlex.join(choices), draft_flag(scope))
+    print("Add", draft_flag(scope), "to save the question privately.")
 
 
 def show_support_rule(review):
     rule = review["rule"]
-    print("Question only · no cases evaluated yet. Use itl ask for an answer.")
+    print("Question only · no cases evaluated yet.")
     print("Group", json.dumps(review["group"]), "· rule", json.dumps(rule))
     if "project_note" in review:
         print("Project note ·", review["project_note"])
@@ -2835,9 +2953,12 @@ def show_fields(report):
                 print("    Project note ·", stats["project_note"])
         print("Inspect --support GROUP first. Choose ONE rule for a draft.")
         print("Use --complete for every ID or --agreement N for N origins with no conflicting value.")
-        print("For a count per case, add --threshold N YES NO --draft NAME TRIAL.")
+        print("For a count per case, add --threshold N YES NO", draft_flag(scope))
         print("YES and NO are the two exact values, e.g. --threshold 2 accept reject. Count the first value.")
+        if scope.get("withheld"):
+            return
         print("Use --matches only for a single link per observation.")
+    print("Inspect one observation and its direct sources with --id RECORD (can reveal private fields).")
     for kind, data in report["fields"].items():
         print(json.dumps(kind), "·", data["records"], "record" if data["records"] == 1 else "records")
         for key, stats in data["fields"].items():
@@ -2851,7 +2972,7 @@ def show_fields(report):
                   "occurrences in", group["records"], "records ·", group["multiple"], "with multiple matches")
     if cases.get("support_groups"):
         print("For other observations use --template KIND FIELD or --values KIND FIELD.")
-        print("Add --draft NAME TRIAL without a project prefix to start privately.")
+        print("Add", draft_flag(scope), "to start privately.")
         return
     print("Inspect one field with --values KIND FIELD (can reveal private values and IDs).")
     print("Compare two arms with --template KIND FIELD --by KEY --pair ARM_FIELD LEFT RIGHT [--also FIELD].")
@@ -2864,7 +2985,7 @@ def show_fields(report):
     print("To compare values, use --template KIND FIELD with a --matches line above. Replace its FIELD with"
           " the field on the earlier record.")
     print("Filter with --where FIELD JSON and group with --group-by FIELD. Repeat for multiple fields.")
-    print("Add --draft NAME TRIAL without a project prefix to start privately, even with an empty catalog.")
+    print("Add", draft_flag(scope), "to start privately, even with an empty catalog.")
     print("Keep private labels and values out of shared declarations. No source truth or influence checked.")
 
 
@@ -2919,6 +3040,7 @@ def show_private(report):
         if len(report["answers"]) > 1:
             print("Find cases with changed inputs using itl questions compare LEFT RIGHT --upstream.")
         print("Find references in a saved study with itl questions where ID --answer NAME.")
+        print("Explore the original input with itl questions fields --answer NAME.")
         if sum(a["operation"] == "support" for a in report["answers"]) >= 2:
             print("Compare further losses with itl questions compare LEFT RIGHT --withdraw-each or --id ID.")
         print("Resume creates a new private draft. Choose a fresh lowercase name after --draft.")
@@ -2959,7 +3081,7 @@ def show_resumed(report):
     print("Review the proposed change with itl questions diff", question, trial)
 
 
-def show(report, *, root=None):
+def show(report, *, root=None, replayed=False):
     if "example_file" in report:
         name = report["question"]
         print(name, "·", "private draft " + report["draft"] if report["draft"] else "maintained question",
@@ -2989,6 +3111,11 @@ def show(report, *, root=None):
     if "resumed" in report:
         show_resumed(report)
         return
+    if "scope" in report:
+        show_exploration(report["scope"])
+    if "detail" in report:
+        show_record(report["detail"], report["scope"])
+        return
     if "created" in report:
         scope = report["scope"]
         source = " --local --at " + scope["source_id"] if scope["binding"] == "journal" else ""
@@ -3000,13 +3127,21 @@ def show(report, *, root=None):
             print("Review question.by, arms and filters. Use --also FIELD when creating a pair to enable --measure FIELD.")
         else:
             print("Use question.where for filters. Set context and group_by to lists of fields for a breakdown.")
-        print("Try itl ask", report["question"] + source, "--draft", report["trial"], "--save first")
+        if "answer" in scope:
+            if scope["answer"]["comparable"]:
+                print("Try itl questions challenge", challenge_target(scope),
+                      "--draft", report["question"], report["trial"], "--save alternative")
+            else:
+                print("Cannot compare this draft directly. A challenge needs the same operation and case key")
+                print("and a current answer format. Check the draft on a separately bound input with itl ask.")
+        else:
+            print("Try itl ask", report["question"] + source, "--draft", report["trial"], "--save first")
         if "other_inputs" in scope:
             print("Check for matching cases with itl questions fields --project", scope["project"],
                   "--input", scope["other_inputs"][0])
             print("Ask with --input NAME --save second, then try itl questions compare first second.")
         print("Review a new declaration with itl questions diff", report["question"], report["trial"])
-        if scope["binding"] == "fixture":
+        if scope["binding"] == "fixture" and "answer" not in scope:
             print("Add --check CASE for each public example you want to test after adoption.")
         else:
             print("Review assumptions and add approved case IDs to examples in the draft before sharing.")
@@ -3032,7 +3167,7 @@ def show(report, *, root=None):
     if "verification" in report:
         show(report["verification"])
         print(report["definition"])
-        show(report["report"])
+        show(report["report"], replayed=True)
         if report["report"]["operation"] in ("frequency", "patterns", "support") and "legacy" not in report["verification"]:
             print("Try itl questions challenge with the same answer and --template, then --with QUESTION.json.")
             print("In a worktree, use --draft SCOPE/NAME TRIAL --save NEW to keep the alternative.")
@@ -3178,6 +3313,7 @@ def show(report, *, root=None):
             print("Explore a checked input with itl questions fields --project", name)
             print("For another inventory add --input NAME. Choose --template or --support and add --draft to start privately.")
             print("Find a record across studies with itl questions where ID --project NAME [--input NAME].")
+        print("Received an answer? Try itl questions fields --file ANSWER --pin SHA256 --inventory FILE.")
         for error in report["errors"]:
             print(error, file=sys.stderr)
         return
@@ -3212,7 +3348,7 @@ def show(report, *, root=None):
         if r["status"] != "ok":
             print(r["error"])
         elif "distribution" in r:
-            show_frequency(r, report.get("focus"))
+            show_frequency(r, report.get("focus"), replayed=replayed)
         elif "view" in r:
             show_support(r, report.get("focus"))
         elif "records" in r:
@@ -3321,11 +3457,11 @@ def parser():
                                        "itl questions where ID --file ANSWER --pin SHA256 --inventory FILE.",
                                 allow_abbrev=False)
     lookup.add_argument("id", metavar="ID")
-    lookup.add_argument("--pin", metavar="SHA256", help="independent answer pin")
-    lookup.add_argument("--inventory", type=Path, help="original inventory for answer replay")
     names = actions.add_parser("fields", help="inspect recorded fields, links and support groups or print a first question",
                                description="Read one checked inventory explicitly. No project code runs. "
-                                           "Private field names and labels may appear in the output.",
+                                           "Private field names and labels may appear in the output. With --answer "
+                                           "or --file, replay first and use the original input before question filters. "
+                                           "A view with withdrawals offers only support groups and visible values.",
                                epilog="For grouped evidence inspect --support GROUP, then add a rule and "
                                       "--draft NAME TRIAL. Example · --support votes --threshold 2 yes no "
                                       "--draft majority trial. Count the first label. Gaps may be either label.",
@@ -3334,13 +3470,16 @@ def parser():
         target = action.add_mutually_exclusive_group(required=True)
         target.add_argument("--project", help="project whose inventory to read")
         target.add_argument("--local", action="store_true", help="read this worktree's journal")
-        if action is lookup:
-            target.add_argument("--answer", dest="name", metavar="NAME", help="replay this private saved study")
-            target.add_argument("--file", type=Path, help="received answer, requires --pin and --inventory")
+        target.add_argument("--answer", dest="name", metavar="NAME", help="replay this private saved answer")
+        target.add_argument("--file", type=Path, help="received answer, requires --pin and --inventory")
+        action.add_argument("--pin", metavar="SHA256", help="independent answer pin")
+        action.add_argument("--inventory", type=Path, help="original inventory for answer replay")
         action.add_argument("--at", metavar="HEAD", help="use an earlier journal head with --local")
         action.add_argument("--input", help="search this named inventory instead of the project's default")
         action.add_argument("--json", action="store_true")
     mode = names.add_mutually_exclusive_group()
+    mode.add_argument("--id", metavar="RECORD", help="inspect one record's values, gaps and direct sources "
+                                                     "(may reveal private data)")
     mode.add_argument("--values", nargs=2, metavar=("KIND", "FIELD"),
                       help="show counts and example IDs for one field (may reveal private values)")
     mode.add_argument("--template", nargs=2, metavar=("KIND", "FIELD"),
@@ -3378,7 +3517,8 @@ def parser():
     names.add_argument("--group-by", action="append", metavar="FIELD",
                        help="include this context field and group by it in the template, repeatable")
     names.add_argument("--draft", nargs=2, metavar=("NAME", "TRIAL"),
-                       help="write this template privately as a new question and show how to ask it")
+                       help="write this template privately. With --answer or --file use --draft SCOPE/NAME TRIAL "
+                            "in the original project scope or global")
     lookup.add_argument("--question", action="append", metavar="SCOPE/NAME",
                         help="run only these studies on the selected inventory, even if normally on another input")
     bind = actions.add_parser("bind", help="bind a checked private inventory", allow_abbrev=False)
@@ -3536,8 +3676,10 @@ def run(ws, args, modules):
         return impact(ws, args, modules)
     if args.action == "questions" and args.command == "compare":
         return comparison(ws, args, modules)
-    if args.action == "questions" and args.command == "where":
+    if args.action == "questions" and args.command in ("where", "fields"):
         if args.name is not None or args.file is not None:
+            if args.command == "fields":
+                return explore(ws, None, args, modules)
             return saved_lookup(ws, args, modules)
         require(args.pin is None and args.inventory is None, "use --pin or --inventory with --answer or --file")
     projects, defaults = settings(ws)
@@ -3545,7 +3687,7 @@ def run(ws, args, modules):
     if project is not None:
         require(project in projects, "unknown project · choose " + ", ".join(projects))
     if args.action == "questions" and args.command == "fields":
-        return explore(ws, projects, args)
+        return explore(ws, projects, args, modules)
     if args.action == "questions" and args.command == "bind":
         config = source_settings(project, projects[project], args.input)
         check_source(config)
@@ -3584,6 +3726,10 @@ def main(root, journal, modules, argv, *, binary=None):
         else:
             show(report, root=root)
             if args.action == "questions" and args.command == "verify":
+                if not args.show:
+                    print("Add --show for the question and example readings.")
+                print("Explore the checked input with itl questions fields", answer_target(args))
+                print("Add --id RECORD for values and direct sources. With withdrawals, use --support GROUP instead.")
                 print("For a study with cases, follow a record with", lookup_hint(args))
         return int(bool(report.get("errors")) or any(r["status"] != "ok" for r in report.get("results", [])))
     except ERRORS as exc:

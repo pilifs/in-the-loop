@@ -28,6 +28,28 @@ def project():
 
 
 class Support(unittest.TestCase):
+    def test_profile_separates_hidden_ids_from_gaps_and_uses_the_original_plan(self):
+        from itl_support import profile
+        h = project()
+        h.add("unused", "evidence", "extra", facts=dict(origin="other", value="secret"))
+        study = Study(h, SPEC)
+        masked = profile(h, "sample", without_origin=["book", "other"])
+        self.assertEqual(masked, study.profile(without=["x", "copy", "z"]))
+        self.assertEqual((masked["distinct"], masked["withheld"], masked["gaps"]), (6, 3, 2))
+        self.assertEqual(masked["values"], [dict(value="red", count=1, first="y", case="a")])
+        self.assertEqual(masked["origins"], 1)
+        h.add("absent", "evidence", "later", facts=dict(value="blue", origin="book"))
+        self.assertEqual(masked, study.profile(without_origin=["book", "other"]))
+        self.assertEqual(profile(h, "sample", without_origin=["book", "other"])["withheld"], 4)
+        hidden = study.profile(without=["gap"])
+        self.assertEqual(hidden["first_gap"], dict(id="absent", case="c", source=None, reason="absent"))
+        self.assertEqual(hidden["gaps"], 1)
+        self.assertNotIn("page#5", str(hidden))
+        for options in (dict(without=["absent"]), dict(without=["x", "x"]), dict(without_origin=["unknown"]),
+                        dict(without=["x"], without_origin=["test"])):
+            with self.assertRaises(ValueError):
+                study.profile(**options)
+
     def test_group_profile_uses_planned_ids_once_before_rule_or_withdrawal(self):
         from itl_support import profile
 

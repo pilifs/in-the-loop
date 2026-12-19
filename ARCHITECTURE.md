@@ -32,6 +32,17 @@ or create a private draft even before the first definition exists. The draft nee
 explicit name on `ask` and `diff`. Its answer cites a proposed path and omits the
 maintained digest until a corresponding definition exists. Only a reviewed addition
 to the checkout makes a question discoverable. Listing and inspecting remain inert.
+With [an earlier answer](engine/cli/README.md#explore-the-input-behind-an-answer),
+the catalog replays first and explores the checked input before case selection.
+The launcher needs no worktree for a received packet unless writing a named draft.
+Current project notes never enter this path. The [question reader](engine/python/itl_questions.py)
+looks up one record by ID and reads each distinct direct source once, preserving
+all link positions and the whole-choice boundary. With withdrawals, discovery
+offers only group names and [profiles](engine/python/support.md#inspect-a-plan)
+on the starting view. The support reader shares the requirements index with replay
+and counts withheld IDs separately from visible gaps. The
+[word test check](.itl/examples/editions/check.py) compares an alternative
+on a received answer with the individual counts and dispositions in the public table.
 With [`questions diff --check CASE`](engine/cli/README.md#keep-examples-that-can-fail) the catalog
 can propose inert case expectations alongside a draft. Project fixtures alone qualify.
 The catalog advertises checks by filename and reads them only on explicit request.

@@ -50,6 +50,107 @@ class Catalog(unittest.TestCase):
     def ask(self, *args):
         return cli.run(self.ws, cli.parser().parse_args(args), {"reader": "installed"})
 
+    def test_fields_replay_the_supplied_inventory_before_inspecting_or_writing(self):
+        saved = self.ask("ask", "one/review", "--save", "old")
+        packet = self.ws.answer("old")
+        path = self.root / "projects/one/fixtures/data.jsonl"
+        private = ("questions", "fields", "--answer", "old")
+        received = ("questions", "fields", "--file", str(packet), "--inventory", str(path))
+        pinned = (*received, "--pin", saved["saved"]["sha256"])
+        self.manifest.unlink()
+        with self.assertRaisesRegex(ValueError, "pin"):
+            self.ask(*received)
+        for flags in (("--at", "new"), ("--input", "other")):
+            with self.assertRaisesRegex(ValueError, "fixes the input"):
+                self.ask(*pinned, *flags)
+        with self.assertRaisesRegex(ValueError, "--answer"):
+            self.ask("questions", "fields", "--project", "one", "--inventory", str(path))
+        spec = ("--template", "vote", "seen", "--by", "user", "--pair", "phase", "z", "a")
+        with patch.object(cli, "settings", side_effect=AssertionError):
+            listing = self.ask(*pinned)
+            self.assertTrue(listing["scope"]["answer"]["verified"]["pinned"])
+            self.assertEqual(listing["fields"]["vote"]["records"], 2)
+            detail = self.ask(*private, "--inventory", str(path), "--id", "z")
+            self.assertEqual(detail["detail"]["sources"]["item"]["source"], "test")
+            values = self.ask(*pinned, "--values", "vote", "phase", "--where", "answer", '"no"')
+            self.assertEqual(values["discovery"]["values"], [dict(value="z", count=1, first="z")])
+            with redirect_stdout(StringIO()) as text, redirect_stderr(StringIO()) as hint:
+                self.ask(*pinned, *spec)
+            self.assertEqual(json.loads(text.getvalue())["question"]["measure"], "seen")
+            self.assertIn("--with QUESTION.json", hint.getvalue())
+        self.manifest.write_text(self.config.replace(self.h.revision, "0" * 64) +
+                                 '[projects.one.field_notes.vote]\nphase="current label"\n')
+        with self.assertRaisesRegex(ValueError, "pin changed"):
+            self.ask(*private)
+        with self.assertRaisesRegex(ValueError, "SCOPE/NAME"):
+            self.ask(*pinned, *spec, "--draft", "new", "trial")
+        with self.assertRaisesRegex(ValueError, "mismatched"):
+            self.ask(*pinned, *spec, "--draft", "two/new", "trial")
+        draft = ("--draft", "one/new", "trial")
+        with self.assertRaisesRegex(ValueError, "pin mismatch"):
+            self.ask(*received, "--pin", "0" * 64, *spec, *draft)
+        path.write_bytes(Ledger().export())
+        with self.assertRaisesRegex(ValueError, "pin mismatch"):
+            self.ask(*pinned, *spec, *draft)
+        path.write_bytes(self.h.export())
+        self.assertFalse(self.ws.draft("one/new", "trial").exists())
+        result = self.ask(*pinned, *spec, *draft)
+        with redirect_stdout(StringIO()) as text:
+            for report in (self.ask(*pinned), detail, values, result):
+                cli.show(report)
+        self.assertNotIn("current label", text.getvalue())
+        self.assertIn("link[0]", text.getvalue())
+        self.assertIn("challenge --file ANSWER --pin SHA256 --inventory FILE --draft one/new trial", text.getvalue())
+        trial = self.ask("questions", "challenge", *pinned[2:], *draft, "--save", "edited")
+        self.assertEqual(trial["comparison"]["pairs"][0]["became_equal"], ["B"])
+        self.assertEqual(self.ask(*private, "--inventory", str(path))["fields"], listing["fields"])
+        forged = json.loads(packet.read_bytes())
+        forged["report"]["results"][0]["cases"]["B"]["a"][0]["value"] = False
+        packet.write_bytes(encode(forged) + b"\n")
+        with patch.object(cli, "record_fields", side_effect=AssertionError):
+            with self.assertRaisesRegex(ValueError, "differs from replay"):
+                self.ask(*received, "--pin", pin(packet.read_bytes()), "--id", "a")
+
+    def test_fields_on_a_withdrawal_offer_only_visible_plans_even_across_groups(self):
+        from itl_support import Projection
+        p = Projection()
+        p.evidence("a", "hidden page", "secret", origin="absent")
+        p.evidence("b", "kept page", "yes", origin="here")
+        p.evidence("gap", "hidden source", gap="blank", origin="absent")
+        p.case("panel", "plan", {"votes": ["a", "b"], "all": ["a", "gap", "b"]}, answer="secret")
+        self.put("projects/one/fixtures/data.jsonl", p.ledger.export())
+        self.manifest.write_text(self.config.replace(self.h.revision, p.ledger.revision))
+        self.ask("questions", "fields", "--project", "one", "--support", "votes", "--complete",
+                 "--draft", "first", "trial")
+        start = self.ask("ask", "one/first", "--draft", "trial", "--without-origin", "absent",
+                         "--withdraw-each", "--save", "held")
+        cmd = ("questions", "fields", "--answer", "held")
+        for args in (("--id", "panel"), ("--id", "a"), ("--values", "evidence", "value"),
+                     ("--template", "case", "answer", "--expect", "true")):
+            with self.assertRaisesRegex(ValueError, "--support"):
+                self.ask(*cmd, *args)
+        with patch.object(Ledger, "watch_requirements", autospec=True, side_effect=Ledger.watch_requirements) as scan:
+            same = self.ask(*cmd, "--support", "votes")
+            self.assertEqual(scan.call_count, 1)
+        listing = self.ask(*cmd)
+        self.assertEqual(set(listing["fields"]), {"case"})
+        group = (*cmd, "--support", "all")
+        profile = self.ask(*group)
+        self.assertEqual(profile["support"]["withheld"], 2)
+        self.assertEqual(profile["support"]["values"], [dict(value="yes", count=1, first="b", case="panel")])
+        draft = self.ask(*group, "--threshold", "2", "yes", "no", "--draft", "one/new", "trial")
+        with redirect_stdout(StringIO()) as text:
+            for report in (listing, same, profile, draft):
+                cli.show(report)
+                print(json.dumps(report))
+        for hidden in ("hidden page", "hidden source", "secret", "blank"):
+            self.assertNotIn(hidden, text.getvalue())
+        self.assertIn("starting view", text.getvalue())
+        self.assertIn("2 distinct required IDs withheld", text.getvalue())
+        self.assertEqual(draft["support"]["unrecognized"], 0)
+        challenge = self.ask("questions", "challenge", "held", "--draft", "one/new", "trial")
+        self.assertEqual(challenge["proposal"]["view_sha256"], start["results"][0]["view_sha256"])
+
     def test_upstream_replays_both_studies_before_tracing_the_focused_case(self):
         old = Ledger()
         old.add("ancestor", "source", "receipt")

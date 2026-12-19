@@ -2956,15 +2956,137 @@ The changed-test run `0e4a380cc8ff4029b6d6faca56a23e21` passed
 All eleven shell blocks through restoration in the two example guides
 ran in fresh disposable projects.
 
+## Can a recipient ask about something the original answer left out?
+
+A final word test fails on 27 of 1,900 lines. For the first failure,
+`edition/pitch-029-Luna-named`, the original citation names the calculation
+`edition/words-v1`. Its draft, peer disposition and repair all point to
+[line 5, Luna.named](../../loops/pelican-swarm-benchmark/edition-study/lines.csv#L5).
+The rule requires *roll* and forbids *glide*. Both counts are zero before
+and after the return. That explains the failed literal test. The wording
+and the peer's reasons are unavailable here.
+
+**How often was an already passing draft sent back?** The answer needs
+two fields the tally never used. A fresh reader selected `review` for
+`initial = true`, grouped by the requested writer model. They kept
+`return` as the expected event. The other 1,089 responses are accepts.
+The [proposed patch](../../.itl/examples/editions/returns.patch) keeps
+their calculation with a more specific title, assumptions and examples.
+
+| Question | Haiku drafts returned | Luna drafts returned |
+| --- | ---: | ---: |
+| Passed initially | 121 of 664 | 0 of 546 |
+| Also required exactly one occurrence | 102 of 553 | 0 of 466 |
+
+The [second reading](../../.itl/examples/editions/README.md#review-and-adopt)
+removes 191 records including pitch 45's Haiku push draft. Its required
+count was two. Neither reading rates editorial quality. A peer of the
+opposite model reviewed each draft, so the writer and peer effects cannot
+be separated. There are ten observations per sampled pitch.
+
+### What the readers needed
+
+Two fresh Terra agents started in separate nested service directories.
+Each had an installed binary, the existing CLI guide, an unbound manifest
+with a different pin, a saved frequency packet, its independent pin, the
+permitted inventory and the CSV. They could use the product and check
+citations, with no programming, hand editing JSON or changing bindings.
+
+* On `5f4dd4b8` the first reader reproduced the count on call four,
+  resumed and saved an unchanged question and found the calculation
+  name on call eleven. They stopped after twelve calls without a CSV
+  citation or customization. A large JSON comparison did not help.
+* The next reader found the CSV line on call five, saved the new
+  calculation on call seven and verified it on call eight, with ten calls
+  overall. They found the catalog's unbound input suggestion confusing,
+  had to qualify the draft name and took care to identify the returns
+  among the counts. The listing now points directly to received evidence,
+  and grouped results label each value against the declared expectation.
+* A third Terra agent used an earlier [picker](../../.itl/examples/zones/README.md)
+  answer, its pin and inventory without a binding. In nine calls including
+  help, they found eight visible sections containing 238 distinct rows,
+  with 74 more withheld. They saved and verified a complete-list challenge.
+  For RU, row 266 and eight other visible rows support Europe. Eighteen
+  withheld rows leave the list incomplete. They reported seeing no hidden
+  values. No reader needed intervention. Human usability remains unmeasured.
+
+### Reproduce and check the boundaries
+
+Follow the [handoff](../../.itl/examples/editions/README.md) for the
+pinned parent, seed 912631, original projection and adoption. The
+[direct check](../../.itl/examples/editions/check.py) reads each CSV
+cell independently of the projector's pass flags. It checked every final
+reading, both initial-pass selections, exclusions, peer decisions and
+group memberships, then all cases after applying the patch. The two
+walkthroughs ran from scratch, including all nine shell blocks.
+
+```sh
+python3 -I -S -B .itl/examples/editions/check.py "$(command -v itl)"
+python3 -I -S -B .itl/examples/zones/check.py "$(command -v itl)"
+itl ask java/budget --without 20261203-093000-verification-intake-commons-codec-455-la-71fbd946 --save held
+itl questions fields --answer held --support budget
+itl questions fields --answer held --support attempt --complete --draft java/qualified trial
+itl questions challenge held --draft java/qualified trial --save after
+itl ask pelican/tally --without 1325 --save counted
+itl questions fields --answer counted --support votes
+itl questions fields --answer counted --support votes --threshold 2 KEEP TAKE --outcomes critic defender --draft pelican/elect trial
+itl questions challenge counted --draft pelican/elect trial --case story-0423/repeat --save elected
+```
+
+The Codec setup hides one of eleven budget IDs and none of eight
+attempt IDs. The new trial agreed with the maintained attempt reading
+on all thirteen states. The saved tally's profile showed 284 KEEP and
+201 TAKE across the openings. The challenge agreed with the winner on
+all 162 cases. The 486 single-vote profiles matched the public CSV
+when the hidden line was removed from the count. With all 486 withheld, the profile offered no values.
+The independent 17 receipt and 486 vote interventions,
+exhibition transfer, npm check and fifteen prior answer replays passed.
+
+On an intact inventory, field discovery replays first, then inspects the
+whole input before selection. A record ID is independent of a case ID.
+A view with withdrawals offers only group names and the visible plan.
+Raw record and value queries are refused there because other fields
+can contain derived answers. The original bytes are still required.
+A simulated withdrawal supplies no access control. A local fork and
+linked worktree each made a private question from a received picker
+answer before binding. A changed pin or inventory stopped both before
+draft creation. The adopted definitions traveled alone. The CLI test
+also recovered a still-unfinished call at the old journal cutoff with
+the live journal removed.
+
+### Cost of the citation
+
+On Linux with Python 3.14.4 and a debug binary built without default
+features, the Edition inventory has 13,506 records in 6,446,571 bytes.
+Using an earlier 446,937-byte packet, run the commands under
+[Follow a derived result](../../.itl/examples/editions/README.md#follow-a-derived-result)
+with `--json`. Medians of five fresh processes each, with other tests
+running, were 316 ms to verify, 292 ms to replay and inspect the failed
+record, 317 ms to count filtered values, 382 ms for all field names and
+303 ms for verification with `--show`. Peak child RSS was 45,808 KiB.
+The focused response took 3,641 bytes and the full replay 833,057.
+These small timing differences do not establish a speedup in replay.
+
+On the same checked ledger `h`, iterating `h.ids("edition")` and
+calling `itl_questions.record_fields(h, key)` for every ID took 26.65 ms
+median over five passes. Extracting the same direct links and source
+metadata from each `h.trace(key)["path"]` took 86.48 ms. Every ordered
+link and source matched. The focused operation reads each distinct
+direct parent once per requested record. It leaves the graph and
+saved answer formats unchanged.
+
+The changed-test run `14fc060ddab84791abfffc58e04ebc39` passed
+628 tests across 26 targets with zero skips. Cost inventory lint passed.
+
 ## Where this cycle leaves the work
 
 This works for offline investigation. A reader can follow a cited decision,
 change the standard privately, review a proposed declaration and replay
-an earlier answer on its original evidence. A recipient can save a
-new calculation against that view without rebinding. A second checkout can test
+an earlier answer on its original evidence. A recipient can follow the underlying sources and
+save a new calculation against that view without rebinding. A second checkout can test
 changed evidence and find which single return would help or undermine
-a conclusion. Java, Pelican, the exhibition and the picker have separate
-source checks. The picker exercise uses a simulated outage with known
+a conclusion. Java, Pelican, the exhibition, the picker and the word test
+have separate source checks. The picker exercise uses a simulated outage with known
 originals. It cannot predict the content of a genuinely missing row.
 No record was recovered or withdrawn in the factory, no live agents
 were dispatched by a question and no formal proof was attempted.

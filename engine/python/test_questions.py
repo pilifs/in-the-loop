@@ -7,7 +7,7 @@ from unittest.mock import patch
 from itl_inference import Ledger, case_id, encode, pin
 from itl_questions import (QuestionIndex, breakdown, case_examples, case_targets, challenge, check_examples,
                            compare_frequency, compare_inputs, compare_patterns, crossed, evaluate, field_values, preview_pair,
-                           template, validate)
+                           record_fields, template, validate)
 
 
 TRACE = dict(schema="itl-question/v1", title="Inputs?", operation="trace")
@@ -25,6 +25,22 @@ FREQUENCY = dict(schema="itl-frequency/v1", operation="frequency", title="Expect
 
 
 class Questions(unittest.TestCase):
+    def test_record_fields_keep_link_positions_and_restrict_choice_previews(self):
+        h = Ledger()
+        h.add("a", "source", "sheet:12", facts=dict(text="parent body"))
+        links = [["uses", "a", "first"], ["references", "a", "note"], ["uses", "a", "first"]]
+        h.add("b", "decision", "rule", mode="derived", links=links, gaps={"why": "unreported"},
+              facts=dict(choice_view="prefix", choice="clipped", count=0))
+        with patch.object(Ledger, "rows", side_effect=AssertionError):
+            detail = record_fields(h, "b")
+        self.assertEqual(detail["sources"], {"a": dict(mode="external", kind="source", source="sheet:12")})
+        self.assertEqual(detail["record"]["links"], links)
+        self.assertEqual(detail["record"]["facts"], dict(choice_view="prefix", count=0))
+        self.assertEqual(detail["record"]["gaps"], dict(why="unreported", choice="text limited for display"))
+        self.assertEqual(h["b"]["facts"]["choice"], "clipped")
+        with self.assertRaisesRegex(ValueError, "record ID"):
+            record_fields(h, "not here")
+
     def test_repeat_conflict_survives_gaps_while_agreement_requires_all_values(self):
         h = Ledger()
         values = {"same": ["false", "false"], "different": [None, [0], [False], [0]],

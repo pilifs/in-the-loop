@@ -53,7 +53,8 @@ suggestion of Indian was possible only because the conflict was hidden.
 ## Change the standard
 
 ```sh
-itl questions fields --project picker --support locations --complete --draft complete trial
+itl questions fields --answer offline --support locations
+itl questions fields --answer offline --support locations --complete --draft picker/complete trial
 itl questions challenge offline --draft picker/complete trial --case TF --save lists
 itl questions recovery lists --restore-each
 itl questions recovery lists --id row/305
@@ -61,7 +62,9 @@ itl questions compare offline lists --case TF
 itl questions diff picker/complete trial
 ```
 
-Completeness asks whether every planned row is present. Dubai now
+The plan has 312 distinct rows. The profile reports eight visible
+sections with 238 rows between them. It counts the 74 withheld rows
+separately. Completeness asks whether every planned row is present. Dubai now
 restores five lists, including TF. Bangkok restores four. VN still
 needs [Asia/Ho_Chi_Minh](sources/zone1970.tab#L348).
 
