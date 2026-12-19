@@ -50,6 +50,19 @@ The trusted [receipt](.itl/tests/verify_receipts.py) and [ballot](.itl/tests/ver
 rebuild projected evidence and compare each intervention to separate readers.
 The references question looks up immediate referrers in the ledger's existing child index.
 It returns all matching link occurrences with zero-based positions, including contextual links.
+Frequency and ordered questions can [follow a source](engine/python/inference.md#follow-one-source-to-a-population)
+to each record in the roster. A handoff splits paths into those through it and those avoiding it.
+[Ledger.source_paths](engine/python/itl_inference.py) computes both shortest witnesses in observation order.
+Only recorded dependencies qualify. A gap or opaque record can be named as the source,
+but its own inputs cannot be followed. Route counts concern distinct target records.
+They leave case eligibility, outcome values and historical decisions unchanged.
+Saved routes share predecessor links. Comparison checks changes to route classes and shortest
+paths separately, including changed paths with unchanged outcomes. Only focused display
+expands the chains. The [lockfile check](.itl/examples/lockfile/check.py) walks the original
+package dependencies independently. The catalog uses the in-process Python calculation.
+Python callers can supply a reusable native index. Its `paths` request calls
+[Lineage::source_paths](engine/src/inference.rs) on a prefix of the index
+and translates dependency offsets back to full link positions. A declaration cannot select a binary.
 The comparison's `--case` display names the records to trace or follow forward.
 The ledger groups ordered readings once per measure for a catalog study. Its incremental
 patterns watch separately maintains statistics for Python investigators following new rows.

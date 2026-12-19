@@ -54,6 +54,50 @@ For a private input omit `fixture` and run `itl questions bind java FILE --input
 Every name has a separate binding and pin. Missing inputs never fall back to another inventory.
 Earlier saved answers use the default.
 
+### Follow a source across a study
+
+On a frequency or ordered question, add `--source ID` to find which
+target records trace back to an observation. Add `--via ID` to check for
+paths through a particular step and for paths avoiding it. A record can
+have both. A path ending at the chosen step counts as through it.
+Use observation IDs for the two options and a roster ID for `--case`.
+
+```sh
+itl ask java/settled --source primary-1 --via status/diagnostic-26 --case 3-2-ask --save prepared
+itl questions copy java/settled restricted
+```
+
+The primary search appears among the prepared fields of `3-2-status`.
+To test how much that label matters, add this top-level property to the
+printed private JSON file. Keep the other fields.
+
+```json
+"routes": {
+  "source": "primary-1",
+  "via": "status/diagnostic-26",
+  "exclude_labels": ["prepared fields only"]
+}
+```
+
+```sh
+itl ask java/settled --draft restricted --save restricted
+itl questions compare prepared restricted --case 3-2-ask
+itl questions diff java/settled restricted --as restricted
+```
+
+The six recorded paths disappear. The eight recommendations and four
+timeouts stay fixed. The alternative ignores the named label at every hop.
+Neither reading can establish what reached the provider. A missing path means
+only that the recorded links allowed by this question did not show one.
+
+The optional `routes` object requires a source. The handoff and excluded
+labels are optional. Each command-line option overrides just its own field.
+A shared declaration for several inventories needs IDs meaningful in each.
+Only roster records participate. Out-of-scope observations, absent slots and
+unknown case keys do not contribute targets. Repeated readings remain distinct.
+Try the [Python API](../python/inference.md#follow-one-source-to-a-population)
+for the same calculation with your own population.
+
 ### Ask about your own runs
 
 In an existing Git worktree, add the shared questions once. Review the new files
@@ -74,6 +118,8 @@ flags the exit 3. A signal and a launch failure have their own values. A missing
 completion stays unresolved. Exit zero alone says nothing about the quality of an
 answer. Try `itl ask global/references --local --id "$first"` and follow the second
 invocation back with `itl ask global/trace --local --id ID`.
+Use `itl ask global/outcomes --local --source "$first"` to see later
+invocations linked directly or through earlier commands.
 
 If exit 3 is expected in your application, run `itl questions copy global/outcomes trial`.
 In the printed private file set `"expected": [{"Exit": 0}, {"Exit": 3}]` and explain
@@ -411,6 +457,18 @@ The reply is `{"inputs":[[0,null,1],[1,2,null]],"stops":[],"held":[]}`.
 The first hop column leads to the target without crossing the handoff.
 The second leads to the handoff. At the handoff itself follow the first column.
 See [the two-route example](../python/inference.md#could-this-information-also-arrive-another-way).
+
+For [many targets sharing a source](../python/inference.md#follow-one-source-to-a-population), send
+`{"paths":{"head":3,"source":0,"via":1,"targets":[1,2]}}`.
+The reply is `[[1,null,[0,0]],[2,null,[1,0]]]`. Each row gives a node,
+its predecessor avoiding the handoff and its predecessor through the handoff.
+Each predecessor gives a parent ID and a zero-based dependency position.
+At the handoff itself, continue in the avoiding column after following the
+through predecessor. Omit `via` for a single path in the first column.
+Only paths needed by the targets appear. The source has no predecessor.
+These ancestry paths can cross external observations. Opaque and missing
+observations expose no incoming links. The optional `exclude_labels` below
+keeps original positions.
 
 To check [many handoffs](../python/inference.md#which-sources-can-bypass-a-handoff), send
 `{"bypass":{"head":3,"triples":[[0,1,2],[0,2,1]],"hold":[]}}`.

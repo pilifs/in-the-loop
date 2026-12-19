@@ -374,6 +374,56 @@ under the same assumptions. Use `--edit` with multiple IDs for simultaneous
 replacements. For example, supplying both 02 and 03 together leaves no need to
 produce 03 again. Neither query runs a worker or predicts a different answer.
 
+## Follow one source to a population
+
+For a checked ledger `h`, name your own population or use the roster of
+[a catalog question](../cli/README.md#follow-a-source-across-a-study).
+This example uses the pinned Java inventory and the `java/settled`
+declaration as `spec`. The route calculation requires no running service.
+
+```python
+from itl_inference import route_path
+from itl_questions import evaluate
+
+args = dict(source="diagnostic-26", via="status/diagnostic-26")
+routes = h.source_paths(targets=h.ids("reading"), **args)
+print(routes["counts"])  # all reading observations
+selected = evaluate(h, spec, args)["routes"]  # the question's 12 records
+print(selected["targets"])
+for through in (True, False):
+    print(route_path(selected, "reading/3-2-status", through=through))
+
+with h.native(binary="itl") as index:
+    assert index.source_paths(targets=h.ids("reading"), **args) == routes
+    assert evaluate(h, spec, args, index=index)["routes"] == selected
+```
+
+Use the in-process reader for a single study. A reusable Rust index pays
+for conversion on the first query and can serve many questions over the same
+history. Both scan in observation order, recording at most two predecessors
+per node. Each keeps one shortest path per side. Ties follow the first
+eligible link looking back from the target. The result retains only steps
+needed by the selected paths, with zero-based positions in the full link list.
+Each expanded step names the child, link position and original link.
+
+Without `via`, use `route_path(routes, target)` for one path.
+With a handoff the default path avoids it and `through=True` requires it.
+A handoff at the target counts as through. A source that is also a target
+has class `source` and no incoming step. Gap and opaque targets have class
+`blocked`. Any such intermediate stops a path. A named source can itself
+be missing, so check its mode and gaps in `routes["nodes"]`. Its appearance
+proves only that another record named it.
+
+Only `from`, `uses`, `included` and `span` are dependency relations.
+Pass `exclude_labels=["prepared fields only"]` to either path reader to
+ignore that exact label everywhere. An absent label has no effect.
+Contextual links remain discoverable through `h.references(id)`.
+
+Comparison matches targets by observation ID. It checks the selected paths'
+IDs, positions and labeled links, including spans. A new equal-length tie can
+change the chosen path. Unselected alternatives can change without affecting
+either witness. Use the pinned inventories to examine the complete inputs.
+
 ## Could this information also arrive another way?
 
 Suppose you remove the editing session (02) from the audit's handoff. Could the

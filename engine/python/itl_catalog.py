@@ -1,6 +1,7 @@
 """One catalog per Git worktree. Project files are declarations, never imports."""
 import argparse
 import difflib
+from itertools import islice
 import json
 import os
 from pathlib import Path
@@ -9,8 +10,8 @@ import subprocess
 import sys
 import tomllib
 
-from itl_inference import Ledger, decode, encode, pin, require
-from itl_questions import validate, evaluate, compare_frequency, compare_patterns
+from itl_inference import Ledger, decode, encode, pin, require, route_path
+from itl_questions import validate, evaluate, compare_frequency, compare_patterns, case_records
 from itl_support import Study, compare
 from itl_workspace import Workspace, digest, directory, inventory, read, slug, write
 
@@ -27,6 +28,7 @@ After recording commands with `itl run -- PROGRAM [ARGS...]`, try these from any
     itl ask global/outcomes --local --save before
     itl ask global/trace --local --id ID
     itl ask global/references --local --id ID
+    itl ask global/outcomes --local --source ID
 
 Use an invocation ID from the first answer. Exit zero is the starting expectation.
 An unfinished invocation is unresolved. No command arguments or model requests are captured.
@@ -250,6 +252,13 @@ def select(entries, errors, name):
 def resolve(spec, args, defaults, config, origin):
     op = spec["operation"]
     values = {k: v for k, v in vars(args).items() if k in ("id", "against", "measure") and v is not None}
+    if args.source is not None or args.via is not None:
+        require(op in ("frequency", "patterns"), "only frequency and patterns accept --source and --via")
+        require(args.source is not None or "routes" in spec, "--via requires --source or a declared route source")
+        if args.source is not None:
+            values["source"] = args.source
+        if args.via is not None:
+            values["via"] = args.via
     require(op == "trace" or "against" not in values, "only trace accepts --against")
     if op in ("trace", "references"):
         require("id" in values, f"{op} requires --id")
@@ -263,6 +272,8 @@ def resolve(spec, args, defaults, config, origin):
         require(op == "support", "only support questions accept --withdraw-each")
         values["withdraw_each"] = True
     origins = {key: "invocation" for key in values}
+    for key in spec.get("routes", {}):
+        origins.setdefault(key, origin)
     if op in ("support", "frequency") or (op == "patterns" and ("input" in spec or args.input is not None)):
         origins["input"] = "invocation" if args.input is not None else origin
     if op == "patterns":
@@ -515,6 +526,8 @@ def comparison(ws, args, modules):
         if args.case is not None and report["operation"] == "patterns":
             slots = row["cases"].get(args.case, {})
             info["sources"] = slot_sources(history, slots)
+        if args.case in row["cases"] and "routes" in row:
+            info["paths"] = route_detail(row["routes"], (r["id"] for r in case_records(row, args.case)))
         return row, info
 
     left, first = checked("left")
@@ -735,6 +748,81 @@ def trace_options(row):
     return "--project " + row["project"] + " --input " + row.get("input", "default")
 
 
+def route_summary(routes):
+    source, via = routes["source"], routes["via"]
+    print("Recorded dependencies from", source, "·", routes["nodes"][source]["source"])
+    root = routes["nodes"][source]
+    if root["mode"] in ("gap", "opaque"):
+        print("Source boundary", root["mode"], root.get("gaps", {}), "· links can name unavailable evidence")
+    if via:
+        print("Through or bypassing", via)
+    if routes["exclude_labels"]:
+        print("Ignoring labels at every step", routes["exclude_labels"])
+    print(len(routes["targets"]), "distinct target records")
+    for state, count in sorted(routes["counts"].items()):
+        matches = (key for key, value in routes["targets"].items() if value == state)
+        print(" ", count, state.replace("_", " "), "·", ", ".join(islice(matches, 8)) + (" …" if count > 8 else ""))
+    print("Gap and opaque targets are blocked. A missing path means no visible route under these rules.")
+    print("Context and citations alone do not count. Delivery and influence remain unknown.")
+    print("Save each reading with --save NAME, then run itl questions compare LEFT RIGHT --case ID.")
+
+
+def route_detail(routes, ids):
+    """Expand paths only for the selected records. The saved result shares prefixes."""
+    def step(hop):
+        key = hop["id"]
+        record = routes["nodes"][key]
+        return dict(hop, source=record["source"], mode=record["mode"], capture=record.get("capture"))
+
+    # Even one ambiguous slot can have thousands of targets at the end
+    # of a long shared chain. Keep this presentation separate from replay.
+    records = []
+    keys = list(ids)
+    for key in keys[:6]:
+        paths = {}
+        for label, side in (("through", True), ("bypass" if routes["via"] else "path", False)):
+            hops = route_path(routes, key, through=side)
+            if len(hops) > 12:
+                hops = hops[:6] + [dict(omitted=len(hops)-12)] + hops[-6:]
+            paths[label] = [step(hop) if "id" in hop else hop for hop in hops]
+        records.append(dict(id=key, state=routes["targets"][key], gaps=routes["nodes"][key].get("gaps"),
+                            paths=paths))
+    return dict(records=records, omitted=len(keys)-len(records))
+
+
+def show_routes(detail):
+    if detail["omitted"]:
+        print("  Additional target records omitted from preview", detail["omitted"])
+    for row in detail["records"]:
+        print(" ", row["id"], "·", row["state"].replace("_", " "))
+        if row["state"] == "blocked":
+            print("   ", row["gaps"] or "opaque target")
+        for label, path in row["paths"].items():
+            if not path:
+                continue
+            print("   ", label, "·", " → ".join([path[0]["link"][1], *(h.get("id", "…") for h in path)]))
+            for hop in path:
+                if "omitted" in hop:
+                    print("     ", hop["omitted"], "intermediate steps omitted · see the saved answer with questions verify NAME --show --json")
+                    continue
+                print("     ", hop["id"], f'link[{hop["position"]}]', *hop["link"], "·",
+                      hop["capture"] or hop["mode"], "·", hop["source"])
+
+
+def route_comparison(delta):
+    if "unavailable" in delta:
+        print(delta["unavailable"])
+        return
+    for title, query in zip(("Left", "Right"), delta["queries"]):
+        print(title, "routes from", query["source"], "· via", query["via"] or "(any path)",
+              "· ignoring", query["exclude_labels"])
+    print("Targets added", len(delta["added"]), "· removed", len(delta["removed"]),
+          "· route class changed", len(delta["reclassified"]),
+          "· different shortest witness in same class", len(delta["witness_changed"]))
+    if delta["cases"]:
+        print("Inspect with --case", ", ".join(delta["cases"][:8]) + (" …" if len(delta["cases"]) > 8 else ""))
+
+
 def show_frequency(row, focus):
     selection = row["selection"]
     print(len(row["roster"]), row["population"], "cases ·", selection["measure"],
@@ -833,6 +921,8 @@ def show_case(report, case):
         else:
             print(" ", describe(row), "·", row["source"])
             print("  Visible", ", ".join(row["visible"]) or "none")
+        if "paths" in answer:
+            show_routes(answer["paths"])
 
 
 def show_patterns(report):
@@ -902,6 +992,8 @@ def show(report):
             print("Each reading starts at its own baseline. Source truth and interpretation unchecked.")
             return
         print("Changed", ", ".join(k for k, v in delta["same"].items() if not v) or "no inputs or settings")
+        if "routes" in delta:
+            route_comparison(delta["routes"])
         if "pairs" in delta:
             show_patterns(report)
             return
@@ -1022,7 +1114,18 @@ def show(report):
             print("Excluded observations", len(r["excluded"]), "· unknown keys", len(r["unknown"]))
             print("Use --json for every case and gap. No causal conclusion follows.")
             print("Available measures", ", ".join(report["measures"]), "· try --measure NAME")
-            print("Save with --save NAME and compare two readings with itl questions compare LEFT RIGHT.")
+            if "routes" not in r:
+                print("Save with --save NAME and compare two readings with itl questions compare LEFT RIGHT.")
+        if "routes" in r:
+            routes = r["routes"]
+            route_summary(routes)
+            focus = report.get("focus")
+            if focus is None:
+                samples = r.get("unexpected_ids", [])[:1] + r["example_order"] + r["roster"]
+                focus = next((key for key in samples if key in r["cases"]), None)
+            if focus:
+                print("Witnesses for", focus, "· use --case ID for another case")
+                show_routes(route_detail(routes, (item["id"] for item in case_records(r, focus))))
     if "saved" in report:
         print("Saved", report["saved"]["name"], "· keep this pin separately", report["saved"]["sha256"])
 
@@ -1085,6 +1188,8 @@ def parser():
     query.add_argument("--at", metavar="HEAD", help="use an earlier committed journal head with --local")
     query.add_argument("--input", help="select a named project input instead of the question's usual input")
     query.add_argument("--id", help="observation to trace")
+    query.add_argument("--source", metavar="ID", help="follow dependencies from this observation to frequency or patterns records")
+    query.add_argument("--via", metavar="ID", help="separate paths through this observation from paths bypassing it")
     query.add_argument("--against", help="compare direct links with this observation")
     query.add_argument("--measure", help="override the comparison measure once")
     views = query.add_mutually_exclusive_group()

@@ -336,6 +336,95 @@ took 2.1 ms. Both produced inventory
 `d47b6606e99a3f3123464737564a39bc74f55a2850fe456815eec4d0f1c4dede`.
 Timings are individual observations on shared hardware.
 
+## Which readings have a path from this source?
+
+The first reader had the installed binary at `d3774546`, the public project
+and guides. They initially tried the journal reader, which needs a journal ID.
+They found a first citation in roughly 15 seconds, then used separate trace
+and reference commands to follow one unexpected decision and a counterexample.
+Direct references to `diagnostic-26` alone returned 61 records. They had
+no roster-wide answer. The [study guide](../../.itl/README.md#did-the-primary-search-reach-this-recommendation)
+now starts with the same question that counts the recommendations.
+Add `--source` and optionally `--via` to see the recorded paths.
+
+The [control](../../.itl/tests/verify_routes.py) reads the schedule, menu order
+and actual letter picks in the original Pool receipts at SHA-256
+`7bfb6d7410f2ab7167405b5adf760f0cb43000ef87a489ab5ded00dcd3cd2798`.
+It checks the selected packet rules against every reading ID, link position and
+evidence label. The table counts 12 scheduled diagnostic 26 status records.
+The intermediate record is `status/diagnostic-26`.
+
+| Source | Both ways | Bypass only | Through only | No visible path | Target gap |
+|---|---:|---:|---:|---:|---:|
+| Primary search | 0 | 6 | 0 | 2 | 4 |
+| Diagnostic | 3 | 5 | 0 | 0 | 4 |
+| Either source with prepared fields excluded | 0 | 0 | 0 | 8 | 4 |
+
+At `3-2-ask` the reader chose coverage and recommended established. The
+primary search has a direct link into the prepared decision, independent
+of the status attachment. The diagnostic also appears in the attachment.
+At `0-2-ask` the reader chose replay and returned unknown. The diagnostic
+still has both routes, but there is no recorded path from the primary
+search. The other such case is `1-3-ask`. Waves 2 through 5 at index 3 timed
+out at lookup. No historical response changes. None of these paths establish
+provider delivery, attention or the reader's reason for recommending settlement.
+
+An installed check in a disposable project copied both `java/settled` and
+`java/reports`, excluded the label `prepared fields only` at every step
+and applied each proposed patch in the disposable project. The adopted
+readings matched their drafts. Six and 30 targets respectively changed
+route class without a change to recommendations or violation reports.
+The latter roster has 108 slots across 36 lookups and 42 blocked targets.
+Independent pinned packets compared identically outside Git. A wrong answer
+pin stopped replay. A local journal check recorded two paths to a command,
+appended a fourth command, detected the added target and verified the old
+answer at its original head. An earlier foundation packet still replayed
+to `d1157e3c`.
+
+### A changed path despite seven unchanged versions
+
+In the [lockfile project](../../.itl/examples/lockfile/README.md), a second
+fresh agent got the installed binary, public definitions, fixtures and guide.
+They reported about five seconds to the first citation and ten seconds to a
+useful alternative. They saw the same seven workspace versions and the same
+four packages with both routes through and around `itl-engine`. Only the
+shortest bypass for `itl` changed, from `serde → itl-local → itl` to
+`serde → itl`. They tried `--via serde_json`, found both paths for the
+engine and neither for the adapters, and reopened their original answer.
+They had to discover that comparison takes two saves. Route output now gives
+that instruction. These are approximate agent observations with guides
+available. Human usability remains unmeasured.
+
+The agent did not independently pin their replay. The separate
+[check](../../.itl/examples/lockfile/check.py) reads the pinned lockfiles at
+`588bc28914` and `9f3dff7348`, rebuilds both inventories and searches the
+original dependency lists backwards. These are possible package dependencies.
+Features, platform and actual compilation remain open.
+
+### Cost of keeping paths
+
+The [measurement](../../.itl/tests/measure_routes.py) uses the locked offline
+debug CLI and synthetic histories. For 512 targets sharing 256 steps after
+a join, the existing per-target Rust witness query took 178 ms and produced
+4,199,711 encoded bytes. On the same index the shared predecessor calculation
+took 5.5 ms including Python conversion of its reply and produced 132,045
+bytes. All expanded IDs and labels matched. A separate seeded development
+check matched 600 Python and native results across growing inventories
+and compared 17,710 paths against the original backward search.
+
+With 16,384 shared steps, the inventory occupied 2,038,705 bytes. A checked
+read took 114 ms, native conversion 59 ms, shared witnesses 72 ms and
+a one-shot Python answer 116 ms. Encoding the 2,766,689-byte answer took
+23 ms. Repeating with one label excluded took 9 ms on the index and 31 ms
+in Python. Comparing took 4 ms. Restoration took 77 ms on the index and
+reproduced the full answer. A fresh Python replay through the result digest
+took 286 ms. Parent peak RSS across both sizes was 102 MiB excluding the
+worker. These are single runs. The one-shot catalog avoids index conversion.
+A caller keeping an index can explicitly supply it to the same Python query.
+Saved answers share witness steps. A preview shows up to six target records
+and the first and last six steps of a long path. An unchanged shortest path
+does not rule out a changed alternative.
+
 ## Reproduce the checks
 
 The worker started at `221e68349d083687c812f6b20f5b3353270dbf06`. The engine and
@@ -364,6 +453,9 @@ itl python --questions "$modules"
 python3 -I -S -B .itl/tests/verify_history.py "$(command -v itl)"
 python3 -I -S -B .itl/tests/measure_history.py
 python3 -I -S -B .itl/tests/verify_settled.py
+python3 -I -S -B .itl/tests/verify_routes.py
+python3 -I -S -B .itl/examples/lockfile/check.py "$PWD" "$modules"
+python3 -I -S -B .itl/tests/measure_routes.py "$(command -v itl)"
 python3 -I -S -B .itl/examples/batches/check.py "$PWD" "$modules"
 python3 -I -S -B .itl/tests/measure_frequency.py
 python3 -I -S -B .itl/examples/manifests/check.py "$PWD" "$modules"

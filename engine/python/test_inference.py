@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from itl_inference import Ledger, decode, encode, main, pin
+from itl_inference import Ledger, decode, encode, main, pin, route_path
 
 CASES = Path(__file__).resolve().parents[2] / "briefs/artifacts/getintheloop-discovery-north-star/cases.json"
 
@@ -34,6 +34,50 @@ def draft(h):
 
 
 class Inference(unittest.TestCase):
+    def test_source_paths_share_steps_without_promoting_context_or_crossing_stops(self):
+        h = Ledger()
+        h.add("start", "source", "evidence", facts=dict(text="abc"))
+        h.add("via", "step", "receipt", links=[("from", "start", "view")])
+        h.add("hidden", "step", "receipt", mode="opaque", links=[("uses", "start", "possible")])
+        h.add("gap", "step", "receipt", mode="gap", gaps=dict(text="lost"), links=[("from", "via", "lost")])
+        h.add("outside", "step", "receipt", links=[("uses", "gap", "a"), ("uses", "hidden", "b"),
+                                                  ("cites", "via", "only context")])
+        h.add("join", "step", "receipt", facts=dict(text="xbc"), links=[
+            ("selected", "start", "context"), ("uses", "start", "ignore"),
+            ("span", "start", "copy", [1, 1, 2]), ("uses", "via", "a"), ("uses", "via", "b")])
+        h.add("final", "step", "receipt", links=[("uses", "join", "reply")])
+        targets = ["final", "join", "via", "outside", "hidden", "gap", "start", "final"]
+        query = dict(via="via", exclude_labels=["ignore"])
+        graph = h.source_paths("start", targets, **query)
+        self.assertEqual(graph["counts"], dict(both=2, through_only=1, neither=1, blocked=2, source=1))
+        self.assertEqual(graph["nodes"]["gap"]["gaps"], {"text": "lost"})
+        self.assertEqual(route_path(graph, "outside"), [])
+        self.assertEqual([s["id"] for s in route_path(graph, "final", through=True)], ["via", "join", "final"])
+        self.assertEqual(route_path(graph, "join", through=True)[1]["position"], 3)
+        self.assertEqual(route_path(graph, "final")[0], dict(id="join", position=2,
+                                                           link=["span", "start", "copy", [1, 1, 2]]))
+        self.assertEqual(h.source_paths("start", targets)["counts"],
+                         dict(reached=3, blocked=2, source=1, unreached=1))
+        self.assertEqual(h.source_paths("gap", ["outside"])["counts"], dict(reached=1))
+        with Ledger.spool(BytesIO(h.export()), expected=h.revision) as disk:
+            self.assertEqual(disk.source_paths("start", targets, **query), graph)
+            with self.assertRaisesRegex(ValueError, "target"):
+                disk._prefix(6).source_paths("start", targets, **query)
+        # Split the native response across overlapping frames. Indices exclude context, not labels.
+        n = h.native()
+        n.through = len(h)
+        n._scope_size = 1
+        n._labels["ignore"] = 9
+        with patch.object(n, "_send", side_effect=[
+                [[1, None, [0, 0]], [5, [0, 1], [1, 2]], [6, [5, 0], [5, 0]]],
+                [[1, None, [0, 0]], [5, [0, 1], [1, 2]]], [[1, None, [0, 0]]], [], [], [], []]) as call:
+            self.assertEqual(n.source_paths("start", targets, **query), graph)
+            self.assertEqual(call.call_args_list[0].args[0]["paths"],
+                             dict(head=7, source=0, via=1, targets=[6], exclude_labels=[9]))
+        for args in (dict(via="start"), dict(via="other"), dict(exclude_labels="a")):
+            with self.assertRaises(ValueError):
+                h.source_paths("start", [], **args)
+
     def test_shared_requirements_count_absence_and_update_only_declared_inputs(self):
         class Counting(Ledger):
             def __getitem__(self, key):

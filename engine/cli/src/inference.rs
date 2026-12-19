@@ -15,6 +15,8 @@ enum Query {
     Plan { head: u32, edits: Vec<u32>, hold: Vec<u32> },
     Explain { head: u32, edits: Vec<u32>, hold: Vec<u32>, target: u32 },
     Routes { head: u32, edits: Vec<u32>, hold: Vec<u32>, targets: Vec<u32> },
+    Paths { head: u32, source: u32, via: Option<u32>, targets: Vec<u32>,
+            #[serde(default)] exclude_labels: Vec<u32> },
     Via { head: u32, target: u32, handoff: u32, hold: Vec<u32>, #[serde(default)] exclude_labels: Vec<u32> },
     Bypass { head: u32, triples: Vec<(u32, u32, u32)>, hold: Vec<u32>,
              #[serde(default)] exclude_labels: Vec<u32>, #[serde(default)] witnesses: bool },
@@ -64,6 +66,8 @@ fn stream(mut input: impl BufRead, mut output: impl Write) -> Result<()> {
             }
             Query::Routes { head, edits, hold, targets } =>
                 serde_json::to_writer(&mut output, &index.routes(head, &edits, &hold, &targets)?)?,
+            Query::Paths { head, source, via, targets, exclude_labels } =>
+                serde_json::to_writer(&mut output, &index.source_paths(head, source, via, &targets, &exclude_labels)?)?,
             Query::Via { head, target, handoff, hold, exclude_labels } =>
                 serde_json::to_writer(&mut output, &index.via_excluding(head, target, handoff, &hold, &exclude_labels)?)?,
             Query::Bypass { head, triples, hold, exclude_labels, witnesses } => {

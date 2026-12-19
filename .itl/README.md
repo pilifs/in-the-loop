@@ -50,6 +50,31 @@ No underlying recommendation changed. Try [your own outcomes](../engine/python/i
 or [compare two real sets of setup receipts](examples/batches/README.md) where a zero exit
 code concealed a failed test obligation.
 
+## Did the primary search reach this recommendation?
+
+Try two sources for the same readings. The two commands save the entire
+roster, even with `--case`.
+
+```sh
+itl ask java/settled --source primary-1 --via status/diagnostic-26 --case 3-2-ask --save primary
+itl ask java/settled --source diagnostic-26 --via status/diagnostic-26 --case 3-2-ask --save diagnostic
+itl questions compare primary diagnostic --case 0-2-ask
+```
+
+The unexpected recommendation at `3-2-ask` has a recorded path from
+`primary-1` through the prepared input of `3-2-status`. It skips the
+status attachment. The diagnostic reaches that same reading both through
+the attachment and around it. At `0-2-ask` the primary search has no
+recorded path. The diagnostic still has both. Neither route proves delivery
+or influence. Four scheduled readings timed out and remain blocked.
+
+Try the same operation on all three arms with
+`itl ask java/reports --source primary-1 --case 1-3-ask`. A path belongs to a target record.
+Two records for a slot can each have a path while the case stays ambiguous.
+Use [a private rule](../engine/cli/README.md#follow-a-source-across-a-study)
+to exclude prepared fields, or look for [a changed dependency in a Cargo
+lockfile](examples/lockfile/README.md) despite unchanged package versions.
+
 ## Start with one missing vote
 
 ```sh

@@ -28,6 +28,14 @@ def validate(spec):
         require(spec.get("schema") == "itl-question/v1" and set(spec) == base,
                 f"expected only schema, title and operation for itl-question/v1 {operation}")
         return
+    if operation in ("patterns", "frequency") and "routes" in spec:
+        query = spec["routes"]
+        require(isinstance(query, dict) and set(query) <= {"source", "via", "exclude_labels"}
+                and _name(query.get("source")), "expected routes with a source observation")
+        if "via" in query:
+            require(_name(query["via"]) and query["via"] != query["source"], "expected a distinct handoff")
+        _names(query.get("exclude_labels", []), "exclude_labels", 0)
+        base.add("routes")
     if operation == "frequency":
         fields = base | {"input", "question", "expected", "assumptions", "examples"}
         require(spec.get("schema") == "itl-frequency/v1" and fields <= set(spec) <= fields | {"roster", "context"}
@@ -191,6 +199,88 @@ def _frequency(h, spec):
                 excluded=detail["excluded"], unknown=detail["unknown"])
 
 
+def case_records(answer, case):
+    """Iterate just the cited targets in question order. Keep duplicate readings."""
+    row = answer["cases"][case]
+    if "arms" in answer:
+        for arm in answer["arms"]:
+            yield from row[arm]
+    else:
+        yield from row["records"]
+
+
+def _with_routes(h, spec, args, answer, index):
+    query = dict(spec.get("routes", {}))
+    query.update((k, args[k]) for k in ("source", "via") if k in args)
+    if query:
+        require("source" in query, "--via requires a source")
+        require(index is None or index.ledger is h, "expected an index on this inventory")
+        ids = (r["id"] for case in answer["roster"] for r in case_records(answer, case))
+        reader = h if index is None else index
+        answer["routes"] = reader.source_paths(targets=ids, **query)
+    return answer
+
+
+def _path_keys(routes, intern, targets):
+    """Intern both forests together. A shared prefix costs one comparison, even on a chain."""
+    cache = {}
+    for target in targets:
+        for column in ("bypass", "through"):
+            key, side = target, column
+            pending = []
+            while (key, side) not in cache:
+                hop = routes["nodes"][key].get(side)
+                if hop is None:
+                    cache[key, side] = 0
+                    break
+                require(len(pending) < len(routes["nodes"]), "invalid route")
+                pending.append((key, side, hop))
+                if key == routes["via"]:
+                    side = "bypass"
+                key = hop["link"][1]
+            prefix = cache[key, side]
+            for child, field, hop in reversed(pending):
+                token = (prefix, child, encode(hop))
+                prefix = cache[child, field] = intern.setdefault(token, len(intern) + 1)
+    return cache
+
+
+def _compare_routes(left, right, delta):
+    first, second = left.get("routes"), right.get("routes")
+    if first is None and second is None:
+        return delta
+
+    def settings(routes):
+        if routes is not None:
+            return {k: routes[k] for k in ("source", "via", "exclude_labels")}
+
+    queries = [settings(first), settings(second)]
+    delta["same"]["routes"] = queries[0] == queries[1]
+    result = delta["routes"] = dict(queries=queries, counts=[r and r["counts"] for r in (first, second)])
+    if first is None or second is None:
+        result["unavailable"] = "One answer did not request routes."
+        return delta
+    a, b = first["targets"], second["targets"]
+    changed = {k: [a[k], b[k]] for k in a if k in b and a[k] != b[k]}
+    stable = [k for k in a if k in b and k not in changed]
+    intern = {}
+    x, y = _path_keys(first, intern, stable), _path_keys(second, intern, stable)
+    paths = {}
+    for key in stable:
+        sides = [s for s in ("bypass", "through") if x[key, s] != y[key, s]]
+        if sides:
+            paths[key] = sides
+    result.update(added=[k for k in b if k not in a], removed=[k for k in a if k not in b],
+                  reclassified=changed, witness_changed=paths)
+    touched = set(changed) | set(paths) | set(result["added"]) | set(result["removed"])
+    result["cases"] = list(dict.fromkeys(case for answer in (left, right) for case in answer["roster"]
+                                         if any(r["id"] in touched for r in case_records(answer, case))))
+    if "citation_only" in delta:
+        moved = set(result["cases"])
+        delta["citation_only"] = [k for k in delta["citation_only"] if k not in moved]
+    return delta
+
+
 def compare_frequency(left, right):
     """Compare the reported values and the reviewer's expectations separately."""
     q, r = left["selection"], right["selection"]
@@ -239,9 +329,10 @@ def compare_frequency(left, right):
         before, after = left[field], right[field]
         if encode(before) != encode(after):
             scope[field] = dict(before=before, after=after)
-    return dict(same=same, sizes=[len(a), len(b)], added=added, removed=removed, gained=gained, scope=scope,
-                lost=lost, changed=changed, flagged=flagged, cleared=cleared, details=details,
-                citation_only=citation_only, counts=[left["counts"], right["counts"]])
+    delta = dict(same=same, sizes=[len(a), len(b)], added=added, removed=removed, gained=gained, scope=scope,
+                 lost=lost, changed=changed, flagged=flagged, cleared=cleared, details=details,
+                 citation_only=citation_only, counts=[left["counts"], right["counts"]])
+    return _compare_routes(left, right, delta)
 
 
 def compare_patterns(left, right, *, left_spec, right_spec):
@@ -296,8 +387,9 @@ def compare_patterns(left, right, *, left_spec, right_spec):
                 (different if k in new_diff else equal).append(k)
         pair.update(gained=gained, lost=lost, became_different=different, became_equal=equal)
     scope = {k: dict(before=left[k], after=right[k]) for k in ("excluded", "unknown") if left[k] != right[k]}
-    return dict(same=same, sizes=[len(a), len(b)], added=added, removed=removed,
-                measures=[left["measure"], right["measure"]], pairs=pairs, details=details, scope=scope)
+    delta = dict(same=same, sizes=[len(a), len(b)], added=added, removed=removed,
+                 measures=[left["measure"], right["measure"]], pairs=pairs, details=details, scope=scope)
+    return _compare_routes(left, right, delta)
 
 
 def _comparison(h, spec, measure):
@@ -337,7 +429,7 @@ def _comparison(h, spec, measure):
                 missing_examples=[case for case in spec["examples"] if case not in cases])
 
 
-def evaluate(h, spec, args):
+def evaluate(h, spec, args, *, index=None):
     """Run one question on one ledger. The caller owns target selection and pins."""
     validate(spec)
     if spec["operation"] == "support":
@@ -347,8 +439,8 @@ def evaluate(h, spec, args):
         return Study(h, spec).answer(**args)
     require(isinstance(args, dict) and all(map(_name, args.values())), "expected named arguments")
     if spec["operation"] == "frequency":
-        require(not args, "frequency accepts no arguments")
-        return _frequency(h, spec)
+        require(set(args) <= {"source", "via"}, "frequency accepts only source and via")
+        return _with_routes(h, spec, args, _frequency(h, spec), index)
     if spec["operation"] == "overview":
         require(not args, "overview accepts no arguments")
         kinds, modes, gaps = Counter(), Counter(), {}
@@ -364,7 +456,7 @@ def evaluate(h, spec, args):
     if spec["operation"] == "trace":
         return _trace(h, args)
 
-    require(set(args) <= {"measure"}, "patterns accepts only measure")
+    require(set(args) <= {"measure", "source", "via"}, "patterns accepts only measure, source and via")
     default = spec["question"]["measure"]
     measure = args.get("measure", default)
     require(measure in spec["measures"], "choose a measure from " + ", ".join(spec["measures"]))
@@ -377,4 +469,4 @@ def evaluate(h, spec, args):
                 old, new = set(before[field]), set(pair[field])
                 pair["gained_" + field] = [case for case in pair[field] if case not in old]
                 pair["lost_" + field] = [case for case in before[field] if case not in new]
-    return result
+    return _with_routes(h, spec, args, result, index)

@@ -50,6 +50,39 @@ class Catalog(unittest.TestCase):
     def ask(self, *args):
         return cli.run(self.ws, cli.parser().parse_args(args), {"reader": "installed"})
 
+    def test_saved_route_comparison_replays_the_whole_roster_and_expands_one_case(self):
+        cmd = ("ask", "one/review", "--source", "item", "--via", "z")
+        first = self.ask(*cmd, "--case", "B", "--save", "both")
+        self.assertEqual(first["results"][0]["routes"]["counts"], dict(through_only=1, bypass_only=1))
+        path = self.put("projects/one/questions/review.json", encode(
+            dict(PAIRS, routes=dict(source="item", via="z", exclude_labels=["data"]))))
+        self.ask("ask", "one/review", "--save", "neither")
+        path.unlink()
+        before = self.ask("questions", "verify", "both", "--pin", first["saved"]["sha256"], "--show")
+        self.assertEqual(before["report"]["results"], first["results"])
+        report = self.ask("questions", "compare", "both", "neither", "--case", "B")
+        self.assertEqual(report["comparison"]["routes"]["reclassified"],
+                         dict(z=["through_only", "neither"], a=["bypass_only", "neither"]))
+        self.assertEqual(report["answers"][0]["paths"]["records"][0]["paths"]["through"][0]["position"], 0)
+        text = StringIO()
+        with redirect_stdout(text):
+            cli.show(first)
+            cli.show(report)
+        for part in ("item → z", "item → a", "link[0] from item data", "route class changed 2"):
+            self.assertIn(part, text.getvalue())
+        packet = json.loads(self.ws.answer("both").read_bytes())
+        packet["report"]["results"][0]["routes"]["nodes"]["a"]["bypass"]["position"] = 1
+        self.ws.answer("both").write_bytes(encode(packet) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            self.ask("questions", "verify", "both")
+        with self.assertRaisesRegex(ValueError, "requires --source"):
+            self.ask("ask", "two/review", "--via", "item")
+        with self.assertRaisesRegex(ValueError, "only frequency"):
+            self.ask("ask", "global/count", "--project", "two", "--source", "item")
+        result = self.ask("ask", "two/review", "--source", "absent", "--save", "bad")
+        self.assertEqual(result["results"][0]["status"], "error")
+        self.assertFalse(self.ws.answer("bad").exists())
+
     def test_history_starters_respect_existing_questions_and_never_read_a_journal(self):
         existing = self.root / "questions/trace.json"
         with patch.object(Ledger, "local", side_effect=AssertionError), redirect_stdout(StringIO()):
@@ -529,7 +562,7 @@ class Catalog(unittest.TestCase):
         self.assertEqual(b["origins"]["measure"], "invocation")
         self.assertNotEqual(a["question_sha256"], b["question_sha256"])
         self.assertEqual(a["revision"], b["revision"])
-        question["arms"].reverse()
+        question["arms"] = list(reversed(question["arms"]))
         self.put("projects/one/questions/review.json", encode(dict(PAIRS, question=question)))
         c, = self.ask(*cmd)["results"]
         self.assertNotEqual(a["question_sha256"], c["question_sha256"])

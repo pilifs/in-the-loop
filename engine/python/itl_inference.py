@@ -319,6 +319,101 @@ class Ledger:
         return dict(observation=id, source=self[id]["source"], references=references,
                     occurrences=sum(len(r["matches"]) for r in references))
 
+    def source_paths(self, source, targets, *, via=None, exclude_labels=()):
+        """Shortest dependency paths, sharing prefixes. Use route_path for one witness."""
+        targets, labels = self._route_scope(source, targets, via, exclude_labels)
+        # For equal lengths keep the first eligible dependency looking back
+        # from the target. Earlier observations are already final.
+        start = self._slots[source]
+        end = max((self._slots[k] for k in targets), default=start)
+        best = {source: [(0, None), None]}
+        for i in range(start + 1, end + 1):
+            row = json.loads(self._lines[i])
+            if row["mode"] in ("opaque", "gap"):
+                continue
+            key = row["id"]
+            pair = [None, None]
+            for position, link in enumerate(row["links"]):
+                relation, parent, label = link[:3]
+                if relation not in DEPENDENCIES or parent not in best or label in labels:
+                    continue
+                for side, prior in enumerate(best[parent]):
+                    if prior is None:
+                        continue
+                    column = 1 if key == via else side
+                    distance = prior[0] + 1
+                    if pair[column] is None or distance < pair[column][0]:
+                        pair[column] = distance, (position, link)
+            if any(pair):
+                best[key] = pair
+
+        # Prune even the unused side of a join. Each selected hop is
+        # materialized just once, including on long chains of targets.
+        edges = {}
+        for target in targets:
+            for side in (0, 1):
+                key = target
+                while key != source and key in best and best[key][side]:
+                    pair = edges.setdefault(key, [None, None])
+                    if pair[side] is not None:
+                        break
+                    pair[side] = best[key][side][1]
+                    parent = pair[side][1][1]
+                    if key == via:
+                        side = 0
+                    key = parent
+        return self._route_report(source, targets, via, labels, edges)
+
+    def _route_scope(self, source, targets, via, exclude_labels):
+        require(name(source) and source in self, f"unknown route source {source}")
+        require(via is None or (name(via) and via in self and via != source),
+                "expected a known handoff distinct from the source")
+        require(not isinstance(targets, str), "expected a collection of target IDs")
+        targets = list(dict.fromkeys(targets))
+        require(all(name(k) and k in self for k in targets), "unknown target")
+        require(not isinstance(exclude_labels, str), "expected a sequence of labels")
+        labels = dict.fromkeys(exclude_labels)
+        require(all(map(name, labels)), "expected nonempty link labels")
+        return targets, labels
+
+    def _route_report(self, source, targets, via, labels, edges, *, native=False):
+        nodes, states, counts = {}, {}, {}
+        for key in dict.fromkeys([source, *targets, *edges]):
+            row = self[key]
+            node = nodes[key] = dict(source=row["source"], mode=row["mode"])
+            if "capture" in row["facts"]:
+                node["capture"] = row["facts"]["capture"]
+            if row["gaps"]:
+                node["gaps"] = row["gaps"]
+            if key in edges:
+                if native:
+                    # The index counts dependencies. Restore original positions,
+                    # including interleaved context and repeated parents.
+                    links = [(j, link) for j, link in enumerate(row["links"]) if link[0] in DEPENDENCIES]
+                for column, hop in zip(("bypass", "through"), edges[key]):
+                    if hop is None:
+                        continue
+                    if native:
+                        parent, pos = hop
+                        hop = links[pos]
+                        require(hop[1][1] == self._ids[parent], "native path differs from inventory")
+                    node[column] = dict(position=hop[0], link=hop[1])
+        for target in targets:
+            node = nodes[target]
+            if target == source:
+                state = "source"
+            elif node["mode"] in ("opaque", "gap"):
+                state = "blocked"
+            elif via is None:
+                state = "reached" if "bypass" in node else "unreached"
+            elif "through" in node:
+                state = "both" if "bypass" in node else "through_only"
+            else:
+                state = "bypass_only" if "bypass" in node else "neither"
+            states[target] = state
+            counts[state] = counts.get(state, 0) + 1
+        return dict(source=source, via=via, exclude_labels=list(labels), targets=states, counts=counts, nodes=nodes)
+
     def trace(self, id):
         """Direct representations, dependency DAG and later references, without path explosion."""
         info, slots = self._trace(id, lambda i: self._parents(self[self._ids[i]]))
@@ -1800,6 +1895,26 @@ class Overlap(_Groups):
                     groups=[self._detail(k, g) for k, g in self._groups.items()])
 
 
+def route_path(routes, target, *, through=False):
+    """Expand one requested path in source-to-target order, omitting the source itself."""
+    require(type(through) is bool and target in routes["targets"], "expected a target and a boolean side")
+    column = "through" if through else "bypass"
+    result = []
+    while target != routes["source"]:
+        node = routes["nodes"][target]
+        if column not in node:
+            require(not result, "incomplete route")
+            return []
+        hop = node[column]
+        result.append(dict(id=target, **hop))
+        if target == routes["via"]:
+            column = "bypass"
+        target = hop["link"][1]
+        require(len(result) < len(routes["nodes"]), "invalid route")
+    result.reverse()
+    return result
+
+
 class Native:
     """Keep one dense native index across questions and successive appends."""
     def __init__(self, ledger, binary):
@@ -1877,6 +1992,27 @@ class Native:
             unique[key] = self.ledger._slots[key]
         require(unique, message)
         return list(unique), list(unique.values())
+
+    def source_paths(self, source, targets, *, via=None, exclude_labels=()):
+        """Same compact witnesses as Ledger.source_paths, reusing the native index."""
+        h = self.ledger
+        targets, labels = h._route_scope(source, targets, via, exclude_labels)
+        request, _ = self._scope([], labels)
+        del request["hold"]
+        request.update(source=h._slots[source], via=h._slots.get(via))
+        size = min(self._scope_size, (16 * 1024 * 1024 - len(encode(request)) - 128) // 11)
+        require(size > 0, "too many exclusions for the native frame")
+        edges = {}
+        for start in range(0, len(targets), size):
+            handles = [h._slots[k] for k in targets[start:start+size]]
+            for i, bypass, through in self._send(dict(paths=dict(request, targets=handles))):
+                key = h._ids[i]
+                pair = edges.setdefault(key, [None, None])
+                for side, hop in enumerate((bypass, through)):
+                    if hop is not None:
+                        pair[side] = hop
+        require(len(h) == request["head"], "inventory changed while reading paths")
+        return h._route_report(source, targets, via, labels, edges, native=True)
 
     def occurrences(self, sources, targets, *, counts=False):
         """Find each direct use of these sources. Count only visible dependency lists."""

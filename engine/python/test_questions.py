@@ -22,6 +22,67 @@ FREQUENCY = dict(schema="itl-frequency/v1", operation="frequency", title="Expect
 
 
 class Questions(unittest.TestCase):
+    def test_route_witness_changes_are_distinct_from_membership_and_value_changes(self):
+        def study(later):
+            h = Ledger()
+            h.add("root", "input", "file")
+            h.add("gate", "rule", "file", links=[("uses", "root", "rule")])
+            h.add("copy", "step", "note", links=[("from", "root", "direct")])
+            h.add("join", "step", "note", links=[("uses", "gate", "verified"),
+                                                  ("uses", "root" if later else "copy", "sample")])
+            for i in range(40):
+                key = str(i)
+                h.add(key, "reading", "late" if later else "early",
+                      facts=dict(active=True, key=key, value=False, condition="z", answer="no"),
+                      links=[("from", str(i-1) if i else "join", "result")])
+            h.add("missing", "reading", "other", facts=dict(key="unknown"))
+            return h
+
+        args = dict(source="root", via="gate")
+        h = study(False)
+        earlier = evaluate(h, FREQUENCY, args)
+        later = evaluate(study(True), FREQUENCY, args)
+        delta = compare_frequency(earlier, later)
+        self.assertEqual(delta["routes"]["witness_changed"], {str(i): ["bypass"] for i in range(40)})
+        self.assertEqual(delta["routes"]["reclassified"], {})
+        self.assertEqual(delta["citation_only"], [])
+        self.assertFalse(delta["changed"])
+        self.assertTrue(delta["same"]["routes"])
+        self.assertEqual(len(earlier["routes"]["nodes"]), 44)
+        spec = dict(FREQUENCY, routes=dict(args, exclude_labels=["rule"]), roster=["1", "never"])
+        masked = evaluate(h, spec, {})
+        self.assertEqual(masked["routes"]["targets"], {"1": "bypass_only"})
+        self.assertEqual(masked["unresolved_ids"], ["never"])
+        change = compare_frequency(earlier, masked)
+        self.assertFalse(change["same"]["routes"])
+        self.assertEqual(change["routes"]["reclassified"], {"1": ["both", "bypass_only"]})
+        self.assertEqual(len(change["routes"]["removed"]), 39)
+        self.assertIn("unavailable", compare_frequency(evaluate(h, FREQUENCY, {}), earlier)["routes"])
+        for invalid in ({}, None, {"source": "a", "via": "a"}, {"source": "a", "exclude_labels": ["a", "a"]}):
+            with self.assertRaises(ValueError):
+                validate(dict(FREQUENCY, routes=invalid))
+        with self.assertRaises(ValueError):
+            evaluate(h, FREQUENCY, args, index=study(True).native())
+        self.assertEqual(evaluate(h, FREQUENCY, args), earlier)
+
+    def test_routes_are_per_record_preserving_gaps_and_abstention_for_ambiguous_slots(self):
+        h = Ledger()
+        h.add("source", "file", "raw")
+        for key in ("first", "other", "limited"):
+            h.add(key, "reading", "data", facts=dict(key="one", condition="a" if key == "limited" else "z",
+                                                    choice="yes", choice_view="prefix" if key == "limited" else "complete"),
+                  links=[("cites" if key == "other" else "from", "source", "response")])
+        spec = dict(STUDY, measures=["choice"], question=dict(STUDY["question"], measure="choice"))
+        plain = evaluate(h, spec, {})
+        routed = evaluate(h, spec, {"source": "source"})
+        self.assertEqual(routed["routes"]["targets"], dict(first="reached", other="unreached", limited="reached"))
+        self.assertEqual(routed["cases"], plain["cases"])
+        self.assertEqual(routed["pairs"][1]["unresolved"], 1)
+        self.assertEqual(routed["cases"]["one"]["a"][0]["gap"], "text limited for display")
+        delta = compare_patterns(routed, evaluate(h, spec, dict(source="other")), left_spec=spec, right_spec=spec)
+        self.assertEqual(delta["routes"]["cases"], ["one"])
+        self.assertEqual(delta["routes"]["reclassified"]["other"], ["unreached", "source"])
+
     def test_pattern_transitions_separate_eligibility_agreement_and_raw_readings(self):
         def study(pairs, rows):
             h = Ledger()
@@ -182,7 +243,7 @@ class Questions(unittest.TestCase):
                 validate(dict(FREQUENCY, question=dict(FREQUENCY["question"], **edits)))
         with self.assertRaisesRegex(ValueError, "no matching"):
             evaluate(Ledger(), FREQUENCY, {})
-        with self.assertRaisesRegex(ValueError, "no arguments"):
+        with self.assertRaisesRegex(ValueError, "frequency accepts only source and via"):
             evaluate(Ledger(), FREQUENCY, {"measure": "other"})
 
     def test_validate_rejects_ambiguous_shapes_before_opening_evidence(self):
