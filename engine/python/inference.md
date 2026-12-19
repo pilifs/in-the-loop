@@ -864,6 +864,52 @@ additionally checks whole-choice previews and applies the planned roster and exp
 Use `evaluate` when comparing with a catalog answer. Review a useful declaration by
 saving its JSON under `.itl/projects/<project>/questions/` or the shared `.itl/questions/`.
 
+### Compare a field across a recorded link
+
+A turn can be its own case. Use `by="observation"` for the ledger ID,
+or `by=["observation"]` to group by a fact literally named `observation`.
+The optional `matches` rule compares against one field on an earlier record.
+
+```python
+from itl_inference import Ledger
+from itl_questions import evaluate, fields, linked_fields
+
+h = Ledger()
+h.add("plan", "design", "plan#1", facts={"target": 0})
+h.add("check", "result", "receipt#1", facts={"exit": 3},
+      links=[("references", "plan", "appendix"), ("uses", "plan", "target")])
+q = dict(kind="result", by="observation", where={}, measure="exit",
+         matches=dict(relation="uses", label="target", field="target"))
+spec = dict(schema="itl-frequency/v1", operation="frequency", title="Did the exit match?",
+            question=q, input="default", expected=[True], examples=["check"],
+            assumptions="Compare one result to one planned exit.")
+print(fields(h)["result"]["links"])
+answer = evaluate(h, spec, {})
+records = answer["cases"]["check"]["records"]
+print(records[0]["observed"], records[0]["links"], records[0]["value"])  # 3, position 1, False
+print(linked_fields(answer, records)["plan"])  # target 0 and its source
+```
+
+The result contains a shared `linked` table. Every matching occurrence retains
+its zero-based position and ID. Only a unique link from a visible record gets
+a `compared_to` ID. Repeated links to the same record still prevent a unique
+comparison. Missing fields, nulls, incomplete choices and gap or opaque records
+leave the result unresolved. Otherwise equality compares canonical JSON,
+so `false` and `0` differ even inside arrays. Expectations must be booleans.
+
+The reader checks direct links only. A citation may qualify for this comparison
+without extending a dependency path. In a `QuestionIndex` lookup,
+`consulted_by` lists the cases that actually used the selected ID as the
+linked record, including attempts to read a missing value. Other matching
+records may only have a path from it. When comparing saved answers, the
+`linked` difference can change even if the equality outcome stays fixed.
+
+For a custom check, `h.readings(**q)` returns groups and the same linked
+table before the catalog's choice-preview rule. A Python caller may supply
+`prepare`, a function returning a qualified row given a fresh decoded row.
+Keep it deterministic. A shared linked source is read once per scan.
+A declaration cannot supply a function. [Try a larger example](../../.itl/tests/measure_links.py).
+
 ### Group those cases again without reading the inventory
 
 ```python

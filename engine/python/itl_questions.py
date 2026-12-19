@@ -3,7 +3,7 @@ from collections import ChainMap, Counter
 from copy import deepcopy
 import re
 
-from itl_inference import Ledger, decode, encode, pin, require, route_path
+from itl_inference import Ledger, decode, encode, pin, require, route_path, validate_match
 
 
 def _name(value):
@@ -42,17 +42,22 @@ def validate(spec):
                 and _name(spec["input"]) and re.fullmatch("[a-z][a-z0-9-]*", spec["input"])
                 and _name(spec["assumptions"]), "expected a frequency declaration with input and assumptions")
         q = spec["question"]
-        require(isinstance(q, dict) and set(q) == {"kind", "by", "where", "measure"}
+        require(isinstance(q, dict) and set(q) - {"matches"} == {"kind", "by", "where", "measure"}
                 and _name(q["kind"]) and _name(q["measure"]), "expected kind, by, where and measure")
-        _names(q["by"], "by")
-        require(len(q["by"]) == 1 and isinstance(q["where"], dict)
+        if q["by"] != "observation":
+            _names(q["by"], "by")
+            require(len(q["by"]) == 1, 'expected one case field or by="observation"')
+        require(isinstance(q["where"], dict)
                 and all(_name(k) and v is not None for k, v in q["where"].items()),
                 "expected one case field and a table of exact filters")
-        require(q["measure"] not in q["by"] and q["measure"] not in q["where"],
+        require([q["measure"]] != q["by"] and q["measure"] not in q["where"],
                 "do not select cases by the measured outcome")
         values = spec["expected"]
         require(isinstance(values, list) and values and None not in values
                 and len(set(map(encode, values))) == len(values), "expected distinct non-null outcomes")
+        if "matches" in q:
+            validate_match(q["matches"])
+            require(all(type(v) is bool for v in values), "matches requires boolean expectations")
         _names(spec["examples"], "examples", 0)
         _names(spec.get("context", []), "context", 0)
         if "group_by" in spec:
@@ -141,18 +146,23 @@ def _value(records):
     return records[0]["value"] if len(records) == 1 else None
 
 
+def _whole_choice(row):
+    """Qualify a fresh observation before reading its fields on either end of a link."""
+    preview = _preview(row)
+    if preview["state"] != "complete":
+        row["facts"].pop("choice", None)
+        row["gaps"]["choice"] = preview["reason"]
+    return row
+
+
 def _whole_choices(h, kind):
     """Project just the comparison rows. Never change the pinned source ledger."""
     view = Ledger()
     for row in h.rows():
         if row["kind"] != kind:
             continue
-        preview = _preview(row)
-        facts, gaps = row["facts"].copy(), row["gaps"].copy()
-        if preview["state"] != "complete":
-            facts.pop("choice", None)
-            gaps["choice"] = preview["reason"]
-        view.add(row["id"], kind, row["source"], facts=facts, gaps=gaps, mode=row["mode"])
+        _whole_choice(row)
+        view.add(row["id"], kind, row["source"], facts=row["facts"], gaps=row["gaps"], mode=row["mode"])
     return view
 
 
@@ -166,9 +176,9 @@ def _grouped(h, q, context, observations):
         ledger = _whole_choices(h, q["kind"]) if q["measure"] == "choice" else h
         detail = ledger.pattern_readings(**q)
     else:
-        fields = {*q["by"], q["measure"], *q["where"], *context}
-        ledger = _whole_choices(h, q["kind"]) if "choice" in fields else h
-        detail = ledger.readings(**q, context=context)
+        fields = {q["measure"], *q["where"], *context, q.get("matches", {}).get("field")}
+        prepare = _whole_choice if "choice" in fields or q["by"] == ["choice"] else None
+        detail = h.readings(**q, context=context, prepare=prepare)
     if observations is not None:
         observations[key] = detail
     return detail
@@ -208,12 +218,43 @@ def _frequency(h, spec, observations):
         cases[case] = dict(state=state, value=value, reason=None, records=records)
     counts = dict(expected=len(roster) - len(unresolved) - len(unexpected),
                   unexpected=len(unexpected), unresolved=len(unresolved))
-    return dict(base=h.revision, policy_sha256=pin(encode(spec)), selection=deepcopy(q), context=context.copy(),
+    result = dict(base=h.revision, policy_sha256=pin(encode(spec)), selection=deepcopy(q), context=context.copy(),
                 assumptions=spec["assumptions"], population="planned" if "roster" in spec else "observed",
                 roster=roster, cases=cases, counts=counts, example_order=spec["examples"].copy(),
                 distribution=[dict(b, count=len(b["ids"])) for b in buckets.values()],
                 unexpected_ids=unexpected, unresolved_ids=unresolved, outside=groups,
                 excluded=detail["excluded"], unknown=detail["unknown"])
+    if "linked" in detail:
+        result["linked"] = detail["linked"]
+    return result
+
+
+def linked_fields(answer, records):
+    """Return only the linked fields actually consulted for these readings."""
+    return {r["compared_to"]: answer["linked"][r["compared_to"]] for r in records if "compared_to" in r}
+
+
+def fields(h):
+    """Describe the recorded vocabulary without sampling values or inferring an expectation."""
+    kinds = {}
+    for row in h.rows():
+        kind = kinds.setdefault(row["kind"], dict(records=0, fields={}, links={}))
+        kind["records"] += 1
+        for key, value in row["facts"].items():
+            field = kind["fields"].setdefault(key, dict(present=0, gaps=0))
+            field["gaps" if value is None else "present"] += 1
+        for key in row["gaps"]:
+            kind["fields"].setdefault(key, dict(present=0, gaps=0))["gaps"] += 1
+        counts = Counter((link[0], link[2]) for link in row["links"])
+        for (relation, label), count in counts.items():
+            group = kind["links"].setdefault((relation, label),
+                dict(relation=relation, label=label, occurrences=0, records=0, multiple=0))
+            group["occurrences"] += count
+            group["records"] += 1
+            group["multiple"] += count > 1
+    for kind in kinds.values():
+        kind["links"] = list(kind["links"].values())
+    return kinds
 
 
 def _group_fields(fields, context):
@@ -419,6 +460,16 @@ def compare_frequency(left, right):
                 population=left["roster"] == right["roster"] and left["population"] == right["population"],
                 filters=encode(q["where"]) == encode(r["where"]), measure=q["measure"] == r["measure"],
                 expectations=expectations(left) == expectations(right), context=left["context"] == right["context"])
+    linked, revised = {}, set()
+    if "matches" in q or "matches" in r:
+        same["matches"] = q.get("matches") == r.get("matches")
+        before, after = left.get("linked", {}), right.get("linked", {})
+        for key in dict.fromkeys([*before, *after]):
+            x, y = before.get(key), after.get(key)
+            if x is None or y is None or not _same_reading(x, y):
+                linked[key] = dict(before=x, after=y)
+                if x is None or y is None or not _same_reading(dict(x, source=y["source"]), y):
+                    revised.add(key)
     a, b = left["cases"], right["cases"]
     added = [k for k in right["roster"] if k not in a]
     removed = [k for k in left["roster"] if k not in b]
@@ -438,12 +489,14 @@ def compare_frequency(left, right):
                 if x["state"] != y["state"]:
                     (flagged if y["state"] == "unexpected" else cleared).append(k)
             # Python equality alone can conflate 0 and false, even in nested context.
-            if _same_reading(x, y):
+            links = [row["compared_to"] for row in x["records"] if row.get("compared_to") in linked] if linked else ()
+            if not links and _same_reading(x, y):
                 continue
             # A journal export cites its head on every row. Keep both
             # citations, but distinguish them from changes to the readings.
             rows, other = x["records"], y["records"]
-            if len(rows) == len(other) and any(i["source"] != j["source"] for i, j in zip(rows, other)):
+            if len(rows) == len(other) and revised.isdisjoint(links) and (
+                    links or any(i["source"] != j["source"] for i, j in zip(rows, other))):
                 aligned = dict(x, records=[dict(i, source=j["source"]) for i, j in zip(rows, other)])
                 if aligned == y and encode(aligned) == encode(y):
                     citation_only.append(k)
@@ -456,6 +509,8 @@ def compare_frequency(left, right):
     delta = dict(same=same, sizes=[len(a), len(b)], added=added, removed=removed, gained=gained, scope=scope,
                  lost=lost, changed=changed, flagged=flagged, cleared=cleared, details=details,
                  citation_only=citation_only, counts=[left["counts"], right["counts"]])
+    if "matches" in same:
+        delta["linked"] = linked
     if "breakdown" in left or "breakdown" in right:
         delta["breakdown"] = _compare_groups(left, right)
         same["group_by"] = "unavailable" not in delta["breakdown"]
@@ -763,6 +818,8 @@ def _focus(cell, h, row, case, op):
         return
     if op == "patterns":
         cell["sources"] = {r["id"]: h[r["id"]]["source"] for r in case_records(row, case)}
+    if "linked" in row:
+        cell["linked"] = linked_fields(row, item["records"])
     if op == "support":
         cell["citations"] = {k: row["citations"][k] for k in item["visible"]}
         cell["gap_sources"] = {k: row["gap_sources"][k] for k in item["gaps"] if k in row["gap_sources"]}
@@ -862,6 +919,9 @@ class QuestionIndex:
                 study["targets"] = answer["routes"]["targets"]
             if op == "frequency":
                 info["counts"] = answer["counts"]
+                if "linked" in answer:
+                    info["matches_rule"] = deepcopy(spec["question"]["matches"])
+                    study["linked"] = answer["linked"]
             for case, slots in answer["cases"].items():
                 for arm in answer.get("arms", (None,)):
                     for row in slots[arm if arm is not None else "records"]:
@@ -910,6 +970,12 @@ class QuestionIndex:
                 if "targets" in study:
                     match["declared_path"] = study["targets"][target]
                 studies[name]["matches"].append(match)
+        for name, detail in studies.items():
+            if "matches_rule" in detail:
+                _, study = self._studies[name]
+                detail["linked"] = deepcopy(linked_fields(study, (m["record"] for m in detail["matches"])))
+                detail["consulted_by"] = list(dict.fromkeys(
+                    m["case"] for m in detail["matches"] if m["record"].get("compared_to") == item))
         return report
 
 

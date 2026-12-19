@@ -22,6 +22,8 @@ fn help() {
   itl ask global/outcomes --local  Count unexpected results in this worktree's journal
   itl questions list [--json]      Discover shared and project questions
   itl questions inspect            Locate definitions, bindings and private directories
+  itl questions fields --project NAME [--input NAME]
+                                   Explore recorded fields and draft a first question
   itl questions where ID --local   Find the decisions that reference an invocation
   itl questions where ID --project NAME [--input NAME]
                                    Find the studies that reference a project record

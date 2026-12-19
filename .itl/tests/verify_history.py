@@ -126,6 +126,29 @@ def check(binary, home):
     assert table["by_question"][0] == [rejected] and set(table["by_question"][1]) == {later, rejected}
     assert [r["case"] and r["case"]["state"] for r in grid["cells"]] == [None, None, "unexpected", "expected"]
     assert grid["cells"][1]["result_sha256"] == ask("questions", "verify", "accepted")["result_sha256"]
+
+    # Start with a journal link and an empty slot in the catalog. Use process
+    # exits from the commands above as the control, independently of the projection.
+    fields = ("questions", "fields", "--local")
+    shape = ask(*fields, "--at", head)
+    assert shape["scope"]["source_id"] == head and not shape["fields"]["attempt"]["links"]
+    trial = ask(*fields, "--template", "attempt", "outcome", "--matches", "uses", "declared context",
+                "outcome", "--draft", "same", "context")
+    args = ("ask", "global/same", "--local", "--draft", "context")
+    check, = ask(*args, "--at", trial["scope"]["source_id"], "--save", "linked")["results"]
+    assert check["unexpected_ids"] == [later] and set(check["unresolved_ids"]) == {successful, other, rejected}
+    assert check["linked"][successful]["value"] == {"Exit": 0}
+    assert check["cases"][later]["records"][0]["observed"] == {"Exit": 3}
+    repeat = run(exe, "id").decode().strip()
+    run(exe, "run", "--once", repeat, "--uses", later, "--", "sh", "-c", "exit 3", code=3)
+    fresh, = ask(*args, "--save", "again")["results"]
+    assert fresh["cases"][repeat]["value"] is True and fresh["unexpected_ids"] == [later]
+    delta = ask("questions", "compare", "linked", "again")["comparison"]
+    assert delta["added"] == [repeat] and not delta["changed"] and later in delta["citation_only"]
+    assert ask("questions", "verify", "linked", "--local")["result_sha256"] == check["result_sha256"]
+    assert not (repo / trial["target"]).exists()
+    print("Linked outcomes · exit 3 after exit 0 differs · exit 3 after exit 3 agrees · earlier head restored")
+
     fork, second = home / "fork", home / "second"
     run("git", "clone", "-q", "--local", repo, fork, cwd=home)
     run("git", "worktree", "add", "-q", "--detach", second, "HEAD")

@@ -56,6 +56,57 @@ For a private input omit `fixture` and run `itl questions bind java FILE --input
 Every name has a separate binding and pin. Missing inputs never fall back to another inventory.
 Earlier saved answers use the default.
 
+### Start with an inventory
+
+Even with an empty catalog, you can build the first question privately.
+In this checkout, try comparing the prop returned by each simulated worker
+with the prop in a supplied peer draft.
+
+```sh
+itl questions fields --project pelican --input dialogue
+itl questions fields --project pelican --input dialogue \
+  --template attempt prop --matches included 'draft supplied' prop \
+  --where supplied true --group-by action --draft handoffs trial
+itl ask pelican/handoffs --draft trial --save baseline
+itl ask pelican/handoffs --draft trial --case 5/2
+itl questions diff pelican/handoffs trial
+```
+
+At `5/2`, a revision returns the same prop as the supplied draft at
+`4/4`. [Challenge this reading](../../.itl/README.md#did-a-revision-keep-the-supplied-prop)
+by comparing against the worker's own prior draft instead.
+
+* **Explore.** Use the `input` name from `questions list`. A project's
+  `default` needs no flag. Its `source_id` identifies the source within that
+  binding. For a journal, use `itl questions fields --local`, optionally with
+  `--at HEAD`. This explicitly reads one checked inventory. Listing alone
+  reads no inventory. Names and link labels can themselves be private.
+* **Count.** Each kind lists non-null values and recorded gaps (including
+  nulls) per field. Records mentioning neither are absent from both numbers.
+  These are raw counts before filters and preview checks. To count one
+  result per observation, add `--template KIND FIELD --expect JSON`.
+  For example, use `--expect '"passed"'` for a string. Repeat the option to
+  accept several values. Repeat `--where FIELD JSON` for exact filters and
+  `--group-by FIELD` for a breakdown. Each grouping field enters the saved
+  context. Review which values the answer can disclose.
+* **Compare.** Instead of `--expect`, choose a listed `--matches` line.
+  In the example `attempt` is the current record kind, `included` the link
+  relation and `draft supplied` its exact label. The two occurrences of
+  `prop` select the current and earlier fields respectively. Expect equality
+  by default. Add `--expect false` to flag matches instead.
+* **Keep.** A template prints JSON unless you add `--draft NAME TRIAL`.
+  That writes a new private declaration and prints its path and suggested
+  commands. For a local journal the proposed name is `global/NAME`.
+  Edit the file and run the printed ask again with a fresh save name.
+  Review the assumptions, any sensitive details, the examples and the
+  proposed patch. Only an adopted file appears in the catalog.
+  To edit an existing question, use [copy](#keep-an-experiment-private).
+
+The comparison records values at this inventory cutoff. It cannot establish
+what a worker knew then. Use `global/picks` to check the candidates visible
+at a local selection. A new declaration using these options needs a reader
+that supports them. Earlier readers can report an unsupported declaration.
+
 ### Start with a record ID
 
 From any service directory, look up an invocation in your journal or
@@ -303,7 +354,8 @@ Manifests and declarations have a 1 MiB limit. The ordinary Python API also work
 | [Trace](../../.itl/questions/trace.json) | `itl-question/v1`, title, operation `trace` | Choose `--id` and optionally `--against` for added and removed direct links. |
 | [Comparison](../../.itl/projects/java/questions/review.json) | `itl-inference-study/v1`, title, operation `patterns`, question, measures, compare, examples and optional roster and input | One string case key, one arm field, ordered arm names and requested pairs. Use `--measure` to change the field or `--input` to change the inventory. |
 
-For frequency, set `question.kind` to the record kind, `by` to a list with one string ID field,
+For frequency, set `question.kind` to the record kind, `by` to a list with one string ID field
+or the string `"observation"` for the record ID,
 `where` to a table of exact field matches (use `{}` for all), and `measure` to a separate field.
 `expected` is an ordered list of distinct non-null JSON values. Zero, false and the string
 “unknown” are three different responses. Missing and null values are gaps. An optional

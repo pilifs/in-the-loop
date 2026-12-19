@@ -50,6 +50,81 @@ class Catalog(unittest.TestCase):
     def ask(self, *args):
         return cli.run(self.ws, cli.parser().parse_args(args), {"reader": "installed"})
 
+    def test_first_private_question_from_a_checked_inventory_through_adoption(self):
+        old = self.h.revision
+        self.h.add("last", "vote", "log", facts=dict(answer="yes", seen=True),
+                   links=[("uses", "a", "earlier")])
+        self.h.add("lost", "vote", "log", facts=dict(seen=True), gaps=dict(answer="late"),
+                   links=[("uses", "a", "earlier"), ("uses", "a", "earlier")])
+        fixture = self.put("projects/one/fixtures/data.jsonl", self.h.export())
+        self.manifest.write_text(self.config.replace(old, self.h.revision))
+        command = ("questions", "fields", "--project", "one")
+        with patch.object(cli, "inventory", wraps=cli.inventory) as read:
+            self.assertEqual(self.ask("questions", "list")["inputs"]["one"]["input"], "default")
+            self.ask("questions", "inspect")
+            with self.assertRaisesRegex(ValueError, "fields --project one"):
+                self.ask(*command, "--input", "data")
+            read.assert_not_called()
+            data = self.ask(*command)
+            self.assertEqual(read.call_count, 1)
+        votes = data["fields"]["vote"]
+        self.assertEqual(votes["fields"]["answer"], dict(present=3, gaps=1))
+        self.assertEqual(votes["links"][-1], dict(relation="uses", label="earlier",
+                                                 records=2, occurrences=3, multiple=1))
+        self.assertNotIn("yes", json.dumps(data))
+        template = (*command, "--template", "vote", "answer", "--where", "seen", "true", "--group-by", "seen")
+        with self.assertRaisesRegex(ValueError, "use relation uses"):
+            self.ask(*template, "--matches", "vote", "earlier", "answer")
+        with redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()):
+            self.ask(*template, "--expect", '"yes"')
+        self.assertEqual(json.loads(out.getvalue())["expected"], ["yes"])
+        query = (*template, "--matches", "uses", "earlier", "answer", "--draft", "same", "trial")
+        born = self.ask(*query)
+        draft = Path(born["created"])
+        self.assertFalse(draft.is_relative_to(self.ws.root))
+        self.assertEqual(draft.stat().st_mode & 0o077, 0)
+        with self.assertRaises(FileExistsError):
+            self.ask(*query)
+        target = self.ws.root / born["target"]
+        self.assertFalse(target.exists())
+        with self.assertRaisesRegex(ValueError, "qualified"):
+            self.ask("ask", "one/same")
+        saved = self.ask("ask", "one/same", "--draft", "trial", "--save", "new", "--case", "last")
+        answer, = saved["results"]
+        self.assertNotIn("maintained_sha256", saved)
+        self.assertEqual(answer["counts"], dict(expected=1, unexpected=0, unresolved=3))
+        self.assertEqual(answer["breakdown"]["groups"][0]["key"], [True])
+        with redirect_stdout(StringIO()) as out:
+            cli.show(self.ask("ask", "one/same", "--draft", "trial"))
+        self.assertIn("last (match)", out.getvalue())
+        self.assertIn("a (unresolved)", out.getvalue())
+        with redirect_stdout(StringIO()) as out:
+            self.ask("questions", "diff", "one/same", "trial")
+        self.assertTrue(out.getvalue().startswith("--- /dev/null\n+++ b/" + born["target"]))
+        self.assertFalse(target.exists())
+        target.write_bytes(draft.read_bytes())
+        draft.unlink()
+        with self.assertRaisesRegex(ValueError, "already exists"):
+            self.ask(*query)
+        self.ask("ask", "one/same", "--save", "kept")
+        compare = self.ask("questions", "compare", "new", "kept", "--case", "last")
+        self.assertFalse(compare["comparison"]["details"])
+        cross = self.ask("questions", "compare", "new", "kept", "--case", "last", "--cross")
+        challenge = self.ask("questions", "challenge", "new", "--case", "last", "--with", str(target))
+        self.assertEqual(cli.focused_challenge(challenge)["answers"][0]["linked"], answer["linked"])
+        for report in (saved, compare, cross, challenge):
+            with redirect_stdout(StringIO()) as out:
+                cli.show(report)
+            self.assertIn('Link 0 · a · answer "yes"', out.getvalue())
+        target.write_text("broken")
+        with self.assertRaisesRegex(ValueError, "already exists"):
+            self.ask(*query)
+        self.assertEqual(self.ask("questions", "verify", "new")["result_sha256"], answer["result_sha256"])
+        fixture.write_bytes(fixture.read_bytes() + b" ")
+        with self.assertRaises(ValueError):
+            self.ask(*query)
+        self.assertFalse(draft.exists())
+
     def test_recovery_replays_before_unmasking_and_keeps_the_withdrawal_private(self):
         from itl_support import Projection
         p = Projection()

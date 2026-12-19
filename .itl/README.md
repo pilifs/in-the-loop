@@ -22,6 +22,55 @@ For [your own runs](../engine/cli/README.md#ask-about-your-own-runs), use
 `itl ask global/picks --local` shows which winners depend on selection order.
 The journal, its inventory and saved answers stay private.
 
+## Did a revision keep the supplied prop?
+
+Try a [question](projects/pelican/questions/kept.json) on a simulated studio.
+A worker can revise a draft and still return the same prop.
+
+```sh
+itl ask pelican/kept --save peer
+itl questions where 4/4 --project pelican --input dialogue
+itl ask pelican/kept --case 5/2
+```
+
+Of 62 turns with a supplied draft, 30 adoptions and six revisions
+returned a matching prop. The other 24 revisions differed. Two turns
+timed out. At `5/2` the prop was “hat,” matching the supplied draft
+at `4/4`. The lookup finds 16 readings with a path from that record.
+Only `5/2` compares directly with its prop.
+
+**Did the worker also keep their own previous prop?** Start a new
+private question without needing an existing definition to copy.
+
+```sh
+itl questions fields --project pelican --input dialogue
+itl questions fields --project pelican --input dialogue \
+  --template attempt prop --matches included 'own prior draft' prop \
+  --where supplied true --group-by action --draft prior own
+itl ask pelican/prior --draft own --save previous
+itl questions compare peer previous --case 5/2
+itl questions compare peer previous --case 7/9
+itl questions compare peer previous --case 2/6
+itl questions diff pelican/prior own
+```
+
+At `5/2` the worker's prior draft `4/2` said “kite.” At `7/9`
+both earlier drafts said “bell.” At `2/6` no prior draft was supplied
+by that worker, so the comparison becomes unresolved. The two timeouts
+remain unresolved. None of this establishes copying or influence.
+
+Edit the printed private file to describe your assumptions and add
+examples. Review [a proposed patch](examples/prior.patch). In a disposable
+copy at its Git root, try `git apply --check .itl/examples/prior.patch`,
+then `git apply .itl/examples/prior.patch` and `itl ask pelican/prior`.
+The proposed file changes the description and examples
+from the generated template. The same 12 turns match their own prior prop.
+
+[Start from your own inventory](../engine/cli/README.md#start-with-an-inventory)
+or run `python3 -I -S -B .itl/tests/verify_dialogue.py` in a trusted
+full checkout to regenerate the [rehearsal](../loops/discovery/README.md)
+and check every comparison independently of the recorded links.
+
 ## Which questions refer to this record?
 
 If you have an invocation ID, try `itl questions where ID --local`.

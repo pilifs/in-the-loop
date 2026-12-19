@@ -1030,6 +1030,109 @@ per record. The calculation can expose those values. It neither predicts
 unknown contents nor minimizes cost across cases sharing evidence.
 It retrieves nothing and leaves the saved reading unchanged.
 
+## How often did a worker keep the supplied prop?
+
+The [studio walkthrough](../../.itl/README.md#did-a-revision-keep-the-supplied-prop)
+starts from an [existing rehearsal](../../loops/discovery/sample.jsonl).
+The 240 simulated attempts have IDs such as `5/2`. They have no separate
+string case key. Grouping by agent would collapse 24 turns into one
+ambiguous case. Counting the action called `adopt` misses six matches.
+
+The [new question](../../.itl/projects/pelican/questions/kept.json)
+uses each observation as a case. It compares the returned prop with the prop
+on a single direct link labeled `included / draft supplied`. Of 240 turns,
+178 had no supplied peer draft and fall outside this reading. Among
+the other 62, the [alternative patch](../../.itl/examples/prior.patch)
+checks the same field against the worker's own previous draft.
+
+| Input to compare with | Same prop | Different prop | Unresolved |
+| --- | ---: | ---: | ---: |
+| Peer | 36 | 24 | 2 |
+| Own previous draft | 12 | 47 | 3 |
+
+All 30 adoptions and six of 30 revisions matched the peer. At `5/2` the
+revision's hat matches `4/4`, while the previous draft `4/2` said kite.
+At `7/9` both earlier props were bell. Across the same roster 28 matches
+become differences and four differences become matches. One difference
+becomes unresolved at `2/6` because the earlier turn `1/6` timed out.
+The two missing replies at `13/2` and `13/7` remain unresolved under
+either question. Even an exact match cannot establish copying. In the
+[simulator](../../loops/pelican-swarm-benchmark/dialogue.py), a revision
+can draw the same prop independently of which draft was supplied.
+
+The [check](../../.itl/tests/verify_dialogue.py) rebuilds ten seats and
+24 rounds at seed 17. The public sample, committed fixture and rebuilt
+bytes match SHA-256
+`9f96a80a32a1bfc5b48bd2aff443013ad90ee5a978a324963127935e0e0cdc43`.
+It determines exposure from the draw and earlier reply, and looks up the
+peer or own seat by turn independently of the ledger links. It checks
+memberships, positions, values and gaps. From a service directory, lookup
+on `4/4` finds 16 roster records reached by recorded dependencies.
+Only `5/2` consults that specific field in the comparison.
+
+### From a bound input to a question
+
+Six cold agent trials started in disposable service directories with the
+installed CLI, public guides, a checked private binding of the same public
+sample and no questions. Each had a ten-command limit. These trials
+tested different versions as the interface changed.
+
+* Two Luna readers stopped before a cited answer. The first encountered
+  an empty catalog. The second found the fields but did not see how to
+  register a question. Both reported trouble locating the worktree guide.
+* A Terra reader created a private draft, saved the answer, found the counts
+  and changed the expectation. They estimated under a minute combined.
+  Grouping initially failed until they declared the action as context.
+  Template generation now accepts filters and grouping directly.
+* Two further Luna readers stopped on different names. One used the
+  observation kind as the relation. Another tried to select a source ID
+  as an input name. Field listings now give the exact link selector.
+  Catalog entries name the input explicitly and selection errors list
+  the available names without switching inputs.
+* A final Luna reader constructed the grouped declaration and saved the
+  correctly cited counts within seven commands. They cited a difference
+  and a timeout but did not challenge the rule within the limit. The
+  reader still reported a missing guide, which was present one level up.
+  Group previews now point to examples of each outcome, and saving
+  suggests how to challenge the result. That last text change has only
+  scripted coverage. No precise human time to first answer is available.
+
+The [installed path](../../engine/cli/README.md#start-with-an-inventory)
+also worked in a fresh project without importing its Python. One private
+diff reproduced the patch byte for byte. Adopting it changed the origin
+from draft to definition while retaining the result pin. With the project
+and private state removed, a detached challenge reproduced the same
+result from the original packet, independent pin, inventory and reviewed
+declaration. The exported Python modules agreed. Peer and prior result
+pins start `0ec30d8559e0` and `b3565ed5c175`.
+
+[Local journal transfer](../../.itl/tests/verify_history.py) used the
+same operation on process outcomes. Exit 3 differed from its declared
+input's exit 0. A subsequent exit 3 agreed with its input's exit 3.
+Earlier unlinked processes remained unresolved, and the old answer
+replayed against its original head. This measures recorded outcomes,
+without grading a process or changing a selection.
+
+A reader built before the new syntax rejected the new declaration
+during discovery. Using its original catalog to create 15 old packets,
+the updated reader reproduced every earlier result and verified each
+packet outside Git. The compatibility check concerns reading old
+answers with current software. It does not make old binaries understand
+new declarations.
+
+### Cost of sharing one linked input
+
+One Linux CPython 3.14.4 run of the [measurement](../../.itl/tests/measure_links.py)
+used 8,192 checks citing a plan with 64 KiB of unrelated text. The reader
+decoded the linked plan once and included just its measured field and
+source once. The 1,561,076-byte inventory took 70 ms to read and verify.
+Field inspection took 28 ms, calculation 80 ms, result encoding 17 ms
+and a two-rule challenge 201 ms. The 2,126,539-byte result pin starts
+`b2f365e9523f`. A cold CLI citation and save took 293 ms. Detached replay
+of the 2,128,839-byte packet took 329 ms. Peak RSS was 95,684 KiB in the
+parent. The measurement includes no live providers or factory jobs.
+It covers one shared input and does not predict throughput on other graphs.
+
 ## Reproduce the checks
 
 The worker started at `221e68349d083687c812f6b20f5b3353270dbf06`. The engine and
@@ -1055,6 +1158,8 @@ modules=$(mktemp -d "$TMPDIR/readers.XXXXXXXX")
 itl python --inference "$modules"
 itl python --support "$modules"
 itl python --questions "$modules"
+python3 -I -S -B .itl/tests/verify_dialogue.py
+python3 -I -S -B .itl/tests/measure_links.py "$(command -v itl)"
 python3 -I -S -B .itl/tests/verify_history.py "$(command -v itl)"
 python3 -I -S -B .itl/tests/verify_challenge.py "$(command -v itl)"
 python3 -I -S -B .itl/tests/measure_history.py

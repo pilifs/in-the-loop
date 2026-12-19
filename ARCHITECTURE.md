@@ -23,10 +23,25 @@ The [operations](engine/python/itl_questions.py) count records, trace one observ
 Each project keeps its default inventory and can register additional named inputs under `projects.<id>.inputs`.
 All questions and private binding accept `--input`. The catalog resolves one input per target without fallback.
 Saved answers identify this selection. Older packets use the default.
+[`questions fields`](engine/cli/README.md#start-with-an-inventory) explicitly opens one
+checked input or journal prefix. The question reader counts field availability and
+direct link occurrences by kind. The catalog can print an inert frequency declaration
+or create a private draft even before the first definition exists. The draft needs an
+explicit name on `ask` and `diff`. Its answer cites a proposed path and omits the
+maintained digest until a corresponding definition exists. Only a reviewed addition
+to the checkout makes a question discoverable. Listing and inspecting remain inert.
 [Frequency questions](.itl/projects/java/questions/settled.json) name a case key, filters, a measure,
 expected outcomes and optional context. The [ledger](engine/python/itl_inference.py) groups cited
 readings of the selected kind in one pass. The question reader applies whole-choice limits,
 keeps missing or duplicate results unresolved and counts one outcome per resolved case.
+The unit can also be the observation ID itself. With
+[`matches`](engine/python/inference.md#compare-a-field-across-a-recorded-link) the ledger
+compares the selected field to one earlier field by exact relation and label.
+Repeated links retain every position and prevent a unique comparison. Each distinct
+linked reading is checked and stored once. The question reader applies whole-choice
+limits to both ends. A contextual reference can support a field comparison without
+becoming a dependency. The [studio check](.itl/tests/verify_dialogue.py) uses the
+rehearsal's schedule and random draws to check pair identities independently of links.
 An optional `group_by` or repeated `--group-by` partitions that same roster by declared
 context. [The partition](engine/python/inference.md#group-those-cases-again-without-reading-the-inventory)
 uses cited observations and existing buckets. Missing or conflicting group values

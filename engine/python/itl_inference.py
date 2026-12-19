@@ -491,10 +491,14 @@ class Ledger:
     def repeats(self, **question):
         return self.watch_repeats(**question).answer()
 
-    def readings(self, *, kind, by, measure, where=None, context=()):
-        """Group cited measurements by a single string ID. No pair statistics or deduplication."""
+    def readings(self, *, kind, by, measure, where=None, context=(), matches=None, prepare=None):
+        """Group measurements by a string field or by="observation" for individual records.
+
+        matches tests equality with a field on one direct link occurrence. A
+        caller can qualify fields on fresh rows via prepare before either read.
+        """
         scan = _Readings(self, {}, kind=kind, by=by, measure=measure, where=where)
-        return scan.collect(context)
+        return scan.collect(context, matches, prepare)
 
     def pattern_readings(self, *, kind, by, arm, arms, measure, where=None):
         """One snapshot of every occurrence by case and arm, without maintaining a watch."""
@@ -819,26 +823,33 @@ class _Strata:
 
 class _Groups:
     """Index the requested kind once, preserving uncertain keys separately from exclusions."""
+    def _case_fields(self, by):
+        require(isinstance(by, (tuple, list)) and by and all(map(name, by)) and len(set(by)) == len(by),
+                "expected case keys and conditions")
+        return tuple(by)
+
     def __init__(self, ledger, conditions, *, kind, by, where=None):
         arm = conditions.get("arm")
         where = {} if where is None else where
-        require(isinstance(by, (tuple, list)) and by and all(map(name, by)) and len(set(by)) == len(by)
-                and name(kind) and arm not in by and isinstance(where, dict)
+        self._by = self._case_fields(by)
+        require(name(kind) and arm not in self._by and isinstance(where, dict)
                 and all(map(name, where)) and all(v is not None for v in where.values()),
                 "expected case keys and conditions")
         self._question = encode(dict(kind=kind, by=by, where=where, **conditions))
         self._ledger = ledger
         self._kind, self._arm = kind, arm
-        self._by = tuple(by)
         self._filters = {k: encode(v) for k,v in where.items()}
-        self._required = (*self._filters, *by) if arm is None else (*self._filters, arm, *by)
+        self._required = (*self._filters, *self._by) if arm is None else (*self._filters, arm, *self._by)
         self._seen = 0
         self._groups, self._unknown, self._excluded = {}, {}, []
+
+    def _input_rows(self, start):
+        return self._ledger._of_kind(self._kind, start)
 
     def update(self):
         """Return the number of new inventory rows covered since the previous update."""
         start = self._seen
-        for row in self._ledger._of_kind(self._kind, start):
+        for row in self._input_rows(start):
             key, facts = row["id"], row["facts"]
             side = None
             if self._arm is not None and facts.get(self._arm) is not None:
@@ -853,10 +864,13 @@ class _Groups:
             if missing:
                 self._unknown[key] = missing
                 continue
-            case = {k: facts[k] for k in self._by}
-            self._append(encode(case), case, row, side)
+            self._accept(row, side)
         self._seen = len(self._ledger)
         return self._seen - start
+
+    def _accept(self, row, side):
+        case = {k: row["facts"][k] for k in self._by}
+        self._append(encode(case), case, row, side)
 
     def summary(self):
         """Case counts and out-of-scope observation counts. No copy of the answer lists."""
@@ -896,13 +910,14 @@ class _Slots(_Cases):
         super().__init__(ledger, conditions, **question)
 
     def collect(self):
-        require(len(self._by) == 1, "expected one case key")
+        require(len(self._by) <= 1, "expected one case key")
         self.update()
         return dict(revision=self._ledger.revision, groups=self._groups,
                     excluded=self._excluded, unknown=self._unknown)
 
-    def _append(self, key, case, row, side):
-        label = case[self._by[0]]
+    def _accept(self, row, side):
+        # These answers use the string itself. No JSON grouping key is needed.
+        label = row["facts"][self._by[0]] if self._by else row["id"]
         require(name(label) and label.strip(), "expected string case IDs")
         if side is None:
             records = self._groups.setdefault(label, [])
@@ -912,21 +927,79 @@ class _Slots(_Cases):
 
 
 class _Readings(_Slots):
-    def collect(self, context):
+    def _case_fields(self, by):
+        return () if by == "observation" else super()._case_fields(by)
+
+    def collect(self, context, matches, prepare):
         require(isinstance(context, (list, tuple)) and all(map(name, context))
                 and len(context) == len(set(context)), "expected distinct context fields")
         self._context = context
-        return super().collect()
+        self._prepare = prepare
+        self._matches = matches
+        if matches is not None:
+            validate_match(matches)
+            self._linked, self._encoded = {}, {}
+        result = super().collect()
+        if matches is not None:
+            result["linked"] = self._linked
+        return result
+
+    def _input_rows(self, start):
+        rows = super()._input_rows(start)
+        return map(self._prepare, rows) if self._prepare else rows
+
+    def _compare(self, row, record):
+        rule = self._matches
+        links = [dict(position=i, id=link[1]) for i, link in enumerate(row["links"])
+                 if link[0] == rule["relation"] and link[2] == rule["label"]]
+        observed = record["value"]
+        record.update(observed=observed, links=links, value=None)
+        if row["mode"] in ("opaque", "gap"):
+            record.setdefault("gap", row["mode"] + " record")
+            return
+        if len(links) != 1:
+            record.setdefault("gap", "multiple matching links" if links else "no matching link")
+            return
+        key = record["compared_to"] = links[0]["id"]
+        if key not in self._linked:
+            self._read_linked(key, rule["field"])
+        if key not in self._encoded:
+            record.setdefault("gap", "linked field · " + self._linked[key]["gap"])
+        elif observed is not None:
+            record["value"] = encode(observed) == self._encoded[key]
+
+    def _read_linked(self, key, field):
+        # Shared parents pay for decoding, encoding and export only once.
+        parent = self._ledger[key]
+        if self._prepare:
+            parent = self._prepare(parent)
+        item = self._linked[key] = dict(source=parent["source"], field=field)
+        value = parent["facts"].get(field)
+        if parent["mode"] in ("opaque", "gap"):
+            item["gap"] = parent["gaps"].get(field, parent["mode"] + " record")
+        elif value is None:
+            item["gap"] = parent["gaps"].get(field, "unavailable")
+        else:
+            item["value"] = value
+            self._encoded[key] = encode(value)
 
     def _record(self, row):
         record = super()._record(row)
         record["source"] = row["source"]
+        if self._matches is not None:
+            self._compare(row, record)
         if self._context:
             facts = row["facts"]
             record["context"] = {k: facts[k] for k in self._context if facts.get(k) is not None}
             record["context_gaps"] = {k: row["gaps"].get(k, "unavailable")
                                       for k in self._context if facts.get(k) is None}
         return record
+
+
+def validate_match(rule):
+    require(isinstance(rule, dict) and set(rule) == {"relation", "label", "field"}
+            and all(map(name, rule.values())) and rule["relation"] in RELATIONS,
+            "expected matches with a known relation, exact label and field")
 
 
 class _Repeat:

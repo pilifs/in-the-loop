@@ -486,6 +486,85 @@ class Questions(unittest.TestCase):
         self.assertEqual(grid["cells"][3]["result_sha256"], pin(encode(masked)))
         self.assertIn("unavailable", grid["breakdown"]["by_question"][0])
 
+    def test_compare_each_observation_to_one_specific_link_without_inferring_missing_values(self):
+        h = Ledger()
+        h.add("original", "input", "line 1", facts={"choice": [False], "choice_view": "complete"})
+        h.add("title", "input", "line 2", facts={"choice": [False], "choice_view": "title"})
+        h.add("opaque", "input", "line 3", facts={"choice": [False], "choice_view": "complete"}, mode="opaque")
+        h.add("lost", "input", "line 4", gaps={"choice": "no original"}, mode="gap")
+        for key, source, value, n in (("first", "original", False, 1), ("zero", "original", 0, 1),
+                                      ("repeat", "original", False, 2), ("unlinked", "original", False, 0),
+                                      ("partial", "title", False, 1), ("opaque-parent", "opaque", False, 1),
+                                      ("missing", "lost", False, 1), ("clipped", "original", False, 1)):
+            h.add(key, "reading", "reply", facts=dict(id="same", observation="same", active=True, choice=[value],
+                  choice_view="prefix" if key == "clipped" else "complete"),
+                  links=[("cites", "original", "peer"), ("uses", "title", "own")] + [("uses", source, "peer")] * n)
+        h.add("outside", "reading", "reply", facts=dict(active=False))
+        h.add("no-filter", "reading", "reply", gaps=dict(active="unknown"))
+        rule = dict(relation="uses", label="peer", field="choice")
+        q = dict(FREQUENCY["question"], by="observation", measure="choice", matches=rule)
+        spec = dict(FREQUENCY, question=q, expected=[True])
+        with patch.object(Ledger, "__getitem__", autospec=True, side_effect=Ledger.__getitem__) as get:
+            result = evaluate(h, spec, {})
+            self.assertEqual([call.args[1] for call in get.call_args_list], ["original", "title", "opaque", "lost"])
+        self.assertEqual(result["counts"], dict(expected=1, unexpected=1, unresolved=6))
+        self.assertEqual(result["excluded"], ["outside"])
+        self.assertEqual(result["unknown"], {"no-filter": {"active": "unknown"}})
+        self.assertEqual(result["unexpected_ids"], ["zero"])
+        cases = result["cases"]
+        self.assertEqual(cases["first"]["records"][0]["observed"], [False])
+        self.assertEqual(result["linked"]["original"], dict(field="choice", value=[False], source="line 1"))
+        self.assertEqual(cases["repeat"]["records"][0]["links"],
+                         [dict(position=i, id="original") for i in (2, 3)])
+        for key, reason in (("repeat", "multiple matching links"), ("unlinked", "no matching link"),
+                            ("partial", "complete title only"), ("clipped", "text limited for display"),
+                            ("opaque-parent", "opaque record"), ("missing", "no original")):
+            self.assertIn(reason, cases[key]["reason"])
+        self.assertIsNone(cases["clipped"]["records"][0]["observed"])
+        self.assertNotIn("value", result["linked"]["title"])
+        grouped = evaluate(h, dict(spec, question=dict(q, by=["observation"])), {})
+        self.assertEqual(grouped["unresolved_ids"], ["same"])
+        with self.assertRaisesRegex(ValueError, "case keys"):
+            compare_frequency(result, grouped)
+        for bad in (None, {}, dict(rule, label=""), dict(rule, relation="guessed"), dict(rule, index=0)):
+            with self.assertRaisesRegex(ValueError, "matches"):
+                validate(dict(spec, question=dict(q, matches=bad)))
+        with self.assertRaisesRegex(ValueError, "boolean"):
+            validate(dict(spec, expected=[1]))
+
+    def test_changing_a_linked_value_can_leave_the_comparison_unchanged(self):
+        def inventory(value):
+            h = Ledger()
+            h.add("input", "input", "plan", facts=dict(code=value))
+            for key in ("a", "b"):
+                h.add(key, "reading", "trial", facts=dict(value="fail", active=True),
+                      links=[("references", "input", "plan")])
+            return h
+
+        rule = dict(relation="references", label="plan", field="code")
+        q = dict(FREQUENCY["question"], by="observation", matches=rule)
+        spec = dict(FREQUENCY, question=q)
+        h = inventory(0)
+        other = inventory(False)
+        a, b = (evaluate(history, spec, {}) for history in (h, other))
+        delta = compare_frequency(a, b)
+        self.assertEqual(delta["changed"], [])
+        self.assertEqual(list(delta["details"]), ["a", "b"])
+        self.assertEqual(list(delta["linked"]), ["input"])
+        self.assertIs(delta["linked"]["input"]["after"]["value"], False)
+        ref = QuestionIndex(h)
+        ref.add("study", spec)
+        lookup = ref.lookup("input")["studies"]["study"]
+        self.assertEqual(lookup["linked"], a["linked"])
+        self.assertEqual(lookup["consulted_by"], ["a", "b"])
+        self.assertEqual([r["path"] for r in lookup["matches"]], ["unreached", "unreached"])
+        alt = dict(spec, question=dict(q, matches=dict(rule, relation="uses")))
+        change = challenge(h, spec, {}, alt)
+        self.assertEqual(change["comparison"]["lost"], ["a", "b"])
+        self.assertFalse(change["comparison"]["same"]["matches"])
+        study = crossed((h, spec, {}), (other, alt, {}), case="b")
+        self.assertEqual([c["linked"] for c in study["cells"]], [a["linked"], {}, b["linked"], {}])
+
     def test_frequency_typed_values_missing_cases_and_cited_duplicates(self):
         h = Ledger()
         for case, value in (("two", False), ("one", 0), ("three", "unknown"),
