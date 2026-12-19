@@ -140,6 +140,7 @@ After saving a hypothetical withdrawal, use `itl questions recovery NAME`
 to see which original records would restore each intact conclusion.
 Add --restore-each to see which single record would restore the most.
 Use `itl questions impact NAME` to test further losses one at a time.
+Add `--by-origin` to test losing a whole source, or `--case ID` to inspect one case.
 Add --id ID for one record and the cases that need it.
 Use `itl questions copy global/overview trial` to make an editable private copy.
 Try it with `itl ask global/overview --project demo --draft trial --save first`.
@@ -1108,7 +1109,7 @@ def recovery(ws, args, modules):
 
 
 def impact(ws, args, modules):
-    """Replay the baseline, then hide one further record without changing the saved view."""
+    """Replay the baseline, then try further withdrawals without changing the saved view."""
     observations = {}
     packet, verification, history = replay(ws, args, modules, observations=observations)
     require(packet["report"]["operation"] == "support" and "legacy" not in verification,
@@ -1116,30 +1117,41 @@ def impact(ws, args, modules):
     row, info = saved_study(packet, verification, args)
     view = row["view"]
     report = dict(answer=info, total=len(row["roster"]), counts=row["counts"], view_sha256=row["view_sha256"])
-    if args.id is None:
-        # Reuse only the freshly computed rows retained by replay.
-        trials = replayed_impact(history, info, row, observations)
-        return dict(summary=impact_summary(trials), **report, view=view, impact=trials, impact_sha256=pin(encode(trials)),
-                    cases=row["cases"], citations=row["citations"], gap_sources=row["gap_sources"])
-
-    study = Study(history, info["definition"], _observations=observations)
-    matches = study.uses(args.id, without=row["arguments"].get("without", ()),
-                         without_origin=row["arguments"].get("without_origin", ()))
-    require(matches or args.id in history, f"unknown observation or requirement {args.id}")
-    cases = {hit["case"]: row["cases"][hit["case"]] for hit in matches}
+    require(args.id is None or args.case is None, "choose --id for a record or --case for a case")
+    if args.case is not None:
+        check_case_id(args.case, "case outside the roster", row)
+        report["case"] = args.case
+    cases = row["cases"] if args.case is None else {args.case: row["cases"][args.case]}
+    if args.by_origin:
+        study = Study(history, info["definition"], _observations=observations)
+        table = study._origin_impact(cases, view, None)
+        report.update(origin_impact=table, origin_impact_sha256=pin(encode(table)))
+    elif args.id is None:
+        # A case selection restricts the trial counts as well as the citations.
+        trials = replayed_impact(history, info, row, observations, selected=cases if args.case is not None else None)
+        report = dict(summary=impact_summary(trials), **report, impact=trials, impact_sha256=pin(encode(trials)))
+    else:
+        study = Study(history, info["definition"], _observations=observations)
+        matches = study.uses(args.id, without=row["arguments"].get("without", ()),
+                             without_origin=row["arguments"].get("without_origin", ()))
+        require(matches or args.id in history, f"unknown observation or requirement {args.id}")
+        report = dict(record=args.id, matches=matches, **report)
+        cases = {hit["case"]: row["cases"][hit["case"]] for hit in matches}
+    if args.id is None and args.case is None:
+        return dict(**report, view=view, cases=cases, citations=row["citations"], gap_sources=row["gap_sources"])
     visible = dict.fromkeys(k for case in cases.values() for k in case["visible"])
     gaps = dict.fromkeys(k for case in cases.values() for k in case["gaps"])
-    return dict(record=args.id, matches=matches, **report, cases=cases,
-                withheld_count=len(view["without"]), withheld_origins=view.get("without_origin", []),
+    return dict(**report, cases=cases, withheld_count=len(view["without"]),
+                withheld_origins=view.get("without_origin", []),
                 citations={k: row["citations"][k] for k in visible},
                 gap_sources={k: row["gap_sources"][k] for k in gaps if k in row["gap_sources"]})
 
 
-def replayed_impact(history, info, row, observations):
-    if "impact" in row:
+def replayed_impact(history, info, row, observations, *, selected=None):
+    if "impact" in row and selected is None:
         return row["impact"]
     study = Study(history, info["definition"], _observations=observations)
-    return study._impact(row["cases"], row["view"], None)
+    return study._impact(row["cases"] if selected is None else selected, row["view"], None)
 
 
 def replay_options(name, *, received, pinned, inventory, named=False):
@@ -1768,10 +1780,56 @@ def show_impact(baseline, focus, *, saved=False):
         print("A gain can mean a conflict was hidden.")
     if saved:
         print("Add --id ID to see a single record and its cases. Use --json for every trial.")
+        print("Use --by-origin to test whole sources or --case ID to focus on one case.")
         print("With two saved answers use itl questions compare LEFT RIGHT --withdraw-each or --id ID.")
     else:
         print("Save with --save NAME, then inspect one trial with itl questions impact NAME --id ID.")
         print("To compare two questions, save each with --save NAME, then run itl questions compare LEFT RIGHT.")
+
+
+def show_origin_impact(report):
+    table = report["origin_impact"]
+    summary, trials = table["summary"], table["trials"]
+    print("Hypothetical loss of one whole origin at a time · origins", len(trials),
+          "· case and origin pairs", summary["memberships"])
+    if summary["unidentified"]:
+        print("Usable records without a named origin stay visible ·", summary["unidentified"])
+    if not trials:
+        print("No remaining named origins in these requirements. Omit --by-origin to test individual records.")
+        return
+    if "case" in report:
+        for trial in trials:
+            hit, = trial["cases"]
+            print("  Without origin", trial["origin"], "·", hit["change"], "·", describe(hit["after"]))
+            print("    Withheld in this case ·", ", ".join(hit["withdrawn"]))
+            if "alone" in hit:
+                print("    Same change alone ·", ", ".join(hit["alone"]) or "none")
+    else:
+        def rank(trial):
+            return -trial["counts"].get("lost", 0), -trial["counts"].get("gained", 0)
+
+        print("  Lost  Gained  Only together (lost / gained)  Records  Origin")
+        for t in sorted(trials, key=rank)[:20]:
+            counts, together = t["counts"], t["only_together"]
+            print(f'  {counts.get("lost", 0):4}  {counts.get("gained", 0):6}'
+                  f'  {together.get("lost", 0):19} / {together.get("gained", 0):6}  {t["records"]:7}  {t["origin"]}')
+        if len(trials) > 20:
+            print("Showing 20 origins by losses. Use --json for all origins and cases.")
+        print("Records include attributed gaps and other groups. Only together means no single record"
+              " from that origin caused the same loss or gain for that case.")
+        for field, title in (("lost", "Most losses"), ("gained", "Most gains")):
+            top = summary[field]
+            if top["maximum"]:
+                names = ", ".join(top["origins"][:8])
+                print(title, top["maximum"], "·", names + (" …" if len(top["origins"]) > 8 else ""))
+                leaders = set(top["origins"])
+                hits = (r for t in trials if t["origin"] in leaders for r in t["cases"] if r["change"] == field)
+                hit = min(hits, key=lambda r: (bool(r["alone"]), len(r["withdrawn"])))
+                key = hit["case"]
+                print("  Try --case=" + shlex.quote(key), "·", report["cases"][key]["source"])
+        print("Add --case ID for the cited inputs and each result. Omit --by-origin to test records separately.")
+    if summary["gained"]["maximum"]:
+        print("A gain can mean a conflict was hidden.")
 
 
 def show_saved_impact(report):
@@ -1779,13 +1837,30 @@ def show_saved_impact(report):
     show(answer["verified"])
     show_question("Saved", answer["definition"], {})
     print(report["total"], "planned cases ·", report["counts"], "· baseline view", report["view_sha256"])
-    if "impact" in report:
-        if report["view"]["without"]:
-            print("Still withheld in every trial ·", withdrawal_label(report["view"]))
-        show_impact(report, None, saved=True)
-        return
-    if report["withheld_count"]:
+    if report.get("withheld_count"):
         print("Still withheld", report["withheld_count"], "records", *report["withheld_origins"])
+    if report.get("view", {}).get("without"):
+        print("Still withheld in every trial ·", withdrawal_label(report["view"]))
+    if "case" in report:
+        key = report["case"]
+        print(key, "· saved reading · trials for this case only")
+        show_reading(answer, report["cases"][key], None)
+        show_citations(report, report["cases"][key])
+    if "origin_impact" in report:
+        show_origin_impact(report)
+        return
+    if "impact" in report:
+        if "case" in report:
+            print("Single hypothetical withdrawals", report["summary"]["records"], report["impact"]["counts"])
+            for trial in report["impact"]["trials"]:
+                hit, = trial["cases"]
+                print("  Without", trial["without"], "·", hit["change"], "·", describe(hit))
+            if report["summary"]["with_gain"]:
+                print("A gain can mean a conflict was hidden.")
+            print("Add --by-origin to test losing each named origin as a whole.")
+        else:
+            show_impact(report, None, saved=True)
+        return
     print(report["record"], "· matching cases", len(report["matches"]))
     if not report["matches"]:
         print("This record has no requirement in the saved group. No withdrawal tested.")
@@ -3170,7 +3245,7 @@ def show_private(report):
         if row["operation"] in ("patterns", "frequency", "support"):
             print("  itl questions resume", row["name"], "--draft", trial)
         if row["operation"] == "support":
-            print("  itl questions impact", row["name"], "[--id ID]")
+            print("  itl questions impact", row["name"], "[--id ID | [--by-origin] [--case ID]]")
             if "without" in row["options"] or "without_origin" in row["options"]:
                 print("  itl questions recovery", row["name"], "--restore-each")
     for error in report["errors"]:
@@ -3304,7 +3379,7 @@ def show(report, *, root=None, replayed=False):
     if "recovery" in report:
         show_recovery(report)
         return
-    if "answer" in report and ("impact" in report or "matches" in report):
+    if "answer" in report and ("impact" in report or "origin_impact" in report or "matches" in report):
         show_saved_impact(report)
         return
     if "lookup" in report:
@@ -3760,13 +3835,17 @@ def parser():
                                 description="Replay a named or received answer. Only --export FILE writes a copy. "
                                             "The recipient needs the original intact inventory separately.",
                                 allow_abbrev=False)
-    losses = actions.add_parser("impact", help="test losing another record in a saved support answer",
+    losses = actions.add_parser("impact", help="test losing a record or a whole origin in a saved support answer",
                                 description="Replay a support answer. Keep any withdrawals in place and test "
-                                            "each remaining usable input separately. Nothing is changed.",
+                                            "each remaining usable input separately or group losses by origin.",
                                 epilog="Try itl questions impact NAME --id ID or, outside Git, "
                                        "itl questions impact --file ANSWER --pin SHA256 --inventory FILE.",
                                 allow_abbrev=False)
-    losses.add_argument("--id", help="inspect one record and all cases requiring it, including gaps")
+    unit = losses.add_mutually_exclusive_group()
+    unit.add_argument("--id", help="inspect one record and all cases requiring it, including gaps")
+    unit.add_argument("--by-origin", action="store_true",
+                      help="test all records from one named origin at a time. Show losses and gains missed by single records")
+    losses.add_argument("--case", metavar="ID", help="test individual records or whole origins for one case only")
     losses.add_argument("--inventory", type=Path, help="original intact evidence file")
     recover = actions.add_parser("recovery", help="find minimum sets per case or test returning one withheld record",
                                  description="Replay a saved support withdrawal and inspect the intact values, "
@@ -3920,10 +3999,15 @@ def run(ws, args, modules):
 def show_replay_options(args, report):
     if args.export:
         return  # The export already printed the recipient's replay command.
+    operation = (report["settings"]["operation"] if args.case is not None else
+                 report["report"]["operation"] if args.show else report["operation"])
+    if operation == "support" and "legacy" not in report.get("verification", report):
+        target = replay_options(args.name, received=args.file, pinned=args.pin, inventory=args.inventory)
+        focus = " --case=" + shlex.quote(args.case) if args.case is not None else ""
+        print("Test losing a whole source with itl questions impact", target, "--by-origin" + focus)
     if args.case is not None:
         print("Follow a record with", lookup_hint(args))
         return
-    operation = report["report"]["operation"] if args.show else report["operation"]
     if not args.show:
         print("Add --show for the original question and its answer.")
     if operation in ("frequency", "patterns", "support"):

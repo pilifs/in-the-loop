@@ -91,6 +91,68 @@ class Support(unittest.TestCase):
         data["values"][-1]["value"].clear()
         self.assertEqual(study.answer()["citations"]["3"]["value"], values[-1])
 
+    def test_whole_origin_loss_includes_gaps_and_distinguishes_single_record_effects(self):
+        p = Projection()
+        p.evidence("first", "p1", 0, origin="A")
+        p.evidence("second", "p2", 0, origin="A")
+        p.evidence("blank", "p3", gap="illegible", origin="A")
+        p.evidence("unused", "p4", "outside", origin="A")
+        p.evidence("signed", "p5", False, origin="B")
+        p.evidence("unknown", "p6", False)
+        p.case("only", "one", {"sample": ["second", "first"]})
+        p.case("disputed", "two", {"sample": ["first", "signed", "second", "blank"]})
+        p.case("unsigned", "three", {"sample": ["signed", "unknown", "first"]})
+        p.case("absent", "four", {"sample": ["none"]})
+        study = Study(p.ledger, dict(SPEC, rule=dict(type="agreement", minimum=1)))
+        p.evidence("later", "p7", 0, origin="A")
+        result = study.origin_impact()
+        self.assertEqual(result["summary"], dict(origins=2, memberships=5, unidentified=1,
+                         lost=dict(maximum=1, origins=["A"]), gained=dict(maximum=2, origins=["A"])))
+        a, b = result["trials"]
+        self.assertEqual((a["origin"], a["records"]), ("A", 4))
+        self.assertEqual(a["only_together"], dict(lost=1, gained=1))
+        self.assertEqual([hit["alone"] for hit in a["cases"]], [[], [], ["first"]])
+        self.assertEqual(a["cases"][0]["withdrawn"], ["second", "first"])
+        self.assertEqual(b["counts"], dict(gained=1, unsupported=1))
+        self.assertEqual(study.origin_impact(case="absent")["trials"], [])
+        with self.assertRaisesRegex(ValueError, "outside the roster"):
+            study.origin_impact(case="elsewhere")
+        partial = study.origin_impact(without=["first"], case="only")["trials"]
+        self.assertEqual(partial[0]["cases"][0]["alone"], ["second"])
+        self.assertEqual(partial[0]["records"], 3)
+        self.assertEqual(study.origin_impact(), result)
+
+    def test_origin_trials_match_full_readings_with_either_kind_of_starting_withdrawal(self):
+        p = Projection()
+        ids = ["x", "copy", "no", "other", "bad", "blank", "absent"]
+        origins = {"A": ["x", "copy", "blank"], "B": ["other"], "C": ["bad"]}
+        for key, value in zip(ids[:-1], ["Y", "Y", "N", "Y", "?", None], strict=True):
+            origin = next((k for k, group in origins.items() if key in group), None)
+            p.evidence(key, key, value, origin=origin, gap="faded" if value is None else None)
+        for i in range(len(ids)):
+            p.case(str(i), "plan", {"sample": ids[i:] + ids[:i]})
+        for rule in (dict(type="all"), dict(type="all", missing="need {id}"),
+                     dict(type="threshold", minimum=2, choices=["Y", "N"], outcomes=["up", "down"]),
+                     dict(type="agreement", minimum=1), dict(type="agreement", minimum=2)):
+            study = Study(p.ledger, dict(SPEC, rule=rule))
+            for view in ({}, dict(without=["x", "no"]), dict(without_origin=["C", "B"])):
+                saved = study.answer(**view)
+                result = study.origin_impact(**view)
+                self.assertEqual(study.origin_impact(policy=decide, **view), dict(result, calculation="custom, unchecked"))
+                self.assertEqual(result["view_sha256"], saved["view_sha256"])
+                hidden = saved["view"]["without"]
+                self.assertEqual([t["origin"] for t in result["trials"]],
+                                 [k for k, group in origins.items() if set(group).difference(hidden)])
+                for trial in result["trials"]:
+                    additional = [key for key in origins[trial["origin"]] if key not in hidden]
+                    direct = study.answer(without=hidden + additional)
+                    self.assertEqual(direct["view_sha256"], trial["view_sha256"])
+                    for hit, key in zip(trial["cases"], saved["roster"], strict=True):
+                        row = direct["cases"][key]
+                        self.assertEqual(hit["case"], key)
+                        self.assertEqual(hit["after"], {k: row[k] for k in ("state", "value", "reason", "possible")
+                                                        if k in row})
+
     def test_recovery_describes_all_and_only_minimum_sets_for_each_case(self):
         from itertools import combinations
         p = Projection()

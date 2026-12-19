@@ -1095,6 +1095,58 @@ class Catalog(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "pin"):
             self.ask(*flags, "--pin", "0" * 64)
 
+    def test_origin_and_record_impact_focus_after_full_replay_without_reopening_hidden_values(self):
+        from itl_support import Projection, Study
+        p = Projection()
+        p.evidence("a", "page 1", "A", origin="book")
+        p.evidence("copy", "page 2", "A", origin="book")
+        p.evidence("hidden", "private", "secret", origin="archive")
+        p.evidence("b", "page 4", "B", origin="reader")
+        p.case("first", "plan", {"marks": ["a", "copy", "hidden"]})
+        p.case("other", "plan", {"marks": ["a", "b"]})
+        path = self.put("projects/one/fixtures/data.jsonl", p.ledger.export())
+        self.manifest.write_text(self.config.replace(self.h.revision, p.ledger.revision))
+        spec = dict(schema="itl-support/v1", operation="support", input="default", group="marks",
+                    title="Which mark?", examples=[], assumptions="One reader, no dissent.",
+                    rule=dict(type="agreement", minimum=1))
+        self.put("projects/one/questions/marks.json", encode(spec))
+        saved = self.ask("ask", "one/marks", "--without-origin", "archive", "--withdraw-each", "--save", "view")
+        cmd = ("questions", "impact")
+        grouped = self.ask(*cmd, "view", "--by-origin")
+        study = Study(p.ledger, spec)
+        self.assertEqual(grouped["origin_impact"], study.origin_impact(without_origin=["archive"]))
+        self.assertEqual(grouped["origin_impact_sha256"], pin(encode(grouped["origin_impact"])))
+        self.manifest.unlink()
+        packet = self.ws.answer("view")
+        outside = (*cmd, "--file", str(packet), "--inventory", str(path))
+        case = (*outside, "--case", "first", "--pin", saved["saved"]["sha256"])
+        whole = self.ask(*case, "--by-origin")
+        single = self.ask(*case)
+        self.assertEqual(whole["origin_impact"], study.origin_impact(case="first", without_origin=["archive"]))
+        self.assertEqual(single["impact"]["counts"], {"retained": 2})
+        for r in (whole, single):
+            self.assertEqual(r["total"], 2)
+            self.assertEqual(list(r["cases"]), ["first"])
+            self.assertEqual(list(r["citations"]), ["a", "copy"])
+            self.assertEqual(r["withheld_origins"], ["archive"])
+            for value in ("private", "secret", "page 4"):
+                self.assertNotIn(value, str(r))
+        with redirect_stdout(StringIO()) as out:
+            for r in (whole, single, grouped):
+                cli.show(r)
+        for text in ("Most losses 1", "Without origin book", "Same change alone · none", "page 2",
+                     "Without copy · retained", "conflict was hidden"):
+            self.assertIn(text, out.getvalue())
+        with self.assertRaisesRegex(ValueError, "choose --id"):
+            self.ask(*case, "--id", "a")
+        with self.assertRaisesRegex(ValueError, "case outside"):
+            self.ask(*outside, "--pin", saved["saved"]["sha256"], "--case", "a", "--by-origin")
+        bad = json.loads(packet.read_bytes())
+        bad["report"]["results"][0]["cases"]["other"]["state"] = "covered"
+        packet.write_bytes(encode(bad) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            self.ask(*outside, "--pin", pin(packet.read_bytes()), "--case", "first", "--by-origin")
+
     def test_impact_replays_a_restricted_answer_and_counts_records_separately_from_cases(self):
         from itl_support import Projection
         p = Projection()

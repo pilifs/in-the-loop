@@ -52,7 +52,7 @@ def check(answer, cases, arms, removed, minimum):
 
 
 def check_sweep(study, baseline, cases, arms, removed, minimum):
-    sweep = study.answer(without_origin=[removed], withdraw_each=True)
+    sweep = study.answer(without_origin=[removed] if removed else [], withdraw_each=True)
     require({k: v for k, v in sweep.items() if k != "impact"} == baseline, "wrong sweep baseline")
     expected, counts = {}, Counter()
     for case in cases:
@@ -85,6 +85,34 @@ def check_sweep(study, baseline, cases, arms, removed, minimum):
             and len(impact["trials"]) == len(expected), "wrong withdrawal trials")
     require(impact["counts"] == dict(counts) and impact["memberships"] == sum(counts.values()),
             "wrong withdrawal counts")
+    return expected
+
+
+def check_origins(study, full, outages, singles):
+    table = study.origin_impact()
+    require(table["view_sha256"] == full["view_sha256"], "different starting view")
+    for origin, answer, trial in zip(jury_card.MODELS, outages, table["trials"], strict=True):
+        require(origin == trial["origin"] and trial["records"] == len(answer["view"]["without"]),
+                "wrong model or withdrawal count")
+        counts, together = Counter(), Counter()
+        for hit, key in zip(trial["cases"], full["roster"], strict=True):
+            before, after = full["cases"][key], answer["cases"][key]
+            ids = [ref for ref in before["inputs"] if after["gaps"].get(ref) == "withheld"]
+            require(hit["case"] == key and hit["withdrawn"] == ids, f"different group at {key}")
+            require(hit["after"] == {k: after[k] for k in ("state", "value", "reason") if k in after},
+                    f"different judgment at {key}")
+            was = before["state"] == "determined"
+            now = after["state"] == "determined"
+            change = ("retained" if now else "lost") if was else ("gained" if now else "unsupported")
+            require(hit["change"] == change, f"different transition at {key}")
+            counts[change] += 1
+            if was != now:
+                alone = [i for i in ids if i in singles and singles[i][0]["change"] == change]
+                require(alone == hit["alone"], f"different single mark at {key}")
+                if not alone:
+                    together[change] += 1
+        require(trial["counts"] == counts and trial["only_together"] == together, "different effects")
+        print(origin, dict(counts), "missed by single withdrawals", dict(together))
 
 
 def verify():
@@ -125,6 +153,8 @@ def verify():
                         else:
                             require(row["restore"] is None and (row["status"] == "masked_conflict") ==
                                     (before["state"] == "determined"), f"missed intact conflict at {key}")
+            singles = check_sweep(study, full, control["cases"][:size], arms, None, minimum)
+            check_origins(study, full, outages, singles)
             require(study.answer() == full, "withdrawal persisted")
             print(name, minimum, "intact, without Haiku, without Luna",
                   [a["counts"].get("determined", 0) for a in (full, *outages)])

@@ -1,4 +1,4 @@
-"""Recompute the picker's answers from the two public tables for each single return."""
+"""Recompute the picker's answers from the two public tables for each section outage and single return."""
 from collections import Counter
 import csv
 import json
@@ -85,6 +85,35 @@ def verify(table, areas, rule, plans, rows):
           table["summary"]["distinct_cases"])
 
 
+def check_outages(report, plans, rows):
+    sections = {k: zone.split("/")[0] for k, (_, zone) in rows.items()}
+    areas = dict.fromkeys(sections.values())
+    table = report["origin_impact"]
+    assert table["summary"]["lost"] == dict(maximum=55, origins=["Africa"])
+    assert table["summary"]["gained"]["maximum"] == 3
+    assert set(table["summary"]["gained"]["origins"]) == {"America", "Pacific"}
+    for origin, trial in zip(areas, table["trials"], strict=True):
+        assert trial["origin"] == origin
+        removed = {k for k, area in sections.items() if area == origin}
+        assert len(removed) == trial["records"]
+        affected = [code for code, keys in plans.items() if not removed.isdisjoint(keys)]
+        for code, hit in zip(affected, trial["cases"], strict=True):
+            keys = plans[code]
+            before = {sections[k] for k in keys}
+            after = before - {origin}
+            assert hit["case"] == code and hit["withdrawn"] == [k for k in keys if k in removed]
+            if len(after) == 1:
+                assert hit["change"] == "gained"
+                assert hit["after"] == dict(state="determined", value=next(iter(after)), reason=None)
+            else:
+                assert hit["change"] == ("unsupported" if after else "lost")
+                reason = "conflicting observations" if after else "0 independent sources, need 1"
+                assert hit["after"] == dict(state="unresolved", reason=reason)
+            if len(after) <= 1:
+                assert hit["alone"] == [k for k in keys if k in removed and
+                                        {sections[i] for i in keys if i != k} == after]
+
+
 def check(binary, home):
     repo = home / "repo"
     env = dict(HOME=str(home), TMPDIR=str(home), PATH="/usr/bin:/bin",
@@ -114,6 +143,18 @@ def check(binary, home):
     intact = run("ask", "picker/section", "--save", "intact")["results"][0]
     assert intact["roster"] == list(plans) and intact["counts"]["determined"] == 238
     assert all(intact["cases"][key]["reason"] == "no observations" for key in ("BV", "HM"))
+
+    grouped = run("questions", "impact", "intact", "--by-origin")
+    check_outages(grouped, plans, rows)
+    assert grouped["origin_impact"] == study.origin_impact()
+    for code in ("CD", "VN", "CL", "BV"):
+        args = ["questions", "impact", "intact", "--case", code]
+        one = run(*args, "--by-origin")
+        assert one["origin_impact"] == study.origin_impact(case=code)
+        assert list(one["cases"]) == [code]
+        if code in ("CD", "VN"):
+            assert one["origin_impact"]["trials"][0]["only_together"] == {"lost": 1}
+            assert run(*args)["impact"]["counts"] == {"retained": 2}
 
     def both(rule, visible, gaps):
         return decide({"type": "all"} if gaps else rule, visible, gaps)

@@ -3519,6 +3519,121 @@ took 24 ms. Each median covers nine repetitions. Every cited reading
 matched the full answer. The output saving is much greater than the
 time saving because the whole calculation is still verified.
 
+## What can a single-record check miss?
+
+At `1a13cce3` a recipient could check every single withdrawal from a
+saved answer. They could also ask a current question in a checkout
+with one known origin withheld. Finding the most consequential origin
+of a received answer outside Git took a separate Python study.
+
+[Try the new path](../../engine/cli/README.md#what-if-an-entire-source-disappears)
+with a saved support answer. `itl questions impact NAME --by-origin`
+tests the disappearance of each remaining named source in turn.
+Each case counts once per source it uses, even with several observations.
+For a loss or gain, `alone` names the records of that origin producing
+the same transition individually. An empty list means a single removal
+misses it. This does not find a minimum set. `--case ID` on either form
+of impact verifies the full answer first, then reports the trials on one case.
+Neither operation changes a saved answer or the inventory.
+
+### Two readings from one model
+
+[Pitch 17](../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L18)
+has condition Y twice from Luna and two unknown marks from Haiku.
+Either Y suffices. With both gone, the pitch is unresolved.
+The [jury check](../../.itl/tests/verify_jury.py) reads the pinned public
+scorecard and the jury table through the independent jury reader. It
+compares every case, reason and individual effect across the first
+20 pitches and both 950-pitch inventories, with one or two models
+required. In the full inventory, both marks concern the same rewrite.
+
+| Withhold in the full inventory | Lost | Lost only together | Gained | Gained only together |
+| --- | ---: | ---: | ---: | ---: |
+| Haiku, one model required | 0 | 0 | 452 | 309 |
+| Luna, one model required | 12 | 12 | 446 | 344 |
+| Haiku, two models required | 305 | 287 | 0 | 0 |
+| Luna, two models required | 305 | 298 | 0 | 0 |
+
+Under the original rule, none of the single-mark trials lost an answer.
+The first readings alone had 49 losses on withholding Luna and five
+on withholding Haiku. A reread can hide dependence on one model in
+a single-mark test. Removing dissent can make a pitch look settled.
+Neither finding measures a model's reliability.
+
+The [proposed patch](../../.itl/examples/corroborated.patch) keeps a
+reader's two-model challenge with revised wording and checks on the
+public sample. It proposes no change to the existing rule.
+A disposable local fork and linked worktree each ran the three checks,
+lacked the original private answers, drafts and full jury binding,
+and could still run Pool. Both reproduced the original impact from
+the permitted answer, pin and inventory, then applied the proposed
+rule to that input. All 950 readings matched the private challenge.
+The original answer replayed unchanged.
+
+### Three cold readers
+
+Each Terra reader had an installed binary, public product guides, a
+received answer, its pin and the permitted intact inventory outside Git.
+The jury reader also had the public CSV. Calls count shell invocations
+and can include several commands. These are agent observations only.
+
+| Task | First citation | First useful change | What happened |
+| --- | ---: | ---: | --- |
+| Picker, earlier binary | 3 | 8 | Exported Python for the outages. First tried an inventory digest in place of the ledger revision. Used the revision from verified replay. |
+| Picker, new binary | 2 | 3 | Found whole origins in the CLI. Checked CD and CL, then required two origins in a separate challenge. |
+| Full jury, new binary | 4 | 6 | First looked one folder above the inventory. Checked line 18 and challenged the minimum. Found 305 remaining answers, 12 losses and 633 unresolved under both. |
+
+The [picker check](../../.itl/examples/zones/check.py) independently
+reads both tzdb 2026e tables. Nine origins touch 259 origin and code
+pairs on the 249-code roster. Losing Africa costs 55 suggestions.
+America and Pacific tie at three apparent gains each. For Chile those
+gains yield opposite suggestions. The section name is both origin
+and value here. Requiring two independent origins that agree cannot
+work with this projection. This models a menu outage only.
+
+### Reproduce and measure
+
+Use the [jury guide](../../.itl/projects/pelican/jury.md) or
+[picker guide](../../.itl/examples/zones/README.md#which-section-matters-most)
+for the CLI, including the proposal and the individual case commands.
+From a trusted checkout with Python 3.11+ and the installed binary run
+
+```sh
+python3 -I -S -B .itl/tests/verify_jury.py
+python3 -I -S -B .itl/examples/zones/check.py "$(command -v itl)"
+python3 -I -S -B .itl/tests/measure_support.py
+```
+
+On Linux, Python 3.14.4 and the debug CLI without default features,
+the checked jury study took 16.5 ms for the grouped calculation and
+0.4 ms for pitch 17 alone. Separate full answers for both origins
+plus the individual sweep took 28.2 ms before joining the results.
+For only two known outages without the single-mark comparison, direct
+answers were cheaper at 8 ms in a separate measurement. With 200
+synthetic origins, 400 reports and 401 overlapping cases, grouped
+trials including singles took 6.8 ms against 316.7 ms for 200 full
+answers without singles. The measurement script reports medians of six.
+These are local timings, with the ledger and group already indexed.
+
+Five fresh processes per operation on a received 681,387-byte answer
+and 1,044,670-byte jury inventory gave these medians including startup,
+replay and output. Peak child RSS was 50,772 KiB.
+
+| Operation | Milliseconds | Output bytes |
+| --- | ---: | ---: |
+| Verify with pin, JSON | 192 | 1,041 |
+| Impact by origin, text | 214 | 1,421 |
+| Impact by origin, JSON | 225 | 1,627,890 |
+| Same JSON for pitch 17 | 196 | 5,590 |
+
+Additional checks compared 1,569 simulated outages with direct
+recalculation over 3,394 affected cases including partial views,
+gaps, typed values and explicit Python policies. The Java and
+Reserve controls, exhibition, npm reader and 15 earlier answer
+replays passed. A replay checks the calculation. Only a separate
+source reader can test the projection, and neither establishes the
+correct policy or whether any actual outage occurred.
+
 ## Where this cycle leaves the work
 
 This works for offline investigation. A reader can follow a cited decision,
@@ -3530,7 +3645,8 @@ a record, the comparison keeps each value or its reason for abstaining.
 A sender can export the checked answer for review. A recipient can inspect
 one case and see where an override disagrees with the question's default.
 A second checkout can test changed evidence and find which single return would help or undermine
-a conclusion. Java, Pelican, the exhibition, the picker and the word test
+a conclusion. A reviewer can also find losses that appear only when several
+records from one source disappear together. Java, Pelican, the exhibition, the picker and the word test
 have separate source checks. The picker exercise uses a simulated outage with known
 originals. It cannot predict the content of a genuinely missing row.
 No record was recovered or withdrawn in the factory, no live agents

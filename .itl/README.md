@@ -333,6 +333,9 @@ requires one model and no conflicting marks about the condition.
 
 ```sh
 itl ask pelican/condition --case pitch-002 --save intact
+itl questions impact intact --case pitch-017
+itl questions impact intact --by-origin --case pitch-017
+itl questions impact intact --by-origin
 itl ask pelican/condition --without-origin Luna --case pitch-017 --save haiku-only
 itl ask pelican/condition --without-origin Haiku --case pitch-002 --save luna-only
 itl questions compare intact haiku-only
@@ -343,7 +346,9 @@ Each restricted view settles 16 pitches. Only 13 overlap, and seven of those
 give different answers. At `pitch-002` Haiku saw no condition and Luna said
 the condition survived. Removing either model hides the dispute. At
 `pitch-017` both Haiku marks are unknown, so losing Luna costs the only
-answer. [Check all 950 pitches and change the rule](projects/pelican/jury.md).
+answer. Either Luna mark on its own still supports Y.
+[Check all 950 pitches and change the rule](projects/pelican/jury.md)
+or [try a whole source on a received answer](../engine/cli/README.md#what-if-an-entire-source-disappears).
 
 ## Which receipt would you recover?
 

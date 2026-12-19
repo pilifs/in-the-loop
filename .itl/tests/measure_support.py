@@ -60,20 +60,39 @@ def wide_case(size=2048):
         print(f"{size} inputs in one case · {rule['type']} · {elapsed:.4f}s", pin(encode(result)))
 
 
+def timed(label, task):
+    times = []
+    for _ in range(6):
+        start = perf_counter()
+        result = task()
+        times.append(perf_counter() - start)
+    print(f"{label} · median of six {1000 * median(times):.1f} ms")
+    return result
+
+
+def many_origins():
+    """Each source supplies two reports. Every report also occurs in two smaller cases."""
+    p = Projection()
+    ids = [p.evidence(f"r{i}", "log", "Y", origin=f"source-{i // 2}") for i in range(400)]
+    p.case("all", "register", {"required": ids})
+    for i, key in enumerate(ids):
+        p.case(f"pair-{i}", "register", {"required": [key, ids[(i + 1) % len(ids)]]})
+    study = Study(p.ledger, dict(SPEC, rule=dict(type="agreement", minimum=1)))
+    names = list(study.origins())
+    grouped = timed("200 origin trials including single checks", study.origin_impact)
+    full = timed("200 separate full answers, no single checks", lambda: [
+        study.answer(without_origin=[name])["counts"] for name in names])
+    for name, counts, trial in zip(names, full, grouped["trials"], strict=True):
+        require(trial["origin"] == name and trial["counts"] == dict(lost=1, retained=3)
+                and trial["only_together"] == dict(lost=1) and counts == dict(determined=400, unresolved=1),
+                "different losses for " + name)
+
+
 def measure_jury():
     itl = Path(__file__).resolve().parents[1]
     project = itl / "projects/pelican"
     sys.path.insert(0, str(project / "python"))
     import project_jury
-
-    def timed(label, task):
-        times = []
-        for _ in range(6):
-            start = perf_counter()
-            result = task()
-            times.append(perf_counter() - start)
-        print(f"{label} · median of six {1000 * median(times):.1f} ms")
-        return result
 
     spec = decode((project / "questions/condition.json").read_bytes())
     two = dict(spec, rule=dict(type="agreement", minimum=2), assumptions="Require both reader models.")
@@ -82,6 +101,13 @@ def measure_jury():
     h = timed("Check jury inventory", lambda: Ledger.read(BytesIO(raw), expected=expected))
     study = timed("Index study", lambda: Study(h, spec))
     a, b = dict(without_origin=["Luna"]), dict(without_origin=["Haiku"])
+    origins = timed("Whole model losses, including single mark comparisons", study.origin_impact)
+    one = timed("Whole model losses at pitch-017", lambda: study.origin_impact(case="pitch-017"))
+    separate = timed("Both model withdrawals plus the single mark sweep",
+                     lambda: [study.answer(**a), study.answer(**b), study.answer(withdraw_each=True)])
+    require(origins["summary"]["lost"] == dict(maximum=12, origins=["Luna"])
+            and one["trials"][1]["cases"][0]["alone"] == []
+            and separate[2]["impact"]["counts"].get("lost", 0) == 0, "wrong losses on the jury")
     result = timed("Withdraw Luna on index", lambda: study.answer(**a))
     require(result == timed("Fresh study on checked inventory", lambda: evaluate(h, spec, a)), "result differs")
     print(len(raw), "inventory bytes", len(encode(result)), "answer bytes", pin(encode(result)))
@@ -237,6 +263,7 @@ if __name__ == "__main__":
         measure()
         wide_case()
         measure_jury()
+        many_origins()
         measure_recovery()
     else:
         _, inventory_pin, result_pin, *options = sys.argv

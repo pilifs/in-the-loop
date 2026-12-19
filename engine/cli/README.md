@@ -800,7 +800,8 @@ Repeat the option to withhold several origins together. Choose either
 `--without-origin NAME` or `--without ID`. Add `--withdraw-each` to test each
 remaining usable record against that same restricted baseline.
 The saved view pins both the origin names and the exact evidence IDs at that
-cutoff. [Compare two missing readers](../../.itl/projects/pelican/jury.md)
+cutoff. To find out which origin matters, [try each one](#what-if-an-entire-source-disappears).
+[Compare two missing readers](../../.itl/projects/pelican/jury.md)
 or [model an origin in Python](../python/support.md#what-if-a-whole-source-disappears).
 
 For a patterns comparison, use `--case ID` to see observation IDs for each arm. Omit the roster to report only observed cases. An explicit ordered roster can retain wholly absent cases.
@@ -1074,6 +1075,45 @@ On different views it compares the transition for each common record and
 case. A transition can stay the same even if the value changes. Check
 `--case` for the baseline readings. An unpaired trial is visible separately.
 Try [two sets of 26 losses](../../.itl/examples/requests/README.md#which-request-matters-now).
+
+### What if an entire source disappears?
+
+Two marks from one reader can survive either mark going missing.
+A team losing access to the reader's records would lose both at once.
+Try the first 20 jury pitches in this checkout.
+
+```sh
+itl ask pelican/condition --save jury
+itl questions impact jury --case pitch-017
+itl questions impact jury --by-origin --case pitch-017
+itl questions impact jury --by-origin
+```
+
+Luna supplied the only legible marks at [pitch 17](../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L18).
+Either mark alone supports Y. Losing Luna costs the answer. At pitch 2
+the two models disagree. Losing either makes the other look right.
+
+For a received answer, replace `jury` in either impact command with
+`--file ANSWER --pin SHA256 --inventory FILE`. The command replays the
+entire answer before testing losses. A prior withdrawal stays in place.
+Use `--case ID` to restrict the trials and their counts to one case.
+The initial counts still describe the whole saved answer.
+
+* **Lost** and **Gained** count cases for one origin. A gain means a
+  question became answerable. A contradiction may have gone out of view.
+* **Only together** counts the losses and gains that no single record
+  from that origin produces by itself. A smaller subset could suffice.
+* **Records** counts all additional IDs hidden across the inventory,
+  including attributed gaps and other groups. Only origins with remaining
+  requirements here get a trial. Records with no named origin stay visible.
+
+Use `--json` for all origins, the cases and their reasons. Each
+`origin_impact.trials` entry has the count for the origin and a
+`cases` list. Each loss or gain names the relevant IDs in `withdrawn`
+and the ones that give the same change in `alone`. Case IDs may repeat
+across origins. The [Python interface](../python/support.md#test-each-origin)
+also accepts local policies. Try the [two-reader proposal](../../.itl/projects/pelican/jury.md#try-a-stricter-rule)
+or [lose a section of a menu](../../.itl/examples/zones/README.md#which-section-matters-most).
 
 ### Which records would restore a conclusion?
 

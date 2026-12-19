@@ -50,6 +50,28 @@ AE, OM, RE and SC. For TF it contradicts the visible
 [Indian/Maldives](sources/zone1970.tab#L218) entry. The offline
 suggestion of Indian was possible only because the conflict was hidden.
 
+## Which section matters most?
+
+Suppose any one section can go offline. Start from the saved intact
+answer. Try losing the two rows for CD separately, then together.
+
+```sh
+itl questions impact intact --by-origin
+itl questions impact intact --case CD
+itl questions impact intact --by-origin --case CD
+itl questions impact intact --by-origin --case CL
+```
+
+Losing Africa costs the most suggestions, 55. CD uses
+[Maputo](sources/zone1970.tab#L232) and [Lagos](sources/zone1970.tab#L236).
+Either alone still gives Africa. Losing both costs the suggestion.
+
+America and Pacific tie for the most apparent gains, three each.
+For [Chile](sources/zone1970.tab#L126) the gains point in opposite
+directions. Hiding America leaves only Pacific/Easter. Hiding
+Pacific/Easter leaves three America rows. With all four visible,
+there is no single section to suggest.
+
 ## Change the standard
 
 ```sh

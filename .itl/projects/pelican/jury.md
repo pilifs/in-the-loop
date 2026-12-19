@@ -7,6 +7,9 @@ their rate. Keep the printed answer pins separately.
 
 ```sh
 itl ask pelican/condition --case pitch-002 --save complete
+itl questions impact complete --by-origin
+itl questions impact complete --case pitch-017
+itl questions impact complete --by-origin --case pitch-017
 itl ask pelican/condition --without-origin Luna --save haiku
 itl ask pelican/condition --without-origin Haiku --save luna
 itl questions compare complete haiku
@@ -44,12 +47,32 @@ require both models. Leave the other fields alone. In the same shell run
 itl questions challenge haiku --with "$draft" --case pitch-001
 itl ask pelican/condition --draft two --save both-models
 itl questions compare both-models haiku --cross --case pitch-017
-itl questions diff pelican/condition two --as corroborated
+itl questions impact both-models --by-origin
+itl questions diff pelican/condition two --as corroborated --input jury-sample \
+  --check pitch-001 --check pitch-017 --check pitch-002
 ```
 
 The two Haiku readings at `pitch-001` cannot meet that minimum alone.
 With both models present, six cases meet it. The last command prints the
-declaration for review. No withdrawal becomes part of the proposed rule.
+declaration and three case checks for review. No withdrawal becomes
+part of the proposed rule.
+
+Compare your edits with [a proposal based on a reader's challenge](../../examples/corroborated.patch).
+After review, try it in a disposable checkout. From that checkout's root run
+
+```sh
+git apply --check .itl/examples/corroborated.patch
+git apply .itl/examples/corroborated.patch
+itl questions check pelican/corroborated
+itl ask pelican/corroborated --save agreed
+itl questions impact agreed --by-origin
+```
+
+Pitch 1 qualifies. Pitch 17 lacks a second reader and pitch 2 has a
+contradiction. Losing either model now costs all six determinations.
+Five of those six losses for each model escape single-mark testing.
+A fork inherits the checks and the small fixture. The full inventory
+below needs a separate binding in each worktree.
 
 ## Check all 950 pitches
 
@@ -72,6 +95,8 @@ itl ask pelican/condition --input jury-first --without-origin Luna --save early
 itl ask pelican/condition --input jury --without-origin Luna --save later
 itl questions compare early later
 itl ask pelican/condition --input jury --save whole
+itl questions impact whole --by-origin
+itl questions impact whole --case pitch-017
 itl questions compare whole later
 python3 -I -S -B .itl/tests/verify_jury.py
 ```
@@ -90,6 +115,14 @@ Adding duplicate readings with Luna still withheld makes 33 cases answerable
 and 183 unresolved. With both readings included, withdrawing Luna makes 446
 answerable and costs 12 answers. The same request hides 950 records in the
 first view and 1,900 in the second, including attributed gaps.
+
+With both readings, **no single mark costs an answer**. All twelve
+losses from withdrawing Luna require losing both marks at the affected
+pitch. Compare that with 49 losses when the inventory contains only the
+first readings. Losing Haiku with both readings costs no answers and
+makes 452 previously unresolved cases look settled. Of these gains,
+309 require removing both Haiku marks. The corresponding count for
+Luna is 344 of 446. A gain here can conceal dissent.
 
 The [check](../../tests/verify_jury.py) uses the [original reader](../../../loops/pelican-swarm-benchmark/jury_card.py)
 and its parent scorecard to check every mark, gap and decision. A reader

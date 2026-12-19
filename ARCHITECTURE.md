@@ -144,6 +144,15 @@ the shared prefix of the expanded ordered ID list once. Each trial pin matches
 a direct withdrawal of all those IDs plus the trial ID.
 [`questions impact`](engine/cli/README.md#what-if-another-record-disappears) replays
 a saved support view before testing remaining records or looking up one requirement.
+With [`--by-origin`](engine/cli/README.md#what-if-an-entire-source-disappears)
+the [support reader](engine/python/support.md#test-each-origin) tests each named
+origin used by the selected cases, keeping the starting withdrawal in place.
+It shares counts within each case and checks whether a single record from
+that origin could have produced the same loss or gain.
+The trial pin covers the expanded ID view, including attributed gaps.
+`--case` restricts the trials and citations after full replay.
+The [jury check](.itl/tests/verify_jury.py) compares these effects with the
+public reader's marks under both agreement requirements.
 The catalog can also derive both sets of trials after replay for
 `questions compare` with `--withdraw-each` or `--id`.
 On a common pinned inventory and roster, identical starting views allow

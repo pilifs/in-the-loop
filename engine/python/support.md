@@ -334,6 +334,50 @@ one prior answer and none remaining. `gained_either` records gains separately. T
 decides whether one question can substitute for another. A mismatch in cutoffs or a missing
 set of trials returns an `unavailable` reason alongside the ordinary baseline comparison.
 
+### Test each origin
+
+With the [jury question](../../.itl/projects/pelican/jury.md) as `spec`
+and its checked inventory as `h`, compare losing a reader with losing
+just one mark.
+
+```python
+from itl_support import Study
+
+study = Study(h, spec)
+effects = study.origin_impact()
+print(effects["summary"])
+for trial in effects["trials"]:
+    print(trial["origin"], trial["counts"], trial["only_together"])
+    for hit in trial["cases"]:
+        if hit["change"] == "lost" and not hit["alone"]:
+            print(hit["case"], hit["withdrawn"], hit["after"])
+```
+
+Each trial starts from the same view. Use `without` or `without_origin`
+to keep a previous loss in place. Supply `case="pitch-017"` to study
+just one pitch. The [CLI](../cli/README.md#what-if-an-entire-source-disappears)
+shows the original reading and citations alongside these effects.
+In Python, use `study.answer()` with the same starting view to get them.
+
+Only origins with remaining requirements in the selected cases get
+trials, in inventory order. Each trial hides all remaining evidence
+for its origin, including attributed gaps. The trial's `view_sha256`
+matches `study.answer(without=ids)["view_sha256"]` where `ids` starts
+with the baseline's ordered `view["without"]`, followed by the origin's
+remaining IDs across the inventory in their recorded order. The table
+also pins the starting view and rule. A case's `withdrawn` list gives
+just the affected requirements, in plan order. Unattributed values
+remain in the calculation and can still contradict another reading.
+
+A loss or gain carries the list of IDs producing that same transition
+alone. An empty list means single withdrawals miss the transition.
+`only_together` counts such cases per origin. The comparison concerns
+support, even if the value or reason differs. Use a deterministic,
+case-local `policy=` to test custom Python. It receives fresh visible
+evidence and gaps on each call. The built-in rules share counts across
+the trials, with work proportional to inventory size, case memberships
+and the data read and returned.
+
 ### Test a further loss
 
 On the [jury inventory](../../.itl/projects/pelican/jury.md) with the

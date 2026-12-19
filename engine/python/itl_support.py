@@ -154,6 +154,42 @@ def _withdrawals(rule, case, evidence):
             yield item, _agreement(rule["minimum"], independent, distinct, value)
 
 
+def _origin_withdrawals(rule, case, evidence, groups, owners):
+    """Remove one origin per trial. Visit each requirement a bounded number of times."""
+    visible, gaps = case["visible"], case["gaps"]
+    if rule["type"] == "all":
+        # Only the earliest new or original gap can supply the reason.
+        positions = {item: i for i, item in enumerate(case["inputs"])}
+        first = next(iter(gaps), None)
+        for origin, items in groups.items():
+            if first is not None and positions[first] < positions[items[0]]:
+                yield origin, _missing(rule, first, gaps[first])
+            else:
+                yield origin, _missing(rule, items[0], "withheld")
+    elif rule["type"] == "threshold":
+        yes = rule["choices"][0]
+        count = sum(evidence[item]["value"] == yes for item in visible)
+        for origin, items in groups.items():
+            lost = [item for item in items if item not in gaps]
+            remaining = count - sum(evidence[item]["value"] == yes for item in lost)
+            yield origin, _threshold(rule, remaining, len(gaps) + len(lost))
+    else:
+        # A value disappears only if this origin supplies every copy.
+        # Unattributed values can still contradict a surviving source.
+        values = {item: encode(evidence[item]["value"]) for item in visible}
+        counts = Counter(values.values())
+        origins = {owners[item] for item in visible if item in owners}
+        for origin, items in groups.items():
+            removed = Counter(values[item] for item in items if item in values)
+            distinct = len(counts) - sum(counts[v] == n for v, n in removed.items())
+            # Only one origin can require looking beyond the first visible item.
+            value = None
+            if distinct == 1:
+                other = next(item for item in visible if owners.get(item) != origin)
+                value = evidence[other]["value"]
+            yield origin, _agreement(rule["minimum"], len(origins) - bool(removed), distinct, value)
+
+
 def _supported(case):
     return case["state"] in ("covered", "determined")
 
@@ -500,7 +536,7 @@ class Study:
                 hidden.remove(item)
                 yield item, rows
 
-    def _trial_pin(self, view):
+    def _trial_pin(self, view, *, batch=False):
         # Each trial pins the expanded IDs just as a direct withdrawal
         # would. Reuse the common prefix across both sweeps and lookups.
         prefix, _, suffix = encode(self._selected.view([*view["without"], None])).rpartition(b"null")
@@ -508,7 +544,9 @@ class Study:
 
         def trial_pin(item):
             digest = base.copy()
-            digest.update(encode(item) + suffix)
+            encoded = encode(item)
+            # For a nonempty batch splice its elements into the existing array.
+            digest.update((encoded[1:-1] if batch else encoded) + suffix)
             return digest.hexdigest()
 
         return trial_pin
@@ -534,6 +572,73 @@ class Study:
         trials = [dict(without=item, view_sha256=trial_pin(item), cases=rows)
                   for item, rows in by_item.items()]
         return dict(trials=trials, counts=dict(counts), memberships=sum(counts.values()))
+
+    def origin_impact(self, *, without=(), without_origin=(), case=None, policy=None):
+        """Test each remaining named origin as a unit, from the same fixed starting view."""
+        view = self._resolve_view(without, without_origin)
+        require(case is None or case in self._selected.groups, "case outside the roster")
+        hidden = set(view["without"])
+        keys = self._selected.groups if case is None else [case]
+        cases = {k: self._case(k, hidden, policy) for k in keys}
+        return self._origin_impact(cases, view, policy)
+
+    def _origin_impact(self, cases, view, policy):
+        hidden = set(view["without"])
+        remaining = {name: [i for i in ids if i not in hidden]
+                     for name, ids in self._selected.by_origin().items()}
+        owners = {i: name for name, ids in remaining.items() for i in ids}
+        hits, unidentified = {}, set()
+        rule = self._spec["rule"]
+        for key, before in cases.items():
+            groups = {}
+            for item in before["inputs"]:
+                if item in owners:
+                    groups.setdefault(owners[item], []).append(item)
+                elif item in self._evidence and item not in hidden:
+                    unidentified.add(item)
+            if not groups:
+                continue
+            if policy is None:
+                effects = _origin_withdrawals(rule, before, self._evidence, groups, owners)
+            else:
+                effects = ((name, self._case(key, hidden.union(items), policy)) for name, items in groups.items())
+            singles = None
+            for name, after in effects:
+                items = groups[name]
+                change = _transition(before, after)
+                hit = dict(case=key, withdrawn=items, change=change, after=_verdict(after))
+                if change in ("lost", "gained"):
+                    # A single-row trial can miss an effect of losing several
+                    # records together. Compare from the same starting view.
+                    if len(items) == 1:
+                        hit["alone"] = items.copy()
+                    elif policy is None:
+                        if singles is None:
+                            singles = {i: _transition(before, result)
+                                       for i, result in _withdrawals(rule, before, self._evidence)}
+                        hit["alone"] = [i for i in items if singles.get(i) == change]
+                    else:
+                        hit["alone"] = [i for i in items
+                                        if _transition(before, self._case(key, hidden, policy, extra=i)) == change]
+                hits.setdefault(name, []).append(hit)
+
+        trial_pin = self._trial_pin(view, batch=True)
+        trials = []
+        for name, ids in remaining.items():
+            if name in hits:
+                rows = hits[name]
+                counts = Counter(r["change"] for r in rows)
+                together = Counter(r["change"] for r in rows if r.get("alone") == [])
+                trials.append(dict(origin=name, records=len(ids), view_sha256=trial_pin(ids),
+                                   counts=dict(counts), only_together=dict(together), cases=rows))
+        summary = dict(origins=len(trials), unidentified=len(unidentified),
+                       memberships=sum(len(t["cases"]) for t in trials))
+        for change in ("lost", "gained"):
+            best = max((t["counts"].get(change, 0) for t in trials), default=0)
+            summary[change] = dict(maximum=best, origins=[t["origin"] for t in trials
+                                                         if best and t["counts"].get(change) == best])
+        return dict(summary=summary, trials=trials, view_sha256=pin(encode(view)),
+                    policy_sha256=pin(encode(self._spec)), calculation="declared" if policy is None else "custom, unchecked")
 
     def _resolve_view(self, without, without_origin):
         return self._selected.resolve_view(without, without_origin)
