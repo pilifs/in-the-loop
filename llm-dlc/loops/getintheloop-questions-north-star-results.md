@@ -3721,6 +3721,23 @@ found that `specified` gave the same four determinations as `submissions`
 but could not establish its meaning while exploring the saved answer.
 The project notes live in the current manifest, outside that answer.
 
+## Comparing many answers on shared evidence
+
+Run `python3 -I -S -B .itl/tests/measure_support.py` from the checkout.
+The [measurement](../../.itl/tests/measure_support.py) includes 8,192
+overlapping three-record cases on 512 evidence IDs. One ID appears in
+every case. All labels change and 4,922 cases cross the threshold.
+
+On this machine, medians of six Python calls on existing answers
+at `6faf46e9` and with the comparison change were 56.0 and 5.6 ms
+for the full difference. Comparing matching answers went from
+51.9 to 6.5 ms. The threshold summary alone took 1.4 ms and encoded
+to 56,457 bytes. Timings exclude inventory checks and CLI replay.
+These are synthetic workloads. A comparison dominated by large
+structured values or unique citations still pays for canonical encoding.
+In a separate check 600 comparisons matched the earlier output byte
+for byte, varying the rule, roster, citations, values, gaps and withdrawals.
+
 ## Where this cycle leaves the work
 
 This works for offline investigation. A reader can follow a cited decision,

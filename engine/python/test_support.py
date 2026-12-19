@@ -566,6 +566,28 @@ class Support(unittest.TestCase):
         answer["citations"]["y"]["value"].clear()
         self.assertEqual(study.answer()["cases"]["row"]["value"], {"labels": ["early"]})
 
+    def test_comparison_preserves_json_types_in_values_and_custom_details(self):
+        def study(value):
+            p = Projection()
+            p.evidence("x", "same page", {"marks": [value]}, origin="lab")
+            p.case("row", "plan", {"sample": ["x"]})
+            return Study(p.ledger, dict(SPEC, rule=dict(type="agreement", minimum=1)))
+
+        for old, new in ((False, 0), (1, True), (0, 0.0), (-0.0, 0.0)):
+            a, b = study(old), study(new)
+            delta = compare(a.answer(), b.answer())
+            self.assertEqual(delta["different_values"], ["row"])
+            self.assertIn("row", delta["details"])
+            self.assertIn("x", delta["evidence"])
+
+            def answer(mark):
+                return a.answer(policy=lambda *args: dict(state="covered", reason=None, notes=[mark]))
+
+            delta = compare(answer(old), answer(new))
+            self.assertEqual(delta["unchanged"], ["row"])
+            self.assertIn("row", delta["details"])
+            self.assertFalse(delta["evidence"])
+
     def test_invalid_questions_and_ambiguous_groups_fail_closed(self):
         for bad in (dict(SPEC, run="script"), dict(SPEC, examples=["x", "x"]), dict(SPEC, group=""),
                     dict(SPEC, input="../outside"), dict(SPEC, rule=dict(type="agreement", minimum=True)),

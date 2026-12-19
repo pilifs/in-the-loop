@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T01:26:19.167Z",
-  "ended": "2026-12-19T13:04:56.897Z",
-  "duration_seconds": 41918,
+  "ended": "2026-12-19T13:07:44.787Z",
+  "duration_seconds": 42086,
   "stats": {
     "turns": 32,
-    "api_calls": 3489,
-    "tool_calls": 6252,
-    "tool_errors": 56,
+    "api_calls": 3510,
+    "tool_calls": 6291,
+    "tool_errors": 57,
     "compactions": 31,
     "peak_context_tokens": 273621,
     "usage": {
-      "input_tokens": 7193996,
-      "output_tokens": 1412702,
-      "cache_read_input_tokens": 543973648,
+      "input_tokens": 7205562,
+      "output_tokens": 1417497,
+      "cache_read_input_tokens": 548324320,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3189,
-    "Bash": 2405,
-    "apply_patch": 420,
+    "exec": 3210,
+    "Bash": 2418,
+    "apply_patch": 425,
     "spawn_agent": 172,
     "list_agent_models": 29,
     "followup_task": 18,
@@ -532,24 +532,24 @@
     {
       "index": 31,
       "started": "2026-12-19T12:52:15.893Z",
-      "ended": "2026-12-19T13:04:56.897Z",
+      "ended": "2026-12-19T13:07:44.787Z",
       "turns": 1,
-      "api_calls": 90,
+      "api_calls": 111,
       "usage": {
-        "input_tokens": 194649,
-        "output_tokens": 26334,
-        "cache_read_input_tokens": 12441103,
+        "input_tokens": 206215,
+        "output_tokens": 31129,
+        "cache_read_input_tokens": 16791775,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 201261
+      "peak_context_tokens": 212603
     }
   ],
   "log": {
-    "sha256": "d2cfca0821faba8a8f789cce0aed642182be93377d9a95026dc10995ad136e6b",
-    "bytes": 53825840,
-    "lines": 27009,
+    "sha256": "f3bcc0241c757c0f07952cb5110fa6b590a690de804cd20269b57ac215675ab2",
+    "bytes": 53934070,
+    "lines": 27173,
     "gzip_bytes": null,
-    "cutId": "cd7af08489d168ad162af2e12d6d98c443335d045e45cd2515875bfa4ee2cb0e",
+    "cutId": "7caa32caba48a41f91830651eedcc5be1b01aedd103d01a441d32140242a33f3",
     "generation": 1,
     "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9"
   },
@@ -898,6 +898,14 @@
       "summary": "Separate threshold results from the names given to outcomes",
       "body": "Two opening studies differed on all 162 values. On intact evidence, 47 openings meet just one minimum. Compare the tests by position when the ordered choices agree, flag misleading label changes in either direction, and explain one conclusion with the possible count from visible evidence and gaps. Keep the existing answer bytes and replay rules.\n\nChecked the two standards on both views and all 486 single omissions against the public CSV, ran fresh reader trials in Pelican and setup, replayed 15 older packets and exercised fork and linked worktree isolation. The changed suite passed 641 tests in 26 targets (4be5e30d1bfa4f7fb34a1c2ca0e83772).",
       "log_sha256": "d2cfca0821faba8a8f789cce0aed642182be93377d9a95026dc10995ad136e6b"
+    },
+    {
+      "change_id": "rkxmttptoxutxwtwyzpuyvzqlpwnryus",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Skip redundant encoding when comparing declared support cases",
+      "body": "Check structured values canonically before comparing declared case metadata. A changed value or state already warrants a detail entry. Keep full JSON comparison for custom details, including typed diagnostics. On 8,192 cases comparing relabeled answers took 5.6 ms versus 56.0 ms. This excludes replay.\n\nChecked 600 varied comparisons against 6faf46e9, ran the support measurements and passed all 379 changed tests in 18 targets (bd285da8b6d845009d4986e84b393e19).",
+      "log_sha256": "f3bcc0241c757c0f07952cb5110fa6b590a690de804cd20269b57ac215675ab2"
     }
   ],
   "logs": {
@@ -1285,6 +1293,15 @@
       "lines": 27009,
       "gzip_bytes": null,
       "cutId": "cd7af08489d168ad162af2e12d6d98c443335d045e45cd2515875bfa4ee2cb0e",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "f3bcc0241c757c0f07952cb5110fa6b590a690de804cd20269b57ac215675ab2": {
+      "url": null,
+      "bytes": 53934070,
+      "lines": 27173,
+      "gzip_bytes": null,
+      "cutId": "7caa32caba48a41f91830651eedcc5be1b01aedd103d01a441d32140242a33f3",
       "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
       "generation": 1
     }

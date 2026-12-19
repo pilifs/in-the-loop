@@ -12,7 +12,7 @@ import tomllib
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "engine/python"))
 from itl_inference import Ledger, decode, encode, pin, require
 from itl_questions import QuestionIndex, crossed, evaluate
-from itl_support import Projection, Study, profile
+from itl_support import Projection, Study, compare, compare_thresholds, profile
 
 CASES, BATCHES, SAMPLE = 8192, 128, 33
 SPEC = dict(schema="itl-support/v1", operation="support", input="checks", group="required",
@@ -68,6 +68,31 @@ def timed(label, task):
         times.append(perf_counter() - start)
     print(f"{label} · median of six {1000 * median(times):.1f} ms")
     return result
+
+
+def many_thresholds():
+    """Change both the minimum and labels on overlapping three-record plans."""
+    p = Projection()
+    for i in range(512):
+        p.evidence(f"x{i}", f"file#{i}", "agree" if i % 5 else "oppose")
+    for i in range(CASES):
+        p.case(str(i), "schedule", dict(votes=["x0", f"x{(i + 1) % 511 + 1}", f"x{(i + 2) % 511 + 1}"]))
+    rule = dict(type="threshold", minimum=2, choices=["agree", "oppose"], outcomes=["A", "B"])
+    spec = dict(SPEC, rule=rule, group="votes", examples=[])
+    left = Study(p.ledger, spec)
+    right = Study(p.ledger, dict(spec, rule=dict(rule, minimum=3, outcomes=["met", "below"])))
+    a, b = left.answer(), right.answer()
+    tests = timed("Thresholds on two answers", lambda: compare_thresholds(a, b))
+    full = timed("Full comparison after relabeling", lambda: compare(a, b))
+    replayed = left.answer()
+    unchanged = timed("Full comparison of matching answers", lambda: compare(a, replayed))
+    fresh = timed("Recalculate both answers and compare thresholds",
+                  lambda: compare_thresholds(left.answer(), right.answer()))
+    require(fresh == tests == full["thresholds"] and full["different_values"] == a["roster"]
+            and list(full["details"]) == unchanged["unchanged"] == a["roster"] and not unchanged["details"]
+            and len(tests["met_only_left"]) + len(tests["same_result_new_label"]) == CASES,
+            "different threshold or label comparison")
+    print(CASES, "cases", len(tests["met_only_left"]), "changed tests", len(encode(tests)), "summary bytes")
 
 
 def many_origins():
@@ -263,6 +288,7 @@ if __name__ == "__main__":
         measure()
         wide_case()
         measure_jury()
+        many_thresholds()
         many_origins()
         measure_recovery()
     else:

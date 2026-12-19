@@ -901,6 +901,7 @@ def compare(left, right):
 
     evidence = {}
     first, second = sources(left), sources(right)
+    declared = left["calculation"] == right["calculation"] == "declared"
     for k in dict.fromkeys([*first, *second]):
         if encode(first.get(k)) != encode(second.get(k)):
             evidence[k] = [first.get(k), second.get(k)]
@@ -912,14 +913,27 @@ def compare(left, right):
                 (both if after else lost).append(k)
             else:
                 (gained if after else neither).append(k)
-            revised = encode(x.get("value")) != encode(y.get("value"))
+            old, new = x.get("value"), y.get("value")
+            # Compare textual outcomes directly. Structured values still
+            # need canonical equality, even when Python equates 0 and False.
+            if declared and (old is new or isinstance(old, str)):
+                revised = old != new
+            else:
+                revised = encode(old) != encode(new)
             if before and after and revised and "value" in x and "value" in y:
                 different_values.append(k)
-            (changed if revised or x["state"] != y["state"] else unchanged).append(k)
-            if encode(x) == encode(y) and evidence.keys().isdisjoint(x["inputs"]):
-                continue
+            if revised or x["state"] != y["state"]:
+                changed.append(k)
+            else:
+                unchanged.append(k)
+                # Apart from the checked value, declared cases contain
+                # only names, reasons, ordered IDs and nulls. Extensions
+                # can add arbitrary JSON, including typed diagnostics.
+                equal = x == y if declared else encode(x) == encode(y)
+                if equal and evidence.keys().isdisjoint(x["inputs"]):
+                    continue
         details[k] = dict(before=x, after=y)
-    if left["calculation"] == right["calculation"] == "declared":
+    if declared:
         # Python callers can compare semantics without claiming identical installed modules.
         same["implementation"] = None
     elif left["calculation"] != right["calculation"]:
