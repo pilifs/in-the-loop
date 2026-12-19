@@ -2823,9 +2823,9 @@ America outage and an explicit reversed list of 74 IDs. The changed-test
 run `f841f1a9ef074e2693e9bd630ac365fb` passed 622 tests across 26 targets
 with zero skips. The cost inventory lint passed.
 
-## Stopping point
+## Where this cycle leaves the work
 
-Reached for offline investigation. A reader can follow a cited decision,
+This works for offline investigation. A reader can follow a cited decision,
 change the standard privately, review a proposed declaration and replay
 an earlier answer on its original evidence. A second checkout can test
 changed evidence and find which single return would help or undermine
