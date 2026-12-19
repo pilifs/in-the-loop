@@ -459,6 +459,93 @@ class Catalog(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs from replay"):
             self.ask(*flags, "--pin", pin(packet.read_bytes()))
 
+    def test_impact_replays_a_restricted_answer_and_counts_records_separately_from_cases(self):
+        from itl_support import Projection
+        p = Projection()
+        p.evidence("hidden", "not shown", "A", origin="archive")
+        p.evidence("shared", "page 1", "B", origin="ledger")
+        p.evidence("other", "page 2", "A", origin="ledger")
+        p.evidence("unused", "page 3", "A")
+        p.evidence("blank", "page 4", gap="illegible")
+        p.case("solo", "plan", {"marks": ["hidden", "shared", "absent"]})
+        p.case("dispute", "plan", {"marks": ["shared", "other", "hidden"]})
+        p.case("again", "plan", {"marks": ["shared", "blank"]})
+        path = self.put("projects/one/fixtures/data.jsonl", p.ledger.export())
+        self.manifest.write_text(self.config.replace(self.h.revision, p.ledger.revision))
+        spec = dict(schema="itl-support/v1", operation="support", input="default", group="marks",
+                    title="Which mark?", examples=[], assumptions="One reader, no dissent.",
+                    rule=dict(type="agreement", minimum=1))
+        declaration = self.put("projects/one/questions/marks.json", encode(spec))
+        ask = ("ask", "one/marks", "--without-origin", "archive")
+        saved = self.ask(*ask, "--save", "first")
+        swept = self.ask(*ask, "--withdraw-each", "--save", "sweep")
+        self.ask("ask", "one/marks", "--save", "intact")
+        comparison = ("questions", "compare", "intact", "first")
+        delta = self.ask(*comparison, "--withdraw-each")
+        self.assertEqual([a["saved_impact"] for a in delta["answers"]], [False, False])
+        by_view = delta["comparison"]["impact"]["by_view"]
+        self.assertEqual((by_view["paired"], by_view["unchanged"]), (4, 2))
+        self.assertEqual(by_view["left"]["with_gain"], 2)
+        changed = self.ask(*comparison, "--id", "shared")
+        self.assertEqual(changed, self.ask(*comparison, "--withdraw-each", "--id", "shared"))
+        with self.assertRaisesRegex(ValueError, "baseline"):
+            self.ask(*comparison, "--withdraw-each", "--case", "solo")
+        solo = changed["trial"]["cases"][0]["readings"]
+        self.assertEqual([r["after"]["change"] for r in solo], ["gained", "lost"])
+        missing = self.ask(*comparison, "--id", "hidden")
+        self.assertIsNone(missing["trial"]["cases"][0]["readings"][1]["after"])
+        self.assertEqual([m["case"] for m in by_view["unpaired"]], ["solo", "dispute"])
+        with redirect_stdout(StringIO()) as output:
+            cli.show(delta)
+            cli.show(changed)
+            cli.show(missing)
+        for part in ("unpaired 2", "untested in this view", "shared · solo · gained → lost"):
+            self.assertIn(part, output.getvalue())
+        cmd = ("questions", "impact")
+        declaration.unlink()
+        local = self.ask(*cmd, "first")
+        self.assertEqual(local["summary"], dict(records=2, memberships=4, with_loss=1, with_gain=2,
+                                                transitions={"lost": 2, "gained": 2}))
+        self.assertEqual(local["impact"], swept["results"][0]["impact"])
+        self.assertEqual(local["impact"], self.ask(*cmd, "sweep")["impact"])
+        self.assertNotIn("not shown", str(local))
+        self.assertEqual(local["view_sha256"], saved["results"][0]["view_sha256"])
+        self.assertEqual(local["impact_sha256"], pin(encode(local["impact"])))
+        self.manifest.unlink()
+        packet = self.ws.answer("first")
+        raw = packet.read_bytes()
+        received = (*cmd, "--file", str(packet), "--inventory", str(path))
+        with self.assertRaisesRegex(ValueError, "pin"):
+            self.ask(*received)
+        with self.assertRaisesRegex(ValueError, "pin mismatch"):
+            self.ask(*received, "--pin", "0" * 64)
+        args = (*received, "--pin", saved["saved"]["sha256"])
+        with patch.object(cli.Study, "_impact", side_effect=AssertionError):
+            record = self.ask(*args, "--id", "shared")
+        self.assertEqual([m["change"] for m in record["matches"]], ["lost", "gained", "lost"])
+        self.assertEqual(record["withheld_count"], 1)
+        self.assertEqual(set(record["citations"]), {"shared", "other"})
+        self.assertEqual(record["gap_sources"], {"blank": "page 4"})
+        for key, gap in (("hidden", "withheld"), ("blank", "illegible"), ("absent", "absent")):
+            match = self.ask(*args, "--id", key)["matches"][0]
+            self.assertEqual(match["gap"], gap)
+            self.assertNotIn("without", match)
+        self.assertEqual(self.ask(*args, "--id", "unused")["matches"], [])
+        with self.assertRaisesRegex(ValueError, "unknown observation"):
+            self.ask(*args, "--id", "unknown")
+        with redirect_stdout(StringIO()) as text:
+            for report in (local, swept, record):
+                cli.show(report)
+        for part in ("Still withheld", "archive", "at least one answer 1", "gain 2", "page 1", "hides a disagreement"):
+            self.assertIn(part, text.getvalue())
+        self.assertNotIn("not shown", text.getvalue())
+        self.assertEqual(packet.read_bytes(), raw)
+        forged = json.loads(raw)
+        forged["report"]["results"][0]["cases"]["solo"]["value"] = "A"
+        packet.write_bytes(encode(forged) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            self.ask(*received, "--pin", pin(packet.read_bytes()), "--id", "shared")
+
     def test_where_uses_only_the_chosen_inventory_and_resolves_the_same_defaults_as_ask(self):
         self.manifest.write_text(self.config + '[projects.one.defaults]\nmeasure="seen"\n'
             '[projects.one.inputs.other]\nsource="secret"\nsha256="' + '0' * 64 + '"\n')

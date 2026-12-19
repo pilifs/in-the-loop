@@ -261,7 +261,7 @@ Its reported digest is informational. Only the built-in policies replay in the c
 ## Which records matter most?
 
 Use `study.answer(withdraw_each=True)` or `itl ask global/color --project lab --withdraw-each`.
-The result includes the **intact baseline**, with all its citations, and an ordered
+The result includes the selected baseline, with its visible citations, and an ordered
 `impact.trials` list. Share it only with someone entitled to the whole inventory.
 Each trial hides one visible record from the policy. The `view_sha256` matches a direct
 `study.answer(without=[record])` call. Missing and already unusable inputs stay in the
@@ -290,3 +290,38 @@ Comparison aligns the union of visible records on the same pinned inventory and 
 one prior answer and none remaining. `gained_either` records gains separately. The caller
 decides whether one question can substitute for another. A mismatch in cutoffs or a missing
 set of trials returns an `unavailable` reason alongside the ordinary baseline comparison.
+
+### Test a further loss
+
+On the [jury inventory](../../.itl/projects/pelican/jury.md) with the
+condition declaration loaded as `spec`, try the following.
+
+```python
+from itl_support import Study, compare, impact_summary
+
+study = Study(h, spec)
+view = dict(without_origin=["Luna"])
+print(study.uses("pitch-020/Haiku.duplicate", **view))
+limited = study.answer(withdraw_each=True, **view)
+print(impact_summary(limited["impact"]))
+full = study.answer(withdraw_each=True)
+effects = compare(full, limited)["impact"]["by_view"]
+print(effects["changed"][:3], effects["unpaired"][:3])
+```
+
+Choose `without=[...]` or `without_origin=[...]` for the starting view.
+Each trial's `without` is one **additional** ID. Its `view_sha256` matches
+`study.answer(without=[*limited["view"]["without"], item])` at that cutoff.
+The starting view retains the origin selector and ordered expansion.
+The compact calculation hashes that shared list once. For full case
+details or a local policy, iterate `study.trials(**view, policy=decide)`
+with your own function or the installed `itl_support.decide`.
+
+`impact_summary` counts a shared record once under `with_loss` if it
+costs any answer and once under `with_gain` if any case becomes answerable.
+These counts can overlap. The `transitions` counts are over record and
+case pairs. Only identical starting views can yield a joint loss table.
+With different withdrawals on the same inventory and roster, `by_view`
+reports changed transitions and unpaired trials in separate lists.
+An unpaired side is `None`. Two `retained` transitions can refer to
+different values. Compare those readings separately.

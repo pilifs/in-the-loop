@@ -296,6 +296,7 @@ same ID. Use `--question SCOPE/NAME` once per study to try specific definitions
 on the selected input, for example at [an earlier cutoff](../../.itl/examples/exhibition/README.md#does-losing-a-record-ever-make-a-date-look-certain).
 Private drafts and saved answers stay out of discovery. One failing study
 leaves the others visible and exits 1. A failed inventory check stops the lookup.
+For a saved support reading try [`itl questions impact NAME --id ID`](#what-if-another-record-disappears).
 
 * **Direct links** include every occurrence, with its position starting at zero.
   A pick names candidate starts. Their eventual outcomes may have been unknown then.
@@ -548,7 +549,7 @@ The comparison separates added or removed cases, gained or lost readings, and ch
 observations outside the counts. [Try a different measure on fixed data](../../.itl/examples/batches/README.md)
 or [use the same reader directly in Python](../python/inference.md#count-one-outcome-per-case).
 
-For support, `--withdraw-each` keeps the intact baseline and tries each visible record
+For support, `--withdraw-each` keeps the selected baseline and tries each visible record
 separately. Use `--case ID` to see trials for one case alongside the overall counts.
 Save two such answers and run `itl questions compare LEFT RIGHT` to find the records
 whose loss leaves the most cases without either answer. Add `--id RECORD` to follow
@@ -559,8 +560,9 @@ Verification labels these readings. Run the question again to apply the current 
 Use `--without-origin NAME` to simulate losing every evidence record that the
 project attributes to one source. For example, run
 `itl ask pelican/condition --without-origin Luna --case pitch-002`.
-Repeat the option to withhold several origins together. Pick this option,
-`--without ID` or `--withdraw-each` for a single invocation.
+Repeat the option to withhold several origins together. Choose either
+`--without-origin NAME` or `--without ID`. Add `--withdraw-each` to test each
+remaining usable record against that same restricted baseline.
 The saved view pins both the origin names and the exact evidence IDs at that
 cutoff. [Compare two missing readers](../../.itl/projects/pelican/jury.md)
 or [model an origin in Python](../python/support.md#what-if-a-whole-source-disappears).
@@ -673,6 +675,50 @@ travels with it. Edit the printed private file, then try
 For a read-only trial without a checkout use [challenge](#challenge-a-single-answer).
 Try [a transfer between two Cargo projects](../../.itl/examples/consumers/README.md)
 where using the old comparison labels leaves all three cases unresolved.
+
+### What if another record disappears?
+
+Start with a saved support answer. For example, on the public
+[jury sample](../../.itl/projects/pelican/jury.md), keep Luna's marks
+withheld throughout. Try this from any service directory.
+
+```sh
+itl ask pelican/condition --without-origin Luna --save restricted
+itl questions impact restricted --id pitch-020/Haiku.duplicate
+itl questions impact restricted
+itl questions impact restricted --id pitch-005/Haiku.real
+```
+
+At pitch 20 the first Haiku mark is unreadable. Losing the second costs
+the answer. At pitch 5 the marks disagree. Removing either one makes
+the other look uncontested. The 37 trials cost one answer and produce
+six apparent gains across three pitches. Every trial starts over with
+the same 40 records withheld.
+
+Use `questions private` to find a name. If the project's inventory has
+changed, supply its original file with `--inventory`. Outside Git use
+the complete permitted inventory and an independent answer pin.
+
+```sh
+itl questions impact --file answer.json --pin "$expected" --inventory jury.jsonl
+```
+
+The command first replays the whole saved answer. The definition can
+have changed or disappeared. With `--id`, inspect visible sources, gaps
+and the change for that ID. An absent, unusable or already withheld
+requirement has no further trial. With `--json`, `summary` counts records
+with at least one loss or gain separately from record and case pairs.
+One shared record can do both. The calculation requires access to the
+intact inventory. A withdrawal is a hypothetical view, never redaction.
+
+With two saved answers try `itl questions compare LEFT RIGHT --withdraw-each`
+or `itl questions compare LEFT RIGHT --id ID`. Both answers must use the
+same project, inventory and ordered roster. There is no need to have
+saved the trials. On identical views the comparison counts joint losses.
+On different views it compares the transition for each common record and
+case. A transition can stay the same even if the value changes. Check
+`--case` for the baseline readings. An unpaired trial is visible separately.
+Try [two sets of 26 losses](../../.itl/examples/requests/README.md#which-request-matters-now).
 
 ### Which records would restore a conclusion?
 

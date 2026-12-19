@@ -241,6 +241,22 @@ Try [five setup tasks](examples/batches/retries.md) to see why one
 task needs zero additional receipts, three need two each and one
 cannot be settled even with every available receipt.
 
+## What could we still lose?
+
+Keep the first withdrawal in place. From the [jury sample](projects/pelican/jury.md),
+look at one pitch before testing the other records.
+
+```sh
+itl ask pelican/condition --without-origin Luna --save one-reader
+itl questions impact one-reader --id pitch-020/Haiku.duplicate
+itl questions impact one-reader
+```
+
+The first Haiku mark at pitch 20 was unreadable. Without its duplicate
+there is no answer. Six other losses would hide disagreements.
+[Try a received answer](../engine/cli/README.md#what-if-another-record-disappears)
+or [find out which npm requests matter after losing a requester](examples/requests/README.md#which-request-matters-now).
+
 ## What happens if a reader's records disappear?
 
 Try the first 20 pitches of the [Pelican jury](projects/pelican/jury.md).
@@ -314,6 +330,19 @@ distinct cases losing at least one answer. **Lost last answer** counts those lef
 The Codec measurement ending `79c68804` and Numbers receipt ending `cc38bae2` tie at two
 in that last category. The Codec setup costs two budget answers but only one last answer.
 The comparison leaves the choice of acceptable evidence to you.
+
+Keep the Codec setup receipt withheld in both saved readings from
+[the earlier example](#which-receipt-would-you-recover).
+
+```sh
+itl questions compare budget-gap attempt-gap --withdraw-each
+itl questions compare budget-gap attempt-gap --id 20261203-125200-verification-intake-commons-codec-455-79c68804
+```
+
+Among the 16 remaining receipts the measurement still costs two cases
+their last support, both under attempt. Budget already lacks the setup
+receipt for the assessment's `uniform`. Losing its measurement now costs
+zero additional budget answers.
 
 ## Find the record behind a changed case
 

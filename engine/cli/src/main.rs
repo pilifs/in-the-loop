@@ -32,6 +32,7 @@ fn help() {
                                    Find the studies that reference a project record
   itl ask SCOPE/NAME [--json]      Answer from pinned evidence, see itl ask --help
   itl questions challenge --help   Try a new rule on one saved or received answer
+  itl questions impact NAME        Test one further loss at a time on a saved support view
   itl questions recovery NAME      Find the fewest withheld records needed per conclusion
   itl questions --help             Copy, compare and verify private questions
   itl log                           Look for sessions linked to recent Git commits

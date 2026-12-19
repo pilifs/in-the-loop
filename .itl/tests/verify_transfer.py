@@ -152,6 +152,16 @@ def check(binary, home):
                "--pin", prior["saved"]["sha256"], "--inventory", fixture]
     assert ask(home, *recover)["recovery_sha256"] == restored["recovery_sha256"]
     assert b"hid a conflict" in call(home, exe, *recover, "--case", "bell")
+    further = ["questions", "impact", *recover[2:]]
+    previous = ask(home, *further)
+    assert previous["summary"] == dict(records=1, with_loss=1, with_gain=0, memberships=1, transitions={"lost": 1})
+    assert previous["impact_sha256"] == ask(repo, "questions", "impact", "prior")["impact_sha256"]
+    assert set(previous["citations"]) == {"b1"}
+    assert ask(home, *further, "--id", "b2")["matches"][0]["gap"] == "withheld"
+    assert b"lost" in call(home, exe, *further, "--id", "b1")
+    assert ask(repo, "questions", "impact", "later")["summary"]["with_loss"] == 2
+    assert "unavailable" in ask(repo, "questions", "compare", "prior", "later",
+                                "--withdraw-each")["comparison"]["impact"]
     # A recipient can compare, without importing either a private answer or a local binding.
     left = ["--left-file", packet, "--left-pin", original["saved"]["sha256"], "--left-inventory", fixture]
     received = ask(fork, "ask", "museum/print", "--save", "current")
@@ -186,6 +196,7 @@ def check(binary, home):
         "cells"][1]["gap_sources"]["c1"].startswith("labels.json#")
     ask(home, "questions", "compare", *left, *right[:1], *right[3:], ok=False)
     fixture.write_bytes(b"corrupt")
+    ask(home, *further, ok=False)
     ask(home, *recover, ok=False)
     ask(home, "questions", "compare", *left, *right, "--cross", ok=False)
     ask(home, *replay, ok=False)

@@ -85,6 +85,22 @@ def measure_jury():
     result = timed("Withdraw Luna on index", lambda: study.answer(**a))
     require(result == timed("Fresh study on checked inventory", lambda: evaluate(h, spec, a)), "result differs")
     print(len(raw), "inventory bytes", len(encode(result)), "answer bytes", pin(encode(result)))
+    sweep = timed("Withdraw Luna then try every remaining mark", lambda: study.answer(**a, withdraw_each=True))
+    trials = sweep["impact"]["trials"]
+    hidden = result["view"]["without"]
+    start = perf_counter()
+    for trial in trials[:SAMPLE]:
+        direct = study.answer(without=[*hidden, trial["without"]])
+        case, = trial["cases"]
+        require(direct["view_sha256"] == trial["view_sha256"]
+                and all(direct["cases"][case["case"]].get(k) == case.get(k) for k in ("state", "reason", "value")),
+                "direct trial differs after source withdrawal")
+    print(f"{len(hidden)} withheld · {len(trials)} trials · {SAMPLE} full answers {perf_counter()-start:.4f}s")
+    direct_pins = timed("Re-encode all ordered IDs separately for trial pins", lambda: [
+        pin(encode(dict(base=h.revision, kind="hypothetical", without=[*hidden, t["without"]]))) for t in trials])
+    require(direct_pins == [t["view_sha256"] for t in trials], "trial pin differs from expanded ID view")
+    data = timed("Encode and pin restricted sweep", lambda: (buf := encode(sweep), pin(buf)))
+    print(len(data[0]), "bytes", data[1], sweep["impact"]["counts"])
     pins = timed("Four independent readings through pins",
                  lambda: [pin(encode(evaluate(h, rule, view))) for view in (a, b) for rule in (spec, two)])
     grid = timed("Cross both rules and views including pins", lambda: crossed((h, spec, a), (h, two, b)))

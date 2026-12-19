@@ -103,6 +103,35 @@ def main(binary):
         assert change["gained"] == ["unenv"] and change["lost"] == ["workerd"]
         change = comparison("all-before", "all-after")
         assert change["gained"] == ["workerd"] and change["lost"] == ["unenv"]
+        # Recompute further losses from the lock, including which pairs have no second trial.
+        def effects(hidden):
+            result = {}
+            for name, group in requests.items():
+                active = {k: v for k, v in group.items() if v[0] != hidden}
+
+                def agrees(omit):
+                    rows = [v for k, v in active.items() if k != omit]
+                    return len({v[0] for v in rows}) >= 2 and len({v[2] for v in rows}) == 1
+
+                baseline = agrees(None)
+                for key in active:
+                    result[key, name] = (("unsupported", "gained"), ("lost", "retained"))[baseline][agrees(key)]
+            return result
+
+        both = ("questions", "compare", "all-before", "all-after")
+        table = run(*both, "--withdraw-each")["comparison"]["impact"]["by_view"]
+        left, right = effects(None), effects(ORIGIN)
+        for label, rows in (("left", left), ("right", right)):
+            assert table[label]["transitions"] == dict(Counter(rows.values()))
+            assert table[label]["records"] == len(rows)
+        assert table["paired"] == len(right) == 107 and table["unchanged"] == 104
+        for section, keys in (("changed", {k for k in right if left[k] != right[k]}),
+                              ("unpaired", left.keys() - right.keys())):
+            assert {(r["record"], r["case"]): (r["left"], r["right"]) for r in table[section]} == {
+                k: (left[k], right.get(k)) for k in keys}
+        record = "request/node_modules/miniflare/dependencies/workerd"
+        trial = run(*both, "--id", record)["trial"]
+        assert [r["after"]["change"] for r in trial["cases"][0]["readings"]] == ["unsupported", "lost"]
         subprocess.check_call(["git", "apply", ".itl/declared.patch"], cwd=repo, env=env)
         adopted = run("ask", "npm/requests")["results"][0]
         assert adopted["cases"] == before["cases"] and adopted["citations"] == before["citations"]

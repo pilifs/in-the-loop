@@ -1716,3 +1716,93 @@ synthetic history with a single distinct value. Many distinct values
 require a larger distribution. Fifteen earlier answer packets replayed
 outside Git. The reference reader still found the six and six Java
 cases with two shared, and 346 determined and 140 unresolved withdrawals.
+
+## What would losing one more record cost?
+
+At worker base `15e5f5e0`, a Terra reader outside Git received only
+the installed product, its public guides, an old support answer, the
+permitted jury sample and an independent answer pin. The saved view
+withheld Luna. The reader found the sole remaining mark at pitch 20 in
+about five CLI calls but could not check the total or cite a gain.
+The old sweep always started intact. A fresh reader with the new
+[impact command](../../engine/cli/README.md#what-if-another-record-disappears)
+and the **same old packet** found both results after help and two
+impact calls. The pin matched and the new installation reported that
+the producer's implementation differed.
+
+The saved rule accepts one identified model and no contradiction.
+Of 40 Haiku marks on the first 20 pitches, three were unknown.
+Losing the duplicate at [pitch 20](../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L21)
+leaves no usable mark. At [pitch 5](../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L6)
+the two marks are X and Y. Either omission hides the disagreement.
+This happens at pitches 11 and 12 too. These are six apparent gains
+on three pitches. The remaining 30 withdrawals retain the reading.
+
+### A second project with equal loss totals
+
+Two saved [npm readings](../../.itl/examples/requests/README.md#which-request-matters-now)
+each have 26 records whose loss would cost an answer. The first Luna
+reader lost the counts in long JSON output. The second recovered the
+totals after the summary moved up but discussed a different record in
+each view. After adding the paired comparison, an independent Terra
+reader found the requested difference and all five exceptional pairs
+in ten calls, under a minute. It first tried `questions where`, which
+found both links but no adopted study. The lookup now points to
+`questions impact NAME --id ID` for prior work. The npm project had
+only a private question. No project code or original conversation was
+needed. These were agent trials with no measured human usability.
+
+| Starting view | Tested requests | Cost an answer | Produced a gain |
+| --- | ---: | ---: | ---: |
+| All declarations | 109 | 26 | 1 |
+| With the preset origin withheld | 107 | 26 | 0 |
+
+Of 107 pairs in common, 104 have the same transition. Losing either
+ordinary request for workerd now costs the answer. Losing the wrangler
+request for unenv no longer does. The two preset requests were already
+withheld, so neither gets a second trial. An independent [lockfile reader](../../.itl/examples/requests/check.py)
+checked every effect. None of these comparisons tests version compatibility.
+An explicitly supplied Python policy requiring every request lost exactly
+workerd on the restricted view. Restoring the installed rule reproduced
+the saved reading. In a disposable fork a simulated change from the peer
+range to the exact version failed the old pin. After explicitly selecting
+the new inventory pin only workerd changed. The original returned on
+restoration. The linked worktree also rejected a mutation at the old pin.
+
+### Independent checks and cost
+
+From a trusted checkout with the installed binary on PATH, run
+
+```sh
+python3 -I -S -B .itl/tests/verify_jury.py
+python3 -I -S -B .itl/tests/verify_receipts.py
+python3 -I -S -B .itl/tests/verify_votes.py
+python3 -I -S -B .itl/tests/verify_transfer.py "$(command -v itl)"
+python3 -I -S -B .itl/examples/requests/check.py "$(command -v itl)"
+python3 -I -S -B .itl/tests/measure_support.py
+```
+
+The [historical reader](../../.itl/tests/verify_receipts.py) agreed on
+all 16 additional losses after withholding the Codec setup receipt.
+Removing measurement `79c68804` now costs two attempt readings and zero
+further budget readings. The 486 Reserve controls still matched.
+The museum handoff checked a detached replay, a correction, a corrupt
+inventory, a fork and a second worktree. Fifteen earlier answer packets
+also reproduced their original results outside Git.
+
+On Linux and Python 3.14.4, the [jury check](../../.itl/tests/verify_jury.py)
+used the original scorecard reader for both cutoffs, both models and
+both minimums. With Luna withheld at the later cutoff, 1,900 records
+stay hidden. Under minimum one, 1,805 remaining usable marks produced
+1,376 retentions, 63 losses and 366 gains. The 950 pitches are the
+population. A trial is a sensitivity check, never an independent vote.
+
+Local six-run medians were 37.6 ms to check the 1,044,670-byte inventory,
+18.1 ms to index, 12.9 ms for that restricted baseline and all further
+trials, and 4.3 ms to encode and pin 955,871 result bytes. Re-encoding
+the full list of withheld IDs for each trial pin alone took 170.2 ms.
+Hashing the common prefix once produced the same 1,805 pins. The first
+33 direct recomputations took 134 ms and agreed. On the separate shared
+history of 8,192 cases the 8,321-trial report retained its original pin,
+took 367 ms for a cold replay and used 95,516 KiB peak process RSS.
+All timings are local measurements. No formal proof was attempted.

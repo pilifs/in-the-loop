@@ -5,6 +5,7 @@ IDs. Only the selected group and visible evidence values enter a calculation.
 """
 from collections import Counter
 from copy import deepcopy
+from hashlib import sha256
 import re
 
 from itl_inference import Ledger, encode, pin, require
@@ -347,20 +348,26 @@ class Study:
             if key in self._selected.available:
                 yield key, "evidence", users
 
-    def uses(self, item):
+    def uses(self, item, *, without=(), without_origin=()):
         """Inspect a case or a requirement, even if absent. Only simulate loss of a visible input."""
         require(_name(item), "expected an observation ID")
+        view = self._resolve_view(without, without_origin)
+        hidden = set(view["without"])
         cases = []
         if item in self._selected.groups:
-            case = self._case(item, (), None)
+            case = self._case(item, hidden, None)
             cases.append(dict(case=item, source=case["source"], before=_verdict(case)))
-        withdrawal = pin(encode(self._view([item]))) if item in self._evidence else None
+        if item in self._evidence and item not in hidden:
+            withdrawal = pin(encode(self._view([*view["without"], item])))
+            remaining = hidden | {item}
+        else:
+            withdrawal = None
         for key in self._selected.users.get(item, ()):
-            before = self._case(key, (), None)
+            before = self._case(key, hidden, None)
             match = dict(case=key, source=before["source"], before=_verdict(before),
                          gap=before["gaps"].get(item))
             if withdrawal is not None:
-                after = self._case(key, {item}, None)
+                after = self._case(key, remaining, None)
                 match.update(view_sha256=withdrawal, without=_verdict(after), change=_transition(before, after))
             cases.append(match)
         return cases
@@ -385,16 +392,23 @@ class Study:
                     "a policy must return a state and reason")
         return dict(result, source=self._selected.sources[key], inputs=inputs.copy(), visible=list(visible), gaps=gaps)
 
-    def trials(self, *, policy=None):
-        """Withhold each visible input once. Each trial starts at the original cutoff."""
+    def trials(self, *, without=(), without_origin=(), policy=None):
+        """Withhold each remaining input once, starting from the same view every time."""
+        view = self._resolve_view(without, without_origin)
+        yield from self._trials(set(view["without"]), policy)
+
+    def _trials(self, hidden, policy):
         for item, users in self._selected.users.items():
-            if item in self._evidence:
-                yield item, {key: self._case(key, {item}, policy) for key in users}
+            if item in self._evidence and item not in hidden:
+                hidden.add(item)
+                rows = {key: self._case(key, hidden, policy) for key in users}
+                hidden.remove(item)
+                yield item, rows
 
     def _view(self, without):
         return dict(base=self._selected.revision, without=without, kind="hypothetical" if without else "recorded")
 
-    def _impact(self, baseline, policy):
+    def _impact(self, baseline, view, policy):
         by_item, counts = {}, Counter()
 
         def record(key, item, after):
@@ -408,22 +422,33 @@ class Study:
                     record(key, item, after)
         else:
             # Preserve callback order and deliver every visible field on each invocation.
-            for item, affected in self.trials(policy=policy):
+            for item, affected in self._trials(set(view["without"]), policy):
                 for key, after in affected.items():
                     record(key, item, after)
-        trials = [dict(without=item, view_sha256=pin(encode(self._view([item]))), cases=rows)
+        # Each trial pins the expanded, ordered IDs, just as a direct
+        # answer(without=[*hidden, item]) would. Hash the common prefix
+        # once, even for a source outage affecting thousands of records.
+        # The final null is a placeholder after all the string IDs.
+        prefix, _, suffix = encode(self._view([*view["without"], None])).rpartition(b"null")
+        base = sha256(prefix)
+
+        def trial_pin(item):
+            digest = base.copy()
+            digest.update(encode(item) + suffix)
+            return digest.hexdigest()
+
+        trials = [dict(without=item, view_sha256=trial_pin(item), cases=rows)
                   for item, rows in by_item.items()]
         return dict(trials=trials, counts=dict(counts), memberships=sum(counts.values()))
 
-    def _resolve_view(self, without, without_origin, withdraw_each):
+    def _resolve_view(self, without, without_origin):
         require(isinstance(without, (tuple, list)), "expected an array of IDs to withhold")
         without = list(without)
         _ids(without, "without")
         require(isinstance(without_origin, (tuple, list)), "expected an array of origins to withhold")
         without_origin = list(without_origin)
         _ids(without_origin, "without_origin")
-        require(type(withdraw_each) is bool and sum(map(bool, (withdraw_each, without, without_origin))) <= 1,
-                "choose evidence IDs, origins or separate single withdrawals")
+        require(not (without and without_origin), "choose either evidence IDs or origins")
         if without_origin:
             origins = self._selected.by_origin()
             for name in without_origin:
@@ -437,7 +462,7 @@ class Study:
 
     def recovery(self, *, without=(), without_origin=(), case=None):
         """Read intact values explicitly. Find minimum restorations separately for each case."""
-        view = self._resolve_view(without, without_origin, False)
+        view = self._resolve_view(without, without_origin)
         require(view["without"], "recovery needs a hypothetical withdrawal with --without or --without-origin")
         hidden = set(view["without"])
         require(case is None or case in self._selected.groups, "case outside the roster")
@@ -479,7 +504,8 @@ class Study:
         """Custom code runs only on a caller's explicit request. Its identity is self-reported."""
         require(implementation is None or (policy is not None and isinstance(implementation, bytes)),
                 "supply the implementation bytes only alongside a custom policy")
-        view = self._resolve_view(without, without_origin, withdraw_each)
+        require(type(withdraw_each) is bool, "withdraw_each must be a boolean")
+        view = self._resolve_view(without, without_origin)
         hidden = set(view["without"])
         cases = {k: self._case(k, hidden, policy) for k in self._selected.groups}
         answer = dict(view=view, view_sha256=pin(encode(view)), roster=list(cases), cases=cases,
@@ -493,16 +519,55 @@ class Study:
             answer["support_version"] = 2
             answer["gap_sources"] = {k: v for k, v in self._gap_sources.items() if k not in hidden}
         if withdraw_each:
-            answer["impact"] = self._impact(cases, policy)
+            answer["impact"] = self._impact(cases, view, policy)
         return answer
+
+
+def impact_summary(impact):
+    """Count records separately from case memberships. One ID can both cost and gain an answer."""
+    trials = impact["trials"]
+    losses = gains = 0
+    for trial in trials:
+        changes = {case["change"] for case in trial["cases"]}
+        losses += "lost" in changes
+        gains += "gained" in changes
+    return dict(records=len(trials), with_loss=losses, with_gain=gains,
+                memberships=impact["memberships"], transitions=impact["counts"].copy())
+
+
+def _different_views(left, right):
+    """Compare transitions only on matched record/case pairs, never pool the two baselines."""
+    def transitions(impact):
+        return {(trial["without"], c["case"]): c["change"]
+                for trial in impact["trials"] for c in trial["cases"]}
+
+    a, b = transitions(left), transitions(right)
+    changed, unpaired = [], []
+    paired = len(a)
+    for (item, key), x in a.items():
+        y = b.get((item, key))
+        if x == y:
+            continue
+        if y is None:
+            paired -= 1
+            unpaired.append(dict(record=item, case=key, left=x, right=None))
+        else:
+            changed.append(dict(record=item, case=key, left=x, right=y))
+    unpaired.extend(dict(record=item, case=key, left=None, right=y)
+                    for (item, key), y in b.items() if (item, key) not in a)
+    return dict(left=impact_summary(left), right=impact_summary(right), paired=paired,
+                unchanged=paired - len(changed), changed=changed, unpaired=unpaired)
 
 
 def _joint_impact(left, right):
     """Align trials by record and case. An unused record has no effect on that reader."""
     if "impact" not in left or "impact" not in right:
         return dict(unavailable="run both questions with --withdraw-each")
-    if left["view"] != right["view"] or left["roster"] != right["roster"]:
+    if left["view"]["base"] != right["view"]["base"] or left["roster"] != right["roster"]:
         return dict(unavailable="select the same inventory and roster for both questions")
+    if left["view"] != right["view"]:
+        return dict(unavailable="different starting views · no joint loss counts",
+                    by_view=_different_views(left["impact"], right["impact"]))
 
     def index(answer):
         return {t["without"]: {r["case"]: r for r in t["cases"]} for t in answer["impact"]["trials"]}

@@ -33,6 +33,46 @@ def check_corruption(path, expected):
             raise ValueError(f"unchecked source at {path}")
 
 
+def check_remaining(h, specs, jobs):
+    """Keep the Codec setup missing and ask the historical reader about each additional loss."""
+    import protection
+
+    setup = "20261203-093000-verification-intake-commons-codec-455-la-71fbd946"
+    receipt = protection.review_order.receipt
+
+    def read(*missing):
+        def visible(root, attempt):
+            return None if attempt["job"] in missing else receipt(root, attempt)
+        with patch.object(protection.review_order, "receipt", side_effect=visible):
+            return protection.report(root=ROOT)["questions"]
+
+    baseline = read(setup)
+    answers = {v: Study(h, specs[v]).answer(without=[setup], withdraw_each=True) for v in reference.VIEWS}
+    sweeps = {v: {t["without"]: t["cases"] for t in a["impact"]["trials"]} for v, a in answers.items()}
+    joint = {r["without"]: r for r in compare(*answers.values())["impact"]["trials"]}
+    require(set(joint) == set(jobs) - {setup}, "wrong population after setup withdrawal")
+    for item, trial in joint.items():
+        later = read(setup, item)
+        lost = {}
+        for v, trials in sweeps.items():
+            expected = {}
+            lost[v] = set()
+            for key, row in baseline.items():
+                if item not in row[v]["jobs"]:
+                    require(row[v] == later[key][v], f"unrelated change at {key}")
+                    continue
+                if row[v]["state"] == "covered":
+                    lost[v].add(key)
+                after = later[key][v]
+                expected[key] = dict(case=key, state=after["state"], reason=after["reason"],
+                                     change="lost" if key in lost[v] else "unsupported")
+            require({r["case"]: r for r in trials.get(item, [])} == expected, f"wrong effect of {item} on {v}")
+        either = lost["budget"] | lost["attempt"]
+        last = {k for k in either if all(r["state"] != "covered" for r in later[k].values())}
+        require(set(trial["lost_either"]) == either and set(trial["lost_all"]) == last, "wrong remaining support")
+    print("Codec setup still withheld ·", len(joint), "additional receipt losses match the historical reader")
+
+
 def verify():
     config = tomllib.loads((ITL / "project.toml").read_text())["projects"]["java"]["inputs"]["receipts"]
     h = project_receipts.project()
@@ -126,6 +166,7 @@ def verify():
                 and sorted(row["lost_either"]) == trial["affected"] and set(row["lost_all"]) == all_lost
                 and not row["gained_either"], "wrong joint withdrawal impact")
         print(trial["withheld"], len(lost["budget"]), len(lost["attempt"]), len(affected), len(all_lost), sep=" | ")
+    check_remaining(h, specs, jobs)
     require(answers() == base and h.revision == config["sha256"], "baseline did not recover")
 
 

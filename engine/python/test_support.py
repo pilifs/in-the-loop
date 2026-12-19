@@ -184,9 +184,11 @@ class Support(unittest.TestCase):
         for bad in ("A", [""], [" "], [1], ["A", "A"], ["A", "a"]):
             with self.assertRaises(ValueError):
                 s.answer(without_origin=bad)
-        for options in (dict(without=["b"]), dict(withdraw_each=True)):
-            with self.assertRaises(ValueError):
-                s.answer(without_origin=["A"], **options)
+        with self.assertRaises(ValueError):
+            s.answer(without_origin=["A"], without=["b"])
+        sweep = s.answer(without_origin=["A"], withdraw_each=True)
+        self.assertNotIn("hidden", str(sweep))
+        self.assertEqual([t["without"] for t in sweep["impact"]["trials"]], ["b", "unsigned"])
 
     def test_projection_preserves_citation_occurrences_and_missing_requirements(self):
         p = Projection()
@@ -268,8 +270,9 @@ class Support(unittest.TestCase):
         h.add("extra", "evidence", "new", facts={"value": 1})
         later = Study(h, SPEC).answer(withdraw_each=True)
         self.assertIn("unavailable", compare(answer, later)["impact"])
-        with self.assertRaises(ValueError):
-            strict.answer(withdraw_each=True, without=["x"])
+        restricted = strict.answer(withdraw_each=True, without=["x"])
+        self.assertIn("unavailable", compare(answer, restricted)["impact"])
+        self.assertEqual([t["without"] for t in restricted["impact"]["trials"]], ["copy", "y", "z"])
         with self.assertRaises(ValueError):
             evaluate(h, SPEC, {"withdraw_each": "yes"})
 
@@ -292,6 +295,40 @@ class Support(unittest.TestCase):
             direct = study.answer(withdraw_each=True, policy=decide)["impact"]
             self.assertEqual(impact, direct)
             self.assertEqual([t["without"] for t in impact["trials"]], [i for i, _ in study.trials()])
+
+    def test_further_omissions_keep_the_original_view_and_match_direct_readings(self):
+        p = Projection()
+        ids = ['null', 'a"b', 'β', 'again', 'blank', 'other', 'missing']
+        for key, value, origin in zip(ids[:-1], ["yes", "no", "yes", "yes", None, "?"],
+                                      ["A", "B", "A", "B", "A", "C"], strict=True):
+            p.evidence(key, "page/" + key, value, gap="unknown" if value is None else None, origin=origin)
+        for i in range(len(ids)):
+            p.case(str(i), "plan", {"sample": ids[i:] + ids[:i]})
+        for rule in (dict(type="all"), dict(type="agreement", minimum=1),
+                     dict(type="threshold", minimum=3, choices=["yes", "no"], outcomes=["y", "n"])):
+            study = Study(p.ledger, dict(SPEC, rule=rule))
+            for view in (dict(without_origin=["A"]), dict(without=ids[1:4]), dict(without=ids[:-1])):
+                baseline = study.answer(**view)
+                hidden = baseline["view"]["without"]
+                sweep = study.answer(**view, withdraw_each=True)
+                impact = sweep.pop("impact")
+                self.assertEqual(sweep, baseline)
+                self.assertEqual(impact, study.answer(**view, withdraw_each=True, policy=decide)["impact"])
+                trials = list(study.trials(**view))
+                self.assertEqual(set(baseline["citations"]), {key for key, _ in trials})
+                for item in hidden:
+                    for hit in study.uses(item, **view):
+                        self.assertEqual(hit["gap"], "withheld")
+                        self.assertNotIn("without", hit)
+                for trial, (key, rows) in zip(impact["trials"], trials, strict=True):
+                    direct = study.answer(without=[*hidden, key])
+                    self.assertEqual(trial["without"], key)
+                    self.assertEqual(trial["view_sha256"], direct["view_sha256"])
+                    self.assertEqual(rows, direct["cases"])
+                    for case, hit in zip(trial["cases"], study.uses(key, **view), strict=True):
+                        self.assertEqual(case, dict(hit["without"], case=hit["case"], change=hit["change"]))
+                        self.assertEqual(hit["view_sha256"], direct["view_sha256"])
+                self.assertEqual(study.answer(**view), baseline)
 
     def test_threshold_bounds_and_private_policy_see_only_visible_values(self):
         spec = dict(SPEC, rule=dict(type="threshold", choices=["red", "blue"],

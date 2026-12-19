@@ -15,7 +15,7 @@ import tomllib
 from itl_inference import Ledger, decode, encode, pin, require
 from itl_questions import (QuestionIndex, _challenge, _compare, _crossed, _evaluate, case_records, field_values, fields,
                            linked_fields, preview_pair, route_detail, setting_changes, template, validate)
-from itl_support import Study, profile
+from itl_support import Study, impact_summary, profile
 from itl_workspace import LIMIT, Workspace, digest, directory, inventory, opened, read, slug, write
 
 GUIDE = b"""# Questions for this checkout
@@ -116,6 +116,8 @@ Use --draft NAME TRIAL to start privately, ask each with --save and
 compare the saved readings with `itl questions compare BEFORE AFTER`.
 After saving a hypothetical withdrawal, use `itl questions recovery NAME`
 to see which original records would restore each intact conclusion.
+Use `itl questions impact NAME` to test further losses one at a time.
+Add --id ID for one record and the cases that need it.
 Use `itl questions copy global/overview trial` to make an editable private copy.
 Try it with `itl ask global/overview --project demo --draft trial --save first`.
 Recheck it with `itl questions verify first`. Review a candidate change with
@@ -924,6 +926,41 @@ def recovery(ws, args, modules):
     return dict(answer=info, total=len(study), recovery=result, recovery_sha256=pin(encode(result)))
 
 
+def impact(ws, args, modules):
+    """Replay the baseline, then hide one further record without changing the saved view."""
+    observations = {}
+    packet, verification, history = replay(ws, args, modules, observations=observations)
+    require(packet["report"]["operation"] == "support" and "legacy" not in verification,
+            "impact needs a current support answer")
+    row, info = saved_study(packet, verification, args.name, args.file)
+    view = row["view"]
+    report = dict(answer=info, total=len(row["roster"]), counts=row["counts"], view_sha256=row["view_sha256"])
+    if args.id is None:
+        # Reuse only the freshly computed rows retained by replay.
+        trials = replayed_impact(history, info, row, observations)
+        return dict(summary=impact_summary(trials), **report, view=view, impact=trials, impact_sha256=pin(encode(trials)),
+                    cases=row["cases"], citations=row["citations"], gap_sources=row["gap_sources"])
+
+    study = Study(history, info["definition"], _observations=observations)
+    matches = study.uses(args.id, without=row["arguments"].get("without", ()),
+                         without_origin=row["arguments"].get("without_origin", ()))
+    require(matches or args.id in history, f"unknown observation or requirement {args.id}")
+    cases = {hit["case"]: row["cases"][hit["case"]] for hit in matches}
+    visible = dict.fromkeys(k for case in cases.values() for k in case["visible"])
+    gaps = dict.fromkeys(k for case in cases.values() for k in case["gaps"])
+    return dict(record=args.id, matches=matches, **report, cases=cases,
+                withheld_count=len(view["without"]), withheld_origins=view.get("without_origin", []),
+                citations={k: row["citations"][k] for k in visible},
+                gap_sources={k: row["gap_sources"][k] for k in gaps if k in row["gap_sources"]})
+
+
+def replayed_impact(history, info, row, observations):
+    if "impact" in row:
+        return row["impact"]
+    study = Study(history, info["definition"], _observations=observations)
+    return study._impact(row["cases"], row["view"], None)
+
+
 def challenge(ws, args, modules):
     observations = {}
     packet, verification, history = replay(ws, args, modules, observations=observations)
@@ -999,7 +1036,10 @@ def comparison(ws, args, modules):
     require(len(local) + bool(args.left_file) + bool(args.right_file) == 2,
             "supply two saved names, replacing either with --left-file or --right-file and its pin and inventory")
     names = iter(local)
-    observations = {} if args.cross else None
+    sweep = args.withdraw_each or args.id is not None
+    require(not (args.cross and sweep), "use --case ID with --cross instead of --id or --withdraw-each")
+    require(not sweep or args.case is None, "use --id for a withdrawal or --case for a baseline reading")
+    observations = {} if args.cross or sweep else None
 
     def checked(side):
         path = getattr(args, side + "_file")
@@ -1013,6 +1053,12 @@ def comparison(ws, args, modules):
                     f"with --{side}-pin SHA256 and --{side}-inventory FILE")
         packet, verification, history = replay(ws, a, modules, observations=observations)
         row, info = saved_study(packet, verification, name, path)
+        if sweep:
+            require(info["definition"]["operation"] == "support" and "legacy" not in verification,
+                    "testing withdrawals needs two current support answers")
+            trials = replayed_impact(history, info, row, observations)
+            info.update(impact_sha256=pin(encode(trials)), saved_impact="impact" in row)
+            row = dict(row, impact=trials)
         if not args.cross:
             add_sources(info, history, row, args.case)
         return row, info, (history, packet["resolved"], row["arguments"]) if args.cross else None
@@ -1026,13 +1072,15 @@ def comparison(ws, args, modules):
     op = first["definition"]["operation"]
     require(op == second["definition"]["operation"], "choose answers to the same kind of question")
     if args.cross:
-        require(args.id is None, "use --case ID with --cross instead of --id")
         require("legacy" not in first["verified"] and "legacy" not in second["verified"],
                 "cannot cross legacy support · save both answers with the current reader first")
         return dict(answers=[first, second],
                     crossed=_crossed(original, alternative, case=args.case, replayed=(left, right),
                                      observations=observations))
     result = _compare(left, right, first["definition"], second["definition"])
+    if sweep:
+        # Keep the requested comparison ahead of potentially long case and evidence lists.
+        result = {"impact": result["impact"], **result}
     result["settings"] = setting_changes((first["definition"], left["arguments"]),
                                           (second["definition"], right["arguments"]))
     result["same"]["implementation"] = first["implementation"] == second["implementation"]
@@ -1050,7 +1098,7 @@ def compared(args, left, right, first, second, result):
     if args.id is not None:
         require(first["definition"]["operation"] == "support", "--id inspects a withdrawal in two support answers")
         joint = result.get("impact", {})
-        require("trials" in joint, joint.get("unavailable", "run both questions with --withdraw-each"))
+        require("trials" in joint or "by_view" in joint, joint.get("unavailable", "run both questions with --withdraw-each"))
         report["trial"] = inspect_trial(left, right, args.id, first["question"], second["question"])
     return dict(report, answers=[first, second], comparison=result)
 
@@ -1066,11 +1114,15 @@ def inspect_trial(left, right, item, first, second):
     x, y = affected(left), affected(right)
     require(x or y, "no trial for this record · select a visible input used by either question")
     cases = []
+    fixed_view = left["view"] == right["view"]
     for key in dict.fromkeys([*x, *y]):
         readings = []
         for answer, changes, name in ((left, x, first), (right, y, second)):
             before = answer["cases"][key]
-            readings.append(dict(question=name, before=before, after=changes.get(key, before)))
+            # A fixed-view comparison also shows the other policy's
+            # unchanged reading. Across views a missing trial is unpaired.
+            after = changes.get(key, before if fixed_view else None)
+            readings.append(dict(question=name, before=before, after=after, tested=key in changes))
         cases.append(dict(case=key, readings=readings))
     source = (left["citations"].get(item) or right["citations"][item])["source"]
     return dict(without=item, source=source, cases=cases)
@@ -1275,9 +1327,14 @@ def describe(row):
     return label
 
 
-def show_impact(impact, focus):
+def show_impact(baseline, focus, *, saved=False):
+    impact = baseline["impact"]
+    summary = baseline["summary"] if saved else impact_summary(impact)
     trials = impact["trials"]
-    print("Single hypothetical withdrawals", len(trials), "· case and record pairs", impact["memberships"])
+    restricted = bool(baseline["view"]["without"])
+    print("Further single hypothetical withdrawals" if restricted else "Single hypothetical withdrawals",
+          len(trials), "· case and record pairs", impact["memberships"])
+    print("Records costing at least one answer", summary["with_loss"], "· producing at least one gain", summary["with_gain"])
     print("Across those pairs", impact["counts"])
     examples = {}
     for trial in trials:
@@ -1293,11 +1350,61 @@ def show_impact(impact, focus):
             break
     for item, case in examples.values():
         print("  Without", item, "·", case["case"], "·", case["change"], "·", describe(case))
-    print("Use --without ID to inspect one trial. A gain can mean a conflict was hidden.")
-    print("To compare two questions, save each with --save NAME, then run itl questions compare LEFT RIGHT.")
+        print("   ", baseline["citations"][item]["source"])
+    if summary["with_gain"]:
+        print("A gain can mean a conflict was hidden.")
+    if saved:
+        print("Add --id ID to see a single record and its cases. Use --json for every trial.")
+        print("With two saved answers use itl questions compare LEFT RIGHT --withdraw-each or --id ID.")
+    else:
+        print("Save with --save NAME, then inspect one trial with itl questions impact NAME --id ID.")
+        print("To compare two questions, save each with --save NAME, then run itl questions compare LEFT RIGHT.")
+
+
+def show_saved_impact(report):
+    answer = report["answer"]
+    show(answer["verified"])
+    show_question("Saved", answer["definition"], {})
+    print(report["total"], "planned cases ·", report["counts"], "· baseline view", report["view_sha256"])
+    if "impact" in report:
+        if report["view"]["without"]:
+            print("Still withheld in every trial ·", withdrawal_label(report["view"]))
+        show_impact(report, None, saved=True)
+        return
+    if report["withheld_count"]:
+        print("Still withheld", report["withheld_count"], "records", *report["withheld_origins"])
+    print(report["record"], "· matching cases", len(report["matches"]))
+    if not report["matches"]:
+        print("This record has no requirement in the saved group. No withdrawal tested.")
+    for hit in report["matches"]:
+        print(hit["case"], "· saved reading")
+        case = report["cases"][hit["case"]]
+        show_reading(answer, case, None)
+        show_citations(report, case)
+        if "without" in hit:
+            print("  Without", report["record"], "·", hit["change"], "·", describe(hit["without"]))
+            if hit["change"] == "gained":
+                print("  Withholding this record hides a disagreement.")
+        else:
+            print("  No further withdrawal ·", hit.get("gap", "case record"))
 
 
 def show_joint(impact):
+    if "by_view" in impact:
+        table = impact["by_view"]
+        print("Different starting views · each record tested separately · no joint loss counts")
+        for side in ("left", "right"):
+            counts = table[side]
+            print(" ", side, "· records tested", counts["records"], "· costing an answer", counts["with_loss"],
+                  "· producing a gain", counts["with_gain"])
+        print("Matched record and case pairs", table["paired"], "· same transition", table["unchanged"],
+              "· changed transition", len(table["changed"]), "· unpaired", len(table["unpaired"]))
+        for section in ("changed", "unpaired"):
+            for row in table[section][:8]:
+                print(" ", row["record"], "·", row["case"], "·", row["left"] or "untested", "→", row["right"] or "untested")
+        print("Unsupported means no answer before or after. Untested means no trial for this pair.")
+        print("Use --id ID for one record or --json for all differences. A gain can hide a conflict.")
+        return
     if "unavailable" in impact:
         print("Cannot align withdrawals ·", impact["unavailable"])
         return
@@ -1377,7 +1484,9 @@ def show_support(row, focus):
                 if item in row.get("gap_sources", {}):
                     print(" ", item, "·", row["gap_sources"][item])
     if "impact" in row:
-        show_impact(row["impact"], focus)
+        show_impact(row, focus)
+    elif hidden:
+        print("Try one further loss at a time with --withdraw-each or itl questions impact NAME after saving.")
     print("Use --case ID for one case or --json for the roster, evidence and gaps.")
     print("To try another rule, save with --save NAME. Start another draft with questions fields --support GROUP.")
     print("Run itl questions challenge NAME --with DRAFT_PATH or use --template for an editable copy.")
@@ -1684,14 +1793,21 @@ def show_reading(answer, row, sources, linked=None, eligibility=None):
 
 def show_cited(answer, row):
     show_reading(answer, row, answer.get("sources"), answer.get("linked"), answer.get("eligibility"))
-    for key, item in answer.get("citations", {}).items():
+    if row and "citations" in answer:
+        show_citations(answer, row)
+    if "paths" in answer:
+        show_routes(answer["paths"])
+
+
+def show_citations(answer, row):
+    for key in row["visible"]:
+        item = answer["citations"][key]
         name = origin_label(item)
         print("   ", key, "·", json.dumps(item["value"], ensure_ascii=False), "·",
               item["source"] + (" · origin " + name if name else ""))
-    for key, source in answer.get("gap_sources", {}).items():
-        print("   ", key, "·", source)
-    if "paths" in answer:
-        show_routes(answer["paths"])
+    for key in row["gaps"]:
+        if key in answer["gap_sources"]:
+            print("   ", key, "·", answer["gap_sources"][key])
 
 
 def show_case(report, case):
@@ -1990,7 +2106,10 @@ def show_lookup(report):
     if paths:
         show_routes(route_detail(data["routes"], paths))
     if not data["studies"]:
-        print("No case studies on this input. Use --question SCOPE/NAME to try one explicitly.")
+        print("No maintained case studies on this input. Use --question SCOPE/NAME for a catalog definition.")
+    if not local:
+        print("For a saved support reading use itl questions impact NAME --id=" + shlex.quote(item))
+        print("Find saved names with itl questions private.")
     for name, reason in report["skipped"].items():
         print("Skipped", name, "·", reason)
     for error in report["errors"]:
@@ -2232,12 +2351,16 @@ def show_private(report):
         print(" ", json.dumps(row["title"]), "· inventory", row["revision"][:12])
         if row["operation"] in ("patterns", "frequency", "support"):
             print("  itl questions resume", row["name"], "--draft", trial)
+        if row["operation"] == "support":
+            print("  itl questions impact", row["name"], "[--id ID]")
     for error in report["errors"]:
         print(error, file=sys.stderr)
     if not report["answers"] and not report["drafts"]:
         print("No readable private work here. Use itl ask SCOPE/NAME --save NAME to save an answer.")
     if report["answers"]:
         print("Recheck with itl questions verify NAME --show. Keep an independent answer pin for --pin.")
+        if sum(a["operation"] == "support" for a in report["answers"]) >= 2:
+            print("Compare further losses with itl questions compare LEFT RIGHT --withdraw-each or --id ID.")
         print("Resume creates a new private draft. Choose a fresh lowercase name after --draft.")
 
 
@@ -2301,6 +2424,9 @@ def show(report, *, root=None):
     if "recovery" in report:
         show_recovery(report)
         return
+    if "answer" in report and ("impact" in report or "matches" in report):
+        show_saved_impact(report)
+        return
     if "lookup" in report:
         show_lookup(report)
         return
@@ -2310,6 +2436,8 @@ def show(report, *, root=None):
         show(report["report"])
         if report["report"]["operation"] in ("frequency", "patterns", "support") and "legacy" not in report["verification"]:
             print("Try itl questions challenge with the same answer and --template, then --with QUESTION.json.")
+            if report["report"]["operation"] == "support":
+                print("Use itl questions impact with the same answer to test one further loss at a time.")
         return
     if "comparison" in report or "crossed" in report:
         delta = report.get("comparison")
@@ -2333,20 +2461,26 @@ def show(report, *, root=None):
         if "crossed" in report:
             show_crossed(report)
             return
+        if "views" in delta and "proposal" not in report:
+            left, right = delta["views"]
+            if left != right:
+                for label, view in zip(("Left", "Right"), delta["views"]):
+                    print(label, "· withheld", withdrawal_label(view) if view["without"] else "none")
+            elif left["without"]:
+                print("Still withheld in both ·", withdrawal_label(left))
         if "trial" in report:
             trial = report["trial"]
             print("Hypothetical withdrawal", trial["without"], "·", trial["source"])
             for item in trial["cases"]:
                 print(item["case"])
-                for reading in item["readings"]:
-                    print(" ", reading["question"], "·", describe(reading["before"]), "→", describe(reading["after"]))
+                for side, reading in zip(("Left", "Right"), item["readings"]):
+                    after = reading["after"]
+                    print(" ", side, reading["question"], "·", describe(reading["before"]), "→",
+                          describe(after) if after else "untested in this view")
             print("Each reading starts at its own baseline. Source truth and interpretation unchecked.")
             return
         fixed = delta["same"]
         if "without_origin" in fixed and "proposal" not in report:
-            for label, view in zip(("Left", "Right"), delta["views"]):
-                if view["without"]:
-                    print(label, "· hypothetical withdrawal", withdrawal_label(view))
             if fixed["without_origin"] and not fixed["withdrawal"]:
                 print("Same origins, different ordered list of evidence IDs.")
         labels = {"withdrawal": "withheld IDs", "without_origin": "selected origins"}
@@ -2386,9 +2520,11 @@ def show(report, *, root=None):
               "· state or value changed", len(delta["changed"]), "· unchanged", len(delta["unchanged"]))
         if "impact" in delta:
             show_joint(delta["impact"])
-            if "trials" in delta["impact"]:
+            if "trials" in delta["impact"] or "by_view" in delta["impact"]:
                 print("Source truth and interpretation unchecked.")
                 return
+        elif fixed["inventory"] and fixed["population"] and "proposal" not in report:
+            print("To compare further losses, add --withdraw-each or --id ID.")
         priority = dict.fromkeys(delta["lost"] + delta["gained"] + delta["changed"] + list(delta["details"]))
         for k in list(priority)[:10]:
             pair = delta["details"][k]
@@ -2637,7 +2773,9 @@ def parser():
         diff.add_argument(f"--{side}-pin", metavar="SHA256", help=f"expected {side} answer pin, required with a file")
         diff.add_argument(f"--{side}-inventory", type=Path, metavar="FILE", help=f"{side} evidence, required with a file")
     focus = diff.add_mutually_exclusive_group()
-    focus.add_argument("--id", help="inspect one record from two --withdraw-each answers")
+    focus.add_argument("--id", help="test losing one record in two support answers")
+    diff.add_argument("--withdraw-each", action="store_true",
+                      help="compare further single withdrawals from both saved support views")
     focus.add_argument("--case", help="inspect a case in either roster, including unchanged cases")
     diff.add_argument("--cross", action="store_true",
                       help="run each question on both checked evidence views and compare one change at a time")
@@ -2649,6 +2787,14 @@ def parser():
                                       "baseline --template to print an editable question, then use --with QUESTION.json. "
                                       "No checkout needed with --file, --pin and --inventory.", allow_abbrev=False)
     replay = actions.add_parser("verify", help="recompute a saved answer", allow_abbrev=False)
+    losses = actions.add_parser("impact", help="test losing another record in a saved support answer",
+                                description="Replay a support answer. Keep any withdrawals in place and test "
+                                            "each remaining usable input separately. Nothing is changed.",
+                                epilog="Try itl questions impact NAME --id ID or, outside Git, "
+                                       "itl questions impact --file ANSWER --pin SHA256 --inventory FILE.",
+                                allow_abbrev=False)
+    losses.add_argument("--id", help="inspect one record and all cases requiring it, including gaps")
+    losses.add_argument("--inventory", type=Path, help="original intact evidence file")
     recover = actions.add_parser("recovery", help="find a minimum set of withheld records per case",
                                  description="Replay a saved support withdrawal and inspect the intact values, "
                                              "including those withheld. This calculation never changes the inventory.",
@@ -2667,7 +2813,7 @@ def parser():
     resume.add_argument("--as", dest="target", metavar="SCOPE/NAME",
                         help="destination question in this checkout, required with --file")
     resume.add_argument("--inventory", type=Path, help="original evidence file")
-    for action in (replay, trial, recover, resume):
+    for action in (replay, trial, recover, losses, resume):
         action.add_argument("name", nargs="?", help="private saved answer name")
         action.add_argument("--file", type=Path, help="received answer, requires --pin and --inventory")
         action.add_argument("--pin", metavar="SHA256", help="independent answer pin")
@@ -2705,7 +2851,8 @@ def parser():
     views.add_argument("--without", action="append", metavar="ID", help="withhold this evidence ID in a support view, repeatable")
     views.add_argument("--without-origin", action="append", metavar="NAME",
                        help="withhold all evidence attributed to this exact origin in a support view, repeatable")
-    views.add_argument("--withdraw-each", action="store_true", help="try each visible input separately against the same baseline")
+    query.add_argument("--withdraw-each", action="store_true",
+                       help="try each visible input separately, keeping --without or --without-origin in place")
     query.add_argument("--case", help="focus text on one case, saving the full roster")
     query.add_argument("--draft", help="load an explicitly named private copy")
     query.add_argument("--save", help="save a new private answer by name")
@@ -2727,6 +2874,8 @@ def run(ws, args, modules):
         return challenge(ws, args, modules)
     if args.action == "questions" and args.command == "recovery":
         return recovery(ws, args, modules)
+    if args.action == "questions" and args.command == "impact":
+        return impact(ws, args, modules)
     if args.action == "questions" and args.command == "compare":
         return comparison(ws, args, modules)
     projects, defaults = settings(ws)

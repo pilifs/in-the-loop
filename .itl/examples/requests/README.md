@@ -69,6 +69,28 @@ and costs an agreement. It leaves the narrow reading untouched. The
 recovery check looks at the intact values again and warns about the
 hidden conflict. The original answer still replays.
 
+## Which request matters now?
+
+Test one further loss at a time in both saved answers.
+
+```sh
+item=request/node_modules/miniflare/dependencies/workerd
+itl questions compare broad hidden --id "$item"
+itl questions impact hidden --id "$item"
+itl questions compare broad hidden --withdraw-each
+```
+
+With the peer entry, losing the request from `miniflare` leaves a
+conflict. Without the peer, losing that same request costs the answer.
+Only `wrangler` still supplies a value.
+
+In both views 26 single losses cost at least one answer. Of the
+107 request and dependency pairs tested in both, three change their
+effect. Both ordinary requests for `workerd` now matter. Losing the
+`wrangler` request for `unenv` no longer costs an answer because there
+is already too little support. The two peer requests can only be
+tested in the intact view. Losing one of those hid the conflict.
+
 ## Review the useful part
 
 Compare your proposed patch with [declared.patch](declared.patch).

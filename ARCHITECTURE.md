@@ -88,11 +88,20 @@ supported on both sides. A challenge or crossing shares the raw requirements
 for each inventory revision and group within the call. Each rule independently
 qualifies its codes. [The jury check](.itl/tests/verify_jury.py) compares the
 [condition study](.itl/projects/pelican/jury.md) to the public scorecard reader.
-With `--withdraw-each`, a support answer keeps its intact baseline plus an ordered trial per
-visible input, recording each affected case's conclusion and transition from that baseline.
-On a common pinned inventory and roster, `questions compare` aligns the union of trials
-and distinguishes losing one answer from losing the last. Its `--id` view follows one record
-through both questions. A gain can reflect a hidden conflict. No trial changes the evidence.
+With `--withdraw-each`, a support answer keeps the selected baseline plus an ordered
+trial per remaining usable input. Each trial withholds one additional ID.
+The [support reader](engine/python/support.md#test-a-further-loss) hashes
+the shared prefix of the expanded ordered ID list once. Each trial pin matches
+a direct withdrawal of all those IDs plus the trial ID.
+[`questions impact`](engine/cli/README.md#what-if-another-record-disappears) replays
+a saved support view before testing remaining records or looking up one requirement.
+The catalog can also derive both sets of trials after replay for
+`questions compare` with `--withdraw-each` or `--id`.
+On a common pinned inventory and roster, identical starting views allow
+the reader to distinguish losing one answer from losing the last.
+For different views, it compares transitions per record and case, separating
+[unpaired trials](.itl/examples/requests/README.md#which-request-matters-now).
+A gain can reflect a hidden conflict. No trial changes the evidence.
 [`questions recovery`](engine/cli/README.md#which-records-would-restore-a-conclusion) replays a single hypothetical support view before explicitly consulting the intact records.
 The [support reader](engine/python/support.md#find-the-smallest-restorations) computes the fewest additional evidence IDs needed for each intact conclusion separately.
 It groups alternatives and checks one minimum set under the same rule with all other withdrawals still in effect.

@@ -1,4 +1,5 @@
 """Check selected evidence, counts and classifications against Pelican's independent jury reader."""
+from collections import Counter
 from pathlib import Path
 import sys
 import tomllib
@@ -50,6 +51,42 @@ def check(answer, cases, arms, removed, minimum):
     require(ids == answer["view"]["without"], "wrong withdrawal membership")
 
 
+def check_sweep(study, baseline, cases, arms, removed, minimum):
+    sweep = study.answer(without_origin=[removed], withdraw_each=True)
+    require({k: v for k, v in sweep.items() if k != "impact"} == baseline, "wrong sweep baseline")
+    expected, counts = {}, Counter()
+    for case in cases:
+        key = case["id"]
+        marks = [(key + "/" + model + "." + arm, model, case["votes"][model][arm]["condition"])
+                 for model in jury_card.MODELS if model != removed for arm in arms
+                 if case["votes"][model][arm]["condition"] != "?"]
+
+        def verdict(items):
+            values = {mark for _, _, mark in items}
+            origins = len({model for _, model, _ in items})
+            if len(values) > 1:
+                return dict(state="unresolved", reason="conflicting observations")
+            if origins < minimum:
+                noun = "source" if origins == 1 else "sources"
+                return dict(state="unresolved", reason=f"{origins} independent {noun}, need {minimum}")
+            return dict(state="determined", value=next(iter(values)), reason=None)
+
+        before = verdict(marks)
+        for ref, _, _ in marks:
+            after = verdict([item for item in marks if item[0] != ref])
+            supported = before["state"] == "determined"
+            now = after["state"] == "determined"
+            change = ("gained" if now else "unsupported") if not supported else (
+                "lost" if not now else "retained" if before["value"] == after["value"] else "revised")
+            counts[change] += 1
+            expected[ref] = [dict(case=key, change=change, **after)]
+    impact = sweep["impact"]
+    require({t["without"]: t["cases"] for t in impact["trials"]} == expected
+            and len(impact["trials"]) == len(expected), "wrong withdrawal trials")
+    require(impact["counts"] == dict(counts) and impact["memberships"] == sum(counts.values()),
+            "wrong withdrawal counts")
+
+
 def verify():
     raw = (ITL.parent / project_jury.SOURCE).read_bytes()
     scores = (LOOP / "roundtable-study/scores.csv").read_bytes()
@@ -74,6 +111,7 @@ def verify():
             for answer, origin in zip([full, *outages], [None, *jury_card.MODELS], strict=True):
                 check(answer, control["cases"][:size], arms, origin, minimum)
                 if origin:
+                    check_sweep(study, answer, control["cases"][:size], arms, origin, minimum)
                     recovery = study.recovery(without_origin=[origin])
                     for key, row in recovery["cases"].items():
                         target = full["cases"][key]
