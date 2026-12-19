@@ -342,13 +342,14 @@ Read `briefs/artifacts/getintheloop-discovery-north-star/README.md` from the rep
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `cf0c172a768c7790f17fc43bbe30917ef47e93f6`
 
-Not yet executed.
+Domain run getintheloop-discovery-north-star landed at cf0c172a768c7790f17fc43bbe30917ef47e93f6.
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
 | domain | 1 | original | running | codex / gpt-6.3-astra (ultra) | `daf1572a-401` | unknown | `nmkrkkkvvmvk` |
+| domain | 2 | original | established | ? / ? (?) | `—` | $749.98 | `cf0c172a768c` |
 
 ### Runtime Bindings
 
@@ -357,6 +358,7 @@ Not yet executed.
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
 | domain | running | new | phase-start | `daf1572a-4013-4f83-b5ec-ce8ed01401b2` | — |
+| domain | completed | — | — | `—` | — |
 | review | inactive | disabled | admission | `—` | — |
 
 ### Durable Changelog
@@ -365,6 +367,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | 2026-12-18T03:38:54Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Companion north star for getintheloop.org: make inference a core concept of the library, so agents and people can ask why a model acted as i… |
 | 2026-12-18T03:42:06Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, prompts.domain.continue, prompts.domain.first, prompts.domain.inlineContinue, prompts.domain.inlineFirst, settings.or… | The user revised the first and continue texts to point at the Pelican swarm benchmark's folder before the run starts. |
+| 2026-12-19T01:25:26Z | 2 → 2 | result-recorded | brief_queue.py | result-recorded | Landed getintheloop-discovery-north-star at cf0c172a768c7790f17fc43bbe30917ef47e93f6 |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -380,6 +383,32 @@ Not yet executed.
     "ev-c625b00fcf341c66": {
       "at": "2026-12-18T03:42:06Z",
       "kind": "settings-change"
+    },
+    "land-bind-b72ad935b155bd": {
+      "at": "2026-12-19T01:25:26Z",
+      "causalOrder": [
+        "2026-12-19T01:25:26Z",
+        "1-land",
+        "b72ad935b155bd"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-res-b72ad935b155bd": {
+      "at": "2026-12-19T01:25:26Z",
+      "causalOrder": [
+        "2026-12-19T01:25:26Z",
+        "land-res-b72ad935b155bd"
+      ],
+      "kind": "result-recorded"
+    },
+    "land-run-b72ad935b155bd": {
+      "at": "2026-12-19T01:25:26Z",
+      "causalOrder": [
+        "2026-12-19T01:25:26Z",
+        "1-land",
+        "b72ad935b155bd"
+      ],
+      "kind": "run-recorded"
     },
     "launch-bind-6cd846d4d02812": {
       "at": "2026-12-18T03:44:13Z",
@@ -476,21 +505,67 @@ Not yet executed.
       "priorDefinitionSha256": "8d99c60674dafde1b60af680efbc2653b131134cdf8a414c2301123e62eab2f1",
       "priorRevision": 1,
       "reason": "The user revised the first and continue texts to point at the Pelican swarm benchmark's folder before the run starts."
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-19T01:25:26Z",
+      "causalOrder": [
+        "2026-12-19T01:25:26Z",
+        "land-res-b72ad935b155bd"
+      ],
+      "changes": [],
+      "eventId": "land-res-b72ad935b155bd",
+      "eventRef": "land-res-b72ad935b155bd",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "e01d3c27b7beb746ce0d81acec60d0fdc1199d1858bcd5f5aebf5b6eb034ca83",
+      "newRevision": 2,
+      "priorDefinitionSha256": "e01d3c27b7beb746ce0d81acec60d0fdc1199d1858bcd5f5aebf5b6eb034ca83",
+      "priorRevision": 2,
+      "reason": "Landed getintheloop-discovery-north-star at cf0c172a768c7790f17fc43bbe30917ef47e93f6"
     }
   ],
   "definitionSha256": "e01d3c27b7beb746ce0d81acec60d0fdc1199d1858bcd5f5aebf5b6eb034ca83",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-19T01:25:26Z",
+        "land-res-b72ad935b155bd"
+      ],
+      "consumedRevision": [
+        "2026-12-19T01:25:26Z",
+        "land-res-b72ad935b155bd"
+      ],
+      "publicationState": [
+        "2026-12-19T01:25:26Z",
+        "land-res-b72ad935b155bd"
+      ],
+      "resultRevision": [
+        "2026-12-19T01:25:26Z",
+        "land-res-b72ad935b155bd"
+      ],
+      "status": [
+        "2026-12-19T01:25:26Z",
+        "land-res-b72ad935b155bd"
+      ],
+      "summary": [
+        "2026-12-19T01:25:26Z",
+        "land-res-b72ad935b155bd"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "e01d3c27b7beb746ce0d81acec60d0fdc1199d1858bcd5f5aebf5b6eb034ca83",
+    "consumedRevision": 2,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "cf0c172a768c7790f17fc43bbe30917ef47e93f6",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run getintheloop-discovery-north-star landed at cf0c172a768c7790f17fc43bbe30917ef47e93f6."
   },
   "runs": [
     {
@@ -515,6 +590,28 @@ Not yet executed.
       "startedAt": "2026-12-18T03:44:13Z",
       "status": "running",
       "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-19T01:25:26Z",
+      "attempt": 2,
+      "briefRevision": 2,
+      "causalOrder": [
+        "2026-12-19T01:25:26Z",
+        "1-land",
+        "b72ad935b155bd"
+      ],
+      "definitionSha256": "e01d3c27b7beb746ce0d81acec60d0fdc1199d1858bcd5f5aebf5b6eb034ca83",
+      "endedAt": "2026-12-18T22:29:11Z",
+      "eventId": "land-run-b72ad935b155bd",
+      "landedRevision": "cf0c172a768c7790f17fc43bbe30917ef47e93f6",
+      "phase": "domain",
+      "runId": "getintheloop-discovery-north-star",
+      "status": "established",
+      "usage": {
+        "source": "single-getintheloop-discovery-north-star/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 749.9839
+      }
     }
   ],
   "runtimeBindings": [
@@ -568,6 +665,22 @@ Not yet executed.
       "selectionRule": "new",
       "state": "running",
       "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-19T01:25:26Z",
+      "attempt": 2,
+      "causalOrder": [
+        "2026-12-19T01:25:26Z",
+        "1-land",
+        "b72ad935b155bd"
+      ],
+      "definitionSha256": "e01d3c27b7beb746ce0d81acec60d0fdc1199d1858bcd5f5aebf5b6eb034ca83",
+      "eventId": "land-bind-b72ad935b155bd",
+      "landedRevision": "cf0c172a768c7790f17fc43bbe30917ef47e93f6",
+      "phase": "domain",
+      "revision": 2,
+      "run": "getintheloop-discovery-north-star",
+      "state": "completed"
     },
     {
       "bindingPoint": "admission",
