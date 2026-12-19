@@ -1,0 +1,45 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "01a28f14-626d-74e2-bfd5-5f18cfccbe5f",
+  "source": {"log_sha256":"07d4ec863859bfce0bdb59a1b1645a44d8485badeea2cfde7e22581ed17eb96b","log_lines":954,"redaction_policy":11},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":2,"commands":0,"commits":3,"compactions":0,"subagents":0,"tool_errors":0,"peak_context_tokens":196995,"api_calls":123,"tool_calls":208,"input_tokens":181491,"output_tokens":37875,"thinking_tokens":7628,"cache_read_tokens":16789371,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":9.682686,"uncached_usd":137.281896,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":2090077,"agent_ms":1951679,"model_ms":1090579,"tool_ms":1685681,"busy_ms":1951679,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"gpt-6.3-astra","api_calls":123,"tool_calls":208,"input_tokens":181491,"output_tokens":37875,"thinking_tokens":7628,"cache_read_tokens":16789371,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":9.682686,"uncached_usd":137.281896,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"ultra","api_calls":123,"tool_calls":208,"input_tokens":181491,"output_tokens":37875,"thinking_tokens":7628,"cache_read_tokens":16789371,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":9.682686,"uncached_usd":137.281896,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"exec","calls":118,"errors":0,"no_result":1,"total_ms":870254,"median_ms":379,"max_ms":100020,"result_chars":542254},
+    {"name":"Bash","calls":85,"errors":0,"no_result":0,"total_ms":1743353,"median_ms":1,"max_ms":772647,"result_chars":547322},
+    {"name":"spawn_agent","calls":3,"errors":0,"no_result":0,"total_ms":109,"median_ms":38,"max_ms":40,"result_chars":97},
+    {"name":"followup_task","calls":2,"errors":0,"no_result":0,"total_ms":77,"median_ms":64,"max_ms":64,"result_chars":0}
+  ],
+  "by_bash_family": [
+    {"family":"mkdir","calls":85,"errors":0,"no_result":0,"total_ms":1743353,"median_ms":1,"max_ms":772647,"result_chars":547322}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2026-12-19","api_calls":123,"tool_calls":208,"input_tokens":181491,"output_tokens":37875,"thinking_tokens":7628,"cache_read_tokens":16789371,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":9.682686,"uncached_usd":137.281896,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-19T16:18:29.751Z","ended":"2026-12-19T16:51:01.430Z","prompts":2,"peak_context_tokens":196995,"api_calls":123,"tool_calls":208,"input_tokens":181491,"output_tokens":37875,"thinking_tokens":7628,"cache_read_tokens":16789371,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":9.682686,"uncached_usd":137.281896,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"vvqozvtnmqurmlokkkxvzmuwtuxylvtl","summary":"Separate receipt reads, v1 decisions and durable writes","log_sha256":"8abbb0585834c4a67bad8ee5b759f6657d9887aa07dcf6592b31be52da709d69","log_lines":692,"log_bytes":1387636,"log_gzip_bytes":257399,"ts":"2026-12-19T16:36:54.786Z","api_calls":88,"tool_calls":154,"input_tokens":160797,"output_tokens":33220,"thinking_tokens":6229,"cache_read_tokens":10159551,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":6.679004,"uncached_usd":83.891584,"unpriced_calls":0,"prompts":2,"agent_ms":1951679,"tool_errors":0},
+    {"index":1,"change_id":"rmkvnnqmkyrlnxsqqyzwkkqtmpnqypwt","summary":"Observe a batch invocation without changing job or map bytes","log_sha256":"bcc65d9a6f9fcad9a504946b3b652b69dfebbc7c96b34f73964ef63b97b4b2e0","log_lines":853,"log_bytes":1520342,"log_gzip_bytes":290463,"ts":"2026-12-19T16:45:36.267Z","api_calls":21,"tool_calls":31,"input_tokens":13796,"output_tokens":2978,"thinking_tokens":1005,"cache_read_tokens":3913282,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.794802,"uncached_usd":31.535744,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0},
+    {"index":2,"change_id":"wwzuuktpvttunpolsqtwtovyqlznsywt","summary":"Follow Java review questions to exact receipts and batch history","log_sha256":"07d4ec863859bfce0bdb59a1b1645a44d8485badeea2cfde7e22581ed17eb96b","log_lines":954,"log_bytes":1591926,"log_gzip_bytes":300218,"ts":"2026-12-19T16:51:01.430Z","api_calls":14,"tool_calls":23,"input_tokens":6898,"output_tokens":1677,"thinking_tokens":394,"cache_read_tokens":2716538,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.20888,"uncached_usd":21.854568,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-19T16:16:11.384Z","end":"2026-12-19T16:16:11.384Z","line":14,"window":0,"commit":0,"chars":402,"text":"See the attached files to get an idea of where we are going to aim our next long-running effort. I'd like you to build a foundation for this. Use a new workspace for the foundational build. This foun…","api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0,"tool_errors":0,"models":[],"agent_ms":0,"model_ms":0,"tool_ms":0,"busy_ms":0,"peak_context_tokens":0,"efforts":[],"by_model":[]},
+    {"index":1,"kind":"human","ts":"2026-12-19T16:18:29.751Z","end":"2026-12-19T16:51:01.430Z","line":27,"window":0,"commit":0,"chars":402,"text":"See the attached files to get an idea of where we are going to aim our next long-running effort. I'd like you to build a foundation for this. Use a new workspace for the foundational build. This foun…","api_calls":123,"tool_calls":208,"input_tokens":181491,"output_tokens":37875,"thinking_tokens":7628,"cache_read_tokens":16789371,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":9.682686,"uncached_usd":137.281896,"unpriced_calls":0,"tool_errors":0,"models":["gpt-6.3-astra"],"agent_ms":1951679,"model_ms":1090579,"tool_ms":1685681,"busy_ms":1951679,"peak_context_tokens":196995,"efforts":["ultra"],"by_model":[{"model":"gpt-6.3-astra","api_calls":123,"usd":9.682686}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":123,"tools":208,"bytes":126975,"sha256":"d01fa0b3ec85b6abbf5c62cb409ee11081b00d177cacfd806df3554048b1e6db"},
+  "cache_events": []
+}
