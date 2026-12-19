@@ -62,6 +62,10 @@ matching by pitch alone leaves every comparison ambiguous. Adding the
 reviewer model reveals 117 verdict changes. Just 26 of those coincide
 with a change in the reason shown.
 
+To follow initial failures, put the reference arm first and use
+`--when before passed false` with a `passed` measure. See [how many
+overruns met the deadline under another method](examples/clocks/README.md#did-another-method-meet-the-deadline).
+
 To [select cases by just one arm](../engine/cli/README.md#select-cases-by-one-arm),
 add `--when ARM FIELD JSON`. In the ratings project,
 `--when separate request '"skip"'` keeps the preset rating for each

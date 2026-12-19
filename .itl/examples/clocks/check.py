@@ -3,8 +3,10 @@ from collections import Counter, defaultdict
 import csv
 import io
 from pathlib import Path
+import subprocess
 import sys
 import tarfile
+from tempfile import TemporaryDirectory
 import tomllib
 
 BASE = Path(__file__).resolve().parent
@@ -103,6 +105,62 @@ def check(root, modules):
     require(len(delta["cleared"]) == 12 and len(delta["lost"]) == 41 and not delta["breakdown"]["moved"],
             "wrong command comparison")
     pairs(history, jobs, decode((project_dir / "questions/change.json").read_bytes()))
+    with TemporaryDirectory() as directory:
+        subprocess.run(["git", "apply", "--no-index", str(BASE / "deadline.patch")], cwd=directory, check=True)
+        target = Path(directory) / ".itl/projects/timing"
+        spec = decode((target / "questions/deadline.json").read_bytes())
+        checks = decode((target / "checks/deadline.json").read_bytes())
+        deadlines(history, jobs, spec, checks)
+
+
+def deadlines(history, jobs, spec, checks):
+    """Read the first trial's tasks from the index and compare the receipt clocks directly."""
+    from itl_inference import require
+    from itl_questions import check_examples, compare_patterns, evaluate
+    first = defaultdict(dict)
+    for job, data in jobs.items():
+        if data["trial"] == "first":
+            task, arm = data["task"], data["arm"]
+            require(arm not in first[task], f"duplicate first trial at {task}/{arm}")
+            first[task][arm] = job
+    require(len(first) == 12 and all("monolith" in slots for slots in first.values()), "incomplete first trial")
+
+    def elapsed(task, arm):
+        return jobs[first[task][arm]]["wholeSeconds"]
+
+    over = {k for k in first if elapsed(k, "monolith") > 600}
+    require(len(over) == 8, "different overrun population")
+    require(checks["question"] == "timing/deadline" and checks["input"] == spec["input"] == "default"
+            and checks["project"] == "timing" and spec["question"]["measure"] == "withinWhole",
+            "wrong sample or default clock")
+    examples = check_examples(history, spec, checks["examples"])
+    require([r["case"] for r in examples] == spec["examples"] == ["chunks-1-14", "eof-bom", "eof-separate"]
+            and all(r["status"] == "ok" for r in examples), "different reviewed readings")
+    for partner in ("transition", "ranges"):
+        if partner == "ranges":
+            arms = ["monolith", partner]
+            spec = dict(spec, question=dict(spec["question"], arms=arms), compare=[arms])
+        limit = evaluate(history, spec, {})
+        seconds = evaluate(history, spec, dict(measure="wholeSeconds"))
+        paired = {k for k in over if partner in first[k]}
+        met = {k for k in paired if elapsed(k, partner) <= 600}
+        pair, = limit["pairs"]
+        require(limit["roster"] == sorted(first) and (pair["left"], pair["right"]) == ("monolith", partner)
+                and set(pair["changed_ids"]) == met and set(pair["same_ids"]) == paired - met
+                and set(pair["unresolved_ids"]) == over - paired, f"wrong deadline readings for {partner}")
+        for key, slots in first.items():
+            state = "eligible" if key in over else "excluded"
+            require(limit["eligibility"]["states"][key] == seconds["eligibility"]["states"][key] == state,
+                    f"different reference outcome at {key}")
+            for arm in ("monolith", partner):
+                actual = [(r["id"], r["value"]) for r in seconds["cases"][key][arm]]
+                expected = [(slots[arm], elapsed(key, arm))] if arm in slots else []
+                require(actual == expected, f"wrong receipt at {key}/{arm}")
+        change, = compare_patterns(limit, seconds, left_spec=spec, right_spec=spec)["pairs"]
+        require(set(change["became_different"]) == {k for k in paired - met
+                                                   if elapsed(k, "monolith") != elapsed(k, partner)},
+                "elapsed time and crossing a deadline were conflated")
+        print(partner, len(met), "met,", len(paired - met), "missed,", len(over - paired), "missing")
 
 
 def pairs(history, jobs, spec):

@@ -221,7 +221,7 @@ At `1-3-ask` the recommendations agree but the violation reports differ.
 The template uses observations on either selected arm. If the plan
 includes cases absent on both sides, add an ordered `roster` of case
 IDs and review the assumptions. A roster must include every observed
-case in scope. V2 keeps the outcome fields out of keys and filters.
+case in scope. V2 keeps outcome fields out of case keys and observation filters.
 Older readers require a new installation to read these declarations.
 
 See [the timing example](../../.itl/examples/clocks/README.md#did-the-same-tasks-meet-the-limit-in-a-later-trial)
@@ -247,11 +247,20 @@ itl ask readers/skip-closed --draft trial --case '["pitch-019","Luna"]'
 This adds `"when": {"separate": {"request": "skip"}}` at the top level
 of a v2 declaration. `question.where` first filters individual records.
 Then `when` checks the resulting slots by arm, for every comparison.
-Repeat it to require all conditions. Use distinct fields from the
-observation filters, arm field and measured outcomes. A missing or
+Repeat it to require all conditions. Use fields distinct from the
+observation filters and arm field. A missing or
 duplicate required reading, or a missing field, leaves eligibility
 unknown unless another known condition rules the case out. A duplicate
 cannot qualify even when one copy matches.
+
+**To follow cases with a particular outcome**, put the reference arm
+first in every ordered pair. For example, use `--template job passed
+--by task --pair trial first second --when first passed false` to ask
+how often an initial failure became a pass. A task with an initial
+failure but no second reading stays eligible and unresolved. A missing
+initial result leaves eligibility unknown. This answers a question about
+initial failures only. A measured field on the second arm cannot serve
+as a condition. [Try two methods on the same overruns](../../.itl/examples/clocks/README.md#did-another-method-meet-the-deadline).
 
 Only eligible cases enter the agreement counts. A missing partner
 on an unconstrained arm leaves an eligible case unresolved. Use

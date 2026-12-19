@@ -178,7 +178,13 @@ arms. After observation filtering and grouping, the question reader checks
 the unique readings, preserving unknown and excluded membership separately
 from the eligible pairs. All roster records remain addressable. Replay checks
 the conditions and cited fields. Comparison distinguishes eligibility
-transitions from resolution changes. The [test inventory example](.itl/examples/suite/README.md)
+transitions from resolution changes. An outcome condition may select cases
+on the first arm common to every ordered comparison. The template preview
+counts missing partners for that subset separately. Observation filters,
+keys and partner conditions cannot name a measured outcome. Changing the
+measure keeps the original reference condition. The [deadline check](.itl/examples/clocks/check.py)
+reads first-trial job receipts to distinguish a change in elapsed time
+from meeting a deadline. The [test inventory example](.itl/examples/suite/README.md)
 checks both snapshots against Rust annotations. Per-input `field_notes` in the
 project manifest provide inert vocabulary for field discovery and previews.
 They have no part in calculation, saved answers or replay.

@@ -612,6 +612,45 @@ class Questions(unittest.TestCase):
         self.assertEqual(table["by_evidence"], [["in"], ["in"]])
         self.assertFalse(table["partial"])
 
+    def test_select_by_first_outcome_without_filtering_partners_or_changing_the_reference_measure(self):
+        h = Ledger()
+        for task, side, outcome in [
+            ("changed", "z", False), ("changed", "a", True), ("changed", "repeat", False),
+            ("same", "z", False), ("same", "a", False), ("out", "z", 0),
+            ("missing", "z", False), ("unknown", "a", True),
+            ("duplicate", "z", False), ("duplicate", "z", True),
+        ]:
+            h.add(str(len(h)), "reading", "page", facts=dict(key=task, condition=side, answer=outcome, score=0))
+        spec = dict(STUDY, schema="itl-inference-study/v2", question=dict(STUDY["question"], where={}),
+                    assumptions="First failures only.", when={"z": {"answer": False}})
+        pair = dict(spec, question=dict(spec["question"], arms=["z", "a"]), compare=[["z", "a"]])
+        preview = preview_pair(h, pair)
+        self.assertEqual(preview["missing"], {"z": 1, "a": 3})
+        self.assertEqual(preview["eligible_missing"], {"z": 0, "a": 1})
+        answer = evaluate(h, spec, {})
+        self.assertEqual(answer["eligibility"]["counts"], dict(eligible=3, excluded=1, unknown=2))
+        self.assertEqual(answer["eligibility"]["states"]["out"], "excluded")
+        self.assertEqual(answer["eligibility"]["states"]["duplicate"], "unknown")
+        repeat, partner = answer["pairs"]
+        self.assertEqual(repeat["same_ids"], ["changed"])
+        self.assertEqual(partner["same_ids"], ["same"])
+        self.assertEqual(partner["changed_ids"], ["changed"])
+        self.assertEqual(partner["unresolved_ids"], ["missing"])
+        with patch.object(h, "_of_kind", wraps=h._of_kind) as scan:
+            other = evaluate(h, spec, dict(measure="score"))
+            self.assertEqual(scan.call_count, 1)
+        self.assertEqual(answer["eligibility"], other["eligibility"])
+        self.assertEqual(other["pairs"][1]["same_ids"], ["changed", "same"])
+        self.assertEqual(other["pairs"][1]["lost_changed_ids"], ["changed"])
+        # Even an alternate outcome can define the cohort, always on the common first arm.
+        validate(dict(spec, when={"z": {"score": 0}}))
+        with self.assertRaisesRegex(ValueError, "first arm"):
+            validate(dict(spec, compare=[["z", "a"], ["repeat", "z"]]))
+        with self.assertRaisesRegex(ValueError, "first arm"):
+            validate(dict(spec, when={"z": {"answer": False}, "a": {"score": 0}}))
+        with self.assertRaisesRegex(ValueError, "measured outcome"):
+            validate(dict(spec, question=dict(spec["question"], where={"answer": False})))
+
     def test_case_condition_qualifies_choice_and_rejects_invalid_or_circular_rules(self):
         h = Ledger()
         h.add("clip", "reading", "source", facts=dict(key="a", condition="z", choice="yes", choice_view="prefix"))
@@ -621,8 +660,10 @@ class Questions(unittest.TestCase):
         self.assertEqual(a["eligibility"]["states"], {"a": "unknown"})
         self.assertEqual(a["cases"]["a"]["z"][0]["context_gaps"], {"choice": "text limited for display"})
         self.assertEqual(a["cases"]["a"]["z"][0]["context"], {})
+        measured = dict(spec, question=dict(spec["question"], measure="choice"), measures=["choice"])
+        self.assertEqual(evaluate(h, measured, {})["eligibility"]["states"], {"a": "unknown"})
         for when in (None, {}, [], {"new": {"ok": True}}, {"z": {}}, {"z": {"x": None}},
-                     {"z": {"score": 0}}, {"a": {"answer": 2}}, {"z": {"condition": "z"}}):
+                     {"repeat": {"score": 0}}, {"a": {"answer": 2}}, {"z": {"condition": "z"}}):
             with self.assertRaises(ValueError):
                 validate(dict(spec, when=when))
         with self.assertRaises(ValueError):

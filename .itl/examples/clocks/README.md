@@ -89,6 +89,66 @@ examples, the step clock and the definition of the limit. Try
 `itl ask timing/change --measure withinStep` or inspect your own
 proposal with `itl questions diff timing/deadlines trial`.
 
+## Did another method meet the deadline?
+
+Start with the first trial. Keep only tasks where monolith exceeded
+600 seconds. Did transition meet that same limit? Try the [reviewed
+patch](deadline.patch) from the root of the disposable Git project.
+
+```sh
+git apply --check .itl/deadline.patch
+git apply .itl/deadline.patch
+itl questions list
+itl questions check timing/deadline
+itl ask timing/deadline --case chunks-1-14 --save deadline
+itl ask timing/deadline --case eof-bom
+itl ask timing/deadline --case eof-separate
+```
+
+For `chunks-1-14` the two jobs took 691 and 91 seconds
+([lines 3 and 6](../../../verification/experiments/formal-verification-opportunities/costs.csv#L3)).
+The other two examples have no transition job. Only `eof-bom` needs
+one to answer this question. Monolith finished `eof-separate` in 140
+seconds, so it falls outside the eight overruns.
+
+To build the question privately before adoption, use a fresh project
+without the patch and run
+
+```sh
+itl questions fields --project timing --template job withinWhole \
+  --by task --pair arm monolith transition --where trial '"first"' \
+  --when monolith withinWhole false --also wholeSeconds --draft deadline trial
+itl ask timing/deadline --draft trial --case chunks-1-14
+itl questions diff timing/deadline trial \
+  --check chunks-1-14 --check eof-bom --check eof-separate
+```
+
+The first filter selects observations on both arms. The second tests
+the monolith result alone, after pairing. Of twelve tasks, eight lack
+a transition job. Of the eight overruns, four lack a transition job.
+The draft preview reports both denominators.
+
+### Does a different elapsed time mean success?
+
+Replace transition with ranges in a separate private question.
+
+```sh
+itl questions fields --project timing --template job withinWhole \
+  --by task --pair arm monolith ranges --where trial '"first"' \
+  --when monolith withinWhole false --also wholeSeconds --draft ranges trial
+itl ask timing/ranges --draft trial --save limits
+itl ask timing/ranges --draft trial --measure wholeSeconds --save seconds
+itl questions compare limits seconds --case eof-bom
+```
+
+The ranges jobs cover the other four overruns. Every measured duration
+differs from the monolith duration, yet all four jobs still missed the
+limit. On [lines 38 and 39](../../../verification/experiments/formal-verification-opportunities/costs.csv#L38),
+`eof-bom` took 693 seconds and 651 seconds. Changing the measure
+leaves the original eight-task group fixed. Transition and ranges
+covered disjoint sets of those tasks. These observations cannot tell
+which method would be faster on the same eight tasks.
+
 ## Check the projection
 
 From the full trusted source checkout, use the following to run
@@ -97,7 +157,9 @@ table. Separately, it reads the [job index](../../../verification/experiments/fo
 and verifies the 97 receipts and evidence archives against its pins.
 It checks each group against the assigned tasks, arms and trials in the
 index, both runner clocks in each receipt and the command time or its
-absence in each archived attempt.
+absence in each archived attempt. It also applies the proposed patch
+with Git in an empty temporary folder and checks the two sets of paired
+tasks directly against the registrations and receipts.
 Three other receipts for reopening the experiment are outside the table.
 The installed question reads only the pinned inventory. It runs no jobs.
 

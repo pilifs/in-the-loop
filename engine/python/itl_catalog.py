@@ -454,6 +454,8 @@ def pair_template(args, slot, q):
             add_filter(spec["when"].setdefault(side, {}), field, raw, "--when")
         spec["assumptions"] = ("Require every case condition on a unique reading of its named arm. "
                                "Count only eligible cases. Missing or duplicate partners stay unresolved.")
+        if not spec["when"].get(left, {}).keys().isdisjoint(measures):
+            spec["assumptions"] += " Select by the first arm's outcome. This comparison describes that subset only."
     return spec
 
 
@@ -2337,6 +2339,7 @@ def show_preview(data):
           "· excluded observations", data["excluded"], "· unknown keys or filters", data["unknown"])
     if "eligibility" in data:
         show_eligibility(data["eligibility"])
+        print("Among eligible cases · missing per arm", json.dumps(data["eligible_missing"]))
     for key, note in data.get("project_notes", {}).items():
         print("Project note for", json.dumps(key), "·", note)
     if data["duplicates"]:
@@ -2472,7 +2475,7 @@ def show_fields(report):
     print("FIELD is the outcome to compare. Check exact arm names with --values KIND ARM_FIELD.")
     print("Example · --template job passed --by task --pair trial before after --when before cached true")
     print("Repeat --by for a combined case key. Use plain arm names and JSON filters, e.g. --where stage '\"test\"'.")
-    print("Keep the partner when selecting by one arm with --when ARM FIELD JSON.")
+    print("Keep the partner with --when ARM FIELD JSON. To select by a measured outcome, put that arm first.")
     print("Count outcomes with --template KIND FIELD --expect JSON.")
     print("To compare values, use --template KIND FIELD with a --matches line above. Replace its FIELD with"
           " the field on the earlier record.")
@@ -2945,6 +2948,7 @@ def parser():
                        help="""filter individual observations on both sides, e.g. --where stage '"test"'. Repeatable""")
     names.add_argument("--when", nargs=3, action="append", metavar=("ARM", "FIELD", "JSON"),
                        help="""select whole cases by one side of --pair, e.g. --when before stage '"test"'.
+                               A measured condition must use the first arm, e.g. --when before passed false.
                                Keep the partner. Repeat to require all conditions""")
     names.add_argument("--group-by", action="append", metavar="FIELD",
                        help="include this context field and group by it in the template, repeatable")

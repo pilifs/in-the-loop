@@ -1393,8 +1393,15 @@ The roster includes every candidate after observation filtering.
 contribute to a pair's three outcome counts. All conditions apply
 together. A known mismatch on a unique reading excludes the case.
 Otherwise any missing field or missing or duplicate qualifying slot
-makes eligibility unknown. Use fields different from the measured
-outcomes. Whole-choice limits apply to these fields too.
+makes eligibility unknown. Whole-choice limits apply to these fields too.
+
+To ask about initial failures, set `when={"before": {"passed": False}}`
+and include `passed` in `measures`. Put `before` first in every pair in
+`compare`. A condition on a measured field is allowed only on that
+common reference arm. The condition stays on `passed` when you switch to
+a different measure. The template preview reports `missing` for the
+observed roster and `eligible_missing` for the selected cases.
+[Check a worked example](../../.itl/examples/clocks/README.md#did-another-method-meet-the-deadline).
 
 In a comparison, `eligibility.transitions` lists changes among shared
 roster IDs. Each shared ordered pair breaks out the results for those

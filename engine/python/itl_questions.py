@@ -107,7 +107,6 @@ def validate(spec):
                 _filters(conditions)
                 require(conditions and q["arm"] not in conditions and conditions.keys().isdisjoint(q["where"]),
                         "use when for distinct fields outside the arm and observation filters")
-                require(conditions.keys().isdisjoint(spec["measures"]), "do not select cases by any measured outcome")
         if len(q["by"]) > 1:
             for key in (*spec.get("roster", ()), *spec["examples"]):
                 parts = decode(key)
@@ -123,6 +122,12 @@ def validate(spec):
         key = frozenset(pair)
         require(key not in seen, "duplicate comparison")
         seen.add(key)
+    # A reference outcome may define a cohort after grouping. Never require
+    # a particular result from the partner whose response is under study.
+    for arm, conditions in spec.get("when", {}).items():
+        if not conditions.keys().isdisjoint(spec["measures"]):
+            require(all(left == arm for left, _ in pairs),
+                    "a measured condition needs the same first arm in every comparison · put that arm first in --pair")
 
 
 def _preview(row):
@@ -255,7 +260,11 @@ def preview_pair(h, spec):
     preview = dict(cases=len(groups), missing=missing, duplicates=duplicate,
                    excluded=len(detail["excluded"]), unknown=len(detail["unknown"]))
     if context:
-        preview["eligibility"] = _eligibility(groups, spec["when"])["counts"]
+        membership = _eligibility(groups, spec["when"])
+        preview["eligibility"] = membership["counts"]
+        preview["eligible_missing"] = {
+            arm: sum(arm not in groups[k] for k, state in membership["states"].items() if state == "eligible")
+            for arm in q["arms"]}
     if duplicate:
         candidates = list(_pair_fields(h, spec, groups))
         if candidates:

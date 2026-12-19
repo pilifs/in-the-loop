@@ -1957,3 +1957,111 @@ Python API took 249 ms. A CLI check file is limited to 1 MiB. These are
 local observations on one ledger, excluding loading and export. They
 support one evaluation per check file. They do not show a faster
 evaluator or validate the interpretation. No formal proof was attempted.
+
+## Did another method meet the deadline on earlier overruns?
+
+A Luna reader stopped after inspecting fields. It took 41 missing
+command times as a blocker to reading the whole job clock. The
+[project notes](../../.itl/examples/clocks/project.toml) now explain
+that distinction. At worker revision `1675b99d` a Terra reader
+could see all 97 whole job times, but the catalog rejected selecting
+cases by a measured outcome. It selected monolith overruns using
+`withinWhole` and compared `wholeSeconds` instead. Its manual reading
+of the four matched transition jobs was correct. The resulting question
+would flag a pair even when both jobs missed the deadline.
+
+The new [comparison](../../.itl/examples/clocks/README.md#did-another-method-meet-the-deadline)
+lets the outcome on the common first arm select the cases to follow.
+A fresh Terra reader reached a citation in five shell calls from an
+empty catalog. It made the [proposal](../../.itl/examples/clocks/deadline.patch)
+and challenged it on the ranges jobs. I kept the three generated checks
+and edited the title, assumptions, display examples and alternate measure.
+The declaration uses the existing v2 format. An older reader can reject
+the new condition. Neither the key nor the observation filter can use
+a measured outcome.
+
+The [source control](../../.itl/examples/clocks/check.py) checks
+97 registrations and receipts at the pins in the script. Eight of
+twelve first-trial monolith jobs took over 600 seconds. The four
+transition jobs for those tasks met the deadline. The four ranges
+jobs for the other tasks missed it. Comparing durations alone found
+differences on all eight pairs. At `eof-bom`, for instance, 693
+and 651 seconds are both overruns. The two alternatives have no
+common task among those eight. This study cannot rank their speed,
+prove a job succeeded or explain a worker's intent.
+
+### A reader gets a more complete sample
+
+A fresh Terra reader got the installed binary, ordinary docs and a
+clean local clone with the question and examples. Discovery found the
+check command on call two. In five shell calls it checked the examples,
+compared two saved readings and challenged the measure. It identified
+all three affected tasks. No human trial was run.
+
+To reproduce in a disposable copy, apply the deadline patch as in the
+walkthrough. At its Git root, make a restricted inventory by leaving out
+three jobs. This is a simulation of partial evidence. It does not
+represent a different historical execution.
+
+```sh
+folder=.itl/projects/timing/fixtures
+sed '3d;38d;71d' "$folder/jobs.jsonl" > "$folder/limited.jsonl"
+cat >> .itl/project.toml <<'TOML'
+
+[projects.timing.inputs.limited]
+fixture = "limited.jsonl"
+sha256 = "ef0c71a7423ca9b456454fe4fbc848ca82d9468d721ddf223e3dd6820e491ba3"
+TOML
+itl questions check timing/deadline
+itl ask timing/deadline --input limited --save limited
+itl ask timing/deadline --save full
+itl questions compare limited full
+itl questions compare limited full --case resetthree-1-14
+itl ask timing/deadline --measure wholeSeconds --case chunks-1-14
+itl questions verify limited
+```
+
+The roster grew from 11 to 12 and eligibility from six to eight.
+Four comparisons were unresolved at each cutoff. One changed identity.
+
+| Task | On restoring the full fixture |
+| --- | --- |
+| `eof-bom` | Enters the roster at line 38. There is still no transition partner. |
+| `chunks-1-14` | Line 3 establishes eligibility. Line 6 already showed a transition job within the limit. |
+| `resetthree-1-14` | The monolith overrun was visible at line 70. Line 71 resolves its missing partner. |
+
+A second worktree inherited the same checks without any private labels.
+Replay of the limited answer against its original evidence and pin
+succeeded. The full sample has SHA-256
+`14f58e16c8190102646334ccddeb44030fc9bca03e56b3192f813f694f9a41be`.
+
+### Another application and controls
+
+On the [Access inventory](../../.itl/examples/readers/README.md),
+run this from the bound project. Replace `"N"` with `"Y"` and choose
+a fresh trial name to examine the other group.
+
+```sh
+itl questions fields --project readers --template access verdict \
+  --by case --by model --pair arm separate closed \
+  --when separate verdict '"N"' --also shown --draft cohort negative
+itl ask readers/cohort --draft negative --save negative
+itl ask readers/cohort --draft negative --measure shown
+```
+
+I checked both selections directly from the CSV columns. Of 760
+pitch and model combinations, 21 had unknown eligibility under both
+rules. Among 112 separate N ratings, 45 differed and seven lacked
+a usable partner. Among 627 Y ratings, 35 differed and nine lacked
+a usable partner. Changing the measure kept the selected IDs.
+Trying to export fixture checks on this private binding stopped
+before printing a patch.
+
+On the 9,820-record pinned inventory, one local installed run for the
+N group took 237 ms to calculate, save and return 507,491 JSON bytes
+and 236 ms to verify. Comparing the two pinned answers took 398 ms.
+A separate seeded check of 10,000 synthetic cases in memory and on
+spooled ledgers matched direct enumeration, including missing and
+duplicate records, typed values and two alternate partners. Earlier
+Access and Rust test selection controls, npm and museum checks, and
+fifteen earlier packets passed. No formal proof was attempted.
