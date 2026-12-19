@@ -95,10 +95,11 @@ Manifests and declarations have a 1 MiB limit. The ordinary Python API also work
 |---|---|---|
 | [Support](../python/support.md) | `itl-support/v1`, title, operation `support`, input, group, rule, examples and assumptions | Ask what is still known with `--without ID`, focus with `--case ID`, or try a different registered cutoff with `--input NAME`. Compare two saved answers with `itl questions compare LEFT RIGHT`. |
 | [Overview](../../.itl/questions/overview.json) | `itl-question/v1`, title, operation `overview` | Count observations, modes and gaps in one pinned inventory. |
+| [References](../../.itl/questions/references.json) | `itl-question/v1`, title, operation `references` | Choose `--id` for all direct incoming references, including repeated links with their positions. |
 | [Trace](../../.itl/questions/trace.json) | `itl-question/v1`, title, operation `trace` | Choose `--id` and optionally `--against` for added and removed direct links. |
 | [Comparison](../../.itl/projects/java/questions/review.json) | `itl-inference-study/v1`, title, operation `patterns`, question, measures, compare, examples and optional roster | One string case key, one arm field, ordered arm names and requested pairs. Use `--measure` to compare another allowed field with the default. |
 
-For a patterns comparison, omit the roster to report only observed cases. An explicit ordered roster can retain wholly absent cases.
+For a patterns comparison, use `--case ID` to see observation IDs for each arm. Omit the roster to report only observed cases. An explicit ordered roster can retain wholly absent cases.
 A duplicate, missing measurement or missing partner leaves a pair unresolved.
 The `choice` measure compares whole choices. Only `choice_view = "complete"` qualifies.
 A title-only display, prefix, unknown legacy preview or missing response keeps its reason in the affected slot.

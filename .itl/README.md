@@ -58,6 +58,22 @@ The two assessment questions lose all their support. The base retains budget cov
 Inspect a full case with `--case ID` or pass its ID to the same trace command.
 Use `--json` on a comparison for differences and the underlying evidence IDs.
 
+## Find the record behind a changed case
+
+```sh
+itl ask java/reports --case 0-3-ask
+itl ask global/trace --project java --id reading/0-3-repeat
+itl ask global/references --project java --id 0-3-repeat
+itl ask global/references --project java --input receipts --id 20261203-093000-verification-intake-commons-codec-455-la-71fbd946
+```
+
+A [reader's question](projects/java/questions/reports.json) checks violation reports across all three pairs.
+Repeat and status differ on `0-3-ask` and `1-3-ask`. Only the second also differs between selected and status.
+At `0-5-ask` there was no usable response. The comparison keeps that case unresolved.
+The trace looks back at recorded dependencies. [References](questions/references.json)
+finds every direct link in the opposite direction, including repeated citations and context.
+Both use observation IDs. The first line of a JSONL inventory is a schema header.
+
 ## Change the measurement
 
 ```sh
@@ -148,6 +164,7 @@ The catalog reads data. The following separate check executes repository Python,
 
 ```sh
 python3 -I -S -B .itl/tests/verify_fixtures.py
+python3 -I -S -B .itl/tests/verify_reports.py
 ```
 
 It rebuilds both samples in memory, checks their bytes and pins, and compares case membership to calculations from trial attempts and [Reserve ballots](projects/pelican/python/project_reserve.py).

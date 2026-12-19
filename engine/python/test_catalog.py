@@ -109,6 +109,11 @@ class Catalog(unittest.TestCase):
         self.assertEqual(row["path"], ["item", "a"])
         self.assertEqual(row["added_links"], [])
         self.assertEqual(row["origins"]["id"], "invocation")
+        self.put("questions/refs.json", encode(dict(TRACE, operation="references")))
+        users, = self.ask("ask", "global/refs", "--project", "one", "--id", "item")["results"]
+        self.assertEqual(users["occurrences"], 2)
+        with self.assertRaisesRegex(ValueError, "requires --id"):
+            self.ask("ask", "global/refs", "--project", "one")
 
     def test_private_binding_is_explicit_and_checks_pin_and_worktree(self):
         self.manifest.write_text(f'schema="itl-project/v1"\n[projects.one]\nsource="sample"\nsha256="{self.h.revision}"')

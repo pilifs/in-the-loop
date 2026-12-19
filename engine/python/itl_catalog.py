@@ -184,8 +184,11 @@ def select(entries, errors, name):
 def resolve(spec, args, defaults, config, origin):
     op = spec["operation"]
     values = {k: v for k, v in vars(args).items() if k in ("id", "against", "measure") and v is not None}
-    require(op == "trace" or not values.keys() & {"id", "against"}, "only trace accepts --id or --against")
-    require(op != "trace" or "id" in values, "trace requires --id")
+    require(op == "trace" or "against" not in values, "only trace accepts --against")
+    if op in ("trace", "references"):
+        require("id" in values, f"{op} requires --id")
+    else:
+        require("id" not in values, "only trace and references accept --id")
     require(op == "patterns" or "measure" not in values, "only patterns accepts --measure")
     if args.without:
         require(op == "support", "only support questions accept --without")
@@ -242,9 +245,9 @@ def ask(ws, entries, errors, projects, defaults, args, modules):
     if args.save is not None:
         slug(args.save)
         require(not args.all, "save one project's answer at a time")
-    require(args.case is None or op == "support", "only support questions accept --case")
-    require(args.input is None or op in ("overview", "trace", "support"),
-            "only overview, trace and support can switch inputs at invocation")
+    require(args.case is None or op in ("patterns", "support"), "only comparisons and support accept --case")
+    require(args.input is None or op in ("overview", "trace", "references", "support"),
+            "only overview, trace, references and support can switch inputs at invocation")
     slot = slug(args.input if args.input is not None else definition.get("input", "default"))
     origin = "draft" if args.draft else "definition"
     report = dict(question=args.name, file=entry["file"], definition_sha256=pin(raw), origin=origin,
@@ -327,7 +330,7 @@ def replay(ws, args, modules):
             "saved definition differs")
     slot = slug(row.get("input", "default"))  # v1 packets written before named inputs
     explicit = spec["operation"] == "support" and row["origins"].get("input") == "invocation"
-    require(spec["operation"] in ("trace", "overview") or explicit or slot == spec.get("input", "default"),
+    require(spec["operation"] in ("trace", "overview", "references") or explicit or slot == spec.get("input", "default"),
             "saved input differs from the question")
     if args.inventory:
         path = args.inventory.absolute()
@@ -513,6 +516,14 @@ def show(report):
             show_support(r, report.get("focus"))
         elif "records" in r:
             print(r["records"], "observations", r["kinds"], "· rows with gaps", len(r["gaps"]))
+        elif "references" in r:
+            print(r["observation"], "·", r["source"])
+            print(r["occurrences"], "links from", len(r["references"]), "records · positions start at 0")
+            for record in r["references"]:
+                print(record["id"], "·", record["source"])
+                for match in record["matches"]:
+                    print(" ", match["position"], *match["link"])
+            print("A recorded reference alone does not establish use or delivery.")
         elif "path" in r:
             print("Recorded ancestry including target", ", ".join(r["path"]))
             print("Direct links", r["links"])
@@ -531,6 +542,15 @@ def show(report):
                         ids = pair[field]
                         suffix = f" (showing 8 of {len(ids)})" if len(ids) > 8 else ""
                         print(" ", label, ", ".join(ids[:8]) + suffix)
+            if "focus" in report:
+                key = report["focus"]
+                print(key, "· trace a record with itl ask global/trace --project", r["project"], "--id ID")
+                for arm in r["arms"]:
+                    slots = r["cases"][key][arm]
+                    if not slots:
+                        print(" ", arm, "· missing")
+                    for item in slots:
+                        print(" ", arm, item["id"], "·", item.get("value", item.get("gap")))
             print("Examples in order", " | ".join(r["arms"]))
             for case, values in r["examples"].items():
                 print(case, " | ".join("unresolved" if v is None else str(v) for v in values))
@@ -580,12 +600,12 @@ def parser():
     targets = query.add_mutually_exclusive_group()
     targets.add_argument("--project")
     targets.add_argument("--all", action="store_true", help="shared overview, separately per project")
-    query.add_argument("--input", help="select a named input for overview, trace or support")
+    query.add_argument("--input", help="select a named input for overview, trace, references or support")
     query.add_argument("--id", help="observation to trace")
     query.add_argument("--against", help="compare direct links with this observation")
     query.add_argument("--measure", help="override the comparison measure once")
     query.add_argument("--without", action="append", metavar="ID", help="withhold this evidence ID in a support view, repeatable")
-    query.add_argument("--case", help="focus text on a support case, saving the full roster")
+    query.add_argument("--case", help="focus text on a comparison or support case, saving the full roster")
     query.add_argument("--draft", help="load an explicitly named private copy")
     query.add_argument("--save", help="save a new private answer by name")
     query.add_argument("--json", action="store_true")

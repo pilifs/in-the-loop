@@ -278,6 +278,17 @@ class Ledger:
         later = [self._ids[pos] for pos in self._children.get(id, ())]
         return dict(revision=self.revision, observation=id, included=roots, later=later), sorted(seen)
 
+    def references(self, id):
+        """All direct links to one ID, including context, in row and occurrence order."""
+        require(id in self._slots, f"unknown observation {id}")
+        references = []
+        for index in self._children.get(id, ()):
+            row = self[self._ids[index]]
+            matches = [dict(position=i, link=link) for i, link in enumerate(row["links"]) if link[1] == id]
+            references.append(dict(id=row["id"], source=row["source"], matches=matches))
+        return dict(observation=id, source=self[id]["source"], references=references,
+                    occurrences=sum(len(r["matches"]) for r in references))
+
     def trace(self, id):
         """Direct representations, dependency DAG and later references, without path explosion."""
         info, slots = self._trace(id, lambda i: self._parents(self[self._ids[i]]))

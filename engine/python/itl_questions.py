@@ -22,7 +22,7 @@ def validate(spec):
     if operation == "support":
         from itl_support import validate as validate_support
         return validate_support(spec)
-    if operation in ("overview", "trace"):
+    if operation in ("overview", "trace", "references"):
         require(spec.get("schema") == "itl-question/v1" and set(spec) == base,
                 f"expected only schema, title and operation for itl-question/v1 {operation}")
         return
@@ -179,6 +179,9 @@ def evaluate(h, spec, args):
             if row["gaps"]:
                 gaps[row["id"]] = row["gaps"]
         return dict(records=len(h), kinds=dict(kinds), modes=dict(modes), gaps=gaps)
+    if spec["operation"] == "references":
+        require(args.keys() == {"id"}, "references requires only id")
+        return h.references(args["id"])
     if spec["operation"] == "trace":
         return _trace(h, args)
 

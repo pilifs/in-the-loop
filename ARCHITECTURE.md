@@ -7,7 +7,7 @@ It reads only shared questions and those of registered projects, with a qualifie
 The [workspace reader](engine/python/itl_workspace.py) checks fixture paths and keeps private bindings, editable copies and answers separate by the existing worktree identity.
 The [operations](engine/python/itl_questions.py) count records, trace one observation or compare ordered readings on one verified inventory at a time.
 Each project keeps its default inventory and can register additional named inputs under `projects.<id>.inputs`.
-Overview, trace, support and private binding accept `--input`. The catalog resolves one input per target without fallback.
+Overview, trace, references, support and private binding accept `--input`. The catalog resolves one input per target without fallback.
 Saved answers identify this selection. Older packets use the default.
 [Support studies](engine/python/itl_support.py) reuse the inference requirements index for membership.
 A case names its ordered evidence IDs and any policy exclusion. The reader qualifies evidence and owns the cutoff.
@@ -18,6 +18,9 @@ definition and reported implementation changes. `questions verify --show` displa
 supply their own policy explicitly. A custom answer has no catalog replay authority.
 The trusted [receipt](.itl/tests/verify_receipts.py) and [ballot](.itl/tests/verify_votes.py) checks
 rebuild projected evidence and compare each intervention to separate readers.
+The references question looks up immediate referrers in the ledger's existing child index.
+It returns all matching link occurrences with zero-based positions, including contextual links.
+The comparison's `--case` display names the records to trace or follow forward.
 An explicitly declared roster can include wholly absent cases.
 The whole-choice comparison treats missing or limited previews as gaps even when the display matches a full value.
 An explicit `questions bind --replace` checks the new inventory at the configured pin before switching a private location.
