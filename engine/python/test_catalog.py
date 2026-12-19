@@ -1993,6 +1993,50 @@ class Catalog(unittest.TestCase):
         old.write_bytes(encode(packet) + b"\n")
         self.assertEqual(self.ask("questions", "verify", "old")["revision"], self.h.revision)
 
+    def test_still_unresolved_shows_the_new_conflict_and_its_two_citations_after_replay(self):
+        from itl_support import Projection
+
+        p = Projection()
+        p.evidence("old", "sheet#1", "X", origin="left")
+        p.evidence("new", "sheet#2", "Y", origin="left")
+        p.evidence("gap", "sheet#3", gap="unclear", origin="right")
+        key = "a case"
+        p.case(key, "plan", dict(marks=["old", "new", "gap"]))
+        spec = dict(schema="itl-support/v1", operation="support", input="default", group="marks",
+                    title="Which mark?", examples=[key], assumptions="No contradictions and two models.",
+                    rule={"type": "agreement", "minimum": 2})
+        self.put("projects/one/fixtures/data.jsonl", p.ledger.export())
+        self.manifest.write_text(self.config.replace(self.h.revision, p.ledger.revision))
+        self.put("projects/one/questions/marks.json", encode(spec))
+        self.ask("ask", "one/marks", "--without", "new", "--save", "early")
+        full = self.ask("ask", "one/marks", "--save", "late")
+        self.manifest.unlink()
+        options = ("--inventory", str(self.root / "projects/one/fixtures/data.jsonl"))
+        compare = ("questions", "compare", "early", "late", "--left-inventory", options[1],
+                   "--right-inventory", options[1])
+        report = self.ask(*compare)
+        self.assertEqual(report["comparison"]["uncertainty"]["unresolved"]["reason_changed"], [key])
+        self.assertEqual(cli.focused_upstream(self.ask(*compare, "--upstream"))["comparison"]["uncertainty"],
+                         report["comparison"]["uncertainty"])
+        focused = self.ask(*compare, "--case", key)
+        old, new = focused["answers"]
+        self.assertEqual(old["agreement"]["within"], {})
+        self.assertNotIn("sheet#2", str(old))
+        self.assertEqual(new["agreement"]["within"], {"left": ["old", "new"]})
+        verified = self.ask("questions", "verify", "late", *options, "--case", key)
+        self.assertEqual(verified["readings"][key]["agreement"], new["agreement"])
+        crossed = self.ask(*compare, "--cross", "--case", key)
+        self.assertEqual([c["agreement"] for c in crossed["crossed"]["cells"]],
+                         [old["agreement"]] * 2 + [new["agreement"]] * 2)
+        for item in (report, full, focused, verified, crossed):
+            with redirect_stdout(StringIO()) as text:
+                cli.show(item)
+            if item is report:
+                self.assertIn("Reason changed 1 · try --case='a case'", text.getvalue())
+                self.assertIn("Conflicts none → within an origin", text.getvalue())
+            else:
+                self.assertIn('Conflict within "left" · old new', text.getvalue())
+
     def test_origin_withdrawal_replays_and_compares_the_resolved_ids_at_each_cutoff(self):
         from itl_support import Projection
         spec = dict(schema="itl-support/v1", operation="support", input="default", group="marks",

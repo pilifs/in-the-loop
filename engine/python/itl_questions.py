@@ -1265,6 +1265,9 @@ def _add_sources(cell, h, row, case):
         if row["rule"]["type"] == "threshold":
             from itl_support import threshold_bounds
             cell["threshold"] = threshold_bounds(row, case)
+        elif row["rule"]["type"] == "agreement":
+            from itl_support import agreement_evidence
+            cell["agreement"] = agreement_evidence(row, case)
     if "routes" in row:
         cell["paths"] = route_detail(row["routes"], (r["id"] for r in case_records(row, case)))
 

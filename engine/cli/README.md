@@ -286,6 +286,34 @@ to hold a saved answer's evidence fixed. Add `--save NEW` to keep the alternativ
 Review the assumptions and add a success and an abstention to `examples`
 before sharing. Try [two groups on a new project](../../.itl/examples/requests/README.md).
 
+### Why is this still unresolved?
+
+Does a second reading contradict a model's own first reading?
+Use the twenty-pitch sample. Hide the two duplicate readings at
+pitch 5, then put them back by asking again without the withdrawal.
+
+```sh
+itl ask pelican/condition --without pitch-005/Haiku.duplicate \
+  --without pitch-005/Luna.duplicate --save fewer
+itl ask pelican/condition --save all
+itl questions compare fewer all
+itl questions compare fewer all --case pitch-005
+```
+
+All twenty states and values match. The models already disagreed on
+pitch 5. Haiku recorded X and Luna Y. The second readings are both Y.
+Now Haiku also disagrees with itself. The disagreement between models
+still matters. The two pairs of record IDs show why.
+
+Look under **Still unresolved** or **Still incomplete** for changed
+reasons and changed gaps. Those counts can overlap. On two agreement
+questions, the comparison also lists changes in the kinds of conflicts
+among unresolved cases. Follow a suggested `--case` to the visible
+records. A contradiction can matter even if a source is unidentified.
+[Try all 950 pitches](../../.itl/projects/pelican/jury.md#why-did-the-reading-stay-unresolved)
+or [use Python](../python/support.md#explain-persistent-uncertainty)
+to inspect all the case IDs.
+
 ### Did the result change or just its name?
 
 Suppose an editor sends a proposal with the default labels `met` and

@@ -8,7 +8,7 @@ from copy import deepcopy
 from hashlib import sha256
 import re
 
-from itl_inference import Ledger, encode, pin, require
+from itl_inference import Ledger, encode, pin, require, same_value
 
 
 def _name(x):
@@ -828,6 +828,89 @@ def _joint_impact(left, right):
     return dict(trials=trials)
 
 
+def agreement_evidence(answer, case):
+    """Count named origins and cite conflicting pairs without enumerating all pairs."""
+    rule = answer["rule"]
+    require(answer["calculation"] == "declared" and rule["type"] == "agreement",
+            "choose a declared agreement answer")
+    row = answer["cases"][case]
+    if row["state"] not in ("determined", "unresolved"):
+        return None
+    citations = answer["citations"]
+    first, within = {}, {}
+    unnamed = None
+
+    def different(i, j):
+        return not same_value(citations[i]["value"], citations[j]["value"])
+
+    for key in row["visible"]:
+        origin = citations[key].get("origin")
+        if not _name(origin):
+            if unnamed is None:
+                unnamed = key
+        elif origin not in first:
+            first[origin] = key
+        elif origin not in within and different(first[origin], key):
+            within[origin] = [first[origin], key]
+
+    between = unidentified = None
+    if len(first) > 1:
+        # If the representatives agree, a second value from any one
+        # origin still contradicts a representative of every other origin.
+        representative = next(iter(first.values()))
+        for key in first.values():
+            if different(representative, key):
+                between = [representative, key]
+                break
+        if between is None and within:
+            origin, pair = next(iter(within.items()))
+            between = [next(k for name, k in first.items() if name != origin), pair[1]]
+    if unnamed is not None:
+        for key in row["visible"]:
+            if different(unnamed, key):
+                unidentified = [unnamed, key]
+                break
+    return dict(origins=len(first), minimum=rule["minimum"], within=within,
+                between=between, unidentified=unidentified)
+
+
+def _conflicts(answer, key):
+    evidence = agreement_evidence(answer, key)
+    return tuple(kind for kind in ("within", "between", "unidentified") if evidence[kind])
+
+
+def compare_uncertainty(left, right):
+    """What changed for cases that stayed unresolved or stayed incomplete?"""
+    if left["calculation"] != "declared" or right["calculation"] != "declared":
+        return None
+    agreement = left["rule"]["type"] == right["rule"]["type"] == "agreement"
+    result, conflicts = {}, {}
+    for key in left["roster"]:
+        x = left["cases"][key]
+        state = x["state"]
+        if state not in ("unresolved", "incomplete"):
+            continue
+        y = right["cases"].get(key)
+        if y is None or y["state"] != state:
+            continue
+        if state not in result:
+            result[state] = dict(both=0, reason_changed=[], gaps_changed=[])
+        group = result[state]
+        group["both"] += 1
+        if x["reason"] != y["reason"]:
+            group["reason_changed"].append(key)
+        if x["gaps"] != y["gaps"]:
+            group["gaps_changed"].append(key)
+        if agreement and state == "unresolved":
+            before, after = _conflicts(left, key), _conflicts(right, key)
+            if before != after:
+                conflicts.setdefault((before, after), []).append(key)
+    if agreement and "unresolved" in result:
+        result["unresolved"]["conflicts"] = [
+            dict(before=list(a), after=list(b), ids=ids) for (a, b), ids in conflicts.items()]
+    return result
+
+
 def threshold_bounds(answer, case):
     """Explain one declared threshold using only visible citations and unknown slots."""
     rule = answer["rule"]
@@ -903,8 +986,11 @@ def compare(left, right):
     first, second = sources(left), sources(right)
     declared = left["calculation"] == right["calculation"] == "declared"
     for k in dict.fromkeys([*first, *second]):
-        if encode(first.get(k)) != encode(second.get(k)):
-            evidence[k] = [first.get(k), second.get(k)]
+        x, y = first.get(k), second.get(k)
+        # A missing citation already differs. Check the fields of matching
+        # records individually so textual marks need no JSON round trip.
+        if x != y or any(not same_value(value, y[field]) for field, value in x.items()):
+            evidence[k] = [x, y]
     for k in [*left["roster"], *added]:
         x, y = a.get(k), b.get(k)
         if x and y:
@@ -945,6 +1031,9 @@ def compare(left, right):
                   gained=gained, lost=lost, both=both, neither=neither, changed=changed, unchanged=unchanged,
                   different_values=different_values, details=details, evidence=evidence,
                   views=[left["view"], right["view"]])
+    uncertainty = compare_uncertainty(left, right)
+    if uncertainty:
+        result["uncertainty"] = uncertainty
     thresholds = compare_thresholds(left, right)
     if thresholds is not None:
         result["thresholds"] = thresholds

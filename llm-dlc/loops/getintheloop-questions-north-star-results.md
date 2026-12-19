@@ -3764,6 +3764,47 @@ the notes and configured pin and then removing the manifest left
 exploration of a received answer with a withdrawal unchanged. Inspection
 cannot verify the original author's intent or the current definitions.
 
+## What changed among the pitches still unresolved?
+
+Start with the [twenty-pitch sample](../../engine/cli/README.md#why-is-this-still-unresolved),
+then [repeat the full comparison](../../.itl/projects/pelican/jury.md#why-did-the-reading-stay-unresolved).
+On top of `50acab1f`, the two-model requirement leaves 526 of 950
+pitches unresolved in both views. In 28 the recorded reason changes
+to a conflict, in 42 the gap IDs or explanations change and four
+belong to both groups. In 186 other cases there is a new disagreement
+within a model alongside an existing disagreement between models.
+These are changes in visible readings. The public marks cannot establish
+why an individual model answered differently.
+
+Two fresh Terra readers worked in separate service directories with
+installed copies, public guides, the project, two saved answers and
+the public CSV. The first filtered comparison JSON to find the 28
+and followed pitch 48 to line 49. After the change the next reader
+found both 28 and 186 from the text comparison and cited lines 49
+and 6. Both relaxed the minimum and found 12 gains. The first reported
+nine shell calls in all. The second used private discovery, comparison
+and a focused comparison before editing a template. A copied title can
+still describe the earlier rule. Both readers found the upstream summary
+of different starting IDs hard to interpret. No human trial was run.
+
+[The independent check](../../.itl/tests/verify_jury.py) enumerates
+disagreements directly from the public reader for both minimums.
+It checks the exact case IDs, gap changes and conflicting pairs.
+The installed build also replayed 15 earlier packets outside Git and
+passed the museum, worktree, fork, Java receipt and Reserve controls.
+
+On the same two checked inputs, comparison took 11.1 ms before and
+3.2 ms after checking citation fields individually and skipping encoding
+for one-sided citations and matching strings. The added diagnosis alone
+took 1.7 ms and 3,679 bytes. Recalculating both answers and comparing
+on two existing indexes took 15.5 ms. Run
+`python3 -I -S -B .itl/tests/measure_support.py` for the six-run medians.
+Comparing the two saved answers as separate CLI invocations took
+260 ms before and 243 ms after in text mode, with about 48 MiB peak
+RSS. JSON took 263 and 260 ms for 1,302,309 and 1,310,556 bytes.
+Replay dominates those times. In 600 generated comparisons the existing
+fields still encoded identically, including changes to typed values.
+
 ## Where this cycle leaves the work
 
 This works for offline investigation. A reader can follow a cited decision,

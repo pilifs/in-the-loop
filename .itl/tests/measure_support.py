@@ -12,7 +12,7 @@ import tomllib
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "engine/python"))
 from itl_inference import Ledger, decode, encode, pin, require
 from itl_questions import QuestionIndex, crossed, evaluate
-from itl_support import Projection, Study, compare, compare_thresholds, profile
+from itl_support import Projection, Study, compare, compare_thresholds, compare_uncertainty, profile
 
 CASES, BATCHES, SAMPLE = 8192, 128, 33
 SPEC = dict(schema="itl-support/v1", operation="support", input="checks", group="required",
@@ -125,6 +125,15 @@ def measure_jury():
     expected = tomllib.loads((itl / "project.toml").read_text())["projects"]["pelican"]["inputs"]["jury"]["sha256"]
     h = timed("Check jury inventory", lambda: Ledger.read(BytesIO(raw), expected=expected))
     study = timed("Index study", lambda: Study(h, spec))
+    first = Study(project_jury.project((itl.parent / project_jury.SOURCE).read_bytes(), reread=False), two)
+    both = Study(h, two)
+    old, new = first.answer(), both.answer()
+    diff = timed("Compare unresolved jury cases", lambda: compare_uncertainty(old, new))
+    full = timed("Compare both jury answers", lambda: compare(old, new))
+    fresh = timed("Recalculate and compare jury answers", lambda: compare(first.answer(), both.answer()))
+    require(fresh == full and full["uncertainty"] == diff and diff["unresolved"]["both"] == 526,
+            "different unresolved cases")
+    print("Uncertainty", len(encode(diff)), "bytes of", len(encode(full)), "comparison bytes")
     a, b = dict(without_origin=["Luna"]), dict(without_origin=["Haiku"])
     origins = timed("Whole model losses, including single mark comparisons", study.origin_impact)
     one = timed("Whole model losses at pitch-017", lambda: study.origin_impact(case="pitch-017"))

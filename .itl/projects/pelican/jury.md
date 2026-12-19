@@ -129,3 +129,41 @@ and its parent scorecard to check every mark, gap and decision. A reader
 model is a grouping choice. The [study](../../../loops/pelican-swarm-benchmark/jury.md)
 cannot establish statistical independence, provider state or the truth of a
 judgment from these public codes. A withdrawal leaves the records intact.
+
+## Why did the reading stay unresolved?
+
+Use the disposable checkout with the reviewed patch and both full
+inventories above. Compare what the teams would investigate next.
+
+```sh
+itl ask pelican/corroborated --input jury-first --save once
+itl ask pelican/corroborated --input jury --save twice
+itl questions compare once twice
+itl questions compare once twice --case pitch-048
+itl questions compare once twice --case pitch-005
+itl questions compare once twice --case pitch-299
+itl questions challenge twice --with "$(git rev-parse --show-toplevel)/.itl/projects/pelican/questions/condition.json"
+itl questions verify twice --case pitch-048
+```
+
+Of 950 pitches, 291 qualify twice, 119 lose support, 14 gain it
+and **526 stay unresolved**. In 28 of those 526 the obstacle changes
+from too few readers to a conflict. At [pitch 48](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L49),
+Haiku has two question marks. Luna first says X, then Y.
+Finding another reader alone cannot settle that contradiction.
+
+| New disagreement on the 28 | Pitches | Example |
+| --- | ---: | --- |
+| Within a model only | 4 | pitch-048 |
+| Between models only | 16 | pitch-052 |
+| Both | 8 | pitch-299 |
+
+In another 186 cases there was already a disagreement between models.
+At [pitch 5](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L6),
+Haiku's X becomes Y on rereading. Luna reads Y both times.
+A reviewer checking consistency within each model would learn something
+here even though the stated reason stays the same.
+
+The challenge accepts one named model. It settles 12 more cases on
+the full evidence. It leaves all 633 conflicts unresolved. No score
+or reader recommendation here establishes the correct interpretation.

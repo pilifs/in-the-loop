@@ -11,7 +11,7 @@ sys.path[:0] = [str(ITL.parent / "engine/python"), str(PROJECT / "python"), str(
 import jury_card
 import project_jury
 from itl_inference import decode, require
-from itl_support import Study, compare
+from itl_support import Study, agreement_evidence, compare
 
 
 def check(answer, cases, arms, removed, minimum):
@@ -115,6 +115,60 @@ def check_origins(study, full, outages, singles):
         print(origin, dict(counts), "missed by single withdrawals", dict(together))
 
 
+def check_rereads(first, later, cases, minimum):
+    """Enumerate disagreeing pairs directly from the public marks."""
+    from itertools import combinations
+
+    def classify(key, case, arms, answer):
+        marks, gaps = {}, set()
+        for model in jury_card.MODELS:
+            for arm in arms:
+                ref = key + "/" + model + "." + arm
+                value = case["votes"][model][arm]["condition"]
+                if value == "?":
+                    gaps.add(ref)
+                else:
+                    marks[ref] = (model, value)
+        within, between = {}, set()
+        for a, b in combinations(marks, 2):
+            (x, m), (y, n) = marks[a], marks[b]
+            if m != n:
+                if x == y:
+                    within[x] = {a, b}
+                else:
+                    between.add(frozenset([a, b]))
+        evidence = agreement_evidence(answer, key)
+        origins = len({x for x, _ in marks.values()})
+        require(evidence["origins"] == origins and evidence["minimum"] == minimum
+                and evidence["unidentified"] is None and
+                {x: set(pair) for x, pair in evidence["within"].items()} == within
+                and (frozenset(evidence["between"]) in between if between else evidence["between"] is None),
+                f"wrong conflicting pair at {key}")
+        kinds = tuple(k for k, pairs in (("within", within), ("between", between)) if pairs)
+        return ("conflict" if kinds else origins if origins < minimum else None), gaps, kinds
+
+    total, reasons, gaps, changes = 0, [], [], {}
+    for case in cases:
+        key = case["id"]
+        x, earlier, a = classify(key, case, ["real"], first)
+        y, latest, b = classify(key, case, ["real", "duplicate"], later)
+        if x is None or y is None:
+            continue
+        total += 1
+        if x != y:
+            reasons.append(key)
+        if earlier != latest:
+            gaps.append(key)
+        if a != b:
+            changes.setdefault((a, b), []).append(key)
+    actual = compare(first, later)["uncertainty"]["unresolved"]
+    require(actual == dict(both=total, reason_changed=reasons, gaps_changed=gaps, conflicts=[
+        dict(before=list(a), after=list(b), ids=ids) for (a, b), ids in changes.items()]),
+        "different diagnosis of unresolved pitches")
+    print("Still unresolved", total, "changed reasons", len(reasons), "changed gaps", len(gaps),
+          "conflict changes", {k: len(v) for k, v in changes.items()})
+
+
 def verify():
     raw = (ITL.parent / project_jury.SOURCE).read_bytes()
     scores = (LOOP / "roundtable-study/scores.csv").read_bytes()
@@ -124,6 +178,7 @@ def verify():
     inputs = tomllib.loads((ITL / "project.toml").read_text())["projects"]["pelican"]["inputs"]
     spec = decode((PROJECT / "questions/condition.json").read_bytes())
     require(spec["rule"] == dict(type="agreement", minimum=1), "different catalog rule")
+    early = {}
     for name, size, arms in (("jury-sample", 20, ["real", "duplicate"]), ("jury-first", 950, ["real"]),
                              ("jury", 950, ["real", "duplicate"])):
         h = project_jury.project(raw, reread="duplicate" in arms, limit=size)
@@ -135,6 +190,10 @@ def verify():
             study = Study(h, dict(spec, rule=dict(type="agreement", minimum=minimum)))
             require(study.origins() == dict.fromkeys(jury_card.MODELS, size * len(arms)), "wrong attribution")
             full = study.answer()
+            if name == "jury-first":
+                early[minimum] = full
+            if name == "jury":
+                check_rereads(early[minimum], full, control["cases"], minimum)
             outages = [study.answer(without_origin=[m]) for m in jury_card.MODELS]
             for answer, origin in zip([full, *outages], [None, *jury_card.MODELS], strict=True):
                 check(answer, control["cases"][:size], arms, origin, minimum)

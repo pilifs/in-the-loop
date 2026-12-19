@@ -16,7 +16,7 @@ from itl_inference import Ledger, decode, encode, pin, require, upstream_path
 from itl_questions import (QuestionIndex, _add_sources, _case_readings, _challenge, _compare, _crossed, _evaluate,
                            case_examples, case_records, check_examples, compare_inputs, field_values, fields, preview_pair,
                            record_fields, route_detail, setting_changes, template, validate)
-from itl_support import Study, impact_summary, profile, threshold_bounds
+from itl_support import Study, agreement_evidence, impact_summary, profile, threshold_bounds
 from itl_workspace import LIMIT, Workspace, digest, directory, inventory, opened, read, slug, write
 
 GUIDE = b"""# Questions for this checkout
@@ -1317,7 +1317,7 @@ def focused_upstream(report):
     if "upstream" in report:
         delta = report["comparison"]
         for k in ("counts", "gained", "lost", "changed", "flagged", "cleared", "different_values", "eligibility",
-                  "thresholds"):
+                  "thresholds", "uncertainty"):
             if k in delta:
                 summary[k] = delta[k]
         if "pairs" in delta:
@@ -1948,6 +1948,37 @@ def show_bounds(test):
           "· minimum", test["minimum"], "·", status)
 
 
+def show_agreement(evidence):
+    if not evidence:
+        return
+    print("  Named origins with visible values", evidence["origins"], "· minimum", evidence["minimum"])
+    for origin, pair in evidence["within"].items():
+        print("  Conflict within", json.dumps(origin, ensure_ascii=False), "·", *pair)
+    if evidence["between"]:
+        print("  Conflict between origins ·", *evidence["between"])
+    if evidence["unidentified"]:
+        print("  Conflict involving an unidentified origin ·", *evidence["unidentified"])
+
+
+def show_uncertainty(delta):
+    labels = {"within": "within an origin", "between": "between origins",
+              "unidentified": "involving an unidentified origin"}
+
+    def kinds(names):
+        return " and ".join(labels[k] for k in names) or "none"
+
+    for state, group in delta.get("uncertainty", {}).items():
+        print("Still", state, group["both"], "· counts below can overlap")
+        for field, title in (("reason_changed", "Reason changed"), ("gaps_changed", "Gap IDs or reasons changed")):
+            ids = group[field]
+            hint = " · try --case=" + shlex.quote(ids[0]) if ids else ""
+            print(" ", title, str(len(ids)) + hint)
+        for change in group.get("conflicts", []):
+            ids = change["ids"]
+            print("  Conflicts", kinds(change["before"]), "→", kinds(change["after"]),
+                  "·", len(ids), "· try --case=" + shlex.quote(ids[0]))
+
+
 def show_thresholds(summary, label="", focus=None):
     if "unavailable" in summary:
         print("Threshold comparison unavailable ·", summary["unavailable"])
@@ -2015,6 +2046,8 @@ def show_support(row, focus):
         if case:
             if row["rule"]["type"] == "threshold":
                 show_bounds(threshold_bounds(row, key))
+            elif row["rule"]["type"] == "agreement":
+                show_agreement(agreement_evidence(row, key))
             print("  Case record", case["source"])
             for item in case["visible"]:
                 citation = row["citations"][item]
@@ -2442,6 +2475,7 @@ def show_reading(answer, row, sources, linked=None, eligibility=None):
 def show_cited(answer, row):
     show_reading(answer, row, answer.get("sources"), answer.get("linked"), answer.get("eligibility"))
     show_bounds(answer.get("threshold"))
+    show_agreement(answer.get("agreement"))
     if row and "citations" in answer:
         show_citations(answer, row)
     if "paths" in answer:
@@ -2463,7 +2497,7 @@ def show_case(report, case):
     print(case["id"])
     for side, answer in zip(("before", "after"), report["answers"]):
         row = case[side]
-        group = " · group " + json.dumps(answer["definition"]["group"]) if "threshold" in answer else ""
+        group = " · group " + json.dumps(answer["definition"]["group"]) if "threshold" in answer or "agreement" in answer else ""
         print(" ", side, "·", answer["question"], "· input", answer["input"] + group)
         if "linked" in answer or "same_as" in answer["definition"].get("question", {}):
             print(" ", measure_label(answer["definition"]["question"]))
@@ -2747,6 +2781,7 @@ def show_crossed(report):
             show_reading(report["answers"][j], cell["case"], cell.get("sources"), cell.get("linked"),
                          cell.get("eligibility"))
             show_bounds(cell.get("threshold"))
+            show_agreement(cell.get("agreement"))
             if "paths" in cell:
                 show_routes(cell["paths"])
             for key, item in cell.get("citations", {}).items():
@@ -3588,6 +3623,7 @@ def show(report, *, root=None, replayed=False):
                   "· try --case", delta["different_values"][0])
         print("Roster added", len(delta["added"]), "· removed", len(delta["removed"]),
               "· state or value changed", len(delta["changed"]), "· unchanged", len(delta["unchanged"]))
+        show_uncertainty(delta)
         if "impact" in delta:
             show_joint(delta["impact"])
             if "trials" in delta["impact"] or "by_view" in delta["impact"]:

@@ -4,7 +4,8 @@ import unittest
 
 from itl_inference import pin
 from itl_questions import evaluate, validate
-from itl_support import Projection, Study, compare, compare_thresholds, decide, threshold_bounds
+from itl_support import (Projection, Study, agreement_evidence, compare, compare_thresholds,
+                         compare_uncertainty, decide, threshold_bounds)
 
 SPEC = dict(schema="itl-support/v1", operation="support", input="default", title="Can we report it?",
             group="sample", examples=["b", "a"], assumptions="Independent sources must agree.",
@@ -526,6 +527,71 @@ class Support(unittest.TestCase):
             third = Study(h, dict(SPEC, rule=dict(rule, choices=choices))).answer()
             self.assertIn("unavailable", compare_thresholds(first, third))
         self.assertNotIn("thresholds", compare(first, Study(h, SPEC).answer()))
+
+    def test_agreement_cites_only_visible_disagreements_and_never_groups_unknown_authors(self):
+        p = Projection()
+        values = [("a", "one", [0]), ("b", "one", [False]), ("c", "two", [0]),
+                  ("d", "two", [0.0]), ("e", None, [0]), ("f", " ", [False])]
+        keys = [p.evidence(key, "file#" + key, value, origin=name) for key, name, value in values]
+        p.case("item", "plan", dict(sample=keys))
+        study = Study(p.ledger, SPEC)
+        for hidden in product([False, True], repeat=len(keys)):
+            answer = study.answer(without=[k for k, removed in zip(keys, hidden) if removed])
+            actual = agreement_evidence(answer, "item")
+            visible = [(key, name.strip() if name else "", type(value[0]))
+                       for key, name, value in values if key in answer["citations"]]
+            self.assertEqual(actual["origins"], len({name for _, name, _ in visible if name}))
+            self.assertEqual(actual["minimum"], 2)
+            pairs = {(i, j): ("unidentified" if not x or not y else x if x == y else "between")
+                     for i, x, a in visible for j, y, b in visible if a is not b}
+            found = dict(actual["within"])
+            for kind in ("between", "unidentified"):
+                if actual[kind]:
+                    found[kind] = actual[kind]
+            self.assertEqual(set(found), set(pairs.values()))
+            for kind, pair in found.items():
+                self.assertEqual(pairs[tuple(pair)], kind)
+        legacy = Study(p.ledger, SPEC, _legacy=True).answer()
+        self.assertIsNone(agreement_evidence(legacy, "item")["unidentified"])
+        hidden = study.answer(without_origin=["one"])
+        self.assertNotIn("one", agreement_evidence(hidden, "item")["within"])
+
+    def test_still_unresolved_separates_reasons_gaps_and_new_conflicts_from_roster_changes(self):
+        p = Projection()
+        a = p.evidence("a", "first", "yes", origin="book")
+        b = p.evidence("b", "second", "no", origin="book")
+        c = p.evidence("c", "third", "no", origin="test")
+        p.case("reason", "plan", dict(sample=[a, b]))
+        p.case("conflict", "plan", dict(sample=[a, b, c]))
+        p.case("still", "plan", dict(sample=[a, c]))
+        p.case("empty", "plan", dict(sample=[]))
+        p.case("excluded", "plan", dict(sample=[]), excluded={"sample": "outside"})
+        before = Study(p.ledger, SPEC).answer(without=["b"])
+        p.case("late", "later", dict(sample=[a, b]))
+        study = Study(p.ledger, SPEC)
+        after = study.answer()
+        result = compare_uncertainty(before, after)
+        self.assertEqual(result["incomplete"], dict(both=1, reason_changed=[], gaps_changed=[]))
+        self.assertEqual(result["unresolved"], dict(
+            both=3, reason_changed=["reason"], gaps_changed=["reason", "conflict"],
+            conflicts=[dict(before=[], after=["within"], ids=["reason"]),
+                       dict(before=["between"], after=["within", "between"], ids=["conflict"])]))
+        delta = compare(before, after)
+        self.assertEqual(delta["uncertainty"], result)
+        self.assertEqual(delta["added"], ["late"])
+        self.assertEqual(delta["changed"], [])
+        self.assertEqual(compare_uncertainty(after, before)["unresolved"]["both"], 3)
+        self.assertIsNone(agreement_evidence(before, "excluded"))
+        self.assertIsNone(agreement_evidence(before, "empty"))
+        custom = study.answer(policy=decide)
+        self.assertIsNone(compare_uncertainty(custom, after))
+        self.assertNotIn("uncertainty", compare(custom, after))
+        with self.assertRaisesRegex(ValueError, "declared agreement"):
+            agreement_evidence(custom, "reason")
+        all_items = Study(p.ledger, dict(SPEC, rule=dict(type="all", missing="gap")))
+        report = compare_uncertainty(all_items.answer(without=[a]), all_items.answer(without=[b]))
+        self.assertEqual(report, dict(incomplete=dict(both=4, gaps_changed=["reason", "conflict", "late"],
+                                                      reason_changed=[])))
 
     def test_unattributed_values_can_contradict_but_never_confirm_a_quorum(self):
         p = Projection()

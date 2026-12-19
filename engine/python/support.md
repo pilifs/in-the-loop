@@ -301,6 +301,47 @@ and gap reasons keyed by ID. Return a dict with state, reason and optional value
 Compare the result to the baseline using `compare`. Custom code has ordinary Python permissions.
 Its reported digest is informational. Only the built-in policies replay in the catalog.
 
+## Explain persistent uncertainty
+
+Take two declared answers, such as the full [jury readings](../../.itl/projects/pelican/jury.md#why-did-the-reading-stay-unresolved)
+with the two-model rule. No inventory access is needed here.
+
+```python
+from itl_support import agreement_evidence, compare_uncertainty
+
+same_state = compare_uncertainty(once, twice)
+print(same_state["unresolved"]["reason_changed"])
+for change in same_state["unresolved"]["conflicts"]:
+    print(change["before"], change["after"], len(change["ids"]))
+evidence = agreement_evidence(twice, "pitch-048")
+for origin, pair in evidence["within"].items():
+    print(origin, [twice["citations"][key] for key in pair])
+```
+
+`compare` includes a nonempty result under `uncertainty`. Each state
+(`unresolved` or `incomplete`) appears only if at least one shared case
+stays in it. `both` counts those cases. `reason_changed` compares reason
+text exactly. `gaps_changed` compares the map from input ID to gap reason,
+including withdrawals. A change in order or citation alone leaves that
+map equal. These lists can overlap. State changes and roster changes
+stay separate. For a custom policy `compare_uncertainty` returns `None`.
+
+When both rules test agreement, `conflicts` groups unresolved cases
+whose kinds of disagreement changed, in left roster order. The kinds
+are unequal visible values from the same named origin (`within`),
+from distinct named origins (`between`) or involving at least one
+unattributed value (`unidentified`). They can coexist. A change of
+author or value can leave the kinds unchanged. Inspect `details` and
+`evidence` in the full comparison for those changes.
+
+`agreement_evidence` takes one declared agreement answer and a case ID.
+It returns the number of named origins with visible values, the minimum,
+one conflicting pair per disagreeing origin and one example each for
+`between` and `unidentified` when present. An empty or excluded plan
+returns `None`. Focused case readings include this under `agreement`.
+The projector owns the attribution. Distinct names cannot establish
+independence.
+
 ## Compare threshold results
 
 Use two declared threshold answers with matching case IDs and ordered
