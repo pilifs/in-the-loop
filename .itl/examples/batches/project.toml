@@ -16,4 +16,7 @@ sha256 = "452666b41bc3c61718a473eccd8d78daf84459567eeadf3de367a87992f43983"
 [projects.setup.inputs.history.group_notes]
 submissions = "All submissions for the task, including retries. A value is the job receipt status."
 registered = "First submission for each work ID in the batch map, within the task."
-specified = "First submission for each work identity computed from the job definition, within the task."
+specified = "First submission for each work identity computed from the job definition, within the task. Adding a source revision changes this identity."
+
+[projects.setup.inputs.history.field_notes.case]
+jobs = "For each job compare registered and specified IDs and the source revision. Inspect one case with --id CASE --json."

@@ -3738,6 +3738,32 @@ structured values or unique citations still pays for canonical encoding.
 In a separate check 600 comparisons matched the earlier output byte
 for byte, varying the rule, roster, citations, values, gaps and withdrawals.
 
+## What does the group in an old answer mean?
+
+The setup trial exposed a gap in discovery. The reader needed a
+definition of `specified` while exploring a saved answer. Replaying it
+must work even if a colleague has changed or removed today's manifest.
+The catalog now points to `itl questions inspect --project setup`.
+That command lists the current field and group notes alongside the
+configured pin for each input. The notes do not travel in the answer.
+
+A fresh Terra reader in another disposable service directory reached a
+cited answer on shell call three and ran a private alternative on call
+five. They used the notes to distinguish a work ID from the submitted
+definition and checked the pin against the saved input. The alternative
+agreed with counting submissions on the four determined tasks.
+Matching outcomes alone cannot establish that the groups mean the same
+thing. [Check the two IDs on task 539](../../.itl/examples/batches/retries.md#which-jobs-count-as-the-same-work)
+for the difference. The reader had the installed binary, project files,
+two private answers and public CLI and Python guides. They did not
+have the independent [source reader](../../.itl/examples/batches/retries.py).
+
+On top of `cdf91a24`, an installed check matched 13 note tables against
+the example manifests in worktrees with no inventory files. Changing
+the notes and configured pin and then removing the manifest left
+exploration of a received answer with a withdrawal unchanged. Inspection
+cannot verify the original author's intent or the current definitions.
+
 ## Where this cycle leaves the work
 
 This works for offline investigation. A reader can follow a cited decision,

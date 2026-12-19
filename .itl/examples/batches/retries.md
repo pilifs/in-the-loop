@@ -113,6 +113,30 @@ first missing receipt decisive under both rules. For a comparison with
 the adopted `setup/repeated` use `--outcomes repeated below-two` when
 creating the draft to express the same conclusions with the adopted names.
 
+## Which jobs count as the same work?
+
+Start with the saved answer `jobs` above. Inspect the notes under
+`setup/history` in the current checkout and check the inventory pin.
+Then read the actual IDs in `detail.record.facts.jobs` from the saved
+input. That last check requires the intact view.
+
+```sh
+itl questions fields --answer jobs --support specified
+itl questions inspect --project setup
+itl questions fields --answer jobs --id 539-landed-tests --json
+itl questions fields --answer jobs --support specified \
+  --threshold 2 failed passed --draft setup/specs trial
+itl questions challenge jobs --draft setup/specs trial --save specs
+itl questions compare work-ids specs --case 539-landed-tests
+```
+
+At 539 the two failed jobs share registered ID `443eaccc…`. The retry
+adds source revision `d0822b55214c`. Its computed ID starts with
+`aedf992f`, so both failures count under `specified`. This group gives
+the same determinations as `submissions` on these five tasks. An exact
+resubmission with the same computed identity would only count once
+under `specified`. Nothing here shows that the added pin caused a failure.
+
 ## Which receipts would we miss most?
 
 Start with `jobs` and `work-ids` from the two drafts above. Both

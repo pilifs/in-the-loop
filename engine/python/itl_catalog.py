@@ -1490,7 +1490,16 @@ def listing(ws, projects, entries, errors, args, modules):
             except ERRORS as exc:
                 errors.append(f".itl/project.toml · {key} · {diagnostic(exc)}")
                 continue
-            if args.command == "inspect" and "fixture" not in config:
+            if args.command != "inspect":
+                continue
+            # Current descriptions are useful even without access to the input.
+            for field, reader in (("group_notes", group_notes), ("field_notes", field_notes)):
+                try:
+                    if field in config:
+                        item[field] = reader(projects, item)
+                except ERRORS as exc:
+                    errors.append(f".itl/project.toml · {key} · {diagnostic(exc)}")
+            if "fixture" not in config:
                 try:
                     ws.source(name, config, slot)
                     item["binding"] = "bound"
@@ -3086,6 +3095,11 @@ def show_exploration(scope):
     show(answer["verified"])
     if scope["binding"] == "journal":
         print("Saved journal head", scope["source_id"])
+    else:
+        print("For current field and group notes in the project checkout, run itl questions inspect --project",
+              scope["project"])
+        print("  Compare the configured pin for", scope["input"], "with", scope["expected"],
+              "· notes are outside the saved answer")
     if scope.get("sweep"):
         print("Using the starting view before individual trials.")
     if scope.get("withheld"):
@@ -3361,6 +3375,18 @@ def show_resumed(report):
     print("Review the proposed change with itl questions diff", question, trial)
 
 
+def show_notes(item):
+    groups, fields = item.get("group_notes"), item.get("field_notes")
+    if not groups and not fields:
+        return
+    print("  Current manifest notes · configured inventory pin", item["expected"] or "none")
+    for group, text in (groups or {}).items():
+        print("   Group", json.dumps(group), "·", text)
+    for kind, notes in (fields or {}).items():
+        for field, text in notes.items():
+            print("   Field", json.dumps(kind), json.dumps(field), "·", text)
+
+
 def show(report, *, root=None, replayed=False):
     if "example_file" in report:
         name = report["question"]
@@ -3484,6 +3510,10 @@ def show(report, *, root=None, replayed=False):
                 print(answer["name"], "· replayed with a different implementation")
             if "legacy" in answer["verified"]:
                 print(answer["name"], "·", answer["verified"]["legacy"])
+        first, second = report["answers"]
+        if first["definition"].get("group") != second["definition"].get("group"):
+            print("For current group notes in the project checkout, run itl questions inspect --project",
+                  first["project"])
         if "crossed" in report:
             show_crossed(report)
             return
@@ -3587,6 +3617,7 @@ def show(report, *, root=None, replayed=False):
         for project, item in report["inputs"].items():
             source = here(item["file"]) if "file" in item else item["source_id"]
             print(project, "· --input", item["input"], "·", item["binding"], item.get("reason", source))
+            show_notes(item)
         for q in report["catalog"]:
             print(f"{q['id']} · {q['operation']} · input {q['input']} · {q['title']}\n  {here(q['file'])}")
             for project in q.get("example_projects", ()):
@@ -3759,7 +3790,8 @@ def parser():
                                               "--pin SHA256 --inventory FILE --show. Use the same files with "
                                               "itl questions fields to draft a question, then itl ask to run it.")
     actions = catalog.add_subparsers(dest="command", required=True)
-    for key, help_text in (("list", "list inert declarations"), ("inspect", "show private locations and loaded modules")):
+    for key, help_text in (("list", "list inert declarations"),
+                           ("inspect", "show field and group notes, private locations and loaded modules")):
         action = actions.add_parser(key, help=help_text, allow_abbrev=False)
         action.add_argument("--project")
         action.add_argument("--json", action="store_true")

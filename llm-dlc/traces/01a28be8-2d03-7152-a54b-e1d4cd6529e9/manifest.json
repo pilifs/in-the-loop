@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T01:26:19.167Z",
-  "ended": "2026-12-19T13:07:44.787Z",
-  "duration_seconds": 42086,
+  "ended": "2026-12-19T13:10:45.118Z",
+  "duration_seconds": 42266,
   "stats": {
     "turns": 32,
-    "api_calls": 3510,
-    "tool_calls": 6291,
+    "api_calls": 3528,
+    "tool_calls": 6327,
     "tool_errors": 57,
     "compactions": 31,
     "peak_context_tokens": 273621,
     "usage": {
-      "input_tokens": 7205562,
-      "output_tokens": 1417497,
-      "cache_read_input_tokens": 548324320,
+      "input_tokens": 7218963,
+      "output_tokens": 1423182,
+      "cache_read_input_tokens": 552270190,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3210,
-    "Bash": 2418,
-    "apply_patch": 425,
-    "spawn_agent": 172,
+    "exec": 3227,
+    "Bash": 2432,
+    "apply_patch": 429,
+    "spawn_agent": 173,
     "list_agent_models": 29,
     "followup_task": 18,
     "send_message": 13,
@@ -43,6 +43,7 @@
     ".itl/README.md",
     ".itl/examples/batches/README.md",
     ".itl/examples/batches/check.py",
+    ".itl/examples/batches/project.toml",
     ".itl/examples/batches/projects/setup/questions/outcomes.json",
     ".itl/examples/batches/retries.md",
     ".itl/examples/clocks/README.md",
@@ -532,24 +533,24 @@
     {
       "index": 31,
       "started": "2026-12-19T12:52:15.893Z",
-      "ended": "2026-12-19T13:07:44.787Z",
+      "ended": "2026-12-19T13:10:45.118Z",
       "turns": 1,
-      "api_calls": 111,
+      "api_calls": 129,
       "usage": {
-        "input_tokens": 206215,
-        "output_tokens": 31129,
-        "cache_read_input_tokens": 16791775,
+        "input_tokens": 219616,
+        "output_tokens": 36814,
+        "cache_read_input_tokens": 20737645,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 212603
+      "peak_context_tokens": 225313
     }
   ],
   "log": {
-    "sha256": "f3bcc0241c757c0f07952cb5110fa6b590a690de804cd20269b57ac215675ab2",
-    "bytes": 53934070,
-    "lines": 27173,
+    "sha256": "0d69bd260831118dc024b2302f66715d04d354334d91d972073b203d70c18bd4",
+    "bytes": 54049227,
+    "lines": 27326,
     "gzip_bytes": null,
-    "cutId": "7caa32caba48a41f91830651eedcc5be1b01aedd103d01a441d32140242a33f3",
+    "cutId": "e543d05393426268614d9ec9ebaa8f9b69b3d6f0081154e3ba49928e4f42960e",
     "generation": 1,
     "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9"
   },
@@ -906,6 +907,14 @@
       "summary": "Skip redundant encoding when comparing declared support cases",
       "body": "Check structured values canonically before comparing declared case metadata. A changed value or state already warrants a detail entry. Keep full JSON comparison for custom details, including typed diagnostics. On 8,192 cases comparing relabeled answers took 5.6 ms versus 56.0 ms. This excludes replay.\n\nChecked 600 varied comparisons against 6faf46e9, ran the support measurements and passed all 379 changed tests in 18 targets (bd285da8b6d845009d4986e84b393e19).",
       "log_sha256": "f3bcc0241c757c0f07952cb5110fa6b590a690de804cd20269b57ac215675ab2"
+    },
+    {
+      "change_id": "oxolsswkuolownlmmspsrporwvxpwxyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain project vocabulary beside its configured inventory pin",
+      "body": "Show field and group notes during inspection even before a source is available. Point readers of saved answers there without including today's notes in an earlier calculation. The setup guide follows the resubmission at task 539 through both work identities.\n\nA fresh reader used inspection to challenge the grouping. Verified 13 note tables with no inventories, changed and removed the manifest without affecting detached exploration, ran the example and replayed 15 prior packets. All 306 changed tests passed in 16 targets (2e26c947fd8340f8a9f70041c9a75e5e).",
+      "log_sha256": "0d69bd260831118dc024b2302f66715d04d354334d91d972073b203d70c18bd4"
     }
   ],
   "logs": {
@@ -1302,6 +1311,15 @@
       "lines": 27173,
       "gzip_bytes": null,
       "cutId": "7caa32caba48a41f91830651eedcc5be1b01aedd103d01a441d32140242a33f3",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "0d69bd260831118dc024b2302f66715d04d354334d91d972073b203d70c18bd4": {
+      "url": null,
+      "bytes": 54049227,
+      "lines": 27326,
+      "gzip_bytes": null,
+      "cutId": "e543d05393426268614d9ec9ebaa8f9b69b3d6f0081154e3ba49928e4f42960e",
       "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
       "generation": 1
     }

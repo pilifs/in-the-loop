@@ -185,6 +185,14 @@ observations outside the earlier roster. Current catalog notes are omitted.
 Values and IDs can be private. The [Python operations](../python/inference.md#keep-distinct-readers-on-the-same-case)
 work on an already checked ledger.
 
+To look up a field or group name, run `itl questions inspect --project PROJECT`
+in the project checkout. This lists the current manifest's descriptions
+by input even when a source is unbound. Compare the configured inventory
+pin with the one printed by `questions fields --answer NAME`. A match
+identifies the intended inventory. Someone could have edited the notes
+since the answer was saved. Check the question's own assumptions before
+applying the description. See [three ways to count jobs](../../.itl/examples/batches/retries.md#which-jobs-count-as-the-same-work).
+
 For an answer with withdrawals, only support plans are available.
 Run `itl questions fields --answer NAME --support GROUP` to see
 visible values, gaps and a separate count of withheld IDs. A sweep

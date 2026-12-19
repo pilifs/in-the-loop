@@ -257,6 +257,11 @@ class Catalog(unittest.TestCase):
             for report in (self.ask(*pinned), detail, values, result):
                 cli.show(report)
         self.assertNotIn("current label", text.getvalue())
+        self.assertIn("itl questions inspect --project one", text.getvalue())
+        self.assertIn(self.h.revision, text.getvalue())
+        inspected = self.ask("questions", "inspect", "--project", "one")
+        self.assertEqual(inspected["inputs"]["one"]["expected"], "0" * 64)
+        self.assertEqual(inspected["inputs"]["one"]["field_notes"]["vote"]["phase"], "current label")
         self.assertIn("link[0]", text.getvalue())
         self.assertIn("challenge --file ANSWER --pin SHA256 --inventory FILE --draft one/new trial", text.getvalue())
         trial = self.ask("questions", "challenge", *pinned[2:], *draft, "--save", "edited")
@@ -621,6 +626,15 @@ class Catalog(unittest.TestCase):
         self.manifest.write_text(self.config + '[projects.one.inputs.other]\nfixture="ballot.jsonl"\n'
                                  f'sha256="{p.ledger.revision}"\n[projects.one.inputs.other.group_notes]\n'
                                  'tally="Count every ballot."\n')
+        with patch.object(cli, "inventory", side_effect=AssertionError):
+            self.assertNotIn("group_notes", self.ask("questions", "list")["inputs"]["one/other"])
+            inspected = self.ask("questions", "inspect", "--project", "one")
+            self.assertNotIn("group_notes", inspected["inputs"]["one"])
+            self.assertEqual(inspected["inputs"]["one/other"]["group_notes"], {"tally": "Count every ballot."})
+            with redirect_stdout(StringIO()) as text:
+                cli.show(inspected, root=self.ws.root)
+            self.assertIn('Group "tally" · Count every ballot.', text.getvalue())
+            self.assertIn("configured inventory pin " + p.ledger.revision, text.getvalue())
         cmd = ("questions", "fields", "--project", "one", "--input", "other")
         listed = self.ask(*cmd)
         self.assertNotIn("private id", json.dumps(listed))
@@ -724,6 +738,16 @@ class Catalog(unittest.TestCase):
         fields = ("questions", "fields", "--project", "one")
         note = "Did this reviewer see the menu?"
         self.assertEqual(self.ask(*fields)["fields"]["vote"]["fields"]["seen"]["project_note"], note)
+        with patch.object(cli, "inventory", side_effect=AssertionError):
+            self.manifest.write_text(self.config.replace('fixture="data.jsonl"', 'source="unavailable"'))
+            inspected = self.ask("questions", "inspect", "--project", "one")
+            self.assertFalse(inspected["errors"])
+            self.assertEqual(inspected["inputs"]["one"]["binding"], "unbound")
+            self.assertEqual(inspected["inputs"]["one/other"]["field_notes"]["vote"]["seen"], "Alternative")
+            with redirect_stdout(StringIO()) as text:
+                cli.show(inspected, root=self.ws.root)
+            self.assertIn('Field "vote" "seen" · ' + note, text.getvalue())
+            self.manifest.write_text(self.config)
         values = self.ask(*fields, "--values", "vote", "seen", "--input", "other")
         self.assertEqual(values["discovery"]["project_note"], "Alternative")
         template = (*fields, "--template", "vote", "answer", "--by", "user", "--pair", "phase", "z", "a")
@@ -752,6 +776,9 @@ class Catalog(unittest.TestCase):
         for message in (note, "Case eligibility · excluded", "Newly eligible · changed 1", "Alternative"):
             self.assertIn(message, text.getvalue())
         self.manifest.write_text(self.config.replace('"Alternative"', '42'))
+        inspected = self.ask("questions", "inspect", "--project", "one")
+        self.assertIn("field_notes", inspected["errors"][0])
+        self.assertEqual(inspected["inputs"]["one"]["field_notes"]["vote"]["seen"], note)
         with self.assertRaisesRegex(ValueError, "field_notes"):
             self.ask(*fields, "--input", "other")
         self.assertEqual(self.ask("questions", "verify", "yes")["result_sha256"],
