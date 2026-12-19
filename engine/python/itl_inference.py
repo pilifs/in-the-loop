@@ -111,6 +111,14 @@ class Ledger:
         for i in range(start, len(self)):
             yield json.loads(self._lines[i])
 
+    def __contains__(self, key):
+        """Test for an already recorded ID without decoding its contents."""
+        return key in self._slots
+
+    def ids(self, kind):
+        """Observation IDs of one kind in ledger order, without decoding the rows."""
+        return (self._ids[i] for i in self._kinds.get(kind, ()))
+
     def _of_kind(self, kind, start):
         # Only decode records which could participate. Start is a global inventory cut.
         slots = self._kinds.get(kind, ())
@@ -274,6 +282,17 @@ class Ledger:
         later = [self._ids[pos] for pos in self._children.get(id, ())]
         return dict(revision=self.revision, observation=id, included=roots, later=later), sorted(seen)
 
+    def references(self, id):
+        """All direct links to one ID, including context, in row and occurrence order."""
+        require(id in self._slots, f"unknown observation {id}")
+        references = []
+        for index in self._children.get(id, ()):
+            row = self[self._ids[index]]
+            matches = [dict(position=i, link=link) for i, link in enumerate(row["links"]) if link[1] == id]
+            references.append(dict(id=row["id"], source=row["source"], matches=matches))
+        return dict(observation=id, source=self[id]["source"], references=references,
+                    occurrences=sum(len(r["matches"]) for r in references))
+
     def trace(self, id):
         """Direct representations, dependency DAG and later references, without path explosion."""
         info, slots = self._trace(id, lambda i: self._parents(self[self._ids[i]]))
@@ -312,6 +331,17 @@ class Ledger:
 
     def repeats(self, **question):
         return self.watch_repeats(**question).answer()
+
+    def readings(self, *, kind, by, measure, where=None, context=()):
+        """Group cited measurements by a single string ID. No pair statistics or deduplication."""
+        scan = _Readings(self, {}, kind=kind, by=by, measure=measure, where=where)
+        return scan.collect(context)
+
+    def pattern_readings(self, *, kind, by, arm, arms, measure, where=None):
+        """One snapshot of every occurrence by case and arm, without maintaining a watch."""
+        require(name(arm), "expected a condition field")
+        scan = _Slots(self, dict(arm=arm, arms=arms), kind=kind, by=by, measure=measure, where=where)
+        return scan.collect()
 
     def watch_pairs(self, **question):
         return Matched(self, **question)
@@ -699,6 +729,47 @@ class _Cases(_Groups):
         return record
 
 
+class _Slots(_Cases):
+    """Each row is a fresh copy. Transfer the requested fields directly to the caller."""
+    def __init__(self, ledger, conditions, **question):
+        if "arms" in conditions:
+            self._sides = _pattern_sides(conditions["arms"])
+        super().__init__(ledger, conditions, **question)
+
+    def collect(self):
+        require(len(self._by) == 1, "expected one case key")
+        self.update()
+        return dict(revision=self._ledger.revision, groups=self._groups,
+                    excluded=self._excluded, unknown=self._unknown)
+
+    def _append(self, key, case, row, side):
+        label = case[self._by[0]]
+        require(name(label) and label.strip(), "expected string case IDs")
+        if side is None:
+            records = self._groups.setdefault(label, [])
+        else:
+            records = self._groups.setdefault(label, {}).setdefault(side, [])
+        records.append(self._record(row))
+
+
+class _Readings(_Slots):
+    def collect(self, context):
+        require(isinstance(context, (list, tuple)) and all(map(name, context))
+                and len(context) == len(set(context)), "expected distinct context fields")
+        self._context = context
+        return super().collect()
+
+    def _record(self, row):
+        record = super()._record(row)
+        record["source"] = row["source"]
+        if self._context:
+            facts = row["facts"]
+            record["context"] = {k: facts[k] for k in self._context if facts.get(k) is not None}
+            record["context_gaps"] = {k: row["gaps"].get(k, "unavailable")
+                                      for k in self._context if facts.get(k) is None}
+        return record
+
+
 class _Repeat:
     __slots__ = ("slots", "counts", "measured", "first", "conflict")
 
@@ -982,15 +1053,19 @@ class _Transitions:
             yield pattern, key, {unit: n, "slots": [arms[i] for i in positions], "example": decode(key)}
 
 
+def _pattern_sides(arms):
+    require(isinstance(arms, (tuple, list)) and len(arms) >= 2 and all(map(name, arms))
+            and len(set(arms)) == len(arms), "expected distinct condition names")
+    return {encode(value): value for value in arms}
+
+
 class Patterns(_Comparison):
     """Keep sparse named slots. Only complete, unambiguous cases enter the joint counts."""
     schema = "itl-patterns/v1"
 
     def __init__(self, ledger, *, arms, **question):
-        require(isinstance(arms, (tuple, list)) and len(arms) >= 2 and all(map(name, arms))
-                and len(set(arms)) == len(arms), "expected distinct condition names")
+        self._sides = _pattern_sides(arms)
         super().__init__(ledger, dict(arms=arms), **question)
-        self._sides = {encode(value): value for value in arms}
         self._pairs, self._partners = {}, {}
         self._agreements = self._coverage = self._crossings = None
         self._other = self._joint = None
@@ -1511,6 +1586,11 @@ class Requirements:
         self._pin = pin(self._question)
         self._met, self._unknown, self._excluded = set(), {}, {}
         self._ready = 0
+
+    def memberships(self):
+        """Iterate required IDs and their users in declaration order, including absent IDs."""
+        for key, groups in self._users.items():
+            yield key, tuple(groups)
 
     def _observe(self, key):
         row = self._ledger[key]

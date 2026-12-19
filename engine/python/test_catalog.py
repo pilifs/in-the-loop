@@ -62,6 +62,7 @@ class Catalog(unittest.TestCase):
             report = self.ask("questions", "list", "--project", "one")
         self.assertEqual([r["id"] for r in report["catalog"]],
                          ["global/count", "global/review", "global/trace", "one/review"])
+        self.assertEqual(list(report["inputs"]), ["one"])
         self.assertEqual(len(report["errors"]), 4)
         for name in ("UP", "double", "version", "out"):
             self.assertTrue(any(f".itl/questions/{name}.json" in line for line in report["errors"]))
@@ -109,6 +110,11 @@ class Catalog(unittest.TestCase):
         self.assertEqual(row["path"], ["item", "a"])
         self.assertEqual(row["added_links"], [])
         self.assertEqual(row["origins"]["id"], "invocation")
+        self.put("questions/refs.json", encode(dict(TRACE, operation="references")))
+        users, = self.ask("ask", "global/refs", "--project", "one", "--id", "item")["results"]
+        self.assertEqual(users["occurrences"], 2)
+        with self.assertRaisesRegex(ValueError, "requires --id"):
+            self.ask("ask", "global/refs", "--project", "one")
 
     def test_private_binding_is_explicit_and_checks_pin_and_worktree(self):
         self.manifest.write_text(f'schema="itl-project/v1"\n[projects.one]\nsource="sample"\nsha256="{self.h.revision}"')
@@ -137,6 +143,186 @@ class Catalog(unittest.TestCase):
         self.assertEqual(self.ask(*cmd)["results"][0]["status"], "error")
         self.ws.journal = self.ws.journal.with_name("other")
         self.assertIn("no private binding", self.ask(*cmd)["results"][0]["error"])
+
+    def test_frequency_selection_and_private_expectations_replay_after_adoption(self):
+        spec = dict(schema="itl-frequency/v1", operation="frequency", input="default", title="Check?",
+                    question=dict(kind="vote", by=["user"], where=dict(phase="z"), measure="answer"),
+                    context=["seen"], roster=["B", "C"], expected=["yes"], examples=[],
+                    assumptions="One yes per user.")
+        declaration = self.put("questions/check.json", encode(spec))
+        cmd = ("ask", "global/check", "--project", "one")
+        self.assertEqual([r["unexpected_ids"] for r in self.ask("ask", "global/check", "--all")["results"]],
+                         [["B"], ["B"]])
+        original = self.ask(*cmd, "--save", "early", "--case", "B")
+        with redirect_stdout(StringIO()) as output:
+            self.ask("questions", "copy", "global/check", "local")
+        draft = Path(output.getvalue().strip())
+        draft.write_bytes(encode(dict(spec, expected=["no"])))
+        revised = self.ask(*cmd, "--draft", "local", "--save", "local")
+        declaration.write_bytes(draft.read_bytes())
+        draft.unlink()
+        review = self.ask("questions", "compare", "early", "local")
+        self.assertEqual(review["comparison"]["cleared"], ["B"])
+        self.assertEqual(review["comparison"]["sizes"], [2, 2])
+        with redirect_stdout(StringIO()) as output:
+            cli.show(original)
+            cli.show(revised)
+            cli.show(review)
+        for needle in ("1 unexpected among 1 resolved", "seen true", "private draft local",
+                       "Maintained definition", "became expected 1"):
+            self.assertIn(needle, output.getvalue())
+        self.manifest.write_text(self.config + '[projects.one.inputs.later]\nfixture="later.jsonl"\n'
+                                 + f'sha256="{self.h.revision}"\n')
+        self.put("projects/one/fixtures/later.jsonl", self.h.export())
+        self.ask(*cmd, "--input", "later", "--save", "new")
+        delta = self.ask("questions", "compare", "local", "new")["comparison"]
+        self.assertTrue(delta["same"]["question"] and delta["same"]["inventory"])
+        self.assertFalse(delta["same"]["input"])
+        self.assertFalse(delta["details"])
+        self.assertTrue(self.ask("questions", "verify", "early", "--pin", original["saved"]["sha256"])["pinned"])
+        packet = json.loads(self.ws.answer("early").read_bytes())
+        packet["report"]["results"][0]["distribution"][0]["count"] = 1
+        self.ws.answer("early").write_bytes(encode(packet) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            self.ask("questions", "compare", "early", "local")
+
+    def test_named_inputs_have_independent_selection_pins_and_replay(self):
+        other = Ledger()
+        other.add("receipt", "file", "trial")
+        self.manifest.write_text(self.config + f'[projects.one.inputs.jobs]\nsha256="{other.revision}"\n')
+        private = self.ws.root.parent / "receipts.jsonl"
+        private.write_bytes(other.export())
+        cmd = ("ask", "global/count", "--project", "one")
+        missing = self.ask(*cmd, "--input", "jobs")["results"][0]
+        self.assertIn("bind one FILE --input jobs", missing["error"])
+        self.assertEqual(self.ask(*cmd)["results"][0]["input"], "default")
+        with redirect_stdout(StringIO()):
+            self.ask("questions", "bind", "one", str(private), "--input", "jobs")
+        self.assertEqual(self.ask("questions", "inspect")["inputs"]["one/jobs"]["binding"], "bound")
+        report = self.ask("ask", "global/count", "--all", "--input", "jobs")
+        self.assertEqual([r["status"] for r in report["results"]], ["ok", "error"])
+        self.assertEqual(report["results"][0]["records"], 1)
+        self.ask(*cmd, "--input", "jobs", "--save", "named")
+        self.assertEqual(self.ask("questions", "verify", "named")["revision"], other.revision)
+        private.write_bytes(self.h.export())
+        self.assertIn("pin mismatch", self.ask(*cmd, "--input", "jobs")["results"][0]["error"])
+        self.assertEqual(self.ask(*cmd)["results"][0]["records"], 3)
+        self.ask(*cmd, "--save", "old")
+        old = self.ws.answer("old")
+        packet = json.loads(old.read_bytes())
+        del packet["report"]["results"][0]["input"]
+        old.write_bytes(encode(packet) + b"\n")
+        self.assertEqual(self.ask("questions", "verify", "old")["revision"], self.h.revision)
+
+    def test_support_replay_across_adoption_and_later_evidence(self):
+        spec = dict(schema="itl-support/v1", operation="support", input="reports", group="approved",
+                    title="Can we sign?", examples=["first"], assumptions="Both must sign.", rule={"type": "all"})
+        path = self.put("questions/ready.json", encode(spec))
+        h = Ledger()
+        h.add("a", "evidence", "inbox", facts={"value": True})
+        h.add("first", "case", "plan", facts={"groups": {"approved": ["a", "b"]}})
+        source = self.put("projects/one/fixtures/reports.jsonl", h.export())
+
+        def select():
+            self.manifest.write_text(self.config + f'[projects.one.inputs.reports]\n'
+                                     f'fixture="reports.jsonl"\nsha256="{h.revision}"\n')
+
+        select()
+        rows = self.ask("ask", "global/ready", "--all")["results"]
+        self.assertEqual([x["status"] for x in rows], ["ok", "error"])
+        cmd = ("ask", "global/ready", "--project", "one")
+        self.ask(*cmd, "--save", "before")
+        old = self.ws.root.parent / "old.jsonl"
+        old.write_bytes(source.read_bytes())
+        h.add("b", "evidence", "inbox", facts={"value": True})
+        source.write_bytes(h.export())
+        select()
+        self.ask(*cmd, "--save", "after")
+        self.ask(*cmd, "--save", "restricted", "--without", "b")
+        self.manifest.write_text(self.manifest.read_text() + '[projects.one.inputs.original]\n'
+                                 f'fixture="old.jsonl"\nsha256="{pin(old.read_bytes())}"\n')
+        self.put("projects/one/fixtures/old.jsonl", old.read_bytes())
+        self.ask(*cmd, "--input", "original", "--save", "original")
+        same = self.ask("questions", "compare", "original", "after")["comparison"]["same"]
+        self.assertTrue(same["question"])
+        self.assertFalse(same["input"])
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, "pin changed"):
+            self.ask("questions", "verify", "before")
+        opened = self.ask("questions", "verify", "before", "--inventory", str(old), "--show")
+        self.assertEqual(opened["resolved"], spec)
+        delta = self.ask("questions", "compare", "before", "after", "--left-inventory", str(old))["comparison"]
+        self.assertEqual(delta["gained"], ["first"])
+        self.assertFalse(delta["same"]["inventory"])
+        self.assertTrue(delta["same"]["question"])
+        lost = self.ask("questions", "compare", "after", "restricted")["comparison"]
+        self.assertEqual(lost["lost"], ["first"])
+        self.assertTrue(lost["same"]["inventory"])
+        self.assertFalse(lost["same"]["withdrawal"])
+        answer = self.ws.answer("restricted")
+        packet = json.loads(answer.read_bytes())
+        packet["report"]["results"][0]["arguments"] = {}
+        answer.write_bytes(encode(packet) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs"):
+            self.ask("questions", "compare", "after", "restricted")
+
+    def test_impact_replay_includes_unaffected_readers_and_checks_every_trial(self):
+        spec = dict(schema="itl-support/v1", operation="support", input="default",
+                    title="Can we sign?", examples=["first"], assumptions="All required.", rule={"type": "all"})
+        h = Ledger()
+        for key in ("a", "b"):
+            h.add(key, "evidence", "inbox#" + key, facts={"value": True})
+        h.add("first", "case", "plan", facts={"groups": {"left": ["a"], "right": ["b"]}})
+        self.put("projects/one/fixtures/data.jsonl", h.export())
+        self.manifest.write_text(self.config.replace(self.h.revision, h.revision))
+        for group in ("left", "right"):
+            self.put(f"projects/one/questions/{group}.json", encode(dict(spec, group=group)))
+            self.ask("ask", "one/" + group, "--withdraw-each", "--save", group)
+        cmd = ("questions", "compare", "left", "right")
+        result = self.ask(*cmd, "--id", "a")
+        self.assertEqual(result["trial"]["source"], "inbox#a")
+        first, second = result["trial"]["cases"][0]["readings"]
+        self.assertEqual(first["after"]["state"], "incomplete")
+        self.assertEqual(second["before"], second["after"])
+        with redirect_stdout(StringIO()) as text:
+            cli.show(self.ask(*cmd))
+            cli.show(result)
+        self.assertIn("Lost last answer", text.getvalue())
+        self.assertIn("one/right · covered → covered", text.getvalue())
+        with self.assertRaisesRegex(ValueError, "no trial"):
+            self.ask(*cmd, "--id", "unknown")
+        path = self.ws.answer("right")
+        packet = json.loads(path.read_bytes())
+        packet["report"]["results"][0]["impact"]["trials"].clear()
+        path.write_bytes(encode(packet) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            self.ask(*cmd, "--id", "a")
+
+    def test_replay_labels_the_earlier_handling_of_unattributed_evidence(self):
+        spec = dict(schema="itl-support/v1", operation="support", input="default", group="year",
+                    title="Print?", examples=["bell"], assumptions="Two originals, no conflict.",
+                    rule={"type": "agreement", "minimum": 2})
+        self.put("projects/one/questions/print.json", encode(spec))
+        h = Ledger()
+        h.add("a", "evidence", "ledger", facts={"value": 1905, "origin": "ledger"})
+        h.add("b", "evidence", "index", facts={"value": 1905, "origin": "index"})
+        h.add("c", "evidence", "note", facts={"value": 1906})
+        h.add("bell", "case", "plan", facts={"groups": {"year": ["a", "b", "c"]}})
+        self.put("projects/one/fixtures/data.jsonl", h.export())
+        self.manifest.write_text(self.config.replace(self.h.revision, h.revision))
+        self.ask("ask", "one/print", "--save", "now")
+        packet = json.loads(self.ws.answer("now").read_bytes())
+        row, = packet["report"]["results"]
+        self.assertEqual(row["cases"]["bell"]["reason"], "conflicting observations")
+        self.assertEqual(row["support_version"], 2)
+        del row["support_version"], row["gap_sources"]
+        row.update(cli.calculate(h, spec, {}, legacy_support=True))
+        self.assertEqual(row["cases"]["bell"]["value"], 1905)
+        cli.write(self.ws.answer("old"), encode(packet) + b"\n")
+        self.assertIn("unattributed", self.ask("questions", "verify", "old")["legacy"])
+        diff = self.ask("questions", "compare", "old", "now")["comparison"]
+        self.assertEqual(diff["lost"], ["bell"])
+        self.assertTrue(diff["same"]["inventory"])
 
     def test_private_edit_portable_replay_and_proposed_diff(self):
         cmd = ("ask", "one/review")
@@ -172,6 +358,81 @@ class Catalog(unittest.TestCase):
         for expected in (report["saved"]["sha256"], pin(answer.read_bytes())):
             with self.assertRaises(ValueError):
                 self.ask(*flags, expected)
+
+    def test_received_pattern_compares_with_a_new_measure_after_adoption(self):
+        cmd = ("ask", "one/review")
+        self.ask(*cmd, "--save", "early")
+        packet = json.loads(self.ws.answer("early").read_bytes())
+        del packet["report"]["results"][0]["input"]  # before named inputs
+        packet["report"]["implementation"] = {"reader": "earlier"}
+        file = self.ws.root.parent / "received.json"
+        file.write_bytes(encode(packet) + b"\n")
+        expected = pin(file.read_bytes())
+        inventory = self.root / "projects/one/fixtures/data.jsonl"
+        response = self.ask(*cmd, "--measure", "seen", "--save", "new")
+        (self.root / "projects/one/questions/review.json").unlink()
+        compare = ("questions", "compare")
+        supplied = ("--left-file", str(file), "--left-inventory", str(inventory), "--left-pin")
+        first = self.ask(*compare, *supplied, expected, "new", "--case", "B")
+        self.assertTrue(first["answers"][0]["verified"]["pinned"])
+        self.assertTrue(first["answers"][0]["received"])
+        self.assertFalse(first["answers"][1]["received"])
+        self.assertEqual(first["answers"][0]["sources"], {"z": "test", "a": "test"})
+        same = first["comparison"]["same"]
+        self.assertEqual({k for k in same if not same[k]}, {"implementation", "measure"})
+        self.assertEqual(first["comparison"]["pairs"][0]["became_equal"], ["B"])
+        with redirect_stdout(StringIO()) as output:
+            cli.show(first)
+        for part in ("answer pin matched", "different implementation", "Disagreement → agreement 1 · B", "z z · true"):
+            self.assertIn(part, output.getvalue())
+        with self.assertRaisesRegex(ValueError, "outside both"):
+            self.ask(*compare, *supplied, expected, "new", "--case", "nobody")
+        with self.assertRaisesRegex(ValueError, "answer pin mismatch"):
+            self.ask(*compare, *supplied, "0" * 64, "new")
+        for args in (("--left-file", str(file), "new"), (str(file), "new"), (*supplied, expected, "early", "new")):
+            with self.assertRaisesRegex(ValueError, "--left-file"):
+                self.ask(*compare, *args)
+        new = self.ws.answer("new")
+        self.manifest.unlink()
+        self.ws.journal = None
+        both = (*compare, *supplied, expected, "--right-file", str(new),
+                "--right-inventory", str(inventory), "--right-pin", response["saved"]["sha256"])
+        self.assertEqual(self.ask(*both)["comparison"], first["comparison"])
+        inventory.write_bytes(b"wrong")
+        with self.assertRaises(ValueError):
+            self.ask(*both)
+
+    def test_patterns_switch_inventory_without_changing_the_question_or_silently_falling_back(self):
+        early = Ledger()
+        early.add("z", "vote", "older", facts=dict(user="B", phase="z", answer="no"))
+        self.manifest.write_text(self.config + f'[projects.one.inputs.early]\nfixture="early.jsonl"\nsha256="{early.revision}"\n')
+        path = self.put("projects/one/fixtures/early.jsonl", early.export())
+        self.put("projects/one/questions/review.json", encode(dict(PAIRS, input="early")))
+        cmd = ("ask", "one/review")
+        first = self.ask(*cmd, "--save", "first")
+        self.assertEqual(first["results"][0]["origins"]["input"], "definition")
+        current = self.ask(*cmd, "--input", "default", "--save", "late")
+        self.assertEqual(current["results"][0]["origins"]["input"], "invocation")
+        delta = self.ask("questions", "compare", "first", "late", "--case", "B")
+        self.assertEqual({k for k, v in delta["comparison"]["same"].items() if not v}, {"inventory", "input"})
+        self.assertEqual(delta["comparison"]["pairs"][0]["gained"], ["B"])
+        self.assertEqual(delta["case"]["before"]["a"], [])
+        self.assertEqual(self.ask("questions", "compare", "first", "--left-inventory", str(path), "late",
+                                  "--case", "B"), delta)
+        path.unlink()
+        self.assertEqual(self.ask(*cmd)["results"][0]["status"], "error")
+        self.assertEqual(self.ask("questions", "verify", "late")["revision"], self.h.revision)
+
+    def test_focused_comparison_names_the_missing_value_and_trace_id(self):
+        h = Ledger()
+        h.add("record", "vote", "trial", facts=dict(user="B", phase="z"), gaps={"answer": "no valid choice"})
+        self.put("projects/one/fixtures/data.jsonl", h.export())
+        self.manifest.write_text(self.config.replace(self.h.revision, h.revision))
+        result = self.ask("ask", "one/review", "--case", "B")
+        with redirect_stdout(StringIO()) as output:
+            cli.show(result)
+        self.assertIn("z record · no valid choice", output.getvalue())
+        self.assertIn("a · missing", output.getvalue())
 
     def test_precedence_and_order_change_identity_without_changing_evidence(self):
         cmd = ("ask", "one/review")

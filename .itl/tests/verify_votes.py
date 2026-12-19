@@ -1,0 +1,80 @@
+"""Check every single-vote withdrawal against the independent completion calculation."""
+from pathlib import Path
+import sys
+import tomllib
+
+ROOT = Path(__file__).resolve().parents[2]
+PROJECT = ROOT / ".itl/projects/pelican"
+sys.path[:0] = [str(ROOT / "engine/python"), str(PROJECT / "python"),
+                str(ROOT / "briefs/artifacts/getintheloop-questions-north-star/checks")]
+import project_votes
+import reference
+from itl_inference import Ledger, decode, require
+from itl_support import Study
+
+
+def check_gap(spec):
+    # A malformed code must not count as TAKE or as a known vote.
+    h = Ledger()
+    for i, code in enumerate(("KEEP", "TAKE", "?")):
+        project_votes.vote(h, i, {"id": f"sample-{i}", "code": code})
+    key = "story-0423/repeat"
+    h.add(key, "case", "synthetic", facts={"groups": {"votes": ["0", "1", "2"]}}, mode="derived")
+    case = Study(h, spec).answer()["cases"][key]
+    require(case["state"] == "unresolved" and case["visible"] == ["0", "1"]
+            and case["reason"] and case["possible"] == ["critic", "defender"],
+            "unrecognized vote disappeared or decided the ballot")
+
+
+def verify():
+    settings = tomllib.loads((ROOT / ".itl/project.toml").read_text())["projects"]["pelican"]["inputs"]["votes"]
+    h = project_votes.project()
+    require(h.revision == settings["sha256"]
+            and h.export() == (PROJECT / "fixtures" / settings["fixture"]).read_bytes(),
+            "votes differ from the original ballots")
+    winner_spec = decode((PROJECT / "questions/winner.json").read_bytes())
+    winner = Study(h, winner_spec)
+    tally = Study(h, decode((PROJECT / "questions/tally.json").read_bytes()))
+    control = reference.pelican(ROOT)
+    with (PROJECT / "fixtures/reserve.jsonl").open("rb") as stream:
+        openings = Ledger.read(stream, expected=control["openings"])
+    baseline, complete = winner.answer(), tally.answer()
+    require(baseline["roster"] == complete["roster"] == [r["id"] for r in openings.rows()],
+            "changed opening population")
+    for row in openings.rows():
+        key, facts = row["id"], row["facts"]
+        case = baseline["cases"][key]
+        require(case["inputs"] == [str(n) for n in facts["vote_lines"]]
+                and case["state"] == "determined" and case["possible"] == [facts["slot"]]
+                and complete["cases"][key]["state"] == "covered", f"wrong full ballot at {key}")
+
+    sweep = winner.answer(withdraw_each=True)["impact"]
+    require(sweep["memberships"] == len(control["trials"]), "wrong number of opening and line pairs")
+    for trial, check in zip(sweep["trials"], control["trials"], strict=True):
+        result, = trial["cases"]
+        require(trial["without"] == str(check["withheld"]) and result["case"] == check["opening"]
+                and result["possible"] == check["possible"] and result["state"] == check["state"]
+                and result["change"] == ("retained" if check["state"] == "determined" else "lost"),
+                "withdrawal disagrees with the two possible completions")
+    expected = {str(t["withheld"]): t for t in control["trials"]}
+    for (line, outcomes), (missing, ballots) in zip(winner.trials(), tally.trials(), strict=True):
+        trial = expected.pop(line)
+        key = trial["opening"]
+        require(line == missing and outcomes.keys() == ballots.keys() == {key}, f"wrong trial for {line}")
+        choice, ballot = outcomes[key], ballots[key]
+        visible = [str(i) for i in trial["visible_lines"]]
+        require(ballot["state"] == trial["record"] and ballot["reason"]
+                and choice["visible"] == ballot["visible"] == visible
+                and choice["possible"] == trial["possible"] and choice["state"] == trial["state"]
+                and (choice["state"] == "determined" or choice["reason"]),
+                f"incorrect completions or lost gap at {key} without {line}")
+        if key == "story-0423/repeat":
+            require(winner.answer(without=[line])["cases"][key] == choice, "trial differs from direct answer")
+    require(not expected and winner.answer() == baseline and tally.answer() == complete,
+            "missing trial or failed restoration")
+    check_gap(winner_spec)
+    print("Reserve · all 486 withdrawals match the independent reader", control["by_arm"])
+
+
+if __name__ == "__main__":
+    verify()

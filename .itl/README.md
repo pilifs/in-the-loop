@@ -1,6 +1,7 @@
 # Ask a question about this checkout
 
 With [`itl`](../engine/cli/README.md) on PATH and Python 3.11 or newer, start anywhere in this Git worktree.
+Saved answer names are private and write-once. Choose fresh names when repeating a walkthrough.
 These questions read public samples offline. They never contact a model or start a job.
 
 ```sh
@@ -10,10 +11,145 @@ itl ask global/overview --all
 itl ask global/trace --project java --id 0-1-status --against 0-1-selected
 ```
 
-The [manifest](project.toml) pins separate inventories of 345 Java and 162 Pelican observations.
+The [manifest](project.toml) pins separate default inventories of 345 Java and 162 Pelican observations.
 Choose a project for a shared question. Each project question already names its target.
 In the seven records behind `0-1-status`, look for the extra direct link to `status/diagnostic-54`.
 The adapter added the source and rule to the prepared prompt. Delivery and influence remain unknown.
+
+## How often did a reader recommend settling an open claim?
+
+```sh
+itl ask java/settled --save recommendations
+itl ask global/trace --project java --id reading/3-2-status
+itl questions copy java/settled strict
+```
+
+Of 12 planned lookups for diagnostic 26, four timed out. Six readers answered
+`open`, one answered `unknown` and one recommended `established`. The
+[question](projects/java/questions/settled.json) flags that last answer at `3-2-ask`.
+The diagnostic was allowed and the [registered search](../loops/java-formal-verification/pool-status.md)
+was incomplete. The coverage choice and attached status are recorded. Their influence is unknown.
+
+In the printed private file change `expected` to `["open"]` and describe the stricter
+standard in `assumptions`. Then run the following.
+
+```sh
+itl ask java/settled --draft strict --save strict
+itl questions compare recommendations strict
+itl questions verify recommendations --show
+```
+
+Only `0-2-ask` becomes unexpected. Its explicit `unknown` is a response.
+No underlying recommendation changed. Try [your own outcomes](../engine/python/inference.md#count-one-outcome-per-case)
+or [compare two real sets of setup receipts](examples/batches/README.md) where a zero exit
+code concealed a failed test obligation.
+
+## Start with one missing vote
+
+```sh
+itl ask pelican/winner --case story-0423/repeat
+itl ask pelican/winner --without 1325 --save missing-keep
+itl ask pelican/winner --without 1326 --save missing-take
+itl questions compare missing-keep missing-take
+itl ask pelican/tally --without 1325
+itl ask pelican/winner --withdraw-each --case story-0423/repeat
+```
+
+The opening needs two KEEP votes for the critic to win. Hiding line 1325 leaves two TAKE votes.
+The defender still wins. Hiding 1326 instead leaves KEEP and TAKE. Recover that line to settle the winner.
+The full tally needs all three votes either way. These views leave the actual ballot intact.
+Use `itl questions verify missing-take --show` to reopen the saved reading.
+The last command tries all 486 single withdrawals and shows the three for this opening.
+Across 162 ballots, 346 trials retain the winner and 140 leave it unresolved.
+Try [your own evidence and rules](../engine/python/support.md) with the same commands.
+
+## Which receipt would you recover?
+
+```sh
+setup=20261203-093000-verification-intake-commons-codec-455-la-71fbd946
+itl ask java/budget --save budget
+itl ask java/attempt --save attempt
+itl questions compare budget attempt
+itl ask java/budget --without "$setup" --save budget-gap
+itl ask java/attempt --without "$setup" --save attempt-gap
+itl questions compare budget budget-gap
+itl questions compare attempt attempt-gap
+itl ask global/trace --project java --input receipts --id "$setup"
+```
+
+Both [budget](projects/java/questions/budget.json) and [attempt](projects/java/questions/attempt.json)
+cover six of thirteen historical refutations. They share only two. Four lose support and four gain it
+if you switch readers. Three Maven cases have neither form of support.
+Budget needs the setup receipt for both Commons Codec #455 `uniform` questions.
+Only the one under `strict-hex-1` has attempt coverage too. The base question loses its last support.
+The assessment's `formal` stays outside budget and covered under attempt.
+A decision about which evidence standard to accept belongs to the reviewer. No JVM verdict changes.
+
+Try withholding `20261203-125200-verification-intake-commons-codec-455-79c68804` instead.
+The two assessment questions lose all their support. The base retains budget coverage.
+Inspect a full case with `--case ID` or pass its ID to the same trace command.
+Use `--json` on a comparison for differences and the underlying evidence IDs.
+
+### Find the most consequential receipt without knowing its ID
+
+Run both questions on the same inventory, trying every visible record separately.
+The comparison checks both saved calculations, then ranks all 17 receipts by how many
+cases would lose their last answer. Use fresh save names if you run this again.
+
+```sh
+itl ask java/budget --withdraw-each --save costs
+itl ask java/attempt --withdraw-each --save attempts
+itl questions compare costs attempts
+itl questions compare costs attempts --id 20261203-093000-verification-intake-commons-codec-455-la-71fbd946
+```
+
+The first two columns count lost answers for budget and attempt. **Lost ≥1 answer** counts
+distinct cases losing at least one answer. **Lost last answer** counts those left without any.
+The Codec measurement ending `79c68804` and Numbers receipt ending `cc38bae2` tie at two
+in that last category. The Codec setup costs two budget answers but only one last answer.
+The comparison leaves the choice of acceptable evidence to you.
+
+## Find the record behind a changed case
+
+```sh
+itl ask java/review --save advice
+itl ask java/reports --save violations
+itl questions compare advice violations --case 1-3-ask
+itl ask java/reports --case 0-3-ask
+itl ask global/trace --project java --id reading/0-3-repeat
+itl ask global/references --project java --id 0-3-repeat
+itl ask global/references --project java --input receipts --id 20261203-093000-verification-intake-commons-codec-455-la-71fbd946
+```
+
+At `1-3-ask` the three recommendations agree on `open`, yet the report of a
+violation goes from `yes` to `no` when status is supplied. Look at selected versus
+repeat too. Each measure finds one disagreement, on different cases.
+Use [a received answer](../engine/cli/README.md#compare-with-a-colleagues-reading)
+or [try a later revision](examples/manifests/README.md) without changing the question.
+
+A [reader's question](projects/java/questions/reports.json) checks violation reports across all three pairs.
+Repeat and status differ on `0-3-ask` and `1-3-ask`. Only the second also differs between selected and status.
+At `0-5-ask` there was no usable response. The comparison keeps that case unresolved.
+The trace looks back at recorded dependencies. [References](questions/references.json)
+finds every direct link in the opposite direction, including repeated citations and context.
+Both use observation IDs. The first line of a JSONL inventory is a schema header.
+
+## Take the study to a different project
+
+The [exhibition kit](examples/exhibition/README.md) is a complete example for a separate Git project.
+Copy it from this checkout into a new project to compare the printing team's two-source
+rule with cataloging's one-source rule on the same events.
+
+```sh
+mkdir -p "$HOME/.cache"
+project=$(mktemp -d "$HOME/.cache/exhibition.XXXXXXXX")
+git init -q "$project"
+cp -R .itl/examples/exhibition "$project/.itl"
+(cd "$project" && itl ask museum/print --input five && itl ask museum/print)
+```
+
+Only the domain reader knows about copies, corrections or event order. The example
+also checks when a previously accepted year lost support and which records caused it.
 
 ## Change the measurement
 
@@ -105,8 +241,19 @@ The catalog reads data. The following separate check executes repository Python,
 
 ```sh
 python3 -I -S -B .itl/tests/verify_fixtures.py
+python3 -I -S -B .itl/tests/verify_reports.py
+python3 -I -S -B .itl/tests/verify_settled.py
 ```
 
 It rebuilds both samples in memory, checks their bytes and pins, and compares case membership to calculations from trial attempts and [Reserve ballots](projects/pelican/python/project_reserve.py).
 It checks all 36 planned lookups against the frozen schedule and reports what changed among the eight crews that replaced a nominee.
 The pins detect changes relative to this manifest. They cannot authenticate a copy of the repository.
+
+To check the additional inventories and every single withdrawal against the independent readers,
+run these in the trusted source checkout. They read the pinned cohort and its reviewed outputs
+or the public Reserve CSV. Neither is required to ask the portable questions.
+
+```sh
+python3 -I -S -B .itl/tests/verify_receipts.py
+python3 -I -S -B .itl/tests/verify_votes.py
+```

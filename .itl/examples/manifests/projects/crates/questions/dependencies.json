@@ -1,0 +1,17 @@
+{
+  "schema": "itl-inference-study/v1",
+  "title": "Which direct dependency declarations differ between the core and bridge?",
+  "operation": "patterns",
+  "input": "default",
+  "question": {
+    "kind": "cargo-declaration",
+    "by": ["dependency"],
+    "arm": "manifest",
+    "arms": ["core", "bridge"],
+    "measure": "requirement"
+  },
+  "measures": ["requirement", "features"],
+  "compare": [["core", "bridge"]],
+  "roster": ["itl-engine", "serde", "serde_json"],
+  "examples": ["serde_json", "serde", "itl-engine"]
+}

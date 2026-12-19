@@ -106,17 +106,20 @@ class Workspace:
     def answer(self, name):
         return self.private("answers") / (slug(name) + ".json")
 
-    def binding(self, project):
-        return self.private("bindings") / (slug(project) + ".json")
+    def binding(self, project, slot="default"):
+        folder = self.private("bindings")
+        if slot == "default":
+            return folder / (slug(project) + ".json")
+        return folder / slug(project) / (slug(slot) + ".json")
 
-    def bind(self, project, config, path, *, replace=False):
+    def bind(self, project, config, path, *, slot="default", replace=False):
         require("fixture" not in config, "a portable fixture cannot be overridden")
         require("sha256" in config, "declare the expected sha256 before binding a private source")
         path = path.absolute()
         require(not path.is_relative_to(self.root), "choose a private input outside the worktree")
         inventory(path, config["sha256"])
         raw = encode(dict(path=str(path), source=config.get("source", project), sha256=config["sha256"]))
-        binding = self.binding(project)
+        binding = self.binding(project, slot)
         if not replace:
             write(binding, raw, self.journal.parent)
             return
@@ -134,13 +137,14 @@ class Workspace:
                 os.unlink(temp, dir_fd=parent)
                 raise
 
-    def source(self, project, config):
+    def source(self, project, config, slot="default"):
         if "fixture" in config:
             return self.itl / "projects" / project / "fixtures" / config["fixture"]
         try:
-            record = decode(read(self.binding(project), self.journal.parent))
+            record = decode(read(self.binding(project, slot), self.journal.parent))
         except FileNotFoundError:
-            raise ValueError(f"no private binding for {project} · use itl questions bind {project} FILE") from None
+            option = "" if slot == "default" else f" --input {slot}"
+            raise ValueError(f"no private binding for {project}/{slot} · use itl questions bind {project} FILE{option}") from None
         require(record["source"] == config.get("source", project) and record["sha256"] == config.get("sha256"),
                 "private binding does not match this source and pin")
         path = Path(record["path"])

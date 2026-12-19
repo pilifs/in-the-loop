@@ -1,0 +1,214 @@
+"""Reusable investigations on a small ordered plan, with no checkout or services."""
+from itertools import product
+import unittest
+
+from itl_inference import pin
+from itl_questions import evaluate, validate
+from itl_support import Projection, Study, compare, decide
+
+SPEC = dict(schema="itl-support/v1", operation="support", input="default", title="Can we report it?",
+            group="sample", examples=["b", "a"], assumptions="Independent sources must agree.",
+            rule=dict(type="agreement", minimum=2))
+
+
+def project():
+    p = Projection()
+    p.evidence("x", "page#1", "red", origin="book")
+    p.evidence("copy", "page#2", "red", origin="book")
+    p.evidence("y", "page#3", "red", origin="test")
+    p.evidence("z", "page#4", "blue", origin="other")
+    p.evidence("gap", "page#5", gap="unreadable")
+    p.case("b", "plan#1", {"sample": ["x", "copy"]})
+    p.case("a", "plan#2", {"sample": ["x", "y"]})
+    p.case("d", "plan#3", {"sample": ["z", "x"]})
+    p.case("c", "plan#4", {"sample": ["gap", "absent"]})
+    p.case("e", "plan#5", {"sample": []})
+    p.case("f", "plan#6", {"sample": []}, excluded={"sample": "unregistered"})
+    return p.ledger
+
+
+class Support(unittest.TestCase):
+    def test_projection_preserves_citation_occurrences_and_missing_requirements(self):
+        p = Projection()
+        p.evidence("one", "original", 1905, origin="book")
+        p.evidence("gap", "copy", gap="illegible")
+        p.case("row", "plan", {"sample": ["one", "missing", "gap"], "other": ["one"]})
+        h = p.ledger
+        self.assertEqual(h["row"]["links"], [["cites", "one", "sample"], ["cites", "gap", "sample"],
+                                              ["cites", "one", "other"]])
+        refs = h.references("one")
+        self.assertEqual(refs["occurrences"], 2)
+        user, = refs["references"]
+        self.assertEqual([item["position"] for item in user["matches"]], [0, 2])
+        self.assertNotIn("missing", h)
+        self.assertEqual(Study(h, SPEC).answer()["cases"]["row"]["gaps"],
+                         {"missing": "absent", "gap": "illegible"})
+
+    def test_gaps_exclusions_and_conflict_survive_policy_and_cutoff_changes(self):
+        h = project()
+        study = Study(h, SPEC)
+        base = study.answer()
+        self.assertEqual(base["roster"], list("badcef"))
+        self.assertEqual(base["counts"], dict(determined=1, unresolved=3, incomplete=1, excluded=1))
+        rows = base["cases"]
+        self.assertIn("1 independent", rows["b"]["reason"])
+        self.assertIn("conflict", rows["d"]["reason"])
+        self.assertEqual(rows["c"]["gaps"], {"gap": "unreadable", "absent": "absent"})
+        self.assertEqual(rows["f"]["reason"], "unregistered")
+        alternative = dict(SPEC, rule=dict(type="agreement", minimum=1))
+        change = compare(base, evaluate(h, alternative, {}))
+        self.assertEqual(change["gained"], ["b"])
+        self.assertTrue(change["same"]["inventory"])
+        self.assertFalse(change["same"]["question"])
+        h.add("new", "case", "later", facts={"groups": {"sample": ["x", "y"]}})
+        self.assertEqual(base, study.answer())
+        later = evaluate(h, SPEC, {})
+        self.assertEqual(compare(base, later)["added"], ["new"])
+        self.assertEqual(compare(later, base)["removed"], ["new"])
+        self.assertFalse(compare(base, later)["same"]["population"])
+
+    def test_sparse_and_full_interventions_agree_without_mutation_or_hidden_values(self):
+        spec = dict(SPEC, rule={"type": "all"})
+        s = Study(project(), spec)
+        base = s.answer()
+        for key, rows in s.trials():
+            result = s.answer(without=[key])
+            self.assertNotIn(key, result["citations"])
+            self.assertEqual(rows, {k: v for k, v in result["cases"].items() if v != base["cases"][k]})
+        delta = compare(s.answer(without=["copy"]), s.answer(without=["y"]))
+        self.assertEqual((delta["gained"], delta["lost"]), (["b"], ["a"]))
+        self.assertEqual(compare(base, s.answer(without=["x"]))["lost"], ["b", "a", "d"])
+        self.assertEqual(base, s.answer())
+        for bad in (["x", "x"], ["b"], ["absent"], "x"):
+            with self.assertRaises(ValueError):
+                s.answer(without=bad)
+
+    def test_single_withdrawals_count_cases_once_and_flag_missing_controls(self):
+        h = project()
+        loose = Study(h, dict(SPEC, rule={"type": "agreement", "minimum": 1}))
+        strict = Study(h, SPEC)
+        answer = loose.answer(withdraw_each=True)
+        impact = answer["impact"]
+        self.assertEqual([t["without"] for t in impact["trials"]], ["x", "copy", "y", "z"])
+        self.assertEqual(impact["memberships"], 6)
+        self.assertEqual(impact["counts"], {"retained": 4, "gained": 2})
+        for trial in impact["trials"]:
+            one = loose.answer(without=[trial["without"]])
+            self.assertEqual(trial["view_sha256"], one["view_sha256"])
+            for row in trial["cases"]:
+                full = one["cases"][row["case"]]
+                for field in ("state", "reason", "value"):
+                    self.assertEqual(full.get(field), row.get(field))
+        delta = compare(answer, strict.answer(withdraw_each=True))
+        x = delta["impact"]["trials"][0]
+        self.assertEqual(x["lost_right"], ["a"])
+        self.assertEqual(x["lost_all"], [])
+        self.assertEqual(x["gained_either"], ["d"])
+        self.assertIn("unavailable", compare(answer, strict.answer())["impact"])
+        h.add("extra", "evidence", "new", facts={"value": 1})
+        later = Study(h, SPEC).answer(withdraw_each=True)
+        self.assertIn("unavailable", compare(answer, later)["impact"])
+        with self.assertRaises(ValueError):
+            strict.answer(withdraw_each=True, without=["x"])
+        with self.assertRaises(ValueError):
+            evaluate(h, SPEC, {"withdraw_each": "yes"})
+
+    def test_compact_trials_match_recomputing_each_omission_with_shared_sources_and_gaps(self):
+        p = Projection()
+        # Identical values can share an origin or come from two independent reports.
+        for i, (value, origin) in enumerate((("yes", "A"), ("yes", "A"), ("yes", "B"),
+                                              ("no", None), ("other", "C"), (None, None))):
+            p.evidence(str(i), "receipt", value, gap="unreadable" if value is None else None, origin=origin)
+        inputs = ["0", "1", "2", "3", "4", "5", "absent"]
+        for i, keep in enumerate(product((False, True), repeat=len(inputs))):
+            ids = [key for key, include in zip(inputs, keep) if include]
+            p.case(f"row-{i}", "plan", {"sample": ids[::-1] if i % 2 else ids})
+        for rule in (dict(type="all"), dict(type="all", missing="need {id}"),
+                     dict(type="threshold", choices=["yes", "no"], outcomes=["pass", "fail"], minimum=2),
+                     dict(type="agreement", minimum=1), dict(type="agreement", minimum=2)):
+            study = Study(p.ledger, dict(SPEC, rule=rule))
+            impact = study.answer(withdraw_each=True)["impact"]
+            # A Python callback still receives every visible value, never cached outcomes.
+            direct = study.answer(withdraw_each=True, policy=decide)["impact"]
+            self.assertEqual(impact, direct)
+            self.assertEqual([t["without"] for t in impact["trials"]], [i for i, _ in study.trials()])
+
+    def test_threshold_bounds_and_private_policy_see_only_visible_values(self):
+        spec = dict(SPEC, rule=dict(type="threshold", choices=["red", "blue"],
+                                    minimum=2, outcomes=["warm", "cool"]))
+        h = project()
+        h.add("ballot", "case", "schedule", facts={"groups": {"sample": ["x", "z", "y"]},
+                                                  "secret_outcome": "warm"})
+        study = Study(h, spec)
+        view = study.answer(without=["z"])
+        self.assertEqual(view["cases"]["ballot"]["value"], "warm")
+        self.assertEqual(study.answer(without=["x"])["cases"]["ballot"]["possible"], ["cool", "warm"])
+
+        def patch(rule, visible, gaps):
+            self.assertNotIn("z", visible)
+            self.assertNotIn("secret_outcome", str(visible))
+            rule["minimum"] = 3
+            return decide(rule, visible, gaps)
+
+        other = study.answer(without=["z"], policy=patch, implementation=b"trial")
+        self.assertEqual(other["custom_sha256"], pin(b"trial"))
+        diff = compare(view, other)
+        self.assertIn("ballot", diff["lost"])
+        self.assertFalse(diff["same"]["implementation"])
+        self.assertTrue(diff["same"]["question"])
+        self.assertEqual(view, study.answer(without=["z"]))
+
+    def test_unattributed_values_can_contradict_but_never_confirm_a_quorum(self):
+        p = Projection()
+        for key, origin, year in (("a", "one", 1905), ("b", "two", 1905),
+                                  ("signed-by-nobody", None, 1905), ("conflict", None, 1906)):
+            p.evidence(key, "reports#" + key, year, origin=origin)
+        p.case("bell", "schedule", {"sample": ["a", "b", "signed-by-nobody", "conflict"]})
+        study = Study(p.ledger, SPEC)
+        self.assertEqual(study.answer()["cases"]["bell"]["reason"], "conflicting observations")
+        restored = study.answer(without=["conflict"])
+        self.assertEqual(restored["cases"]["bell"]["value"], 1905)
+        self.assertNotIn("conflict", restored["citations"])
+        short = study.answer(without=["conflict", "b"])
+        self.assertEqual(short["cases"]["bell"]["reason"], "1 independent source, need 2")
+
+    def test_citation_changes_are_visible_even_when_both_records_are_unreadable(self):
+        def study(page):
+            p = Projection()
+            p.evidence("gap", page, gap="smudged")
+            p.case("item", "schedule", {"sample": ["gap", "absent"]})
+            return Study(p.ledger, SPEC)
+
+        old, current = study("page1"), study("page2")
+        delta = compare(old.answer(), current.answer())
+        self.assertEqual(delta["unchanged"], ["item"])
+        self.assertIn("item", delta["details"])
+        self.assertEqual(delta["evidence"], {"gap": [{"source": "page1"}, {"source": "page2"}]})
+        self.assertEqual(current.answer(without=["gap"])["gap_sources"], {})
+
+    def test_nested_conclusions_do_not_share_mutable_objects_with_the_index(self):
+        p = Projection()
+        for key in ("x", "y"):
+            p.evidence(key, "report", {"labels": ["early"]}, origin=key)
+        p.case("row", "plan", {"sample": ["x", "y"]})
+        study = Study(p.ledger, SPEC)
+        answer = study.answer()
+        answer["cases"]["row"]["value"]["labels"].clear()
+        answer["citations"]["y"]["value"].clear()
+        self.assertEqual(study.answer()["cases"]["row"]["value"], {"labels": ["early"]})
+
+    def test_invalid_questions_and_ambiguous_groups_fail_closed(self):
+        for bad in (dict(SPEC, run="script"), dict(SPEC, examples=["x", "x"]), dict(SPEC, group=""),
+                    dict(SPEC, input="../outside"), dict(SPEC, rule=dict(type="agreement", minimum=True)),
+                    dict(SPEC, rule=dict(type="threshold", choices=["x", "x"], outcomes=["a", "b"], minimum=1))):
+            with self.assertRaises(ValueError):
+                validate(bad)
+        for group in (["x", "x"], ["x", None], "x"):
+            p = Projection()
+            with self.assertRaises(ValueError):
+                p.case("a", "plan", {"sample": group})
+            p.ledger.add("a", "case", "plan", facts={"groups": {"sample": group}})
+            with self.assertRaises(ValueError):
+                Study(p.ledger, SPEC)
+        with self.assertRaises(ValueError):
+            evaluate(project(), SPEC, {"policy": "custom"})

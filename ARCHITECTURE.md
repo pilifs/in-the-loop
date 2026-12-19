@@ -6,6 +6,47 @@ The [catalog](engine/python/itl_catalog.py) owns opt-in initialization, manifest
 It reads only shared questions and those of registered projects, with a qualified ID for each.
 The [workspace reader](engine/python/itl_workspace.py) checks fixture paths and keeps private bindings, editable copies and answers separate by the existing worktree identity.
 The [operations](engine/python/itl_questions.py) count records, trace one observation or compare ordered readings on one verified inventory at a time.
+Each project keeps its default inventory and can register additional named inputs under `projects.<id>.inputs`.
+All questions and private binding accept `--input`. The catalog resolves one input per target without fallback.
+Saved answers identify this selection. Older packets use the default.
+[Frequency questions](.itl/projects/java/questions/settled.json) name a case key, filters, a measure,
+expected outcomes and optional context. The [ledger](engine/python/itl_inference.py) groups cited
+readings of the selected kind in one pass. The question reader applies whole-choice limits,
+keeps missing or duplicate results unresolved and counts one outcome per resolved case.
+For two saved frequency answers, `questions compare` replays both and distinguishes changes
+in expectations, measured values, case membership and coverage. The [batch reader](.itl/examples/batches/check.py)
+independently checks receipt bindings and selects the first and current submissions for each row.
+[Support studies](engine/python/itl_support.py) reuse the inference requirements index for membership.
+A case names its ordered evidence IDs and any policy exclusion. The reader qualifies evidence and owns the cutoff.
+The Python projection helper adds ordered `cites` links to earlier records for each group,
+including recorded gaps. Missing requirements remain in the plan. A citation records context only.
+The installed all, agreement and threshold rules see only visible values. A withdrawal pins the original inventory and IDs.
+Support result version 2 retains sources for recorded gaps. Agreement considers every legible
+contradiction and counts only identified origins toward its minimum. Replay labels older results
+and reproduces their original treatment of unidentified values as gaps.
+With `--withdraw-each`, a support answer keeps its intact baseline plus an ordered trial per
+visible input, recording each affected case's conclusion and transition from that baseline.
+On a common pinned inventory and roster, `questions compare` aligns the union of trials
+and distinguishes losing one answer from losing the last. Its `--id` view follows one record
+through both questions. A gain can reflect a hidden conflict. No trial changes the evidence.
+The catalog replays both saved support answers for `questions compare`, separating roster, input, withdrawal,
+definition and reported implementation changes. `questions verify --show` displays a replayed packet.
+[Python callers](engine/python/support.md) can export the kit with `itl python --support` and
+supply their own policy explicitly. A custom answer has no catalog replay authority.
+The trusted [receipt](.itl/tests/verify_receipts.py) and [ballot](.itl/tests/verify_votes.py) checks
+rebuild projected evidence and compare each intervention to separate readers.
+The references question looks up immediate referrers in the ledger's existing child index.
+It returns all matching link occurrences with zero-based positions, including contextual links.
+The comparison's `--case` display names the records to trace or follow forward.
+The ledger groups ordered readings once per measure for a catalog study. Its incremental
+patterns watch separately maintains statistics for Python investigators following new rows.
+For two saved studies `questions compare` aligns exact ordered pairs by case ID after checking
+the project, kind, key and arm field. It separates changed agreement, gained or lost
+resolution, a revised roster and newly requested pairs. A focused case cites sources
+from each replay's inventory. The original v1 calculation and packet format are unchanged.
+Either side of a support, frequency or ordered comparison can be a received packet with
+an independent answer pin and explicit inventory. Two received packets need no Git root
+or private state. The CLI never installs either packet or trusts it to select a source path.
 An explicitly declared roster can include wholly absent cases.
 The whole-choice comparison treats missing or limited previews as gaps even when the display matches a full value.
 An explicit `questions bind --replace` checks the new inventory at the configured pin before switching a private location.
@@ -1838,7 +1879,6 @@ The system timer uses the existing ordinary archive reader to supply a release p
 
 The [question catalog](.itl/README.md) reads pinned offline inventories.
 It has no live projection of claim support across admitted or withdrawn Java receipts.
-The next transfer test is a read-only adapter for that question at a recorded cutoff, keeping registration, support, refutation and delivery decisions separate.
 Broader study automation and a compact encoding of shared citation ancestry remain open.
 The existing v1 assessment pins still cover the full expanded paths.
 

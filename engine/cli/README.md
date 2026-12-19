@@ -33,17 +33,26 @@ itl questions list --project java
 itl questions inspect
 itl ask global/overview --all
 itl ask global/trace --project java --id 0-1-status --against 0-1-selected
+itl ask java/settled --case 3-2-ask
 itl ask java/review --measure seen
 itl ask pelican/review --measure manuscript --json
 ```
 
 Both review questions are qualified by project.
-A global question requires an explicit target. Only a shared overview accepts `--all`.
+A global question requires an explicit target. Shared overview, frequency and support questions accept `--all`.
 That returns an independent result per project in ID order. A failed input leaves successful answers visible and exits 1.
 Use `--json` for the definition path and SHA-256, implementation digests, target, evidence source and pin,
 resolved arguments and origins, result digest, gaps and example IDs.
 A trace follows recorded dependencies and keeps repeated direct links in their original order.
 An additional input to a prepared prompt is evidence of preparation alone.
+
+To register another inventory alongside a project’s default, use a table such as
+`[projects.java.inputs.receipts]` with its own `fixture` and `sha256`.
+Select it with `itl ask global/overview --project java --input receipts` or trace a record with
+`itl ask global/trace --project java --input receipts --id ID`.
+For a private input omit `fixture` and run `itl questions bind java FILE --input receipts`.
+Every name has a separate binding and pin. Missing inputs never fall back to another inventory.
+Earlier saved answers use the default.
 
 ### Set up one Git worktree
 
@@ -72,7 +81,7 @@ outside the checkout and store its path privately.
 If that input moves or its approved pin changes, repeat the bind command with an explicit `--replace`.
 The old binding stays in place if the new evidence fails verification.
 To use approved portable data instead, replace `source` with `fixture = "sample.jsonl"` and place that file under
-`.itl/projects/build/fixtures/`. See the [two complete bindings](../../.itl/project.toml).
+`.itl/projects/build/fixtures/`. See the [example bindings](../../.itl/project.toml).
 A fixture basename uses lowercase letters, digits and hyphens followed by `.jsonl`.
 A private source never falls back to a fixture. An unbound project can still list its questions.
 Keep inputs stable during reads. The catalog rejects symlinks and shared hard links.
@@ -85,11 +94,42 @@ Manifests and declarations have a 1 MiB limit. The ordinary Python API also work
 
 | Operation | Declaration | Controls |
 |---|---|---|
+| [Support](../python/support.md) | `itl-support/v1`, title, operation `support`, input, group, rule, examples and assumptions | Ask what is still known with `--without ID`, focus with `--case ID`, or try a different registered cutoff with `--input NAME`. Compare two saved answers with `itl questions compare LEFT RIGHT`. |
 | [Overview](../../.itl/questions/overview.json) | `itl-question/v1`, title, operation `overview` | Count observations, modes and gaps in one pinned inventory. |
+| [Frequency](../../.itl/projects/java/questions/settled.json) | `itl-frequency/v1`, title, operation `frequency`, input, question, expected, assumptions, examples and optional roster and context | Count outcomes once per case. Use `--case ID` to see the cited records, `--input NAME` for another cutoff and `questions compare LEFT RIGHT` to check two saved answers. |
+| [References](../../.itl/questions/references.json) | `itl-question/v1`, title, operation `references` | Choose `--id` for all direct incoming references, including repeated links with their positions. |
 | [Trace](../../.itl/questions/trace.json) | `itl-question/v1`, title, operation `trace` | Choose `--id` and optionally `--against` for added and removed direct links. |
-| [Comparison](../../.itl/projects/java/questions/review.json) | `itl-inference-study/v1`, title, operation `patterns`, question, measures, compare, examples and optional roster | One string case key, one arm field, ordered arm names and requested pairs. Use `--measure` to compare another allowed field with the default. |
+| [Comparison](../../.itl/projects/java/questions/review.json) | `itl-inference-study/v1`, title, operation `patterns`, question, measures, compare, examples and optional roster and input | One string case key, one arm field, ordered arm names and requested pairs. Use `--measure` to change the field or `--input` to change the inventory. |
 
-Omit the roster to report only observed cases. An explicit ordered roster can retain wholly absent cases.
+For frequency, set `question.kind` to the record kind, `by` to a list with one string ID field,
+`where` to a table of exact field matches (use `{}` for all), and `measure` to a separate field.
+`expected` is an ordered list of distinct non-null JSON values. Zero, false and the string
+“unknown” are three different responses. Missing and null values are gaps. An optional
+`context` array names additional fields to display and save with each record. Choose fields
+you have permission to share. Context has no effect on classification.
+
+With a roster, missing cases remain visible and matching cases beyond the plan appear in
+`outside`. Otherwise the population is the observed case IDs in sorted order. A conflicting
+filter excludes a record. Missing filter or key fields leave membership unknown. Neither
+group contributes to outcome counts. Zero or multiple matching records leave a case unresolved.
+Only a complete `choice` qualifies, including in filters and context. Use `--json` for the
+IDs behind each count, including zero counts for expected outcomes.
+
+When comparing, `flagged` and `cleared` describe changes in expectations met among cases
+resolved on both sides. A difference in raw value can arise from measuring different fields.
+The comparison separates added or removed cases, gained or lost readings, and changes to
+observations outside the counts. [Try a different measure on fixed data](../../.itl/examples/batches/README.md)
+or [use the same reader directly in Python](../python/inference.md#count-one-outcome-per-case).
+
+For support, `--withdraw-each` keeps the intact baseline and tries each visible record
+separately. Use `--case ID` to see trials for one case alongside the overall counts.
+Save two such answers and run `itl questions compare LEFT RIGHT` to find the records
+whose loss leaves the most cases without either answer. Add `--id RECORD` to follow
+one through both questions. [Worked receipt example](../../.itl/README.md#find-the-most-consequential-receipt-without-knowing-its-id)
+Older support packets replay with their original treatment of unattributed evidence.
+Verification labels these readings. Run the question again to apply the current rule.
+
+For a patterns comparison, use `--case ID` to see observation IDs for each arm. Omit the roster to report only observed cases. An explicit ordered roster can retain wholly absent cases.
 A duplicate, missing measurement or missing partner leaves a pair unresolved.
 The `choice` measure compares whole choices. Only `choice_view = "complete"` qualifies.
 A title-only display, prefix, unknown legacy preview or missing response keeps its reason in the affected slot.
@@ -132,6 +172,31 @@ itl questions verify --file attempt.json --pin "$expected" --inventory pool.json
 Verification recomputes the supported operation from the supplied inventory using the receiving binary's modules.
 It does not execute received code. It distinguishes a supplied answer pin, inventory check, replay and implementation match.
 Source authenticity, coverage outside the inventory and interpretation remain separate.
+
+### Compare with a colleague's reading
+
+Compare two saved support, frequency or ordered studies of the same kind in the same
+project. Use `--case ID` for both readings even if the case stayed unresolved.
+To compare a received answer with a local one, replace its name with its file,
+independently obtained answer pin and original inventory.
+
+```sh
+itl ask java/reports --save current
+itl questions compare --left-file attempt.json --left-pin "$expected" \
+  --left-inventory pool.jsonl current --case 0-5-ask
+```
+
+Use the corresponding `--right-file`, `--right-pin` and `--right-inventory` for a
+received second answer. With two files this works outside Git. Neither file is
+imported. For a local saved name you can also supply its pin or earlier inventory.
+Keep the originals and check that both studies use the same meaning for a case ID.
+
+Ordered studies align exact ordered pairs. Reversing a pair removes one and adds
+another. Among shared cases, a newly answerable pair and a pair that now disagrees
+after previously agreeing are separate changes. Use `--json` for each pair's complete
+memberships and the cases whose records, measurements or gaps differ. Try this on
+[two revisions of Cargo manifests](../../.itl/examples/manifests/README.md).
+
 For custom code, export readable copies with `itl python --inference DIR` and `itl python --questions DIR`
 into an existing private directory. Use `itl_questions.evaluate(history, definition, arguments)` on a checked ledger.
 An explicitly launched program runs with your permissions. Compare a patch with the original on the same history and record its changes separately.

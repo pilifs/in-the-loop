@@ -617,6 +617,42 @@ remain independent. Store a prefix with `h.write(stream)` and its revision to re
 The reader expects canonical JSON lines in order and retains one copy of each line in memory.
 For very large histories split at independent sessions or use a bounded window with explicit missing inputs.
 
+## Count one outcome per case
+
+Export both modules with `itl python --inference DIR` and `itl python --questions DIR`.
+The following program works in that directory without Git. Try the same calculation
+with a checked inventory from `Ledger.read(stream, expected=pin)`.
+
+```python
+from itl_inference import Ledger
+from itl_questions import evaluate, compare_frequency
+
+h = Ledger()
+h.add("job-a", "result", "receipt#1", facts=dict(task="a", status="failed", exit=0))
+h.add("job-b", "result", "receipt#2", facts=dict(task="b", status="passed", exit=0))
+spec = dict(schema="itl-frequency/v1", title="Which tasks need review?", operation="frequency",
+            input="default", question=dict(kind="result", by=["task"], where={}, measure="status"),
+            expected=["passed"], context=["exit"], examples=["a"], roster=["a", "b", "c"],
+            assumptions="One passed receipt per scheduled task.")
+first = evaluate(h, spec, {})
+print(first["distribution"], first["unresolved_ids"])  # c has no receipt
+alt = dict(spec, question=dict(spec["question"], measure="exit"), expected=[0], context=["status"],
+           assumptions="A zero exit code suffices.")
+print(compare_frequency(first, evaluate(h, alt, {}))["cleared"])  # a
+```
+
+The counts describe the selected records. An expected response can still be wrong.
+If two rows share a task ID, both stay visible and the task is unresolved. Choose
+which retry to use in the domain reader and record how you chose it.
+See [the batch example](../../.itl/examples/batches/README.md) for the underlying distinction.
+
+For a custom calculation, `h.readings(**spec["question"], context=spec["context"])` returns
+groups of cited measurements, known exclusions and records with unknown membership.
+This low-level call reads the recorded fields as they stand. The catalog evaluator
+additionally checks whole-choice previews and applies the planned roster and expectations.
+Use `evaluate` when comparing with a catalog answer. Review a useful declaration by
+saving its JSON under `.itl/projects/<project>/questions/` or the shared `.itl/questions/`.
+
 ## Did two rules select the same records?
 
 A menu can change order between requests. Count how often the third option was
@@ -890,6 +926,45 @@ such as `where={"round": 1}`. Omit `--counts` for the full
 `itl-repeats/v1` snapshot with `groups`, exclusions and unknowns.
 The same snapshot is available from `watch.answer()` or `h.repeats(**q)`.
 Pass `q` to `h.review` to share the evidence for your interpretation.
+
+## Compare two ordered studies
+
+Export `--inference` and `--questions` to the same private directory.
+With those modules on your Python path and the [Java sample](../../.itl/README.md)
+under the current directory, compare two measures with the evidence fixed.
+
+```python
+from pathlib import Path
+from itl_inference import Ledger, decode
+from itl_questions import evaluate, compare_patterns
+
+root = Path(".itl/projects/java")
+with (root / "fixtures/pool.jsonl").open("rb") as stream:
+    h = Ledger.read(stream, expected="ec5b62aeee299777da7488249c9c17e43c3fb11c646e1433ef6a585dfe2646ae")
+review = decode((root / "questions/review.json").read_bytes())
+reports = decode((root / "questions/reports.json").read_bytes())
+before = evaluate(h, review, {})
+after = evaluate(h, reports, {})
+delta = compare_patterns(before, after, left_spec=review, right_spec=reports)
+for pair in delta["pairs"]:
+    if pair["before"] and pair["after"]:
+        print(pair["left"], pair["right"], pair["became_different"], pair["became_equal"])
+for reading in delta["details"]["1-3-ask"]["after"]["status"]:
+    print(reading, h[reading["id"]]["source"])
+```
+
+Pass the two resolved declarations because v1 readings alone lack the kind,
+case field and arm field. The caller owns the identity mapping. `gained` and
+`lost` report resolution changes among shared cases. An added or removed pair
+has a null side. The result keeps the first study's order followed by additions.
+Plain `evaluate` results leave `same.inventory` unknown. To include a checked
+revision, supply `dict(before, revision=h.revision)` and the equivalent for the
+other answer at its own cutoff. The CLI replays and checks both automatically.
+
+For an ad hoc calculation, `h.pattern_readings(**review["question"])` groups
+measurements under `groups[case][arm]` and returns exclusions and unknown keys.
+This low-level operation reads the field as recorded. Use `evaluate` to apply the
+whole-choice preview rule, planned roster, declared order and requested pairs.
 
 ## Compare a change with an unchanged repeat
 
