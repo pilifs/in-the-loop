@@ -3837,6 +3837,48 @@ storage. It compared the result for shared starts with individual
 walks. The fork, linked worktree, local history, Java and ballot
 checks retained their original results.
 
+## Can a second registry change the kind of disagreement?
+
+[Try the six-extension index](../../.itl/examples/media/README.md) from
+a service directory. A Terra reader with an installed binary, two
+private bindings, two original tables and public guides started with
+no question. They drafted a two-origin agreement rule on shell call
+three and cited a result on call four. They proposed a patch. The
+[reviewed version](../../.itl/examples/media/consensus.patch) keeps
+their group and rule, names both registries, explains why the two Python
+tables count once and adds three checks on the smaller public sample.
+
+A second fresh Terra reader had only the samples, patch, product
+and public guides. They reached a cited answer on call four, tried
+requiring a single registry on call six and reopened the old answer.
+They initially put the patch files under the service directory and
+moved them to the project root. The guide and diff command now explain
+how to check a patch from that root. The hint goes to standard error.
+A disposable checkout test applied the proposed files to the root
+from a nested directory and verified the earlier answer. The full
+walkthrough also exposed a check that copied already adopted files
+before applying the patch. It now copies just the fixtures and manifest.
+
+Starting from `d81b55a5`, [the source reader](../../.itl/examples/media/check.py)
+verified both sets of 205 answers and all citations against the
+[pinned tables](../../.itl/examples/media/project.py) from Debian
+media-types 14.0.0build1 and CPython 3.14.4. The views differ only in
+the inclusion of nine common declarations. Each supports 135 labels.
+Adding those declarations loses `.jpg` and gains `.apk`. In 65 cases
+both readings remain unresolved. Two of those, `.mid` and `.xul`, now
+have a disagreement. On `.rtf` the new record shows the same registry
+giving two different labels, alongside an existing conflict.
+
+Another Terra reader independently read the registries and suggested
+looking for a unique shared spelling. A [private policy](../../.itl/examples/media/shared.py)
+on the same inventories found 135 and 137. It accepts `.jpg` and
+`.rtf` despite the competing declarations in the larger view. This
+is a different test. It cannot establish the contents of a file
+or resolve which spelling another program would use. No engine
+change was needed for the projection or alternative calculation.
+The samples are portable. Rebuilding the full inventory requires
+the exact source pins. A mismatched table failed before any output.
+
 ## Where this cycle leaves the work
 
 This works for offline investigation. A reader can follow a cited decision,
@@ -3845,6 +3887,8 @@ an earlier answer on its original evidence. A recipient can start with a
 trace or overview, follow the underlying sources and save a different
 question on the same input without rebinding. When two judgments share
 a record, the comparison keeps each value or its reason for abstaining.
+Even if a support question stays unresolved, a comparison can identify
+a new conflict within a source and cite the records behind it.
 A sender can export the checked answer for review. A recipient can inspect
 one case and see where an override disagrees with the question's default.
 A second checkout can test changed evidence and find which single return would help or undermine

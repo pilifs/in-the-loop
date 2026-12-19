@@ -436,10 +436,12 @@ class Catalog(unittest.TestCase):
 
     def test_check_proposal_carries_a_pinned_example_without_writing_or_importing_state(self):
         name = "one/review"
-        with redirect_stdout(StringIO()) as text, redirect_stderr(StringIO()):
+        with redirect_stdout(StringIO()) as text, redirect_stderr(StringIO()) as hint:
             self.ask("questions", "copy", name, "private")
             self.ask("questions", "diff", name, "private", "--as", "test", "--check", "B")
         raw = text.getvalue().split("\n", 1)[1]
+        self.assertIn('git -C "$(git rev-parse --show-toplevel)" apply --check', hint.getvalue())
+        self.assertNotIn("git -C", raw)
         self.assertIn("+++ b/.itl/projects/one/questions/test.json", raw)
         self.assertIn("+++ b/.itl/projects/one/checks/test.json", raw)
         self.assertNotIn("private", raw)

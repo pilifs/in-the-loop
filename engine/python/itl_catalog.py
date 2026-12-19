@@ -537,8 +537,9 @@ def support_template(args, slot, plan):
         assumptions = "Require a value for every planned ID. An empty plan cannot establish coverage."
     elif args.agreement is not None:
         rule = dict(type="agreement", minimum=args.agreement)
-        title = f"Which {group} values have uncontested support?"
-        assumptions = (f"Require at least {args.agreement} distinct named origins per case. "
+        title = f"Which values in {group} have uncontested support?"
+        sources = "one named origin" if args.agreement == 1 else f"{args.agreement} distinct named origins"
+        assumptions = (f"Require at least {sources} per case. "
                        "Any conflicting value prevents agreement, including an unattributed one.")
     else:
         raw, first, other = args.threshold
@@ -1243,7 +1244,7 @@ def challenge(ws, args, modules):
                 show_cited(first, left["cases"][args.case])
         if spec["operation"] == "support" and spec["rule"]["type"] == "agreement":
             print("Edit rule.minimum to change the number of distinct origins required. "
-                  "Known values must still agree. Update assumptions too.", file=sys.stderr)
+                  "Known values must still agree. Review the title and assumptions too.", file=sys.stderr)
         elif spec["operation"] == "support":
             print('Edit rule to change what qualifies. "all" checks completeness. For a binary vote try '
                   '{"type":"threshold","choices":["yes","no"],"outcomes":["accept","defer"],"minimum":2}. '
@@ -1743,6 +1744,10 @@ def edit(ws, projects, defaults, entries, errors, args):
     else:
         require(all(v is None for v in (args.project, args.input, args.without, args.without_origin)),
                 "choose --check CASE to select an example fixture or view")
+    if any(raw != new for _, raw, new in patches):
+        print('Patch paths start at the Git root. After review, check with '
+              'git -C "$(git rev-parse --show-toplevel)" apply --check /absolute/path/to/question.patch',
+              file=sys.stderr)
     for target, raw, new in patches:
         before = "a/" + str(target) if raw is not None else "/dev/null"
         for line in difflib.unified_diff((raw or b"").decode().splitlines(True), new.decode().splitlines(True),
@@ -3939,6 +3944,8 @@ def parser():
         action.add_argument("name", metavar="SCOPE/NAME")
         action.add_argument("experiment")
         if key == "diff":
+            action.epilog = ("Review the patch before applying it from the destination Git root, "
+                             "even when you created it in a service directory.")
             action.add_argument("--as", dest="new_name", help="propose a new name in this scope")
             action.add_argument("--check", action="append", metavar="CASE",
                                 help="also propose exact case checks on a pinned fixture, repeat for each public case")

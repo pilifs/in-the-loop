@@ -916,6 +916,11 @@ After adopting the patch, run `itl questions check java/open-only`
 in your usual tests. See [an npm example](../../.itl/examples/requests/README.md#review-the-useful-part)
 where a change in policy passes a check on the total alone.
 
+* Patch paths start at the destination Git root. From a nested
+  service directory, use
+  `git -C "$(git rev-parse --show-toplevel)" apply --check /absolute/path/to/question.patch`.
+  After review, omit `--check` to apply. Keep the project under a
+  single `.itl/` at that root. [Try it on a six-extension index](../../.itl/examples/media/README.md).
 * Repeat `--check CASE` for every example to include. This proposes the
   complete set for one question in one project. Plain `diff` leaves
   checks alone. The declaration's `examples` list still controls which

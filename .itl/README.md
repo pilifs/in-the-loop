@@ -64,6 +64,12 @@ or take the same commands to an [empty npm catalog](examples/requests/README.md)
 Including peer and development requests leaves thirteen dependencies
 with matching requests. Two names change places.
 
+Cases can stay unresolved for different reasons. Try the
+[twenty-pitch comparison](../engine/cli/README.md#why-is-this-still-unresolved)
+or the [six-extension index](examples/media/README.md). Two registries
+disagree on `.rtf`. A second table reveals a disagreement within
+one registry too.
+
 ## Did the same prepared request draw different answers?
 
 ```sh
