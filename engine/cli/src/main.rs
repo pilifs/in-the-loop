@@ -5,6 +5,7 @@ mod impact;
 mod inference;
 mod pick;
 mod report;
+mod sessions;
 
 use itl_adapters::{git, Commit};
 use itl_standard::{Fact, Id, Oid, Record, Source};
@@ -43,9 +44,12 @@ fn help() {
   itl questions impact NAME        Test one further loss at a time on a saved support view
   itl questions recovery NAME      Find the fewest withheld records needed per conclusion
   itl questions --help             Copy, compare and verify private questions
+  itl sessions                      List sessions, most recent activity first
+  itl show [NUMBER | SESSION]       Reopen a session (default latest)
   itl log                           Look for sessions linked to recent Git commits
   itl id                            Print a fresh handle for a planned invocation or pick
   itl run -- PROGRAM [ARGS...]      Record one foreground invocation
+      [--label TEXT]                Save a short private description of this step
       [--once ID]                   Before --, launch only on a new recorded start
       [--request FILE SHA256]       Check a planned experiment and its inputs before launch
       [--instructions FILE]         Before --, fingerprint one file for comparison
@@ -97,6 +101,7 @@ fn help() {
       [--json]                      Export all visible observations for review
       [--json --questions]          Include the journal origin and alternate pick decisions
   itl compare [FROM TO]             Compare two invocation IDs or the latest two
+  itl link --invocation ID [REV]    Assert just this step contributed (default HEAD)
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
   itl withdraw ASSERTION            Correct an operator link, retaining its history
   itl why [REV]                     Show evidence for one commit
@@ -149,6 +154,16 @@ fn link(root: &Path, session: Id, rev: &str) -> Result<()> {
 
 fn withdraw(root: &Path, assertion: Id) -> Result<()> {
     let store = Store::writer(root)?;
+    let details = sessions::Details::read(&store)?;
+    if let Some(link) = details.links.get(&assertion) {
+        if !link.withdrawn {
+            let bytes = serde_json::to_vec(&sessions::Detail::Withdraw(assertion))?;
+            let row = store.attachment(itl_local::DETAIL, fresh()?, link.invocation, &bytes)?;
+            store.append(vec![row])?;
+        }
+        println!("withdrawn assertion {assertion}");
+        return Ok(());
+    }
     let claim = store.view().claims().find(|c| c.id == assertion && c.source == Source::Operator)
         .ok_or("unknown operator assertion")?;
     if claim.withdrawn_by.is_none() {
@@ -197,7 +212,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             return Ok(0);
         }
         if cmd == "replay" {
-            report::replay(&Store::offline(PathBuf::from(directory))?);
+            report::replay(&Store::offline(PathBuf::from(directory))?)?;
             return Ok(0);
         }
     }
@@ -216,7 +231,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             let root = cwd.ancestors().find(|p| p.join(".git").exists()).ok_or("no Git worktree")?;
             match words.as_slice() {
                 ["compare", ids @ ..] => report::compare(Store::read(root)?.view(), ids)?,
-                ["replay"] => report::replay(&Store::read(root)?),
+                ["replay"] => report::replay(&Store::read(root)?)?,
                 ["path"] => println!("{}", Store::location(root)?.display()),
                 ["snapshot", directory] | ["snapshot", directory, "--at", _] => {
                     let (path, head) = Store::snapshot(root, Path::new(directory), words.get(3).copied())?;
@@ -230,13 +245,20 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         ["pick", rest @ ..] => return pick::run(rest),
         ["impact", rest @ ..] => impact::run(rest)?,
         ["inference", rest @ ..] => inference::run(rest)?,
+        ["sessions"] | ["show"] | ["show", _] => {
+            let store = Store::read(&git::root(&env::current_dir()?)?)?;
+            sessions::show(&store, words[0] == "sessions", words.get(1).copied())?;
+        }
         ["log"] => {
             let root = git::root(&env::current_dir()?)?;
             let commits = git::log(&root, "HEAD", 10)?;
             let store = Store::read(&root)?;
+            let details = sessions::Details::read(&store)?;
             for value in commits {
                 let oid = Oid::try_from(value.id)?;
-                let sessions = store.view().contributors(&oid).map(|c| c.session.to_string()).collect::<Vec<_>>();
+                let sessions = store.view().contributors(&oid).map(|c| c.session)
+                    .chain(details.links.values().filter(|l| !l.withdrawn && l.commit == oid).map(|l| l.session))
+                    .map(|id| id.to_string()).collect::<Vec<_>>();
                 let label = if sessions.is_empty() { "no session evidence".to_owned() } else { sessions.join(" ") };
                 println!("{oid}  {label}");
             }
@@ -245,7 +267,10 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         ["why", rest @ ..] if rest.len() <= 1 => {
             let root = git::root(&env::current_dir()?)?;
             let (commit, _) = resolve(&root, rest.first().copied().unwrap_or("HEAD"))?;
-            report::why(Store::read(&root)?.view(), &Oid::try_from(commit.id)?);
+            sessions::why(&Store::read(&root)?, &Oid::try_from(commit.id)?)?;
+        }
+        ["link", "--invocation", id, rest @ ..] if rest.len() <= 1 => {
+            sessions::link(&git::root(&env::current_dir()?)?, id.parse()?, rest.first().copied().unwrap_or("HEAD"))?;
         }
         ["link", session, rest @ ..] if rest.len() <= 1 => {
             link(&git::root(&env::current_dir()?)?, session.parse()?, rest.first().copied().unwrap_or("HEAD"))?;

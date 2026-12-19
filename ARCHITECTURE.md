@@ -834,6 +834,9 @@ The run controller, worker view and admission workflow read the same [run record
 
 The [standalone product](engine/cli/README.md) composes replaceable [Rust packages](engine/guide.md).
 The [CLI](engine/cli/src/main.rs) owns demo, log, id, run, pick, link, withdraw, why, compare, impact, path, snapshot, replay and the optional swarm simulation.
+[Session views](engine/cli/src/sessions.rs) own `itl sessions`, `show` and the invocation scope of `link --invocation`, `why` and `withdraw`.
+[Private attachments](engine/local/src/payload.rs) bind an optional label, a single-step assertion or its withdrawal to an invocation by a v1 extension (topic 0x49544c09).
+Earlier readers see opaque references. A v1 Linked assertion continues to cover the whole session.
 For `itl demo DIRECTORY` the [example](engine/cli/src/impact/request/demo.rs) builds a synthetic standard journal in memory.
 The local store verifies and saves it to a new offline directory. The ordinary request and budget readers render three pinned stages from that recording.
 The proposed selections never change the simulation or authorize work.

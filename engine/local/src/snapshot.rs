@@ -52,7 +52,7 @@ impl Store {
             return Err("choose a private directory outside the worktree and local state".into());
         }
         let parent = File::open(&path)?;
-        let source = Self::lock(dir, false)?;
+        let source = Self::lock(dir, false)?.indexed()?.0;
         let head = source.head.clone().ok_or("no recorded history")?;
         if expected.is_some_and(|pin| pin != head.sha256) {
             return Err("snapshot requires the current head, see itl impact --head".into());
@@ -66,6 +66,11 @@ impl Store {
                 .mode(0o600).open(staging.join("events"))?;
             let id = Archive::identity(&stream);
             io::copy(&mut File::open(source.dir.join("events"))?, &mut events)?;
+            for topic in [super::DETAIL, super::APPLICATION] {
+                for (_, _, _, digest) in source.attachments(topic) {
+                    super::payload::save(&staging, &source.payload(digest)?)?;
+                }
+            }
             // The captured head is now fixed. Release the live directory
             // before syncing and verifying the private files.
             drop(source);

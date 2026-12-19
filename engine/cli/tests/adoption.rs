@@ -1388,3 +1388,54 @@ fn catalog_replays_picks_at_their_own_cutoffs_and_never_reuses_a_late_finish() {
         assert!(!bytes.windows(16).any(|b| b == b"private argument"));
     }
 }
+
+#[test]
+fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let run = |args: &[&str], code| {
+        let output = itl(&repo, args).output().unwrap();
+        assert_eq!(output.status.code(), Some(code), "{output:?}");
+        let invocation = std::str::from_utf8(&output.stderr).unwrap().split_whitespace().nth(4).unwrap();
+        (session(&output), invocation.to_owned())
+    };
+    let save = |file: &str| {
+        git(&repo, &["add", file]);
+        let tree = git(&repo, &["write-tree"]);
+        let tip = good(command(&repo, "git").args(["-c", "user.name=Demo", "-c", "user.email=demo@example.invalid",
+            "commit-tree", tree.trim(), "-p", "HEAD", "-m", file]).output().unwrap());
+        git(&repo, &["update-ref", "HEAD", tip.trim()]);
+        tip.trim().to_owned()
+    };
+    let (a, example) = run(&["run", "--label", "write expected", "--output", "expected", "--",
+        "sh", "-c", "echo 2 > expected"], 0);
+    let (_, fail) = run(&["run", "--session", &a, "--label", "check before", "--", "test", "1", "=", "2"], 1);
+    let (c, _) = run(&["run", "--label", "unrelated", "--", "sh", "-c", "echo docs > manual"], 0);
+    let (b, fix) = run(&["run", "--label", "check rounding", "--input", &example, "expected", "--",
+        "sh", "-c", "echo 2 > rule && cmp expected rule"], 0);
+    assert!(read(&repo, &["sessions"]).contains("itl show 3"));
+    assert!(read(&repo, &["show", "2"]).contains("unrelated"));
+    assert!(read(&repo, &["show", &a]).contains("Exit(1)"));
+    git(&repo, &["add", "expected"]);
+    let first = save("rule");
+    assert!(read(&repo, &["why"]).contains("no active session evidence"));
+    for id in [&example, &fail, &fix] { read(&repo, &["link", "--invocation", id]); }
+    let why = read(&repo, &["why"]);
+    assert!(why.contains("declared matching file") && why.contains(&a) && why.contains(&b));
+    assert!(why.contains("check rounding") && !why.contains(&c));
+    let (_, later) = run(&["run", "--session", &b, "--label", "notes", "--", "sh", "-c", "echo done > notes"], 0);
+    let second = save("notes");
+    read(&repo, &["link", "--invocation", &later]);
+    assert_eq!(read(&repo, &["why", &first]), why);
+    let show = read(&repo, &["show"]);
+    assert!(show.contains(&first) && show.contains(&second) && show.contains("notes"));
+    let link = read(&repo, &["link", "--invocation", &fix, &first]);
+    read(&repo, &["withdraw", link.split_whitespace().nth(2).unwrap()]);
+    assert!(!read(&repo, &["why", &first]).contains("check rounding"));
+    let dest = tmp.path().join("snapshot");
+    fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
+    let copy = read(&repo, &["snapshot", dest.to_str().unwrap()]);
+    let data = fs::read_dir(copy.trim()).unwrap().flatten().find(|f| f.file_name().to_string_lossy().starts_with("data-")).unwrap();
+    fs::write(Path::new(read(&repo, &["path"]).trim()).join(data.file_name()), "changed").unwrap();
+    assert!(!itl(&repo, &["show"]).output().unwrap().status.success());
+}

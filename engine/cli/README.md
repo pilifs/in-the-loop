@@ -20,6 +20,32 @@ For a smaller binary, add `--no-default-features` to omit jj and swarm support.
 The demo and recording commands work without project initialization. No hook, service, telemetry, network request, Git or agent configuration change is needed.
 The child you explicitly launch keeps its ordinary permissions, environment, repository access and network behavior.
 
+## Reopen a session
+
+In an ordinary Git checkout, prefix the command you already use with `itl run --`.
+The foreground adapter observes the process and its outcome. It does not inspect a conversation or save the command line.
+Try `itl run -- true` or start your agent with `itl run -- codex`.
+Give a step a short private label if you want to recognize it later.
+
+```sh
+itl run --label "check rounding" -- python3 -m unittest
+itl sessions
+itl show
+itl show 2
+```
+
+`show` defaults to the most recently started session or resumed session. Numbers change as you work.
+Use `itl show SESSION` for a stable reference. Reuse a session with `run --session SESSION` on the same client.
+This groups processes locally. Resume the provider conversation separately using that client's own command.
+To declare a handoff, record the first step with `--output expected.txt` and the next with
+`--input INVOCATION expected.txt`. ITL checks that the selected bytes match a successful output.
+The declaration comes from you. What the program did with the file remains unknown.
+
+After committing, use `itl link --invocation ID HEAD` once per contributing step.
+`itl why HEAD` keeps those precise links even after the session continues.
+Follow a handoff with the printed `itl show` command, check its evidence and link that step too if appropriate.
+Use `itl withdraw ASSERTION` to correct a mistake. For a broader claim see [whole sessions](#connect-a-session-to-work).
+
 ## Ask a project question
 
 In a repository already using ITL, run `itl questions list` from any subdirectory.
@@ -2480,6 +2506,7 @@ For a narrower disclosure, run `itl python --share .` beside `itl.py` and [share
 The [local store](../local/README.md) describes what a head check covers and how interrupted recordings behave.
 
 By default the journal stores IDs, commit ancestry, client category, start time, exit or signal status, gaps and explicit associations.
+An optional `--label` is saved verbatim in private storage and snapshots. Keep sensitive text out of labels.
 The harness passes arguments and standard streams through. It stores no command text, arguments, environment, paths, file contents, prompts or transcripts.
 Every optional file fingerprint is a plain SHA-256. Someone with candidate files can test for a match. Use it only for shareable inputs and outputs.
 A missing or unreadable selected file, symlink, non-regular file or file over 1 MiB leaves a gap.

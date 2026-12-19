@@ -41,7 +41,10 @@ A tip beside the journal detects mismatches between them. Rolling back both toge
 
 [Saving a snapshot](../cli/README.md#replay-privacy-and-removal) copies the full journal under the source lock, then releases it before checking the copy against the captured head.
 An unfinished append blocks copying. A committed start without a completion stays incomplete.
-Only the event file and a clean tip are included. The destination must be an existing, trusted owner-only directory outside the project and the local product folders.
+The copy includes the event file, a clean tip and the verified private payloads referenced by local extension topics.
+`Store::attachment` stages up to 1 MiB per payload as an owner-only file named by SHA-256.
+A writer syncs the file before publishing the journal intent. Readers check the digest on access.
+Unreferenced files from interrupted appends stay private and are skipped when copying. The destination must be an existing, trusted owner-only directory outside the project and the local product folders.
 Keep the path stable while copying. Symlink components are refused.
 Linux `RENAME_NOREPLACE` publishes the verified directory under its stream ID without overwriting a prior copy.
 An interruption can leave a private staging directory. A failure syncing the destination after publication can leave a visible copy.

@@ -13,6 +13,7 @@ use std::{
 
 #[derive(Default)]
 struct Options {
+    label: Option<String>,
     once: Option<Id>,
     request: Option<Experiment>,
     agent: Option<Id>,
@@ -97,6 +98,10 @@ impl Capture {
         let base = head.map(|c| observed(&store, &mut rows, c, Source::Git)).transpose()?;
         let start = Record::new(invocation, Source::Harness, Fact::Started { session, at_ms, base, instructions });
         rows.push(start);
+        if let Some(label) = options.label {
+            let data = serde_json::to_vec(&crate::sessions::Detail::Label(label))?;
+            rows.push(store.attachment(itl_local::DETAIL, fresh()?, invocation, &data)?);
+        }
         let guarded = options.request.is_some();
         if declared {
             let prior = archive.as_ref().map(workflow::Workflow::read).transpose()?;
@@ -181,6 +186,13 @@ pub fn run(args: &[OsString]) -> Result<i32> {
             Some("--request") if options.request.is_none() => {
                 let pin = iter.next().and_then(|v| v.to_str()).ok_or("expected --request FILE SHA256")?;
                 options.request = Some(Experiment::read(value.as_ref(), pin)?);
+            }
+            Some("--label") if options.label.is_none() => {
+                let label = value.to_str().ok_or(usage)?;
+                if label.trim().is_empty() || label.len() > 200 || label.contains(char::is_control) {
+                    return Err("choose a one-line label of 1 to 200 bytes".into());
+                }
+                options.label = Some(label.to_owned());
             }
             Some("--once") if options.once.is_none() =>
                 options.once = Some(value.to_str().ok_or(usage)?.parse()?),

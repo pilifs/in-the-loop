@@ -1,19 +1,24 @@
 //! Pure views of local observations. No provider lookup and no effect runner.
 use crate::Result;
 use itl_local::Store;
-use itl_standard::{Client, Id, Invocation, Oid, View};
+use itl_standard::{Client, Id, Invocation, View};
 
 pub fn issues(view: &View) {
     for (offset, id, issue) in view.issues() {
         if *issue == itl_standard::Decision::Opaque {
-            println!("extension at {offset}  {id}  see itl impact for declared inputs");
+            if let Some(itl_standard::Fact::Extension { topic, .. }) = view.record(*id).map(|r| &r.fact) {
+                match *topic {
+                    itl_local::DETAIL | itl_local::APPLICATION => continue,
+                    _ => println!("extension at {offset}  {id}  see itl impact for declared inputs"),
+                }
+            }
         } else {
             println!("incomplete evidence at {offset}  {id}  {issue:?}");
         }
     }
 }
 
-fn invocation(view: &View, row: &Invocation) {
+pub fn invocation(view: &View, row: &Invocation) {
     let agent = view.session(row.session).unwrap();
     let status = row.outcome.map(|x| format!("{x:?}")).unwrap_or_else(|| "completion unknown".into());
     println!("session {}  invocation {}  {:?}  agent {}  {}{}",
@@ -23,7 +28,8 @@ fn invocation(view: &View, row: &Invocation) {
     println!("  started {} ms since epoch  base {base}  instructions {file}", row.at_ms);
 }
 
-pub fn replay(store: &Store) {
+pub fn replay(store: &Store) -> Result<()> {
+    let details = crate::sessions::Details::read(store)?;
     let view = store.view();
     println!("{} verified events", store.count());
     for row in view.invocations() { invocation(view, row); }
@@ -31,25 +37,12 @@ pub fn replay(store: &Store) {
         println!("{}  session {}  {:?} assertion {}{}", claim.commit, claim.session,
             claim.source, claim.id, claim.withdrawn_by.map(|id| format!("  withdrawn by {id}")).unwrap_or_default());
     }
-    issues(view);
-}
-
-pub fn why(view: &View, commit: &Oid) {
-    println!("commit {commit}");
-    let mut found = false;
-    for claim in view.contributors(commit) {
-        found = true;
-        println!("  {:?} assertion {}  session {}", claim.source, claim.id, claim.session);
-        println!("  All invocations in this session, including later work");
-        for row in view.invocations().filter(|row| row.session == claim.session) {
-            invocation(view, row);
-        }
-    }
-    if !found { println!("no active session evidence"); }
-    for claim in view.claims().filter(|claim| &claim.commit == commit && claim.withdrawn_by.is_some()) {
-        println!("  withdrawn assertion {}  session {}", claim.id, claim.session);
+    for (id, link) in details.links {
+        let state = if link.withdrawn { "withdrawn" } else { "active" };
+        println!("{}  invocation {}  {state} Operator assertion {id}", link.commit, link.invocation);
     }
     issues(view);
+    Ok(())
 }
 
 fn difference<T: Eq>(a: Option<T>, b: Option<T>) -> &'static str {

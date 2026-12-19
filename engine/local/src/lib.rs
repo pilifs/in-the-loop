@@ -10,6 +10,8 @@ use std::{
 };
 
 mod snapshot;
+mod payload;
+pub use payload::{DETAIL, APPLICATION};
 
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
