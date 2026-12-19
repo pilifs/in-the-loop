@@ -148,6 +148,52 @@ An outage can conceal a disagreement. Always compare to the intact
 answer. Anyone receiving the inventory for replay can read all the
 originals. [Try the museum ledger correction](../../.itl/examples/exhibition/README.md#what-if-the-ledger-is-unavailable).
 
+## Find the smallest restorations
+
+With the color study above, explicitly consult the intact records.
+Use this only when you have permission to see the withheld values.
+
+```python
+table = study.recovery(without_origin=["spectrometer"])
+assert table["view_sha256"] == away["view_sha256"]
+row = table["cases"]["sample-a"]
+assert row["minimum"] == 1 and row["restore"] == ["lab"]
+assert row["after"]["value"] == row["intact"]["value"] == "blue"
+assert table["cases"]["sample-b"]["minimum"] is None  # still illegible
+```
+
+Add `case="sample-a"` to limit the calculation and its citations to
+one case. The view still identifies the full set of withdrawals.
+`current` shows the restricted reading and `intact` uses all available
+records. For a supported intact case, `restore` gives one smallest set
+of IDs in case order and `after` checks the result with only that set
+restored. Cost is one per record, including when the withdrawal named
+an entire origin. A shared record may serve several cases. Adding up
+per-case minima can overstate the work.
+
+| Status | Meaning of the minimum |
+| --- | --- |
+| `retained` | Zero. The saved reading already establishes the intact conclusion. |
+| `recoverable` | The fewest additional original records needed to establish that conclusion. |
+| `masked_conflict` | None. A withdrawal concealed a disagreement that defeats the saved answer. |
+| `unresolved` | None. Even the intact case lacks support. Check its reason and gaps. |
+| `excluded` | None. This case is outside the selected review. |
+
+To get any other minimum set, pick `minimum` different lists in
+`options` and one ID from each. With `all`, every withheld requirement
+is necessary. With `agreement`, only a new named origin counts. Two
+reports by that origin are alternatives in the same list. The intact
+reading must already rule out conflicts. With a binary threshold of
+*k* among *n* planned votes, either *k* first choices or *n − k + 1*
+second choices settle the result. When *k* exceeds *n*, no votes are
+needed to rule out the first outcome on a nonempty ballot.
+
+The implementation counts visible contributions and groups candidate
+records in case order. Work scales with the withdrawal list, the selected
+case memberships and the values read and returned. It never enumerates
+combinations. Only declared rules have these guarantees. For an experiment
+with a custom rule, evaluate your proposed restorations explicitly.
+
 ## Decide what qualifies
 
 Each case has a stable ID, a source reference, and an ordered list of distinct evidence IDs per group.

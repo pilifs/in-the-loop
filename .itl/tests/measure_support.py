@@ -91,6 +91,42 @@ def measure_jury():
     require(pins == [c["result_sha256"] for c in grid["cells"]], "different jury result pins")
 
 
+def measure_recovery():
+    h = project()
+    study = Study(h, SPEC)
+    hidden = list(h.ids("evidence"))
+    answer = study.answer(without=hidden)
+    start = perf_counter()
+    table = study.recovery(without=hidden)
+    read = perf_counter()
+    raw = encode(table)
+    digest = pin(raw)
+    end = perf_counter()
+    require(table["counts"] == {"recoverable": CASES} and table["view_sha256"] == answer["view_sha256"],
+            "wrong common recovery view")
+    for key, row in table["cases"].items():
+        require(row["restore"] == answer["cases"][key]["inputs"] and row["after"]["state"] == "covered",
+                f"wrong recovery at {key}")
+    print(f"{len(hidden)} withheld together · {CASES} cases · recovery {read-start:.4f}s · "
+          f"encode/pin {end-read:.4f}s · {len(raw)} bytes", digest)
+    print("Peak RSS so far in KiB (Linux)", getrusage(RUSAGE_SELF).ru_maxrss)
+
+    # Many alternatives in one case. An explicit list of all minimum
+    # sets would have binomial(8192, 4096) entries.
+    p = Projection()
+    keys = [p.evidence(str(i), "registry", "yes") for i in range(CASES)]
+    p.case("wide", "plan", {"required": keys})
+    rule = dict(type="threshold", choices=["yes", "no"], outcomes=["pass", "fail"], minimum=CASES // 2)
+    study = Study(p.ledger, dict(SPEC, rule=rule))
+    start = perf_counter()
+    plan = study.recovery(without=keys)
+    elapsed = perf_counter() - start
+    item = plan["cases"]["wide"]
+    require(item["restore"] == keys[:CASES // 2] and item["options"] == [[k] for k in keys]
+            and item["after"]["value"] == "pass", "wrong compact options")
+    print(f"{len(keys)} votes · minimum {item['minimum']} · recovery {elapsed:.4f}s · {len(encode(plan))} bytes")
+
+
 def measure():
     start = perf_counter()
     h = project()
@@ -164,6 +200,7 @@ if __name__ == "__main__":
         measure()
         wide_case()
         measure_jury()
+        measure_recovery()
     else:
         _, inventory_pin, result_pin, *options = sys.argv
         require(options in ([], ["--withdraw-each"]), "unknown replay option")

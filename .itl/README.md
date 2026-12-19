@@ -135,6 +135,25 @@ itl questions challenge missing-keep --with .itl/projects/pelican/questions/tall
 With just the permitted files and an independent answer pin, you can
 [edit a rule and check it outside Git](../engine/python/support.md#challenge-a-ballot-without-a-checkout).
 
+## Which missing records would be enough?
+
+Hide the whole ballot in one view. Then explicitly look at the intact
+records to explain how much evidence the winner needs.
+
+```sh
+itl ask pelican/winner --without 1325 --without 1326 --without 1564 --save no-votes
+itl questions recovery no-votes --case story-0423/repeat
+```
+
+Restoring **1326 and 1564** would give two TAKE votes. One vote alone
+allows both outcomes. The tally needs all three. The command checks the
+proposed set with the other records still withheld. It uses the known
+votes in hindsight and cannot predict genuinely missing votes.
+
+Try [five setup tasks](examples/batches/retries.md) to see why one
+task needs zero additional receipts, three need two each and one
+cannot be settled even with every available receipt.
+
 ## What happens if a reader's records disappear?
 
 Try the first 20 pitches of the [Pelican jury](projects/pelican/jury.md).

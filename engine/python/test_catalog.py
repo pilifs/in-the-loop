@@ -50,6 +50,57 @@ class Catalog(unittest.TestCase):
     def ask(self, *args):
         return cli.run(self.ws, cli.parser().parse_args(args), {"reader": "installed"})
 
+    def test_recovery_replays_before_unmasking_and_keeps_the_withdrawal_private(self):
+        from itl_support import Projection
+        p = Projection()
+        for key, value in zip("abc", ["yes", "no", "no"], strict=True):
+            p.evidence(key, "intact-" + key, value, origin="lost")
+        p.evidence("d", "another case", "yes")
+        p.case("ballot", "plan", {"votes": list("abc")})
+        p.case("elsewhere", "plan", {"votes": ["d"]})
+        source = self.put("projects/one/fixtures/data.jsonl", p.ledger.export())
+        self.manifest.write_text(self.config.replace(self.h.revision, p.ledger.revision))
+        spec = dict(schema="itl-support/v1", operation="support", input="default", group="votes",
+                    title="Winner?", examples=[], assumptions="Two yes votes win.",
+                    rule=dict(type="threshold", choices=["yes", "no"], outcomes=["win", "lose"], minimum=2))
+        path = self.put("projects/one/questions/votes.json", encode(spec))
+        cmd = ("questions", "recovery")
+        for name, extra in (("intact", []), ("sweep", ["--withdraw-each"])):
+            self.ask("ask", "one/votes", *extra, "--save", name)
+            with self.assertRaisesRegex(ValueError, "--without"):
+                self.ask(*cmd, name)
+        saved = self.ask("ask", "one/votes", "--without-origin", "lost", "--save", "empty")
+        packet = self.ws.answer("empty")
+        original = packet.read_bytes()
+        self.assertNotIn(b"intact-a", original)
+        path.write_bytes(encode(dict(spec, rule={"type": "all"})))
+        local = self.ask(*cmd, "empty", "--case", "ballot")
+        self.manifest.unlink()
+        flags = (*cmd, "--file", str(packet), "--inventory", str(source), "--case", "ballot")
+        with self.assertRaisesRegex(ValueError, "pin"):
+            self.ask(*flags)
+        remote = self.ask(*flags, "--pin", saved["saved"]["sha256"])
+        table = remote["recovery"]
+        self.assertEqual(table, local["recovery"])
+        self.assertEqual(pin(encode(table)), remote["recovery_sha256"])
+        self.assertEqual(table["view_sha256"], saved["results"][0]["view_sha256"])
+        self.assertEqual(table["cases"]["ballot"]["restore"], ["b", "c"])
+        self.assertNotIn("d", table["citations"])
+        with redirect_stdout(StringIO()) as text:
+            cli.show(remote)
+        for part in ("intact inventory", "withheld values", "minimum 2", "intact-b", "1 of 2", "determined lose"):
+            self.assertIn(part, text.getvalue())
+        self.assertEqual(original, packet.read_bytes())
+        source.write_bytes(p.ledger.export() + b" ")
+        with self.assertRaises(ValueError):
+            self.ask(*flags, "--pin", saved["saved"]["sha256"])
+        source.write_bytes(p.ledger.export())
+        forged = json.loads(original)
+        forged["report"]["results"][0]["cases"]["elsewhere"]["value"] = "win"
+        packet.write_bytes(encode(forged) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            self.ask(*flags, "--pin", pin(packet.read_bytes()))
+
     def test_where_uses_only_the_chosen_inventory_and_resolves_the_same_defaults_as_ask(self):
         self.manifest.write_text(self.config + '[projects.one.defaults]\nmeasure="seen"\n'
             '[projects.one.inputs.other]\nsource="secret"\nsha256="' + '0' * 64 + '"\n')
@@ -756,6 +807,8 @@ class Catalog(unittest.TestCase):
         self.assertIn("unattributed", self.ask("questions", "verify", "old")["legacy"])
         with self.assertRaisesRegex(ValueError, "legacy support"):
             self.ask("questions", "challenge", "old", "--template")
+        with self.assertRaisesRegex(ValueError, "current support"):
+            self.ask("questions", "recovery", "old")
         diff = self.ask("questions", "compare", "old", "now")["comparison"]
         with self.assertRaisesRegex(ValueError, "legacy support"):
             self.ask("questions", "compare", "old", "now", "--cross")

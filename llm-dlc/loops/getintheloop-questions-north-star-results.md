@@ -892,6 +892,144 @@ of emitting each match. Across ten growing inventories, 300 additional
 lookups agreed with the Rust path reader plus an independent scan of
 direct links, including context, parallel edges and blocked targets.
 
+## Which records would restore a conclusion?
+
+On the tree based on `306fe9cee130`, a Terra reader needed about nine
+seconds to find the winning pair in `story-0423/repeat` by hand. Hiding
+all three votes and then consulting the original ballot gives **1326 and
+1564**. One vote leaves room for both results. The tally needs 1325 as
+well. The [recovery calculation](../../engine/cli/README.md#which-records-would-restore-a-conclusion)
+checks one smallest set for each case. The [Python API](../../engine/python/support.md#find-the-smallest-restorations)
+also describes every other minimum set without enumerating combinations.
+
+```sh
+itl ask pelican/winner --without 1325 --without 1326 --without 1564 --save empty-ballot
+itl questions recovery empty-ballot --case story-0423/repeat
+itl ask pelican/condition --without-origin Luna --save one-reader
+itl questions recovery one-reader --case pitch-002
+itl questions recovery one-reader --case pitch-017
+```
+
+At pitch 17 either Luna reading suffices. At pitch 2 the withdrawal
+hid a disagreement. The intact evidence cannot support Haiku's conclusion.
+In the full 950-pitch study, withdrawing Luna left 305 conclusions intact.
+Twelve needed one reading restored, 446 apparently settled cases hid a
+conflict and 187 remained unresolved. The [jury check](../../.itl/tests/verify_jury.py)
+uses the original scorecard for both directions, two thresholds and both
+cutoffs. The [Reserve check](../../.itl/tests/verify_votes.py) matches
+every minimum pair against the independent completions behind the 346
+single omissions. The [Java check](../../.itl/tests/verify_receipts.py)
+compares the sets needed after withholding all 17 receipts against both
+historical readers. The [museum check](../../.itl/tests/verify_transfer.py)
+also replays the dispute outside Git at the old cutoff after adoption.
+
+### Did the same setup work fail twice?
+
+[Try the batch exercise](../../.itl/examples/batches/retries.md) with just
+the installed CLI and the [batches folder](../../.itl/examples/batches/README.md).
+It uses a new history input separate from the four tasks in the exit-code
+exercise. The [reader](../../.itl/examples/batches/retries.py) checks the
+[batch map](../../verification/batches/preservation-bytecode.json), 14
+submitted jobs, 13 receipts and one absent receipt. It checks the recorded
+status against fulfillment, then uses the [separate day index](../../verification/results/2026/11/29/index.json)
+to try every completion of unavailable slots and every restoration.
+The inventory pin is `452666b41bc3c61718a473eccd8d78daf84459567eeadf3de367a87992f43983`.
+
+```sh
+mkdir -p "$HOME/.cache"
+project=$(mktemp -d "$HOME/.cache/itl-recovery.XXXXXXXX")
+git init -q "$project"
+cp -R .itl/examples/batches "$project/.itl"
+(
+  cd "$project" || exit 1
+  itl ask setup/repeated --without-origin prior --save last
+  itl questions recovery last
+  itl questions recovery last --case 539-landed-tests
+  itl ask setup/repeated --save submissions
+  git apply --check .itl/registered.patch && git apply .itl/registered.patch
+  itl ask setup/registered --without-origin prior --save firsts
+  itl questions compare submissions firsts --cross --case 539-landed-tests
+  itl questions recovery firsts --case 539-landed-tests
+)
+```
+
+With only the five current passes visible, ask whether each task had
+at least two failed jobs. The table shows the intact conclusion and
+the minimum additional receipts needed from the earlier jobs.
+
+| Task | Every submission | First job per registered work ID | First job per recomputed work identity |
+| --- | --- | --- | --- |
+| 539, 551 and 451 | Repeated, two each | Below two, zero | Repeated, two each |
+| 457 | Below two, zero | Below two, zero | Below two, zero |
+| 538 | Unresolved | Unresolved | Unresolved |
+
+The [first 539 job](../../verification/results/2026/11/29/20261129-024500-preservation-bytecod-539-landed-tests-443eaccc/result.json)
+exited 2 on the fix step. The [resubmission](../../verification/results/2026/11/29/20261129-031533-539-landed-tests-on-the-prepared-inputs/result.json)
+exited zero on that step and credited 33 tests against a minimum of 60.
+Both jobs failed. They share the registered work ID beginning `443eaccc`.
+The second job added source revision `d0822b55214c`, which changes
+[work_identity](../../jobs/batch.py). The first and second receipts name
+source commits starting `f112a25a` and `d0822b55`. Counting submissions,
+counting registrations and comparing submitted definitions answer
+different questions. These records cannot establish a common defect
+or attribute either failure to the source revision.
+
+The current pass on task 457 already rules out two failures in two jobs.
+For 538 the first job ending `53bfbbce` has no receipt here. Even after
+restoring every available record, one failure and one pass leave both
+outcomes possible. A verified receipt for that job would justify a new
+inventory and comparison. A later job cannot fill that slot.
+
+### Where the handoff failed
+
+A Luna reader with the installed product and new input before the
+recovery command counted four repeated failures, confusing the four
+determined outcomes with three repeated failures and one below the
+threshold. They requested a needless receipt for 457 and did not test
+the alternative. Text now counts each threshold outcome separately.
+Using the new command and [guide](../../.itl/examples/batches/retries.md),
+a fresh Luna reader reported 20 seconds to a citation and 43 seconds
+to testing the private alternative. They found the right minima on
+all five tasks and the change for 539. After both readers struggled
+to locate project files from a service folder, the text catalog now
+prints paths from the invoking directory. JSON retains root-relative paths.
+
+A subsequent Terra reader reported 14 seconds to a cited minimum
+and 27 seconds to a threshold challenge. They showed a second way
+to get zero at 539 by withholding the current receipt instead. Both
+failed jobs stay visible. They did not resolve the registered work
+identity question and noticed that dropping the minimum to one left
+a misleading outcome label. The guide now walks through the source
+pin and the challenge reminds reviewers to check unchanged labels.
+The reminder was checked on 457. No human usability trial was run.
+
+In a disposable project the private diff reproduced the [patch](../../.itl/examples/batches/registered.patch)
+byte for byte and the adopted declaration reproduced its draft result
+pin. After removing the project and private state, detached recovery
+took 102 ms through JSON output in one run. Its digest was
+`09940ffd3191345a2924678230263774f0eeb001353fa4abc5bd5b43ca559f77`.
+Corrupting the supplied inventory stopped the calculation. Fifteen
+earlier support, route, reference and trace packets also replayed with
+unchanged result pins.
+
+### What the minimum costs
+
+In a Linux CPython 3.14.4 run of [measure_support.py](../../.itl/tests/measure_support.py),
+the shared inventory took 141 ms to read and check and 68 ms to index.
+With all 8,321 records withheld together, checking 8,192 separate
+restorations took 71 ms on the index, plus 35 ms to encode and hash
+5,574,117 bytes. Parent peak RSS through the measurement was 95,276 KiB.
+For one 8,192-vote case the minimum was 4,096. Grouping alternatives
+and checking one set took 10 ms and produced 823,443 bytes.
+The [small exhaustive control](../../engine/python/test_support.py)
+checks every minimum set over 63 nonempty withdrawals, five cases and
+six rules. Timings exclude CLI startup unless stated.
+
+These are per-case minima with known original values and unit price
+per record. The calculation can expose those values. It neither predicts
+unknown contents nor minimizes cost across cases sharing evidence.
+It retrieves nothing and leaves the saved reading unchanged.
+
 ## Reproduce the checks
 
 The worker started at `221e68349d083687c812f6b20f5b3353270dbf06`. The engine and
@@ -928,6 +1066,7 @@ python3 -I -S -B .itl/tests/verify_routes.py
 python3 -I -S -B .itl/examples/lockfile/check.py "$PWD" "$modules"
 python3 -I -S -B .itl/tests/measure_routes.py "$(command -v itl)"
 python3 -I -S -B .itl/examples/batches/check.py "$PWD" "$modules"
+python3 -I -S -B .itl/examples/batches/retries.py "$PWD" "$modules"
 python3 -I -S -B .itl/tests/measure_frequency.py
 python3 -I -S -B .itl/examples/manifests/check.py "$PWD" "$modules"
 python3 -I -S -B .itl/tests/measure_patterns.py

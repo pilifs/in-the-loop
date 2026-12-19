@@ -603,6 +603,11 @@ def _edits(spec, args, proposal):
             (spec["operation"] == "frequency" and {"expected", "question", "roster"}.intersection(changed))
             or (spec["operation"] == "support" and changed))):
         result["reminder"] = "The assumptions are unchanged. Check that they still describe the proposed rule."
+    if (spec["operation"] == "support" and "rule" in changed
+            and spec["rule"]["type"] == proposal["rule"]["type"] == "threshold"
+            and spec["rule"]["outcomes"] == proposal["rule"]["outcomes"]):
+        note = "The threshold rule changed. Check that both outcome labels still describe the new test."
+        result["reminder"] = " ".join(filter(None, (result.get("reminder"), note)))
     if not changed:
         result["notice"] = "Same calculation. Changing the description alone cannot change a conclusion."
         if spec["operation"] == "support" and spec["rule"]["type"] == "all":

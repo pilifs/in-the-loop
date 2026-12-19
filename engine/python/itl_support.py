@@ -169,6 +169,38 @@ def _transition(before, after):
     return "retained" if encode(before.get("value")) == encode(after.get("value")) else "revised"
 
 
+def _recovery_choices(rule, intact, evidence, hidden):
+    """For a supported intact case, count necessary units and group interchangeable IDs."""
+    inputs = intact["inputs"]
+    visible = intact["visible"]
+    if rule["type"] == "all":
+        options = [[k] for k in inputs if k in hidden]
+        return "required records", len(inputs), len(inputs) - len(options), options
+
+    minimum = rule["minimum"]
+    if rule["type"] == "threshold":
+        # To force the second outcome even if all remaining gaps vote
+        # for the first, we need n - minimum + 1 opposing votes.
+        side = rule["outcomes"].index(intact["value"])
+        choice = rule["choices"][side]
+        count = max(0, len(inputs) - minimum + 1) if side else minimum
+        matches = [k for k in visible if evidence[k]["value"] == choice]
+        options = [[k] for k in matches if k in hidden]
+        return choice, count, len(matches) - len(options), options
+
+    # There is no disagreement even with every value present. One
+    # identified observation from each new source is sufficient.
+    present, sources = set(), {}
+    for key in visible:
+        origin = evidence[key].get("origin")
+        if _name(origin):
+            if key in hidden:
+                sources.setdefault(origin, []).append(key)
+            else:
+                present.add(origin)
+    return "distinct origins", minimum, len(present), [v for k, v in sources.items() if k not in present]
+
+
 class _Selection:
     """Raw requirements at one checked revision, before applying any rule."""
     def __init__(self, ledger, group):
@@ -343,10 +375,7 @@ class Study:
                   for item, rows in by_item.items()]
         return dict(trials=trials, counts=dict(counts), memberships=sum(counts.values()))
 
-    def answer(self, *, without=(), without_origin=(), withdraw_each=False, policy=None, implementation=None):
-        """Custom code runs only on a caller's explicit request. Its identity is self-reported."""
-        require(implementation is None or (policy is not None and isinstance(implementation, bytes)),
-                "supply the implementation bytes only alongside a custom policy")
+    def _resolve_view(self, without, without_origin, withdraw_each):
         require(isinstance(without, (tuple, list)), "expected an array of IDs to withhold")
         without = list(without)
         _ids(without, "without")
@@ -360,12 +389,59 @@ class Study:
             for name in without_origin:
                 require(name in origins, f"no evidence with origin {name!r} in this inventory")
                 without.extend(origins[name])
-        hidden = set(without)
-        require(hidden <= self._selected.available.keys(), "can only withhold evidence IDs present in this inventory")
-        cases = {k: self._case(k, hidden, policy) for k in self._selected.groups}
+        require(set(without) <= self._selected.available.keys(), "can only withhold evidence IDs present in this inventory")
         view = self._view(without)
         if without_origin:
             view["without_origin"] = without_origin
+        return view
+
+    def recovery(self, *, without=(), without_origin=(), case=None):
+        """Read intact values explicitly. Find minimum restorations separately for each case."""
+        view = self._resolve_view(without, without_origin, False)
+        require(view["without"], "recovery needs a hypothetical withdrawal with --without or --without-origin")
+        hidden = set(view["without"])
+        require(case is None or case in self._selected.groups, "case outside the roster")
+        keys = [case] if case is not None else self._selected.groups
+        cases, citations, gaps = {}, {}, {}
+        for key in keys:
+            current = self._case(key, hidden, None)
+            intact = self._case(key, (), None)
+            for item in intact["visible"]:
+                if item not in citations:
+                    citations[item] = deepcopy(self._evidence[item])
+            for item in intact["gaps"]:
+                if item in self._gap_sources:
+                    gaps[item] = self._gap_sources[item]
+            row = cases[key] = dict(current=current, intact=intact, minimum=None, restore=None)
+            if not _supported(intact):
+                # Never suggest suppressing contradictory reports to obtain agreement.
+                row["status"] = ("masked_conflict" if _supported(current) else
+                                 "excluded" if intact["state"] == "excluded" else "unresolved")
+                continue
+            unit, target, have, options = _recovery_choices(self._spec["rule"], intact, self._evidence, hidden)
+            need = max(0, target - have)
+            restore = [ids[0] for ids in options[:need]]
+            # Only this case's memberships matter here. Avoid copying the
+            # entire withdrawal set per case for a large source outage.
+            remaining = {k for k in current["inputs"] if k in hidden}
+            remaining.difference_update(restore)
+            after = self._case(key, remaining, None) if need else current
+            require(len(restore) == need and _transition(intact, after) == "retained",
+                    f"restoration did not reproduce the intact conclusion at {key}")
+            row.update(status="recoverable" if need else "retained", minimum=need, restore=restore,
+                       unit=unit, target=target, have=have, options=options if need else [],
+                       after=_verdict(after))
+        return dict(view=view, view_sha256=pin(encode(view)), policy_sha256=pin(encode(self._spec)),
+                    roster=list(cases), counts=dict(Counter(r["status"] for r in cases.values())),
+                    cases=cases, citations=citations, gap_sources=gaps)
+
+    def answer(self, *, without=(), without_origin=(), withdraw_each=False, policy=None, implementation=None):
+        """Custom code runs only on a caller's explicit request. Its identity is self-reported."""
+        require(implementation is None or (policy is not None and isinstance(implementation, bytes)),
+                "supply the implementation bytes only alongside a custom policy")
+        view = self._resolve_view(without, without_origin, withdraw_each)
+        hidden = set(view["without"])
+        cases = {k: self._case(k, hidden, policy) for k in self._selected.groups}
         answer = dict(view=view, view_sha256=pin(encode(view)), roster=list(cases), cases=cases,
                       counts=dict(Counter(c["state"] for c in cases.values())),
                       citations={k: deepcopy(v) for k, v in self._evidence.items() if k not in hidden},

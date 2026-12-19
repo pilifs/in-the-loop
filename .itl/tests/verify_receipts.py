@@ -13,7 +13,7 @@ import project_receipts
 import reference
 from itl_inference import decode, require
 from itl_questions import QuestionIndex, crossed, evaluate
-from itl_support import compare
+from itl_support import Study, compare
 
 
 def check_corruption(path, expected):
@@ -54,6 +54,12 @@ def verify():
     index = QuestionIndex(h)
     for view, spec in specs.items():
         index.add(view, spec)
+        recovery = Study(h, spec).recovery(without=jobs)
+        for name, ref in study["questions"].items():
+            case = recovery["cases"][name]
+            expected = ref[view]["jobs"] if ref[view]["state"] == "covered" else None
+            require(case["restore"] == expected and case["intact"]["state"] == ref[view]["state"],
+                    f"wrong restoration for {name} under {view}")
         require(spec["input"] == "receipts" and set(spec["examples"]) <= study["questions"].keys(),
                 f"wrong source or example for {view}")
     for reader in index.lookup("cohort")["studies"].values():

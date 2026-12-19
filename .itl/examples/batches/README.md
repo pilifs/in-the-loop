@@ -1,5 +1,9 @@
 # Did the setup job keep its promise?
 
+For **five tasks with multiple submissions**, start with
+[which receipts would restore the answer](retries.md) on the history input.
+The four tasks below come from a separate batch.
+
 Copy this directory as `.itl` in a fresh Git project. With the installed CLI and
 Python 3.11+, ask about the first job submitted for each of four setup tasks.
 Then follow the same tasks to the jobs marked current in the batch map.

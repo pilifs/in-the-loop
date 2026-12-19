@@ -28,6 +28,86 @@ def project():
 
 
 class Support(unittest.TestCase):
+    def test_recovery_describes_all_and_only_minimum_sets_for_each_case(self):
+        from itertools import combinations
+        p = Projection()
+        ids = list("abcdef")
+        for key, value, origin in zip(ids, ("yes", "yes", "yes", "no", "no", "?"),
+                                      ("A", "A", "B", "C", None, "D"), strict=True):
+            p.evidence(key, "log/" + key, value, origin=origin)
+        p.case("first", "plan", {"sample": list("bac")})
+        p.case("second", "plan", {"sample": list("dabef")})
+        p.case("third", "plan", {"sample": list("edc") + ["missing"]})
+        p.case("empty", "plan", {"sample": []})
+        p.case("outside", "plan", {"sample": []}, excluded={"sample": "unregistered"})
+
+        def subsets(keys):
+            for i in range(len(keys) + 1):
+                for subset in combinations(keys, i):
+                    yield frozenset(subset)
+
+        def conclusion(case):
+            return (case["state"], case.get("value")) if case["state"] in ("determined", "covered") else None
+
+        vote = dict(type="threshold", choices=["yes", "no"], outcomes=["pass", "fail"])
+        for rule in (dict(type="all"), dict(type="agreement", minimum=1), dict(type="agreement", minimum=2),
+                     dict(vote, minimum=2), dict(vote, minimum=3), dict(vote, minimum=6)):
+            study = Study(p.ledger, dict(SPEC, rule=rule))
+            answers = {s: study.answer(without=sorted(s)) for s in subsets(ids)}
+            for hidden, saved in answers.items():
+                if not hidden:
+                    continue
+                table = study.recovery(without=sorted(hidden))
+                self.assertEqual(table["view_sha256"], saved["view_sha256"])
+                self.assertEqual(table["roster"], saved["roster"])
+                for key, row in table["cases"].items():
+                    intact = answers[frozenset()]["cases"][key]
+                    self.assertEqual(row["intact"], intact)
+                    self.assertEqual(row["current"], saved["cases"][key])
+                    target = conclusion(intact)
+                    if target is None:
+                        self.assertIsNone(row["minimum"])
+                        self.assertIsNone(row["restore"])
+                        continue
+                    possible = [s for s in subsets(hidden) if conclusion(answers[hidden - s]["cases"][key]) == target]
+                    size = len(possible[0])
+                    minima = {s for s in possible if len(s) == size}
+                    self.assertEqual(row["minimum"], size)
+                    self.assertIn(frozenset(row["restore"]), minima)
+                    self.assertEqual(conclusion(row["after"]), target)
+                    described = {frozenset(choice) for groups in combinations(row["options"], size)
+                                 for choice in product(*groups)}
+                    self.assertEqual(described, minima)
+
+    def test_recovery_distinguishes_an_outage_from_a_gap_or_a_hidden_conflict(self):
+        p = Projection()
+        p.evidence("one", "first", {"year": 1905}, origin="A")
+        p.evidence("copy", "second", {"year": 1905}, origin="A")
+        p.evidence("other", "third", {"year": 1905}, origin="B")
+        p.evidence("dispute", "fourth", {"year": 1906}, origin="C")
+        p.evidence("illegible", "archive", gap="no year", origin="A")
+        p.case("yes", "plan", {"sample": ["one", "other", "copy", "illegible"]})
+        p.case("no", "plan", {"sample": ["one", "other", "dispute"]})
+        study = Study(p.ledger, SPEC)
+        p.evidence("later", "added", 1905, origin="A")
+        result = study.recovery(without_origin=["B", "A"], case="yes")
+        row = result["cases"]["yes"]
+        self.assertEqual(result["roster"], ["yes"])
+        self.assertEqual(result["view"]["without"], ["other", "one", "copy", "illegible"])
+        self.assertEqual(result["gap_sources"], {"illegible": "archive"})
+        self.assertEqual(row["restore"], ["one", "other"])
+        self.assertEqual(row["options"], [["one", "copy"], ["other"]])
+        self.assertEqual(row["minimum"], 2)
+        result["citations"]["one"]["value"].clear()
+        row["intact"]["value"].clear()
+        self.assertEqual(study.answer()["cases"]["yes"]["value"], {"year": 1905})
+        hidden = study.recovery(without_origin=["C"])
+        self.assertEqual(hidden["counts"], {"retained": 1, "masked_conflict": 1})
+        self.assertIsNone(hidden["cases"]["no"]["minimum"])
+        for kwargs in ({}, {"without": ["later"]}, {"case": "absent", "without": ["one"]}):
+            with self.assertRaises(ValueError):
+                study.recovery(**kwargs)
+
     def test_origin_view_freezes_all_groups_and_does_not_leak_attributed_gaps(self):
         p = Projection()
         p.evidence("a", "hidden", False, origin="A")

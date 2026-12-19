@@ -99,6 +99,11 @@ def check(binary, home):
     prior = ask(repo, *catalog, "--input", "five", "--save", "prior")
     assert prior["results"][0]["view"]["without"] == ["a1", "b2"]
     ask(repo, *catalog, "--save", "later")
+    restored = ask(service, "questions", "recovery", "prior")
+    table = restored["recovery"]["cases"]
+    assert table["bell"]["status"] == "masked_conflict" and table["bell"]["restore"] is None
+    assert table["atlas"]["restore"] == ["a1"] and "a2" not in restored["recovery"]["citations"]
+    assert ask(repo, "questions", "recovery", "later")["recovery"]["cases"]["bell"]["minimum"] == 0
     diff = ask(repo, "questions", "compare", "prior", "later")["comparison"]
     assert diff["same"]["without_origin"] and not diff["same"]["withdrawal"]
     assert diff["gained"] == ["atlas"] and diff["both"] == ["bell"]
@@ -141,6 +146,10 @@ def check(binary, home):
         ask(cwd, "ask", "museum/print", "--draft", "private", ok=False)
     replay = ["questions", "verify", "--file", packet, "--pin", original["saved"]["sha256"], "--inventory", fixture]
     assert ask(home, *replay)["pinned"]
+    recover = ["questions", "recovery", "--file", Path(paths["answers"]) / "prior.json",
+               "--pin", prior["saved"]["sha256"], "--inventory", fixture]
+    assert ask(home, *recover)["recovery_sha256"] == restored["recovery_sha256"]
+    assert b"hid a conflict" in call(home, exe, *recover, "--case", "bell")
     # A recipient can compare, without importing either a private answer or a local binding.
     left = ["--left-file", packet, "--left-pin", original["saved"]["sha256"], "--left-inventory", fixture]
     received = ask(fork, "ask", "museum/print", "--save", "current")
@@ -168,6 +177,7 @@ def check(binary, home):
         "cells"][1]["gap_sources"]["c1"].startswith("labels.json#")
     ask(home, "questions", "compare", *left, *right[:1], *right[3:], ok=False)
     fixture.write_bytes(b"corrupt")
+    ask(home, *recover, ok=False)
     ask(home, "questions", "compare", *left, *right, "--cross", ok=False)
     ask(home, *replay, ok=False)
     ask(home, "questions", "compare", *left, *right, ok=False)

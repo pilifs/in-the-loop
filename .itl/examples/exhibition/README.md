@@ -78,7 +78,10 @@ ordinary reading, and all four cases match the initial reading.
 itl ask global/catalog --project museum --input five --without-origin museum-ledger --save early-away
 itl ask global/catalog --project museum --without-origin museum-ledger --save late-away
 itl questions compare early-away late-away
+itl questions recovery early-away --case bell
+itl questions recovery late-away --case bell
 itl ask museum/print --without-origin museum-ledger --save away
+itl questions recovery away --case bell
 itl ask global/catalog --project museum
 itl ask museum/print --save back
 itl questions compare back away
@@ -89,8 +92,10 @@ The same request withholds `a1` and `b2` at event five, then `a1` and
 `b3` at event seven. Bell looks settled in both restricted catalog
 views because only the maker index is visible. Check the intact event
 five answer before trusting that apparent stability. The ledger still
-contradicted the index then. In Python use
-`Study(h, CATALOG).answer(without_origin=["museum-ledger"])`.
+contradicted the index then. The recovery check explicitly consults
+both originals. At event seven, cataloging already has enough evidence,
+while printing needs `b3`. In Python use
+`Study(h, CATALOG).recovery(without_origin=["museum-ledger"], case="bell")`.
 
 ## Did the catalog ever have to retract a year?
 

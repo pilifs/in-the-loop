@@ -4,6 +4,7 @@
 The [CLI](engine/cli/src/catalog.rs) resolves the current Git root and runs its embedded modules under isolated Python 3.11+.
 The [catalog](engine/python/itl_catalog.py) owns opt-in initialization, manifest and declaration discovery, argument resolution and saved-answer replay.
 It reads only shared questions and those of registered projects, with a qualified ID for each.
+Text listings give paths relative to the caller's directory while catalog JSON keeps paths relative to the Git root.
 With [`itl init --history`](engine/cli/README.md#ask-about-your-own-runs) the catalog adds
 shared declarations for process outcomes, selection order, tracing and direct references.
 Only an explicit `--local` on a shared question selects the worktree journal. The launcher
@@ -57,6 +58,12 @@ visible input, recording each affected case's conclusion and transition from tha
 On a common pinned inventory and roster, `questions compare` aligns the union of trials
 and distinguishes losing one answer from losing the last. Its `--id` view follows one record
 through both questions. A gain can reflect a hidden conflict. No trial changes the evidence.
+[`questions recovery`](engine/cli/README.md#which-records-would-restore-a-conclusion) replays a single hypothetical support view before explicitly consulting the intact records.
+The [support reader](engine/python/support.md#find-the-smallest-restorations) computes the fewest additional evidence IDs needed for each intact conclusion separately.
+It groups alternatives and checks one minimum set under the same rule with all other withdrawals still in effect.
+An intact conflict, exclusion or lack of support yields no set.
+These results can disclose withheld values and give no authority to recover a file.
+The [setup history reader](.itl/examples/batches/retries.py) distinguishes a submitted job, its registered batch work ID and the work identity calculated from its specification.
 The catalog replays both saved support answers for `questions compare`, separating roster, input, withdrawal,
 definition and reported implementation changes. `questions verify --show` displays a replayed packet.
 [Python callers](engine/python/support.md) can export the kit with `itl python --support` and

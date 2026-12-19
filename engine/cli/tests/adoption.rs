@@ -1204,6 +1204,9 @@ fn one_inert_catalog_per_git_worktree_including_nested_and_linked_projects() {
     assert!(catalog.contains("global/count"));
     assert_eq!(good(it(&a, &list)), catalog);
     assert_eq!(good(it(&b, &list)), catalog);
+    let from_service = good(it(&a, &["questions", "list"]));
+    assert!(from_service.contains("Start at ../../.itl/README.md"));
+    assert!(from_service.contains("../../.itl/questions/count.json"));
     assert_eq!(snapshot(&repo), before);
     assert!(!tmp.path().join("state").exists());
     assert!(!repo.join("hook-log").exists());

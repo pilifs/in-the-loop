@@ -22,7 +22,9 @@ The child you explicitly launch keeps its ordinary permissions, environment, rep
 
 ## Ask a project question
 
-For a repository already using ITL, start at `.itl/README.md` and run `itl questions list`.
+In a repository already using ITL, run `itl questions list` from any subdirectory.
+The text listing gives paths you can open from there, starting with the worktree guide.
+Catalog JSON keeps project paths relative to the Git root.
 The following examples work in this [checkout](../../.itl/README.md) after installation.
 These commands use Git and Python 3.11+ on PATH. The binary supplies its own matching Python modules.
 No provider account, checkout imports, installed Python packages or running factory are needed.
@@ -381,6 +383,42 @@ itl questions verify --file attempt.json --pin "$expected" --inventory pool.json
 Verification recomputes the supported operation from the supplied inventory using the receiving binary's modules.
 It does not execute received code. It distinguishes a supplied answer pin, inventory check, replay and implementation match.
 Source authenticity, coverage outside the inventory and interpretation remain separate.
+
+### Which records would restore a conclusion?
+
+Save a support reading with several records withheld together. Then ask
+which original records would suffice for one case.
+
+```sh
+itl ask pelican/winner --without 1325 --without 1326 --without 1564 --save absent
+itl questions recovery absent --case story-0423/repeat
+itl questions recovery absent --json
+```
+
+The second command replays the whole saved calculation, then **reads
+the withheld values**. Lines 1326 and 1564 suffice to establish the
+defender. A single vote cannot. Look at the saved and intact conclusions,
+then the check with just those two lines restored. The command reports
+the minimum number of additional records separately for each case.
+It never retrieves missing originals, changes a saved answer or chooses
+a recovery plan across cases.
+
+Omit `--case` to include the entire roster. Text previews up to eight
+cases. JSON includes all [minimum alternatives](../python/support.md#find-the-smallest-restorations)
+for the cases requested, the original withdrawal view and a digest
+of this calculation. Share it only with someone entitled to see the
+intact records. Use a single withdrawal view from `--without` or
+`--without-origin`. An intact answer, a sweep of independent trials or a
+legacy support packet needs a new ask.
+
+For a received answer with its independent pin and original inventory,
+the same calculation works outside Git.
+
+```sh
+itl questions recovery --file answer.json --pin "$expected" --inventory votes.jsonl --case story-0423/repeat
+```
+
+Try [a dispute about which setup attempts count](../../.itl/examples/batches/retries.md).
 
 ### Challenge a single answer
 

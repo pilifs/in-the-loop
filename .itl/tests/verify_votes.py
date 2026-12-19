@@ -1,4 +1,5 @@
 """Check every single-vote withdrawal against the independent completion calculation."""
+from itertools import combinations
 from pathlib import Path
 import sys
 import tomllib
@@ -44,11 +45,25 @@ def verify():
     with (PROJECT / "fixtures/reserve.jsonl").open("rb") as stream:
         openings = Ledger.read(stream, expected=control["openings"])
     baseline, complete = winner.answer(), tally.answer()
+    # A winning pair is exactly the complement of a single omission
+    # that settled the result under both possible completions.
+    hidden = [str(t["withheld"]) for t in control["trials"]]
+    partial = winner.recovery(without=hidden)
+    full = tally.recovery(without=hidden)
+    pairs = {key: set() for key in baseline["roster"]}
+    for trial in control["trials"]:
+        if trial["state"] == "determined":
+            pairs[trial["opening"]].add(tuple(map(str, trial["visible_lines"])))
     require(baseline["roster"] == complete["roster"] == [r["id"] for r in openings.rows()],
             "changed opening population")
     for row in openings.rows():
         key, facts = row["id"], row["facts"]
         case = baseline["cases"][key]
+        result = partial["cases"][key]
+        choices = [item for item, in result["options"]]
+        require(result["minimum"] == 2 and set(combinations(choices, 2)) == pairs[key]
+                and tuple(result["restore"]) in pairs[key] and result["after"]["value"] == facts["slot"]
+                and full["cases"][key]["restore"] == case["inputs"], f"wrong minimum at {key}")
         require(case["inputs"] == [str(n) for n in facts["vote_lines"]]
                 and case["state"] == "determined" and case["possible"] == [facts["slot"]]
                 and complete["cases"][key]["state"] == "covered", f"wrong full ballot at {key}")

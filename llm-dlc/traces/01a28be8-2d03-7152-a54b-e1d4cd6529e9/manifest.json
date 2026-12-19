@@ -12,30 +12,30 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T01:26:19.167Z",
-  "ended": "2026-12-19T05:35:50.247Z",
-  "duration_seconds": 14971,
+  "ended": "2026-12-19T05:57:47.728Z",
+  "duration_seconds": 16289,
   "stats": {
-    "turns": 11,
-    "api_calls": 1189,
-    "tool_calls": 2107,
+    "turns": 12,
+    "api_calls": 1301,
+    "tool_calls": 2303,
     "tool_errors": 22,
-    "compactions": 10,
+    "compactions": 11,
     "peak_context_tokens": 242114,
     "usage": {
-      "input_tokens": 2221430,
-      "output_tokens": 482963,
-      "cache_read_input_tokens": 172511618,
+      "input_tokens": 2452045,
+      "output_tokens": 526449,
+      "cache_read_input_tokens": 191190300,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1089,
-    "Bash": 800,
-    "apply_patch": 138,
-    "spawn_agent": 53,
+    "exec": 1193,
+    "Bash": 877,
+    "apply_patch": 147,
+    "spawn_agent": 57,
     "followup_task": 9,
-    "list_agent_models": 8,
-    "send_message": 7,
+    "list_agent_models": 9,
+    "send_message": 8,
     "list_agents": 2,
     "wait": 1
   },
@@ -44,12 +44,14 @@
     ".itl/examples/batches/README.md",
     ".itl/examples/batches/check.py",
     ".itl/examples/batches/projects/setup/questions/outcomes.json",
+    ".itl/examples/batches/retries.md",
     ".itl/examples/exhibition/README.md",
     ".itl/projects/java/questions/settled.json",
     ".itl/tests/measure_crossed.py",
     ".itl/tests/measure_support.py",
     ".itl/tests/verify_challenge.py",
     ".itl/tests/verify_history.py",
+    ".itl/tests/verify_jury.py",
     ".itl/tests/verify_receipts.py",
     ".itl/tests/verify_reports.py",
     ".itl/tests/verify_routes.py",
@@ -218,24 +220,38 @@
     {
       "index": 10,
       "started": "2026-12-19T05:15:09.905Z",
-      "ended": "2026-12-19T05:35:50.247Z",
+      "ended": "2026-12-19T05:38:31.115Z",
       "turns": 1,
-      "api_calls": 104,
+      "api_calls": 109,
       "usage": {
-        "input_tokens": 230375,
-        "output_tokens": 42405,
-        "cache_read_input_tokens": 16764969,
+        "input_tokens": 232797,
+        "output_tokens": 46973,
+        "cache_read_input_tokens": 17911270,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 228079
+      "peak_context_tokens": 230415
+    },
+    {
+      "index": 11,
+      "started": "2026-12-19T05:38:31.121Z",
+      "ended": "2026-12-19T05:57:47.728Z",
+      "turns": 1,
+      "api_calls": 107,
+      "usage": {
+        "input_tokens": 228193,
+        "output_tokens": 38918,
+        "cache_read_input_tokens": 17532381,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 235043
     }
   ],
   "log": {
-    "sha256": "f9680cf5fb93424727c998aec87f2eb2221f8bd8082028fbe0d029d60c43a91a",
-    "bytes": 17700047,
-    "lines": 9230,
+    "sha256": "dbce83557e51ccbabaecaf447991e5906a0e643aee357e36c722040e5d9858b7",
+    "bytes": 19508611,
+    "lines": 10083,
     "gzip_bytes": null,
-    "cutId": "1499b99c14142d0c9be03d81837ddf58fcc24722eb08ceb7d2e53acb737a5676",
+    "cutId": "9432384ad1ae533d1d7a16535f123d066bdf883f3c41d26230eb79c52bad5bf9",
     "generation": 1,
     "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9"
   },
@@ -368,6 +384,14 @@
       "summary": "Find the questions and decisions that reference a record",
       "body": "Add itl questions where and a reusable Python QuestionIndex for one checked project inventory or journal head. Follow direct links and dependency paths into ordered and frequency readings. Distinguish roster and evidence paths from a rule's explicit requirements, and test the loss of just one usable input. Preserve earlier picks when a candidate completes later.\n\nFresh readers traced Pool and Pelican records and recovered a mistyped invocation ID. Across 15 inventories, 1,499 lookups agreed with direct references, native paths and study memberships. Replaying 15 prior packets outside Git matched fresh results. The changed suite e3dab34eb7874004bb9fd89322dc8eed passed 1,011 tests across 81 targets with no skips. Independent readers checked all 17 receipts and 486 vote omissions.",
       "log_sha256": "f9680cf5fb93424727c998aec87f2eb2221f8bd8082028fbe0d029d60c43a91a"
+    },
+    {
+      "change_id": "mxtyxmpvokoylkypkyolmonnutnztxtq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find the fewest withheld records needed per conclusion",
+      "body": "Replay a single support withdrawal before consulting the original values. Check one minimum restoration under the saved rule for each intact conclusion, group interchangeable choices and identify masked conflicts. Keep source gaps and exclusions visible. Text listings now point directly to the guide from a service directory.\n\nCompare submitted jobs, registered work and recomputed identities in five setup histories. Three tasks need two earlier failure receipts each under the submission rule and none under the registration rule. The first receipt for task 538 remains absent. Include the private draft workflow, adoption patch and a separate check against the result index.\n\nRun 41c50e1da45343c9b894c670c8f04df4 passed 705 tests across 38 targets. Checked minimum sets by enumeration, Java receipts, Reserve completions, jury scorecards, an exhibition fork and detached replay. Reproduced the same results across 6,000 randomized cases. The indexed calculation took 71 ms for 8,192 cases on the shared synthetic inventory.",
+      "log_sha256": "dbce83557e51ccbabaecaf447991e5906a0e643aee357e36c722040e5d9858b7"
     }
   ],
   "logs": {
@@ -512,6 +536,15 @@
       "lines": 9230,
       "gzip_bytes": null,
       "cutId": "1499b99c14142d0c9be03d81837ddf58fcc24722eb08ceb7d2e53acb737a5676",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "dbce83557e51ccbabaecaf447991e5906a0e643aee357e36c722040e5d9858b7": {
+      "url": null,
+      "bytes": 19508611,
+      "lines": 10083,
+      "gzip_bytes": null,
+      "cutId": "9432384ad1ae533d1d7a16535f123d066bdf883f3c41d26230eb79c52bad5bf9",
       "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
       "generation": 1
     }

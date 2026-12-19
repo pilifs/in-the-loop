@@ -73,6 +73,20 @@ def verify():
             outages = [study.answer(without_origin=[m]) for m in jury_card.MODELS]
             for answer, origin in zip([full, *outages], [None, *jury_card.MODELS], strict=True):
                 check(answer, control["cases"][:size], arms, origin, minimum)
+                if origin:
+                    recovery = study.recovery(without_origin=[origin])
+                    for key, row in recovery["cases"].items():
+                        target = full["cases"][key]
+                        before = answer["cases"][key]
+                        require(row["current"] == before and row["intact"] == target, f"different view at {key}")
+                        if target["state"] == "determined":
+                            need = int(before["state"] != "determined")
+                            ids = [k for k in target["visible"] if k not in before["visible"]]
+                            require(row["minimum"] == need and row["restore"] == ids[:need]
+                                    and row["options"] == ([ids] if need else []), f"wrong options at {key}")
+                        else:
+                            require(row["restore"] is None and (row["status"] == "masked_conflict") ==
+                                    (before["state"] == "determined"), f"missed intact conflict at {key}")
             require(study.answer() == full, "withdrawal persisted")
             print(name, minimum, "intact, without Haiku, without Luna",
                   [a["counts"].get("determined", 0) for a in (full, *outages)])

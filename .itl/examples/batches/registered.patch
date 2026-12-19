@@ -1,0 +1,18 @@
+--- /dev/null
++++ b/.itl/projects/setup/questions/registered.json
+@@ -0,0 +1,15 @@
++{
++  "schema": "itl-support/v1",
++  "title": "Did the first submissions for two or more registered work IDs fail?",
++  "operation": "support",
++  "input": "history",
++  "group": "registered",
++  "rule": {
++    "type": "threshold",
++    "choices": ["failed", "passed"],
++    "outcomes": ["repeated", "below-two"],
++    "minimum": 2
++  },
++  "examples": ["539-landed-tests", "538-landed-tests", "457-landed-tests"],
++  "assumptions": "Count only the first submission per work ID in the batch map. Ignore resubmissions even when they add a source pin. Each unavailable receipt might pass or fail. Count setup job failures, without inferring a test defect or a common cause."
++}

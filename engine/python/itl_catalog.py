@@ -83,6 +83,8 @@ For evidence requirements, export the Python kit with `itl python --inference DI
 and `itl python --support DIR`. Use Projection to record evidence and cases.
 Choose a support rule (all, threshold or agreement) and compare two saved
 readings with `itl questions compare BEFORE AFTER`.
+After saving a hypothetical withdrawal, use `itl questions recovery NAME`
+to see which original records would restore each intact conclusion.
 Use `itl questions copy global/overview trial` to make an editable private copy.
 Try it with `itl ask global/overview --project demo --draft trial --save first`.
 Recheck it with `itl questions verify first`. Review a candidate change with
@@ -623,6 +625,21 @@ def add_sources(info, history, row, case):
         info["paths"] = route_detail(row["routes"], (r["id"] for r in case_records(row, case)))
 
 
+def recovery(ws, args, modules):
+    observations = {}
+    packet, verification, history = replay(ws, args, modules, observations=observations)
+    require(packet["report"]["operation"] == "support" and "legacy" not in verification,
+            "recovery needs a current support answer with a hypothetical withdrawal")
+    row, info = saved_study(packet, verification, args.name, args.file)
+    require(row["view"]["without"], "save one support view with --without ID or --without-origin NAME")
+    study = Study(history, info["definition"], _observations=observations)
+    result = study.recovery(without=row["arguments"].get("without", ()),
+                            without_origin=row["arguments"].get("without_origin", ()), case=args.case)
+    require(result["view_sha256"] == row["view_sha256"] and result["policy_sha256"] == row["policy_sha256"],
+            "recovery view or policy differs from replay")
+    return dict(answer=info, total=len(study), recovery=result, recovery_sha256=pin(encode(result)))
+
+
 def challenge(ws, args, modules):
     observations = {}
     packet, verification, history = replay(ws, args, modules, observations=observations)
@@ -903,12 +920,16 @@ def origin_label(item):
 
 def show_support(row, focus):
     print(len(row["roster"]), "planned cases ·", row["counts"])
+    if row["rule"]["type"] == "threshold":
+        for value in row["rule"]["outcomes"]:
+            print(" ", value, "·", sum(case.get("value") == value for case in row["cases"].values()))
     print(row["assumptions"])
     hidden = set(row["view"]["without"])
     affected = []
     if hidden:
         affected = [k for k in row["roster"] if not hidden.isdisjoint(row["cases"][k]["inputs"])]
         print("Hypothetical withdrawal", withdrawal_label(row["view"]), "· cases using those IDs", len(affected))
+        print("Save with --save NAME, then try itl questions recovery NAME to check against the intact records.")
         if row["rule"]["type"] == "agreement":
             print("Withholding a conflicting reading can make a case look settled.")
     origins = dict.fromkeys(name for item in row["citations"].values() if (name := origin_label(item)))
@@ -1464,7 +1485,59 @@ def show_lookup(report):
     print("Use --json for every match and link. A reference alone establishes neither delivery nor influence.")
 
 
-def show(report):
+def show_recovery(report):
+    answer, result = report["answer"], report["recovery"]
+    show(answer["verified"])
+    show_question("Saved", answer["definition"], {})
+    print("Hypothetical withdrawal", withdrawal_label(result["view"]), "· view", result["view_sha256"])
+    print("Using the intact inventory, including withheld values. No records changed.")
+    print(len(result["roster"]), "of", report["total"], "cases ·",
+          " · ".join(f"{k.replace('_', ' ')} {v}" for k, v in result["counts"].items()))
+    print("Minimum additional records per case, with all other withdrawals still in place.")
+    keys = result["roster"]
+    if len(keys) > 8:
+        examples = {}
+        for key in keys:
+            examples.setdefault(result["cases"][key]["status"], key)
+        keys = list(dict.fromkeys([*examples.values(), *keys[:8]]))[:8]
+    for key in keys:
+        row = result["cases"][key]
+        intact, current = row["intact"], row["current"]
+        print(key, "·", row["status"].replace("_", " "), "· minimum",
+              row["minimum"] if row["minimum"] is not None else "unavailable")
+        print("  Saved ·", describe({k: v for k, v in current.items() if k != "gaps"}))
+        print("  Intact ·", describe(intact))
+        if row["minimum"] is not None:
+            print(" ", row["unit"], "· required", row["target"], "· already visible", row["have"])
+            if row["restore"]:
+                print("  One minimum set ·", ", ".join(row["restore"]))
+                print("  Checked after restoring just this set ·", describe(row["after"]))
+                options = row["options"]
+                if len(options) > row["minimum"] or any(len(group) > 1 for group in options):
+                    if row["minimum"] == 1 and sum(map(len, options)) <= 8:
+                        others = [k for group in options for k in group if k != row["restore"][0]]
+                        print("  Equally sufficient alone ·", ", ".join(others))
+                    else:
+                        print("  Alternatives in --json · take one ID per chosen group · groups needed", row["minimum"])
+        elif row["status"] == "masked_conflict":
+            print("  The withdrawal hid a conflict. The intact evidence does not support the saved conclusion.")
+        if len(keys) == 1:
+            print("  Case record", intact["source"])
+            for item in intact["inputs"]:
+                if item in intact["gaps"]:
+                    print("  Gap", item, "·", intact["gaps"][item], "·", result["gap_sources"].get(item, "no source"))
+                    continue
+                ref = result["citations"][item]
+                origin = origin_label(ref)
+                print("  Withheld" if item in current["gaps"] else "  Visible", item, "·", ref["value"],
+                      "·", ref["source"] + (" · origin " + origin if origin else ""))
+    print("Use --case ID for one case with sources, or --json for the complete calculation.")
+
+
+def show(report, *, root=None):
+    if "recovery" in report:
+        show_recovery(report)
+        return
     if "lookup" in report:
         show_lookup(report)
         return
@@ -1558,8 +1631,11 @@ def show(report):
         print("Use --json for every difference and both definitions. Source truth and interpretation unchecked.")
         return
     if "catalog" in report:
+        def here(path):
+            return os.path.relpath(Path(root) / path) if root else path
+
         if report["guide"]:
-            print("Start at", report["guide"], "from the Git root")
+            print("Start at", here(report["guide"]))
         elif report["catalog"]:
             print("Run itl ask SCOPE/NAME. For a shared question add --project PROJECT or --local.")
         for key, value in report.get("paths", {}).items():
@@ -1567,9 +1643,10 @@ def show(report):
         for key, value in report.get("implementation", {}).items():
             print(key, value)
         for project, item in report["inputs"].items():
-            print(project, item["binding"], item.get("reason", item.get("file", item["source_id"])))
+            source = here(item["file"]) if "file" in item else item["source_id"]
+            print(project, item["binding"], item.get("reason", source))
         for q in report["catalog"]:
-            print(f"{q['id']} · {q['operation']} · input {q['input']} · {q['title']}\n  {q['file']}")
+            print(f"{q['id']} · {q['operation']} · input {q['input']} · {q['title']}\n  {here(q['file'])}")
         if not report["catalog"]:
             print("No questions here yet.", "Follow .itl/README.md to add one." if report["guide"]
                   else "Run itl init to add a guide.")
@@ -1732,7 +1809,14 @@ def parser():
                                       "baseline --template to print an editable question, then use --with QUESTION.json. "
                                       "No checkout needed with --file, --pin and --inventory.", allow_abbrev=False)
     replay = actions.add_parser("verify", help="recompute a saved answer", allow_abbrev=False)
-    for action in (replay, trial):
+    recover = actions.add_parser("recovery", help="find a minimum set of withheld records per case",
+                                 description="Replay a saved support withdrawal and inspect the intact values, "
+                                             "including those withheld. This calculation never changes the inventory.",
+                                 epilog="Save a support reading with --without ID or --without-origin NAME and --save "
+                                        "limited. Then try itl questions recovery limited --case ID.", allow_abbrev=False)
+    recover.add_argument("--case", help="focus text and JSON on one case with sources")
+    recover.add_argument("--inventory", type=Path, help="original intact evidence file")
+    for action in (replay, trial, recover):
         action.add_argument("name", nargs="?", help="private saved answer name")
         action.add_argument("--file", type=Path, help="received answer, requires --pin and --inventory")
         action.add_argument("--pin", metavar="SHA256", help="independent answer pin")
@@ -1788,6 +1872,8 @@ def run(ws, args, modules):
         return verification
     if args.action == "questions" and args.command == "challenge":
         return challenge(ws, args, modules)
+    if args.action == "questions" and args.command == "recovery":
+        return recovery(ws, args, modules)
     if args.action == "questions" and args.command == "compare":
         return comparison(ws, args, modules)
     projects, defaults = settings(ws)
@@ -1824,7 +1910,7 @@ def main(root, journal, modules, argv, *, binary=None):
                 report = focused_challenge(report)
             print(json.dumps(report, indent=2, allow_nan=False))
         else:
-            show(report)
+            show(report, root=root)
         return int(bool(report.get("errors")) or any(r["status"] != "ok" for r in report.get("results", [])))
     except ERRORS as exc:
         print("itl:", diagnostic(exc), file=sys.stderr)
