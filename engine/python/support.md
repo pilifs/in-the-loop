@@ -81,6 +81,11 @@ Include only active originals as evidence when copies cannot substitute for them
 Preserve copy references as case context if needed. Include every planned case, even with an empty group.
 An empty group is incomplete unless you add `excluded={"color": "outside this protocol"}` to the case.
 Repeated links can cite one input multiple times. The group counts it once.
+Add evidence before cases. `Projection.case` records one direct citation per group
+for each ID already in the ledger, in the order supplied. A recorded gap can be cited.
+An absent ID stays in the plan without a link. Later appends cannot rewrite older links.
+Use the [references question](../../.itl/questions/references.json) to find those citations
+or call `h.references("lab")` directly. A citation alone says nothing about eligibility.
 Keep the recorded outcome out of evidence for a challenge to that outcome.
 
 * `{"type":"all"}` requires every named value to be present. It checks availability. Qualify the content in the reader first.

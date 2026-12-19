@@ -11,6 +11,8 @@ Overview, trace, references, support and private binding accept `--input`. The c
 Saved answers identify this selection. Older packets use the default.
 [Support studies](engine/python/itl_support.py) reuse the inference requirements index for membership.
 A case names its ordered evidence IDs and any policy exclusion. The reader qualifies evidence and owns the cutoff.
+The Python projection helper adds ordered `cites` links to earlier records for each group,
+including recorded gaps. Missing requirements remain in the plan. A citation records context only.
 The installed all, agreement and threshold rules see only visible values. A withdrawal pins the original inventory and IDs.
 The catalog replays both saved support answers for `questions compare`, separating roster, input, withdrawal,
 definition and reported implementation changes. `questions verify --show` displays a replayed packet.

@@ -101,6 +101,14 @@ observations from those sessions. Human usability remains unmeasured.
   A final snapshot would conceal this. The [example](../../.itl/examples/exhibition/exhibit.py)
   checks each prefix and applies the print calculation to an unrelated book collection.
 
+The transfer exposed a missing reference. The two source-specific readers wrote direct links,
+but the public projection helper gave `a1` zero incoming references even though Atlas required it.
+The helper now cites each earlier record in group order. The three exhibition pins changed.
+Removing only those links reproduced every previous byte. In the installed transfer test,
+`a1` now leads to Atlas and the unreadable `c1` leads to Coda. The old event-five print
+answer from `47f7e35e` replayed against its original inventory with the same result pin
+`54275d2232ac5b301d07504c24ea9c6978a69e5f456c3274875c02fa9b3386f7`.
+
 ## Reproduce the checks
 
 The worker started at `221e68349d083687c812f6b20f5b3353270dbf06`. The engine and

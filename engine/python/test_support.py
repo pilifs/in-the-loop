@@ -27,6 +27,22 @@ def project():
 
 
 class Support(unittest.TestCase):
+    def test_projection_preserves_citation_occurrences_and_missing_requirements(self):
+        p = Projection()
+        p.evidence("one", "original", 1905, origin="book")
+        p.evidence("gap", "copy", gap="illegible")
+        p.case("row", "plan", {"sample": ["one", "missing", "gap"], "other": ["one"]})
+        h = p.ledger
+        self.assertEqual(h["row"]["links"], [["cites", "one", "sample"], ["cites", "gap", "sample"],
+                                              ["cites", "one", "other"]])
+        refs = h.references("one")
+        self.assertEqual(refs["occurrences"], 2)
+        user, = refs["references"]
+        self.assertEqual([item["position"] for item in user["matches"]], [0, 2])
+        self.assertNotIn("missing", h)
+        self.assertEqual(Study(h, SPEC).answer()["cases"]["row"]["gaps"],
+                         {"missing": "absent", "gap": "illegible"})
+
     def test_gaps_exclusions_and_conflict_survive_policy_and_cutoff_changes(self):
         h = project()
         study = Study(h, SPEC)
@@ -110,7 +126,9 @@ class Support(unittest.TestCase):
                 validate(bad)
         for group in (["x", "x"], ["x", None], "x"):
             p = Projection()
-            p.case("a", "plan", {"sample": group})
+            with self.assertRaises(ValueError):
+                p.case("a", "plan", {"sample": group})
+            p.ledger.add("a", "case", "plan", facts={"groups": {"sample": group}})
             with self.assertRaises(ValueError):
                 Study(p.ledger, SPEC)
         with self.assertRaises(ValueError):

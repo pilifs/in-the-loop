@@ -8,11 +8,16 @@ originals to agree. The catalog accepts one named origin. Printing requires two.
 itl questions list
 itl ask global/catalog --project museum
 itl ask museum/print --json
+itl ask global/references --project museum --id a1
+itl ask global/trace --project museum --id atlas
 ```
 
 The default inventory ends at event seven. The [roster and events](labels.json) are
 the source for the three snapshots pinned in [project.toml](project.toml).
 JSON pointers use zero-based positions. Event numbers start at one.
+The ledger entry `a1` is cited by Atlas. Follow Atlas back to its active originals
+`a1` and `a3`. The copy `a2` appears only in the case description. Try looking up
+`b2` with `--input five`. After the correction, only its replacement `b3` remains active.
 
 | Work | After event five | After six | After seven |
 | --- | --- | --- | --- |

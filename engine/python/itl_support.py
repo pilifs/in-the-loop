@@ -58,8 +58,14 @@ class Projection:
                                mode="gap" if gap else "external")
 
     def case(self, key, source, groups, *, excluded=None, **context):
+        """Cite earlier observations in group order. Keep missing IDs in the plan."""
+        require(isinstance(groups, dict) and all(map(_name, groups)), "expected named groups")
+        links = []
+        for group, ids in groups.items():
+            _ids(ids, group)
+            links.extend(("cites", item, group) for item in ids if item in self.ledger)
         return self.ledger.add(key, "case", source, mode="derived",
-                               facts=dict(context, groups=groups, excluded=excluded or {}))
+                               facts=dict(context, groups=groups, excluded=excluded or {}), links=links)
 
 
 def decide(rule, visible, gaps):

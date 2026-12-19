@@ -111,6 +111,10 @@ class Ledger:
         for i in range(start, len(self)):
             yield json.loads(self._lines[i])
 
+    def __contains__(self, key):
+        """Test for an already recorded ID without decoding its contents."""
+        return key in self._slots
+
     def ids(self, kind):
         """Observation IDs of one kind in ledger order, without decoding the rows."""
         return (self._ids[i] for i in self._kinds.get(kind, ()))

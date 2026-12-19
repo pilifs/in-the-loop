@@ -527,6 +527,7 @@ def show(report):
                     print(" ", match["position"], *match["link"])
             print("A recorded reference alone does not establish use or delivery.")
         elif "path" in r:
+            print(r["observation"], "·", r["source"])
             print("Recorded ancestry including target", ", ".join(r["path"]))
             print("Direct links", r["links"])
             if "added_links" in r:

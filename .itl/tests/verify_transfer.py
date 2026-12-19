@@ -44,6 +44,15 @@ def check(binary, home):
     assert before["cases"]["atlas"]["visible"] == ["a1"]
     assert before["cases"]["coda"]["gaps"] == {"c1": "year illegible"}
     assert before["cases"]["drift"]["state"] == "incomplete"
+    refs = ["ask", "global/references", "--project", "museum", "--id"]
+    for key, work in (("a1", "atlas"), ("b3", "bell"), ("c1", "coda")):
+        result = ask(service, *refs, key)["results"][0]
+        assert result["occurrences"] == 1 and result["references"][0]["id"] == work
+        assert result["references"][0]["matches"][0]["link"] == ["cites", key, "year"]
+    assert ask(service, *refs, "b2", "--input", "five")["results"][0]["occurrences"] == 1
+    assert ask(service, *refs, "b2", ok=False)["results"][0]["status"] == "error"
+    text = call(service, exe, "ask", "global/trace", "--project", "museum", "--id", "atlas")
+    assert b"labels.json#/works/0" in text and b"a3" in text
     for step in ("six", "default"):
         ask(repo, "ask", "museum/print", "--input", step, "--save", step)
     for a, b, gained in [("first", "six", "atlas"), ("six", "default", "bell")]:
