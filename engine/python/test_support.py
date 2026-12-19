@@ -28,6 +28,47 @@ def project():
 
 
 class Support(unittest.TestCase):
+    def test_group_profile_uses_planned_ids_once_before_rule_or_withdrawal(self):
+        from itl_support import profile
+
+        h = project()
+        result = profile(h, "sample")
+        self.assertEqual((result["cases"], result["excluded"], result["empty"]), (6, 1, 1))
+        self.assertEqual(result["widths"], [dict(inputs=2, cases=4)])
+        self.assertEqual((result["slots"], result["distinct"], result["gaps"]), (8, 6, 2))
+        self.assertEqual(result["first_gap"], dict(id="gap", case="c", source="page#5", reason="unreadable"))
+        self.assertEqual(result["values"], [dict(value="red", count=3, first="x", case="b"),
+                                           dict(value="blue", count=1, first="z", case="d")])
+        self.assertEqual((result["origins"], result["unidentified"]), (3, 0))
+        spec = dict(SPEC, rule=dict(type="threshold", choices=["red", "green"], minimum=2, outcomes=["A", "B"]))
+        study = Study(h, spec)
+        h.add("absent", "evidence", "later", facts=dict(value="red"))
+        self.assertEqual(study.answer(without=["x"])["cases"]["d"]["gaps"]["z"], "unrecognized choice")
+        self.assertEqual(study.profile(), result)
+        self.assertEqual(profile(h, "sample")["gaps"], 1)
+
+    def test_empty_and_absent_plans_and_typed_values_are_distinct(self):
+        from itl_questions import fields
+        from itl_support import profile
+
+        p = Projection()
+        values = [False, 0, "0", {"value": [1]}]
+        ids = [p.evidence(str(i), "log", value) for i, value in enumerate(values)]
+        p.case("row", "plan", dict(sample=["missing"] + ids, empty=[], partial=[]))
+        p.case("other", "plan", dict(sample=[], empty=[]))
+        groups = fields(p.ledger)["case"]["support_groups"]
+        self.assertEqual(groups, {"sample": {"records": 2}, "empty": {"records": 2}, "partial": {"records": 1}})
+        self.assertEqual(profile(p.ledger, "empty")["empty"], 2)
+        with self.assertRaisesRegex(ValueError, "missing group partial at other"):
+            profile(p.ledger, "partial")
+        study = Study(p.ledger, SPEC)
+        data = study.profile()
+        self.assertEqual(data["first_gap"], dict(id="missing", case="row", reason="absent", source=None))
+        self.assertEqual(data["unidentified"], 4)
+        self.assertEqual([v["value"] for v in data["values"]], values)
+        data["values"][-1]["value"].clear()
+        self.assertEqual(study.answer()["citations"]["3"]["value"], values[-1])
+
     def test_recovery_describes_all_and_only_minimum_sets_for_each_case(self):
         from itertools import combinations
         p = Projection()

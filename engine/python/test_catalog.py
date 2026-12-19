@@ -159,6 +159,94 @@ class Catalog(unittest.TestCase):
                          saved["results"][0]["cases"])
         self.assertFalse((self.root / "projects/two/questions/trial.json").exists())
 
+    def test_private_support_starts_from_a_named_input_and_preserves_threshold_outcomes(self):
+        from itl_support import Projection
+        p = Projection()
+        p.evidence("private id", "line 1", "yes", origin="A")
+        p.evidence("second", "line 2", "no", origin="B")
+        p.evidence("third", "line 3", "abstain", origin="C")
+        p.case("split", "plan", {"tally": ["private id", "second"]})
+        p.case("never", "plan", {"tally": ["second"]})
+        p.case("unknown", "plan", {"tally": ["third", "private id"]})
+        self.put("projects/one/fixtures/ballot.jsonl", p.ledger.export())
+        self.manifest.write_text(self.config + '[projects.one.inputs.other]\nfixture="ballot.jsonl"\n'
+                                 f'sha256="{p.ledger.revision}"\n[projects.one.inputs.other.group_notes]\n'
+                                 'tally="Count every ballot."\n')
+        cmd = ("questions", "fields", "--project", "one", "--input", "other")
+        listed = self.ask(*cmd)
+        self.assertNotIn("private id", json.dumps(listed))
+        stats = listed["fields"]["case"]["support_groups"]["tally"]
+        self.assertEqual(stats, dict(records=3, project_note="Count every ballot."))
+        group = (*cmd, "--support", "tally")
+        profile = self.ask(*group)
+        self.assertEqual(profile["support"]["slots"], 5)
+        with redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
+            self.ask(*group, "--complete")
+        spec = json.loads(out.getvalue())
+        self.assertEqual(spec["rule"], {"type": "all"})
+        self.assertIn("Count every ballot.", err.getvalue())
+        self.assertEqual(spec["input"], "other")
+        self.assertNotIn("private id", out.getvalue())
+        self.assertNotIn("Count every ballot.", out.getvalue())
+        for n in ("1", "2"):
+            draft = self.ask(*group, "--threshold", n, "yes", "no", "--draft", "vote", "v" + n)
+            self.assertEqual(draft["support"]["unrecognized"], 1)
+            self.assertFalse(draft["support"]["unseen"])
+            answer = self.ask("ask", "one/vote", "--draft", "v" + n, "--save", "t" + n)
+        with redirect_stdout(StringIO()) as warnings:
+            cli.show(draft)
+        self.assertIn('Unrecognized "abstain"', warnings.getvalue())
+        self.assertIn("no cases evaluated", warnings.getvalue())
+        self.assertNotIn("private id", warnings.getvalue())
+        change = self.ask("questions", "compare", "t1", "t2")["comparison"]
+        self.assertEqual(change["different_values"], ["split"])
+        self.assertEqual(change["lost"], ["unknown"])
+        self.assertEqual(change["unchanged"], ["never"])
+        self.ask(*group, "--threshold", "2", "yes", "no", "--outcomes", "elect", "defer",
+                 "--draft", "vote", "custom")
+        named = self.ask("ask", "one/vote", "--draft", "custom")["results"][0]["cases"]
+        self.assertEqual(named["split"]["value"], "defer")
+        self.assertEqual(named["unknown"]["possible"], ["defer", "elect"])
+        self.assertNotIn("Count every ballot.", self.ws.answer("t1").read_text())
+        draft = self.ask(*group, "--agreement", "2", "--draft", "vote", "agree")
+        challenge = self.ask("questions", "challenge", "t2", "--with", draft["created"])
+        self.assertEqual(challenge["proposal"]["counts"], {"unresolved": 3})
+        with redirect_stdout(StringIO()) as text:
+            for item in (listed, profile, draft, answer):
+                cli.show(item)
+        for part in ("--support tally", "Count every ballot.", "3 distinct required IDs",
+                     '"below" · 2 · ["split", "never"]', "challenge NAME --with"):
+            self.assertIn(part, text.getvalue())
+
+    def test_support_draft_checks_groups_and_arguments_before_writing(self):
+        h = Ledger()
+        h.add("one", "case", "plan", facts=dict(groups={"empty": [], "partial": ["absent"], "--all": []}))
+        h.add("two", "case", "plan", facts=dict(groups={"empty": [], "--all": []}))
+        self.manifest.write_text(self.config.replace(self.h.revision, h.revision))
+        self.put("projects/one/fixtures/data.jsonl", h.export())
+        fields = ("questions", "fields", "--project", "one")
+        with redirect_stdout(StringIO()) as out:
+            cli.show(self.ask(*fields))
+        self.assertIn('"partial" · unavailable', out.getvalue())
+        self.assertIn("--support=--all", out.getvalue())
+        self.assertEqual(self.ask(*fields, "--support=--all")["support"]["empty"], 2)
+        group = ("--support", "empty")
+        for args in [("--complete",), group, ("--support", "partial", "--complete"),
+                     (*group, "--threshold", "2", "yes", "yes"), (*group, "--threshold", "a", "yes", "no"),
+                     (*group, "--complete", "--outcomes", "a", "b"),
+                     (*group, "--agreement", "0"), (*group, "--complete", "--where", "x", "1"),
+                     (*group, "--complete", "--by", "x")]:
+            with self.assertRaises(ValueError):
+                self.ask(*fields, *args, "--draft", "trial", "copy")
+        self.assertFalse(self.ws.draft("one/trial", "copy").exists())
+        report = self.ask(*fields, *group, "--threshold", "1", "yes", "no", "--draft", "trial", "copy")
+        self.assertEqual(report["support"]["unseen"], ["yes", "no"])
+        self.assertEqual(report["support"]["maximum"], 0)
+        self.manifest.write_text(self.manifest.read_text() + '[projects.one.group_notes]\nempty=2\n')
+        with self.assertRaisesRegex(ValueError, "group_notes"):
+            self.ask(*fields)
+        self.assertEqual(self.ask("ask", "one/trial", "--draft", "copy")["results"][0]["counts"], {"incomplete": 2})
+
     def test_project_notes_explain_case_conditions_without_changing_the_saved_calculation(self):
         self.config += ('[projects.one.field_notes.vote]\nseen="Did this reviewer see the menu?"\n'
                         '[projects.one.inputs.other]\nfixture="data.jsonl"\n'

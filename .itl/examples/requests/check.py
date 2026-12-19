@@ -1,0 +1,116 @@
+"""Independently check npm requests against the pinned lock and a disposable project."""
+from collections import Counter, defaultdict
+from hashlib import sha256
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+PIN = "73537b6b6f52108c0ba95d9bf580e5777e0d038d96e4e1cc0caf3fdaf26b9c26"
+SOURCE = "llm-dlc/infra/cdn/package-lock.json"
+TABLES = ("dependencies", "optionalDependencies", "peerDependencies", "devDependencies")
+ORIGIN = "node_modules/@cloudflare/unenv-preset"
+
+
+def source():
+    raw = (ROOT / SOURCE).read_bytes()
+    assert sha256(raw).hexdigest() == PIN
+    requests = defaultdict(dict)
+    lock = json.loads(raw)
+    for path, package in lock["packages"].items():
+        origin = path or "<root>"
+        for table in TABLES:
+            for name, value in package.get(table, {}).items():
+                requests[name][f"request/{origin}/{table}/{name}"] = (origin, table, value)
+    return requests, lock
+
+
+def check(row, requests, lock, group, withdrawn=False):
+    assert row["roster"] == list(requests)
+    assert row["view"]["without"] == ([f"request/{ORIGIN}/peerDependencies/{name}"
+                                       for name in ("unenv", "workerd")] if withdrawn else [])
+    counts = Counter()
+    for name, records in requests.items():
+        selected = {k: v for k, v in records.items() if group == "declared" or v[1] in TABLES[:2]}
+        visible = {k: v for k, v in selected.items() if not withdrawn or v[0] != ORIGIN}
+        case = row["cases"][name]
+        assert case["inputs"] == list(selected)
+        assert case["visible"] == list(visible)
+        assert case["gaps"] == {k: "withheld" for k in selected if k not in visible}
+        for key, (origin, table, value) in visible.items():
+            item = row["citations"][key]
+            assert (item["origin"], item["value"]) == (origin, value)
+            file, pointer = item["source"].split("#/")
+            parts = [s.replace("~1", "/").replace("~0", "~") for s in pointer.split("/")]
+            assert file == SOURCE and parts == ["packages", "" if origin == "<root>" else origin, table, name]
+            result = lock
+            for part in parts:
+                result = result[part]
+            assert result == value
+        values = {v[2] for v in visible.values()}
+        origins = {v[0] for v in visible.values()}
+        if not selected:
+            state, reason = "excluded", "no request in this group"
+        elif len(values) > 1:
+            state, reason = "unresolved", "conflicting observations"
+        elif len(origins) < 2:
+            state, reason = "unresolved", f"{len(origins)} independent {'source' if len(origins) == 1 else 'sources'}, need 2"
+        else:
+            state, reason = "determined", None
+            assert case["value"] == next(iter(values))
+        assert (case["state"], case["reason"]) == (state, reason), name
+        counts[state] += 1
+    assert row["counts"] == dict(counts)
+
+
+def main(binary):
+    requests, lock = source()
+    with TemporaryDirectory() as directory:
+        home = Path(directory)
+        env = dict(PATH="/usr/bin:/bin", HOME=str(home), TMPDIR=str(home),
+                   GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1")
+        repo = home / "repo"
+        subprocess.check_call(["git", "init", "-q", str(repo)], env=env)
+        service = repo / "service"
+        service.mkdir()
+        shutil.copytree(HERE, repo / ".itl")
+
+        def run(*args):
+            return json.loads(subprocess.check_output([str(binary), *args, "--json"], cwd=service, env=env))
+
+        for group, draft in (("regular-optional", "trial"), ("declared", "all")):
+            run("questions", "fields", "--project", "npm", "--support", group,
+                "--agreement", "2", "--draft", "shared", draft)
+            query = ("ask", "npm/shared", "--draft", draft)
+            saved = run(*query, "--save", draft + "-before")
+            before = saved["results"][0]
+            check(before, requests, lock, group)
+            after = run(*query, "--without-origin", ORIGIN, "--save", draft + "-after")["results"][0]
+            check(after, requests, lock, group, True)
+            assert run("questions", "verify", draft + "-before", "--pin", saved["saved"]["sha256"])["pinned"]
+            restored = run(*query)["results"][0]
+            assert restored["result_sha256"] == before["result_sha256"]
+            print(group, before["counts"], "withheld", after["counts"])
+
+        def comparison(left, right):
+            return run("questions", "compare", left, right)["comparison"]
+
+        change = comparison("trial-before", "all-before")
+        assert change["gained"] == ["unenv"] and change["lost"] == ["workerd"]
+        change = comparison("all-before", "all-after")
+        assert change["gained"] == ["workerd"] and change["lost"] == ["unenv"]
+        subprocess.check_call(["git", "apply", ".itl/declared.patch"], cwd=repo, env=env)
+        adopted = run("ask", "npm/requests")["results"][0]
+        assert adopted["cases"] == before["cases"] and adopted["citations"] == before["citations"]
+        assert run("questions", "verify", "all-before")["result_sha256"] == before["result_sha256"]
+    print("Pinned source, both groups, withdrawal, replay, restoration and adopted patch checked")
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run without optimization")
+    main(Path(sys.argv[1]).resolve())

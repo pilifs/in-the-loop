@@ -28,6 +28,18 @@ For [your own runs](../engine/cli/README.md#ask-about-your-own-runs), use
 `itl ask global/picks --local` shows which winners depend on selection order.
 The journal, its inventory and saved answers stay private.
 
+## Start with a plan and no question
+
+Run `itl questions fields --project java --input receipts --support budget`.
+The six eligible cases need twelve receipts between them but name only
+eleven distinct IDs. Add `--complete --draft covered trial` and run
+`itl ask java/covered --draft trial --withdraw-each` to find the shared one.
+
+Try a [different ballot rule](../engine/cli/README.md#start-with-a-plan)
+or take the same commands to an [empty npm catalog](examples/requests/README.md).
+Including peer and development requests leaves thirteen dependencies
+with matching requests. Two names change places.
+
 ## Compare two trials without writing code
 
 Try a [private comparison](../engine/cli/README.md#compare-two-arms-on-your-own-cases)

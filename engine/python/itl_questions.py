@@ -354,6 +354,15 @@ def fields(h, *, kind=None):
     for row in rows:
         data = kinds.setdefault(row["kind"], dict(records=0, fields={}, links={}))
         data["records"] += 1
+        # Even an entirely empty or missing set of requirements can
+        # belong to a named plan. Citation labels alone cannot tell us.
+        groups = row["facts"].get("groups")
+        if row["kind"] == "case" and isinstance(groups, dict):
+            plans = data.setdefault("support_groups", {})
+            for group in groups:
+                if _name(group):
+                    stats = plans.setdefault(group, dict(records=0))
+                    stats["records"] += 1
         for key, value in row["facts"].items():
             field = data["fields"].setdefault(key, dict(present=0, gaps=0))
             field["gaps" if value is None else "present"] += 1

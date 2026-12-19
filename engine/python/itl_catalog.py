@@ -15,7 +15,7 @@ import tomllib
 from itl_inference import Ledger, decode, encode, pin, require
 from itl_questions import (QuestionIndex, _challenge, _compare, _crossed, _evaluate, case_records, field_values, fields,
                            linked_fields, preview_pair, route_detail, setting_changes, template, validate)
-from itl_support import Study
+from itl_support import Study, profile
 from itl_workspace import LIMIT, Workspace, digest, directory, inventory, opened, read, slug, write
 
 GUIDE = b"""# Questions for this checkout
@@ -108,8 +108,12 @@ To count outcomes against a plan, use an itl-frequency/v1 question like this.
 
 For evidence requirements, export the Python kit with `itl python --inference DIR`
 and `itl python --support DIR`. Use Projection to record evidence and cases.
-Choose a support rule (all, threshold or agreement) and compare two saved
-readings with `itl questions compare BEFORE AFTER`.
+To inspect an existing plan, use `itl questions fields --project demo`
+and add --support GROUP for its values and gaps. Add --complete to
+require every value, --agreement N to require N named origins with no
+conflict or --threshold N YES NO to test for at least N YES votes.
+Use --draft NAME TRIAL to start privately, ask each with --save and
+compare the saved readings with `itl questions compare BEFORE AFTER`.
 After saving a hypothetical withdrawal, use `itl questions recovery NAME`
 to see which original records would restore each intact conclusion.
 Use `itl questions copy global/overview trial` to make an editable private copy.
@@ -136,7 +140,7 @@ def manifest(raw):
     for name, config in projects.items():
         require(slug(name) != "global", "global is reserved")
         require(isinstance(config, dict) and set(config) <= {
-                "title", "fixture", "sha256", "source", "defaults", "inputs", "field_notes"},
+                "title", "fixture", "sha256", "source", "defaults", "inputs", "field_notes", "group_notes"},
                 f"unexpected project settings for {name}")
         inputs = config.get("inputs", {})
         require(isinstance(inputs, dict), "expected a table of inputs")
@@ -162,7 +166,7 @@ def source_settings(project, config, slot):
         raise ValueError(f"no input {slot} for {project} · --input names · {names} · "
                          f"to inspect the default use itl questions fields --project {project}")
     item = inputs[slot]
-    require(isinstance(item, dict) and set(item) <= {"source", "fixture", "sha256", "field_notes"}
+    require(isinstance(item, dict) and set(item) <= {"source", "fixture", "sha256", "field_notes", "group_notes"}
             and isinstance(item.get("source", slot), str) and item.get("source", slot).strip(),
             f"invalid settings for {project}/{slot}")
     return item
@@ -479,6 +483,51 @@ def frequency_template(args, slot, q, data):
     return spec
 
 
+def support_template(args, slot, plan):
+    group = plan["group"]
+    if args.complete:
+        rule = dict(type="all")
+        title = f"Does every required {group} record have a value?"
+        assumptions = "Require a value for every planned ID. An empty plan cannot establish coverage."
+    elif args.agreement is not None:
+        rule = dict(type="agreement", minimum=args.agreement)
+        title = f"Which {group} values have uncontested support?"
+        assumptions = (f"Require at least {args.agreement} distinct named origins per case. "
+                       "Any conflicting value prevents agreement, including an unattributed one.")
+    else:
+        raw, first, other = args.threshold
+        require(raw.isascii() and raw.isdecimal(), "--threshold needs a positive integer then two choice labels")
+        n = int(raw)
+        # Keep outcome identities stable when a reviewer varies the minimum.
+        rule = dict(type="threshold", minimum=n, choices=[first, other], outcomes=args.outcomes or ["met", "below"])
+        title = f"Do at least {n} records in {group} say {first}?"
+        assumptions = (f"Count one vote per planned ID toward a minimum of {n} for {first}. "
+                       f"A missing or unrecognized value could be {first} or {other}. "
+                       "Require the same outcome under every completion.")
+    spec = dict(schema="itl-support/v1", operation="support", input=slot, group=group, rule=rule,
+                title=title, assumptions=assumptions, examples=[])
+    validate(spec)
+    review = dict(group=group, rule=rule, maximum=plan["widths"][-1]["inputs"] if plan["widths"] else 0,
+                  origins=plan["origins"])
+    if "project_note" in plan:
+        review["project_note"] = plan["project_note"]
+    if args.threshold:
+        unknown = [v for v in plan["values"] if v["value"] not in rule["choices"]]
+        review["unrecognized"] = sum(v["count"] for v in unknown)
+        review["examples"] = [v["value"] for v in unknown[:3]]
+        review["unseen"] = [c for c in rule["choices"] if not any(v["value"] == c for v in plan["values"])]
+    return spec, review
+
+
+def group_notes(projects, scope):
+    project, slot = scope["project"], scope["input"]
+    notes = source_settings(project, projects[project], slot).get("group_notes", {})
+    require(isinstance(notes, dict) and all(
+        key.strip() and isinstance(note, str) and note.strip() and note.isprintable()
+        for key, note in notes.items()), f"expected group_notes.GROUP with single-line text for {project}/{slot}")
+    return notes
+
+
 def field_notes(projects, scope):
     """Project vocabulary for exploration only. Keep it out of questions and replay."""
     project, slot = scope["project"], scope["input"]
@@ -492,14 +541,30 @@ def field_notes(projects, scope):
 
 
 def explore(ws, projects, args):
+    require(args.support is None or not args.local, "a support study needs a project inventory with a case roster")
+    require(not args.outcomes or args.threshold, "use --outcomes MET BELOW with --threshold N YES NO")
+    support_rule = args.complete or args.agreement is not None or args.threshold
+    require(args.support is not None or not support_rule, "use --support GROUP with a support rule")
     require(not args.when or args.pair, "use --when ARM FIELD JSON with --pair")
-    require(args.template or not any((args.matches, args.expect, args.draft, args.group_by, args.by,
-                                     args.pair, args.also)), "use --template KIND FIELD to start a new question")
+    require(args.template or not any((args.matches, args.expect, args.group_by, args.by, args.pair, args.also)),
+            "use --template KIND FIELD to start a frequency or paired question")
     require(not args.where or args.template or args.values, "use --where with --values or --template")
+    require(not args.draft or args.template or support_rule,
+            "use --template KIND FIELD or --support GROUP with --complete, --agreement N or --threshold N YES NO")
     where = {}
     for field, raw in args.where or ():
         add_filter(where, field, raw, "--where")
     h, scope = selected_inventory(ws, projects, args)
+    if args.support is not None:
+        plan = profile(h, args.support)
+        notes = group_notes(projects, scope)
+        if args.support in notes:
+            plan["project_note"] = notes[args.support]
+        if not support_rule:
+            return dict(support=plan, scope=scope)
+        spec, review = support_template(args, scope["input"], plan)
+        return write_template(ws, projects, args, scope, spec, support=review)
+
     notes = {} if args.local else field_notes(projects, scope)
     if args.values:
         result = field_values(h, *args.values, where=where)
@@ -513,10 +578,17 @@ def explore(ws, projects, args):
             for key, stats in data["fields"].items():
                 if key in notes.get(kind, {}):
                     stats["project_note"] = notes[kind][key]
+        groups = vocabulary.get("case", {}).get("support_groups", {})
+        if groups and not args.local:
+            hints = group_notes(projects, scope)
+            for key, stats in groups.items():
+                if key in hints:
+                    stats["project_note"] = hints[key]
         return dict(fields=vocabulary, scope=scope)
 
     kind, measure = args.template
     q = dict(kind=kind, by=args.by or "observation", where=where, measure=measure)
+    preview = None
     if args.pair:
         spec = pair_template(args, scope["input"], q)
         preview = preview_pair(h, spec)
@@ -527,6 +599,10 @@ def explore(ws, projects, args):
     else:
         spec = frequency_template(args, scope["input"], q, fields(h, kind=kind).get(kind))
         validate(spec)
+    return write_template(ws, projects, args, scope, spec, preview=preview)
+
+
+def write_template(ws, projects, args, scope, spec, *, preview=None, support=None):
     data = json.dumps(spec, indent=2, allow_nan=False) + "\n"
     require(len(data) <= LIMIT, "template too large")
     if args.draft:
@@ -537,16 +613,21 @@ def explore(ws, projects, args):
         path = ws.draft(name, trial)
         write(path, data.encode(), ws.private("work").parents[1])
         report = dict(created=str(path), question=name, trial=trial, target=target, scope=scope)
-        if args.pair:
+        if preview is not None:
             report["preview"] = preview
+        if support is not None:
+            report["support"] = support
         return report
     print(data, end="")
-    if args.pair:
-        with redirect_stdout(sys.stderr):
+    with redirect_stdout(sys.stderr):
+        if support is not None:
+            show_support_rule(support)
+        elif preview is not None:
             show_preview(preview)
-    print("Review the case key, ordered arms and assumptions." if args.pair else
-          "Edit question.where to filter records. Set context and group_by to lists of fields for a breakdown.",
-          "To try this privately, repeat with --draft NAME TRIAL.", file=sys.stderr)
+            print("Review the case key, ordered arms and assumptions.")
+        else:
+            print("Edit question.where to filter records. Set context and group_by to lists of fields for a breakdown.")
+        print("To try this privately, repeat with --draft NAME TRIAL.")
 
 
 def selected_inventory(ws, projects, args):
@@ -1247,9 +1328,19 @@ def origin_label(item):
 
 def show_support(row, focus):
     print(len(row["roster"]), "planned cases ·", row["counts"])
+    print("Group", json.dumps(row["group"]), "· rule", json.dumps(row["rule"]))
     if row["rule"]["type"] == "threshold":
-        for value in row["rule"]["outcomes"]:
-            print(" ", value, "·", sum(case.get("value") == value for case in row["cases"].values()))
+        counts = dict.fromkeys(row["rule"]["outcomes"], 0)
+        examples = {v: [] for v in counts}
+        for key in row["roster"]:
+            value = row["cases"][key].get("value")
+            if value in counts:
+                counts[value] += 1
+                if not focus and len(examples[value]) < 6:
+                    examples[value].append(key)
+        for value, count in counts.items():
+            sample = " · " + json.dumps(examples[value]) if examples[value] else ""
+            print(" ", json.dumps(value), "·", str(count) + sample + (" …" if not focus and count > 6 else ""))
     print(row["assumptions"])
     hidden = set(row["view"]["without"])
     affected = []
@@ -1288,7 +1379,8 @@ def show_support(row, focus):
     if "impact" in row:
         show_impact(row["impact"], focus)
     print("Use --case ID for one case or --json for the roster, evidence and gaps.")
-    print("To try another rule, save with --save NAME, then run itl questions challenge NAME --template.")
+    print("To try another rule, save with --save NAME. Start another draft with questions fields --support GROUP.")
+    print("Run itl questions challenge NAME --with DRAFT_PATH or use --template for an editable copy.")
     print("Original sources unchecked · interpretation unassessed")
 
 
@@ -1997,10 +2089,84 @@ def show_values(report):
     print("These are observation counts. Check the case key before comparing pairs.")
 
 
+def support_flag(group):
+    if not group.isprintable():
+        return "[see --json]"
+    return ("--support=" if group.startswith("-") else "--support ") + shlex.quote(group)
+
+
+def show_plan(plan, scope):
+    print("Support group", json.dumps(plan["group"]), "· checked inventory", plan["revision"])
+    if "project_note" in plan:
+        print("Project note ·", plan["project_note"])
+    print(plan["cases"], "planned cases ·", plan["excluded"], "excluded ·", plan["empty"], "empty")
+    widths = plan["widths"]
+    if widths:
+        print("IDs per case → case count ·", ", ".join(f'{r["inputs"]} → {r["cases"]}' for r in widths[:12]),
+              "…" if len(widths) > 12 else "")
+    print(plan["slots"], "slots ·", plan["distinct"], "distinct required IDs ·", plan["gaps"], "without values")
+    if gap := plan["first_gap"]:
+        print("  First gap", json.dumps(gap["id"]), "in", json.dumps(gap["case"]), "·", json.dumps(gap["reason"]),
+              "·", json.dumps(gap["source"]) if gap["source"] else "no record")
+    print(plan["origins"], "distinct named origins among values ·", plan["unidentified"], "values without an origin")
+    print("Values across all cases, counting each required ID once. No rule applied.")
+    for item in plan["values"][:8]:
+        value = encode(item["value"]).decode()
+        print(" ", value if len(value) <= 100 else "[long value]", "·", item["count"], "IDs across the group")
+    print("Use --json for all", len(plan["values"]), "distinct values with example IDs and cases.")
+    print("Add --complete for every record, --agreement N for N origins with no conflict,")
+    print("or --threshold N YES NO to count at least N votes for YES. Use exact string labels.")
+    print("Name the two results with --outcomes MET BELOW to compare with an existing rule.")
+    if len(plan["values"]) == 2 and plan["group"].isprintable():
+        choices = [v["value"] for v in plan["values"]]
+        if all(isinstance(v, str) and v.isprintable() and v.strip()
+               and not v.startswith("-") and len(v) <= 50 for v in choices):
+            print("To count", json.dumps(choices[0]), "per case, replace N with a positive integer in")
+            print("  itl questions fields --project", scope["project"], "--input", scope["input"],
+                  support_flag(plan["group"]), "--threshold N", shlex.join(choices), "--draft count trial")
+    print("Add --draft NAME TRIAL without a project prefix to save the question privately.")
+
+
+def show_support_rule(review):
+    rule = review["rule"]
+    print("Question only · no cases evaluated yet. Use itl ask for an answer.")
+    print("Group", json.dumps(review["group"]), "· rule", json.dumps(rule))
+    if "project_note" in review:
+        print("Project note ·", review["project_note"])
+    if rule["type"] == "threshold":
+        if review["unseen"]:
+            print("Check spelling · choices never observed", json.dumps(review["unseen"]))
+        if review["unrecognized"]:
+            print("Check the two choice labels.", review["unrecognized"], "values will count as gaps.")
+            for example in review["examples"]:
+                value = encode(example).decode()
+                print("  Unrecognized", value if len(value) <= 100 else "[long value · inspect --support GROUP]")
+    if rule["type"] == "agreement" and rule["minimum"] > review["origins"]:
+        print("Too few named origins in this group for agreement anywhere. Check origin attribution.")
+    elif review["maximum"] and rule.get("minimum", 0) > review["maximum"]:
+        print("The minimum exceeds every case size. Check the group and rule before interpreting this result.")
+    print("Review the group and assumptions. Add public examples before adoption.")
+
+
 def show_fields(report):
     scope = report["scope"]
     print(scope["project"], "· input", scope["input"], "· checked inventory", scope["expected"])
     print("Field counts cover non-null values and recorded gaps, before applying any question.")
+    cases = report["fields"].get("case", {}) if scope["binding"] != "journal" else {}
+    if cases.get("support_groups"):
+        print("Inspect planned evidence with --support GROUP (can reveal private values and IDs).")
+        for group, stats in cases["support_groups"].items():
+            if stats["records"] != cases["records"]:
+                print(" ", json.dumps(group), "· unavailable · named on", stats["records"], "of", cases["records"], "cases")
+            else:
+                print(" ", support_flag(group), "· named on all", cases["records"], "cases")
+            if "project_note" in stats:
+                print("    Project note ·", stats["project_note"])
+        print("Inspect --support GROUP first. Choose ONE rule for a draft.")
+        print("Use --complete for every ID or --agreement N for N origins with no conflicting value.")
+        print("For a count per case, add --threshold N YES NO --draft NAME TRIAL.")
+        print("YES and NO are the two exact values, e.g. --threshold 2 accept reject. Count the first value.")
+        print("Use --matches only for a single link per observation.")
     for kind, data in report["fields"].items():
         print(json.dumps(kind), "·", data["records"], "record" if data["records"] == 1 else "records")
         for key, stats in data["fields"].items():
@@ -2012,6 +2178,10 @@ def show_fields(report):
             print("  --matches", group["relation"], shlex.quote(label) if label.isprintable() else "[see --json]",
                   "FIELD ·", group["occurrences"],
                   "occurrences in", group["records"], "records ·", group["multiple"], "with multiple matches")
+    if cases.get("support_groups"):
+        print("For other observations use --template KIND FIELD or --values KIND FIELD.")
+        print("Add --draft NAME TRIAL without a project prefix to start privately.")
+        return
     print("Inspect one field with --values KIND FIELD (can reveal private values and IDs).")
     print("Compare two arms with --template KIND FIELD --by KEY --pair ARM_FIELD LEFT RIGHT [--also FIELD].")
     print("FIELD is the outcome to compare. Check exact arm names with --values KIND ARM_FIELD.")
@@ -2109,7 +2279,9 @@ def show(report, *, root=None):
         scope = report["scope"]
         source = " --local --at " + scope["source_id"] if scope["binding"] == "journal" else ""
         print("Private draft", report["created"])
-        if "preview" in report:
+        if "support" in report:
+            show_support_rule(report["support"])
+        elif "preview" in report:
             show_preview(report["preview"])
             print("Review question.by, arms and filters. Use --also FIELD when creating a pair to enable --measure FIELD.")
         else:
@@ -2119,6 +2291,9 @@ def show(report, *, root=None):
         return
     if "discovery" in report:
         show_values(report)
+        return
+    if "support" in report:
+        show_plan(report["support"], report["scope"])
         return
     if "fields" in report:
         show_fields(report)
@@ -2248,7 +2423,7 @@ def show(report, *, root=None):
         if report["projects"]:
             name = report["filter"] or report["projects"][0]
             print("Explore a checked input with itl questions fields --project", name)
-            print("For another inventory add --input NAME. Start a private question with --template and --draft.")
+            print("For another inventory add --input NAME. Choose --template or --support and add --draft to start privately.")
             print("Find a record across studies with itl questions where ID --project NAME [--input NAME].")
         for error in report["errors"]:
             print(error, file=sys.stderr)
@@ -2389,9 +2564,12 @@ def parser():
                                             "Check the maintained studies on that input. No draft or saved answer is read.",
                                 allow_abbrev=False)
     lookup.add_argument("id", metavar="ID")
-    names = actions.add_parser("fields", help="inspect recorded fields and link labels or print a first question",
+    names = actions.add_parser("fields", help="inspect recorded fields, links and support groups or print a first question",
                                description="Read one checked inventory explicitly. No project code runs. "
                                            "Private field names and labels may appear in the output.",
+                               epilog="For grouped evidence inspect --support GROUP, then add a rule and "
+                                      "--draft NAME TRIAL. Example · --support votes --threshold 2 yes no "
+                                      "--draft majority trial. Count the first label. Gaps may be either label.",
                                allow_abbrev=False)
     for action in (lookup, names):
         target = action.add_mutually_exclusive_group(required=True)
@@ -2405,6 +2583,16 @@ def parser():
                       help="show counts and example IDs for one field (may reveal private values)")
     mode.add_argument("--template", nargs=2, metavar=("KIND", "FIELD"),
                       help="choose the record kind and outcome field to count or compare, e.g. --template job passed")
+    mode.add_argument("--support", metavar="GROUP",
+                      help="inspect a case group's required IDs, gaps and values. Add a rule for a template")
+    rule = names.add_mutually_exclusive_group()
+    rule.add_argument("--complete", action="store_true", help="require a value for every ID in --support GROUP")
+    rule.add_argument("--agreement", type=int, metavar="N",
+                      help="require N distinct named origins and no conflicting value in --support GROUP")
+    rule.add_argument("--threshold", nargs=3, metavar=("N", "YES", "NO"),
+                      help="count at least N exact YES strings per case in --support GROUP. Gaps could be YES or NO")
+    names.add_argument("--outcomes", nargs=2, metavar=("MET", "BELOW"),
+                       help="name the --threshold outcomes in order, e.g. --outcomes critic defender")
     names.add_argument("--by", action="append", metavar="KEY",
                        help="case field. Required with --pair, repeat for a combined key")
     names.add_argument("--pair", nargs=3, metavar=("ARM_FIELD", "LEFT", "RIGHT"),

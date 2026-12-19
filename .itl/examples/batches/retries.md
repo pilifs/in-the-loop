@@ -85,3 +85,30 @@ ID for a resubmission. Its `work_identity` calculation includes a source
 pin if present. The [setup record](../../../verification/setups/preservation-bytecode/setup-record.md)
 describes the failures. These statuses cannot establish repeated failure
 of the same test or that the added pin caused a difference.
+
+## Start from the receipts alone
+
+Even with no saved question to copy, the plan lists three ways to
+count attempts. In a fresh copy, inspect the values across the
+`submissions` group first. The eight failed receipts belong to several
+tasks. To ask about each task, run both drafts with `ask`.
+
+```sh
+itl questions fields --project setup --input history
+itl questions fields --project setup --input history --support submissions
+itl questions fields --project setup --input history --support submissions \
+  --threshold 2 failed passed --draft failures all
+itl ask setup/failures --draft all --save jobs
+itl questions fields --project setup --input history --support registered \
+  --threshold 2 failed passed --draft failures first
+itl ask setup/failures --draft first --save work-ids
+itl questions compare jobs work-ids
+itl questions compare jobs work-ids --case 539-landed-tests
+itl questions verify jobs --show
+```
+
+Tasks 539, 551 and 451 meet the threshold only when every submission
+counts. Task 457 stays below. At 538 a failure and a pass leave the
+first missing receipt decisive under both rules. For a comparison with
+the adopted `setup/repeated` use `--outcomes repeated below-two` when
+creating the draft to express the same conclusions with the adopted names.

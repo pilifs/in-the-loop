@@ -4,6 +4,41 @@ Start with `itl questions list`. A support question needs a named inventory, a r
 It has no power to run code. To see one change in a prepared checkout, try
 `itl ask pelican/winner --without 1326`. The two visible votes disagree. Try hiding 1325 instead.
 
+## Inspect a plan
+
+With a checked inventory, [draft the first question](../cli/README.md#start-with-a-plan)
+even if nobody has proposed a rule yet. In Python, use the same operations on
+a ledger `h` such as the one in [the color example](#bring-your-own-records).
+
+```python
+from itl_questions import fields
+from itl_support import profile
+
+print(fields(h)["case"]["support_groups"])
+plan = profile(h, "color")
+print(plan["widths"], plan["empty"], plan["excluded"])
+print(plan["values"], plan["first_gap"])
+```
+
+The first line shows group names and case counts. The group
+profile can reveal IDs, values and citations. It uses the ordered IDs
+in `groups` even when a missing ID has no link. Widths count required
+slots per nonempty case. The distribution counts each distinct ID once,
+including separate counts for JSON `false` and `0`. Origins are counted
+across the values in the group. Each case must meet its own minimum.
+With an existing study, `study.profile()` reuses the index at its original
+cutoff. Both forms read the intact plan before any withdrawal or rule.
+
+Explain the group in the project manifest if its name needs context.
+For another input use `[projects.lab.inputs.redo.group_notes]`.
+These notes appear during exploration only. Put the assumptions needed
+to interpret a result in the question itself.
+
+```toml
+[projects.lab.group_notes]
+color = "One reading per original instrument record. Copies share an origin."
+```
+
 ## Challenge a ballot without a checkout
 
 Suppose a colleague saved the full tally with a single vote withheld. You

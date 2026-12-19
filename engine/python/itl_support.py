@@ -260,6 +260,42 @@ class _Selection:
         return self._origins
 
 
+def profile(ledger, group):
+    """Inspect one complete plan before choosing a rule. Each required ID counts once."""
+    require(_name(group), "expected a support group")
+    return _profile(_Selection(ledger, group), group)
+
+
+def _profile(selected, group):
+    widths = Counter(len(ids) for ids in selected.groups.values() if ids)
+    values, origins = {}, set()
+    unidentified = 0
+    first_gap = None
+    for key, users in selected.users.items():
+        if key in selected.gaps:
+            if first_gap is None:
+                first_gap = dict(id=key, case=users[0], source=selected.gap_sources.get(key),
+                                 reason=selected.gaps[key])
+            continue
+        item = selected.evidence[key]
+        value = item["value"]
+        code = encode(value)
+        if code not in values:
+            values[code] = dict(value=deepcopy(value), count=0, first=key, case=users[0])
+        values[code]["count"] += 1
+        if _name(item.get("origin")):
+            origins.add(item["origin"])
+        else:
+            unidentified += 1
+    excluded = len(selected.excluded)
+    return dict(group=group, revision=selected.revision, cases=len(selected.groups), excluded=excluded,
+                empty=len(selected.groups) - excluded - sum(widths.values()),
+                widths=[dict(inputs=n, cases=widths[n]) for n in sorted(widths)],
+                slots=sum(n * count for n, count in widths.items()), distinct=len(selected.users),
+                gaps=len(selected.gaps), first_gap=first_gap, values=list(values.values()),
+                origins=len(origins), unidentified=unidentified)
+
+
 class Study:
     """Index one checked cutoff. Repeated trials touch only users of the hidden ID."""
     def __init__(self, ledger, spec, *, _legacy=False, _observations=None):
@@ -291,6 +327,10 @@ class Study:
                     self._evidence[key] = item
                     continue
                 self._gap_sources[key] = item["source"]
+
+    def profile(self):
+        """Use this index to inspect requirements before any choice filtering or withdrawal."""
+        return _profile(self._selected, self._spec["group"])
 
     def origins(self):
         """Evidence row counts by exact origin, across the entire frozen inventory."""

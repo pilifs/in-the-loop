@@ -108,6 +108,53 @@ what a worker knew then. Use `global/picks` to check the candidates visible
 at a local selection. A new declaration using these options needs a reader
 that supports them. Earlier readers can report an unsupported declaration.
 
+### Start with a plan
+
+When `questions fields` lists support groups, the project has already
+named the evidence to consider for each case. Try requiring unanimity
+for the critic to win. Keep the same ballot line hidden from both readings.
+
+```sh
+itl questions fields --project pelican --input votes
+itl questions fields --project pelican --input votes --support votes
+itl questions fields --project pelican --input votes --support votes \
+  --threshold 3 KEEP TAKE --outcomes critic defender --draft unanimous trial
+itl ask pelican/winner --without 1326 --save majority
+itl ask pelican/unanimous --draft trial --without 1326 --save strict
+itl questions compare majority strict --case story-0423/repeat
+itl questions compare majority strict
+```
+
+The visible TAKE at 1564 rules out three KEEP votes. The alternative
+therefore gives the opening to the defender. The ordinary two-vote
+rule still needs the missing vote. Across the roster the alternative
+settles that opening and changes 47 other winners. This is a proposed
+rule on fixed evidence. It has no effect on the historical winners.
+
+| Add to `--support GROUP` | What the draft asks per case |
+| --- | --- |
+| `--complete` | Does each required ID have a value? A recorded failure counts as evidence. |
+| `--agreement N` | Are there at least N distinct named origins and no conflicting value, even from an unnamed origin? |
+| `--threshold N YES NO` | Do at least N records say YES? Both choices are literal strings. A gap or other value could mean either choice. |
+
+With a threshold, `--outcomes` names the two conclusions in order.
+The defaults are `met` and `below`. Use the same labels on both sides
+when they mean the same thing. Otherwise comparisons will report
+differences in the values themselves. An empty plan stays incomplete
+unless the projector explicitly excludes it.
+
+Omit the rule to inspect a group before drafting. This can show private
+values, IDs and a gap citation. One ID used in four cases contributes
+four slots and one value to this preview. Use `--json` for every value.
+A missing group on any case prevents an answer. Check the projector.
+Use [group notes](../python/support.md#inspect-a-plan) to describe the plan.
+
+Without `--draft` a rule prints just its declaration to standard output.
+With a draft you can also use `itl questions challenge NAME --with PATH`
+on a saved answer. Use the private path printed by the draft command.
+Review the assumptions and add a success and an abstention to `examples`
+before sharing. Try [two groups on a new project](../../.itl/examples/requests/README.md).
+
 ### Compare two arms on your own cases
 
 In this checkout, make a private comparison between two versions of

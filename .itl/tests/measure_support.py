@@ -12,7 +12,7 @@ import tomllib
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "engine/python"))
 from itl_inference import Ledger, decode, encode, pin, require
 from itl_questions import crossed, evaluate
-from itl_support import Projection, Study
+from itl_support import Projection, Study, profile
 
 CASES, BATCHES, SAMPLE = 8192, 128, 33
 SPEC = dict(schema="itl-support/v1", operation="support", input="checks", group="required",
@@ -157,6 +157,17 @@ def measure():
     start = perf_counter()
     subprocess.run([sys.executable, "-I", "-S", "-B", __file__, revision, digest], input=raw, check=True)
     print(f"cold replay through result pin, including process startup and pipe {perf_counter()-start:.4f}s")
+
+    start = perf_counter()
+    plan = profile(h, "required")
+    rebuilt = perf_counter()
+    reused = study.profile()
+    end = perf_counter()
+    require(plan == reused and plan["slots"] == 3 * CASES and plan["distinct"] == CASES + BATCHES + 1
+            and plan["values"] == [dict(first="plan", case="case-0", value=True, count=plan["distinct"])],
+            "profile lost an ID or repeated a shared record")
+    print(f"plan profile from checked ledger {rebuilt-start:.4f}s · on index {end-rebuilt:.4f}s · "
+          f"{len(encode(plan))} bytes · {plan['slots']} slots · {plan['distinct']} distinct IDs")
 
     # Identical order and cutoff. The first item touches every case. Then alternate batch and leaf.
     start = perf_counter()

@@ -1620,3 +1620,99 @@ even though all its suites passed. No formal proof, live model sampling or publi
 The final clean-install pass exposed a missing-choice display that said `None` despite a
 recorded reason. The focused view now shows the gap, and mutations of a returned structured
 value cannot change a later reading.
+
+## Can a reviewer start from a plan without borrowing a question?
+
+At worker base `653a8798`, a first-time Luna reader tried to count
+failures in the [setup history](../../.itl/examples/batches/retries.md#start-from-the-receipts-alone).
+It found `case` and `evidence` but no way to turn them into a support
+question. It stopped at an unknown `job` field after six commands.
+The field listing now discovers groups in the plan itself. It can
+explain each group in the project's words. An explicit group inspection
+shows gaps and value counts across distinct required IDs. A rule produces
+a declaration. Only asking it evaluates cases.
+
+### Can adding a request both settle and unsettle a dependency?
+
+The [new project](../../.itl/examples/requests/README.md) starts without
+adopted questions. Its [source adapter](../../.itl/examples/requests/project.py)
+checks lockfile pin `73537b6b6f52108c0ba95d9bf580e5777e0d038d96e4e1cc0caf3fdaf26b9c26`.
+It projects 109 requests and 94 dependency names. Every case needs
+two distinct requesting package paths and no differing request text.
+The broad group adds peer and development requests. The hypothetical
+view withholds both requests by `node_modules/@cloudflare/unenv-preset`.
+
+| Group and view | Determined | Unresolved | Excluded | unenv | workerd |
+| --- | ---: | ---: | ---: | --- | --- |
+| Regular and optional, intact | 13 | 77 | 4 | One path | Agrees |
+| All declarations, intact | 13 | 81 | 0 | Agrees | Conflict |
+| Regular and optional, withheld | 13 | 77 | 4 | One path | Agrees |
+| All declarations, withheld | 13 | 81 | 0 | One path | Agrees |
+
+The peer request for `unenv` matches `wrangler` at `2.0.0-rc.24`.
+For `workerd`, the peer range differs from the exact string
+`1.20261006.1` requested by both `miniflare` and `wrangler`.
+Losing the peer hides a disagreement. It cannot establish version
+compatibility. The four excluded cases are `wrangler`,
+`@cloudflare/workers-types`, `bufferutil` and `utf-8-validate`.
+None of these conclusions depends on what actually ran.
+
+A fresh Terra reader had an installed binary, public docs, a manifest
+and the sample, starting in a service directory. It reported a first
+cited answer in about ten seconds, changed cases by sixteen seconds
+and nineteen commands overall. It found the swap, cited both paths for
+`unenv`, tried withholding the requester, replayed without an independent
+answer pin and generated the proposed change. The [reviewed patch](../../.itl/examples/requests/declared.patch)
+keeps the group's name and calculation, specifies literal agreement by
+requester and adds both example IDs. No engine edits were needed for npm.
+The [independent reader](../../.itl/examples/requests/check.py) checked the
+four readings against the original tables and citation pointers. It
+also checked pins, restoration and the adopted patch. The complete
+guide ran in a disposable project. Both declarations produced the same
+94 case readings despite different descriptions.
+
+### Which receipt matters for counting repeated failures?
+
+On the five setup tasks, one Luna reader got stuck on the single-link
+option after discovering the groups. After moving group guidance above
+the link listing, a fresh Terra reader found the three changed tasks
+and the gap in thirteen CLI calls, under a minute. It initially tried
+to challenge the first answer by hand and then used two generated drafts.
+A reviewer can also give `challenge --with` the second draft's printed path.
+Two other Luna attempts stopped at a draft with a spurious second choice
+or at a missing group argument. Both confused counts across the inventory
+with evidence for a particular case. Draft output now explicitly says
+that no cases have been evaluated and identifies unexpected choice codes.
+The group view separates totals from individual examples and gives a
+complete command for a binary field. A last Luna reader saved the
+registered answer in five shell calls. Only one answer was present, so
+its claim to have identified a change was unsubstantiated on its own.
+These are agent trials. Human usability and consistent unaided completion
+remain unmeasured.
+
+The [receipt check](../../.itl/examples/batches/retries.py) and installed
+walkthrough agree. Tasks 539, 551 and 451 reach two failures only when
+retries count separately from their original registered work. Task 457
+stays below. At 538 one receipt is absent and the others split. Both
+questions abstain. The CLI can reproduce all thirteen Java budget states
+and all 486 Pelican withdrawals from the prepared groups. With vote
+1326 hidden, [raising the threshold to three](../../engine/cli/README.md#start-with-a-plan)
+settles one more opening and changes 47 determined winners. The
+`--outcomes` labels keep the two roles comparable across rules.
+
+### Cost of exploring the grouped evidence
+
+On Linux with CPython 3.14.4, [measure_support.py](../../.itl/tests/measure_support.py)
+checked 3,291,082 bytes covering 16,513 observations. The 8,192 cases
+name 24,576 slots and 8,321 distinct required IDs. One local run took
+78 ms to profile the plan on the checked ledger and 11 ms on an existing
+study index. The profiles matched in 329 bytes. The first cited answer
+from inventory bytes took 214 ms. Encoding and pinning 1,830,096 result
+bytes took 11 ms. Cold replay through that pin took 292 ms including
+startup and pipe transfer. Peak RSS across the shared history and
+withdrawal measurements was 96,724 KiB. Thirty-three sparse updates
+took 9 ms against 421 ms for full answers. These timings describe one
+synthetic history with a single distinct value. Many distinct values
+require a larger distribution. Fifteen earlier answer packets replayed
+outside Git. The reference reader still found the six and six Java
+cases with two shared, and 346 determined and 140 unresolved withdrawals.

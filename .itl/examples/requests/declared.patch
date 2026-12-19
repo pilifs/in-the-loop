@@ -1,0 +1,16 @@
+--- /dev/null
++++ b/.itl/projects/npm/questions/requests.json
+@@ -0,0 +1,13 @@
++{
++  "schema": "itl-support/v1",
++  "operation": "support",
++  "input": "default",
++  "group": "declared",
++  "rule": {
++    "type": "agreement",
++    "minimum": 2
++  },
++  "title": "Which dependencies have the same request text from two or more package paths?",
++  "assumptions": "Use regular, optional, peer and development requests. Count each requesting path once. Any differing request string prevents agreement. This tests literal agreement only.",
++  "examples": ["unenv", "workerd"]
++}

@@ -27,7 +27,7 @@ Saved answers identify this selection. Older packets use the default.
 checked input or journal prefix. The question reader counts field availability and
 direct link occurrences by kind. Explicit `--values KIND FIELD` reads one field
 with optional exact filters. It counts observations in first-seen order with one
-example ID per value. The catalog can print an inert frequency or pair declaration
+example ID per value. The catalog can print an inert frequency, pair or support declaration
 or create a private draft even before the first definition exists. The draft needs an
 explicit name on `ask` and `diff`. Its answer cites a proposed path and omits the
 maintained digest until a corresponding definition exists. Only a reviewed addition
@@ -66,6 +66,13 @@ in expectations, measured values, case membership and coverage. The [batch reade
 independently checks receipt bindings and selects the first and current submissions for each row.
 [Support studies](engine/python/itl_support.py) reuse the inference requirements index for membership.
 A case names its ordered evidence IDs and any policy exclusion. The reader qualifies evidence and owns the cutoff.
+The field listing counts group names in case plans, including groups with no observed links.
+An explicit [`--support GROUP`](engine/cli/README.md#start-with-a-plan) opens the same
+requirements index as a study and profiles distinct IDs before applying any rule.
+The catalog can explain the groups with input-specific `group_notes` and draft an
+existing rule without recording sampled IDs or project notes in the declaration.
+The [npm check](.itl/examples/requests/check.py) follows each projected citation
+back to the original request text and checks which cases change after adding peer and development requests.
 The Python projection helper adds ordered `cites` links to earlier records for each group,
 including recorded gaps. Missing requirements remain in the plan. A citation records context only.
 The installed all, agreement and threshold rules see only visible values. A withdrawal pins the original inventory and IDs.
