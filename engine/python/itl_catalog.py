@@ -100,6 +100,10 @@ Repeat --by for a combination such as task and reader. Filter both trials
 with --where FIELD JSON. To keep both readings when the earlier trial
 used a cache, add --when before cached true. Add --also FIELD for a second measure.
 
+To count cases across inputs, use the same --by fields with --expect or --matches.
+Save one answer per input with --input NAME --save LABEL. Run
+`itl questions compare LEFT RIGHT --cross` to see which expectations hold on both.
+
 To count observations, save this as questions/overview.json and run
 `itl ask global/overview --project demo`. Use --json for the checked result.
 
@@ -478,6 +482,11 @@ def frequency_template(args, slot, q, data):
             if relations:
                 hint = ("for this label use relation " + " or ".join(relations)
                         + " · use the field on the earlier record as the last argument")
+            else:
+                options = [shlex.join(["--matches", r["relation"], r["label"], field]) for r in data["links"]
+                           if r["label"] == relation and relation.isprintable() and field.isprintable()]
+                if options:
+                    hint = "put the relation before the label · try " + " or ".join(options[:3])
             raise ValueError("no such relation and label for this kind · " + hint)
         q["matches"] = dict(relation=relation, label=label, field=field)
         title = f"Does {measure} on each selected {kind} match {field} on the linked record?"
@@ -486,7 +495,8 @@ def frequency_template(args, slot, q, data):
         assumptions = "Require one matching observation per case. " + assumptions
     elif not args.matches:
         assumptions = "Count each recorded observation once. " + assumptions
-    spec = dict(schema="itl-frequency/v1", title=title, operation="frequency", input=slot, question=q,
+    schema = "itl-frequency/v2" if len(args.by or ()) > 1 else "itl-frequency/v1"
+    spec = dict(schema=schema, title=title, operation="frequency", input=slot, question=q,
                 expected=expected, assumptions=assumptions, examples=[])
     if args.group_by:
         require(set(args.group_by) <= data["fields"].keys(), "unknown grouping field")
@@ -581,6 +591,9 @@ def explore(ws, projects, args):
         return write_template(ws, projects, args, scope, spec, support=review)
 
     notes = {} if args.local else field_notes(projects, scope)
+    if not args.local and projects[args.project].get("inputs"):
+        scope["other_inputs"] = [k for k in ["default", *sorted(projects[args.project]["inputs"])]
+                                 if k != scope["input"]]
     if args.values:
         result = field_values(h, *args.values, where=where)
         kind, field = args.values
@@ -1854,6 +1867,10 @@ def show_frequency(row, focus):
     selection = row["selection"]
     print(len(row["roster"]), row["population"], "cases ·", measure_label(selection),
           "where", selection["where"] or "(all)")
+    if selection["by"] != "observation":
+        print("Case fields in order", json.dumps(selection["by"]))
+    else:
+        print("Cases use record IDs. If IDs differ across inputs, draft with --by for each shared case field.")
     if "matches" in selection:
         print("True means equal recorded values. Link positions start at 0. Equality does not establish influence.")
     print(row["assumptions"])
@@ -1867,6 +1884,9 @@ def show_frequency(row, focus):
         print("Showing 12 of", len(row["distribution"]), "distinct outcomes including expectations.")
     print("Outside roster", len(row["outside"]), "cases · excluded observations", len(row["excluded"]),
           "· unknown membership", len(row["unknown"]))
+    duplicates = sum(len(row["cases"][k]["records"]) > 1 for k in row["unresolved_ids"])
+    if duplicates:
+        print(duplicates, "cases with multiple records. Check for another --by key or --where filter.")
     if "breakdown" in row:
         show_groups(row["breakdown"], focus, row["cases"] if "matches" in selection else None)
     if row["context"]:
@@ -1884,7 +1904,11 @@ def show_frequency(row, focus):
                 show_match(record, row.get("linked"))
                 if row["context"]:
                     show_context(record, row["context"], row["binding"] == "journal")
-    print("Use --case ID for one case or --json for all memberships.")
+    if not focus and selection["by"] != "observation" and len(selection["by"]) > 1:
+        key = next((case for case in cases if case in row["cases"]), row["roster"][0])
+        print("Use --case=" + shlex.quote(key) + " for one case or --json for all memberships.")
+    else:
+        print("Use --case ID for one case or --json for all memberships.")
     print("With global/trace installed, run itl ask global/trace", trace_options(row), "--id ID")
     print("Unexpected means outside the declared expectations. Source truth and interpretation unchecked.")
 
@@ -1901,6 +1925,7 @@ def show_frequency_comparison(delta):
               "resolved · unresolved", counts["unresolved"])
     print("Roster added", len(delta["added"]), "· removed", len(delta["removed"]),
           "· newly resolved", len(delta["gained"]), "· newly unresolved", len(delta["lost"]))
+    print("Expected in both answers", delta["both_expected"])
     print("Among cases resolved in both · raw values differ", len(delta["changed"]),
           "· became unexpected", len(delta["flagged"]), "· became expected", len(delta["cleared"]))
     if "breakdown" in delta:
@@ -2153,6 +2178,18 @@ def show_crossed(report):
         return value
 
     focus = study["case"]
+    if "expected_on_both" in study and study["cells"][0]["revision"] != study["cells"][2]["revision"]:
+        summary = study["expected_on_both"]
+        print("Expected on both inputs · left question", summary["left"], "· right question", summary["right"])
+        if summary["left"]:
+            print("Of the", summary["left"], "that met the left expectation twice, how many met the right one?")
+            labels = dict(neither="unexpected twice", one="expected once and unexpected once", both="expected twice",
+                          unresolved="unresolved on at least one input", outside="outside at least one roster")
+            for key, label in labels.items():
+                n = summary["among_left"][key]
+                if n:
+                    hint = " · try --case=" + shlex.quote(summary["examples"][key]) if focus is None else ""
+                    print(" ", n, label + hint)
 
     def members(what, ids):
         note = ""
@@ -2568,6 +2605,10 @@ def show_support_rule(review):
 def show_fields(report):
     scope = report["scope"]
     print(scope["project"], "· input", scope["input"], "· checked inventory", scope["expected"])
+    if "other_inputs" in scope:
+        print("Other --input names ·", ", ".join(scope["other_inputs"]))
+        print("If two inputs cover the same kinds of records, repeat --by for the fields that identify one case.")
+        print("Save one answer per input. Use itl questions compare LEFT RIGHT --cross to test both questions on both inputs.")
     print("Field counts cover non-null values and recorded gaps, before applying any question.")
     cases = report["fields"].get("case", {}) if scope["binding"] != "journal" else {}
     if cases.get("support_groups"):
@@ -2605,7 +2646,7 @@ def show_fields(report):
     print("Example · --template job passed --by task --pair trial before after --when before cached true")
     print("Repeat --by for a combined case key. Use plain arm names and JSON filters, e.g. --where stage '\"test\"'.")
     print("Keep the partner with --when ARM FIELD JSON. To select by a measured outcome, put that arm first.")
-    print("Count outcomes with --template KIND FIELD --expect JSON.")
+    print("Count outcomes with --template KIND FIELD --expect JSON. Add --by KEY for each field identifying a case.")
     print("To compare values, use --template KIND FIELD with a --matches line above. Replace its FIELD with"
           " the field on the earlier record.")
     print("Filter with --where FIELD JSON and group with --group-by FIELD. Repeat for multiple fields.")
@@ -2734,6 +2775,10 @@ def show(report, *, root=None):
         else:
             print("Use question.where for filters. Set context and group_by to lists of fields for a breakdown.")
         print("Try itl ask", report["question"] + source, "--draft", report["trial"], "--save first")
+        if "other_inputs" in scope:
+            print("Check for matching cases with itl questions fields --project", scope["project"],
+                  "--input", scope["other_inputs"][0])
+            print("Ask with --input NAME --save second, then try itl questions compare first second.")
         print("Review a new declaration with itl questions diff", report["question"], report["trial"])
         if scope["binding"] == "fixture":
             print("Add --check CASE for each public example you want to test after adoption.")
@@ -3073,7 +3118,8 @@ def parser():
     names.add_argument("--outcomes", nargs=2, metavar=("MET", "BELOW"),
                        help="name the --threshold outcomes in order, e.g. --outcomes critic defender")
     names.add_argument("--by", action="append", metavar="KEY",
-                       help="case field. Required with --pair, repeat for a combined key")
+                       help="repeat to identify one case by several fields. Required with --pair. "
+                            "Omit to count individual records with --expect or --matches")
     names.add_argument("--pair", nargs=3, metavar=("ARM_FIELD", "LEFT", "RIGHT"),
                        help="compare two named arms per case, e.g. --by task --pair trial before after")
     names.add_argument("--also", action="append", metavar="FIELD",
@@ -3142,7 +3188,8 @@ def parser():
     diff.add_argument("--values-for", metavar="RECORD",
                       help="with --case ID --upstream, show only this record's changed facts and gaps (may be private)")
     diff.add_argument("--cross", action="store_true",
-                      help="run each question on both checked evidence views and compare one change at a time")
+                      help="run each question on both checked evidence views. For frequency, see which cases "
+                           "meet each expectation on both inputs")
     diff.add_argument("--json", action="store_true")
     trial = actions.add_parser("challenge", help="try a new rule on one saved or received answer",
                                description="Replay one answer using the entire checked inventory. Any withheld "

@@ -1,0 +1,64 @@
+--- /dev/null
++++ b/.itl/projects/audit/questions/totals.json
+@@ -0,0 +1,29 @@
++{
++  "schema": "itl-frequency/v2",
++  "title": "Is the reported Brief count right?",
++  "operation": "frequency",
++  "input": "default",
++  "question": {
++    "kind": "report",
++    "by": [
++      "story",
++      "peer",
++      "display"
++    ],
++    "where": {},
++    "measure": "total",
++    "matches": {
++      "relation": "references",
++      "label": "ballots",
++      "field": "total"
++    }
++  },
++  "expected": [
++    true
++  ],
++  "assumptions": "One report and one linked panel per story, peer and display in each copy. Unclear codes stay unresolved. Compare the number of Brief votes. Substituting a different ballot can preserve this count.",
++  "examples": [
++    "[\"story-0029\",\"critic\",\"late\"]",
++    "[\"story-0049\",\"critic\",\"early\"]"
++  ]
++}
+--- /dev/null
++++ b/.itl/projects/audit/questions/ballots.json
+@@ -0,0 +1,29 @@
++{
++  "schema": "itl-frequency/v2",
++  "title": "Did the report identify each winning slot?",
++  "operation": "frequency",
++  "input": "default",
++  "question": {
++    "kind": "report",
++    "by": [
++      "story",
++      "peer",
++      "display"
++    ],
++    "where": {},
++    "measure": "labels",
++    "matches": {
++      "relation": "references",
++      "label": "ballots",
++      "field": "labels"
++    }
++  },
++  "expected": [
++    true
++  ],
++  "assumptions": "One report and one linked panel per story, peer and display in each copy. Unclear codes stay unresolved. Require all eight choices in order to match. The same text could occupy both slots.",
++  "examples": [
++    "[\"story-0029\",\"critic\",\"late\"]",
++    "[\"story-0049\",\"critic\",\"early\"]"
++  ]
++}

@@ -650,7 +650,7 @@ class Ledger:
         return self.watch_repeats(**question).answer()
 
     def readings(self, *, kind, by, measure, where=None, context=(), matches=None, prepare=None):
-        """Group measurements by a string field or by="observation" for individual records.
+        """Group by one string field, several typed fields, or by="observation" for record IDs.
 
         matches tests equality with a field on one direct link occurrence. A
         caller can qualify fields on fresh rows via prepare before either read.
@@ -1165,11 +1165,7 @@ class _Slots(_Cases):
 
 class _Readings(_Slots):
     def _case_fields(self, by):
-        if by == "observation":
-            return ()
-        fields = super()._case_fields(by)
-        require(len(fields) == 1, "expected one case key")
-        return fields
+        return () if by == "observation" else super()._case_fields(by)
 
     def collect(self, context, matches, prepare):
         require(isinstance(context, (list, tuple)) and all(map(name, context))

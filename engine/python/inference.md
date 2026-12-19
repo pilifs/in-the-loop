@@ -203,6 +203,20 @@ A null means outside the roster. The two change lists for each factor use
 members shared at that step. Only cases in all four cells can be `masked`.
 Pass `case=ID` for all four readings and citations without changing the counts.
 
+For frequency questions, `report["expected_on_both"]` counts how many cases
+met each question's expectation on both inputs (`left`, `right`). The
+`among_left` counts partition the left set by the right question. Missing
+from either right roster (`outside`) takes priority, then an unresolved
+reading (`unresolved`). The remaining cases met the right expectation on
+`both`, `one` or `neither` input. `examples` gives a case ID per nonempty
+group. For every counterexample with two definite misses, use
+
+```python
+misses = [key for pattern in table["patterns"]
+          if pattern["states"] == ["expected", "unexpected", "expected", "unexpected"]
+          for key in pattern["ids"]]
+```
+
 Frequency tables compare classifications. Ordered studies have one table
 per common ordered pair. In both, `value_changes` holds the cases where
 one or more values changed across histories under each fixed question.
@@ -958,6 +972,30 @@ The counts describe the selected records. An expected response can still be wron
 If two rows share a task ID, both stay visible and the task is unresolved. Choose
 which retry to use in the domain reader and record how you chose it.
 See [the batch example](../../.itl/examples/batches/README.md) for the underlying distinction.
+
+To match cases across different record IDs, supply the same fields in order
+on both inputs. For several fields use `itl-frequency/v2`. Both
+`h.readings` and `evaluate` use the [ordered study](#compare-two-ordered-studies)
+convention. A single field holds the string ID directly. Several fields
+form a compact JSON array encoded as a string. Use `case_id` for roster
+entries, examples and lookups. It keeps typed values such as 0 and false
+distinct. Missing components leave the observation in `unknown`.
+
+```python
+from itl_inference import case_id
+
+h = Ledger()
+h.add("run-1", "result", "ticket#1", facts=dict(task="a", build=3, status="passed", exit=0))
+key = case_id("a", 3)
+trial = dict(spec, schema="itl-frequency/v2", question=dict(spec["question"], by=["task", "build"]),
+             examples=[key], roster=[key, case_id("b", 3)])
+print(evaluate(h, trial, {})["cases"][key])
+```
+
+`compare_frequency(left, right)["both_expected"]` counts cases meeting
+the expectation in both readings. When **both** the input and question
+changed, [run all four readings](../../.itl/examples/ballots/check.py)
+before attributing the difference to a new rule.
 
 For a custom calculation, `h.readings(**spec["question"], context=spec["context"])` returns
 groups of cited measurements, known exclusions and records with unknown membership.

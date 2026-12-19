@@ -55,6 +55,9 @@ against pinned Cargo manifests and a reader's proposed patch.
 expected outcomes and optional context. The [ledger](engine/python/itl_inference.py) groups cited
 readings of the selected kind in one pass. The question reader applies whole-choice limits,
 keeps missing or duplicate results unresolved and counts one outcome per resolved case.
+For a [combined key](engine/cli/README.md#count-the-same-cases-in-two-inputs)
+the catalog emits `itl-frequency/v2`. The ledger uses the same ordered, typed
+case IDs as paired studies. V1 retains its single field or observation ID.
 The unit can also be the observation ID itself. With
 [`matches`](engine/python/inference.md#compare-a-field-across-a-recorded-link) the ledger
 compares the selected field to one earlier field by exact relation and label.
@@ -230,6 +233,11 @@ the question. Within this call, identical inventory, selection and context share
 a scan before classification. No received result supplies missing observations.
 The four-way comparison keeps roster changes, unresolved readings, changes of
 classification, raw measurements and route changes distinct. It writes no packet.
+For frequency studies, it counts cases meeting each expectation on both inputs
+from the existing classification groups. Among those meeting the left expectation
+twice it reports the right outcomes separately, including gaps and roster changes.
+The [Witness check](.itl/examples/ballots/check.py) verifies all four classifications
+from an independent selection of reports and the earlier Duet ballots.
 An explicitly declared roster can include wholly absent cases.
 The whole-choice comparison treats missing or limited previews as gaps even when the display matches a full value.
 An explicit `questions bind --replace` checks the new inventory at the configured pin before switching a private location.

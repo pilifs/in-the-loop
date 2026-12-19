@@ -21,6 +21,18 @@ def _filters(where):
             "expected a table of exact non-null filters")
 
 
+def _case_ids(spec, by):
+    if by == "observation" or len(by) == 1:
+        return
+    for key in (*spec.get("roster", ()), *spec["examples"]):
+        try:
+            parts = decode(key)
+        except ValueError:
+            raise ValueError("expected canonical JSON array IDs in by order") from None
+        require(isinstance(parts, list) and len(parts) == len(by) and case_id(*parts) == key,
+                "expected canonical JSON array IDs in by order")
+
+
 def validate(spec):
     """Check the entire declaration without opening any evidence."""
     require(isinstance(spec, dict) and _name(spec.get("title")), "expected a question with a title")
@@ -43,7 +55,9 @@ def validate(spec):
         base.add("routes")
     if operation == "frequency":
         fields = base | {"input", "question", "expected", "assumptions", "examples"}
-        require(spec.get("schema") == "itl-frequency/v1" and fields <= set(spec) <= fields | {"roster", "context", "group_by"}
+        v2 = spec.get("schema") == "itl-frequency/v2"
+        require((v2 or spec.get("schema") == "itl-frequency/v1")
+                and fields <= set(spec) <= fields | {"roster", "context", "group_by"}
                 and _name(spec["input"]) and re.fullmatch("[a-z][a-z0-9-]*", spec["input"])
                 and _name(spec["assumptions"]), "expected a frequency declaration with input and assumptions")
         q = spec["question"]
@@ -51,10 +65,10 @@ def validate(spec):
                 and _name(q["kind"]) and _name(q["measure"]), "expected kind, by, where and measure")
         if q["by"] != "observation":
             _names(q["by"], "by")
-            require(len(q["by"]) == 1, 'expected one case field or by="observation"')
+            require(v2 or len(q["by"]) == 1, "use itl-frequency/v2 for multiple case fields")
+            require(q["measure"] not in q["by"], "do not select cases by the measured outcome")
         _filters(q["where"])
-        require([q["measure"]] != q["by"] and q["measure"] not in q["where"],
-                "do not select cases by the measured outcome")
+        require(q["measure"] not in q["where"], "do not select cases by the measured outcome")
         values = spec["expected"]
         require(isinstance(values, list) and values and None not in values
                 and len(set(map(encode, values))) == len(values), "expected distinct non-null outcomes")
@@ -67,6 +81,7 @@ def validate(spec):
             _group_fields(spec["group_by"], spec.get("context", []))
         if "roster" in spec:
             _names(spec["roster"], "roster")
+        _case_ids(spec, q["by"])
         return
     v2 = spec.get("schema") == "itl-inference-study/v2"
     require(operation == "patterns" and (v2 or spec.get("schema") == "itl-inference-study/v1"),
@@ -107,11 +122,7 @@ def validate(spec):
                 _filters(conditions)
                 require(conditions and q["arm"] not in conditions and conditions.keys().isdisjoint(q["where"]),
                         "use when for distinct fields outside the arm and observation filters")
-        if len(q["by"]) > 1:
-            for key in (*spec.get("roster", ()), *spec["examples"]):
-                parts = decode(key)
-                require(isinstance(parts, list) and len(parts) == len(q["by"]) and case_id(*parts) == key,
-                        "expected canonical JSON array IDs in by order")
+        _case_ids(spec, q["by"])
     pairs = spec["compare"]
     require(isinstance(pairs, list) and pairs, "expected an array of comparisons")
     seen = set()
@@ -291,7 +302,9 @@ def _grouped(h, q, context, observations, baseline=None, arm_context=None):
             observations[other] = dict(detail, groups=groups)
     else:
         fields = {q["measure"], *q["where"], *context, q.get("matches", {}).get("field")}
-        prepare = _whole_choice if "choice" in fields or q["by"] == ["choice"] else None
+        if q["by"] != "observation":
+            fields.update(q["by"])
+        prepare = _whole_choice if "choice" in fields else None
         detail = h.readings(**q, context=context, prepare=prepare)
     if observations is not None:
         observations[key] = detail
@@ -660,6 +673,7 @@ def compare_frequency(left, right):
                 if x is None or y is None or not _same_reading(dict(x, source=y["source"]), y):
                     revised.add(key)
     a, b = left["cases"], right["cases"]
+    both_expected = 0
     added = [k for k in right["roster"] if k not in a]
     removed = [k for k in left["roster"] if k not in b]
     gained, lost, changed, flagged, cleared, details = [], [], [], [], [], {}
@@ -673,6 +687,8 @@ def compare_frequency(left, right):
             elif y["state"] == "unresolved":
                 lost.append(k)
             else:
+                if x["state"] == y["state"] == "expected":
+                    both_expected += 1
                 if _different_value(x["value"], y["value"]):
                     changed.append(k)
                 if x["state"] != y["state"]:
@@ -697,7 +713,7 @@ def compare_frequency(left, right):
             scope[field] = dict(before=before, after=after)
     delta = dict(same=same, sizes=[len(a), len(b)], added=added, removed=removed, gained=gained, scope=scope,
                  lost=lost, changed=changed, flagged=flagged, cleared=cleared, details=details,
-                 citation_only=citation_only, counts=[left["counts"], right["counts"]])
+                 both_expected=both_expected, citation_only=citation_only, counts=[left["counts"], right["counts"]])
     if "matches" in same:
         delta["linked"] = linked
     if "breakdown" in left or "breakdown" in right:
@@ -1113,6 +1129,8 @@ def _crossed(left, right, *, case, replayed, observations):
                     if op == "support" and "value" in r else r["state"]
                     for k, r in row["cases"].items()} for row in rows]
         result["tables"].append(_contrasts(roster, None, columns))
+        if op == "frequency":
+            result["expected_on_both"] = _expected_on_both(result["tables"][0]["patterns"])
     if op != "support":
         result["value_changes"] = [_changed_values(a, b) for a, b in zip(rows[:2], rows[2:])]
     if any("breakdown" in row for row in rows):
@@ -1179,6 +1197,32 @@ def _changed_values(left, right):
         elif differ(a.get("value"), b.get("value")):
             changed.append(key)
     return changed
+
+
+def _expected_on_both(patterns):
+    """Hold the left rule fixed to select cases. Summarize distinct patterns, never rescan case IDs."""
+    left = right = 0
+    counts = dict(both=0, one=0, neither=0, unresolved=0, outside=0)
+    examples = {}
+    for pattern in patterns:
+        a, b, c, d = pattern["states"]
+        n = len(pattern["ids"])
+        if b == d == "expected":
+            right += n
+        if a != "expected" or c != "expected":
+            continue
+        left += n
+        if None in (b, d):
+            key = "outside"
+        elif "unresolved" in (b, d):
+            key = "unresolved"
+        elif b == d:
+            key = "both" if b == "expected" else "neither"
+        else:
+            key = "one"
+        counts[key] += n
+        examples.setdefault(key, pattern["ids"][0])
+    return dict(left=left, right=right, among_left=counts, examples=examples)
 
 
 def _contrasts(roster, pair, columns):

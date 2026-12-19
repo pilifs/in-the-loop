@@ -2289,3 +2289,169 @@ reopened the first answer without an independent pin. The reader described
 the edit as a switch to path merging. Both definitions still say “path
 by path”. Only the later text mentions merging. Neither establishes what
 an earlier execution actually did.
+
+## Can a reviewer trust the same correct count twice?
+
+At `30b43934408a` the catalog could pair observations by several
+fields but could only count outcomes by one string field or the record
+ID. On two copies of the [Witness opening reports](../../.itl/examples/ballots/README.md)
+the record IDs differ. The story is shared by four reports per copy.
+Asking for the story, peer and display together failed at declaration
+validation. Editing the adapter to pack them into a new string field would
+have made that choice for every reader.
+
+The installed template now takes repeated `--by` with `--matches` or
+`--expect`. The resulting `itl-frequency/v2` declaration uses the same
+typed keys and case IDs as an ordered study. One-field and per-record
+templates still use v1. The comparison counts cases meeting the expectation
+in both saved answers. With `--cross` it evaluates each rule on both
+inputs and counts how the cases meeting the first expectation twice
+fare under the second rule. The summary visits distinct classification
+patterns. It never needs another pass through the inventories.
+
+### Read one disagreement
+
+The [reviewed change](../../.itl/examples/ballots/review.patch) keeps
+the two questions from the second reader's private drafts and adds
+specific titles, assumptions and examples. After binding the two inputs
+and applying the patch in a disposable worktree, try
+
+```sh
+itl ask audit/totals --save totals
+itl ask audit/ballots --input second --save ballots
+itl questions compare totals ballots --cross
+itl questions compare totals ballots --cross --case '["story-0029","critic","late"]'
+```
+
+The two reports on Witness lines 7 and 8 both say `BFFBBFFF`.
+The eight Duet votes on lines 3–10 give `FFBFBBFF` once mapped
+from display positions to Brief and File. Both copies preserve the
+count of three but misidentify four ballots each. For a claim about
+a particular choice, check that choice in the earlier evidence.
+
+* The independent [selection reader](../../loops/pelican-swarm-benchmark/witness-study/quick.py)
+  and a separate agent reading the CSVs agreed on the 432 original
+  votes. The [installed check](../../.itl/examples/ballots/check.py)
+  verifies every case, code, source, classification and unclear report.
+  The projection pins Duet `2db77fa818ed` and Witness `18bf997a57bf`.
+  The control additionally pins the selection `394281a6c2df`.
+* Of 216 pairs, 202 have two readable reports. Twelve pairs have
+  one gap and two have two. The independent agent's first summary
+  undercounted gaps by two. Its detailed counts and the source check
+  agree on 14 pairs with at least one gap.
+* Both copies gave the right total 41 times. Of those, 13 identified
+  all eight ballots twice, 13 once and 15 neither time. Removing the
+  one pair with different final client inputs leaves all three counts
+  unchanged. Copy order is a label. Only some reports reached the author.
+  Neither the analysis nor the pins establish what caused the mistakes.
+
+### What the readers needed
+
+Three Terra readers started in service directories with the installed
+binary, public documentation, the manifest and privately bound samples.
+The first two began without questions. The last received the reviewed
+questions and two saved answers. These were agent trials. Human usability
+and effort to prepare the inputs remain unmeasured.
+
+1. The first reader made a draft on call five and cited a report on
+   call six. After seven calls the reader could not align the two inputs.
+2. With combined keys and the comparison hints, the second made a draft
+   on call six and cited a result on seven. Within twelve calls the
+   reader found the 41 and 13, but cited an example where both counts
+   were wrong. A follow-up requesting correct counts and wrong ballots
+   led to the 0029 example and a diff in two more calls. The initial
+   command had mistaken the link label for its relation. The CLI now
+   suggests the correctly ordered arguments for that mistake and lists
+   cases failing the second test twice first.
+3. The last reader cited a reading on call three and the relevant
+   counterexample on call six. In sixteen calls the reader also located
+   an unclear report at line 19 and independently applied the
+   `sameInput` restriction to both questions. No engine or adapter
+   changes were needed in this trial.
+
+### Checks and cost
+
+From the trusted checkout with the installed binary on PATH, run
+
+```sh
+python3 -I -S -B .itl/examples/ballots/check.py "$(command -v itl)"
+python3 -I -S -B .itl/tests/verify_fixtures.py
+python3 -I -S -B briefs/artifacts/getintheloop-questions-north-star/checks/reference.py .
+```
+
+On Linux with Python 3.14.4 the CLI replays of both answers plus the other
+two calculations took 146 ms and emitted 41,080 bytes of JSON in one
+run. The same comparison worked outside Git with pinned packets and
+inventories. Exchanging the inventories failed. A fork and a second worktree
+inherited the declarations alone, ran the default reading with only the
+first binding, and reproduced the four readings after the second binding.
+
+In the [Access simulation](../../.itl/examples/readers/README.md#does-a-positive-action-mark-suffice-for-a-positive-verdict)
+the same mechanism matched 3,800 ratings on pitch, reviewer model and
+policy. A direct CSV check agreed on every classification. The only
+changed rating under either rule was Luna's bundled review of pitch 572.
+With two 9,820-record inventories already read, four Python calculations
+and comparison took 119–124 ms. Three fresh CLI processes including
+replay took 496–508 ms each, writing 256,867 bytes with peak resident
+memory just under 55 MiB. The changed mark is a simulation.
+
+All 255 observable four-way combinations of expected, unexpected,
+unresolved and absent matched a generated control with in-memory and
+spooled evidence. Fifteen previous answers replayed with the same result
+pins. The Java and Pelican references remain two common cases among
+two sets of six, and 346 determined winners in 486 single withdrawals.
+No formal proof ran.
+
+### Challenge the interpretation of position 2
+
+A disposable Python reader treated a vote in position 2 as File
+throughout. On story 0021 every Duet choice was 2. Both early critic
+reports said File eight times. The alternate reader would accept both.
+[Duet's schedule](../../loops/pelican-swarm-benchmark/duet.py#L79-L87)
+reverses each pair of manuscripts after two trials, so the recorded
+slots actually give `FFBBFFBB`. This mistake changes 35 classifications
+in copy 1 and 37 in copy 2. It leaves 10 and 6 gaps respectively.
+
+To repeat the disagreement, keep the same two checked ledgers and
+the adopted ballot declaration. From the example's disposable project
+with `work` still set, run the following. Only the private reader changes.
+
+```sh
+itl python --questions "$work/modules"
+python3 -I -S -B - "$work" <<'PY'
+import json, sys, tomllib
+from pathlib import Path
+work = Path(sys.argv[1])
+sys.path.insert(0, str(work / "modules"))
+from itl_inference import Ledger
+from itl_questions import evaluate
+root = work / "repo/.itl"
+cfg = tomllib.loads((root / "project.toml").read_text())["projects"]["audit"]
+question = json.loads((root / "projects/audit/questions/ballots.json").read_bytes())
+for slot, source in (("first", cfg), ("second", cfg["inputs"]["second"])):
+    with (work / (slot + ".jsonl")).open("rb") as stream:
+        h = Ledger.read(stream, expected=source["sha256"])
+    answer = evaluate(h, question, {})
+    changes = []
+    for key, case in answer["cases"].items():
+        report, = case["records"]
+        code = h[report["id"]]["facts"].get("labels")
+        if code is None:
+            assert case["state"] == "unresolved"
+            continue
+        labels = h[report["compared_to"]]["facts"]["labels"]
+        # Undo the position correction to reproduce the mistaken reading.
+        fixed = "".join(c if i % 4 < 2 else ("F" if c == "B" else "B")
+                        for i, c in enumerate(labels))
+        if (code == fixed) != case["value"]:
+            changes.append(key)
+    print(slot, len(changes), changes[0], len(answer["unresolved_ids"]))
+    assert evaluate(h, question, {}) == answer
+PY
+```
+
+The changed-test run `90c919d5b71d42f9ae5161b5d3f8ef4d` passed 1,026
+tests across 80 targets with zero skips. The test inventory lint passed.
+Another 750 generated comparisons matched the four original calculations,
+250 each for frequency, ordered and support studies. The exhibition
+transfer, receipt and ballot withdrawals and the installed guide passed.

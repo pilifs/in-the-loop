@@ -1048,6 +1048,71 @@ class Questions(unittest.TestCase):
         self.assertEqual(set(delta["details"]), {"type", "replaced", "same"})
         self.assertFalse(delta["changed"])
 
+    def test_frequency_uses_the_same_typed_cases_as_ordered_readings(self):
+        h = Ledger()
+        group = 'a,"β'
+        parts = [False, 0, "0", {"x": [False]}, "absent"]
+        keys = [case_id(group, part) for part in parts]
+        for i, part in enumerate([*parts[:-1], 0, "extra", None]):
+            h.add(str(i), "reading", "sheet", facts=dict(active=True, key=group, peer=part, phase="a", value=False))
+        h.add("out", "reading", "sheet", facts=dict(active=False))
+        q = dict(FREQUENCY["question"], by=["key", "peer"])
+        spec = dict(FREQUENCY, schema="itl-frequency/v2", question=q, roster=keys, examples=keys[:1],
+                    context=["peer"], group_by=["peer"])
+        answer = evaluate(h, spec, {})
+        self.assertEqual(answer["counts"], dict(expected=3, unresolved=2, unexpected=0))
+        self.assertEqual(answer["unresolved_ids"], [keys[1], keys[4]])
+        self.assertEqual(answer["unknown"], {"6": {"peer": "unavailable"}})
+        self.assertEqual(answer["excluded"], ["out"])
+        self.assertEqual(list(answer["outside"]), [case_id(group, "extra")])
+        self.assertEqual([g["ids"] for g in answer["breakdown"]["groups"]], [[k] for k in keys])
+        self.assertEqual(answer["breakdown"]["unassigned"], {keys[-1]: "no matching record"})
+        groups = h.pattern_readings(**q, arm="phase", arms=["a", "b"])["groups"]
+        self.assertEqual(list(groups), list(h.readings(**q)["groups"]))
+        self.assertEqual([r["id"] for r in answer["cases"][keys[1]]["records"]], ["1", "4"])
+        for by in (["peer", "value"], ["value", "peer"], ["key", "key"]):
+            with self.assertRaises(ValueError):
+                validate(dict(spec, question=dict(q, by=by)))
+        for bad in ('["one"]', '["a", "b"]', '["a",null]', '["a",false,0]', "user"):
+            for field in ("examples", "roster"):
+                with self.assertRaises(ValueError):
+                    validate(dict(spec, **{field: [bad]}))
+        with self.assertRaisesRegex(ValueError, "case keys"):
+            compare_frequency(answer, evaluate(h, dict(spec, question=dict(q, by=q["by"][::-1])), {}))
+
+    def test_frequency_rejects_partial_choices_in_any_part_of_a_key(self):
+        h = Ledger()
+        for state in ("complete", "prefix", "title"):
+            h.add(state, "reading", "sheet", facts=dict(key="a", choice="ok", choice_view=state, value=False))
+        for by in (["key", "choice"], ["choice", "key"]):
+            q = dict(FREQUENCY["question"], where={}, by=by)
+            answer = evaluate(h, dict(FREQUENCY, schema="itl-frequency/v2", question=q), {})
+            self.assertEqual(answer["counts"]["expected"], 1)
+            self.assertEqual(set(answer["unknown"]), {"prefix", "title"})
+            self.assertEqual(answer["unknown"]["title"]["choice"], "complete title only")
+
+    def test_expected_on_both_inputs_separates_absence_gaps_and_disagreement(self):
+        def sample(copy):
+            h = Ledger()
+            for key, values in (("both", [False, False]), ("one", [False, 0]), ("neither", [0, 0]),
+                                ("gap", [None, 0]), ("out", [None, False]), ("extra", [False, False])):
+                h.add(key, "reading", "sheet", facts=dict(key=key, active=True, value=key == "extra",
+                                                        other=values[copy], in_scope=key != "out" or copy == 0))
+            return h
+
+        a, b = sample(0), sample(1)
+        alt = dict(FREQUENCY, question=dict(FREQUENCY["question"], where=dict(in_scope=True), measure="other"))
+        result = crossed((a, FREQUENCY, {}), (b, alt, {}))
+        summary = result["expected_on_both"]
+        self.assertEqual(summary["left"], 5)
+        self.assertEqual(summary["right"], 2)
+        self.assertEqual(summary["among_left"], dict(both=1, one=1, neither=1, unresolved=1, outside=1))
+        self.assertEqual(summary["examples"],
+                         dict(both="both", one="one", neither="neither", unresolved="gap", outside="out"))
+        self.assertEqual(compare_frequency(evaluate(a, alt, {}), evaluate(b, alt, {}))["both_expected"], 2)
+        reverse = crossed((b, alt, {}), (a, FREQUENCY, {}))["expected_on_both"]
+        self.assertEqual(reverse["among_left"], dict(both=1, one=0, neither=1, unresolved=0, outside=0))
+
     def test_frequency_requires_an_explicit_filter_and_expectations(self):
         for edits in (dict(expected=[]), dict(expected=[None]), dict(expected=[False, False]),
                       dict(assumptions=" "), dict(roster=[]), dict(context="abc"), dict(context=["a", "a"]),

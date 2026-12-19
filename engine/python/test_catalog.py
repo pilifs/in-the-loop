@@ -498,6 +498,40 @@ class Catalog(unittest.TestCase):
         self.ask(*template, "--expect", '"yes"', "--draft", "single", "trial")
         self.assertEqual(self.ask("ask", "one/single", "--draft", "trial")["results"][0]["unresolved_ids"], ["B"])
 
+    def test_count_composite_cases_across_inputs_without_matching_record_ids(self):
+        other = Ledger()
+        other.add("first", "input", "test")
+        for row in self.h.rows(1):
+            other.add("new-" + row["id"], "vote", "second", facts=dict(row["facts"], seen=False),
+                      links=[("from", "first", "data")])
+        self.manifest.write_text(self.config + f'[projects.one.inputs.next]\nfixture="next.jsonl"\nsha256="{other.revision}"\n')
+        self.put("projects/one/fixtures/next.jsonl", other.export())
+        fields = ("questions", "fields", "--project", "one")
+        keys = ("--by", "user", "--by", "phase")
+        template = (*fields, "--template", "vote", "answer", *keys)
+        with self.assertRaisesRegex(ValueError, "--matches from data target"):
+            self.ask(*template, "--matches", "data", "input", "target")
+        first = self.ask(*template, "--expect", '"yes"', "--draft", "pass", "trial")
+        spec = json.loads(Path(first["created"]).read_bytes())
+        self.assertEqual(spec["schema"], "itl-frequency/v2")
+        self.assertEqual(spec["question"]["by"], ["user", "phase"])
+        self.ask(*fields, "--template", "vote", "seen", *keys, "--expect", "true", "--draft", "seen", "trial")
+        before = self.ask("ask", "one/pass", "--draft", "trial", "--save", "old")
+        self.ask("ask", "one/seen", "--draft", "trial", "--input", "next", "--save", "new")
+        cmd = ("questions", "compare", "old", "new", "--cross")
+        report = self.ask(*cmd)
+        key = '["B","a"]'
+        self.assertEqual(report["crossed"]["expected_on_both"]["examples"], {"one": key})
+        focus = self.ask(*cmd, "--case", key)["crossed"]
+        self.assertEqual([cell["case"]["records"][0]["id"] for cell in focus["cells"]], ["a", "a", "new-a", "new-a"])
+        with redirect_stdout(StringIO()) as text:
+            for data in (self.ask(*fields), first, before, report):
+                cli.show(data)
+        for phrase in ("Other --input names · next", "Case fields in order", "--case='" + key + "'",
+                       "Expected on both inputs", "expected once and unexpected once"):
+            self.assertIn(phrase, text.getvalue())
+        self.assertTrue(self.ask("questions", "verify", "old", "--pin", before["saved"]["sha256"])["pinned"])
+
     def test_first_private_question_from_a_checked_inventory_through_adoption(self):
         old = self.h.revision
         self.h.add("last", "vote", "log", facts=dict(answer="yes", seen=True),

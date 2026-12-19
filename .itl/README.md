@@ -62,6 +62,11 @@ matching by pitch alone leaves every comparison ambiguous. Adding the
 reviewer model reveals 117 verdict changes. Just 26 of those coincide
 with a change in the reason shown.
 
+To count the same cases across two inputs, repeat `--by` with
+`--expect` or `--matches`. In the [ballot example](examples/ballots/README.md),
+41 pairs of reports get the total right twice. Only 13 identify every
+ballot twice. Try `questions compare --cross` to see which cases those are.
+
 To follow initial failures, put the reference arm first and use
 `--when before passed false` with a `passed` measure. See [how many
 overruns met the deadline under another method](examples/clocks/README.md#did-another-method-meet-the-deadline).

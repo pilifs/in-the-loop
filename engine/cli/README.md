@@ -226,8 +226,36 @@ Older readers require a new installation to read these declarations.
 
 See [the timing example](../../.itl/examples/clocks/README.md#did-the-same-tasks-meet-the-limit-in-a-later-trial)
 for a filter and [the rating example](../../.itl/examples/readers/README.md)
-for a combined key. For a frequency template you can also supply
-a single `--by FIELD` to count per case in place of the observation ID.
+for a combined key.
+
+### Count the same cases in two inputs
+
+For a frequency template, use one `--by FIELD` per field that identifies
+a case across inputs. Omit it to count individual records. A new record ID
+will then count as a new case. Use `--group-by` for a breakdown after
+the cases have been identified.
+
+For example, in the [ballot project](../../.itl/examples/ballots/README.md),
+each story has a critic and a defender on each of two displays. With
+both inputs bound, check the count in one copy and the ordered choices
+in another. Then test **both** questions on **both** copies.
+
+```sh
+itl questions fields --project audit --template report total --matches references ballots total \
+  --by story --by peer --by display --draft totals trial
+itl questions fields --project audit --template report labels --matches references ballots labels \
+  --by story --by peer --by display --draft choices trial
+itl ask audit/totals --draft trial --save counts
+itl ask audit/choices --draft trial --input second --save choices
+itl questions compare counts choices --cross
+```
+
+Start with the cases meeting the left expectation on both inputs.
+The report shows how often the right expectation holds twice, once
+or neither time in those cases. Absence from either right roster takes
+precedence over an unresolved reading. Neither group enters those
+three counts. Add a printed `--case` argument to inspect all four readings.
+The same evidence in both slots still represents just one observation.
 
 ### Select cases by one arm
 
@@ -570,7 +598,7 @@ Manifests and declarations have a 1 MiB limit. The ordinary Python API also work
 |---|---|---|
 | [Support](../python/support.md) | `itl-support/v1`, title, operation `support`, input, group, rule, examples and assumptions | Ask what is still known with `--without ID`, focus with `--case ID`, or try a different registered cutoff with `--input NAME`. Compare two saved answers with `itl questions compare LEFT RIGHT`. |
 | [Overview](../../.itl/questions/overview.json) | `itl-question/v1`, title, operation `overview` | Count observations, modes and gaps in one pinned inventory. |
-| [Frequency](../../.itl/projects/java/questions/settled.json) | `itl-frequency/v1`, title, operation `frequency`, input, question, expected, assumptions, examples and optional roster, context and group_by | Count outcomes once per case. Use `--case ID` to see the cited records, `--input NAME` for another cutoff and `questions compare LEFT RIGHT` to check two saved answers. |
+| [Frequency](../../.itl/projects/java/questions/settled.json) | `itl-frequency/v1` or `itl-frequency/v2`, title, operation `frequency`, input, question, expected, assumptions, examples and optional roster, context and group_by | Count outcomes once per case. Use `--case ID` to see the cited records, `--input NAME` for another cutoff and `questions compare LEFT RIGHT` to check two saved answers. |
 | [References](../../.itl/questions/references.json) | `itl-question/v1`, title, operation `references` | Choose `--id` for all direct incoming references, including repeated links with their positions. |
 | [Trace](../../.itl/questions/trace.json) | `itl-question/v1`, title, operation `trace` | Choose `--id` and optionally `--against` for added and removed direct links. |
 | [Paired comparison](#compare-two-arms-on-your-own-cases) | `itl-inference-study/v2`, comparison fields plus assumptions, question.where and optional [when](#select-cases-by-one-arm) | One or more fields per case, observation filters and case conditions. |
@@ -579,6 +607,9 @@ Manifests and declarations have a 1 MiB limit. The ordinary Python API also work
 For frequency, set `question.kind` to the record kind, `by` to a list with one string ID field
 or the string `"observation"` for the record ID,
 `where` to a table of exact field matches (use `{}` for all), and `measure` to a separate field.
+V2 also accepts several distinct fields in `by`. Roster and example IDs
+then use the compact JSON array in field order, encoded as a string.
+The template selects v2 only for combined keys. Older installations need an update to read v2.
 `expected` is an ordered list of distinct non-null JSON values. Zero, false and the string
 “unknown” are three different responses. Missing and null values are gaps. An optional
 `context` array names additional fields to display and save with each record. Choose fields

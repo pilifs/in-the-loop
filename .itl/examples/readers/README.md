@@ -266,3 +266,27 @@ therefore leaves the desk's selection alone. The whole CSV digest
 changes every CSV citation. Only one of the eleven records behind
 this case has different facts. The [check](check.py) repeats the edit
 in memory and reopens the original reading.
+
+### Does a positive action mark suffice for a positive verdict?
+
+On the original and [simulated inputs](#can-another-candidate-change-without-changing-the-assignment),
+inspect all 3,800 ratings. Count each pitch, reviewer model and policy
+once per input. Here the two inputs are versions of the same table.
+
+```sh
+itl questions fields --project readers --template access action \
+  --by case --by model --by arm --expect '"Y"' --draft action pass
+itl questions fields --project readers --template access verdict \
+  --by case --by model --by arm --expect '"Y"' --draft verdict pass
+itl ask readers/action --draft pass --save actions
+itl ask readers/verdict --draft pass --input simulation --save verdicts
+itl questions compare actions verdicts --cross
+itl questions compare actions verdicts --cross --case '["pitch-572","Luna","bundled"]'
+```
+
+Of 3,518 ratings with a positive action mark in both versions, 3,121
+have a positive verdict in both. Another 311 have two negative verdicts
+and 86 have an unresolved verdict. The edited rating falls outside
+those 3,518 because its action mark changed. It is the only rating
+whose classification changes across inputs under either question.
+For a comparison across separate calls, try the [ballot project](../ballots/README.md).
