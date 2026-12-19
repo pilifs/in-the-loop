@@ -1,6 +1,7 @@
 # Ask a question about this checkout
 
 With [`itl`](../engine/cli/README.md) on PATH and Python 3.11 or newer, start anywhere in this Git worktree.
+Saved answer names are private and write-once. Choose fresh names when repeating a walkthrough.
 These questions read public samples offline. They never contact a model or start a job.
 
 ```sh
@@ -73,6 +74,23 @@ At `0-5-ask` there was no usable response. The comparison keeps that case unreso
 The trace looks back at recorded dependencies. [References](questions/references.json)
 finds every direct link in the opposite direction, including repeated citations and context.
 Both use observation IDs. The first line of a JSONL inventory is a schema header.
+
+## Take the study to a different project
+
+The [exhibition kit](examples/exhibition/README.md) is a complete example for a separate Git project.
+Copy it from this checkout into a new project to compare the printing team's two-source
+rule with cataloging's one-source rule on the same events.
+
+```sh
+mkdir -p "$HOME/.cache"
+project=$(mktemp -d "$HOME/.cache/exhibition.XXXXXXXX")
+git init -q "$project"
+cp -R .itl/examples/exhibition "$project/.itl"
+(cd "$project" && itl ask museum/print --input five && itl ask museum/print)
+```
+
+Only the domain reader knows about copies, corrections or event order. The example
+also checks when a previously accepted year lost support and which records caused it.
 
 ## Change the measurement
 

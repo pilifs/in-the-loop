@@ -385,6 +385,8 @@ def settings(ws):
 def listing(ws, projects, entries, errors, args, modules):
     inputs = {}
     for name, project in projects.items():
+        if args.project and args.project != name:
+            continue
         for slot in ["default", *sorted(project.get("inputs", {}))]:
             key = name if slot == "default" else f"{name}/{slot}"
             try:
@@ -550,7 +552,7 @@ def show(report):
                     if not slots:
                         print(" ", arm, "· missing")
                     for item in slots:
-                        print(" ", arm, item["id"], "·", item.get("value", item.get("gap")))
+                        print(" ", arm, item["id"], "·", item.get("gap", item.get("value")))
             print("Examples in order", " | ".join(r["arms"]))
             for case, values in r["examples"].items():
                 print(case, " | ".join("unresolved" if v is None else str(v) for v in values))

@@ -61,6 +61,15 @@ class Questions(unittest.TestCase):
         self.assertEqual(answer["against_links"], [use, cite, cite])
         self.assertEqual(answer["added_links"], [use, use])
         self.assertEqual(answer["removed_links"], [cite])
+        refs = dict(TRACE, operation="references")
+        users = evaluate(h, refs, {"id": "input"})
+        self.assertEqual(users["occurrences"], 4)
+        self.assertEqual([r["id"] for r in users["references"]], ["old", "new"])
+        self.assertEqual(users["references"][1]["matches"], [dict(position=i, link=use) for i in (1, 2, 3)])
+        self.assertEqual(evaluate(h, refs, {"id": "note"})["occurrences"], 3)
+        self.assertEqual(evaluate(h, refs, {"id": "new"})["references"], [])
+        with self.assertRaisesRegex(ValueError, "unknown observation"):
+            evaluate(h, refs, {"id": "absent"})
         self.assertEqual(summary["gaps"], answer["gaps"])
         self.assertEqual(answer["gaps"], {"input": {"bytes": "withheld"}})
 

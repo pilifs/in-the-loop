@@ -62,6 +62,7 @@ class Catalog(unittest.TestCase):
             report = self.ask("questions", "list", "--project", "one")
         self.assertEqual([r["id"] for r in report["catalog"]],
                          ["global/count", "global/review", "global/trace", "one/review"])
+        self.assertEqual(list(report["inputs"]), ["one"])
         self.assertEqual(len(report["errors"]), 4)
         for name in ("UP", "double", "version", "out"):
             self.assertTrue(any(f".itl/questions/{name}.json" in line for line in report["errors"]))
@@ -257,6 +258,17 @@ class Catalog(unittest.TestCase):
         for expected in (report["saved"]["sha256"], pin(answer.read_bytes())):
             with self.assertRaises(ValueError):
                 self.ask(*flags, expected)
+
+    def test_focused_comparison_names_the_missing_value_and_trace_id(self):
+        h = Ledger()
+        h.add("record", "vote", "trial", facts=dict(user="B", phase="z"), gaps={"answer": "no valid choice"})
+        self.put("projects/one/fixtures/data.jsonl", h.export())
+        self.manifest.write_text(self.config.replace(self.h.revision, h.revision))
+        result = self.ask("ask", "one/review", "--case", "B")
+        with redirect_stdout(StringIO()) as output:
+            cli.show(result)
+        self.assertIn("z record · no valid choice", output.getvalue())
+        self.assertIn("a · missing", output.getvalue())
 
     def test_precedence_and_order_change_identity_without_changing_evidence(self):
         cmd = ("ask", "one/review")

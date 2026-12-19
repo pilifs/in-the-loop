@@ -1,0 +1,101 @@
+"""Exercise a copied installation and a disposable Git project. No provider or remote."""
+from pathlib import Path
+import json
+import os
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+ITL = Path(__file__).resolve().parents[1]
+
+
+def check(binary, home):
+    env = dict(PATH="/usr/bin:/bin", HOME=str(home), XDG_DATA_HOME=str(home / "data"),
+               XDG_STATE_HOME=str(home / "state"), GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null")
+
+    def call(cwd, *args, data=None, ok=True):
+        proc = subprocess.run(args, input=data, cwd=cwd, env=env, capture_output=True)
+        if (proc.returncode == 0) != ok:
+            raise ValueError(f"unexpected exit {proc.returncode} from {args}: {proc.stderr.decode()}")
+        return proc.stdout
+
+    def ask(cwd, *args, ok=True):
+        raw = call(cwd, exe, *args, "--json", ok=ok)
+        return json.loads(raw) if raw else None
+
+    exe = shutil.copyfile(binary, home / "itl")
+    exe.chmod(0o700)
+    repo = home / "collection"
+    call(home, "git", "init", "-q", "-b", "main", repo)
+    root = shutil.copytree(ITL / "examples/exhibition", repo / ".itl")
+    service = repo / "service"
+    service.mkdir()
+    # Run from the service folder with import traps in the checkout.
+    (root / "itl_support.py").write_text("raise SystemExit(42)")
+    (service / "sitecustomize.py").write_text("raise SystemExit(42)")
+    (service / "itl_support.py").write_text("raise SystemExit(42)")
+    env["PYTHONPATH"] = str(service)
+    print_spec = root / "projects/museum/questions/print.json"
+    fixture = root / "projects/museum/fixtures/event-5.jsonl"
+    original = ask(service, "ask", "museum/print", "--input", "five", "--save", "first")
+    before = original["results"][0]
+    assert before["cases"]["bell"]["reason"] == "conflicting observations"
+    assert before["cases"]["atlas"]["visible"] == ["a1"]
+    assert before["cases"]["coda"]["gaps"] == {"c1": "year illegible"}
+    assert before["cases"]["drift"]["state"] == "incomplete"
+    for step in ("six", "default"):
+        ask(repo, "ask", "museum/print", "--input", step, "--save", step)
+    for a, b, gained in [("first", "six", "atlas"), ("six", "default", "bell")]:
+        diff = ask(service, "questions", "compare", a, b)["comparison"]
+        assert diff["gained"] == [gained] and diff["same"]["question"] and not diff["same"]["inventory"]
+    for rule, flags, survivors in (("museum/print", [], 0), ("global/catalog", ["--project", "museum"], 2)):
+        cmd = ["ask", rule, *flags]
+        saved = ask(repo, *cmd)
+        gap = ask(repo, *cmd, "--without", "a1", "--without", "b3")
+        assert gap["results"][0]["counts"].get("determined", 0) == survivors
+        assert saved == ask(repo, *cmd)
+
+    # Try a stricter printing policy. Keep the original available.
+    draft = Path(call(repo, exe, "questions", "copy", "museum/print", "private").decode().strip())
+    spec = json.loads(draft.read_bytes())
+    spec.update(title="Can we print with a third witness?", assumptions="Require three independent sources.")
+    spec["rule"]["minimum"] = 3
+    draft.write_text(json.dumps(spec, indent=2) + "\n")
+    changed = ask(repo, "ask", "museum/print", "--draft", "private")
+    assert not changed["results"][0]["counts"].get("determined")
+    patch = call(repo, exe, "questions", "diff", "museum/print", "private")
+    call(repo, "git", "apply", "-", data=patch)
+    assert print_spec.read_bytes() == draft.read_bytes()
+    assert ask(repo, "questions", "verify", "first", "--show")["resolved"]["rule"]["minimum"] == 2
+
+    # Save a portable tree in an isolated local Git database, with no user config or hooks.
+    call(repo, "git", "add", ".itl")
+    tree = call(repo, "git", "write-tree").strip()
+    call(repo, "git", "fast-import", "--quiet",
+         data=b"commit refs/heads/main\ncommitter Fixture <fixture@example.invalid> 1 +0000\ndata 4\nbase\n"
+              b"M 040000 " + tree + b" \"\"\n\ndone\n")
+    fork, second = home / "fork", home / "second"
+    call(home, "git", "clone", "-q", "--local", repo, fork)
+    call(repo, "git", "worktree", "add", "-q", "--detach", second, "HEAD")
+    paths = ask(repo, "questions", "inspect")["paths"]
+    packet = Path(paths["answers"]) / "first.json"
+    for cwd in (fork, second):
+        assert ask(cwd, "ask", "museum/print")["results"][0]["result_sha256"] == changed["results"][0]["result_sha256"]
+        assert ask(cwd, "questions", "inspect")["paths"]["work"] != paths["work"]
+        ask(cwd, "questions", "verify", "first", ok=False)
+        ask(cwd, "ask", "museum/print", "--draft", "private", ok=False)
+    replay = ["questions", "verify", "--file", packet, "--pin", original["saved"]["sha256"], "--inventory", fixture]
+    assert ask(home, *replay)["pinned"]
+    fixture.write_bytes(b"corrupt")
+    ask(home, *replay, ok=False)
+    assert ask(repo, "ask", "museum/print", "--input", "five", ok=False)["results"][0]["status"] == "error"
+    assert ask(repo, "ask", "museum/print")["results"][0]["result_sha256"] == changed["results"][0]["result_sha256"]
+    print("Exhibition · cutoffs, withdrawal, restoration, private patch, fork, linked worktree, portable replay")
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run without optimization to enable the checks.")
+    with TemporaryDirectory() as tmp:
+        check(Path(sys.argv[1]).resolve(), Path(tmp))

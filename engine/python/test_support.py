@@ -91,6 +91,17 @@ class Support(unittest.TestCase):
         self.assertTrue(diff["same"]["question"])
         self.assertEqual(view, study.answer(without=["z"]))
 
+    def test_nested_conclusions_do_not_share_mutable_objects_with_the_index(self):
+        p = Projection()
+        for key in ("x", "y"):
+            p.evidence(key, "report", {"labels": ["early"]}, origin=key)
+        p.case("row", "plan", {"sample": ["x", "y"]})
+        study = Study(p.ledger, SPEC)
+        answer = study.answer()
+        answer["cases"]["row"]["value"]["labels"].clear()
+        answer["citations"]["y"]["value"].clear()
+        self.assertEqual(study.answer()["cases"]["row"]["value"], {"labels": ["early"]})
+
     def test_invalid_questions_and_ambiguous_groups_fail_closed(self):
         for bad in (dict(SPEC, run="script"), dict(SPEC, examples=["x", "x"]), dict(SPEC, group=""),
                     dict(SPEC, input="../outside"), dict(SPEC, rule=dict(type="agreement", minimum=True)),

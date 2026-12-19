@@ -84,7 +84,7 @@ def decide(rule, visible, gaps):
         if len(origins) < minimum:
             noun = "source" if len(origins) == 1 else "sources"
             return dict(state="unresolved", reason=f"{len(origins)} independent {noun}, need {minimum}")
-        return dict(state="determined", value=next(iter(values.values())), reason=None)
+        return dict(state="determined", value=deepcopy(next(iter(values.values()))), reason=None)
 
     # All completions fall between the two extremes. No recorded outcome is an input.
     first, other = rule["outcomes"]

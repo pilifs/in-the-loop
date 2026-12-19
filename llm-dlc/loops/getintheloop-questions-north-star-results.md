@@ -1,0 +1,174 @@
+# Which conclusions still have support?
+
+[Brief](../../briefs/accepted/getintheloop-questions-north-star.md) ·
+[Start with one vote](../../.itl/README.md) ·
+[Write a question](../../engine/python/support.md) ·
+[Try another project](../../.itl/examples/exhibition/README.md)
+
+## Stopping point
+
+Reached for offline, recorded decisions. The installed product discovers shared and project declarations,
+checks a chosen inventory, answers under a named policy and compares saved answers after replay.
+A reviewer can leave a private experiment, propose an inert declaration and verify an earlier answer with
+its original inputs. The exhibition example follows a later correction through to the changed cases.
+The catalog cannot determine whether a source is truthful, whether an agent was influenced by a prompt,
+which reader should be adopted or whether to recover a receipt. It runs no projector, factory action or model.
+
+## Two ways to lose one receipt
+
+The [historical cohort](../../loops/java-formal-verification/cohort.json) refers to
+`ebf94a96cfab18021d36fa80e2e4c081254b45d7`. The cohort bytes hash to
+`156d075a0a5fd1aabdfeb8e7c5448d5a5a76fbb6febc3145f6fc6520213d55de`.
+The [projector](../../.itl/projects/java/python/project_receipts.py) separately identifies the
+readers, checks the linked reviews and receipts, and follows qualified citations to pinned outputs.
+The fixture records complete identities including the two commits, assessment if present and local ID.
+All input pins are in the [manifest](../../.itl/project.toml).
+
+| Support on the original 13 | Historical refutations |
+|---|---|
+| Both | Codec 455 strict-hex-1#uniform, Numbers 225 #negative |
+| Budget alone | Codec 455 base #uniform, Micronaut 14581 processor-path-1#metadata, Reactor 4440 backlog-13-v1#early, Spring Data Elasticsearch 3023 #D10.5 |
+| Attempt alone | Codec 455 strict-hex-1#formal, Numbers 225 #formal, Text 768 recording-matcher#recorded-window-predicate, Text 770 packaged-caller-qualification#accent-score-is-zero |
+| Neither | Maven 12744 #drop, #matching and flatten-1#keep |
+
+| View | Budget | Attempt | At least one |
+|---|---:|---:|---:|
+| Original | 6 | 6 | 10 |
+| Hide Codec setup ending 71fbd946 | 4 | 6 | 9 |
+| Hide Codec measurement ending 79c68804 instead | 5 | 4 | 8 |
+
+If recovery aims to preserve at least one review, prioritize the measurement.
+Both interventions affect two distinct questions. The setup leaves the assessment's uniform question
+supported by attempt. The measurement removes both readers for that question and attempt for formal.
+A different rule can change the priority. Counting lost budget answers alone favors the setup.
+The three Maven cases were already outside both policies. Narrowing the roster to six budget registrations
+would hide them along with four attempt-only cases.
+
+The [check](../../.itl/tests/verify_receipts.py) compares the full roster, required jobs, states,
+reasons and affected IDs with the historical reader under all 17 single withdrawals, restoring between trials.
+The top-level job table alone supplies only 11. Eight costs are one budget answer, six cost one attempt,
+two cost one budget and two attempt answers, and one costs two budget answers.
+Fourteen withdrawals remove the last available form of support from one case each.
+Two remove it from two cases each. The Numbers receipt ending 66205ddd costs one budget
+answer while leaving attempt support intact. Three in-memory corruptions of a receipt,
+review or cited output each stopped the projection. An actual missing source stops the source check.
+A hypothetical withdrawal is a separate view over verified bytes.
+
+## A known winner with an incomplete ballot
+
+The [Reserve projection](../../.itl/projects/pelican/python/project_votes.py) checks intact winners,
+manuscripts and line numbers against the CSV pinned at
+`07aeb06264b582907f5821df4832577f435b09fa571e6c545b02e4d2da2d7f7a`.
+The derived vote inventory contains no winning slot or winning manuscript field.
+For story-0423/repeat, hiding 1325 leaves TAKE at 1326 and 1564, enough to elect the defender.
+Hiding 1326 leaves KEEP and TAKE, which admit both outcomes.
+[Independent enumeration](../../.itl/tests/verify_votes.py) agreed on all openings, hidden lines,
+visible votes, possible outcomes and completeness states. Of 162 withdrawals per arm,
+Plain had 120 determined and 42 unresolved, Repeat 108 and 54, Swap 118 and 44.
+These 486 trials reuse 162 ballots from 54 crews. They measure sensitivity to missing evidence.
+They cannot predict a later debate.
+
+[The Python challenge](../../.itl/tests/challenge.py) gives a stricter implementation the same question,
+view and checked evidence. It insists on a full record. It loses exactly story-0423/repeat
+when line 1325 is hidden. The original answers identically afterwards.
+The custom code's digest is reported by the caller. Only installed calculations receive catalog replay.
+
+## What fresh readers changed
+
+Two fresh agent sessions used separate disposable Git projects, an installed copy of the CLI, public guides
+and permitted data. Neither saw this session, the review key or engine sources. The reported times are
+observations from those sessions. Human usability remains unmeasured.
+
+* From a service subdirectory, one reader found Java review in 3 seconds, got a result in 6 and found
+  citations and tried another measure by 10. A private declaration passed replay and patch checking at
+  21 seconds, with the revised title and final pin at 31. The reader distinguished a recommendation change
+  at 0-1-ask from the missing choice at 0-5-ask. It took extra digging to find the reading IDs.
+  The case display now gives those IDs. The references question finds direct uses and preserves repetitions.
+* The reader's [reports declaration](../../.itl/projects/java/questions/reports.json) adds the repeat-versus-status
+  comparison. Its [original new-file patch](../../.itl/examples/reports.patch) from `questions diff` had SHA-256
+  `edc08eade384159c87be7f411b1c96cf9d33116bd5a8766bcd6c4ee7f3b0afd9`.
+  I applied it to a clean project and kept the declaration. The [check](../../.itl/tests/verify_reports.py)
+  compares every pair against attempt receipts. Reports changed at 0-3-ask and 1-3-ask, with 14 unresolved.
+  The first also changed on the unchanged repeat. A switch in recommendation would be an unreliable proxy.
+* A second reader had the [museum exercise](../../briefs/artifacts/getintheloop-questions-north-star/transfer.md)
+  and synthetic event data. First cited Python answers took 25 seconds, saved CLI answers 32, a private
+  three-source variation 52 and a full walkthrough 140. No engine edits or private context were required.
+  The reader needed draft copies just to choose earlier inputs. I added `--input` for support and reran
+  the streamlined version. The same question now stays fixed from event five through seven.
+  Atlas first meets the print rule at six, Bell at seven. Removing the ledger leaves both catalog years
+  and neither printable. Restoration returns all four cases. The reader also asked which accepted dates
+  were later retracted. Bell entered at three, lost support at four and recovered at seven.
+  A final snapshot would conceal this. The [example](../../.itl/examples/exhibition/exhibit.py)
+  checks each prefix and applies the print calculation to an unrelated book collection.
+
+## Reproduce the checks
+
+The worker started at `221e68349d083687c812f6b20f5b3353270dbf06`. The engine and
+`.itl` matched foundation `970785e0e054bdafb9366d28efcc34f7bc2bc0d7` and the local
+develop snapshot `cf0c172a`. The cached executables predated these commands, so I built the
+locked CLI offline. Before extending it I reproduced both inventories, the seven-record
+Java trace with the added diagnostic, Pool and Reserve comparisons, and saved a
+`java/review --measure seen` answer. The rebuilt product replayed that answer at result
+`d1157e3cd137af9157708af935aae83ebc1c66b87184e513703f636abd5421f6`
+with a different implementation identity. The support candidate was `6cda734d`. The references and reports candidate was `95445bdd`.
+Use the commits introducing this page and its linked checks for the final version.
+
+From the trusted source root, with Git, Rust and Python 3.11+ installed, run the following.
+The source checks execute project code. For a data-only investigation follow the
+[offline guide](../../.itl/README.md) instead.
+
+```sh
+cargo build --manifest-path engine/Cargo.toml --locked --offline -p itl --no-default-features -j 1
+export PATH="$PWD/engine/target/debug:$PATH"
+mkdir -p "$HOME/.cache/in-the-loop"
+export TMPDIR="$HOME/.cache/in-the-loop"
+modules=$(mktemp -d "$TMPDIR/readers.XXXXXXXX")
+itl python --inference "$modules"
+itl python --support "$modules"
+python3 -I -S -B .itl/tests/verify_fixtures.py
+python3 -I -S -B .itl/tests/verify_reports.py
+python3 -I -S -B .itl/tests/verify_receipts.py
+python3 -I -S -B .itl/tests/verify_votes.py
+python3 -I -S -B .itl/tests/challenge.py "$modules"
+python3 -I -S -B .itl/tests/verify_transfer.py "$(command -v itl)"
+python3 -I -S -B .itl/tests/measure_support.py
+python3 -I -S -B briefs/artifacts/getintheloop-questions-north-star/checks/reference.py .
+```
+
+The transfer check adopts a three-source amendment in a disposable project only.
+Both a local clone and a linked worktree inherited the declaration and sample.
+Neither inherited a draft or saved answer. Independent replay outside Git used the original
+answer pin and inventory. A corrupted inventory failed while the other cutoff remained usable.
+A first assertion comparing the entire draft and adopted rows failed because their setting
+origins correctly differed. The check compares their result pins.
+
+## Cost of another question
+
+Linux, CPython 3.14.4, one local observation per timing. The synthetic benchmark has
+8,192 cases sharing a plan, 128 batches, individual results and two citations per batch requirement.
+The 16,513 records occupy 3,291,082 bytes. The result is 1,830,059 bytes.
+The inventory pin starts `b740f9717cdd` and the complete result pin starts `e59e3d1a3726`.
+The first measurement took 156 ms to check the inventory and 91 ms to index it.
+Using the existing kind index to fetch IDs avoided decoding evidence again.
+In a subsequent run projection took 90 ms, export 3 ms, checked read 156 ms, indexing 77 ms,
+answer 15 ms and encoding plus hashing 14 ms. The first cited answer took 248 ms from bytes.
+A fresh process checked the same result pin in 322 ms including pipe transfer.
+Peak resident memory was 70,932 KiB in the main process and 50,532 KiB for replay.
+
+For 33 withdrawals at the same cutoff, affected rows took 25 ms against 588 ms for full answers.
+Every affected ID and row matched. All 8,321 single withdrawals visited 24,576 case memberships
+in 34 ms. The sparse timings omit full report serialization. The majority of cold cost was checking
+the inventory. The stable reverse index was already available in the inference reader.
+I kept policy and projection in readable Python with the isolated Rust launcher. A second native
+encoding or evaluator would need a measured end-to-end advantage including validation and export.
+The timings apply to this shared synthetic history. Performance on other projections remains unmeasured.
+
+## Verification record
+
+The changed suites passed on stable trees. The support run `cf69d902ed06478dbce0009e4fb4c5c3`
+executed 1,476 tests across 117 targets. The references run `a925bf2ce575479aa192f89480906e81`
+executed 936 across 80. These suites overlap. The earlier moving-tree run was incomplete
+even though all its suites passed. No formal proof, live model sampling or publication was attempted.
+The final clean-install pass exposed a missing-choice display that said `None` despite a
+recorded reason. The focused view now shows the gap, and mutations of a returned structured
+value cannot change a later reading.
