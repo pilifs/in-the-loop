@@ -3,6 +3,7 @@ from contextlib import contextmanager
 import fcntl
 from hashlib import file_digest
 import os
+from os import fsync
 from pathlib import Path
 import re
 import stat
@@ -43,6 +44,9 @@ def directory(path, *, create=False, private_from=None):
                     os.mkdir(part, mode=0o700, dir_fd=fd)
                 except FileExistsError:
                     pass
+                else:
+                    if private_from:
+                        fsync(fd)
             child = os.open(part, flags, dir_fd=fd)
             os.close(fd)
             fd = child
@@ -54,15 +58,43 @@ def directory(path, *, create=False, private_from=None):
 
 
 @contextmanager
+def _private_output(parent, name, *, replace=False):
+    """Stage replacements and keep exclusive creation for new private names."""
+    entry = ".pending-" + secrets.token_hex(12) if replace else name
+    fd = os.open(entry, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600, dir_fd=parent)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            _check_file(fd, True)
+            yield stream
+            stream.flush()
+            fsync(fd)
+        if replace:
+            os.replace(entry, name, src_dir_fd=parent, dst_dir_fd=parent)
+    except BaseException:
+        os.unlink(entry, dir_fd=parent)
+        raise
+    # A failed directory sync leaves durability uncertain. Keep the complete file.
+    fsync(parent)
+
+
+def _check_file(fd, private):
+    info = os.fstat(fd)
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "expected an unshared regular file")
+    if private:
+        _private(fd)
+
+
+@contextmanager
 def opened(path, *, write=False, private_from=None):
     with directory(path.parent, create=write, private_from=private_from) as parent:
+        if write and private_from:
+            with _private_output(parent, path.name) as stream:
+                yield stream
+            return
         flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL if write else os.O_RDONLY | os.O_NONBLOCK
         fd = os.open(path.name, flags | os.O_NOFOLLOW, 0o600, dir_fd=parent)
         with os.fdopen(fd, "wb" if write else "rb") as stream:
-            info = os.fstat(fd)
-            require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "expected an unshared regular file")
-            if private_from:
-                _private(fd)
+            _check_file(fd, private_from)
             yield stream
 
 
@@ -163,15 +195,8 @@ class Workspace:
                 return
             except FileNotFoundError:
                 pass
-            temp = ".pending-" + secrets.token_hex(12)
-            fd = os.open(temp, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=parent)
-            try:
-                with os.fdopen(fd, "wb") as stream:
-                    history.write(stream)
-                os.rename(temp, path.name, src_dir_fd=parent, dst_dir_fd=parent)
-            except BaseException:
-                os.unlink(temp, dir_fd=parent)
-                raise
+            with _private_output(parent, path.name, replace=True) as stream:
+                history.write(stream)
 
     def binding(self, project, slot="default"):
         folder = self.private("bindings")
@@ -194,15 +219,8 @@ class Workspace:
         # an existing private binding and keep it intact on a failed write.
         read(binding, self.journal.parent)
         with directory(binding.parent, private_from=self.journal.parent) as parent:
-            temp = ".pending-" + secrets.token_hex(12)
-            fd = os.open(temp, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=parent)
-            try:
-                with os.fdopen(fd, "wb") as stream:
-                    stream.write(raw)
-                os.replace(temp, binding.name, src_dir_fd=parent, dst_dir_fd=parent)
-            except BaseException:
-                os.unlink(temp, dir_fd=parent)
-                raise
+            with _private_output(parent, binding.name, replace=True) as stream:
+                stream.write(raw)
 
     def source(self, project, config, slot="default"):
         if "fixture" in config:

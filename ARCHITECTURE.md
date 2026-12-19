@@ -19,6 +19,8 @@ rebuilds it from the saved head before replay. Received answers cannot request t
 Comparisons require the same first committed group for invocation identities and separate
 citation changes from changed outcomes. No question changes a decision or launches a run.
 The [workspace reader](engine/python/itl_workspace.py) checks fixture paths and keeps private bindings, editable copies and answers separate by the existing worktree identity.
+It syncs staged projections and binding replacements before renaming them and syncs the containing directory afterward.
+New private names use exclusive creation.
 The [operations](engine/python/itl_questions.py) count records, trace one observation or compare ordered readings on one verified inventory at a time.
 Each project keeps its default inventory and can register additional named inputs under `projects.<id>.inputs`.
 All questions and private binding accept `--input`. The catalog resolves one input per target without fallback.

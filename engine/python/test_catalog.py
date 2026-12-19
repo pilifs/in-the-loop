@@ -20,7 +20,14 @@ PAIRS = dict(schema="itl-inference-study/v1", title="Change?", operation="patter
 
 
 class Catalog(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Parse a fresh namespace per command, but only build the command tree once.
+        cls.parser = cli.parser()
+
     def setUp(self):
+        # Only the binding failure test exercises the actual sync boundary.
+        self.enterContext(patch("itl_workspace.fsync", lambda fd: None))
         tmp = Path(self.enterContext(TemporaryDirectory())).resolve()
         self.enterContext(patch.dict(os.environ, XDG_DATA_HOME=str(tmp / "data")))
         self.ws = Workspace(tmp / "root", tmp / "state/itl/unique")
@@ -48,7 +55,7 @@ class Catalog(unittest.TestCase):
         return path
 
     def ask(self, *args):
-        return cli.run(self.ws, cli.parser().parse_args(args), {"reader": "installed"})
+        return cli.run(self.ws, self.parser.parse_args(args), {"reader": "installed"})
 
     def test_roster_replays_every_case_before_showing_a_group_even_outside_the_checkout(self):
         old = self.h.revision
@@ -2010,8 +2017,23 @@ class Catalog(unittest.TestCase):
         replacement.write_bytes(path.read_bytes())
         with self.assertRaises(FileExistsError):
             self.ask("questions", "bind", "one", str(replacement))
-        with redirect_stdout(StringIO()):
+        binding = self.ws.binding("one")
+        original = binding.read_bytes()
+        config = dict(sha256=self.h.revision, source="sample")
+
+        def interrupted(fd):
+            self.assertGreater(os.fstat(fd).st_size, 0)  # buffer flushed before sync
+            raise OSError("interrupted")
+
+        with patch("itl_workspace.fsync", side_effect=interrupted):
+            for project, replace in (("one", True), ("new", False)):
+                with self.assertRaisesRegex(OSError, "interrupted"):
+                    self.ws.bind(project, config, replacement, replace=replace)
+        self.assertEqual(list(binding.parent.iterdir()), [binding])
+        self.assertEqual(binding.read_bytes(), original)
+        with redirect_stdout(StringIO()), patch("itl_workspace.fsync", wraps=os.fsync) as sync:
             self.ask("questions", "bind", "one", str(replacement), "--replace")
+        self.assertEqual(sync.call_count, 2)
         path.unlink()
         self.assertEqual(self.ask(*cmd)["results"][0]["status"], "ok")
         replacement.write_bytes(b"changed")
