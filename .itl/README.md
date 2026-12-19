@@ -16,6 +16,12 @@ Choose a project for a shared question. Each project question already names its 
 In the seven records behind `0-1-status`, look for the extra direct link to `status/diagnostic-54`.
 The adapter added the source and rule to the prepared prompt. Delivery and influence remain unknown.
 
+For [your own runs](../engine/cli/README.md#ask-about-your-own-runs), use
+`itl init --history` in your project to add four shared declarations. Then
+`itl ask global/outcomes --local` counts process results and
+`itl ask global/picks --local` shows which winners depend on selection order.
+The journal, its inventory and saved answers stay private.
+
 ## How often did a reader recommend settling an open claim?
 
 ```sh

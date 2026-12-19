@@ -225,27 +225,50 @@ class Ledger:
             yield result._read(stream, expected)
 
     @classmethod
-    def local(cls, directory=None, *, binary="itl", at=None):
-        """Project a private journal. No command, prompt or transcript is read."""
+    def local(cls, directory=None, *, binary="itl", at=None, for_questions=False, cwd=None):
+        """Project a private journal. Opt in to case IDs and the alternate selection rule."""
         args = [binary, "inference", "--json"]
+        if for_questions:
+            args.append("--questions")
         if directory is not None:
             args.extend(["--offline", directory])
         if at is not None:
             args.extend(["--at", at])
-        data = decode(subprocess.check_output(args))
-        require(data["schema"] == "itl-inference-local/v1" and (at is None or data["revision"] == at),
+        data = decode(subprocess.check_output(args, cwd=cwd))
+        schema = "itl-inference-questions/v1" if for_questions else "itl-inference-local/v1"
+        require(data["schema"] == schema and (at is None or data["revision"] == at),
                 "unexpected local journal")
         result = cls()
         source = "itl/" + data["revision"]
-        result.add("journal", "scope", source, facts={"opaque": data["opaque"]})
+        scope = {"opaque": data["opaque"]}
+        if for_questions:
+            scope["first"] = data["first"]
+        result.add("journal", "scope", source, facts=scope)
         for step in data["records"]:
             key = step.pop("id")
+            if for_questions:
+                step["record"] = key
             pick = step.get("pick")
             # A pending candidate was visible as a start only. Its later
             # completion cannot be evidence for the original selection.
             if pick:
                 links = [("references", x, "candidate start only") for x in step["context"]]
-                result.add(key, "choice", source, facts=step, links=links)
+                gaps = {}
+                if for_questions:
+                    # Resolve both positions against the original ordered list.
+                    winners = []
+                    for rule in (pick, step["alternative"]):
+                        decision = rule["decision"]
+                        if isinstance(decision, dict) and "winner" in decision:
+                            rule["winner"] = pick["candidates"][decision["winner"]]["invocation"]
+                            winners.append(rule["winner"])
+                        else:
+                            reason = "tie" if isinstance(decision, dict) else decision
+                            gaps["winner_changed"] = f'{rule["order"]} has no unique winner ({reason})'
+                    if len(winners) == 2:
+                        step["winner_changed"] = winners[0] != winners[1]
+                    step["order"] = pick["order"]
+                result.add(key, "choice", source, facts=step, links=links, gaps=gaps)
                 continue
             links = []
             conversation = step.get("conversation")
@@ -259,6 +282,9 @@ class Ledger:
             gaps = dict(request="wrapper only", model="provider unobserved")
             if step["outcome"] is None:
                 gaps["result"] = "completion not recorded"
+                if for_questions:
+                    del step["outcome"]
+                    gaps["outcome"] = gaps["result"]
             result.add(key, "attempt", source, facts=dict(step, capture="unavailable"),
                        gaps=gaps, links=links, mode="gap" if step["gap"] else "external")
         return result

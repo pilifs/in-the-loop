@@ -208,6 +208,7 @@ def compare_frequency(left, right):
     added = [k for k in right["roster"] if k not in a]
     removed = [k for k in left["roster"] if k not in b]
     gained, lost, changed, flagged, cleared, details = [], [], [], [], [], {}
+    citation_only = []
     for k in [*left["roster"], *added]:
         x, y = a.get(k), b.get(k)
         if x and y:
@@ -225,6 +226,13 @@ def compare_frequency(left, right):
             # Python equality alone can conflate 0 and false, even in nested context.
             if x == y and encode(x) == encode(y):
                 continue
+            # A journal export cites its head on every row. Keep both
+            # citations, but distinguish them from changes to the readings.
+            rows, other = x["records"], y["records"]
+            if len(rows) == len(other) and any(i["source"] != j["source"] for i, j in zip(rows, other)):
+                aligned = dict(x, records=[dict(i, source=j["source"]) for i, j in zip(rows, other)])
+                if aligned == y and encode(aligned) == encode(y):
+                    citation_only.append(k)
         details[k] = dict(before=x, after=y)
     scope = {}
     for field in ("excluded", "unknown", "outside"):
@@ -233,7 +241,7 @@ def compare_frequency(left, right):
             scope[field] = dict(before=before, after=after)
     return dict(same=same, sizes=[len(a), len(b)], added=added, removed=removed, gained=gained, scope=scope,
                 lost=lost, changed=changed, flagged=flagged, cleared=cleared, details=details,
-                counts=[left["counts"], right["counts"]])
+                citation_only=citation_only, counts=[left["counts"], right["counts"]])
 
 
 def compare_patterns(left, right, *, left_spec, right_spec):

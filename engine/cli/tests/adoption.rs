@@ -1249,3 +1249,77 @@ fn inference_offers_a_first_capture_and_only_reports_the_one_observed_start() {
     read(&repo, &["run", "--", "true"]);
     assert!(read(&repo, &["inference"]).contains("between these attempts"));
 }
+
+#[test]
+fn catalog_replays_picks_at_their_own_cutoffs_and_never_reuses_a_late_finish() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let json = |args: &[&str]| serde_json::from_str::<serde_json::Value>(&read(&repo, args)).unwrap();
+    read(&repo, &["init", "--history"]);
+    let questions = snapshot(&repo.join(".itl"));
+    assert!(read(&repo, &["questions", "list"]).contains("global/picks"));
+    assert!(!tmp.path().join("state").exists());
+    let id = || read(&repo, &["id"]).trim().to_owned();
+    let (fast, slow, failed, late, none) = (id(), id(), id(), id(), id());
+    read(&repo, &["run", "--once", &fast, "--", "true"]);
+    read(&repo, &["run", "--once", &slow, "--uses", &fast, "--", "true"]);
+    let exit = itl(&repo, &["run", "--once", &failed, "--", "sh", "-c", "exit 3", "private argument"])
+        .output().unwrap();
+    assert_eq!(exit.status.code(), Some(3));
+    let mut pending = itl(&repo, &["run", "--once", &late, "--", "sh", "-c", "echo ready; read x"])
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().unwrap();
+    let mut note = String::new();
+    BufReader::new(pending.stdout.take().unwrap()).read_line(&mut note).unwrap();
+    assert_eq!(note, "ready\n");
+    let first = json(&["pick", &late, &failed, &fast, "--json"]);
+    assert_eq!(first["winner"], fast);
+    let empty = itl(&repo, &["pick", &late, &failed, "--id", &none]).output().unwrap();
+    assert_eq!(empty.status.code(), Some(1));
+    let head = read(&repo, &["impact", "--head"]);
+    pending.stdin.take().unwrap().write_all(b"done\n").unwrap();
+    assert!(pending.wait().unwrap().success());
+    let priority = json(&["pick", &slow, &fast, "--order", "listed", "--json"]);
+    assert_eq!(priority["winner"], slow);
+    let path = PathBuf::from(read(&repo, &["path"]).trim());
+    let journal = snapshot(&path);
+
+    // Read the old revision for the first time *after* the pending exit.
+    let early = json(&["ask", "global/outcomes", "--local", "--at", head.trim(), "--save", "early", "--json"]);
+    assert_eq!(early["results"][0]["unexpected_ids"], serde_json::json!([failed]));
+    assert_eq!(early["results"][0]["unresolved_ids"], serde_json::json!([late]));
+    let current = json(&["ask", "global/outcomes", "--local", "--save", "later", "--json"]);
+    assert_eq!(current["results"][0]["counts"]["expected"], 3);
+    let choices = json(&["ask", "global/picks", "--local", "--save", "choices", "--json"]);
+    let rows = &choices["results"][0];
+    assert_eq!(rows["expected"], current["results"][0]["expected"]);
+    let first_id = first["pick"]["id"].as_str().unwrap();
+    let last_id = priority["pick"]["id"].as_str().unwrap();
+    assert_eq!(rows["unexpected_ids"], serde_json::json!([last_id]));
+    assert_eq!(rows["unresolved_ids"], serde_json::json!([none]));
+    let context = |key: &str| &rows["cases"][key]["records"][0]["context"];
+    assert_eq!(context(first_id)["alternative"]["winner"], fast);
+    assert_eq!(context(first_id)["pick"]["candidates"], first["pick"]["candidates"]);
+    assert_eq!(context(last_id)["alternative"]["winner"], fast);
+    assert_eq!(context(last_id)["pick"]["winner"], slow);
+    let refs = json(&["ask", "global/references", "--local", "--id", &fast, "--json"]);
+    assert_eq!(refs["results"][0]["occurrences"], 3);
+    let check = json(&["questions", "verify", "early", "--pin", early["saved"]["sha256"].as_str().unwrap(),
+                       "--local", "--json"]);
+    assert_eq!(check["journal_head"], head.trim());
+    assert_eq!(snapshot(&path), journal);
+    assert_eq!(snapshot(&repo.join(".itl")), questions);
+    assert!(!itl(&repo, &["ask", "global/outcomes", "--local", "--at", &"0".repeat(64)])
+            .output().unwrap().status.success());
+
+    // Replay and comparison use only the two retained projections.
+    fs::rename(&path, tmp.path().join("detached")).unwrap();
+    let diff = json(&["questions", "compare", "early", "later", "--json"]);
+    assert_eq!(diff["comparison"]["gained"], serde_json::json!([late]));
+    assert_eq!(diff["comparison"]["citation_only"].as_array().unwrap().len(), 3);
+    assert!(read(&repo, &["questions", "verify", "choices", "--show"]).contains("Hypothetical earliest"));
+    assert!(!itl(&repo, &["questions", "verify", "choices", "--local"]).output().unwrap().status.success());
+    for (_, (mode, bytes)) in snapshot(&tmp.path().join("state/itl")) {
+        assert_eq!(mode & 0o077, 0);
+        assert!(!bytes.windows(16).any(|b| b == b"private argument"));
+    }
+}

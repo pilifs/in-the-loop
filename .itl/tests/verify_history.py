@@ -1,0 +1,120 @@
+"""Exercise installed questions in disposable projects. Only synthetic local commands run."""
+from itertools import permutations
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from time import perf_counter
+
+
+def check(binary, home):
+    exe = shutil.copyfile(binary, home / "itl")
+    exe.chmod(0o700)
+    repo = home / "garden"
+    env = dict(PATH="/usr/bin:/bin", HOME=str(home), XDG_DATA_HOME=str(home / "data"),
+               XDG_STATE_HOME=str(home / "state"), GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null")
+
+    def run(*args, cwd=repo, code=0, data=None):
+        proc = subprocess.run(args, cwd=cwd, input=data, env=env, capture_output=True)
+        if proc.returncode != code:
+            raise ValueError(f"unexpected exit {proc.returncode} from {args}: {proc.stderr.decode()}")
+        return proc.stdout
+
+    def ask(*args, **options):
+        return json.loads(run(exe, *args, "--json", **options))
+
+    def freeze(parent=b""):
+        run("git", "add", ".itl")
+        tree = run("git", "write-tree").strip()
+        run("git", "fast-import", "--quiet",
+            data=b"commit refs/heads/main\ncommitter Fixture <fixture@example.invalid> 1 +0000\ndata 4\nbase\n"
+                 + parent + b'M 040000 ' + tree + b' ""\n\ndone\n')
+
+    run("git", "init", "-q", "-b", "main", repo, cwd=home)
+    run(exe, "init", "--history")
+    freeze()
+    # No itl on PATH. The Python reader must use its own installed launcher.
+    successful, other, rejected = [run(exe, "id").strip().decode() for _ in range(3)]
+    for key, code in ((successful, 0), (other, 0), (rejected, 3)):
+        run(exe, "run", "--once", key, "--", "sh", "-c", f"exit {code}", code=code)
+    first = ask("ask", "global/outcomes", "--local", "--save", "original")
+    assert first["results"][0]["unexpected_ids"] == [rejected]
+    prior = first["results"][0]["source_id"]
+
+    # Independently predict winners from our sequential commands and their exits.
+    # Neither the reported pick nor the ledger supplies eligibility or finish order.
+    expected = {}
+    for order in ("earliest", "listed"):
+        for ids in permutations((successful, other, rejected)):
+            listed = next(i for i in ids if i != rejected)
+            a, b = (successful, listed) if order == "earliest" else (listed, successful)
+            receipt = ask("pick", "--order", order, *ids)
+            assert receipt["winner"] == a
+            expected[receipt["pick"]["id"]] = a, b, receipt["pick"]
+    empty = ask("pick", rejected, code=1)["pick"]["id"]
+    head = run(exe, "impact", "--head").strip().decode()
+    start = perf_counter()
+    choices = ask("ask", "global/picks", "--local", "--save", "review")
+    elapsed = perf_counter() - start
+    row, = choices["results"]
+    assert row["source_id"] == head and row["unresolved_ids"] == [empty]
+    assert set(row["roster"]) == {*expected, empty}
+    assert "empty" in row["cases"][empty]["reason"]
+    assert set(row["unexpected_ids"]) == {key for key, (a, b, _) in expected.items() if a != b}
+    for key, (a, b, receipt) in expected.items():
+        case = row["cases"][key]
+        assert case["value"] == (a != b)
+        observed = case["records"][0]["context"]
+        assert observed["pick"] == dict(receipt, winner=a)
+        assert observed["alternative"]["winner"] == b
+        assert observed["alternative"]["order"] != receipt["order"]
+    assert ask("ask", "global/references", "--local", "--id", rejected)["results"][0]["occurrences"] == 13
+    assert run(exe, "impact", "--head").strip().decode() == head
+    paths = ask("questions", "inspect")["paths"]
+    packet = Path(paths["answers"]) / "review.json"
+    inventory = Path(paths["inventories"]) / (row["expected"] + ".jsonl")
+    start = perf_counter()
+    verified = ask("questions", "verify", "--file", packet, "--pin", choices["saved"]["sha256"],
+                   "--inventory", inventory, cwd=home)
+    replay = perf_counter() - start
+    assert verified["result_sha256"] == row["result_sha256"] and verified["checks"]["original_source"] == "unchecked"
+    assert ask("questions", "verify", "review", "--local")["journal_head"] == head
+    print(f"Selections · {row['counts']} · {inventory.stat().st_size} inventory bytes · "
+          f"{packet.stat().st_size} answer bytes · {elapsed:.3f}s save · {replay:.3f}s replay")
+
+    # Adopt a broader expectation, leaving the original and all evidence private.
+    draft = Path(run(exe, "questions", "copy", "global/outcomes", "trial").decode().strip())
+    spec = json.loads(draft.read_bytes())
+    spec.update(expected=[{"Exit": 0}, {"Exit": 3}], assumptions="Both selected exit codes are intentional here.")
+    draft.write_text(json.dumps(spec, indent=2) + "\n")
+    ask("ask", "global/outcomes", "--local", "--at", prior, "--draft", "trial", "--save", "accepted")
+    delta = ask("questions", "compare", "original", "accepted")["comparison"]
+    assert delta["same"]["inventory"] and delta["cleared"] == [rejected] and not delta["changed"]
+    patch = run(exe, "questions", "diff", "global/outcomes", "trial", "--as", "accepted")
+    run("git", "apply", "-", data=patch)
+    freeze(b"from " + run("git", "rev-parse", "HEAD"))
+    assert ask("questions", "verify", "original", "--local")["journal_head"] == prior
+    fork, second = home / "fork", home / "second"
+    run("git", "clone", "-q", "--local", repo, fork, cwd=home)
+    run("git", "worktree", "add", "-q", "--detach", second, "HEAD")
+    origin = Path(paths["answers"]) / "original.json"
+    source = Path(paths["inventories"]) / (first["results"][0]["expected"] + ".jsonl")
+    for cwd in (fork, second):
+        assert ask("ask", "global/accepted", "--local", cwd=cwd, code=1)["results"][0]["status"] == "error"
+        run(exe, "questions", "verify", "original", cwd=cwd, code=2)
+        run(exe, "run", "--once", rejected, "--", "sh", "-c", "exit 3", cwd=cwd, code=3)
+        reading = ask("ask", "global/accepted", "--local", "--save", "mine", cwd=cwd)
+        assert reading["results"][0]["distribution"][1]["ids"] == [rejected]
+        run(exe, "questions", "compare", "--left-file", origin, "--left-pin", first["saved"]["sha256"],
+            "--left-inventory", source, "mine", cwd=cwd, code=2)
+    print("Adoption · changed expectation on identical evidence · unrelated invocation IDs kept separate")
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run without optimization to enable the checks.")
+    with TemporaryDirectory() as tmp:
+        check(Path(sys.argv[1]).resolve(), Path(tmp))

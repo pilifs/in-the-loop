@@ -158,6 +158,18 @@ class Questions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "case keys"):
             compare_frequency(before, dict(after, selection=dict(after["selection"], by=["different"])))
 
+    def test_citation_change_does_not_hide_typed_context_or_new_observations(self):
+        def study(source, value, name):
+            h = Ledger()
+            for key, row, context in (("same", "s", 0), ("type", "t", value), ("replaced", name, 0)):
+                h.add(row, "reading", source, facts=dict(key=key, value=False, active=True, extra=[context]))
+            return evaluate(h, dict(FREQUENCY, context=["extra"]), {})
+
+        delta = compare_frequency(study("old", 0, "first"), study("new", False, "second"))
+        self.assertEqual(delta["citation_only"], ["same"])
+        self.assertEqual(set(delta["details"]), {"type", "replaced", "same"})
+        self.assertFalse(delta["changed"])
+
     def test_frequency_requires_an_explicit_filter_and_expectations(self):
         for edits in (dict(expected=[]), dict(expected=[None]), dict(expected=[False, False]),
                       dict(assumptions=" "), dict(roster=[]), dict(context="abc"), dict(context=["a", "a"]),

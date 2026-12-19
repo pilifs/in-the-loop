@@ -50,6 +50,88 @@ class Catalog(unittest.TestCase):
     def ask(self, *args):
         return cli.run(self.ws, cli.parser().parse_args(args), {"reader": "installed"})
 
+    def test_history_starters_respect_existing_questions_and_never_read_a_journal(self):
+        existing = self.root / "questions/trace.json"
+        with patch.object(Ledger, "local", side_effect=AssertionError), redirect_stdout(StringIO()):
+            self.put("questions/picks.json", encode(COUNT))
+            with self.assertRaisesRegex(ValueError, "conflict at .itl/questions/picks.json"):
+                self.ask("init", "--history")
+            self.assertFalse((self.root / "questions/outcomes.json").exists())
+            (self.root / "questions/picks.json").unlink()
+            self.ask("init", "--history")
+            self.ask("init", "--history")
+            self.assertEqual(self.manifest.read_text(), self.config)
+            self.assertEqual(existing.read_bytes(), encode(TRACE))
+            listing = self.ask("questions", "inspect")
+            self.assertFalse(listing["errors"])
+            self.assertEqual(listing["projects"], ["one", "two"])
+            self.assertEqual(len(self.ask("ask", "global/count", "--all")["results"]), 2)
+            for args in (["one/review", "--local"], ["global/count", "--local", "--input", "default"],
+                         ["global/count", "--project", "two", "--at", "a" * 64]):
+                with self.assertRaises(ValueError):
+                    self.ask("ask", *args)
+            self.assertFalse(self.ws.journal.parent.exists())
+
+    def test_journal_pins_replay_from_retained_inventory_or_explicit_source_only(self):
+        with redirect_stdout(StringIO()):
+            self.ask("init", "--history")
+        self.ws.binary = "/installed/itl"
+        cmd = ("ask", "global/outcomes", "--local")
+
+        def journal(first, outcome, head="b"):
+            return encode(dict(schema="itl-inference-questions/v1", first=first * 64,
+                               revision=head * 64, opaque=0, records=[
+                                   dict(id="one", context=[], files=[], outcome=outcome, gap=False),
+                                   dict(id="two", context=["one"], files=[], outcome=None, gap=False)]))
+
+        data = journal("a", {"Exit": 1})
+        with patch("subprocess.check_output", return_value=data) as call:
+            saved = self.ask(*cmd, "--save", "prior", "--at", "b" * 64)
+            call.assert_called_once_with([self.ws.binary, "inference", "--json", "--questions",
+                                          "--at", "b" * 64], cwd=self.ws.root)
+            self.ask(*cmd, "--save", "same")
+        row, = saved["results"]
+        self.assertEqual(row["checks"]["inventory"], "pin computed")
+        self.assertEqual(row["cases"]["two"]["reason"], "completion not recorded")
+        self.assertEqual(row["unexpected_ids"], ["one"])
+        path = self.ws.projection(row["revision"])
+        self.assertEqual([path], list(path.parent.iterdir()))
+        self.assertEqual(path.stat().st_mode & 0o077, 0)
+        verify = ("questions", "verify", "prior", "--pin", saved["saved"]["sha256"])
+        with patch("subprocess.check_output", return_value=journal("d", {"Exit": 0}, head="c")):
+            self.ask(*cmd, "--save", "different")
+        with patch("subprocess.check_output", side_effect=AssertionError):
+            self.assertEqual(self.ask(*verify)["checks"]["original_source"], "unchecked")
+            with self.assertRaisesRegex(ValueError, "different journal origins"):
+                self.ask("questions", "compare", "prior", "different")
+            other = ("questions", "verify", "--file", str(self.ws.answer("prior")),
+                     "--pin", saved["saved"]["sha256"])
+            with self.assertRaisesRegex(ValueError, "--inventory"):
+                self.ask(*other)
+            self.assertEqual(self.ask(*other, "--inventory", str(path))["revision"], row["revision"])
+            with self.assertRaisesRegex(ValueError, "pin mismatch"):
+                self.ask(*verify, "--inventory", str(self.root / "projects/one/fixtures/data.jsonl"))
+            original = path.read_bytes()
+            path.write_bytes(self.h.export())
+            with self.assertRaisesRegex(ValueError, "pin mismatch"):
+                self.ask(*verify)
+        with patch("subprocess.check_output", return_value=data):
+            with self.assertRaisesRegex(ValueError, "pin mismatch"):
+                self.ask(*cmd, "--save", "conflict")
+            self.assertFalse(self.ws.answer("conflict").exists())
+            self.assertEqual(path.read_bytes(), self.h.export())
+            path.unlink()
+            self.assertEqual(self.ask(*verify, "--local")["journal_head"], row["source_id"])
+            with self.assertRaisesRegex(ValueError, "missing private"):
+                self.ask(*verify)
+        with patch("subprocess.check_output", return_value=journal("a", {"Exit": 0})):
+            with self.assertRaisesRegex(ValueError, "projection pin mismatch"):
+                self.ask(*verify, "--local")
+        path.write_bytes(original)
+        path.chmod(0o644)
+        with self.assertRaisesRegex(ValueError, "owner-only"):
+            self.ask(*verify)
+
     def test_inert_listing_keeps_valid_entries_and_diagnoses_invalid_neighbors(self):
         self.put("projects/one/python/check.py", b"raise AssertionError()")
         self.put("projects/three/questions/hidden.json", b'{}')

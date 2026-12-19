@@ -15,7 +15,7 @@ for name, source in json.load(sys.stdin):
     module.__file__ = 'embedded/' + name + '.py'
     modules[module.__file__] = hashlib.sha256(source.encode()).hexdigest()
     exec(compile(source, module.__file__, 'exec'), vars(module))
-sys.exit(sys.modules['itl_catalog'].main(sys.argv[1], sys.argv[2], modules, sys.argv[3:]))
+sys.exit(sys.modules['itl_catalog'].main(sys.argv[1], sys.argv[2], modules, sys.argv[4:], binary=sys.argv[3]))
 "#;
 
 pub(crate) fn run(args: &[OsString]) -> Result<i32> {
@@ -43,7 +43,9 @@ pub(crate) fn run(args: &[OsString]) -> Result<i32> {
     let mut child = Command::new("python3")
         .env("PATH", if path.is_empty() { "/usr/bin:/bin".into() } else { path })
         .args(["-I", "-S", "-B", "-c", LAUNCHER])
-        .arg(root).arg(state).args(args).stdin(Stdio::piped())
+        // A journal query can call this binary's verified inference reader.
+        // Never search the checkout or PATH for a second copy of itl.
+        .arg(root).arg(state).arg(env::current_exe()?).args(args).stdin(Stdio::piped())
         .spawn().map_err(|e| format!("cannot start Python 3.11+ for project questions ({e})"))?;
     let sources = [
         ("itl_inference", include_str!("../../python/itl_inference.py")),

@@ -12,7 +12,7 @@ checks a chosen inventory, answers under a named policy and compares saved answe
 A reviewer can leave a private experiment, propose an inert declaration and verify an earlier answer with
 its original inputs. The exhibition example follows a later correction through to the changed cases.
 The catalog cannot determine whether a source is truthful, whether an agent was influenced by a prompt,
-which reader should be adopted or whether to recover a receipt. It runs no projector, factory action or model.
+which reader should be adopted or whether to recover a receipt. It runs no project code, factory action or model.
 
 ## Two ways to lose one receipt
 
@@ -279,6 +279,63 @@ older baseline with the new alternative including both replays took 1,085 ms.
 These observations include process startup. They are individual measurements
 on shared hardware.
 
+## What happens after a user's first run?
+
+At `f1c33aeb` a fresh agent recorded three commands, including a failure
+and a declared use of an earlier invocation. It stopped at the empty catalog.
+The guide offered no direct route from its journal to a portable frequency
+question. In particular, a checked binding required a fixed pin in the manifest,
+which would be different in another worktree.
+
+The [installed path](../../engine/cli/README.md#ask-about-your-own-runs) now
+starts with `itl init --history` and `itl ask global/outcomes --local`. In another
+disposable Git project a fresh agent received only the installed CLI, synthetic
+history and earlier journal head. It reported 8 seconds to a cited answer and
+22 seconds to a private change. It saved both cutoffs, reopened the earlier one
+and accepted exit 3 in a draft. The exit 3 stayed the same and the single
+unexpected case became expected. The agent had to find the draft file and
+reported that the prose still claimed only zero was acceptable. The starter now
+keeps the accepted values in one field and prints them from the question. This
+was an agent trial. Human usability remains unmeasured.
+
+At `8f24de16` one of four attempts still lacked a completion. At `bcf49b27`
+it had exited zero. The agent identified two candidate references to the
+exit 3 and explained why the earlier pick with only the failed and pending
+candidates still had no answer. The late finish did not repair it. In a
+different pick, the second listed success won because it finished first.
+The alternate priority would have selected the first listed success. These
+are process outcomes and ordering rules. Neither reveals a model's motives.
+
+The [independent check](../../.itl/tests/verify_history.py) predicts winners
+from sequential synthetic commands with known exits, then checks the ordered
+candidates against each original receipt. Of 13 picks, six switch winners,
+six keep them and one lacks a winner. A private change proposed with
+`questions diff --as accepted` was applied only in the disposable project.
+A fork and a linked worktree inherited it. Neither received the original
+journal or answers. Reusing an invocation ID across those streams did not
+make them comparable. The [installed test](../../engine/cli/tests/adoption.rs)
+also holds a process open across two picks, reads the earlier head after the
+finish and checks replay with the original journal detached.
+
+On this Linux worker the offline debug binary took 81 ms to save the selection
+answer from the journal and 75 ms to check the received file with its pin and
+inventory outside Git. The answer was 15,672 bytes and its private inventory
+18,822 bytes. Ordinary replay trusts that projection. Explicit
+`questions verify NAME --local` recomputes it from the recorded head.
+Neither establishes completeness outside the journal or verifies task success.
+
+A [larger measurement](../../.itl/tests/measure_history.py) starts at the
+adapter response with 8,192 synthetic attempts. It excludes journal validation
+and subprocess startup. The question reader projected the rows in 59 ms,
+calculated an answer in 72 ms and encoded 3,761,886 bytes in 16 ms. Comparing
+two readings took 88 ms and separated 256 late completions from 7,936 changes
+only to the cited head. Peak RSS was 76,916 KiB. Keeping the same 4,174,517-byte
+inventory for another answer previously took 90 ms, including a second full
+parse. Checking the existing bytes against the in-memory projection's digest
+took 2.1 ms. Both produced inventory
+`d47b6606e99a3f3123464737564a39bc74f55a2850fe456815eec4d0f1c4dede`.
+Timings are individual observations on shared hardware.
+
 ## Reproduce the checks
 
 The worker started at `221e68349d083687c812f6b20f5b3353270dbf06`. The engine and
@@ -304,6 +361,8 @@ modules=$(mktemp -d "$TMPDIR/readers.XXXXXXXX")
 itl python --inference "$modules"
 itl python --support "$modules"
 itl python --questions "$modules"
+python3 -I -S -B .itl/tests/verify_history.py "$(command -v itl)"
+python3 -I -S -B .itl/tests/measure_history.py
 python3 -I -S -B .itl/tests/verify_settled.py
 python3 -I -S -B .itl/examples/batches/check.py "$PWD" "$modules"
 python3 -I -S -B .itl/tests/measure_frequency.py

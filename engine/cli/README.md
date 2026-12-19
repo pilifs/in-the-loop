@@ -39,7 +39,7 @@ itl ask pelican/review --measure manuscript --json
 ```
 
 Both review questions are qualified by project.
-A global question requires an explicit target. Shared overview, frequency and support questions accept `--all`.
+A global question requires an explicit target. Use [your own runs](#ask-about-your-own-runs) with `--local`. Shared overview, frequency and support questions accept `--all`.
 That returns an independent result per project in ID order. A failed input leaves successful answers visible and exits 1.
 Use `--json` for the definition path and SHA-256, implementation digests, target, evidence source and pin,
 resolved arguments and origins, result digest, gaps and example IDs.
@@ -53,6 +53,84 @@ Select it with `itl ask global/overview --project java --input receipts` or trac
 For a private input omit `fixture` and run `itl questions bind java FILE --input receipts`.
 Every name has a separate binding and pin. Missing inputs never fall back to another inventory.
 Earlier saved answers use the default.
+
+### Ask about your own runs
+
+In an existing Git worktree, add the shared questions once. Review the new files
+under `.itl/questions/`. If you already have `itl run` records, start with the
+first answer. To try it with synthetic commands, run the three commands in the
+middle in a disposable project. The last one deliberately exits 3.
+
+```sh
+itl init --history
+first=$(itl id)
+itl run --once "$first" -- true
+itl run --uses "$first" -- sh -c 'exit 3'
+itl ask global/outcomes --local --save before
+```
+
+Each recorded invocation counts once, even when two share a session. The sample
+flags the exit 3. A signal and a launch failure have their own values. A missing
+completion stays unresolved. Exit zero alone says nothing about the quality of an
+answer. Try `itl ask global/references --local --id "$first"` and follow the second
+invocation back with `itl ask global/trace --local --id ID`.
+
+If exit 3 is expected in your application, run `itl questions copy global/outcomes trial`.
+In the printed private file set `"expected": [{"Exit": 0}, {"Exit": 3}]` and explain
+the choice in `assumptions`. Replace HEAD with the **journal head** from the first
+answer. The inventory digest and answer pin serve different purposes.
+
+```sh
+itl ask global/outcomes --local --at HEAD --draft trial --save broader
+itl questions compare before broader
+itl questions diff global/outcomes trial --as accepted
+itl questions verify before --local --pin SHA256
+```
+
+The same attempt becomes expected. Review the proposed patch before adopting it.
+After another run, use `itl ask global/outcomes --local --save later` and
+`itl questions compare before later`. New attempts, late completions, changed
+values and cases where only the source citation changed appear separately.
+
+**Why did this candidate win?** In the disposable project, add a second success
+and put it first in the list.
+
+```sh
+second=$(itl id)
+itl run --once "$second" -- true
+choice=$(itl pick "$second" "$first")
+itl ask global/picks --local --case "$choice"
+```
+
+The original rule chose the earliest committed success. List priority would
+choose the second success. The answer shows the ordered candidates and finish
+groups at the decision. A candidate still pending then stays pending in this
+comparison forever. A pick without two unique answers remains unresolved.
+The alternative changes no selection. A different winner need not supply
+different bytes. No provider reasoning or downstream effect is established.
+
+**What stays private?** Only an explicit `--local` reads this worktree's journal.
+Use it with a shared declaration on the default input. A manifest, `--project`,
+`--all`, a received packet or a draft cannot select a journal. `itl init --history`
+adds missing outcomes, picks, trace and references declarations and preserves
+existing questions of the corresponding operation. Inspect any customizations.
+No private pin goes into the manifest.
+
+Saving a local answer also retains the **full projected inventory** at
+`$XDG_STATE_HOME/itl/inventories/<worktree-id>/<inventory-sha256>.jsonl`.
+See `itl questions inspect` for the actual directories. Treat the inventory as
+private even when the answer is small. It includes IDs, base revisions, timing,
+dependencies, outcomes, selections and available file hashes. It omits payloads,
+command arguments and environment variables. Different questions at the same
+cutoff share one checked file. Retain it while any saved answers depend on it.
+
+`itl questions verify before --show` checks the retained projection without reading
+the journal. Adding `--local` instead rebuilds the projection at the saved head,
+checks its digest and replays the calculation. Only a named local answer can
+request this check. A received answer requires the permitted inventory and an
+independent answer pin. Journal comparisons require a common first committed
+group because different streams can reuse IDs. For other analyses, use the
+[Python adapter](../python/inference.md#use-the-same-journal-as-a-catalog-question).
 
 ### Set up one Git worktree
 

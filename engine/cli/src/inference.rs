@@ -1,6 +1,6 @@
 //! Offline projection. No invocation arguments, environment or payloads.
 use crate::Result;
-use itl_engine::{digest_hex, inference::{Boundary, Lineage}};
+use itl_engine::{digest_hex, inference::{Boundary, Lineage}, selection::{Order, Selection}};
 use itl_local::Store;
 use itl_standard::{workflow::Workflow, Client, Index, Id};
 use serde::Deserialize;
@@ -271,6 +271,7 @@ fn show_origins(workflow: &Workflow, left: usize, right: usize) -> Result<()> {
 pub fn run(mut args: &[&str]) -> Result<()> {
     if args == ["--stdio"] { return stream(io::stdin().lock(), io::stdout().lock()); }
     let (mut dir, mut at, mut export) = (None, None, false);
+    let mut questions = false;
     let mut source = None;
     let mut bypass = None;
     let mut ids = Vec::new();
@@ -284,10 +285,12 @@ pub fn run(mut args: &[&str]) -> Result<()> {
             ["--offline", path, rest @ ..] if dir.is_none() => { dir = Some(PathBuf::from(path)); rest }
             ["--at", pin, rest @ ..] if at.is_none() => { at = Some(*pin); rest }
             ["--json", rest @ ..] if !export => { export = true; rest }
+            ["--questions", rest @ ..] if !questions => { questions = true; rest }
             [id, rest @ ..] if !id.starts_with('-') => { ids.push(id.parse::<Id>()?); rest }
-            _ => return Err("expected itl inference [FROM TO | --source ID | --bypass SOURCE HANDOFF TARGET | --json] [--offline DIRECTORY] [--at HEAD]".into()),
+            _ => return Err("expected itl inference [FROM TO | --source ID | --bypass SOURCE HANDOFF TARGET | --json [--questions]] [--offline DIRECTORY] [--at HEAD]".into()),
         };
     }
+    if questions && !export { return Err("use --questions with --json".into()); }
     if bypass.is_some() && (source.is_some() || export || !ids.is_empty()) {
         return Err("use --bypass without --source, --json or a comparison pair".into());
     }
@@ -336,13 +339,28 @@ pub fn run(mut args: &[&str]) -> Result<()> {
             row["base"] = json!(start.base);
             row["started_ms"] = json!(start.at_ms);
             row["instructions"] = json!(start.instructions.map(digest_hex));
+        } else if questions {
+            // The verified pick seals the candidate list *and* which finishes
+            // were visible then. Later completions in workflow must stay out.
+            let pick = step.pick.as_ref().ok_or("missing selection")?;
+            let order = match pick.order { Order::Earliest => Order::Listed, Order::Listed => Order::Earliest };
+            let other = Selection { order, candidates: pick.candidates.iter().map(|c| c.candidate()).collect() };
+            row["alternative"] = json!({"order":order, "decision":other.decide()});
         }
         rows.push(row);
     }
     if export {
         if !ids.is_empty() { return Err("--json exports the entire visible inventory".into()); }
-        println!("{}", json!({"schema":"itl-inference-local/v1","revision":head,
-                              "opaque":workflow.opaque, "records":rows}));
+        let mut data = json!({"schema":"itl-inference-local/v1","revision":head,
+                              "opaque":workflow.opaque, "records":rows});
+        if questions {
+            // Invocation IDs are scoped to a stream. Do not align two
+            // unrelated worktrees just because a caller reused --once IDs.
+            let first = history.groups().next().ok_or("no recorded groups")?.1;
+            data["schema"] = json!("itl-inference-questions/v1");
+            data["first"] = json!(first.head().sha256);
+        }
+        println!("{data}");
         return Ok(());
     }
     let attempts = (0..rows.len()).filter(|&i| workflow.steps[i].pick.is_none()).collect::<Vec<_>>();

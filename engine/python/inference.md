@@ -20,6 +20,46 @@ Use `--show ID` for a single row, `--compare ID ID` for fields and ordered links
 The two pins serve different purposes. The journal head identifies what the wrapper stored.
 The inventory hash identifies what this reader exported.
 
+## Use the same journal as a catalog question
+
+After [initializing the shared questions](../cli/README.md#ask-about-your-own-runs),
+export `itl python --inference DIR` and `itl python --questions DIR` to a trusted
+private directory. From the worktree root, in Python with those modules available,
+use a trusted installed binary. Supply `at=HEAD` for an earlier journal head.
+
+```python
+from pathlib import Path
+import json
+from itl_inference import Ledger
+from itl_questions import evaluate, compare_frequency
+
+history = Ledger.local(for_questions=True)
+spec = json.loads(Path(".itl/questions/outcomes.json").read_text())
+before = evaluate(history, spec, {})
+trial = dict(spec, expected=[{"Exit": 0}, {"Exit": 3}],
+             assumptions="Both codes are expected for these commands.")
+after = evaluate(history, trial, {})
+print(history.revision, compare_frequency(before, after)["cleared"])
+for key in before["unexpected_ids"]:
+    print(key, history[key]["facts"]["outcome"], history[key]["links"])
+```
+
+The adapter requests `itl inference --json --questions` at one verified boundary.
+The original `Ledger.local()` export stays byte compatible. Both support a private
+journal copy as the first positional argument. The question view keeps the first
+group digest in the journal scope and adds a `record` case key on each attempt
+and choice. A missing process result has an explicit `outcome` gap. Select
+`kind="attempt"` for invocations and `kind="choice"` for picks.
+
+At each pick the installed reader checks the recorded decision and applies the
+opposite priority rule to its sealed candidates. The projection resolves winner
+positions to invocation IDs under `pick` and `alternative`. It records
+`winner_changed` only for two unique winners. Filter by `order` to investigate
+one original rule. To try your own calculation read the ordered
+`history[key]["facts"]["pick"]["candidates"]`. Using current attempt results could
+admit a completion that the selection never saw. An analysis of later arrivals
+belongs in a [separate study](../cli/README.md#what-if-we-waited).
+
 ## Send a smaller history
 
 Choose an explicit list of observations. Keep the originals for

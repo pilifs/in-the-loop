@@ -4,6 +4,19 @@
 The [CLI](engine/cli/src/catalog.rs) resolves the current Git root and runs its embedded modules under isolated Python 3.11+.
 The [catalog](engine/python/itl_catalog.py) owns opt-in initialization, manifest and declaration discovery, argument resolution and saved-answer replay.
 It reads only shared questions and those of registered projects, with a qualified ID for each.
+With [`itl init --history`](engine/cli/README.md#ask-about-your-own-runs) the catalog adds
+shared declarations for process outcomes, selection order, tracing and direct references.
+Only an explicit `--local` on a shared question selects the worktree journal. The launcher
+supplies its own executable path. The [journal reader](engine/cli/src/inference.rs) exports
+one committed prefix with `--json --questions` and optional `--at`. It reuses the native
+selection rule to check the opposite order on each pick's original visible candidates.
+[Ledger.local](engine/python/inference.md#use-the-same-journal-as-a-catalog-question)
+adds record IDs, completion gaps and the change in winner where both choices resolve.
+The original inference export remains separate. A local save retains the full projection
+privately by digest. Ordinary replay reads only that inventory. An explicit `verify NAME --local`
+rebuilds it from the saved head before replay. Received answers cannot request this read.
+Comparisons require the same first committed group for invocation identities and separate
+citation changes from changed outcomes. No question changes a decision or launches a run.
 The [workspace reader](engine/python/itl_workspace.py) checks fixture paths and keeps private bindings, editable copies and answers separate by the existing worktree identity.
 The [operations](engine/python/itl_questions.py) count records, trace one observation or compare ordered readings on one verified inventory at a time.
 Each project keeps its default inventory and can register additional named inputs under `projects.<id>.inputs`.

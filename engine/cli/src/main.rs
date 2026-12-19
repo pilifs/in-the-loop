@@ -18,6 +18,8 @@ fn help() {
 
   itl demo DIRECTORY                Try an offline review in a new folder, no project needed
   itl init                         Create a guide and manifest in the Git root's .itl/
+  itl init --history               Add shared questions about your recorded runs and picks
+  itl ask global/outcomes --local  Count unexpected results in this worktree's journal
   itl questions list [--json]      Discover shared and project questions
   itl questions inspect            Locate definitions, bindings and private directories
   itl ask SCOPE/NAME [--json]      Answer from pinned evidence, see itl ask --help
@@ -74,6 +76,7 @@ fn help() {
                                     How can this source arrive through or around the handoff?
       [--offline DIR] [--at HEAD]   Inspect at a verified journal revision
       [--json]                      Export all visible observations for review
+      [--json --questions]          Include the journal origin and alternate pick decisions
   itl compare [FROM TO]             Compare two invocation IDs or the latest two
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
   itl withdraw ASSERTION            Correct an operator link, retaining its history

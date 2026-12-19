@@ -5,10 +5,11 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tomllib
 
-from itl_inference import decode, encode, pin, require
+from itl_inference import Ledger, decode, encode, pin, require
 from itl_questions import validate, evaluate, compare_frequency, compare_patterns
 from itl_support import Study, compare
 from itl_workspace import Workspace, digest, directory, inventory, read, slug, write
@@ -17,6 +18,34 @@ GUIDE = b"""# Questions for this checkout
 
 Run `itl questions list` from anywhere in this Git worktree.
 `itl questions inspect` shows the active definitions, bindings and private paths.
+
+## Ask about your own runs
+
+Run `itl init --history` once to add shared declarations. Review them under questions/.
+After recording commands with `itl run -- PROGRAM [ARGS...]`, try these from any subdirectory.
+
+    itl ask global/outcomes --local --save before
+    itl ask global/trace --local --id ID
+    itl ask global/references --local --id ID
+
+Use an invocation ID from the first answer. Exit zero is the starting expectation.
+An unfinished invocation is unresolved. No command arguments or model requests are captured.
+To accept exit 1 too, run `itl questions copy global/outcomes trial` and edit the
+printed private file. Set "expected" to [{"Exit": 0}, {"Exit": 1}] and revise assumptions.
+Use the journal head printed by the first answer to hold the evidence fixed.
+
+    itl ask global/outcomes --local --at HEAD --draft trial --save alternative
+    itl questions compare before alternative
+    itl questions diff global/outcomes trial --as accepted
+
+After another run, save a fresh answer with --save later and compare before later.
+Use `itl questions verify before --show` to reopen the original. Each saved answer
+retains a private inventory outside Git. Keep the answer pin independently.
+Use `itl questions verify before --local --pin SHA256` to check against the journal too.
+If you recorded selections with itl pick, try `itl ask global/picks --local`.
+It switches between the earliest success and list priority on the original candidates.
+
+## Use another inventory
 
 Name projects in project.toml. For a first portable input add a [projects.demo]
 table with title, fixture = "sample.jsonl" and sha256 set to its expected digest.
@@ -112,10 +141,32 @@ def input_summary(project, config):
     return info
 
 
-def initialize(ws):
-    # Check both destinations before filling in a missing file.
+HISTORY_QUESTIONS = {
+    "outcomes": dict(schema="itl-frequency/v1", operation="frequency", input="default",
+                     title="Which invocations ended outside the expected process outcomes?",
+                     question=dict(kind="attempt", by=["record"], where={}, measure="outcome"),
+                     expected=[{"Exit": 0}], examples=[], context=["session", "context", "files", "gap"],
+                     assumptions="Count one outcome per recorded start. A missing completion stays unresolved. "
+                                 "A process exit alone cannot establish task success."),
+    "picks": dict(schema="itl-frequency/v1", operation="frequency", input="default",
+                  title="Would a different order have changed which candidate won?",
+                  question=dict(kind="choice", by=["record"], where={}, measure="winner_changed"),
+                  expected=[False], examples=[], context=["pick", "alternative"],
+                  assumptions="Compare earliest committed success with first listed success at each original pick. "
+                              "Flag different winners. Require a unique winner under each rule."),
+    "trace": dict(schema="itl-question/v1", operation="trace", title="Which inputs were recorded for this step?"),
+    "references": dict(schema="itl-question/v1", operation="references", title="Where was this step referenced?"),
+}
+
+
+def initialize(ws, history=False):
+    # Check all destinations before filling in a missing file.
     missing = {}
-    for name, data in (("project.toml", MANIFEST), ("README.md", GUIDE)):
+    files = {"project.toml": MANIFEST, "README.md": GUIDE}
+    if history:
+        for key, spec in HISTORY_QUESTIONS.items():
+            files[f"questions/{key}.json"] = (json.dumps(spec, indent=2) + "\n").encode()
+    for name, data in files.items():
         path = ws.itl / name
         try:
             raw = read(path)
@@ -125,16 +176,24 @@ def initialize(ws):
                     check_source(config)
                     for slot in config.get("inputs", {}):
                         check_source(source_settings(name, config, slot))
-            else:
+            elif name == "README.md":
                 raw.decode("utf-8")
+            else:
+                require(declaration(raw)["operation"] == HISTORY_QUESTIONS[path.stem]["operation"],
+                        "another operation already uses this question name")
         except FileNotFoundError:
             missing[path] = data
         except ERRORS as exc:
             raise ValueError(f"conflict at .itl/{name} · {diagnostic(exc)}") from None
     for path, data in missing.items():
         write(path, data)
-    print("Created" if missing else "Kept", ".itl/README.md and .itl/project.toml")
-    print("Start with itl questions list")
+    if history:
+        for name in files:
+            print("Added" if ws.itl / name in missing else "Kept", ".itl/" + name)
+        print("Review the shared questions, then try itl ask global/outcomes --local")
+    else:
+        print("Created" if missing else "Kept", ".itl/README.md and .itl/project.toml")
+        print("Start with itl questions list or add questions about your runs with itl init --history")
 
 
 def declaration(raw):
@@ -232,12 +291,30 @@ def calculate(history, spec, arguments, *, legacy_support=False):
                 question_sha256=pin(encode([spec, arguments])), result_sha256=pin(encode(result)), **result)
 
 
-def checks():
-    return dict(inventory="pin matched", calculation="computed", original_source="unchecked",
+def checks(*, projected=False):
+    return dict(inventory="pin computed" if projected else "pin matched", calculation="computed", original_source="unchecked",
                 interpretation="unassessed")
 
 
 ANSWER_LIMIT = 32 << 20
+
+
+def journal_source(history):
+    scope = history["journal"]
+    require(scope["kind"] == "scope" and scope["source"].startswith("itl/"), "expected a journal projection")
+    return dict(binding="journal", expected=history.revision, source_id=digest(scope["source"][4:]),
+                journal_first=digest(scope["facts"]["first"]))
+
+
+def local_inventory(ws, at):
+    require(ws.binary and os.path.isabs(ws.binary), "use the installed itl to read the local journal")
+    if at is not None:
+        digest(at)
+    try:
+        return Ledger.local(binary=ws.binary, cwd=ws.root, at=at, for_questions=True)
+    except subprocess.CalledProcessError:
+        raise ValueError("could not read that journal head · check itl inference in this worktree. "
+                         "To record a first command use itl run -- PROGRAM [ARGS...]") from None
 
 
 def ask(ws, entries, errors, projects, defaults, args, modules):
@@ -249,8 +326,13 @@ def ask(ws, entries, errors, projects, defaults, args, modules):
     definition = declaration(raw)
     op = definition["operation"]
     require(op == entry["operation"], "private copy changed operation")
-    if scope == "global":
-        require(args.project or args.all, "choose --project or --all for a shared question")
+    require(args.local or args.at is None, "--at requires --local")
+    if args.local:
+        require(scope == "global" and args.input is None and definition.get("input", "default") == "default",
+                "--local requires a shared question on the default input, without --input")
+        targets = ["local"]
+    elif scope == "global":
+        require(args.project or args.all, "choose --project, --all or --local for a shared question")
         require(not args.all or op in ("overview", "support", "frequency"),
                 "only shared overview, frequency and support accept --all")
         targets = list(projects) if args.all else [args.project]
@@ -272,19 +354,26 @@ def ask(ws, entries, errors, projects, defaults, args, modules):
     if op == "patterns":
         report["measures"] = definition["measures"]
     for project in targets:
-        config = projects[project]
+        config = {} if args.local else projects[project]
         spec, values, origins = resolve(definition, args, defaults, config, origin)
         row = dict(project=project, question=args.name, arguments=values, origins=origins,
                    input=slot, expected=None)
         try:
-            config = source_settings(project, config, slot)
-            row.update(input_summary(project, config))
-            check_source(config)
-            path = ws.source(project, config, slot)
-            history = inventory(path, row["expected"])
+            if args.local:
+                history = local_inventory(ws, args.at)
+                row.update(journal_source(history))
+                if op == "frequency" and "roster" not in spec:
+                    kind = spec["question"]["kind"]
+                    require(next(history.ids(kind), None) is not None, f"no {kind} records at this journal head")
+            else:
+                config = source_settings(project, config, slot)
+                row.update(input_summary(project, config))
+                check_source(config)
+                path = ws.source(project, config, slot)
+                history = inventory(path, row["expected"])
             calculated = calculate(history, spec, values)
             require(args.case is None or args.case in calculated["cases"], "case outside the roster")
-            row.update(calculated, status="ok", checks=checks())
+            row.update(calculated, status="ok", checks=checks(projected=args.local))
         except ERRORS as exc:
             row.update(status="error", error=diagnostic(exc))
         report["results"].append(row)
@@ -293,6 +382,8 @@ def ask(ws, entries, errors, projects, defaults, args, modules):
         data = encode(dict(schema="itl-question-answer/v1", definition=raw.decode(), resolved=spec,
                            report=report)) + b"\n"
         require(len(data) <= ANSWER_LIMIT, "answer too large to save")
+        if args.local:
+            ws.keep_projection(history)
         write(ws.answer(args.save), data, ws.journal.parent)
         report["saved"] = dict(name=args.save, sha256=pin(data))
     if args.case:
@@ -336,7 +427,8 @@ def replay(ws, args, modules):
     require(scope in ("global", project) and project != "global", "mismatched question target")
     folder = Path(".itl") if scope == "global" else Path(".itl/projects") / project
     require(report["file"] == str(folder / "questions" / (slug(key) + ".json")), "incorrect definition path")
-    require(row["binding"] in ("private", "fixture") and row["checks"] == checks(),
+    journal = row["binding"] == "journal"
+    require(row["binding"] in ("private", "fixture", "journal") and row["checks"] == checks(projected=journal),
             "unsupported evidence or verification claim")
     if row["binding"] == "fixture":
         expected = input_summary(project, dict(fixture=row["source_id"], sha256=row["expected"]))
@@ -356,18 +448,31 @@ def replay(ws, args, modules):
     explicit = spec["operation"] in ("support", "frequency", "patterns") and row["origins"].get("input") == "invocation"
     require(spec["operation"] in ("trace", "overview", "references") or explicit or slot == spec.get("input", "default"),
             "saved input differs from the question")
-    if args.inventory:
-        path = args.inventory.absolute()
+    if journal:
+        require(scope == "global" and project == "local" and slot == spec.get("input", "default") == "default",
+                "invalid journal target")
+    reproject = getattr(args, "local", False)
+    if reproject:
+        require(journal and args.name and not args.inventory, "use --local with a named local journal answer only")
+        history = local_inventory(ws, digest(row["source_id"]))
+        require(history.revision == row["expected"], "journal projection pin mismatch")
+    elif args.inventory:
+        history = inventory(args.inventory.absolute(), row["expected"])
+    elif journal:
+        history = ws.projected(row["expected"])
     else:
         projects, _ = settings(ws)
         config = source_settings(project, projects[project], slot)
         check_source(config)
         require(config.get("sha256") == row["expected"], "project pin changed · supply --inventory FILE")
-        path = ws.source(project, config, slot)
-    history = inventory(path, row["expected"])
+        history = inventory(ws.source(project, config, slot), row["expected"])
+    if journal:
+        require(all(row[k] == value for k, value in journal_source(history).items()), "journal identity differs")
     legacy = spec["operation"] == "support" and "support_version" not in row
     replayed = calculate(history, spec, row["arguments"], legacy_support=legacy)
     metadata = {"input", "project", "question", "arguments", "origins", "expected", "source_id", "file", "binding", "status", "checks"}
+    if journal:
+        metadata.add("journal_first")
     require(row["status"] == "ok" and row["question"] == report["question"]
             and encode(replayed) == encode({k: v for k, v in row.items() if k not in metadata}),
             "saved answer differs from replay")
@@ -375,6 +480,9 @@ def replay(ws, args, modules):
                         revision=history.revision, result_sha256=replayed["result_sha256"],
                         checks=dict(checks(), calculation="replayed"), implementation=modules,
                         same_implementation=modules == report["implementation"])
+    if reproject:
+        verification["checks"]["original_source"] = "local journal projection matched"
+        verification["journal_head"] = row["source_id"]
     if legacy:
         verification["legacy"] = "Earlier reader omitted gap sources and ignored unattributed values in agreement."
     return packet, verification, history
@@ -411,6 +519,11 @@ def comparison(ws, args, modules):
 
     left, first = checked("left")
     right, second = checked("right")
+    if "journal_first" in left or "journal_first" in right:
+        require(left.get("journal_first") == right.get("journal_first"),
+                "different journal origins · invocation IDs are scoped to one history")
+        for answer, row in ((first, left), (second, right)):
+            answer["journal_head"] = row["source_id"]
     require(first["project"] == second["project"], "different projects · align case identities in Python first")
     op = first["definition"]["operation"]
     require(op == second["definition"]["operation"], "choose answers to the same kind of question")
@@ -488,7 +601,7 @@ def listing(ws, projects, entries, errors, args, modules):
                   catalog=[e for e, _ in entries.values()], errors=errors)
     if args.command == "inspect":
         paths = dict(root=str(ws.root), journal=str(ws.journal) if ws.journal else None)
-        for key in ("answers", "work", "bindings"):
+        for key in ("answers", "work", "bindings", "inventories"):
             try:
                 paths[key] = str(ws.private(key))
             except ValueError:
@@ -597,6 +710,31 @@ def show_support(row, focus):
     print("Original sources unchecked · interpretation unassessed")
 
 
+def show_context(record, fields, journal):
+    for k in fields:
+        if k not in record["context"]:
+            print("   ", k, "·", record["context_gaps"][k])
+            continue
+        value = record["context"][k]
+        if journal and k in ("pick", "alternative") and isinstance(value, dict) and "decision" in value:
+            print("   ", "Recorded" if k == "pick" else "Hypothetical", value.get("order"),
+                  "·", "winner " + value["winner"] if "winner" in value else value["decision"])
+            if k == "pick":
+                print("     Candidates in list order before", value.get("before"))
+                for c in value.get("candidates", []):
+                    finished = c["finished"]
+                    status = "pending" if finished is None else f'group {finished} · {json.dumps(c["outcome"])}'
+                    print("     ", c["invocation"], "·", status + (" · gap" if c["gap"] else ""))
+        else:
+            print("   ", k, json.dumps(value, ensure_ascii=False))
+
+
+def trace_options(row):
+    if row["binding"] == "journal":
+        return "--local --at " + row["source_id"]
+    return "--project " + row["project"] + " --input " + row.get("input", "default")
+
+
 def show_frequency(row, focus):
     selection = row["selection"]
     print(len(row["roster"]), row["population"], "cases ·", selection["measure"],
@@ -622,14 +760,10 @@ def show_frequency(row, focus):
                 print(" ", record["id"], "·", record["source"])
                 if len(reading["records"]) > 1:
                     print("   ", record.get("gap", json.dumps(record["value"], ensure_ascii=False)))
-                for k in row["context"]:
-                    if k in record["context"]:
-                        print("   ", k, json.dumps(record["context"][k], ensure_ascii=False))
-                    else:
-                        print("   ", k, "·", record["context_gaps"][k])
+                if row["context"]:
+                    show_context(record, row["context"], row["binding"] == "journal")
     print("Use --case ID for one case or --json for all memberships.")
-    print("With global/trace installed, run itl ask global/trace --project", row["project"],
-          "--input", row["input"], "--id ID")
+    print("With global/trace installed, run itl ask global/trace", trace_options(row), "--id ID")
     print("Unexpected means outside the declared expectations. Source truth and interpretation unchecked.")
 
 
@@ -651,8 +785,12 @@ def show_frequency_comparison(delta):
         print("Different measures · a difference in raw values alone does not mean the decision changed.")
     if delta["scope"]:
         print("Outside the counts · changed groups", ", ".join(delta["scope"]))
+    cited = set(delta["citation_only"])
+    if cited:
+        print("Only source citations changed for", len(cited), "cases.")
     priority = dict.fromkeys(delta["flagged"] + delta["cleared"] + delta["gained"] + delta["lost"]
-                             + delta["changed"] + list(delta["details"]))
+                             + delta["changed"] + delta["added"] + delta["removed"]
+                             + [k for k in delta["details"] if k not in cited])
     for key in list(priority)[:10]:
         pair = delta["details"][key]
         print(key, "·", frequency_label(pair["before"]), "→", frequency_label(pair["after"]))
@@ -690,6 +828,8 @@ def show_case(report, case):
             print(" ", frequency_label(row))
             for item in row["records"]:
                 print(" ", item["id"], "·", item["source"], "·", item.get("gap", item["value"]))
+                if spec.get("context"):
+                    show_context(item, spec["context"], "journal_head" in answer)
         else:
             print(" ", describe(row), "·", row["source"])
             print("  Visible", ", ".join(row["visible"]) or "none")
@@ -744,6 +884,8 @@ def show(report):
         print("Replayed", *(a["name"] for a in report["answers"]), "· roster sizes", *delta["sizes"])
         print("Left", report["answers"][0]["question"], "· right", report["answers"][1]["question"])
         for answer in report["answers"]:
+            if "journal_head" in answer:
+                print(answer["name"], "· journal head", answer["journal_head"])
             if answer["verified"]["pinned"]:
                 print(answer["name"], "· answer pin matched")
             if not answer["verified"]["same_implementation"]:
@@ -789,7 +931,7 @@ def show(report):
         if report["guide"]:
             print("Start at", report["guide"])
         elif report["catalog"]:
-            print("Run itl ask SCOPE/NAME. For a shared question add --project PROJECT.")
+            print("Run itl ask SCOPE/NAME. For a shared question add --project PROJECT or --local.")
         for key, value in report.get("paths", {}).items():
             print(key, value or "unavailable")
         for key, value in report.get("implementation", {}).items():
@@ -801,6 +943,9 @@ def show(report):
         if not report["catalog"]:
             print("No questions here yet.", "Follow .itl/README.md to add one." if report["guide"]
                   else "Run itl init to add a guide.")
+            print("For your recorded runs try itl init --history.")
+        elif any(q["id"] == "global/outcomes" for q in report["catalog"]):
+            print("For your recorded runs try itl ask global/outcomes --local.")
         for error in report["errors"]:
             print(error, file=sys.stderr)
         return
@@ -810,7 +955,10 @@ def show(report):
             print(report["legacy"])
         print("Answer pin", "matched" if report["pinned"] else "not supplied",
               "· same implementation", report["same_implementation"])
-        print("Original sources unchecked · interpretation unassessed")
+        if "journal_head" in report:
+            print("Local journal projection matched at", report["journal_head"], "· interpretation unassessed")
+        else:
+            print("Original sources unchecked · interpretation unassessed")
         return
     if report["origin"] == "draft":
         print(report["question"], "· private draft", report["draft"], report["definition_sha256"])
@@ -818,7 +966,12 @@ def show(report):
     else:
         print(report["question"], "· definition", report["file"], report["definition_sha256"])
     for r in report["results"]:
-        print(r["project"], "· input", r.get("input", "default"), "·", r["status"], "·", r["expected"])
+        if r.get("binding") == "journal":
+            print("Journal head", r["source_id"], "· inventory", r["expected"])
+        elif r["expected"] is not None:
+            print(r["project"], "· input", r.get("input", "default"), "·", r["status"], "·", r["expected"])
+        else:
+            print(r["project"], "· input", r.get("input", "default"), "·", r["status"])
         if r["status"] != "ok":
             print(r["error"])
         elif "distribution" in r:
@@ -859,8 +1012,7 @@ def show(report):
                         print(" ", label, ", ".join(ids[:8]) + suffix)
             if "citation" in report:
                 key = report["citation"]["case"]
-                print(key, "· trace a record with itl ask global/trace --project", r["project"],
-                      "--input", r.get("input", "default"), "--id ID")
+                print(key, "· trace a record with itl ask global/trace", trace_options(r), "--id ID")
                 show_slots(r["arms"], r["cases"][key], report["citation"]["sources"])
             print("Examples in order", " | ".join(r["arms"]))
             for case in r["example_order"]:
@@ -878,7 +1030,9 @@ def show(report):
 def parser():
     cli = argparse.ArgumentParser(prog="itl", allow_abbrev=False)
     commands = cli.add_subparsers(dest="action", required=True)
-    commands.add_parser("init", help="create only the guide and manifest")
+    init = commands.add_parser("init", help="create the guide and manifest", allow_abbrev=False)
+    init.add_argument("--history", action="store_true",
+                      help="also add shared outcomes, picks, trace and references questions for itl run")
     catalog = commands.add_parser("questions", help="discover and customize project questions")
     actions = catalog.add_subparsers(dest="command", required=True)
     for key, help_text in (("list", "list inert declarations"), ("inspect", "show private locations and loaded modules")):
@@ -914,7 +1068,10 @@ def parser():
     replay = actions.add_parser("verify", help="recompute a saved answer", allow_abbrev=False)
     replay.add_argument("name", nargs="?")
     replay.add_argument("--file", type=Path, help="received answer, requires --pin and --inventory")
-    replay.add_argument("--inventory", type=Path)
+    evidence = replay.add_mutually_exclusive_group()
+    evidence.add_argument("--inventory", type=Path)
+    evidence.add_argument("--local", action="store_true",
+                          help="rebuild a named journal answer's inventory from the recorded head instead of a file")
     replay.add_argument("--pin")
     replay.add_argument("--json", action="store_true")
     replay.add_argument("--show", action="store_true", help="also display the original answer and definition")
@@ -923,6 +1080,9 @@ def parser():
     targets = query.add_mutually_exclusive_group()
     targets.add_argument("--project")
     targets.add_argument("--all", action="store_true", help="shared overview, frequency or support, per project")
+    targets.add_argument("--local", action="store_true",
+                         help="read this worktree's itl run journal for a shared question. --save keeps a private inventory too")
+    query.add_argument("--at", metavar="HEAD", help="use an earlier committed journal head with --local")
     query.add_argument("--input", help="select a named project input instead of the question's usual input")
     query.add_argument("--id", help="observation to trace")
     query.add_argument("--against", help="compare direct links with this observation")
@@ -939,7 +1099,7 @@ def parser():
 
 def run(ws, args, modules):
     if args.action == "init":
-        return initialize(ws)
+        return initialize(ws, args.history)
     if args.action == "questions" and args.command == "verify":
         packet, verification, _ = replay(ws, args, modules)
         if args.show:
@@ -966,10 +1126,10 @@ def run(ws, args, modules):
     return edit(ws, entries, errors, args)
 
 
-def main(root, journal, modules, argv):
+def main(root, journal, modules, argv, *, binary=None):
     args = parser().parse_args(argv)
     try:
-        report = run(Workspace(root, journal), args, modules)
+        report = run(Workspace(root, journal, binary=binary), args, modules)
         if report is None:
             return 0
         if args.json:

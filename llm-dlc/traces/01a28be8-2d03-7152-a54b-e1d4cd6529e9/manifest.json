@@ -12,31 +12,31 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T01:26:19.167Z",
-  "ended": "2026-12-19T02:53:08.252Z",
-  "duration_seconds": 5209,
+  "ended": "2026-12-19T03:13:12.279Z",
+  "duration_seconds": 6413,
   "stats": {
-    "turns": 4,
-    "api_calls": 438,
-    "tool_calls": 786,
+    "turns": 5,
+    "api_calls": 536,
+    "tool_calls": 955,
     "tool_errors": 13,
-    "compactions": 3,
+    "compactions": 4,
     "peak_context_tokens": 207874,
     "usage": {
-      "input_tokens": 706531,
-      "output_tokens": 170431,
-      "cache_read_input_tokens": 55761064,
+      "input_tokens": 899381,
+      "output_tokens": 209098,
+      "cache_read_input_tokens": 69233219,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 407,
-    "Bash": 308,
-    "apply_patch": 46,
-    "spawn_agent": 14,
+    "exec": 497,
+    "Bash": 370,
+    "apply_patch": 57,
+    "spawn_agent": 18,
     "send_message": 5,
-    "followup_task": 3,
-    "list_agents": 2,
-    "list_agent_models": 1
+    "followup_task": 4,
+    "list_agent_models": 2,
+    "list_agents": 2
   },
   "files_touched": [
     ".itl/README.md",
@@ -51,11 +51,14 @@
     "ARCHITECTURE.md",
     "engine/cli/README.md",
     "engine/cli/src/catalog.rs",
+    "engine/cli/src/inference.rs",
+    "engine/cli/src/main.rs",
     "engine/python/inference.md",
     "engine/python/itl_catalog.py",
     "engine/python/itl_inference.py",
     "engine/python/itl_questions.py",
     "engine/python/itl_support.py",
+    "engine/python/itl_workspace.py",
     "engine/python/support.md",
     "engine/python/test_catalog.py",
     "engine/python/test_questions.py",
@@ -107,24 +110,38 @@
     {
       "index": 3,
       "started": "2026-12-19T02:31:19.656Z",
-      "ended": "2026-12-19T02:53:08.252Z",
+      "ended": "2026-12-19T02:55:45.644Z",
       "turns": 1,
-      "api_calls": 94,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 169465,
-        "output_tokens": 35949,
-        "cache_read_input_tokens": 11646305,
+        "input_tokens": 172208,
+        "output_tokens": 40083,
+        "cache_read_input_tokens": 12888319,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 175997
+      "peak_context_tokens": 178648
+    },
+    {
+      "index": 4,
+      "started": "2026-12-19T02:55:45.652Z",
+      "ended": "2026-12-19T03:13:12.279Z",
+      "turns": 1,
+      "api_calls": 91,
+      "usage": {
+        "input_tokens": 190107,
+        "output_tokens": 34533,
+        "cache_read_input_tokens": 12230141,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 197826
     }
   ],
   "log": {
-    "sha256": "af2edcd54cd14bca2c866645fb094004696d54a8ed4465535240f02169d67c90",
-    "bytes": 5718025,
-    "lines": 3398,
+    "sha256": "67030589379bc719c01159fe21149a700705681da540353a3dc247167781a460",
+    "bytes": 7295735,
+    "lines": 4146,
     "gzip_bytes": null,
-    "cutId": "9625a0cd0876197bc815068fbe3dc189a3b9f6cfe1ed6074be3be9c22d58178a",
+    "cutId": "306033170b82b2b547c4d90ae4527b2e62dc04d68eb3d371ec02ed5275a4dc41",
     "generation": 1,
     "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9"
   },
@@ -201,6 +218,14 @@
       "summary": "Compare ordered studies across checkouts and evidence revisions",
       "body": "A reviewer can compare local or received answers with the original inventories and independent pins. Replay both before reporting changes to agreement, resolution, pair selection and roster. Cite the records on both sides, including unchanged cases. Keep the existing v1 results and use a single grouped scan per measure for one-off studies.\n\nTwo fresh agent trials exposed manual comparison of received readings and ambiguity about the baseline. The new Cargo walkthrough checks two actual revisions against four pinned manifests. The alternative measure kept the same disagreements despite a new feature request.\n\nThe stable changed run c11f09f9328047b6890cdefba04f1391 passed 954 tests across 80 targets with zero skips. Checked the source studies, independent reference, installed transfer including fork and linked worktree, earlier answer replay, 900 matching generated comparisons and the cost inventory. On 24,576 synthetic readings the alternative took 345 ms instead of 807 ms with the same result digest.",
       "log_sha256": "af2edcd54cd14bca2c866645fb094004696d54a8ed4465535240f02169d67c90"
+    },
+    {
+      "change_id": "uznnmpwkvoyzounyzyvtwyqpnystnmpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask shared questions about local invocations and selection order",
+      "body": "A fresh reader could record a failure but needed a manual export and a checkout-specific pin to count it. Add opt-in history declarations, a journal target and private replay from retained inventories or the original journal head. Compare both selection orders in Rust on exactly the candidates visible at the original pick. The Python adapter preserves pending results and the catalog distinguishes changed citations from late completions.\n\nChanged run 45165e9eb61845f3990646718a5f4474 passed 986 tests on 81 targets with no skips. An independent installed check found six changed winners, six unchanged and one unresolved across 13 picks, then tested adoption in a fork and a linked worktree. Rechecked the Java and Pelican sources, the earlier answer and both journal export formats. A fresh agent reached a cited outcome in eight seconds. Human usability remains unmeasured.",
+      "log_sha256": "67030589379bc719c01159fe21149a700705681da540353a3dc247167781a460"
     }
   ],
   "logs": {
@@ -282,6 +307,15 @@
       "lines": 3398,
       "gzip_bytes": null,
       "cutId": "9625a0cd0876197bc815068fbe3dc189a3b9f6cfe1ed6074be3be9c22d58178a",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "67030589379bc719c01159fe21149a700705681da540353a3dc247167781a460": {
+      "url": null,
+      "bytes": 7295735,
+      "lines": 4146,
+      "gzip_bytes": null,
+      "cutId": "306033170b82b2b547c4d90ae4527b2e62dc04d68eb3d371ec02ed5275a4dc41",
       "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
       "generation": 1
     }

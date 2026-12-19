@@ -1,5 +1,7 @@
 """Local files for catalog commands. The checkout supplies only inert data."""
 from contextlib import contextmanager
+import fcntl
+from hashlib import file_digest
 import os
 from pathlib import Path
 import re
@@ -82,10 +84,11 @@ def inventory(path, expected):
 
 class Workspace:
     """Use the existing worktree identity. No private paths come from a question."""
-    def __init__(self, root, journal):
+    def __init__(self, root, journal, *, binary=None):
         self.root = Path(root)
         self.itl = self.root / ".itl"
         self.journal = Path(journal) if journal else None
+        self.binary = binary
 
     def private(self, purpose):
         require(self.journal is not None, "configure private XDG state outside the worktree")
@@ -105,6 +108,40 @@ class Workspace:
 
     def answer(self, name):
         return self.private("answers") / (slug(name) + ".json")
+
+    def projection(self, expected):
+        return self.private("inventories") / (digest(expected) + ".jsonl")
+
+    def projected(self, expected):
+        try:
+            with opened(self.projection(expected), private_from=self.journal.parent) as stream:
+                return Ledger.read(stream, expected=expected)
+        except FileNotFoundError:
+            raise ValueError("missing private journal projection · supply --inventory FILE") from None
+
+    def keep_projection(self, history):
+        """Share one complete, pinned export between answers at the same head."""
+        path = self.projection(history.revision)
+        with directory(path.parent, create=True, private_from=self.journal.parent) as parent:
+            # Serialize publication in this worktree only. A matching digest
+            # suffices here because we already hold the complete checked rows.
+            fcntl.flock(parent, fcntl.LOCK_EX)
+            try:
+                with opened(path, private_from=self.journal.parent) as stream:
+                    require(file_digest(stream, "sha256").hexdigest() == history.revision,
+                            "private journal projection pin mismatch")
+                return
+            except FileNotFoundError:
+                pass
+            temp = ".pending-" + secrets.token_hex(12)
+            fd = os.open(temp, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=parent)
+            try:
+                with os.fdopen(fd, "wb") as stream:
+                    history.write(stream)
+                os.rename(temp, path.name, src_dir_fd=parent, dst_dir_fd=parent)
+            except BaseException:
+                os.unlink(temp, dir_fd=parent)
+                raise
 
     def binding(self, project, slot="default"):
         folder = self.private("bindings")
