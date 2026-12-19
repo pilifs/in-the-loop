@@ -69,6 +69,8 @@ sha256 = "<expected inventory digest>"
 
 Use `itl questions bind build /absolute/path/to/inventory.jsonl` to check a private [inference inventory](../python/inference.md)
 outside the checkout and store its path privately.
+If that input moves or its approved pin changes, repeat the bind command with an explicit `--replace`.
+The old binding stays in place if the new evidence fails verification.
 To use approved portable data instead, replace `source` with `fixture = "sample.jsonl"` and place that file under
 `.itl/projects/build/fixtures/`. See the [two complete bindings](../../.itl/project.toml).
 A fixture basename uses lowercase letters, digits and hyphens followed by `.jsonl`.
@@ -89,6 +91,9 @@ Manifests and declarations have a 1 MiB limit. The ordinary Python API also work
 
 Omit the roster to report only observed cases. An explicit ordered roster can retain wholly absent cases.
 A duplicate, missing measurement or missing partner leaves a pair unresolved.
+The `choice` measure compares whole choices. Only `choice_view = "complete"` qualifies.
+A title-only display, prefix, unknown legacy preview or missing response keeps its reason in the affected slot.
+For a comparison of titles, supply a dedicated title field in the projection.
 An observed answer of “unknown” still counts. The same case may be resolved for another pair.
 Keep the domain's roster check independent of the reader.
 The default measure is the first allowed measure, overridden in order by `[defaults]` in the manifest,
@@ -110,7 +115,7 @@ The last command prints a proposed new file in the same scope. Omit `--as` to co
 Review the diff, source pin and an independent example before adopting a change.
 Drafts live under `$XDG_DATA_HOME/itl/work/<worktree-id>/<experiment>/`.
 Bindings and answers use `$XDG_STATE_HOME/itl/{bindings,answers}/<worktree-id>/` outside the [journal](../local/README.md#storage-contract).
-Defaults are `~/.local/share` and `~/.local/state`. Destinations must be new and owner-only.
+Defaults are `~/.local/share` and `~/.local/state`. Drafts and saved answers must be new and owner-only.
 A moved checkout, clone or linked worktree gets its own local identity. Bind again explicitly.
 A question, input or guide cannot grant permission to open another worktree's drafts.
 

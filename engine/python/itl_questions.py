@@ -1,7 +1,7 @@
 """Evaluate inert catalog questions against a caller's checked inference ledger."""
 from collections import Counter
 
-from itl_inference import encode, require
+from itl_inference import Ledger, encode, require
 
 
 def _name(value):
@@ -101,10 +101,26 @@ def _value(records):
     return records[0]["value"] if len(records) == 1 else None
 
 
+def _whole_choices(h, kind):
+    """Project just the comparison rows. Never change the pinned source ledger."""
+    view = Ledger()
+    for row in h.rows():
+        if row["kind"] != kind:
+            continue
+        preview = _preview(row)
+        facts, gaps = row["facts"].copy(), row["gaps"].copy()
+        if preview["state"] != "complete":
+            facts.pop("choice", None)
+            gaps["choice"] = preview["reason"]
+        view.add(row["id"], kind, row["source"], facts=facts, gaps=gaps, mode=row["mode"])
+    return view
+
+
 def _comparison(h, spec, measure):
     q = dict(spec["question"], measure=measure)
     key, = q["by"]
-    watch = h.watch_patterns(**q)
+    ledger = _whole_choices(h, q["kind"]) if measure == "choice" else h
+    watch = ledger.watch_patterns(**q)
     pairs = watch.pairwise(spec["compare"])["pairs"]
     detail = watch.answer()
     groups = {}

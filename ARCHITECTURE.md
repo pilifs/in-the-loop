@@ -7,6 +7,8 @@ It reads only shared questions and those of registered projects, with a qualifie
 The [workspace reader](engine/python/itl_workspace.py) checks fixture paths and keeps private bindings, editable copies and answers separate by the existing worktree identity.
 The [operations](engine/python/itl_questions.py) count records, trace one observation or compare ordered readings on one verified inventory at a time.
 An explicitly declared roster can include wholly absent cases.
+The whole-choice comparison treats missing or limited previews as gaps even when the display matches a full value.
+An explicit `questions bind --replace` checks the new inventory at the configured pin before switching a private location.
 The [domain checks](.itl/tests/verify_fixtures.py) separately reconstruct allowed Java and Pelican evidence, including case membership.
 Neither listing nor answering loads these checks, a provider or any other project code.
 A saved `itl-question-answer/v1` carries the definition, resolved settings, evidence and calculation identities, result and execution metadata for replay with a trusted reader.

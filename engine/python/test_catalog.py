@@ -121,7 +121,19 @@ class Catalog(unittest.TestCase):
             self.ask("questions", "bind", "one", str(path))
         self.assertNotIn(str(path), json.dumps(self.ask("questions", "inspect")))
         self.assertEqual(self.ask(*cmd)["results"][0]["status"], "ok")
-        path.write_bytes(b"changed")
+        replacement = path.with_name("new.jsonl")
+        replacement.write_bytes(b"wrong")
+        with self.assertRaises(ValueError):
+            self.ask("questions", "bind", "one", str(replacement), "--replace")
+        self.assertEqual(self.ask(*cmd)["results"][0]["status"], "ok")
+        replacement.write_bytes(path.read_bytes())
+        with self.assertRaises(FileExistsError):
+            self.ask("questions", "bind", "one", str(replacement))
+        with redirect_stdout(StringIO()):
+            self.ask("questions", "bind", "one", str(replacement), "--replace")
+        path.unlink()
+        self.assertEqual(self.ask(*cmd)["results"][0]["status"], "ok")
+        replacement.write_bytes(b"changed")
         self.assertEqual(self.ask(*cmd)["results"][0]["status"], "error")
         self.ws.journal = self.ws.journal.with_name("other")
         self.assertIn("no private binding", self.ask(*cmd)["results"][0]["error"])

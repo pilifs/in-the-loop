@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import secrets
 
 from itl_inference import Ledger, decode, encode, require
 
@@ -108,14 +109,30 @@ class Workspace:
     def binding(self, project):
         return self.private("bindings") / (slug(project) + ".json")
 
-    def bind(self, project, config, path):
+    def bind(self, project, config, path, *, replace=False):
         require("fixture" not in config, "a portable fixture cannot be overridden")
         require("sha256" in config, "declare the expected sha256 before binding a private source")
         path = path.absolute()
         require(not path.is_relative_to(self.root), "choose a private input outside the worktree")
         inventory(path, config["sha256"])
         raw = encode(dict(path=str(path), source=config.get("source", project), sha256=config["sha256"]))
-        write(self.binding(project), raw, self.journal.parent)
+        binding = self.binding(project)
+        if not replace:
+            write(binding, raw, self.journal.parent)
+            return
+        # Verify the replacement before switching the local pointer. Require
+        # an existing private binding and keep it intact on a failed write.
+        read(binding, self.journal.parent)
+        with directory(binding.parent, private_from=self.journal.parent) as parent:
+            temp = ".pending-" + secrets.token_hex(12)
+            fd = os.open(temp, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=parent)
+            try:
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(raw)
+                os.replace(temp, binding.name, src_dir_fd=parent, dst_dir_fd=parent)
+            except BaseException:
+                os.unlink(temp, dir_fd=parent)
+                raise
 
     def source(self, project, config):
         if "fixture" in config:

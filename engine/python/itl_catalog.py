@@ -426,9 +426,10 @@ def parser():
         action = actions.add_parser(key, help=help_text, allow_abbrev=False)
         action.add_argument("--project")
         action.add_argument("--json", action="store_true")
-    bind = actions.add_parser("bind", help="bind a checked private inventory")
+    bind = actions.add_parser("bind", help="bind a checked private inventory", allow_abbrev=False)
     bind.add_argument("project")
     bind.add_argument("file", type=Path)
+    bind.add_argument("--replace", action="store_true", help="switch an existing binding after verification")
     for key, help_text in (("copy", "copy a question privately"), ("diff", "show a proposed change without writing")):
         action = actions.add_parser(key, help=help_text, allow_abbrev=False)
         action.add_argument("name", metavar="SCOPE/NAME")
@@ -467,7 +468,7 @@ def run(ws, args, modules):
     if args.action == "questions" and args.command == "bind":
         config = projects[project]
         check_source(config)
-        ws.bind(project, config, args.file)
+        ws.bind(project, config, args.file, replace=args.replace)
         print("Bound", project, config["sha256"])
         return
     selected = project if args.action == "questions" else None

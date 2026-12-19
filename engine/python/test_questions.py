@@ -80,6 +80,24 @@ class Questions(unittest.TestCase):
         h.add("empty", "reading", "fixture", mode="gap", gaps=dict(choice="timeout"))
         result = evaluate(h, TRACE, dict(id="empty"))
         self.assertEqual(result["preview"], dict(state="unavailable", reason="timeout"))
+        # The display strings are identical. Only a complete choice can
+        # support a comparison of the whole value, even at the exact cap.
+        spec = dict(STUDY, measures=["choice"], question=dict(STUDY["question"], measure="choice"))
+        for marker in ("complete", "title", "prefix", "title-prefix", "unknown", "unavailable"):
+            h = Ledger()
+            for arm in ("z", "a"):
+                facts = dict(key="one", condition=arm, choice=text)
+                if arm == "z" or marker != "unknown":
+                    facts["choice_view"] = "complete" if arm == "z" else marker
+                h.add(arm, "reading", "fixture", facts=facts)
+            revision = h.revision
+            result = evaluate(h, spec, {})
+            self.assertEqual(result["pairs"][1]["same"], int(marker == "complete"))
+            self.assertEqual(result["pairs"][1]["unresolved"], int(marker != "complete"))
+            if marker != "complete":
+                self.assertEqual(result["cases"]["one"]["a"][0]["gap"],
+                                 evaluate(h, TRACE, {"id": "a"})["preview"]["reason"])
+            self.assertEqual(h.revision, revision)
         h.add("bad", "reading", "fixture", facts=dict(choice_view=[]))
         with self.assertRaises(ValueError):
             evaluate(h, TRACE, dict(id="bad"))
