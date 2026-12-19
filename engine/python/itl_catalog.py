@@ -16,7 +16,7 @@ from itl_inference import Ledger, decode, encode, pin, require, upstream_path
 from itl_questions import (QuestionIndex, _add_sources, _case_readings, _challenge, _compare, _crossed, _evaluate,
                            case_examples, case_records, check_examples, compare_inputs, field_values, fields, preview_pair,
                            record_fields, route_detail, setting_changes, template, validate)
-from itl_support import Study, agreement_evidence, impact_summary, profile, threshold_bounds
+from itl_support import Study, agreement_evidence, impact_breakdown, impact_summary, profile, threshold_bounds
 from itl_workspace import LIMIT, Workspace, digest, directory, inventory, opened, read, slug, write
 
 GUIDE = b"""# Questions for this checkout
@@ -1113,11 +1113,15 @@ def recovery(ws, args, modules):
 
 def impact(ws, args, modules):
     """Replay the baseline, then try further withdrawals without changing the saved view."""
+    grouped = args.group_by or args.by_link is not None
+    require(not grouped or (args.id is None and not args.by_origin),
+            "group single withdrawals · omit --id and --by-origin")
     observations = {}
     packet, verification, history = replay(ws, args, modules, observations=observations)
     require(packet["report"]["operation"] == "support" and "legacy" not in verification,
             "impact needs a current support answer")
     row, info = saved_study(packet, verification, args)
+    info["supplied_inventory"] = args.inventory is not None
     view = row["view"]
     report = dict(answer=info, total=len(row["roster"]), counts=row["counts"], view_sha256=row["view_sha256"])
     require(args.id is None or args.case is None, "choose --id for a record or --case for a case")
@@ -1133,6 +1137,10 @@ def impact(ws, args, modules):
         # A case selection restricts the trial counts as well as the citations.
         trials = replayed_impact(history, info, row, observations, selected=cases if args.case is not None else None)
         report = dict(summary=impact_summary(trials), **report, impact=trials, impact_sha256=pin(encode(trials)))
+        if grouped:
+            selected = dict(row, roster=list(cases), cases=cases, impact=trials)
+            table = impact_breakdown(history, selected, group_by=args.group_by or (), by_link=args.by_link)
+            report.update(breakdown=table, breakdown_sha256=pin(encode(table)))
     else:
         study = Study(history, info["definition"], _observations=observations)
         matches = study.uses(args.id, without=row["arguments"].get("without", ()),
@@ -1798,10 +1806,44 @@ def show_impact(baseline, focus, *, saved=False):
     if saved:
         print("Add --id ID to see a single record and its cases. Use --json for every trial.")
         print("Use --by-origin to test whole sources or --case ID to focus on one case.")
+        if not restricted and "breakdown" not in baseline:
+            print("Group single withdrawals by case with --group-by FIELD or by citation label with --by-link RELATION.")
         print("With two saved answers use itl questions compare LEFT RIGHT --withdraw-each or --id ID.")
     else:
         print("Save with --save NAME, then inspect one trial with itl questions impact NAME --id ID.")
         print("To compare two questions, save each with --save NAME, then run itl questions compare LEFT RIGHT.")
+
+
+def show_impact_groups(table, focused):
+    fields = table["fields"].copy()
+    if table["by_link"]:
+        fields.append(table["by_link"] + " labels")
+    print("Single withdrawals by", ", ".join(fields), "· one pair per case and usable record")
+    if table["by_link"]:
+        print("Labels follow direct link order · [] means no matching link. A record can have different roles across cases.")
+    if table["gaps"]:
+        print("Missing group values appear as null · cases", len(table["gaps"]))
+    if table["untested"]:
+        print("Cases without a usable record to test", len(table["untested"]))
+    for group in table["groups"][:20]:
+        counts = group["counts"]
+        changes = ("lost", "retained", "gained", "unsupported", "revised")
+        totals = [f"{change} {counts.get(change, 0)}" for change in changes if change == "lost" or change in counts]
+        print(" ", group_label(fields, group["key"]), "· records", group["records"], "· pairs", sum(counts.values()),
+              "·", " · ".join(totals))
+        if "lost_threshold" in group and counts.get("lost"):
+            lost = group["lost_threshold"]
+            print("    Lost answers that met the minimum", lost["met"], "· below it", lost["below"])
+        if focused:
+            for change, pairs in group["pairs"].items():
+                print("   ", change, "·", ", ".join(item for _, item in pairs))
+        else:
+            for change in ("lost", "gained"):
+                if change in counts:
+                    key, item = group["pairs"][change][0]
+                    print("   ", change, "·", key, "· try --id=" + shlex.quote(item), "without grouping")
+    if len(table["groups"]) > 20:
+        print("Showing 20 groups · see --json for every pair in breakdown.groups")
 
 
 def show_origin_impact(report):
@@ -1813,6 +1855,10 @@ def show_origin_impact(report):
         print("Usable records without a named origin stay visible ·", summary["unidentified"])
     if not trials:
         print("No remaining named origins in these requirements. Omit --by-origin to test individual records.")
+        if not report.get("withheld_count") and not report.get("view", {}).get("without"):
+            print("Looking for roles? Check case links with itl questions fields",
+                  saved_target(report["answer"], named=True))
+            print("Try --by-link RELATION instead of --by-origin to group single withdrawals by those labels.")
         return
     if "case" in report:
         for trial in trials:
@@ -1867,6 +1913,8 @@ def show_saved_impact(report):
         show_origin_impact(report)
         return
     if "impact" in report:
+        if "breakdown" in report:
+            show_impact_groups(report["breakdown"], "case" in report)
         if "case" in report:
             print("Single hypothetical withdrawals", report["summary"]["records"], report["impact"]["counts"])
             for trial in report["impact"]["trials"]:
@@ -3301,6 +3349,9 @@ def show_fields(report):
         print("YES and NO are the two exact values, e.g. --threshold 2 accept reject. Count the first value.")
         if scope.get("withheld"):
             return
+        if "answer" in scope and scope["answer"]["operation"] == "support" and "legacy" not in scope["answer"]["verified"]:
+            print("Group single withdrawals with itl questions impact", saved_target(scope["answer"]),
+                  "--group-by FIELD or --by-link RELATION. Choose from the case fields and links below.")
         print("Use --matches only for a single link per observation.")
     print("Inspect one observation and its direct sources with --id RECORD (can reveal private fields).")
     for kind, data in report["fields"].items():
@@ -4007,6 +4058,11 @@ def parser():
     unit.add_argument("--id", help="inspect one record and all cases requiring it, including gaps")
     unit.add_argument("--by-origin", action="store_true",
                       help="test all records from one named origin at a time. Show losses and gains missed by single records")
+    losses.add_argument("--group-by", action="append", metavar="FIELD",
+                        help="group single withdrawals by a case field on intact evidence, repeatable")
+    losses.add_argument("--by-link", metavar="RELATION",
+                        help="group single withdrawals by direct link labels from case to record, e.g. uses. "
+                             "Combines with --group-by on intact evidence")
     losses.add_argument("--case", metavar="ID", help="test individual records or whole origins for one case only")
     losses.add_argument("--inventory", type=Path, help="original intact evidence file")
     recover = actions.add_parser("recovery", help="find minimum sets per case or test returning one withheld record",

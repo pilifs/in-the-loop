@@ -5,7 +5,7 @@ import unittest
 from itl_inference import pin
 from itl_questions import evaluate, validate
 from itl_support import (Projection, Study, agreement_evidence, compare, compare_thresholds,
-                         compare_uncertainty, decide, threshold_bounds)
+                         compare_uncertainty, decide, impact_breakdown, threshold_bounds)
 
 SPEC = dict(schema="itl-support/v1", operation="support", input="default", title="Can we report it?",
             group="sample", examples=["b", "a"], assumptions="Independent sources must agree.",
@@ -29,6 +29,62 @@ def project():
 
 
 class Support(unittest.TestCase):
+    def test_impact_groups_use_each_case_and_record_once_even_with_many_labels(self):
+        p = Projection()
+        h = p.ledger
+        for item in ("one", "two", "unused"):
+            p.evidence(item, item, "Y")
+        p.evidence("gap", "source", gap="unreadable")
+        for key, tier in (("a", False), ("b", 0), ("c", False)):
+            h.add(key, "case", "plan", facts=dict(groups={"sample": ["one", "two", "gap"]}, tier=tier),
+                  links=[("uses", "one", "red"), ("uses", "unused", "red"), ("cites", "two", "blue"),
+                         ("uses", "one", "blue"), ("uses", "one", "red")])
+        h.add("d", "case", "plan", facts=dict(groups={"sample": ["one"]}), gaps=dict(tier="unknown"),
+              links=[("uses", "one", "other")])
+        p.case("e", "empty", {"sample": []})
+        study = Study(h, dict(SPEC, rule=dict(type="all")))
+        answer = study.answer(withdraw_each=True)
+        table = impact_breakdown(h, answer, group_by=["tier"], by_link="uses")
+        self.assertEqual(table["gaps"], {"d": {"tier": "unknown"}, "e": {"tier": "unavailable"}})
+        self.assertEqual(table["untested"], ["e"])
+        roles = ["red", "blue", "red"]
+        self.assertEqual([g["key"] for g in table["groups"]],
+                         [[False, roles], [False, []], [0, roles], [0, []], [None, ["other"]]])
+        self.assertIs(table["groups"][0]["key"][0], False)
+        self.assertEqual(table["groups"][0]["pairs"], {"unsupported": [["a", "one"], ["c", "one"]]})
+        self.assertEqual(table["groups"][-1]["pairs"], {"lost": [["d", "one"]]})
+        by_field = impact_breakdown(h, answer, group_by=["tier"])["groups"][0]
+        self.assertEqual((by_field["records"], by_field["counts"]), (2, {"unsupported": 4}))
+        self.assertEqual(sum(sum(g["counts"].values()) for g in table["groups"]), 7)
+        self.assertEqual(answer, study.answer(withdraw_each=True))
+        for kwargs in ({}, dict(group_by="tier"), dict(group_by=["tier", "tier"]), dict(by_link="unknown"),
+                       dict(group_by=["absent"])):
+            with self.assertRaises(ValueError):
+                impact_breakdown(h, answer, **kwargs)
+        with self.assertRaisesRegex(ValueError, "withdraw_each"):
+            impact_breakdown(h, study.answer(), by_link="uses")
+        h.add("later", "extra", "later")
+        with self.assertRaisesRegex(ValueError, "inventory differs"):
+            impact_breakdown(h, answer, by_link="uses")
+
+    def test_threshold_losses_include_known_negative_answers(self):
+        p = Projection()
+        p.evidence("first", "first", "Y")
+        p.evidence("second", "second", "Y")
+        p.evidence("last", "last", "N")
+        p.case("met", "one", {"sample": ["first", "second"]})
+        p.case("below", "two", {"sample": ["second", "last"]})
+        spec = dict(SPEC, rule=dict(type="threshold", minimum=2, choices=["Y", "N"], outcomes=["Z", "A"]))
+        study = Study(p.ledger, spec)
+        answer = study.answer(withdraw_each=True)
+        group, = impact_breakdown(p.ledger, answer, by_link="cites")["groups"]
+        self.assertEqual(group["counts"], {"lost": 3, "retained": 1})
+        self.assertEqual(group["lost_threshold"], {"met": 2, "below": 1})
+        self.assertEqual(group["records"], 3)
+        self.assertEqual(group["pairs"]["retained"], [["below", "second"]])
+        custom = study.answer(withdraw_each=True, policy=decide)
+        self.assertNotIn("lost_threshold", impact_breakdown(p.ledger, custom, by_link="cites")["groups"][0])
+
     def test_profile_separates_hidden_ids_from_gaps_and_uses_the_original_plan(self):
         from itl_support import profile
         h = project()

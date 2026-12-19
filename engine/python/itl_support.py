@@ -8,7 +8,7 @@ from copy import deepcopy
 from hashlib import sha256
 import re
 
-from itl_inference import Ledger, encode, pin, require, same_value
+from itl_inference import RELATIONS, Ledger, encode, pin, require, same_value
 
 
 def _name(x):
@@ -770,6 +770,69 @@ def impact_summary(impact):
         gains += "gained" in changes
     return dict(records=len(trials), with_loss=losses, with_gain=gains,
                 memberships=impact["memberships"], transitions=impact["counts"].copy())
+
+
+def impact_breakdown(ledger, answer, *, group_by=(), by_link=None):
+    """Group existing single withdrawals by case facts and direct citation labels.
+
+    One record can play different roles in different cases. Count the pair once,
+    even if the case cites that record several times. Never use a label to infer
+    a requirement or to settle the case.
+    """
+    require(ledger.revision == answer["view"]["base"], "inventory differs from the answer")
+    require(not answer["view"]["without"], "case context needs an intact view · omit --group-by and --by-link")
+    require("impact" in answer, "use answer(withdraw_each=True) for single withdrawals")
+    require(isinstance(group_by, (tuple, list)), "expected a list of case fields")
+    fields = list(group_by)
+    _ids(fields, "group_by")
+    require(by_link is None or (_name(by_link) and by_link in RELATIONS), "unknown link relation")
+    require(fields or by_link, "choose a case field or link relation")
+
+    # The sweep is organized by input. Invert it once so even a wide case
+    # needs just one row decode and one pass over its links.
+    hits = {}
+    for trial in answer["impact"]["trials"]:
+        for hit in trial["cases"]:
+            hits.setdefault(hit["case"], []).append((trial["without"], hit["change"]))
+    threshold = answer["calculation"] == "declared" and answer["rule"]["type"] == "threshold"
+    unknown, gaps, untested, groups = set(fields), {}, [], {}
+    for key in answer["roster"]:
+        row = ledger[key]
+        facts = row["facts"]
+        values = [facts.get(f) for f in fields]
+        for f, value in zip(fields, values):
+            if f in facts or f in row["gaps"]:
+                unknown.discard(f)
+            if value is None:
+                gaps.setdefault(key, {})[f] = row["gaps"].get(f, "unavailable")
+        if key not in hits:
+            untested.append(key)
+            continue
+        labels = {}
+        if by_link:
+            for relation, item, label, *_ in row["links"]:
+                if relation == by_link:
+                    labels.setdefault(item, []).append(label)
+        context = encode(values) if fields else None
+        for item, change in hits[key]:
+            roles = labels.get(item, [])
+            code = context, tuple(roles)
+            if code not in groups:
+                group = dict(key=values + ([roles] if by_link else []), pairs={}, counts={}, records=set())
+                if threshold:
+                    group["lost_threshold"] = dict(met=0, below=0)
+                groups[code] = group
+            group = groups[code]
+            group["records"].add(item)
+            group["pairs"].setdefault(change, []).append([key, item])
+            if threshold and change == "lost":
+                met = answer["cases"][key]["value"] == answer["rule"]["outcomes"][0]
+                group["lost_threshold"]["met" if met else "below"] += 1
+    require(not unknown, "unknown case fields · " + ", ".join(sorted(unknown)))
+    for group in groups.values():
+        group["records"] = len(group["records"])
+        group["counts"] = {change: len(pairs) for change, pairs in group["pairs"].items()}
+    return dict(fields=fields, by_link=by_link, groups=list(groups.values()), gaps=gaps, untested=untested)
 
 
 def _different_views(left, right):

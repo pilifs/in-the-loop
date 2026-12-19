@@ -52,6 +52,18 @@ and unresolved in another. Check a private alternative with `--draft NAME`.
 To [propose your own checks](../engine/cli/README.md#keep-examples-that-can-fail),
 add `--check CASE` for each approved example to `itl questions diff`.
 
+## Which vote would we miss most?
+
+```sh
+itl ask pelican/winner --save openings
+itl questions impact openings --by-link uses --case story-0021/repeat
+itl questions impact openings --by-link uses --group-by arm
+```
+
+Losing the chair vote costs the most answers on each arm.
+[Require three KEEP votes](../engine/cli/README.md#which-vote-would-we-miss-most)
+and a different position matters most.
+
 ## Start with a plan and no question
 
 Run `itl questions fields --project java --input receipts --support budget`.

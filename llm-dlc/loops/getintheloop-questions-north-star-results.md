@@ -3879,6 +3879,48 @@ change was needed for the projection or alternative calculation.
 The samples are portable. Rebuilding the full inventory requires
 the exact source pins. A mismatched table failed before any output.
 
+## Which vote would we miss most?
+
+Starting at `ed7d9563`, a fresh Terra reader had an installed binary,
+a saved answer, the approved votes inventory and public guides in a
+disposable service. They found the chair result in about eight commands
+and a Python join. No voter had an origin. Voter positions were labels
+on links from openings to records. Treating one as a property of the
+record itself would fail for a record used in several roles.
+
+[Try the same calculation without Python](../../engine/cli/README.md#which-vote-would-we-miss-most).
+Another Terra reader had the same material with the new binary and
+the previous guides. They found the grouping and drafted a stricter
+rule on shell call five. They first tried `--by-origin` too. An empty
+origin table now points to the case links. The walkthrough ran from a
+nested directory. These were agent trials. Human usability is unmeasured.
+
+The chair leads on losses of majority answers in all three arms, with
+63 losses out of 162. Requiring three KEEP instead changes 47 intact
+decisions. The right vote now leads on losses on every arm, with 90
+in total. Counting only lost answers **meeting** that minimum ties
+all three at 56. At `story-0021/repeat` the chair KEEP on line 1495 and
+the right KEEP on 1188 each matter for majority. Only the left TAKE on
+1187 matters for unanimity. These are sensitivity checks on the same
+ballots. They do not measure a voter's influence.
+
+[The CSV check](../../.itl/tests/verify_votes.py) used original record
+IDs to check the position and arm for every one of 486 single omissions
+under both rules. [The historical Java reader](../../.itl/tests/verify_receipts.py)
+checked group membership against the 17 receipt trials. Budget has 11
+distinct records and 12 pairs. A single receipt can serve two questions,
+and two labels on one link target still contribute just one pair in
+that question. Seven excluded cases have no trials. The old controls,
+including the museum fork, linked worktree and 15 earlier answer packets,
+replayed intact. A withdrawal still prevents reading extra case context.
+
+Run `python3 -I -S -B .itl/tests/measure_support.py`. On 8,192 cases
+the first cited answer from inventory bytes took 242 ms. A cold replay
+of the full sweep through the result pin took 373 ms. Grouping its
+24,576 pairs by citation labels took 39.2 ms and encoding the 603,143
+additional bytes took 2.8 ms, medians of six. Peak memory through this
+check was 97,552 KiB in the main process and 96,724 KiB in the child.
+
 ## Where this cycle leaves the work
 
 This works for offline investigation. A reader can follow a cited decision,

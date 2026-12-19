@@ -1157,6 +1157,51 @@ class Catalog(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "pin"):
             self.ask(*flags, "--pin", "0" * 64)
 
+    def test_grouping_single_losses_preserves_the_trials_and_view_boundary(self):
+        from itl_support import Projection
+        p = Projection()
+        p.evidence("a", "one", "A")
+        p.evidence("b", "two", "B")
+        p.case("first", "plan", {"marks": ["a"]}, arm="one", round=1)
+        p.case("other", "plan", {"marks": ["a", "b"]}, arm="one", round=2)
+        path = self.put("projects/one/fixtures/data.jsonl", p.ledger.export())
+        self.manifest.write_text(self.config.replace(self.h.revision, p.ledger.revision))
+        spec = dict(schema="itl-support/v1", operation="support", input="default", group="marks",
+                    title="Complete?", examples=[], assumptions="All marks.", rule=dict(type="all"))
+        self.put("projects/one/questions/marks.json", encode(spec))
+        self.ask("ask", "one/marks", "--without", "b", "--save", "partial")
+        saved = self.ask("ask", "one/marks", "--withdraw-each", "--save", "intact")
+        cmd = ("questions", "impact")
+        options = ("--group-by", "arm", "--group-by", "round", "--by-link", "cites")
+        local = self.ask(*cmd, "intact", *options)
+        self.assertEqual(local["impact_sha256"], self.ask(*cmd, "intact")["impact_sha256"])
+        self.assertEqual(local["breakdown_sha256"], pin(encode(local["breakdown"])))
+        with self.assertRaisesRegex(ValueError, "intact view"):
+            self.ask(*cmd, "partial", *options)
+        for flags in (("--by-origin",), ("--id", "a")):
+            with self.assertRaisesRegex(ValueError, "group single withdrawals"):
+                self.ask(*cmd, "intact", *options, *flags)
+        self.manifest.unlink()
+        packet = self.ws.answer("intact")
+        outside = (*cmd, "--file", str(packet), "--inventory", str(path))
+        with self.assertRaisesRegex(ValueError, "pin mismatch"):
+            self.ask(*outside, *options, "--pin", "0" * 64)
+        args = (*outside, "--pin", saved["saved"]["sha256"])
+        self.assertEqual(self.ask(*args, *options)["breakdown"], local["breakdown"])
+        focused = self.ask(*args, *options, "--case", "other")
+        group, = focused["breakdown"]["groups"]
+        self.assertEqual(group["key"], ["one", 2, ["marks"]])
+        self.assertEqual(group["pairs"], {"lost": [["other", "a"], ["other", "b"]]})
+        self.assertEqual(list(focused["cases"]), ["other"])
+        with redirect_stdout(StringIO()) as out:
+            cli.show(local)
+            cli.show(focused)
+            cli.show(self.ask(*args, "--by-origin"))
+            cli.show(self.ask("questions", "fields", "--answer", "intact", "--inventory", str(path)))
+        for phrase in ("one pair per case", "cites labels", "pairs 2", "lost · a, b", "try --id=a",
+                       "itl questions impact intact --inventory FILE", "Looking for roles?"):
+            self.assertIn(phrase, out.getvalue())
+
     def test_origin_and_record_impact_focus_after_full_replay_without_reopening_hidden_values(self):
         from itl_support import Projection, Study
         p = Projection()

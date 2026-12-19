@@ -12,7 +12,7 @@ import tomllib
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "engine/python"))
 from itl_inference import Ledger, decode, encode, pin, require
 from itl_questions import QuestionIndex, crossed, evaluate
-from itl_support import Projection, Study, compare, compare_thresholds, compare_uncertainty, profile
+from itl_support import Projection, Study, compare, compare_thresholds, compare_uncertainty, impact_breakdown, profile
 
 CASES, BATCHES, SAMPLE = 8192, 128, 33
 SPEC = dict(schema="itl-support/v1", operation="support", input="checks", group="required",
@@ -288,6 +288,13 @@ def measure():
     subprocess.run([sys.executable, "-I", "-S", "-B", __file__, revision, digest, "--withdraw-each"],
                    input=raw, check=True)
     print(f"cold withdrawal replay through result pin {perf_counter()-start:.4f}s")
+    grouped = timed("Group withdrawals by direct citation labels", lambda: impact_breakdown(h, report, by_link="cites"))
+    missing, batch = grouped["groups"]
+    require(missing["key"] == [[]] and missing["counts"] == {"lost": 2 * CASES}
+            and batch["key"] == [["setup", "control"]] and batch["counts"] == {"lost": CASES}
+            and batch["records"] == BATCHES, "counted repeated citations or dropped unlabeled pairs")
+    raw = timed("Encode withdrawal groups", lambda: encode(grouped))
+    print(len(raw), "bytes across", count, "pairs")
     print("peak RSS in KiB (Linux) · main", getrusage(RUSAGE_SELF).ru_maxrss,
           "· replay", getrusage(RUSAGE_CHILDREN).ru_maxrss)
 

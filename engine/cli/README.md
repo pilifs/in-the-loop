@@ -1153,6 +1153,63 @@ case. A transition can stay the same even if the value changes. Check
 `--case` for the baseline readings. An unpaired trial is visible separately.
 Try [two sets of 26 losses](../../.itl/examples/requests/README.md#which-request-matters-now).
 
+### Which vote would we miss most?
+
+Start with the opening ballots. The case links identify three positions
+under `uses`. A position can be different for each use of the same
+record. An origin belongs to the record itself.
+
+```sh
+itl ask pelican/winner --save majority
+itl questions fields --answer majority
+itl questions impact majority --by-link uses --case story-0021/repeat
+itl questions impact majority --by-link uses
+itl questions impact majority --group-by arm --by-link uses
+```
+
+On that opening, either the right vote (1188) or the chair vote (1495)
+can establish a second KEEP alongside the other. Losing either leaves
+one KEEP and one TAKE. Losing the left vote (1187) leaves two KEEP.
+What if all three votes had to be KEEP?
+
+```sh
+itl questions fields --answer majority --support votes \
+  --threshold 3 KEEP TAKE --outcomes critic defender --draft pelican/unanimous trial
+itl questions challenge majority --draft pelican/unanimous trial --save unanimous
+itl questions impact unanimous --group-by arm --by-link uses
+itl questions impact unanimous --by-link uses --case story-0021/repeat
+itl questions verify majority
+```
+
+| Decisions that become uncertain | Left | Right | Chair |
+| --- | ---: | ---: | ---: |
+| Two KEEP required | 46 | 31 | 63 |
+| Three KEEP required | 65 | 90 | 60 |
+| Three required, counting only losses of a met minimum | 56 | 56 | 56 |
+
+Each position has 162 trials, 54 per arm. Losing the chair vote costs
+the most majority decisions on every arm. Under unanimity the right
+vote costs the most on each. The difference comes entirely from
+openings that fell **below** three KEEP. In the example, only the
+left TAKE can rule out unanimity. A loss here means the remaining
+evidence admits both outcomes. It says nothing about influence.
+
+* Use `--group-by FIELD` once or repeat it to combine case fields.
+  Add `--by-link RELATION` for the ordered labels on direct links
+  to each record. Missing fields appear as null and no matching link
+  as an empty list. Labels never select which records to test.
+* Each trial withdraws **one** usable record. A shared record can
+  affect several cases and appear in several groups. Multiple links
+  in one case still give one pair. For example,
+  `itl ask java/budget --save costs` followed by
+  `itl questions impact costs --group-by project --by-link cites`
+  gives 11 records, 12 pairs and seven excluded cases without trials.
+* Grouping reads additional case context and requires a saved answer
+  with no withdrawals. The inventory itself can have gaps. Use
+  `--json` for [all the pairs](../python/support.md#group-single-withdrawals)
+  in `breakdown.groups`. To trace one record across all cases,
+  replace the grouping options with `--id ID`.
+
 ### What if an entire source disappears?
 
 Two marks from one reader can survive either mark going missing.

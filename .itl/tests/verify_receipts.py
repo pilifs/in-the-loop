@@ -13,7 +13,7 @@ import project_receipts
 import reference
 from itl_inference import decode, require
 from itl_questions import QuestionIndex, crossed, evaluate
-from itl_support import Study, compare
+from itl_support import Study, compare, impact_breakdown
 
 
 def check_corruption(path, expected):
@@ -136,6 +136,21 @@ def verify():
         return supported
 
     sweeps = [evaluate(h, specs[v], {"withdraw_each": True}) for v in ("budget", "attempt")]
+    for view, sweep in zip(reference.VIEWS, sweeps, strict=True):
+        table = impact_breakdown(h, sweep, group_by=["project"], by_link="cites")
+        expected = {}
+        for t in study["trials"]:
+            job = t["withheld"]
+            for hit in t["losses"][view]:
+                key = hit["id"]
+                labels = tuple(v for v in reference.VIEWS if job in study["questions"][key][v]["jobs"])
+                expected.setdefault((key.split("/pull/")[0], labels), set()).add((key, job))
+        for group in table["groups"]:
+            project, labels = group["key"]
+            losses = expected.pop((project, tuple(labels)))
+            require(set(map(tuple, group["pairs"]["lost"])) == losses and group["counts"] == {"lost": len(losses)}
+                    and group["records"] == len({job for _, job in losses}), "wrong losses by project or citation")
+        require(not expected and len(table["untested"]) == 7, "wrong receipt breakdown roster")
     diff = compare(*sweeps)
     require(diff["both"] == study["shared"] and diff["neither"] == study["neither"],
             "wrong baseline answerability")

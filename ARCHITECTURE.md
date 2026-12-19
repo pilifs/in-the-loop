@@ -144,6 +144,12 @@ the shared prefix of the expanded ordered ID list once. Each trial pin matches
 a direct withdrawal of all those IDs plus the trial ID.
 [`questions impact`](engine/cli/README.md#what-if-another-record-disappears) replays
 a saved support view before testing remaining records or looking up one requirement.
+On intact answers [`--group-by` and `--by-link`](engine/cli/README.md#which-vote-would-we-miss-most)
+partition those single withdrawals by case facts and ordered direct link labels.
+The [support reader](engine/python/support.md#group-single-withdrawals) counts one
+pair per case and usable requirement regardless of the number of citations.
+It distinguishes lost positive and negative threshold answers.
+The grouping reads case context after replay and stays outside the saved calculation.
 With [`--by-origin`](engine/cli/README.md#what-if-an-entire-source-disappears)
 the [support reader](engine/python/support.md#test-each-origin) tests each named
 origin used by the selected cases, keeping the starting withdrawal in place.

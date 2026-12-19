@@ -2,6 +2,7 @@
 import csv
 from itertools import combinations, product
 from pathlib import Path
+import re
 import sys
 import tomllib
 
@@ -13,7 +14,7 @@ import project_votes
 import reference
 from itl_inference import Ledger, decode, require
 from itl_questions import QuestionIndex, challenge, crossed
-from itl_support import Study, compare_thresholds, threshold_bounds
+from itl_support import Study, compare_thresholds, impact_breakdown, threshold_bounds
 
 
 def check_gap(spec):
@@ -29,16 +30,46 @@ def check_gap(spec):
             "unrecognized vote disappeared or decided the ballot")
 
 
+def check_roles(h, plans, rows, study, minimum):
+    # Identify the role from the original CSV ID, independently of link
+    # labels and of the order chosen for each inventory's requirements.
+    groups = {}
+    for key, ids in plans.items():
+        for line in ids:
+            arm, role, story = re.fullmatch(
+                r"areserve(plain|repeat|swap)(left|right|chair)0-([0-9]+)", rows[line]["id"]).groups()
+            require(key == f"story-{int(story) + 1:04d}/{arm}", f"wrong voter at {line}")
+            visible = sum(rows[n]["code"] == "KEEP" for n in ids if n != line)
+            possible = {visible + fill >= minimum for fill in (0, 1)}
+            effect = "lost" if len(possible) == 2 else "retained"
+            before = visible + (rows[line]["code"] == "KEEP") >= minimum
+            groups.setdefault((arm, role), {})[key, line] = (effect, before)
+    table = impact_breakdown(h, study.answer(withdraw_each=True), group_by=["arm"], by_link="uses")
+    require(not table["untested"] and not table["gaps"], "missing opening or arm")
+    for group in table["groups"]:
+        arm, (role,) = group["key"]
+        expected = groups.pop((arm, role))
+        lost = [met for effect, met in expected.values() if effect == "lost"]
+        require(group["records"] == len(expected) == 54 and sum(group["counts"].values()) == len(expected)
+                and group["lost_threshold"] == {"met": sum(lost), "below": len(lost) - sum(lost)}
+                and {tuple(pair): change for change, pairs in group["pairs"].items() for pair in pairs}
+                == {pair: result[0] for pair, result in expected.items()}, f"different trials at {arm}/{role}")
+    require(not groups, "missed voter roles")
+
+
 def check_thresholds(h, openings, winner):
     # Read the vote codes again from the CSV checked by reference.pelican.
     # Do not use the reported slot to decide either test.
     with (ROOT / "loops/pelican-swarm-benchmark/reserve-study/reserve.csv").open() as stream:
         next(stream)
-        codes = {str(n): row["code"] for n, row in enumerate(csv.DictReader(stream), 3)}
+        rows = {str(n): row for n, row in enumerate(csv.DictReader(stream), 3)}
+        codes = {n: row["code"] for n, row in rows.items()}
     plans = {r["id"]: list(map(str, r["facts"]["vote_lines"])) for r in openings.rows()}
     strict = dict(winner, title="Unanimous?", assumptions="All three must say KEEP.",
                   rule=dict(winner["rule"], minimum=3, outcomes=["met", "below"]))
     studies = [Study(h, spec) for spec in (winner, strict)]
+    for minimum, study in enumerate(studies, 2):
+        check_roles(h, plans, rows, study, minimum)
     cross = crossed((h, winner, {}), (h, strict, dict(without=["1326"])))
     require(cross["thresholds"]["masked"] == ["story-0423/repeat"], "missed the effect of the withdrawal")
     # The openings share no vote lines. Hide the same position on each

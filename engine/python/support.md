@@ -489,3 +489,38 @@ With different withdrawals on the same inventory and roster, `by_view`
 reports changed transitions and unpaired trials in separate lists.
 An unpaired side is `None`. Two `retained` transitions can refer to
 different values. Compare those readings separately.
+
+### Group single withdrawals
+
+Pass an intact answer with trials and the same checked ledger.
+For example, on the [opening ballots](../cli/README.md#which-vote-would-we-miss-most)
+load the winner declaration as `spec` and its votes inventory as `h`.
+
+```python
+from itl_support import Study, impact_breakdown
+
+answer = Study(h, spec).answer(withdraw_each=True)
+table = impact_breakdown(h, answer, group_by=["arm"], by_link="uses")
+for group in table["groups"]:
+    print(group["key"], group["records"], group["counts"])
+    for case, record in group["pairs"].get("lost", [])[:1]:
+        print(case, record, answer["citations"][record])
+```
+
+Choose case fields, a direct link relation or both. Each `key` has
+the typed case values in field order, followed when requested by
+the list of matching labels in link order. For example, a chair vote
+can have key `["repeat", ["chair"]]`. Repeated labels stay in the list.
+An empty list means no matching link. An unavailable field contributes
+`None` and the case's reason appears in `gaps`. An unknown field name
+throughout the selected roster is an error. This reads additional facts
+and labels that may contain derived results. Use a view without withdrawals.
+
+The reader indexes existing trials by case and visits each case row once.
+It runs no policy. `records` counts distinct IDs per group. Each
+`counts` entry counts the corresponding `[case, record]` pairs in
+`pairs`. One shared ID can occur under several keys. `untested`
+lists cases with no usable records. For a declared threshold,
+`lost_threshold` splits losses by whether the intact result met the
+minimum or fell below it. This interpretation does not extend to
+custom policies.
