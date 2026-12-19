@@ -592,7 +592,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|
 | 2026-12-19 14:26 UTC | [01a28eb1-ef76-7fe2-b6c3-d3a5962f5a3b](traces/01a28eb1-ef76-7fe2-b6c3-d3a5962f5a3b/summary.md) | 3 | 1 | open |
-| 2026-12-19 14:18 UTC | [01a28eaa-2a98-7de0-9958-b86349e7373e](traces/01a28eaa-2a98-7de0-9958-b86349e7373e/summary.md) | 2 | 2 | open |
+| 2026-12-19 14:18 UTC | [01a28eaa-2a98-7de0-9958-b86349e7373e](traces/01a28eaa-2a98-7de0-9958-b86349e7373e/summary.md) | 3 | 3 | open |
 | 2026-12-19 01:26 UTC | [01a28be8-2d03-7152-a54b-e1d4cd6529e9](traces/01a28be8-2d03-7152-a54b-e1d4cd6529e9/summary.md) | 35 | 52 | open |
 | 2026-12-18 23:05 UTC | [01a28b4c-cfa1-7c83-b756-f0d32db80997](traces/01a28b4c-cfa1-7c83-b756-f0d32db80997/summary.md) | 3 | 3 | open |
 | 2026-12-18 03:44 UTC | [01a28740-1b77-7650-a1ac-248e4eaa5763](traces/01a28740-1b77-7650-a1ac-248e4eaa5763/summary.md) | 31 | 147 | open |
