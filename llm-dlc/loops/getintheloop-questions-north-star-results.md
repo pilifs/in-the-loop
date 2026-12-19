@@ -5,9 +5,9 @@
 [Write a question](../../engine/python/support.md) ·
 [Try another project](../../.itl/examples/exhibition/README.md)
 
-## Stopping point
+## Where the work stands
 
-Reached for offline, recorded decisions. The installed product discovers shared and project declarations,
+This works for offline, recorded decisions. The installed product discovers shared and project declarations,
 checks a chosen inventory, answers under a named policy and compares saved answers after replay.
 A reviewer can leave a private experiment, propose an inert declaration and verify an earlier answer with
 its original inputs. The exhibition example follows a later correction through to the changed cases.
