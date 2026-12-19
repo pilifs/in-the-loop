@@ -226,3 +226,39 @@ The check above also tests a separate simulated inventory. Misrouting
 the link for pitch 1 flags a disagreement. Removing the link for pitch
 782 leaves that case unresolved. The old packet rejects the altered
 inventory and still works with the original.
+
+### Can another candidate change without changing the assignment?
+
+Try a **simulation** on a new copy of the public table. Start at the
+trusted source checkout root with `work` from the [binding step](#use-the-public-inventory)
+and the [assignment patch](assignment.patch) applied in the disposable project.
+Change Luna's bundled action mark on pitch 572 only. Keep the original intact.
+
+```sh
+loop=loops/pelican-swarm-benchmark
+sed '228s/direct.YY.1,skip.YY.2,-,-$/direct.NY.1,skip.YY.2,-,-/' \
+  "$loop/access-study/ratings.csv" > "$work/changed.csv"
+python3 -B "$loop/access_review.py" "$work/changed.csv" \
+  --pin 06330d8dcb0cb9791e54fb55123652752a988ed46a65bf7251f808e3a578099e \
+  --history "$work/changed.jsonl"
+cd "$work/repo"
+cat >> .itl/project.toml <<'TOML'
+
+[projects.readers.inputs.simulation]
+source = "scenario"
+sha256 = "2a63d3b38857c53a311363fa2b583b09d0ec5e1009d018fe053568808bf50e83"
+TOML
+itl questions bind readers "$work/changed.jsonl" --input simulation
+itl ask readers/assignment --save original
+itl ask readers/assignment --input simulation --save simulated
+itl questions compare original simulated --case chair/pitch-782 --upstream
+```
+
+The chair assignment agrees in both answers. Inspect the **changed
+record** on line 228. Its action and verdict changed from Y to N.
+It reaches the chair through desk 111. Line 310 still records the
+first differing pair at pitch 782. The later candidate's changed mark
+therefore leaves the desk's selection alone. The whole CSV digest
+changes every CSV citation. Only one of the eleven records behind
+this case has different facts. The [check](check.py) repeats the edit
+in memory and reopens the original reading.

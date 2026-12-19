@@ -3,7 +3,7 @@ from collections import ChainMap, Counter
 from copy import deepcopy
 import re
 
-from itl_inference import case_id, decode, encode, pin, require, route_path, validate_match
+from itl_inference import DEPENDENCIES, case_id, decode, encode, pin, require, route_path, validate_match
 
 
 def _name(value):
@@ -471,6 +471,27 @@ def case_records(answer, case):
             yield from row[arm]
     else:
         yield from row["records"]
+
+
+def case_targets(answer, case):
+    """Starts for an upstream walk, including explicitly consulted contextual records."""
+    row = answer["cases"].get(case)
+    if row is None:
+        return []
+    if "view" in answer:
+        # Only this group's visible readings and recorded gaps. Following
+        # every citation on a case would mix groups and unhide withdrawals.
+        visible = set(row["visible"])
+        gaps = answer.get("gap_sources", {})
+        return [k for k in row["inputs"] if k in visible or k in gaps]
+    records = list(case_records(answer, case))
+    targets = [r["id"] for r in records]
+    match = answer.get("selection", {}).get("matches")
+    if match and match["relation"] not in DEPENDENCIES:
+        # A question can read a field on a reference. That makes the
+        # referenced row a separate start, never a dependency edge.
+        targets.extend(linked_fields(answer, records))
+    return list(dict.fromkeys(targets))
 
 
 def route_detail(routes, ids):

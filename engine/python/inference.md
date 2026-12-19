@@ -283,6 +283,60 @@ native index can still need substantial space. Prefer `h.write` for
 streaming output. Omitting `directory` uses Python's temporary directory,
 which may itself reside in memory.
 
+## Compare a case across inventories
+
+Use the [two lockfiles](../../.itl/examples/lockfile/README.md#what-changed-under-stacker)
+or two of your own checked ledgers. From the example Git root with
+`itl_inference` and `itl_questions` on your Python path, try this.
+
+```python
+from pathlib import Path
+import json, tomllib
+from itl_inference import Ledger, upstream_path
+from itl_questions import case_targets, evaluate
+
+root = Path(".itl")
+project = root / "projects/stack"
+settings = tomllib.loads((root / "project.toml").read_text())["projects"]["stack"]
+spec = json.loads((project / "questions/versions.json").read_bytes())
+
+def load(binding):
+    with (project / "fixtures" / binding["fixture"]).open("rb") as stream:
+        h = Ledger.read(stream, expected=binding["sha256"])
+    answer = evaluate(h, spec, {})
+    return h, case_targets(answer, "stacker")
+
+a, left = load(settings["inputs"]["early"])
+b, right = load(settings)
+changes = a.compare_upstream(b, left, later_targets=right)
+print(changes["changed"]["cc"]["links"])
+print(changes["entered"])
+print(upstream_path(changes["after"], "r-efi"))
+```
+
+You can also give the ledger any list of target IDs directly.
+Omitting `later_targets` uses the original list. For two support
+answers pass the respective `answer["view"]["without"]` lists as
+`without` and `later_without` to skip withdrawn IDs at every step.
+The [installed comparison](../cli/README.md#did-the-inputs-behind-this-case-change)
+does this automatically. A hypothetical view never redacts the original ledger.
+
+Each side visits just the dependencies reachable from its targets,
+following `from`, `uses`, `included` and `span` back to the first gap or
+opaque record on each path. `nodes` includes the targets themselves.
+Each node stores one shortest hop toward a target. Ties follow target
+order then link order. `upstream_path` expands those hops on demand.
+Positions count from zero in the full link list, including context.
+
+`entered` and `left` classify each ID in the opposite inventory as
+`absent`, `elsewhere` or `withheld`. For common IDs, `changed` distinguishes
+kind, mode, typed facts, gaps and link edits. It names fields without
+returning their values. The two link intervals exclude an equal prefix
+and suffix, retaining any equal links in the middle. They include contextual
+edits even though the walk never follows them. At a stop no links are inspected.
+`citation_only` lists records whose only visible change was the source.
+This comparison cannot tell whether a recorded dependency influenced a result.
+
 ## Which inputs differ?
 
 Compare the citation audit with the chart from the demo above.

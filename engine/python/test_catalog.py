@@ -50,6 +50,75 @@ class Catalog(unittest.TestCase):
     def ask(self, *args):
         return cli.run(self.ws, cli.parser().parse_args(args), {"reader": "installed"})
 
+    def test_upstream_replays_both_studies_before_tracing_the_focused_case(self):
+        old = Ledger()
+        old.add("ancestor", "source", "receipt")
+        old.add("item", "input", "test", links=[("from", "ancestor", "receipt")])
+        for row in list(self.h.rows())[1:]:
+            old.add(**row)
+        path = self.put("projects/one/fixtures/earlier.jsonl", old.export())
+        self.manifest.write_text(self.config + f'[projects.one.inputs.earlier]\nfixture="earlier.jsonl"\nsha256="{old.revision}"\n')
+        first = self.ask("ask", "one/review", "--input", "earlier", "--save", "old")
+        second = self.ask("ask", "one/review", "--save", "new")
+        cmd = ("questions", "compare", "old", "new")
+        plain = self.ask(*cmd, "--case", "B")
+        self.assertFalse(plain["comparison"]["details"])
+        self.assertNotIn("upstream", plain["case"])
+        args = ("--case", "B", "--upstream")
+        result = self.ask(*cmd, *args)
+        delta = result["case"]["upstream"]
+        focused = cli.focused_upstream(result)
+        self.assertNotIn("details", focused["comparison"])
+        self.assertEqual(focused["case"], result["case"])
+        self.assertEqual(delta["before"]["targets"], ["z", "a"])
+        self.assertEqual(delta["left"], {"ancestor": "absent"})
+        self.assertEqual(delta["changed"]["item"]["links"][1], [])
+        with redirect_stdout(StringIO()) as output:
+            cli.show(plain)
+            cli.show(result)
+            cli.show(self.ask("questions", "private"))
+        for text in ("--case ID --upstream", "ancestor → item → z", "link 0", "No longer reached 1"):
+            self.assertIn(text, output.getvalue())
+        for flags in (("--upstream",), (*args, "--cross")):
+            with self.assertRaisesRegex(ValueError, "--case"):
+                self.ask(*cmd, *flags)
+        with self.assertRaisesRegex(ValueError, "--case='chair/pitch 12'"):
+            cli.check_case_id("12", "unknown", dict(cases={}, roster=["chair/pitch 12"]))
+        self.manifest.unlink()
+        received = ("questions", "compare", *args, "--left-file", str(self.ws.answer("old")),
+                    "--left-pin", first["saved"]["sha256"], "--left-inventory", str(path),
+                    "--right-file", str(self.ws.answer("new")), "--right-pin", second["saved"]["sha256"],
+                    "--right-inventory", str(self.root / "projects/one/fixtures/data.jsonl"))
+        self.assertEqual(self.ask(*received)["case"], result["case"])
+        path.write_bytes(self.h.export())
+        with patch.object(Ledger, "compare_upstream", side_effect=AssertionError):
+            with self.assertRaisesRegex(ValueError, "pin mismatch"):
+                self.ask(*received)
+
+    def test_upstream_uses_only_this_group_and_respects_each_withdrawal(self):
+        from itl_support import Projection
+        p = Projection()
+        p.evidence("a", "unseen citation", "never display", origin="lost")
+        p.ledger.add("b", "evidence", "leaf", facts=dict(value="no"), links=[("uses", "a", "hidden link")])
+        p.evidence("c", "blank", gap="unreadable")
+        p.evidence("other", "other group", "no")
+        p.case("panel", "plan", {"votes": ["a", "b", "c", "d"], "other": ["other"]})
+        self.put("projects/one/fixtures/data.jsonl", p.ledger.export())
+        self.manifest.write_text(self.config.replace(self.h.revision, p.ledger.revision))
+        spec = dict(schema="itl-support/v1", operation="support", input="default", group="votes",
+                    title="Who?", examples=[], assumptions="All", rule=dict(type="all"))
+        self.put("projects/one/questions/votes.json", encode(spec))
+        self.ask("ask", "one/votes", "--without-origin", "lost", "--save", "first")
+        self.ask("ask", "one/votes", "--without", "a", "--without", "b", "--save", "next")
+        result = self.ask("questions", "compare", "first", "next", "--case", "panel", "--upstream")
+        delta = result["case"]["upstream"]
+        self.assertEqual(delta["before"]["targets"], ["b", "c"])
+        self.assertEqual(delta["after"]["targets"], ["c"])
+        self.assertEqual(delta["after"]["stops"], {"c": "gap"})
+        self.assertEqual(delta["left"], {"b": "withheld"})
+        for phrase in ("unseen citation", "never display", "other group", "hidden link"):
+            self.assertNotIn(phrase, str(result))
+
     def test_check_proposal_carries_a_pinned_example_without_writing_or_importing_state(self):
         name = "one/review"
         with redirect_stdout(StringIO()) as text, redirect_stderr(StringIO()):

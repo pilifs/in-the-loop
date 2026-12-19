@@ -5,8 +5,9 @@ import unittest
 from unittest.mock import patch
 
 from itl_inference import Ledger, case_id, encode, pin
-from itl_questions import (QuestionIndex, breakdown, case_examples, challenge, check_examples, compare_frequency, compare_patterns,
-                           crossed, evaluate, field_values, preview_pair, template, validate)
+from itl_questions import (QuestionIndex, breakdown, case_examples, case_targets, challenge, check_examples,
+                           compare_frequency, compare_patterns, crossed, evaluate, field_values, preview_pair,
+                           template, validate)
 
 
 TRACE = dict(schema="itl-question/v1", title="Inputs?", operation="trace")
@@ -24,6 +25,24 @@ FREQUENCY = dict(schema="itl-frequency/v1", operation="frequency", title="Expect
 
 
 class Questions(unittest.TestCase):
+    def test_upstream_starts_include_consulted_context_without_promoting_a_reference(self):
+        h = Ledger()
+        h.add("source", "original", "page")
+        h.add("example", "sample", "line", facts=dict(mark=False), links=[("uses", "source", "basis")])
+        for k, n in (("one", 1), ("two", 2)):
+            h.add(k, "reading", "page", facts=dict(active=True, key=k, value=False),
+                  links=[("references", "example", "other mark")] * n)
+        match = dict(relation="references", label="other mark", field="mark")
+        spec = dict(FREQUENCY, question=dict(FREQUENCY["question"], matches=match), expected=[True])
+        answer = evaluate(h, spec, {})
+        self.assertEqual(case_targets(answer, "absent"), [])
+        self.assertEqual(case_targets(answer, "two"), ["two"])
+        targets = case_targets(answer, "one")
+        self.assertEqual(targets, ["one", "example"])
+        paths = h.compare_upstream(h, targets)["before"]["nodes"]
+        self.assertEqual(paths["source"]["toward"]["id"], "example")
+        self.assertIsNone(paths["example"]["toward"])
+
     def test_case_examples_compare_typed_classifications_and_missing_members_by_identity(self):
         h = Ledger()
         for key, value in [("yes", False), ("no", 0), ("extra", False)]:

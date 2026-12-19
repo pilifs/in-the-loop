@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from itl_inference import Ledger, decode, encode, main, pin, route_path
+from itl_inference import Ledger, decode, encode, main, pin, route_path, upstream_path
 
 CASES = Path(__file__).resolve().parents[2] / "briefs/artifacts/getintheloop-discovery-north-star/cases.json"
 
@@ -34,6 +34,67 @@ def draft(h):
 
 
 class Inference(unittest.TestCase):
+    def test_upstream_compares_typed_fields_and_ordered_links_at_each_cutoff(self):
+        a, b = Ledger(), Ledger()
+        for h in (a, b):
+            h.add("elsewhere", "source", "page")
+            h.add("x", "source", 'first,"source":"note"' if h is a else 'later,"source":"note"',
+                  facts={"source": ["unprinted", False if h is a else 0], **({"missing": None} if h is a else {})},
+                  gaps={"title": "unavailable" if h is a else "clipped"})
+            h.add("note", "context", "outside")
+            h.add("opaque", "request", "provider", mode="opaque", links=[("uses", "note", "unknown")])
+            h.add("gap", "request", "log", mode="gap", gaps=dict(outcome="pending"),
+                  links=[("uses", "note", "unknown")])
+            if h is b:
+                h.add("new", "source", "page", links=[("from", "elsewhere", "first")])
+            links = [("references", "note", "index"), ("uses", "x", "first")]
+            links += [("uses", "x", "first")] if h is a else [("uses", "new", "new"), ("uses", "x", "renamed")]
+            h.add("joint", "step", "page", links=[*links, ("uses", "x", "last")])
+            h.add("left", "step", "page", links=[("uses", "joint", "shared")])
+            h.add("right", "step", "page", links=[("uses", "x", "shorter")])
+            h.add("end", "vote", h.revision, links=[("uses", k, "input") for k in ("left", "right", "gap", "opaque")])
+        result = a.compare_upstream(b, iter(["end", "end"]))
+        self.assertEqual(result["entered"], {"new": "absent", "elsewhere": "elsewhere"})
+        self.assertEqual(result["left"], {})
+        self.assertEqual(result["citation_only"], ["end"])
+        self.assertEqual(result["changed"]["x"], dict(facts=["missing", "source"], gaps=["title"]))
+        self.assertEqual(set(result["changed"]), {"joint", "x"})
+        old, new = result["changed"]["joint"]["links"]
+        self.assertEqual(old, [dict(position=2, link=["uses", "x", "first"])])
+        self.assertEqual([item["position"] for item in new], [2, 3])
+        self.assertNotIn("unprinted", str(result))
+        for side in ("before", "after"):
+            view = result[side]
+            self.assertEqual(view["stops"], {"gap": "gap", "opaque": "opaque"})
+            self.assertNotIn("note", view["nodes"])
+            self.assertEqual([s["id"] for s in upstream_path(view, "x")], ["right", "end"])
+        with Ledger.spool(BytesIO(a.export()), expected=a.revision) as disk:
+            self.assertEqual(result, disk.compare_upstream(b, ["end"]))
+            self.assertEqual(b.compare_upstream(disk, ["end"])["left"], result["entered"])
+        for targets in ("end", ["absent"]):
+            with self.assertRaises(ValueError):
+                a.compare_upstream(b, targets)
+
+    def test_upstream_shares_paths_and_stops_before_withheld_inputs(self):
+        h = Ledger()
+        h.add("original", "input", "never opened")
+        h.add("removed", "input", "withheld citation", links=[("uses", "original", "hidden")])
+        h.add("0", "input", "page", links=[("from", "removed", "hidden link")])
+        for i in range(1, 101):
+            h.add(str(i), "step", "page", links=[("uses", str(i-1), "first"), ("uses", str(i-1), "again")])
+        with patch.object(Ledger, "__getitem__", autospec=True, side_effect=Ledger.__getitem__) as read:
+            both = h.compare_upstream(h, ["100"], without=["removed"], later_without=["removed"])
+            self.assertEqual(read.call_count, 202)
+        self.assertNotIn("hidden", str(both))
+        self.assertNotIn("removed", str(both))
+        path = upstream_path(both["after"], "0")
+        self.assertEqual(len(path), 100)
+        self.assertTrue(all(step["position"] == 0 for step in path))
+        lost = h.compare_upstream(h, ["100"], later_without=["removed"])
+        self.assertEqual(lost["left"], {"removed": "withheld", "original": "elsewhere"})
+        self.assertNotIn("removed", str(lost["after"]))
+        self.assertEqual(h.compare_upstream(h, [], later_targets=["original"])["entered"], {"original": "elsewhere"})
+
     def test_sparse_paths_follow_only_reachable_children_in_inventory_order(self):
         h = Ledger()
         h.add("root", "input", "page")

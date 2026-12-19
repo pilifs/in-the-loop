@@ -154,6 +154,17 @@ Python callers can supply a reusable native index. Its `paths` request calls
 [Lineage::source_paths](engine/src/inference.rs) on a prefix of the index
 and translates dependency offsets back to full link positions. A declaration cannot select a binary.
 The comparison's `--case` display names the records to trace or follow forward.
+With [`--case ID --upstream`](engine/cli/README.md#did-the-inputs-behind-this-case-change),
+both inventories stay available after replay. The question reader selects the
+case records or visible requirements and recorded gaps for each side.
+The [ledger comparison](engine/python/inference.md#compare-a-case-across-inventories)
+walks dependencies backwards from these starts, skipping withheld IDs and
+stopping at gaps and opaque records. It stores one shortest step toward a
+start per reached ID. It separates newly reached records from new inventory
+members and changed fields or ordered links from a new source citation alone.
+The result is a focused inspection. It neither changes the saved packets nor
+infers that a changed input caused a decision. The [panel check](.itl/examples/readers/check.py)
+changes a later candidate's mark while the first disagreement still decides the assignment.
 The ledger groups ordered readings by case and arm. An alternate measure shares
 the default's scan when both apply the same preview checks. Its incremental
 patterns watch separately maintains statistics for Python investigators following new rows.

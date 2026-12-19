@@ -13,6 +13,67 @@ ORIGINALS = {
     "current": ("9f3dff734819ec18d111acd393f806d32ff30f70",
                 "ea7d016d786b9e78dd905cedc6c01c430828fd0b45301f579868b24f4c6af1c3"),
 }
+BUILD = {
+    "early": ("9c742ae6cdab2574e7626e5d8b0eee169c141333",
+              "567d614c1b32f00261d6bc6fd3539431b1e56be3f9ad7a06d66020a05e1fc3af"),
+    "later": ("d2a7f4f03af3f88a3536eee1b9d283a0431ec1f8",
+              "dcc9d322657dd4e58b6f253baac8bdafd632b4c8e22e2eb7c5cb8397431cffd9"),
+}
+
+
+def check_build(root):
+    """Check the projected package tables and every path against the pinned lockfiles."""
+    from itl_inference import Ledger, decode, pin, require, upstream_path
+    from itl_questions import case_targets, compare_frequency, evaluate
+
+    config = tomllib.loads((HERE / "project.toml").read_text())["projects"]["stack"]
+    project = HERE / "projects/stack"
+    spec = decode((project / "questions/versions.json").read_bytes())
+    histories, answers, originals = [], [], []
+    for slot, (rev, expected) in BUILD.items():
+        raw = subprocess.check_output(["git", "-C", root, "cat-file", "blob", rev + ":lib/Cargo.lock"])
+        require(pin(raw) == expected, "changed build lockfile")
+        packages = tomllib.loads(raw.decode())["package"]
+        graph = {p["name"]: p.get("dependencies", []) for p in packages}
+        source = config if slot == "later" else config["inputs"][slot]
+        with (project / "fixtures" / source["fixture"]).open("rb") as stream:
+            h = Ledger.read(stream, expected=source["sha256"])
+        require(len(h) == len(graph) == len(packages), "package IDs must be unique and complete")
+        for p in packages:
+            key = p["name"]
+            require(h[key] == dict(id=key, kind="package", source=rev + ":lib/Cargo.lock#" + key,
+                                   mode="external", gaps={}, facts=dict(name=key, version=p["version"]),
+                                   links=[["from", k, "Cargo.lock dependency"] for k in graph[key]]),
+                    f"wrong projection at {key}")
+        # Accumulate sets from the leaves up, independently of the ledger walk.
+        closure = {}
+        for k in TopologicalSorter(graph).static_order():
+            closure[k] = {k}.union(*(closure[dep] for dep in graph[k]))
+        originals.append((graph, closure))
+        histories.append(h)
+        answers.append(evaluate(h, spec, {}))
+    require(compare_frequency(*answers)["citation_only"] == ["stacker"], "changed version reading")
+    a, b = histories
+    (early, x), (late, y) = originals
+    for key in early.keys() & late.keys():
+        delta = a.compare_upstream(b, [key])
+        for side, graph, reached in (("before", early, x[key]), ("after", late, y[key])):
+            require(set(delta[side]["nodes"]) == reached, f"wrong ancestry for {key}")
+            for parent in reached:
+                start = parent
+                for hop in upstream_path(delta[side], parent):
+                    require(graph[hop["id"]][hop["position"]] == start, "wrong dependency position")
+                    start = hop["id"]
+                require(start == key, "incomplete path")
+        require(set(delta["changed"]) == {p for p in x[key] & y[key] if early[p] != late[p]},
+                f"wrong changed packages for {key}")
+    starts = [case_targets(answer, "stacker") for answer in answers]
+    delta = a.compare_upstream(b, starts[0], later_targets=starts[1])
+    require(delta["entered"] == {"jobserver": "absent", "getrandom": "elsewhere", "r-efi": "elsewhere"}
+            and not delta["left"] and set(delta["changed"]) == {"cc"}, "wrong stacker comparison")
+    old, new = delta["changed"]["cc"]["links"]
+    require(not old and [item["link"][1] for item in new] == ["jobserver", "libc"], "wrong cc interval")
+    print("stacker stayed at 0.1.25 · cc added jobserver and libc · 3 newly reached packages")
 
 
 def shortest(graph, target, through):
@@ -89,3 +150,4 @@ def verify(root, modules):
 
 if __name__ == "__main__":
     verify(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())
+    check_build(Path(sys.argv[1]).resolve())

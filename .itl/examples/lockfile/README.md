@@ -29,11 +29,42 @@ qualified ID. A lockfile can include optional dependencies and packages
 for other platforms. This study cannot identify which features or crates a
 particular build used.
 
+## What changed under stacker?
+
+A package can keep the same version and direct dependencies while its
+inputs change. Ask a [version question](projects/stack/questions/versions.json)
+about a second workspace. From the same disposable project run
+
+```sh
+itl ask stack/versions --input early --save before
+itl ask stack/versions --save after
+itl questions compare before after --case stacker --upstream
+```
+
+The two `lib/Cargo.lock` files both list stacker 0.1.25 and cc 1.10.0.
+Follow `cc → stacker`. The earlier cc listed find-msvc-tools and shlex.
+It now also lists jobserver and libc, at positions 1 and 2 counting
+from zero. Stacker already listed libc directly.
+
+The number of packages reached, including stacker, rises from 12 to 15.
+Only jobserver is new to the inventory among the three newly reached
+packages. The other two were present elsewhere. Follow
+`r-efi → getrandom → jobserver → cc → stacker`. The new cadical package
+has no path to stacker. The recorded edges say nothing about which
+target or features a particular build used.
+
+Try swapping the two saved names. Three packages leave the set. Both
+answers still replay. To investigate another package, copy the question
+privately and replace `stacker` under `roster` and `examples`, then update
+the title and expected version. A direct [Python comparison](../../../engine/python/inference.md#compare-a-case-across-inventories)
+can also start at any package without changing a declaration.
+
 ## Check the pinned originals
 
-Run from the full trusted in-the-loop checkout with both Git revisions.
+Run from the full trusted in-the-loop checkout with the four pinned Git revisions.
 This executes [check.py](check.py), rebuilds the inventories and independently
 checks each shortest path by following the original dependency lists backwards.
+For stacker it also checks both tables and every shared package’s input set.
 
 ```sh
 modules=$(mktemp -d "$HOME/.cache/lock-reader.XXXXXXXX")

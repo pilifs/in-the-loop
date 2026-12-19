@@ -365,6 +365,11 @@ zero additional budget answers.
 
 ## Find the record behind a changed case
 
+For two saved readings of a case, try `itl questions compare before after --case ID --upstream`.
+Even when the readings agree, the [inputs behind them can change](examples/lockfile/README.md#what-changed-under-stacker).
+In the [panel example](examples/readers/README.md#can-another-candidate-change-without-changing-the-assignment),
+a different mark on pitch 572 leaves the chair reviewing pitch 782.
+
 ```sh
 itl ask java/review --save advice
 itl ask java/reports --save violations

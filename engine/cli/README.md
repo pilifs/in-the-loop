@@ -941,6 +941,41 @@ For custom code, export readable copies with `itl python --inference DIR` and `i
 into an existing private directory. Use `itl_questions.evaluate(history, definition, arguments)` on a checked ledger.
 An explicitly launched program runs with your permissions. Compare a patch with the original on the same history and record its changes separately.
 
+### Did the inputs behind this case change?
+
+Two identical readings can have different dependencies. Add `--upstream`
+to a two-answer comparison with `--case ID`. Try this in the
+[lockfile project](../../.itl/examples/lockfile/README.md#what-changed-under-stacker).
+
+```sh
+itl ask stack/versions --input early --save before
+itl ask stack/versions --save after
+itl questions compare before after --case stacker --upstream
+```
+
+Both versions are 0.1.25. Look at the changed links on `cc`.
+The later lockfile adds `jobserver` to the inventory. Two other packages
+were already in it, but only now have a path to `stacker`.
+Arrows run from input to reading. Each source printed beside a changed
+record belongs to that record. In the [panel exercise](../../.itl/examples/readers/README.md#can-another-candidate-change-without-changing-the-assignment)
+the changed mark and the final decision appear on different lines.
+
+* Both answers must replay. You can [supply both files outside Git](#compare-with-a-colleagues-reading).
+  Check that observation IDs mean the same thing in both inventories.
+  A replacement ID leaves one set and enters the other. No identity is inferred.
+* Each side starts with the case's records, including duplicates, or the selected
+  support group's visible evidence and recorded gaps. A missing case supplies
+  no starts. A contextual field read through `matches` contributes a separate
+  start. A reference alone never extends a dependency path.
+* This examines all recorded dependencies independently of a question's optional
+  route filters. Gap and opaque records end a path. Each support view skips its
+  own withheld IDs. Switching views or filters can change reachability with
+  identical source records. A withdrawal leaves derived observations as recorded.
+* Use `--json` for the focused report with both definitions, replay pins,
+  changed field names, ordered link intervals and shared paths. It can contain
+  private IDs, sources and link labels. To see the entire comparison across
+  cases, omit `--upstream`. Use `--cross` separately to test a rule change.
+
 ### What if both the rule and the evidence changed?
 
 Use `--cross` on two saved answers to run each question on each evidence

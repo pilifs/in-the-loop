@@ -238,6 +238,45 @@ def verify(binary, home):
     assert adopted["cases"] == saved["results"][0]["cases"]
     check_assignments(raw, h, adopted, spec)
 
+    # Change only the first mark on a later candidate at desk 111.
+    # The header's parent scorecard, candidate order and first difference
+    # still require pitch 782, so the public chair columns stay valid.
+    lines = raw.splitlines(keepends=True)
+    assert lines[227].startswith(b"572,")
+    lines[227] = lines[227].replace(b"direct.YY.1,skip.YY.2,-,-", b"direct.NY.1,skip.YY.2,-,-")
+    altered = b"".join(lines)
+    assert sha256(altered).hexdigest() == "06330d8dcb0cb9791e54fb55123652752a988ed46a65bf7251f808e3a578099e"
+    newer, _ = decode_rows(altered, (LOOP / "roundtable-study/scores.csv").read_bytes())
+    second = home / "second.jsonl"
+    second.write_bytes(newer.export())
+    config = repo / ".itl/project.toml"
+    config.write_bytes(manifest + (f'\n[projects.readers.inputs.simulation]\nsource="scenario"\n'
+                                   f'sha256="{newer.revision}"\n').encode())
+    run("questions", "bind", "readers", second, "--input", "simulation", data=False)
+    run("ask", label, "--save", "original")
+    run("ask", label, "--input", "simulation", "--save", "simulated")
+    cmd = ("questions", "compare", "original", "simulated")
+    plain = run(*cmd)["comparison"]
+    assert len(plain["citation_only"]) == 160 and not plain["changed"]
+    target = "chair/pitch-782"
+    focused = run(*cmd, "--case", target, "--upstream")
+    assert "details" not in focused["comparison"]
+    for side in ("before", "after"):
+        assert focused["case"][side]["value"] is True
+    upstream = focused["case"]["upstream"]
+    changed_id = "access/pitch-572-Luna-bundled"
+    assert upstream["changed"] == {changed_id: {"facts": ["action", "verdict"]}}
+    assert not upstream["entered"] and not upstream["left"]
+    for side, table in (("before", raw), ("after", altered)):
+        nodes = upstream[side]["nodes"]
+        assert len(nodes) == 11 and nodes[changed_id]["toward"]["id"] == "desk/111"
+        assert nodes["desk/111"]["toward"]["id"] == target
+        assert nodes[changed_id]["source"] == "access:228#" + sha256(table).hexdigest()
+        assert nodes[target]["source"] == "access:310#" + sha256(table).hexdigest()
+    assert not run(*cmd, "--case", "chair/pitch-001", "--upstream")["case"]["upstream"]["changed"]
+    config.write_bytes(manifest)
+    assert run("questions", "verify", "original")["result_sha256"] == adopted["result_sha256"]
+
     # A separate simulated projection crosses one link and loses another.
     changed = type(h)()
     for record in h.rows():

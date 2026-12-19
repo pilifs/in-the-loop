@@ -2065,3 +2065,109 @@ spooled ledgers matched direct enumeration, including missing and
 duplicate records, typed values and two alternate partners. Earlier
 Access and Rust test selection controls, npm and museum checks, and
 fifteen earlier packets passed. No formal proof was attempted.
+
+## Can the inputs change under an unchanged answer?
+
+Start at `63aebaa2d992` for the preceding reader. With that installation,
+a Terra recipient checked two detached answers against independent pins
+and both inventories. The answer on call six confirmed stacker 0.1.25
+at each revision. The recipient needed Python on calls seven and eight
+to find the dependency change. A second Terra reader used the new binary
+with exactly the same files, without Git. The fourth shell call identified
+the change, gave sources and distinguished all three newly reached packages.
+The reader first tried private discovery outside Git. The help for
+`compare` led to the file arguments. Both answers replayed under the
+different implementation.
+
+### Reproduce the package comparison
+
+Use the [lockfile example](../../.itl/examples/lockfile/README.md#what-changed-under-stacker).
+The trial used the project name `build`. The portable sample uses `stack`
+because this repository ignores directories called build. Its two
+inventory digests remain the ones used in the trial.
+
+```sh
+mkdir -p "$HOME/.cache"
+work=$(mktemp -d "$HOME/.cache/stack.XXXXXXXX")
+git init -q "$work"
+cp -R .itl/examples/lockfile "$work/.itl"
+(
+  cd "$work"
+  itl ask stack/versions --input early --save before
+  itl ask stack/versions --save after
+  itl questions compare before after --case stacker --upstream
+  itl questions compare after before --case stacker --upstream
+  itl questions verify before
+)
+```
+
+The ordinary case comparison reports the same version and a different citation.
+The additional walk shows 12 records becoming 15, including stacker itself.
+Of the 12 shared IDs only cc changed beyond the citation. It gained dependencies
+on jobserver and libc at positions 1 and 2. Stacker already used libc directly
+in the table. Jobserver was absent from the early inventory. Getrandom and
+r-efi were there but only became reachable through jobserver in the second
+inventory. Cadical is new to the inventory and outside this case.
+The [independent check](../../.itl/examples/lockfile/check.py) pins both original
+`lib/Cargo.lock` blobs at `9c742ae6cdab` and `d2a7f4f03af3`. It computes
+ancestor sets from the original tables for all 57 common packages and checks
+the positions in each path. Package names happen to be unique. The records
+cannot establish build selection or influence.
+
+### A changed candidate and an unchanged decision
+
+In the [Access simulation](../../.itl/examples/readers/README.md#can-another-candidate-change-without-changing-the-assignment),
+the first Luna reader found the saved chair decision in five calls and
+mistook agreement for identical inputs. I added prompts to private discovery
+and saved record lookup. A second Luna reader found the changed candidate
+by call six but cited the chair's line for the change. I separated the
+source labels and added suggestions for incomplete case IDs. A fresh Terra
+reader followed the suggested ID, found the comparison on call four and
+checked the table by call seven. The reader identified the mark at line
+228 and the selection at line 310.
+
+The simulated change on pitch 572 reaches `desk/111` and then
+`chair/pitch-782`. The first pair still differs on the condition mark.
+All 160 assignments still agree. No new rating was collected. The public
+table and a modified copy supply the inputs. Neither can say what a
+provider saw. These were separate agent trials with the installed binary
+and permitted evidence. Human usability remains unmeasured.
+
+JSON exceeded the recipient's display. For that case the new option now
+returns the case, both definitions and replay information, settings and
+upstream comparison in about 18 KB instead of 247 KB. Omitting the option
+keeps the full comparison. With both 9,820-record inventories, one local
+installed run took 360 ms for the focused report including both replays.
+The [check](../../.itl/examples/readers/check.py) also tests an unrelated
+case, rejection of a mismatched inventory, and restoration.
+
+### Checks and cost
+
+From the trusted checkout with the built CLI on PATH run
+
+```sh
+modules=$(mktemp -d "$HOME/.cache/upstream.XXXXXXXX")
+itl python --inference "$modules"
+itl python --questions "$modules"
+python3 -I -S -B .itl/examples/lockfile/check.py "$PWD" "$modules"
+python3 -I -S -B .itl/examples/readers/check.py "$(command -v itl)"
+python3 -I -S -B .itl/tests/measure_upstream.py
+```
+
+On Linux with Python 3.11+, all 8,192 records on the synthetic journal
+chain gained a different source citation. Exactly 256 also gained a completion.
+The initial walk took 147–160 ms. Skipping the second decode for a change
+only in the canonical source suffix reduced that to 73–79 ms. One run took
+24 ms to encode 4,985,471 bytes, 2.6 ms to expand the 8,191-hop witness
+and 0.27 ms to compare the first 16 records. Two full traces took 131 ms
+and 37 ms to encode 8,336,011 bytes before any comparison. The full
+measurement, including both controls, peaked at 128,888 KiB. The two
+formats serve different purposes. The comparison omits raw fact values.
+
+The earlier 15 saved answers still replay. Java's two six-case reviews,
+Pelican's 346 determined winners among 486 single withdrawals and the
+exhibition transfer passed their original checks. Unit controls include
+opaque and missing steps, reordered or repeated links, typed differences,
+a contextual field read, support withdrawals and a spooled inventory.
+This is an offline comparison of checked projections. No formal proof
+was attempted.

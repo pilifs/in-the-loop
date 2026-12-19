@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 from array import array
 from bisect import bisect_left
-from collections import OrderedDict
+from collections import OrderedDict, deque
 from contextlib import contextmanager
 from hashlib import sha256
 from heapq import heappop, heappush
@@ -333,6 +333,72 @@ class Ledger:
             references.append(dict(id=row["id"], source=row["source"], matches=matches))
         return dict(observation=id, source=self[id]["source"], references=references,
                     occurrences=sum(len(r["matches"]) for r in references))
+
+    def _upstream(self, targets, hidden):
+        # Multi-source BFS. Each ancestor keeps just its first shortest step
+        # toward a target, even through a long series of overlapping joins.
+        require(not isinstance(targets, str), "expected a collection of target IDs")
+        nodes = dict.fromkeys(targets)
+        require(all(name(k) and k in self and k not in hidden for k in nodes), "expected visible targets")
+        roots = list(nodes)
+        pending = deque(roots)
+        stops = {}
+        while pending:
+            key = pending.popleft()
+            row = self[key]
+            nodes[key] = dict(source=row["source"], kind=row["kind"], mode=row["mode"], toward=nodes[key])
+            if row["mode"] in ("gap", "opaque"):
+                stops[key] = row["mode"]
+                continue
+            for pos, link in enumerate(row["links"]):
+                parent = link[1]
+                if link[0] in DEPENDENCIES and parent not in nodes and parent not in hidden:
+                    nodes[parent] = dict(id=key, position=pos, link=link)
+                    pending.append(parent)
+        return dict(revision=self.revision, targets=roots, stops=stops, nodes=nodes)
+
+    def compare_upstream(self, other, targets, *, later_targets=None, without=(), later_without=()):
+        """Compare the recorded inputs of two target sets by exact observation ID."""
+        def omissions(h, items):
+            require(not isinstance(items, str), "expected a collection of withheld IDs")
+            hidden = set(items)
+            require(all(name(k) and k in h for k in hidden), "unknown withheld ID")
+            return hidden
+
+        def membership(keys, ledger, hidden):
+            return {k: "withheld" if k in hidden else "elsewhere" if k in ledger else "absent" for k in keys}
+
+        first, second = omissions(self, without), omissions(other, later_without)
+        before = self._upstream(targets, first)
+        after = other._upstream(before["targets"] if later_targets is None else later_targets, second)
+        a, b = before["nodes"], after["nodes"]
+        entered = membership((k for k in b if k not in a), self, first)
+        left = membership((k for k in a if k not in b), other, second)
+        changed, citations = {}, []
+        same_view = first == second
+        for key in a:
+            if key not in b:
+                continue
+            # Compare canonical bytes first. Never retain either ledger's
+            # decoded facts across the walk, including for a disk-backed pair.
+            x, y = self._lines[self._slots[key]], other._lines[other._slots[key]]
+            if same_view:
+                if x == y:
+                    continue
+                # Canonical rows end with the string field "source". Its
+                # unescaped key cannot recur inside that string. A journal
+                # changes this citation on every row at every new head.
+                if (a[key]["source"] != b[key]["source"] and
+                        x.rpartition(b',"source":')[0] == y.rpartition(b',"source":')[0]):
+                    citations.append(key)
+                    continue
+            edits = _observation_changes(json.loads(x), json.loads(y), first, second)
+            if edits:
+                changed[key] = edits
+            elif a[key]["source"] != b[key]["source"]:
+                citations.append(key)
+        return dict(before=before, after=after, entered=entered, left=left,
+                    changed=changed, citation_only=citations)
 
     def source_paths(self, source, targets, *, via=None, exclude_labels=()):
         """Shortest dependency paths, sharing prefixes. Use route_path for one witness."""
@@ -2093,6 +2159,45 @@ class Overlap(_Groups):
         return dict(self.summary(), schema="itl-overlap/v1", excluded=self._excluded.copy(),
                     unknown={k: v.copy() for k, v in self._unknown.items()},
                     groups=[self._detail(k, g) for k, g in self._groups.items()])
+
+
+def _observation_changes(before, after, first, second):
+    """Report field names and ordered link edits without copying observation payloads."""
+    edits = {k: [before[k], after[k]] for k in ("kind", "mode") if before[k] != after[k]}
+    for field in ("facts", "gaps"):
+        a, b = before[field], after[field]
+        if a != b or (field == "facts" and a and encode(a) != encode(b)):
+            edits[field] = sorted(k for k in a.keys() | b.keys()
+                                  if k not in a or k not in b or encode(a[k]) != encode(b[k]))
+
+    def visible(row, hidden):
+        if row["mode"] in ("gap", "opaque"):
+            return []
+        return [dict(position=i, link=x) for i, x in enumerate(row["links"]) if x[1] not in hidden]
+
+    a, b = visible(before, first), visible(after, second)
+    if a != b:
+        # Trim equal ends by occurrence, preserving full original positions
+        # on both sides. A middle interval can contain unchanged links.
+        start = 0
+        while start < min(len(a), len(b)) and a[start]["link"] == b[start]["link"]:
+            start += 1
+        end = 0
+        while end < min(len(a), len(b)) - start and a[-end-1]["link"] == b[-end-1]["link"]:
+            end += 1
+        if len(a) != start + end or len(b) != start + end:
+            edits["links"] = [a[start:len(a)-end], b[start:len(b)-end]]
+    return edits
+
+
+def upstream_path(side, source):
+    """Expand one source-to-target path, with positions in each child's full link list."""
+    result = []
+    while (hop := side["nodes"][source]["toward"]) is not None:
+        result.append(hop)
+        require(len(result) < len(side["nodes"]), "invalid upstream path")
+        source = hop["id"]
+    return result
 
 
 def route_path(routes, target, *, through=False):

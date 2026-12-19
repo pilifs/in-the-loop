@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T01:26:19.167Z",
-  "ended": "2026-12-19T09:04:28.904Z",
-  "duration_seconds": 27490,
+  "ended": "2026-12-19T09:26:44.981Z",
+  "duration_seconds": 28826,
   "stats": {
-    "turns": 20,
-    "api_calls": 2222,
-    "tool_calls": 3974,
-    "tool_errors": 30,
-    "compactions": 19,
+    "turns": 21,
+    "api_calls": 2335,
+    "tool_calls": 4190,
+    "tool_errors": 33,
+    "compactions": 20,
     "peak_context_tokens": 262746,
     "usage": {
-      "input_tokens": 4528320,
-      "output_tokens": 908938,
-      "cache_read_input_tokens": 341530176,
+      "input_tokens": 4762714,
+      "output_tokens": 954947,
+      "cache_read_input_tokens": 360212694,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2029,
-    "Bash": 1499,
-    "apply_patch": 291,
-    "spawn_agent": 111,
-    "list_agent_models": 17,
+    "exec": 2132,
+    "Bash": 1586,
+    "apply_patch": 309,
+    "spawn_agent": 118,
+    "list_agent_models": 18,
     "followup_task": 13,
     "send_message": 9,
     "list_agents": 4,
@@ -48,6 +48,7 @@
     ".itl/examples/clocks/check.py",
     ".itl/examples/clocks/project.toml",
     ".itl/examples/exhibition/README.md",
+    ".itl/examples/lockfile/check.py",
     ".itl/examples/readers/check.py",
     ".itl/examples/requests/README.md",
     ".itl/examples/requests/check.py",
@@ -352,24 +353,38 @@
     {
       "index": 19,
       "started": "2026-12-19T08:43:40.642Z",
-      "ended": "2026-12-19T09:04:28.904Z",
+      "ended": "2026-12-19T09:07:16.467Z",
       "turns": 1,
-      "api_calls": 124,
+      "api_calls": 127,
       "usage": {
-        "input_tokens": 241803,
-        "output_tokens": 45173,
-        "cache_read_input_tokens": 21087252,
+        "input_tokens": 243526,
+        "output_tokens": 50321,
+        "cache_read_input_tokens": 21830466,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 247068
+      "peak_context_tokens": 248769
+    },
+    {
+      "index": 20,
+      "started": "2026-12-19T09:07:16.476Z",
+      "ended": "2026-12-19T09:26:44.981Z",
+      "turns": 1,
+      "api_calls": 110,
+      "usage": {
+        "input_tokens": 232671,
+        "output_tokens": 40861,
+        "cache_read_input_tokens": 17939304,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 238106
     }
   ],
   "log": {
-    "sha256": "a75ba1048a3cbde28bdbb45c09c60aea33e5c67ab4f1d488c00ad5c1c1e169f8",
-    "bytes": 33844224,
-    "lines": 17224,
+    "sha256": "9969438db412b811418bfa9c907f9878a283ffc08d6242e2555b95a4cbeafcbb",
+    "bytes": 35647364,
+    "lines": 18090,
     "gzip_bytes": null,
-    "cutId": "6684ceb3183efa302fd959abd4364c78f83ee99f44c6bf52a4b56f4c0eb99791",
+    "cutId": "89fa0070f93c65d760db1a5d1fb60e2f6f5705178ed7a6dfdebba4da1abaab4d",
     "generation": 1,
     "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9"
   },
@@ -582,6 +597,14 @@
       "summary": "Select paired cases by the first arm's outcome",
       "body": "Keep every partner when asking what happened after an initial failure. A measured condition is valid only on the common first arm. The preview separates missing partners in the selected group from those in the entire roster.\n\nA fresh reader proposed a timing question and another used the inherited checks in a clean clone. Checked 97 timing receipts, three case changes after restoring missing records, 760 Access ratings and 10,000 generated cases. Earlier answer replays and the changed-test suite passed.",
       "log_sha256": "a75ba1048a3cbde28bdbb45c09c60aea33e5c67ab4f1d488c00ad5c1c1e169f8"
+    },
+    {
+      "change_id": "poowpxkmtsxryvvrtvsoswnruoosykkz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trace changes to the inputs behind a saved case",
+      "body": "Add --case ID --upstream to questions compare. Replay both answers first and walk only the records behind that case. Separate changed links and fields from citation changes, and distinguish new observations from existing ones now reachable. Keep each support withdrawal in force.\n\nAn unchanged stacker version hid three newly reached packages. An independent lockfile reader checked 57 shared packages. A second study traced a simulated change at pitch 572 through desk 111 to an unchanged assignment for pitch 782. Fresh readers used the installed CLI with detached packets and a private worktree.\n\nThe changed test selection passed 1,019 tests across 80 targets without skips, run 23abef5bd55f406bbc0a167986968900. Also checked Java and Pelican against their source readers, 15 older packets, 500 randomly generated inventory pairs, a local fork and a second worktree. An 8,192-record comparison took 73 ms in the recorded measurement.",
+      "log_sha256": "9969438db412b811418bfa9c907f9878a283ffc08d6242e2555b95a4cbeafcbb"
     }
   ],
   "logs": {
@@ -816,6 +839,15 @@
       "lines": 17224,
       "gzip_bytes": null,
       "cutId": "6684ceb3183efa302fd959abd4364c78f83ee99f44c6bf52a4b56f4c0eb99791",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "9969438db412b811418bfa9c907f9878a283ffc08d6242e2555b95a4cbeafcbb": {
+      "url": null,
+      "bytes": 35647364,
+      "lines": 18090,
+      "gzip_bytes": null,
+      "cutId": "89fa0070f93c65d760db1a5d1fb60e2f6f5705178ed7a6dfdebba4da1abaab4d",
       "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
       "generation": 1
     }
