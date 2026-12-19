@@ -4,6 +4,48 @@ Start with `itl questions list`. A support question needs a named inventory, a r
 It has no power to run code. To see one change in a prepared checkout, try
 `itl ask pelican/winner --without 1326`. The two visible votes disagree. Try hiding 1325 instead.
 
+## Challenge a ballot without a checkout
+
+Suppose a colleague saved the full tally with a single vote withheld. You
+have their answer, an independently obtained answer pin and permission
+to read the entire original inventory. Work in a new private folder.
+Set `expected` to that pin and use the filenames below.
+
+```sh
+umask 077
+set -C
+itl questions challenge --file result.json --pin "$expected" --inventory votes.jsonl \
+  --template --case story-0423/repeat > winner.json
+```
+
+Read the visible codes and gaps printed beside the template. In `winner.json`
+change the title and assumptions to describe the winner rule. **Replace
+the whole `rule` value** with this object. Describing the rule in prose
+alone leaves the completeness check in place.
+
+```json
+{"type":"threshold","choices":["KEEP","TAKE"],"outcomes":["critic","defender"],"minimum":2}
+```
+
+The order matters. Count the first choice toward the minimum for the
+first outcome. The second choice leads to the other outcome when the
+minimum cannot be reached. A different spelling leaves a gap.
+
+```sh
+itl questions challenge --file result.json --pin "$expected" --inventory votes.jsonl \
+  --with winner.json --case story-0423/repeat
+```
+
+If line 1325 was withheld, lines 1326 and 1564 both say TAKE. The tally
+stays incomplete and the new question returns `determined defender`.
+If line 1326 was withheld instead, the two possible completions disagree.
+Check which view your colleague actually saved. A withdrawal restricts
+the calculation. Anyone holding the full inventory can still read that vote.
+
+Keep only the reviewed declaration for adoption. It carries the voting
+rule and the logical input name. Repeating a hypothetical withdrawal
+after adoption still requires explicitly selecting that view.
+
 ## Bring your own records
 
 Run `itl init` inside your Git project. Make a private directory outside it, then run

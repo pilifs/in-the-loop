@@ -60,6 +60,37 @@ one original rule. To try your own calculation read the ordered
 admit a completion that the selection never saw. An analysis of later arrivals
 belongs in a [separate study](../cli/README.md#what-if-we-waited).
 
+## Try a different rule on the same evidence
+
+With `history` and `spec` from the journal example, change just the
+expectation. The [CLI](../cli/README.md#challenge-a-single-answer) can
+start with a verified answer. In Python you supply the checked ledger,
+resolved declaration and arguments. This API evaluates both readings
+from scratch. It cannot verify the origin of a received packet.
+
+```python
+from itl_questions import challenge, template
+
+args = {}
+candidate = template(spec, args)
+candidate["expected"].append({"Exit": 3})
+candidate["assumptions"] = "For this task, exits 0 and 3 both count as expected."
+result = challenge(history, spec, args, candidate)
+print(result["edits"], result["comparison"]["cleared"])
+for key in result["proposal"]["unresolved_ids"]:
+    print(key, result["proposal"]["cases"][key]["reason"])
+```
+
+`template` copies the question with the effective measure and route
+settings. Edit these directly. A saved invocation cannot override your
+changes. An input cutoff or hypothetical support withdrawal stays outside
+the declaration. Both calculations use the one ledger you supplied and
+the same support arguments. For ordered studies and frequency questions,
+you can supply a reusable path index as `index=`. An identical selection
+and context can share a single scan. The returned proposal is safe to edit
+independently of the original. For support studies also export
+`itl python --support DIR`.
+
 ## Try two rules on two histories
 
 Use the question and private alternative from

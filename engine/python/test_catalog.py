@@ -1,5 +1,5 @@
 """Worktree declarations and private questions. All tests use disposable roots."""
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 import json
 import os
@@ -49,6 +49,117 @@ class Catalog(unittest.TestCase):
 
     def ask(self, *args):
         return cli.run(self.ws, cli.parser().parse_args(args), {"reader": "installed"})
+
+    def test_challenge_keeps_overrides_editable_after_checkout_and_defaults_disappear(self):
+        spec = dict(PAIRS, routes=dict(source="item", exclude_labels=[]))
+        self.put("projects/one/questions/review.json", encode(spec))
+        saved = self.ask("ask", "one/review", "--measure", "seen", "--via", "z", "--save", "past")
+        self.manifest.unlink()
+        packet = self.ws.answer("past")
+        evidence = self.root / "projects/one/fixtures/data.jsonl"
+        cmd = ("questions", "challenge", "--file", str(packet), "--pin", saved["saved"]["sha256"],
+               "--inventory", str(evidence))
+        self.ws.journal = None
+        with redirect_stdout(StringIO()) as text, redirect_stderr(StringIO()) as hint:
+            self.ask(*cmd, "--template")
+        self.assertIn("question.measure", hint.getvalue())
+        template = json.loads(text.getvalue())
+        self.assertEqual(template, dict(spec, question=dict(PAIRS["question"], measure="seen"),
+                                        routes=dict(source="item", via="z", exclude_labels=[])))
+        template["question"]["measure"] = "answer"
+        template["routes"]["exclude_labels"] = ["data"]
+        proposal = self.put("temporary.json", encode(template))
+        report = self.ask(*cmd, "--with", str(proposal), "--case", "B")
+        actual = report["proposal"]
+        self.assertEqual(actual, cli.calculate(self.h, template, {"measure": "answer"}))
+        self.assertEqual(report["comparison"]["pairs"][0]["became_different"], ["B"])
+        self.assertEqual(report["comparison"]["routes"]["reclassified"]["a"], ["bypass_only", "neither"])
+        self.assertEqual(report["answers"][1]["sources"], {"z": "test", "a": "test"})
+        with redirect_stdout(StringIO()) as text:
+            cli.show(report)
+        for part in ("Left question · seen", "Right question · answer", "Fixed input default", "Agreement → disagreement"):
+            self.assertIn(part, text.getvalue())
+        self.assertEqual(pin(packet.read_bytes()), saved["saved"]["sha256"])
+        with self.assertRaisesRegex(ValueError, "case outside both"):
+            self.ask(*cmd, "--with", str(proposal), "--case", "other")
+
+    def test_challenge_replays_first_and_never_resolves_a_proposed_binding(self):
+        spec = dict(schema="itl-frequency/v1", operation="frequency", title="Expected?", input="default",
+                    question=dict(kind="vote", by=["user"], where=dict(phase="z"), measure="answer"),
+                    expected=["no"], assumptions="A single no.", examples=[], roster=["B", "absent"])
+        self.put("projects/one/questions/read.json", encode(spec))
+        saved = self.ask("ask", "one/read", "--save", "prior")
+        proposal = self.put("new.json", encode(dict(spec, expected=["yes"], input="not-bound")))
+        cmd = ("questions", "challenge", "prior", "--with", str(proposal))
+        with patch.object(Ledger, "readings", autospec=True, side_effect=Ledger.readings) as scan:
+            trial = self.ask(*cmd)
+        self.assertEqual(scan.call_count, 1)
+        self.assertEqual(trial["comparison"]["flagged"], ["B"])
+        self.assertEqual(trial["proposal"]["unresolved_ids"], ["absent"])
+        self.assertEqual(trial["proposal"]["revision"], self.h.revision)
+        self.assertNotIn("verified", trial["answers"][1])
+        with redirect_stdout(StringIO()) as text:
+            cli.show(trial)
+        for part in ("Ignoring proposed catalog input not-bound", "Unresolved under proposal 1 · absent",
+                     "B · expected", "became unexpected 1"):
+            self.assertIn(part, text.getvalue())
+        proposal.write_bytes(encode(dict(spec, run="anything.py")))
+        with self.assertRaisesRegex(ValueError, "frequency declaration"):
+            self.ask(*cmd)
+        proposal.unlink()
+        proposal.symlink_to(self.root / "projects/one/questions/read.json")
+        with self.assertRaises(OSError):
+            self.ask(*cmd)
+        with self.assertRaisesRegex(ValueError, "answer pin mismatch"):
+            self.ask(*cmd, "--pin", "0" * 64)
+        answer = self.ws.answer("prior")
+        packet = json.loads(answer.read_bytes())
+        packet["report"]["results"][0]["counts"]["expected"] = 4
+        answer.write_bytes(encode(packet) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            self.ask(*cmd, "--pin", pin(answer.read_bytes()))
+        with self.assertRaisesRegex(ValueError, "answer pin mismatch"):
+            self.ask("questions", "challenge", "prior", "--pin", saved["saved"]["sha256"], "--template")
+
+    def test_challenge_cites_only_visible_ballots_and_explains_an_unchanged_rule(self):
+        from itl_support import Projection
+        p = Projection()
+        p.evidence("one", "withheld-source", "yes")
+        p.evidence("two", "row2", "no")
+        p.evidence("three", "row3", "no")
+        p.case("sample", "schedule", {"votes": ["one", "two", "three"]})
+        self.put("projects/one/fixtures/data.jsonl", p.ledger.export())
+        self.manifest.write_text(self.config.replace(self.h.revision, p.ledger.revision))
+        spec = dict(schema="itl-support/v1", operation="support", input="default", group="votes",
+                    title="Complete?", examples=["sample"], assumptions="All ballots", rule={"type": "all"})
+        path = self.put("projects/one/questions/votes.json", encode(spec))
+        self.ask("ask", "one/votes", "--without", "one", "--save", "hidden")
+        self.ask("ask", "one/votes", "--withdraw-each", "--save", "sweep")
+        trial = ("questions", "challenge", "hidden", "--case", "sample")
+        with redirect_stdout(StringIO()) as output, redirect_stderr(StringIO()) as hint:
+            self.ask(*trial, "--template")
+        self.assertEqual(json.loads(output.getvalue()), spec)
+        self.assertIn('two · "no" · row2', hint.getvalue())
+        self.assertNotIn("withheld-source", hint.getvalue())
+        path.write_bytes(encode(dict(spec, title="Winner?")))
+        result = self.ask(*trial, "--with", str(path))
+        self.assertFalse(result["edits"]["calculation_fields"])
+        with redirect_stdout(StringIO()) as output:
+            cli.show(result)
+        self.assertIn("Same calculation", output.getvalue())
+        self.assertNotIn("withheld-source", output.getvalue())
+        rule = dict(type="threshold", choices=["yes", "no"], outcomes=["A", "B"], minimum=2)
+        path.write_bytes(encode(dict(spec, title="Winner?", rule=rule)))
+        report = self.ask(*trial, "--with", str(path))
+        focus = cli.focused_challenge(report)
+        self.assertEqual(focus["case"]["after"]["value"], "B")
+        self.assertEqual(focus["proposal"]["view"]["without"], ["one"])
+        self.assertEqual(focus["proposal"]["result_sha256"], report["proposal"]["result_sha256"])
+        self.assertNotIn("cases", focus["proposal"])
+        self.assertNotIn(b"withheld-source", encode(report))
+        withdrawal = self.ask("questions", "challenge", "sweep", "--with", str(path), "--id", "one")
+        pair, = cli.focused_challenge(withdrawal)["trial"]["cases"]
+        self.assertEqual([r["after"]["state"] for r in pair["readings"]], ["incomplete", "determined"])
 
     def test_cross_replays_received_answers_without_loading_a_changed_checkout(self):
         spec = dict(schema="itl-frequency/v1", operation="frequency", title="Expected?", input="default",
@@ -471,6 +582,8 @@ class Catalog(unittest.TestCase):
         self.assertEqual(row["cases"]["bell"]["value"], 1905)
         cli.write(self.ws.answer("old"), encode(packet) + b"\n")
         self.assertIn("unattributed", self.ask("questions", "verify", "old")["legacy"])
+        with self.assertRaisesRegex(ValueError, "legacy support"):
+            self.ask("questions", "challenge", "old", "--template")
         diff = self.ask("questions", "compare", "old", "now")["comparison"]
         with self.assertRaisesRegex(ValueError, "legacy support"):
             self.ask("questions", "compare", "old", "now", "--cross")

@@ -12,30 +12,30 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T01:26:19.167Z",
-  "ended": "2026-12-19T04:01:00.177Z",
-  "duration_seconds": 9281,
+  "ended": "2026-12-19T04:24:29.301Z",
+  "duration_seconds": 10690,
   "stats": {
-    "turns": 7,
-    "api_calls": 734,
-    "tool_calls": 1285,
-    "tool_errors": 16,
-    "compactions": 6,
-    "peak_context_tokens": 210932,
+    "turns": 8,
+    "api_calls": 867,
+    "tool_calls": 1513,
+    "tool_errors": 18,
+    "compactions": 7,
+    "peak_context_tokens": 219516,
     "usage": {
-      "input_tokens": 1309436,
-      "output_tokens": 295652,
-      "cache_read_input_tokens": 98702618,
+      "input_tokens": 1526044,
+      "output_tokens": 344465,
+      "cache_read_input_tokens": 120419890,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 677,
-    "Bash": 506,
-    "apply_patch": 57,
-    "spawn_agent": 29,
-    "followup_task": 5,
-    "send_message": 5,
-    "list_agent_models": 4,
+    "exec": 796,
+    "Bash": 585,
+    "apply_patch": 75,
+    "spawn_agent": 37,
+    "send_message": 7,
+    "followup_task": 6,
+    "list_agent_models": 5,
     "list_agents": 2
   },
   "files_touched": [
@@ -45,9 +45,12 @@
     ".itl/examples/batches/projects/setup/questions/outcomes.json",
     ".itl/examples/exhibition/README.md",
     ".itl/projects/java/questions/settled.json",
+    ".itl/tests/measure_crossed.py",
     ".itl/tests/measure_support.py",
+    ".itl/tests/verify_challenge.py",
     ".itl/tests/verify_reports.py",
     ".itl/tests/verify_transfer.py",
+    ".itl/tests/verify_votes.py",
     "ARCHITECTURE.md",
     "engine/cli/README.md",
     "engine/cli/src/catalog.rs",
@@ -152,24 +155,38 @@
     {
       "index": 6,
       "started": "2026-12-19T03:43:13.752Z",
-      "ended": "2026-12-19T04:01:00.177Z",
+      "ended": "2026-12-19T04:03:31.719Z",
       "turns": 1,
-      "api_calls": 89,
+      "api_calls": 95,
       "usage": {
-        "input_tokens": 203038,
-        "output_tokens": 36731,
-        "cache_read_input_tokens": 12751071,
+        "input_tokens": 205533,
+        "output_tokens": 41740,
+        "cache_read_input_tokens": 14016019,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 209651
+      "peak_context_tokens": 212057
+    },
+    {
+      "index": 7,
+      "started": "2026-12-19T04:03:31.726Z",
+      "ended": "2026-12-19T04:24:29.301Z",
+      "turns": 1,
+      "api_calls": 127,
+      "usage": {
+        "input_tokens": 214113,
+        "output_tokens": 43804,
+        "cache_read_input_tokens": 20452324,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 219516
     }
   ],
   "log": {
-    "sha256": "6335f74db165c2f2058da8b4200ed244fb32345ba206480e2db1147ac4ec9e3a",
-    "bytes": 10581279,
-    "lines": 5663,
+    "sha256": "a334888c3fced543fd0c29b58c8d00c47b0cb5ca4dbaad5305fbb4f91603aa90",
+    "bytes": 12310376,
+    "lines": 6671,
     "gzip_bytes": null,
-    "cutId": "a9e4195a3014511639fb358a860152b6b68d33c6b9b7bb9138c77eb0b2c09b4a",
+    "cutId": "14b241b4fbd18bf3db057e8fe6da05e54894241c60b7b87cf2adfcdbc40c1f0e",
     "generation": 1,
     "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9"
   },
@@ -270,6 +287,14 @@
       "summary": "Check each saved question against both evidence views",
       "body": "A reviewer who received two accepted Codec readings needed Python to discover that the newer standard would reject the first job. Add questions compare --cross and itl_questions.crossed to run the two rules on each checked view. Show where agreement hides a difference, retain missing membership, and inspect citations, changed readings and paths independently. Reuse identical scans within the comparison.\n\nChecked all 17 Java withdrawals, the batch receipts, Cargo declarations, transferred museum rules and journal changes. Seven installed comparisons matched four separate calculations each, including replay outside Git. Another 750 generated comparisons matched the previous reader. Two fresh agents tried the same handoff. Changed run db5a087a30f94305bf84be584cc9ea6f passed 562 tests across 26 targets with no skips.",
       "log_sha256": "6335f74db165c2f2058da8b4200ed244fb32345ba206480e2db1147ac4ec9e3a"
+    },
+    {
+      "change_id": "zwvyslopxrknuzoktmlqwvnxkupkoyly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Challenge a single saved question on its original evidence",
+      "body": "A reviewer with one permitted inventory and a pinned answer can replay it, print an editable declaration and test a different rule without a checkout. Keep withdrawals fixed, surface edits that only changed the description, and cite visible counterexamples when vote codes do not match. The Python operation shares identical observation selections and keeps the proposed reading independently editable.\n\nThe installed check adopted a status question in a fresh project, reproduced both pins and followed the later jobs. Fresh readers identified a zero exit with only 8 of 40 required tests and a known ballot winner despite a missing vote. The independent checks covered 17 receipt withdrawals and 486 ballot trials. Twelve installed comparisons and 750 randomized challenges matched separate calculations. Changed run c8cfc395971d434fb566e872e4ff5309 passed 595 tests across 27 targets with no skips.",
+      "log_sha256": "a334888c3fced543fd0c29b58c8d00c47b0cb5ca4dbaad5305fbb4f91603aa90"
     }
   ],
   "logs": {
@@ -378,6 +403,15 @@
       "lines": 5663,
       "gzip_bytes": null,
       "cutId": "a9e4195a3014511639fb358a860152b6b68d33c6b9b7bb9138c77eb0b2c09b4a",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "a334888c3fced543fd0c29b58c8d00c47b0cb5ca4dbaad5305fbb4f91603aa90": {
+      "url": null,
+      "bytes": 12310376,
+      "lines": 6671,
+      "gzip_bytes": null,
+      "cutId": "14b241b4fbd18bf3db057e8fe6da05e54894241c60b7b87cf2adfcdbc40c1f0e",
       "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
       "generation": 1
     }

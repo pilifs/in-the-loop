@@ -10,6 +10,7 @@ sys.path[:0] = [str(ROOT / "engine/python"), str(PROJECT / "python"),
 import project_votes
 import reference
 from itl_inference import Ledger, decode, require
+from itl_questions import challenge
 from itl_support import Study
 
 
@@ -34,7 +35,8 @@ def verify():
             "votes differ from the original ballots")
     winner_spec = decode((PROJECT / "questions/winner.json").read_bytes())
     winner = Study(h, winner_spec)
-    tally = Study(h, decode((PROJECT / "questions/tally.json").read_bytes()))
+    tally_spec = decode((PROJECT / "questions/tally.json").read_bytes())
+    tally = Study(h, tally_spec)
     control = reference.pelican(ROOT)
     with (PROJECT / "fixtures/reserve.jsonl").open("rb") as stream:
         openings = Ledger.read(stream, expected=control["openings"])
@@ -70,6 +72,14 @@ def verify():
                 f"incorrect completions or lost gap at {key} without {line}")
         if key == "story-0423/repeat":
             require(winner.answer(without=[line])["cases"][key] == choice, "trial differs from direct answer")
+            result = challenge(h, tally_spec, {"without": [line]}, winner_spec)
+            revised = result["proposal"]
+            require(result["original"]["cases"][key] == ballot and revised["cases"][key] == choice
+                    and result["comparison"]["gained"] == ([key] if choice["state"] == "determined" else [])
+                    and line not in revised["citations"], "changing the rule changed the evidence")
+            codes = {"1325": "KEEP", "1326": "TAKE", "1564": "TAKE"}
+            require(all(revised["citations"][k] == dict(value=codes[k], source="reserve.csv#" + control["votes"])
+                        for k in visible), "different visible vote codes or sources")
     require(not expected and winner.answer() == baseline and tally.answer() == complete,
             "missing trial or failed restoration")
     check_gap(winner_spec)

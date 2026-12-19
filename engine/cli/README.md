@@ -297,6 +297,60 @@ Verification recomputes the supported operation from the supplied inventory usin
 It does not execute received code. It distinguishes a supplied answer pin, inventory check, replay and implementation match.
 Source authenticity, coverage outside the inventory and interpretation remain separate.
 
+### Challenge a single answer
+
+Start here if you have one saved reading and want to test a different rule.
+For a named answer in this worktree try a maintained alternative directly.
+
+```sh
+itl ask pelican/tally --without 1325 --save count
+itl questions challenge count --with .itl/projects/pelican/questions/winner.json --case story-0423/repeat
+```
+
+The count is incomplete. The two visible votes still determine the winner.
+[Edit a ballot rule](../python/support.md#challenge-a-ballot-without-a-checkout)
+or start with an answer from a colleague. Outside Git, use a new private
+directory, the permitted files and an answer pin you obtained separately.
+Here `expected` holds that pin.
+
+```sh
+umask 077
+set -C
+itl questions challenge --file attempt.json --pin "$expected" --inventory pool.jsonl \
+  --template --case 1-3-ask > proposed.json
+```
+
+For the Pool violation study above, change `question.measure` from `seen`
+to `parent` in the new file. Give it a title about recommendations.
+Run the comparison. For the selected and status pair at this lookup,
+the reported violation changed while the recommendation stayed open.
+
+```sh
+itl questions challenge --file attempt.json --pin "$expected" --inventory pool.jsonl \
+  --with proposed.json --case 1-3-ask
+```
+
+The command replays the original first. It then evaluates the proposal with
+the installed reader on the **same inventory and withdrawal view**. A proposed
+input default never selects evidence here. The template includes any measure
+or route overrides as defaults. Check those IDs before adopting it. The default
+input name stays as declared. Keep the original input selection and any
+withdrawals separately for reproduction.
+
+Use a complete declaration of the same kind with the same meaning for case
+IDs. Support, frequency and ordered studies work here. An ordered proposal
+must specify its own measure. The command highlights edits to calculation
+fields separately from edits to the description. Legacy support answers can
+still be verified or compared with another saved answer.
+
+Use `--json` alone for the full proposal and comparison. With `--case ID`
+or a withdrawal study's `--id ID`, JSON focuses on that reading with pins
+for the full results. Review the question and its evidence requirements
+before adopting the JSON declaration. The command never installs or runs
+received code. A replay checks reproducibility on supplied records.
+[Use Python directly](../python/inference.md#try-a-different-rule-on-the-same-evidence)
+for other layouts.
+
 ### Compare with a colleague's reading
 
 Compare two saved support, frequency or ordered studies of the same kind in the same

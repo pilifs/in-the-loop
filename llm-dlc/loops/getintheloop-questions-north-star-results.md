@@ -505,6 +505,79 @@ checking both files and inventories, both replays, the alternative readings
 and 479,705 bytes of JSON output took 701 ms. The entire crossed result
 matched the Python API. These are individual timings on shared hardware.
 
+## Can a colleague challenge just one answer?
+
+Starting from `2f31717e`, I gave a fresh Terra reader the installed CLI,
+its guides, a single exit-based batch answer and the first inventory.
+The answer pin supplied separately was
+`77b20e3bf5be6e21e31a157a6412ebc73e7530fe048377b0dc068042276ddf62`.
+No checkout, maintained question, producer conversation or later result was
+available. The reader could replay and cite Codec but had to export Python
+to test a different standard. Their rough estimates were one minute to
+the citation and two to the alternative. The first inventory is pinned in
+[the batch manifest](../../.itl/examples/batches/project.toml).
+
+A second Terra reader received the same material with a prototype CLI and
+the old guides. Using CLI help, they obtained the template after seven
+seconds and tested the edited JSON after thirteen. Python served only as
+their JSON editor. Both found one of three known results unexpected by
+exit, two by status, with the first LZ4 receipt still absent. Codec alone
+became unexpected. Its credited eight tests fell short of forty. Jackson
+releases remained unexpected and Jackson tip stayed expected. The
+[installed check](../../.itl/tests/verify_challenge.py) removes the producer
+checkout and private state before editing, rejects an incorrect pin, and
+then adopts only the edited declaration in a new project with the approved
+inputs. Both the question and result pins match at the first cutoff.
+Against the current selection both failures clear and LZ4 becomes answerable.
+
+### Where the ballot exercise went wrong
+
+The [support guide](../../engine/python/support.md#challenge-a-ballot-without-a-checkout)
+now walks through changing the rule. I gave the readers a saved
+`pelican/tally --without 1325` reading, the full permitted votes inventory
+and answer pin `ed113e93bd063c72420f264833c50ef3a37912a4b4e50979f23b418fb001d4e9`.
+These were separate trials as the prototype changed.
+
+* One Luna reader changed the title and assumptions alone and claimed a
+  winner although both readings still said incomplete. The CLI now
+  identifies edited calculation fields and warns when the calculation
+  is unchanged.
+* Another chose DROP for the second code and got unresolved. The CLI now
+  cites an unrecognized visible value. Focused JSON on this case dropped
+  from 376,498 bytes to about 7 KB with the full result pin retained.
+  The case preview beside the template shows the votes before any edit.
+* A third read the two TAKE votes and reasoned correctly but never tested
+  a replacement rule. A later reader stopped over whether the complete
+  inventory could be read at all. A hypothetical omission requires access
+  to the original bytes. It cannot protect them from the recipient.
+* With that permission explicit and the worked guide, a fresh Terra reader
+  wrote the threshold question, tested it, and cited 1326 and 1564 in
+  about eight seconds by their clock. I reran their JSON and got
+  `determined defender` at proposal result
+  `97ab5b719e1a529d54bc50f38d4d1cbc6a39cb389a4c5f4c8983d1c208c9897a`.
+  The [source check](../../.itl/tests/verify_votes.py) tests the alternative
+  for all three withdrawals on this opening and checks the visible codes.
+  Only withholding 1325 preserves the winner.
+
+These agent trials establish specific successes and failures. The timings
+are observations with different readers and guidance. Human usability
+remains unmeasured.
+
+### Repeat cost on one checked inventory
+
+On Linux with CPython 3.14.4 the [measurement](../../.itl/tests/measure_crossed.py)
+used the same 8,192-start early snapshot as the four-reading study.
+Two independent Python readings and their comparison took 218 ms.
+`challenge` took 171 ms, sharing the selection scan and returning an
+independently editable proposal. Both full readings and the entire
+comparison matched by canonical encoding. Peak resident memory for the
+combined Python study was 107,604 KiB. Standalone CLI startup, inventory
+check, replay, proposal, comparison and JSON output took 437 ms for
+6,868,946 bytes or 457 ms for the focused 6,250 bytes. Focus reduces
+output while still checking the full result. The proposed calculation reads
+observations from the checked ledger. The old packet supplies the view
+and cannot select an implementation.
+
 ## Reproduce the checks
 
 The worker started at `221e68349d083687c812f6b20f5b3353270dbf06`. The engine and
@@ -531,6 +604,7 @@ itl python --inference "$modules"
 itl python --support "$modules"
 itl python --questions "$modules"
 python3 -I -S -B .itl/tests/verify_history.py "$(command -v itl)"
+python3 -I -S -B .itl/tests/verify_challenge.py "$(command -v itl)"
 python3 -I -S -B .itl/tests/measure_history.py
 python3 -I -S -B .itl/tests/measure_crossed.py "$(command -v itl)"
 python3 -I -S -B .itl/tests/verify_settled.py

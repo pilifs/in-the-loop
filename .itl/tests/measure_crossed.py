@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from measure_history import sample, timed, calculate, HISTORY_QUESTIONS
 from itl_inference import decode, encode, pin, require
-from itl_questions import crossed
+from itl_questions import challenge, compare_frequency, crossed, evaluate
 
 
 def installed(exe, views, questions, expected):
@@ -37,11 +37,21 @@ def installed(exe, views, questions, expected):
             timed("save " + name, call, "ask", "jobs/" + name, "--input", slot, "--save", name)
             packet = answers / (name + ".json")
             print(name, packet.stat().st_size, "answer bytes")
-            files.extend([f"--{side}-file", packet, f"--{side}-pin", pin(packet.read_bytes()),
-                          f"--{side}-inventory", project / "fixtures" / (name + ".jsonl")])
+            digest = pin(packet.read_bytes())
+            evidence = project / "fixtures" / (name + ".jsonl")
+            files.extend([f"--{side}-file", packet, f"--{side}-pin", digest, f"--{side}-inventory", evidence])
+            if name == "early":
+                flags = ["questions", "challenge", "--file", packet, "--pin", digest, "--inventory", evidence]
         raw = timed("standalone replay and cross", call, "questions", "compare", *files, "--cross", "--json", cwd=home)
         print(len(raw), "CLI output bytes")
         require(encode(decode(raw)["crossed"]) == encode(expected), "different installed comparison")
+        option = project / "questions/late.json"
+        for case in ([], ["--case", "0" * 32]):
+            raw = timed("standalone challenge", call, *flags, "--with", option, *case, "--json", cwd=home)
+            result = decode(raw)
+            print(len(raw), "focused bytes" if case else "full bytes")
+            require(result["proposal"]["result_sha256"] == expected["cells"][1]["result_sha256"],
+                    "different proposal pin")
 
 
 def run():
@@ -64,6 +74,15 @@ def run():
     print("Report bytes", len(timed("encode", encode, study)))
     same = timed("two questions on one snapshot", crossed, (late, original, {}), (late, revised, {}))
     require([r["result_sha256"] for r in same["cells"]] == pins[2:] * 2, "one snapshot differs")
+
+    def independent():
+        a, b = (evaluate(early, spec, {}) for spec in (original, revised))
+        return a, b, compare_frequency(a, b)
+
+    reference = timed("two independent readings and comparison", independent)
+    trial = timed("challenge on the same ledger", challenge, early, original, {}, revised)
+    for value, key in zip(reference, ("original", "proposal", "comparison")):
+        require(encode(value) == encode(trial[key]), "challenge differs at " + key)
     print(next(line for line in Path("/proc/self/status").read_text().splitlines() if line.startswith("VmHWM:")))
     if len(sys.argv) == 2:
         installed(Path(sys.argv[1]).resolve(), (early, late), (original, revised), study)

@@ -324,6 +324,12 @@ def _different_value(a, b):
     return a != b or (not isinstance(a, str) and encode(a) != encode(b))
 
 
+def _same_reading(x, y):
+    # When both classifications share the very same observations there
+    # is no need to serialize every nested record twice to check its types.
+    return x == y and (all(v is y[k] for k, v in x.items()) or encode(x) == encode(y))
+
+
 def compare_frequency(left, right):
     """Compare the reported values and the reviewer's expectations separately."""
     q, r = left["selection"], right["selection"]
@@ -356,7 +362,7 @@ def compare_frequency(left, right):
                 if x["state"] != y["state"]:
                     (flagged if y["state"] == "unexpected" else cleared).append(k)
             # Python equality alone can conflate 0 and false, even in nested context.
-            if x == y and encode(x) == encode(y):
+            if _same_reading(x, y):
                 continue
             # A journal export cites its head on every row. Keep both
             # citations, but distinguish them from changes to the readings.
@@ -402,7 +408,7 @@ def compare_patterns(left, right, *, left_spec, right_spec):
     details = {}
     for k in [*left["roster"], *added]:
         x, y = a.get(k), b.get(k)
-        if x != y or encode(x) != encode(y):
+        if x is None or y is None or not _same_reading(x, y):
             details[k] = dict(before=x, after=y)
 
     def indexed(answer):
@@ -468,6 +474,92 @@ def _comparison(h, spec, measure, observations):
                 roster=roster.copy(), absent_ids=absent, examples=examples,
                 example_order=spec["examples"].copy(),
                 missing_examples=[case for case in spec["examples"] if case not in cases])
+
+
+def template(spec, args):
+    """Make a portable declaration from a resolved question and its overrides.
+
+    Keep the declared input default. The actual cutoff and any withdrawals
+    belong to a particular investigation, never to a new team default.
+    """
+    validate(spec)
+    op = spec["operation"]
+    require(op in ("frequency", "patterns", "support"), "choose a frequency, patterns or support answer")
+    trial = deepcopy(spec)
+    if op == "patterns" and "measure" in args:
+        trial["question"]["measure"] = args["measure"]
+    if op != "support":
+        for field in ("source", "via"):
+            if field in args:
+                trial.setdefault("routes", {})[field] = args[field]
+    validate(trial)
+    return trial
+
+
+def _compare(left, right, first, second):
+    op = first["operation"]
+    require(op == second["operation"], "choose answers to the same kind of question")
+    if op == "patterns":
+        return compare_patterns(left, right, left_spec=first, right_spec=second)
+    if op == "frequency":
+        return compare_frequency(left, right)
+    from itl_support import compare
+    return compare(left, right)
+
+
+def _edits(spec, args, proposal):
+    """Compare the settings that run here, after resolving invocation overrides."""
+    effective = template(spec, args)
+    fields = sorted(k for k in effective.keys() | proposal.keys()
+                    if encode(effective.get(k)) != encode(proposal.get(k)))
+    defaults = {"title", "assumptions", "examples", "input", "measures"}
+    changed = [k for k in fields if k not in defaults]
+    result = dict(fields=fields, calculation_fields=changed)
+    if not changed:
+        result["notice"] = "Same calculation. Changing the description alone cannot change a conclusion."
+        if spec["operation"] == "support" and spec["rule"]["type"] == "all":
+            result["notice"] += " The all rule only checks completeness. Use a threshold rule for a binary vote."
+    return result
+
+
+def challenge(h, spec, args, proposal, *, index=None):
+    """Compare an edited declaration to the original on one checked evidence view."""
+    observations = {}
+    original = _evaluate(h, spec, args, observations=observations, index=index)
+    result = _challenge(h, spec, args, proposal, original, observations, index=index)
+    # Callers can experiment with the returned proposal without editing
+    # the old reading through a shared list of observations.
+    if observations:
+        result["proposal"] = deepcopy(result["proposal"])
+    return result
+
+
+def _challenge(h, spec, args, proposal, original, observations, *, index=None):
+    validate(proposal)
+    op = spec["operation"]
+    require(op in ("support", "patterns", "frequency") and proposal["operation"] == op,
+            "challenge a support, frequency or patterns answer with the same kind of question")
+    # The proposal owns its settings. Only the support view comes from
+    # the saved invocation. Never let an old override mask a proposed edit.
+    view = args if op == "support" else {}
+    if op == "patterns":
+        view = dict(measure=proposal["question"]["measure"])
+    trial = _evaluate(h, proposal, view, observations=observations, index=index)
+    delta = _compare(original, trial, spec, proposal)
+    delta["same"]["inventory"] = True  # plain patterns results carry no revision
+    edits = _edits(spec, args, proposal)
+    if op == "support" and proposal["rule"]["type"] == "threshold":
+        # Name a counterexample only when the original view actually
+        # supplied the value. Do not go back to the unmasked inventory.
+        for case_id, case in trial["cases"].items():
+            for key, gap in case["gaps"].items():
+                if gap == "unrecognized choice" and key in original["citations"]:
+                    edits["notice"] = "Check rule.choices. A visible value is outside the proposed binary choices."
+                    edits["unrecognized"] = dict(case=case_id, id=key, **original["citations"][key])
+                    break
+            if "unrecognized" in edits:
+                break
+    return dict(original=original, proposal=trial, comparison=delta, arguments=deepcopy(view), edits=edits)
 
 
 def crossed(left, right, *, case=None):

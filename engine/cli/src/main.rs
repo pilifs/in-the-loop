@@ -23,6 +23,7 @@ fn help() {
   itl questions list [--json]      Discover shared and project questions
   itl questions inspect            Locate definitions, bindings and private directories
   itl ask SCOPE/NAME [--json]      Answer from pinned evidence, see itl ask --help
+  itl questions challenge --help   Try a new rule on one saved or received answer
   itl questions --help             Copy, compare and verify private questions
   itl log                           Look for sessions linked to recent Git commits
   itl id                            Print a fresh handle for a planned invocation or pick

@@ -4,7 +4,7 @@ import json
 import unittest
 
 from itl_inference import Ledger, encode, pin
-from itl_questions import compare_frequency, compare_patterns, crossed, evaluate, validate
+from itl_questions import challenge, compare_frequency, compare_patterns, crossed, evaluate, template, validate
 
 
 TRACE = dict(schema="itl-question/v1", title="Inputs?", operation="trace")
@@ -22,6 +22,62 @@ FREQUENCY = dict(schema="itl-frequency/v1", operation="frequency", title="Expect
 
 
 class Questions(unittest.TestCase):
+    def test_challenge_classifies_typed_outcomes_on_one_checked_view(self):
+        h = Ledger()
+        for key, value in (("a", False), ("b", 0), ("c", {"seen": True})):
+            h.add(key, "reading", "notes", facts=dict(key=key, active=True, value=value))
+        spec = dict(FREQUENCY, roster=["a", "b", "c", "absent"])
+        edited = template(spec, {})
+        edited["expected"] = [0, {"seen": 1}]
+        edited["roster"].remove("b")
+        report = challenge(h, spec, {}, edited)
+        self.assertEqual(report["original"], evaluate(h, spec, {}))
+        self.assertEqual(report["proposal"], evaluate(h, edited, {}))
+        delta = report["comparison"]
+        self.assertEqual(delta["flagged"], ["a"])
+        self.assertEqual(delta["removed"], ["b"])
+        self.assertEqual(delta["changed"], [])
+        self.assertEqual(report["proposal"]["unexpected_ids"], ["a", "c"])
+        report["proposal"]["cases"]["c"]["records"][0]["value"]["seen"] = False
+        self.assertEqual(report["original"], evaluate(h, spec, {}))
+        with self.assertRaisesRegex(ValueError, "same kind"):
+            challenge(h, spec, {}, STUDY)
+
+    def test_challenge_reuses_the_withdrawal_and_recomputes_eligibility(self):
+        from itl_support import Projection
+        projection = Projection()
+        projection.evidence("left", "line 1", "yes")
+        projection.evidence("right", "line 2", "yes")
+        projection.evidence("chair", "line 3", "no")
+        projection.case("one", "ballot", dict(votes=["left", "right", "chair"]))
+        h = projection.ledger
+        all_votes = dict(schema="itl-support/v1", operation="support", title="Complete?", input="default",
+                         group="votes", rule=dict(type="all"), examples=[], assumptions="Need all votes.")
+        args = dict(without=["chair"])
+        winner = template(all_votes, args)
+        self.assertEqual(winner, all_votes)
+        winner.update(title="Who won?", assumptions="Two votes in favor are enough.")
+        unchanged = challenge(h, all_votes, args, winner)
+        self.assertEqual(unchanged["edits"]["fields"], ["assumptions", "title"])
+        self.assertEqual(unchanged["edits"]["calculation_fields"], [])
+        self.assertIn("only checks completeness", unchanged["edits"]["notice"])
+        self.assertEqual(unchanged["proposal"]["cases"]["one"]["state"], "incomplete")
+        winner.update(rule=dict(type="threshold", choices=["for", "against"], minimum=2, outcomes=["pass", "fail"]))
+        unknown = challenge(h, all_votes, args, winner)
+        self.assertEqual(unknown["proposal"]["cases"]["one"]["state"], "unresolved")
+        self.assertEqual(unknown["edits"]["unrecognized"],
+                         dict(id="left", case="one", source="line 1", value="yes"))
+        winner.update(rule=dict(type="threshold", choices=["yes", "no"], minimum=2, outcomes=["pass", "fail"]))
+        study = challenge(h, all_votes, args, winner)
+        self.assertNotIn("notice", study["edits"])
+        self.assertEqual(study["comparison"]["gained"], ["one"])
+        self.assertEqual(study["proposal"]["cases"]["one"]["value"], "pass")
+        self.assertEqual(study["proposal"]["view_sha256"], study["original"]["view_sha256"])
+        self.assertNotIn("chair", study["proposal"]["citations"])
+        self.assertEqual(evaluate(h, all_votes, {})["counts"], {"covered": 1})
+        sweep = challenge(h, all_votes, dict(withdraw_each=True), winner)
+        self.assertEqual([r["lost_all"] for r in sweep["comparison"]["impact"]["trials"]], [["one"], ["one"], []])
+
     def test_crossed_frequency_keeps_partial_membership_and_typed_values(self):
         def ledger(later):
             h = Ledger()

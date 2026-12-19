@@ -1,5 +1,6 @@
 """One catalog per Git worktree. Project files are declarations, never imports."""
 import argparse
+from contextlib import redirect_stdout
 import difflib
 from itertools import islice
 import json
@@ -11,9 +12,9 @@ import sys
 import tomllib
 
 from itl_inference import Ledger, decode, encode, pin, require
-from itl_questions import (_crossed, _evaluate, case_records, compare_frequency, compare_patterns,
-                           route_detail, validate)
-from itl_support import Study, compare
+from itl_questions import (_challenge, _compare, _crossed, _evaluate, case_records, route_detail,
+                           template, validate)
+from itl_support import Study
 from itl_workspace import Workspace, digest, directory, inventory, read, slug, write
 
 GUIDE = b"""# Questions for this checkout
@@ -46,6 +47,8 @@ If the rule changed too, use `itl questions compare before later --cross` to
 check each rule on both histories. Add --case ID to see all four readings.
 Use `itl questions verify before --show` to reopen the original. Each saved answer
 retains a private inventory outside Git. Keep the answer pin independently.
+Use `itl questions challenge before --template` for an editable question and
+`itl questions challenge before --with QUESTION.json` to try it on that same evidence.
 Use `itl questions verify before --local --pin SHA256` to check against the journal too.
 If you recorded selections with itl pick, try `itl ask global/picks --local`.
 It switches between the earliest success and list priority on the original candidates.
@@ -301,6 +304,10 @@ def calculate(history, spec, arguments, *, legacy_support=False, observations=No
         result = Study(history, spec, _legacy=True).answer(**arguments)
     else:
         result = _evaluate(history, spec, arguments, observations=observations)
+    return with_pins(history, spec, arguments, result)
+
+
+def with_pins(history, spec, arguments, result):
     return dict(revision=history.revision, through=len(history),
                 question_sha256=pin(encode([spec, arguments])), result_sha256=pin(encode(result)), **result)
 
@@ -490,6 +497,10 @@ def replay(ws, args, modules, *, observations=None):
     require(row["status"] == "ok" and row["question"] == report["question"]
             and encode(replayed) == encode({k: v for k, v in row.items() if k not in metadata}),
             "saved answer differs from replay")
+    if observations is not None:
+        # Retain the freshly checked rows for the next calculation in this
+        # command. Only the installed reader's observations enter the cache.
+        row.update(replayed)
     verification = dict(question=row["question"], project=project, sha256=pin(raw), pinned=args.pin is not None,
                         revision=history.revision, result_sha256=replayed["result_sha256"],
                         checks=dict(checks(), calculation="replayed"), implementation=modules,
@@ -500,6 +511,90 @@ def replay(ws, args, modules, *, observations=None):
     if legacy:
         verification["legacy"] = "Earlier reader omitted gap sources and ignored unattributed values in agreement."
     return packet, verification, history
+
+
+def saved_study(packet, verification, name, file):
+    report = packet["report"]
+    require(report["operation"] in ("support", "frequency", "patterns"),
+            "choose a support, frequency or patterns answer")
+    row, = report["results"]
+    info = dict(name=file.name if file else name, question=row["question"], project=row["project"],
+                input=row.get("input", "default"), received=bool(file), definition=packet["resolved"],
+                implementation=report["implementation"], verified=verification)
+    if "journal_first" in row:
+        info["journal_head"] = row["source_id"]
+    return row, info
+
+
+def add_sources(info, history, row, case):
+    if case is None or case not in row["cases"]:
+        return
+    if "arms" in row:
+        info["sources"] = slot_sources(history, row["cases"][case])
+    if "view" in row:
+        item = row["cases"][case]
+        info["citations"] = {k: row["citations"][k] for k in item["visible"]}
+        gaps = row.get("gap_sources", {})
+        info["gap_sources"] = {k: gaps[k] for k in item["gaps"] if k in gaps}
+    if "routes" in row:
+        info["paths"] = route_detail(row["routes"], (r["id"] for r in case_records(row, case)))
+
+
+def challenge(ws, args, modules):
+    observations = {}
+    packet, verification, history = replay(ws, args, modules, observations=observations)
+    left, first = saved_study(packet, verification, args.name, args.file)
+    spec, settings = first["definition"], left["arguments"]
+    require("legacy" not in verification,
+            "cannot challenge legacy support under the same reader · compare separate saved answers instead")
+    if args.template:
+        require(args.id is None, "use --id with --with QUESTION.json")
+        if args.case is not None:
+            require(args.case in left["cases"], "case outside the saved roster")
+            add_sources(first, history, left, args.case)
+            with redirect_stdout(sys.stderr):
+                print("Saved reading", args.case, "· input", first["input"])
+                show_cited(first, left["cases"][args.case])
+        if spec["operation"] == "support":
+            print('Edit rule to change what qualifies. "all" checks completeness. For a binary vote try '
+                  '{"type":"threshold","choices":["yes","no"],"outcomes":["accept","defer"],"minimum":2}. '
+                  'Use your own codes and outcomes. The first choice counts toward the minimum.', file=sys.stderr)
+        elif spec["operation"] == "frequency":
+            print("Edit expected to change what is flagged, or question.measure to count a different field.", file=sys.stderr)
+        else:
+            print("Edit question.measure or the ordered pairs in compare to change the study.", file=sys.stderr)
+        print("Use --case ID to see the saved reading. --with keeps the input and any withdrawals fixed.", file=sys.stderr)
+        print(json.dumps(template(spec, settings), indent=2, allow_nan=False))
+        return
+    raw = read(args.proposal.absolute())
+    proposed = decode(raw.decode("utf-8"))
+    result = _challenge(history, spec, settings, proposed, left, observations)
+    view = result["arguments"]
+    right = with_pins(history, proposed, view, result["proposal"])
+    second = dict(name=args.proposal.name, question=proposed["title"], project=first["project"],
+                  input=first["input"], definition=proposed, definition_sha256=pin(raw),
+                  implementation=modules, arguments=view)
+    if "journal_head" in first:
+        second["journal_head"] = first["journal_head"]
+    for info, row in ((first, left), (second, right)):
+        add_sources(info, history, row, args.case)
+    delta = result["comparison"]
+    # Execution here uses one installed reader. The original producer's
+    # reported module identities remain separately visible in verification.
+    delta["same"].update(implementation=True, input=True)
+    first["arguments"] = settings
+    report = compared(args, left, right, first, second, delta)
+    return dict(edits=result["edits"], **report, proposal=right)
+
+
+def focused_challenge(report):
+    """Keep the requested case or withdrawal, with pins for the full study."""
+    key = "case" if "case" in report else "trial"
+    proposal = report["proposal"]
+    fields = ("revision", "through", "question_sha256", "result_sha256", "counts", "view", "view_sha256")
+    return dict(edits=report["edits"], scope="focused " + key, **{key: report[key]},
+                answers=report["answers"], comparison={k: report["comparison"][k] for k in ("same", "sizes")},
+                proposal={k: proposal[k] for k in fields if k in proposal})
 
 
 def comparison(ws, args, modules):
@@ -520,18 +615,9 @@ def comparison(ws, args, modules):
             require("/" not in name and "." not in name, f"for a received answer use --{side}-file ANSWER "
                     f"with --{side}-pin SHA256 and --{side}-inventory FILE")
         packet, verification, history = replay(ws, a, modules, observations=observations)
-        report = packet["report"]
-        require(report["operation"] in ("support", "frequency", "patterns"),
-                "compare two support, frequency or patterns answers of the same kind")
-        row, = report["results"]
-        info = dict(name=path.name if path else name, question=row["question"], project=row["project"],
-                    input=row.get("input", "default"), received=bool(path), definition=packet["resolved"],
-                    implementation=report["implementation"], verified=verification)
-        if not args.cross and args.case is not None and report["operation"] == "patterns":
-            slots = row["cases"].get(args.case, {})
-            info["sources"] = slot_sources(history, slots)
-        if not args.cross and args.case in row["cases"] and "routes" in row:
-            info["paths"] = route_detail(row["routes"], (r["id"] for r in case_records(row, args.case)))
+        row, info = saved_study(packet, verification, name, path)
+        if not args.cross:
+            add_sources(info, history, row, args.case)
         return row, info, (history, packet["resolved"], row["arguments"]) if args.cross else None
 
     left, first, original = checked("left")
@@ -539,8 +625,6 @@ def comparison(ws, args, modules):
     if "journal_first" in left or "journal_first" in right:
         require(left.get("journal_first") == right.get("journal_first"),
                 "different journal origins · invocation IDs are scoped to one history")
-        for answer, row in ((first, left), (second, right)):
-            answer["journal_head"] = row["source_id"]
     require(first["project"] == second["project"], "different projects · align case identities in Python first")
     op = first["definition"]["operation"]
     require(op == second["definition"]["operation"], "choose answers to the same kind of question")
@@ -551,25 +635,28 @@ def comparison(ws, args, modules):
         return dict(answers=[first, second],
                     crossed=_crossed(original, alternative, case=args.case, replayed=(left, right),
                                      observations=observations))
-    if op == "patterns":
-        result = compare_patterns(left, right, left_spec=first["definition"], right_spec=second["definition"])
-    else:
-        result = compare_frequency(left, right) if op == "frequency" else compare(left, right)
+    result = _compare(left, right, first["definition"], second["definition"])
     result["same"]["implementation"] = first["implementation"] == second["implementation"]
     result["same"]["input"] = first["input"] == second["input"]
-    report = dict(comparison=result, answers=[first, second])
+    return compared(args, left, right, first, second, result)
+
+
+def compared(args, left, right, first, second, result):
+    # Put the requested reading before the full case lists in JSON. Large
+    # studies can exceed a recipient's display window.
+    report = {}
     if args.case is not None:
         require(args.case in left["cases"] or args.case in right["cases"], "case outside both rosters")
         report["case"] = dict(id=args.case, before=left["cases"].get(args.case), after=right["cases"].get(args.case))
     if args.id is not None:
-        require(op == "support", "--id inspects a withdrawal in two support answers")
+        require(first["definition"]["operation"] == "support", "--id inspects a withdrawal in two support answers")
         joint = result.get("impact", {})
         require("trials" in joint, joint.get("unavailable", "run both questions with --withdraw-each"))
-        report["trial"] = inspect_trial(left, right, args.id)
-    return report
+        report["trial"] = inspect_trial(left, right, args.id, first["question"], second["question"])
+    return dict(report, answers=[first, second], comparison=result)
 
 
-def inspect_trial(left, right, item):
+def inspect_trial(left, right, item, first, second):
     """Show both readings for the union of cases touched by this record."""
     def affected(row):
         for trial in row["impact"]["trials"]:
@@ -582,9 +669,9 @@ def inspect_trial(left, right, item):
     cases = []
     for key in dict.fromkeys([*x, *y]):
         readings = []
-        for answer, changes in ((left, x), (right, y)):
+        for answer, changes, name in ((left, x, first), (right, y, second)):
             before = answer["cases"][key]
-            readings.append(dict(question=answer["question"], before=before, after=changes.get(key, before)))
+            readings.append(dict(question=name, before=before, after=changes.get(key, before)))
         cases.append(dict(case=key, readings=readings))
     source = (left["citations"].get(item) or right["citations"][item])["source"]
     return dict(without=item, source=source, cases=cases)
@@ -663,8 +750,9 @@ def describe(row):
         label += " " + str(row["value"])
     if row["reason"]:
         label += " · " + row["reason"]
-    if row.get("gaps"):
-        label += " · " + ", ".join(f"{k} {v}" for k, v in row["gaps"].items())
+    gaps = [f"{k} {v}" for k, v in row.get("gaps", {}).items() if row["reason"] != f"{k} · {v}"]
+    if gaps:
+        label += " · " + ", ".join(gaps)
     return label
 
 
@@ -907,35 +995,74 @@ def show_reading(answer, row, sources):
         print("  Visible", ", ".join(row["visible"]) or "none")
 
 
+def show_cited(answer, row):
+    show_reading(answer, row, answer.get("sources"))
+    for key, item in answer.get("citations", {}).items():
+        print("   ", key, "·", json.dumps(item["value"], ensure_ascii=False), "·", item["source"])
+    for key, source in answer.get("gap_sources", {}).items():
+        print("   ", key, "·", source)
+    if "paths" in answer:
+        show_routes(answer["paths"])
+
+
 def show_case(report, case):
     print(case["id"])
     for side, answer in zip(("before", "after"), report["answers"]):
         row = case[side]
         print(" ", side, "·", answer["question"], "· input", answer["input"])
-        show_reading(answer, row, answer.get("sources"))
-        if "paths" in answer:
-            show_routes(answer["paths"])
+        show_cited(answer, row)
+
+
+def show_question(label, spec, arguments):
+    if spec["operation"] == "support":
+        setting = spec["group"] + " " + json.dumps(spec["rule"], ensure_ascii=False)
+    else:
+        setting = arguments.get("measure", spec["question"]["measure"])
+        if "expected" in spec:
+            setting += " · expected " + json.dumps(spec["expected"], ensure_ascii=False)
+    print(label, "question ·", setting, "·", spec["title"])
+    if spec.get("question", {}).get("where"):
+        print("  Filter", json.dumps(spec["question"]["where"], ensure_ascii=False))
+    if "assumptions" in spec:
+        print(" ", spec["assumptions"])
+
+
+def show_challenge(report):
+    first, second = report["answers"]
+    reading = report["proposal"]
+    print("Replayed", first["name"], "· tested", second["name"], "with the same installed reader")
+    print("Fixed input", first["input"], "·", reading["revision"])
+    edits = report["edits"]
+    if "notice" in edits:
+        print(edits["notice"])
+        if "unrecognized" in edits:
+            item = edits["unrecognized"]
+            print("  Example", item["case"], item["id"], json.dumps(item["value"], ensure_ascii=False), "·", item["source"])
+    else:
+        print("Edited calculation fields", ", ".join(edits["calculation_fields"]))
+    if second["definition"].get("input", "default") != first["input"]:
+        print("  Ignoring proposed catalog input", second["definition"].get("input", "default"))
+    if reading.get("view", {}).get("without"):
+        print("  Hypothetical · withheld from both", ", ".join(reading["view"]["without"]))
+    if "impact" in reading:
+        print("  Single withdrawals from the same inventory, each rule tries its own visible records.")
+    for label, side, size in zip(("Left", "Right"), (first, second), report["comparison"]["sizes"]):
+        show_question(label, side["definition"], side["arguments"])
+        print(" ", size, "cases")
+    if "unresolved_ids" in reading and reading["unresolved_ids"]:
+        gaps = reading["unresolved_ids"]
+        print("Unresolved under proposal", len(gaps), "·", ", ".join(gaps[:8]) + (" …" if len(gaps) > 8 else ""))
+    print("Proposal result", reading["result_sha256"], "· no question installed")
 
 
 def show_crossed(report):
     study = report["crossed"]
     print("Both questions on both evidence views · calculated here with the installed reader")
     for label, answer, cell in zip(("Left", "Right"), report["answers"], study["cells"][::3]):
-        spec = answer["definition"]
-        if study["operation"] == "support":
-            setting = spec["group"] + " " + json.dumps(spec["rule"], ensure_ascii=False)
-        else:
-            setting = cell["arguments"].get("measure", spec["question"]["measure"])
-            if "expected" in spec:
-                setting += " · expected " + json.dumps(spec["expected"], ensure_ascii=False)
-        print(label, "question ·", setting, "·", spec["title"])
+        show_question(label, answer["definition"], cell["arguments"])
         print(label, "evidence ·", answer["input"], "·", cell["revision"])
         if cell.get("view", {}).get("without"):
             print("  Hypothetical · withheld", ", ".join(cell["view"]["without"]))
-        if spec.get("question", {}).get("where"):
-            print("  Filter", json.dumps(spec["question"]["where"], ensure_ascii=False))
-        if "assumptions" in spec:
-            print(" ", spec["assumptions"])
     print(dict(frequency="Comparing outcome classes. Raw values can differ within a class.",
                support="Comparing support states and determined values.",
                patterns="Comparing agreement on shared ordered pairs. Raw readings can differ within a class.")[study["operation"]])
@@ -1059,13 +1186,20 @@ def show(report):
         show(report["verification"])
         print(report["definition"])
         show(report["report"])
+        if report["report"]["operation"] in ("frequency", "patterns", "support") and "legacy" not in report["verification"]:
+            print("Try itl questions challenge with the same answer and --template, then --with QUESTION.json.")
         return
     if "comparison" in report or "crossed" in report:
         delta = report.get("comparison")
-        sizes = ["· roster sizes", *delta["sizes"]] if delta else []
-        print("Replayed", *(a["name"] for a in report["answers"]), *sizes)
-        print("Left", report["answers"][0]["question"], "· right", report["answers"][1]["question"])
+        if "proposal" in report:
+            show_challenge(report)
+        else:
+            sizes = ["· roster sizes", *delta["sizes"]] if delta else []
+            print("Replayed", *(a["name"] for a in report["answers"]), *sizes)
+            print("Left", report["answers"][0]["question"], "· right", report["answers"][1]["question"])
         for answer in report["answers"]:
+            if "verified" not in answer:
+                continue
             if "journal_head" in answer:
                 print(answer["name"], "· journal head", answer["journal_head"])
             if answer["verified"]["pinned"]:
@@ -1086,9 +1220,12 @@ def show(report):
                     print(" ", reading["question"], "·", describe(reading["before"]), "→", describe(reading["after"]))
             print("Each reading starts at its own baseline. Source truth and interpretation unchecked.")
             return
-        print("Changed", ", ".join(k for k, v in delta["same"].items() if not v) or "no inputs or settings")
         fixed = delta["same"]
-        if ("impact" not in delta and all("legacy" not in a["verified"] for a in report["answers"])
+        changed = ["declaration" if k == "question" and "proposal" in report else k
+                   for k, v in fixed.items() if not v]
+        print("Changed", ", ".join(changed) or "no inputs or settings")
+        if ("proposal" not in report and "impact" not in delta
+                and all("legacy" not in a["verified"] for a in report["answers"])
                 and (not fixed["inventory"] or not fixed.get("withdrawal", True))
                 and not all(fixed.get(k, True) for k in ("question", "measure", "routes"))):
             print("Try --cross to run each question on both evidence views.")
@@ -1270,15 +1407,29 @@ def parser():
     diff.add_argument("--cross", action="store_true",
                       help="run each question on both checked evidence views and compare one change at a time")
     diff.add_argument("--json", action="store_true")
+    trial = actions.add_parser("challenge", help="try a new rule on one saved or received answer",
+                               description="Replay one answer using the entire checked inventory. Any withheld "
+                                           "records stay hidden from both support rules. This is not redaction.",
+                               epilog="Use --template to print an editable question, then --with QUESTION.json. "
+                                      "No checkout needed with --file, --pin and --inventory.", allow_abbrev=False)
     replay = actions.add_parser("verify", help="recompute a saved answer", allow_abbrev=False)
-    replay.add_argument("name", nargs="?")
-    replay.add_argument("--file", type=Path, help="received answer, requires --pin and --inventory")
+    for action in (replay, trial):
+        action.add_argument("name", nargs="?", help="private saved answer name")
+        action.add_argument("--file", type=Path, help="received answer, requires --pin and --inventory")
+        action.add_argument("--pin", metavar="SHA256", help="independent answer pin")
+        action.add_argument("--json", action="store_true")
+    trial.add_argument("--inventory", type=Path, help="original evidence file")
+    choice = trial.add_mutually_exclusive_group(required=True)
+    choice.add_argument("--template", action="store_true", help="print just the editable question JSON after replay")
+    choice.add_argument("--with", dest="proposal", type=Path, metavar="QUESTION.json",
+                        help="compare with this declaration on the original evidence, ignoring its input default")
+    focus = trial.add_mutually_exclusive_group()
+    focus.add_argument("--case", help="focus text and JSON on one case. With --template print its cited reading to stderr")
+    focus.add_argument("--id", help="focus text and JSON on one record in a --withdraw-each study")
     evidence = replay.add_mutually_exclusive_group()
     evidence.add_argument("--inventory", type=Path)
     evidence.add_argument("--local", action="store_true",
                           help="rebuild a named journal answer's inventory from the recorded head instead of a file")
-    replay.add_argument("--pin")
-    replay.add_argument("--json", action="store_true")
     replay.add_argument("--show", action="store_true", help="also display the original answer and definition")
     query = commands.add_parser("ask", help="answer a qualified question", allow_abbrev=False)
     query.add_argument("name", metavar="SCOPE/NAME")
@@ -1312,6 +1463,8 @@ def run(ws, args, modules):
         if args.show:
             return dict(verification=verification, **packet)
         return verification
+    if args.action == "questions" and args.command == "challenge":
+        return challenge(ws, args, modules)
     if args.action == "questions" and args.command == "compare":
         return comparison(ws, args, modules)
     projects, defaults = settings(ws)
@@ -1340,6 +1493,8 @@ def main(root, journal, modules, argv, *, binary=None):
         if report is None:
             return 0
         if args.json:
+            if "proposal" in report and ("case" in report or "trial" in report):
+                report = focused_challenge(report)
             print(json.dumps(report, indent=2, allow_nan=False))
         else:
             show(report)
