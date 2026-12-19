@@ -180,6 +180,10 @@ record's users after replay. The [picker check](.itl/examples/zones/check.py)
 recomputes each effect from the two public time-zone tables.
 These results can disclose withheld values and give no authority to recover a file.
 The [setup history reader](.itl/examples/batches/retries.py) distinguishes a submitted job, its registered batch work ID and the work identity calculated from its specification.
+For new batch retries, [resubmit](jobs/pipeline.py) preserves the source pin and [checks](jobs/batch.py)
+the old and proposed work against the registration. Under the batch lock it checks the local history
+before publishing the job and advances only the row still naming its predecessor.
+Use a [changed manifest](jobs/README.md#a-batch-from-a-manifest) to register different work.
 The catalog replays both saved support answers for `questions compare`, separating roster, input, withdrawal,
 definition and reported implementation changes. `questions verify --show` displays a replayed packet.
 For cases [still unresolved or still incomplete](engine/python/support.md#explain-persistent-uncertainty),

@@ -80,9 +80,10 @@ itl python --support "$modules"
 python3 -I -S -B .itl/examples/batches/retries.py "$PWD" "$modules"
 ```
 
-The [batch reader](../../../jobs/batch.py) keeps the row's registered work
-ID for a resubmission. Its `work_identity` calculation includes a source
-pin if present. The [setup record](../../../verification/setups/preservation-bytecode/setup-record.md)
+These historical resubmissions kept the registered work ID even when they
+added a source pin. The [work digest](../../../jobs/batch.py) includes the pin.
+Today [`resubmit`](../../../jobs/README.md#a-batch-from-a-manifest) preserves
+the pin and directs changes through the manifest. The [setup record](../../../verification/setups/preservation-bytecode/setup-record.md)
 describes the failures. These statuses cannot establish repeated failure
 of the same test or that the added pin caused a difference.
 

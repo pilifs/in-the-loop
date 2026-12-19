@@ -32,6 +32,7 @@ $VERIFY_MACHINE_CONFIG; read by every checkout and workspace on the machine), th
 import argparse
 from collections import Counter
 from contextlib import contextmanager
+import copy
 import datetime as dt
 import difflib
 import fcntl
@@ -6613,13 +6614,15 @@ def cmd_resubmit(args):
     old_path = layout.find_job(ROOT, args.id)
     if old_path is None:
         sys.exit(f"{layout.job_rel(args.id)} not found (nor in its day's shard)")
-    job = json.loads(old_path.read_text())
+    old = json.loads(old_path.read_text())
+    job = copy.deepcopy(old)
     at = now()
     job["id"] = new_id(job["title"], at)
     job["supersedes"] = args.id
     job["submitted"] = submitted_by(args, at, job.get("submitted"))
     setup_submission(job)
-    if workload_name(job) != "resolution" or getattr(args, "refresh_source", False):
+    # A batch source pin belongs to the row's work identity, even for ordinary build jobs.
+    if getattr(args, "refresh_source", False) or ("batch" not in job and workload_name(job) != "resolution"):
         job.pop("source" if is_v2(job) else "revision", None)
     if args.revision and is_v2(job):
         job["source"] = {"revision": args.revision}
@@ -6648,16 +6651,32 @@ def cmd_resubmit(args):
             sys.exit(f"--drop {path}: {args.id} has no such word")
         del node[parts[-1]]
     stamp_format(job, keep=stated_beyond or not args.drop)
+    if "batch" in job:
+        try:
+            batch.check_retry(ROOT, old, job)
+        except (batch.Problem, ValueError, TypeError, KeyError) as exc:
+            sys.exit(f"Cannot retry {args.id} ({exc}). Change the batch manifest and use submit --manifest for different work.")
     problems = validate(job, "job.schema.json")
     if problems:
         sys.exit("not a valid job:\n  " + "\n  ".join(problems))
     path = layout.new_job(ROOT, job["id"])
     if "$schema" in job:
         job["$schema"] = schema_ref(path, "job.schema.json", is_v2(job))
-    write_json(path, job)
+    followed = False
+    if "batch" in job:
+        def publish():
+            if layout.find_job(ROOT, job["id"]):
+                sys.exit(f"Job {job['id']} already exists. Retry the resubmission with a new timestamp.")
+            batch.immutable.publish(path, (json.dumps(job, indent=2, ensure_ascii=False) + "\n").encode())
+
+        try:
+            followed = batch.follow(ROOT, sys.modules[__name__], old, job["id"],
+                                    "resubmitted: the same work, with other resources or at another time", publish=publish)
+        except (batch.Problem, ValueError, KeyError, TypeError) as exc:
+            sys.exit(f"Cannot resubmit {args.id}: {exc}")
+    else:
+        write_json(path, job)
     job_moment(load_config()["runner"]["state_dir"], job["id"], "written", by="resubmit")
-    old = json.loads(old_path.read_text())
-    followed = batch.follow(ROOT, sys.modules[__name__], old, job["id"], "resubmitted: the same work, with other resources or at another time")
     print(f"wrote {path.relative_to(ROOT)}, superseding {args.id}. Commit it to queue it." +
           (f" Row {old['batch']['row']} of batch {old['batch']['id']} is this job now ({batch.FOLDER}/{old['batch']['id']}.json: commit it too)."
            if followed else "")
@@ -6926,8 +6945,8 @@ def main(argv=None):
     p = sub.add_parser("resubmit", help="a new job from an old one, with other resources")
     p.add_argument("id")
     source = p.add_mutually_exclusive_group()
-    source.add_argument("--revision")
-    source.add_argument("--refresh-source", action="store_true", help="release a resolution's source pin and use the new submission commit")
+    source.add_argument("--revision", help="source revision (a batch retry must keep its registered source)")
+    source.add_argument("--refresh-source", action="store_true", help="release a standalone resolution's source pin and use the new submission commit")
     p.add_argument("--drop", action="append", metavar="FIELD", help="take a word out of the new job, by its path (resources.disk): one the runner at "
                    "work does not know; repeatable. What the job is (its steps, its outputs, its needs) cannot be dropped")
     resources(p)

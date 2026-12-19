@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T16:16:11.353Z",
-  "ended": "2026-12-19T22:35:23.398Z",
-  "duration_seconds": 22752,
+  "ended": "2026-12-19T22:35:31.865Z",
+  "duration_seconds": 22761,
   "stats": {
     "turns": 5,
-    "api_calls": 285,
-    "tool_calls": 491,
+    "api_calls": 287,
+    "tool_calls": 494,
     "tool_errors": 7,
     "compactions": 1,
-    "peak_context_tokens": 297688,
+    "peak_context_tokens": 298403,
     "usage": {
-      "input_tokens": 696268,
-      "output_tokens": 90730,
-      "cache_read_input_tokens": 47728758,
+      "input_tokens": 697018,
+      "output_tokens": 90911,
+      "cache_read_input_tokens": 48324565,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 267,
-    "Bash": 210,
+    "exec": 269,
+    "Bash": 211,
     "followup_task": 10,
     "spawn_agent": 3,
     "list_agents": 1
@@ -54,24 +54,24 @@
     {
       "index": 1,
       "started": "2026-12-19T21:55:31.620Z",
-      "ended": "2026-12-19T22:35:23.398Z",
+      "ended": "2026-12-19T22:35:31.865Z",
       "turns": 2,
-      "api_calls": 148,
+      "api_calls": 150,
       "usage": {
-        "input_tokens": 297128,
-        "output_tokens": 47534,
-        "cache_read_input_tokens": 28295830,
+        "input_tokens": 297878,
+        "output_tokens": 47715,
+        "cache_read_input_tokens": 28891637,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 297688
+      "peak_context_tokens": 298403
     }
   ],
   "log": {
-    "sha256": "71f30d61c8621759e56b785572942f5f51ae2002f3ef74f07ad8922f9a00b92c",
-    "bytes": 4100345,
-    "lines": 2206,
+    "sha256": "a04716f91135ec8289bcf808ee0df5fb5a8ecb2b5a2b8a5a0c0799913fe00529",
+    "bytes": 4107238,
+    "lines": 2223,
     "gzip_bytes": null,
-    "cutId": "9fc90722834fd101d8a19419646385b647fb5cf8e044581a79a7e9e0938ca312",
+    "cutId": "9a1cc306068a5ce32fb1d4e112e07cda071b57591e57c5bab777714c6ad06d57",
     "generation": 1,
     "stream": "01a28f14-626d-74e2-bfd5-5f18cfccbe5f"
   },
@@ -132,6 +132,14 @@
       "summary": "Check change-note evidence in the selected candidate before pinning it",
       "body": "Validate new notes against the frozen tree during preparation. A partial commit can otherwise omit a changed evidence file even though the producer workspace matches the note. Retain the independent admission check. Verified the partial selection and generated review in the existing temporary repository test and ran the affected suites.",
       "log_sha256": "71f30d61c8621759e56b785572942f5f51ae2002f3ef74f07ad8922f9a00b92c"
+    },
+    {
+      "change_id": "wsxoxtvmlrxntlvnturtwtyskrttymtw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve registered work when retrying a batch job",
+      "body": "Keep the source on resource-only retries and reject changed definitions or conflicting local history before writing the job. Publish under the batch lock and direct changes of work through the manifest. Standalone source selection and historical reads remain available. Registered the reviewed clock and reservation fingerprint after checking admission code and workload bytes against the prior version. Verified pinned and unpinned retries in a two-row fixture, manifest replay, map conflicts, job collisions and the historical five-task example.",
+      "log_sha256": "a04716f91135ec8289bcf808ee0df5fb5a8ecb2b5a2b8a5a0c0799913fe00529"
     }
   ],
   "logs": {
@@ -177,6 +185,15 @@
       "lines": 2206,
       "gzip_bytes": null,
       "cutId": "9fc90722834fd101d8a19419646385b647fb5cf8e044581a79a7e9e0938ca312",
+      "stream": "01a28f14-626d-74e2-bfd5-5f18cfccbe5f",
+      "generation": 1
+    },
+    "a04716f91135ec8289bcf808ee0df5fb5a8ecb2b5a2b8a5a0c0799913fe00529": {
+      "url": null,
+      "bytes": 4107238,
+      "lines": 2223,
+      "gzip_bytes": null,
+      "cutId": "9a1cc306068a5ce32fb1d4e112e07cda071b57591e57c5bab777714c6ad06d57",
       "stream": "01a28f14-626d-74e2-bfd5-5f18cfccbe5f",
       "generation": 1
     }

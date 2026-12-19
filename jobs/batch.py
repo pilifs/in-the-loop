@@ -398,17 +398,49 @@ def submit(manifest: dict, p, dry_run: bool = False, *, observation: Observation
             lock.close()
 
 
-def follow(root: Path, p, old_job: dict, new_id: str, why: str) -> bool:
-    """A job of a batch was replaced by another with the same work (`resubmit`): the row's current job is the new
-    one, and its history says why it came. Whether the old job was a batch's row's current job."""
-    of = old_job.get("batch") or {}
-    if not read_map(root, of.get("id") or ""):
+def check_retry(root: Path, old: dict, job: dict):
+    """A retry may re-estimate work, never change the definition behind a row."""
+    if scope := assembly_records.worker(root):
+        assembly_records.attach(job, scope)
+    of = old["batch"]
+    if not NAME.fullmatch(of["id"]) or old["id"] != job["supersedes"]:
+        raise Problem(["invalid batch or job identity"])
+    # Older retries could add a source without updating the registered digest.
+    # Even restoring that pin would change the job we were asked to retry.
+    if work_identity(old) != of["work"]:
+        raise Problem([f"{old['id']} already differs from its registered batch work"])
+    if job["batch"] != of or work_identity(job) != of["work"]:
+        raise Problem([f"resubmitting {old['id']} would change its registered batch work"])
+
+
+def follow(root: Path, p, old_job: dict, new_id: str, why: str, *, publish=None) -> bool:
+    """Publish a retry after checking the local row under its lock. Advance only the current row."""
+    of = old_job.get("batch")
+    if not of:
         return False
     lock = _locked(root, of["id"])
     try:
         document = read_map(root, of["id"])
-        row = (document or {}).get("rows", {}).get(of.get("row"))
-        if not row or row["current"] != old_job.get("id"):
+        if document is None and map_path(root, of["id"]).exists():
+            raise Problem([f"unreadable batch map for {of['id']}"])
+        if document is not None and document["batch"] != of["id"]:
+            raise Problem(["batch map names another batch"])
+        rows = document["rows"] if document else {}
+        row = rows.get(of["row"])
+        current = row and row["current"] == old_job["id"]
+        if current and (row["work"] != of["work"] or not row["history"]
+                        or row["history"][-1]["job"] != old_job["id"]):
+            raise Problem([f"row {of['row']}: registered work or history differs from the current job"])
+        if publish:
+            # A local history can have entries without corresponding job files.
+            for name, entry in rows.items():
+                for past in entry["history"]:
+                    if past["job"] == new_id:
+                        raise Problem([f"job {new_id} already exists in batch history"])
+                    if past["job"] == old_job["id"] and (name != of["row"] or past["work"] != of["work"]):
+                        raise Problem([f"row {name}: retry conflicts with registered work"])
+            publish()
+        if not current:
             return False
         previous = copy.deepcopy(document)
         row["history"] = [*row["history"], {"job": new_id, "work": row["work"], "why": why}]
