@@ -13,8 +13,8 @@ import sys
 import tomllib
 
 from itl_inference import Ledger, decode, encode, pin, require, upstream_path
-from itl_questions import (QuestionIndex, _challenge, _compare, _crossed, _evaluate, case_examples, case_records,
-                           check_examples, compare_inputs, field_values, fields, linked_fields, preview_pair,
+from itl_questions import (QuestionIndex, _add_sources, _case_readings, _challenge, _compare, _crossed, _evaluate,
+                           case_examples, case_records, check_examples, compare_inputs, field_values, fields, preview_pair,
                            record_fields, route_detail, setting_changes, template, validate)
 from itl_support import Study, impact_summary, profile
 from itl_workspace import LIMIT, Workspace, digest, directory, inventory, opened, read, slug, write
@@ -28,7 +28,12 @@ Use `itl questions private` to find this worktree's drafts and saved answers.
 Use `itl questions fields --answer NAME` to explore the original evidence.
 Run another question on that input with `itl ask SCOPE/NAME --answer NAME`.
 For a private draft add `--draft TRIAL`. Use `--save NEW` for a separate answer.
+To prepare a copy for review, run `itl questions verify NAME --export FILE`
+with a new path outside the worktree. Check the full answer for private data.
+Replay also requires separate access to the intact inventory, even for a withdrawal.
 For a received answer replace --answer NAME with --file ANSWER --pin SHA256 --inventory FILE.
+Use `itl questions verify NAME --case ID` for one case and its sources. A received
+answer uses the same three options in place of NAME.
 Use `itl questions resume NAME --draft TRIAL` to replay a saved study and
 edit its question again. Review the suggested command before asking on new data.
 
@@ -925,7 +930,11 @@ def slot_sources(history, slots):
     return {r["id"]: history[r["id"]]["source"] for records in slots.values() for r in records}
 
 
-def replay(ws, args, modules, *, observations=None):
+def replay(ws, args, modules, *, observations=None, export=None):
+    if export is not None:
+        require(args.name and not args.file, "use --export with a private saved answer name only")
+        export = export.absolute()
+        require(not export.is_relative_to(ws.root), "choose a new private file outside the worktree")
     if args.file:
         require(args.pin and args.inventory and not args.name,
                 "use --file ANSWER with --pin SHA256 and --inventory FILE")
@@ -1030,6 +1039,11 @@ def replay(ws, args, modules, *, observations=None):
         verification["challenge_sha256"] = report["challenge_sha256"]
     if legacy:
         verification["legacy"] = "Earlier reader omitted gap sources and ignored unattributed values in agreement."
+    if export is not None:
+        # Copy the exact bytes we just checked. Never reopen the original by name
+        # or substitute the current implementation's metadata for the saved one.
+        write(export, raw)
+        verification["exported"] = dict(bytes=len(raw), withdrawal=bool(row.get("view", {}).get("without")))
     return packet, verification, history
 
 
@@ -1056,6 +1070,9 @@ def saved_lookup(ws, args, modules):
     row, info = saved_study(packet, verification, args)
     name, spec = info["question"], info["definition"]
     scope = dict(project=info["project"], input=info["input"], binding=row["binding"], source_id=row["source_id"])
+    if args.id not in history and args.id in row["cases"] and spec["operation"] != "support":
+        target = replay_options(args.name, received=args.file, pinned=args.pin, inventory=args.inventory)
+        raise ValueError("that is a case ID · use itl questions verify " + target + " --case=" + shlex.quote(args.id))
     index = QuestionIndex(history, _observations=observations)
     index._add(name, spec, row["arguments"], replayed=row, legacy="legacy" in verification)
     report = index.lookup(args.id)
@@ -1069,24 +1086,6 @@ def saved_lookup(ws, args, modules):
     return dict(lookup=report, scope=scope, skipped={}, errors=[], implementation=modules,
                 answer=dict(name=info["name"], received=info["received"], verified=verification,
                             supplied_inventory=args.inventory is not None))
-
-
-def add_sources(info, history, row, case):
-    if case is None or case not in row["cases"]:
-        return
-    if "arms" in row:
-        info["sources"] = slot_sources(history, row["cases"][case])
-        if "eligibility" in row:
-            info["eligibility"] = row["eligibility"]["states"][case]
-    if "linked" in row:
-        info["linked"] = linked_fields(row, row["cases"][case]["records"])
-    if "view" in row:
-        item = row["cases"][case]
-        info["citations"] = {k: row["citations"][k] for k in item["visible"]}
-        gaps = row.get("gap_sources", {})
-        info["gap_sources"] = {k: gaps[k] for k in item["gaps"] if k in gaps}
-    if "routes" in row:
-        info["paths"] = route_detail(row["routes"], (r["id"] for r in case_records(row, case)))
 
 
 def recovery(ws, args, modules):
@@ -1224,7 +1223,7 @@ def challenge(ws, args, modules):
         if args.case is not None:
             require(args.case in left["cases"], "case outside the saved roster · for a record ID try "
                     + lookup_hint(args, args.case))
-            add_sources(first, history, left, args.case)
+            _add_sources(first, history, left, args.case)
             with redirect_stdout(sys.stderr):
                 print("Saved reading", args.case, "· input", first["input"])
                 show_cited(first, left["cases"][args.case])
@@ -1270,7 +1269,7 @@ def challenge(ws, args, modules):
     if "journal_head" in first:
         second["journal_head"] = first["journal_head"]
     for info, row in ((first, left), (second, right)):
-        add_sources(info, history, row, args.case)
+        _add_sources(info, history, row, args.case)
     delta = result["comparison"]
     # Execution here uses one installed reader. The original producer's
     # reported module identities remain separately visible in verification.
@@ -1349,7 +1348,7 @@ def comparison(ws, args, modules):
             info.update(impact_sha256=pin(encode(trials)), saved_impact="impact" in row)
             row = dict(row, impact=trials)
         if not args.cross:
-            add_sources(info, history, row, args.case)
+            _add_sources(info, history, row, args.case)
         return row, info, history if args.cross or args.upstream else None
 
     left, first, original = checked("left")
@@ -2206,9 +2205,7 @@ def show_frequency(row, focus, *, replayed=False, target=None):
                 show_match(record, row.get("linked"))
                 if row["context"]:
                     show_context(record, row["context"], row["binding"] == "journal")
-    if replayed:
-        print("For one case use questions challenge with --template --case ID.")
-    elif not focus and selection["by"] != "observation" and len(selection["by"]) > 1:
+    if not focus and selection["by"] != "observation" and len(selection["by"]) > 1:
         key = next((case for case in cases if case in row["cases"]), row["roster"][0])
         print("Use --case=" + shlex.quote(key) + " for one case or --json for all memberships.")
     else:
@@ -2423,14 +2420,17 @@ def show_upstream(delta):
     print("Use --json for all IDs, paths and link intervals. Dependencies alone cannot establish influence.")
 
 
-def show_question(label, spec, arguments):
+def show_question(label, spec, arguments, *, default_measure=None):
     if spec["operation"] == "support":
         setting = spec["group"] + " " + json.dumps(spec["rule"], ensure_ascii=False)
     else:
         setting = arguments.get("measure", measure_label(spec["question"]))
         if "expected" in spec:
             setting += " · expected " + json.dumps(spec["expected"], ensure_ascii=False)
-    print(label, "question ·", setting, "·", spec["title"])
+    if default_measure is not None:
+        print(label, "measure ·", setting, "· overrides", default_measure)
+    else:
+        print(label, "question ·", setting, "·", spec["title"])
     if spec.get("question", {}).get("where"):
         print("  Filter", json.dumps(spec["question"]["where"], ensure_ascii=False))
     show_conditions(spec)
@@ -2438,6 +2438,32 @@ def show_question(label, spec, arguments):
         print(" ", spec["assumptions"])
     if spec["operation"] == "frequency" and ("group_by" in arguments or "group_by" in spec):
         print("  Grouped by", ", ".join(arguments.get("group_by", spec.get("group_by"))))
+
+
+def show_verified_case(report):
+    (key, reading), = report["readings"].items()
+    settings = report["settings"]
+    print(key, "·", report["size"], report["population"], "cases · input", report["input"])
+    show_question("Saved", settings, {}, default_measure=reading.get("default", {}).get("measure"))
+    if report.get("withheld_count"):
+        print("Hypothetical withdrawal ·", report["withheld_count"], "records across the inventory")
+    if report.get("sweep"):
+        print("Starting view before the additional single withdrawals.")
+    answer = dict(reading, definition=settings)
+    if "journal_head" in report:
+        answer["journal_head"] = report["journal_head"]
+    show_cited(answer, reading["case"])
+
+    def comparisons(cell):
+        for pair in cell.get("pairs", ()):
+            print(" ", pair["left"], "vs", pair["right"], "·", pair["state"])
+
+    comparisons(reading)
+    if "default" in reading:
+        default = reading["default"]
+        print("Default measure of the saved question ·", default["measure"], "· same inventory")
+        show_reading(answer, default["case"], default.get("sources"), eligibility=default.get("eligibility"))
+        comparisons(default)
 
 
 def show_challenge(report):
@@ -3151,6 +3177,7 @@ def show_private(report):
         print("No readable private work here. Use itl ask SCOPE/NAME --save NAME to save an answer.")
     if report["answers"]:
         print("Recheck with itl questions verify NAME --show. Keep an independent answer pin for --pin.")
+        print("To copy just the saved answer for review use itl questions verify NAME --export FILE.")
         if len(report["answers"]) > 1:
             print("Find cases with changed inputs using itl questions compare LEFT RIGHT --upstream.")
         print("Find references in a saved study with itl questions where ID --answer NAME.")
@@ -3283,6 +3310,9 @@ def show(report, *, root=None, replayed=False):
         return
     if "verification" in report:
         show(report["verification"])
+        if "readings" in report:
+            show_verified_case(report)
+            return
         print(report["definition"])
         show(report["report"], replayed=True)
         if report["report"]["operation"] in ("frequency", "patterns", "support") and "legacy" not in report["verification"]:
@@ -3448,6 +3478,13 @@ def show(report, *, root=None, replayed=False):
             print("Local journal projection matched at", report["journal_head"], "· interpretation unassessed")
         else:
             print("Original sources unchecked · interpretation unassessed")
+        if "exported" in report:
+            print("Copied the full saved answer ·", report["exported"]["bytes"], "bytes · review for private data")
+            print("Keep the answer pin separately", report["sha256"])
+            print("Replay needs separate access to the intact inventory", report["revision"])
+            if report["exported"]["withdrawal"]:
+                print("The withdrawal is hypothetical. A reader with the inventory can inspect withheld values.")
+            print("itl questions verify --file ANSWER --pin", report["sha256"], "--inventory FILE --show")
         return
     target = None
     earlier = report.get("input_answer")
@@ -3717,7 +3754,10 @@ def parser():
                                epilog="Try itl questions challenge baseline --draft SCOPE/NAME TRIAL --save alternative. "
                                       "Find names with itl questions private. Outside Git use --file, --pin and "
                                       "--inventory with --template or --with QUESTION.json.", allow_abbrev=False)
-    replay = actions.add_parser("verify", help="recompute a saved answer", allow_abbrev=False)
+    replay = actions.add_parser("verify", help="recompute a saved answer or export a copy for review",
+                                description="Replay a named or received answer. Only --export FILE writes a copy. "
+                                            "The recipient needs the original intact inventory separately.",
+                                allow_abbrev=False)
     losses = actions.add_parser("impact", help="test losing another record in a saved support answer",
                                 description="Replay a support answer. Keep any withdrawals in place and test "
                                             "each remaining usable input separately. Nothing is changed.",
@@ -3768,6 +3808,13 @@ def parser():
     evidence.add_argument("--local", action="store_true",
                           help="rebuild a named journal answer's inventory from the recorded head instead of a file")
     replay.add_argument("--show", action="store_true", help="also display the original answer and definition")
+    output = replay.add_mutually_exclusive_group()
+    output.add_argument("--case", metavar="ID",
+                        help="show one cited case after replay, including the default for a measure override. "
+                             "Limits --show and --json to that case")
+    output.add_argument("--export", type=Path, metavar="FILE",
+                        help="after replay, copy a named answer to a new owner-only file outside this worktree. "
+                             "Includes all cases and private details. Excludes the inventory")
     query = commands.add_parser("ask", help="answer a qualified question", allow_abbrev=False)
     query.add_argument("question", metavar="SCOPE/NAME")
     targets = query.add_mutually_exclusive_group()
@@ -3809,7 +3856,16 @@ def run(ws, args, modules):
     if args.action == "questions" and args.command == "private":
         return private_listing(ws, args.recent)
     if args.action == "questions" and args.command == "verify":
-        packet, verification, _ = replay(ws, args, modules)
+        observations = {} if args.case is not None else None
+        packet, verification, history = replay(ws, args, modules, observations=observations, export=args.export)
+        if args.case is not None:
+            row, info = saved_study(packet, verification, args)
+            check_case_id(args.case, "case outside the saved roster · for a record ID try "
+                          + lookup_hint(args, args.case), row)
+            detail = _case_readings(history, info["definition"], row["arguments"], [args.case], row, observations)
+            if "journal_head" in info:
+                detail["journal_head"] = info["journal_head"]
+            return dict(verification=verification, input=info["input"], question_sha256=row["question_sha256"], **detail)
         if args.show:
             return dict(verification=verification, **packet)
         return verification
@@ -3871,8 +3927,15 @@ def main(root, journal, modules, argv, *, binary=None):
         else:
             show(report, root=root)
             if args.action == "questions" and args.command == "verify":
+                if args.case is not None:
+                    print("Follow a record with", lookup_hint(args))
+                    return 0
                 if not args.show:
-                    print("Add --show for the question and example readings.")
+                    print("Add --show for the full question and example readings, or --case ID for one cited case.")
+                elif report["report"]["operation"] in ("frequency", "patterns", "support"):
+                    print("Use --case ID for a single cited reading. A measure override also shows the default.")
+                if args.name and not args.export:
+                    print("Add --export FILE to copy the full answer for review. The inventory stays separate.")
                 print("Explore the checked input with itl questions fields", answer_target(args))
                 print("Add --id RECORD for values and direct sources. With withdrawals, use --support GROUP instead.")
                 print("In a worktree, ask another question with itl ask SCOPE/NAME", answer_target(args),

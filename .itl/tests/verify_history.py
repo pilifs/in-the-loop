@@ -88,7 +88,9 @@ def check(binary, home):
     assert lookup["studies"]["global/outcomes"]["matches"][0]["state"] == "unexpected"
     assert run(exe, "impact", "--head").strip().decode() == head
     paths = ask("questions", "inspect")["paths"]
-    packet = Path(paths["answers"]) / "review.json"
+    packet = home / "choice.json"
+    ask("questions", "verify", "review", "--pin", choices["saved"]["sha256"], "--export", packet)
+    assert packet.read_bytes() == (Path(paths["answers"]) / "review.json").read_bytes()
     inventory = Path(paths["inventories"]) / (row["expected"] + ".jsonl")
     start = perf_counter()
     verified = ask("questions", "verify", "--file", packet, "--pin", choices["saved"]["sha256"],
@@ -160,11 +162,14 @@ def check(binary, home):
     fork, second = home / "fork", home / "second"
     run("git", "clone", "-q", "--local", repo, fork, cwd=home)
     run("git", "worktree", "add", "-q", "--detach", second, "HEAD")
-    origin = Path(paths["answers"]) / "original.json"
+    origin = home / "original.json"
+    ask("questions", "verify", "original", "--local", "--pin", first["saved"]["sha256"], "--export", origin)
     source = Path(paths["inventories"]) / (first["results"][0]["expected"] + ".jsonl")
     for cwd in (fork, second):
         assert ask("ask", "global/accepted", "--local", cwd=cwd, code=1)["results"][0]["status"] == "error"
-        run(exe, "questions", "verify", "original", cwd=cwd, code=2)
+        copy = home / ("unavailable-" + cwd.name)
+        run(exe, "questions", "verify", "original", "--export", copy, cwd=cwd, code=2)
+        assert not copy.exists()
         run(exe, "run", "--once", rejected, "--", "sh", "-c", "exit 3", cwd=cwd, code=3)
         reading = ask("ask", "global/accepted", "--local", "--save", "mine", cwd=cwd)
         assert reading["results"][0]["distribution"][1]["ids"] == [rejected]
@@ -172,6 +177,11 @@ def check(binary, home):
         old = ask("questions", "where", rejected, "--file", origin, "--pin", first["saved"]["sha256"],
                   "--inventory", source, cwd=cwd)
         assert old["scope"]["source_id"] == prior
+        one = ask("questions", "verify", "--file", origin, "--pin", first["saved"]["sha256"],
+                  "--inventory", source, "--case", rejected, cwd=cwd)
+        assert one["journal_head"] == prior and one["readings"][rejected]["case"]["state"] == "unexpected"
+        local = ask("questions", "verify", "mine", "--case", rejected, cwd=cwd)
+        assert local["journal_head"] != prior and local["readings"][rejected]["case"]["state"] == "expected"
         assert old["lookup"]["studies"]["global/outcomes"]["matches"][0]["state"] == "unexpected"
         run(exe, "questions", "compare", "--left-file", origin, "--left-pin", first["saved"]["sha256"],
             "--left-inventory", source, "mine", cwd=cwd, code=2)

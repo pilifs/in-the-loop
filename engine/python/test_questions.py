@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from itl_inference import Ledger, case_id, encode, pin
-from itl_questions import (QuestionIndex, breakdown, case_examples, case_targets, challenge, check_examples,
+from itl_questions import (QuestionIndex, breakdown, case_examples, case_readings, case_targets, challenge, check_examples,
                            compare_frequency, compare_inputs, compare_patterns, crossed, evaluate, field_values, preview_pair,
                            record_fields, template, validate)
 
@@ -25,6 +25,28 @@ FREQUENCY = dict(schema="itl-frequency/v1", operation="frequency", title="Expect
 
 
 class Questions(unittest.TestCase):
+    def test_cited_cases_reuse_both_scans_and_keep_the_default_preview_boundary(self):
+        h = Ledger()
+        for key, view in [("full", "complete"), ("short", "prefix")]:
+            for arm in ("z", "a"):
+                h.add(key + arm, "reading", "sheet", facts=dict(key=key, condition=arm, choice="yes",
+                                                              choice_view=view, score=arm))
+        spec = dict(STUDY, question=dict(STUDY["question"], measure="choice"), measures=["choice", "score"])
+        with patch.object(h, "pattern_readings", wraps=h.pattern_readings) as scan:
+            detail = case_readings(h, spec, {"measure": "score"}, ["short", "full"])
+        self.assertEqual(scan.call_count, 2)  # each measure qualifies choice differently
+        self.assertEqual(list(detail["readings"]), ["short", "full"])
+        short, full = detail["readings"].values()
+        self.assertEqual(short["default"]["pairs"][1]["state"], "unresolved")
+        self.assertEqual(full["default"]["pairs"][1]["state"], "same")
+        self.assertEqual(short["default"]["case"]["a"][0]["gap"], "text limited for display")
+        self.assertNotIn("yes", json.dumps(short))
+        self.assertEqual(short["pairs"][1]["state"], "changed")
+        self.assertEqual(detail["settings"]["question"]["measure"], "score")
+        self.assertEqual(spec["question"]["measure"], "choice")
+        with self.assertRaisesRegex(ValueError, "outside the roster"):
+            case_readings(h, spec, {}, ["full", "absent"])
+
     def test_same_record_comparison_retains_both_missing_sides_and_whole_choice_limits(self):
         h = Ledger()
         for key, left, right in (("both", [False], [False]), ("change", [0], [False]),
@@ -775,6 +797,15 @@ class Questions(unittest.TestCase):
             b = evaluate(h, spec, dict(measure="score"))
             self.assertEqual(scan.call_count, 1)
         self.assertEqual(b["pairs"][0]["same_ids"], ["in", "unclear"])
+        with patch.object(h, "_of_kind", wraps=h._of_kind) as scan:
+            readings = case_readings(h, spec, dict(measure="score"), roster)["readings"]
+            self.assertEqual(scan.call_count, 1)
+        for key, reading in readings.items():
+            for part, answer in ((reading, b), (reading["default"], a)):
+                self.assertEqual(part["case"], answer["cases"][key])
+                self.assertEqual(part["eligibility"], answer["eligibility"]["states"][key])
+                states = [state for state in ("same", "changed", "unresolved") if key in answer["pairs"][0][state+"_ids"]]
+                self.assertEqual([pair["state"] for pair in part["pairs"]], states)
         other = dict(spec, when={"z": {"flag": [0]}})
         with patch.object(h, "_of_kind", wraps=h._of_kind) as scan:
             change = challenge(h, spec, {}, other)

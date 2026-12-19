@@ -26,6 +26,10 @@ In a repository already using ITL, run `itl questions list` from any subdirector
 The text listing gives paths you can open from there, starting with the worktree guide.
 Catalog JSON keeps project paths relative to the Git root.
 To [find a saved answer or draft](#return-to-private-work), run `itl questions private`.
+Use `itl questions verify NAME --export FILE` to [prepare an answer for review](#prepare-an-answer-for-review).
+Received an answer? Try `itl questions verify --file ANSWER --pin SHA256 --inventory FILE --case ID`
+for [one cited case](#inspect-one-case-in-a-saved-answer), or replace `--case ID` with `--show` for examples.
+To [try a different rule](#challenge-a-single-answer), use the same files and pin with `questions challenge`.
 The following examples work in this [checkout](../../.itl/README.md) after installation.
 These commands use Git and Python 3.11+ on PATH. The binary supplies its own matching Python modules.
 No provider account, checkout imports, installed Python packages or running factory are needed.
@@ -140,7 +144,9 @@ jobs](../../.itl/examples/clocks/README.md#does-the-choice-of-clock-matter).
 
 ### Explore the input behind an answer
 
-Run `itl questions verify NAME --show` and pick a record ID. Use
+Know the case ID? [Inspect one case](#inspect-one-case-in-a-saved-answer)
+with `itl questions verify NAME --case ID`. Otherwise run
+`itl questions verify NAME --show` and pick a record ID. Use
 `itl questions fields --answer NAME --id RECORD` for its values, gaps
 and direct sources. A derived result may cite a calculation. Follow a
 link by repeating the command with the linked ID. Each link keeps its
@@ -884,7 +890,36 @@ Save one target per name. Keep the answer SHA-256 independently.
 The private answer file contains the declaration, resolved calculation, evidence identity, results and implementation digests.
 The 32 MiB limit applies to the saved file. Keep the original evidence separately, including earlier versions.
 To replay after the project changes, pass `--inventory FILE` with the earlier input.
-For an independent check, share only permitted files. This form works without Git or a checkout.
+
+### Prepare an answer for review
+
+Suppose your colleague has the original Pool inventory. From the worktree
+where you saved `attempt`, choose a new file in a private directory outside
+the checkout. If you kept the original answer pin, add `--pin SHA256` to
+check it before copying.
+
+```sh
+mkdir -p "$HOME/.cache"
+review=$(mktemp -d "$HOME/.cache/review.XXXXXXXX")
+itl questions verify attempt --export "$review/attempt.json"
+```
+
+This replays the calculation and copies the exact saved bytes into a new
+owner-only file. No data is sent. The copy keeps the original answer pin,
+even when replay uses a newer implementation. With `--json`, `sha256` is
+the answer pin and `revision` is the inventory pin. Redirecting the printed
+report gives a different file that cannot be replayed.
+
+**Review the full copy for private details.** It includes the declaration,
+draft label if applicable, IDs and results for every case, even if you
+focused on one. It excludes the inventory. A hypothetical withdrawal
+can still identify records and sources. Anyone replaying the answer
+needs authorized access to the **intact** inventory and can inspect
+withheld values. If only the question can travel, review the
+[`challenge --template` output](#challenge-a-single-answer) instead.
+
+For a received copy, get the expected answer pin independently. Run
+this with the permitted files in any directory, even outside Git.
 
 ```sh
 itl questions verify --file attempt.json --pin "$expected" --inventory pool.jsonl --json
@@ -893,6 +928,43 @@ itl questions verify --file attempt.json --pin "$expected" --inventory pool.json
 Verification recomputes the supported operation from the supplied inventory using the receiving binary's modules.
 It does not execute received code. It distinguishes a supplied answer pin, inventory check, replay and implementation match.
 Source authenticity, coverage outside the inventory and interpretation remain separate.
+
+### Inspect one case in a saved answer
+
+For `story-0056`, did the same entry win both opening ballots? Try
+these commands in this worktree.
+
+```sh
+itl ask pelican/review --measure manuscript --save openings
+itl questions verify openings --case story-0056
+```
+
+Both times the defender won. The winning manuscript changed from
+`rivalsdraftchangedefender10-55` to `rivalsdraftchangedefender20-55`.
+The saved question compares manuscripts because of the override.
+Its default compares slots. Both readings cite the same inventory.
+Use `itl questions fields --answer openings --id story-0056/repeat`
+to see the new nominees and vote line numbers.
+
+With a [received copy](#prepare-an-answer-for-review), use the same
+case ID and the independently obtained answer pin.
+
+```sh
+itl questions verify --file openings.json --pin "$expected" --inventory reserve.jsonl --case story-0056
+```
+
+* `--case` checks the full answer, then shows one case. With `--json`,
+  look under `readings` for its sources, gaps and any comparison with
+  the default. This output can disclose both measures. Use `--show`
+  alone for the full declaration and examples. Export always copies
+  the entire answer and cannot be combined with `--case`.
+* Frequency, ordered and support questions have cases. For a sweep,
+  you see the starting view before the additional withdrawals. Use
+  [impact](#what-if-another-record-disappears) for a specific trial.
+  To follow a record across cases use [where](#look-up-a-record-in-an-earlier-answer).
+* A reader can [ask for several cases in Python](../python/inference.md#inspect-several-cases-together).
+  Try a second project where two [character references](../../.itl/examples/entities/README.md)
+  keep their length but change their meaning in the table.
 
 ### Return to private work
 

@@ -23,8 +23,10 @@ fn help() {
   itl questions list [--json]      Discover shared and project questions
   itl questions inspect            Locate definitions, bindings and private directories
   itl questions private            Find drafts and saved answers in this worktree
-  itl questions verify --file ANSWER --pin SHA256 --inventory FILE --show
-                                   Read a received answer. Use the same files with fields and ask
+  itl questions verify NAME --export FILE
+                                   Copy a replayed answer for review. Keep its inventory separate
+  itl questions verify --file ANSWER --pin SHA256 --inventory FILE [--show | --case ID]
+                                   Replay a received answer and inspect one case or the whole question
   itl ask SCOPE/NAME --answer NAME Ask another question on a saved answer's input
   itl questions resume NAME --draft TRIAL
                                    Replay a study and edit its question again

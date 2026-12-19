@@ -296,6 +296,14 @@ The [domain checks](.itl/tests/verify_fixtures.py) separately reconstruct allowe
 Neither listing nor answering loads these checks, a provider or any other project code.
 A saved `itl-question-answer/v1` carries the definition, resolved settings, evidence and calculation identities, result and execution metadata for replay with a trusted reader.
 It grants no execution, adoption or publication authority.
+Only an explicit [`questions verify NAME --export FILE`](engine/cli/README.md#prepare-an-answer-for-review) copies a named answer after replay.
+The catalog writes the same checked bytes to a new owner-only file outside the worktree, preserving the original pin.
+A received answer cannot request a copy.
+The inventory stays separate and replay always requires the intact input, including records withheld from a calculation.
+[`verify --case`](engine/cli/README.md#inspect-one-case-in-a-saved-answer) replays the entire answer before displaying a single case with the same citations used by comparisons and challenges.
+The [Python reader](engine/python/inference.md#inspect-several-cases-together) accepts several case IDs in order.
+For a measure override it reuses the default's grouped records with their original preview checks.
+The case display is separate from the saved format and cannot narrow an export.
 [Reader tests](engine/python/test_catalog.py) · [Installed CLI checks](engine/cli/tests/adoption.rs)
 
 [Inference review](engine/cli/README.md#why-did-todays-run-differ) projects the verified local

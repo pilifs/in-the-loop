@@ -50,6 +50,102 @@ class Catalog(unittest.TestCase):
     def ask(self, *args):
         return cli.run(self.ws, cli.parser().parse_args(args), {"reader": "installed"})
 
+    def test_export_copies_the_checked_bytes_once_after_replay(self):
+        saved = self.ask("ask", "one/review", "--measure", "seen", "--save", "early")
+        raw = self.ws.answer("early").read_bytes()
+        source = self.root / "projects/one/fixtures/data.jsonl"
+        self.manifest.unlink()
+        target = self.ws.root.parent / "review shelf/answer.json"
+        verify = ("questions", "verify", "early", "--inventory", str(source), "--pin", saved["saved"]["sha256"])
+        args = cli.parser().parse_args((*verify, "--export", str(target)))
+        # A replacement at the old path during replay must never enter the copy.
+        calculate = cli.calculate
+
+        def replace(*a, **kw):
+            self.ws.answer("early").write_bytes(b"new bytes")
+            return calculate(*a, **kw)
+
+        with patch.object(cli, "calculate", side_effect=replace):
+            checked = cli.run(self.ws, args, {"reader": "new"})
+        self.assertFalse(checked["same_implementation"])
+        self.assertEqual(checked["exported"], dict(bytes=len(raw), withdrawal=False))
+        self.assertEqual(checked["revision"], self.h.revision)
+        self.assertEqual(checked["sha256"], pin(raw))
+        self.assertEqual([target], list(target.parent.iterdir()))
+        self.assertEqual(target.stat().st_mode & 0o077, 0)
+        self.assertEqual(target.read_bytes(), raw)
+        received = ("questions", "verify", "--file", str(target), *verify[3:])
+        self.assertTrue(self.ask(*received)["same_implementation"])
+        with self.assertRaisesRegex(ValueError, "private saved answer"):
+            self.ask(*received, "--export", str(target.parent / "second"))
+        self.assertEqual([target], list(target.parent.iterdir()))
+
+    def test_export_requires_both_checks_and_a_fresh_external_destination(self):
+        self.ask("ask", "one/review", "--save", "early")
+        target = self.ws.root.parent / "copy.json"
+        verify = ("questions", "verify", "early", "--export")
+        with self.assertRaisesRegex(ValueError, "outside the worktree"):
+            self.ask(*verify, str(self.ws.root / "oops"))
+        with self.assertRaisesRegex(ValueError, "answer pin mismatch"):
+            self.ask(*verify, str(target), "--pin", "0" * 64)
+        wrong = self.put("other.jsonl", Ledger().export())
+        with self.assertRaisesRegex(ValueError, "pin mismatch"):
+            self.ask(*verify, str(target), "--inventory", str(wrong))
+        self.assertFalse(target.exists())
+        target.write_bytes(b"keep")
+        with self.assertRaises(FileExistsError):
+            self.ask(*verify, str(target))
+        self.assertEqual(target.read_bytes(), b"keep")
+        link = target.parent / "link"
+        link.symlink_to(self.ws.root, target_is_directory=True)
+        with self.assertRaises(OSError):
+            self.ask(*verify, str(link / "oops"))
+        self.assertFalse((self.ws.root / "oops").exists())
+        path = self.ws.answer("early")
+        packet = json.loads(path.read_bytes())
+        packet["report"]["results"][0]["pairs"][0]["changed"] += 1
+        path.write_bytes(encode(packet) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            self.ask(*verify, str(target.parent / "bad"), "--pin", pin(path.read_bytes()))
+        self.assertFalse((target.parent / "bad").exists())
+
+    def test_verify_case_checks_the_full_answer_then_shows_both_measures_with_sources(self):
+        old = self.h.revision
+        self.h.add("other", "vote", "unrelated", facts=dict(user="unrelated", phase="z", answer=False, seen=None))
+        source = self.put("projects/one/fixtures/data.jsonl", self.h.export())
+        self.manifest.write_text(self.config.replace(old, self.h.revision))
+        saved = self.ask("ask", "one/review", "--measure", "seen", "--source", "item", "--save", "early")
+        packet = self.ws.root.parent / "copy.json"
+        verify = ("questions", "verify")
+        checked = self.ask(*verify, "early", "--export", str(packet))
+        self.manifest.unlink()
+        received = ("--file", str(packet), "--inventory", str(source))
+        flags = (*received, "--pin", saved["saved"]["sha256"])
+        with self.assertRaisesRegex(ValueError, "verify --file ANSWER --pin SHA256 --inventory FILE --case=B"):
+            self.ask("questions", "where", "B", *flags)
+        with self.assertRaisesRegex(ValueError, "record ID"):
+            self.ask(*verify, *flags, "--case", "item")
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+            cli.parser().parse_args([*verify, "early", "--case", "B", "--export", str(packet)])
+        result = self.ask(*verify, *flags, "--case", "B", "--show")
+        self.assertEqual(result["verification"]["result_sha256"], checked["result_sha256"])
+        self.assertTrue(result["verification"]["pinned"])
+        self.assertNotIn("unrelated", json.dumps(result))
+        reading = result["readings"]["B"]
+        self.assertEqual(reading["sources"], {"a": "test", "z": "test"})
+        self.assertEqual(reading["pairs"][0]["state"], "same")
+        self.assertEqual(reading["default"]["pairs"][0]["state"], "changed")
+        self.assertEqual(reading["paths"]["records"][0]["paths"]["path"][0]["link"][1], "item")
+        with redirect_stdout(StringIO()) as text:
+            cli.show(result)
+        for part in ("seen · overrides answer", "Default measure", "z vs a · same", "z vs a · changed"):
+            self.assertIn(part, text.getvalue())
+        forged = json.loads(packet.read_bytes())
+        forged["report"]["results"][0]["cases"]["unrelated"]["z"].clear()
+        packet.write_bytes(encode(forged) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            self.ask(*verify, *received, "--pin", pin(packet.read_bytes()), "--case", "B")
+
     def test_ask_starts_a_separate_study_from_the_input_behind_a_received_trace(self):
         data = self.put("projects/one/fixtures/votes.jsonl", self.h.export())
         self.manifest.write_text(self.config + f'[projects.one.inputs.archive]\nfixture="votes.jsonl"\nsha256="{self.h.revision}"\n')
@@ -176,6 +272,18 @@ class Catalog(unittest.TestCase):
                  "--draft", "first", "trial")
         start = self.ask("ask", "one/first", "--draft", "trial", "--without-origin", "absent",
                          "--withdraw-each", "--save", "held")
+        checked = self.ask("questions", "verify", "held", "--case", "panel")
+        self.assertTrue(checked["sweep"])
+        self.assertEqual(checked["withheld_count"], 2)
+        self.assertEqual(checked["readings"]["panel"]["case"]["gaps"], {"a": "withheld"})
+        packet = self.ws.root.parent / "review.json"
+        with redirect_stdout(StringIO()) as text:
+            cli.show(self.ask("questions", "verify", "held", "--export", str(packet)))
+            cli.show(checked)
+        for part in ("intact inventory", "can inspect withheld values", "Starting view", "kept page"):
+            self.assertIn(part, text.getvalue())
+        for part in ("hidden page", "secret", "hidden source"):
+            self.assertNotIn(part, text.getvalue() + json.dumps(checked) + packet.read_text())
         cmd = ("questions", "fields", "--answer", "held")
         for args in (("--id", "panel"), ("--id", "a"), ("--values", "evidence", "value"),
                      ("--template", "case", "answer", "--expect", "true")):
@@ -829,6 +937,14 @@ class Catalog(unittest.TestCase):
         self.assertNotIn("maintained_sha256", saved)
         self.assertEqual(answer["counts"], dict(expected=1, unexpected=0, unresolved=3))
         self.assertEqual(answer["breakdown"]["groups"][0]["key"], [True])
+        focused = self.ask("questions", "verify", "new", "--case", "last")
+        hit = focused["readings"]["last"]
+        self.assertEqual(hit["case"], answer["cases"]["last"])
+        self.assertEqual(list(hit["linked"]), [hit["case"]["records"][0]["compared_to"]])
+        with redirect_stdout(StringIO()) as out:
+            cli.show(focused)
+        self.assertIn("matches answer via uses / earlier", out.getvalue())
+        self.assertIn("Link 0", out.getvalue())
         with redirect_stdout(StringIO()) as out:
             cli.show(self.ask("ask", "one/same", "--draft", "trial"))
         self.assertIn("last (match)", out.getvalue())

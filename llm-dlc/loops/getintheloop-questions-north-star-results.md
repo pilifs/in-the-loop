@@ -3398,6 +3398,127 @@ answer packets still matched direct calculations and replayed outside Git.
 The changed-test run `9b28f766c77c4f56b04c0e692d8fa8b3` passed 1,042
 tests across 80 targets with zero skips. Cost inventory lint passed.
 
+## Did we disagree about the winning manuscript or the winning slot?
+
+A sender had to discover a private storage path to prepare a replayable answer.
+A recipient with the case ID tried to look up a record and then had to request
+an editable question to see the cited values. This change on top of
+`8db5419d6d8066c5e8a1dee2a2f6071de80a5be2` addresses both steps.
+[Prepare a copy](../../engine/cli/README.md#prepare-an-answer-for-review) or
+[inspect one case](../../engine/cli/README.md#inspect-one-case-in-a-saved-answer).
+For example, from this Git root with a fresh private answer name, run
+
+```sh
+itl ask pelican/review --measure manuscript --save opening-review
+itl questions verify opening-review --case story-0056
+```
+
+The question defaults to comparing slots. Both winning slots were
+`defender`. The actual invocation compared manuscripts. Plain returned
+`rivalsdraftchangedefender10-55` and Repeat returned
+`rivalsdraftchangedefender20-55`. Both nominees changed. The three
+votes for each opening appear in the
+[public table](../../loops/pelican-swarm-benchmark/reserve-study/reserve.csv)
+on lines 1191, 1192 and 1497, then 1193, 1194 and 1498.
+The source SHA-256 is
+`07aeb06264b582907f5821df4832577f435b09fa571e6c545b02e4d2da2d7f7a`.
+The [independent recount](../../.itl/projects/pelican/python/project_reserve.py)
+checks the winners against those votes. This cannot say why a voter chose
+a manuscript. The projection is enough to compare the winners but cannot
+settle what a missing vote would mean. Use the separate vote inventory for that.
+
+### Five cold readers
+
+Each Terra reader used a separate assignment, installed CLI, local
+help and permitted inputs. A call is a shell invocation that may contain
+several commands. No human trial was run.
+
+* With the [picker](../../.itl/examples/zones/README.md) and Asia withheld,
+  the first sender cited AE on call three and copied a file from private
+  storage for detached replay on call seven. A second sender cited AE
+  and used `verify offline --export FILE` on call three. Detached replay
+  passed on call four. Both identified row 40 and the need to have the
+  intact inventory. The exported file was 70,001 bytes.
+* For Reserve, the first recipient tried `where story-0056` on call three.
+  The case ID is distinct from the observation ID `story-0056/plain`.
+  The reader used `challenge --template --case` for a citation on call
+  five and inspected the two records on calls six and seven to find
+  the matching slots. A new recipient obtained both interpretations
+  on call two with `verify --file ANSWER --pin SHA256 --inventory FILE --case story-0056`.
+  They attributed the default to the inventory. The display now explicitly
+  identifies the saved question as its owner.
+* A [scorecard](../../.itl/examples/roundtable/README.md) recipient
+  cited three separate cases on call three. Line 509 supplied N and Y
+  for pitch 508 real, line 49 supplied Y and an uncertain second judgment
+  for 048 absent, and line 2 supplied Y with no second review requested
+  for 001 absent. On call four the recipient changed the expectation to
+  false and replayed the alternative on the same inventory. The disagreement
+  became expected. Neither judgment changed. Reading the whole CLI guide
+  produced truncated output. The guide now points to the two commands near
+  the start. The reader still has to update the title and assumptions.
+
+### Boundaries and reproduction
+
+Export checks the named answer against its inventory before copying the
+exact saved bytes. It writes a fresh owner-only file outside this checkout.
+A sender who retained an answer pin can check it with `--pin`. A recipient
+needs an independently obtained pin and permission for the **intact**
+inventory. A withdrawal is a calculation over that input. It provides
+no secrecy from someone holding the input. No command sends any files.
+One-case display checks the whole answer first and cannot be used to
+make a partial export. Tests change another case, alter the inventory,
+replace the saved file during replay and try existing and linked destinations.
+
+Run from a trusted checkout with `itl` on PATH and Python 3.11+.
+
+```sh
+python3 -I -S -B .itl/tests/verify_fixtures.py
+python3 -I -S -B .itl/tests/verify_history.py "$(command -v itl)"
+python3 -I -S -B .itl/examples/entities/check.py "$(command -v itl)"
+python3 -I -S -B .itl/examples/editions/check.py "$(command -v itl)"
+python3 -I -S -B .itl/examples/roundtable/check.py "$(command -v itl)"
+```
+
+The fixture check compared both measures for all 36 Pool lookups and
+54 Reserve crews. The history check exercised a fork and a linked
+worktree. Neither could export the original by name. Both could replay
+a permitted copy, keeping the same invocation ID separate from their
+own later runs. The character table check reproduced both changed
+expansions and the missing legacy entry for AMP. The seven shell blocks
+in the character and word guides passed with an isolated binary copy.
+The first word walkthrough had stopped when the test build was replacing
+the executable. Separate copies avoid that race.
+
+The earlier Java and Pelican source controls, exhibition, picker and
+npm exercises passed. A separate compatibility check produced 15 answers
+with the earlier CLI (binary SHA-256
+`91cde242163832d9b3064158ef1399e26f073f281cb5772cf2decb19cba1ec89`).
+The current CLI exported byte-identical copies. Both binaries replayed
+each outside Git. Each case-bearing study also returned its first case
+under the original result digest.
+
+### Cost on shared history
+
+On Linux with Python 3.14.4 and the debug CLI built without default features,
+five fresh processes per operation used the previous section's Roundtable
+inventory and the same private draft. The saved answer occupied 1,702,637
+bytes. Peak child RSS was 58,844 KiB. These are local medians with the
+test suite running, including startup, full replay and output.
+
+| Operation | Milliseconds | JSON bytes on stdout |
+| --- | ---: | ---: |
+| Verify by name and pin | 253 | 1,031 |
+| Verify and export a new copy | 260 | 1,098 |
+| Verify a received answer with `--show` | 284 | 3,225,240 |
+| Verify it with `--case reading/pitch-508-real` | 253 | 2,430 |
+
+On one checked ledger, [`case_readings`](../../engine/python/inference.md#inspect-several-cases-together)
+took 22 ms median for 508 real, 156 repeat, 048 absent and 001 absent
+together, versus 91 ms for four separate calls. One full `evaluate`
+took 24 ms. Each median covers nine repetitions. Every cited reading
+matched the full answer. The output saving is much greater than the
+time saving because the whole calculation is still verified.
+
 ## Where this cycle leaves the work
 
 This works for offline investigation. A reader can follow a cited decision,
@@ -3406,6 +3527,8 @@ an earlier answer on its original evidence. A recipient can start with a
 trace or overview, follow the underlying sources and save a different
 question on the same input without rebinding. When two judgments share
 a record, the comparison keeps each value or its reason for abstaining.
+A sender can export the checked answer for review. A recipient can inspect
+one case and see where an override disagrees with the question's default.
 A second checkout can test changed evidence and find which single return would help or undermine
 a conclusion. Java, Pelican, the exhibition, the picker and the word test
 have separate source checks. The picker exercise uses a simulated outage with known

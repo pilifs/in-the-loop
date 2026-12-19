@@ -60,6 +60,42 @@ one original rule. To try your own calculation read the ordered
 admit a completion that the selection never saw. An analysis of later arrivals
 belongs in a [separate study](../cli/README.md#what-if-we-waited).
 
+## Inspect several cases together
+
+With the exported inference and questions modules on your Python path,
+try the Reserve example from this checkout. The manifest pins the
+inventory. One calculation supplies the requested cases in order.
+
+```python
+import json, tomllib
+from pathlib import Path
+from itl_inference import Ledger
+from itl_questions import case_readings
+
+root = Path(".itl")
+project = tomllib.loads((root / "project.toml").read_text())["projects"]["pelican"]
+folder = root / "projects/pelican"
+spec = json.loads((folder / "questions/review.json").read_bytes())
+with (folder / "fixtures" / project["fixture"]).open("rb") as stream:
+    h = Ledger.read(stream, expected=project["sha256"])
+result = case_readings(h, spec, {"measure": "manuscript"}, ["story-0056", "story-0423"])
+for key, reading in result["readings"].items():
+    print(key, reading["pairs"], reading["default"]["pairs"])
+    print(reading["case"]["repeat"], reading["sources"])
+```
+
+Each pair uses the declared order. At `story-0056`, the manuscript
+changes while the slot stays the same. An override keeps the default
+measure's own readings, including any preview gaps. Cases with excluded
+or unknown eligibility have no pair judgments. For frequency questions
+inspect `case["records"]` on the reading. For support questions also
+export the support module. Only the starting view's visible citations
+and recorded gap sources appear. An unknown case ID fails the request.
+
+This calculates from the supplied ledger and resolved declaration. To
+check a saved answer's bytes and calculation, use
+[`questions verify --case`](../cli/README.md#inspect-one-case-in-a-saved-answer).
+
 ## Find the questions behind a record
 
 Use `QuestionIndex` when you know the observation ID and need the cases

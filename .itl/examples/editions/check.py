@@ -63,7 +63,9 @@ def check(binary, home):
     assert answer["roster"] == sorted(rows)
     assert all(answer["cases"][k]["value"] is row["final"] for k, row in rows.items())
     assert len(answer["unexpected_ids"]) == 27 and not answer["unresolved_ids"]
-    packet = Path(run(producer, "questions", "inspect")["paths"]["answers"]) / "first.json"
+    packet = home / "prior.json"
+    verified = run(producer, "questions", "verify", "first", "--pin", saved["saved"]["sha256"], "--export", packet)
+    assert verified["exported"]["bytes"] == packet.stat().st_size
     source = ["--file", packet, "--pin", saved["saved"]["sha256"], "--inventory", inventory]
     inspect = ["questions", "fields", *source]
     key = answer["unexpected_ids"][0]

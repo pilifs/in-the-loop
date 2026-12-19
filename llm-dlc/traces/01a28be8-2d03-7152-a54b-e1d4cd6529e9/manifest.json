@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T01:26:19.167Z",
-  "ended": "2026-12-19T11:59:51.568Z",
-  "duration_seconds": 38012,
+  "ended": "2026-12-19T12:22:35.263Z",
+  "duration_seconds": 39376,
   "stats": {
-    "turns": 29,
-    "api_calls": 3139,
-    "tool_calls": 5636,
-    "tool_errors": 51,
-    "compactions": 28,
+    "turns": 30,
+    "api_calls": 3254,
+    "tool_calls": 5845,
+    "tool_errors": 53,
+    "compactions": 29,
     "peak_context_tokens": 273621,
     "usage": {
-      "input_tokens": 6500455,
-      "output_tokens": 1279196,
-      "cache_read_input_tokens": 485661863,
+      "input_tokens": 6750733,
+      "output_tokens": 1327445,
+      "cache_read_input_tokens": 505340309,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2869,
-    "Bash": 2158,
-    "apply_patch": 395,
-    "spawn_agent": 155,
-    "list_agent_models": 26,
+    "exec": 2976,
+    "Bash": 2243,
+    "apply_patch": 406,
+    "spawn_agent": 160,
+    "list_agent_models": 27,
     "followup_task": 15,
     "send_message": 13,
     "list_agents": 4,
@@ -49,6 +49,8 @@
     ".itl/examples/clocks/check.py",
     ".itl/examples/clocks/project.toml",
     ".itl/examples/editions/returns.patch",
+    ".itl/examples/entities/README.md",
+    ".itl/examples/entities/check.py",
     ".itl/examples/exhibition/README.md",
     ".itl/examples/lockfile/check.py",
     ".itl/examples/readers/README.md",
@@ -65,6 +67,7 @@
     ".itl/tests/measure_support.py",
     ".itl/tests/measure_upstream.py",
     ".itl/tests/verify_challenge.py",
+    ".itl/tests/verify_fixtures.py",
     ".itl/tests/verify_history.py",
     ".itl/tests/verify_jury.py",
     ".itl/tests/verify_receipts.py",
@@ -487,24 +490,38 @@
     {
       "index": 28,
       "started": "2026-12-19T11:44:38.489Z",
-      "ended": "2026-12-19T11:59:51.568Z",
+      "ended": "2026-12-19T12:03:23.096Z",
       "turns": 1,
-      "api_calls": 94,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 214847,
-        "output_tokens": 31855,
-        "cache_read_input_tokens": 14015188,
+        "input_tokens": 216775,
+        "output_tokens": 38630,
+        "cache_read_input_tokens": 15569875,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 221325
+      "peak_context_tokens": 223161
+    },
+    {
+      "index": 29,
+      "started": "2026-12-19T12:03:23.103Z",
+      "ended": "2026-12-19T12:22:35.263Z",
+      "turns": 1,
+      "api_calls": 108,
+      "usage": {
+        "input_tokens": 248350,
+        "output_tokens": 41474,
+        "cache_read_input_tokens": 18123759,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 254818
     }
   ],
   "log": {
-    "sha256": "b90d66199acbf1a0564d3a74498b97b9e648140a9a16d358768f9bb3bea989a6",
-    "bytes": 48598010,
-    "lines": 24295,
+    "sha256": "66322fd169bd41a9dcc1f01077cca1d4109fa91574287663ebaad96466b7ffec",
+    "bytes": 50497968,
+    "lines": 25183,
     "gzip_bytes": null,
-    "cutId": "a3a8e1b2d98dfc2b693536ba35cca6f8f92d5f3f5eabda2545abcb37800ede9b",
+    "cutId": "66e5a50ccfa2fd6e2925ec9c8d105770e9cf292e84ba526d4b245f6d7f42dee4",
     "generation": 1,
     "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9"
   },
@@ -813,6 +830,14 @@
       "summary": "Compare two judgments on the same recorded observation",
       "body": "A reader followed a pitch reference and lost every second review. Add --same-as and the equivalent Python selection to compare both typed fields directly in one pass. Keep separate reasons for missing ratings, cite the readings and suggest checkable examples for drafts on approved fixtures.\n\nA second reader produced a question and citation on the third shell call. The public Roundtable scorecard confirmed nine disagreements among 126 comparable rewrites. Two more readers tried the operation on job clocks. Checked all 3,800 readings and 97 job receipts, simulated corrections in a fork and linked worktree, and replayed 15 older answers. The changed suite passed 1,042 tests across 80 targets without skips.",
       "log_sha256": "b90d66199acbf1a0564d3a74498b97b9e648140a9a16d358768f9bb3bea989a6"
+    },
+    {
+      "change_id": "utowwxxlywuyrlqrknyrvyoovxyqnoou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Export a replayed answer and inspect one cited case",
+      "body": "A sender can copy the original checked bytes to a fresh owner-only file outside the worktree. The recipient supplies the intact inventory and an independent answer pin. A one-case display still checks the whole calculation and shows the saved measure beside the question default. Python readers can request several cases together.\n\nFive fresh Terra readers exercised the handoff. The Reserve reader identified a changed manuscript despite the same defender slot. Separate readers checked Pool, Reserve, Edition, Roundtable and the character tables. A fork and a second worktree kept their own histories, and 15 earlier answers replayed intact. Changed-test run 22baed23bfc14c7abeab1a5c60f28678 passed 664 tests across 27 targets without skips. The first run had passed its tests while the guide and checks were still changing. Cost inventory lint passed.",
+      "log_sha256": "66322fd169bd41a9dcc1f01077cca1d4109fa91574287663ebaad96466b7ffec"
     }
   ],
   "logs": {
@@ -1155,6 +1180,15 @@
       "lines": 24295,
       "gzip_bytes": null,
       "cutId": "a3a8e1b2d98dfc2b693536ba35cca6f8f92d5f3f5eabda2545abcb37800ede9b",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "66322fd169bd41a9dcc1f01077cca1d4109fa91574287663ebaad96466b7ffec": {
+      "url": null,
+      "bytes": 50497968,
+      "lines": 25183,
+      "gzip_bytes": null,
+      "cutId": "66e5a50ccfa2fd6e2925ec9c8d105770e9cf292e84ba526d4b245f6d7f42dee4",
       "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
       "generation": 1
     }

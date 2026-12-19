@@ -61,7 +61,9 @@ def check(binary, root):
     call(publisher, binary, "questions", "bind", "entities", path)
     first = run(publisher, "ask", "global/overview", "--project", "entities", "--save", "counts")
     assert first["results"][0]["records"] == 2377
-    packet = Path(run(publisher, "questions", "inspect")["paths"]["answers"]) / "counts.json"
+    packet = root / "prior.json"
+    verified = run(publisher, "questions", "verify", "counts", "--pin", first["saved"]["sha256"], "--export", packet)
+    assert verified["exported"]["bytes"] == packet.stat().st_size
     handoff = ["--file", packet, "--pin", first["saved"]["sha256"], "--inventory", path]
     repo = checkout("reader")
     service = repo / "service"
@@ -88,10 +90,21 @@ def check(binary, root):
         if measure == "points":
             assert cases["acE"]["current"][0]["value"] == "U+223E U+0333"
             trial = row
+        else:
+            lengths, length_pin = row, answer["saved"]["sha256"]
         print(measure, len(cases), "names checked, changes", groups["changed"])
     delta = run(service, "questions", "compare", "points", "length", "--left-inventory", path,
                 "--right-inventory", path)
     assert delta["comparison"]["pairs"][0]["became_equal"] == ["lang", "rang"]
+    export = root / "length.json"
+    run(service, "questions", "verify", "length", "--inventory", path, "--export", export)
+    for key in ("lang", "rang", "AMP"):
+        focus = run(root, "questions", "verify", "--file", export, "--inventory", path,
+                    "--pin", length_pin, "--case", key)
+        reading = focus["readings"][key]
+        assert reading["case"] == lengths["cases"][key] and reading["default"]["case"] == trial["cases"][key]
+        assert reading["pairs"][0]["state"] == ("unresolved" if key == "AMP" else "same")
+        assert reading["default"]["pairs"][0]["state"] == ("unresolved" if key == "AMP" else "changed")
     call(repo, "git", "apply", "-", data=(HERE / "printing.patch").read_bytes())
     adopted = run(service, "ask", name, *handoff)["results"][0]
     for key in ("cases", "roster", "pairs", "selection"):

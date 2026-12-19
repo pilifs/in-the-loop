@@ -27,10 +27,9 @@ cp .itl/examples/entities/{project.toml,printing.patch} "$work/"
 cp "$work/project.toml" "$work/publisher/.itl/"
 cd "$work/publisher"
 itl questions bind entities "$work/names.jsonl"
-itl ask global/overview --project entities --save counts --json > "$work/report.json"
-expected=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["saved"]["sha256"])' < "$work/report.json")
-answers=$(itl questions inspect --json | python3 -c 'import json,sys; print(json.load(sys.stdin)["paths"]["answers"])')
-cp "$answers/counts.json" "$work/prior.json"
+expected=$(itl ask global/overview --project entities --save counts --json |
+  python3 -c 'import json,sys; print(json.load(sys.stdin)["saved"]["sha256"])')
+itl questions verify counts --pin "$expected" --export "$work/prior.json"
 cd "$work"
 ```
 
@@ -54,6 +53,7 @@ itl questions fields "${source_args[@]}" --template entity points --by name \
 itl ask entities/printing --draft trial "${source_args[@]}" --case lang --save printing
 itl ask entities/printing --draft trial --answer printing --inventory "$work/names.jsonl" \
   --measure length --case AMP --save lengths
+itl questions verify lengths --inventory "$work/names.jsonl" --case lang
 itl questions compare printing lengths --case lang \
   --left-inventory "$work/names.jsonl" --right-inventory "$work/names.jsonl"
 itl questions verify printing --inventory "$work/names.jsonl"
@@ -67,6 +67,8 @@ itl questions diff entities/printing trial
 
 For `lang`, Python's `name2codepoint["lang"]` gives U+2329 while
 `html5["lang;"]` gives U+27E8. Both contain one code point.
+The replay shows the saved length comparison and the question's
+default code point comparison together.
 For `rang`, U+232A becomes U+27E9. A length check misses both.
 `AMP` only occurs in the second table. A lowercase `amp` entry
 cannot settle that comparison. Names are case sensitive.

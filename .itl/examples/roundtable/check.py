@@ -82,8 +82,13 @@ def check(binary, home):
         print(arm, group["counts"])
     assert result["counts"] == dict(expected=117, unexpected=9, unresolved=3674)
     assert sum(r[3].get("second") == "not selected" for r in rows.values()) == 3640
-    packet = Path(run(producer, "questions", "inspect")["paths"]["answers"]) / "first.json"
+    packet = home / "review.json"
+    run(producer, "questions", "verify", "first", "--pin", saved["saved"]["sha256"], "--export", packet)
     source = ("--file", packet, "--pin", saved["saved"]["sha256"], "--inventory", inventory)
+    for key in ("reading/pitch-156-repeat", "reading/pitch-048-absent", "reading/pitch-001-absent"):
+        focused = run(home, "questions", "verify", *source, "--case", key)
+        assert focused["readings"] == {key: {"case": result["cases"][key]}}
+        assert focused["verification"]["result_sha256"] == result["result_sha256"]
     reviewer = checkout("second")
     assert not run(reviewer, "questions", "list")["catalog"]
     subprocess.run(["git", "apply", "-"], input=(HERE / "disagreement.patch").read_bytes(),

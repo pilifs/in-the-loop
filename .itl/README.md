@@ -9,6 +9,11 @@ by its measure and input. Use `itl questions resume NAME --draft revisit`
 to [recover its question](../engine/cli/README.md#return-to-private-work)
 even if the original draft changed. To try another team's question in a
 new project, see [the Cargo transfer](examples/consumers/README.md).
+To [prepare an answer for review](../engine/cli/README.md#prepare-an-answer-for-review),
+run `itl questions verify NAME --export FILE`. The recipient needs the
+intact inventory separately, even for a hypothetical withdrawal.
+Know the case ID? Use `itl questions verify NAME --case ID`.
+[See how the same slot can win with a different manuscript](../engine/cli/README.md#inspect-one-case-in-a-saved-answer).
 
 Have only an earlier answer and its original input? Try
 `itl questions fields --answer NAME --inventory FILE --id RECORD`

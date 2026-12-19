@@ -28,10 +28,9 @@ cp "$work/project.toml" "$work/publisher/.itl/"
 cd "$work/publisher"
 itl questions bind lines "$work/edition.jsonl"
 itl questions fields --project lines --template edition final --expect true --draft word trial
-itl ask lines/word --draft trial --save first --json > "$work/report.json"
-expected=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["saved"]["sha256"])' < "$work/report.json")
-answers=$(itl questions inspect --json | python3 -c 'import json,sys; print(json.load(sys.stdin)["paths"]["answers"])')
-cp "$answers/first.json" "$work/prior.json"
+expected=$(itl ask lines/word --draft trial --save first --json |
+  python3 -c 'import json,sys; print(json.load(sys.stdin)["saved"]["sha256"])')
+itl questions verify first --pin "$expected" --export "$work/prior.json"
 cd "$work"
 ```
 

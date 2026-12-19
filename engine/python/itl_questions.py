@@ -896,6 +896,11 @@ def _pair_state(slots, first, second):
     return "same" if same_value(left, right) else "changed"
 
 
+def _slots(groups, case, arms):
+    records = groups.get(case, {})
+    return {a: records.get(a, []) for a in arms}
+
+
 def _comparison(h, spec, measure, observations):
     q = dict(spec["question"], measure=measure)
     baseline = spec["question"] if measure != spec["question"]["measure"] else None
@@ -908,7 +913,7 @@ def _comparison(h, spec, measure, observations):
     require(roster, "no matching case IDs in this inventory")
     require(groups.keys() <= set(roster), "inventory has cases outside the roster")
     absent = [case for case in roster if case not in groups]
-    cases = {case: {a: groups.get(case, {}).get(a, []) for a in q["arms"]} for case in roster}
+    cases = {case: _slots(groups, case, q["arms"]) for case in roster}
     selection = dict(selection=deepcopy(q), assumptions=spec["assumptions"]) if "where" in q else {}
     eligible = cases
     if "when" in spec:
@@ -1008,7 +1013,14 @@ def template(spec, args):
     validate(spec)
     op = spec["operation"]
     require(op in ("frequency", "patterns", "support"), "choose a frequency, patterns or support answer")
+    trial = _settings(spec, args)
+    validate(trial)
+    return trial
+
+
+def _settings(spec, args):
     trial = deepcopy(spec)
+    op = spec["operation"]
     if op == "frequency" and "group_by" in args:
         trial["group_by"] = deepcopy(args["group_by"])
     if op == "patterns" and "measure" in args:
@@ -1017,7 +1029,6 @@ def template(spec, args):
         for field in ("source", "via"):
             if field in args:
                 trial.setdefault("routes", {})[field] = args[field]
-    validate(trial)
     return trial
 
 
@@ -1165,7 +1176,8 @@ def _crossed(left, right, *, case, replayed, observations):
                 if "repeats" in row:
                     cell["repeats"] = row["repeats"]
             if case is not None:
-                _focus(cell, h, row, case, op)
+                cell["case"] = row["cases"].get(case)
+                _add_sources(cell, h, row, case)
             cells.append(cell)
 
     roster = dict.fromkeys(k for row in rows for k in row["roster"])
@@ -1214,21 +1226,71 @@ def _crossed(left, right, *, case, replayed, observations):
     return result
 
 
-def _focus(cell, h, row, case, op):
-    cell["case"] = item = row["cases"].get(case)
+def _add_sources(cell, h, row, case):
+    item = row["cases"].get(case)
     if item is None:
         return
-    if op == "patterns":
+    if "arms" in row:
         cell["sources"] = {r["id"]: h[r["id"]]["source"] for r in case_records(row, case)}
         if "eligibility" in row:
             cell["eligibility"] = _membership(row)[case]
     if "linked" in row:
         cell["linked"] = linked_fields(row, item["records"])
-    if op == "support":
+    if "view" in row:
         cell["citations"] = {k: row["citations"][k] for k in item["visible"]}
-        cell["gap_sources"] = {k: row["gap_sources"][k] for k in item["gaps"] if k in row["gap_sources"]}
+        gaps = row.get("gap_sources", {})
+        cell["gap_sources"] = {k: gaps[k] for k in item["gaps"] if k in gaps}
     if "routes" in row:
         cell["paths"] = route_detail(row["routes"], (r["id"] for r in case_records(row, case)))
+
+
+def case_readings(h, spec, args, cases, *, index=None):
+    """Calculate once and return cited readings for selected case IDs in request order."""
+    _names(cases, "cases")
+    require(isinstance(spec, dict) and spec.get("operation") in ("frequency", "patterns", "support"),
+            "choose a question with cases")
+    observations = {}
+    row = _evaluate(h, spec, args, observations=observations, index=index)
+    return _case_readings(h, spec, args, cases, row, observations)
+
+
+def _case_readings(h, spec, args, cases, row, observations):
+    # Keep the effective settings without copying a potentially large plan or examples.
+    omit = {"schema", "input", "roster", "examples", "measures"}
+    settings = _settings({k: v for k, v in spec.items() if k not in omit}, args)
+    report = dict(revision=h.revision, size=len(row["roster"]), population=row.get("population", "planned"),
+                  settings=settings, readings={})
+    if "view" in row:
+        report.update(view_sha256=row["view_sha256"], withheld_count=len(row["view"]["without"]),
+                      sweep="impact" in row)
+    if "default_measure" in row:
+        # Replay already grouped both measures, even when they required
+        # different preview checks. Take the default's own slots from that scan.
+        q = spec["question"]
+        original = _grouped(h, q, None, observations, arm_context=_arm_context(spec))["groups"]
+
+    def pairs(cell):
+        if cell.get("eligibility", "eligible") != "eligible":
+            return []
+        return [dict(left=a, right=b, state=_pair_state(cell["case"], a, b)) for a, b in spec["compare"]]
+
+    for key in cases:
+        require(key in row["cases"], f"case outside the roster · {key}")
+        cell = report["readings"][key] = dict(case=row["cases"][key])
+        _add_sources(cell, h, row, key)
+        if "arms" in row:
+            cell["pairs"] = pairs(cell)
+        if "default_measure" in row:
+            baseline = cell["default"] = dict(measure=row["default_measure"], case=None)
+            if key in original or "roster" in spec:
+                slots = baseline["case"] = _slots(original, key, row["arms"])
+                if "when" in spec:
+                    baseline["eligibility"] = _eligibility({key: slots}, spec["when"])["states"][key]
+                baseline["pairs"] = pairs(baseline)
+                sources = cell["sources"]
+                ids = (r["id"] for arm in slots.values() for r in arm)
+                baseline["sources"] = {k: sources[k] if k in sources else h[k]["source"] for k in ids}
+    return report
 
 
 def _changed_values(left, right):
