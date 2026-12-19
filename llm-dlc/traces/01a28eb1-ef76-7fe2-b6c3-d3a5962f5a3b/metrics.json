@@ -1,0 +1,52 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "01a28eb1-ef76-7fe2-b6c3-d3a5962f5a3b",
+  "source": {"log_sha256":"fcbffc9af6acaccc1ce8508cfa003c3096d0d7aeb1ad75dd2142985f81eed1b4","log_lines":284,"redaction_policy":11},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":3,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":3,"peak_context_tokens":61952,"api_calls":44,"tool_calls":67,"input_tokens":52777,"output_tokens":8385,"thinking_tokens":395,"cache_read_tokens":2083936,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.59119,"uncached_usd":17.429104,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":894621,"agent_ms":894376,"model_ms":271125,"tool_ms":720824,"busy_ms":894376,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"gpt-6.3-astra","api_calls":44,"tool_calls":67,"input_tokens":52777,"output_tokens":8385,"thinking_tokens":395,"cache_read_tokens":2083936,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.59119,"uncached_usd":17.429104,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"high","api_calls":44,"tool_calls":67,"input_tokens":52777,"output_tokens":8385,"thinking_tokens":395,"cache_read_tokens":2083936,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.59119,"uncached_usd":17.429104,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"exec","calls":31,"errors":0,"no_result":0,"total_ms":630279,"median_ms":311,"max_ms":374070,"result_chars":64346},
+    {"name":"Bash","calls":26,"errors":3,"no_result":0,"total_ms":736713,"median_ms":298,"max_ms":374091,"result_chars":120783},
+    {"name":"wait","calls":9,"errors":0,"no_result":0,"total_ms":303,"median_ms":11,"max_ms":144,"result_chars":52192},
+    {"name":"send_message_to_user_async","calls":1,"errors":0,"no_result":0,"total_ms":8,"median_ms":8,"max_ms":8,"result_chars":17}
+  ],
+  "by_bash_family": [
+    {"family":"python3","calls":6,"errors":0,"no_result":0,"total_ms":3949,"median_ms":440,"max_ms":2118,"result_chars":44713},
+    {"family":"tmux","calls":6,"errors":1,"no_result":0,"total_ms":592851,"median_ms":32835,"max_ms":374091,"result_chars":23007},
+    {"family":"shell","calls":4,"errors":0,"no_result":0,"total_ms":135461,"median_ms":43873,"max_ms":53897,"result_chars":984},
+    {"family":"date","calls":3,"errors":1,"no_result":0,"total_ms":26,"median_ms":1,"max_ms":24,"result_chars":3042},
+    {"family":"ls","calls":2,"errors":0,"no_result":0,"total_ms":298,"median_ms":298,"max_ms":298,"result_chars":5510},
+    {"family":"timeout","calls":2,"errors":0,"no_result":0,"total_ms":4127,"median_ms":3325,"max_ms":3325,"result_chars":1449},
+    {"family":"cat","calls":1,"errors":1,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":36305},
+    {"family":"ps","calls":1,"errors":0,"no_result":0,"total_ms":1,"median_ms":1,"max_ms":1,"result_chars":385},
+    {"family":"rg","calls":1,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":5388}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2026-12-19","api_calls":44,"tool_calls":67,"input_tokens":52777,"output_tokens":8385,"thinking_tokens":395,"cache_read_tokens":2083936,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.59119,"uncached_usd":17.429104,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-19T14:26:30.169Z","ended":"2026-12-19T14:41:24.565Z","prompts":3,"peak_context_tokens":61952,"api_calls":44,"tool_calls":67,"input_tokens":52777,"output_tokens":8385,"thinking_tokens":395,"cache_read_tokens":2083936,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.59119,"uncached_usd":17.429104,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"wumlvksrmknzxorzxqxwmxxvqyqutvuw","summary":"Record the queue hold after the questions north star","log_sha256":"fcbffc9af6acaccc1ce8508cfa003c3096d0d7aeb1ad75dd2142985f81eed1b4","log_lines":284,"log_bytes":377741,"log_gzip_bytes":58949,"ts":"2026-12-19T14:41:24.758Z","api_calls":44,"tool_calls":67,"input_tokens":52777,"output_tokens":8385,"thinking_tokens":395,"cache_read_tokens":2083936,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.59119,"uncached_usd":17.429104,"unpriced_calls":0,"prompts":3,"agent_ms":894376,"tool_errors":3}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-19T14:26:30.169Z","end":"2026-12-19T14:37:40.639Z","line":14,"window":0,"commit":0,"chars":243,"text":"Analyze the command that just ran in main:1 for me. Are these workspaces actually safe to delete? The size number is wrong which is making me nervous. I also don't understand where they came from bec…","api_calls":21,"tool_calls":33,"input_tokens":45089,"output_tokens":3279,"thinking_tokens":80,"cache_read_tokens":754533,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.793685,"uncached_usd":6.528136,"unpriced_calls":0,"tool_errors":2,"models":["gpt-6.3-astra"],"agent_ms":670470,"model_ms":108948,"tool_ms":580166,"busy_ms":670470,"peak_context_tokens":54467,"efforts":["high"],"by_model":[{"model":"gpt-6.3-astra","api_calls":21,"usd":0.793685}]},
+    {"index":1,"kind":"human","ts":"2026-12-19T14:37:40.652Z","end":"2026-12-19T14:40:13.911Z","line":124,"window":0,"commit":0,"chars":138,"text":"Note: I moved the DIR stuff out: user@host:~/code/in-the-loop$ mv ~/code/in-the-loop/DIR ~/.cache/in-the-loop/workspace-archive-2026-12-19","api_calls":18,"tool_calls":27,"input_tokens":6013,"output_tokens":3550,"thinking_tokens":242,"cache_read_tokens":1024711,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.599988,"uncached_usd":8.387792,"unpriced_calls":0,"tool_errors":1,"models":["gpt-6.3-astra"],"agent_ms":153259,"model_ms":116981,"tool_ms":101142,"busy_ms":153259,"peak_context_tokens":60308,"efforts":["high"],"by_model":[{"model":"gpt-6.3-astra","api_calls":18,"usd":0.599988}]},
+    {"index":2,"kind":"human","ts":"2026-12-19T14:40:13.918Z","end":"2026-12-19T14:41:24.565Z","line":244,"window":0,"commit":0,"chars":62,"text":"Note: I'm running another delete on just proof-line workspaces","api_calls":5,"tool_calls":7,"input_tokens":1675,"output_tokens":1556,"thinking_tokens":73,"cache_read_tokens":304692,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.197517,"uncached_usd":2.513176,"unpriced_calls":0,"tool_errors":0,"models":["gpt-6.3-astra"],"agent_ms":70647,"model_ms":45196,"tool_ms":39516,"busy_ms":70647,"peak_context_tokens":61952,"efforts":["high"],"by_model":[{"model":"gpt-6.3-astra","api_calls":5,"usd":0.197517}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":44,"tools":67,"bytes":41761,"sha256":"6d9557ba4243bec7fa3980a328bdfa4bc9c4715f436aab8be7e985423c1ff50a"},
+  "cache_events": []
+}
