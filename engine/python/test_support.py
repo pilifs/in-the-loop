@@ -82,6 +82,36 @@ class Support(unittest.TestCase):
             with self.assertRaises(ValueError):
                 s.answer(without=bad)
 
+    def test_single_withdrawals_count_cases_once_and_flag_missing_controls(self):
+        h = project()
+        loose = Study(h, dict(SPEC, rule={"type": "agreement", "minimum": 1}))
+        strict = Study(h, SPEC)
+        answer = loose.answer(withdraw_each=True)
+        impact = answer["impact"]
+        self.assertEqual([t["without"] for t in impact["trials"]], ["x", "copy", "y", "z"])
+        self.assertEqual(impact["memberships"], 6)
+        self.assertEqual(impact["counts"], {"retained": 4, "gained": 2})
+        for trial in impact["trials"]:
+            one = loose.answer(without=[trial["without"]])
+            self.assertEqual(trial["view_sha256"], one["view_sha256"])
+            for row in trial["cases"]:
+                full = one["cases"][row["case"]]
+                for field in ("state", "reason", "value"):
+                    self.assertEqual(full.get(field), row.get(field))
+        delta = compare(answer, strict.answer(withdraw_each=True))
+        x = delta["impact"]["trials"][0]
+        self.assertEqual(x["lost_right"], ["a"])
+        self.assertEqual(x["lost_all"], [])
+        self.assertEqual(x["gained_either"], ["d"])
+        self.assertIn("unavailable", compare(answer, strict.answer())["impact"])
+        h.add("extra", "evidence", "new", facts={"value": 1})
+        later = Study(h, SPEC).answer(withdraw_each=True)
+        self.assertIn("unavailable", compare(answer, later)["impact"])
+        with self.assertRaises(ValueError):
+            strict.answer(withdraw_each=True, without=["x"])
+        with self.assertRaises(ValueError):
+            evaluate(h, SPEC, {"withdraw_each": "yes"})
+
     def test_threshold_bounds_and_private_policy_see_only_visible_values(self):
         spec = dict(SPEC, rule=dict(type="threshold", choices=["red", "blue"],
                                     minimum=2, outcomes=["warm", "cool"]))
@@ -106,6 +136,34 @@ class Support(unittest.TestCase):
         self.assertFalse(diff["same"]["implementation"])
         self.assertTrue(diff["same"]["question"])
         self.assertEqual(view, study.answer(without=["z"]))
+
+    def test_unattributed_values_can_contradict_but_never_confirm_a_quorum(self):
+        p = Projection()
+        for key, origin, year in (("a", "one", 1905), ("b", "two", 1905),
+                                  ("signed-by-nobody", None, 1905), ("conflict", None, 1906)):
+            p.evidence(key, "reports#" + key, year, origin=origin)
+        p.case("bell", "schedule", {"sample": ["a", "b", "signed-by-nobody", "conflict"]})
+        study = Study(p.ledger, SPEC)
+        self.assertEqual(study.answer()["cases"]["bell"]["reason"], "conflicting observations")
+        restored = study.answer(without=["conflict"])
+        self.assertEqual(restored["cases"]["bell"]["value"], 1905)
+        self.assertNotIn("conflict", restored["citations"])
+        short = study.answer(without=["conflict", "b"])
+        self.assertEqual(short["cases"]["bell"]["reason"], "1 independent source, need 2")
+
+    def test_citation_changes_are_visible_even_when_both_records_are_unreadable(self):
+        def study(page):
+            p = Projection()
+            p.evidence("gap", page, gap="smudged")
+            p.case("item", "schedule", {"sample": ["gap", "absent"]})
+            return Study(p.ledger, SPEC)
+
+        old, current = study("page1"), study("page2")
+        delta = compare(old.answer(), current.answer())
+        self.assertEqual(delta["unchanged"], ["item"])
+        self.assertIn("item", delta["details"])
+        self.assertEqual(delta["evidence"], {"gap": [{"source": "page1"}, {"source": "page2"}]})
+        self.assertEqual(current.answer(without=["gap"])["gap_sources"], {})
 
     def test_nested_conclusions_do_not_share_mutable_objects_with_the_index(self):
         p = Projection()

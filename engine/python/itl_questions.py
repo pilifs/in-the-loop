@@ -167,7 +167,8 @@ def evaluate(h, spec, args):
     validate(spec)
     if spec["operation"] == "support":
         from itl_support import Study
-        require(isinstance(args, dict) and set(args) <= {"without"}, "support accepts only without")
+        require(isinstance(args, dict) and set(args) <= {"without", "withdraw_each"},
+                "support accepts only without or withdraw_each")
         return Study(h, spec).answer(**args)
     require(isinstance(args, dict) and all(map(_name, args.values())), "expected named arguments")
     if spec["operation"] == "overview":

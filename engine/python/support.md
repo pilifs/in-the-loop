@@ -89,7 +89,7 @@ or call `h.references("lab")` directly. A citation alone says nothing about elig
 Keep the recorded outcome out of evidence for a challenge to that outcome.
 
 * `{"type":"all"}` requires every named value to be present. It checks availability. Qualify the content in the reader first.
-* `{"type":"agreement","minimum":2}` requires at least two distinct `origin` strings and no conflicting legible value. Gaps provide no value. Use one origin per independent source.
+* `{"type":"agreement","minimum":2}` requires at least two distinct nonblank `origin` strings and no conflicting legible value. An unattributed value can contradict the others. It cannot count toward the minimum. Gaps provide no value. Use one origin per independent source.
 * `{"type":"threshold","choices":["yes","no"],"outcomes":["accept","defer"],"minimum":2}`
   returns the first outcome if at least two votes are yes, the second otherwise. Missing and invalid choices remain gaps.
   A conclusion holds only if all binary completions agree. Supply one ID per planned vote.
@@ -101,3 +101,32 @@ to `study.answer`. The function receives copies of the rule, visible citations k
 and gap reasons keyed by ID. Return a dict with state, reason and optional value.
 Compare the result to the baseline using `compare`. Custom code has ordinary Python permissions.
 Its reported digest is informational. Only the built-in policies replay in the catalog.
+
+## Which records matter most?
+
+Use `study.answer(withdraw_each=True)` or `itl ask global/color --project lab --withdraw-each`.
+The result includes the **intact baseline**, with all its citations, and an ordered
+`impact.trials` list. Share it only with someone entitled to the whole inventory.
+Each trial hides one visible record from the policy. The `view_sha256` matches a direct
+`study.answer(without=[record])` call. Missing and already unusable inputs stay in the
+baseline. A gap with a recorded source can be followed in `gap_sources`.
+
+```python
+original = study.answer(withdraw_each=True)
+alternative = Study(h, dict(spec, rule=dict(type="agreement", minimum=1))).answer(withdraw_each=True)
+for row in compare(original, alternative)["impact"]["trials"]:
+    print(row["without"], row["lost_left"], row["lost_right"], row["lost_all"])
+```
+
+The shared input index visits only cases using that record. The denominator for the
+transition counts is the number of record and case pairs, including shared records once
+per case. A case retains its answer, loses it, gains one, remains unsupported or revises
+its value. A gain can expose an important conflict that the withdrawal hid.
+For a custom policy, use `covered` or `determined` for supported states and keep it
+deterministic and local to a case.
+
+Comparison aligns the union of visible records on the same pinned inventory and ordered roster.
+`lost_either` counts a case once even if it loses two answers. `lost_all` requires at least
+one prior answer and none remaining. `gained_either` records gains separately. The caller
+decides whether one question can substitute for another. A mismatch in cutoffs or a missing
+set of trials returns an `unavailable` reason alongside the ordinary baseline comparison.

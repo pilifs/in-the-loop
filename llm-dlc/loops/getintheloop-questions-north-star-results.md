@@ -73,6 +73,45 @@ view and checked evidence. It insists on a full record. It loses exactly story-0
 when line 1325 is hidden. The original answers identically afterwards.
 The custom code's digest is reported by the caller. Only installed calculations receive catalog replay.
 
+## Which record matters most to both readers?
+
+The initial investigation required a Python test to rank records. The installed product
+now supports the same study from a nested directory with no prior knowledge of receipt IDs.
+The following commands use new private answer names.
+
+```sh
+itl ask java/budget --withdraw-each --save costs
+itl ask java/attempt --withdraw-each --save attempts
+itl questions compare costs attempts
+itl questions compare costs attempts --id 20261203-093000-verification-intake-commons-codec-455-la-71fbd946
+itl ask pelican/winner --withdraw-each --case story-0423/repeat
+```
+
+The comparison replays both intact baselines and all trials. The two highest counts
+of cases losing their last support belong to Codec `79c68804` and Numbers `cc38bae2`.
+Each costs two cases. Setup `71fbd946` ranks first for budget losses alone.
+The [Java check](../../.itl/tests/verify_receipts.py) compares all four loss sets
+with full recomputations checked against the historical reader. The [ballot check](../../.itl/tests/verify_votes.py)
+compares all 486 trial identities and possible outcomes to the independent enumerator.
+The counts for a single question are over affected case and record pairs.
+The joint comparison counts distinct cases within each trial. Neither calculation assigns
+business value to a case or licenses replacing one standard of evidence with another.
+
+The exhibition uncovered the reverse effect. At event five, removing either side of Bell's
+disagreement gains a catalog answer. Removing `b1` leaves 1906, removing `b2` leaves 1905.
+Recovering both records restores uncertainty. The illegible `c1` stays a cited gap throughout.
+This [installed check](../../.itl/tests/verify_transfer.py) also replays the old trials after adoption.
+
+A separate synthetic challenge used two named reports of 1905 and an unsigned report of
+1906. The earlier reader accepted 1905 because it discarded the unsigned observation.
+Under the stated assumption that every legible original must agree, this was wrong.
+Support result version 2 counts only named origins toward the minimum but retains
+unattributed values for conflict detection. The case is unresolved. Withholding the
+unsigned report alone makes it answerable. The pre-change packet replayed with its
+original result `917ee19012bff0ef288e2efc1354e7855039bbc009d197bc2bfe12cbacf93fa0`
+and a legacy notice. [Policy counterexample](../../engine/python/test_support.py)
+and [replay checks](../../engine/python/test_catalog.py).
+
 ## What fresh readers changed
 
 Two fresh agent sessions used separate disposable Git projects, an installed copy of the CLI, public guides
@@ -108,6 +147,15 @@ Removing only those links reproduced every previous byte. In the installed trans
 `a1` now leads to Atlas and the unreadable `c1` leads to Coda. The old event-five print
 answer from `47f7e35e` replayed against its original inventory with the same result pin
 `54275d2232ac5b301d07504c24ea9c6978a69e5f456c3274875c02fa9b3386f7`.
+
+A third fresh agent received only the installed binary, inert declarations and sample
+inventories in a new Git project. Starting in `service/`, the agent reported about
+16 seconds to identify the two highest priority receipts and explain the setup exception,
+20 seconds including an independent lookup of the Pelican result and the 1325 example.
+The reader had to discover compare separately and rerun both questions to save them.
+The output now suggests saving each question, names the loss columns explicitly and
+shows one example per outcome. The revised display was checked with the installed CLI.
+There was no timed human trial.
 
 ## Reproduce the checks
 
@@ -170,6 +218,17 @@ the inventory. The stable reverse index was already available in the inference r
 I kept policy and projection in readable Python with the isolated Rust launcher. A second native
 encoding or evaluator would need a measured end-to-end advantage including validation and export.
 The timings apply to this shared synthetic history. Performance on other projections remains unmeasured.
+
+The same [benchmark](../../.itl/tests/measure_support.py) now includes the full single-withdrawal
+report with support result version 2. In a repeat run the first cited answer from bytes took
+217 ms, cold replay 303 ms. Using the same index, 33 sparse updates took 15 ms against
+440 ms for full answers. Building the baseline and all 8,321 trials took 77 ms,
+encoding and hashing 28 ms. The 5,100,900-byte result has pin
+`04e88df3bb91547f5adebabfff87cf411e8d32ed1d809a47669c71f23ee3bc4f`.
+Cold calculation from inventory bytes through that pin took 384 ms. Peak RSS was
+93,792 KiB for both processes in that run. A prior invocation reported 275,740 KiB
+for the parent. The peak varied between measurements. These timings include
+neither pretty printing nor reading a saved answer back from disk.
 
 ## Verification record
 

@@ -10,7 +10,7 @@ import tomllib
 
 from itl_inference import decode, encode, pin, require
 from itl_questions import validate, evaluate
-from itl_support import compare
+from itl_support import Study, compare
 from itl_workspace import Workspace, digest, directory, inventory, read, slug, write
 
 GUIDE = b"""# Questions for this checkout
@@ -193,6 +193,9 @@ def resolve(spec, args, defaults, config, origin):
     if args.without:
         require(op == "support", "only support questions accept --without")
         values["without"] = args.without
+    if args.withdraw_each:
+        require(op == "support", "only support questions accept --withdraw-each")
+        values["withdraw_each"] = True
     origins = {key: "invocation" for key in values}
     if op == "support":
         origins["input"] = "invocation" if args.input is not None else origin
@@ -210,9 +213,14 @@ def resolve(spec, args, defaults, config, origin):
     return spec, values, origins
 
 
-def calculate(history, spec, arguments):
+def calculate(history, spec, arguments, *, legacy_support=False):
     """Keep result equality independent of interpreter, paths and invocation syntax."""
-    result = evaluate(history, spec, arguments)
+    if legacy_support:
+        # Original packets discarded legible but unattributed observations.
+        require(isinstance(arguments, dict) and set(arguments) <= {"without"}, "invalid legacy arguments")
+        result = Study(history, spec, _legacy=True).answer(**arguments)
+    else:
+        result = evaluate(history, spec, arguments)
     return dict(revision=history.revision, through=len(history),
                 question_sha256=pin(encode([spec, arguments])), result_sha256=pin(encode(result)), **result)
 
@@ -341,7 +349,8 @@ def replay(ws, args, modules):
         require(config.get("sha256") == row["expected"], "project pin changed · supply --inventory FILE")
         path = ws.source(project, config, slot)
     history = inventory(path, row["expected"])
-    replayed = calculate(history, spec, row["arguments"])
+    legacy = spec["operation"] == "support" and "support_version" not in row
+    replayed = calculate(history, spec, row["arguments"], legacy_support=legacy)
     metadata = {"input", "project", "question", "arguments", "origins", "expected", "source_id", "file", "binding", "status", "checks"}
     require(row["status"] == "ok" and row["question"] == report["question"]
             and encode(replayed) == encode({k: v for k, v in row.items() if k not in metadata}),
@@ -350,6 +359,8 @@ def replay(ws, args, modules):
                         revision=history.revision, result_sha256=replayed["result_sha256"],
                         checks=dict(checks(), calculation="replayed"), implementation=modules,
                         same_implementation=modules == report["implementation"])
+    if legacy:
+        verification["legacy"] = "Earlier reader omitted gap sources and ignored unattributed values in agreement."
     return packet, verification
 
 
@@ -370,7 +381,33 @@ def comparison(ws, args, modules):
     result = compare(left, right)
     result["same"]["implementation"] = first["implementation"] == second["implementation"]
     result["same"]["input"] = left["input"] == right["input"]
-    return dict(comparison=result, answers=[first, second])
+    report = dict(comparison=result, answers=[first, second])
+    if args.id is not None:
+        joint = result.get("impact", {})
+        require("trials" in joint, joint.get("unavailable", "run both questions with --withdraw-each"))
+        report["trial"] = inspect_trial(left, right, args.id)
+    return report
+
+
+def inspect_trial(left, right, item):
+    """Show both readings for the union of cases touched by this record."""
+    def affected(row):
+        for trial in row["impact"]["trials"]:
+            if trial["without"] == item:
+                return {c["case"]: c for c in trial["cases"]}
+        return {}
+
+    x, y = affected(left), affected(right)
+    require(x or y, "no trial for this record · select a visible input used by either question")
+    cases = []
+    for key in dict.fromkeys([*x, *y]):
+        readings = []
+        for answer, changes in ((left, x), (right, y)):
+            before = answer["cases"][key]
+            readings.append(dict(question=answer["question"], before=before, after=changes.get(key, before)))
+        cases.append(dict(case=key, readings=readings))
+    source = (left["citations"].get(item) or right["citations"][item])["source"]
+    return dict(without=item, source=source, cases=cases)
 
 
 def settings(ws):
@@ -444,9 +481,46 @@ def describe(row):
         label += " " + str(row["value"])
     if row["reason"]:
         label += " · " + row["reason"]
-    if row["gaps"]:
+    if row.get("gaps"):
         label += " · " + ", ".join(f"{k} {v}" for k, v in row["gaps"].items())
     return label
+
+
+def show_impact(impact, focus):
+    trials = impact["trials"]
+    print("Single hypothetical withdrawals", len(trials), "· case and record pairs", impact["memberships"])
+    print("Across those pairs", impact["counts"])
+    examples = {}
+    for trial in trials:
+        for case in trial["cases"]:
+            if focus and case["case"] != focus:
+                continue
+            # Show one example per transition, or the first five trials of a chosen case.
+            key = trial["without"] if focus else case["change"]
+            examples.setdefault(key, (trial["without"], case))
+            if len(examples) == 5:
+                break
+        if len(examples) == 5:
+            break
+    for item, case in examples.values():
+        print("  Without", item, "·", case["case"], "·", case["change"], "·", describe(case))
+    print("Use --without ID to inspect one trial. A gain can mean a conflict was hidden.")
+    print("To compare two questions, save each with --save NAME, then run itl questions compare LEFT RIGHT.")
+
+
+def show_joint(impact):
+    if "unavailable" in impact:
+        print("Cannot align withdrawals ·", impact["unavailable"])
+        return
+    trials = impact["trials"]
+    print(len(trials), "single withdrawals · cases losing an answer · showing", min(20, len(trials)))
+    print("  Left  Right  Lost ≥1 answer  Lost last answer  Gained ≥1  |  Withheld ID")
+    for trial in sorted(trials, key=lambda t: (-len(t["lost_all"]), -len(t["lost_either"]),
+                                               -len(t["gained_either"])))[:20]:
+        print(f'  {len(trial["lost_left"]):4}  {len(trial["lost_right"]):5}  {len(trial["lost_either"]):14}'
+              f'  {len(trial["lost_all"]):16}  {len(trial["gained_either"]):9}  | ', trial["without"])
+    print("A case loses its last answer when it had at least one and now has none.")
+    print("Questions can ask different things. Use --id ID to inspect one record or --json for all case IDs.")
 
 
 def show_support(row, focus):
@@ -464,7 +538,16 @@ def show_support(row, focus):
             print("  Case record", case["source"])
             for item in case["visible"]:
                 citation = row["citations"][item]
-                print(" ", item, citation["value"], "·", citation["source"])
+                origin = ""
+                if row["rule"]["type"] == "agreement":
+                    name = citation.get("origin")
+                    origin = " · origin " + (name if isinstance(name, str) and name.strip() else "unidentified")
+                print(" ", item, citation["value"], "·", citation["source"] + origin)
+            for item in case["gaps"]:
+                if item in row.get("gap_sources", {}):
+                    print(" ", item, "·", row["gap_sources"][item])
+    if "impact" in row:
+        show_impact(row["impact"], focus)
     print("Use --case ID for one case or --json for the roster, evidence and gaps.")
     print("Original sources unchecked · interpretation unassessed")
 
@@ -478,10 +561,29 @@ def show(report):
     if "comparison" in report:
         delta = report["comparison"]
         print("Replayed", *(a["name"] for a in report["answers"]), "· roster sizes", *delta["sizes"])
+        print("Left", report["answers"][0]["question"], "· right", report["answers"][1]["question"])
+        for answer in report["answers"]:
+            if "legacy" in answer["verified"]:
+                print(answer["name"], "·", answer["verified"]["legacy"])
+        if "trial" in report:
+            trial = report["trial"]
+            print("Hypothetical withdrawal", trial["without"], "·", trial["source"])
+            for item in trial["cases"]:
+                print(item["case"])
+                for reading in item["readings"]:
+                    print(" ", reading["question"], "·", describe(reading["before"]), "→", describe(reading["after"]))
+            print("Each reading starts at its own baseline. Source truth and interpretation unchecked.")
+            return
         print("Changed", ", ".join(k for k, v in delta["same"].items() if not v) or "no inputs or settings")
-        for field in ("added", "removed", "gained", "lost", "changed", "unchanged"):
-            print(field, len(delta[field]), end="  ")
-        print()
+        print("Answerable under both", len(delta["both"]), "· neither", len(delta["neither"]),
+              "· gained", len(delta["gained"]), "· lost", len(delta["lost"]))
+        print("Roster added", len(delta["added"]), "· removed", len(delta["removed"]),
+              "· state or value changed", len(delta["changed"]), "· unchanged", len(delta["unchanged"]))
+        if "impact" in delta:
+            show_joint(delta["impact"])
+            if "trials" in delta["impact"]:
+                print("Source truth and interpretation unchecked.")
+                return
         priority = dict.fromkeys(delta["lost"] + delta["gained"] + delta["changed"] + list(delta["details"]))
         for k in list(priority)[:10]:
             pair = delta["details"][k]
@@ -505,6 +607,8 @@ def show(report):
         return
     if "checks" in report:
         print(report["question"], report["project"], "replayed", report["result_sha256"])
+        if "legacy" in report:
+            print(report["legacy"])
         print("Answer pin", "matched" if report["pinned"] else "not supplied",
               "· same implementation", report["same_implementation"])
         print("Original sources unchecked · interpretation unassessed")
@@ -585,11 +689,13 @@ def parser():
         action.add_argument("experiment")
         if key == "diff":
             action.add_argument("--as", dest="new_name", help="propose a new name in this scope")
-    diff = actions.add_parser("compare", help="replay and compare two saved support answers", allow_abbrev=False)
+    diff = actions.add_parser("compare", help="replay two saved support answers and compare any single withdrawals",
+                              allow_abbrev=False)
     diff.add_argument("left")
     diff.add_argument("right")
     diff.add_argument("--left-inventory", type=Path)
     diff.add_argument("--right-inventory", type=Path)
+    diff.add_argument("--id", help="inspect one record from two --withdraw-each answers")
     diff.add_argument("--json", action="store_true")
     replay = actions.add_parser("verify", help="recompute a saved answer", allow_abbrev=False)
     replay.add_argument("name", nargs="?")
@@ -607,7 +713,9 @@ def parser():
     query.add_argument("--id", help="observation to trace")
     query.add_argument("--against", help="compare direct links with this observation")
     query.add_argument("--measure", help="override the comparison measure once")
-    query.add_argument("--without", action="append", metavar="ID", help="withhold this evidence ID in a support view, repeatable")
+    views = query.add_mutually_exclusive_group()
+    views.add_argument("--without", action="append", metavar="ID", help="withhold this evidence ID in a support view, repeatable")
+    views.add_argument("--withdraw-each", action="store_true", help="try each visible input separately against the same baseline")
     query.add_argument("--case", help="focus text on a comparison or support case, saving the full roster")
     query.add_argument("--draft", help="load an explicitly named private copy")
     query.add_argument("--save", help="save a new private answer by name")

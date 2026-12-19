@@ -83,6 +83,20 @@ def measure():
     count = sum(len(rows) for _, rows in study.trials())
     require(count == 3 * CASES, "wrong shared membership count")
     print(f"all {len(answer['citations'])} withdrawals · {count} affected rows · {perf_counter()-start:.4f}s")
+    start = perf_counter()
+    report = study.answer(withdraw_each=True)
+    swept = perf_counter()
+    impact = report["impact"]
+    require(impact["counts"] == {"lost": count} and len(impact["trials"]) == len(answer["citations"]),
+            "wrong number of withdrawals or losses")
+    encoded = encode(report)
+    digest = pin(encoded)
+    end = perf_counter()
+    print(f"full withdrawal report {swept-start:.4f}s · encode/pin {end-swept:.4f}s · {len(encoded)} bytes", digest)
+    start = perf_counter()
+    subprocess.run([sys.executable, "-I", "-S", "-B", __file__, revision, digest, "--withdraw-each"],
+                   input=raw, check=True)
+    print(f"cold withdrawal replay through result pin {perf_counter()-start:.4f}s")
     print("peak RSS in KiB (Linux) · main", getrusage(RUSAGE_SELF).ru_maxrss,
           "· replay", getrusage(RUSAGE_CHILDREN).ru_maxrss)
 
@@ -91,6 +105,8 @@ if __name__ == "__main__":
     if len(sys.argv) == 1:
         measure()
     else:
-        _, inventory_pin, result_pin = sys.argv
+        _, inventory_pin, result_pin, *options = sys.argv
+        require(options in ([], ["--withdraw-each"]), "unknown replay option")
         checked = Ledger.read(sys.stdin.buffer, expected=inventory_pin)
-        require(pin(encode(Study(checked, SPEC).answer())) == result_pin, "cold replay differs")
+        result = Study(checked, SPEC).answer(withdraw_each=bool(options))
+        require(pin(encode(result)) == result_pin, "cold replay differs")

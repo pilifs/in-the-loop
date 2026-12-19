@@ -24,12 +24,15 @@ itl ask pelican/winner --without 1325 --save missing-keep
 itl ask pelican/winner --without 1326 --save missing-take
 itl questions compare missing-keep missing-take
 itl ask pelican/tally --without 1325
+itl ask pelican/winner --withdraw-each --case story-0423/repeat
 ```
 
 The opening needs two KEEP votes for the critic to win. Hiding line 1325 leaves two TAKE votes.
 The defender still wins. Hiding 1326 instead leaves KEEP and TAKE. Recover that line to settle the winner.
 The full tally needs all three votes either way. These views leave the actual ballot intact.
 Use `itl questions verify missing-take --show` to reopen the saved reading.
+The last command tries all 486 single withdrawals and shows the three for this opening.
+Across 162 ballots, 346 trials retain the winner and 140 leave it unresolved.
 Try [your own evidence and rules](../engine/python/support.md) with the same commands.
 
 ## Which receipt would you recover?
@@ -58,6 +61,25 @@ Try withholding `20261203-125200-verification-intake-commons-codec-455-79c68804`
 The two assessment questions lose all their support. The base retains budget coverage.
 Inspect a full case with `--case ID` or pass its ID to the same trace command.
 Use `--json` on a comparison for differences and the underlying evidence IDs.
+
+### Find the most consequential receipt without knowing its ID
+
+Run both questions on the same inventory, trying every visible record separately.
+The comparison checks both saved calculations, then ranks all 17 receipts by how many
+cases would lose their last answer. Use fresh save names if you run this again.
+
+```sh
+itl ask java/budget --withdraw-each --save costs
+itl ask java/attempt --withdraw-each --save attempts
+itl questions compare costs attempts
+itl questions compare costs attempts --id 20261203-093000-verification-intake-commons-codec-455-la-71fbd946
+```
+
+The first two columns count lost answers for budget and attempt. **Lost ≥1 answer** counts
+distinct cases losing at least one answer. **Lost last answer** counts those left without any.
+The Codec measurement ending `79c68804` and Numbers receipt ending `cc38bae2` tie at two
+in that last category. The Codec setup costs two budget answers but only one last answer.
+The comparison leaves the choice of acceptable evidence to you.
 
 ## Find the record behind a changed case
 

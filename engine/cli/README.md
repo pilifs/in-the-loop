@@ -99,6 +99,14 @@ Manifests and declarations have a 1 MiB limit. The ordinary Python API also work
 | [Trace](../../.itl/questions/trace.json) | `itl-question/v1`, title, operation `trace` | Choose `--id` and optionally `--against` for added and removed direct links. |
 | [Comparison](../../.itl/projects/java/questions/review.json) | `itl-inference-study/v1`, title, operation `patterns`, question, measures, compare, examples and optional roster | One string case key, one arm field, ordered arm names and requested pairs. Use `--measure` to compare another allowed field with the default. |
 
+For support, `--withdraw-each` keeps the intact baseline and tries each visible record
+separately. Use `--case ID` to see trials for one case alongside the overall counts.
+Save two such answers and run `itl questions compare LEFT RIGHT` to find the records
+whose loss leaves the most cases without either answer. Add `--id RECORD` to follow
+one through both questions. [Worked receipt example](../../.itl/README.md#find-the-most-consequential-receipt-without-knowing-its-id)
+Older support packets replay with their original treatment of unattributed evidence.
+Verification labels these readings. Run the question again to apply the current rule.
+
 For a patterns comparison, use `--case ID` to see observation IDs for each arm. Omit the roster to report only observed cases. An explicit ordered roster can retain wholly absent cases.
 A duplicate, missing measurement or missing partner leaves a pair unresolved.
 The `choice` measure compares whole choices. Only `choice_view = "complete"` qualifies.

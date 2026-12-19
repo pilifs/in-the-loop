@@ -48,6 +48,14 @@ def verify():
                 and case["state"] == "determined" and case["possible"] == [facts["slot"]]
                 and complete["cases"][key]["state"] == "covered", f"wrong full ballot at {key}")
 
+    sweep = winner.answer(withdraw_each=True)["impact"]
+    require(sweep["memberships"] == len(control["trials"]), "wrong number of opening and line pairs")
+    for trial, check in zip(sweep["trials"], control["trials"], strict=True):
+        result, = trial["cases"]
+        require(trial["without"] == str(check["withheld"]) and result["case"] == check["opening"]
+                and result["possible"] == check["possible"] and result["state"] == check["state"]
+                and result["change"] == ("retained" if check["state"] == "determined" else "lost"),
+                "withdrawal disagrees with the two possible completions")
     expected = {str(t["withheld"]): t for t in control["trials"]}
     for (line, outcomes), (missing, ballots) in zip(winner.trials(), tally.trials(), strict=True):
         trial = expected.pop(line)

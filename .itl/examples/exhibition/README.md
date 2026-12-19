@@ -48,6 +48,17 @@ The input and inventory change while the question stays fixed. To verify an
 answer after its original pin in the manifest changes, supply the matching old
 file with `--inventory FILE` and the saved answer digest with `--pin SHA256`.
 
+## Does losing a record ever make a date look certain?
+
+```sh
+itl ask global/catalog --project museum --input five --withdraw-each --case bell
+```
+
+At event five, hiding `b1` leaves 1906. Hiding `b2` leaves 1905. Each counts as a
+gain in answerability because the other record is out of view. Both records really
+exist and disagree. Only event seven supplies a correction. The illegible year on
+`c1` is already a gap, so the command never counts it as a usable year to withdraw.
+
 ## What if the ledger is unavailable?
 
 Only a1 and b3 are active originals from the ledger at event seven. The copy

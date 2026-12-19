@@ -224,6 +224,64 @@ class Catalog(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs"):
             self.ask("questions", "compare", "after", "restricted")
 
+    def test_impact_replay_includes_unaffected_readers_and_checks_every_trial(self):
+        spec = dict(schema="itl-support/v1", operation="support", input="default",
+                    title="Can we sign?", examples=["first"], assumptions="All required.", rule={"type": "all"})
+        h = Ledger()
+        for key in ("a", "b"):
+            h.add(key, "evidence", "inbox#" + key, facts={"value": True})
+        h.add("first", "case", "plan", facts={"groups": {"left": ["a"], "right": ["b"]}})
+        self.put("projects/one/fixtures/data.jsonl", h.export())
+        self.manifest.write_text(self.config.replace(self.h.revision, h.revision))
+        for group in ("left", "right"):
+            self.put(f"projects/one/questions/{group}.json", encode(dict(spec, group=group)))
+            self.ask("ask", "one/" + group, "--withdraw-each", "--save", group)
+        cmd = ("questions", "compare", "left", "right")
+        result = self.ask(*cmd, "--id", "a")
+        self.assertEqual(result["trial"]["source"], "inbox#a")
+        first, second = result["trial"]["cases"][0]["readings"]
+        self.assertEqual(first["after"]["state"], "incomplete")
+        self.assertEqual(second["before"], second["after"])
+        with redirect_stdout(StringIO()) as text:
+            cli.show(self.ask(*cmd))
+            cli.show(result)
+        self.assertIn("Lost last answer", text.getvalue())
+        self.assertIn("one/right · covered → covered", text.getvalue())
+        with self.assertRaisesRegex(ValueError, "no trial"):
+            self.ask(*cmd, "--id", "unknown")
+        path = self.ws.answer("right")
+        packet = json.loads(path.read_bytes())
+        packet["report"]["results"][0]["impact"]["trials"].clear()
+        path.write_bytes(encode(packet) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            self.ask(*cmd, "--id", "a")
+
+    def test_replay_labels_the_earlier_handling_of_unattributed_evidence(self):
+        spec = dict(schema="itl-support/v1", operation="support", input="default", group="year",
+                    title="Print?", examples=["bell"], assumptions="Two originals, no conflict.",
+                    rule={"type": "agreement", "minimum": 2})
+        self.put("projects/one/questions/print.json", encode(spec))
+        h = Ledger()
+        h.add("a", "evidence", "ledger", facts={"value": 1905, "origin": "ledger"})
+        h.add("b", "evidence", "index", facts={"value": 1905, "origin": "index"})
+        h.add("c", "evidence", "note", facts={"value": 1906})
+        h.add("bell", "case", "plan", facts={"groups": {"year": ["a", "b", "c"]}})
+        self.put("projects/one/fixtures/data.jsonl", h.export())
+        self.manifest.write_text(self.config.replace(self.h.revision, h.revision))
+        self.ask("ask", "one/print", "--save", "now")
+        packet = json.loads(self.ws.answer("now").read_bytes())
+        row, = packet["report"]["results"]
+        self.assertEqual(row["cases"]["bell"]["reason"], "conflicting observations")
+        self.assertEqual(row["support_version"], 2)
+        del row["support_version"], row["gap_sources"]
+        row.update(cli.calculate(h, spec, {}, legacy_support=True))
+        self.assertEqual(row["cases"]["bell"]["value"], 1905)
+        cli.write(self.ws.answer("old"), encode(packet) + b"\n")
+        self.assertIn("unattributed", self.ask("questions", "verify", "old")["legacy"])
+        diff = self.ask("questions", "compare", "old", "now")["comparison"]
+        self.assertEqual(diff["lost"], ["bell"])
+        self.assertTrue(diff["same"]["inventory"])
+
     def test_private_edit_portable_replay_and_proposed_diff(self):
         cmd = ("ask", "one/review")
         baseline = self.ask(*cmd)

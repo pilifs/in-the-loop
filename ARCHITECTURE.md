@@ -14,6 +14,14 @@ A case names its ordered evidence IDs and any policy exclusion. The reader quali
 The Python projection helper adds ordered `cites` links to earlier records for each group,
 including recorded gaps. Missing requirements remain in the plan. A citation records context only.
 The installed all, agreement and threshold rules see only visible values. A withdrawal pins the original inventory and IDs.
+Support result version 2 retains sources for recorded gaps. Agreement considers every legible
+contradiction and counts only identified origins toward its minimum. Replay labels older results
+and reproduces their original treatment of unidentified values as gaps.
+With `--withdraw-each`, a support answer keeps its intact baseline plus an ordered trial per
+visible input, recording each affected case's conclusion and transition from that baseline.
+On a common pinned inventory and roster, `questions compare` aligns the union of trials
+and distinguishes losing one answer from losing the last. Its `--id` view follows one record
+through both questions. A gain can reflect a hidden conflict. No trial changes the evidence.
 The catalog replays both saved support answers for `questions compare`, separating roster, input, withdrawal,
 definition and reported implementation changes. `questions verify --show` displays a replayed packet.
 [Python callers](engine/python/support.md) can export the kit with `itl python --support` and

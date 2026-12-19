@@ -13,6 +13,7 @@ import project_receipts
 import reference
 from itl_inference import decode, require
 from itl_questions import evaluate
+from itl_support import compare
 
 
 def check_corruption(path, expected):
@@ -73,6 +74,12 @@ def verify():
             supported[view] = {key for key, row in cases.items() if row["state"] == "covered"}
         return supported
 
+    sweeps = [evaluate(h, specs[v], {"withdraw_each": True}) for v in ("budget", "attempt")]
+    diff = compare(*sweeps)
+    require(diff["both"] == study["shared"] and diff["neither"] == study["neither"],
+            "wrong baseline answerability")
+    joint = {t["without"]: t for t in diff["impact"]["trials"]}
+    require(sorted(joint) == jobs, "withdrawal comparison missed a receipt")
     base = answers()
     some = set.union(*base.values())
     require(set(study["questions"]) - some == set(study["neither"]), "wrong excluded population")
@@ -84,6 +91,10 @@ def verify():
         affected = set.union(*lost.values())
         require(sorted(affected) == trial["affected"], "wrong affected questions")
         all_lost = some - set.union(*current.values())
+        row = joint[trial["withheld"]]
+        require(set(row["lost_left"]) == lost["budget"] and set(row["lost_right"]) == lost["attempt"]
+                and sorted(row["lost_either"]) == trial["affected"] and set(row["lost_all"]) == all_lost
+                and not row["gained_either"], "wrong joint withdrawal impact")
         print(trial["withheld"], len(lost["budget"]), len(lost["attempt"]), len(affected), len(all_lost), sep=" | ")
     require(answers() == base and h.revision == config["sha256"], "baseline did not recover")
 

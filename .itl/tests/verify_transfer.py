@@ -53,6 +53,21 @@ def check(binary, home):
     assert ask(service, *refs, "b2", ok=False)["results"][0]["status"] == "error"
     text = call(service, exe, "ask", "global/trace", "--project", "museum", "--id", "atlas")
     assert b"labels.json#/works/0" in text and b"a3" in text
+    # Removing one side of a dispute makes a year look knowable. Neither view is a correction.
+    sweep = ask(service, "ask", "global/catalog", "--project", "museum", "--input", "five",
+                "--withdraw-each", "--save", "dispute")
+    impact = sweep["results"][0]["impact"]
+    assert impact["counts"] == {"lost": 1, "gained": 2}
+    assert {t["without"]: t["cases"][0].get("value") for t in impact["trials"]} == {
+        "a1": None, "b1": "1906", "b2": "1905"}
+    ask(service, "ask", "museum/print", "--input", "five", "--withdraw-each", "--save", "strict")
+    joint = ask(repo, "questions", "compare", "dispute", "strict")["comparison"]["impact"]
+    assert {t["without"]: t["lost_all"] for t in joint["trials"]} == {"a1": ["atlas"], "b1": [], "b2": []}
+    focus = ask(repo, "questions", "compare", "dispute", "strict", "--id", "b1")["trial"]
+    one, two = focus["cases"][0]["readings"]
+    assert one["before"]["state"] == "unresolved" and one["after"]["value"] == "1906"
+    assert two["after"]["state"] == "unresolved"
+    ask(repo, "questions", "compare", "dispute", "strict", "--id", "c1", ok=False)
     for step in ("six", "default"):
         ask(repo, "ask", "museum/print", "--input", step, "--save", step)
     for a, b, gained in [("first", "six", "atlas"), ("six", "default", "bell")]:
@@ -76,6 +91,7 @@ def check(binary, home):
     patch = call(repo, exe, "questions", "diff", "museum/print", "private")
     call(repo, "git", "apply", "-", data=patch)
     assert print_spec.read_bytes() == draft.read_bytes()
+    assert ask(repo, "questions", "verify", "strict")["checks"]["calculation"] == "replayed"
     assert ask(repo, "questions", "verify", "first", "--show")["resolved"]["rule"]["minimum"] == 2
 
     # Save a portable tree in an isolated local Git database, with no user config or hooks.
