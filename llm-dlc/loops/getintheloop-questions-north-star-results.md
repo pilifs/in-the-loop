@@ -2823,11 +2823,145 @@ America outage and an explicit reversed list of 74 IDs. The changed-test
 run `f841f1a9ef074e2693e9bd630ac365fb` passed 622 tests across 26 targets
 with zero skips. The cost inventory lint passed.
 
+## Can a reviewer keep a different answer after the project moves on?
+
+A lock reviewer needs the complete list of requests for `workerd`.
+An earlier reading instead asked whether two visible requesters agreed.
+A [private challenge](../../engine/cli/README.md#challenge-a-single-answer)
+now keeps the earlier evidence and saves the new answer separately.
+
+Start with the [archived npm exercise](../../.itl/examples/requests/README.md#keep-an-alternative-after-the-project-moves-on).
+The [lock](../infra/cdn/package-lock.json) has SHA-256
+`73537b6b6f52108c0ba95d9bf580e5777e0d038d96e4e1cc0caf3fdaf26b9c26`.
+The checked [inventory](../../.itl/examples/requests/project.toml)
+includes 94 names and 109 requests. With the two requests from
+`node_modules/@cloudflare/unenv-preset` withheld, 13 names have matching
+text from two or more visible requesters. 92 have complete lists.
+
+| Peer request returned by itself | Agreement | Complete list |
+| --- | --- | --- |
+| `workerd` | Lost | Restored |
+| `unenv` | Restored | Restored |
+
+For `workerd`, `miniflare` and `wrangler` both request `1.20261006.1`.
+The peer asks for `>1.20260305.0 <2.0.0-0`. One return therefore
+settles completeness while overturning literal agreement. This does
+not settle version compatibility. Returning the other peer adds a
+second `2.0.0-rc.24` for `unenv`. The [independent reader](../../.itl/examples/requests/check.py)
+checks all names, citations, omissions and both returns against the
+lock. Restoring the fixture reproduced both results.
+
+### Where readers got stuck
+
+Two fresh Terra readers each had a disposable service directory, public
+guides, installed binary, the permitted archived inventory, source lock,
+a saved agreement reading called `old` and a private completeness draft.
+The current project had moved to a different pin with no local binding.
+Changing it would have invalidated the exercise. Neither reader was
+given an independent pin for `old`.
+
+* At `ffc3a0ac` the reader cited the example on call four. They could
+  try a JSON file, but saving via `ask` required today's binding.
+  After twelve calls they could neither save the alternative nor
+  inspect a return on it.
+* With the change the reader cited the case and saved a replayable
+  alternative on call six. They tested the missing peer and replayed
+  both answers within nine calls including help. The private listing
+  pointed to `--inventory`. They needed no intervention.
+
+A third Terra reader received the [picker](../../.itl/examples/zones/README.md)
+inventory and an earlier answer made with a different build. They had
+an independent answer pin and an unbound checkout with no catalog
+questions. They reported a citation at call four and a repeatable
+file trial at five. They also saved a private answer and found Dubai
+ahead of Bangkok for complete lists. They counted fifteen calls,
+including a mistyped pin and a follow-on failure. The saved answer
+replayed with its own pin. The [reader's patch](../../.itl/examples/zones/lists.patch)
+comes from `itl questions diff picker/section trial --as lists`.
+It carries only the rule, assumptions and examples. All 249 readings
+matched after adoption across three outages. Human usability remains
+unmeasured.
+
+### What the alternative keeps
+
+```sh
+itl ask pelican/tally --without 1325 --save count
+itl questions copy pelican/winner trial
+itl questions challenge count --draft pelican/winner trial --case story-0423/repeat --save decided
+itl questions verify decided
+itl questions recovery decided --id 1325
+itl questions compare count decided --case story-0423/repeat
+```
+
+Both answers use the same 162 ballots. Returning 1325 completes the
+tally and retains the defender. A focused save on the Java setup
+receipt likewise retained the whole sweep. It could answer a later
+question about the measurement receipt. Resuming a grouped Java
+frequency question retained the paths and groups in the draft.
+
+The catalog reads the explicitly named draft only after replay.
+It saves the full calculation with the old input, journal cutoff or
+withdrawal view, the draft's calculation settings, and the original
+packet digest. The digest is a reference. A new verification neither
+opens the earlier answer nor verifies how the two are related. Compare
+replays both and identifies a matching reference. Older strict readers
+reject the additional `challenge_sha256` field. Fifteen older packets
+still replayed here. The command never installs a question or copies
+an inventory. Detached `--with FILE` stays read-only.
+
+A local fork and linked worktree inherited the reviewed picker questions
+without the draft, saved answer or binding. In each, a private draft
+could challenge a received answer before binding. A changed answer pin
+or modified inventory prevented the save. Detached replay of the new
+answer and a later direct ask with the original binding agreed. With
+the live journal removed, a [CLI test](../../engine/cli/tests/adoption.rs)
+changed the acceptable exit codes while keeping a later completion
+unresolved at the old head.
+
+### Reproduce the checks and timing comparison
+
+Run the checks above for Java, Pelican, the exhibition and the picker.
+The [npm exercise](../../.itl/examples/requests/README.md) and picker
+walkthroughs also ran from scratch. For the larger measurement, follow
+the [Access inventory setup](../../.itl/examples/readers/README.md#use-the-public-inventory)
+and run the following in the disposable repo. Save the pin for `first`
+in `expected`. Use fresh answer names for each repetition.
+
+```sh
+itl questions fields --project readers --template access verdict --by case --by model --pair arm bundled separate --draft verdict trial
+itl questions fields --project readers --template access shown --by case --by model --pair arm bundled separate --draft shown trial
+itl ask readers/verdict --draft trial --save first --json
+itl questions verify first --pin "$expected" --json
+itl ask readers/shown --draft trial --save direct --json
+itl questions challenge first --pin "$expected" --draft readers/shown trial --case '["pitch-009","Luna"]' --save held --json
+itl questions verify held --json
+```
+
+All five pairs of saved calculations agreed on every one of 760
+pitch and model pairs, with 101 differences in the reason prepared
+and zero unresolved. On Linux, Python 3.14.4 and a debug binary built
+without default features, median elapsed times for five fresh processes
+per command were 257 ms for the first ask, 252 ms for pinned replay,
+277 ms for the focused challenge with save and 258 ms to replay its
+answer with a pin. Verifying then asking and saving in two processes
+took 510 ms together. These are end-to-end measurements while other
+tests ran. The two commands read the 4,370,402-byte inventory twice
+and the second returned 415,134 JSON bytes. The challenge read it once,
+returned 6,531 bytes and saved 240,456 bytes. Peak child RSS was
+42,520 KiB. The difference includes process startup and output costs.
+The [Access check](../../.itl/examples/readers/check.py) passed separately.
+
+The changed-test run `0e4a380cc8ff4029b6d6faca56a23e21` passed
+561 tests across 24 targets with zero skips. Cost inventory lint passed.
+All eleven shell blocks through restoration in the two example guides
+ran in fresh disposable projects.
+
 ## Where this cycle leaves the work
 
 This works for offline investigation. A reader can follow a cited decision,
 change the standard privately, review a proposed declaration and replay
-an earlier answer on its original evidence. A second checkout can test
+an earlier answer on its original evidence. A recipient can save a
+new calculation against that view without rebinding. A second checkout can test
 changed evidence and find which single return would help or undermine
 a conclusion. Java, Pelican, the exhibition and the picker have separate
 source checks. The picker exercise uses a simulated outage with known

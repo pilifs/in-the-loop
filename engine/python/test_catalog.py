@@ -941,6 +941,107 @@ class Catalog(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "cannot select"):
                 self.ask("questions", "where", key, *args, "--input", "default")
 
+    def test_challenge_saves_full_draft_at_the_old_input_and_withdrawal(self):
+        from itl_support import Projection
+        p = Projection()
+        p.evidence("one", "hidden-source", "yes", origin="A")
+        p.evidence("two", "line 2", "no", origin="B")
+        p.evidence("three", "line 3", "no", origin="C")
+        p.case("x", "plan", {"votes": ["one", "two", "three"]})
+        p.case("y", "plan", {"votes": ["two"]})
+        old = self.put("projects/one/fixtures/past.jsonl", p.ledger.export())
+        self.manifest.write_text(self.config + '[projects.one.inputs.past]\nfixture="past.jsonl"\n'
+                                 f'sha256="{p.ledger.revision}"\n')
+        spec = dict(schema="itl-support/v1", operation="support", input="default", group="votes",
+                    title="Any agreement?", examples=[], assumptions="One origin",
+                    rule=dict(type="agreement", minimum=1))
+        self.put("projects/one/questions/votes.json", encode(spec))
+        saved = self.ask("ask", "one/votes", "--input", "past", "--without-origin", "A",
+                         "--withdraw-each", "--save", "original")
+        original = saved["saved"]["sha256"]
+        draft = self.ask("questions", "resume", "original", "--as", "global/all", "--draft", "trial")
+        path = Path(draft["created"])
+        path.write_bytes(encode(dict(spec, rule=dict(type="all"), title="Complete?")))
+        self.manifest.unlink()
+        cmd = ("questions", "challenge", "original", "--pin", original, "--draft", "global/all", "trial",
+               "--inventory", str(old))
+        preview = self.ask(*cmd, "--case", "x")
+        self.assertNotIn("saved", preview)
+        with patch.object(cli, "settings", side_effect=AssertionError):
+            full = self.ask(*cmd, "--id", "two", "--save", "alternative")
+        focus = cli.focused_challenge(full)
+        self.assertEqual(focus["saved"], full["saved"])
+        self.assertNotIn("cases", focus["proposal"])
+        self.assertEqual(focus["proposal"]["withheld_count"], 1)
+        self.assertEqual(full["proposal"], preview["proposal"])
+        packet = self.ws.answer("alternative")
+        self.assertEqual(packet.stat().st_mode & 0o077, 0)
+        self.assertNotIn(b"hidden-source", packet.read_bytes())
+        self.assertNotIn(str(old), packet.read_text())
+        with self.assertRaises(FileExistsError):
+            self.ask(*cmd, "--save", "original")
+        with self.assertRaisesRegex(ValueError, "case outside"):
+            self.ask(*cmd, "--case", "unknown", "--save", "missing")
+        self.assertFalse(self.ws.answer("missing").exists())
+        path.unlink()
+        pair = self.ask("questions", "compare", "alternative", "original",
+                        "--left-inventory", str(old), "--right-inventory", str(old))
+        with redirect_stdout(StringIO()) as text:
+            cli.show(full)
+            cli.show(pair)
+        self.assertIn("alternative · challenge reference matches original", text.getvalue())
+        self.assertEqual(pin(self.ws.answer("original").read_bytes()), original)
+        self.ws.answer("original").unlink()
+        heading, = self.ask("questions", "private")["answers"]
+        self.assertEqual(heading["draft_status"], "unavailable")
+        self.assertEqual(heading["challenge_sha256"], original)
+        again = self.ask("questions", "verify", "alternative", "--pin", focus["saved"]["sha256"],
+                         "--inventory", str(old), "--show")
+        row, = again["report"]["results"]
+        self.assertEqual(row["input"], "past")
+        self.assertEqual(row["arguments"], dict(without_origin=["A"], withdraw_each=True))
+        self.assertEqual(row["cases"]["x"]["state"], "incomplete")
+        self.assertEqual(row["cases"]["y"]["state"], "covered")
+        self.assertEqual(row["impact"], full["proposal"]["impact"])
+        self.assertEqual(again["verification"]["challenge_sha256"], original)
+
+    def test_received_challenge_uses_only_the_named_private_draft_after_replay(self):
+        saved = self.ask("ask", "one/review", "--measure", "seen", "--source", "item", "--save", "study")
+        with redirect_stdout(StringIO()):
+            self.ask("questions", "copy", "one/review", "trial")
+        draft = self.ws.draft("one/review", "trial")
+        archive = self.root / "projects/one/fixtures/data.jsonl"
+        cmd = ("questions", "challenge", "--file", str(self.ws.answer("study")), "--inventory", str(archive),
+               "--save", "alternative")
+        target = ("--draft", "one/review", "trial")
+        expected = ("--pin", saved["saved"]["sha256"])
+        with patch.object(Workspace, "draft", side_effect=AssertionError):
+            with self.assertRaisesRegex(ValueError, "pin mismatch"):
+                self.ask(*cmd, *target, "--pin", "0" * 64)
+            with self.assertRaisesRegex(ValueError, "mismatched question target"):
+                self.ask(*cmd, *expected, "--draft", "two/review", "trial")
+            with self.assertRaisesRegex(ValueError, "use --save with --draft"):
+                self.ask(*cmd, *expected, "--with", str(draft))
+            archive.write_bytes(Ledger().export())
+            with self.assertRaisesRegex(ValueError, "pin mismatch"):
+                self.ask(*cmd, *target, *expected)
+            archive.write_bytes(self.h.export())
+        draft.chmod(0o644)
+        with self.assertRaisesRegex(ValueError, "owner-only"):
+            self.ask(*cmd, *target, *expected)
+        self.assertFalse(self.ws.answer("alternative").exists())
+        draft.chmod(0o600)
+        self.manifest.unlink()
+        report = self.ask(*cmd, *target, *expected, "--case", "B")
+        self.assertEqual(report["proposal"], cli.calculate(self.h, PAIRS, {"measure": "answer"}))
+        self.assertNotIn("routes", report["proposal"])
+        path = self.ws.answer("alternative")
+        self.ws.journal = None
+        result = self.ask("questions", "verify", "--file", str(path), "--inventory", str(archive),
+                          "--pin", report["saved"]["sha256"], "--show")
+        self.assertEqual(result["report"]["results"][0]["origins"], dict(measure="draft", input="challenge"))
+        self.assertEqual(result["verification"]["result_sha256"], report["proposal"]["result_sha256"])
+
     def test_challenge_keeps_overrides_editable_after_checkout_and_defaults_disappear(self):
         spec = dict(PAIRS, routes=dict(source="item", exclude_labels=[]))
         self.put("projects/one/questions/review.json", encode(spec))

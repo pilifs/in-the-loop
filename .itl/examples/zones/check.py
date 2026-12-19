@@ -121,14 +121,13 @@ def check(binary, home):
         return decide({"type": "all"} if gaps else rule, visible, gaps)
 
     for i, areas in enumerate((["Asia"], ["Asia", "Indian"], ["America"])):
+        view = [arg for area in areas for arg in ("--without-origin", area)]
         for rule in ("section", "complete"):
             query = ["ask", "picker/" + rule]
             if rule == "complete":
                 query.extend(["--draft", "trial"])
-            for area in areas:
-                query.extend(["--without-origin", area])
             name = rule + str(i)
-            answer = run(*query, "--save", name)
+            answer = run(*query, *view, "--save", name)
             command = ["questions", "recovery", name, "--pin", answer["saved"]["sha256"]]
             table = run(*command, "--restore-each")["recovery"]
             verify(table, areas, rule, plans, rows)
@@ -139,6 +138,19 @@ def check(binary, home):
                     assert focus["trials"][0]["counts"] == {"restored": 4, "lost": 1}
                     assert table["summary"]["leaders"] == ["row/305"]
                     assert table["summary"]["mixed"] == ["row/40"]
+            else:
+                saved = run("questions", "challenge", "section" + str(i), "--draft", "picker/complete", "trial",
+                            "--case", "TF", "--save", "held" + str(i))
+                assert saved["proposal"]["result_sha256"] == answer["results"][0]["result_sha256"]
+                replay = run("questions", "recovery", "held" + str(i), "--pin", saved["saved"]["sha256"],
+                             "--restore-each")
+                assert replay["recovery"] == table
+                if i == 0:
+                    subprocess.run(["git", "apply", "-"], input=(HERE / "lists.patch").read_bytes(),
+                                   cwd=repo, env=env, check=True)
+                adopted = run("ask", "picker/lists", *view)["results"][0]
+                assert adopted["cases"] == answer["results"][0]["cases"]
+                assert adopted["view_sha256"] == answer["results"][0]["view_sha256"]
         strict = study.restorations(without_origin=areas, policy=both)
         assert strict["calculation"] == "custom, unchecked"
         verify(strict, areas, "both", plans, rows)

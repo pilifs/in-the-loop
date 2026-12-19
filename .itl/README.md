@@ -254,14 +254,17 @@ The last command tries all 486 single withdrawals and shows the three for this o
 Across 162 ballots, 346 trials retain the winner and 140 leave it unresolved.
 Try [your own evidence and rules](../engine/python/support.md) with the same commands.
 
-**Have just one answer?** From the root, try a different declaration
-on the very same view. The original winner stays determined while
-the proposed tally is incomplete.
+**Have just one answer?** Try a different rule on the very same view.
+The winner stays determined while the tally is incomplete.
 
 ```sh
-itl questions challenge missing-keep --with .itl/projects/pelican/questions/tally.json --case story-0423/repeat
+itl questions copy pelican/tally trial
+itl questions challenge missing-keep --draft pelican/tally trial --case story-0423/repeat --save missing-tally
+itl questions recovery missing-tally --id 1325
 ```
 
+The [private alternative](../engine/cli/README.md#challenge-a-single-answer)
+keeps the entire roster and the same missing vote.
 With just the permitted files and an independent answer pin, you can
 [edit a rule and check it outside Git](../engine/python/support.md#challenge-a-ballot-without-a-checkout).
 

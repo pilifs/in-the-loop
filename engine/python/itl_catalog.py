@@ -48,10 +48,9 @@ Exit zero is the starting expectation.
 An unfinished invocation is unresolved. No command arguments or model requests are captured.
 To accept exit 1 too, run `itl questions copy global/outcomes trial` and edit the
 printed private file. Set "expected" to [{"Exit": 0}, {"Exit": 1}] and revise assumptions.
-Use the journal head printed by the first answer to hold the evidence fixed.
-Add --group-by session to both asks for separate counts by recorded session.
+Use the saved reading to hold the journal head fixed.
 
-    itl ask global/outcomes --local --at HEAD --draft trial --save alternative
+    itl questions challenge before --draft global/outcomes trial --save alternative
     itl questions compare before alternative
     itl questions diff global/outcomes trial --as accepted
 
@@ -732,6 +731,18 @@ def where(ws, entries, errors, projects, defaults, args, modules):
     return dict(lookup=report, scope=scope, skipped=skipped, errors=errors, implementation=modules)
 
 
+def save_answer(ws, name, raw, spec, report, *, projection=None):
+    """Write one complete calculation before adding any display-only fields."""
+    data = encode(dict(schema="itl-question-answer/v1", definition=raw.decode(), resolved=spec,
+                       report=report)) + b"\n"
+    require(len(data) <= ANSWER_LIMIT, "answer too large to save")
+    path = ws.answer(name)
+    if projection is not None:
+        ws.keep_projection(projection)
+    write(path, data, ws.journal.parent)
+    return dict(name=name, sha256=pin(data))
+
+
 def ask(ws, entries, errors, projects, defaults, args, modules):
     if args.draft is not None and args.name not in entries:
         target = new_target(ws, projects, args.name)
@@ -796,14 +807,7 @@ def ask(ws, entries, errors, projects, defaults, args, modules):
             row.update(status="error", error=diagnostic(exc))
         report["results"].append(row)
     if args.save and row["status"] == "ok":
-        # No executable or local evidence path is supplied by the answer.
-        data = encode(dict(schema="itl-question-answer/v1", definition=raw.decode(), resolved=spec,
-                           report=report)) + b"\n"
-        require(len(data) <= ANSWER_LIMIT, "answer too large to save")
-        if args.local:
-            ws.keep_projection(history)
-        write(ws.answer(args.save), data, ws.journal.parent)
-        report["saved"] = dict(name=args.save, sha256=pin(data))
+        report["saved"] = save_answer(ws, args.save, raw, spec, report, projection=history if args.local else None)
     if args.case:
         report["focus"] = args.case  # presentation only, never truncate a saved answer
     if op == "patterns" and row["status"] == "ok":
@@ -841,20 +845,19 @@ def replay(ws, args, modules, *, observations=None):
             and encode(packet) + b"\n" == raw, "expected a canonical saved answer")
     report = packet["report"]
     require(set(report) <= {"question", "file", "definition_sha256", "origin", "operation", "implementation",
-                            "results", "draft", "maintained_sha256", "measures"}
+                            "results", "draft", "maintained_sha256", "measures", "challenge_sha256"}
             and report["origin"] in ("definition", "draft") and isinstance(report["implementation"], dict),
             "invalid answer metadata")
     row, = report["results"]
     require(isinstance(row["origins"], dict), "invalid argument origins")
     project = slug(row["project"])
     require(isinstance(report["question"], str), "missing question ID")
-    scope, key = report["question"].split("/")
-    require(scope in ("global", project) and project != "global", "mismatched question target")
-    folder = Path(".itl") if scope == "global" else Path(".itl/projects") / project
-    require(report["file"] == str(folder / "questions" / (slug(key) + ".json")), "incorrect definition path")
+    require(report["file"] == question_path(report["question"], project), "incorrect definition path")
     journal = row["binding"] == "journal"
     require(row["binding"] in ("private", "fixture", "journal") and row["checks"] == checks(projected=journal),
             "unsupported evidence or verification claim")
+    require(journal == ("journal_first" in row) and isinstance(row.get("source_id"), str),
+            "invalid evidence source")
     if row["binding"] == "fixture":
         expected = input_summary(project, dict(fixture=row["source_id"], sha256=row["expected"]))
         require("file" in expected and row["file"] == expected["file"], "incorrect fixture path")
@@ -871,10 +874,19 @@ def replay(ws, args, modules, *, observations=None):
             "saved definition differs")
     slot = slug(row.get("input", "default"))  # v1 packets written before named inputs
     explicit = spec["operation"] in ("support", "frequency", "patterns") and row["origins"].get("input") == "invocation"
+    if "challenge_sha256" in report:
+        # A reference only. Never open another answer or follow it for evidence.
+        digest(report["challenge_sha256"])
+        slug(report["draft"])
+        require(report["origin"] == "draft" and "maintained_sha256" not in report
+                and spec["operation"] in ("support", "frequency", "patterns")
+                and row["origins"] == challenge_origins(spec, row["arguments"]), "invalid challenge metadata")
+        explicit = True
     require(spec["operation"] in ("trace", "overview", "references") or explicit or slot == spec.get("input", "default"),
             "saved input differs from the question")
     if journal:
-        require(scope == "global" and project == "local" and slot == spec.get("input", "default") == "default",
+        require(report["question"].startswith("global/") and project == "local"
+                and slot == spec.get("input", "default") == "default",
                 "invalid journal target")
     reproject = getattr(args, "local", False)
     if reproject:
@@ -912,6 +924,8 @@ def replay(ws, args, modules, *, observations=None):
     if reproject:
         verification["checks"]["original_source"] = "local journal projection matched"
         verification["journal_head"] = row["source_id"]
+    if "challenge_sha256" in report:
+        verification["challenge_sha256"] = report["challenge_sha256"]
     if legacy:
         verification["legacy"] = "Earlier reader omitted gap sources and ignored unattributed values in agreement."
     return packet, verification, history
@@ -1025,10 +1039,56 @@ def replayed_impact(history, info, row, observations):
 
 def lookup_hint(args, key="ID"):
     source = "--file ANSWER --pin SHA256 --inventory FILE" if args.file else "--answer " + args.name
+    if args.inventory and not args.file:
+        source += " --inventory FILE"
     return "itl questions where " + shlex.quote(key) + " " + source
 
 
+def question_path(name, project):
+    require(name.count("/") == 1, "use a qualified question ID · SCOPE/NAME")
+    scope, key = name.split("/")
+    require(scope in ("global", project) and project != "global", "mismatched question target")
+    folder = Path(".itl") if scope == "global" else Path(".itl/projects") / project
+    return str(folder / "questions" / (slug(key) + ".json"))
+
+
+def challenge_origins(spec, view):
+    # Only the support invocation belongs to the evidence view. The proposal
+    # supplies all other settings, including its own measure and routes.
+    origins = {key: "challenge" if spec["operation"] == "support" else "draft" for key in view}
+    origins["input"] = "challenge"
+    if "group_by" in spec:
+        origins["group_by"] = "draft"
+    for key in spec.get("routes", {}):
+        origins[key] = "draft"
+    return origins
+
+
+def save_challenge(ws, args, raw, first, left, second, right):
+    """Keep the replayed evidence identity and the new calculation, never the old result."""
+    name, trial = args.draft
+    spec, view = second["definition"], second["arguments"]
+    op = spec["operation"]
+    journal = left["binding"] == "journal"
+    if journal:
+        require(name.startswith("global/") and spec.get("input", "default") == "default",
+                "saving a journal study needs a global draft on the default input")
+    source = {k: left[k] for k in ("binding", "source_id", "file", "journal_first") if k in left}
+    row = dict(right, **source, project=first["project"], question=name, input=first["input"],
+               expected=right["revision"], arguments=view, origins=challenge_origins(spec, view),
+               status="ok", checks=checks(projected=journal))
+    report = dict(question=name, file=question_path(name, first["project"]), origin="draft", draft=trial,
+                  operation=op, definition_sha256=second["definition_sha256"], implementation=second["implementation"],
+                  challenge_sha256=first["verified"]["sha256"], results=[row])
+    if op == "patterns":
+        report["measures"] = spec["measures"]
+    return save_answer(ws, args.save, raw, spec, report)
+
+
 def challenge(ws, args, modules):
+    if args.save is not None:
+        require(args.draft, "use --save with --draft SCOPE/NAME TRIAL in a worktree")
+        slug(args.save)
     observations = {}
     packet, verification, history = replay(ws, args, modules, observations=observations)
     left, first = saved_study(packet, verification, args.name, args.file)
@@ -1036,7 +1096,7 @@ def challenge(ws, args, modules):
     require("legacy" not in verification,
             "cannot challenge legacy support under the same reader · compare separate saved answers instead")
     if args.template:
-        require(args.id is None, "use --id with --with QUESTION.json")
+        require(args.id is None, "use --id with --with QUESTION.json or --draft SCOPE/NAME TRIAL")
         if args.case is not None:
             require(args.case in left["cases"], "case outside the saved roster · for a record ID try "
                     + lookup_hint(args, args.case))
@@ -1063,12 +1123,24 @@ def challenge(ws, args, modules):
         print("Use --case ID to see the saved reading. --with keeps the input and any withdrawals fixed.", file=sys.stderr)
         print(json.dumps(template(spec, settings), indent=2, allow_nan=False))
         return
-    raw = read(args.proposal.absolute())
+    if args.draft:
+        name, trial = args.draft
+        question_path(name, first["project"])
+        try:
+            raw = read(ws.draft(name, trial), ws.private("work").parents[1])
+        except FileNotFoundError:
+            raise ValueError("private draft not found · check itl questions private in this worktree") from None
+    else:
+        raw = read(args.proposal.absolute())
     proposed = decode(raw.decode("utf-8"))
+    if isinstance(proposed, dict) and proposed.get("operation") == "patterns":
+        require("measure" in proposed.get("question", {}), "choose question.measure in the proposal · "
+                "use questions resume for a draft with the original settings")
     result = _challenge(history, spec, settings, proposed, left, observations)
     view = result["arguments"]
     right = with_pins(history, proposed, view, result["proposal"])
-    second = dict(name=args.proposal.name, question=proposed["title"], project=first["project"],
+    second = dict(name=trial if args.draft else args.proposal.name, question=name if args.draft else proposed["title"],
+                  project=first["project"],
                   input=first["input"], definition=proposed, definition_sha256=pin(raw),
                   implementation=modules, arguments=view)
     if "journal_head" in first:
@@ -1081,6 +1153,9 @@ def challenge(ws, args, modules):
     delta["same"].update(implementation=True, input=True)
     first["arguments"] = settings
     report = compared(args, left, right, first, second, delta)
+    if args.save is not None:
+        report["saved"] = save_challenge(ws, args, raw, first, left, second, right)
+        report["saved"]["supplied_inventory"] = args.inventory is not None
     return dict(edits=result["edits"], **report, proposal=right)
 
 
@@ -1094,7 +1169,7 @@ def focused_challenge(report):
         # Arguments carry the selector. Keep the full pin without repeating
         # thousands of unrelated record IDs in a one-case response.
         summary["withheld_count"] = len(summary.pop("view")["without"])
-    return dict(edits=report["edits"], scope="focused " + key, **{key: report[key]},
+    return dict(edits=report["edits"], scope="focused " + key, **{k: report[k] for k in (key, "saved") if k in report},
                 answers=report["answers"], comparison={k: report["comparison"][k] for k in ("same", "sizes")},
                 proposal=summary)
 
@@ -1354,6 +1429,8 @@ def answer_heading(packet, name, drafts):
         heading["journal_head"] = digest(row["source_id"])
     if report["origin"] == "draft":
         trial = heading["draft"] = slug(report["draft"])
+        if "challenge_sha256" in report:
+            heading["challenge_sha256"] = digest(report["challenge_sha256"])
         actual = drafts.get((question, trial))
         heading["draft_status"] = ("unavailable" if actual is None else
                                    "same bytes" if actual == heading["definition_sha256"] else "changed")
@@ -1699,7 +1776,7 @@ def show_support(row, focus):
         print("Try one further loss at a time with --withdraw-each or itl questions impact NAME after saving.")
     print("Use --case ID for one case or --json for the roster, evidence and gaps.")
     print("To try another rule, save with --save NAME. Start another draft with questions fields --support GROUP.")
-    print("Run itl questions challenge NAME --with DRAFT_PATH or use --template for an editable copy.")
+    print("Run itl questions challenge NAME --with FILE or --draft SCOPE/NAME TRIAL to keep the same view.")
     print("Original sources unchecked · interpretation unassessed")
 
 
@@ -2218,6 +2295,13 @@ def show_challenge(report):
         gaps = reading["unresolved_ids"]
         print("Unresolved under proposal", len(gaps), "·", ", ".join(gaps[:8]) + (" …" if len(gaps) > 8 else ""))
     print("Proposal result", reading["result_sha256"], "· no question installed")
+    if "saved" in report:
+        saved = report["saved"]
+        print("Saved", saved["name"], "· full answer for", second["question"], "· keep this pin separately", saved["sha256"])
+        option = " --inventory FILE" if saved["supplied_inventory"] else ""
+        print("Replay with itl questions verify", saved["name"] + option)
+        if reading.get("view", {}).get("without"):
+            print("Test a return with itl questions recovery", saved["name"] + option, "--restore-each")
 
 
 def show_crossed(report):
@@ -2581,6 +2665,7 @@ def show_recovery(report):
         print("Give --draft two names, for the question and trial.")
         print("  itl questions fields --project", answer["project"], "--input", answer["input"],
               support_flag(answer["definition"]["group"]), "--complete --draft complete trial")
+        print("  itl questions challenge", answer["name"], "--draft", answer["project"] + "/complete trial --save lists")
     if "trials" in result:
         show_restorations(result)
         return
@@ -2815,6 +2900,8 @@ def show_private(report):
             labels.append(label)
         if "draft" in row:
             labels.append("draft " + row["draft"] + " (" + row["draft_status"] + ")")
+        if "challenge_sha256" in row:
+            labels.append("challenge of " + row["challenge_sha256"][:12])
         print("Answer", row["name"], "·", " · ".join(labels))
         print(" ", json.dumps(row["title"]), "· inventory", row["revision"][:12])
         if row["operation"] in ("patterns", "frequency", "support"):
@@ -2835,6 +2922,9 @@ def show_private(report):
         if sum(a["operation"] == "support" for a in report["answers"]) >= 2:
             print("Compare further losses with itl questions compare LEFT RIGHT --withdraw-each or --id ID.")
         print("Resume creates a new private draft. Choose a fresh lowercase name after --draft.")
+        if report["drafts"]:
+            print("Test a draft on the saved view with itl questions challenge NAME --draft SCOPE/NAME TRIAL --save NEW.")
+            print("If the input moved, add --inventory FILE for the original evidence.")
 
 
 def show_resumed(report):
@@ -2858,6 +2948,11 @@ def show_resumed(report):
             target = ["--local"] if report["journal"] else ["--project", check["project"]]
     print("Try on current evidence with a fresh save name")
     print("  itl ask", question, "--draft", trial, *target, "--save next")
+    if question.split("/")[0] in ("global", check["project"]):
+        base = "--file ANSWER --pin SHA256" if report["received"] else report["name"]
+        if report["supplied_inventory"]:
+            base += " --inventory FILE"
+        print("Keep the old view with itl questions challenge", base, "--draft", question, trial, "--save alternative")
     if report["name"] and question == check["question"]:
         option = " --left-inventory FILE" if report["supplied_inventory"] else ""
         print("  itl questions compare", report["name"], "next" + option)
@@ -2940,6 +3035,7 @@ def show(report, *, root=None):
         show(report["report"])
         if report["report"]["operation"] in ("frequency", "patterns", "support") and "legacy" not in report["verification"]:
             print("Try itl questions challenge with the same answer and --template, then --with QUESTION.json.")
+            print("In a worktree, use --draft SCOPE/NAME TRIAL --save NEW to keep the alternative.")
             if report["report"]["operation"] == "support":
                 print("Use itl questions impact with the same answer to test one further loss at a time.")
         return
@@ -2951,13 +3047,20 @@ def show(report, *, root=None):
             sizes = ["· roster sizes", *delta["sizes"]] if delta else []
             print("Replayed", *(a["name"] for a in report["answers"]), *sizes)
             print("Left", report["answers"][0]["question"], "· right", report["answers"][1]["question"])
-        for answer in report["answers"]:
+        for i, answer in enumerate(report["answers"]):
             if "verified" not in answer:
                 continue
             if "journal_head" in answer:
                 print(answer["name"], "· journal head", answer["journal_head"])
             if answer["verified"]["pinned"]:
                 print(answer["name"], "· answer pin matched")
+            reference = answer["verified"].get("challenge_sha256")
+            if reference:
+                other = report["answers"][1 - i]
+                if other.get("verified", {}).get("sha256") == reference:
+                    print(answer["name"], "· challenge reference matches", other["name"])
+                else:
+                    print(answer["name"], "· challenged answer reference", reference)
             if not answer["verified"]["same_implementation"]:
                 print(answer["name"], "· replayed with a different implementation")
             if "legacy" in answer["verified"]:
@@ -3084,6 +3187,8 @@ def show(report, *, root=None):
             print(report["legacy"])
         print("Answer pin", "matched" if report["pinned"] else "not supplied",
               "· same implementation", report["same_implementation"])
+        if "challenge_sha256" in report:
+            print("Challenged answer", report["challenge_sha256"], "· reference only, replay it separately")
         if "journal_head" in report:
             print("Local journal projection matched at", report["journal_head"], "· interpretation unassessed")
         else:
@@ -3330,9 +3435,9 @@ def parser():
     trial = actions.add_parser("challenge", help="try a new rule on one saved or received answer",
                                description="Replay one answer using the entire checked inventory. Any withheld "
                                            "records stay hidden from both support rules. This is not redaction.",
-                               epilog="Start with itl ask SCOPE/NAME --save baseline. Run itl questions challenge "
-                                      "baseline --template to print an editable question, then use --with QUESTION.json. "
-                                      "No checkout needed with --file, --pin and --inventory.", allow_abbrev=False)
+                               epilog="Try itl questions challenge baseline --draft SCOPE/NAME TRIAL --save alternative. "
+                                      "Find names with itl questions private. Outside Git use --file, --pin and "
+                                      "--inventory with --template or --with QUESTION.json.", allow_abbrev=False)
     replay = actions.add_parser("verify", help="recompute a saved answer", allow_abbrev=False)
     losses = actions.add_parser("impact", help="test losing another record in a saved support answer",
                                 description="Replay a support answer. Keep any withdrawals in place and test "
@@ -3373,6 +3478,9 @@ def parser():
     choice.add_argument("--template", action="store_true", help="print just the editable question JSON after replay")
     choice.add_argument("--with", dest="proposal", type=Path, metavar="QUESTION.json",
                         help="compare with this declaration on the original evidence, ignoring its input default")
+    choice.add_argument("--draft", nargs=2, metavar=("SCOPE/NAME", "TRIAL"),
+                        help="test a private draft from the same project or global on the original evidence")
+    trial.add_argument("--save", metavar="NEW", help="with --draft, save the full alternative as a fresh private answer")
     focus = trial.add_mutually_exclusive_group()
     focus.add_argument("--case", help="focus text and JSON on one case. With --template print its cited reading to stderr")
     focus.add_argument("--id", help="focus text and JSON on one record in a --withdraw-each study")

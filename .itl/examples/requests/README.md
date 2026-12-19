@@ -115,6 +115,38 @@ against the same two examples, run `itl questions check npm/requests --draft nar
 Expect exit 1. Both cases fail even though thirteen names still qualify.
 Run the check without the draft to see both pass again.
 
+## Keep an alternative after the project moves on
+
+Should we recover the peer request for `workerd`? It depends on whether
+we need matching text or a complete list. Start with `hidden` from above
+in the disposable copy. Create a private completeness question, then
+move the old sample out of the project to simulate an archived inventory.
+
+```sh
+cd "$work/repo"
+itl questions fields --project npm --support declared --complete --draft lists trial
+archive="$work/archive.jsonl"
+mv .itl/projects/npm/fixtures/requests.jsonl "$archive"
+cd service
+itl questions private
+itl questions challenge hidden --inventory "$archive" --draft npm/lists trial --case workerd --save complete
+itl questions verify complete --inventory "$archive"
+item=request/node_modules/@cloudflare/unenv-preset/peerDependencies/workerd
+itl questions recovery hidden --inventory "$archive" --id "$item"
+itl questions recovery complete --inventory "$archive" --id "$item"
+itl questions compare hidden complete --left-inventory "$archive" --right-inventory "$archive" --case unenv
+mv "$archive" ../.itl/projects/npm/fixtures/requests.jsonl
+itl questions verify hidden
+itl questions verify complete
+```
+
+The alternative still withholds the same two peer requests. Both
+`miniflare` and `wrangler` request `1.20261006.1` for `workerd`. Restoring
+the peer adds `>1.20260305.0 <2.0.0-0`. The list becomes complete and
+the agreement disappears. Restoring the other peer completes the
+`unenv` list and restores agreement. The focused save retains all 94
+cases. Each answer replays independently. No binding or resolver is needed.
+
 ## Check the source separately
 
 Return to the full trusted source checkout for this check. It runs the

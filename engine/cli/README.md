@@ -150,8 +150,8 @@ A missing group on any case prevents an answer. Check the projector.
 Use [group notes](../python/support.md#inspect-a-plan) to describe the plan.
 
 Without `--draft` a rule prints just its declaration to standard output.
-With a draft you can also use `itl questions challenge NAME --with PATH`
-on a saved answer. Use the private path printed by the draft command.
+With a draft, use [`itl questions challenge NAME --draft SCOPE/NAME TRIAL`](#challenge-a-single-answer)
+to hold a saved answer's evidence fixed. Add `--save NEW` to keep the alternative.
 Review the assumptions and add a success and an abstention to `examples`
 before sharing. Try [two groups on a new project](../../.itl/examples/requests/README.md).
 
@@ -816,8 +816,8 @@ name or move into a different project.
 
 * The new file keeps the question's declared input default. An earlier
   `--input`, journal head, hypothetical withdrawal or sweep stays with the
-  old answer. Ask again to select today's evidence. To repeat a hypothetical
-  view, supply those options again explicitly.
+  old answer. Use `ask` to select today's evidence. To repeat the old view
+  with your edit, run `itl questions challenge attempt --draft java/review recovered --save alternative`.
 * The selected measure, grouping and source path options become declaration
   settings. Compare distinguishes a changed declaration from the same
   effective settings for case readings. A measure override originally
@@ -959,6 +959,39 @@ itl questions challenge count --with .itl/projects/pelican/questions/winner.json
 ```
 
 The count is incomplete. The two visible votes still determine the winner.
+
+**Keep the alternative.** From any subdirectory, use a private draft.
+Find its question and trial names with `itl questions private`. For example,
+in the same checkout with the saved `count` above, try
+
+```sh
+itl questions copy pelican/winner trial
+itl questions challenge count --draft pelican/winner trial --case story-0423/repeat --save decided
+itl questions verify decided
+itl questions recovery decided --id 1325
+itl questions compare count decided --case story-0423/repeat
+```
+
+The draft can be a new question for that project or a shared question.
+It must specify its calculation, including any ordered measure.
+The old input, cutoff and support withdrawals stay fixed. The draft owns
+the other settings. The new name holds **every case**, even with a focus.
+Keep its printed pin separately. Changing the draft later won't change
+either answer. Only the proposed declaration belongs in a review.
+
+If the project has moved on, add `--inventory FILE` for the original
+inventory to challenge, verify and recovery. On compare, use
+`--left-inventory FILE --right-inventory FILE`. No binding changes.
+You can replace `count` on challenge with `--file ANSWER --pin SHA256 --inventory FILE`
+for a permitted reading from another checkout. Using `--draft` needs a
+Git worktree, even with a received answer. Saving never imports an
+inventory. Retain access to the evidence. The new answer records the
+original answer's digest as a reference. Verify the original separately
+to check it. Readers predating `challenge --save` reject the extra
+`challenge_sha256` field. Existing answers still replay here.
+Try [a missing peer request](../../.itl/examples/requests/README.md#keep-an-alternative-after-the-project-moves-on).
+
+**Try a file without saving.**
 [Edit a ballot rule](../python/support.md#challenge-a-ballot-without-a-checkout)
 or start with an answer from a colleague. Outside Git, use a new private
 directory, the permitted files and an answer pin you obtained separately.

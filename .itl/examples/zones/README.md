@@ -28,7 +28,7 @@ python3 -I -S -B .itl/examples/zones/project.py "$work/modules" "$work/zones.jso
 git init -q "$work/repo"
 mkdir "$work/repo/.itl" "$work/repo/service"
 cp .itl/examples/zones/project.toml "$work/repo/.itl/"
-cp .itl/examples/zones/section.patch "$work/"
+cp .itl/examples/zones/section.patch .itl/examples/zones/lists.patch "$work/"
 cd "$work/repo/service"
 git -C .. apply --check "$work/section.patch"
 git -C .. apply "$work/section.patch"
@@ -54,7 +54,7 @@ suggestion of Indian was possible only because the conflict was hidden.
 
 ```sh
 itl questions fields --project picker --support locations --complete --draft complete trial
-itl ask picker/complete --draft trial --without-origin Asia --save lists
+itl questions challenge offline --draft picker/complete trial --case TF --save lists
 itl questions recovery lists --restore-each
 itl questions recovery lists --id row/305
 itl questions compare offline lists --case TF
@@ -64,6 +64,22 @@ itl questions diff picker/complete trial
 Completeness asks whether every planned row is present. Dubai now
 restores five lists, including TF. Bangkok restores four. VN still
 needs [Asia/Ho_Chi_Minh](sources/zone1970.tab#L348).
+
+A reader with an earlier answer and its inventory proposed
+[this declaration](lists.patch). The private save keeps all 74
+withdrawals. The patch keeps only the question and its assumptions.
+Review it, then test it beside the original in the disposable checkout.
+
+```sh
+git -C .. apply --check "$work/lists.patch"
+git -C .. apply "$work/lists.patch"
+itl ask picker/lists --without-origin Asia --save adopted
+itl questions compare lists adopted
+itl questions verify offline
+```
+
+The titles differ. All 249 case readings match. Each new checkout
+needs the pinned inventory and its own binding.
 If a complete list **and** agreement are necessary, try a private
 policy on the same inventory. Neither record restores more than four.
 

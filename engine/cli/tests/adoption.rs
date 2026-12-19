@@ -1338,6 +1338,26 @@ fn catalog_replays_picks_at_their_own_cutoffs_and_never_reuses_a_late_finish() {
     let diff = json(&["questions", "compare", "early", "later", "--json"]);
     assert_eq!(diff["comparison"]["gained"], serde_json::json!([late]));
     assert_eq!(diff["comparison"]["citation_only"].as_array().unwrap().len(), 3);
+    // A received answer is normally standalone. Only a named draft needs
+    // this worktree's private files. No journal access or import is needed.
+    let paths = json(&["questions", "inspect", "--json"]);
+    let file = Path::new(paths["paths"]["answers"].as_str().unwrap()).join("early.json");
+    let inventory = Path::new(paths["paths"]["inventories"].as_str().unwrap())
+        .join(format!("{}.jsonl", early["results"][0]["revision"].as_str().unwrap()));
+    let draft = read(&repo, &["questions", "copy", "global/outcomes", "edits"]);
+    let mut spec: serde_json::Value = serde_json::from_slice(&fs::read(draft.trim()).unwrap()).unwrap();
+    spec["expected"] = serde_json::json!([{"Exit": 0}, {"Exit": 3}]);
+    fs::write(draft.trim(), serde_json::to_vec(&spec).unwrap()).unwrap();
+    let saved = json(&["questions", "challenge", "--file", file.to_str().unwrap(),
+                       "--inventory", inventory.to_str().unwrap(), "--pin", early["saved"]["sha256"].as_str().unwrap(),
+                       "--draft", "global/outcomes", "edits", "--case", &failed, "--save", "edited", "--json"]);
+    assert_eq!(saved["case"]["after"]["state"], "expected");
+    let checked = json(&["questions", "verify", "edited", "--pin", saved["saved"]["sha256"].as_str().unwrap(),
+                         "--show", "--json"]);
+    assert_eq!(checked["verification"]["challenge_sha256"], early["saved"]["sha256"]);
+    assert_eq!(checked["report"]["results"][0]["unresolved_ids"], serde_json::json!([late]));
+    assert_eq!(checked["report"]["results"][0]["source_id"], head.trim());
+    assert_eq!(snapshot(&repo.join(".itl")), questions);
     assert!(read(&repo, &["questions", "verify", "choices", "--show"]).contains("Hypothetical earliest"));
     assert!(!itl(&repo, &["questions", "verify", "choices", "--local"]).output().unwrap().status.success());
     for (_, (mode, bytes)) in snapshot(&tmp.path().join("state/itl")) {

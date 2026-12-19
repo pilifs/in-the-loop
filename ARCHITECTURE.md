@@ -234,13 +234,18 @@ an independent answer pin and explicit inventory. Two received packets need no G
 or private state. The CLI never installs either packet or trusts it to select a source path.
 With one answer, [`questions challenge`](engine/cli/README.md#challenge-a-single-answer)
 requires that same replay before printing a template or evaluating an explicit
-JSON proposal. The template folds measure, grouping and route overrides into the editable
+JSON proposal or named private draft. The template folds measure, grouping and route overrides into the editable
 declaration. Input selection and support withdrawals remain with the saved view.
 The [Python comparison](engine/python/inference.md#try-a-different-rule-on-the-same-evidence)
 uses one checked ledger and shares identical selections within the call. It distinguishes
 changed calculation fields from description edits. A focused challenge displays
-the requested case or trial with pins for the full calculation. The proposal
-receives no saved-answer or adoption status. A hypothetical withdrawal still
+the requested case or trial with pins for the full calculation. Only an explicit
+`--draft SCOPE/NAME TRIAL --save NEW` writes a private alternative. The launcher
+then locates the worktree even for a received answer. The catalog saves the
+full draft calculation with the original evidence identity, the draft bytes
+and a reference to the earlier answer digest. Replay checks the new answer
+independently and never follows that reference. The catalog copies no inventory,
+changes no binding and installs no question. A hypothetical withdrawal still
 requires permission to read the intact inventory.
 With [`questions compare --cross`](engine/cli/README.md#what-if-both-the-rule-and-the-evidence-changed),
 the catalog replays each saved answer before passing its verified result, resolved
