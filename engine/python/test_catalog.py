@@ -788,6 +788,15 @@ class Catalog(unittest.TestCase):
             cli.show(remote)
         for part in ("intact inventory", "withheld values", "minimum 2", "intact-b", "1 of 2", "determined lose"):
             self.assertIn(part, text.getvalue())
+        target = "--file ANSWER --pin SHA256 --inventory FILE"
+        self.assertIn("fields " + target + " --support votes --complete --draft global/complete trial", text.getvalue())
+        self.assertIn("challenge " + target + " --draft global/complete trial", text.getvalue())
+        with redirect_stdout(StringIO()) as text:
+            cli.show(self.ask(*cmd, "empty", "--inventory", str(source), "--pin", saved["saved"]["sha256"]))
+        self.assertIn("fields --answer empty --pin SHA256 --inventory FILE --support votes", text.getvalue())
+        self.assertIn("challenge empty --pin SHA256 --inventory FILE --draft", text.getvalue())
+        self.assertNotIn("--project", text.getvalue())
+        self.assertNotIn(str(source), text.getvalue())
         self.assertEqual(original, packet.read_bytes())
         source.write_bytes(p.ledger.export() + b" ")
         with self.assertRaises(ValueError):
@@ -964,6 +973,10 @@ class Catalog(unittest.TestCase):
         packet = self.ws.answer("prior")
         self.manifest.unlink()
         inventory = self.root / "projects/one/fixtures/data.jsonl"
+        with redirect_stdout(StringIO()) as output:
+            cli.show(self.ask(*local, "--pin", saved["saved"]["sha256"], "--inventory", str(inventory)))
+        self.assertIn("challenge prior --pin SHA256 --inventory FILE --template", output.getvalue())
+        self.assertIn("compare EARLIER prior --right-pin SHA256 --right-inventory FILE", output.getvalue())
         received = ("questions", "where", "item", "--file", str(packet), "--inventory", str(inventory))
         with self.assertRaisesRegex(ValueError, "pin"):
             self.ask(*received)

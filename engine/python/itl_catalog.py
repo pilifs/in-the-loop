@@ -716,7 +716,7 @@ def write_template(ws, projects, args, scope, spec, *, preview=None, support=Non
         else:
             print("Edit question.where to filter records. Set context and group_by to lists of fields for a breakdown.")
         if "answer" in scope and scope["answer"]["comparable"]:
-            print("Try this declaration with itl questions challenge", challenge_target(scope), "--with QUESTION.json")
+            print("Try this declaration with itl questions challenge", saved_target(scope["answer"]), "--with QUESTION.json")
         print("To try this privately in a worktree, repeat with", draft_flag(scope))
 
 
@@ -1016,7 +1016,8 @@ def saved_lookup(ws, args, modules):
     if "where" in spec.get("question", {}):
         study["where"] = spec["question"]["where"]
     return dict(lookup=report, scope=scope, skipped={}, errors=[], implementation=modules,
-                answer=dict(name=info["name"], received=info["received"], verified=verification))
+                answer=dict(name=info["name"], received=info["received"], verified=verification,
+                            supplied_inventory=args.inventory is not None))
 
 
 def add_sources(info, history, row, case):
@@ -1044,6 +1045,7 @@ def recovery(ws, args, modules):
             "recovery needs a current support answer with a hypothetical withdrawal")
     row, info = saved_study(packet, verification, args.name, args.file)
     require(row["view"]["without"], "save one support view with --without ID or --without-origin NAME")
+    info["supplied_inventory"] = args.inventory is not None
     study = Study(history, info["definition"], _observations=observations)
     view = {k: row["arguments"][k] for k in ("without", "without_origin") if k in row["arguments"]}
     if args.restore_each or args.id is not None:
@@ -1090,11 +1092,21 @@ def replayed_impact(history, info, row, observations):
     return study._impact(row["cases"], row["view"], None)
 
 
+def replay_options(name, *, received, pinned, inventory, named=False):
+    """Keep follow-up commands on the original evidence without printing private paths."""
+    if received:
+        return "--file ANSWER --pin SHA256 --inventory FILE"
+    return (("--answer " if named else "") + name + (" --pin SHA256" if pinned else "")
+            + (" --inventory FILE" if inventory else ""))
+
+
 def answer_target(args):
-    source = "--file ANSWER --pin SHA256 --inventory FILE" if args.file else "--answer " + args.name
-    if args.inventory and not args.file:
-        source += " --inventory FILE"
-    return source
+    return replay_options(args.name, received=args.file, pinned=args.pin, inventory=args.inventory, named=True)
+
+
+def saved_target(answer, *, named=False):
+    return replay_options(answer["name"], received=answer["received"], pinned=answer["verified"]["pinned"],
+                          inventory=answer["supplied_inventory"], named=named)
 
 
 def lookup_hint(args, key="ID"):
@@ -2650,10 +2662,13 @@ def show_lookup(report):
                 target = " " + trace_options(scope) if local or name.startswith("global/") else " --input " + scope["input"]
                 print("  Inspect with itl ask", name + target, focus)
             elif "legacy" not in saved["verified"]:
-                source = "--file ANSWER --pin SHA256 --inventory FILE" if saved["received"] else saved["name"]
-                print("  Inspect with itl questions challenge", source, "--template", focus)
+                print("  Inspect with itl questions challenge", saved_target(saved), "--template", focus)
                 if not saved["received"]:
-                    print("  To check for changed inputs, run itl questions compare EARLIER", source, focus, "--upstream")
+                    options = " --right-pin SHA256" if saved["verified"]["pinned"] else ""
+                    if saved["supplied_inventory"]:
+                        options += " --right-inventory FILE"
+                    print("  To check for changed inputs, run itl questions compare EARLIER",
+                          saved["name"] + options, focus, "--upstream")
     if paths:
         show_routes(route_detail(data["routes"], paths))
     if not data["studies"]:
@@ -2721,12 +2736,11 @@ def show_recovery(report):
     show_question("Saved", answer["definition"], {})
     print("Hypothetical withdrawal", withdrawal_label(result["view"]), "· view", result["view_sha256"])
     print("Using the intact inventory, including withheld values. No records changed.")
-    if not answer["received"] and answer["definition"]["rule"]["type"] != "all":
-        print("To test completeness alone, use the same withdrawal with a private draft.")
-        print("Give --draft two names, for the question and trial.")
-        print("  itl questions fields --project", answer["project"], "--input", answer["input"],
-              support_flag(answer["definition"]["group"]), "--complete --draft complete trial")
-        print("  itl questions challenge", answer["name"], "--draft", answer["project"] + "/complete trial --save lists")
+    if answer["definition"]["rule"]["type"] != "all":
+        print("In an initialized worktree, test completeness with the same withdrawal and a fresh private draft.")
+        print("  itl questions fields", saved_target(answer, named=True),
+              support_flag(answer["definition"]["group"]), "--complete --draft global/complete trial")
+        print("  itl questions challenge", saved_target(answer), "--draft global/complete trial --save lists")
     if "trials" in result:
         show_restorations(result)
         return
@@ -2795,16 +2809,9 @@ def show_preview(data):
         print("If a filter applies to one arm only, use --when ARM FIELD JSON in place of --where FIELD JSON.")
 
 
-def challenge_target(scope):
-    answer = scope["answer"]
-    if answer["received"]:
-        return "--file ANSWER --pin SHA256 --inventory FILE"
-    return answer["name"] + (" --inventory FILE" if answer["supplied_inventory"] else "")
-
-
 def fields_target(scope):
     if "answer" in scope:
-        return ("" if scope["answer"]["received"] else "--answer ") + challenge_target(scope)
+        return saved_target(scope["answer"], named=True)
     return "--project " + scope["project"] + " --input " + scope["input"]
 
 
@@ -3071,12 +3078,13 @@ def show_resumed(report):
     print("Try on current evidence with a fresh save name")
     print("  itl ask", question, "--draft", trial, *target, "--save next")
     if question.split("/")[0] in ("global", check["project"]):
-        base = "--file ANSWER --pin SHA256" if report["received"] else report["name"]
-        if report["supplied_inventory"]:
-            base += " --inventory FILE"
+        base = replay_options(report["name"], received=report["received"], pinned=check["pinned"],
+                              inventory=report["supplied_inventory"])
         print("Keep the old view with itl questions challenge", base, "--draft", question, trial, "--save alternative")
     if report["name"] and question == check["question"]:
-        option = " --left-inventory FILE" if report["supplied_inventory"] else ""
+        option = " --left-pin SHA256" if check["pinned"] else ""
+        if report["supplied_inventory"]:
+            option += " --left-inventory FILE"
         print("  itl questions compare", report["name"], "next" + option)
     print("Review the proposed change with itl questions diff", question, trial)
 
@@ -3129,7 +3137,7 @@ def show(report, *, root=None, replayed=False):
             print("Use question.where for filters. Set context and group_by to lists of fields for a breakdown.")
         if "answer" in scope:
             if scope["answer"]["comparable"]:
-                print("Try itl questions challenge", challenge_target(scope),
+                print("Try itl questions challenge", saved_target(scope["answer"]),
                       "--draft", report["question"], report["trial"], "--save alternative")
             else:
                 print("Cannot compare this draft directly. A challenge needs the same operation and case key")

@@ -3078,6 +3078,21 @@ saved answer formats unchanged.
 The changed-test run `14fc060ddab84791abfffc58e04ebc39` passed
 628 tests across 26 targets with zero skips. Cost inventory lint passed.
 
+### Follow the recovery suggestion after archival
+
+With the [npm sample](../../.itl/examples/requests/README.md#keep-an-alternative-after-the-project-moves-on)
+removed, the recovery command worked with the original inventory.
+Its suggested next command still selected the current binding and
+failed. The follow-up commands now retain the answer selector and
+placeholders for the original inventory and independent pin when
+supplied. The revised example starts the draft **after** archival.
+The suggested private challenge replayed all 94 cases with two lists
+incomplete. Returning the peer request completed the workerd list
+and broke agreement. The direct calculation matched upon restoring
+the fixture. The npm, picker and Edition walkthroughs passed, as did
+the follow-up selection `182186485e8b4070ab975ac4a207692e` with
+300 tests and zero skips.
+
 ## Where this cycle leaves the work
 
 This works for offline investigation. A reader can follow a cited decision,

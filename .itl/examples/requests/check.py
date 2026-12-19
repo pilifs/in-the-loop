@@ -166,13 +166,11 @@ def main(binary):
         assert run("questions", "verify", "all-before")["result_sha256"] == before["result_sha256"]
 
         # Keep an alternative even after losing the catalog's route to the input.
-        run("questions", "fields", "--project", "npm", "--support", "declared", "--complete",
-            "--draft", "lists", "trial")
-        query = ("ask", "npm/lists", "--draft", "trial", "--without-origin", ORIGIN)
-        direct = run(*query)["results"][0]
         fixture = repo / ".itl/projects/npm/fixtures/requests.jsonl"
         archived = fixture.rename(home / "archive.jsonl")
         fixed = ("--inventory", archived)
+        run("questions", "fields", "--answer", "all-after", *fixed, "--support", "declared", "--complete",
+            "--draft", "npm/lists", "trial")
         saved = run("questions", "challenge", "all-after", *fixed, "--draft", "npm/lists", "trial",
                     "--case", "workerd", "--save", "complete")
         assert saved["case"]["before"]["state"] == "determined"
@@ -181,7 +179,7 @@ def main(binary):
         checked = run(*verify, *fixed, "--show")
         assert checked["verification"]["challenge_sha256"] == saved["answers"][0]["verified"]["sha256"]
         row, = checked["report"]["results"]
-        assert row["result_sha256"] == direct["result_sha256"] == saved["proposal"]["result_sha256"]
+        assert row["result_sha256"] == saved["proposal"]["result_sha256"]
         assert row["view"] == after["view"] and row["roster"] == list(requests)
         for name, records in requests.items():
             case = row["cases"][name]
@@ -199,6 +197,7 @@ def main(binary):
                 agrees = len({v[2] for v in requests[name].values()}) == 1
                 assert effect["change"] == ("restored" if agrees or label == "complete" else "lost")
         archived.rename(fixture)
+        direct = run("ask", "npm/lists", "--draft", "trial", "--without-origin", ORIGIN)["results"][0]
         assert run(*verify)["result_sha256"] == direct["result_sha256"]
         assert run("questions", "verify", "all-after")["result_sha256"] == after["result_sha256"]
         print("Archived challenge", row["counts"], "on", len(row["roster"]), "names")

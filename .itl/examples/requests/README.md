@@ -119,16 +119,17 @@ Run the check without the draft to see both pass again.
 
 Should we recover the peer request for `workerd`? It depends on whether
 we need matching text or a complete list. Start with `hidden` from above
-in the disposable copy. Create a private completeness question, then
-move the old sample out of the project to simulate an archived inventory.
+in the disposable copy. Move the old sample out of the project to
+simulate an archived inventory. Then draft the alternative.
 
 ```sh
 cd "$work/repo"
-itl questions fields --project npm --support declared --complete --draft lists trial
 archive="$work/archive.jsonl"
 mv .itl/projects/npm/fixtures/requests.jsonl "$archive"
 cd service
 itl questions private
+itl questions recovery hidden --inventory "$archive" --restore-each
+itl questions fields --answer hidden --inventory "$archive" --support declared --complete --draft npm/lists trial
 itl questions challenge hidden --inventory "$archive" --draft npm/lists trial --case workerd --save complete
 itl questions verify complete --inventory "$archive"
 item=request/node_modules/@cloudflare/unenv-preset/peerDependencies/workerd
