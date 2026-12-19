@@ -1,14 +1,17 @@
-"""Time one synthetic shared history. Run with python3 -I -S -B .itl/tests/measure_support.py."""
+"""Time shared support on synthetic cases and the public jury. Run with Python -I -S -B."""
 from io import BytesIO
 from itertools import islice
 from pathlib import Path
 from resource import getrusage, RUSAGE_SELF, RUSAGE_CHILDREN
+from statistics import median
 import subprocess
 import sys
 from time import perf_counter
+import tomllib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "engine/python"))
-from itl_inference import Ledger, encode, pin, require
+from itl_inference import Ledger, decode, encode, pin, require
+from itl_questions import crossed, evaluate
 from itl_support import Projection, Study
 
 CASES, BATCHES, SAMPLE = 8192, 128, 33
@@ -55,6 +58,37 @@ def wide_case(size=2048):
                     and all(case.get(f) == direct["cases"]["all"].get(f)
                             for f in ("state", "reason", "value", "possible")), "wide case mismatch")
         print(f"{size} inputs in one case · {rule['type']} · {elapsed:.4f}s", pin(encode(result)))
+
+
+def measure_jury():
+    itl = Path(__file__).resolve().parents[1]
+    project = itl / "projects/pelican"
+    sys.path.insert(0, str(project / "python"))
+    import project_jury
+
+    def timed(label, task):
+        times = []
+        for _ in range(6):
+            start = perf_counter()
+            result = task()
+            times.append(perf_counter() - start)
+        print(f"{label} · median of six {1000 * median(times):.1f} ms")
+        return result
+
+    spec = decode((project / "questions/condition.json").read_bytes())
+    two = dict(spec, rule=dict(type="agreement", minimum=2), assumptions="Require both reader models.")
+    raw = project_jury.project((itl.parent / project_jury.SOURCE).read_bytes()).export()
+    expected = tomllib.loads((itl / "project.toml").read_text())["projects"]["pelican"]["inputs"]["jury"]["sha256"]
+    h = timed("Check jury inventory", lambda: Ledger.read(BytesIO(raw), expected=expected))
+    study = timed("Index study", lambda: Study(h, spec))
+    a, b = dict(without_origin=["Luna"]), dict(without_origin=["Haiku"])
+    result = timed("Withdraw Luna on index", lambda: study.answer(**a))
+    require(result == timed("Fresh study on checked inventory", lambda: evaluate(h, spec, a)), "result differs")
+    print(len(raw), "inventory bytes", len(encode(result)), "answer bytes", pin(encode(result)))
+    pins = timed("Four independent readings through pins",
+                 lambda: [pin(encode(evaluate(h, rule, view))) for view in (a, b) for rule in (spec, two)])
+    grid = timed("Cross both rules and views including pins", lambda: crossed((h, spec, a), (h, two, b)))
+    require(pins == [c["result_sha256"] for c in grid["cells"]], "different jury result pins")
 
 
 def measure():
@@ -129,6 +163,7 @@ if __name__ == "__main__":
     if len(sys.argv) == 1:
         measure()
         wide_case()
+        measure_jury()
     else:
         _, inventory_pin, result_pin, *options = sys.argv
         require(options in ([], ["--withdraw-each"]), "unknown replay option")

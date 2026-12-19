@@ -683,6 +683,115 @@ The [catalog test](../../engine/python/test_catalog.py) exercises a received
 answer, a route override, adoption of the effective grouping and refusal
 of altered memberships.
 
+## What if one source accounts for many observations?
+
+The [new question](../../.itl/projects/pelican/questions/condition.json)
+asks whether readers agree on what happened to an edit's condition.
+It uses the second mark from two readings of the same masked rewrite.
+A missing mark contributes no value. Seeing no condition (X) is a recorded
+judgment. Each named model supplies at most one origin toward the minimum.
+Any legible disagreement, even between reads by the same model, blocks
+agreement. The codes cannot establish independence, actual reader identity
+or which interpretation of an edit is correct.
+
+The [portable investigation and full commands](../../.itl/projects/pelican/jury.md)
+start with the first 20 pitches in scorecard order. Seven have an answer
+on the intact record. Withholding either model leaves 16. Thirteen cases
+resolve in both restricted views, but **seven of those have different
+values**. On [line 3](../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L3)
+Haiku's X/X and Luna's Y/Y each look unanimous alone. On line 18 Haiku
+had no legible condition mark either time. Losing Luna costs the answer.
+A reviewer deciding what to recover needs to know about both kinds of cases.
+
+On all 950 pitches, removing Luna from the first and duplicate readings
+gains 446 apparently settled answers and loses 12, going from 317 to
+751. Requiring both models yields 305 intact and zero under either
+outage. With only the first readings, the same one-model minimum gives
+464 intact and 901 without Luna. Restoring the evidence reproduces the
+original answers. These are hypothetical views of a public study.
+
+The [projector](../../.itl/projects/pelican/python/project_jury.py) checks
+the complete CSV at `deb72083687e0d64885eca3386314b7c59c16e4bc2a3dba312c408237e31c469`.
+The [independent check](../../.itl/tests/verify_jury.py) uses the original
+jury reader with the parent scorecard and checks its 15,200-row revision,
+case identities, expected codes, citations, missing marks, withdrawn IDs,
+reasons and outcomes for each view and minimum. The project [pins](../../.itl/project.toml)
+cover the sample and both full inventories. Only the 20-pitch sample ships
+as projected data. Binding the full views takes a deliberate local step.
+An unbound input failed its own ask while the sample and Reserve remained usable.
+
+### What readers had to do
+
+Two fresh Terra readers had separate clean projects, the CLI, the support
+guide and both full inventories as fixtures. Before the change one reader
+needed Python to enumerate 950 and then 1,900 IDs, and redirected the
+long output. They estimated under 30 seconds to a citation and under
+two minutes to an outage answer. Their initial relative state path failed.
+The second used absolute paths and `--without-origin Luna` for both views,
+getting a citation and outage result within eight seconds by shell clock.
+They verified the save and tried a minimum of two. Their trial changed
+the number without updating the prose. A challenge now reminds the reader
+to check the assumptions. A relative proposal path containing `..` was
+refused. Trying to replay against the other inventory failed its pin
+check. The guide now shows how to run a fresh ask at another cutoff.
+
+Both readers' saved answers replayed outside Git with the newer executable.
+The case lists, values, citations and gaps matched. The view pins distinguish
+an explicit list from an origin selection. In another disposable project
+I applied the two-model declaration alone and reproduced the detached
+proposal at result `5311b0708efd03200f8dbf4fe838b31cb81879900a4a0c860b7417c1fab46011`.
+I used the full jury input and the Luna withdrawal explicitly in both calls.
+
+A Luna reader then started in a service directory with the installed
+binary and portable catalog. They found opposing marks in seven seconds
+but mistook a disagreement for missing evidence. They passed redirected
+JSON as an answer name and stopped at a slug error. I added an example of
+a gap separate from withdrawals and guidance on saving and challenging
+an answer. A different Luna reader given the same task found the opposing
+marks in about ten seconds, identified the unknown Luna mark on pitch-013,
+and ran a stricter challenge within 24 seconds. That case still qualified
+through Luna's duplicate. The reader reported no extra help. They did
+not report a complete two-way membership comparison. These were agent
+observations, with no human usability measurement.
+
+The [museum transfer](../../.itl/tests/verify_transfer.py) now uses
+`--without-origin museum-ledger` on both cutoffs. It selects a1 and b2
+at event five and a1 and b3 after the correction. Reusing a literal ID
+list across those views would fail. Bell looks settled in both restricted
+catalogs, hiding the early conflict. The check also exercised a private
+draft, patch, local clone and linked worktree.
+
+### Cost of checking a second rule
+
+Starting at `29e7994f`, I observed repeated scans of the same requirements
+when crossing the two rules and two outages on the checked jury ledger.
+The first implementation took 106 ms for that crossing including a focused
+case. Sharing the requirements before rule-specific eligibility reduced
+it to 53 ms with identical pins in that trial. The [measurement](../../.itl/tests/measure_support.py)
+uses the shipped declaration and the full 1,044,670-byte inventory.
+Medians of six local runs on CPython 3.14.4 were 38 ms for checked input,
+18 ms to prepare a study and 3.7 ms to withdraw Luna on that index.
+A fresh study on checked input took 23 ms. Computing four independent
+result pins took 99 ms. Crossing both rules and both outages took 47 ms
+including the same four pins and the comparison. The shared synthetic
+8,321-trial report retained its earlier pin. Its cold replay took
+370 ms and peak resident memory was 95,448 KiB in the measurement.
+
+One installed CLI run took 195 ms to save the restricted 950-case study
+(567,657 packet bytes) and 157 ms to verify it outside Git. The first
+focused JSON challenge still included all 1,900 withdrawn IDs. Keeping
+the selector, count, case details and full view pin cut this response
+from 70,805 to 6,974 bytes. Full JSON retains the ordered IDs. These timings
+describe this machine and workload. The installed commands include
+reading, validation and process startup.
+
+A separate development control compared 500 randomized grids to the
+previous support implementation with independently expanded ID lists.
+All 4,000 old answers, 2,000 crossed result pins and 500 challenges matched
+after accounting for the new selection in the view. Focused tests check
+unattributed records, recorded gaps, conflicting readings, different
+requirements, unknown origins, tampering and typed disagreements.
+
 ## Reproduce the checks
 
 The worker started at `221e68349d083687c812f6b20f5b3353270dbf06`. The engine and
@@ -726,6 +835,7 @@ python3 -I -S -B .itl/tests/verify_fixtures.py
 python3 -I -S -B .itl/tests/verify_reports.py
 python3 -I -S -B .itl/tests/verify_receipts.py
 python3 -I -S -B .itl/tests/verify_votes.py
+python3 -I -S -B .itl/tests/verify_jury.py
 python3 -I -S -B .itl/tests/challenge.py "$modules"
 python3 -I -S -B .itl/tests/verify_transfer.py "$(command -v itl)"
 python3 -I -S -B .itl/tests/measure_support.py

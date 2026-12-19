@@ -115,6 +115,39 @@ For a later cutoff change the inventory and its manifest pin. Rebind a private s
 Comparison replays both answers. It reports membership and conclusion changes separately from changes to citations.
 When several things move, rerun the other declaration on the original data before assigning a cause.
 
+## What if a whole source disappears?
+
+In the color example the spectrometer is one origin. Try another reading
+of the same instrument, or add a second sample from it. Withhold the
+origin once to hide all its records together.
+
+```python
+print(study.origins())  # inventory counts, including attributed gaps
+away = study.answer(without_origin=["spectrometer"])
+print(away["view"]["without"])
+print(compare(baseline, away)["lost"])
+assert study.answer() == baseline
+```
+
+`itl ask global/color --project lab --without-origin spectrometer` makes
+the same selection. The origin is the exact nonblank string the projector
+assigned to an evidence row. A filename, citation, similar spelling or
+unnamed report cannot establish attribution. Unattributed values stay
+visible and can contradict other values. Unknown origin names fail the ask.
+
+The view records the requested names in order, then expands each to IDs
+in inventory order, including gaps and records used only by other groups.
+That keeps the same evidence out of a challenge even if you change the
+group or the meaning of a valid observation. Use the study inside its
+ledger context when spooling. A new study at a later cutoff resolves the
+names again. In a comparison, `same.without_origin` compares the names,
+`same.withdrawal` compares the ordered IDs, and `different_values` lists
+cases supported on both sides with different reported values.
+
+An outage can conceal a disagreement. Always compare to the intact
+answer. Anyone receiving the inventory for replay can read all the
+originals. [Try the museum ledger correction](../../.itl/examples/exhibition/README.md#what-if-the-ledger-is-unavailable).
+
 ## Decide what qualifies
 
 Each case has a stable ID, a source reference, and an ordered list of distinct evidence IDs per group.

@@ -279,6 +279,9 @@ def resolve(spec, args, defaults, config, origin):
     if args.without:
         require(op == "support", "only support questions accept --without")
         values["without"] = args.without
+    if args.without_origin:
+        require(op == "support", "only support questions accept --without-origin")
+        values["without_origin"] = args.without_origin
     if args.withdraw_each:
         require(op == "support", "only support questions accept --withdraw-each")
         values["withdraw_each"] = True
@@ -434,7 +437,10 @@ def replay(ws, args, modules, *, observations=None):
                 "use --file ANSWER with --pin SHA256 and --inventory FILE")
         raw = read(args.file.absolute(), limit=ANSWER_LIMIT)
     else:
-        require(args.name, "supply an answer name or --file")
+        require(args.name and "/" not in args.name and "." not in args.name,
+                "use a saved name from itl ask SCOPE/NAME --save baseline, then pass baseline here. "
+                "Redirected --json output cannot be replayed. For a received answer use --file ANSWER "
+                "with --pin SHA256 and --inventory FILE")
         raw = read(ws.answer(args.name), ws.journal.parent, ANSWER_LIMIT)
     if args.pin is not None:
         require(pin(raw) == digest(args.pin), "saved answer pin mismatch")
@@ -562,7 +568,10 @@ def challenge(ws, args, modules):
             with redirect_stdout(sys.stderr):
                 print("Saved reading", args.case, "· input", first["input"])
                 show_cited(first, left["cases"][args.case])
-        if spec["operation"] == "support":
+        if spec["operation"] == "support" and spec["rule"]["type"] == "agreement":
+            print("Edit rule.minimum to change the number of distinct origins required. "
+                  "Known values must still agree. Update assumptions too.", file=sys.stderr)
+        elif spec["operation"] == "support":
             print('Edit rule to change what qualifies. "all" checks completeness. For a binary vote try '
                   '{"type":"threshold","choices":["yes","no"],"outcomes":["accept","defer"],"minimum":2}. '
                   'Use your own codes and outcomes. The first choice counts toward the minimum.', file=sys.stderr)
@@ -602,9 +611,14 @@ def focused_challenge(report):
     key = "case" if "case" in report else "trial"
     proposal = report["proposal"]
     fields = ("revision", "through", "question_sha256", "result_sha256", "counts", "view", "view_sha256")
+    summary = {k: proposal[k] for k in fields if k in proposal}
+    if "without_origin" in proposal.get("view", {}):
+        # Arguments carry the selector. Keep the full pin without repeating
+        # thousands of unrelated record IDs in a one-case response.
+        summary["withheld_count"] = len(summary.pop("view")["without"])
     return dict(edits=report["edits"], scope="focused " + key, **{key: report[key]},
                 answers=report["answers"], comparison={k: report["comparison"][k] for k in ("same", "sizes")},
-                proposal={k: proposal[k] for k in fields if k in proposal})
+                proposal=summary)
 
 
 def comparison(ws, args, modules):
@@ -803,13 +817,41 @@ def show_joint(impact):
     print("Questions can ask different things. Use --id ID to inspect one record or --json for all case IDs.")
 
 
+def withdrawal_label(view):
+    ids = view["without"]
+    if "without_origin" in view:
+        return f'origin {", ".join(view["without_origin"])} · {len(ids)} evidence records'
+    if len(ids) > 8:
+        return f'{len(ids)} evidence records · {", ".join(ids[:3])} …'
+    return ", ".join(ids)
+
+
+def origin_label(item):
+    name = item.get("origin")
+    return name if isinstance(name, str) and name.strip() else None
+
+
 def show_support(row, focus):
     print(len(row["roster"]), "planned cases ·", row["counts"])
     print(row["assumptions"])
-    if row["view"]["without"]:
-        print("Hypothetical withdrawal", ", ".join(row["view"]["without"]))
+    hidden = set(row["view"]["without"])
+    affected = []
+    if hidden:
+        affected = [k for k in row["roster"] if not hidden.isdisjoint(row["cases"][k]["inputs"])]
+        print("Hypothetical withdrawal", withdrawal_label(row["view"]), "· cases using those IDs", len(affected))
+        if row["rule"]["type"] == "agreement":
+            print("Withholding a conflicting reading can make a case look settled.")
+    origins = dict.fromkeys(name for item in row["citations"].values() if (name := origin_label(item)))
+    if origins:
+        print("Visible origins ·", ", ".join(islice(origins, 8)) + (" …" if len(origins) > 8 else ""),
+              "· try --without-origin NAME")
+    gaps = [k for k in row["roster"] if any(i not in hidden for i in row["cases"][k]["gaps"])]
+    if gaps:
+        first = gaps[0]
+        item = next(i for i in row["cases"][first]["inputs"] if i not in hidden and i in row["cases"][first]["gaps"])
+        print("Cases with gaps apart from withdrawals", len(gaps), "·", first, "·", item,
+              "·", row["cases"][first]["gaps"][item])
     examples = row["example_order"] or row["roster"][:1]
-    affected = [k for k in row["roster"] if "withheld" in row["cases"][k]["gaps"].values()]
     keys = [focus] if focus else list(dict.fromkeys(affected + examples))[:5]
     for key in keys:
         case = row["cases"].get(key)
@@ -818,17 +860,17 @@ def show_support(row, focus):
             print("  Case record", case["source"])
             for item in case["visible"]:
                 citation = row["citations"][item]
-                origin = ""
-                if row["rule"]["type"] == "agreement":
-                    name = citation.get("origin")
-                    origin = " · origin " + (name if isinstance(name, str) and name.strip() else "unidentified")
-                print(" ", item, citation["value"], "·", citation["source"] + origin)
+                name = origin_label(citation)
+                if not name and row["rule"]["type"] == "agreement":
+                    name = "unidentified"
+                print(" ", item, citation["value"], "·", citation["source"] + (" · origin " + name if name else ""))
             for item in case["gaps"]:
                 if item in row.get("gap_sources", {}):
                     print(" ", item, "·", row["gap_sources"][item])
     if "impact" in row:
         show_impact(row["impact"], focus)
     print("Use --case ID for one case or --json for the roster, evidence and gaps.")
+    print("To try another rule, save with --save NAME, then run itl questions challenge NAME --template.")
     print("Original sources unchecked · interpretation unassessed")
 
 
@@ -1074,7 +1116,9 @@ def show_reading(answer, row, sources):
 def show_cited(answer, row):
     show_reading(answer, row, answer.get("sources"))
     for key, item in answer.get("citations", {}).items():
-        print("   ", key, "·", json.dumps(item["value"], ensure_ascii=False), "·", item["source"])
+        name = origin_label(item)
+        print("   ", key, "·", json.dumps(item["value"], ensure_ascii=False), "·",
+              item["source"] + (" · origin " + name if name else ""))
     for key, source in answer.get("gap_sources", {}).items():
         print("   ", key, "·", source)
     if "paths" in answer:
@@ -1123,7 +1167,7 @@ def show_challenge(report):
     if second["definition"].get("input", "default") != first["input"]:
         print("  Ignoring proposed catalog input", second["definition"].get("input", "default"))
     if reading.get("view", {}).get("without"):
-        print("  Hypothetical · withheld from both", ", ".join(reading["view"]["without"]))
+        print("  Hypothetical · withheld from both", withdrawal_label(reading["view"]))
     if "impact" in reading:
         print("  Single withdrawals from the same inventory, each rule tries its own visible records.")
     for label, side, size in zip(("Left", "Right"), (first, second), report["comparison"]["sizes"]):
@@ -1142,7 +1186,7 @@ def show_crossed(report):
         show_question(label, answer["definition"], cell["arguments"])
         print(label, "evidence ·", answer["input"], "·", cell["revision"])
         if cell.get("view", {}).get("without"):
-            print("  Hypothetical · withheld", ", ".join(cell["view"]["without"]))
+            print("  Hypothetical · withheld", withdrawal_label(cell["view"]))
     print(dict(frequency="Comparing outcome classes. Raw values can differ within a class.",
                support="Comparing support states and determined values.",
                patterns="Comparing agreement on shared ordered pairs. Raw readings can differ within a class.")[study["operation"]])
@@ -1307,8 +1351,16 @@ def show(report):
             print("Each reading starts at its own baseline. Source truth and interpretation unchecked.")
             return
         fixed = delta["same"]
-        changed = ["declaration" if k == "question" and "proposal" in report else k
-                   for k, v in fixed.items() if not v]
+        if "without_origin" in fixed and "proposal" not in report:
+            for label, view in zip(("Left", "Right"), delta["views"]):
+                if view["without"]:
+                    print(label, "· hypothetical withdrawal", withdrawal_label(view))
+            if fixed["without_origin"] and not fixed["withdrawal"]:
+                print("Same origins, different ordered list of evidence IDs.")
+        labels = {"withdrawal": "withheld IDs", "without_origin": "selected origins"}
+        if "proposal" in report:
+            labels["question"] = "declaration"
+        changed = [labels.get(k, k) for k, v in fixed.items() if not v]
         print("Changed", ", ".join(changed) or "no inputs or settings")
         if ("proposal" not in report and "impact" not in delta
                 and all("legacy" not in a["verified"] for a in report["answers"])
@@ -1329,6 +1381,13 @@ def show(report):
             return
         print("Answerable under both", len(delta["both"]), "· neither", len(delta["neither"]),
               "· gained", len(delta["gained"]), "· lost", len(delta["lost"]))
+        if (delta["gained"] and fixed["question"] and fixed["inventory"]
+                and not delta["views"][0]["without"] and delta["views"][1]["without"]
+                and report["answers"][1]["definition"]["rule"]["type"] == "agreement"):
+            print("A gain after withdrawal can mean a conflict was hidden. Try --case", delta["gained"][0])
+        if delta["different_values"]:
+            print("Different values among cases answerable under both", len(delta["different_values"]),
+                  "· try --case", delta["different_values"][0])
         print("Roster added", len(delta["added"]), "· removed", len(delta["removed"]),
               "· state or value changed", len(delta["changed"]), "· unchanged", len(delta["unchanged"]))
         if "impact" in delta:
@@ -1496,7 +1555,8 @@ def parser():
     trial = actions.add_parser("challenge", help="try a new rule on one saved or received answer",
                                description="Replay one answer using the entire checked inventory. Any withheld "
                                            "records stay hidden from both support rules. This is not redaction.",
-                               epilog="Use --template to print an editable question, then --with QUESTION.json. "
+                               epilog="Start with itl ask SCOPE/NAME --save baseline. Run itl questions challenge "
+                                      "baseline --template to print an editable question, then use --with QUESTION.json. "
                                       "No checkout needed with --file, --pin and --inventory.", allow_abbrev=False)
     replay = actions.add_parser("verify", help="recompute a saved answer", allow_abbrev=False)
     for action in (replay, trial):
@@ -1535,6 +1595,8 @@ def parser():
     query.add_argument("--measure", help="override the comparison measure once")
     views = query.add_mutually_exclusive_group()
     views.add_argument("--without", action="append", metavar="ID", help="withhold this evidence ID in a support view, repeatable")
+    views.add_argument("--without-origin", action="append", metavar="NAME",
+                       help="withhold all evidence attributed to this exact origin in a support view, repeatable")
     views.add_argument("--withdraw-each", action="store_true", help="try each visible input separately against the same baseline")
     query.add_argument("--case", help="focus text on one case, saving the full roster")
     query.add_argument("--draft", help="load an explicitly named private copy")

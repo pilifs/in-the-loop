@@ -28,6 +28,45 @@ def project():
 
 
 class Support(unittest.TestCase):
+    def test_origin_view_freezes_all_groups_and_does_not_leak_attributed_gaps(self):
+        p = Projection()
+        p.evidence("a", "hidden", False, origin="A")
+        p.evidence("b", "visible", 0, origin="B")
+        p.evidence("gap", "hidden", gap="unreadable", origin="A")
+        p.evidence("copy", "hidden", False, origin="A")
+        p.evidence("unsigned", "A", 0)
+        p.case("mixed", "plan", {"sample": ["a", "b", "gap", "unsigned"], "second": ["copy", "gap"]})
+        h = p.ledger
+        h.add("mention", "memo", "hidden", facts={"origin": "A"})
+        spec = dict(SPEC, rule=dict(type="agreement", minimum=1))
+        s = Study(h, spec)
+        baseline = s.answer()
+        p.evidence("later", "new", False, origin="A")
+        self.assertEqual(s.origins(), {"A": 3, "B": 1})
+        after = s.answer(without_origin=["A"])
+        self.assertEqual(after["view"]["without"], ["a", "gap", "copy"])
+        self.assertEqual(after["view"]["base"], baseline["view"]["base"])
+        self.assertNotIn("hidden", str(after))
+        self.assertEqual(after["cases"]["mixed"]["visible"], ["b", "unsigned"])
+        self.assertEqual(after["cases"]["mixed"]["gaps"], {"a": "withheld", "gap": "withheld"})
+        self.assertEqual(compare(baseline, after)["gained"], ["mixed"])
+        explicit = s.answer(without=after["view"]["without"])
+        self.assertEqual(explicit["cases"], after["cases"])
+        self.assertNotEqual(explicit["view_sha256"], after["view_sha256"])
+        self.assertFalse(compare(explicit, after)["same"]["without_origin"])
+        self.assertTrue(compare(explicit, after)["same"]["withdrawal"])
+        self.assertEqual(Study(h, spec).answer(without_origin=["B", "A"])["view"]["without"],
+                         ["b", "a", "gap", "copy", "later"])
+        after["view"]["without"].clear()
+        self.assertEqual(s.answer(without_origin=["A"])["cases"], explicit["cases"])
+        self.assertEqual(s.answer(), baseline)
+        for bad in ("A", [""], [" "], [1], ["A", "A"], ["A", "a"]):
+            with self.assertRaises(ValueError):
+                s.answer(without_origin=bad)
+        for options in (dict(without=["b"]), dict(withdraw_each=True)):
+            with self.assertRaises(ValueError):
+                s.answer(without_origin=["A"], **options)
+
     def test_projection_preserves_citation_occurrences_and_missing_requirements(self):
         p = Projection()
         p.evidence("one", "original", 1905, origin="book")

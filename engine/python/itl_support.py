@@ -165,15 +165,11 @@ def _transition(before, after):
     return "retained" if encode(before.get("value")) == encode(after.get("value")) else "revised"
 
 
-class Study:
-    """Index one checked cutoff. Repeated trials touch only users of the hidden ID."""
-    def __init__(self, ledger, spec, *, _legacy=False):
-        validate(spec)
-        self._legacy = _legacy
-        self._spec = deepcopy(spec)
-        self._revision = ledger.revision
-        self._groups, self._sources, self._excluded = {}, {}, {}
-        group = spec["group"]
+class _Selection:
+    """Raw requirements at one checked revision, before applying any rule."""
+    def __init__(self, ledger, group):
+        self.revision = ledger.revision
+        self.groups, self.sources, self.excluded = {}, {}, {}
         for key in ledger.ids("case"):
             row = ledger[key]
             facts = row["facts"]
@@ -184,20 +180,20 @@ class Study:
             _ids(ids, key)
             if group in excluded:
                 require(not ids and _name(excluded[group]), f"invalid exclusion at {key}")
-                self._excluded[key] = excluded[group]
-            self._groups[key] = ids
-            self._sources[key] = row["source"]
-        require(self._groups, "no case roster in this inventory")
-        self._evidence, self._gaps, self._users = {}, {}, {}
-        active = {key: ids for key, ids in self._groups.items() if ids}
+                self.excluded[key] = excluded[group]
+            self.groups[key] = ids
+            self.sources[key] = row["source"]
+        require(self.groups, "no case roster in this inventory")
+        self.evidence, self.gaps, self.users = {}, {}, {}
+        active = {key: ids for key, ids in self.groups.items() if ids}
         if active:
             watch = ledger.watch_requirements(kind="evidence", groups=active,
                                               modes=["external", "derived"], field="value")
             summary = watch.answer()
-            self._gaps.update(dict.fromkeys(summary["absent"], "absent"))
-            self._gaps.update(summary["unknown"])
-            self._gaps.update(summary["excluded"])
-            self._users = dict(watch.memberships())
+            self.gaps.update(dict.fromkeys(summary["absent"], "absent"))
+            self.gaps.update(summary["unknown"])
+            self.gaps.update(summary["excluded"])
+            self.users = dict(watch.memberships())
             for key in summary["met"]:
                 row = ledger[key]
                 facts = row["facts"]
@@ -206,19 +202,66 @@ class Study:
                     item["origin"] = facts["origin"]
                 if "sha256" in facts:
                     item["sha256"] = facts["sha256"]
-                rule = spec["rule"]
+                self.evidence[key] = item
+        self.gap_sources = {key: ledger[key]["source"] for key in self.gaps if key in ledger}
+        # A withdrawal may be irrelevant to this group but used under another policy.
+        self.available = dict.fromkeys(ledger.ids("evidence"))
+        self._ledger = ledger
+        self._origins = None
+
+    def by_origin(self):
+        """Include gaps and other groups at the original cutoff, even after appends."""
+        if self._origins is None:
+            origins = {}
+            for key in self.available:
+                facts = self.evidence.get(key)
+                if facts is None:
+                    facts = self._ledger[key]["facts"]
+                origin = facts.get("origin")
+                if _name(origin):
+                    origins.setdefault(origin, []).append(key)
+            self._origins = origins
+        return self._origins
+
+
+class Study:
+    """Index one checked cutoff. Repeated trials touch only users of the hidden ID."""
+    def __init__(self, ledger, spec, *, _legacy=False, _observations=None):
+        validate(spec)
+        self._legacy = _legacy
+        self._spec = deepcopy(spec)
+        key = ledger.revision, "support", spec["group"]
+        selected = _observations.get(key) if _observations is not None else None
+        if selected is None:
+            selected = _Selection(ledger, spec["group"])
+            if _observations is not None:
+                _observations[key] = selected
+        self._selected = selected
+        self._evidence = selected.evidence
+        self._gaps = selected.gaps
+        self._gap_sources = selected.gap_sources
+        rule = spec["rule"]
+        if rule["type"] == "threshold" or (_legacy and rule["type"] == "agreement"):
+            # Codes unknown under this rule may be valid in the next study.
+            self._evidence = {}
+            self._gaps = selected.gaps.copy()
+            self._gap_sources = selected.gap_sources.copy()
+            for key, item in selected.evidence.items():
                 if rule["type"] == "threshold" and item["value"] not in rule["choices"]:
                     self._gaps[key] = "unrecognized choice"
                 elif _legacy and rule["type"] == "agreement" and not _name(item.get("origin")):
                     self._gaps[key] = "unidentified source"
                 else:
                     self._evidence[key] = item
-        self._gap_sources = {key: ledger[key]["source"] for key in self._gaps if key in ledger}
-        # A withdrawal may be irrelevant to this group but used under another policy.
-        self._available = set(ledger.ids("evidence"))
+                    continue
+                self._gap_sources[key] = item["source"]
+
+    def origins(self):
+        """Evidence row counts by exact origin, across the entire frozen inventory."""
+        return {name: len(keys) for name, keys in self._selected.by_origin().items()}
 
     def _case(self, key, hidden, policy):
-        inputs = self._groups[key]
+        inputs = self._selected.groups[key]
         visible, gaps = {}, {}
         for item in inputs:
             if item in hidden:
@@ -227,24 +270,24 @@ class Study:
                 gaps[item] = self._gaps[item]
             else:
                 visible[item] = self._evidence[item]
-        if key in self._excluded:
-            result = dict(state="excluded", reason=self._excluded[key])
+        if key in self._selected.excluded:
+            result = dict(state="excluded", reason=self._selected.excluded[key])
         elif policy is None:
             result = decide(self._spec["rule"], visible, gaps)
         else:
             result = policy(deepcopy(self._spec["rule"]), deepcopy(visible), gaps.copy())
             require(isinstance(result, dict) and _name(result.get("state")) and "reason" in result,
                     "a policy must return a state and reason")
-        return dict(result, source=self._sources[key], inputs=inputs.copy(), visible=list(visible), gaps=gaps)
+        return dict(result, source=self._selected.sources[key], inputs=inputs.copy(), visible=list(visible), gaps=gaps)
 
     def trials(self, *, policy=None):
         """Withhold each visible input once. Each trial starts at the original cutoff."""
-        for item, users in self._users.items():
+        for item, users in self._selected.users.items():
             if item in self._evidence:
                 yield item, {key: self._case(key, {item}, policy) for key in users}
 
     def _view(self, without):
-        return dict(base=self._revision, without=without, kind="hypothetical" if without else "recorded")
+        return dict(base=self._selected.revision, without=without, kind="hypothetical" if without else "recorded")
 
     def _impact(self, baseline, policy):
         by_item, counts = {}, Counter()
@@ -268,19 +311,29 @@ class Study:
                   for item, rows in by_item.items()]
         return dict(trials=trials, counts=dict(counts), memberships=sum(counts.values()))
 
-    def answer(self, *, without=(), withdraw_each=False, policy=None, implementation=None):
+    def answer(self, *, without=(), without_origin=(), withdraw_each=False, policy=None, implementation=None):
         """Custom code runs only on a caller's explicit request. Its identity is self-reported."""
         require(implementation is None or (policy is not None and isinstance(implementation, bytes)),
                 "supply the implementation bytes only alongside a custom policy")
         require(isinstance(without, (tuple, list)), "expected an array of IDs to withhold")
         without = list(without)
         _ids(without, "without")
-        require(type(withdraw_each) is bool and not (withdraw_each and without),
-                "choose either one withdrawal view or separate single withdrawals")
+        require(isinstance(without_origin, (tuple, list)), "expected an array of origins to withhold")
+        without_origin = list(without_origin)
+        _ids(without_origin, "without_origin")
+        require(type(withdraw_each) is bool and sum(map(bool, (withdraw_each, without, without_origin))) <= 1,
+                "choose evidence IDs, origins or separate single withdrawals")
+        if without_origin:
+            origins = self._selected.by_origin()
+            for name in without_origin:
+                require(name in origins, f"no evidence with origin {name!r} in this inventory")
+                without.extend(origins[name])
         hidden = set(without)
-        require(hidden <= self._available, "can only withhold evidence IDs present in this inventory")
-        cases = {k: self._case(k, hidden, policy) for k in self._groups}
+        require(hidden <= self._selected.available.keys(), "can only withhold evidence IDs present in this inventory")
+        cases = {k: self._case(k, hidden, policy) for k in self._selected.groups}
         view = self._view(without)
+        if without_origin:
+            view["without_origin"] = without_origin
         answer = dict(view=view, view_sha256=pin(encode(view)), roster=list(cases), cases=cases,
                       counts=dict(Counter(c["state"] for c in cases.values())),
                       citations={k: deepcopy(v) for k, v in self._evidence.items() if k not in hidden},
@@ -332,11 +385,14 @@ def compare(left, right):
                 population=left["roster"] == right["roster"],
                 reader=left.get("support_version", 1) == right.get("support_version", 1),
                 question=left["policy_sha256"] == right["policy_sha256"])
+    if "without_origin" in left["view"] or "without_origin" in right["view"]:
+        same["without_origin"] = left["view"].get("without_origin") == right["view"].get("without_origin")
     a, b = left["cases"], right["cases"]
     added = [k for k in right["roster"] if k not in a]
     removed = [k for k in left["roster"] if k not in b]
     gained, lost, changed, unchanged, details = [], [], [], [], {}
-    both, neither = [], []
+    both, neither, different_values = [], [], []
+
     def sources(answer):
         return {**answer["citations"], **{k: dict(source=v) for k, v in answer.get("gap_sources", {}).items()}}
 
@@ -348,15 +404,16 @@ def compare(left, right):
     for k in [*left["roster"], *added]:
         x, y = a.get(k), b.get(k)
         if x and y:
-            if _supported(x):
-                (both if _supported(y) else lost).append(k)
+            before, after = _supported(x), _supported(y)
+            if before:
+                (both if after else lost).append(k)
             else:
-                (gained if _supported(y) else neither).append(k)
-            if encode([x["state"], x.get("value")]) != encode([y["state"], y.get("value")]):
-                changed.append(k)
-            else:
-                unchanged.append(k)
-            if encode(x) == encode(y) and not evidence.keys() & set(x["inputs"]):
+                (gained if after else neither).append(k)
+            revised = encode(x.get("value")) != encode(y.get("value"))
+            if before and after and revised and "value" in x and "value" in y:
+                different_values.append(k)
+            (changed if revised or x["state"] != y["state"] else unchanged).append(k)
+            if encode(x) == encode(y) and evidence.keys().isdisjoint(x["inputs"]):
                 continue
         details[k] = dict(before=x, after=y)
     if left["calculation"] == right["calculation"] == "declared":
@@ -369,7 +426,8 @@ def compare(left, right):
                                   if left["custom_sha256"] and right["custom_sha256"] else None)
     result = dict(same=same, sizes=[len(a), len(b)], added=added, removed=removed,
                   gained=gained, lost=lost, both=both, neither=neither, changed=changed, unchanged=unchanged,
-                  details=details, evidence=evidence, views=[left["view"], right["view"]])
+                  different_values=different_values, details=details, evidence=evidence,
+                  views=[left["view"], right["view"]])
     if "impact" in left or "impact" in right:
         result["impact"] = _joint_impact(left, right)
     return result

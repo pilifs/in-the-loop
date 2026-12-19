@@ -43,6 +43,15 @@ The installed all, agreement and threshold rules see only visible values. A with
 Support result version 2 retains sources for recorded gaps. Agreement considers every legible
 contradiction and counts only identified origins toward its minimum. Replay labels older results
 and reproduces their original treatment of unidentified values as gaps.
+With [`--without-origin`](engine/python/support.md#what-if-a-whole-source-disappears)
+the support reader resolves exact projector-supplied origin names to evidence IDs
+across the whole selected inventory, including attributed gaps and other groups.
+It retains both the names and their ordered expansion in the hypothetical view.
+Comparison checks each separately and identifies differing values among cases
+supported on both sides. A challenge or crossing shares the raw requirements
+for each inventory revision and group within the call. Each rule independently
+qualifies its codes. [The jury check](.itl/tests/verify_jury.py) compares the
+[condition study](.itl/projects/pelican/jury.md) to the public scorecard reader.
 With `--withdraw-each`, a support answer keeps its intact baseline plus an ordered trial per
 visible input, recording each affected case's conclusion and transition from that baseline.
 On a common pinned inventory and roster, `questions compare` aligns the union of trials

@@ -68,13 +68,22 @@ Withholding applies only to that call. Both dates return to print on the next
 ordinary reading, and all four cases match the initial reading.
 
 ```sh
-itl ask global/catalog --project museum --without a1 --without b3
-itl ask museum/print --without a1 --without b3 --save away
+itl ask global/catalog --project museum --input five --without-origin museum-ledger --save early-away
+itl ask global/catalog --project museum --without-origin museum-ledger --save late-away
+itl questions compare early-away late-away
+itl ask museum/print --without-origin museum-ledger --save away
 itl ask global/catalog --project museum
 itl ask museum/print --save back
 itl questions compare back away
 itl questions compare print-seven back
 ```
+
+The same request withholds `a1` and `b2` at event five, then `a1` and
+`b3` at event seven. Bell looks settled in both restricted catalog
+views because only the maker index is visible. Check the intact event
+five answer before trusting that apparent stability. The ledger still
+contradicted the index then. In Python use
+`Study(h, CATALOG).answer(without_origin=["museum-ledger"])`.
 
 ## Did the catalog ever have to retract a year?
 

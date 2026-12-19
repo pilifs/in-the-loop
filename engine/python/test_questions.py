@@ -2,6 +2,7 @@
 from copy import deepcopy
 import json
 import unittest
+from unittest.mock import patch
 
 from itl_inference import Ledger, encode, pin
 from itl_questions import breakdown, challenge, compare_frequency, compare_patterns, crossed, evaluate, template, validate
@@ -22,6 +23,39 @@ FREQUENCY = dict(schema="itl-frequency/v1", operation="frequency", title="Expect
 
 
 class Questions(unittest.TestCase):
+    def test_same_origin_and_group_reuse_observations_before_each_rule_qualifies_them(self):
+        from itl_support import Projection
+        p = Projection()
+        p.evidence("one", "first", "Y", origin="outside")
+        p.evidence("two", "second", "abstain", origin="inside")
+        p.evidence("three", "third", "N", origin="outside")
+        p.case("case", "plan", dict(votes=["one", "two"], other=["two", "three"]))
+        h = p.ledger
+        vote = dict(schema="itl-support/v1", operation="support", title="Won?", input="default",
+                    rule=dict(type="threshold", choices=["Y", "N"], outcomes=["pass", "fail"], minimum=1),
+                    group="votes", examples=[], assumptions="One yes")
+        view = dict(without_origin=["outside"])
+        census = dict(vote, rule=dict(type="agreement", minimum=1))
+        with patch.object(Ledger, "watch_requirements", autospec=True, side_effect=Ledger.watch_requirements) as scan:
+            report = challenge(h, vote, view, census)
+        self.assertEqual(scan.call_count, 1)
+        self.assertEqual(report["original"]["gap_sources"], {"two": "second"})
+        self.assertEqual(report["proposal"]["cases"]["case"]["value"], "abstain")
+        self.assertIn("reminder", report["edits"])
+        self.assertEqual(challenge(h, census, view, vote)["proposal"], report["original"])
+        other = dict(census, group="other")
+        report = challenge(h, vote, view, other)
+        self.assertEqual(report["proposal"]["view"], report["original"]["view"])
+        self.assertEqual(report["proposal"]["cases"]["case"]["gaps"], {"three": "withheld"})
+        alt = dict(without_origin=["inside"])
+        with patch.object(Ledger, "watch_requirements", autospec=True, side_effect=Ledger.watch_requirements) as scan:
+            study = crossed((h, vote, view), (h, census, alt), case="case")
+        self.assertEqual(scan.call_count, 1)
+        for cell, (args, spec) in zip(study["cells"], ((view, vote), (view, census), (alt, vote), (alt, census))):
+            direct = evaluate(h, spec, args)
+            self.assertEqual(cell["case"], direct["cases"]["case"])
+            self.assertEqual(cell["result_sha256"], pin(encode(direct)))
+
     def test_challenge_classifies_typed_outcomes_on_one_checked_view(self):
         h = Ledger()
         for key, value in (("a", False), ("b", 0), ("c", {"seen": True})):

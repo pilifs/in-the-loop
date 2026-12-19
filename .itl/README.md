@@ -115,6 +115,26 @@ itl questions challenge missing-keep --with .itl/projects/pelican/questions/tall
 With just the permitted files and an independent answer pin, you can
 [edit a rule and check it outside Git](../engine/python/support.md#challenge-a-ballot-without-a-checkout).
 
+## What happens if a reader's records disappear?
+
+Try the first 20 pitches of the [Pelican jury](projects/pelican/jury.md).
+Two models each read the same edit twice. The [rule](projects/pelican/questions/condition.json)
+requires one model and no conflicting marks about the condition.
+
+```sh
+itl ask pelican/condition --case pitch-002 --save intact
+itl ask pelican/condition --without-origin Luna --case pitch-017 --save haiku-only
+itl ask pelican/condition --without-origin Haiku --case pitch-002 --save luna-only
+itl questions compare intact haiku-only
+itl questions compare haiku-only luna-only --case pitch-002
+```
+
+Each restricted view settles 16 pitches. Only 13 overlap, and seven of those
+give different answers. At `pitch-002` Haiku saw no condition and Luna said
+the condition survived. Removing either model hides the dispute. At
+`pitch-017` both Haiku marks are unknown, so losing Luna costs the only
+answer. [Check all 950 pitches and change the rule](projects/pelican/jury.md).
+
 ## Which receipt would you recover?
 
 ```sh

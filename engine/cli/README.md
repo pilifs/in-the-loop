@@ -285,6 +285,15 @@ one through both questions. [Worked receipt example](../../.itl/README.md#find-t
 Older support packets replay with their original treatment of unattributed evidence.
 Verification labels these readings. Run the question again to apply the current rule.
 
+Use `--without-origin NAME` to simulate losing every evidence record that the
+project attributes to one source. For example, run
+`itl ask pelican/condition --without-origin Luna --case pitch-002`.
+Repeat the option to withhold several origins together. Pick this option,
+`--without ID` or `--withdraw-each` for a single invocation.
+The saved view pins both the origin names and the exact evidence IDs at that
+cutoff. [Compare two missing readers](../../.itl/projects/pelican/jury.md)
+or [model an origin in Python](../python/support.md#what-if-a-whole-source-disappears).
+
 For a patterns comparison, use `--case ID` to see observation IDs for each arm. Omit the roster to report only observed cases. An explicit ordered roster can retain wholly absent cases.
 A duplicate, missing measurement or missing partner leaves a pair unresolved.
 The `choice` measure compares whole choices. Only `choice_view = "complete"` qualifies.
@@ -377,7 +386,9 @@ still be verified or compared with another saved answer.
 
 Use `--json` alone for the full proposal and comparison. With `--case ID`
 or a withdrawal study's `--id ID`, JSON focuses on that reading with pins
-for the full results. Review the question and its evidence requirements
+for the full results. For an origin withdrawal the focused proposal gives
+`withheld_count` and the full view pin. The arguments give the origin names.
+Omit the focus to see all the withheld IDs. Review the question and its evidence requirements
 before adopting the JSON declaration. The command never installs or runs
 received code. A replay checks reproducibility on supplied records.
 [Use Python directly](../python/inference.md#try-a-different-rule-on-the-same-evidence)
@@ -438,7 +449,8 @@ on that side. An unresolved reading is still a member. Each comparison
 counts changes only among cases present on both sides of that comparison.
 
 * Support compares states and determined values. The evidence view includes
-  all explicit `--without` IDs. For a sweep pick one view to save first.
+  all explicit `--without` IDs or the full selection made by `--without-origin`.
+  For a sweep pick one view to save first.
   Legacy support answers still replay separately using their earlier semantics.
 * Frequency compares expected, unexpected and unresolved. See the
   [zero-exit counterexample](../../.itl/examples/batches/README.md).

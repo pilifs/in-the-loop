@@ -596,8 +596,9 @@ def _edits(spec, args, proposal):
     defaults = {"title", "assumptions", "examples", "input", "measures"}
     changed = [k for k in fields if k not in defaults]
     result = dict(fields=fields, calculation_fields=changed)
-    if (spec["operation"] == "frequency" and "assumptions" not in fields
-            and {"expected", "question", "roster"}.intersection(changed)):
+    if ("assumptions" not in fields and (
+            (spec["operation"] == "frequency" and {"expected", "question", "roster"}.intersection(changed))
+            or (spec["operation"] == "support" and changed))):
         result["reminder"] = "The assumptions are unchanged. Check that they still describe the proposed rule."
     if not changed:
         result["notice"] = "Same calculation. Changing the description alone cannot change a conclusion."
@@ -613,7 +614,7 @@ def challenge(h, spec, args, proposal, *, index=None):
     result = _challenge(h, spec, args, proposal, original, observations, index=index)
     # Callers can experiment with the returned proposal without editing
     # the old reading through a shared list of observations.
-    if observations:
+    if observations and spec["operation"] != "support":
         result["proposal"] = deepcopy(result["proposal"])
     return result
 
@@ -821,9 +822,9 @@ def _evaluate(h, spec, args, *, observations, index=None):
     validate(spec)
     if spec["operation"] == "support":
         from itl_support import Study
-        require(isinstance(args, dict) and set(args) <= {"without", "withdraw_each"},
-                "support accepts only without or withdraw_each")
-        return Study(h, spec).answer(**args)
+        require(isinstance(args, dict) and set(args) <= {"without", "without_origin", "withdraw_each"},
+                "support accepts only without, without_origin or withdraw_each")
+        return Study(h, spec, _observations=observations).answer(**args)
     require(isinstance(args, dict), "expected named arguments")
     if spec["operation"] == "frequency":
         require(set(args) <= {"source", "via", "group_by"}, "frequency accepts only source, via and group_by")

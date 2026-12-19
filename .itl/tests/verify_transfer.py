@@ -78,7 +78,21 @@ def check(binary, home):
         saved = ask(repo, *cmd)
         gap = ask(repo, *cmd, "--without", "a1", "--without", "b3")
         assert gap["results"][0]["counts"].get("determined", 0) == survivors
+        outage = ask(repo, *cmd, "--without-origin", "museum-ledger")["results"][0]
+        assert outage["view"]["without"] == ["a1", "b3"]
+        assert outage["cases"] == gap["results"][0]["cases"]
         assert saved == ask(repo, *cmd)
+
+    # Resolve the same origin again after a correction replaces b2 with b3.
+    catalog = ("ask", "global/catalog", "--project", "museum", "--without-origin", "museum-ledger")
+    prior = ask(repo, *catalog, "--input", "five", "--save", "prior")
+    assert prior["results"][0]["view"]["without"] == ["a1", "b2"]
+    ask(repo, *catalog, "--save", "later")
+    diff = ask(repo, "questions", "compare", "prior", "later")["comparison"]
+    assert diff["same"]["without_origin"] and not diff["same"]["withdrawal"]
+    assert diff["gained"] == ["atlas"] and diff["both"] == ["bell"]
+    ask(repo, *catalog, "--without-origin", "typo", ok=False)
+    ask(repo, "questions", "verify", "prior", "--pin", prior["saved"]["sha256"])
 
     # Try a stricter printing policy. Keep the original available.
     draft = Path(call(repo, exe, "questions", "copy", "museum/print", "private").decode().strip())

@@ -527,6 +527,68 @@ class Catalog(unittest.TestCase):
         old.write_bytes(encode(packet) + b"\n")
         self.assertEqual(self.ask("questions", "verify", "old")["revision"], self.h.revision)
 
+    def test_origin_withdrawal_replays_and_compares_the_resolved_ids_at_each_cutoff(self):
+        from itl_support import Projection
+        spec = dict(schema="itl-support/v1", operation="support", input="default", group="marks",
+                    title="Which mark?", examples=["row"], assumptions="One model and no disagreement.",
+                    rule={"type": "agreement", "minimum": 1})
+        self.put("projects/one/questions/marks.json", encode(spec))
+        p = Projection()
+        p.evidence("a", "first", False, origin="A")
+        p.evidence("b", "second", 0, origin="B")
+        p.case("row", "plan", {"marks": ["a", "b", "again"]})
+        old = self.put("projects/one/fixtures/early.jsonl", p.ledger.export())
+        p.evidence("again", "reread", False, origin="A")
+        new = self.put("projects/one/fixtures/data.jsonl", p.ledger.export())
+        self.manifest.write_text(self.config.replace(self.h.revision, p.ledger.revision)
+                                 + '[projects.one.inputs.early]\nfixture="early.jsonl"\n'
+                                 + f'sha256="{pin(old.read_bytes())}"\n')
+        cmd = ("ask", "one/marks", "--without-origin")
+        first = self.ask(*cmd, "A", "--input", "early", "--save", "first")
+        with redirect_stdout(StringIO()) as hint:
+            cli.show(first)
+        self.assertIn("Cases with gaps apart from withdrawals 1 · row · again · absent", hint.getvalue())
+        with self.assertRaisesRegex(ValueError, "save baseline.*Redirected --json"):
+            self.ask("questions", "challenge", "output.json", "--template")
+        latest = self.ask(*cmd, "A", "--save", "last")
+        self.ask(*cmd, "B", "--save", "opposite")
+        row = latest["results"][0]
+        self.assertEqual(row["arguments"], {"without_origin": ["A"]})
+        self.assertEqual(row["origins"]["without_origin"], "invocation")
+        self.assertEqual(row["view"]["without"], ["a", "again"])
+        trial = self.ask("questions", "challenge", "last", "--case", "row", "--with",
+                         str(self.root / "projects/one/questions/marks.json"))
+        summary = cli.focused_challenge(trial)["proposal"]
+        self.assertEqual(summary["withheld_count"], 2)
+        self.assertEqual(summary["view_sha256"], row["view_sha256"])
+        self.assertNotIn("view", summary)
+        self.assertEqual(trial["proposal"]["view"], row["view"])
+        both = self.ask(*cmd, "A", "--without-origin", "B")
+        self.assertEqual(both["results"][0]["counts"], {"unresolved": 1})
+        report = self.ask("questions", "compare", "first", "last")
+        fixed = report["comparison"]["same"]
+        self.assertTrue(fixed["without_origin"])
+        self.assertFalse(fixed["withdrawal"])
+        opposed = self.ask("questions", "compare", "last", "opposite")
+        self.assertEqual(opposed["comparison"]["different_values"], ["row"])
+        with redirect_stdout(StringIO()) as text:
+            for item in (latest, report, opposed):
+                cli.show(item)
+        for part in ("origin A · 2 evidence records", "Same origins, different ordered list of evidence IDs", "try --case row"):
+            self.assertIn(part, text.getvalue())
+        self.assertIn("no evidence with origin", self.ask(*cmd, "a")["results"][0]["error"])
+        with self.assertRaisesRegex(ValueError, "only support"):
+            self.ask("ask", "one/review", "--without-origin", "A")
+        packet = self.ws.answer("last")
+        self.manifest.unlink()
+        verify = ("questions", "verify", "--file", str(packet), "--inventory", str(new), "--pin")
+        self.assertTrue(self.ask(*verify, latest["saved"]["sha256"])["pinned"])
+        data = json.loads(packet.read_bytes())
+        data["report"]["results"][0]["view"]["without"].pop()
+        packet.write_bytes(encode(data) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            self.ask(*verify, pin(packet.read_bytes()))
+
     def test_support_replay_across_adoption_and_later_evidence(self):
         spec = dict(schema="itl-support/v1", operation="support", input="reports", group="approved",
                     title="Can we sign?", examples=["first"], assumptions="Both must sign.", rule={"type": "all"})
