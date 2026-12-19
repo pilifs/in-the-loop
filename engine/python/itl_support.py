@@ -760,16 +760,31 @@ class Study:
         return answer
 
 
-def impact_summary(impact):
+def impact_summary(impact, *, include_leaders=False):
     """Count records separately from case memberships. One ID can both cost and gain an answer."""
     trials = impact["trials"]
+    leaders = {name: dict(maximum=0, records=[]) for name in ("lost", "gained")}
     losses = gains = 0
     for trial in trials:
-        changes = {case["change"] for case in trial["cases"]}
-        losses += "lost" in changes
-        gains += "gained" in changes
-    return dict(records=len(trials), with_loss=losses, with_gain=gains,
-                memberships=impact["memberships"], transitions=impact["counts"].copy())
+        lost = gained = 0
+        for case in trial["cases"]:
+            lost += case["change"] == "lost"
+            gained += case["change"] == "gained"
+        losses += lost > 0
+        gains += gained > 0
+        if include_leaders:
+            for name, count in (("lost", lost), ("gained", gained)):
+                top = leaders[name]
+                if count > top["maximum"]:
+                    top["maximum"] = count
+                    top["records"].clear()
+                if count and count == top["maximum"]:
+                    top["records"].append(trial["without"])
+    summary = dict(records=len(trials), with_loss=losses, with_gain=gains,
+                   memberships=impact["memberships"], transitions=impact["counts"].copy())
+    if include_leaders:
+        summary["leaders"] = leaders
+    return summary
 
 
 def impact_breakdown(ledger, answer, *, group_by=(), by_link=None):

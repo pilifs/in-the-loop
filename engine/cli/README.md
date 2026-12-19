@@ -1144,6 +1144,15 @@ with at least one loss or gain separately from record and case pairs.
 One shared record can do both. The calculation requires access to the
 intact inventory. A withdrawal is a hypothetical view, never redaction.
 
+For a full sweep, look for **Most losses** and **Most gains**.
+These count affected cases per record, keeping the two effects separate.
+The text lists up to eight tied IDs per effect. Run
+`itl questions impact NAME --json` for all ties in `leaders`.
+A zero maximum has no leaders. Try
+[the archive example](../../.itl/examples/windows/README.md) to see one
+record protect three negative answers. After changing the rule, that
+record costs no answers and six others tie for the largest loss.
+
 With two saved answers try `itl questions compare LEFT RIGHT --withdraw-each`
 or `itl questions compare LEFT RIGHT --id ID`. Both answers must use the
 same project, inventory and ordered roster. There is no need to have
@@ -1167,8 +1176,8 @@ itl questions impact majority --by-link uses
 itl questions impact majority --group-by arm --by-link uses
 ```
 
-On that opening, either the right vote (1188) or the chair vote (1495)
-can establish a second KEEP alongside the other. Losing either leaves
+On that opening, the right vote (1188) and the chair vote (1495)
+supply the two KEEP votes needed. Losing either leaves
 one KEEP and one TAKE. Losing the left vote (1187) leaves two KEEP.
 What if all three votes had to be KEEP?
 

@@ -490,6 +490,14 @@ reports changed transitions and unpaired trials in separate lists.
 An unpaired side is `None`. Two `retained` transitions can refer to
 different values. Compare those readings separately.
 
+To find the most consequential IDs under one rule, use
+`impact_summary(full["impact"], include_leaders=True)["leaders"]`.
+For each of `lost` and `gained`, the result gives the `maximum`
+number of cases affected by one withdrawal and the `records` tied
+at that maximum in trial order. Zero gives an empty list. A record
+can appear in both lists. A negative threshold result counts as an
+answer too. [Try a change of minimum](../../.itl/examples/windows/README.md).
+
 ### Group single withdrawals
 
 Pass an intact answer with trials and the same checked ledger.

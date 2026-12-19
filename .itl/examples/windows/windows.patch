@@ -1,0 +1,89 @@
+--- /dev/null
++++ b/.itl/projects/archive/questions/windows.json
+@@ -0,0 +1,24 @@
++{
++  "schema": "itl-support/v1",
++  "operation": "support",
++  "input": "default",
++  "group": "spans",
++  "rule": {
++    "type": "threshold",
++    "minimum": 2,
++    "choices": [
++      "long",
++      "short"
++    ],
++    "outcomes": [
++      "met",
++      "below"
++    ]
++  },
++  "title": "Did at least two of the three releases list 365 days or more?",
++  "assumptions": "Take consecutive releases through 2025-12-31 in each distribution. Long means at least 365 elapsed days from release to the listed base end date, ignoring extensions. A missing duration could be long or short. Only report a result shared by every completion.",
++  "examples": [
++    "through/ubuntu/trusty",
++    "through/ubuntu/breezy"
++  ]
++}
+--- /dev/null
++++ b/.itl/projects/archive/checks/windows.json
+@@ -0,0 +1,59 @@
++{
++  "question": "archive/windows",
++  "project": "archive",
++  "input": "default",
++  "examples": {
++    "schema": "itl-case-examples/v1",
++    "inventory_sha256": "b4e3b93ffe146e1dc99c0e90a202e51271b5c5bc486f3129a48f72a44622f954",
++    "operation": "support",
++    "view": {
++      "without": [
++        "ubuntu/saucy"
++      ]
++    },
++    "cases": {
++      "through/ubuntu/trusty": {
++        "state": "unresolved",
++        "possible": [
++          "below",
++          "met"
++        ],
++        "reason": "both outcomes remain possible",
++        "inputs": [
++          "ubuntu/raring",
++          "ubuntu/saucy",
++          "ubuntu/trusty"
++        ],
++        "gaps": {
++          "ubuntu/saucy": "withheld"
++        }
++      },
++      "through/ubuntu/breezy": {
++        "state": "determined",
++        "value": "met",
++        "possible": [
++          "met"
++        ],
++        "inputs": [
++          "ubuntu/warty",
++          "ubuntu/hoary",
++          "ubuntu/breezy"
++        ],
++        "gaps": {}
++      },
++      "through/ubuntu/wily": {
++        "state": "determined",
++        "value": "below",
++        "possible": [
++          "below"
++        ],
++        "inputs": [
++          "ubuntu/utopic",
++          "ubuntu/vivid",
++          "ubuntu/wily"
++        ],
++        "gaps": {}
++      }
++    }
++  }
++}

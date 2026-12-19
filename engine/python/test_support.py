@@ -5,7 +5,7 @@ import unittest
 from itl_inference import pin
 from itl_questions import evaluate, validate
 from itl_support import (Projection, Study, agreement_evidence, compare, compare_thresholds,
-                         compare_uncertainty, decide, impact_breakdown, threshold_bounds)
+                         compare_uncertainty, decide, impact_breakdown, impact_summary, threshold_bounds)
 
 SPEC = dict(schema="itl-support/v1", operation="support", input="default", title="Can we report it?",
             group="sample", examples=["b", "a"], assumptions="Independent sources must agree.",
@@ -458,6 +458,9 @@ class Support(unittest.TestCase):
         self.assertEqual([t["without"] for t in impact["trials"]], ["x", "copy", "y", "z"])
         self.assertEqual(impact["memberships"], 6)
         self.assertEqual(impact["counts"], {"retained": 4, "gained": 2})
+        self.assertNotIn("leaders", impact_summary(impact))
+        self.assertEqual(impact_summary(impact, include_leaders=True)["leaders"],
+                         dict(lost=dict(maximum=0, records=[]), gained=dict(maximum=1, records=["x", "z"])))
         for trial in impact["trials"]:
             one = loose.answer(without=[trial["without"]])
             self.assertEqual(trial["view_sha256"], one["view_sha256"])

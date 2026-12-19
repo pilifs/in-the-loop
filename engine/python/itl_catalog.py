@@ -547,8 +547,8 @@ def support_template(args, slot, plan):
         n = int(raw)
         # Keep outcome identities stable when a reviewer varies the minimum.
         rule = dict(type="threshold", minimum=n, choices=[first, other], outcomes=args.outcomes or ["met", "below"])
-        title = f"Do at least {n} records in {group} say {first}?"
-        assumptions = (f"Count one vote per planned ID toward a minimum of {n} for {first}. "
+        title = f"Is the count of {first} in {group} at least {n}?"
+        assumptions = (f"Count each planned ID once toward a minimum of {n} for {first}. "
                        f"A missing or unrecognized value could be {first} or {other}. "
                        "Require the same outcome under every completion.")
     spec = dict(schema="itl-support/v1", operation="support", input=slot, group=group, rule=rule,
@@ -1136,7 +1136,11 @@ def impact(ws, args, modules):
     elif args.id is None:
         # A case selection restricts the trial counts as well as the citations.
         trials = replayed_impact(history, info, row, observations, selected=cases if args.case is not None else None)
-        report = dict(summary=impact_summary(trials), **report, impact=trials, impact_sha256=pin(encode(trials)))
+        summary = impact_summary(trials, include_leaders=args.case is None)
+        if "leaders" in summary:
+            # Keep the original summary projection stable for existing consumers.
+            report["leaders"] = summary.pop("leaders")
+        report.update(summary=summary, impact=trials, impact_sha256=pin(encode(trials)))
         if grouped:
             selected = dict(row, roster=list(cases), cases=cases, impact=trials)
             table = impact_breakdown(history, selected, group_by=args.group_by or (), by_link=args.by_link)
@@ -1779,13 +1783,23 @@ def describe(row):
 
 def show_impact(baseline, focus, *, saved=False):
     impact = baseline["impact"]
-    summary = baseline["summary"] if saved else impact_summary(impact)
+    summary = baseline["summary"] if saved else impact_summary(impact, include_leaders=not focus)
     trials = impact["trials"]
     restricted = bool(baseline["view"]["without"])
     print("Further single hypothetical withdrawals" if restricted else "Single hypothetical withdrawals",
           len(trials), "· case and record pairs", impact["memberships"])
     print("Records costing at least one answer", summary["with_loss"], "· producing at least one gain", summary["with_gain"])
     print("Across those pairs", impact["counts"])
+    for change, top in (baseline if saved else summary).get("leaders", {}).items():
+        ids = top["records"]
+        if ids:
+            label = "Most losses" if change == "lost" else "Most gains"
+            ties = f" · {len(ids)} records tied" if len(ids) > 1 else ""
+            print(label, "from one record", str(top["maximum"]) + ties,
+                  "·", json.dumps(ids[:8], ensure_ascii=False) + (" …" if len(ids) > 8 else ""))
+            if saved:
+                print("  Inspect with itl questions impact", saved_target(baseline["answer"]),
+                      "--id=" + shlex.quote(ids[0]))
     examples = {}
     for trial in trials:
         for case in trial["cases"]:

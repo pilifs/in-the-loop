@@ -63,6 +63,9 @@ itl questions impact openings --by-link uses --group-by arm
 Losing the chair vote costs the most answers on each arm.
 [Require three KEEP votes](../engine/cli/README.md#which-vote-would-we-miss-most)
 and a different position matters most.
+For an [archive of consecutive releases](examples/windows/README.md),
+the same record can be oldest, middle or newest in different windows.
+See why one short release protects three negative answers.
 
 ## Start with a plan and no question
 

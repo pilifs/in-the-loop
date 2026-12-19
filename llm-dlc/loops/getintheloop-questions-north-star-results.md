@@ -3921,6 +3921,47 @@ of the full sweep through the result pin took 373 ms. Grouping its
 additional bytes took 2.8 ms, medians of six. Peak memory through this
 check was 97,552 KiB in the main process and 96,724 KiB in the child.
 
+## Can a short release protect three negative answers?
+
+Starting at `c785800b`, [try the archive question](../../.itl/examples/windows/README.md).
+The [adapter](../../.itl/examples/windows/project.py) uses two pinned public
+CSV files from distro-info-data 2026.10.12-0ubuntu0.26.04.1. It takes
+three consecutive releases through 2025-12-31 within each distribution.
+This is a selection cutoff on the listed releases. A base end date
+can be later. The rule takes 365 elapsed days as long, ignores extended
+support and asks whether at least two intervals were long.
+
+A Terra reader looking only at the tables first counted lost positive
+results, treating the missing duration as short. On Ubuntu that gives
+two losses. Trying both completions gives 40. The additional 38 losses
+belong to 19 below-threshold windows with two different ways to make
+each uncertain. A second fresh Terra reader started with the installed
+product, project, original tables and public guides. They proposed the
+[patch](../../.itl/examples/windows/windows.patch) within a few minutes
+and questioned whether the archive should include extensions. The
+reviewed patch clarifies the source and assumptions, retains the two
+example windows and adds a third. Its checks withhold Saucy to require
+an abstention alongside a known positive and a known negative.
+
+That reader had to process JSON to find the largest loss. Single
+withdrawals now report records tied for most losses and most gains.
+Another Terra reader used the reviewed patch to find Saucy and all
+six ties under an alternative with ordinary commands. They used a
+private file edit to change the threshold. The guide gives a version
+that needs no editor. On the 57 windows, lowering the minimum from
+two to one raises positive answers from 32 to 51. Saucy goes from
+three lost answers to zero, Trusty from zero to three. The two
+distributions supplied 61 records. None was changed.
+
+The [source check](../../.itl/examples/windows/check.py) rebuilt the
+fixture and tried both completions for every one of 171 pairs under
+each rule. A changed CSV failed its pin check before any output.
+Another check compared the groups and ties to direct trials for 21,773
+pairs on 150 generated disk-backed inventories under three rules. The
+museum transfer caught a change to the existing summary. Keeping the
+new rankings beside it restored that check, including the fork, linked
+worktree and portable replay. All 15 earlier packets replayed too.
+
 ## Where this cycle leaves the work
 
 This works for offline investigation. A reader can follow a cited decision,

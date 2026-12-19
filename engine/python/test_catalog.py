@@ -1302,6 +1302,8 @@ class Catalog(unittest.TestCase):
         local = self.ask(*cmd, "first")
         self.assertEqual(local["summary"], dict(records=2, memberships=4, with_loss=1, with_gain=2,
                                                 transitions={"lost": 2, "gained": 2}))
+        self.assertEqual(local["leaders"], dict(lost=dict(maximum=2, records=["shared"]),
+                                                gained=dict(maximum=1, records=["shared", "other"])))
         self.assertEqual(local["impact"], swept["results"][0]["impact"])
         self.assertEqual(local["impact"], self.ask(*cmd, "sweep")["impact"])
         self.assertNotIn("not shown", str(local))
@@ -1332,7 +1334,8 @@ class Catalog(unittest.TestCase):
         with redirect_stdout(StringIO()) as text:
             for report in (local, swept, record):
                 cli.show(report)
-        for part in ("Still withheld", "archive", "at least one answer 1", "gain 2", "page 1", "hides a disagreement"):
+        for part in ("Still withheld", "archive", "at least one answer 1", "gain 2", "page 1", "hides a disagreement",
+                     "itl questions impact first --id=shared", "Most gains from one record 1 · 2 records tied"):
             self.assertIn(part, text.getvalue())
         self.assertNotIn("not shown", text.getvalue())
         self.assertEqual(packet.read_bytes(), raw)
