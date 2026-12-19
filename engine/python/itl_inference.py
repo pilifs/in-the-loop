@@ -332,6 +332,11 @@ class Ledger:
     def repeats(self, **question):
         return self.watch_repeats(**question).answer()
 
+    def readings(self, *, kind, by, measure, where=None, context=()):
+        """Group cited measurements by a single string ID. No pair statistics or deduplication."""
+        scan = _Readings(self, {}, kind=kind, by=by, measure=measure, where=where)
+        return scan.collect(context)
+
     def watch_pairs(self, **question):
         return Matched(self, **question)
 
@@ -716,6 +721,29 @@ class _Cases(_Groups):
         if record["value"] is None:
             record["gap"] = row["gaps"].get(self._measure, "unavailable")
         return record
+
+
+class _Readings(_Cases):
+    """One pass. Each row is already a fresh copy, so transfer just the requested fields."""
+    def collect(self, context):
+        require(len(self._by) == 1 and isinstance(context, (list, tuple)) and all(map(name, context))
+                and len(context) == len(set(context)), "expected one case key and distinct context fields")
+        self._context = context
+        self.update()
+        return dict(revision=self._ledger.revision, groups=self._groups,
+                    excluded=self._excluded, unknown=self._unknown)
+
+    def _append(self, key, case, row, side):
+        label = case[self._by[0]]
+        require(name(label) and label.strip(), "expected string case IDs")
+        record = self._record(row)
+        record["source"] = row["source"]
+        if self._context:
+            facts = row["facts"]
+            record["context"] = {k: facts[k] for k in self._context if facts.get(k) is not None}
+            record["context_gaps"] = {k: row["gaps"].get(k, "unavailable")
+                                      for k in self._context if facts.get(k) is None}
+        self._groups.setdefault(label, []).append(record)
 
 
 class _Repeat:

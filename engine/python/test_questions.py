@@ -4,7 +4,7 @@ import json
 import unittest
 
 from itl_inference import Ledger, encode
-from itl_questions import evaluate, validate
+from itl_questions import compare_frequency, evaluate, validate
 
 
 TRACE = dict(schema="itl-question/v1", title="Inputs?", operation="trace")
@@ -16,7 +16,101 @@ STUDY = dict(schema="itl-inference-study/v1", title="Changed?", operation="patte
              examples=["two", "one"])
 
 
+FREQUENCY = dict(schema="itl-frequency/v1", operation="frequency", title="Expected?", input="default",
+                 question=dict(kind="reading", by=["key"], where=dict(active=True), measure="value"),
+                 expected=[False], assumptions="One response per task.", examples=[])
+
+
 class Questions(unittest.TestCase):
+    def test_frequency_typed_values_missing_cases_and_cited_duplicates(self):
+        h = Ledger()
+        for case, value in (("two", False), ("one", 0), ("three", "unknown"),
+                            ("other", "yes"), ("dup", True), ("dup", True)):
+            h.add("r" + str(len(h)), "reading", "run", facts=dict(key=case, active=True, value=value, count=0))
+        h.add("gap", "reading", "run", facts=dict(key="lost", active=True),
+              gaps=dict(value="timeout", count="not recorded"))
+        h.add("off", "reading", "run", facts=dict(active=1))
+        h.add("maybe", "reading", "run", facts=dict(key="four"), gaps=dict(active="unknown arm"))
+        spec = dict(FREQUENCY, roster=["one", "two", "lost", "four", "three", "dup"],
+                    expected=[0, "unknown", "unused"], context=["count"])
+        answer = evaluate(h, spec, {})
+        self.assertEqual(answer["counts"], dict(expected=2, unexpected=1, unresolved=3))
+        self.assertEqual(answer["unexpected_ids"], ["two"])
+        self.assertEqual([b["ids"] for b in answer["distribution"]], [["one"], ["three"], [], ["two"]])
+        self.assertEqual(answer["unresolved_ids"], ["lost", "four", "dup"])
+        self.assertEqual(answer["outside"]["other"][0]["id"], "r3")
+        self.assertEqual(answer["unknown"], {"maybe": {"active": "unknown arm"}})
+        self.assertEqual(answer["excluded"], ["off"])
+        self.assertEqual(answer["cases"]["one"]["records"][0]["context"], {"count": 0})
+        self.assertEqual(answer["cases"]["lost"]["records"][0]["context_gaps"], {"count": "not recorded"})
+        self.assertEqual(answer["cases"]["four"]["reason"], "no matching record")
+        dup = answer["cases"]["dup"]
+        self.assertEqual(dup["reason"], "multiple matching records")
+        self.assertEqual([r["id"] for r in dup["records"]], ["r4", "r5"])
+        self.assertEqual(evaluate(h, FREQUENCY, {})["roster"], ["dup", "lost", "one", "other", "three", "two"])
+        self.assertEqual(encode(answer), encode(evaluate(h, json.loads(encode(spec)), {})))
+
+    def test_frequency_does_not_treat_a_clipped_choice_as_an_outcome_or_context(self):
+        h = Ledger()
+        for state in ("title", "title-prefix", "prefix", "unknown", "complete"):
+            h.add(state, "reading", "receipt", facts=dict(key=state, active=True, value=False,
+                                                         choice="ok", choice_view=state))
+        spec = dict(FREQUENCY, expected=["ok"], question=dict(FREQUENCY["question"], measure="choice"))
+        answer = evaluate(h, spec, {})
+        self.assertEqual(answer["distribution"][0]["ids"], ["complete"])
+        self.assertEqual(len(answer["unresolved_ids"]), 4)
+        other = evaluate(h, dict(FREQUENCY, context=["choice"]), {})
+        record, = other["cases"]["prefix"]["records"]
+        self.assertEqual(record["context"], {})
+        self.assertEqual(record["context_gaps"], {"choice": "text limited for display"})
+        self.assertEqual(other["counts"]["expected"], 5)
+        filtered = dict(FREQUENCY["question"], where=dict(choice="ok"))
+        self.assertEqual(evaluate(h, dict(FREQUENCY, question=filtered), {})["roster"], ["complete"])
+
+    def test_frequency_changes_separate_expectations_membership_and_missing_results(self):
+        def sample(rows, expected, extra):
+            h = Ledger()
+            for key, value in rows.items():
+                h.add(key, "reading", "row/" + key, facts=dict(key=key, value=value, active=True))
+            spec = dict(FREQUENCY, roster=[*rows, extra], expected=expected)
+            return evaluate(h, spec, {})
+        rows = dict(a="fail", b="pass", c=None, d=0, e="fail")
+        before = sample(rows, ["pass", 0], "remove")
+        spec_change = compare_frequency(before, sample(rows, ["pass", "fail"], "remove"))
+        self.assertTrue(spec_change["same"]["inventory"])
+        self.assertFalse(spec_change["same"]["expectations"])
+        self.assertEqual(spec_change["flagged"], ["d"])
+        self.assertEqual(spec_change["cleared"], ["a", "e"])
+        self.assertFalse(spec_change["changed"])
+        after = sample(dict(a="pass", b="fail", c="fail", d=False, e=None), ["pass", 0], "new")
+        delta = compare_frequency(before, after)
+        self.assertEqual(delta["flagged"], ["b", "d"])
+        self.assertEqual(delta["cleared"], ["a"])
+        self.assertEqual(delta["changed"], ["a", "b", "d"])
+        self.assertEqual(delta["gained"], ["c"])
+        self.assertEqual(delta["lost"], ["e"])
+        self.assertEqual(delta["added"], ["new"])
+        self.assertEqual(delta["removed"], ["remove"])
+        self.assertIsNone(delta["details"]["remove"]["after"])
+        self.assertFalse(delta["same"]["population"])
+        with self.assertRaisesRegex(ValueError, "case keys"):
+            compare_frequency(before, dict(after, selection=dict(after["selection"], by=["different"])))
+
+    def test_frequency_requires_an_explicit_filter_and_expectations(self):
+        for edits in (dict(expected=[]), dict(expected=[None]), dict(expected=[False, False]),
+                      dict(assumptions=" "), dict(roster=[]), dict(context="abc"), dict(context=["a", "a"]),
+                      dict(input="../other"), dict(script="x"), dict(schema="unknown")):
+            with self.subTest(edits=edits), self.assertRaises(ValueError):
+                validate(dict(FREQUENCY, **edits))
+        for edits in (dict(by=["a", "b"]), dict(by=["value"]), dict(where={"value": 2}),
+                      dict(where={"a": None}), dict(where=[]), dict(arm="value")):
+            with self.subTest(edits=edits), self.assertRaises(ValueError):
+                validate(dict(FREQUENCY, question=dict(FREQUENCY["question"], **edits)))
+        with self.assertRaisesRegex(ValueError, "no matching"):
+            evaluate(Ledger(), FREQUENCY, {})
+        with self.assertRaisesRegex(ValueError, "no arguments"):
+            evaluate(Ledger(), FREQUENCY, {"measure": "other"})
+
     def test_validate_rejects_ambiguous_shapes_before_opening_evidence(self):
         for spec in (TRACE, OVERVIEW, STUDY, dict(STUDY, examples=[], roster=["one", "two"])):
             self.assertIsNone(validate(spec))

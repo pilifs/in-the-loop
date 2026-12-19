@@ -9,7 +9,7 @@ import sys
 import tomllib
 
 from itl_inference import decode, encode, pin, require
-from itl_questions import validate, evaluate
+from itl_questions import validate, evaluate, compare_frequency
 from itl_support import Study, compare
 from itl_workspace import Workspace, digest, directory, inventory, read, slug, write
 
@@ -29,6 +29,13 @@ To count observations, save this as questions/overview.json and run
     {"schema":"itl-question/v1","title":"What was recorded?","operation":"overview"}
 
 Project questions live in projects/<id>/questions/.
+To count outcomes against a plan, use an itl-frequency/v1 question like this.
+
+    {"schema":"itl-frequency/v1","operation":"frequency","title":"Did the checks pass?",
+     "input":"default","question":{"kind":"check","by":["task"],"where":{},"measure":"status"},
+     "expected":["passed"],"roster":["build","test"],"examples":["test"],
+     "assumptions":"Expect one recorded pass per scheduled task."}
+
 For evidence requirements, export the Python kit with `itl python --inference DIR`
 and `itl python --support DIR`. Use Projection to record evidence and cases.
 Choose a support rule (all, threshold or agreement) and compare two saved
@@ -197,7 +204,7 @@ def resolve(spec, args, defaults, config, origin):
         require(op == "support", "only support questions accept --withdraw-each")
         values["withdraw_each"] = True
     origins = {key: "invocation" for key in values}
-    if op == "support":
+    if op in ("support", "frequency"):
         origins["input"] = "invocation" if args.input is not None else origin
     if op == "patterns":
         measure, source = spec["measures"][0], "first declared measure"
@@ -244,7 +251,8 @@ def ask(ws, entries, errors, projects, defaults, args, modules):
     require(op == entry["operation"], "private copy changed operation")
     if scope == "global":
         require(args.project or args.all, "choose --project or --all for a shared question")
-        require(not args.all or op in ("overview", "support"), "only shared overview and support accept --all")
+        require(not args.all or op in ("overview", "support", "frequency"),
+                "only shared overview, frequency and support accept --all")
         targets = list(projects) if args.all else [args.project]
     else:
         require(not args.all and args.project in (None, scope), "target conflicts with project question")
@@ -253,9 +261,9 @@ def ask(ws, entries, errors, projects, defaults, args, modules):
     if args.save is not None:
         slug(args.save)
         require(not args.all, "save one project's answer at a time")
-    require(args.case is None or op in ("patterns", "support"), "only comparisons and support accept --case")
-    require(args.input is None or op in ("overview", "trace", "references", "support"),
-            "only overview, trace, references and support can switch inputs at invocation")
+    require(args.case is None or op in ("patterns", "support", "frequency"),
+            "only comparisons, frequency and support accept --case")
+    require(args.input is None or op != "patterns", "patterns uses the default input")
     slot = slug(args.input if args.input is not None else definition.get("input", "default"))
     origin = "draft" if args.draft else "definition"
     report = dict(question=args.name, file=entry["file"], definition_sha256=pin(raw), origin=origin,
@@ -337,7 +345,7 @@ def replay(ws, args, modules):
     require(encode(spec) == encode(definition) and spec["operation"] == report["operation"],
             "saved definition differs")
     slot = slug(row.get("input", "default"))  # v1 packets written before named inputs
-    explicit = spec["operation"] == "support" and row["origins"].get("input") == "invocation"
+    explicit = spec["operation"] in ("support", "frequency") and row["origins"].get("input") == "invocation"
     require(spec["operation"] in ("trace", "overview", "references") or explicit or slot == spec.get("input", "default"),
             "saved input differs from the question")
     if args.inventory:
@@ -369,7 +377,7 @@ def comparison(ws, args, modules):
         a = argparse.Namespace(file=None, name=name, pin=None, inventory=path)
         packet, verification = replay(ws, a, modules)
         report = packet["report"]
-        require(report["operation"] == "support", "compare two support answers")
+        require(report["operation"] in ("support", "frequency"), "compare two support or two frequency answers")
         row, = report["results"]
         return row, dict(name=name, question=row["question"], project=row["project"], input=row["input"],
                          definition=packet["resolved"], implementation=report["implementation"],
@@ -378,11 +386,14 @@ def comparison(ws, args, modules):
     left, first = checked(args.left, args.left_inventory)
     right, second = checked(args.right, args.right_inventory)
     require(first["project"] == second["project"], "different projects · align case identities in Python first")
-    result = compare(left, right)
+    op = first["definition"]["operation"]
+    require(op == second["definition"]["operation"], "choose answers to the same kind of question")
+    result = compare_frequency(left, right) if op == "frequency" else compare(left, right)
     result["same"]["implementation"] = first["implementation"] == second["implementation"]
     result["same"]["input"] = left["input"] == right["input"]
     report = dict(comparison=result, answers=[first, second])
     if args.id is not None:
+        require(op == "support", "--id inspects a withdrawal in two support answers")
         joint = result.get("impact", {})
         require("trials" in joint, joint.get("unavailable", "run both questions with --withdraw-each"))
         report["trial"] = inspect_trial(left, right, args.id)
@@ -439,7 +450,9 @@ def listing(ws, projects, entries, errors, args, modules):
                     item["binding"] = "bound"
                 except ERRORS as exc:
                     item.update(binding="unbound", reason=diagnostic(exc))
+    guide = ws.itl / "README.md"
     report = dict(projects=list(projects), filter=args.project, inputs=inputs,
+                  guide=".itl/README.md" if not guide.is_symlink() and guide.is_file() else None,
                   catalog=[e for e, _ in entries.values()], errors=errors)
     if args.command == "inspect":
         paths = dict(root=str(ws.root), journal=str(ws.journal) if ws.journal else None)
@@ -552,6 +565,71 @@ def show_support(row, focus):
     print("Original sources unchecked · interpretation unassessed")
 
 
+def show_frequency(row, focus):
+    selection = row["selection"]
+    print(len(row["roster"]), row["population"], "cases ·", selection["measure"],
+          "where", selection["where"] or "(all)")
+    print(row["assumptions"])
+    counts = row["counts"]
+    known = counts["expected"] + counts["unexpected"]
+    print(counts["unexpected"], "unexpected among", known, "resolved ·", counts["unresolved"], "unresolved")
+    for bucket in row["distribution"][:12]:
+        print(" ", bucket["count"], json.dumps(bucket["value"], ensure_ascii=False),
+              "·", "expected" if bucket["expected"] else "unexpected")
+    if len(row["distribution"]) > 12:
+        print("Showing 12 of", len(row["distribution"]), "distinct outcomes including expectations.")
+    print("Outside roster", len(row["outside"]), "cases · excluded observations", len(row["excluded"]),
+          "· unknown membership", len(row["unknown"]))
+    samples = row["unexpected_ids"][:1] + row["example_order"] + row["unresolved_ids"][:1] + row["roster"][:1]
+    cases = [focus] if focus else list(dict.fromkeys(samples))[:5]
+    for case in cases:
+        reading = row["cases"].get(case)
+        print(case, "·", frequency_label(reading))
+        if reading:
+            for record in reading["records"]:
+                print(" ", record["id"], "·", record["source"])
+                if len(reading["records"]) > 1:
+                    print("   ", record.get("gap", json.dumps(record["value"], ensure_ascii=False)))
+                for k in row["context"]:
+                    if k in record["context"]:
+                        print("   ", k, json.dumps(record["context"][k], ensure_ascii=False))
+                    else:
+                        print("   ", k, "·", record["context_gaps"][k])
+    print("Use --case ID for one case or --json for all memberships.")
+    print("With global/trace installed, run itl ask global/trace --project", row["project"],
+          "--input", row["input"], "--id ID")
+    print("Unexpected means outside the declared expectations. Source truth and interpretation unchecked.")
+
+
+def frequency_label(row):
+    if row and "value" in row:
+        return row["state"] + " " + json.dumps(row["value"], ensure_ascii=False)
+    return describe(row)
+
+
+def show_frequency_comparison(delta):
+    for label, counts in zip(("Left", "Right"), delta["counts"]):
+        print(label, "· unexpected", counts["unexpected"], "of", counts["expected"] + counts["unexpected"],
+              "resolved · unresolved", counts["unresolved"])
+    print("Roster added", len(delta["added"]), "· removed", len(delta["removed"]),
+          "· newly resolved", len(delta["gained"]), "· newly unresolved", len(delta["lost"]))
+    print("Among cases resolved in both · raw values differ", len(delta["changed"]),
+          "· became unexpected", len(delta["flagged"]), "· became expected", len(delta["cleared"]))
+    if not delta["same"]["measure"]:
+        print("Different measures · a difference in raw values alone does not mean the decision changed.")
+    if delta["scope"]:
+        print("Outside the counts · changed groups", ", ".join(delta["scope"]))
+    priority = dict.fromkeys(delta["flagged"] + delta["cleared"] + delta["gained"] + delta["lost"]
+                             + delta["changed"] + list(delta["details"]))
+    for key in list(priority)[:10]:
+        pair = delta["details"][key]
+        print(key, "·", frequency_label(pair["before"]), "→", frequency_label(pair["after"]))
+        for side in ("before", "after"):
+            if pair[side]:
+                print(" ", side, "·", ", ".join(r["id"] for r in pair[side]["records"]) or "no record")
+    print("Use --json for all changes. Source truth and interpretation unchecked.")
+
+
 def show(report):
     if "verification" in report:
         show(report["verification"])
@@ -575,6 +653,9 @@ def show(report):
             print("Each reading starts at its own baseline. Source truth and interpretation unchecked.")
             return
         print("Changed", ", ".join(k for k, v in delta["same"].items() if not v) or "no inputs or settings")
+        if "flagged" in delta:
+            show_frequency_comparison(delta)
+            return
         print("Answerable under both", len(delta["both"]), "· neither", len(delta["neither"]),
               "· gained", len(delta["gained"]), "· lost", len(delta["lost"]))
         print("Roster added", len(delta["added"]), "· removed", len(delta["removed"]),
@@ -591,7 +672,10 @@ def show(report):
         print("Use --json for every difference and both definitions. Source truth and interpretation unchecked.")
         return
     if "catalog" in report:
-        print("Start at .itl/README.md")
+        if report["guide"]:
+            print("Start at", report["guide"])
+        elif report["catalog"]:
+            print("Run itl ask SCOPE/NAME. For a shared question add --project PROJECT.")
         for key, value in report.get("paths", {}).items():
             print(key, value or "unavailable")
         for key, value in report.get("implementation", {}).items():
@@ -601,7 +685,8 @@ def show(report):
         for q in report["catalog"]:
             print(f"{q['id']} · {q['operation']} · input {q['input']} · {q['title']}\n  {q['file']}")
         if not report["catalog"]:
-            print("No questions here yet. Follow .itl/README.md to add one.")
+            print("No questions here yet.", "Follow .itl/README.md to add one." if report["guide"]
+                  else "Run itl init to add a guide.")
         for error in report["errors"]:
             print(error, file=sys.stderr)
         return
@@ -613,11 +698,17 @@ def show(report):
               "· same implementation", report["same_implementation"])
         print("Original sources unchecked · interpretation unassessed")
         return
-    print(report["question"], "·", report["origin"], report["file"], report["definition_sha256"])
+    if report["origin"] == "draft":
+        print(report["question"], "· private draft", report["draft"], report["definition_sha256"])
+        print("Maintained definition", report["file"], report["maintained_sha256"])
+    else:
+        print(report["question"], "· definition", report["file"], report["definition_sha256"])
     for r in report["results"]:
         print(r["project"], "· input", r.get("input", "default"), "·", r["status"], "·", r["expected"])
         if r["status"] != "ok":
             print(r["error"])
+        elif "distribution" in r:
+            show_frequency(r, report.get("focus"))
         elif "view" in r:
             show_support(r, report.get("focus"))
         elif "records" in r:
@@ -689,7 +780,7 @@ def parser():
         action.add_argument("experiment")
         if key == "diff":
             action.add_argument("--as", dest="new_name", help="propose a new name in this scope")
-    diff = actions.add_parser("compare", help="replay two saved support answers and compare any single withdrawals",
+    diff = actions.add_parser("compare", help="replay and compare saved support or frequency answers",
                               allow_abbrev=False)
     diff.add_argument("left")
     diff.add_argument("right")
@@ -708,15 +799,15 @@ def parser():
     query.add_argument("name", metavar="SCOPE/NAME")
     targets = query.add_mutually_exclusive_group()
     targets.add_argument("--project")
-    targets.add_argument("--all", action="store_true", help="shared overview, separately per project")
-    query.add_argument("--input", help="select a named input for overview, trace, references or support")
+    targets.add_argument("--all", action="store_true", help="shared overview, frequency or support, per project")
+    query.add_argument("--input", help="select a named input for overview, trace, references, frequency or support")
     query.add_argument("--id", help="observation to trace")
     query.add_argument("--against", help="compare direct links with this observation")
     query.add_argument("--measure", help="override the comparison measure once")
     views = query.add_mutually_exclusive_group()
     views.add_argument("--without", action="append", metavar="ID", help="withhold this evidence ID in a support view, repeatable")
     views.add_argument("--withdraw-each", action="store_true", help="try each visible input separately against the same baseline")
-    query.add_argument("--case", help="focus text on a comparison or support case, saving the full roster")
+    query.add_argument("--case", help="focus text on one case, saving the full roster")
     query.add_argument("--draft", help="load an explicitly named private copy")
     query.add_argument("--save", help="save a new private answer by name")
     query.add_argument("--json", action="store_true")

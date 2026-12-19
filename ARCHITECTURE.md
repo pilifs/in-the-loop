@@ -7,8 +7,15 @@ It reads only shared questions and those of registered projects, with a qualifie
 The [workspace reader](engine/python/itl_workspace.py) checks fixture paths and keeps private bindings, editable copies and answers separate by the existing worktree identity.
 The [operations](engine/python/itl_questions.py) count records, trace one observation or compare ordered readings on one verified inventory at a time.
 Each project keeps its default inventory and can register additional named inputs under `projects.<id>.inputs`.
-Overview, trace, references, support and private binding accept `--input`. The catalog resolves one input per target without fallback.
+Overview, trace, references, frequency, support and private binding accept `--input`. The catalog resolves one input per target without fallback.
 Saved answers identify this selection. Older packets use the default.
+[Frequency questions](.itl/projects/java/questions/settled.json) name a case key, filters, a measure,
+expected outcomes and optional context. The [ledger](engine/python/itl_inference.py) groups cited
+readings of the selected kind in one pass. The question reader applies whole-choice limits,
+keeps missing or duplicate results unresolved and counts one outcome per resolved case.
+For two saved frequency answers, `questions compare` replays both and distinguishes changes
+in expectations, measured values, case membership and coverage. The [batch reader](.itl/examples/batches/check.py)
+independently checks receipt bindings and selects the first and current submissions for each row.
 [Support studies](engine/python/itl_support.py) reuse the inference requirements index for membership.
 A case names its ordered evidence IDs and any policy exclusion. The reader qualifies evidence and owns the cutoff.
 The Python projection helper adds ordered `cites` links to earlier records for each group,

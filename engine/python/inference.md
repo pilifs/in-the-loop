@@ -617,6 +617,42 @@ remain independent. Store a prefix with `h.write(stream)` and its revision to re
 The reader expects canonical JSON lines in order and retains one copy of each line in memory.
 For very large histories split at independent sessions or use a bounded window with explicit missing inputs.
 
+## Count one outcome per case
+
+Export both modules with `itl python --inference DIR` and `itl python --questions DIR`.
+The following program works in that directory without Git. Try the same calculation
+with a checked inventory from `Ledger.read(stream, expected=pin)`.
+
+```python
+from itl_inference import Ledger
+from itl_questions import evaluate, compare_frequency
+
+h = Ledger()
+h.add("job-a", "result", "receipt#1", facts=dict(task="a", status="failed", exit=0))
+h.add("job-b", "result", "receipt#2", facts=dict(task="b", status="passed", exit=0))
+spec = dict(schema="itl-frequency/v1", title="Which tasks need review?", operation="frequency",
+            input="default", question=dict(kind="result", by=["task"], where={}, measure="status"),
+            expected=["passed"], context=["exit"], examples=["a"], roster=["a", "b", "c"],
+            assumptions="One passed receipt per scheduled task.")
+first = evaluate(h, spec, {})
+print(first["distribution"], first["unresolved_ids"])  # c has no receipt
+alt = dict(spec, question=dict(spec["question"], measure="exit"), expected=[0], context=["status"],
+           assumptions="A zero exit code suffices.")
+print(compare_frequency(first, evaluate(h, alt, {}))["cleared"])  # a
+```
+
+The counts describe the selected records. An expected response can still be wrong.
+If two rows share a task ID, both stay visible and the task is unresolved. Choose
+which retry to use in the domain reader and record how you chose it.
+See [the batch example](../../.itl/examples/batches/README.md) for the underlying distinction.
+
+For a custom calculation, `h.readings(**spec["question"], context=spec["context"])` returns
+groups of cited measurements, known exclusions and records with unknown membership.
+This low-level call reads the recorded fields as they stand. The catalog evaluator
+additionally checks whole-choice previews and applies the planned roster and expectations.
+Use `evaluate` when comparing with a catalog answer. Review a useful declaration by
+saving its JSON under `.itl/projects/<project>/questions/` or the shared `.itl/questions/`.
+
 ## Did two rules select the same records?
 
 A menu can change order between requests. Count how often the third option was

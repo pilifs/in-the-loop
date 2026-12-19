@@ -157,6 +157,75 @@ The output now suggests saving each question, names the loss columns explicitly 
 shows one example per outcome. The revised display was checked with the installed CLI.
 There was no timed human trial.
 
+## How often did this happen?
+
+A reviewer needed the number of unexpected responses, their denominator and the reason to
+investigate one. Pairwise changes alone miss a repeated unexpected response.
+[The Pool question](../../.itl/projects/java/questions/settled.json) expects an open claim or explicit
+uncertainty for the allowed diagnostic 26. The registered search was incomplete. Under that
+interpretation the status arm gives one unexpected recommendation among eight responses.
+Four of the twelve planned lookups timed out. The remaining 96 reading records are outside
+the filter. Both other arms have eight open recommendations. The [check](../../.itl/tests/verify_settled.py)
+reconstructs the schedule, follows attempts independently of the reading slots and checks each ID.
+
+* The status reader chose coverage at `3-2-ask` and recommended establishing the parent.
+  The [trace](../../.itl/README.md#how-often-did-a-reader-recommend-settling-an-open-claim)
+  includes the diagnostic and status record. The prompt's influence remains unknown.
+* Expecting only `open` additionally flags `0-2-ask`. No observation changes.
+  Treating this explicit `unknown` as a missing response would conceal the disagreement.
+* If multiple readings match the same case, the reader retains every record and abstains.
+  The question author chooses the unit, any filters, expected values and the fields to
+  cite as context. A controlled sample, a selected subset and a whole factory can have
+  very different frequencies.
+
+### Does zero exit mean success?
+
+The [batch example](../../.itl/examples/batches/README.md) applies that question to a different
+unit of work. The [batch map](../../verification/batches/proof-follow-ups.json) has SHA-256
+`50832351148c3644870bfe41163c05ecb91ca95842afa4ddda5f7227ef6cccf5`.
+We compared the first submission with the one marked current per row, using the same four
+tasks in both selections. [The reader](../../.itl/examples/batches/check.py) checks the
+seven distinct job specifications, their work identities and six available receipts.
+It rebuilds both [pinned projections](../../.itl/examples/batches/project.toml) and checks all four readings.
+
+| Count one job per row | Job status must be passed | Single step must exit zero |
+|---|---|---|
+| First submission | Codec and Jackson releases failed, LZ4 unresolved | Jackson releases failed, LZ4 unresolved |
+| Current submission | All four passed | All four exited zero |
+
+The first Codec receipt credited 8 of the promised 40 tests from a Maven Surefire log.
+The step exited zero. The current job credited 55 from JUnit XML. The first LZ4 receipt
+is missing from this checkout, so its outcome stays unknown. The three rows that acquired
+a pass have different work digests. The evidence cannot establish whether an unchanged
+retry would help. No job was dispatched for this study.
+
+Two new agent readers started in service directories with copies of the installed binary,
+declarations, manifest and permitted samples, without the guides, reader code or answer key.
+Times are self-reported from the first help command. Human usability remains unmeasured.
+
+* One reader saved both answers in 6.3 seconds and a private exit-code variation in 13.2.
+  Seven saved calculations replayed with their pins. The reader found the disagreement but
+  had to inspect fixture JSON to find the exit field and could not explain the failed job.
+  The initial projection omitted the credited count and obligation.
+* The projection now supplies both fields and their source. Declarations can name context
+  without making those fields inputs to the classification. A second reader identified
+  the 8-of-40 reason in 4.94 seconds and saved an exit-code alternative in 14.31.
+  The reader compared all four cells and replayed all four pins. Both trials encountered
+  a pointer to a guide deliberately absent from the exercise. Listing now offers a command
+  when there is no guide. A draft's header also distinguishes its digest from the maintained file.
+
+The [measurement](../../.itl/tests/measure_frequency.py) uses 16,384 synthetic readings
+on Linux, CPython 3.14.4. An initial prototype used repeat statistics to extract the rows.
+One run took 185 ms for the question and 107 ms to compare opposite expectations.
+Grouping readings in one pass through the kind index avoids collecting pair statistics
+and decoding each row again. The final answer also includes the source of each observation.
+In one run checking 2,398,546 bytes took 110 ms, answering 93 ms, encoding and hashing
+2,410,995 bytes 15 ms, the alternative 93 ms and comparison 8 ms. Peak RSS before
+the control was 62,352 KiB. Fresh Python replay from bytes through the result digest
+took 303 ms including pipe transfer. Repeat grouping alone took 174 ms. Every membership
+matched. The comparison changes every classification. Timings exclude terminal output,
+private file writes and reading a saved packet.
+
 ## Reproduce the checks
 
 The worker started at `221e68349d083687c812f6b20f5b3353270dbf06`. The engine and
@@ -181,6 +250,10 @@ export TMPDIR="$HOME/.cache/in-the-loop"
 modules=$(mktemp -d "$TMPDIR/readers.XXXXXXXX")
 itl python --inference "$modules"
 itl python --support "$modules"
+itl python --questions "$modules"
+python3 -I -S -B .itl/tests/verify_settled.py
+python3 -I -S -B .itl/examples/batches/check.py "$PWD" "$modules"
+python3 -I -S -B .itl/tests/measure_frequency.py
 python3 -I -S -B .itl/tests/verify_fixtures.py
 python3 -I -S -B .itl/tests/verify_reports.py
 python3 -I -S -B .itl/tests/verify_receipts.py

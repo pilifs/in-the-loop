@@ -144,6 +144,48 @@ class Catalog(unittest.TestCase):
         self.ws.journal = self.ws.journal.with_name("other")
         self.assertIn("no private binding", self.ask(*cmd)["results"][0]["error"])
 
+    def test_frequency_selection_and_private_expectations_replay_after_adoption(self):
+        spec = dict(schema="itl-frequency/v1", operation="frequency", input="default", title="Check?",
+                    question=dict(kind="vote", by=["user"], where=dict(phase="z"), measure="answer"),
+                    context=["seen"], roster=["B", "C"], expected=["yes"], examples=[],
+                    assumptions="One yes per user.")
+        declaration = self.put("questions/check.json", encode(spec))
+        cmd = ("ask", "global/check", "--project", "one")
+        self.assertEqual([r["unexpected_ids"] for r in self.ask("ask", "global/check", "--all")["results"]],
+                         [["B"], ["B"]])
+        original = self.ask(*cmd, "--save", "early", "--case", "B")
+        with redirect_stdout(StringIO()) as output:
+            self.ask("questions", "copy", "global/check", "local")
+        draft = Path(output.getvalue().strip())
+        draft.write_bytes(encode(dict(spec, expected=["no"])))
+        revised = self.ask(*cmd, "--draft", "local", "--save", "local")
+        declaration.write_bytes(draft.read_bytes())
+        draft.unlink()
+        review = self.ask("questions", "compare", "early", "local")
+        self.assertEqual(review["comparison"]["cleared"], ["B"])
+        self.assertEqual(review["comparison"]["sizes"], [2, 2])
+        with redirect_stdout(StringIO()) as output:
+            cli.show(original)
+            cli.show(revised)
+            cli.show(review)
+        for needle in ("1 unexpected among 1 resolved", "seen true", "private draft local",
+                       "Maintained definition", "became expected 1"):
+            self.assertIn(needle, output.getvalue())
+        self.manifest.write_text(self.config + '[projects.one.inputs.later]\nfixture="later.jsonl"\n'
+                                 + f'sha256="{self.h.revision}"\n')
+        self.put("projects/one/fixtures/later.jsonl", self.h.export())
+        self.ask(*cmd, "--input", "later", "--save", "new")
+        delta = self.ask("questions", "compare", "local", "new")["comparison"]
+        self.assertTrue(delta["same"]["question"] and delta["same"]["inventory"])
+        self.assertFalse(delta["same"]["input"])
+        self.assertFalse(delta["details"])
+        self.assertTrue(self.ask("questions", "verify", "early", "--pin", original["saved"]["sha256"])["pinned"])
+        packet = json.loads(self.ws.answer("early").read_bytes())
+        packet["report"]["results"][0]["distribution"][0]["count"] = 1
+        self.ws.answer("early").write_bytes(encode(packet) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            self.ask("questions", "compare", "early", "local")
+
     def test_named_inputs_have_independent_selection_pins_and_replay(self):
         other = Ledger()
         other.add("receipt", "file", "trial")

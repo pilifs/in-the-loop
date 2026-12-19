@@ -1,0 +1,22 @@
+{
+  "schema": "itl-frequency/v1",
+  "operation": "frequency",
+  "input": "default",
+  "title": "How often did a setup job fail to meet its promise?",
+  "question": {
+    "kind": "result",
+    "by": ["row"],
+    "where": {},
+    "measure": "status"
+  },
+  "expected": ["passed"],
+  "context": ["exit", "credited", "minimum", "evidence"],
+  "assumptions": "Count one selected job per batch row. Use its recorded job status. Leave a missing receipt unresolved.",
+  "examples": ["codec-xxh32-codec-xxh32", "lz4-pr181-lz4-pr181"],
+  "roster": [
+    "codec-xxh32-codec-xxh32",
+    "lz4-pr181-lz4-pr181",
+    "jackson-2x-jackson-releases",
+    "jackson-2x-jackson-tip"
+  ]
+}

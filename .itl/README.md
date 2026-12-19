@@ -16,6 +16,34 @@ Choose a project for a shared question. Each project question already names its 
 In the seven records behind `0-1-status`, look for the extra direct link to `status/diagnostic-54`.
 The adapter added the source and rule to the prepared prompt. Delivery and influence remain unknown.
 
+## How often did a reader recommend settling an open claim?
+
+```sh
+itl ask java/settled --save recommendations
+itl ask global/trace --project java --id reading/3-2-status
+itl questions copy java/settled strict
+```
+
+Of 12 planned lookups for diagnostic 26, four timed out. Six readers answered
+`open`, one answered `unknown` and one recommended `established`. The
+[question](projects/java/questions/settled.json) flags that last answer at `3-2-ask`.
+The diagnostic was allowed and the [registered search](../loops/java-formal-verification/pool-status.md)
+was incomplete. The coverage choice and attached status are recorded. Their influence is unknown.
+
+In the printed private file change `expected` to `["open"]` and describe the stricter
+standard in `assumptions`. Then run the following.
+
+```sh
+itl ask java/settled --draft strict --save strict
+itl questions compare recommendations strict
+itl questions verify recommendations --show
+```
+
+Only `0-2-ask` becomes unexpected. Its explicit `unknown` is a response.
+No underlying recommendation changed. Try [your own outcomes](../engine/python/inference.md#count-one-outcome-per-case)
+or [compare two real sets of setup receipts](examples/batches/README.md) where a zero exit
+code concealed a failed test obligation.
+
 ## Start with one missing vote
 
 ```sh
@@ -205,6 +233,7 @@ The catalog reads data. The following separate check executes repository Python,
 ```sh
 python3 -I -S -B .itl/tests/verify_fixtures.py
 python3 -I -S -B .itl/tests/verify_reports.py
+python3 -I -S -B .itl/tests/verify_settled.py
 ```
 
 It rebuilds both samples in memory, checks their bytes and pins, and compares case membership to calculations from trial attempts and [Reserve ballots](projects/pelican/python/project_reserve.py).

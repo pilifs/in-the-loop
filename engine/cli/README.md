@@ -33,12 +33,13 @@ itl questions list --project java
 itl questions inspect
 itl ask global/overview --all
 itl ask global/trace --project java --id 0-1-status --against 0-1-selected
+itl ask java/settled --case 3-2-ask
 itl ask java/review --measure seen
 itl ask pelican/review --measure manuscript --json
 ```
 
 Both review questions are qualified by project.
-A global question requires an explicit target. Shared overview and support questions accept `--all`.
+A global question requires an explicit target. Shared overview, frequency and support questions accept `--all`.
 That returns an independent result per project in ID order. A failed input leaves successful answers visible and exits 1.
 Use `--json` for the definition path and SHA-256, implementation digests, target, evidence source and pin,
 resolved arguments and origins, result digest, gaps and example IDs.
@@ -95,9 +96,30 @@ Manifests and declarations have a 1 MiB limit. The ordinary Python API also work
 |---|---|---|
 | [Support](../python/support.md) | `itl-support/v1`, title, operation `support`, input, group, rule, examples and assumptions | Ask what is still known with `--without ID`, focus with `--case ID`, or try a different registered cutoff with `--input NAME`. Compare two saved answers with `itl questions compare LEFT RIGHT`. |
 | [Overview](../../.itl/questions/overview.json) | `itl-question/v1`, title, operation `overview` | Count observations, modes and gaps in one pinned inventory. |
+| [Frequency](../../.itl/projects/java/questions/settled.json) | `itl-frequency/v1`, title, operation `frequency`, input, question, expected, assumptions, examples and optional roster and context | Count outcomes once per case. Use `--case ID` to see the cited records, `--input NAME` for another cutoff and `questions compare LEFT RIGHT` to check two saved answers. |
 | [References](../../.itl/questions/references.json) | `itl-question/v1`, title, operation `references` | Choose `--id` for all direct incoming references, including repeated links with their positions. |
 | [Trace](../../.itl/questions/trace.json) | `itl-question/v1`, title, operation `trace` | Choose `--id` and optionally `--against` for added and removed direct links. |
 | [Comparison](../../.itl/projects/java/questions/review.json) | `itl-inference-study/v1`, title, operation `patterns`, question, measures, compare, examples and optional roster | One string case key, one arm field, ordered arm names and requested pairs. Use `--measure` to compare another allowed field with the default. |
+
+For frequency, set `question.kind` to the record kind, `by` to a list with one string ID field,
+`where` to a table of exact field matches (use `{}` for all), and `measure` to a separate field.
+`expected` is an ordered list of distinct non-null JSON values. Zero, false and the string
+“unknown” are three different responses. Missing and null values are gaps. An optional
+`context` array names additional fields to display and save with each record. Choose fields
+you have permission to share. Context has no effect on classification.
+
+With a roster, missing cases remain visible and matching cases beyond the plan appear in
+`outside`. Otherwise the population is the observed case IDs in sorted order. A conflicting
+filter excludes a record. Missing filter or key fields leave membership unknown. Neither
+group contributes to outcome counts. Zero or multiple matching records leave a case unresolved.
+Only a complete `choice` qualifies, including in filters and context. Use `--json` for the
+IDs behind each count, including zero counts for expected outcomes.
+
+When comparing, `flagged` and `cleared` describe changes in expectations met among cases
+resolved on both sides. A difference in raw value can arise from measuring different fields.
+The comparison separates added or removed cases, gained or lost readings, and changes to
+observations outside the counts. [Try a different measure on fixed data](../../.itl/examples/batches/README.md)
+or [use the same reader directly in Python](../python/inference.md#count-one-outcome-per-case).
 
 For support, `--withdraw-each` keeps the intact baseline and tries each visible record
 separately. Use `--case ID` to see trials for one case alongside the overall counts.
