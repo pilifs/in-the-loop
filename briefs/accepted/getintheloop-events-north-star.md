@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: getintheloop-events-north-star
-revision: 1
-definitionSha256: edf56d373338b18c3ed14fdacfe212436725de4e03521edf18cefe6ec3e041dd
-predecessor: null
+revision: 2
+definitionSha256: 762466caba26b59d297a9b0681d2de636e4bab04c9118c3ce916cf295e013e13
+predecessor: edf56d373338b18c3ed14fdacfe212436725de4e03521edf18cefe6ec3e041dd
 recordKind: runnable
 ---
 
@@ -93,21 +93,21 @@ Start at README.md. Build the ordinary path from one session to a commit, then m
     "family": null,
     "intent": "product",
     "lineage": {
-      "kind": "commissioned"
+      "kind": "amendment"
     },
-    "predecessor": null,
+    "predecessor": "edf56d373338b18c3ed14fdacfe212436725de4e03521edf18cefe6ec3e041dd",
     "queueName": "getintheloop-events-north-star",
-    "revision": 1
+    "revision": 2
   },
   "members": {},
   "prompts": {
     "domain": {
-      "continue": "Continue to review and implement {brief}. Be aspirational with how you approach the work to maximize quality and efficiency.",
-      "continueInline": false,
-      "first": "Review and implement {brief}. Be aspirational with how you approach the work to maximize quality and efficiency.",
-      "firstInline": false,
-      "inlineContinue": "",
-      "inlineFirst": "",
+      "continue": "Continue to build towards the goals described below.\n\nOur last few runs have been very successful. The next one adds more core capabilities in the form of events. The {brief} and its companion artifacts describe how they should be represented in our product.\n\nOur ability to track open thinking and answer questions is limited if we do not have robust events. The initial implementation with adapters for core domains should provide users value out of the box, while giving them the power and freedom to continue to build how they see fit. Consider the powerful abstractions that Git has enabled in the form of GitOps or pipelines -- our event suite should enable users to build extensions of this nature seamlessly.\n\nImplement in a way that results in a highly performant core, an opinionated yet flexible adapter layer, and extension points that allow for frictionless domain modeling",
+      "continueInline": true,
+      "first": "Build towards the goals described below.\n\nOur last few runs have been very successful. The next one adds more core capabilities in the form of events. The {brief} and its companion artifacts describe how they should be represented in our product.\n\nOur ability to track open thinking and answer questions is limited if we do not have robust events. The initial implementation with adapters for core domains should provide users value out of the box, while giving them the power and freedom to continue to build how they see fit. Consider the powerful abstractions that Git has enabled in the form of GitOps or pipelines -- our event suite should enable users to build extensions of this nature seamlessly.\n\nImplement in a way that results in a highly performant core, an opinionated yet flexible adapter layer, and extension points that allow for frictionless domain modeling",
+      "firstInline": true,
+      "inlineContinue": "Continue to build towards the goals described below.\n\nOur last few runs have been very successful. The next one adds more core capabilities in the form of events. The {brief} and its companion artifacts describe how they should be represented in our product.\n\nOur ability to track open thinking and answer questions is limited if we do not have robust events. The initial implementation with adapters for core domains should provide users value out of the box, while giving them the power and freedom to continue to build how they see fit. Consider the powerful abstractions that Git has enabled in the form of GitOps or pipelines -- our event suite should enable users to build extensions of this nature seamlessly.\n\nImplement in a way that results in a highly performant core, an opinionated yet flexible adapter layer, and extension points that allow for frictionless domain modeling",
+      "inlineFirst": "Build towards the goals described below.\n\nOur last few runs have been very successful. The next one adds more core capabilities in the form of events. The {brief} and its companion artifacts describe how they should be represented in our product.\n\nOur ability to track open thinking and answer questions is limited if we do not have robust events. The initial implementation with adapters for core domains should provide users value out of the box, while giving them the power and freedom to continue to build how they see fit. Consider the powerful abstractions that Git has enabled in the form of GitOps or pipelines -- our event suite should enable users to build extensions of this nature seamlessly.\n\nImplement in a way that results in a highly performant core, an opinionated yet flexible adapter layer, and extension points that allow for frictionless domain modeling",
       "placeholders": [
         "brief"
       ],
@@ -225,11 +225,11 @@ Start at README.md. Build the ordinary path from one session to a commit, then m
     "origins": {
       "aimsToUnblock": "built-in",
       "client": "review override",
-      "continue": "built-in",
+      "continue": "amended",
       "cycles": "front matter",
       "earlySetup": "built-in",
       "effort": "review override",
-      "first": "built-in",
+      "first": "amended",
       "generate": "front matter",
       "generateClient": "built-in",
       "generateCompactAt": "built-in",
@@ -322,8 +322,8 @@ Start at README.md. Build the ordinary path from one session to a commit, then m
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `getintheloop-events-north-star` · **Revision:** `1` · **Record kind:** `runnable`
-- **Definition SHA-256:** `edf56d373338b18c3ed14fdacfe212436725de4e03521edf18cefe6ec3e041dd`
+- **Brief ID:** `getintheloop-events-north-star` · **Revision:** `2` · **Record kind:** `runnable`
+- **Definition SHA-256:** `762466caba26b59d297a9b0681d2de636e4bab04c9118c3ce916cf295e013e13` · **Predecessor:** `edf56d373338b18c3ed14fdacfe212436725de4e03521edf18cefe6ec3e041dd`
 
 ### Runs and Results
 
@@ -345,6 +345,7 @@ Not yet executed.
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
 | 2026-12-19T22:02:07Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Next product north star after the questions run, with the same settings as that run (Codex Astra 6.3 ultra, new session, no review, 30G, hol… |
+| 2026-12-19T22:59:11Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, prompts.domain.continue, prompts.domain.continueInline, prompts.domain.first, prompts.domain.firstInline, prompts.dom… | The user's first and continue texts for the events north star, given before launch. |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -353,6 +354,10 @@ Not yet executed.
 {
   "annotations": [],
   "appliedEvents": {
+    "ev-078033ab080575d3": {
+      "at": "2026-12-19T22:59:11Z",
+      "kind": "settings-change"
+    },
     "ev-8e99934f37cb1d79": {
       "at": "2026-12-19T22:02:07Z",
       "kind": "created"
@@ -376,9 +381,79 @@ Not yet executed.
       "priorDefinitionSha256": null,
       "priorRevision": null,
       "reason": "Next product north star after the questions run, with the same settings as that run (Codex Astra 6.3 ultra, new session, no review, 30G, hold after); the user supplies the first and continue texts before launch."
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "identity.lineage.kind",
+        "prompts.domain.continue",
+        "prompts.domain.continueInline",
+        "prompts.domain.first",
+        "prompts.domain.firstInline",
+        "prompts.domain.inlineContinue",
+        "prompts.domain.inlineFirst",
+        "settings.origins.continue",
+        "settings.origins.first"
+      ],
+      "at": "2026-12-19T22:59:11Z",
+      "changes": [
+        {
+          "after": "amendment",
+          "before": "commissioned",
+          "field": "identity.lineage.kind"
+        },
+        {
+          "after": "Continue to build towards the goals described below.\n\nOur last few runs have been very successful. The next one adds more core capabilities in the form of events. The {brief} and its companion artifacts describe how they should be represented in our product.\n\nOur ability to track open thinking and answer questions is limited if we do not have robust events. The initial implementation with adapters for core domains should provide users value out of the box, while giving them the power and freedom to continue to build how they see fit. Consider the powerful abstractions that Git has enabled in the form of GitOps or pipelines -- our event suite should enable users to build extensions of this nature seamlessly.\n\nImplement in a way that results in a highly performant core, an opinionated yet flexible adapter layer, and extension points that allow for frictionless domain modeling",
+          "before": "Continue to review and implement {brief}. Be aspirational with how you approach the work to maximize quality and efficiency.",
+          "field": "prompts.domain.continue"
+        },
+        {
+          "after": true,
+          "before": false,
+          "field": "prompts.domain.continueInline"
+        },
+        {
+          "after": "Build towards the goals described below.\n\nOur last few runs have been very successful. The next one adds more core capabilities in the form of events. The {brief} and its companion artifacts describe how they should be represented in our product.\n\nOur ability to track open thinking and answer questions is limited if we do not have robust events. The initial implementation with adapters for core domains should provide users value out of the box, while giving them the power and freedom to continue to build how they see fit. Consider the powerful abstractions that Git has enabled in the form of GitOps or pipelines -- our event suite should enable users to build extensions of this nature seamlessly.\n\nImplement in a way that results in a highly performant core, an opinionated yet flexible adapter layer, and extension points that allow for frictionless domain modeling",
+          "before": "Review and implement {brief}. Be aspirational with how you approach the work to maximize quality and efficiency.",
+          "field": "prompts.domain.first"
+        },
+        {
+          "after": true,
+          "before": false,
+          "field": "prompts.domain.firstInline"
+        },
+        {
+          "after": "Continue to build towards the goals described below.\n\nOur last few runs have been very successful. The next one adds more core capabilities in the form of events. The {brief} and its companion artifacts describe how they should be represented in our product.\n\nOur ability to track open thinking and answer questions is limited if we do not have robust events. The initial implementation with adapters for core domains should provide users value out of the box, while giving them the power and freedom to continue to build how they see fit. Consider the powerful abstractions that Git has enabled in the form of GitOps or pipelines -- our event suite should enable users to build extensions of this nature seamlessly.\n\nImplement in a way that results in a highly performant core, an opinionated yet flexible adapter layer, and extension points that allow for frictionless domain modeling",
+          "before": "",
+          "field": "prompts.domain.inlineContinue"
+        },
+        {
+          "after": "Build towards the goals described below.\n\nOur last few runs have been very successful. The next one adds more core capabilities in the form of events. The {brief} and its companion artifacts describe how they should be represented in our product.\n\nOur ability to track open thinking and answer questions is limited if we do not have robust events. The initial implementation with adapters for core domains should provide users value out of the box, while giving them the power and freedom to continue to build how they see fit. Consider the powerful abstractions that Git has enabled in the form of GitOps or pipelines -- our event suite should enable users to build extensions of this nature seamlessly.\n\nImplement in a way that results in a highly performant core, an opinionated yet flexible adapter layer, and extension points that allow for frictionless domain modeling",
+          "before": "",
+          "field": "prompts.domain.inlineFirst"
+        },
+        {
+          "after": "amended",
+          "before": "built-in",
+          "field": "settings.origins.continue"
+        },
+        {
+          "after": "amended",
+          "before": "built-in",
+          "field": "settings.origins.first"
+        }
+      ],
+      "eventId": "ev-078033ab080575d3",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "762466caba26b59d297a9b0681d2de636e4bab04c9118c3ce916cf295e013e13",
+      "newRevision": 2,
+      "priorDefinitionSha256": "edf56d373338b18c3ed14fdacfe212436725de4e03521edf18cefe6ec3e041dd",
+      "priorRevision": 1,
+      "reason": "The user's first and continue texts for the events north star, given before launch."
     }
   ],
-  "definitionSha256": "edf56d373338b18c3ed14fdacfe212436725de4e03521edf18cefe6ec3e041dd",
+  "definitionSha256": "762466caba26b59d297a9b0681d2de636e4bab04c9118c3ce916cf295e013e13",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
