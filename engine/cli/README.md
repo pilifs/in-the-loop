@@ -1055,6 +1055,11 @@ lookups. These judgments say nothing about the cause of a change.
   returns one such group. Both options check the full answer and
   limit the display even with `--show`. A draft saved with `--save`
   still keeps every case. Groups can disclose values and reasons.
+* After `challenge first --draft SCOPE/NAME trial --save second --roster`,
+  continue with `itl questions compare first second --members N`.
+  This reopens both answers even if you edit the draft later. Save
+  names are write-once. If you supplied an inventory, pass it on
+  both sides with `--left-inventory FILE --right-inventory FILE`.
 
 Try [a challenge on 950 pitches](../../.itl/projects/pelican/jury.md#which-twelve-pitches),
 [a received word test](../../.itl/examples/editions/README.md#did-any-passing-draft-fail-after-review)

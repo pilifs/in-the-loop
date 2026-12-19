@@ -121,7 +121,8 @@ class Catalog(unittest.TestCase):
         self.assertEqual(group["answers"][1]["withheld_count"], 1)
         with redirect_stdout(StringIO()) as out:
             cli.show(group)
-        for part in ("full answer", "assumptions are unchanged", "Starting view", "determined true"):
+        for part in ("full answer", "assumptions are unchanged", "Starting view", "determined true",
+                     "records withheld 1", "itl questions compare strict another --case ID"):
             self.assertIn(part, out.getvalue())
         compare = ("questions", "compare", "strict", "another")
         self.assertEqual(group["roster"], self.ask(*compare, "--members", "2")["roster"])
@@ -1630,6 +1631,17 @@ class Catalog(unittest.TestCase):
         draft.chmod(0o600)
         self.manifest.unlink()
         report = self.ask(*cmd, *target, *expected, "--case", "B")
+        hint = "itl questions compare --left-file ANSWER alternative --left-pin SHA256 --left-inventory FILE --right-inventory FILE"
+        with redirect_stdout(StringIO()) as text:
+            cli.show(report)
+        self.assertIn(hint + " --roster", text.getvalue())
+        grouped = self.ask(*cmd[:-1], "grouped", *target, *expected, "--roster")
+        with redirect_stdout(StringIO()) as text:
+            cli.show(grouped)
+        self.assertIn(hint.replace("alternative", "grouped") + " --members N", text.getvalue())
+        self.assertNotIn("Replace --roster", text.getvalue())
+        self.assertNotIn(str(archive), text.getvalue())
+        self.assertNotIn(str(self.ws.answer("study")), text.getvalue())
         self.assertEqual(report["proposal"], cli.calculate(self.h, PAIRS, {"measure": "answer"}))
         self.assertNotIn("routes", report["proposal"])
         path = self.ws.answer("alternative")

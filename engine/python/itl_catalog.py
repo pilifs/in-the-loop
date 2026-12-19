@@ -1452,7 +1452,8 @@ def roster_report(args, *sides):
         table["selected"] = args.members
     answers = []
     for row, info in sides:
-        summary = {k: info[k] for k in ("name", "project", "question", "input", "verified", "journal_head") if k in info}
+        summary = {k: info[k] for k in ("name", "project", "question", "input", "received", "verified", "journal_head")
+                   if k in info}
         arguments = row["arguments"] if "arguments" in row else info["arguments"]
         summary.update(size=len(row["roster"]), population=row.get("population", "planned"),
                        settings=_case_settings(info["definition"], arguments),
@@ -2778,6 +2779,18 @@ def roster_label(reading):
                                         for k in ("value", "reason") if k in reading)])
 
 
+def saved_comparison(report):
+    """Continue on the saved pair even if the draft changes. Never print private paths."""
+    first, saved = report["answers"][0], report["saved"]
+    left = "--left-file ANSWER" if first["received"] else first["name"]
+    command = f'itl questions compare {left} {saved["name"]}'
+    if first["verified"]["pinned"]:
+        command += " --left-pin SHA256"
+    if saved["supplied_inventory"]:
+        command += " --left-inventory FILE --right-inventory FILE"
+    return command
+
+
 def show_roster(report):
     table = report["roster"]
     answers = report["answers"]
@@ -2787,7 +2800,8 @@ def show_roster(report):
             show(side["verified"])
         else:
             print("Proposed result", side["result_sha256"], "· same input and installed reader")
-        print(label, side["name"], "· input", side["input"], "·", side["size"], side["population"], "cases")
+        unit = "case" if side["size"] == 1 else "cases"
+        print(label, side["name"], "· input", side["input"], "·", side["size"], side["population"], unit)
         show_question(label, side["settings"], {}, default_measure=side.get("default_measure"))
         if side.get("proposed_input", side["input"]) != side["input"]:
             print("  Ignoring proposed catalog input", side["proposed_input"])
@@ -2795,11 +2809,11 @@ def show_roster(report):
             print("  Pair order", " / ".join(f"{json.dumps(a)} vs {json.dumps(b)}"
                                             for a, b in side["settings"]["compare"]))
         if side.get("withheld_count"):
-            print("  Hypothetical withdrawal ·", side["withheld_count"], "records")
+            print("  Hypothetical withdrawal · records withheld", side["withheld_count"])
         if side.get("sweep"):
             print("  Starting view before the additional single withdrawals.")
         if "excluded_records" in side:
-            print("  Outside roster", side["outside_cases"], "cases · excluded observations", side["excluded_records"],
+            print("  Cases outside roster", side["outside_cases"], "· excluded observations", side["excluded_records"],
                   "· unknown membership", side["unknown_records"])
     if "edits" in report:
         show_edits(report["edits"])
@@ -2808,7 +2822,7 @@ def show_roster(report):
         print("Changed", ", ".join(changed) or "no inputs or settings")
         if not report["same"]["question"] or not report["same"].get("measure", True):
             print("Check what each result means under its own question.")
-    print(table["size"], "distinct cases in", table["total_groups"], "groups · each case counted once")
+    print("Distinct cases", table["size"], "· groups", table["total_groups"], "· each case counted once")
     selected = "selected" in table
     for group in table["groups"]:
         ids = group["ids"]
@@ -2818,12 +2832,15 @@ def show_roster(report):
                 print("  --case=" + shlex.quote(key) if key.isprintable() else "  " + json.dumps(key))
         else:
             print(" ", json.dumps(ids[:3]) + (" …" if len(ids) > 3 else ""))
-    if not selected:
-        print("Replace --roster with --members N for every ID in group N. Numbers apply only to this result.")
-    print("Use --case ID instead to check one reading and its sources.")
     if "saved" in report:
         saved = report["saved"]
         print("Saved", saved["name"], "· full answer · keep this pin separately", saved["sha256"])
+        print("Continue with the two saved readings. Group numbers apply only to this result.")
+        print(saved_comparison(report), "--case ID" if selected else "--members N")
+    else:
+        if not selected:
+            print("Replace --roster with --members N for every ID in group N. Numbers apply only to this result.")
+        print("Use --case ID instead to check one reading and its sources.")
 
 
 def show_edits(edits):
@@ -2862,6 +2879,7 @@ def show_challenge(report):
         print("Saved", saved["name"], "· full answer for", second["question"], "· keep this pin separately", saved["sha256"])
         option = " --inventory FILE" if saved["supplied_inventory"] else ""
         print("Replay with itl questions verify", saved["name"] + option)
+        print(saved_comparison(report), "--roster")
         show_origin_hint(reading, saved["name"] + option)
         if reading.get("view", {}).get("without"):
             print("Test a return with itl questions recovery", saved["name"] + option, "--restore-each")
@@ -3724,7 +3742,7 @@ def show(report, *, root=None, replayed=False):
         return
     if "comparison" in report or "crossed" in report:
         delta = report.get("comparison")
-        if delta and not any(k in report for k in ("case", "trial", "upstream")):
+        if delta and not any(k in report for k in ("case", "trial", "upstream", "saved")):
             print("Use --roster for cases grouped by both readings, including reasons.")
         if "proposal" in report:
             show_challenge(report)
