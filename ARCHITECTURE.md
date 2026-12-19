@@ -1982,7 +1982,9 @@ transaction publishes the group and its per-case receipt aliases. Each command c
 from a lost acknowledgement, including for a review with no changes. Independent consumers render the candidate register,
 test costs, script inventory and metrics from committed inputs. [Change notes](llm-dlc/history.md) live in the original producer's commits.
 [The builder and reader](llm-dlc/tools/change_log.py) bind a public identity, previous revision and evidence hashes.
-The producer prepares selected reviews before freezing the candidate. The independent review writer binds its
+The producer prepares selected reviews before freezing the candidate. When it adds a note,
+it checks the evidence in the frozen tree before pinning the commit, including partial selections.
+The independent review writer binds its
 new note in the same attestation as the prepared files. Admission checks each introduction and both parents.
 A scoped phase can add evidence for its own pinned case only. The collector describes job execution in the batch subject.
 [Review subjects](llm-dlc/tools/review_history.py) use the existing assessment grades and identify
