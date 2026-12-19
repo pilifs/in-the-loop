@@ -230,6 +230,14 @@ def _deliver(handler, lease, handler_version):
     try:
         result = handler(lease["event"])
     except Exception as exc:
+        if lease["consumer"] == "public-transfer":
+            import http.client
+            import urllib.error
+            from served_logs import RetryableRead
+            transient = isinstance(exc, (RetryableRead, TimeoutError, ConnectionError, urllib.error.URLError,
+                                         http.client.HTTPException))
+            result = {"reason": str(exc)[:500], "retryable": transient, "retryAfter": getattr(exc, "retry_after", 0)}
+            return ("retry" if transient and lease["try"] < 6 else "blocked"), result
         # A long wait for another delivery must not use up the failure allowance.
         reason = str(exc)
         transient = any(marker in reason for marker in TRANSIENT_RETRY_MARKERS)
@@ -323,6 +331,8 @@ def _settle(authority, ledger, generation, lease, state, result):
             state, result = "retry", {"reason": "stale case observation"}
         with ledger.transaction():
             delay = min(600, 2 ** min(lease["try"], 9)) if state == "retry" else 0
+            if state == "retry" and consumer == "public-transfer":
+                delay = max(delay, result.get("retryAfter", 0))
             if state == "retry" and (upstream := result.get("upstreamEvent")):
                 # Close the observation/parking race in the same transaction
                 # that records the wait. A finished upload is sufficient too.

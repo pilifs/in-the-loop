@@ -1,9 +1,11 @@
 """Real local transfers with duplicated work, a conflicting object and a withdrawal during PUT."""
 
 import contextlib
+import fcntl
 import gzip
 import hashlib
 import io
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -11,6 +13,9 @@ import unittest
 from unittest import mock
 
 import sync
+import artifacts
+import promotion
+import served_logs
 from test_writer_workflows import Outage
 import writer_effects
 import writer_publication
@@ -21,6 +26,118 @@ from cost_tier import cost  # noqa: E402
 
 
 class Transfers(unittest.TestCase):
+    def test_served_response_is_streamed_and_truncation_cannot_verify(self):
+        from types import SimpleNamespace
+        data = b'{"ok":true}\n' * 50000
+        packed = gzip.compress(data)
+        sha = hashlib.sha256(data).hexdigest()
+
+        class Response(io.BytesIO):
+            status = 200
+
+            @property
+            def length(self):
+                return len(packed) - self.tell()
+
+            def read(self, size=-1):
+                if size < 0:
+                    raise AssertionError("unbounded read")
+                return super().read(size)
+
+        slot = SimpleNamespace(record={})
+        with mock.patch.object(served_logs.transfers, "budget") as budget, mock.patch.object(
+                served_logs.urllib.request, "urlopen", side_effect=[Response(packed), Response(packed[:-4])]):
+            budget.return_value.admit.return_value = contextlib.nullcontext(slot)
+            url = served_logs.log_url("fixture", sha)
+            self.assertEqual(served_logs.verified_length(url, sha, cdn_folder=lambda: None), len(data))
+            self.assertEqual(slot.record["bytes"], len(packed))
+            with self.assertRaises(served_logs.RetryableRead):
+                served_logs.verified_length(url, sha, cdn_folder=lambda: None)
+
+    @cost("tool")
+    def test_batch_reuses_remote_observation_and_finishes_independent_work_during_backoff(self):
+        run = Outage(self, initialize=False)
+        fixture = run.fixture
+        files = {}
+        with contextlib.closing(artifacts.Archive()) as archive:
+            for n in range(4):
+                sid = f"session-{n}"
+                data = json.dumps({"record": n}).encode() + b"\n"
+                sha = hashlib.sha256(data).hexdigest()
+                path = sync.log_path(sid, sha)
+                path.parent.mkdir(parents=True)
+                path.write_bytes(gzip.compress(data))
+                archive.seal_log(path, sha, f"traces/{sid}/log", session=sid)
+                files[f"llm-dlc/traces/{sid}/manifest.json"] = json.dumps({"log": {"sha256": sha}, "logs": {sha: {}}})
+        head = fixture.commit("Manifest-only sessions", files)
+        fixture.checkpointed()
+        run.authority.initialize(head, "batch-rehearsal")
+        base = fixture.remote_ref("main")
+        attempts = []
+        send = promotion._send
+
+        def locked_push(*args):
+            with (sync.STATE / "checkpoints" / "lock").open("ab") as lock:
+                with self.assertRaises(BlockingIOError):
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return send(*args)
+
+        def reset_once(key, path):
+            with (sync.STATE / "checkpoints" / "lock").open("ab") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            attempts.append(key)
+            if len(attempts) == 1:
+                raise ConnectionResetError("before PUT")
+            fixture.put(key, path)
+
+        with (mock.patch.object(sync, "put_log", reset_once),
+              mock.patch.object(promotion, "_send", locked_push),
+              mock.patch.object(served_logs, "verified_length", wraps=served_logs.verified_length) as checks,
+              mock.patch.object(sync, "workspace_roots", wraps=sync.workspace_roots) as roots):
+            code, out, err = fixture.run_release("--rev", head)
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual((attempts[0], len(attempts)), (attempts[-1], 5))
+        self.assertEqual(len(set(fixture.puts)), 4)
+        self.assertEqual(checks.call_count, 9)  # five existence probes and four full readbacks
+        self.assertLessEqual(roots.call_count, 4)  # reviews and withdrawal checks only
+        work = fixture.state_of(base, head)["work"]
+        self.assertEqual((work["published"], work["facts"], work["puts"]), (4, 4, 4))
+        self.assertEqual(subprocess.check_output(["git", "--git-dir", str(fixture.remote), "rev-parse", "main"],
+                                                 text=True).strip(), head)
+
+    @cost("tool")
+    def test_manifest_only_trace_needs_private_receipt_and_working_restore_before_publication(self):
+        run = Outage(self, initialize=False)
+        sid = "side-session"
+        data = b'{"entry":"side"}\n'
+        sha = hashlib.sha256(data).hexdigest()
+        fixture = run.fixture
+        path = sync.log_path(sid, sha)
+        path.parent.mkdir(parents=True)
+        path.write_bytes(gzip.compress(data))
+        head = fixture.commit("Session with no trailer", {f"llm-dlc/traces/{sid}/manifest.json":
+                       json.dumps({"log": {"sha256": sha}, "logs": {sha: {}}})})
+        fixture.checkpointed()
+        run.authority.initialize(head, "manifest-test")
+        self.assertEqual(fixture.run_release("--rev", head, "--queue")[0], 1)
+        base = fixture.remote_ref("main")
+        doc = promotion.inventory(sync.services(), base, head)
+        self.assertTrue(any("no verified private" in problem for problem in doc["open"]), doc["open"])
+        with contextlib.closing(artifacts.Archive()) as archive:
+            receipt = archive.seal_log(path, sha, "traces/side/log", session=sid)
+            archive.upload()
+        traces = promotion.inventory(sync.services(), base, head)["members"]["traces"]
+        self.assertEqual(traces[0]["private"]["digest"]["occurrence"], receipt["id"])
+        self.assertEqual(promotion.promotion_records.restore_sample(traces), [sha])
+        stored = Path(fixture.tmp.name) / "store" / artifacts.BUCKETS["ordinary"] / artifacts.object_key(sha, "gzip")
+        stored.write_bytes(b"truncated")
+        code, _, err = fixture.run_release("--rev", head, "--queue")
+        self.assertEqual(code, 1)
+        self.assertIn("private restore", err)
+        self.assertEqual(fixture.puts, [])
+        self.assertEqual(subprocess.check_output(["git", "--git-dir", str(fixture.remote), "rev-parse", "refs/heads/main"],
+                                                  text=True).strip(), base)
+
     def prepare(self, content=None):
         run = Outage(self)
         _, receipt, data = run.producer("first", run.base, content=content)
@@ -122,6 +239,36 @@ class Transfers(unittest.TestCase):
             self.assertGreater(ledger.rebuild(), 0)
             self.assertEqual(ledger.status(), before)
         self.assertEqual(len(run.fixture.puts), 1)
+
+    @cost("tool")
+    def test_retry_after_accepted_put_and_resume_after_remote_main_advanced(self):
+        from writer_ledger import Ledger
+        run, receipt, _, event = self.prepare()
+        head = receipt["after"]
+        fact = Ledger.fact
+
+        def lose_put_answer(key, path):
+            run.fixture.put(key, path)
+            raise ConnectionResetError("lost PUT response")
+
+        def interrupt(ledger, repository, kind, *args, **kwargs):
+            if kind == "MainAdvanced":
+                raise KeyboardInterrupt()
+            return fact(ledger, repository, kind, *args, **kwargs)
+
+        with mock.patch.object(sync, "put_log", lose_put_answer), mock.patch.object(Ledger, "fact", interrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                run.fixture.run_release("--rev", head)
+        self.assertEqual(run.fixture.remote_ref("main"), head)
+        with mock.patch.object(promotion, "push", side_effect=AssertionError("pushed twice")):
+            code, out, err = run.fixture.run_release("--rev", head)
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(len(run.fixture.puts), 1)
+        with run.authority.ledger() as ledger:
+            self.assertEqual(ledger.command(event["command"])["state"], "completed")
+            self.assertEqual({r["state"] for r in ledger.lookup(command=event["command"], deliveries=True)}, {"done"})
+        self.assertEqual(subprocess.check_output(["git", "--git-dir", str(run.fixture.remote), "rev-parse", "main"],
+                                                 text=True).strip(), head)
 
     @cost("tool")
     def test_wrong_bytes_are_preserved_and_withdrawal_during_put_removes_the_served_copy(self):

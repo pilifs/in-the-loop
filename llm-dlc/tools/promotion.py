@@ -291,6 +291,9 @@ def seal_publications(s: Services, rows: list[dict]) -> str | None:
     return _seal(s, "publications", rows, f"facts/publications/{utc().replace(':', '')}.json")
 
 
+_LAST_PUBLICATIONS = {}
+
+
 def publications(s: Services) -> dict[tuple[str, str], dict]:
     """The recorded decision that stands for each (session, qualified digest): the latest, except that a withdrawal
     stands over whatever was recorded after it. A log that was withdrawn is never public again under the same
@@ -299,9 +302,27 @@ def publications(s: Services) -> dict[tuple[str, str], dict]:
     time, and by its place in the file within one second: a record restored from the archive (`restore_facts`) is
     written after records that are newer than it, and does not stand over them."""
     import trace_publication
-    return trace_publication.publication_facts(
-        r for r in _read(s, "publications.jsonl") if r.get("schema") == PUBLICATION_SCHEMA
-    )
+    path = facts_dir(s) / "publications.jsonl"
+    try:
+        st = path.stat()
+    except FileNotFoundError:
+        return {}
+    stamp = (path, st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+    if (cached := _LAST_PUBLICATIONS.get(stamp)) is not None:
+        return cached
+    # Stat on every check. Never retain a failed read as a negative withdrawal decision.
+    rows = []
+    for line in path.read_bytes().splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if row.get("schema") == PUBLICATION_SCHEMA:
+            rows.append(row)
+    current = trace_publication.publication_facts(rows)
+    _LAST_PUBLICATIONS.clear()
+    _LAST_PUBLICATIONS[stamp] = current
+    return current
 
 
 def bindings(s: Services) -> dict[str, dict]:
@@ -476,7 +497,7 @@ def named_how(t: dict) -> str:
     return f"commit {t['first_commit'][:12]} names it"
 
 
-def inventory(s: Services, base: str, head: str, manifests_at: str | None = None, archive: bool = True, test=...) -> dict:
+def inventory(s: Services, base: str, head: str, manifests_at: str | None = None, archive: bool = True, test=..., *, settle=False) -> dict:
     """The release inventory of `ancestors(head) - ancestors(base)`. `manifests_at` is the commit whose tree's
     session manifests are read for what older records claim (a log's URL, a withdrawal): the frozen commit itself,
     or for a promotion that already landed the record commit it put on top. `test` is the passed default run that
@@ -598,13 +619,21 @@ def inventory(s: Services, base: str, head: str, manifests_at: str | None = None
         row["url_in_tree"] = bool(info and info.get("url")) or bool(row.get("resealed") and info and info.get("resealed") and other_info and other_info.get("url"))
         traces.append(row)
     legacy = [{"kind": "legacy-trailer", "session": sid, "commit": c["commit"]} for c in rows.values() for sid in c["legacy_trailers"]]
-    orig = promotion_records.originals(s, commits, head) if archive else {"jobs": 0, "by_kind": {}, "occurrences": [], "unverified": [], "gaps": [], "note": "not asked"}
+    from writer_workspace import configured
+    strict = archive and manifests_at is None and configured(s.repo.REPO) is not None
+    orig = promotion_records.originals(s, commits, head, settle=settle, traces=traces if strict else None) if archive else {
+        "jobs": 0, "by_kind": {}, "occurrences": [], "unverified": [], "gaps": [], "note": "not asked"}
     originals = [{"kind": "original", "occurrence": o["id"], "of": o["kind"], "job": o["job"], "session": o["session"], "access": o["access"],
-                  "custody": o["state"], "bytes": VERIFIED if o["state"] == "remote_verified" else ABSENT if o["state"] == "missing_input" else OPEN}
+                  "custody": o["state"], "bytes": VERIFIED if o["state"] == "remote_verified" else ABSENT if o["state"] == "missing_input" else OPEN,
+                  **({"absence": o["absence"]} if "absence" in o else {})}
                  for o in orig["occurrences"]]
     gaps = [{"kind": "job-gap", "job": job, "bytes": ABSENT,
              "why": "no original in the archive: collected before capture began, or on a machine whose archive this one cannot see"} for job in orig["gaps"]]
     open_items += [f"original {u}" for u in orig["unverified"]]
+    if strict:
+        open_items += [f"original job {g['job']} has no archive receipt" for g in gaps]
+        if orig.get("note"):
+            open_items.append("original archive unavailable")
     tree = promotion_records.tree_of(s, head)
     if test is ...:
         test = promotion_records.covering(s, tree)
@@ -832,7 +861,8 @@ def publish_pending(s: Services, state: dict, doc: dict, folder: Path) -> dict:
                                             by=f"release {state['id']}"))
     s.state.save_previewed(scans, checks)
     seal_publications(s, facts)
-    work["published"], work["scans"] = len(facts), int(perf.counters.get("scan texts", 0) - before)
+    work["published"] = len({(r["session"], r["digest"]) for r in facts if r["disposition"] == "public"})
+    work["scans"] = int(perf.counters.get("scan texts", 0) - before)
     if failed:
         raise Blocked(f"{len(failed)} log(s) could not be published; what was verified is recorded, and the same command goes on from "
                       "there:\n  " + "\n  ".join(failed[:50]))
@@ -1076,8 +1106,22 @@ def push(s: Services, head: str, base: str, tag: str, tag_object: str, main_too:
     `main_too` off only the tag is sent (the remote already holds the commit as `main` and not the tag: a remote
     that took the two apart), as an update of one ref, which asks nothing of the remote that any remote lacks."""
     from publication_guard.gates import send
-    return send(s.repo.REPO, head, base, lambda: _send(s, head, base, tag, tag_object, main_too),
-                branch=MAIN, tag=tag, tag_object=tag_object)
+    # Take the checkpoint lock in the same order as a checkpoint (before the publication guard).
+    # A slow upload, archive verification or default run must never hold this lock.
+    folder = s.state.STATE / "checkpoints"
+    folder.mkdir(parents=True, exist_ok=True)
+    with (folder / "lock").open("ab") as lock:
+        deadline = time.monotonic() + checkpoint.LOCK_WAIT
+        while True:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    raise Blocked("waiting for the checkpoint lock timed out before the promotion push")
+                time.sleep(0.2)
+        return send(s.repo.REPO, head, base, lambda: _send(s, head, base, tag, tag_object, main_too),
+                    branch=MAIN, tag=tag, tag_object=tag_object)
 
 
 def _send(s, head, base, tag, tag_object, main_too):
@@ -1208,6 +1252,8 @@ def review(s: Services, state: dict, doc: dict, develop: str, folder: Path) -> t
     if marks:
         extra.append(f"{len(marks)} log(s) still to publish are marked withdrawn in a session's manifest in a workspace of this machine, and by "
                      "no commit of the range: the promotion records each as withdrawn and does not publish it.")
+    if empty := sum("absence" in o for o in doc["members"]["originals"]):
+        extra.append(f"{empty} missing job output record(s) match failed jobs that reported no outputs.")
     if (plan["missing"] or orig["unverified"]) and (cut := unblocked_cut(doc, nowhere)):
         about = next(m["summary"] for m in doc["members"]["commits"] if m["commit"] == cut[0])
         extra.append(f"An earlier cut is not held up by the missing logs and unverified originals above: `{cut[0][:12]}` ({about}), "
@@ -1415,7 +1461,7 @@ def _asked(s: Services, target: dict, there: dict, dry: bool, skipped: str | Non
                 state["after"] = {"release": moved[-1]["id"], "its_base": moved[-1]["base"]}
     folder = releases(s) / state["id"]
     try:
-        doc = inventory(s, state["base"], head, test=None)  # the view looks the covering run up itself
+        doc = inventory(s, state["base"], head, test=None, settle=request is not None and not dry)
         view, blockers = review(s, state, doc, develop, folder)
     except RuntimeError as e:
         return no(str(e))
@@ -1444,6 +1490,8 @@ def _asked(s: Services, target: dict, there: dict, dry: bool, skipped: str | Non
     save(s, path, state)
     try:
         if request is not None:
+            if blockers:
+                raise Blocked(f"resolve the {blockers} preflight blocker(s) above before authorizing public transfers")
             request(state, doc, folder)
             return 0
         _cut(s, path, state, folder, skipped, started, doc)
@@ -1518,12 +1566,14 @@ def _cut(s: Services, path: Path, state: dict, folder: Path, skipped: str | None
             doc = inventory(s, base, head, test=None)
         work, before = step("publish", lambda: s.operations.publish_pending_logs(state, doc, folder)), state.get("work") or {}
         # Over every try of this promotion: a log an earlier try published is counted, and is not published again.
-        state["work"] = {"to_publish": before.get("to_publish", work["to_publish"]),
+        state["work"] = {**work, "to_publish": before.get("to_publish", work["to_publish"]),
                          "published": before.get("published", 0) + work["published"], "scans": before.get("scans", 0) + work["scans"],
                          "from": {k: before.get("from", {}).get(k, 0) + work["from"].get(k, 0) for k in {**before.get("from", {}), **work["from"]}},
                          "workspace_adoptions": 0, "manifest_rewrites": 0, "return_merges": 0, "commits_made": 0}
         commits = promotion_records.frozen(s, base, head)
-        orig = step("originals", lambda: promotion_records.originals(s, commits, head, settle=True))
+        from writer_workspace import configured
+        required = doc["members"]["traces"] if configured(s.repo.REPO) else None
+        orig = step("originals", lambda: promotion_records.originals(s, commits, head, settle=True, traces=required))
         if orig.get("note"):
             # No journal, or one that could not be read: nothing was found unverified because nothing could be asked.
             # Only an inventory that was actually read can say that a range owes nothing.

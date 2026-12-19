@@ -48,6 +48,7 @@ import sqlite3
 import subprocess
 import sys
 import time
+import zlib
 from dataclasses import replace
 import urllib.parse
 from datetime import datetime, timezone
@@ -217,6 +218,7 @@ def seed(s: Services, root: Path, base: str, head: str) -> dict:
                                      inferred_from=f"the session's manifest in the workspace {Path(mark['where']).name}", by="the rehearsal's seeding")
     pending = [(t["session"], t["digest"].split(":", 1)[1]) for t in doc["members"]["traces"] if t["disposition"] == "pending"]
     pending = [pair for pair in pending if pair not in marks]
+    sizes = {}
     for sid, sha in pending:
         path, where = promotion.log_source(s, sid, sha, root / "seed", locations)
         if path is None:
@@ -224,8 +226,15 @@ def seed(s: Services, root: Path, base: str, head: str) -> dict:
             continue
         dest = spool / sha[:2] / f"{sha}.gz"  # where artifacts.log_from_archive looks first, by the digest alone
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(path, dest)
+        if sha not in sizes:
+            shutil.copyfile(path, dest)
+            sizes[sha] = dest.stat().st_size
         seeded["logs"][where.split(" (")[0]] = seeded["logs"].get(where.split(" (")[0], 0) + 1
+    # The writer restores its sample by the private store's object key. Both names are disposable.
+    for sha in sizes:
+        dest = root / "store" / artifacts.BUCKETS["ordinary"] / artifacts.object_key(sha, "gzip")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        os.link(spool / sha[:2] / (sha + ".gz"), dest)
     # What the promotion would have its uploader finish first: the rehearsal uploads nothing real, so it stops at these.
     waiting = promotion_records.originals(s, promotion_records.frozen(s, base, head), head)["unverified"] if seeded["journal"] else []
     seeded.update(expected=doc["expected"], pending=len(pending), traces=doc["held"]["traces"], originals_waiting=len(waiting), withheld=len(marks))
@@ -277,13 +286,15 @@ def observe(s: Services, root: Path, remote: Path, base: str, head: str, develop
     message = subprocess.run(["git", "--git-dir", str(remote), "cat-file", "tag", f"refs/tags/{tag}"], capture_output=True, text=True).stdout
     receipt = promotion.read_receipt(message)
     state = promotion._load(root / "state" / "llm-traces" / "releases" / f"{base[:12]}-{head[:12]}.json")
-    served, wrong = 0, 0
+    served, wrong = set(), 0
     for path in sorted((root / "cdn").rglob("*.jsonl.gz")):
         try:
-            ok = hashlib.sha256(gzip.decompress(path.read_bytes())).hexdigest() == path.name.split(".", 1)[0]
-        except (OSError, EOFError, gzip.BadGzipFile):
+            with gzip.open(path, "rb") as body:
+                ok = hashlib.file_digest(body, "sha256").hexdigest() == path.name.split(".", 1)[0]
+        except (OSError, EOFError, zlib.error):
             ok = False
-        served, wrong = served + ok, wrong + (not ok)
+        served.add((path.parent.name, path.name.split(".", 1)[0]))
+        wrong += not ok
     published = ((state or {}).get("work") or {}).get("published", 0)
     here = git(s, "rev-parse", "-q", "--verify", f"refs/tags/{tag}").stdout.decode().strip()
     checks = {
@@ -292,9 +303,21 @@ def observe(s: Services, root: Path, remote: Path, base: str, head: str, develop
         and (receipt.get("commit"), receipt.get("base")) == (head, base),
         f"its {DEVELOP} was not written": at(f"refs/heads/{DEVELOP}") == develop,
         "each log in the stand-in CDN holds the content of its name, and there is one for each the writer published":
-            wrong == 0 and served == published,
+            wrong == 0 and len(served) == published,
         "this repository has no tag of the rehearsal": here == tag_before,
     }
+    ledger = root / "checkout" / ".git" / "itl-writer-v1" / "events.sqlite"
+    if ledger.exists():
+        db = sqlite3.connect(ledger.as_uri() + "?mode=ro", uri=True)
+        try:
+            done = db.execute("SELECT count(*) FROM commands WHERE kind='RequestPromotion' AND state='completed'").fetchone()[0]
+            held = {(r[0], r[1]) for r in db.execute("""
+                SELECT json_extract(payload,'$.session'),json_extract(payload,'$.sha256') FROM events
+                WHERE kind='TracePublished' AND json_extract(payload,'$.readback')='verified'""")}
+            checks["the initialized writer completed its request and the CDN exactly matches its receipts"] = (
+                done == 1 and held == served)
+        finally:
+            db.close()
     return checks, receipt, state
 
 
@@ -367,6 +390,11 @@ def _rehearse(s: Services, rev: str, base_rev: str | None, keep: bool) -> int:
               "archive or a workspace", flush=True)
         try:
             remote, checkout = stand_ins(s, root, base, develop, tools)
+            from writer_workspace import configured
+            if configured(s.repo.REPO):
+                from commit_writer import Authority
+                Authority(checkout).initialize(develop, "isolated-rehearsal")
+                record["stand_ins"]["initialized_writer"] = True
             seeded = seed(s, root, base, head)
         except (RuntimeError, OSError, sqlite3.Error, subprocess.TimeoutExpired) as e:
             record["result"] = f"not run: {e}"[:500]

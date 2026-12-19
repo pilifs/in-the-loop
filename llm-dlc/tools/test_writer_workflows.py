@@ -42,6 +42,7 @@ class Outage:
         # This fixture's destinations are the local bare repository, folder CDN and directory archive.
         for patch in (
             mock.patch.object(sync, "person_at_terminal", return_value=True),
+            mock.patch.object(sync, "cdn_folder", return_value=self.fixture.cdn),
             mock.patch.object(
                 sync,
                 "fetch_log",

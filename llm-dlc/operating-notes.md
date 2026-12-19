@@ -125,10 +125,12 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
   - Rehearse a cut before the first promotions with this writer, and after a change to it: `sync.py release
     rehearse --rev REV` promotes `REV` on a bare repository, a folder for the CDN and a folder for the private
     store, from a clean clone on the commit your checkout is on, and says what it published, scanned and took
-    from where. It needs about 3 GB under `~/.cache/in-the-loop/rehearsals/` for a minute and removes it;
+    from where. It removes its folder under `~/.cache/in-the-loop/rehearsals/` when the check finishes.
     `--keep` leaves the stand-ins to look at, and they are then yours to remove. `--base REV` rehearses a range
     that was already promoted. It runs the tools as committed (`@-`), never what is uncommitted, and no default
-    run. A rehearsal that is blocked is telling you what the promotion would say.
+    run. Budget disk for the checkout, copies of pending compressed logs, the stand-in CDN and any
+    replacement logs. A large rehearsal belongs in the job queue. The initialized rehearsal of the
+    2,301-commit December 19 snapshot reserves 90 GiB and has a 6 GiB memory limit and two CPUs.
   - `LLM_TRACES_CDN=dir:PATH` is the rehearsal's, not a switch for ordinary use: `sync.py` takes it only as
     a rehearsal sets it (with `ITL_REHEARSAL` naming the rehearsal whose own folder holds the stand-in and the
     state folder) and refuses it any other way. Don't set it, or `ITL_ORIGINALS_STORE=dir:`, by hand to "try an
@@ -150,6 +152,22 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
     it at, which sends nothing and could change nothing if it did. That is the tool's question, not a push, and
     no licence to run `git push` by hand, with or without `--dry-run`: a loop's agent still pushes nothing. A
     remote that says no, or that lets no push be prepared (no right to write), blocks before a log is published.
+  - For an operator-authorized release on the shared Linux host, use the scope below. This limits publication
+    to two CPUs, constrains memory and gives competing I/O priority. The existing shared
+    transfer limits still apply. The default test gate has its own scope. Set `REV` to the exact reviewed
+    commit. `--queue` authorizes a release too. Only the dry run and the rehearsal are previews.
+
+    ```sh
+    systemd-run --user --scope -q -p CPUQuota=200% -p IOWeight=20 \
+      -p MemoryHigh=4G -p MemoryMax=6G -p MemorySwapMax=0 -- \
+      ionice -c 2 -n 7 nice -n 10 python3 llm-dlc/tools/sync.py release --rev "$REV"
+    ```
+
+    Save the promotion request ID. Progress reports include remaining expanded bytes, retries and an
+    ETA based on bytes verified during this invocation. Inspect a stop with `sync.py writer status --command ID`.
+    After fixing the cause of a blocked delivery, use `sync.py writer retry EVENT public-transfer` for
+    that delivery and resume the same revision. Leave an active lease alone. A hard crash can leave a
+    synchronous lease outstanding for up to two minutes. No release requires pausing ordinary landings.
   - A promotion that stopped is continued by the same command, and so is one that was killed: what it published
     and verified are facts and are not done again, and a push the remote took is finished from what the remote
     holds. Its state is in `~/.local/state/llm-traces/releases/`; nothing there is edited by hand, and neither

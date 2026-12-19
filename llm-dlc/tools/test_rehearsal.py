@@ -226,6 +226,27 @@ class Rehearsal(Promotion):
         self.assertEqual(promotion._read(sync.services(), "publications.jsonl"), [])
 
     @cost("tool")
+    def test_initialized_writer_rehearses_private_sample_delivery_and_acknowledgment(self):
+        from commit_writer import Authority
+        base = self.remote_ref("main")
+        self.traced("Writer rehearsal", {"lib/b.txt": "two\n"})
+        with contextlib.closing(artifacts.Archive()) as archive:
+            archive.seal_log(sync.log_path(SESSION, LOG), LOG, "traces/rehearsal/log", session=SESSION)
+        head = self.checkpointed()
+        Authority(self.root).initialize(self.tools(), "fixture")
+        status, out, err = self.rehearse("--rev", head, "--keep")
+        self.assertEqual(status, 0, err + out + "".join(self.outputs))
+        record = self.record()
+        self.assertTrue(record["stand_ins"]["initialized_writer"])
+        self.assertEqual(record["work"]["published"], 1)
+        self.assertTrue(all(record["checks"].values()))
+        self.assertEqual(len(record["checks"]), 6)
+        root = Path(record["kept"])
+        self.assertEqual(subprocess.check_output(["git", "--git-dir", str(root / "remote.git"), "rev-parse", "main"],
+                                                  text=True).strip(), head)
+        self.untouched(base, head, head)
+
+    @cost("tool")
     def test_a_rehearsal_promotes_on_stand_ins_from_a_clean_clone_and_leaves_the_repository_as_it_was(self):
         base = self.remote_ref("main")
         # A redaction decision a person took at this machine's terminal, in a commit that is on develop only: the

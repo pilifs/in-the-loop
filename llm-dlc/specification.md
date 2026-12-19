@@ -752,6 +752,38 @@ selected revision, full range identity and eligible trace identities. Each publi
 authorization. `writer work public-transfer`, `writer work promotion-finalize` and `writer work checkpoint`
 can run independently. Remote success is confirmed from the served representation or the branch and tag.
 
+On an initialized line the inventory binds each non-withdrawn trace's session and digest to a
+`remote_verified` ordinary trace-log occurrence. The private inventory records its ID and uncompressed
+size in `private.digest`, and in `private.resealed` for a replacement. The check covers manifest-only
+sessions. A missing job receipt or unexplained missing input blocks the request. A failed or out-of-memory
+job with an explicit empty output list may have a matching missing output record if the archive records
+no loss. The inventory explains that absence. Earlier promotion records keep their original meanings.
+Before issuing the first transfer request the writer restores the smallest, median and largest pending
+objects by expanded size directly from the ordinary store, checking their lengths and digests. The command
+retains the sampled digests. Preview reads only the recorded custody evidence for this check.
+
+The synchronous command drains only its own transfers. Preparation and readback proceed one at a time.
+One remote observation admits up to 16 deliveries over at most 15 seconds. Long preparations revalidate
+when the observation expires. Each PUT checks withdrawals after transfer admission. The promotion takes the checkpoint lock only for its final push and remote readback. The push still
+requires the frozen base, forward ancestry, a free tag name and atomic acceptance. A transient delivery
+failure leaves other eligible work runnable. Public deliveries back off exponentially, respect numeric
+`Retry-After` delays and stop after six attempts. Integrity and authorization errors stop immediately.
+Resume the same revision after interruption. A live lease remains with its owner until settlement or expiry.
+
+Each verified streamed readback produces one durable `TracePublished` event. Its original name, served
+name and byte count allow recovery between verification and the delivery acknowledgement. The finalizer
+checks the complete set against the request and verifies the publication fact batch in the private archive.
+If Git accepted the update before the ledger recorded it, the same command reconciles the exact tag
+object, its target and the observed main history. The release state distinguishes requested inputs,
+distinct verified objects, publication facts and retries. PUT counts and compressed bytes cover successful
+delivery attempts. The transfer journal also measures attempts whose answers were lost. For initialized
+releases `work.deliveryWallSeconds` runs from issue to the last verified delivery, including downtime.
+The finalizer's own `timing_seconds.publish` covers its remaining publication checks.
+
+An initialized rehearsal runs the same delivery path in an independent clone. It verifies the final
+ledger acknowledgement and exact served set. The private sample is restored from a local store seeded
+with the disposable spool. Its timing excludes live network latency and the default test run.
+
 `sync.py writer status --command ID` lists the command and its deliveries. The same interface accepts
 `--submission`, `--event`, `--run` or `--commit`. `writer rebuild` replays only read models from their facts.
 `sync.py trace --json REV` reads that revision's committed manifests and overlays verified publication,

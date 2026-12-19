@@ -165,21 +165,35 @@ def verify():
         case.doCleanups()
 
 
-def stock(base, head):
+def stock(base, head, initialized=False):
     """The existing release rehearsal needs the actual jj store and its ordinary custody receipts."""
     root = Path(os.environ.get("VERIFY_RUNNER_ROOT", ROOT))
-    cmd = [sys.executable, "llm-dlc/tools/sync.py", "release", "rehearse", "--base", base, "--rev", head, "--keep"]
+    cmd = [sys.executable, "llm-dlc/tools/sync.py", "release", "rehearse", "--base", base, "--rev", head]
+    if not initialized:
+        cmd.append("--keep")
     result = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
     line = next((v.strip() for v in reversed(result.stdout.splitlines()) if v.strip().startswith("record: ")), None)
     if not line:
         raise RuntimeError("release rehearsal produced no receipt: " + (result.stderr or result.stdout)[-500:])
     record = json.loads(Path(line.removeprefix("record: ").split("; ", 1)[0]).read_bytes())
+    if initialized and result.returncode == 0:
+        if (not record["stand_ins"].get("initialized_writer") or record["result"] != "promoted on the stand-ins"
+                or not all(record["checks"].values()) or record["work"]["to_publish"] != record["seeded"]["pending"]
+                or record["commit"] != head or record["base"] != base):
+            raise RuntimeError("rehearsal did not cover the requested initialized promotion")
+        for name in ("writer_publication", "release_delivery", "promotion", "promotion_records", "served_logs",
+                     "rehearsal", "trace_store", "trace_uploader", "writer_effects"):
+            relative = f"llm-dlc/tools/{name}.py"
+            tested = subprocess.check_output(["git", "show", record["stand_ins"]["tools"] + ":" + relative], cwd=root)
+            if tested != (ROOT / relative).read_bytes():
+                raise RuntimeError("the writer rehearsed different code in " + relative)
     return {
         k: record.get(k) for k in ("schema", "id", "result", "base", "commit", "checks", "reason", "timing_seconds")
     } | {
         "exit": result.returncode,
         "tools": record["stand_ins"]["tools"],
         "sourceOnDevelop": record["stand_ins"]["commit_is_on_the_remote_develop"],
+        "work": record.get("work"),
     }
 
 
@@ -361,6 +375,7 @@ def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--output", type=Path)
     args.add_argument("--stock", nargs=2, metavar=("BASE", "CANDIDATE"))
+    args.add_argument("--initialized", action="store_true", help="require the job's writer and discard disposable copies")
     args.add_argument("--reviews", action="store_true")
     args.add_argument(
         "--all", action="store_true", help="run the fault, operations, outage and historical review exercises"
@@ -369,7 +384,7 @@ def main():
     options = args.parse_args()
     target = options.output
     if options.stock:
-        receipt = stock(*options.stock)
+        receipt = stock(*options.stock, initialized=options.initialized)
     elif options.shadow:
         receipt = shadow(*options.shadow)
     elif options.all:
