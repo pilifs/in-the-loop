@@ -7,6 +7,7 @@ import io
 import json
 from pathlib import Path
 import shutil
+import ssl
 import subprocess
 import sys
 import time
@@ -185,6 +186,50 @@ class Passes(unittest.TestCase):
 
     def insert(self, consumer, i, **fields):
         return self.ledger.fact("test", "Sample", consumer, str(i), fields, [consumer])["id"]
+
+    def test_public_transfer_retries_tls_drops_and_renews_its_budget_on_manual_retry(self):
+        event = self.insert("public-transfer", 1)
+        send = mock.Mock(side_effect=[ssl.SSLEOFError("lost response")] * 7 +
+                         [ssl.SSLError("interrupted read"), {"verified": True}])
+        with mock.patch.object(time, "time", return_value=1000) as clock:
+            def attempt():
+                receipt, = writer_effects.work(self.host, "public-transfer", send, event=event)
+                return receipt["state"], receipt["try"]
+
+            for n, delay in enumerate((2, 4, 8, 16, 32, 64), 1):
+                self.assertEqual(attempt(), ("retry", n))
+                self.assertEqual(self.ledger.status(event)[0]["due"], clock.return_value + delay)
+                self.assertEqual(writer_effects.work(self.host, "public-transfer", send), [])
+                clock.return_value += delay
+            self.assertEqual(attempt(), ("blocked", 7))
+            self.assertTrue(self.ledger.retry(event, "public-transfer"))
+            self.assertEqual(attempt(), ("retry", 8))
+            self.assertEqual(self.ledger.status(event)[0]["due"], clock.return_value + 2)
+            clock.return_value += 2
+            self.assertEqual(attempt(), ("done", 9))
+
+    def test_public_transfer_caps_backoff_and_blocks_permanent_errors(self):
+        import urllib.error
+        from served_logs import RetryableRead
+
+        event = self.insert("public-transfer", 1)
+        for hint, delay in [(15, 15), (99999999, 600)]:
+            error = RetryableRead("throttled")
+            error.retry_after = hint
+            with mock.patch.object(time, "time", return_value=1000):
+                row, = writer_effects.work(self.host, "public-transfer", mock.Mock(side_effect=error), event=event)
+                self.assertEqual(row["state"], "retry")
+                self.assertEqual(self.ledger.status(event)[0]["due"], 1000 + delay)
+                self.assertTrue(self.ledger.retry(event, "public-transfer"))
+        cert = ssl.SSLCertVerificationError("invalid certificate")
+        wrapped = RetryableRead("CDN response unavailable")
+        wrapped.__cause__ = urllib.error.URLError(cert)
+        for error in (ValueError("wrong bytes"), cert, urllib.error.URLError(cert), wrapped,
+                      urllib.error.HTTPError("fixture", 403, "forbidden", {}, None)):
+            row, = writer_effects.work(self.host, "public-transfer", mock.Mock(side_effect=error), event=event)
+            self.assertEqual(row["state"], "blocked", row)
+            self.assertFalse(row["result"]["retryable"])
+            self.assertTrue(self.ledger.retry(event, "public-transfer"))
 
     def test_private_transfer_keeps_per_event_receipts_and_wakes_only_matching_assembly_waits(self):
         ledger = self.ledger

@@ -30,10 +30,26 @@ def destination_lock(session, digest):
         yield
 
 
+def _resume(command, skipped, state=None):
+    if state is not None and (command["payload"]["promotion"], command["payload"]["tree"]) != (state["id"], state["tree"]):
+        raise WriterError("local release state differs from the frozen request. Restore the original state or select a new revision")
+    if command["payload"]["skip"] != skipped:
+        raise WriterError("the test selection differs from the frozen promotion. Resume with the original "
+                          "--skip-tests choice and reason, or select a new revision")
+    return command
+
+
 def record_request(s, authority, state, inventory, folder, skipped):
     repo = authority.baseline()["repository"]
     old, new = state["base"], state["commit"]
     logical = key([repo, "RequestPromotion", old, new])
+    if inventory is None:
+        # The exact Git tag and main history were observed after a lost acknowledgement.
+        with authority.ledger() as ledger:
+            prior = ledger.command(logical)
+        if not prior or prior["payload"]["promotion"] != state["id"]:
+            raise WriterError("no matching frozen request for the accepted promotion")
+        return _resume(prior, skipped, state)
     from publication_guard.gates import public_target
     if not public_target(authority.root, new, promotion=True) and not authority.ancestor(new, authority.ref(LINE)):
         raise WriterError("the selected revision is outside the admitted canonical history")
@@ -55,12 +71,12 @@ def record_request(s, authority, state, inventory, folder, skipped):
     # Keep archive reads outside the ledger transaction. Retry uses the original sample and selection.
     with authority.ledger() as ledger:
         if prior := ledger.command(logical):
-            return prior
+            return _resume(prior, skipped, state)
     sample = promotion.promotion_records.restore_sample(inventory["members"]["traces"])
     # The complete frozen selection is stable on retry even after an individual transfer changes disposition.
     with authority.ledger() as ledger:
         if prior := ledger.command(logical):
-            return prior
+            return _resume(prior, skipped, state)
         children = []
         for cut in cuts:
             identity = key([logical, "public-transfer", cut["session"], cut["digest"]])
@@ -100,14 +116,30 @@ def record_request(s, authority, state, inventory, folder, skipped):
         )
 
 
+def _withdrawal_path(sid, sha):
+    return artifacts.home() / "publication-fences" / (destination(sid, sha) + ".withdrawn")
+
+
 def fenced(s, sid, sha):
-    return (sid, sha) in s.traces.withdrawn_logs() or (
-        artifacts.home() / "publication-fences" / (destination(sid, sha) + ".withdrawn")
-    ).exists()
+    return (sid, sha) in s.traces.withdrawn_logs() or _withdrawal_path(sid, sha).exists()
+
+
+def check_publications(s, traces):
+    """Recheck even reused public addresses after tests, before the tag is sent."""
+    known = promotion.publications(s)
+    for trace in traces:
+        if trace["disposition"] != "public":
+            continue
+        sid = trace["session"]
+        for digest in {trace["digest"], trace.get("resealed")} - {None}:
+            sha = digest.removeprefix("sha256:")
+            mark = _withdrawal_path(sid, sha)
+            if mark.exists() or known.get((sid, digest), {}).get("disposition") in ("unpublished", "withdrawn"):
+                raise promotion.Blocked("publication superseded by a take-down. Confirm withdrawal and select a new revision")
 
 
 def mark_withdrawal(sid, sha, occurrence):
-    target = artifacts.home() / "publication-fences" / (destination(sid, sha) + ".withdrawn")
+    target = _withdrawal_path(sid, sha)
     if not target.exists():
         artifacts.write_durably(
             target,
@@ -126,7 +158,7 @@ def mark_withdrawal(sid, sha, occurrence):
 
 def retract(s, sid, sha, representations=()):
     names = sorted({sha, *representations})
-    target = artifacts.home() / "publication-fences" / (destination(sid, sha) + ".withdrawn")
+    target = _withdrawal_path(sid, sha)
     marker = json.loads(target.read_bytes()) if target.is_file() else {}
     for name in names:
         mark_withdrawal(sid, name, marker.get("occurrence"))
@@ -137,7 +169,7 @@ def retract(s, sid, sha, representations=()):
         if s.traces.served(url, name) != "absent":
             raise WriterError("withdrawal awaits serving-boundary readback")
     for name in names:
-        target = artifacts.home() / "publication-fences" / (destination(sid, name) + ".withdrawn")
+        target = _withdrawal_path(sid, name)
         doc = json.loads(target.read_bytes())
         artifacts.write_durably(target, json.dumps({**doc, "representations": names, "readback": "absent"}).encode())
 
@@ -167,8 +199,8 @@ def publish(s, authority, event, publisher=None):
                 if batch.deadline and time.monotonic() >= batch.deadline:
                     batch.authorize(authority)
 
-            guard(sha)
             batch.authorize(authority)
+            guard(sha)
             prior = ledger.lookup(event=identity)
             if prior:
                 fields = prior[0]
@@ -181,9 +213,18 @@ def publish(s, authority, event, publisher=None):
             public = promotion.publications(s).get((sid, promotion.qualified(sha)), {})
             corrected = None if public.get("disposition") == "public" else capture.rendition(sid, sha, batch.redact)
             selected = corrected["sha256"] if corrected else sha
+            fields = None
             if corrected:
                 from served_logs import verified_length
-                verified_length(s.traces.log_url(sid, sha), sha, cdn_folder=s.traces.cdn_folder)
+                original_url = s.traces.log_url(sid, sha)
+                served = verified_length(original_url, sha, cdn_folder=s.traces.cdn_folder)
+                if served is not None:
+                    # A prior PUT can have succeeded before its receipt was written. The named
+                    # object is already public, so a later policy must not publish another copy.
+                    fields = {"sha256": sha, "bytes": served, "url": original_url, "readback": "verified",
+                              "origin": "already served", "puts": 0, "putBytes": 0, "scans": 0}
+                    selected, corrected = sha, None
+            if corrected:
                 current = authority.ref(LINE)
                 if current != req["target"]:
                     applicable = capture.rendition(sid, sha, s.state.Redactor(at=current))
@@ -195,7 +236,8 @@ def publish(s, authority, event, publisher=None):
                         raise WriterError("missing private custody of corrected rendition")
 
             try:
-                fields = batch.transfer(sid, selected, guard)
+                if fields is None:
+                    fields = batch.transfer(sid, selected, guard)
             except Exception:
                 if any(fenced(s, sid, d) for d in {sha, selected, *batch.attempted}):
                     retract(s, sid, sha, (selected, *batch.attempted))
@@ -224,6 +266,8 @@ def _publish_facts(s, req, fields):
     known = promotion.publications(s)
     by = "release " + req["promotion"]
     for sha in {named, represented}:
+        if _withdrawal_path(sid, sha).exists():
+            raise WriterError("public receipt superseded by a withdrawal fence")
         fact = known.get((sid, promotion.qualified(sha)))
         if fact and fact["disposition"] in ("withdrawn", "unpublished"):
             raise WriterError("public receipt superseded by a take-down")
@@ -236,6 +280,12 @@ def _publish_facts(s, req, fields):
                                          restored=fields.get("restored", 0), marked=fields.get("marked", 0),
                                          cut=fields.get("cutId"))
     public = known.get((sid, promotion.qualified(represented)))
+    if public and public["disposition"] == "resealed" and named == represented:
+        # A stale alias can outlive its destination. Never replace a live mapping or lift a withdrawal.
+        successor = known.get((sid, public.get("as")))
+        if successor and successor["disposition"] != "unpublished":
+            raise WriterError("public representation conflicts with previous mapping")
+        public = None
     if public and public.get("url") != fields["url"]:
         raise WriterError("public representation conflicts with previous publication")
     if not public:
@@ -248,7 +298,6 @@ def _verified_work(s, cmd, ledger, repository):
     req = cmd["payload"]
     delivered = {d["event"]: d for d in ledger.lookup(command=cmd["id"], deliveries=True)
                  if d["consumer"] == "public-transfer"}
-    known = promotion.publications(s)
     work = {"to_publish": len(req["transfers"]), "scans": 0, "puts": 0, "putBytes": 0, "from": {},
             "retries": sum(max(0, d["tries"] - 1) for d in delivered.values())}
     objects = set()
@@ -264,13 +313,9 @@ def _verified_work(s, cmd, ledger, repository):
         if (item["session"], item["named"], item["revision"]) != (sid, sha, req["target"]):
             raise WriterError("readback differs from the authorized transfer")
         represented = item["sha256"]
-        public = known.get((sid, promotion.qualified(represented)))
-        mapping = known.get((sid, promotion.qualified(sha)))
-        if not public or not mapping:
-            _publish_facts(s, req, item)
-        elif (public.get("url") != item["url"] or
-              (sha != represented and mapping.get("as") != promotion.qualified(represented))):
+        if item["url"] != s.traces.log_url(sid, represented):
             raise WriterError("publication no longer matches its authorized readback")
+        _publish_facts(s, req, item)
         objects.add((sid, represented))
         for name in ("scans", "puts", "putBytes"):
             work[name] += item.get(name, 0)
@@ -284,8 +329,11 @@ def _verified_work(s, cmd, ledger, repository):
     return work
 
 
-def _seal_facts(s, req):
-    facts = [r for r in promotion._read(s, "publications.jsonl") if r.get("by") == "release " + req["promotion"]]
+def _seal_facts(s, traces):
+    """Cover earlier attempts whose verified deliveries this range reused, including corrected names."""
+    names = {(t["session"], t[field]) for t in traces for field in ("digest", "resealed") if t.get(field)}
+    facts = [r for r in promotion._read(s, "publications.jsonl", required=True)
+             if r.get("schema") == promotion.PUBLICATION_SCHEMA and (r["session"], r["digest"]) in names]
     if facts:
         occurrence = promotion.seal_publications(s, facts)
         if not occurrence:
@@ -305,14 +353,20 @@ def finalize(s, authority, event):
         if cmd["state"] == "completed":
             return cmd["answer"]
         req = cmd["payload"]
-        work = _verified_work(s, cmd, ledger, event["repository"])
 
         def closed(state, doc, folder):
+            _resume(cmd, req["skip"], state)
+            # Only a new push needs to replay facts. A lost acknowledgement after a successful
+            # push must leave subsequent withdrawal decisions alone.
+            work = _verified_work(s, cmd, ledger, event["repository"])
+            if any(row["disposition"] == "pending" for row in doc["members"]["traces"]):
+                doc = promotion.inventory(s, req["base"], req["target"], test=None)
             if key([[r["session"], r["digest"], r["kind"]] for r in doc["members"]["traces"]]) != req["inventory"]:
                 raise Blocked("promotion inventory differs from the authorized trace identities")
             if any(row["disposition"] == "pending" for row in doc["members"]["traces"]):
                 raise Blocked("a trace in the frozen range still needs its authorized disposition")
-            work["facts"] = _seal_facts(s, req)
+            check_publications(s, doc["members"]["traces"])
+            work["facts"] = _seal_facts(s, doc["members"]["traces"])
             state.pop("work", None)  # counts are reconstructed for the whole command on every attempt
             return work
 
@@ -438,6 +492,8 @@ def release(s, authority, revision, skipped, queue_only):
     cmd = made[0] if made else _recover_command(s, authority, revision)
     if not cmd:
         return 0
+    if cmd["state"] != "completed":
+        _resume(cmd, skipped)
     print(json.dumps({"promotionRequest": cmd["id"], "state": cmd["state"], "target": cmd["payload"]["target"]}), flush=True)
     if queue_only:
         return 0

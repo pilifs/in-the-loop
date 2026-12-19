@@ -108,6 +108,21 @@ loop runs its agent in, so that nobody has to infer it later from times (VF-077)
 and not who collects. A job of the first format records it too. `submitted.phase` is there when the submitter
 says it (`--run-phase`). A loop's agent cannot read its run's phase from where it runs.
 
+### Rehearsing a release
+
+Use `python3 jobs/pipeline.py run --release-rehearsal JOB` in the operator's terminal in the refreshed
+integration checkout. The [release rehearsal workload](workloads/release_rehearsal.py) selects one
+committed `release_rehearsal` job with an exact base and target. It requires systemd resource limits.
+An unattended runner leaves these jobs held. The original generic attempts that referenced the hidden
+host checkout also stay held while unstarted. Select the replacement by ID.
+
+The tool checks the installed writer against the job's source. It runs from the installation with an
+empty output tree and uses disposable Git, archive and CDN destinations. No submitted script or
+environment runs on the host. The job's CPU allocation sets the number of redaction workers. A routed
+attempt keeps its temporary clone, archive and CDN under its own data volume allocation. The normal
+collector receives the summary and timing record. A nonzero exit means this invocation has no passing
+rehearsal. Inspect `python3 jobs/pipeline.py status JOB` before requesting a live release.
+
 ### Which turn submitted a job?
 
 A work cycle can record `submitted.turn` with one-based `leg` and `cycle` numbers.

@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import contextlib
+import http.client
 import json
 import sqlite3
+import ssl
 import threading
 import time
+import urllib.error
 
 import artifacts
+import served_logs
 from capture_store import CaptureStore
 from commit_writer import LINE, WriterError
 
@@ -42,6 +46,7 @@ MAINTENANCE_CONSUMERS = MAINTENANCE_DRAIN + MAINTENANCE_PROJECTIONS
 LEASE_SECONDS = 300
 MAX_RENEWAL_INTERVAL = 100
 MAX_RETRIES = 20
+MAX_PUBLIC_FAILURES = 7  # Six delays from 2 to 64 seconds allow a two-minute outage.
 INTAKE_LIMIT = 32
 TRANSIENT_RETRY_MARKERS = (
     "waiting for ",
@@ -226,18 +231,31 @@ def _renew_while_active(authority, leases, seconds):
         worker.join()
 
 
+def _public_failure(lease, exc):
+    """Count consecutive transport failures independently of the delivery's lifetime lease count."""
+    transient = isinstance(exc, (served_logs.RetryableRead, TimeoutError, ConnectionError, ssl.SSLError,
+                                 urllib.error.URLError, http.client.HTTPException))
+    if isinstance(exc, urllib.error.HTTPError):
+        transient = exc.code in (408, 429) or exc.code >= 500
+    # The served reader can wrap a transport error. A failed certificate check always blocks.
+    for error in (exc, exc.__cause__):
+        cause = error.reason if isinstance(error, urllib.error.URLError) else error
+        if isinstance(cause, ssl.SSLCertVerificationError):
+            transient = False
+    result = {"reason": str(exc)[:500], "retryable": transient, "retryAfter": getattr(exc, "retry_after", 0)}
+    if not transient:
+        return "blocked", result
+    failures = (lease.get("previous") or {}).get("consecutiveFailures", 0) + 1
+    result["consecutiveFailures"] = failures
+    return ("retry" if failures < MAX_PUBLIC_FAILURES else "blocked"), result
+
+
 def _deliver(handler, lease, handler_version):
     try:
         result = handler(lease["event"])
     except Exception as exc:
         if lease["consumer"] == "public-transfer":
-            import http.client
-            import urllib.error
-            from served_logs import RetryableRead
-            transient = isinstance(exc, (RetryableRead, TimeoutError, ConnectionError, urllib.error.URLError,
-                                         http.client.HTTPException))
-            result = {"reason": str(exc)[:500], "retryable": transient, "retryAfter": getattr(exc, "retry_after", 0)}
-            return ("retry" if transient and lease["try"] < 6 else "blocked"), result
+            return _public_failure(lease, exc)
         # A long wait for another delivery must not use up the failure allowance.
         reason = str(exc)
         transient = any(marker in reason for marker in TRANSIENT_RETRY_MARKERS)
@@ -332,7 +350,8 @@ def _settle(authority, ledger, generation, lease, state, result):
         with ledger.transaction():
             delay = min(600, 2 ** min(lease["try"], 9)) if state == "retry" else 0
             if state == "retry" and consumer == "public-transfer":
-                delay = max(delay, result.get("retryAfter", 0))
+                wait = 2 ** result.get("consecutiveFailures", 1)
+                delay = min(served_logs.RETRY_AFTER_CEILING, max(wait, result.get("retryAfter") or 0))
             if state == "retry" and (upstream := result.get("upstreamEvent")):
                 # Close the observation/parking race in the same transaction
                 # that records the wait. A finished upload is sufficient too.

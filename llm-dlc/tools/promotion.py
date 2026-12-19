@@ -106,10 +106,14 @@ def _append(s: Services, name: str, rows: list[dict]) -> None:
         f.write((("\n" if cut else "") + "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows)).encode())
 
 
-def _read(s: Services, name: str) -> list[dict]:
+def _read(s: Services, name: str, *, required=False) -> list[dict]:
     try:
         lines = (facts_dir(s) / name).read_text().splitlines()
+    except FileNotFoundError:
+        return []
     except OSError:
+        if required:
+            raise
         return []
     out = []
     for line in lines:
@@ -624,8 +628,9 @@ def inventory(s: Services, base: str, head: str, manifests_at: str | None = None
     orig = promotion_records.originals(s, commits, head, settle=settle, traces=traces if strict else None) if archive else {
         "jobs": 0, "by_kind": {}, "occurrences": [], "unverified": [], "gaps": [], "note": "not asked"}
     originals = [{"kind": "original", "occurrence": o["id"], "of": o["kind"], "job": o["job"], "session": o["session"], "access": o["access"],
-                  "custody": o["state"], "bytes": VERIFIED if o["state"] == "remote_verified" else ABSENT if o["state"] == "missing_input" else OPEN,
-                  **({"absence": o["absence"]} if "absence" in o else {})}
+                   "custody": o["state"], "bytes": VERIFIED if o["state"] == "remote_verified" else
+                   ABSENT if o["state"] == "missing_input" and (not strict or "absence" in o) else OPEN,
+                   **{field: o[field] for field in ("absence", "absenceReceipt") if field in o}}
                  for o in orig["occurrences"]]
     gaps = [{"kind": "job-gap", "job": job, "bytes": ABSENT,
              "why": "no original in the archive: collected before capture began, or on a machine whose archive this one cannot see"} for job in orig["gaps"]]
@@ -720,7 +725,7 @@ def observed(s: Services, tag: str) -> dict:
             "tag": refs.get(f"refs/tags/{tag}"), "tag_commit": refs.get(f"refs/tags/{tag}^{{}}") or refs.get(f"refs/tags/{tag}")}
 
 
-def log_source(s: Services, sid: str, sha: str, folder: Path, locations=None) -> tuple[Path | None, str]:
+def log_source(s: Services, sid: str, sha: str, folder: Path, locations=None, *, strict_archive=False) -> tuple[Path | None, str]:
     """(file, where it came from) for the bytes of a log a release is about to publish, with no workspace changed:
     the asking checkout's own copy, then the private archive by the digest alone (this machine's spool, then the
     store), then another workspace of this machine, which is recovery and is said to be. Each is used only when
@@ -733,10 +738,12 @@ def log_source(s: Services, sid: str, sha: str, folder: Path, locations=None) ->
         return dest, "the private archive"
     try:
         import artifacts
-        if not artifacts.off() and (how := artifacts.log_from_archive(sha, dest)):
+        options = {"strict": True} if strict_archive else {}
+        if not artifacts.off() and (how := artifacts.log_from_archive(sha, dest, **options)):
             return dest, f"the private archive ({how})"
     except Exception:
-        pass
+        if strict_archive:
+            raise
     if locations is not None:
         for root in locations.holders(sid, sha)[1]:
             return Path(root) / locations.trace_dir / sid / "logs" / f"{sha}.jsonl.gz", f"another workspace, as recovery ({root})"
@@ -751,15 +758,10 @@ def log_at_hand(s: Services, sid: str, sha: str, folder: Path, locations) -> boo
     try:
         import artifacts
         if not artifacts.off() and (artifacts.home() / "journal.sqlite").exists():
-            if (artifacts.home() / "spool" / "ordinary" / sha[:2] / f"{sha}.gz").exists():
+            if any(p.is_file() for p in artifacts.ordinary_log_paths(sha)):
                 return True
-            archive = artifacts.Archive()
-            try:
-                if archive.db.execute("SELECT 1 FROM objects WHERE access='ordinary' AND digest=? AND encoding='gzip' AND state='remote_verified'",
-                                      (sha,)).fetchone():
-                    return True
-            finally:
-                archive.close()
+            if sha in locations.verified_objects():
+                return True
     except Exception:
         pass
     return bool(locations.holders(sid, sha)[1])
@@ -1224,7 +1226,7 @@ def review(s: Services, state: dict, doc: dict, develop: str, folder: Path) -> t
         if t["disposition"] in ("public", "withdrawn") or (t["session"], sha) in marks:
             plan["public" if t["disposition"] == "public" else "withdrawn"].append(name)
             continue
-        if log_at_hand(s, t["session"], sha, folder, locations):
+        if (t.get("private") or {}).get("digest") or log_at_hand(s, t["session"], sha, folder, locations):
             plan["upload"].append(name)
             going.append((t["session"], t["digest"], name))
         else:
@@ -1232,8 +1234,12 @@ def review(s: Services, state: dict, doc: dict, develop: str, folder: Path) -> t
             plan["missing"].append(f"{name}: {named_how(t)}, it is published nowhere on record, and its bytes are in no "
                                    "workspace of this machine and not in the archive as this machine knows it (the store itself is asked "
                                    "when the promotion runs)")
+    # Record legacy workspace withdrawals before issuing transfers. Only a missing ordinary
+    # receipt for the exact withheld pair can be cleared by that decision.
+    withheld = {"original " + promotion_records.missing_trace_receipt(sid, sha) for sid, sha in marks}
     orig = {"jobs": doc["expected"]["jobs"], "by_kind": doc["held"]["originals_by_kind"], "note": doc.get("archive_note"),
-            "unverified": [o[len("original "):] for o in doc["open"] if o.startswith("original ")], "gaps": [g["job"] for g in doc["members"]["job_gaps"]]}
+            "unverified": [o[len("original "):] for o in doc["open"] if o.startswith("original ") and o not in withheld],
+            "gaps": [g["job"] for g in doc["members"]["job_gaps"]]}
     view = promotion_records.review(s, {"id": state["id"], "base": state["base"], "frozen": state["commit"]}, commits, plan, orig, develop)
     view = view.replace(f"# Promotion {state['id']}", f"# Alpha promotion {state['id']}: `{MAIN}` becomes the commit itself", 1)
     view = view.replace("the promotion runs the default run in the candidate workspace", "the promotion runs the default run in the promotions' workspace")
@@ -1460,6 +1466,17 @@ def _asked(s: Services, target: dict, there: dict, dry: bool, skipped: str | Non
                 # are facts and stand; the range, the inventory and the receipt are of the base observed now.
                 state["after"] = {"release": moved[-1]["id"], "its_base": moved[-1]["base"]}
     folder = releases(s) / state["id"]
+    if not fresh and mine and there["tag_commit"] == head:
+        # Git has accepted the exact pair. Reconcile the frozen request without creating
+        # a new selection or judging today's inventory as if it preceded the push.
+        try:
+            if request is not None:
+                request(state, None, folder)
+            else:
+                _cut(s, path, state, folder, skipped, started, acknowledge_only=True)
+        except promotion_records.Blocked as e:
+            return no(str(e))
+        return 0
     try:
         doc = inventory(s, state["base"], head, test=None, settle=request is not None and not dry)
         view, blockers = review(s, state, doc, develop, folder)
@@ -1514,7 +1531,8 @@ def _asked(s: Services, target: dict, there: dict, dry: bool, skipped: str | Non
     return 0
 
 
-def _cut(s: Services, path: Path, state: dict, folder: Path, skipped: str | None, started: float, doc: dict | None = None) -> None:
+def _cut(s: Services, path: Path, state: dict, folder: Path, skipped: str | None, started: float, doc: dict | None = None,
+         *, acknowledge_only=False) -> None:
     base, head, tag = state["base"], state["commit"], tag_name(state["commit"])
     timing, now = state.setdefault("timing_seconds", {}), {}
 
@@ -1532,6 +1550,8 @@ def _cut(s: Services, path: Path, state: dict, folder: Path, skipped: str | None
     there = observed(s, tag)
     pushing = state.get("pushing") or {}
     mine = bool(pushing) and there["tag"] is not None and there["tag"] == pushing.get("tag_object")
+    if acknowledge_only and not (mine and there["tag_commit"] == head and holds(there)):
+        raise Blocked("the remote no longer confirms the exact promotion tag and main history")
     if pushing and there["main"] == head and there["tag"] not in (None, pushing.get("tag_object")):
         # Another promotion of this very commit landed first, from another machine: its tag is the record.
         state["stage"] = "superseded"
@@ -1607,6 +1627,9 @@ def _cut(s: Services, path: Path, state: dict, folder: Path, skipped: str | None
             raise Blocked("the release's receipt is not one that may be published: " + "; ".join(problems))
         state["tag"] = {"name": tag, "object": make_tag(s, tag, head, message, (state.get("tag") or {}).get("object"))}
         state["stage"] = "tag made"
+        if required is not None:
+            from writer_publication import check_publications
+            check_publications(s, doc["members"]["traces"])
         state["pushing"] = pushing = {"commit": head, "tag": tag, "tag_object": state["tag"]["object"], "at": utc()}  # on disk before the push
         save(s, path, state)
         done, how, there = step("push", lambda: push(s, head, base, tag, pushing["tag_object"]))
@@ -1637,14 +1660,19 @@ def _cut(s: Services, path: Path, state: dict, folder: Path, skipped: str | None
     jq(s, "git", "import")
     checkpoint.ensure_immutable(s)
     state["main"]["observed"], state["develop_observed"] = there["main"], there["develop"]
-    state["stage"], state["finished"] = "promoted", utc()
+    state["stage"], state["finished"] = "acknowledging", utc()
     state.pop("last_failure", None)
     timing["total"] = round(time.perf_counter() - started, 2)  # of the command that moved `main`
     timing["eligible_cut_to_main"] = round(timing["total"] - now.get("gate", 0), 2)  # apart from the time its test run took
-    save(s, path, state)
-    s.state.atomic_write(folder / "receipt.json", json.dumps(state, indent=1) + "\n")
-    promotion_records.seal(s, folder / "receipt.json", "release-receipt", f"releases/{state['id']}/receipt.json",
-                 {"id": state["id"], "base": base, "frozen": head, "candidate": None, "tree": state["tree"]}, wait=False)
+    # Keep the on-disk intent recoverable until both local records exist. A failure
+    # while writing either must not save a premature "promoted" stage in _asked.
+    completed = {**state, "stage": "promoted"}
+    s.state.atomic_write(folder / "receipt.json", json.dumps(completed, indent=1) + "\n")
+    if not promotion_records.seal(s, folder / "receipt.json", "release-receipt", f"releases/{state['id']}/receipt.json",
+                 {"id": state["id"], "base": base, "frozen": head, "candidate": None, "tree": state["tree"]}, wait=False):
+        raise Blocked("Git accepted the promotion. Retry to seal its receipt in the private archive")
+    save(s, path, completed)
+    state.update(completed)
     shutil.rmtree(folder / "logs", ignore_errors=True)  # what the archive handed over to be published: it holds them
     work = state.get("work") or {}
     print(f"promoted: {REMOTE}/{MAIN} {base[:12]} -> {head[:12]}, the commit of {DEVELOP} itself ({state['receipt']['expected']['commits']} "

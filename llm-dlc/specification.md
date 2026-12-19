@@ -757,7 +757,10 @@ On an initialized line the inventory binds each non-withdrawn trace's session an
 size in `private.digest`, and in `private.resealed` for a replacement. The check covers manifest-only
 sessions. A missing job receipt or unexplained missing input blocks the request. A failed or out-of-memory
 job with an explicit empty output list may have a matching missing output record if the archive records
-no loss. The inventory explains that absence. Earlier promotion records keep their original meanings.
+no loss. The result must name the exact missing output occurrence. For a later job whose source alone
+belongs to the frozen range, the writer can verify its ordinary archived result locally against its
+remote receipt, job, attempt, source and occurrence. The inventory records the receipt that explains
+the absence. Missing or inconsistent evidence stays open. Earlier inventories retain their meanings.
 Before issuing the first transfer request the writer restores the smallest, median and largest pending
 objects by expanded size directly from the ordinary store, checking their lengths and digests. The command
 retains the sampled digests. Preview reads only the recorded custody evidence for this check.
@@ -766,13 +769,18 @@ The synchronous command drains only its own transfers. Preparation and readback 
 One remote observation admits up to 16 deliveries over at most 15 seconds. Long preparations revalidate
 when the observation expires. Each PUT checks withdrawals after transfer admission. The promotion takes the checkpoint lock only for its final push and remote readback. The push still
 requires the frozen base, forward ancestry, a free tag name and atomic acceptance. A transient delivery
-failure leaves other eligible work runnable. Public deliveries back off exponentially, respect numeric
-`Retry-After` delays and stop after six attempts. Integrity and authorization errors stop immediately.
-Resume the same revision after interruption. A live lease remains with its owner until settlement or expiry.
+failure leaves other eligible work runnable. Short HTTP reads, transient private store failures and
+interrupted TLS connections retry. Complete corrupt objects and authorization failures block immediately.
+Public deliveries wait 2, 4, 8, 16, 32 and 64 seconds and stop at seven consecutive failures. Numeric
+`Retry-After` can extend a wait up to 600 seconds. An explicit retry resets the consecutive count and
+retains lifetime attempts. Resume the same revision with the same test selection and reason. A live lease
+remains with its owner until settlement or expiry. Withdrawing a selected trace requires a new revision.
 
 Each verified streamed readback produces one durable `TracePublished` event. Its original name, served
 name and byte count allow recovery between verification and the delivery acknowledgement. The finalizer
 checks the complete set against the request and verifies the publication fact batch in the private archive.
+The batch covers the range's original and replacement names, including records reused from interrupted
+requests. A verified original already served at its address stays the public copy.
 If Git accepted the update before the ledger recorded it, the same command reconciles the exact tag
 object, its target and the observed main history. The release state distinguishes requested inputs,
 distinct verified objects, publication facts and retries. PUT counts and compressed bytes cover successful
@@ -781,7 +789,9 @@ releases `work.deliveryWallSeconds` runs from issue to the last verified deliver
 The finalizer's own `timing_seconds.publish` covers its remaining publication checks.
 
 An initialized rehearsal runs the same delivery path in an independent clone. It verifies the final
-ledger acknowledgement and exact served set. The private sample is restored from a local store seeded
+ledger acknowledgement and exact served set. The job compares the writer with its expected tools before
+launch and checks the actual clone's revision afterward. It limits redactor processes to the job's CPU
+allocation and streams counts and timings. The private sample is restored from a local store seeded
 with the disposable spool. Its timing excludes live network latency and the default test run.
 
 `sync.py writer status --command ID` lists the command and its deliveries. The same interface accepts

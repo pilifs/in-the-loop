@@ -12,6 +12,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -165,31 +166,77 @@ def verify():
         case.doCleanups()
 
 
+WRITER_TOOLS = ("writer_publication", "release_delivery", "promotion", "promotion_records", "served_logs",
+                "rehearsal", "trace_store", "trace_uploader", "writer_effects", "writer_ledger", "artifacts",
+                "redactor", "redaction_rules", "capture_store", "sync", "checkpoint", "transfer_budget")
+
+
+def check_writer(root, revision, *, starting=False):
+    """Compare the job's immutable source with the installed tools and the clone's actual revision."""
+    source = os.environ.get("VERIFY_SOURCE_COMMIT")
+    if not re.fullmatch("[0-9a-f]{40}", revision) or (source and not re.fullmatch("[0-9a-f]{40}", source)):
+        raise RuntimeError("the rehearsal needs one committed writer revision")
+    for name in WRITER_TOOLS:
+        relative = f"llm-dlc/tools/{name}.py"
+        expected = (subprocess.check_output(["git", "show", source + ":" + relative], cwd=root)
+                    if source else (ROOT / relative).read_bytes())
+        tested = subprocess.check_output(["git", "show", revision + ":" + relative], cwd=root)
+        if tested != expected or (starting and (root / relative).read_bytes() != expected):
+            raise RuntimeError(f"rehearsal writer differs from job source in {relative} at {revision[:12]}")
+
+
+def progress(line):
+    """Forward counts and timings to the job log without repeating the promotion review."""
+    if re.fullmatch(r"rehearsal progress (seeding|verifying) \d+/\d+", line):
+        print(line, file=sys.stderr, flush=True)
+    elif line.startswith("| {"):
+        try:
+            row = json.loads(line[2:])
+        except ValueError:
+            return
+        fields = ("verified", "total", "expandedBytes", "remainingBytes", "retries", "expandedBytesPerSecond", "etaSeconds")
+        if all(k in row and (row[k] is None or isinstance(row[k], (int, float))) for k in fields):
+            print(json.dumps({k: row[k] for k in fields}), file=sys.stderr, flush=True)
+
+
 def stock(base, head, initialized=False):
     """The existing release rehearsal needs the actual jj store and its ordinary custody receipts."""
     root = Path(os.environ.get("VERIFY_RUNNER_ROOT", ROOT))
-    cmd = [sys.executable, "llm-dlc/tools/sync.py", "release", "rehearse", "--base", base, "--rev", head]
-    if not initialized:
+    cmd = [sys.executable, "-u", "llm-dlc/tools/sync.py", "release", "rehearse", "--base", base, "--rev", head]
+    if initialized:
+        check_writer(root, jj(root, "log", "-r", "@-", "--no-graph", "-T", 'commit_id ++ "\n"'), starting=True)
+    else:
         cmd.append("--keep")
-    result = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
-    line = next((v.strip() for v in reversed(result.stdout.splitlines()) if v.strip().startswith("record: ")), None)
-    if not line:
-        raise RuntimeError("release rehearsal produced no receipt: " + (result.stderr or result.stdout)[-500:])
-    record = json.loads(Path(line.removeprefix("record: ").split("; ", 1)[0]).read_bytes())
+    # The pipeline limits CPU time. Affinity may still include every CPU on the host.
+    workers = max(1, int(float(os.environ.get("VERIFY_CPUS") or 2)))
+    env = dict(os.environ, LLM_TRACES_PROCESSES=str(workers))
+    receipt, continuation = None, False
+    with subprocess.Popen(cmd, cwd=root, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          text=True, errors="replace") as result:
+        for line in iter(lambda: result.stdout.readline(8192), ""):
+            was_continuation, continuation = continuation, not line.endswith("\n")
+            if was_continuation or continuation:
+                continue
+            line = line.strip()
+            if line.startswith("record: "):
+                candidate = root / line.removeprefix("record: ").split("; ", 1)[0]
+                if candidate.resolve().parent == (sync.STATE / "rehearsals").resolve():
+                    receipt = candidate
+            else:
+                progress(line)
+    if not receipt:
+        raise RuntimeError(f"release rehearsal ended without a receipt (exit {result.returncode})")
+    record = json.loads(receipt.read_bytes())
     if initialized and result.returncode == 0:
-        if (not record["stand_ins"].get("initialized_writer") or record["result"] != "promoted on the stand-ins"
+        if (not record["stand_ins"].get("initialized_writer") or record["result"] != "promoted on the stand-ins" or not record["checks"]
                 or not all(record["checks"].values()) or record["work"]["to_publish"] != record["seeded"]["pending"]
                 or record["commit"] != head or record["base"] != base):
             raise RuntimeError("rehearsal did not cover the requested initialized promotion")
-        for name in ("writer_publication", "release_delivery", "promotion", "promotion_records", "served_logs",
-                     "rehearsal", "trace_store", "trace_uploader", "writer_effects"):
-            relative = f"llm-dlc/tools/{name}.py"
-            tested = subprocess.check_output(["git", "show", record["stand_ins"]["tools"] + ":" + relative], cwd=root)
-            if tested != (ROOT / relative).read_bytes():
-                raise RuntimeError("the writer rehearsed different code in " + relative)
+        check_writer(root, record["stand_ins"]["tools"])
     return {
-        k: record.get(k) for k in ("schema", "id", "result", "base", "commit", "checks", "reason", "timing_seconds")
+        k: record.get(k) for k in ("schema", "id", "base", "commit", "checks", "timing_seconds")
     } | {
+        "result": record["result"] if result.returncode == 0 else "failed, see the local rehearsal record",
         "exit": result.returncode,
         "tools": record["stand_ins"]["tools"],
         "sourceOnDevelop": record["stand_ins"]["commit_is_on_the_remote_develop"],
@@ -401,7 +448,11 @@ def main():
     result = json.dumps(receipt, sort_keys=True, indent=2) + "\n"
     if target:
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(result)
+        if options.initialized:
+            with target.open("x") as out:
+                out.write(result)
+        else:
+            target.write_text(result)
     else:
         print(result, end="")
     return receipt.get("exit", 0)

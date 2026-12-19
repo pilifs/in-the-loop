@@ -180,6 +180,8 @@ _CONTRACTS = {
 _CLOCK_SCOPES = {
     "f3db8225ceaa3ec739d83fe00d6759335f1069d7da98a17b5baf89c896bfa8b9",
     "36f4dcc8f6580e9f1d18898ec1dcbc7f45145191e2d21b54e6868f8f1c9607d9",
+    # The operator-selected release rehearsal retains the generic reservation and the same clocks.
+    "662760e4de298ae52e8d79e820b03cd09ddb99078f9654ec820a7bb53b9b97e5",
 }
 
 

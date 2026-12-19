@@ -25,6 +25,7 @@ class Publisher:
         trusted = not s.state.full_audit([])
         self.scans = s.state.ScanCache(self.redact, s.state.STATE / s.state.SCAN_CACHE.name, trusted=trusted)
         self.checks = s.state.CheckCache(self.redact, s.state.STATE / s.state.CHECK_CACHE.name, trusted=trusted)
+        self.record = s.traces.UploadRecord(s.state.STATE / s.traces.UPLOADS.name)
         self.closures = artifacts.TraceClosures()
         self.locations = None
         self.deadline = self.remaining = 0
@@ -49,19 +50,30 @@ class Publisher:
         self.deadline, self.remaining = now + 15, 15
 
     def source(self, sid, sha):
+        try:
+            return self._source(sid, sha)
+        except artifacts.Unavailable as exc:
+            raise served_logs.RetryableRead("private archive unavailable") from exc
+        except artifacts.StoreError as exc:
+            if exc.status is not None and exc.status not in (408, 429) and exc.status < 500:
+                raise WriterError(f"private archive HTTP {exc.status}") from exc
+            raise served_logs.RetryableRead("private archive request failed", retry_after=exc.retry_after) from exc
+
+    def _source(self, sid, sha):
+        if self.closures.closed(sha, refresh=True, strict=True):
+            raise WriterError("trace is closed in the private archive")
         path = self.s.traces.log_path(sid, sha)
         if path.exists():
             self.origin = "this checkout"
             return path
         # The uploader verifies the compressed snapshot again and stages its own private PUT copy.
-        if not self.closures.closed(sha, refresh=True):
-            for path in artifacts.ordinary_log_paths(sha):
-                if path.is_file():
-                    self.origin = "the private archive"
-                    return path
+        for path in artifacts.ordinary_log_paths(sha):
+            if path.is_file():
+                self.origin = "the private archive"
+                return path
         if self.locations is None:
             self.locations = promotion.promotion_records.WorkspaceLogs(self.s)
-        path, where = promotion.log_source(self.s, sid, sha, self.folder, self.locations)
+        path, where = promotion.log_source(self.s, sid, sha, self.folder, self.locations, strict_archive=True)
         if not path:
             raise WriterError(f"missing sealed trace {sid}/{sha}")
         self.origin = where.split(" (")[0]
@@ -104,8 +116,7 @@ class Publisher:
                 trace_uploader.before_send.reset(token)
 
         bound = replace(self.s, traces=replace(self.s.traces, remote_matches=matches, put_log=put))
-        record = self.s.traces.UploadRecord(self.s.state.STATE / self.s.traces.UPLOADS.name)
-        uploader = trace_uploader.Uploader(bound, self.redact, self.scans, self.checks, record,
+        uploader = trace_uploader.Uploader(bound, self.redact, self.scans, self.checks, self.record,
                                            where=self.source, place=self.place, require_seal=True)
         before = perf.counters.get("scan texts", 0)
         url = uploader(sid, selected)
