@@ -13,35 +13,36 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-15T08:42:18.166Z",
-  "duration_seconds": 1443388,
+  "ended": "2026-12-19T16:01:36.778Z",
+  "duration_seconds": 1815347,
   "stats": {
-    "turns": 113,
-    "api_calls": 5757,
-    "tool_calls": 11237,
-    "tool_errors": 249,
-    "compactions": 13,
+    "turns": 118,
+    "api_calls": 5838,
+    "tool_calls": 11368,
+    "tool_errors": 250,
+    "compactions": 14,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 13046402,
-      "output_tokens": 2172458,
-      "cache_read_input_tokens": 1716300906,
+      "input_tokens": 13246714,
+      "output_tokens": 2193825,
+      "cache_read_input_tokens": 1730918002,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5621,
-    "exec": 5281,
-    "wait": 167,
-    "apply_patch": 49,
+    "Bash": 5676,
+    "exec": 5354,
+    "wait": 168,
+    "apply_patch": 50,
     "send_message": 45,
     "followup_task": 23,
-    "spawn_agent": 20,
+    "spawn_agent": 21,
     "request_user_input_async": 11,
     "send_message_to_user_async": 10,
     "sleep": 10
   },
   "files_touched": [
+    "llm-dlc/operating-notes.md",
     "llm-dlc/tools/redaction_rules.py",
     "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
@@ -267,24 +268,38 @@
     {
       "index": 13,
       "started": "2026-12-15T04:42:14.399Z",
-      "ended": "2026-12-15T08:42:18.166Z",
+      "ended": "2026-12-15T08:46:23.663Z",
       "turns": 6,
-      "api_calls": 514,
+      "api_calls": 523,
       "usage": {
-        "input_tokens": 867126,
-        "output_tokens": 113370,
-        "cache_read_input_tokens": 159910718,
+        "input_tokens": 870690,
+        "output_tokens": 118504,
+        "cache_read_input_tokens": 164321949,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 488466
+      "peak_context_tokens": 491916
+    },
+    {
+      "index": 14,
+      "started": "2026-12-15T08:46:23.676Z",
+      "ended": "2026-12-19T16:01:36.778Z",
+      "turns": 5,
+      "api_calls": 72,
+      "usage": {
+        "input_tokens": 196748,
+        "output_tokens": 16233,
+        "cache_read_input_tokens": 10205865,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 201633
     }
   ],
   "log": {
-    "sha256": "35167970291c7f34a6ea9cdc6b4d126e5d629c21ac38e1d7dd257d370f432542",
-    "bytes": 61144792,
-    "lines": 43833,
+    "sha256": "17035b03b3e08dbe2578383be0e97a55bb2e08d76caa3df333fe5fba2c49afb5",
+    "bytes": 62312622,
+    "lines": 44461,
     "gzip_bytes": null,
-    "cutId": "feaf5e368866c540403f6c9f2e2d673378472f033c15142499b169d9ea1537a2",
+    "cutId": "aa7f48fa093451b44b98663be52fe25e952d1181ff126a73946989cdb9f5b0f1",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7689,6 +7704,14 @@
       "summary": "Merge the setup wait gate into the final domain handoff",
       "body": "Carry the reviewed queue-read repair forward through 13261c5375. Preserve explicit setup revision selection, setup permits and batch settlement checks, job draining and wait summaries. Preserve the private workspace and final controller when review changes return to the author. Classify --force as a one-attempt setup wait override.\n\nVerified early setup and final review selection, eight focused launch and landing checks, 905 replayed queue transitions, and the rendered test-cost inventory. The first changed-test pass caught the missing flag classification. Reran the selected tests with retries disabled after registering it.",
       "log_sha256": "35167970291c7f34a6ea9cdc6b4d126e5d629c21ac38e1d7dd257d370f432542"
+    },
+    {
+      "change_id": "mlxuvswzvnytpmynwvptouqzrpkonovw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the release rehearsal six CPUs and 12 GiB (verification pending)",
+      "body": "Job 20261219-155632-rehearse-2-301-commits-through-the-initi supersedes 20261219-150833-rehearse-2-301-commits-through-the-initi-17e7f70dce26 with a 12 GiB reservation and hard cap. Keep the original writer revision 1c5f4502cfce, the same 2,301-commit range, 90 GiB disk reservation and four-hour timeout. Select the replacement by ID to avoid running the earlier request.\n\nValidated the job schema, compared its steps and outputs with the original and checked that the host scheduler accepts the requested limits. All 881 tests in 38 selected suites passed.",
+      "log_sha256": "17035b03b3e08dbe2578383be0e97a55bb2e08d76caa3df333fe5fba2c49afb5"
     }
   ],
   "logs": {
@@ -10206,6 +10229,15 @@
       "lines": 43833,
       "gzip_bytes": null,
       "cutId": "feaf5e368866c540403f6c9f2e2d673378472f033c15142499b169d9ea1537a2",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "17035b03b3e08dbe2578383be0e97a55bb2e08d76caa3df333fe5fba2c49afb5": {
+      "url": null,
+      "bytes": 62312622,
+      "lines": 44461,
+      "gzip_bytes": null,
+      "cutId": "aa7f48fa093451b44b98663be52fe25e952d1181ff126a73946989cdb9f5b0f1",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }

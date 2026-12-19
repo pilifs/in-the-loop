@@ -129,8 +129,9 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
     `--keep` leaves the stand-ins to look at, and they are then yours to remove. `--base REV` rehearses a range
     that was already promoted. It runs the tools as committed (`@-`), never what is uncommitted, and no default
     run. Budget disk for the checkout, copies of pending compressed logs, the stand-in CDN and any
-    replacement logs. A large rehearsal belongs in the job queue. The initialized rehearsal of the
-    2,301-commit December 19 snapshot reserves 90 GiB and has a 6 GiB memory limit and two CPUs.
+    replacement logs. A large rehearsal belongs in the job queue. The [replacement job](../verification/jobs/2026/12/19/20261219-155632-rehearse-2-301-commits-through-the-initi.json)
+    for the 2,301-commit December 19 snapshot reserves 90 GiB of disk and uses six CPUs with a 12 GiB
+    memory limit. Run it by ID so the runner leaves the original two-CPU request alone.
   - `LLM_TRACES_CDN=dir:PATH` is the rehearsal's, not a switch for ordinary use: `sync.py` takes it only as
     a rehearsal sets it (with `ITL_REHEARSAL` naming the rehearsal whose own folder holds the stand-in and the
     state folder) and refuses it any other way. Don't set it, or `ITL_ORIGINALS_STORE=dir:`, by hand to "try an
