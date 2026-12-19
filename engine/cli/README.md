@@ -944,12 +944,13 @@ An explicitly launched program runs with your permissions. Compare a patch with 
 ### Did the inputs behind this case change?
 
 Two identical readings can have different dependencies. Add `--upstream`
-to a two-answer comparison with `--case ID`. Try this in the
+to find the affected cases, then `--case ID` to trace one. Try this in the
 [lockfile project](../../.itl/examples/lockfile/README.md#what-changed-under-stacker).
 
 ```sh
 itl ask stack/versions --input early --save before
 itl ask stack/versions --save after
+itl questions compare before after --upstream
 itl questions compare before after --case stacker --upstream
 ```
 
@@ -959,6 +960,20 @@ were already in it, but only now have a path to `stacker`.
 Arrows run from input to reading. Each source printed beside a changed
 record belongs to that record. In the [panel exercise](../../.itl/examples/readers/README.md#can-another-candidate-change-without-changing-the-assignment)
 the changed mark and the final decision appear on different lines.
+
+The roster scan separates additions and removals, changed starting records
+(different IDs or order), and shared cases with no visible starting records.
+For the remaining cases it distinguishes changes to the recorded inputs from
+changes to citations alone. It shows one nearest change per affected case.
+Zero links back means the starting record itself changed. The reading
+comparison below it answers a different question. For example, all 160 panel
+readings gained new citations, but only one had changed facts behind it.
+
+For one record visible on both sides, add `--values-for RECORD` to the case
+command. This explicitly prints its changed facts and gap reasons. A missing
+key differs from a key with value `null`. Review the output before sharing.
+Try the [catalog exercise](../../.itl/examples/glossary/README.md) to see
+the exact change in wording that affected eleven listings.
 
 * Both answers must replay. You can [supply both files outside Git](#compare-with-a-colleagues-reading).
   Check that observation IDs mean the same thing in both inventories.
@@ -971,10 +986,12 @@ the changed mark and the final decision appear on different lines.
   route filters. Gap and opaque records end a path. Each support view skips its
   own withheld IDs. Switching views or filters can change reachability with
   identical source records. A withdrawal leaves derived observations as recorded.
-* Use `--json` for the focused report with both definitions, replay pins,
-  changed field names, ordered link intervals and shared paths. It can contain
-  private IDs, sources and link labels. To see the entire comparison across
-  cases, omit `--upstream`. Use `--cross` separately to test a rule change.
+* With `--json`, the scan gives every case ID under `upstream` and a summary
+  of outcome changes under `comparison`. Adding `--case` gives the focused
+  report with changed field names, ordered link intervals and shared paths.
+  Both include the definitions and replay pins. IDs, sources, labels and
+  values can be private. Omit `--upstream` for the full reading comparison.
+  Use `--cross`, `--withdraw-each` or `--id` separately.
 
 ### What if both the rule and the evidence changed?
 

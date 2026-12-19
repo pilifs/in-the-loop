@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from itl_inference import Ledger, case_id, encode, pin
 from itl_questions import (QuestionIndex, breakdown, case_examples, case_targets, challenge, check_examples,
-                           compare_frequency, compare_patterns, crossed, evaluate, field_values, preview_pair,
+                           compare_frequency, compare_inputs, compare_patterns, crossed, evaluate, field_values, preview_pair,
                            template, validate)
 
 
@@ -42,6 +42,35 @@ class Questions(unittest.TestCase):
         paths = h.compare_upstream(h, targets)["before"]["nodes"]
         self.assertEqual(paths["source"]["toward"]["id"], "example")
         self.assertIsNone(paths["example"]["toward"])
+
+    def test_input_scan_includes_read_context_and_discloses_only_requested_changes(self):
+        a, b = Ledger(), Ledger()
+        for h in (a, b):
+            facts = dict(private="unused", mark=True)
+            if h is a:
+                facts.update(note=None, code=False)
+            else:
+                facts.update(code=0)
+            h.add("source", "sample", "page", facts=facts, gaps={} if h is a else dict(note="unavailable"))
+            for key, n in (("one", 1), ("ambiguous", 2)):
+                h.add(key, "reading", "page", facts=dict(key=key, value=True, active=True),
+                      links=[("references", "source", "check")] * n)
+        match = dict(relation="references", label="check", field="mark")
+        spec = dict(FREQUENCY, question=dict(FREQUENCY["question"], matches=match), expected=[True])
+        left, right = [evaluate(h, spec, {}) for h in (a, b)]
+        scan = compare_inputs(a, left, b, right)
+        self.assertEqual(scan["changed"], {"one": dict(record="source", distance=0)})
+        self.assertEqual(scan["unchanged"], ["ambiguous"])
+        self.assertNotIn("values", compare_inputs(a, left, b, right, case="one"))
+        delta = compare_inputs(a, left, b, right, case="one", values_for="source")
+        self.assertNotIn("unused", str(delta))
+        self.assertEqual(encode(delta["values"]), encode(dict(record="source",
+            before=dict(facts=dict(note=None, code=False), gaps={}),
+            after=dict(facts=dict(code=0), gaps=dict(note="unavailable")))))
+        with self.assertRaisesRegex(ValueError, "reached on both"):
+            compare_inputs(a, left, b, right, case="ambiguous", values_for="source")
+        with self.assertRaisesRegex(ValueError, "revisions differ"):
+            compare_inputs(a, right, b, left)
 
     def test_case_examples_compare_typed_classifications_and_missing_members_by_identity(self):
         h = Ledger()

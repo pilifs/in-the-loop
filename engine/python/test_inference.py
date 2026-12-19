@@ -34,6 +34,52 @@ def draft(h):
 
 
 class Inference(unittest.TestCase):
+    def test_scan_upstream_matches_individual_walks_and_respects_both_views(self):
+        a, b = Ledger(), Ledger()
+        for h in (a, b):
+            h.add("x", "input", "same", facts=dict(code=False if h is a else 0))
+            h.add("y", "input", "same", gaps=dict(title="blank" if h is a else "illegible"))
+            h.add("cite", "input", "old" if h is a else "new")
+            h.add("long", "step", "file", links=[("from", "x", "long")])
+            h.add("opaque", "step", "file", mode="opaque", links=[("uses", "x" if h is a else "y", "stop")])
+            h.add("context", "step", "file", links=[("references", "x", "mention"), ("uses", "cite", "input")])
+            h.add("joint", "step", "file", links=[("uses", k, "vote") for k in ("long", "y", "x", "y")])
+        starts = {"linked": ["joint"], "other": ["context"], "tie": ["y", "x"], "short": ["long", "x"],
+                  "stop": ["opaque"], "order": ["joint", "opaque"], "blank": [], "removed": []}
+        later = dict(starts, order=["opaque", "joint"], added=["x"])
+        del later["removed"]
+        with Ledger.spool(BytesIO(a.export()), expected=a.revision) as disk:
+            scan = disk.scan_upstream(b, starts, later_cases=later)
+        self.assertEqual(scan, dict(changed={"linked": dict(record="y", distance=1),
+                                              "tie": dict(record="y", distance=0),
+                                              "short": dict(record="x", distance=0)},
+                                    different_targets=["order"], no_targets=["blank"], citation_only=["other"],
+                                    unchanged=["stop"], removed=["removed"], added=["added"]))
+        for case, hit in scan["changed"].items():
+            delta = a.compare_upstream(b, starts[case])
+            self.assertEqual(hit["record"], next(iter(delta["changed"])))
+            self.assertEqual(hit["distance"], len(upstream_path(delta["before"], hit["record"])))
+        hidden = dict(without=["x", "y"], later_without=["y", "x"])
+        self.assertEqual(a.scan_upstream(b, {"case": ["joint"]}, **hidden)["unchanged"], ["case"])
+        view = a.scan_upstream(a, {"case": ["joint"]}, later_without=["y"])
+        self.assertEqual(view["changed"], {"case": dict(record="joint", distance=0)})
+        for invalid in ({"case": "x"}, {"case": ["x"]}, {"case": ["unknown"]}, ["x"]):
+            with self.assertRaises(ValueError):
+                a.scan_upstream(b, invalid, **hidden)
+
+    def test_scan_upstream_settles_a_shared_history_once_without_recursion(self):
+        a, b = Ledger(), Ledger()
+        n = 1200
+        for h in (a, b):
+            h.add("0", "input", "page", facts=dict(value=h is a))
+            for i in range(1, n):
+                h.add(str(i), "step", "line", links=[("uses", str(i-1), "again")] * 2)
+        groups = {str(i): iter([str(i)]) for i in reversed(range(n))}
+        with patch("itl_inference.json.loads", wraps=json.loads) as reads:
+            scan = a.scan_upstream(b, groups)
+            self.assertLessEqual(reads.call_count, 2 * n)
+        self.assertEqual(scan["changed"], {key: dict(record="0", distance=int(key)) for key in groups})
+
     def test_upstream_compares_typed_fields_and_ordered_links_at_each_cutoff(self):
         a, b = Ledger(), Ledger()
         for h in (a, b):

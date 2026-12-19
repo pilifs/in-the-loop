@@ -4,7 +4,9 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from measure_history import sample, timed
+from itl_catalog import HISTORY_QUESTIONS, calculate
 from itl_inference import encode, require, upstream_path
+from itl_questions import compare_inputs
 
 
 def measure():
@@ -30,6 +32,20 @@ def measure():
             changes.add(x["id"])
     require(len(changes) == 256 and changes == delta["changed"].keys(), "wrong changed records")
     require(set(delta["citation_only"]) == set(ids) - changes, "wrong citation changes")
+    # Every attempt is itself a case. The nearest new completion is the last
+    # multiple of 32, even though only 256 outcome readings changed.
+    first, second = [calculate(h, HISTORY_QUESTIONS["outcomes"], {}) for h in (a, b)]
+    scan = timed("all 8192 cases", compare_inputs, a, first, b, second)
+    require(scan["changed"] == {key: dict(record=ids[i - i % 32], distance=i % 32)
+                                for i, key in enumerate(ids)}, "wrong nearest change")
+    print(len(timed("encode roster", encode, scan)), "roster bytes")
+    # Limit the quadratic control to one prefix. Both methods see the same targets.
+    subset = {key: [key] for key in ids[:256]}
+    prefix = timed("shared 256", a.scan_upstream, b, subset)
+    def separate():
+        return {k: next(iter(a.compare_upstream(b, v)["changed"])) for k, v in subset.items()}
+    individual = timed("separate 256", separate)
+    require(individual == {k: hit["record"] for k, hit in prefix["changed"].items()}, "disagree on prefix")
     print(next(line for line in Path("/proc/self/status").read_text().splitlines() if line.startswith("VmHWM:")))
 
 

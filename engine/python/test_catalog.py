@@ -64,6 +64,11 @@ class Catalog(unittest.TestCase):
         plain = self.ask(*cmd, "--case", "B")
         self.assertFalse(plain["comparison"]["details"])
         self.assertNotIn("upstream", plain["case"])
+        scan = self.ask(*cmd, "--upstream")
+        self.assertEqual(scan["upstream"]["changed"], {"B": dict(record="item", distance=1)})
+        compact = cli.focused_upstream(scan)["comparison"]
+        self.assertNotIn("details", compact)
+        self.assertEqual(compact["pairs"][0]["before"], dict(changed=1, same=0, unresolved=0))
         args = ("--case", "B", "--upstream")
         result = self.ask(*cmd, *args)
         delta = result["case"]["upstream"]
@@ -75,23 +80,30 @@ class Catalog(unittest.TestCase):
         self.assertEqual(delta["changed"]["item"]["links"][1], [])
         with redirect_stdout(StringIO()) as output:
             cli.show(plain)
+            cli.show(scan)
             cli.show(result)
             cli.show(self.ask("questions", "private"))
-        for text in ("--case ID --upstream", "ancestor → item → z", "link 0", "No longer reached 1"):
+        for text in ("--upstream", "--case=B", "nearest changed record item",
+                     "ancestor → item → z", "link 0", "No longer reached 1"):
             self.assertIn(text, output.getvalue())
-        for flags in (("--upstream",), (*args, "--cross")):
-            with self.assertRaisesRegex(ValueError, "--case"):
+        for flags in (("--upstream", "--withdraw-each"), ("--upstream", "--id", "A"), (*args, "--cross"),
+                      ("--values-for", "item"), ("--upstream", "--values-for", "item")):
+            with self.assertRaisesRegex(ValueError, "--upstream"):
                 self.ask(*cmd, *flags)
         with self.assertRaisesRegex(ValueError, "--case='chair/pitch 12'"):
             cli.check_case_id("12", "unknown", dict(cases={}, roster=["chair/pitch 12"]))
         self.manifest.unlink()
-        received = ("questions", "compare", *args, "--left-file", str(self.ws.answer("old")),
+        received = ("questions", "compare", "--upstream", "--left-file", str(self.ws.answer("old")),
                     "--left-pin", first["saved"]["sha256"], "--left-inventory", str(path),
                     "--right-file", str(self.ws.answer("new")), "--right-pin", second["saved"]["sha256"],
                     "--right-inventory", str(self.root / "projects/one/fixtures/data.jsonl"))
-        self.assertEqual(self.ask(*received)["case"], result["case"])
+        self.assertEqual(self.ask(*received, "--case", "B")["case"], result["case"])
+        self.assertEqual(self.ask(*received)["upstream"], scan["upstream"])
         path.write_bytes(self.h.export())
         with patch.object(Ledger, "compare_upstream", side_effect=AssertionError):
+            with self.assertRaisesRegex(ValueError, "pin mismatch"):
+                self.ask(*received, "--case", "B")
+        with patch.object(Ledger, "scan_upstream", side_effect=AssertionError):
             with self.assertRaisesRegex(ValueError, "pin mismatch"):
                 self.ask(*received)
 
@@ -116,8 +128,14 @@ class Catalog(unittest.TestCase):
         self.assertEqual(delta["after"]["targets"], ["c"])
         self.assertEqual(delta["after"]["stops"], {"c": "gap"})
         self.assertEqual(delta["left"], {"b": "withheld"})
+        scan = self.ask("questions", "compare", "first", "next", "--upstream")
+        self.assertEqual(scan["upstream"]["different_targets"], ["panel"])
+        for item in ("a", "b", "other"):
+            with self.assertRaisesRegex(ValueError, "reached on both"):
+                self.ask("questions", "compare", "first", "next", "--case", "panel", "--upstream", "--values-for", item)
         for phrase in ("unseen citation", "never display", "other group", "hidden link"):
             self.assertNotIn(phrase, str(result))
+            self.assertNotIn(phrase, str(scan))
 
     def test_check_proposal_carries_a_pinned_example_without_writing_or_importing_state(self):
         name = "one/review"

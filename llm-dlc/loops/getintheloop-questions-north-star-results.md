@@ -2171,3 +2171,104 @@ opaque and missing steps, reordered or repeated links, typed differences,
 a contextual field read, support withdrawals and a spooled inventory.
 This is an offline comparison of checked projections. No formal proof
 was attempted.
+
+## Which cases need another look when the readings agree?
+
+Starting from `f38197312e34`, a Terra reader received two saved
+[panel readings](../../.itl/examples/readers/README.md#can-another-candidate-change-without-changing-the-assignment)
+in a disposable worktree, the installed product and a guide to citations.
+All 160 assignments agreed. All had different citations. After five calls
+the reader could inspect one known case but could not find a case to inspect.
+The exercise excluded a loop over individual cases.
+
+The comparison now accepts `--upstream` across the roster. A second Terra
+reader identified the single assignment with changed evidence and cited
+both lines within seven calls. The reader still needed a way to see the
+values. An explicit `--values-for RECORD` now shows changed facts and gaps
+for a record reached in both views. The default walk still omits their
+values. In the simulation Luna's action and verdict on pitch 572 both
+move from Y to N at line 228. The chair still reviews pitch 782 at line
+310. A different mark on a later candidate leaves the first disagreement
+intact. The other 159 cases have changes to citations alone.
+
+With the installed binary on PATH, follow the linked example or run
+`python3 -I -S -B .itl/examples/readers/check.py "$(command -v itl)"`.
+On one local run the two 9,820-record replays and roster scan took
+342 ms and wrote 10,728 bytes of JSON. The ordinary comparison took
+330 ms and wrote 234,770 bytes including the individual readings.
+The selected case with the changed values took 339 ms and wrote 18,678
+bytes. The reports answer different questions.
+
+### Can a help text edit change the meaning of a listing?
+
+The [catalog exercise](../../.itl/examples/glossary/README.md) uses only
+the public technique vocabulary and the tags of numbered examples.
+The [adapter](../../.itl/examples/glossary/project.py) pins the paths
+and original file digests at `110cf961f52f` and `37dde1ffd907`. Its
+dependency links model the catalog's use of each term. The catalog can
+change without the original execution changing.
+
+A Luna session ended before producing a reading. A fresh Terra reader
+started in the service directory with the two inventories already bound,
+no questions and no access to the source checkout. After discovery the
+first customization and first cited exception took these two commands.
+
+```sh
+itl questions fields --project index --template listing tagged --expect true --draft findable trial
+itl ask index/findable --draft trial --input earlier --save prior
+```
+
+The reader used `fields --help` for the syntax. In 13 installed calls
+including discovery, the reader saved both answers, identified all
+eleven older listings with changed inputs, quoted the change and left
+a patch. The [reviewed patch](../../.itl/examples/glossary/findable.patch)
+keeps that calculation, edits the generic title and assumptions, and adds
+001 and 124 as examples. No project code ran during discovery or replay.
+These were agent trials. Human usability is unmeasured.
+
+A separate reader of the original Git metadata and the installed check
+agreed on the following.
+
+* Both snapshots have the same 36 listings without technique tags,
+  out of 141 and 143. The editor's expectation is stricter than the
+  catalog rule. New listings 142 and 143 both satisfy it.
+* Listings 124, 125, 132, 133 and 135–141 retain their tags. The
+  description of `own-checker` adds “the paths merged where they meet”.
+  For these eleven, consult the original execution before attributing
+  path merging to an earlier run. Notes changed on 048 and 055 too,
+  outside the projected index.
+* A fork and a second worktree inherited the manifest and declaration.
+  Neither inherited the bindings, answers or a private draft. Each
+  reproduced the scan and the changed wording after binding both inputs.
+  Received files outside Git with independent pins produced the same
+  reports. A request for an unrelated record's values failed.
+
+### Reproduce the checks
+
+Run in the full trusted checkout with the installed binary on PATH.
+
+```sh
+python3 -I -S -B .itl/examples/glossary/check.py "$(command -v itl)"
+python3 -I -S -B .itl/tests/measure_upstream.py
+python3 -I -S -B .itl/tests/verify_fixtures.py
+python3 -I -S -B briefs/artifacts/getintheloop-questions-north-star/checks/reference.py .
+```
+
+On Linux with Python 3.14.4 the synthetic chain of 8,192 cases had 256
+late completions. Every case reaches a change, including 7,936 with no
+change to its own outcome. After projection and evaluation the shared
+scan took 70–81 ms and encoded 775,790 bytes in about 2.4 ms. On the
+same first 256 cases, scanning took 1.6 ms versus 236 ms to construct
+256 full comparisons and take their first changes. The measurement
+including the separate traces and controls peaked near 140 MiB.
+The scan retains a nearest change per visited record. Use the focused
+walk to see every change behind one case.
+
+For 500 generated inventory pairs the nearest change matched the
+individual walks, including ties, withdrawals, repeated edges and spooled
+rows. Fifteen older answers replayed. Thirteen had case rosters and all
+thirteen scanned consistently on identical evidence. Original Java and
+Pelican controls still give two common cases among the two six-case
+readings and 346 determined winners among 486 withdrawals. Withholding
+the Codec setup changes starting evidence for two budget cases and
+zero attempt cases. No formal proof ran.

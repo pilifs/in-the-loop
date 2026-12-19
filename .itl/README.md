@@ -365,10 +365,14 @@ zero additional budget answers.
 
 ## Find the record behind a changed case
 
-For two saved readings of a case, try `itl questions compare before after --case ID --upstream`.
-Even when the readings agree, the [inputs behind them can change](examples/lockfile/README.md#what-changed-under-stacker).
+Run `itl questions compare before after --upstream` to find cases with changed inputs
+even when the readings agree. Add `--case ID` for [the paths and sources](examples/lockfile/README.md#what-changed-under-stacker).
+Add `--values-for RECORD` to see the changed facts and gaps for that one record.
+Those values may be private.
 In the [panel example](examples/readers/README.md#can-another-candidate-change-without-changing-the-assignment),
 a different mark on pitch 572 leaves the chair reviewing pitch 782.
+In the [catalog example](examples/glossary/README.md), a single revised definition
+changes what readers see behind eleven older listings.
 
 ```sh
 itl ask java/review --save advice

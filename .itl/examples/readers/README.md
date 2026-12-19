@@ -251,11 +251,15 @@ TOML
 itl questions bind readers "$work/changed.jsonl" --input simulation
 itl ask readers/assignment --save original
 itl ask readers/assignment --input simulation --save simulated
-itl questions compare original simulated --case chair/pitch-782 --upstream
+itl questions compare original simulated --upstream
+itl questions compare original simulated --case chair/pitch-782 --upstream \
+  --values-for access/pitch-572-Luna-bundled
 ```
 
-The chair assignment agrees in both answers. Inspect the **changed
-record** on line 228. Its action and verdict changed from Y to N.
+All 160 chair assignments agree. The first comparison separates 159
+cases with citation changes alone from the one with a changed record.
+Inspect the **changed record** on line 228. Its action and verdict
+changed from Y to N.
 It reaches the chair through desk 111. Line 310 still records the
 first differing pair at pitch 782. The later candidate's changed mark
 therefore leaves the desk's selection alone. The whole CSV digest

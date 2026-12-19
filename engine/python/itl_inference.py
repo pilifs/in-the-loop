@@ -5,6 +5,7 @@ import argparse
 from array import array
 from bisect import bisect_left
 from collections import OrderedDict, deque
+from collections.abc import Mapping
 from contextlib import contextmanager
 from hashlib import sha256
 from heapq import heappop, heappush
@@ -334,13 +335,23 @@ class Ledger:
         return dict(observation=id, source=self[id]["source"], references=references,
                     occurrences=sum(len(r["matches"]) for r in references))
 
+    def _omissions(self, items):
+        require(not isinstance(items, str), "expected a collection of withheld IDs")
+        hidden = set(items)
+        require(all(name(k) and k in self for k in hidden), "unknown withheld ID")
+        return hidden
+
+    def _visible_targets(self, targets, hidden):
+        require(not isinstance(targets, str), "expected a collection of target IDs")
+        roots = list(dict.fromkeys(targets))
+        require(all(name(k) and k in self and k not in hidden for k in roots), "expected visible targets")
+        return roots
+
     def _upstream(self, targets, hidden):
         # Multi-source BFS. Each ancestor keeps just its first shortest step
         # toward a target, even through a long series of overlapping joins.
-        require(not isinstance(targets, str), "expected a collection of target IDs")
-        nodes = dict.fromkeys(targets)
-        require(all(name(k) and k in self and k not in hidden for k in nodes), "expected visible targets")
-        roots = list(nodes)
+        roots = self._visible_targets(targets, hidden)
+        nodes = dict.fromkeys(roots)
         pending = deque(roots)
         stops = {}
         while pending:
@@ -359,16 +370,10 @@ class Ledger:
 
     def compare_upstream(self, other, targets, *, later_targets=None, without=(), later_without=()):
         """Compare the recorded inputs of two target sets by exact observation ID."""
-        def omissions(h, items):
-            require(not isinstance(items, str), "expected a collection of withheld IDs")
-            hidden = set(items)
-            require(all(name(k) and k in h for k in hidden), "unknown withheld ID")
-            return hidden
-
         def membership(keys, ledger, hidden):
             return {k: "withheld" if k in hidden else "elsewhere" if k in ledger else "absent" for k in keys}
 
-        first, second = omissions(self, without), omissions(other, later_without)
+        first, second = self._omissions(without), other._omissions(later_without)
         before = self._upstream(targets, first)
         after = other._upstream(before["targets"] if later_targets is None else later_targets, second)
         a, b = before["nodes"], after["nodes"]
@@ -385,11 +390,7 @@ class Ledger:
             if same_view:
                 if x == y:
                     continue
-                # Canonical rows end with the string field "source". Its
-                # unescaped key cannot recur inside that string. A journal
-                # changes this citation on every row at every new head.
-                if (a[key]["source"] != b[key]["source"] and
-                        x.rpartition(b',"source":')[0] == y.rpartition(b',"source":')[0]):
+                if a[key]["source"] != b[key]["source"] and _same_content(x, y):
                     citations.append(key)
                     continue
             edits = _observation_changes(json.loads(x), json.loads(y), first, second)
@@ -399,6 +400,83 @@ class Ledger:
                 citations.append(key)
         return dict(before=before, after=after, entered=entered, left=left,
                     changed=changed, citation_only=citations)
+
+    def scan_upstream(self, other, cases, *, later_cases=None, without=(), later_without=()):
+        """Find one nearest visible record change per case, sharing work across starts."""
+        first, second = self._omissions(without), other._omissions(later_without)
+        same_view = first == second
+
+        def starts(h, groups, hidden):
+            require(isinstance(groups, Mapping) and all(map(name, groups)), "expected cases mapped to target IDs")
+            return {k: h._visible_targets(v, hidden) for k, v in groups.items()}
+
+        a = starts(self, cases, first)
+        b = starts(other, a if later_cases is None else later_cases, second)
+        identical = same_view and self.revision == other.revision
+        # For each settled ID remember a (distance, witness), or None.
+        # A changed row wins over everything behind it. Otherwise the two
+        # visible link lists agree, so one descent suffices on both sides.
+        nearest, cited = {}, set()
+
+        def closest(keys):
+            best = None
+            for key in keys:
+                hit = nearest[key]
+                if hit is not None and (best is None or hit[0] < best[0]):
+                    best = hit
+            return best
+
+        def settle(start):
+            # Iterative postorder. A link always names an earlier observation.
+            pending = [(start, None)]
+            while pending:
+                key, parents = pending.pop()
+                if key in nearest:
+                    continue
+                if parents is not None:
+                    hit = closest(parents)
+                    nearest[key] = (hit[0] + 1, hit[1]) if hit else None
+                    if not hit and not cited.isdisjoint(parents):
+                        cited.add(key)
+                    continue
+                x, y = self._lines[self._slots[key]], other._lines[other._slots[key]]
+                row = json.loads(x)
+                if same_view and (x == y or _same_content(x, y)):
+                    if x != y:
+                        cited.add(key)
+                else:
+                    later = json.loads(y)
+                    if _observation_changes(row, later, first, second):
+                        nearest[key] = (0, key)
+                        continue
+                    if row["source"] != later["source"]:
+                        cited.add(key)
+                parents = [] if row["mode"] in ("gap", "opaque") else [
+                    link[1] for link in row["links"] if link[0] in DEPENDENCIES and link[1] not in first]
+                pending.append((key, parents))
+                pending.extend((k, None) for k in reversed(parents) if k not in nearest)
+
+        result = dict(changed={}, different_targets=[], no_targets=[], citation_only=[], unchanged=[],
+                      added=[k for k in b if k not in a], removed=[k for k in a if k not in b])
+        for case, roots in a.items():
+            if case not in b:
+                continue
+            if roots != b[case]:
+                result["different_targets"].append(case)
+            elif not roots:
+                result["no_targets"].append(case)
+            elif identical:
+                result["unchanged"].append(case)
+            else:
+                for key in roots:
+                    if key not in nearest:
+                        settle(key)
+                hit = closest(roots)
+                if hit:
+                    result["changed"][case] = dict(record=hit[1], distance=hit[0])
+                else:
+                    result["unchanged" if cited.isdisjoint(roots) else "citation_only"].append(case)
+        return result
 
     def source_paths(self, source, targets, *, via=None, exclude_labels=()):
         """Shortest dependency paths, sharing prefixes. Use route_path for one witness."""
@@ -2159,6 +2237,13 @@ class Overlap(_Groups):
         return dict(self.summary(), schema="itl-overlap/v1", excluded=self._excluded.copy(),
                     unknown={k: v.copy() for k, v in self._unknown.items()},
                     groups=[self._detail(k, g) for k, g in self._groups.items()])
+
+
+def _same_content(x, y):
+    # Canonical rows end with the string field "source". Its unescaped
+    # key cannot recur inside that string. A journal changes this citation
+    # on every row at every new head.
+    return x.rpartition(b',"source":')[0] == y.rpartition(b',"source":')[0]
 
 
 def _observation_changes(before, after, first, second):

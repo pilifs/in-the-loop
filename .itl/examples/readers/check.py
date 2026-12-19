@@ -259,12 +259,20 @@ def verify(binary, home):
     plain = run(*cmd)["comparison"]
     assert len(plain["citation_only"]) == 160 and not plain["changed"]
     target = "chair/pitch-782"
+    changed_id = "access/pitch-572-Luna-bundled"
+    scan = run(*cmd, "--upstream")
+    assert "details" not in scan["comparison"] and not scan["comparison"]["changed"]
+    assert scan["upstream"]["changed"] == {target: dict(record=changed_id, distance=2)}
+    assert scan["upstream"]["citation_only"] == [k for k in plain["citation_only"] if k != target]
     focused = run(*cmd, "--case", target, "--upstream")
     assert "details" not in focused["comparison"]
     for side in ("before", "after"):
         assert focused["case"][side]["value"] is True
     upstream = focused["case"]["upstream"]
-    changed_id = "access/pitch-572-Luna-bundled"
+    assert "values" not in upstream
+    values = run(*cmd, "--case", target, "--upstream", "--values-for", changed_id)["case"]["upstream"]["values"]
+    assert values == dict(record=changed_id, before=dict(facts=dict(action="Y", verdict="Y"), gaps={}),
+                          after=dict(facts=dict(action="N", verdict="N"), gaps={}))
     assert upstream["changed"] == {changed_id: {"facts": ["action", "verdict"]}}
     assert not upstream["entered"] and not upstream["left"]
     for side, table in (("before", raw), ("after", altered)):

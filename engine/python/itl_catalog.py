@@ -14,7 +14,7 @@ import tomllib
 
 from itl_inference import Ledger, decode, encode, pin, require, upstream_path
 from itl_questions import (QuestionIndex, _challenge, _compare, _crossed, _evaluate, case_examples, case_records,
-                           case_targets, check_examples, field_values, fields, linked_fields, preview_pair, route_detail,
+                           check_examples, compare_inputs, field_values, fields, linked_fields, preview_pair, route_detail,
                            setting_changes, template, validate)
 from itl_support import Study, impact_summary, profile
 from itl_workspace import LIMIT, Workspace, digest, directory, inventory, opened, read, slug, write
@@ -56,7 +56,7 @@ Add --group-by session to both asks for separate counts by recorded session.
     itl questions diff global/outcomes trial --as accepted
 
 After another run, save a fresh answer with --save later and compare before later.
-Add --case ID --upstream to check which recorded inputs changed behind a reading.
+Add --upstream to find cases with changed inputs. Add --case ID too for the paths and sources.
 If the rule changed too, use `itl questions compare before later --cross` to
 check each rule on both histories. Add --case ID to see all four readings.
 Use `itl questions verify before --show` to reopen the original. Each saved answer
@@ -1074,8 +1074,20 @@ def focused_challenge(report):
 
 
 def focused_upstream(report):
-    """Leave unrelated case rows and paths out of a one-case JSON response."""
+    """Leave full case rows and unrelated paths out of an input comparison."""
     summary = {k: report["comparison"][k] for k in ("same", "sizes", "settings")}
+    if "upstream" in report:
+        delta = report["comparison"]
+        for k in ("counts", "gained", "lost", "changed", "flagged", "cleared", "different_values", "eligibility"):
+            if k in delta:
+                summary[k] = delta[k]
+        if "pairs" in delta:
+            def counts(p):
+                return p and {k: p[k] for k in ("changed", "same", "unresolved")}
+
+            summary["pairs"] = [dict(p, before=counts(p["before"]), after=counts(p["after"])) for p in delta["pairs"]]
+        return dict(scope="upstream across rosters", upstream=report["upstream"],
+                    answers=report["answers"], comparison=summary)
     return dict(scope="upstream of one case", case=report["case"], answers=report["answers"], comparison=summary)
 
 
@@ -1087,8 +1099,10 @@ def comparison(ws, args, modules):
     sweep = args.withdraw_each or args.id is not None
     require(not (args.cross and sweep), "use --case ID with --cross instead of --id or --withdraw-each")
     require(not sweep or args.case is None, "use --id for a withdrawal or --case for a baseline reading")
-    require(not args.upstream or (args.case is not None and not args.cross),
-            "use --upstream with --case ID on two saved readings · omit --cross")
+    require(not args.upstream or not (args.cross or sweep),
+            "use --upstream on two saved readings · omit --cross, --withdraw-each and --id")
+    require(args.values_for is None or (args.upstream and args.case is not None),
+            "use --values-for RECORD with --upstream and --case ID")
     observations = {} if args.cross or sweep else None
 
     def checked(side):
@@ -1144,9 +1158,10 @@ def comparison(ws, args, modules):
                 info.update(view_sha256=row["view_sha256"], withheld_count=len(row["view"]["without"]))
             else:
                 info["arguments"] = row["arguments"]
-        report["case"]["upstream"] = original.compare_upstream(
-            alternative, case_targets(left, args.case), later_targets=case_targets(right, args.case),
-            without=left.get("view", {}).get("without", ()), later_without=right.get("view", {}).get("without", ()))
+        inputs = compare_inputs(original, left, alternative, right, case=args.case, values_for=args.values_for)
+        if args.case is None:
+            return dict(upstream=inputs, **report)
+        report["case"]["upstream"] = inputs
     return report
 
 
@@ -1898,7 +1913,7 @@ def show_frequency_comparison(delta):
         print("Outside the counts · changed groups", ", ".join(delta["scope"]))
     cited = set(delta["citation_only"])
     if cited:
-        print("Only source citations changed for", len(cited), "case readings. Upstream inputs can differ.")
+        print("Case readings with only a citation change", len(cited), "· counted separately from upstream inputs")
     priority = dict.fromkeys(delta["flagged"] + delta["cleared"] + delta["gained"] + delta["lost"]
                              + delta["changed"] + delta["added"] + delta["removed"]
                              + [k for k in delta["details"] if k not in cited])
@@ -1990,6 +2005,26 @@ def show_case(report, case):
         show_upstream(case["upstream"])
 
 
+def show_scan(scan):
+    changed = scan["changed"]
+    starts = scan["different_targets"]
+    direct = sum(hit["distance"] == 0 for hit in changed.values())
+    print("Shared cases with changed records", len(changed), "· at a starting record", direct,
+          "· only further upstream", len(changed) - direct)
+    if starts:
+        print("  Different starting IDs or order", len(starts), "· inspect these cases separately")
+    print("  Citations alone", len(scan["citation_only"]), "· unchanged", len(scan["unchanged"]),
+          "· no visible starting records in either view", len(scan["no_targets"]))
+    for case, hit in islice(changed.items(), 12):
+        print(" ", case, "· nearest changed record", hit["record"], "· links back", hit["distance"])
+    for case in starts[:6]:
+        print(" ", case, "· starting records differ")
+    if changed or starts:
+        key = next(iter(changed)) if changed else starts[0]
+        print("For sources and all changes in one case, keep --upstream and add --case=" + shlex.quote(key))
+    print("Use --json for every case ID. Omit --upstream for full readings. Dependencies alone cannot establish influence.")
+
+
 def show_upstream(delta):
     print("Recorded dependencies · paths run from input to reading")
     sides = ("before", "after")
@@ -2009,7 +2044,11 @@ def show_upstream(delta):
             print("      ", " → ".join(chain))
 
     print("Shared IDs with changed records", len(delta["changed"]), "· citation alone", len(delta["citation_only"]))
-    for key, edits in islice(delta["changed"].items(), 8):
+    selected = delta.get("values", {}).get("record")
+    changes = delta["changed"]
+    if selected is not None:
+        changes = {selected: changes[selected], **changes}
+    for key, edits in islice(changes.items(), 8):
         print("  Changed record", key)
         for field in ("kind", "mode", "facts", "gaps"):
             if field in edits:
@@ -2018,6 +2057,10 @@ def show_upstream(delta):
             print("    Changed link interval · positions start at 0")
         for i, name in enumerate(sides):
             witness(name, key)
+            if key == selected:
+                for field, values in delta["values"][name].items():
+                    if field in edits:
+                        print("      ", field, json.dumps(values, allow_nan=False))
             if "links" in edits:
                 links = edits["links"][i]
                 for item in links[:6]:
@@ -2032,6 +2075,11 @@ def show_upstream(delta):
         for key, state in islice(delta[group].items(), 8):
             print(" ", key, "·", reason[state])
             witness(name, key)
+    if selected is None:
+        example = next((k for k, e in changes.items() if "facts" in e or "gaps" in e), None)
+        if example is not None:
+            print("To see changed facts and gaps for one record, add --values-for=" + shlex.quote(example)
+                  + " (may show private data).")
     print("Use --json for all IDs, paths and link intervals. Dependencies alone cannot establish influence.")
 
 
@@ -2610,7 +2658,7 @@ def show_private(report):
     if report["answers"]:
         print("Recheck with itl questions verify NAME --show. Keep an independent answer pin for --pin.")
         if len(report["answers"]) > 1:
-            print("Check for changed inputs even when readings agree with itl questions compare LEFT RIGHT --case ID --upstream.")
+            print("Find cases with changed inputs using itl questions compare LEFT RIGHT --upstream.")
         print("Find references in a saved study with itl questions where ID --answer NAME.")
         if sum(a["operation"] == "support" for a in report["answers"]) >= 2:
             print("Compare further losses with itl questions compare LEFT RIGHT --withdraw-each or --id ID.")
@@ -2775,8 +2823,13 @@ def show(report, *, root=None):
             print("Try --cross to run each question on both evidence views.")
         if "routes" in delta:
             route_comparison(delta["routes"])
-        if not fixed["inventory"] and "proposal" not in report and "upstream" not in report.get("case", {}):
-            print("Try --case ID --upstream to check the recorded inputs behind both readings.")
+        if "upstream" in report:
+            show_scan(report["upstream"])
+        elif (not fixed["inventory"] or not fixed.get("withdrawal", True)) and "proposal" not in report:
+            if "case" not in report:
+                print("Try --upstream to find cases with changed inputs, even when readings agree.")
+            elif "upstream" not in report["case"]:
+                print("Try --upstream to check the recorded inputs behind both readings.")
         if "pairs" in delta:
             show_patterns(report)
             return
@@ -3085,7 +3138,9 @@ def parser():
                       help="compare further single withdrawals from both saved support views")
     focus.add_argument("--case", help="inspect a case in either roster, including unchanged cases")
     diff.add_argument("--upstream", action="store_true",
-                      help="with --case ID, trace changed records, links and paths behind both readings")
+                      help="find cases with changed inputs, or add --case ID for all changes, paths and sources")
+    diff.add_argument("--values-for", metavar="RECORD",
+                      help="with --case ID --upstream, show only this record's changed facts and gaps (may be private)")
     diff.add_argument("--cross", action="store_true",
                       help="run each question on both checked evidence views and compare one change at a time")
     diff.add_argument("--json", action="store_true")
@@ -3229,7 +3284,7 @@ def main(root, journal, modules, argv, *, binary=None):
         if args.json:
             if "proposal" in report and ("case" in report or "trial" in report):
                 report = focused_challenge(report)
-            if "upstream" in report.get("case", {}):
+            if "upstream" in report or "upstream" in report.get("case", {}):
                 report = focused_upstream(report)
             print(json.dumps(report, indent=2, allow_nan=False))
         else:

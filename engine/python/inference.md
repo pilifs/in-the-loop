@@ -293,7 +293,7 @@ or two of your own checked ledgers. From the example Git root with
 from pathlib import Path
 import json, tomllib
 from itl_inference import Ledger, upstream_path
-from itl_questions import case_targets, evaluate
+from itl_questions import compare_inputs, evaluate
 
 root = Path(".itl")
 project = root / "projects/stack"
@@ -303,23 +303,41 @@ spec = json.loads((project / "questions/versions.json").read_bytes())
 def load(binding):
     with (project / "fixtures" / binding["fixture"]).open("rb") as stream:
         h = Ledger.read(stream, expected=binding["sha256"])
-    answer = evaluate(h, spec, {})
-    return h, case_targets(answer, "stacker")
+    return h, evaluate(h, spec, {})
 
 a, left = load(settings["inputs"]["early"])
 b, right = load(settings)
-changes = a.compare_upstream(b, left, later_targets=right)
+scan = compare_inputs(a, left, b, right)
+print(scan["changed"])  # stacker, one link back to cc
+changes = compare_inputs(a, left, b, right, case="stacker")
 print(changes["changed"]["cc"]["links"])
 print(changes["entered"])
 print(upstream_path(changes["after"], "r-efi"))
 ```
 
-You can also give the ledger any list of target IDs directly.
-Omitting `later_targets` uses the original list. For two support
-answers pass the respective `answer["view"]["without"]` lists as
-`without` and `later_without` to skip withdrawn IDs at every step.
-The [installed comparison](../cli/README.md#did-the-inputs-behind-this-case-change)
-does this automatically. A hypothetical view never redacts the original ledger.
+Align case and record identities before calling `compare_inputs`. Use evaluated
+answers and their original ledgers. The helper checks inventory revisions
+where available and applies both withdrawal views. Plain ordered studies
+can lack a revision. The [installed comparison](../cli/README.md#did-the-inputs-behind-this-case-change)
+replays both answers first and checks project and case keys.
+
+To supply your own rosters, call `a.scan_upstream(b, cases, later_cases=other)`.
+Each mapping gives a list of observation IDs per case. The scan returns
+separate `added`, `removed`, `no_targets` and `different_targets` lists.
+Targets are distinct IDs in first-seen order. For matching nonempty starts,
+`changed` maps each affected case to one nearest changed record and its
+distance in links. Ties follow target order then link order. The remaining
+cases fall under `citation_only` or `unchanged`. A record change stops
+that branch of the scan. Unchanged branches share their nearest result
+across cases, so even a long chain needs only one visit per reached ID.
+
+For all changes in a single case, use `case=` as above. To see the changed
+facts and gaps on one record reached on both sides, add `values_for=record_id`.
+An absent key remains absent. The values may be private. For one pair of
+target lists directly, use `a.compare_upstream(b, targets, later_targets=other)`.
+Both ledger methods default to the original starts on the second side.
+Supply `without` and `later_without` to skip withdrawn IDs at every step.
+A hypothetical view never redacts the original ledger.
 
 Each side visits just the dependencies reachable from its targets,
 following `from`, `uses`, `included` and `span` back to the first gap or

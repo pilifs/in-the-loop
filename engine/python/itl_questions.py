@@ -494,6 +494,37 @@ def case_targets(answer, case):
     return list(dict.fromkeys(targets))
 
 
+def compare_inputs(before, left, after, right, *, case=None, values_for=None):
+    """Scan aligned studies or inspect one case. Honor each study's recorded view."""
+    require(values_for is None or case is not None, "select one case to inspect changed values")
+    for h, row in ((before, left), (after, right)):
+        revision = h.revision
+        for data, key in ((row, "revision"), (row, "base"), (row.get("view", {}), "base")):
+            require(data.get(key, revision) == revision, "study and inventory revisions differ")
+    cuts = dict(without=left.get("view", {}).get("without", ()),
+                later_without=right.get("view", {}).get("without", ()))
+    if case is not None:
+        require(case in left["cases"] or case in right["cases"], "case outside both rosters")
+        delta = before.compare_upstream(after, case_targets(left, case),
+                                        later_targets=case_targets(right, case), **cuts)
+        if values_for is not None:
+            edits = delta["changed"].get(values_for, {})
+            require("facts" in edits or "gaps" in edits,
+                    "select a record reached on both sides with changed facts or gaps")
+
+            def values(record):
+                return {group: {k: record[group][k] for k in edits.get(group, ()) if k in record[group]}
+                        for group in ("facts", "gaps")}
+
+            delta["values"] = dict(record=values_for, before=values(before[values_for]), after=values(after[values_for]))
+        return delta
+
+    def roster(answer):
+        return {k: case_targets(answer, k) for k in answer["roster"]}
+
+    return before.scan_upstream(after, roster(left), later_cases=roster(right), **cuts)
+
+
 def route_detail(routes, ids):
     """Expand paths only for the selected records. The saved result shares prefixes."""
     def step(hop):
