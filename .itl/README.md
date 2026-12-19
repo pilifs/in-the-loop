@@ -4,6 +4,27 @@ With [`itl`](../engine/cli/README.md) on PATH and Python 3.11 or newer, start an
 Saved answer names are private and write-once. Choose fresh names when repeating a walkthrough.
 These questions read public samples offline. They never contact a model or start a job.
 
+Returning to earlier work? Run `itl questions private` to find an answer
+by its measure and input. Use `itl questions resume NAME --draft revisit`
+to [recover its question](../engine/cli/README.md#return-to-private-work)
+even if the original draft changed. To try another team's question in a
+new project, see [the Cargo transfer](examples/consumers/README.md).
+To [prepare an answer for review](../engine/cli/README.md#prepare-an-answer-for-review),
+run `itl questions verify NAME --export FILE`. The recipient needs the
+intact inventory separately, even for a hypothetical withdrawal.
+Know the case ID? Use `itl questions verify NAME --case ID`.
+[See how the same slot can win with a different manuscript](../engine/cli/README.md#inspect-one-case-in-a-saved-answer).
+
+Have only an earlier answer and its original input? Try
+`itl questions fields --answer NAME --inventory FILE --id RECORD`
+to inspect one observation and follow its direct sources.
+Run `itl ask SCOPE/NAME --answer NAME --inventory FILE` to
+[ask a different question](../engine/cli/README.md#ask-another-question-on-the-same-input).
+Try an [overview of character references](examples/entities/README.md)
+to find two changes a length check misses.
+[Start from a colleague's answer](examples/editions/README.md) to
+find a failed word check and count peer returns on already passing drafts.
+
 ```sh
 itl questions list
 itl questions inspect
@@ -16,10 +37,181 @@ Choose a project for a shared question. Each project question already names its 
 In the seven records behind `0-1-status`, look for the extra direct link to `status/diagnostic-54`.
 The adapter added the source and rule to the prepared prompt. Delivery and influence remain unknown.
 
+For [your own runs](../engine/cli/README.md#ask-about-your-own-runs), use
+`itl init --history` in your project to add four shared declarations. Then
+`itl ask global/outcomes --local` counts process results and
+`itl ask global/picks --local` shows which winners depend on selection order.
+The journal, its inventory and saved answers stay private.
+
+## Check a question before adopting a change
+
+Run `itl questions check java/settled` for an unexpected recommendation,
+an explicit unknown and a timeout. Try `itl questions check pelican/winner`
+to see why one missing vote can leave the winner known in one opening
+and unresolved in another. Check a private alternative with `--draft NAME`.
+To [propose your own checks](../engine/cli/README.md#keep-examples-that-can-fail),
+add `--check CASE` for each approved example to `itl questions diff`.
+
+## Which vote would we miss most?
+
+```sh
+itl ask pelican/winner --save openings
+itl questions impact openings --by-link uses --case story-0021/repeat
+itl questions impact openings --by-link uses --group-by arm
+```
+
+Losing the chair vote costs the most answers on each arm.
+[Require three KEEP votes](../engine/cli/README.md#which-vote-would-we-miss-most)
+and a different position matters most.
+For an [archive of consecutive releases](examples/windows/README.md),
+the same record can be oldest, middle or newest in different windows.
+See why one short release protects three negative answers.
+
+## Start with a plan and no question
+
+Run `itl questions fields --project java --input receipts --support budget`.
+The six eligible cases need twelve receipts between them but name only
+eleven distinct IDs. Add `--complete --draft covered trial` and run
+`itl ask java/covered --draft trial --withdraw-each` to find the shared one.
+
+Try a [different ballot rule](../engine/cli/README.md#start-with-a-plan)
+or take the same commands to an [empty npm catalog](examples/requests/README.md).
+Including peer and development requests leaves thirteen dependencies
+with matching requests. Two names change places.
+
+Cases can stay unresolved for different reasons. Try the
+[twenty-pitch comparison](../engine/cli/README.md#why-is-this-still-unresolved)
+or the [six-extension index](examples/media/README.md). Two registries
+disagree on `.rtf`. A second table reveals a disagreement within
+one registry too.
+
+## Did the same prepared request draw different answers?
+
+```sh
+itl questions fields --project java --template attempt parent \
+  --where stage '"decide"' --by model --by prepared --repeats --draft decisions trial
+itl ask java/decisions --draft trial --save decisions
+itl questions where 2-4-repeat --answer decisions
+```
+
+On the same prepared input, Haiku recommended `refuted` and then
+`open`. This is the only disagreement in 22 repeated groups.
+Eight single observations stay unresolved. Switch to the [violation
+report](../engine/cli/README.md#did-repeated-observations-agree) and
+one group still disagrees. It belongs to Luna.
+
+Try the same question on [setup records](examples/revisions/README.md).
+Three batches can agree on a Git tree while disagreeing on what
+they checked about it.
+
+## Compare two trials without writing code
+
+Try a [private comparison](../engine/cli/README.md#compare-two-arms-on-your-own-cases)
+starting with `itl questions fields --project java --values reading arm`.
+It shows 36 observations on each of three arms. Choose two with
+`--pair` and use `--by lookup` to match them.
+
+For another project, try [one method across two trials](examples/clocks/README.md#did-the-same-tasks-meet-the-limit-in-a-later-trial)
+or [two reviewers per pitch](examples/readers/README.md). In the latter,
+matching by pitch alone leaves every comparison ambiguous. Adding the
+reviewer model reveals 117 verdict changes. Just 26 of those coincide
+with a change in the reason shown.
+
+To count the same cases across two inputs, repeat `--by` with
+`--expect` or `--matches`. In the [ballot example](examples/ballots/README.md),
+41 pairs of reports get the total right twice. Only 13 identify every
+ballot twice. Try `questions compare --cross` to see which cases those are.
+
+To follow initial failures, put the reference arm first and use
+`--when before passed false` with a `passed` measure. See [how many
+overruns met the deadline under another method](examples/clocks/README.md#did-another-method-meet-the-deadline).
+
+To [select cases by just one arm](../engine/cli/README.md#select-cases-by-one-arm),
+add `--when ARM FIELD JSON`. In the ratings project,
+`--when separate request '"skip"'` keeps the preset rating for each
+explicit skip. In [the test inventory](examples/suite/README.md),
+`--when before pending true` finds seven tests that left the default
+run while their cost tier stayed the same.
+
+## Did a revision keep the supplied prop?
+
+Try a [question](projects/pelican/questions/kept.json) on a simulated studio.
+A worker can revise a draft and still return the same prop.
+
+```sh
+itl ask pelican/kept --save peer
+itl questions where 4/4 --project pelican --input dialogue
+itl ask pelican/kept --case 5/2
+```
+
+Of 62 turns with a supplied draft, 30 adoptions and six revisions
+returned a matching prop. The other 24 revisions differed. Two turns
+timed out. At `5/2` the prop was “hat,” matching the supplied draft
+at `4/4`. The lookup finds 16 readings with a path from that record.
+Only `5/2` compares directly with its prop.
+
+**Did the worker also keep their own previous prop?** Start a new
+private question without needing an existing definition to copy.
+
+```sh
+itl questions fields --project pelican --input dialogue
+itl questions fields --project pelican --input dialogue \
+  --template attempt prop --matches included 'own prior draft' prop \
+  --where supplied true --group-by action --draft prior own
+itl ask pelican/prior --draft own --save previous
+itl questions compare peer previous --case 5/2
+itl questions compare peer previous --case 7/9
+itl questions compare peer previous --case 2/6
+itl questions diff pelican/prior own
+```
+
+At `5/2` the worker's prior draft `4/2` said “kite.” At `7/9`
+both earlier drafts said “bell.” At `2/6` no prior draft was supplied
+by that worker, so the comparison becomes unresolved. The two timeouts
+remain unresolved. None of this establishes copying or influence.
+
+Edit the printed private file to describe your assumptions and add
+examples. Review [a proposed patch](examples/prior.patch). In a disposable
+copy at its Git root, try `git apply --check .itl/examples/prior.patch`,
+then `git apply .itl/examples/prior.patch` and `itl ask pelican/prior`.
+The proposed file changes the description and examples
+from the generated template. The same 12 turns match their own prior prop.
+
+[Start from your own inventory](../engine/cli/README.md#start-with-an-inventory)
+or run `python3 -I -S -B .itl/tests/verify_dialogue.py` in a trusted
+full checkout to regenerate the [rehearsal](../loops/discovery/README.md)
+and check every comparison independently of the recorded links.
+
+## Which questions refer to this record?
+
+If you have an invocation ID, try `itl questions where ID --local`.
+To try two records from this checkout, run
+
+```sh
+itl questions where status/diagnostic-26 --project java
+itl questions where 1325 --project pelican --input votes
+```
+
+Have a saved reading? Try `itl questions where ID --answer NAME`
+to look up a record under its original settings. A colleague can
+[replay a packet outside Git](../engine/cli/README.md#look-up-a-record-in-an-earlier-answer).
+In [the panel example](examples/readers/README.md#which-pitch-did-the-chair-review),
+pitch 572 appears in a chair's history. The chair reviewed pitch 782.
+
+Three Java prompts reference the status text. Follow `3-2-status` to
+`reading/3-2-status`. The recommendation changed to `established` and
+`java/settled` flags it. The violation report stayed `no`. The four
+timeouts in the full roster have no demonstrated path from this attachment.
+
+Vote 1325 appears in just one opening. The two rules for that opening
+disagree about what would be lost. The tally becomes incomplete while
+the winner stays known. Try 1564 instead, or [challenge the rule](#start-with-one-missing-vote).
+[How lookup treats a link, a path and a requirement](../engine/cli/README.md#start-with-a-record-id)
+
 ## How often did a reader recommend settling an open claim?
 
 ```sh
-itl ask java/settled --save recommendations
+itl ask java/settled --group-by route --save recommendations
 itl ask global/trace --project java --id reading/3-2-status
 itl questions copy java/settled strict
 ```
@@ -34,15 +226,52 @@ In the printed private file change `expected` to `["open"]` and describe the str
 standard in `assumptions`. Then run the following.
 
 ```sh
-itl ask java/settled --draft strict --save strict
+itl ask java/settled --draft strict --group-by route --save strict
 itl questions compare recommendations strict
 itl questions verify recommendations --show
 ```
 
 Only `0-2-ask` becomes unexpected. Its explicit `unknown` is a response.
-No underlying recommendation changed. Try [your own outcomes](../engine/python/inference.md#count-one-outcome-per-case)
+The replay group goes from zero to one unexpected answer in two.
+The plan group stays at zero in five, coverage at one in one.
+The four timeouts have no recorded menu choice and stay unassigned.
+Here `route` means a reader's menu choice. The next section checks
+paths through recorded inputs separately. Neither calculation changes
+the underlying recommendations.
+
+To group by two fields, try `itl ask java/settled --group-by route --group-by attached`.
+See [which jobs ran over ten minutes](examples/clocks/README.md) to
+try a different clock and see which jobs become unresolved.
+When both judgments are on the same record, use
+[`--same-as` to find disagreements](examples/roundtable/README.md).
+Try [your own outcomes](../engine/python/inference.md#count-one-outcome-per-case)
 or [compare two real sets of setup receipts](examples/batches/README.md) where a zero exit
 code concealed a failed test obligation.
+
+## Did the primary search reach this recommendation?
+
+Try two sources for the same readings. The two commands save the entire
+roster, even with `--case`.
+
+```sh
+itl ask java/settled --source primary-1 --via status/diagnostic-26 --case 3-2-ask --save primary
+itl ask java/settled --source diagnostic-26 --via status/diagnostic-26 --case 3-2-ask --save diagnostic
+itl questions compare primary diagnostic --case 0-2-ask
+```
+
+The unexpected recommendation at `3-2-ask` has a recorded path from
+`primary-1` through the prepared input of `3-2-status`. It skips the
+status attachment. The diagnostic reaches that same reading both through
+the attachment and around it. At `0-2-ask` the primary search has no
+recorded path. The diagnostic still has both. Neither route proves delivery
+or influence. Four scheduled readings timed out and remain blocked.
+
+Try the same operation on all three arms with
+`itl ask java/reports --source primary-1 --case 1-3-ask`. A path belongs to a target record.
+Two records for a slot can each have a path while the case stays ambiguous.
+Use [a private rule](../engine/cli/README.md#follow-a-source-across-a-study)
+to exclude prepared fields, or look for [a changed dependency in a Cargo
+lockfile](examples/lockfile/README.md) despite unchanged package versions.
 
 ## Start with one missing vote
 
@@ -62,6 +291,85 @@ Use `itl questions verify missing-take --show` to reopen the saved reading.
 The last command tries all 486 single withdrawals and shows the three for this opening.
 Across 162 ballots, 346 trials retain the winner and 140 leave it unresolved.
 Try [your own evidence and rules](../engine/python/support.md) with the same commands.
+
+**Have just one answer?** Try a different rule on the very same view.
+The winner stays determined while the tally is incomplete.
+
+```sh
+itl questions copy pelican/tally trial
+itl questions challenge missing-keep --draft pelican/tally trial --case story-0423/repeat --save missing-tally
+itl questions recovery missing-tally --id 1325
+```
+
+The [private alternative](../engine/cli/README.md#challenge-a-single-answer)
+keeps the entire roster and the same missing vote.
+With just the permitted files and an independent answer pin, you can
+[edit a rule and check it outside Git](../engine/python/support.md#challenge-a-ballot-without-a-checkout).
+
+## Which missing records would be enough?
+
+Hide the whole ballot in one view. Then explicitly look at the intact
+records to explain how much evidence the winner needs.
+
+```sh
+itl ask pelican/winner --without 1325 --without 1326 --without 1564 --save no-votes
+itl questions recovery no-votes --case story-0423/repeat
+```
+
+Restoring **1326 and 1564** would give two TAKE votes. One vote alone
+allows both outcomes. The tally needs all three. The command checks the
+proposed set with the other records still withheld. It uses the known
+votes in hindsight and cannot predict genuinely missing votes.
+
+If you can recover only one record, run
+`itl questions recovery no-votes --restore-each`. Here none would suffice.
+In [a time-zone picker](examples/zones/README.md), returning one row
+restores four suggestions and reveals a conflict in a fifth.
+
+Try [five setup tasks](examples/batches/retries.md) to see why one
+task needs zero additional receipts, three need two each and one
+cannot be settled even with every available receipt.
+
+## What could we still lose?
+
+Keep the first withdrawal in place. From the [jury sample](projects/pelican/jury.md),
+look at one pitch before testing the other records.
+
+```sh
+itl ask pelican/condition --without-origin Luna --save one-reader
+itl questions impact one-reader --id pitch-020/Haiku.duplicate
+itl questions impact one-reader
+```
+
+The first Haiku mark at pitch 20 was unreadable. Without its duplicate
+there is no answer. Six other losses would hide disagreements.
+[Try a received answer](../engine/cli/README.md#what-if-another-record-disappears)
+or [find out which npm requests matter after losing a requester](examples/requests/README.md#which-request-matters-now).
+
+## What happens if a reader's records disappear?
+
+Try the first 20 pitches of the [Pelican jury](projects/pelican/jury.md).
+Two models each read the same edit twice. The [rule](projects/pelican/questions/condition.json)
+requires one model and no conflicting marks about the condition.
+
+```sh
+itl ask pelican/condition --case pitch-002 --save intact
+itl questions impact intact --case pitch-017
+itl questions impact intact --by-origin --case pitch-017
+itl questions impact intact --by-origin
+itl ask pelican/condition --without-origin Luna --case pitch-017 --save haiku-only
+itl ask pelican/condition --without-origin Haiku --case pitch-002 --save luna-only
+itl questions compare intact haiku-only
+itl questions compare haiku-only luna-only --case pitch-002
+```
+
+Each restricted view settles 16 pitches. Only 13 overlap, and seven of those
+give different answers. At `pitch-002` Haiku saw no condition and Luna said
+the condition survived. Removing either model hides the dispute. At
+`pitch-017` both Haiku marks are unknown, so losing Luna costs the only
+answer. Either Luna mark on its own still supports Y.
+[Check all 950 pitches and change the rule](projects/pelican/jury.md)
+or [try a whole source on a received answer](../engine/cli/README.md#what-if-an-entire-source-disappears).
 
 ## Which receipt would you recover?
 
@@ -84,6 +392,14 @@ Budget needs the setup receipt for both Commons Codec #455 `uniform` questions.
 Only the one under `strict-hex-1` has attempt coverage too. The base question loses its last support.
 The assessment's `formal` stays outside budget and covered under attempt.
 A decision about which evidence standard to accept belongs to the reviewer. No JVM verdict changes.
+
+**What if the team changed readers just as the receipt went missing?**
+Run `itl questions compare budget attempt-gap --cross`. Both saved answers
+cover the assessment's `uniform`. The other two combinations show why
+that agreement could mislead you. Only budget loses coverage when the
+receipt disappears. Add `--case` and the full ID printed for that case
+to see the required records and the exact gap. The [same command](../engine/cli/README.md#what-if-both-the-rule-and-the-evidence-changed)
+works with two received answers outside Git.
 
 Try withholding `20261203-125200-verification-intake-commons-codec-455-79c68804` instead.
 The two assessment questions lose all their support. The base retains budget coverage.
@@ -109,7 +425,29 @@ The Codec measurement ending `79c68804` and Numbers receipt ending `cc38bae2` ti
 in that last category. The Codec setup costs two budget answers but only one last answer.
 The comparison leaves the choice of acceptable evidence to you.
 
+Keep the Codec setup receipt withheld in both saved readings from
+[the earlier example](#which-receipt-would-you-recover).
+
+```sh
+itl questions compare budget-gap attempt-gap --withdraw-each
+itl questions compare budget-gap attempt-gap --id 20261203-125200-verification-intake-commons-codec-455-79c68804
+```
+
+Among the 16 remaining receipts the measurement still costs two cases
+their last support, both under attempt. Budget already lacks the setup
+receipt for the assessment's `uniform`. Losing its measurement now costs
+zero additional budget answers.
+
 ## Find the record behind a changed case
+
+Run `itl questions compare before after --upstream` to find cases with changed inputs
+even when the readings agree. Add `--case ID` for [the paths and sources](examples/lockfile/README.md#what-changed-under-stacker).
+Add `--values-for RECORD` to see the changed facts and gaps for that one record.
+Those values may be private.
+In the [panel example](examples/readers/README.md#can-another-candidate-change-without-changing-the-assignment),
+a different mark on pitch 572 leaves the chair reviewing pitch 782.
+In the [catalog example](examples/glossary/README.md), a single revised definition
+changes what readers see behind eleven older listings.
 
 ```sh
 itl ask java/review --save advice

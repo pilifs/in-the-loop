@@ -1,0 +1,33 @@
+{
+  "schema": "itl-frequency/v1",
+  "operation": "frequency",
+  "input": "default",
+  "title": "Which jobs stayed within ten minutes?",
+  "question": {
+    "kind": "job",
+    "by": [
+      "job"
+    ],
+    "where": {},
+    "measure": "withinWhole"
+  },
+  "expected": [
+    true
+  ],
+  "context": [
+    "arm",
+    "trial",
+    "task",
+    "wholeSeconds",
+    "stepSeconds",
+    "commandSeconds"
+  ],
+  "group_by": [
+    "arm"
+  ],
+  "assumptions": "Expect each observed job to take at most 600 seconds from start to finish, excluding the queue. Missing times stay unresolved.",
+  "examples": [
+    "20261205-065203-formal-stream-baseli-monolith-chunks-1-14-a63adad4",
+    "20261205-070248-formal-stream-method-ranges-eof-bom-d919857f"
+  ]
+}

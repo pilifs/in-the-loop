@@ -51,6 +51,17 @@ def check(binary, home):
         assert result["references"][0]["matches"][0]["link"] == ["cites", key, "year"]
     assert ask(service, *refs, "b2", "--input", "five")["results"][0]["occurrences"] == 1
     assert ask(service, *refs, "b2", ok=False)["results"][0]["status"] == "error"
+    where = ["questions", "where", "--project", "museum"]
+    readers = ["--question", "global/catalog", "--question", "museum/print"]
+    early = ask(service, *where, "b2", "--input", "five", *readers)["lookup"]
+    assert early["references"][0]["id"] == "bell"
+    assert [s["matches"][0]["change"] for s in early["studies"].values()] == ["gained", "unsupported"]
+    assert ask(service, *where, "b2", ok=False) is None
+    later = ask(service, *where, "b3")["lookup"]
+    assert [s["matches"][0]["change"] for s in later["studies"].values()] == ["retained", "lost"]
+    for study in ask(service, *where, "c1")["lookup"]["studies"].values():
+        hit, = study["matches"]
+        assert hit["gap"] == "year illegible" and "without" not in hit
     text = call(service, exe, "ask", "global/trace", "--project", "museum", "--id", "atlas")
     assert b"labels.json#/works/0" in text and b"a3" in text
     # Removing one side of a dispute makes a year look knowable. Neither view is a correction.
@@ -78,7 +89,26 @@ def check(binary, home):
         saved = ask(repo, *cmd)
         gap = ask(repo, *cmd, "--without", "a1", "--without", "b3")
         assert gap["results"][0]["counts"].get("determined", 0) == survivors
+        outage = ask(repo, *cmd, "--without-origin", "museum-ledger")["results"][0]
+        assert outage["view"]["without"] == ["a1", "b3"]
+        assert outage["cases"] == gap["results"][0]["cases"]
         assert saved == ask(repo, *cmd)
+
+    # Resolve the same origin again after a correction replaces b2 with b3.
+    catalog = ("ask", "global/catalog", "--project", "museum", "--without-origin", "museum-ledger")
+    prior = ask(repo, *catalog, "--input", "five", "--save", "prior")
+    assert prior["results"][0]["view"]["without"] == ["a1", "b2"]
+    ask(repo, *catalog, "--save", "later")
+    restored = ask(service, "questions", "recovery", "prior")
+    table = restored["recovery"]["cases"]
+    assert table["bell"]["status"] == "masked_conflict" and table["bell"]["restore"] is None
+    assert table["atlas"]["restore"] == ["a1"] and "a2" not in restored["recovery"]["citations"]
+    assert ask(repo, "questions", "recovery", "later")["recovery"]["cases"]["bell"]["minimum"] == 0
+    diff = ask(repo, "questions", "compare", "prior", "later")["comparison"]
+    assert diff["same"]["without_origin"] and not diff["same"]["withdrawal"]
+    assert diff["gained"] == ["atlas"] and diff["both"] == ["bell"]
+    ask(repo, *catalog, "--without-origin", "typo", ok=False)
+    ask(repo, "questions", "verify", "prior", "--pin", prior["saved"]["sha256"])
 
     # Try a stricter printing policy. Keep the original available.
     draft = Path(call(repo, exe, "questions", "copy", "museum/print", "private").decode().strip())
@@ -88,7 +118,7 @@ def check(binary, home):
     draft.write_text(json.dumps(spec, indent=2) + "\n")
     changed = ask(repo, "ask", "museum/print", "--draft", "private")
     assert not changed["results"][0]["counts"].get("determined")
-    patch = call(repo, exe, "questions", "diff", "museum/print", "private")
+    patch = call(repo, exe, "questions", "diff", "museum/print", "private", "--check", "atlas", "--check", "bell")
     call(repo, "git", "apply", "-", data=patch)
     assert print_spec.read_bytes() == draft.read_bytes()
     assert ask(repo, "questions", "verify", "strict")["checks"]["calculation"] == "replayed"
@@ -106,15 +136,48 @@ def check(binary, home):
     paths = ask(repo, "questions", "inspect")["paths"]
     packet = Path(paths["answers"]) / "first.json"
     for cwd in (fork, second):
+        examples = ask(cwd, "questions", "check", "museum/print")
+        assert [(r["case"], r["status"], r["actual"]["state"]) for r in examples["results"]] == [
+            ("atlas", "ok", "unresolved"), ("bell", "ok", "unresolved")]
+        result = ask(cwd, *where, "b3")["lookup"]
+        assert result["revision"] == later["revision"]
+        assert result["studies"]["museum/print"]["matches"][0]["before"]["state"] == "unresolved"
+        assert result["studies"]["global/catalog"] == later["studies"]["global/catalog"]
         assert ask(cwd, "ask", "museum/print")["results"][0]["result_sha256"] == changed["results"][0]["result_sha256"]
         assert ask(cwd, "questions", "inspect")["paths"]["work"] != paths["work"]
+        private = ask(cwd, "questions", "private")
+        assert not private["drafts"] and not private["answers"]
         ask(cwd, "questions", "verify", "first", ok=False)
         ask(cwd, "ask", "museum/print", "--draft", "private", ok=False)
     replay = ["questions", "verify", "--file", packet, "--pin", original["saved"]["sha256"], "--inventory", fixture]
     assert ask(home, *replay)["pinned"]
+    recover = ["questions", "recovery", "--file", Path(paths["answers"]) / "prior.json",
+               "--pin", prior["saved"]["sha256"], "--inventory", fixture]
+    assert ask(home, *recover)["recovery_sha256"] == restored["recovery_sha256"]
+    assert b"hid a conflict" in call(home, exe, *recover, "--case", "bell")
+    further = ["questions", "impact", *recover[2:]]
+    previous = ask(home, *further)
+    assert previous["summary"] == dict(records=1, with_loss=1, with_gain=0, memberships=1, transitions={"lost": 1})
+    assert previous["impact_sha256"] == ask(repo, "questions", "impact", "prior")["impact_sha256"]
+    assert set(previous["citations"]) == {"b1"}
+    assert ask(home, *further, "--id", "b2")["matches"][0]["gap"] == "withheld"
+    assert b"lost" in call(home, exe, *further, "--id", "b1")
+    assert ask(repo, "questions", "impact", "later")["summary"]["with_loss"] == 2
+    assert "unavailable" in ask(repo, "questions", "compare", "prior", "later",
+                                "--withdraw-each")["comparison"]["impact"]
     # A recipient can compare, without importing either a private answer or a local binding.
     left = ["--left-file", packet, "--left-pin", original["saved"]["sha256"], "--left-inventory", fixture]
     received = ask(fork, "ask", "museum/print", "--save", "current")
+    # Opt into one earlier two-source rule after the fork adopted the three-source rule.
+    resume = ask(fork, "questions", "resume", "--file", packet, "--pin", original["saved"]["sha256"],
+                 "--inventory", fixture, "--as", "museum/print", "--draft", "earlier")
+    assert resume["resumed"]["pinned"] and Path(resume["created"]).read_bytes() != draft.read_bytes()
+    earlier = ask(fork, "questions", "check", "museum/print", "--draft", "earlier", ok=False)
+    assert [r["status"] for r in earlier["results"]] == ["mismatch", "mismatch"]
+    assert [r["actual"]["value"] for r in earlier["results"]] == ["1912", "1905"]
+    assert ask(fork, "ask", "museum/print", "--draft", "earlier")["results"][0]["cases"]["bell"]["value"] == "1905"
+    assert ask(fork, "ask", "museum/print") == {k: v for k, v in received.items() if k != "saved"}
+    assert not ask(second, "questions", "private")["drafts"]
     mixed = ask(fork, "questions", "compare", *left, "current", "--case", "bell")
     assert mixed["case"]["before"]["reason"] == "conflicting observations"
     assert mixed["case"]["after"]["reason"] == "2 independent sources, need 3"
@@ -124,8 +187,24 @@ def check(binary, home):
     independent = ask(home, "questions", "compare", *left, *right)
     assert independent["comparison"] == mixed["comparison"]
     assert all(a["received"] and a["verified"]["pinned"] for a in independent["answers"])
+    # Both saved print readings abstain on Bell, for different reasons.
+    # Holding the two-source rule fixed exposes the intervening correction.
+    grid = ask(home, "questions", "compare", *left, *right, "--cross", "--case", "bell")["crossed"]
+    assert grid == ask(fork, "questions", "compare", *left, "current", "--cross", "--case", "bell")["crossed"]
+    table, = grid["tables"]
+    assert table["masked"] == ["atlas", "bell"] and table["by_evidence"] == [["atlas", "bell"], []]
+    a, b, c, d = grid["cells"]
+    assert a["case"]["reason"] == b["case"]["reason"] == "conflicting observations"
+    assert c["case"]["value"] == "1905" and c["case"]["visible"] == ["b1", "b3"]
+    assert d["case"]["reason"] == "2 independent sources, need 3"
+    assert c["result_sha256"] == ask(repo, "questions", "verify", "default")["result_sha256"]
+    assert ask(home, "questions", "compare", *left, *right, "--cross", "--case", "coda")["crossed"][
+        "cells"][1]["gap_sources"]["c1"].startswith("labels.json#")
     ask(home, "questions", "compare", *left, *right[:1], *right[3:], ok=False)
     fixture.write_bytes(b"corrupt")
+    ask(home, *further, ok=False)
+    ask(home, *recover, ok=False)
+    ask(home, "questions", "compare", *left, *right, "--cross", ok=False)
     ask(home, *replay, ok=False)
     ask(home, "questions", "compare", *left, *right, ok=False)
     assert ask(repo, "ask", "museum/print", "--input", "five", ok=False)["results"][0]["status"] == "error"

@@ -1,5 +1,9 @@
 # Did the setup job keep its promise?
 
+For **five tasks with multiple submissions**, start with
+[which receipts would restore the answer](retries.md) on the history input.
+The four tasks below come from a separate batch.
+
 Copy this directory as `.itl` in a fresh Git project. With the installed CLI and
 Python 3.11+, ask about the first job submitted for each of four setup tasks.
 Then follow the same tasks to the jobs marked current in the batch map.
@@ -24,6 +28,19 @@ All four current jobs passed. Count one job per row, even if the row has several
 replacements. The first LZ4 job has no receipt in the source checkout. Its later
 success leaves the first outcome unknown.
 
+## Did the same cases stay in each group?
+
+```sh
+itl ask setup/outcomes --input first --group-by exit --save before
+itl ask setup/outcomes --group-by exit --save after
+itl questions compare before after
+```
+
+The zero-exit group goes from one failure in two to none in four.
+Codec changed status within the group. Jackson releases entered from
+exit one. LZ4 entered from the unassigned group as a result became
+available. The first missing receipt still cannot tell us an exit code.
+
 ## Would checking the exit code be enough?
 
 Each available receipt has one step. Make a private copy with
@@ -41,6 +58,18 @@ itl questions compare codes later-codes
 itl ask global/trace --project setup --input first --id 20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7
 itl ask global/trace --project setup --id 20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7
 ```
+
+If you received just the first exit reading and the current job status,
+try both rules on both inventories in one command.
+
+```sh
+itl questions compare codes late --cross --case codec-xxh32-codec-xxh32
+```
+
+Both saved readings classify Codec as expected. On the first inventory,
+switching from exit to status flags Codec. On the current inventory
+neither rule flags it. The missing first LZ4 receipt remains unresolved
+under both rules. Use `--case lz4-pr181-lz4-pr181` to see the gap.
 
 Only Jackson releases exited nonzero. Codec exited zero but its first receipt
 credited 8 tests against a minimum of 40. The later job credited 55 from JUnit XML.

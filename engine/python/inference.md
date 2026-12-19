@@ -20,6 +20,247 @@ Use `--show ID` for a single row, `--compare ID ID` for fields and ordered links
 The two pins serve different purposes. The journal head identifies what the wrapper stored.
 The inventory hash identifies what this reader exported.
 
+## Use the same journal as a catalog question
+
+After [initializing the shared questions](../cli/README.md#ask-about-your-own-runs),
+export `itl python --inference DIR` and `itl python --questions DIR` to a trusted
+private directory. From the worktree root, in Python with those modules available,
+use a trusted installed binary. Supply `at=HEAD` for an earlier journal head.
+
+```python
+from pathlib import Path
+import json
+from itl_inference import Ledger
+from itl_questions import evaluate, compare_frequency
+
+history = Ledger.local(for_questions=True)
+spec = json.loads(Path(".itl/questions/outcomes.json").read_text())
+before = evaluate(history, spec, {})
+trial = dict(spec, expected=[{"Exit": 0}, {"Exit": 3}],
+             assumptions="Both codes are expected for these commands.")
+after = evaluate(history, trial, {})
+print(history.revision, compare_frequency(before, after)["cleared"])
+for key in before["unexpected_ids"]:
+    print(key, history[key]["facts"]["outcome"], history[key]["links"])
+```
+
+The adapter requests `itl inference --json --questions` at one verified boundary.
+The original `Ledger.local()` export stays byte compatible. Both support a private
+journal copy as the first positional argument. The question view keeps the first
+group digest in the journal scope and adds a `record` case key on each attempt
+and choice. A missing process result has an explicit `outcome` gap. Select
+`kind="attempt"` for invocations and `kind="choice"` for picks.
+
+At each pick the installed reader checks the recorded decision and applies the
+opposite priority rule to its sealed candidates. The projection resolves winner
+positions to invocation IDs under `pick` and `alternative`. It records
+`winner_changed` only for two unique winners. Filter by `order` to investigate
+one original rule. To try your own calculation read the ordered
+`history[key]["facts"]["pick"]["candidates"]`. Using current attempt results could
+admit a completion that the selection never saw. An analysis of later arrivals
+belongs in a [separate study](../cli/README.md#what-if-we-waited).
+
+## Inspect several cases together
+
+With the exported inference and questions modules on your Python path,
+try the Reserve example from this checkout. The manifest pins the
+inventory. One calculation supplies the requested cases in order.
+
+```python
+import json, tomllib
+from pathlib import Path
+from itl_inference import Ledger
+from itl_questions import case_readings
+
+root = Path(".itl")
+project = tomllib.loads((root / "project.toml").read_text())["projects"]["pelican"]
+folder = root / "projects/pelican"
+spec = json.loads((folder / "questions/review.json").read_bytes())
+with (folder / "fixtures" / project["fixture"]).open("rb") as stream:
+    h = Ledger.read(stream, expected=project["sha256"])
+result = case_readings(h, spec, {"measure": "manuscript"}, ["story-0056", "story-0423"])
+for key, reading in result["readings"].items():
+    print(key, reading["pairs"], reading["default"]["pairs"])
+    print(reading["case"]["repeat"], reading["sources"])
+```
+
+Each pair uses the declared order. At `story-0056`, the manuscript
+changes while the slot stays the same. An override keeps the default
+measure's own readings, including any preview gaps. Cases with excluded
+or unknown eligibility have no pair judgments. For frequency questions
+inspect `case["records"]` on the reading. For support questions also
+export the support module. Only the starting view's visible citations
+and recorded gap sources appear. An unknown case ID fails the request.
+
+This calculates from the supplied ledger and resolved declaration. To
+check a saved answer's bytes and calculation, use
+[`questions verify --case`](../cli/README.md#inspect-one-case-in-a-saved-answer).
+
+## Find the questions behind a record
+
+Use `QuestionIndex` when you know the observation ID and need the cases
+that refer to it. Register resolved questions on one checked ledger, under
+names of your choice. Reuse the same index for more IDs. The example uses
+the journal, declarations and alternative expectation above.
+
+```python
+from itl_questions import QuestionIndex
+from itl_inference import route_path
+
+index = QuestionIndex(history)
+index.add("original", spec)
+index.add("alternative", trial)
+for key in before["unexpected_ids"]:
+    result = index.lookup(key)
+    print(key, "direct links", result["occurrences"])
+    for name, study in result["studies"].items():
+        for hit in study["matches"]:
+            target = hit["record"]["id"]
+            print(name, hit["case"], hit["state"], hit["path"])
+            if hit["path"] == "reached":
+                print(route_path(result["routes"], target))
+```
+
+The ledger can come from any layout. Supply the declaration with its default
+measure resolved. The index reads no manifest, location or private state.
+It shares selections on this revision. After appending a row, build a new
+index. Mutating a returned result cannot change a later lookup.
+
+The optional third argument to `index.add(name, spec, arguments)` takes
+the same settings as `evaluate`. For example, pass `{"measure": "seen"}`
+for an ordered study or `{"group_by": ["route"]}` for a frequency
+study with that context. For grouped results look for `group_by` in
+the study and `group` in each match. A null group has an `unassigned`
+reason. The Python API computes its own answers. Use the
+[CLI replay](../cli/README.md#look-up-a-record-in-an-earlier-answer)
+to verify someone else's packet.
+
+The `references` list retains every direct link position. The `routes`
+forest contains matching records and the steps needed to reach them.
+A direct contextual reference can have `direct=True`
+and `path="unreached"`. A gap or opaque referrer has `path="blocked"`.
+A study with its own route settings also gives `declared_path` for that
+separate query. Ordered matches give the arm, slot size and status of each
+pair that includes the arm. Repeated rows can leave that comparison unresolved.
+
+For [support questions](support.md), also export `itl python --support DIR`.
+The index uses `Study.uses(key)` to return the case itself or the cases that
+name the requirement, in roster order. Look for `before` and, for a usable
+input, `without`, `change` and `view_sha256`. A missing requirement can
+match even with `present=False`. The study's separate `dependencies` list
+identifies reachable cases or pieces of evidence. Follow the path to each
+with `route_path(result["routes"], entry["id"])`. An upstream record
+can reach evidence without itself being required by the rule.
+
+Pass `{"without_origin": ["Luna"]}` or `{"without": ["1325"]}` to
+keep an earlier withdrawal in place. The index resolves the list of IDs
+and prepares the common part of each trial pin once per view.
+`withdraw_each` leaves lookups at the starting view. Each match tests
+just one further loss if possible. A study reports `withheld` for the
+queried ID and marks withheld records in its dependency list. If any
+indexed view withholds the ID, the shared result omits its raw
+`evidence` value. Other studies still use their own visible inputs.
+All paths and references come from the intact ledger. Hypothetical
+withdrawal cannot provide access control.
+An unknown ID with no such match raises
+`ValueError`. To test all omissions for a wide ballot, call
+`Study.answer(withdraw_each=True)` once so related trials share one count.
+
+## Try a different rule on the same evidence
+
+With `history` and `spec` from the journal example, change just the
+expectation. The [CLI](../cli/README.md#challenge-a-single-answer) can
+start with a verified answer. In Python you supply the checked ledger,
+resolved declaration and arguments. This API evaluates both readings
+from scratch. It cannot verify the origin of a received packet.
+
+```python
+from itl_questions import challenge, template
+
+args = {}
+candidate = template(spec, args)
+candidate["expected"].append({"Exit": 3})
+candidate["assumptions"] = "For this task, exits 0 and 3 both count as expected."
+result = challenge(history, spec, args, candidate)
+print(result["edits"], result["comparison"]["cleared"])
+for key in result["proposal"]["unresolved_ids"]:
+    print(key, result["proposal"]["cases"][key]["reason"])
+```
+
+`template` copies the question with the effective measure, grouping and route
+settings. Edit these directly. A saved invocation cannot override your
+changes. An input cutoff or hypothetical support withdrawal stays outside
+the declaration. Both calculations use the one ledger you supplied and
+the same support arguments. For ordered studies and frequency questions,
+you can supply a reusable path index as `index=`. An identical selection
+and context can share a single scan. The returned proposal is safe to edit
+independently of the original. For support studies also export
+`itl python --support DIR`.
+
+To compare two sets of settings without reading records, use
+`itl_questions.setting_changes((spec, args), (candidate, {}))`.
+The `fields` list compares the two effective templates and
+`calculation_fields` omits titles, assumptions, example IDs, input defaults
+and the menu of measures. Moving an override into the declaration can
+leave both lists empty even when the declaration bytes changed.
+Check the evidence, withdrawals and actual case readings separately.
+[Resume](../cli/README.md#return-to-private-work) uses this same template
+after replaying a saved study.
+
+## Try two rules on two histories
+
+Use the question and private alternative from
+[the journal example](#use-the-same-journal-as-a-catalog-question).
+After another recorded command, keep the original ledger and open the later one.
+Each side of `crossed` takes the same three arguments as `evaluate`, as a tuple.
+Use two checked ledgers from any layout. Check case identities before combining
+them. A journal's first committed group is one such check.
+
+```python
+from itl_questions import crossed
+
+later = Ledger.local(for_questions=True)
+if history["journal"]["facts"]["first"] != later["journal"]["facts"]["first"]:
+    raise ValueError("different journals")
+report = crossed((history, spec, {}), (later, trial, {}))
+table, = report["tables"]
+print("Switch rule on each history", table["by_question"])
+print("Switch history under each rule", table["by_evidence"])
+print("Matching endpoints hide a difference", table["masked"])
+print("Missing from at least one roster", table["partial"])
+```
+
+`cells` are in evidence order, with both questions in order for each view.
+Each cell pins the inventory, effective declaration and arguments, and result.
+The CLI exposes the same report under `crossed` with
+[`questions compare --cross --json`](../cli/README.md#what-if-both-the-rule-and-the-evidence-changed).
+For IDs in a table's `patterns`, the four `states` follow cell order.
+A null means outside the roster. The two change lists for each factor use
+members shared at that step. Only cases in all four cells can be `masked`.
+Pass `case=ID` for all four readings and citations without changing the counts.
+
+For frequency questions, `report["expected_on_both"]` counts how many cases
+met each question's expectation on both inputs (`left`, `right`). The
+`among_left` counts partition the left set by the right question. Missing
+from either right roster (`outside`) takes priority, then an unresolved
+reading (`unresolved`). The remaining cases met the right expectation on
+`both`, `one` or `neither` input. `examples` gives a case ID per nonempty
+group. For every counterexample with two definite misses, use
+
+```python
+misses = [key for pattern in table["patterns"]
+          if pattern["states"] == ["expected", "unexpected", "expected", "unexpected"]
+          for key in pattern["ids"]]
+```
+
+Frequency tables compare classifications. Ordered studies have one table
+per common ordered pair. In both, `value_changes` holds the cases where
+one or more values changed across histories under each fixed question.
+Only slots with exactly one known reading at both cutoffs qualify.
+For support studies export `itl python --support DIR` too. A hypothetical
+withdrawal travels with the inventory. Use `{"without": ["record-id"]}`
+for that side's arguments. [Check all 17 receipts](../../.itl/tests/verify_receipts.py).
+
 ## Send a smaller history
 
 Choose an explicit list of observations. Keep the originals for
@@ -91,6 +332,104 @@ offsets and references in memory. A large answer, `h.export()` or a
 native index can still need substantial space. Prefer `h.write` for
 streaming output. Omitting `directory` uses Python's temporary directory,
 which may itself reside in memory.
+
+## Compare a case across inventories
+
+Use the [two lockfiles](../../.itl/examples/lockfile/README.md#what-changed-under-stacker)
+or two of your own checked ledgers. From the example Git root with
+`itl_inference` and `itl_questions` on your Python path, try this.
+
+```python
+from pathlib import Path
+import json, tomllib
+from itl_inference import Ledger, upstream_path
+from itl_questions import compare_inputs, evaluate
+
+root = Path(".itl")
+project = root / "projects/stack"
+settings = tomllib.loads((root / "project.toml").read_text())["projects"]["stack"]
+spec = json.loads((project / "questions/versions.json").read_bytes())
+
+def load(binding):
+    with (project / "fixtures" / binding["fixture"]).open("rb") as stream:
+        h = Ledger.read(stream, expected=binding["sha256"])
+    return h, evaluate(h, spec, {})
+
+a, left = load(settings["inputs"]["early"])
+b, right = load(settings)
+scan = compare_inputs(a, left, b, right)
+print(scan["changed"])  # stacker, one link back to cc
+changes = compare_inputs(a, left, b, right, case="stacker")
+print(changes["changed"]["cc"]["links"])
+print(changes["entered"])
+print(upstream_path(changes["after"], "r-efi"))
+```
+
+Align case and record identities before calling `compare_inputs`. Use evaluated
+answers and their original ledgers. The helper checks inventory revisions
+where available and applies both withdrawal views. Plain ordered studies
+can lack a revision. The [installed comparison](../cli/README.md#did-the-inputs-behind-this-case-change)
+replays both answers first and checks project and case keys.
+
+To supply your own rosters, call `a.scan_upstream(b, cases, later_cases=other)`.
+Each mapping gives a list of observation IDs per case. The scan returns
+separate `added`, `removed`, `no_targets` and `different_targets` lists.
+Targets are distinct IDs in first-seen order. For matching nonempty starts,
+`changed` maps each affected case to one nearest changed record and its
+distance in links. Ties follow target order then link order. The remaining
+cases fall under `citation_only` or `unchanged`. A record change stops
+that branch of the scan. Unchanged branches share their nearest result
+across cases, so even a long chain needs only one visit per reached ID.
+
+When the lists differ, `target_changes[case]` reports counts for
+`added`, `removed` and `shared` starting IDs. `reordered` compares
+the relative order of shared IDs only. With shared starts, a
+`changed` result gives the nearest change on those paths, breaking
+ties in left order. Where no such change exists, `citation_only`
+reports whether a citation changed. With no shared starts neither
+finding is available. For example, start each package at its
+immediate dependencies in the same two lockfiles.
+
+```python
+def dependencies(h):
+    return {r["id"]: [link[1] for link in r["links"]] for r in h.rows()}
+
+before, after = dependencies(a), dependencies(b)
+scan = a.scan_upstream(b, before, later_cases=after)
+print(scan["target_changes"]["jvmcontract"])
+detail = a.compare_upstream(b, before["jvmcontract"], later_targets=after["jvmcontract"])
+print(detail["target_changes"]["added"])  # ['cadical']
+```
+
+Seven dependencies stay on the list. One of those, `stacker`,
+points to the changed `cc` record. The single-case walk gives the
+actual added and removed IDs and follows **both** full lists. Paths
+through different starting IDs can meet at a shared ancestor that
+the roster scan never visits.
+
+For all changes in a single case, use `case=` as above. To see the changed
+facts and gaps on one record reached on both sides, add `values_for=record_id`.
+An absent key remains absent. The values may be private. For one pair of
+target lists directly, use `a.compare_upstream(b, targets, later_targets=other)`.
+Both ledger methods default to the original starts on the second side.
+Supply `without` and `later_without` to skip withdrawn IDs at every step.
+A hypothetical view never redacts the original ledger.
+
+Each side visits just the dependencies reachable from its targets,
+following `from`, `uses`, `included` and `span` back to the first gap or
+opaque record on each path. `nodes` includes the targets themselves.
+Each node stores one shortest hop toward a target. Ties follow target
+order then link order. `upstream_path` expands those hops on demand.
+Positions count from zero in the full link list, including context.
+
+`entered` and `left` classify each ID in the opposite inventory as
+`absent`, `elsewhere` or `withheld`. For common IDs, `changed` distinguishes
+kind, mode, typed facts, gaps and link edits. It names fields without
+returning their values. The two link intervals exclude an equal prefix
+and suffix, retaining any equal links in the middle. They include contextual
+edits even though the walk never follows them. At a stop no links are inspected.
+`citation_only` lists records whose only visible change was the source.
+This comparison cannot tell whether a recorded dependency influenced a result.
 
 ## Which inputs differ?
 
@@ -333,6 +672,56 @@ Each row agrees with the stops and holds of a separate `index.plan([source])`
 under the same assumptions. Use `--edit` with multiple IDs for simultaneous
 replacements. For example, supplying both 02 and 03 together leaves no need to
 produce 03 again. Neither query runs a worker or predicts a different answer.
+
+## Follow one source to a population
+
+For a checked ledger `h`, name your own population or use the roster of
+[a catalog question](../cli/README.md#follow-a-source-across-a-study).
+This example uses the pinned Java inventory and the `java/settled`
+declaration as `spec`. The route calculation requires no running service.
+
+```python
+from itl_inference import route_path
+from itl_questions import evaluate
+
+args = dict(source="diagnostic-26", via="status/diagnostic-26")
+routes = h.source_paths(targets=h.ids("reading"), **args)
+print(routes["counts"])  # all reading observations
+selected = evaluate(h, spec, args)["routes"]  # the question's 12 records
+print(selected["targets"])
+for through in (True, False):
+    print(route_path(selected, "reading/3-2-status", through=through))
+
+with h.native(binary="itl") as index:
+    assert index.source_paths(targets=h.ids("reading"), **args) == routes
+    assert evaluate(h, spec, args, index=index)["routes"] == selected
+```
+
+Use the in-process reader for a single study. A reusable Rust index pays
+for conversion on the first query and can serve many questions over the same
+history. Both scan in observation order, recording at most two predecessors
+per node. Each keeps one shortest path per side. Ties follow the first
+eligible link looking back from the target. The result retains only steps
+needed by the selected paths, with zero-based positions in the full link list.
+Each expanded step names the child, link position and original link.
+
+Without `via`, use `route_path(routes, target)` for one path.
+With a handoff the default path avoids it and `through=True` requires it.
+A handoff at the target counts as through. A source that is also a target
+has class `source` and no incoming step. Gap and opaque targets have class
+`blocked`. Any such intermediate stops a path. A named source can itself
+be missing, so check its mode and gaps in `routes["nodes"]`. Its appearance
+proves only that another record named it.
+
+Only `from`, `uses`, `included` and `span` are dependency relations.
+Pass `exclude_labels=["prepared fields only"]` to either path reader to
+ignore that exact label everywhere. An absent label has no effect.
+Contextual links remain discoverable through `h.references(id)`.
+
+Comparison matches targets by observation ID. It checks the selected paths'
+IDs, positions and labeled links, including spans. A new equal-length tie can
+change the chosen path. Unselected alternatives can change without affecting
+either witness. Use the pinned inventories to examine the complete inputs.
 
 ## Could this information also arrive another way?
 
@@ -646,12 +1035,177 @@ If two rows share a task ID, both stay visible and the task is unresolved. Choos
 which retry to use in the domain reader and record how you chose it.
 See [the batch example](../../.itl/examples/batches/README.md) for the underlying distinction.
 
+To match cases across different record IDs, supply the same fields in order
+on both inputs. For several fields use `itl-frequency/v2`. Both
+`h.readings` and `evaluate` use the [ordered study](#compare-two-ordered-studies)
+convention. A single field holds the string ID directly. Several fields
+form a compact JSON array encoded as a string. Use `case_id` for roster
+entries, examples and lookups. It keeps typed values such as 0 and false
+distinct. Missing components leave the observation in `unknown`.
+
+```python
+from itl_inference import case_id
+
+h = Ledger()
+h.add("run-1", "result", "ticket#1", facts=dict(task="a", build=3, status="passed", exit=0))
+key = case_id("a", 3)
+trial = dict(spec, schema="itl-frequency/v2", question=dict(spec["question"], by=["task", "build"]),
+             examples=[key], roster=[key, case_id("b", 3)])
+print(evaluate(h, trial, {})["cases"][key])
+```
+
+`compare_frequency(left, right)["both_expected"]` counts cases meeting
+the expectation in both readings. When **both** the input and question
+changed, [run all four readings](../../.itl/examples/ballots/check.py)
+before attributing the difference to a new rule.
+
 For a custom calculation, `h.readings(**spec["question"], context=spec["context"])` returns
 groups of cited measurements, known exclusions and records with unknown membership.
 This low-level call reads the recorded fields as they stand. The catalog evaluator
 additionally checks whole-choice previews and applies the planned roster and expectations.
 Use `evaluate` when comparing with a catalog answer. Review a useful declaration by
 saving its JSON under `.itl/projects/<project>/questions/` or the shared `.itl/questions/`.
+
+### Check selected cases
+
+Continue the example above. A reviewer can keep expectations in any
+layout. Inspect the proposed readings independently before keeping them.
+
+```python
+from itl_questions import case_examples, check_examples
+
+examples = case_examples(h, spec, ["a", "c"])
+print(examples["cases"])  # one failure and one missing receipt
+for row in check_examples(h, alt, examples):
+    if row["status"] != "ok":
+        print(row["case"], row["expected"], row["actual"])
+```
+
+Each call evaluates the whole question once on the checked ledger.
+Only selected case readings enter the examples. The inventory pin must
+match. The reviewed question may change. Outcomes compare as typed JSON
+and an absent case always fails. A change to the explanation of a gap
+can fail even when the class stays the same. A passing sample says
+nothing about unselected cases or the correctness of the original source.
+
+For a support question, export `itl_support` too. Pass
+`view={"without": ["1326"]}` or `view={"without_origin": ["A"]}`
+to `case_examples` for one hypothetical view. For the [CLI format](../cli/README.md#keep-examples-that-can-fail)
+the returned object goes under `examples` beside the qualified question
+ID, project and fixture input. A reviewer can supply separately derived
+expectations in the same format.
+
+### Compare two fields on one record
+
+Use a v2 frequency question when a record carries both observations.
+For example, a desk might ask whether two supervisors agreed.
+
+```python
+from itl_inference import Ledger
+from itl_questions import evaluate
+
+h = Ledger()
+h.add("one", "reading", "sheet#2", facts={"verdict": "Y", "second": "N"})
+h.add("two", "reading", "sheet#3", facts={"verdict": "Y"}, gaps={"second": "not selected"})
+q = dict(kind="reading", by="observation", where={}, measure="verdict", same_as="second")
+spec = dict(schema="itl-frequency/v2", title="Agreement?", operation="frequency",
+            question=q, expected=[True], assumptions="Require both ratings.",
+            input="default", examples=["one", "two"])
+answer = evaluate(h, spec, {})
+assert answer["unexpected_ids"] == ["one"]
+assert answer["cases"]["two"]["records"][0]["gaps"] == {"second": "not selected"}
+```
+
+For a custom rule, `h.readings(**q)["groups"]` keeps each record's
+`values`, any `gaps` and the comparison `value` (true, false or null).
+Equality uses canonical JSON. Objects ignore key order, arrays keep
+order and booleans differ from numbers. Null, absent fields and opaque
+or gap records cannot establish agreement. The catalog also requires
+a complete `choice` on either side. Keep both measurements out of
+case keys and filters. Only one matching record per case can settle
+the question. See the [scorecard](../../.itl/examples/roundtable/README.md)
+for a check against the public source.
+
+### Compare a field across a recorded link
+
+A turn can be its own case. Use `by="observation"` for the ledger ID,
+or `by=["observation"]` to group by a fact literally named `observation`.
+The optional `matches` rule compares against one field on an earlier record.
+
+```python
+from itl_inference import Ledger
+from itl_questions import evaluate, fields, linked_fields
+
+h = Ledger()
+h.add("plan", "design", "plan#1", facts={"target": 0})
+h.add("check", "result", "receipt#1", facts={"exit": 3},
+      links=[("references", "plan", "appendix"), ("uses", "plan", "target")])
+q = dict(kind="result", by="observation", where={}, measure="exit",
+         matches=dict(relation="uses", label="target", field="target"))
+spec = dict(schema="itl-frequency/v1", operation="frequency", title="Did the exit match?",
+            question=q, input="default", expected=[True], examples=["check"],
+            assumptions="Compare one result to one planned exit.")
+print(fields(h)["result"]["links"])
+answer = evaluate(h, spec, {})
+records = answer["cases"]["check"]["records"]
+print(records[0]["observed"], records[0]["links"], records[0]["value"])  # 3, position 1, False
+print(linked_fields(answer, records)["plan"])  # target 0 and its source
+```
+
+The result contains a shared `linked` table. Every matching occurrence retains
+its zero-based position and ID. Only a unique link from a visible record gets
+a `compared_to` ID. Repeated links to the same record still prevent a unique
+comparison. Missing fields, nulls, incomplete choices and gap or opaque records
+leave the result unresolved. Otherwise equality compares canonical JSON,
+so `false` and `0` differ even inside arrays. Expectations must be booleans.
+
+The reader checks direct links only. A citation may qualify for this comparison
+without extending a dependency path. In a `QuestionIndex` lookup,
+`consulted_by` lists the cases that actually used the selected ID as the
+linked record, including attempts to read a missing value. Other matching
+records may only have a path from it. When comparing saved answers, the
+`linked` difference can change even if the equality outcome stays fixed.
+
+For a custom check, `h.readings(**q)` returns groups and the same linked
+table before the catalog's choice-preview rule. A Python caller may supply
+`prepare`, a function returning a qualified row given a fresh decoded row.
+Keep it deterministic. A shared linked source is read once per scan.
+A declaration cannot supply a function. [Try a larger example](../../.itl/tests/measure_links.py).
+
+### Group those cases again without reading the inventory
+
+```python
+from itl_questions import breakdown
+
+by_exit = breakdown(first, ["exit"])
+group, missing = by_exit["groups"]
+print(group["key"], group["counts"], group["distribution"])  # [0], one pass and one failure
+print(missing["ids"], by_exit["unassigned"])                 # c has no record
+grouped = evaluate(h, spec, {"group_by": ["exit"]})
+assert grouped["breakdown"] == by_exit
+```
+
+Pass the result of a calculation or a verified replay to `breakdown`. It
+uses the cited context and outcome buckets already in that reading. It
+does no verification itself. Keep a useful breakdown with
+`dict(spec, group_by=["exit"])` or supply a list of fields at invocation
+time to replace the default. [CLI example](../cli/README.md#count-outcomes-by-group)
+
+Each group has a list of key values in field order. The key is null for
+unassigned cases, with an explanation per case in `unassigned`. Duplicates
+can agree on a group without yielding a single outcome. Type distinctions
+also apply to structured context. Group and case order follow the first
+appearance in the roster. The distribution lists only observed values,
+in the full answer's bucket order. Each case occurs in just one group's
+`ids`. To see its evidence, read `first["cases"][case_id]`.
+
+`compare_frequency` aligns identical ordered fields. A group records
+members entering or leaving, including additions to and removals from the
+roster. `moved` covers only cases present on both sides. `reclassified`
+covers changing state within the same group, including a gain or loss of
+resolution. With different fields the group comparison is unavailable
+and both summaries remain accessible. The overall comparison still runs.
+A crossed study checks group changes on each side of the four-way comparison.
 
 ## Did two rules select the same records?
 
@@ -866,6 +1420,33 @@ invalidates an earlier example. Prior results stay frozen.
 
 ## Did the same input get different answers?
 
+To [keep this question in a catalog](../cli/README.md#did-repeated-observations-agree),
+use `--repeats` with a case key. The equivalent Python on a checked Pool
+ledger needs only the exported inference and questions modules.
+
+```python
+from itl_questions import evaluate
+spec = dict(schema="itl-frequency/v2", title="Do recommendations agree?",
+            operation="frequency", input="default", expected=[True], examples=[],
+            assumptions="One case per model and prepared digest. Count all decisions.",
+            question=dict(kind="attempt", by=["model", "prepared"], measure="parent",
+                          where={"stage": "decide"}, repeats="all"))
+answer = evaluate(h, spec, {})
+print(answer["counts"], answer["repeats"]["pairs"])
+for key in answer["unexpected_ids"]:
+    print(key, answer["cases"][key]["repeats"]["first_change"])
+```
+
+`itl_inference.repeat_summary(records)` accepts a sequence of readings
+with `id` and `value` from one case. It returns the counts of measured
+and missing values, the first disagreeing IDs and unordered pair counts.
+It keeps one frequency per distinct measured value. The question applies
+the same choice preview checks as other frequency questions before counting.
+It accepts a contradiction despite gaps and requires two or more records
+with no gaps for agreement. For two matching values and one gap, the watch
+below says the measured values are the same. The question abstains.
+Neither calculation establishes independent attempts.
+
 Group repeated attempts by the fields that identify the input. A case
 can have any number of observations. For example, use the
 [Pool status study](../../loops/java-formal-verification/pool-status.md)
@@ -965,6 +1546,114 @@ For an ad hoc calculation, `h.pattern_readings(**review["question"])` groups
 measurements under `groups[case][arm]` and returns exclusions and unknown keys.
 This low-level operation reads the field as recorded. Use `evaluate` to apply the
 whole-choice preview rule, planned roster, declared order and requested pairs.
+
+## Keep distinct readers on the same case
+
+With the [Access inventory](../../.itl/examples/readers/README.md) open
+as `h`, use its recorded field names. Inspect values only for fields
+you are permitted to display. The checked catalog path uses the same
+operations.
+
+```python
+from itl_inference import case_id
+from itl_questions import record_fields, field_values, preview_pair, evaluate, compare_patterns
+
+detail = record_fields(h, "access/pitch-009-Luna-bundled")
+print(detail["record"]["links"], detail["sources"])
+print(field_values(h, "access", "arm", where={"first": "peer"}))
+spec = dict(schema="itl-inference-study/v2", title="Different verdicts?",
+            operation="patterns", assumptions="One public rating per side for each pitch and model.",
+            question=dict(kind="access", by=["case", "model"], where={},
+                          arm="arm", arms=["bundled", "separate"], measure="verdict"),
+            measures=["verdict", "shown"], compare=[["bundled", "separate"]],
+            examples=[case_id("pitch-009", "Luna")])
+print(preview_pair(h, spec))
+a = evaluate(h, spec, {})
+b = evaluate(h, spec, {"measure": "shown"})
+pair, = compare_patterns(a, b, left_spec=spec, right_spec=spec)["pairs"]
+print(len(pair["both_different"]), len(pair["became_equal"]))  # 26 and 91
+print(a["cases"][case_id("pitch-009", "Luna")])
+```
+
+`record_fields` reads just one observation and its direct parents.
+Each distinct parent contributes its source, kind and mode once.
+Repeated links retain their positions. The returned record is a fresh
+copy with incomplete choices represented as gaps. This reads the intact
+inventory. For a hypothetical withdrawal use the
+[support profile](support.md#inspect-a-plan).
+
+`field_values` uses the whole-choice rule and distinguishes missing
+values from unknown filters. `preview_pair` checks a single observed
+pair before adding any roster. V2 carries the effective selection and
+assumptions in the result. The declaration supplies the ordered fields
+in `by`. A single key must be a nonblank string. For multiple fields
+`case_id(*parts)` encodes the non-null JSON values as one canonical
+array string. Use it for planned roster IDs, examples and lookups.
+It distinguishes `false` from `0` and preserves separators inside names.
+A comparison requires the same fields in the same order. A changed
+filter can remove cases from an observed roster or leave missing slots
+on a fixed one.
+
+For a lower-level scan, `h.value_counts(kind, field, where=...)` uses
+raw values. `h.pattern_readings(**spec["question"], also="shown")`
+adds a second set of groups under `also` with the same membership and
+one traversal. Both accept `prepare`, a caller-supplied function returning
+a qualified row from a fresh copy. The catalog shares the scan only
+when both measures have the same preview rules. A saved declaration
+cannot supply a function.
+
+## Select whole cases by a named arm
+
+The [rating example](../../.itl/examples/readers/README.md#does-an-invalid-choice-count-as-a-skip)
+tests how much it matters to distinguish an explicit skip from an
+invalid lookup. With the same checked Access ledger as above, run
+
+```python
+from itl_questions import challenge
+
+skip = dict(spec, title="Did the verdict change after an explicit skip?",
+            question=dict(spec["question"], arms=["separate", "closed"]),
+            assumptions="Only separate records with an explicit skip qualify.",
+            compare=[["separate", "closed"]], measures=["verdict"],
+            when={"separate": {"request": "skip"}}, examples=[case_id("pitch-019", "Luna")])
+none = dict(skip, title="Did the verdict change without a reason shown?",
+            assumptions="Include invalid choices if no reason was shown.",
+            when={"separate": {"shown": "none"}})
+report = challenge(h, skip, {}, none)
+print(report["original"]["eligibility"]["counts"])  # 632 eligible
+print(report["proposal"]["eligibility"]["counts"])  # 659 eligible
+pair, = report["comparison"]["pairs"]
+print(pair["entered"]["changed"])  # pitches 782, 827 and 847 for Haiku
+```
+
+The roster includes every candidate after observation filtering.
+`eligibility.states` assigns each one `eligible`, `excluded` or
+`unknown`. The last two remain inspectable in `cases` but do not
+contribute to a pair's three outcome counts. All conditions apply
+together. A known mismatch on a unique reading excludes the case.
+Otherwise any missing field or missing or duplicate qualifying slot
+makes eligibility unknown. Whole-choice limits apply to these fields too.
+
+To ask about initial failures, set `when={"before": {"passed": False}}`
+and include `passed` in `measures`. Put `before` first in every pair in
+`compare`. A condition on a measured field is allowed only on that
+common reference arm. The condition stays on `passed` when you switch to
+a different measure. The template preview reports `missing` for the
+observed roster and `eligible_missing` for the selected cases.
+[Check a worked example](../../.itl/examples/clocks/README.md#did-another-method-meet-the-deadline).
+
+In a comparison, `eligibility.transitions` lists changes among shared
+roster IDs. Each shared ordered pair breaks out the results for those
+that `entered` or `left_eligible`. Additions to the roster itself are
+still separate. In a crossed comparison `unknown` means missing
+eligibility evidence, `unresolved` means an eligible comparison lacks
+a value and null means outside the roster.
+
+For a custom policy, `h.pattern_readings(**skip["question"],
+arm_context={"separate": ["request"]})` supplies `context` and
+`context_gaps` on just the requested records. It leaves classification
+to you. The installed reader can reuse a scan for different accepted
+values of the same fields. The question cannot supply Python code.
 
 ## Compare a change with an unchanged repeat
 

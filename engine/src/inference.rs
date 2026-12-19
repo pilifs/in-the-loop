@@ -48,6 +48,12 @@ pub struct Origins {
     pub held: Vec<u32>,
 }
 
+/// Parent observation and original position in the child's dependency list.
+pub type PathPredecessor = (u32, u32);
+
+/// An observation and its predecessors on the selected bypass and through paths.
+pub type SourcePath = (u32, Option<PathPredecessor>, Option<PathPredecessor>);
+
 /// A recorded path in source-to-target order, or two empty lists if absent.
 #[derive(Clone, Default, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct Witness {
@@ -936,6 +942,79 @@ impl Lineage {
                 };
                 result[row] = (path(1), path(0));
             }
+        }
+        Ok(result)
+    }
+
+    /// Keep one shortest route per target on each side of an optional handoff.
+    /// Rows omit the source. On the through path, the handoff's predecessor
+    /// continues in the bypass column. Equal lengths keep the first visible link.
+    pub fn source_paths(&self, head: u32, source: u32, via: Option<u32>, targets: &[u32], labels: &[u32])
+        -> Result<Vec<SourcePath>, &'static str>
+    {
+        let excluded = exclude(labels)?;
+        let last = targets.iter().copied().max().unwrap_or(source);
+        if head > self.head() || source >= head || last >= head
+            || via.is_some_and(|via| via >= head || via == source)
+        {
+            return Err("expected a source, distinct optional handoff and targets at the given head");
+        }
+        if last <= source {
+            return Ok(Vec::new());
+        }
+
+        let offset = |node: u32| (node - source) as usize;
+        // Each state stores its distance and the global dependency index.
+        // END is outside the range of both actual distances and edge indices.
+        let mut paths = vec![[(END, END); 2]; offset(last) + 1];
+        paths[0][0].0 = 0;
+        for node in source + 1..=last {
+            if matches!(self.modes[node as usize], Boundary::Gap | Boundary::Opaque) {
+                continue;
+            }
+            let at_handoff = Some(node) == via;
+            let mut best = [(END, END); 2];
+            for (parent, edge) in self.visible_edges(node, &excluded) {
+                if parent < source { continue; }
+                for (side, &(distance, _)) in paths[offset(parent)].iter().enumerate() {
+                    let next = if at_handoff { 1 } else { side };
+                    if distance != END && distance + 1 < best[next].0 {
+                        best[next] = (distance + 1, edge);
+                    }
+                }
+            }
+            paths[offset(node)] = best;
+        }
+
+        // Mark each selected predecessor state once, even where targets share
+        // most of a path. The two columns at a merge can be used independently.
+        let mut used = vec![0u8; paths.len()];
+        for &target in targets {
+            for target_side in 0..2 {
+                let (mut node, mut side) = (target, target_side);
+                while node > source {
+                    let i = offset(node);
+                    let edge = paths[i][side].1;
+                    let bit = 1 << side;
+                    if edge == END || used[i] & bit != 0 { break; }
+                    used[i] |= bit;
+                    if Some(node) == via { side = 0; }
+                    node = self.parents[edge as usize];
+                }
+            }
+        }
+        let mut result = Vec::new();
+        for (i, sides) in used.into_iter().enumerate().skip(1) {
+            if sides == 0 { continue; }
+            let node = source + i as u32;
+            let start = self.ends[node as usize - 1];
+            let predecessor = |side: usize| {
+                (sides & (1 << side) != 0).then(|| {
+                    let edge = paths[i][side].1;
+                    (self.parents[edge as usize], edge - start)
+                })
+            };
+            result.push((node, predecessor(0), predecessor(1)));
         }
         Ok(result)
     }

@@ -4,49 +4,321 @@
 The [CLI](engine/cli/src/catalog.rs) resolves the current Git root and runs its embedded modules under isolated Python 3.11+.
 The [catalog](engine/python/itl_catalog.py) owns opt-in initialization, manifest and declaration discovery, argument resolution and saved-answer replay.
 It reads only shared questions and those of registered projects, with a qualified ID for each.
+Text listings give paths relative to the caller's directory while catalog JSON keeps paths relative to the Git root.
+With [`itl init --history`](engine/cli/README.md#ask-about-your-own-runs) the catalog adds
+shared declarations for process outcomes, selection order, tracing and direct references.
+Only an explicit `--local` on a shared question selects the worktree journal. The launcher
+supplies its own executable path. The [journal reader](engine/cli/src/inference.rs) exports
+one committed prefix with `--json --questions` and optional `--at`. It reuses the native
+selection rule to check the opposite order on each pick's original visible candidates.
+[Ledger.local](engine/python/inference.md#use-the-same-journal-as-a-catalog-question)
+adds record IDs, completion gaps and the change in winner where both choices resolve.
+The original inference export remains separate. A local save retains the full projection
+privately by digest. Ordinary replay reads only that inventory. An explicit `verify NAME --local`
+rebuilds it from the saved head before replay. Received answers cannot request this read.
+Comparisons require the same first committed group for invocation identities and separate
+citation changes from changed outcomes. No question changes a decision or launches a run.
 The [workspace reader](engine/python/itl_workspace.py) checks fixture paths and keeps private bindings, editable copies and answers separate by the existing worktree identity.
 The [operations](engine/python/itl_questions.py) count records, trace one observation or compare ordered readings on one verified inventory at a time.
 Each project keeps its default inventory and can register additional named inputs under `projects.<id>.inputs`.
 All questions and private binding accept `--input`. The catalog resolves one input per target without fallback.
 Saved answers identify this selection. Older packets use the default.
+[`questions fields`](engine/cli/README.md#start-with-an-inventory) explicitly opens one
+checked input or journal prefix. The question reader counts field availability and
+direct link occurrences by kind. Explicit `--values KIND FIELD` reads one field
+with optional exact filters. It counts observations in first-seen order with one
+example ID per value. The catalog can print an inert frequency, pair or support declaration
+or create a private draft even before the first definition exists. The draft needs an
+explicit name on `ask` and `diff`. Its answer cites a proposed path and omits the
+maintained digest until a corresponding definition exists. Only a reviewed addition
+to the checkout makes a question discoverable. Listing and inspecting remain inert.
+With [an earlier answer](engine/cli/README.md#explore-the-input-behind-an-answer),
+the catalog replays first and explores the checked input before case selection.
+The launcher needs no worktree for a received packet unless writing a named draft.
+Current project notes never enter this path. The [question reader](engine/python/itl_questions.py)
+looks up one record by ID and reads each distinct direct source once, preserving
+all link positions and the whole-choice boundary. With withdrawals, discovery
+offers only group names and [profiles](engine/python/support.md#inspect-a-plan)
+on the starting view. The support reader shares the requirements index with replay
+and counts withheld IDs separately from visible gaps. The
+[word test check](.itl/examples/editions/check.py) compares an alternative
+on a received answer with the individual counts and dispositions in the public table.
+[`ask --answer` and `ask --file`](engine/cli/README.md#ask-another-question-on-the-same-input)
+reuse that replay path in a worktree. The catalog takes the original inventory,
+project, input and starting withdrawal into an independent calculation of a
+current question or private draft. A withdrawal permits only support questions.
+The two calculations share one ledger and matching observation indexes.
+The earlier packet digest in `origins.inventory_answer_sha256` records how
+the input was selected. Replay never follows the reference. A supplied
+inventory remains external. The [character reference check](.itl/examples/entities/check.py)
+starts from an overview and tests two measures against the installed Python tables.
+With [`questions diff --check CASE`](engine/cli/README.md#keep-examples-that-can-fail) the catalog
+can propose inert case expectations alongside a draft. Project fixtures alone qualify.
+The catalog advertises checks by filename and reads them only on explicit request.
+`questions check` resolves the maintained question or a private draft and checks both the
+manifest and example pins on the fixed fixture. The [question reader](engine/python/inference.md#check-selected-cases)
+takes expectations from one ordinary calculation and tests them against a new one.
+Only exact case readings count. No expected value enters the calculation.
+These checks stay separate from answer replay and [source verification](.itl/examples/requests/check.py).
+[`questions private`](engine/cli/README.md#return-to-private-work) explicitly lists this
+worktree's drafts and saved labels. It reads no evidence or project declarations.
+The workspace reader checks ownership and paths. File times can narrow the listing,
+but only the inventory pin chooses a replay. `questions resume` requires replay
+before writing a fresh private draft from the [effective template](engine/python/inference.md#try-a-different-rule-on-the-same-evidence).
+Invocation measures, grouping and path settings travel with the question. A selected
+input, journal head and hypothetical view stay with the saved answer. A received
+answer requires an explicit destination, pin and inventory. Comparison separates
+declaration changes from changes in effective settings for case readings.
+The [consumer check](.itl/examples/consumers/check.py) verifies this transfer
+against pinned Cargo manifests and a reader's proposed patch.
 [Frequency questions](.itl/projects/java/questions/settled.json) name a case key, filters, a measure,
 expected outcomes and optional context. The [ledger](engine/python/itl_inference.py) groups cited
 readings of the selected kind in one pass. The question reader applies whole-choice limits,
 keeps missing or duplicate results unresolved and counts one outcome per resolved case.
+For a [combined key](engine/cli/README.md#count-the-same-cases-in-two-inputs)
+the catalog emits `itl-frequency/v2`. The ledger uses the same ordered, typed
+case IDs as paired studies. V1 retains its single field or observation ID.
+The unit can also be the observation ID itself.
+With [`--repeats`](engine/cli/README.md#did-repeated-observations-agree),
+v2 frequency questions explicitly compare all matching records per case.
+The ledger's incremental watch and [repeat_summary](engine/python/itl_inference.py)
+share the counter for unordered pairs and the first disagreement in inventory order.
+The watch describes measured values. The question reader requires at least two
+records and no gaps for agreement. A contradictory pair settles disagreement even
+with other values missing. The [lock check](.itl/examples/revisions/check.py)
+enumerates each pair from two Git trees, separating changes in reported signature
+status from gaps in what a batch checked.
+For [two fields on the same record](engine/python/inference.md#compare-two-fields-on-one-record),
+`--same-as FIELD` sets `question.same_as` in a v2 frequency declaration.
+The ledger compares both typed values in a single visit and records the
+available values and separate gaps. The question reader checks whole choices
+on either side and requires a unique reading. The catalog summarizes unresolved
+cases by reason. For frequency drafts on fixtures it can suggest checks for
+an unexpected and an unresolved case. The [Roundtable check](.itl/examples/roundtable/check.py)
+reads both supervisor ratings directly from the public scorecard.
+With
+[`matches`](engine/python/inference.md#compare-a-field-across-a-recorded-link) the ledger
+compares the selected field to one earlier field by exact relation and label.
+Repeated links retain every position and prevent a unique comparison. Each distinct
+linked reading is checked and stored once. The question reader applies whole-choice
+limits to both ends. A contextual reference can support a field comparison without
+becoming a dependency. The [studio check](.itl/tests/verify_dialogue.py) uses the
+rehearsal's schedule and random draws to check pair identities independently of links.
+An optional `group_by` or repeated `--group-by` partitions that same roster by declared
+context. [The partition](engine/python/inference.md#group-those-cases-again-without-reading-the-inventory)
+uses cited observations and existing buckets. Missing or conflicting group values
+leave the case unassigned without changing its outcome. Comparisons distinguish
+membership changes from reclassification within a group. The [clock check](.itl/examples/clocks/check.py)
+checks the timing table against separate job registrations, receipts and archived attempts.
 For two saved frequency answers, `questions compare` replays both and distinguishes changes
 in expectations, measured values, case membership and coverage. The [batch reader](.itl/examples/batches/check.py)
 independently checks receipt bindings and selects the first and current submissions for each row.
 [Support studies](engine/python/itl_support.py) reuse the inference requirements index for membership.
 A case names its ordered evidence IDs and any policy exclusion. The reader qualifies evidence and owns the cutoff.
+The field listing counts group names in case plans, including groups with no observed links.
+An explicit [`--support GROUP`](engine/cli/README.md#start-with-a-plan) opens the same
+requirements index as a study and profiles distinct IDs before applying any rule.
+The catalog can explain the groups with input-specific `group_notes` and draft an
+existing rule without recording sampled IDs or project notes in the declaration.
+The [npm check](.itl/examples/requests/check.py) follows each projected citation
+back to the original request text and checks which cases change after adding peer and development requests.
 The Python projection helper adds ordered `cites` links to earlier records for each group,
 including recorded gaps. Missing requirements remain in the plan. A citation records context only.
 The installed all, agreement and threshold rules see only visible values. A withdrawal pins the original inventory and IDs.
 Support result version 2 retains sources for recorded gaps. Agreement considers every legible
 contradiction and counts only identified origins toward its minimum. Replay labels older results
 and reproduces their original treatment of unidentified values as gaps.
-With `--withdraw-each`, a support answer keeps its intact baseline plus an ordered trial per
-visible input, recording each affected case's conclusion and transition from that baseline.
-On a common pinned inventory and roster, `questions compare` aligns the union of trials
-and distinguishes losing one answer from losing the last. Its `--id` view follows one record
-through both questions. A gain can reflect a hidden conflict. No trial changes the evidence.
+With [`--without-origin`](engine/python/support.md#what-if-a-whole-source-disappears)
+the support reader resolves exact projector-supplied origin names to evidence IDs
+across the whole selected inventory, including attributed gaps and other groups.
+It retains both the names and their ordered expansion in the hypothetical view.
+Comparison checks each separately and identifies differing values among cases
+supported on both sides. A challenge or crossing shares the raw requirements
+for each inventory revision and group within the call. Each rule independently
+qualifies its codes. [The jury check](.itl/tests/verify_jury.py) compares the
+[condition study](.itl/projects/pelican/jury.md) to the public scorecard reader.
+With `--withdraw-each`, a support answer keeps the selected baseline plus an ordered
+trial per remaining usable input. Each trial withholds one additional ID.
+The [support reader](engine/python/support.md#test-a-further-loss) hashes
+the shared prefix of the expanded ordered ID list once. Each trial pin matches
+a direct withdrawal of all those IDs plus the trial ID.
+[`questions impact`](engine/cli/README.md#what-if-another-record-disappears) replays
+a saved support view before testing remaining records or looking up one requirement.
+On intact answers [`--group-by` and `--by-link`](engine/cli/README.md#which-vote-would-we-miss-most)
+partition those single withdrawals by case facts and ordered direct link labels.
+The [support reader](engine/python/support.md#group-single-withdrawals) counts one
+pair per case and usable requirement regardless of the number of citations.
+It distinguishes lost positive and negative threshold answers.
+The grouping reads case context after replay and stays outside the saved calculation.
+With [`--by-origin`](engine/cli/README.md#what-if-an-entire-source-disappears)
+the [support reader](engine/python/support.md#test-each-origin) tests each named
+origin used by the selected cases, keeping the starting withdrawal in place.
+It shares counts within each case and checks whether a single record from
+that origin could have produced the same loss or gain.
+The trial pin covers the expanded ID view, including attributed gaps.
+`--case` restricts the trials and citations after full replay.
+The [jury check](.itl/tests/verify_jury.py) compares these effects with the
+public reader's marks under both agreement requirements.
+The catalog can also derive both sets of trials after replay for
+`questions compare` with `--withdraw-each` or `--id`.
+On a common pinned inventory and roster, identical starting views allow
+the reader to distinguish losing one answer from losing the last.
+For different views, it compares transitions per record and case, separating
+[unpaired trials](.itl/examples/requests/README.md#which-request-matters-now).
+A gain can reflect a hidden conflict. No trial changes the evidence.
+[`questions recovery`](engine/cli/README.md#which-records-would-restore-a-conclusion) replays a single hypothetical support view before explicitly consulting the intact records.
+The [support reader](engine/python/support.md#find-the-smallest-restorations) computes the fewest additional evidence IDs needed for each intact conclusion separately.
+It groups alternatives and checks one minimum set under the same rule with all other withdrawals still in effect.
+An intact conflict, exclusion or lack of support yields no set.
+With [`--restore-each`](engine/cli/README.md#which-one-record-would-help-the-most)
+the same replay precedes a separate trial for each withheld ID.
+[Study.restorations](engine/python/support.md#return-one-record-across-cases)
+counts newly supported answers that match the intact conclusion, provisional
+gains and losses separately. It computes each trial from the saved withdrawal,
+sharing visible counts across a case. An explicit `--id` visits just that
+record's users after replay. The [picker check](.itl/examples/zones/check.py)
+recomputes each effect from the two public time-zone tables.
+These results can disclose withheld values and give no authority to recover a file.
+The [setup history reader](.itl/examples/batches/retries.py) distinguishes a submitted job, its registered batch work ID and the work identity calculated from its specification.
 The catalog replays both saved support answers for `questions compare`, separating roster, input, withdrawal,
 definition and reported implementation changes. `questions verify --show` displays a replayed packet.
+For cases [still unresolved or still incomplete](engine/python/support.md#explain-persistent-uncertainty),
+the support reader compares stated reasons and gap maps independently.
+For two agreement questions it also compares the kinds of disagreement.
+Focused readings cite unequal visible values within and between named origins
+and distinguish disagreements involving an unattributed record.
+These explanations require no new inventory reads and leave saved answers intact.
+For [declared thresholds](engine/python/support.md#compare-threshold-results) with identical ordered choices,
+the support reader compares meeting each minimum separately from changes to the outcome labels.
+Focused readings count visible first choices and allow each gap to add one.
+The question reader also checks for agreement between the saved tests that hides a difference on crossing.
+These explanations leave the answer format and result pins unchanged.
 [Python callers](engine/python/support.md) can export the kit with `itl python --support` and
 supply their own policy explicitly. A custom answer has no catalog replay authority.
 The trusted [receipt](.itl/tests/verify_receipts.py) and [ballot](.itl/tests/verify_votes.py) checks
 rebuild projected evidence and compare each intervention to separate readers.
 The references question looks up immediate referrers in the ledger's existing child index.
 It returns all matching link occurrences with zero-based positions, including contextual links.
+[`questions where`](engine/cli/README.md#start-with-a-record-id) reads one selected
+project inventory or an explicit local journal prefix. It indexes the maintained
+case studies for that input, or just the named declarations on that inventory.
+With [a saved or received answer](engine/cli/README.md#look-up-a-record-in-an-earlier-answer), the catalog replays that study first and passes the freshly calculated readings to the index.
+This path needs no current declaration and can run outside Git with an explicit file, independent pin and inventory.
+The [panel check](.itl/examples/readers/check.py) distinguishes a candidate on a dependency path from the pitch chosen for review.
+[QuestionIndex](engine/python/inference.md#find-the-questions-behind-a-record) shares
+selections on a single revision and maps roster readings back to their questions.
+The ledger visits children in observation order and extends shortest paths only
+along recorded dependencies. A direct reference to a candidate start still
+appears alongside the original pick without assigning it a later completion.
+The support reader independently checks group membership, including missing
+requirements, and evaluates only the cases that name a selected input for the
+hypothetical withdrawal.
+The index preserves each study's invocation settings and any earlier withdrawals while links still describe the intact inventory.
+Lookup writes no answer or index to disk.
+Frequency and ordered questions can [follow a source](engine/python/inference.md#follow-one-source-to-a-population)
+to each record in the roster. A handoff splits paths into those through it and those avoiding it.
+[Ledger.source_paths](engine/python/itl_inference.py) computes both shortest witnesses in observation order.
+Only recorded dependencies qualify. A gap or opaque record can be named as the source,
+but its own inputs cannot be followed. Route counts concern distinct target records.
+They leave case eligibility, outcome values and historical decisions unchanged.
+Saved routes share predecessor links. Comparison checks changes to route classes and shortest
+paths separately, including changed paths with unchanged outcomes. Only focused display
+expands the chains. The [lockfile check](.itl/examples/lockfile/check.py) walks the original
+package dependencies independently. The catalog uses the in-process Python calculation.
+Python callers can supply a reusable native index. Its `paths` request calls
+[Lineage::source_paths](engine/src/inference.rs) on a prefix of the index
+and translates dependency offsets back to full link positions. A declaration cannot select a binary.
 The comparison's `--case` display names the records to trace or follow forward.
-The ledger groups ordered readings once per measure for a catalog study. Its incremental
+With [`--upstream`](engine/cli/README.md#did-the-inputs-behind-this-case-change),
+both inventories stay available after replay. The question reader selects the
+case records or visible requirements and recorded gaps for each side.
+The ledger compares ordered starts in shared cases, counting additions and
+removals separately from a change in the order of retained IDs.
+It scans the retained starts even when the lists differ and records the
+nearest change once per observation, reusing that result for other paths and cases.
+An unchanged link list allows a shared traversal. A changed record ends that
+branch. Cases with different starts have their own results under `target_changes`.
+A [lockfile check](.itl/examples/lockfile/check.py) verifies that an added dependency
+leaves a change under a retained dependency visible.
+The [catalog check](.itl/examples/glossary/check.py) independently identifies
+the cases that use a revised definition in the original Git trees.
+Adding `--case ID` requests both full paths for that case.
+The [ledger comparison](engine/python/inference.md#compare-a-case-across-inventories)
+walks dependencies backwards from these starts, skipping withheld IDs and
+stopping at gaps and opaque records. It stores one shortest step toward a
+start per reached ID. It separates newly reached records from new inventory
+members and changed fields or ordered links from a new source citation alone.
+Only an explicit `--values-for RECORD` adds the changed facts and gap values
+of one record reached in both views to the path comparison.
+The result is a focused inspection. It neither changes the saved packets nor
+infers that a changed input caused a decision. The [panel check](.itl/examples/readers/check.py)
+changes a later candidate's mark while the first disagreement still decides the assignment.
+The ledger groups ordered readings by case and arm. An alternate measure shares
+the default's scan when both apply the same preview checks. Its incremental
 patterns watch separately maintains statistics for Python investigators following new rows.
 For two saved studies `questions compare` aligns exact ordered pairs by case ID after checking
 the project, kind, key and arm field. It separates changed agreement, gained or lost
 resolution, a revised roster and newly requested pairs. A focused case cites sources
-from each replay's inventory. The original v1 calculation and packet format are unchanged.
+from each replay's inventory. The original v1 results and packet format are unchanged.
+[Pair templates](engine/cli/README.md#compare-two-arms-on-your-own-cases)
+produce `itl-inference-study/v2`. Each declaration carries assumptions and
+exact observation filters. The [question reader](engine/python/itl_questions.py)
+checks for unknown keys, duplicates and missing partners before saving a
+new draft. The ledger keeps a single string ID or encodes multiple case
+fields as a canonical JSON array string in declared order. The answer records
+the effective selection. Comparisons check that selection, align only equal
+key definitions and show the cases where both studies found a disagreement.
+The [Access check](.itl/examples/readers/check.py) uses the public ratings and
+menu assignment. The [clock check](.itl/examples/clocks/check.py) pairs tasks
+within one method using trial labels in the original registrations.
+A v2 study can [select whole cases](engine/cli/README.md#select-cases-by-one-arm)
+with top-level `when`. The ledger collects extra fields only on the named
+arms. After observation filtering and grouping, the question reader checks
+the unique readings, preserving unknown and excluded membership separately
+from the eligible pairs. All roster records remain addressable. Replay checks
+the conditions and cited fields. Comparison distinguishes eligibility
+transitions from resolution changes. An outcome condition may select cases
+on the first arm common to every ordered comparison. The template preview
+counts missing partners for that subset separately. Observation filters,
+keys and partner conditions cannot name a measured outcome. Changing the
+measure keeps the original reference condition. The [deadline check](.itl/examples/clocks/check.py)
+reads first-trial job receipts to distinguish a change in elapsed time
+from meeting a deadline. The [test inventory example](.itl/examples/suite/README.md)
+checks both snapshots against Rust annotations. Per-input `field_notes` in the
+project manifest provide inert vocabulary for field discovery and previews.
+They have no part in calculation, saved answers or replay.
 Either side of a support, frequency or ordered comparison can be a received packet with
 an independent answer pin and explicit inventory. Two received packets need no Git root
 or private state. The CLI never installs either packet or trusts it to select a source path.
+With one answer, [`questions challenge`](engine/cli/README.md#challenge-a-single-answer)
+requires that same replay before printing a template or evaluating an explicit
+JSON proposal or named private draft. The template folds measure, grouping and route overrides into the editable
+declaration. Input selection and support withdrawals remain with the saved view.
+The [Python comparison](engine/python/inference.md#try-a-different-rule-on-the-same-evidence)
+uses one checked ledger and shares identical selections within the call. It distinguishes
+changed calculation fields from description edits. A focused challenge displays
+the requested case or trial with pins for the full calculation. Only an explicit
+`--draft SCOPE/NAME TRIAL --save NEW` writes a private alternative. The launcher
+then locates the worktree even for a received answer. The catalog saves the
+full draft calculation with the original evidence identity, the draft bytes
+and a reference to the earlier answer digest. Replay checks the new answer
+independently and never follows that reference. The catalog copies no inventory,
+changes no binding and installs no question. A hypothetical withdrawal still
+requires permission to read the intact inventory.
+With [`questions compare --cross`](engine/cli/README.md#what-if-both-the-rule-and-the-evidence-changed),
+the catalog replays each saved answer before passing its verified result, resolved
+question and checked ledger to the [question reader](engine/python/itl_questions.py).
+It computes the remaining combinations with the same installed implementation.
+A withdrawal stays with the evidence view. Measure, grouping and route overrides stay with
+the question. Within this call, identical inventory, selection and context share
+a scan before classification. No received result supplies missing observations.
+The four-way comparison keeps roster changes, unresolved readings, changes of
+classification, raw measurements and route changes distinct. It writes no packet.
+For frequency studies, it counts cases meeting each expectation on both inputs
+from the existing classification groups. Among those meeting the left expectation
+twice it reports the right outcomes separately, including gaps and roster changes.
+The [Witness check](.itl/examples/ballots/check.py) verifies all four classifications
+from an independent selection of reports and the earlier Duet ballots.
 An explicitly declared roster can include wholly absent cases.
 The whole-choice comparison treats missing or limited previews as gaps even when the display matches a full value.
 An explicit `questions bind --replace` checks the new inventory at the configured pin before switching a private location.
@@ -54,6 +326,14 @@ The [domain checks](.itl/tests/verify_fixtures.py) separately reconstruct allowe
 Neither listing nor answering loads these checks, a provider or any other project code.
 A saved `itl-question-answer/v1` carries the definition, resolved settings, evidence and calculation identities, result and execution metadata for replay with a trusted reader.
 It grants no execution, adoption or publication authority.
+Only an explicit [`questions verify NAME --export FILE`](engine/cli/README.md#prepare-an-answer-for-review) copies a named answer after replay.
+The catalog writes the same checked bytes to a new owner-only file outside the worktree, preserving the original pin.
+A received answer cannot request a copy.
+The inventory stays separate and replay always requires the intact input, including records withheld from a calculation.
+[`verify --case`](engine/cli/README.md#inspect-one-case-in-a-saved-answer) replays the entire answer before displaying a single case with the same citations used by comparisons and challenges.
+The [Python reader](engine/python/inference.md#inspect-several-cases-together) accepts several case IDs in order.
+For a measure override it reuses the default's grouped records with their original preview checks.
+The case display is separate from the saved format and cannot narrow an export.
 [Reader tests](engine/python/test_catalog.py) · [Installed CLI checks](engine/cli/tests/adoption.rs)
 
 [Inference review](engine/cli/README.md#why-did-todays-run-differ) projects the verified local

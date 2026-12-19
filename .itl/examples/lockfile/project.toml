@@ -1,0 +1,16 @@
+schema = "itl-project/v1"
+[projects.deps]
+title = "Cargo lockfile routes"
+fixture = "current.jsonl"
+sha256 = "0a9686120173eb2db29c9e5876ab3defcb492cae19fc1b27300b4ee5896c507d"
+[projects.deps.inputs.early]
+fixture = "early.jsonl"
+sha256 = "4aa15fae52690e3812ba0023df1679da844f35a258782d86d3d7ee7b3efe7b9f"
+
+[projects.stack]
+title = "Build dependencies"
+fixture = "later.jsonl"
+sha256 = "708c9173915b1abb303cba8af90f2f83f1066f21c5141f09a77cf281fe91ad8f"
+[projects.stack.inputs.early]
+fixture = "early.jsonl"
+sha256 = "c7bf71d9817a992f384bf54b6d03a5a25992c66c9af5c85595f0e5511ec720c6"

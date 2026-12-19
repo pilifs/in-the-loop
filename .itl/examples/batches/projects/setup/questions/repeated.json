@@ -1,0 +1,15 @@
+{
+  "schema": "itl-support/v1",
+  "title": "Did two or more setup jobs fail for this task?",
+  "operation": "support",
+  "input": "history",
+  "group": "submissions",
+  "rule": {
+    "type": "threshold",
+    "choices": ["failed", "passed"],
+    "outcomes": ["repeated", "below-two"],
+    "minimum": 2
+  },
+  "examples": ["539-landed-tests", "538-landed-tests", "457-landed-tests"],
+  "assumptions": "Count one result per submitted job, including resubmissions. Each unavailable receipt might pass or fail. Count setup job failures, without inferring a test defect or a common cause."
+}

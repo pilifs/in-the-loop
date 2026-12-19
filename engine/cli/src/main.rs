@@ -18,9 +18,30 @@ fn help() {
 
   itl demo DIRECTORY                Try an offline review in a new folder, no project needed
   itl init                         Create a guide and manifest in the Git root's .itl/
+  itl init --history               Add shared questions about your recorded runs and picks
+  itl ask global/outcomes --local  Count unexpected results in this worktree's journal
   itl questions list [--json]      Discover shared and project questions
   itl questions inspect            Locate definitions, bindings and private directories
+  itl questions private            Find drafts and saved answers in this worktree
+  itl questions verify NAME --export FILE
+                                   Copy a replayed answer for review. Keep its inventory separate
+  itl questions verify --file ANSWER --pin SHA256 --inventory FILE [--show | --case ID]
+                                   Replay a received answer and inspect one case or the whole question
+  itl ask SCOPE/NAME --answer NAME Ask another question on a saved answer's input
+  itl questions resume NAME --draft TRIAL
+                                   Replay a study and edit its question again
+  itl questions fields --project NAME [--input NAME]
+                                   Explore recorded fields and draft a first question
+  itl questions diff SCOPE/NAME TRIAL [--check CASE]
+                                   Propose a question and optional fixture checks
+  itl questions check SCOPE/NAME   Test reviewed examples against their pinned fixture
+  itl questions where ID --local   Find the decisions that reference an invocation
+  itl questions where ID --project NAME [--input NAME]
+                                   Find the studies that reference a project record
   itl ask SCOPE/NAME [--json]      Answer from pinned evidence, see itl ask --help
+  itl questions challenge --help   Try a new rule on one saved or received answer
+  itl questions impact NAME        Test one further loss at a time on a saved support view
+  itl questions recovery NAME      Find the fewest withheld records needed per conclusion
   itl questions --help             Copy, compare and verify private questions
   itl log                           Look for sessions linked to recent Git commits
   itl id                            Print a fresh handle for a planned invocation or pick
@@ -74,6 +95,7 @@ fn help() {
                                     How can this source arrive through or around the handoff?
       [--offline DIR] [--at HEAD]   Inspect at a verified journal revision
       [--json]                      Export all visible observations for review
+      [--json --questions]          Include the journal origin and alternate pick decisions
   itl compare [FROM TO]             Compare two invocation IDs or the latest two
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
   itl withdraw ASSERTION            Correct an operator link, retaining its history

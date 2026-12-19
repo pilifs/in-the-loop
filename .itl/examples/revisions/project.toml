@@ -1,0 +1,18 @@
+schema = "itl-project/v1"
+
+[projects.locks]
+title = "Do batches agree about the same upstream revision?"
+source = "later"
+sha256 = "11da0f6dd72eb8aa8b82ff7b0db0529144e09ea1f5b290d3155c247de0cdcdb8"
+
+[projects.locks.inputs.early]
+source = "early"
+sha256 = "f9b911f470396dfabaa3142cdc36fa4ea60193c5f82a85182e069060d9bea17d"
+
+[projects.locks.field_notes.revision]
+commit = "Full upstream commit ID. Compare across every batch that names it."
+batch = "One input lock per batch. Several cases in it may share a revision entry."
+alias = "The name this batch uses for a repository. Aliases can vary."
+tree = "Recorded Git tree ID for this commit."
+state = "Signature status as written, including not-checked."
+finding = "Retain verified and missing (no signature). Treat not-checked as a gap with the lock's explanation."

@@ -1,0 +1,30 @@
+schema = "itl-project/v1"
+
+[projects.labels]
+title = "Media type declarations by filename extension"
+fixture = "sample-extended.jsonl"
+sha256 = "c863539f8b18c9bf48a1ed121a3efdc55f74edaec20c83bdfd257060dbc535c5"
+
+[projects.labels.group_notes]
+labels = "Exact type text from media-types, Python types_map and Python common_types. Both Python tables have the same origin. Six selected extensions."
+
+[projects.labels.inputs.standard]
+fixture = "sample-standard.jsonl"
+sha256 = "19b14d695f1854e1876c7997f5162e2d3a2252dbaa3c8135f2dcec5e6a43435a"
+
+[projects.labels.inputs.standard.group_notes]
+labels = "Exact type text from media-types and Python types_map. Keep all six extensions, including those only declared in common_types."
+
+[projects.labels.inputs.full]
+source = "extended"
+sha256 = "61e240e154755cab126e153f7f47434406de1fa17b60115df9c3d467415eba6e"
+
+[projects.labels.inputs.full.group_notes]
+labels = "Exact type text from media-types, Python types_map and Python common_types. Both Python tables have the same origin. The roster is the union of both Python tables' suffixes."
+
+[projects.labels.inputs.full-standard]
+source = "standard"
+sha256 = "a92117d0cdc8231b2d014e21ff76cb7341ed319f7364ae55a6aac9b91a2a46de"
+
+[projects.labels.inputs.full-standard.group_notes]
+labels = "Exact type text from media-types and Python types_map only. Keep the same extension roster as the full input."

@@ -9,7 +9,7 @@ sys.path[:0] = [str(ITL.parent / "engine/python"), str(ITL / "projects/java/pyth
 import project_pool
 import project_reserve
 from itl_inference import decode, require
-from itl_questions import evaluate
+from itl_questions import case_readings, evaluate
 
 
 def verify(name, source, settings):
@@ -20,6 +20,18 @@ def verify(name, source, settings):
             f"{name} fixture differs from public sources")
     spec = decode((folder / "questions/review.json").read_bytes())
     expected = source.check(h, spec)
+    default = spec["question"]["measure"]
+    cases = list(next(iter(expected.values())))
+    for measure in spec["measures"]:
+        if measure == default:
+            continue
+        focused = case_readings(h, spec, {"measure": measure}, cases)
+        require(list(focused["readings"]) == cases, "missing or reordered readings")
+        for key, reading in focused["readings"].items():
+            for field, cell in ((measure, reading), (default, reading["default"])):
+                for pair, (left, right) in zip(cell["pairs"], spec["compare"], strict=True):
+                    require(pair == dict(left=left, right=right, state=expected[left, right, field][key]),
+                            f"{name} case {key} differs on {field}")
     for measure in spec["measures"]:
         result = evaluate(h, spec, {"measure": measure})
         require(not result["missing_examples"], f"missing {name} examples")

@@ -1,0 +1,31 @@
+--- /dev/null
++++ b/.itl/projects/desk/questions/disagreement.json
+@@ -0,0 +1,28 @@
++{
++  "schema": "itl-frequency/v2",
++  "title": "How often did the two supervisors disagree about a rewrite?",
++  "operation": "frequency",
++  "input": "default",
++  "question": {
++    "kind": "reading",
++    "by": "observation",
++    "where": {},
++    "measure": "verdict",
++    "same_as": "second"
++  },
++  "expected": [
++    true
++  ],
++  "assumptions": "Count each rewrite once. Expect agreement when both supervisors gave a definite judgment. Keep missing second reviews separate from uncertain judgments. Second reviews were selective.",
++  "examples": [
++    "reading/pitch-156-repeat",
++    "reading/pitch-048-absent",
++    "reading/pitch-001-absent"
++  ],
++  "context": [
++    "arm"
++  ],
++  "group_by": [
++    "arm"
++  ]
++}

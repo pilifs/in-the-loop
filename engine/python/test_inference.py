@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from itl_inference import Ledger, decode, encode, main, pin
+from itl_inference import Ledger, decode, encode, main, pin, route_path, upstream_path
 
 CASES = Path(__file__).resolve().parents[2] / "briefs/artifacts/getintheloop-discovery-north-star/cases.json"
 
@@ -34,6 +34,211 @@ def draft(h):
 
 
 class Inference(unittest.TestCase):
+    def test_scan_upstream_matches_individual_walks_and_respects_both_views(self):
+        a, b = Ledger(), Ledger()
+        for h in (a, b):
+            h.add("x", "input", "same", facts=dict(code=False if h is a else 0))
+            h.add("y", "input", "same", gaps=dict(title="blank" if h is a else "illegible"))
+            h.add("cite", "input", "old" if h is a else "new")
+            h.add("long", "step", "file", links=[("from", "x", "long")])
+            h.add("opaque", "step", "file", mode="opaque", links=[("uses", "x" if h is a else "y", "stop")])
+            h.add("context", "step", "file", links=[("references", "x", "mention"), ("uses", "cite", "input")])
+            h.add("joint", "step", "file", links=[("uses", k, "vote") for k in ("long", "y", "x", "y")])
+        starts = {"linked": ["joint"], "other": ["context"], "tie": ["y", "x"], "short": ["long", "x"],
+                  "stop": ["opaque"], "order": ["joint", "opaque"], "blank": [], "removed": []}
+        later = dict(starts, order=["opaque", "joint"], added=["x"])
+        del later["removed"]
+        with Ledger.spool(BytesIO(a.export()), expected=a.revision) as disk:
+            scan = disk.scan_upstream(b, starts, later_cases=later)
+        self.assertEqual(scan, dict(changed={"linked": dict(record="y", distance=1),
+                                              "tie": dict(record="y", distance=0),
+                                              "short": dict(record="x", distance=0)},
+                                    target_changes={"order": dict(added=0, removed=0, shared=2, reordered=True,
+                                                                  changed=dict(record="y", distance=1))},
+                                    different_targets=["order"], no_targets=["blank"], citation_only=["other"],
+                                    unchanged=["stop"], removed=["removed"], added=["added"]))
+        for case, hit in scan["changed"].items():
+            delta = a.compare_upstream(b, starts[case])
+            self.assertEqual(hit["record"], next(iter(delta["changed"])))
+            self.assertEqual(hit["distance"], len(upstream_path(delta["before"], hit["record"])))
+        hidden = dict(without=["x", "y"], later_without=["y", "x"])
+        self.assertEqual(a.scan_upstream(b, {"case": ["joint"]}, **hidden)["unchanged"], ["case"])
+        view = a.scan_upstream(a, {"case": ["joint"]}, later_without=["y"])
+        self.assertEqual(view["changed"], {"case": dict(record="joint", distance=0)})
+        for invalid in ({"case": "x"}, {"case": ["x"]}, {"case": ["unknown"]}, ["x"]):
+            with self.assertRaises(ValueError):
+                a.scan_upstream(b, invalid, **hidden)
+
+    def test_new_starts_do_not_mask_edits_under_the_retained_starts(self):
+        a, b = Ledger(), Ledger()
+        for h in (a, b):
+            h.add("ancestor", "data", "page", facts={"value": h is a})
+            h.add("keep", "reply", "page", links=[("uses", "ancestor", "input")])
+            h.add("cite", "reply", "old" if h is a else "new")
+            h.add("other", "reply", "page")
+            h.add("extra", "reply", "page", links=[("uses", "keep", "input")])
+        first = dict(both=["keep", "other", "cite"], order=["keep", "cite"], new=["cite"],
+                     replace=["keep"], empty=[], hidden=["keep", "other"])
+        last = dict(both=["cite", "extra", "keep"], order=["cite", "keep"], new=["extra", "cite"],
+                    replace=["extra"], empty=["extra"], hidden=["keep"])
+        with Ledger.spool(BytesIO(b.export()), expected=b.revision) as disk:
+            scan = a.scan_upstream(disk, first, later_cases=last, later_without=["other"])
+        self.assertEqual(scan["different_targets"], list(first))
+        self.assertFalse(scan["changed"])
+        changes = scan["target_changes"]
+        nearest = dict(record="ancestor", distance=1)
+        self.assertEqual(changes["both"], dict(added=1, removed=1, shared=2, reordered=True, changed=nearest))
+        self.assertEqual(changes["order"], dict(added=0, removed=0, shared=2, reordered=True, changed=nearest))
+        self.assertEqual(changes["new"], dict(added=1, removed=0, shared=1, reordered=False, citation_only=True))
+        self.assertEqual(changes["replace"], dict(added=1, removed=1, shared=0, reordered=False))
+        self.assertEqual(changes["empty"], dict(added=1, removed=0, shared=0, reordered=False))
+        self.assertEqual(changes["hidden"], dict(added=0, removed=1, shared=1, reordered=False, changed=nearest))
+        # Starting elsewhere can still reach the same edited ancestor.
+        focused = a.compare_upstream(b, ["keep"], later_targets=["extra"])
+        self.assertEqual(focused["target_changes"], dict(added=["extra"], removed=["keep"],
+                                                         shared=0, reordered=False))
+        self.assertEqual(focused["left"], {})
+        self.assertEqual(list(focused["changed"]), ["ancestor"])
+
+    def test_scan_upstream_settles_a_shared_history_once_without_recursion(self):
+        a, b = Ledger(), Ledger()
+        n = 1200
+        for h in (a, b):
+            h.add("0", "input", "page", facts=dict(value=h is a))
+            for i in range(1, n):
+                h.add(str(i), "step", "line", links=[("uses", str(i-1), "again")] * 2)
+        groups = {str(i): iter([str(i)]) for i in reversed(range(n))}
+        with patch("itl_inference.json.loads", wraps=json.loads) as reads:
+            scan = a.scan_upstream(b, groups)
+            self.assertLessEqual(reads.call_count, 2 * n)
+        self.assertEqual(scan["changed"], {key: dict(record="0", distance=int(key)) for key in groups})
+
+    def test_upstream_compares_typed_fields_and_ordered_links_at_each_cutoff(self):
+        a, b = Ledger(), Ledger()
+        for h in (a, b):
+            h.add("elsewhere", "source", "page")
+            h.add("x", "source", 'first,"source":"note"' if h is a else 'later,"source":"note"',
+                  facts={"source": ["unprinted", False if h is a else 0], **({"missing": None} if h is a else {})},
+                  gaps={"title": "unavailable" if h is a else "clipped"})
+            h.add("note", "context", "outside")
+            h.add("opaque", "request", "provider", mode="opaque", links=[("uses", "note", "unknown")])
+            h.add("gap", "request", "log", mode="gap", gaps=dict(outcome="pending"),
+                  links=[("uses", "note", "unknown")])
+            if h is b:
+                h.add("new", "source", "page", links=[("from", "elsewhere", "first")])
+            links = [("references", "note", "index"), ("uses", "x", "first")]
+            links += [("uses", "x", "first")] if h is a else [("uses", "new", "new"), ("uses", "x", "renamed")]
+            h.add("joint", "step", "page", links=[*links, ("uses", "x", "last")])
+            h.add("left", "step", "page", links=[("uses", "joint", "shared")])
+            h.add("right", "step", "page", links=[("uses", "x", "shorter")])
+            h.add("end", "vote", h.revision, links=[("uses", k, "input") for k in ("left", "right", "gap", "opaque")])
+        result = a.compare_upstream(b, iter(["end", "end"]))
+        self.assertEqual(result["entered"], {"new": "absent", "elsewhere": "elsewhere"})
+        self.assertEqual(result["left"], {})
+        self.assertEqual(result["citation_only"], ["end"])
+        self.assertEqual(result["changed"]["x"], dict(facts=["missing", "source"], gaps=["title"]))
+        self.assertEqual(set(result["changed"]), {"joint", "x"})
+        old, new = result["changed"]["joint"]["links"]
+        self.assertEqual(old, [dict(position=2, link=["uses", "x", "first"])])
+        self.assertEqual([item["position"] for item in new], [2, 3])
+        self.assertNotIn("unprinted", str(result))
+        for side in ("before", "after"):
+            view = result[side]
+            self.assertEqual(view["stops"], {"gap": "gap", "opaque": "opaque"})
+            self.assertNotIn("note", view["nodes"])
+            self.assertEqual([s["id"] for s in upstream_path(view, "x")], ["right", "end"])
+        with Ledger.spool(BytesIO(a.export()), expected=a.revision) as disk:
+            self.assertEqual(result, disk.compare_upstream(b, ["end"]))
+            self.assertEqual(b.compare_upstream(disk, ["end"])["left"], result["entered"])
+        for targets in ("end", ["absent"]):
+            with self.assertRaises(ValueError):
+                a.compare_upstream(b, targets)
+
+    def test_upstream_shares_paths_and_stops_before_withheld_inputs(self):
+        h = Ledger()
+        h.add("original", "input", "never opened")
+        h.add("removed", "input", "withheld citation", links=[("uses", "original", "hidden")])
+        h.add("0", "input", "page", links=[("from", "removed", "hidden link")])
+        for i in range(1, 101):
+            h.add(str(i), "step", "page", links=[("uses", str(i-1), "first"), ("uses", str(i-1), "again")])
+        with patch.object(Ledger, "__getitem__", autospec=True, side_effect=Ledger.__getitem__) as read:
+            both = h.compare_upstream(h, ["100"], without=["removed"], later_without=["removed"])
+            self.assertEqual(read.call_count, 202)
+        self.assertNotIn("hidden", str(both))
+        self.assertNotIn("removed", str(both))
+        path = upstream_path(both["after"], "0")
+        self.assertEqual(len(path), 100)
+        self.assertTrue(all(step["position"] == 0 for step in path))
+        lost = h.compare_upstream(h, ["100"], later_without=["removed"])
+        self.assertEqual(lost["left"], {"removed": "withheld", "original": "elsewhere"})
+        self.assertNotIn("removed", str(lost["after"]))
+        self.assertEqual(h.compare_upstream(h, [], later_targets=["original"])["entered"], {"original": "elsewhere"})
+
+    def test_sparse_paths_follow_only_reachable_children_in_inventory_order(self):
+        h = Ledger()
+        h.add("root", "input", "page")
+        h.add("context", "note", "index", links=[("cites", "root", "listed")])
+        h.add("left", "note", "page", links=[("uses", "root", "a")])
+        h.add("right", "note", "page", links=[("uses", "root", "b")])
+        h.add("hidden", "note", "page", mode="opaque", links=[("uses", "root", "x")])
+        h.add("join", "reply", "page", links=[("cites", "root", "note"), ("uses", "right", "r"),
+                                               ("uses", "left", "l"), ("uses", "right", "another")])
+        h.add("indirect", "reply", "page", links=[("uses", "join", "summary")])
+        h.add("outside", "reply", "page", links=[("uses", "context", "c"), ("uses", "hidden", "h")])
+        h.add("other", "reply", "page")
+        targets = ["root", "context", "hidden", "join", "indirect"]
+        expected = h.source_paths("root", targets)
+        self.assertEqual(expected["nodes"]["join"]["bypass"]["position"], 1)
+        for ledger in (h, self.enterContext(Ledger.spool(BytesIO(h.export()), expected=h.revision))):
+            actual = ledger._downstream("root", set(targets) | {"outside", "other"})
+            self.assertEqual(list(actual["targets"]), targets)
+            self.assertEqual(actual, expected)
+            self.assertEqual(ledger._downstream("hidden", {"outside"}), ledger.source_paths("hidden", ["outside"]))
+
+    def test_source_paths_share_steps_without_promoting_context_or_crossing_stops(self):
+        h = Ledger()
+        h.add("start", "source", "evidence", facts=dict(text="abc"))
+        h.add("via", "step", "receipt", links=[("from", "start", "view")])
+        h.add("hidden", "step", "receipt", mode="opaque", links=[("uses", "start", "possible")])
+        h.add("gap", "step", "receipt", mode="gap", gaps=dict(text="lost"), links=[("from", "via", "lost")])
+        h.add("outside", "step", "receipt", links=[("uses", "gap", "a"), ("uses", "hidden", "b"),
+                                                  ("cites", "via", "only context")])
+        h.add("join", "step", "receipt", facts=dict(text="xbc"), links=[
+            ("selected", "start", "context"), ("uses", "start", "ignore"),
+            ("span", "start", "copy", [1, 1, 2]), ("uses", "via", "a"), ("uses", "via", "b")])
+        h.add("final", "step", "receipt", links=[("uses", "join", "reply")])
+        targets = ["final", "join", "via", "outside", "hidden", "gap", "start", "final"]
+        query = dict(via="via", exclude_labels=["ignore"])
+        graph = h.source_paths("start", targets, **query)
+        self.assertEqual(graph["counts"], dict(both=2, through_only=1, neither=1, blocked=2, source=1))
+        self.assertEqual(graph["nodes"]["gap"]["gaps"], {"text": "lost"})
+        self.assertEqual(route_path(graph, "outside"), [])
+        self.assertEqual([s["id"] for s in route_path(graph, "final", through=True)], ["via", "join", "final"])
+        self.assertEqual(route_path(graph, "join", through=True)[1]["position"], 3)
+        self.assertEqual(route_path(graph, "final")[0], dict(id="join", position=2,
+                                                           link=["span", "start", "copy", [1, 1, 2]]))
+        self.assertEqual(h.source_paths("start", targets)["counts"],
+                         dict(reached=3, blocked=2, source=1, unreached=1))
+        self.assertEqual(h.source_paths("gap", ["outside"])["counts"], dict(reached=1))
+        with Ledger.spool(BytesIO(h.export()), expected=h.revision) as disk:
+            self.assertEqual(disk.source_paths("start", targets, **query), graph)
+            with self.assertRaisesRegex(ValueError, "target"):
+                disk._prefix(6).source_paths("start", targets, **query)
+        # Split the native response across overlapping frames. Indices exclude context, not labels.
+        n = h.native()
+        n.through = len(h)
+        n._scope_size = 1
+        n._labels["ignore"] = 9
+        with patch.object(n, "_send", side_effect=[
+                [[1, None, [0, 0]], [5, [0, 1], [1, 2]], [6, [5, 0], [5, 0]]],
+                [[1, None, [0, 0]], [5, [0, 1], [1, 2]]], [[1, None, [0, 0]]], [], [], [], []]) as call:
+            self.assertEqual(n.source_paths("start", targets, **query), graph)
+            self.assertEqual(call.call_args_list[0].args[0]["paths"],
+                             dict(head=7, source=0, via=1, targets=[6], exclude_labels=[9]))
+        for args in (dict(via="start"), dict(via="other"), dict(exclude_labels="a")):
+            with self.assertRaises(ValueError):
+                h.source_paths("start", [], **args)
+
     def test_shared_requirements_count_absence_and_update_only_declared_inputs(self):
         class Counting(Ledger):
             def __getitem__(self, key):

@@ -22,7 +22,14 @@ The child you explicitly launch keeps its ordinary permissions, environment, rep
 
 ## Ask a project question
 
-For a repository already using ITL, start at `.itl/README.md` and run `itl questions list`.
+In a repository already using ITL, run `itl questions list` from any subdirectory.
+The text listing gives paths you can open from there, starting with the worktree guide.
+Catalog JSON keeps project paths relative to the Git root.
+To [find a saved answer or draft](#return-to-private-work), run `itl questions private`.
+Use `itl questions verify NAME --export FILE` to [prepare an answer for review](#prepare-an-answer-for-review).
+Received an answer? Try `itl questions verify --file ANSWER --pin SHA256 --inventory FILE --case ID`
+for [one cited case](#inspect-one-case-in-a-saved-answer), or replace `--case ID` with `--show` for examples.
+To [try a different rule](#challenge-a-single-answer), use the same files and pin with `questions challenge`.
 The following examples work in this [checkout](../../.itl/README.md) after installation.
 These commands use Git and Python 3.11+ on PATH. The binary supplies its own matching Python modules.
 No provider account, checkout imports, installed Python packages or running factory are needed.
@@ -39,7 +46,7 @@ itl ask pelican/review --measure manuscript --json
 ```
 
 Both review questions are qualified by project.
-A global question requires an explicit target. Shared overview, frequency and support questions accept `--all`.
+A global question requires an explicit target. Use [your own runs](#ask-about-your-own-runs) with `--local`. Shared overview, frequency and support questions accept `--all`.
 That returns an independent result per project in ID order. A failed input leaves successful answers visible and exits 1.
 Use `--json` for the definition path and SHA-256, implementation digests, target, evidence source and pin,
 resolved arguments and origins, result digest, gaps and example IDs.
@@ -53,6 +60,728 @@ Select it with `itl ask global/overview --project java --input receipts` or trac
 For a private input omit `fixture` and run `itl questions bind java FILE --input receipts`.
 Every name has a separate binding and pin. Missing inputs never fall back to another inventory.
 Earlier saved answers use the default.
+
+### Start with an inventory
+
+Have a prior answer? [Explore the original input](#explore-the-input-behind-an-answer)
+even if the project has moved on.
+
+Even with an empty catalog, you can build the first question privately.
+In this checkout, try comparing the prop returned by each simulated worker
+with the prop in a supplied peer draft.
+
+```sh
+itl questions fields --project pelican --input dialogue
+itl questions fields --project pelican --input dialogue \
+  --template attempt prop --matches included 'draft supplied' prop \
+  --where supplied true --group-by action --draft handoffs trial
+itl ask pelican/handoffs --draft trial --save baseline
+itl ask pelican/handoffs --draft trial --case 5/2
+itl questions diff pelican/handoffs trial
+```
+
+At `5/2`, a revision returns the same prop as the supplied draft at
+`4/4`. [Challenge this reading](../../.itl/README.md#did-a-revision-keep-the-supplied-prop)
+by comparing against the worker's own prior draft instead.
+
+* **Explore.** Use the `input` name from `questions list`. A project's
+  `default` needs no flag. Its `source_id` identifies the source within that
+  binding. For a journal, use `itl questions fields --local`, optionally with
+  `--at HEAD`. This explicitly reads one checked inventory. Listing alone
+  reads no inventory. Names and link labels can themselves be private.
+* **Count.** Each kind lists non-null values and recorded gaps (including
+  nulls) per field. Records mentioning neither are absent from both numbers.
+  These are raw counts before filters and preview checks. To count one
+  result per observation, add `--template KIND FIELD --expect JSON`.
+  For example, use `--expect '"passed"'` for a string. Repeat the option to
+  accept several values. Repeat `--where FIELD JSON` for exact filters and
+  `--group-by FIELD` for a breakdown. Each grouping field enters the saved
+  context. Review which values the answer can disclose.
+* **Compare.** For two fields on the same observation, use
+  [`--same-as FIELD`](#compare-two-fields-on-one-record). For a field
+  on an earlier observation, choose a listed `--matches` line.
+  In the example `attempt` is the current record kind, `included` the link
+  relation and `draft supplied` its exact label. The two occurrences of
+  `prop` select the current and earlier fields respectively. Expect equality
+  by default. Add `--expect false` to flag matches instead.
+* **Keep.** A template prints JSON unless you add `--draft NAME TRIAL`.
+  That writes a new private declaration and prints its path and suggested
+  commands. Choose a **new** question name. With `--project pelican`,
+  write `--draft handoffs trial` to propose `pelican/handoffs`.
+  With `--local` the proposed name is `global/NAME`. Only an
+  [earlier answer](#explore-the-input-behind-an-answer) needs a
+  qualified destination such as `--draft pelican/handoffs trial`.
+  Edit the file and run the printed ask again with a fresh save name.
+  Review the assumptions, any sensitive details, the examples and the
+  proposed patch. Only an adopted file appears in the catalog.
+  To edit an existing question, use [copy](#keep-an-experiment-private).
+
+The comparison records values at this inventory cutoff. It cannot establish
+what a worker knew then. Use `global/picks` to check the candidates visible
+at a local selection. A new declaration using these options needs a reader
+that supports them. Earlier readers can report an unsupported declaration.
+
+### Compare two fields on one record
+
+In the [Roundtable example](../../.itl/examples/roundtable/README.md)
+each reading has two supervisor ratings. Use the observation ID to
+count each rewrite once, then inspect one disagreement.
+
+```sh
+itl questions fields --project desk --template reading verdict --same-as second \
+  --group-by arm --draft disagreement trial
+itl ask desk/disagreement --draft trial --save first
+itl questions where reading/pitch-156-repeat --answer first
+```
+
+Both fields must be present. The draft expects exact equality and
+flags a difference. Add `--expect false` to flag agreement instead.
+Each unresolved case counts once even if both fields are missing.
+The summary lists reasons with example IDs. In JSON, each record
+keeps the available `values` and any `gaps` by field. Check that both
+fields can be disclosed before sharing an answer or proposing checks.
+
+Use `--by` for a stable case key if record IDs change between inputs.
+Keep both outcome fields out of the key and `--where`. To see what
+changes when one field is replaced, try [three clocks on the same
+jobs](../../.itl/examples/clocks/README.md#does-the-choice-of-clock-matter).
+
+### Explore the input behind an answer
+
+Know the case ID? [Inspect one case](#inspect-one-case-in-a-saved-answer)
+with `itl questions verify NAME --case ID`. Otherwise run
+`itl questions verify NAME --show` and pick a record ID. Use
+`itl questions fields --answer NAME --id RECORD` for its values, gaps
+and direct sources. A derived result may cite a calculation. Follow a
+link by repeating the command with the linked ID. Each link keeps its
+original position. A recorded source can still be inaccurate.
+
+For a received answer, supply an independent pin and the permitted
+inventory. These read-only commands also work outside Git. In the
+[word test example](../../.itl/examples/editions/README.md), try
+
+```sh
+itl questions fields --file prior.json --pin "$expected" --inventory edition.jsonl \
+  --id edition/pitch-029-Luna-named
+itl questions fields --file prior.json --pin "$expected" --inventory edition.jsonl \
+  --values edition review --where initial true
+```
+
+Omit the last option and its arguments to list fields, or use
+`--template` to print a new question. In an initialized worktree,
+**use a qualified destination with either answer option**. For example,
+add `--template edition review --where initial true --expect '"accept"' --group-by model --draft global/returns trial`.
+Choose `global` or the original registered project. Journals use `global`.
+Use [challenge](#challenge-a-single-answer) with `--draft global/returns trial`
+to test a compatible operation and case key. To change either, [ask a
+separate question](#ask-another-question-on-the-same-input). No declaration
+or binding is installed.
+
+Each call replays the original calculation first. A named answer uses
+the pinned project input or retained journal projection unless you supply
+`--inventory FILE`. Add `--pin SHA256` to check the answer bytes too.
+Discovery covers the **whole input before question filters**, including
+observations outside the earlier roster. Current catalog notes are omitted.
+Values and IDs can be private. The [Python operations](../python/inference.md#keep-distinct-readers-on-the-same-case)
+work on an already checked ledger.
+
+To look up a field or group name, run `itl questions inspect --project PROJECT`
+in the project checkout. This lists the current manifest's descriptions
+by input even when a source is unbound. Compare the configured inventory
+pin with the one printed by `questions fields --answer NAME`. A match
+identifies the intended inventory. Someone could have edited the notes
+since the answer was saved. Check the question's own assumptions before
+applying the description. See [three ways to count jobs](../../.itl/examples/batches/retries.md#which-jobs-count-as-the-same-work).
+
+For an answer with withdrawals, only support plans are available.
+Run `itl questions fields --answer NAME --support GROUP` to see
+visible values, gaps and a separate count of withheld IDs. A sweep
+uses its starting view. The draft itself carries no withdrawals.
+Use `challenge` to retain them. Only [recovery](#which-records-would-restore-a-conclusion)
+should be used to test the contents of withheld evidence.
+
+### Ask another question on the same input
+
+Start with one prepared request. Did other readers change what they
+reported about a violation? In this checkout, try
+
+```sh
+itl ask global/trace --project java --id 0-1-status --against 0-1-selected --save request
+itl ask java/review --answer request --measure seen --case 1-3-ask --save reports
+itl ask global/references --answer reports --id status/diagnostic-54
+```
+
+The trace shows an extra link to `status/diagnostic-54`. The second
+command uses the **whole inventory** behind that trace. Of 36 lookups,
+one reported violation changes between selected and status, 21 agree and
+14 cannot be compared. The change belongs to a different lookup.
+The third command shows where the diagnostic was referenced.
+
+In an initialized worktree use a maintained question or add `--draft TRIAL`.
+For a received answer, replace `--answer request` with
+`--file ANSWER --pin SHA256 --inventory FILE`. See the
+[character reference example](../../.itl/examples/entities/README.md)
+for a draft that starts from an overview in an unbound project.
+
+* The earlier answer must replay first. It supplies the project, input
+  and cutoff. Use a shared question or one from that project. A journal
+  requires a shared question on the default input. Omit `--project`,
+  `--input`, `--local`, `--at` and `--all`.
+* The question you name now supplies its own roster, filters and
+  settings, with the usual defaults and overrides. A saved withdrawal
+  stays fixed and restricts the new question to support rules. Start
+  from an intact answer to choose another withdrawal. A sweep supplies
+  its starting view. Add `--withdraw-each` to run another sweep.
+* The two answers can address different units. No comparison is implied.
+  Use `questions compare` on compatible studies. The earlier packet's
+  digest records how the new answer selected its input. Replay of the new
+  answer needs only its own packet and matching inventory. When supplying
+  a file, keep it for `itl questions verify NEW --inventory FILE`. ITL
+  neither imports the file nor changes any binding.
+
+### Start with a plan
+
+When `questions fields` lists support groups, the project has already
+named the evidence to consider for each case. Try requiring unanimity
+for the critic to win. Keep the same ballot line hidden from both readings.
+
+```sh
+itl questions fields --project pelican --input votes
+itl questions fields --project pelican --input votes --support votes
+itl questions fields --project pelican --input votes --support votes \
+  --threshold 3 KEEP TAKE --outcomes critic defender --draft unanimous trial
+itl ask pelican/winner --without 1326 --save majority
+itl ask pelican/unanimous --draft trial --without 1326 --save strict
+itl questions compare majority strict --case story-0423/repeat
+itl questions compare majority strict
+```
+
+The visible TAKE at 1564 rules out three KEEP votes. The alternative
+therefore gives the opening to the defender. The ordinary two-vote
+rule still needs the missing vote. Across the roster the alternative
+settles that opening and changes 47 other winners. This is a proposed
+rule on fixed evidence. It has no effect on the historical winners.
+
+| Add to `--support GROUP` | What the draft asks per case |
+| --- | --- |
+| `--complete` | Does each required ID have a value? A recorded failure counts as evidence. |
+| `--agreement N` | Are there at least N distinct named origins and no conflicting value, even from an unnamed origin? |
+| `--threshold N YES NO` | Do at least N records say YES? Both choices are literal strings. A gap or other value could mean either choice. |
+
+With a threshold, `--outcomes` names the two conclusions in order.
+The defaults are `met` and `below`. Use the same labels on both sides
+when they mean the same thing. Comparisons show the test result and
+the outcome label separately. An empty plan stays incomplete
+unless the projector explicitly excludes it.
+
+Omit the rule to inspect a group before drafting. This can show private
+values, IDs and a gap citation. One ID used in four cases contributes
+four slots and one value to this preview. Use `--json` for every value.
+A missing group on any case prevents an answer. Check the projector.
+Use [group notes](../python/support.md#inspect-a-plan) to describe the plan.
+
+Without `--draft` a rule prints just its declaration to standard output.
+With a draft, use [`itl questions challenge NAME --draft SCOPE/NAME TRIAL`](#challenge-a-single-answer)
+to hold a saved answer's evidence fixed. Add `--save NEW` to keep the alternative.
+Review the assumptions and add a success and an abstention to `examples`
+before sharing. Try [two groups on a new project](../../.itl/examples/requests/README.md).
+
+### Why is this still unresolved?
+
+Does a second reading contradict a model's own first reading?
+Use the twenty-pitch sample. Hide the two duplicate readings at
+pitch 5, then put them back by asking again without the withdrawal.
+
+```sh
+itl ask pelican/condition --without pitch-005/Haiku.duplicate \
+  --without pitch-005/Luna.duplicate --save fewer
+itl ask pelican/condition --save all
+itl questions compare fewer all
+itl questions compare fewer all --case pitch-005
+```
+
+All twenty states and values match. The models already disagreed on
+pitch 5. Haiku recorded X and Luna Y. The second readings are both Y.
+Now Haiku also disagrees with itself. The disagreement between models
+still matters. The two pairs of record IDs show why.
+
+Look under **Still unresolved** or **Still incomplete** for changed
+reasons and changed gaps. Those counts can overlap. On two agreement
+questions, the comparison also lists changes in the kinds of conflicts
+among unresolved cases. Follow a suggested `--case` to the visible
+records. A contradiction can matter even if a source is unidentified.
+[Try all 950 pitches](../../.itl/projects/pelican/jury.md#why-did-the-reading-stay-unresolved)
+or [use Python](../python/support.md#explain-persistent-uncertainty)
+to inspect all the case IDs.
+
+### Did the result change or just its name?
+
+Suppose an editor sends a proposal with the default labels `met` and
+`below`. The recorded rule calls the winners `critic` and `defender`.
+The editor also hid a vote. Reproduce the comparison in a fresh copy.
+
+```sh
+itl ask pelican/winner --save published
+itl questions fields --project pelican --input votes --support votes \
+  --threshold 3 KEEP TAKE --draft unanimity all
+itl ask pelican/unanimity --draft all --without 1326 --save proposal
+itl questions compare published proposal
+itl questions compare published proposal --cross
+itl questions compare published proposal --cross --case story-0423/repeat
+```
+
+All 162 saved values differ. On the intact evidence, only 47 openings
+meet one minimum and miss the other. The remaining 115 have different
+labels for the same test result. Check `story-0021/repeat`. Lines 1188
+and 1495 say KEEP and 1187 says TAKE. Two votes suffice only on the left.
+
+With 1326 hidden, the same 47 switch among 161 openings settled under
+both rules. At `story-0423/repeat`, the possible KEEP count runs from one
+to two. It can reach the left minimum, but never the right. Both saved
+answers fell below their own minima. Crossing them exposes the uncertainty
+of applying the original rule to the editor's evidence.
+
+The [threshold comparison](../python/support.md#compare-threshold-results)
+requires identical choices in the same order. Each side uses its own
+group and minimum. Check the assumptions before interpreting a test as
+a decision. A label can also stay the same while the test flips.
+
+### Did repeated observations agree?
+
+Use `--repeats` when a case can have any number of records and you want
+to find disagreements. In this checkout, try two measures on the same
+prepared requests. The case key includes the model and input digest.
+
+```sh
+itl questions fields --project java --template attempt parent \
+  --where stage '"decide"' --by model --by prepared --repeats --draft advice trial
+itl questions fields --project java --template attempt seen \
+  --where stage '"decide"' --by model --by prepared --repeats --draft violations trial
+itl ask java/advice --draft trial --save advice
+itl ask java/violations --draft trial --save violations
+itl questions compare advice violations
+itl questions where 0-3-repeat --answer violations
+```
+
+Of 30 groups, eight have one observation. Among the other 22, one
+group gives different recommendations. A different group disagrees
+about seeing a violation. Its replies of no, no and yes contribute
+two disagreeing pairs out of three. Each case counts once regardless
+of its size. The 14 planned lookups without decisions appear in
+`java/review`. They have no decision input to group here.
+
+Choose a string key with `--by` or [combine fields](#count-the-same-cases-in-two-inputs).
+The default expectation is agreement. One unequal pair gives false,
+even if another record has a gap. True requires at least two matching
+records and a value on every one. Otherwise the case stays unresolved.
+Each pair containing a gap is unresolved. Use `--expect false` to flag
+unanimous cases instead. The first disagreement follows inventory order.
+
+By default a frequency question still requires a unique record per case.
+Use `--repeats` only when each occurrence should count. For independent
+sources, use a [plan with named origins](#start-with-a-plan).
+For a handoff across two snapshots see [the setup locks](../../.itl/examples/revisions/README.md).
+
+### Compare two arms on your own cases
+
+In this checkout, make a private comparison between two versions of
+the same review. Start with field names. If you can display the data,
+look up the recorded values of one field.
+
+```sh
+itl questions fields --project java
+itl questions fields --project java --values reading arm
+itl questions fields --project java --template reading parent \
+  --by lookup --pair arm selected status --also seen --draft replies trial
+itl ask java/replies --draft trial --save advice
+itl ask java/replies --draft trial --measure seen --save reports
+itl questions compare advice reports --case 1-3-ask
+itl questions diff java/replies trial
+```
+
+Use the two arm names as plain strings. To limit **both** sides to
+one group of observations, add `--where FIELD JSON` to the template.
+For instance, `--where stage '"test"'` matches a string. A missing
+filter makes eligibility unknown unless a different filter or arm
+already excludes the record. The field named in `--pair` supplies the
+arm labels. It can be any field with string values.
+
+`--values` counts observations of the selected kind, including repeated
+readings. It gives each distinct JSON value with the first observation
+ID, in input order. Text shows up to twelve and omits long values.
+`--json` includes them all. Values, gap reasons and IDs can be private.
+Use the same `--where` filters to inspect just the intended group.
+An unavailable, partial or title-only choice supplies no whole value.
+
+A pair needs a case key shared by both arms. If each item has two
+reviewers, try `--by item --by reviewer`. The preview reports missing
+arms and duplicate readings. Both keep the pair unresolved. It may
+name fields that separate readings on one ambiguous case and match
+across its arms. Check that they mean what you intend before grouping
+or filtering. The draft keeps your chosen key. One key
+uses its original string ID. For several fields, copy the printed
+JSON array as a single shell argument, such as
+`--case '["pitch-009","Luna"]'`. Order matters.
+
+To add an alternate measure, repeat `--also FIELD` at creation or edit
+the draft's `measures` array. Here is a complete declaration like the
+one produced above.
+
+```json
+{
+  "schema": "itl-inference-study/v2",
+  "operation": "patterns",
+  "input": "default",
+  "title": "Did the two recommendations differ?",
+  "assumptions": "Keep each observed lookup. Require one answer per arm.",
+  "question": {
+    "kind": "reading", "by": ["lookup"], "where": {},
+    "arm": "arm", "arms": ["selected", "status"], "measure": "parent"
+  },
+  "measures": ["parent", "seen"],
+  "compare": [["selected", "status"]],
+  "examples": ["1-3-ask"]
+}
+```
+
+At `1-3-ask` the recommendations agree but the violation reports differ.
+The template uses observations on either selected arm. If the plan
+includes cases absent on both sides, add an ordered `roster` of case
+IDs and review the assumptions. A roster must include every observed
+case in scope. V2 keeps outcome fields out of case keys and observation filters.
+Older readers require a new installation to read these declarations.
+
+See [the timing example](../../.itl/examples/clocks/README.md#did-the-same-tasks-meet-the-limit-in-a-later-trial)
+for a filter and [the rating example](../../.itl/examples/readers/README.md)
+for a combined key.
+
+### Count the same cases in two inputs
+
+For a frequency template, use one `--by FIELD` per field that identifies
+a case across inputs. Omit it to count individual records. A new record ID
+will then count as a new case. Use `--group-by` for a breakdown after
+the cases have been identified.
+
+For example, in the [ballot project](../../.itl/examples/ballots/README.md),
+each story has a critic and a defender on each of two displays. With
+both inputs bound, check the count in one copy and the ordered choices
+in another. Then test **both** questions on **both** copies.
+
+```sh
+itl questions fields --project audit --template report total --matches references ballots total \
+  --by story --by peer --by display --draft totals trial
+itl questions fields --project audit --template report labels --matches references ballots labels \
+  --by story --by peer --by display --draft choices trial
+itl ask audit/totals --draft trial --save counts
+itl ask audit/choices --draft trial --input second --save choices
+itl questions compare counts choices --cross
+```
+
+Start with the cases meeting the left expectation on both inputs.
+The report shows how often the right expectation holds twice, once
+or neither time in those cases. Absence from either right roster takes
+precedence over an unresolved reading. Neither group enters those
+three counts. Add a printed `--case` argument to inspect all four readings.
+The same evidence in both slots still represents just one observation.
+
+### Select cases by one arm
+
+Use `--when ARM FIELD JSON` to choose a whole case while keeping the
+other arm. For example, compare the paired verdicts only when the
+separate reviewer explicitly skipped the offered lookup. From the
+[ratings project](../../.itl/examples/readers/README.md#does-an-invalid-choice-count-as-a-skip)
+with the inventory bound, try
+
+```sh
+itl questions fields --project readers --template access verdict \
+  --by case --by model --pair arm separate closed \
+  --when separate request '"skip"' --draft skip-closed trial
+itl ask readers/skip-closed --draft trial --case '["pitch-019","Luna"]'
+```
+
+This adds `"when": {"separate": {"request": "skip"}}` at the top level
+of a v2 declaration. `question.where` first filters individual records.
+Then `when` checks the resulting slots by arm, for every comparison.
+Repeat it to require all conditions. Use fields distinct from the
+observation filters and arm field. A missing or
+duplicate required reading, or a missing field, leaves eligibility
+unknown unless another known condition rules the case out. A duplicate
+cannot qualify even when one copy matches.
+
+**To follow cases with a particular outcome**, put the reference arm
+first in every ordered pair. For example, use `--template job passed
+--by task --pair trial first second --when first passed false` to ask
+how often an initial failure became a pass. A task with an initial
+failure but no second reading stays eligible and unresolved. A missing
+initial result leaves eligibility unknown. This answers a question about
+initial failures only. A measured field on the second arm cannot serve
+as a condition. [Try two methods on the same overruns](../../.itl/examples/clocks/README.md#did-another-method-meet-the-deadline).
+
+Only eligible cases enter the agreement counts. A missing partner
+on an unconstrained arm leaves an eligible case unresolved. Use
+`--case` to see the determining fields or gaps. The roster, routes
+and saved answer still include excluded and uncertain cases. Check
+permissions before sharing any of these records. A comparison shows
+changes to eligibility separately from changes of agreement or
+resolution among the cases eligible on both sides.
+[Try it on test selection](../../.itl/examples/suite/README.md).
+
+If a field name is ambiguous, give the project an explanation in
+`.itl/project.toml`. For example
+
+```toml
+[projects.readers.field_notes.access]
+request = "Lookup decision. Presets record fixed."
+action = "First mark on the rewrite. See request for the lookup decision."
+```
+
+For another input use `[projects.PROJECT.inputs.INPUT.field_notes.KIND]`.
+Single-line notes belong to just that input. They appear in
+`questions fields`, `--values` and the applicable case condition preview.
+The catalog keeps these project descriptions separate from the
+calculation and the replay packet. Record assumptions needed for
+review in the question itself. Older installations can reject manifest
+keys they do not recognize.
+
+### Start with a record ID
+
+From any service directory, look up an invocation in your journal or
+an observation in a single project inventory. For example, in this checkout
+
+```sh
+itl questions where status/diagnostic-26 --project java
+itl questions where 1564 --project pelican --input votes
+itl ask pelican/winner --without 1564 --case story-0423/repeat --save chair
+```
+
+The lookup checks the shared and project studies that normally use that input.
+Omitting `--input` selects `default`. It never searches a second inventory for the
+same ID. Use `--question SCOPE/NAME` once per study to try specific definitions
+on the selected input, for example at [an earlier cutoff](../../.itl/examples/exhibition/README.md#does-losing-a-record-ever-make-a-date-look-certain).
+Private drafts and saved answers stay out of discovery. One failing study
+leaves the others visible and exits 1. A failed inventory check stops the lookup.
+For a [saved study](#look-up-a-record-in-an-earlier-answer) choose `--answer NAME` instead.
+
+* **Direct links** include every occurrence, with its position starting at zero.
+  A pick names candidate starts. Their eventual outcomes may have been unknown then.
+* **Frequency and ordered studies** show matching roster records in inventory
+  order. Look for the record itself, immediate references and recorded dependency
+  paths. Context alone cannot extend a path. The lookup follows every visible
+  dependency regardless of the study's separate route settings. The matching
+  arm can belong to an unresolved pair. An unexpected frequency result is a
+  judgment under that question's default. Whole-roster counts include other cases.
+* **Support studies** use the actual requirement lists for each group. A case
+  can name even an absent ID. For a visible input, the lookup checks what
+  withholding just that ID would do. An already missing input has a reason
+  and no simulated loss. Try `itl questions where cohort --project java --input receipts`.
+  The cohort reaches all 13 roster records. Neither reader requires it as a receipt.
+  To keep the whole reading, run the suggested
+  `itl ask` command and add `--without ID --save NAME`.
+
+Text previews six direct referrers, four links per referrer and eight matches
+per study. For every occurrence, use `--json`. See `lookup.references`,
+`lookup.studies`, `lookup.routes` and the separate `skipped` and `errors` fields.
+This is an index of the selected records and declarations. It cannot establish
+delivery, influence or the truth of a source. [Repeat lookups in Python](../python/inference.md#find-the-questions-behind-a-record)
+
+### Look up a record in an earlier answer
+
+Use the observation ID from your evidence. A case ID can be different.
+The following works even if a private draft has since changed or disappeared.
+
+```sh
+itl questions private
+itl questions where 1325 --answer chair
+itl questions where 1564 --answer chair
+```
+
+In the [vote example above](#start-with-a-record-id) line 1564 was
+already withheld. The lookup shows its citation and the gap. It omits the
+vote value and leaves the line out of further trials. Losing 1325 too
+would leave only one visible vote. To test each remaining record in turn
+use [`itl questions impact chair`](#what-if-another-record-disappears).
+
+With a colleague's answer, their permitted inventory and a pin obtained
+independently, try the [panel example](../../.itl/examples/readers/README.md#which-pitch-did-the-chair-review)
+in a directory outside Git.
+
+```sh
+itl questions where sample/pitch-572 --file answer.json --pin "$expected" --inventory ratings.jsonl
+itl questions where desk/111 --file answer.json --pin "$expected" --inventory ratings.jsonl
+```
+
+Both lookups reach `chair/pitch-782`. Only the second names the record
+whose case field the saved question compared. For a field comparison
+look for `consulted_by` in the study's JSON. For an ordered comparison
+check each matching arm's pair status and any eligibility condition.
+
+Lookup replays the entire study and checks its inventory first. It uses
+the saved measure, grouping, routes, rule and withdrawals. Direct links
+and paths describe the intact inventory. A support sweep starts at its
+saved baseline. For a named answer the original binding or retained
+journal inventory is used unless you supply `--inventory FILE`. You
+can also supply `--pin SHA256`. Received answers require both.
+No current question, projector, live journal or private draft is loaded.
+
+### Count outcomes by group
+
+```sh
+itl ask java/settled --group-by route --save routes
+itl ask java/settled --group-by route --group-by attached
+```
+
+Use fields from the frequency question's `context`. An invocation replaces
+the question's optional top-level `"group_by": ["route"]`. Repeat the flag
+to combine fields in order. This keeps every roster member and the original
+classification. The fraction in the text counts unexpected outcomes among
+resolved cases. Each group also lists the unresolved count. Empty groups
+are omitted. Text previews up to twelve groups. Use `--case ID` to see that
+case's group or `--json` for the complete `results[].breakdown`.
+
+A group requires all matching records to agree on all requested fields.
+If the route was never recorded, even a known outcome belongs to
+**Unassigned**. Conversely a known route can have an unresolved outcome.
+Duplicates always leave the outcome unresolved. The `unknown` membership
+section still covers observations that could not be selected in the first place.
+
+Save two readings with the same grouping. `itl questions compare LEFT RIGHT`
+shows [who moved between groups](../../.itl/examples/batches/README.md#did-the-same-cases-stay-in-each-group)
+and who changed classification within one. A challenge template preserves
+the selected grouping. Moving an override into the declaration changes its
+policy pin, which is part of the result pin. Compare cases and groups across
+that edit. Once you adopt the proposed declaration verbatim, running it on
+the same inventory without overrides reproduces the proposal result pin.
+Try [another clock](../../.itl/examples/clocks/README.md)
+on the same 97 jobs. For your own runs try
+`itl ask global/outcomes --local --group-by session`.
+
+### Follow a source across a study
+
+On a frequency or ordered question, add `--source ID` to find which
+target records trace back to an observation. Add `--via ID` to check for
+paths through a particular step and for paths avoiding it. A record can
+have both. A path ending at the chosen step counts as through it.
+Use observation IDs for the two options and a roster ID for `--case`.
+
+```sh
+itl ask java/settled --source primary-1 --via status/diagnostic-26 --case 3-2-ask --save prepared
+itl questions copy java/settled restricted
+```
+
+The primary search appears among the prepared fields of `3-2-status`.
+To test how much that label matters, add this top-level property to the
+printed private JSON file. Keep the other fields.
+
+```json
+"routes": {
+  "source": "primary-1",
+  "via": "status/diagnostic-26",
+  "exclude_labels": ["prepared fields only"]
+}
+```
+
+```sh
+itl ask java/settled --draft restricted --save restricted
+itl questions compare prepared restricted --case 3-2-ask
+itl questions diff java/settled restricted --as restricted
+```
+
+The six recorded paths disappear. The eight recommendations and four
+timeouts stay fixed. The alternative ignores the named label at every hop.
+Neither reading can establish what reached the provider. A missing path means
+only that the recorded links allowed by this question did not show one.
+
+The optional `routes` object requires a source. The handoff and excluded
+labels are optional. Each command-line option overrides just its own field.
+A shared declaration for several inventories needs IDs meaningful in each.
+Only roster records participate. Out-of-scope observations, absent slots and
+unknown case keys do not contribute targets. Repeated readings remain distinct.
+Try the [Python API](../python/inference.md#follow-one-source-to-a-population)
+for the same calculation with your own population.
+
+### Ask about your own runs
+
+In an existing Git worktree, add the shared questions once. Review the new files
+under `.itl/questions/`. If you already have `itl run` records, start with the
+first answer. To try it with synthetic commands, run the three commands in the
+middle in a disposable project. The last one deliberately exits 3.
+
+```sh
+itl init --history
+first=$(itl id)
+itl run --once "$first" -- true
+itl run --uses "$first" -- sh -c 'exit 3'
+itl ask global/outcomes --local --save before
+```
+
+Each recorded invocation counts once, even when two share a session. The sample
+flags the exit 3. A signal and a launch failure have their own values. A missing
+completion stays unresolved. Exit zero alone says nothing about the quality of an
+answer. Try `itl ask global/references --local --id "$first"` and follow the second
+invocation back with `itl ask global/trace --local --id ID`.
+Use `itl ask global/outcomes --local --source "$first"` to see later
+invocations linked directly or through earlier commands.
+
+If exit 3 is expected in your application, run `itl questions copy global/outcomes trial`.
+In the printed private file set `"expected": [{"Exit": 0}, {"Exit": 3}]` and explain
+the choice in `assumptions`. Replace HEAD with the **journal head** from the first
+answer. The inventory digest and answer pin serve different purposes.
+
+```sh
+itl ask global/outcomes --local --at HEAD --draft trial --save broader
+itl questions compare before broader
+itl questions diff global/outcomes trial --as accepted
+itl questions verify before --local --pin SHA256
+```
+
+The same attempt becomes expected. Review the proposed patch before adopting it.
+After another run, use `itl ask global/outcomes --local --save later` and
+`itl questions compare before later`. New attempts, late completions, changed
+values and cases where only the source citation changed appear separately.
+
+**Why did this candidate win?** In the disposable project, add a second success
+and put it first in the list.
+
+```sh
+second=$(itl id)
+itl run --once "$second" -- true
+choice=$(itl pick "$second" "$first")
+itl questions where "$second" --local
+itl ask global/picks --local --case "$choice"
+```
+
+The original rule chose the earliest committed success. List priority would
+choose the second success. The answer shows the ordered candidates and finish
+groups at the decision. A candidate still pending then stays pending in this
+comparison forever. A pick without two unique answers remains unresolved.
+The alternative changes no selection. A different winner need not supply
+different bytes. No provider reasoning or downstream effect is established.
+Use `itl questions where ID --local --at HEAD` to inspect an earlier head.
+An unknown ID fails. The error can show up to four IDs starting with the
+same eight characters for you to check. Always supply the complete ID.
+
+**What stays private?** Only an explicit `--local` reads this worktree's journal.
+Use it with a shared declaration on the default input. A manifest, `--project`,
+`--all`, a received packet or a draft cannot select a journal. `itl init --history`
+adds missing outcomes, picks, trace and references declarations and preserves
+existing questions of the corresponding operation. Inspect any customizations.
+No private pin goes into the manifest.
+
+Saving a local answer also retains the **full projected inventory** at
+`$XDG_STATE_HOME/itl/inventories/<worktree-id>/<inventory-sha256>.jsonl`.
+See `itl questions inspect` for the actual directories. Treat the inventory as
+private even when the answer is small. It includes IDs, base revisions, timing,
+dependencies, outcomes, selections and available file hashes. It omits payloads,
+command arguments and environment variables. Different questions at the same
+cutoff share one checked file. Retain it while any saved answers depend on it.
+
+`itl questions verify before --show` checks the retained projection without reading
+the journal. Adding `--local` instead rebuilds the projection at the saved head,
+checks its digest and replays the calculation. Only a named local answer can
+request this check. A received answer requires the permitted inventory and an
+independent answer pin. Journal comparisons require a common first committed
+group because different streams can reuse IDs. For other analyses, use the
+[Python adapter](../python/inference.md#use-the-same-journal-as-a-catalog-question).
 
 ### Set up one Git worktree
 
@@ -96,13 +825,19 @@ Manifests and declarations have a 1 MiB limit. The ordinary Python API also work
 |---|---|---|
 | [Support](../python/support.md) | `itl-support/v1`, title, operation `support`, input, group, rule, examples and assumptions | Ask what is still known with `--without ID`, focus with `--case ID`, or try a different registered cutoff with `--input NAME`. Compare two saved answers with `itl questions compare LEFT RIGHT`. |
 | [Overview](../../.itl/questions/overview.json) | `itl-question/v1`, title, operation `overview` | Count observations, modes and gaps in one pinned inventory. |
-| [Frequency](../../.itl/projects/java/questions/settled.json) | `itl-frequency/v1`, title, operation `frequency`, input, question, expected, assumptions, examples and optional roster and context | Count outcomes once per case. Use `--case ID` to see the cited records, `--input NAME` for another cutoff and `questions compare LEFT RIGHT` to check two saved answers. |
+| [Frequency](../../.itl/projects/java/questions/settled.json) | `itl-frequency/v1` or `itl-frequency/v2`, title, operation `frequency`, input, question, expected, assumptions, examples and optional roster, context and group_by | Count outcomes once per case. Use `--case ID` to see the cited records, `--input NAME` for another cutoff and `questions compare LEFT RIGHT` to check two saved answers. |
 | [References](../../.itl/questions/references.json) | `itl-question/v1`, title, operation `references` | Choose `--id` for all direct incoming references, including repeated links with their positions. |
 | [Trace](../../.itl/questions/trace.json) | `itl-question/v1`, title, operation `trace` | Choose `--id` and optionally `--against` for added and removed direct links. |
+| [Paired comparison](#compare-two-arms-on-your-own-cases) | `itl-inference-study/v2`, comparison fields plus assumptions, question.where and optional [when](#select-cases-by-one-arm) | One or more fields per case, observation filters and case conditions. |
 | [Comparison](../../.itl/projects/java/questions/review.json) | `itl-inference-study/v1`, title, operation `patterns`, question, measures, compare, examples and optional roster and input | One string case key, one arm field, ordered arm names and requested pairs. Use `--measure` to change the field or `--input` to change the inventory. |
 
-For frequency, set `question.kind` to the record kind, `by` to a list with one string ID field,
+For frequency, set `question.kind` to the record kind, `by` to a list with one string ID field
+or the string `"observation"` for the record ID,
 `where` to a table of exact field matches (use `{}` for all), and `measure` to a separate field.
+V2 also accepts several distinct fields in `by`. Roster and example IDs
+then use the compact JSON array in field order, encoded as a string.
+The template selects v2 for combined keys, `--repeats` or `--same-as`.
+Readers predating a feature require an update to read declarations that use it.
 `expected` is an ordered list of distinct non-null JSON values. Zero, false and the string
 “unknown” are three different responses. Missing and null values are gaps. An optional
 `context` array names additional fields to display and save with each record. Choose fields
@@ -111,7 +846,8 @@ you have permission to share. Context has no effect on classification.
 With a roster, missing cases remain visible and matching cases beyond the plan appear in
 `outside`. Otherwise the population is the observed case IDs in sorted order. A conflicting
 filter excludes a record. Missing filter or key fields leave membership unknown. Neither
-group contributes to outcome counts. Zero or multiple matching records leave a case unresolved.
+group contributes to outcome counts. Zero or multiple matching records leave a case unresolved
+unless the question explicitly [tests repeats](#did-repeated-observations-agree).
 Only a complete `choice` qualifies, including in filters and context. Use `--json` for the
 IDs behind each count, including zero counts for expected outcomes.
 
@@ -121,13 +857,24 @@ The comparison separates added or removed cases, gained or lost readings, and ch
 observations outside the counts. [Try a different measure on fixed data](../../.itl/examples/batches/README.md)
 or [use the same reader directly in Python](../python/inference.md#count-one-outcome-per-case).
 
-For support, `--withdraw-each` keeps the intact baseline and tries each visible record
+For support, `--withdraw-each` keeps the selected baseline and tries each visible record
 separately. Use `--case ID` to see trials for one case alongside the overall counts.
 Save two such answers and run `itl questions compare LEFT RIGHT` to find the records
 whose loss leaves the most cases without either answer. Add `--id RECORD` to follow
 one through both questions. [Worked receipt example](../../.itl/README.md#find-the-most-consequential-receipt-without-knowing-its-id)
 Older support packets replay with their original treatment of unattributed evidence.
 Verification labels these readings. Run the question again to apply the current rule.
+
+Use `--without-origin NAME` to simulate losing every evidence record that the
+project attributes to one source. For example, run
+`itl ask pelican/condition --without-origin Luna --case pitch-002`.
+Repeat the option to withhold several origins together. Choose either
+`--without-origin NAME` or `--without ID`. Add `--withdraw-each` to test each
+remaining usable record against that same restricted baseline.
+The saved view pins both the origin names and the exact evidence IDs at that
+cutoff. To find out which origin matters, [try each one](#what-if-an-entire-source-disappears).
+[Compare two missing readers](../../.itl/projects/pelican/jury.md)
+or [model an origin in Python](../python/support.md#what-if-a-whole-source-disappears).
 
 For a patterns comparison, use `--case ID` to see observation IDs for each arm. Omit the roster to report only observed cases. An explicit ordered roster can retain wholly absent cases.
 A duplicate, missing measurement or missing partner leaves a pair unresolved.
@@ -140,6 +887,64 @@ The default measure is the first allowed measure, overridden in order by `[defau
 `[projects.<id>.defaults]`, `question.measure` and finally the invocation.
 Only `measure` is supported in defaults. A draft replaces the whole declaration.
 The catalog never loads project Python, runs commands from a question or adopts an interpretation.
+
+### Keep examples that can fail
+
+Run these in this checkout. The first command checks three readings
+against [reviewed expectations](../../.itl/projects/java/checks/settled.json).
+It distinguishes an explicit `unknown` from a timeout.
+
+```sh
+itl questions check java/settled
+itl questions copy java/settled stricter
+```
+
+Change `expected` to `["open"]` in the private file. Test that change
+against the existing examples before proposing new ones.
+
+```sh
+itl questions check java/settled --draft stricter
+itl questions diff java/settled stricter --as open-only \
+  --check 3-2-ask --check 0-2-ask --check 2-3-ask
+```
+
+The draft fails at `0-2-ask` because the explicit unknown is now
+unexpected. The patch proposes a new question and three case checks.
+Review both files. An example generated by the same calculation can
+preserve a mistake. Check it against the [original attempts](../../.itl/tests/verify_settled.py).
+After adopting the patch, run `itl questions check java/open-only`
+in your usual tests. See [an npm example](../../.itl/examples/requests/README.md#review-the-useful-part)
+where a change in policy passes a check on the total alone.
+
+* Patch paths start at the destination Git root. From a nested
+  service directory, use
+  `git -C "$(git rev-parse --show-toplevel)" apply --check /absolute/path/to/question.patch`.
+  After review, omit `--check` to apply. Keep the project under a
+  single `.itl/` at that root. [Try it on a six-extension index](../../.itl/examples/media/README.md).
+* Repeat `--check CASE` for every example to include. This proposes the
+  complete set for one question in one project. Plain `diff` leaves
+  checks alone. The declaration's `examples` list still controls which
+  cases a reader sees on `ask`. It asserts nothing.
+* Use `--project NAME` for a shared question on both commands. Project
+  checks live in `.itl/projects/NAME/checks/` and shared ones in its
+  `global/` subdirectory. `questions list` shows how to run them.
+* The patch can contain IDs, readings and reasons. Use an approved
+  fixture. Add `--input NAME` to `diff` to select one explicitly, for
+  example when the normal input is private. The check always uses its
+  named fixture at the original pin, even if the declaration's default
+  changes. It cannot open private bindings or a journal.
+* A support example can include a hypothetical view. Try
+  `itl questions check pelican/winner` to see two missing votes in
+  separate openings. To propose that view, use `--without 1323 --without 1326`
+  with `diff` and the two case IDs. Alternatively use `--without-origin NAME`.
+  The withdrawal applies only during this check.
+* Checks compare selected outcomes, evidence IDs, gaps, eligibility and
+  ordered pair readings. A missing case fails. They do not compare the
+  whole population, paths, timings or policy text. Use `--json` for both
+  readings, pins and implementation. Exit 0 means the examples match,
+  1 means a mismatch, and 2 means the check could not run. If the
+  evidence changes, keep the original fixture available and [compare
+  answers](#ask-a-project-question) before revising expectations.
 
 ### Keep an experiment private
 
@@ -163,7 +968,36 @@ Save one target per name. Keep the answer SHA-256 independently.
 The private answer file contains the declaration, resolved calculation, evidence identity, results and implementation digests.
 The 32 MiB limit applies to the saved file. Keep the original evidence separately, including earlier versions.
 To replay after the project changes, pass `--inventory FILE` with the earlier input.
-For an independent check, share only permitted files. This form works without Git or a checkout.
+
+### Prepare an answer for review
+
+Suppose your colleague has the original Pool inventory. From the worktree
+where you saved `attempt`, choose a new file in a private directory outside
+the checkout. If you kept the original answer pin, add `--pin SHA256` to
+check it before copying.
+
+```sh
+mkdir -p "$HOME/.cache"
+review=$(mktemp -d "$HOME/.cache/review.XXXXXXXX")
+itl questions verify attempt --export "$review/attempt.json"
+```
+
+This replays the calculation and copies the exact saved bytes into a new
+owner-only file. No data is sent. The copy keeps the original answer pin,
+even when replay uses a newer implementation. With `--json`, `sha256` is
+the answer pin and `revision` is the inventory pin. Redirecting the printed
+report gives a different file that cannot be replayed.
+
+**Review the full copy for private details.** It includes the declaration,
+draft label if applicable, IDs and results for every case, even if you
+focused on one. It excludes the inventory. A hypothetical withdrawal
+can still identify records and sources. Anyone replaying the answer
+needs authorized access to the **intact** inventory and can inspect
+withheld values. If only the question can travel, review the
+[`challenge --template` output](#challenge-a-single-answer) instead.
+
+For a received copy, get the expected answer pin independently. Run
+this with the permitted files in any directory, even outside Git.
 
 ```sh
 itl questions verify --file attempt.json --pin "$expected" --inventory pool.jsonl --json
@@ -172,6 +1006,406 @@ itl questions verify --file attempt.json --pin "$expected" --inventory pool.json
 Verification recomputes the supported operation from the supplied inventory using the receiving binary's modules.
 It does not execute received code. It distinguishes a supplied answer pin, inventory check, replay and implementation match.
 Source authenticity, coverage outside the inventory and interpretation remain separate.
+
+### Inspect one case in a saved answer
+
+For `story-0056`, did the same entry win both opening ballots? Try
+these commands in this worktree.
+
+```sh
+itl ask pelican/review --measure manuscript --save openings
+itl questions verify openings --case story-0056
+```
+
+Both times the defender won. The winning manuscript changed from
+`rivalsdraftchangedefender10-55` to `rivalsdraftchangedefender20-55`.
+The saved question compares manuscripts because of the override.
+Its default compares slots. Both readings cite the same inventory.
+Use `itl questions fields --answer openings --id story-0056/repeat`
+to see the new nominees and vote line numbers.
+
+With a [received copy](#prepare-an-answer-for-review), use the same
+case ID and the independently obtained answer pin.
+
+```sh
+itl questions verify --file openings.json --pin "$expected" --inventory reserve.jsonl --case story-0056
+```
+
+* `--case` checks the full answer, then shows one case. With `--json`,
+  look under `readings` for its sources, gaps and any comparison with
+  the default. This output can disclose both measures. Use `--show`
+  alone for the full declaration and examples. Export always copies
+  the entire answer and cannot be combined with `--case`.
+* Frequency, ordered and support questions have cases. For a sweep,
+  you see the starting view before the additional withdrawals. Use
+  [impact](#what-if-another-record-disappears) for a specific trial.
+  To follow a record across cases use [where](#look-up-a-record-in-an-earlier-answer).
+* A reader can [ask for several cases in Python](../python/inference.md#inspect-several-cases-together).
+  Try a second project where two [character references](../../.itl/examples/entities/README.md)
+  keep their length but change their meaning in the table.
+
+### Return to private work
+
+Forgot a name, changed a draft or lost the override you used? Run
+`itl questions private` from the same worktree. It reads private files
+on request, even if the checkout's catalog is missing. Look for an **Answer**
+by the measure and input you used. The title can still describe the old
+default when you picked another measure. Use the answer name after
+`resume`, then choose a new name after `--draft`.
+A draft marked **changed** has different
+bytes now. The listing only reports saved labels. Run a replay to check the
+calculation. Neither `list` nor `inspect` enumerates private work.
+
+Add `--recent 5` to decode only the five most recently modified answers
+and list all drafts. File times help you browse. They cannot establish
+the order of the original evidence. The output can reveal private titles,
+paths, filters on sources and withheld IDs.
+
+For example, after saving `attempt` above, run
+
+```sh
+itl questions private
+itl questions resume attempt --draft recovered
+itl ask java/review --draft recovered --save next
+itl questions compare attempt next
+itl questions diff java/review recovered --as reports-again
+```
+
+Use a fresh trial and save name. Resume replays the saved answer before
+creating a private file. Supply `--pin SHA256` to check the answer against
+an independently retained digest. If the evidence moved, add
+`--inventory FILE` for the original input and use `--left-inventory FILE`
+on compare. Resume works for frequency, ordered and current support studies.
+It needs an initialized checkout. Use `--as SCOPE/NAME` to propose another
+name or move into a different project.
+
+* The new file keeps the question's declared input default. An earlier
+  `--input`, journal head, hypothetical withdrawal or sweep stays with the
+  old answer. Use `ask` to select today's evidence. To repeat the old view
+  with your edit, run `itl questions challenge attempt --draft java/review recovered --save alternative`.
+* The selected measure, grouping and source path options become declaration
+  settings. Compare distinguishes a changed declaration from the same
+  effective settings for case readings. A measure override originally
+  compared against the old default too. Making it the new default drops
+  that supplementary comparison.
+* Review the draft before sharing it. It can contain private IDs, examples,
+  assumptions and filters. Check the field names, roster, comparison order
+  and titles against the new project. A replay cannot settle their meaning.
+
+With a colleague's **permitted** answer and inventory, supply an independent
+pin and explicitly choose the destination in your current worktree.
+
+```sh
+itl questions resume --file answer.json --inventory earlier.jsonl --pin "$expected" \
+  --as demo/reading --draft imported
+itl questions fields --project demo
+```
+
+Only the question is copied. No binding, result, inventory, code or permission
+travels with it. Edit the printed private file, then try
+`itl ask demo/reading --draft imported`. Review
+`itl questions diff demo/reading imported` before adopting the declaration.
+For a read-only trial without a checkout use [challenge](#challenge-a-single-answer).
+Try [a transfer between two Cargo projects](../../.itl/examples/consumers/README.md)
+where using the old comparison labels leaves all three cases unresolved.
+
+### What if another record disappears?
+
+Start with a saved support answer. For example, on the public
+[jury sample](../../.itl/projects/pelican/jury.md), keep Luna's marks
+withheld throughout. Try this from any service directory.
+
+```sh
+itl ask pelican/condition --without-origin Luna --save restricted
+itl questions impact restricted --id pitch-020/Haiku.duplicate
+itl questions impact restricted
+itl questions impact restricted --id pitch-005/Haiku.real
+```
+
+At pitch 20 the first Haiku mark is unreadable. Losing the second costs
+the answer. At pitch 5 the marks disagree. Removing either one makes
+the other look uncontested. The 37 trials cost one answer and produce
+six apparent gains across three pitches. Every trial starts over with
+the same 40 records withheld.
+
+Use `questions private` to find a name. If the project's inventory has
+changed, supply its original file with `--inventory`. Outside Git use
+the complete permitted inventory and an independent answer pin.
+
+```sh
+itl questions impact --file answer.json --pin "$expected" --inventory jury.jsonl
+```
+
+The command first replays the whole saved answer. The definition can
+have changed or disappeared. With `--id`, inspect visible sources, gaps
+and the change for that ID. An absent, unusable or already withheld
+requirement has no further trial. With `--json`, `summary` counts records
+with at least one loss or gain separately from record and case pairs.
+One shared record can do both. The calculation requires access to the
+intact inventory. A withdrawal is a hypothetical view, never redaction.
+
+For a full sweep, look for **Most losses** and **Most gains**.
+These count affected cases per record, keeping the two effects separate.
+The text lists up to eight tied IDs per effect. Run
+`itl questions impact NAME --json` for all ties in `leaders`.
+A zero maximum has no leaders. Try
+[the archive example](../../.itl/examples/windows/README.md) to see one
+record protect three negative answers. After changing the rule, that
+record costs no answers and six others tie for the largest loss.
+
+With two saved answers try `itl questions compare LEFT RIGHT --withdraw-each`
+or `itl questions compare LEFT RIGHT --id ID`. Both answers must use the
+same project, inventory and ordered roster. There is no need to have
+saved the trials. On identical views the comparison counts joint losses.
+On different views it compares the transition for each common record and
+case. A transition can stay the same even if the value changes. Check
+`--case` for the baseline readings. An unpaired trial is visible separately.
+Try [two sets of 26 losses](../../.itl/examples/requests/README.md#which-request-matters-now).
+
+### Which vote would we miss most?
+
+Start with the opening ballots. The case links identify three positions
+under `uses`. A position can be different for each use of the same
+record. An origin belongs to the record itself.
+
+```sh
+itl ask pelican/winner --save majority
+itl questions fields --answer majority
+itl questions impact majority --by-link uses --case story-0021/repeat
+itl questions impact majority --by-link uses
+itl questions impact majority --group-by arm --by-link uses
+```
+
+On that opening, the right vote (1188) and the chair vote (1495)
+supply the two KEEP votes needed. Losing either leaves
+one KEEP and one TAKE. Losing the left vote (1187) leaves two KEEP.
+What if all three votes had to be KEEP?
+
+```sh
+itl questions fields --answer majority --support votes \
+  --threshold 3 KEEP TAKE --outcomes critic defender --draft pelican/unanimous trial
+itl questions challenge majority --draft pelican/unanimous trial --save unanimous
+itl questions impact unanimous --group-by arm --by-link uses
+itl questions impact unanimous --by-link uses --case story-0021/repeat
+itl questions verify majority
+```
+
+| Decisions that become uncertain | Left | Right | Chair |
+| --- | ---: | ---: | ---: |
+| Two KEEP required | 46 | 31 | 63 |
+| Three KEEP required | 65 | 90 | 60 |
+| Three required, counting only losses of a met minimum | 56 | 56 | 56 |
+
+Each position has 162 trials, 54 per arm. Losing the chair vote costs
+the most majority decisions on every arm. Under unanimity the right
+vote costs the most on each. The difference comes entirely from
+openings that fell **below** three KEEP. In the example, only the
+left TAKE can rule out unanimity. A loss here means the remaining
+evidence admits both outcomes. It says nothing about influence.
+
+* Use `--group-by FIELD` once or repeat it to combine case fields.
+  Add `--by-link RELATION` for the ordered labels on direct links
+  to each record. Missing fields appear as null and no matching link
+  as an empty list. Labels never select which records to test.
+* Each trial withdraws **one** usable record. A shared record can
+  affect several cases and appear in several groups. Multiple links
+  in one case still give one pair. For example,
+  `itl ask java/budget --save costs` followed by
+  `itl questions impact costs --group-by project --by-link cites`
+  gives 11 records, 12 pairs and seven excluded cases without trials.
+* Grouping reads additional case context and requires a saved answer
+  with no withdrawals. The inventory itself can have gaps. Use
+  `--json` for [all the pairs](../python/support.md#group-single-withdrawals)
+  in `breakdown.groups`. To trace one record across all cases,
+  replace the grouping options with `--id ID`.
+
+### What if an entire source disappears?
+
+Two marks from one reader can survive either mark going missing.
+A team losing access to the reader's records would lose both at once.
+Try the first 20 jury pitches in this checkout.
+
+```sh
+itl ask pelican/condition --save jury
+itl questions impact jury --case pitch-017
+itl questions impact jury --by-origin --case pitch-017
+itl questions impact jury --by-origin
+```
+
+Luna supplied the only legible marks at [pitch 17](../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L18).
+Either mark alone supports Y. Losing Luna costs the answer. At pitch 2
+the two models disagree. Losing either makes the other look right.
+
+For a received answer, replace `jury` in either impact command with
+`--file ANSWER --pin SHA256 --inventory FILE`. The command replays the
+entire answer before testing losses. A prior withdrawal stays in place.
+Use `--case ID` to restrict the trials and their counts to one case.
+The initial counts still describe the whole saved answer.
+
+* **Lost** and **Gained** count cases for one origin. A gain means a
+  question became answerable. A contradiction may have gone out of view.
+* **Only together** counts the losses and gains that no single record
+  from that origin produces by itself. A smaller subset could suffice.
+* **Records** counts all additional IDs hidden across the inventory,
+  including attributed gaps and other groups. Only origins with remaining
+  requirements here get a trial. Records with no named origin stay visible.
+
+Use `--json` for all origins, the cases and their reasons. Each
+`origin_impact.trials` entry has the count for the origin and a
+`cases` list. Each loss or gain names the relevant IDs in `withdrawn`
+and the ones that give the same change in `alone`. Case IDs may repeat
+across origins. The [Python interface](../python/support.md#test-each-origin)
+also accepts local policies. Try the [two-reader proposal](../../.itl/projects/pelican/jury.md#try-a-stricter-rule)
+or [lose a section of a menu](../../.itl/examples/zones/README.md#which-section-matters-most).
+
+### Which records would restore a conclusion?
+
+Save a support reading with several records withheld together. Then ask
+which original records would suffice for one case.
+
+```sh
+itl ask pelican/winner --without 1325 --without 1326 --without 1564 --save absent
+itl questions recovery absent --case story-0423/repeat
+itl questions recovery absent --json
+```
+
+The second command replays the whole saved calculation, then **reads
+the withheld values**. Lines 1326 and 1564 suffice to establish the
+defender. A single vote cannot. Look at the saved and intact conclusions,
+then the check with just those two lines restored. The command reports
+the minimum number of additional records separately for each case.
+It never retrieves missing originals, changes a saved answer or chooses
+a recovery plan across cases.
+
+Omit `--case` to include the entire roster. Text previews up to eight
+cases. JSON includes all [minimum alternatives](../python/support.md#find-the-smallest-restorations)
+for the cases requested, the original withdrawal view and a digest
+of this calculation. Share it only with someone entitled to see the
+intact records. Use a single withdrawal view from `--without` or
+`--without-origin`. An intact answer, a sweep of independent trials or a
+legacy support packet needs a new ask.
+
+For a received answer with its independent pin and original inventory,
+the same calculation works outside Git.
+
+```sh
+itl questions recovery --file answer.json --pin "$expected" --inventory votes.jsonl --case story-0423/repeat
+```
+
+Try [a dispute about which setup attempts count](../../.itl/examples/batches/retries.md).
+
+### Which one record would help the most?
+
+With an intact inventory and a saved hypothetical withdrawal, try
+
+```sh
+itl questions recovery absent --restore-each
+itl questions recovery absent --id 1326
+```
+
+Both commands **read the withheld values** after replay. Each trial
+returns just one ID. A single vote won't settle this opening. To see a
+shared record change five cases, try [the picker](../../.itl/examples/zones/README.md).
+
+The summary counts new answers matching the intact result. It gives
+equal weight to each case, with no deduction for lost support.
+Read the losses separately. Returning a record may expose a conflict.
+A provisional gain still disagrees with the intact reading or lacks
+its support. To see the reason, use `--id` with a withheld record.
+For a visible record use `questions impact NAME --id ID` to try losing it.
+
+Use `--restore-each --json` for every trial, including ties, gaps and
+records outside the question's group. The [Python calculation](../python/support.md#return-one-record-across-cases)
+can use your own rule. No command retrieves a file or chooses an action.
+
+### Challenge a single answer
+
+Start here if you have one saved reading and want to test a different rule.
+For a named answer in this worktree try a maintained alternative directly.
+
+```sh
+itl ask pelican/tally --without 1325 --save count
+itl questions challenge count --with .itl/projects/pelican/questions/winner.json --case story-0423/repeat
+```
+
+The count is incomplete. The two visible votes still determine the winner.
+
+**Keep the alternative.** From any subdirectory, use a private draft.
+Find its question and trial names with `itl questions private`. For example,
+in the same checkout with the saved `count` above, try
+
+```sh
+itl questions copy pelican/winner trial
+itl questions challenge count --draft pelican/winner trial --case story-0423/repeat --save decided
+itl questions verify decided
+itl questions recovery decided --id 1325
+itl questions compare count decided --case story-0423/repeat
+```
+
+The draft can be a new question for that project or a shared question.
+It must specify its calculation, including any ordered measure.
+The old input, cutoff and support withdrawals stay fixed. The draft owns
+the other settings. The new name holds **every case**, even with a focus.
+Keep its printed pin separately. Changing the draft later won't change
+either answer. Only the proposed declaration belongs in a review.
+
+If the project has moved on, add `--inventory FILE` for the original
+inventory to challenge, verify and recovery. On compare, use
+`--left-inventory FILE --right-inventory FILE`. No binding changes.
+You can replace `count` on challenge with `--file ANSWER --pin SHA256 --inventory FILE`
+for a permitted reading from another checkout. Using `--draft` needs a
+Git worktree, even with a received answer. Saving never imports an
+inventory. Retain access to the evidence. The new answer records the
+original answer's digest as a reference. Verify the original separately
+to check it. Readers predating `challenge --save` reject the extra
+`challenge_sha256` field. Existing answers still replay here.
+Try [a missing peer request](../../.itl/examples/requests/README.md#keep-an-alternative-after-the-project-moves-on).
+
+**Try a file without saving.**
+[Edit a ballot rule](../python/support.md#challenge-a-ballot-without-a-checkout)
+or start with an answer from a colleague. Outside Git, use a new private
+directory, the permitted files and an answer pin you obtained separately.
+Here `expected` holds that pin.
+
+```sh
+umask 077
+set -C
+itl questions challenge --file attempt.json --pin "$expected" --inventory pool.jsonl \
+  --template --case 1-3-ask > proposed.json
+```
+
+For the Pool violation study above, change `question.measure` from `seen`
+to `parent` in the new file. Give it a title about recommendations.
+Run the comparison. For the selected and status pair at this lookup,
+the reported violation changed while the recommendation stayed open.
+
+```sh
+itl questions challenge --file attempt.json --pin "$expected" --inventory pool.jsonl \
+  --with proposed.json --case 1-3-ask
+```
+
+The command replays the original first. It then evaluates the proposal with
+the installed reader on the **same inventory and withdrawal view**. A proposed
+input default never selects evidence here. The template includes any measure
+or route overrides as defaults. Check those IDs before adopting it. The default
+input name stays as declared. Keep the original input selection and any
+withdrawals separately for reproduction.
+
+Use a complete declaration of the same kind with the same meaning for case
+IDs. Support, frequency and ordered studies work here. An ordered proposal
+must specify its own measure. The command highlights edits to calculation
+fields separately from edits to the description. Legacy support answers can
+still be verified or compared with another saved answer.
+
+Use `--json` alone for the full proposal and comparison. With `--case ID`
+or a withdrawal study's `--id ID`, JSON focuses on that reading with pins
+for the full results. For an origin withdrawal the focused proposal gives
+`withheld_count` and the full view pin. The arguments give the origin names.
+Omit the focus to see all the withheld IDs. Review the question and its evidence requirements
+before adopting the JSON declaration. The command never installs or runs
+received code. A replay checks reproducibility on supplied records.
+[Use Python directly](../python/inference.md#try-a-different-rule-on-the-same-evidence)
+for other layouts.
 
 ### Compare with a colleague's reading
 
@@ -200,6 +1434,112 @@ memberships and the cases whose records, measurements or gaps differ. Try this o
 For custom code, export readable copies with `itl python --inference DIR` and `itl python --questions DIR`
 into an existing private directory. Use `itl_questions.evaluate(history, definition, arguments)` on a checked ledger.
 An explicitly launched program runs with your permissions. Compare a patch with the original on the same history and record its changes separately.
+
+### Did the inputs behind this case change?
+
+Two identical readings can have different dependencies. Add `--upstream`
+to find the affected cases, then `--case ID` to trace one. Try this in the
+[lockfile project](../../.itl/examples/lockfile/README.md#what-changed-under-stacker).
+
+```sh
+itl ask stack/versions --input early --save before
+itl ask stack/versions --save after
+itl questions compare before after --upstream
+itl questions compare before after --case stacker --upstream
+```
+
+Both versions are 0.1.25. Look at the changed links on `cc`.
+The later lockfile adds `jobserver` to the inventory. Two other packages
+were already in it, but only now have a path to `stacker`.
+Arrows run from input to reading. Each source printed beside a changed
+record belongs to that record. In the [panel exercise](../../.itl/examples/readers/README.md#can-another-candidate-change-without-changing-the-assignment)
+the changed mark and the final decision appear on different lines.
+
+The roster scan separates cases added or removed from cases whose
+starting records changed. For example, in the [jury study](../../.itl/projects/pelican/jury.md#why-did-the-reading-stay-unresolved)
+every pitch adds two records and retains the two it already had.
+The scan checks those retained inputs too. Adding or removing a record
+can coincide with a change to one that stayed. Reordering refers only
+to the relative order of retained IDs.
+
+For matching starts and for the shared part of differing lists, the
+scan distinguishes changed inputs from changes to citations alone.
+It shows one nearest change per affected case. Use `--case ID` to
+inspect paths through added or removed records. Those paths can meet
+even if the two lists share no starting ID.
+Zero links back means the starting record itself changed. The reading
+comparison below it answers a different question. For example, all 160 panel
+readings gained new citations, but only one had changed facts behind it.
+
+For one record visible on both sides, add `--values-for RECORD` to the case
+command. This explicitly prints its changed facts and gap reasons. A missing
+key differs from a key with value `null`. Review the output before sharing.
+Try the [catalog exercise](../../.itl/examples/glossary/README.md) to see
+the exact change in wording that affected eleven listings.
+
+* Both answers must replay. You can [supply both files outside Git](#compare-with-a-colleagues-reading).
+  Check that observation IDs mean the same thing in both inventories.
+  A replacement ID leaves one set and enters the other. No identity is inferred.
+* Each side starts with the case's records, including duplicates, or the selected
+  support group's visible evidence and recorded gaps. A missing case supplies
+  no starts. A contextual field read through `matches` contributes a separate
+  start. A reference alone never extends a dependency path.
+* This examines all recorded dependencies independently of a question's optional
+  route filters. Gap and opaque records end a path. Each support view skips its
+  own withheld IDs. Switching views or filters can change reachability with
+  identical source records. A withdrawal leaves derived observations as recorded.
+* With `--json`, the scan gives every case ID under `upstream` and a summary
+  of outcome changes under `comparison`. Adding `--case` gives the focused
+  report with changed field names, ordered link intervals and shared paths.
+  Both include the definitions and replay pins. IDs, sources, labels and
+  values can be private. Omit `--upstream` for the full reading comparison.
+  Use `--cross`, `--withdraw-each` or `--id` separately.
+
+### What if both the rule and the evidence changed?
+
+Use `--cross` on two saved answers to run each question on each evidence
+view. It works with the [same received files](#compare-with-a-colleagues-reading)
+even if neither question is still in the checkout. Keep each independent pin.
+Try this in the example checkout with two fresh save names.
+
+```sh
+setup=20261203-093000-verification-intake-commons-codec-455-la-71fbd946
+itl ask java/budget --save registered
+itl ask java/attempt --without "$setup" --save cited
+itl questions compare registered cited --cross
+```
+
+Add `--case ID` using the full ID ending in `strict-hex-1#uniform`. Both
+saved answers say covered. Hold the budget reader fixed and hide the
+receipt. That same question loses coverage. Hold the attempt reader fixed
+and it stays covered. Both readers see the same hypothetical withdrawal.
+Nothing was deleted.
+
+The two saved classifications can match even when another combination
+disagrees. The report highlights those cases. Check the denominator
+for each combination. A missing roster member is outside the comparison
+on that side. An unresolved reading is still a member. Each comparison
+counts changes only among cases present on both sides of that comparison.
+
+* Support compares states and determined values. The evidence view includes
+  all explicit `--without` IDs or the full selection made by `--without-origin`.
+  For a sweep pick one view to save first.
+  Legacy support answers still replay separately using their earlier semantics.
+* Frequency compares expected, unexpected and unresolved. See the
+  [zero-exit counterexample](../../.itl/examples/batches/README.md).
+* Ordered studies compare agreement for each shared pair in its declared
+  direction. A pair requested by only one question stays separate.
+  [Two Cargo revisions](../../.itl/examples/manifests/README.md) show why the
+  raw values still matter. Both frequency and ordered studies report changed
+  measurements under each fixed question and changes in requested paths separately.
+
+Both answers must replay with the installed reader. The two additional
+calculations read only the checked inventories, using the original resolved
+questions, including overrides. If one cannot run on the other's evidence,
+the command names the combination and the obstacle. Use ordinary compare
+to inspect the two originals. A successful calculation leaves the meaning
+of IDs and the suitability of the alternative rule for a reviewer to assess.
+[Use the same operation in Python](../python/inference.md#try-two-rules-on-two-histories).
 
 ## Why did today's run differ?
 
@@ -333,6 +1673,18 @@ The reply is `{"inputs":[[0,null,1],[1,2,null]],"stops":[],"held":[]}`.
 The first hop column leads to the target without crossing the handoff.
 The second leads to the handoff. At the handoff itself follow the first column.
 See [the two-route example](../python/inference.md#could-this-information-also-arrive-another-way).
+
+For [many targets sharing a source](../python/inference.md#follow-one-source-to-a-population), send
+`{"paths":{"head":3,"source":0,"via":1,"targets":[1,2]}}`.
+The reply is `[[1,null,[0,0]],[2,null,[1,0]]]`. Each row gives a node,
+its predecessor avoiding the handoff and its predecessor through the handoff.
+Each predecessor gives a parent ID and a zero-based dependency position.
+At the handoff itself, continue in the avoiding column after following the
+through predecessor. Omit `via` for a single path in the first column.
+Only paths needed by the targets appear. The source has no predecessor.
+These ancestry paths can cross external observations. Opaque and missing
+observations expose no incoming links. The optional `exclude_labels` below
+keeps original positions.
 
 To check [many handoffs](../python/inference.md#which-sources-can-bypass-a-handoff), send
 `{"bypass":{"head":3,"triples":[[0,1,2],[0,2,1]],"hold":[]}}`.

@@ -4,9 +4,11 @@ from __future__ import annotations
 import argparse
 from array import array
 from bisect import bisect_left
-from collections import OrderedDict
+from collections import OrderedDict, deque
+from collections.abc import Mapping
 from contextlib import contextmanager
 from hashlib import sha256
+from heapq import heappop, heappush
 from io import BytesIO
 from itertools import islice
 import os
@@ -29,6 +31,11 @@ def encode(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
 
 
+def same_value(a, b):
+    """Use canonical JSON equality. Python alone conflates 0 and false even in arrays."""
+    return a == b and (isinstance(a, str) or encode(a) == encode(b))
+
+
 def pin(raw):
     return sha256(raw).hexdigest()
 
@@ -40,6 +47,20 @@ def require(condition, message):
 
 def name(value):
     return isinstance(value, str) and bool(value)
+
+
+def case_id(*parts):
+    """Address one string key directly, or a tuple by its canonical JSON array."""
+    if len(parts) == 1:
+        require(name(parts[0]) and parts[0].strip(), "expected string case IDs")
+        return parts[0]
+    require(parts and None not in parts, "expected non-null case fields")
+    return encode(parts).decode("ascii")
+
+
+def _excluded(facts, filters):
+    """An observed mismatch excludes even when another filter is unknown."""
+    return any(facts.get(k) is not None and encode(facts[k]) != v for k, v in filters.items())
 
 
 def _object(pairs):
@@ -225,27 +246,50 @@ class Ledger:
             yield result._read(stream, expected)
 
     @classmethod
-    def local(cls, directory=None, *, binary="itl", at=None):
-        """Project a private journal. No command, prompt or transcript is read."""
+    def local(cls, directory=None, *, binary="itl", at=None, for_questions=False, cwd=None):
+        """Project a private journal. Opt in to case IDs and the alternate selection rule."""
         args = [binary, "inference", "--json"]
+        if for_questions:
+            args.append("--questions")
         if directory is not None:
             args.extend(["--offline", directory])
         if at is not None:
             args.extend(["--at", at])
-        data = decode(subprocess.check_output(args))
-        require(data["schema"] == "itl-inference-local/v1" and (at is None or data["revision"] == at),
+        data = decode(subprocess.check_output(args, cwd=cwd))
+        schema = "itl-inference-questions/v1" if for_questions else "itl-inference-local/v1"
+        require(data["schema"] == schema and (at is None or data["revision"] == at),
                 "unexpected local journal")
         result = cls()
         source = "itl/" + data["revision"]
-        result.add("journal", "scope", source, facts={"opaque": data["opaque"]})
+        scope = {"opaque": data["opaque"]}
+        if for_questions:
+            scope["first"] = data["first"]
+        result.add("journal", "scope", source, facts=scope)
         for step in data["records"]:
             key = step.pop("id")
+            if for_questions:
+                step["record"] = key
             pick = step.get("pick")
             # A pending candidate was visible as a start only. Its later
             # completion cannot be evidence for the original selection.
             if pick:
                 links = [("references", x, "candidate start only") for x in step["context"]]
-                result.add(key, "choice", source, facts=step, links=links)
+                gaps = {}
+                if for_questions:
+                    # Resolve both positions against the original ordered list.
+                    winners = []
+                    for rule in (pick, step["alternative"]):
+                        decision = rule["decision"]
+                        if isinstance(decision, dict) and "winner" in decision:
+                            rule["winner"] = pick["candidates"][decision["winner"]]["invocation"]
+                            winners.append(rule["winner"])
+                        else:
+                            reason = "tie" if isinstance(decision, dict) else decision
+                            gaps["winner_changed"] = f'{rule["order"]} has no unique winner ({reason})'
+                    if len(winners) == 2:
+                        step["winner_changed"] = winners[0] != winners[1]
+                    step["order"] = pick["order"]
+                result.add(key, "choice", source, facts=step, links=links, gaps=gaps)
                 continue
             links = []
             conversation = step.get("conversation")
@@ -259,6 +303,9 @@ class Ledger:
             gaps = dict(request="wrapper only", model="provider unobserved")
             if step["outcome"] is None:
                 gaps["result"] = "completion not recorded"
+                if for_questions:
+                    del step["outcome"]
+                    gaps["outcome"] = gaps["result"]
             result.add(key, "attempt", source, facts=dict(step, capture="unavailable"),
                        gaps=gaps, links=links, mode="gap" if step["gap"] else "external")
         return result
@@ -292,6 +339,302 @@ class Ledger:
             references.append(dict(id=row["id"], source=row["source"], matches=matches))
         return dict(observation=id, source=self[id]["source"], references=references,
                     occurrences=sum(len(r["matches"]) for r in references))
+
+    def _omissions(self, items):
+        require(not isinstance(items, str), "expected a collection of withheld IDs")
+        hidden = set(items)
+        require(all(name(k) and k in self for k in hidden), "unknown withheld ID")
+        return hidden
+
+    def _visible_targets(self, targets, hidden):
+        require(not isinstance(targets, str), "expected a collection of target IDs")
+        roots = list(dict.fromkeys(targets))
+        require(all(name(k) and k in self and k not in hidden for k in roots), "expected visible targets")
+        return roots
+
+    def _upstream(self, targets, hidden):
+        # Multi-source BFS. Each ancestor keeps just its first shortest step
+        # toward a target, even through a long series of overlapping joins.
+        roots = self._visible_targets(targets, hidden)
+        nodes = dict.fromkeys(roots)
+        pending = deque(roots)
+        stops = {}
+        while pending:
+            key = pending.popleft()
+            row = self[key]
+            nodes[key] = dict(source=row["source"], kind=row["kind"], mode=row["mode"], toward=nodes[key])
+            if row["mode"] in ("gap", "opaque"):
+                stops[key] = row["mode"]
+                continue
+            for pos, link in enumerate(row["links"]):
+                parent = link[1]
+                if link[0] in DEPENDENCIES and parent not in nodes and parent not in hidden:
+                    nodes[parent] = dict(id=key, position=pos, link=link)
+                    pending.append(parent)
+        return dict(revision=self.revision, targets=roots, stops=stops, nodes=nodes)
+
+    def compare_upstream(self, other, targets, *, later_targets=None, without=(), later_without=()):
+        """Compare the recorded inputs of two target sets by exact observation ID."""
+        def membership(keys, ledger, hidden):
+            return {k: "withheld" if k in hidden else "elsewhere" if k in ledger else "absent" for k in keys}
+
+        first, second = self._omissions(without), other._omissions(later_without)
+        before = self._upstream(targets, first)
+        after = other._upstream(before["targets"] if later_targets is None else later_targets, second)
+        a, b = before["nodes"], after["nodes"]
+        entered = membership((k for k in b if k not in a), self, first)
+        left = membership((k for k in a if k not in b), other, second)
+        changed, citations = {}, []
+        same_view = first == second
+        for key in a:
+            if key not in b:
+                continue
+            # Compare canonical bytes first. Never retain either ledger's
+            # decoded facts across the walk, including for a disk-backed pair.
+            x, y = self._lines[self._slots[key]], other._lines[other._slots[key]]
+            if same_view:
+                if x == y:
+                    continue
+                if a[key]["source"] != b[key]["source"] and _same_content(x, y):
+                    citations.append(key)
+                    continue
+            edits = _observation_changes(json.loads(x), json.loads(y), first, second)
+            if edits:
+                changed[key] = edits
+            elif a[key]["source"] != b[key]["source"]:
+                citations.append(key)
+        result = dict(before=before, after=after, entered=entered, left=left,
+                      changed=changed, citation_only=citations)
+        if before["targets"] != after["targets"]:
+            result["target_changes"], _ = _target_changes(before["targets"], after["targets"])
+        return result
+
+    def scan_upstream(self, other, cases, *, later_cases=None, without=(), later_without=()):
+        """Find one nearest visible record change per case, sharing work across starts."""
+        first, second = self._omissions(without), other._omissions(later_without)
+        same_view = first == second
+
+        def starts(h, groups, hidden):
+            require(isinstance(groups, Mapping) and all(map(name, groups)), "expected cases mapped to target IDs")
+            return {k: h._visible_targets(v, hidden) for k, v in groups.items()}
+
+        a = starts(self, cases, first)
+        b = starts(other, a if later_cases is None else later_cases, second)
+        identical = same_view and self.revision == other.revision
+        # For each settled ID remember a (distance, witness), or None.
+        # A changed row wins over everything behind it. Otherwise the two
+        # visible link lists agree, so one descent suffices on both sides.
+        nearest, cited = {}, set()
+
+        def closest(keys):
+            best = None
+            for key in keys:
+                hit = nearest[key]
+                if hit is not None and (best is None or hit[0] < best[0]):
+                    best = hit
+            return best
+
+        def settle(start):
+            # Iterative postorder. A link always names an earlier observation.
+            pending = [(start, None)]
+            while pending:
+                key, parents = pending.pop()
+                if key in nearest:
+                    continue
+                if parents is not None:
+                    hit = closest(parents)
+                    nearest[key] = (hit[0] + 1, hit[1]) if hit else None
+                    if not hit and not cited.isdisjoint(parents):
+                        cited.add(key)
+                    continue
+                x, y = self._lines[self._slots[key]], other._lines[other._slots[key]]
+                row = json.loads(x)
+                if same_view and (x == y or _same_content(x, y)):
+                    if x != y:
+                        cited.add(key)
+                else:
+                    later = json.loads(y)
+                    if _observation_changes(row, later, first, second):
+                        nearest[key] = (0, key)
+                        continue
+                    if row["source"] != later["source"]:
+                        cited.add(key)
+                parents = [] if row["mode"] in ("gap", "opaque") else [
+                    link[1] for link in row["links"] if link[0] in DEPENDENCIES and link[1] not in first]
+                pending.append((key, parents))
+                pending.extend((k, None) for k in reversed(parents) if k not in nearest)
+
+        result = dict(changed={}, different_targets=[], no_targets=[], citation_only=[], unchanged=[],
+                      added=[k for k in b if k not in a], removed=[k for k in a if k not in b])
+        for case, roots in a.items():
+            if case not in b:
+                continue
+            difference = None
+            if roots != b[case]:
+                result["different_targets"].append(case)
+                difference, roots = _target_changes(roots, b[case])
+                result.setdefault("target_changes", {})[case] = difference
+                # Keep the roster report small. A full trace of one case
+                # returns the added and removed IDs in their original order.
+                for field in ("added", "removed"):
+                    difference[field] = len(difference[field])
+                if not roots:
+                    continue
+            elif not roots:
+                result["no_targets"].append(case)
+                continue
+
+            # Different target lists can still share a changed input.
+            # Only start at IDs visible in both lists, in the left order.
+            hit = None
+            if not identical:
+                for key in roots:
+                    if key not in nearest:
+                        settle(key)
+                hit = closest(roots)
+            if hit:
+                change = dict(record=hit[1], distance=hit[0])
+                if difference is not None:
+                    difference["changed"] = change
+                else:
+                    result["changed"][case] = change
+            elif difference is not None:
+                difference["citation_only"] = not cited.isdisjoint(roots)
+            else:
+                result["unchanged" if cited.isdisjoint(roots) else "citation_only"].append(case)
+        return result
+
+    def source_paths(self, source, targets, *, via=None, exclude_labels=()):
+        """Shortest dependency paths, sharing prefixes. Use route_path for one witness."""
+        targets, labels = self._route_scope(source, targets, via, exclude_labels)
+        return self._paths(source, targets, via, labels)
+
+    def _downstream(self, source, targets):
+        """Only reachable targets and immediate referrers from an indexed set of readings."""
+        return self._paths(source, targets, None, {}, sparse=True)
+
+    def _children_from(self, source, best):
+        # The caller settles each parent before resuming this walk. A contextual
+        # link can bring its child into view but cannot extend a path by itself.
+        pending, seen = [], set()
+        key = source
+        while True:
+            if key in best:
+                for slot in self._children.get(key, ()):
+                    if slot not in seen:
+                        heappush(pending, slot)
+                        seen.add(slot)
+            if not pending:
+                return
+            pos = heappop(pending)
+            key = self._ids[pos]
+            yield pos
+
+    def _paths(self, source, targets, via, labels, *, sparse=False):
+        # For equal lengths keep the first eligible dependency looking back
+        # from the target. Earlier observations are already final.
+        start = self._slots[source]
+        best = {source: [(0, None), None]}
+        if sparse:
+            direct = set(self._children.get(source, ()))
+            matches = [source] if source in targets else []
+            slots = self._children_from(source, best) if targets else ()
+        else:
+            end = max((self._slots[k] for k in targets), default=start)
+            slots = range(start + 1, end + 1)
+        for i in slots:
+            row = json.loads(self._lines[i])
+            key = row["id"]
+            if sparse and i in direct and key in targets:
+                matches.append(key)
+            if row["mode"] in ("opaque", "gap"):
+                continue
+            pair = [None, None]
+            for position, link in enumerate(row["links"]):
+                relation, parent, label = link[:3]
+                if relation not in DEPENDENCIES or parent not in best or label in labels:
+                    continue
+                for side, prior in enumerate(best[parent]):
+                    if prior is None:
+                        continue
+                    column = 1 if key == via else side
+                    distance = prior[0] + 1
+                    if pair[column] is None or distance < pair[column][0]:
+                        pair[column] = distance, (position, link)
+            if any(pair):
+                best[key] = pair
+                if sparse and i not in direct and key in targets:
+                    matches.append(key)
+
+        if sparse:
+            targets = matches
+
+        # Prune even the unused side of a join. Each selected hop is
+        # materialized just once, including on long chains of targets.
+        edges = {}
+        for target in targets:
+            for side in (0, 1):
+                key = target
+                while key != source and key in best and best[key][side]:
+                    pair = edges.setdefault(key, [None, None])
+                    if pair[side] is not None:
+                        break
+                    pair[side] = best[key][side][1]
+                    parent = pair[side][1][1]
+                    if key == via:
+                        side = 0
+                    key = parent
+        return self._route_report(source, targets, via, labels, edges)
+
+    def _route_scope(self, source, targets, via, exclude_labels):
+        require(name(source) and source in self, f"unknown route source {source}")
+        require(via is None or (name(via) and via in self and via != source),
+                "expected a known handoff distinct from the source")
+        require(not isinstance(targets, str), "expected a collection of target IDs")
+        targets = list(dict.fromkeys(targets))
+        require(all(name(k) and k in self for k in targets), "unknown target")
+        require(not isinstance(exclude_labels, str), "expected a sequence of labels")
+        labels = dict.fromkeys(exclude_labels)
+        require(all(map(name, labels)), "expected nonempty link labels")
+        return targets, labels
+
+    def _route_report(self, source, targets, via, labels, edges, *, native=False):
+        nodes, states, counts = {}, {}, {}
+        for key in dict.fromkeys([source, *targets, *edges]):
+            row = self[key]
+            node = nodes[key] = dict(source=row["source"], mode=row["mode"])
+            if "capture" in row["facts"]:
+                node["capture"] = row["facts"]["capture"]
+            if row["gaps"]:
+                node["gaps"] = row["gaps"]
+            if key in edges:
+                if native:
+                    # The index counts dependencies. Restore original positions,
+                    # including interleaved context and repeated parents.
+                    links = [(j, link) for j, link in enumerate(row["links"]) if link[0] in DEPENDENCIES]
+                for column, hop in zip(("bypass", "through"), edges[key]):
+                    if hop is None:
+                        continue
+                    if native:
+                        parent, pos = hop
+                        hop = links[pos]
+                        require(hop[1][1] == self._ids[parent], "native path differs from inventory")
+                    node[column] = dict(position=hop[0], link=hop[1])
+        for target in targets:
+            node = nodes[target]
+            if target == source:
+                state = "source"
+            elif node["mode"] in ("opaque", "gap"):
+                state = "blocked"
+            elif via is None:
+                state = "reached" if "bypass" in node else "unreached"
+            elif "through" in node:
+                state = "both" if "bypass" in node else "through_only"
+            else:
+                state = "bypass_only" if "bypass" in node else "neither"
+            states[target] = state
+            counts[state] = counts.get(state, 0) + 1
+        return dict(source=source, via=via, exclude_labels=list(labels), targets=states, counts=counts, nodes=nodes)
 
     def trace(self, id):
         """Direct representations, dependency DAG and later references, without path explosion."""
@@ -332,16 +675,67 @@ class Ledger:
     def repeats(self, **question):
         return self.watch_repeats(**question).answer()
 
-    def readings(self, *, kind, by, measure, where=None, context=()):
-        """Group cited measurements by a single string ID. No pair statistics or deduplication."""
-        scan = _Readings(self, {}, kind=kind, by=by, measure=measure, where=where)
-        return scan.collect(context)
+    def readings(self, *, kind, by, measure, where=None, context=(), matches=None, same_as=None, prepare=None):
+        """Group by one string field, several typed fields, or by="observation" for record IDs.
 
-    def pattern_readings(self, *, kind, by, arm, arms, measure, where=None):
-        """One snapshot of every occurrence by case and arm, without maintaining a watch."""
+        same_as tests another field on this row. matches follows one direct
+        link occurrence instead. prepare can qualify fields on fresh rows.
+        """
+        scan = _Readings(self, {}, kind=kind, by=by, measure=measure, where=where)
+        return scan.collect(context, matches, same_as, prepare)
+
+    def value_counts(self, kind, field, *, where=None, prepare=None):
+        """Count observations by exact value. Keep only one ID per distinct value."""
+        where = {} if where is None else where
+        require(name(kind) and name(field) and isinstance(where, dict) and all(map(name, where))
+                and None not in where.values(), "expected kind, field and exact filters")
+        filters = {key: encode(value) for key, value in where.items()}
+        unseen = {field, *filters}
+        buckets = {}
+        records = excluded = unknown = gaps = 0
+        first_gap = None
+        for row in self._of_kind(kind, 0):
+            records += 1
+            if unseen:
+                unseen.difference_update(row["facts"], row["gaps"])
+            if prepare:
+                row = prepare(row)
+            facts = row["facts"]
+            if filters:
+                if _excluded(facts, filters):
+                    excluded += 1
+                    continue
+                if any(facts.get(k) is None for k in filters):
+                    unknown += 1
+                    continue
+            value = facts.get(field)
+            if value is None:
+                gaps += 1
+                if first_gap is None:
+                    first_gap = dict(id=row["id"], reason=row["gaps"].get(field, "unavailable"))
+                continue
+            key = encode(value)
+            if key not in buckets:
+                buckets[key] = dict(value=value, count=0, first=row["id"])
+            buckets[key]["count"] += 1
+        require(records and not unseen, f"unknown kind or field · check questions fields for {kind} {sorted(unseen)}")
+        return dict(revision=self.revision, kind=kind, field=field, where=decode(encode(where)),
+                    records=records, excluded=excluded, unknown=unknown, selected=records-excluded-unknown,
+                    gaps=gaps, first_gap=first_gap, values=list(buckets.values()))
+
+    def pattern_readings(self, *, kind, by, arm, arms, measure, where=None, prepare=None, also=None,
+                         arm_context=None):
+        """Group occurrences, optionally reading a second measure and extra fields per named arm."""
         require(name(arm), "expected a condition field")
         scan = _Slots(self, dict(arm=arm, arms=arms), kind=kind, by=by, measure=measure, where=where)
-        return scan.collect()
+        if also is not None:
+            require(name(also) and also != measure, "expected a distinct second measure")
+        if arm_context is not None:
+            require(isinstance(arm_context, dict) and arm_context.keys() <= set(arms)
+                    and all(isinstance(fields, (tuple, list)) and fields and all(map(name, fields))
+                            and len(set(fields)) == len(fields) for fields in arm_context.values()),
+                    "expected distinct context fields for each named arm")
+        return scan.collect(prepare, also, arm_context)
 
     def watch_pairs(self, **question):
         return Matched(self, **question)
@@ -660,26 +1054,33 @@ class _Strata:
 
 class _Groups:
     """Index the requested kind once, preserving uncertain keys separately from exclusions."""
+    def _case_fields(self, by):
+        require(isinstance(by, (tuple, list)) and by and all(map(name, by)) and len(set(by)) == len(by),
+                "expected case keys and conditions")
+        return tuple(by)
+
     def __init__(self, ledger, conditions, *, kind, by, where=None):
         arm = conditions.get("arm")
         where = {} if where is None else where
-        require(isinstance(by, (tuple, list)) and by and all(map(name, by)) and len(set(by)) == len(by)
-                and name(kind) and arm not in by and isinstance(where, dict)
+        self._by = self._case_fields(by)
+        require(name(kind) and arm not in self._by and isinstance(where, dict)
                 and all(map(name, where)) and all(v is not None for v in where.values()),
                 "expected case keys and conditions")
         self._question = encode(dict(kind=kind, by=by, where=where, **conditions))
         self._ledger = ledger
         self._kind, self._arm = kind, arm
-        self._by = tuple(by)
         self._filters = {k: encode(v) for k,v in where.items()}
-        self._required = (*self._filters, *by) if arm is None else (*self._filters, arm, *by)
+        self._required = (*self._filters, *self._by) if arm is None else (*self._filters, arm, *self._by)
         self._seen = 0
         self._groups, self._unknown, self._excluded = {}, {}, []
+
+    def _input_rows(self, start):
+        return self._ledger._of_kind(self._kind, start)
 
     def update(self):
         """Return the number of new inventory rows covered since the previous update."""
         start = self._seen
-        for row in self._ledger._of_kind(self._kind, start):
+        for row in self._input_rows(start):
             key, facts = row["id"], row["facts"]
             side = None
             if self._arm is not None and facts.get(self._arm) is not None:
@@ -687,17 +1088,20 @@ class _Groups:
                 if side is None:
                     self._excluded.append(key)
                     continue
-            if any(facts.get(k) is not None and encode(facts[k]) != v for k,v in self._filters.items()):
+            if self._filters and _excluded(facts, self._filters):
                 self._excluded.append(key)
                 continue
             missing = {k: row["gaps"].get(k, "unavailable") for k in self._required if facts.get(k) is None}
             if missing:
                 self._unknown[key] = missing
                 continue
-            case = {k: facts[k] for k in self._by}
-            self._append(encode(case), case, row, side)
+            self._accept(row, side)
         self._seen = len(self._ledger)
         return self._seen - start
+
+    def _accept(self, row, side):
+        case = {k: row["facts"][k] for k in self._by}
+        self._append(encode(case), case, row, side)
 
     def summary(self):
         """Case counts and out-of-scope observation counts. No copy of the answer lists."""
@@ -723,10 +1127,20 @@ class _Cases(_Groups):
         self._measure = measure
 
     def _record(self, row):
-        record = dict(id=row["id"], value=row["facts"].get(self._measure))
-        if record["value"] is None:
-            record["gap"] = row["gaps"].get(self._measure, "unavailable")
-        return record
+        return _measurement(row, self._measure)
+
+
+def _measurement(row, field):
+    record = dict(id=row["id"], value=row["facts"].get(field))
+    if record["value"] is None:
+        record["gap"] = row["gaps"].get(field, "unavailable")
+    return record
+
+
+def _context(row, fields):
+    facts = row["facts"]
+    return dict(context={k: facts[k] for k in fields if facts.get(k) is not None},
+                context_gaps={k: row["gaps"].get(k, "unavailable") for k in fields if facts.get(k) is None})
 
 
 class _Slots(_Cases):
@@ -736,45 +1150,140 @@ class _Slots(_Cases):
             self._sides = _pattern_sides(conditions["arms"])
         super().__init__(ledger, conditions, **question)
 
-    def collect(self):
-        require(len(self._by) == 1, "expected one case key")
+    def collect(self, prepare, also=None, arm_context=None):
+        self._prepare = prepare
+        self._also = also
+        self._arm_context = arm_context
+        if also is not None:
+            self._other = {}
         self.update()
-        return dict(revision=self._ledger.revision, groups=self._groups,
-                    excluded=self._excluded, unknown=self._unknown)
+        result = dict(revision=self._ledger.revision, groups=self._groups,
+                      excluded=self._excluded, unknown=self._unknown)
+        if also is not None:
+            result["also"] = self._other
+        return result
 
-    def _append(self, key, case, row, side):
-        label = case[self._by[0]]
-        require(name(label) and label.strip(), "expected string case IDs")
+    def _input_rows(self, start):
+        rows = super()._input_rows(start)
+        return map(self._prepare, rows) if self._prepare else rows
+
+    def _accept(self, row, side):
+        if len(self._by) > 1:
+            label = case_id(*(row["facts"][field] for field in self._by))
+        else:
+            label = case_id(row["facts"][self._by[0]] if self._by else row["id"])
+        record = self._record(row)
         if side is None:
             records = self._groups.setdefault(label, [])
         else:
             records = self._groups.setdefault(label, {}).setdefault(side, [])
-        records.append(self._record(row))
+            context = self._arm_context and self._arm_context.get(side)
+            if context:
+                record.update(_context(row, context))
+            if self._also is not None:
+                other = self._other.setdefault(label, {}).setdefault(side, [])
+                second = _measurement(row, self._also)
+                if context:
+                    second.update(_context(row, context))
+                other.append(second)
+        records.append(record)
 
 
 class _Readings(_Slots):
-    def collect(self, context):
+    def _case_fields(self, by):
+        return () if by == "observation" else super()._case_fields(by)
+
+    def collect(self, context, matches, same_as, prepare):
         require(isinstance(context, (list, tuple)) and all(map(name, context))
                 and len(context) == len(set(context)), "expected distinct context fields")
         self._context = context
-        return super().collect()
+        self._matches = matches
+        self._same_as = same_as
+        if same_as is not None:
+            require(name(same_as) and same_as != self._measure and matches is None,
+                    "same_as needs a distinct field on this record, without matches")
+        if matches is not None:
+            validate_match(matches)
+            self._linked, self._encoded = {}, {}
+        result = super().collect(prepare)
+        if matches is not None:
+            result["linked"] = self._linked
+        return result
+
+    def _compare(self, row, record):
+        rule = self._matches
+        links = [dict(position=i, id=link[1]) for i, link in enumerate(row["links"])
+                 if link[0] == rule["relation"] and link[2] == rule["label"]]
+        observed = record["value"]
+        record.update(observed=observed, links=links, value=None)
+        if row["mode"] in ("opaque", "gap"):
+            record.setdefault("gap", row["mode"] + " record")
+            return
+        if len(links) != 1:
+            record.setdefault("gap", "multiple matching links" if links else "no matching link")
+            return
+        key = record["compared_to"] = links[0]["id"]
+        if key not in self._linked:
+            self._read_linked(key, rule["field"])
+        if key not in self._encoded:
+            record.setdefault("gap", "linked field · " + self._linked[key]["gap"])
+        elif observed is not None:
+            record["value"] = encode(observed) == self._encoded[key]
+
+    def _read_linked(self, key, field):
+        # Shared parents pay for decoding, encoding and export only once.
+        parent = self._ledger[key]
+        if self._prepare:
+            parent = self._prepare(parent)
+        item = self._linked[key] = dict(source=parent["source"], field=field)
+        value = parent["facts"].get(field)
+        if parent["mode"] in ("opaque", "gap"):
+            item["gap"] = parent["gaps"].get(field, parent["mode"] + " record")
+        elif value is None:
+            item["gap"] = parent["gaps"].get(field, "unavailable")
+        else:
+            item["value"] = value
+            self._encoded[key] = encode(value)
+
+    def _compare_fields(self, row):
+        """Read the two facts together, retaining each side of an abstention."""
+        values, gaps = {}, {}
+        record = dict(id=row["id"], value=None, values=values)
+        blocked = row["mode"] in ("opaque", "gap")
+        for field in (self._measure, self._same_as):
+            value = row["facts"].get(field)
+            if blocked or value is None:
+                fallback = row["mode"] + " record" if blocked else "unavailable"
+                gaps[field] = row["gaps"].get(field, fallback)
+            else:
+                values[field] = value
+        if gaps:
+            record.update(gaps=gaps, gap=" · ".join(f"{k} ({v})" for k, v in gaps.items()))
+        else:
+            record["value"] = same_value(values[self._measure], values[self._same_as])
+        return record
 
     def _record(self, row):
-        record = super()._record(row)
+        record = self._compare_fields(row) if self._same_as is not None else super()._record(row)
         record["source"] = row["source"]
+        if self._matches is not None:
+            self._compare(row, record)
         if self._context:
-            facts = row["facts"]
-            record["context"] = {k: facts[k] for k in self._context if facts.get(k) is not None}
-            record["context_gaps"] = {k: row["gaps"].get(k, "unavailable")
-                                      for k in self._context if facts.get(k) is None}
+            record.update(_context(row, self._context))
         return record
+
+
+def validate_match(rule):
+    require(isinstance(rule, dict) and set(rule) == {"relation", "label", "field"}
+            and all(map(name, rule.values())) and rule["relation"] in RELATIONS,
+            "expected matches with a known relation, exact label and field")
 
 
 class _Repeat:
     __slots__ = ("slots", "counts", "measured", "first", "conflict")
 
-    def __init__(self):
-        self.slots = array("Q")
+    def __init__(self, slots=None):
+        self.slots = slots
         self.counts = {}
         self.measured = 0
         self.first = self.conflict = None
@@ -783,6 +1292,37 @@ class _Repeat:
         if self.measured < 2:
             return "single" if self.measured else "empty"
         return "changed" if self.conflict else "same"
+
+    def add(self, key, value, previous, pairs):
+        """Pair this observation with each previous one exactly once."""
+        if value is None:
+            pairs["unresolved"] += previous
+            return
+        # String keys cannot collide with canonical JSON bytes for other types.
+        raw = value if isinstance(value, str) else encode(value)
+        same = self.counts.get(raw, 0)
+        pairs["same"] += same
+        pairs["changed"] += self.measured - same
+        pairs["unresolved"] += previous - self.measured
+        if not self.measured:
+            self.first = key
+        elif not same and self.conflict is None:
+            self.conflict = [self.first, key]
+        self.counts[raw] = same + 1
+        self.measured += 1
+
+
+def repeat_summary(records):
+    """Count unordered pairs and keep a first disagreement among one case's readings."""
+    pairs = dict(same=0, changed=0, unresolved=0)
+    if len(records) < 2:
+        measured = int(bool(records) and records[0]["value"] is not None)
+        return dict(measured=measured, gaps=len(records) - measured, pairs=pairs, first_change=None)
+    group = _Repeat()
+    for previous, row in enumerate(records):
+        group.add(row["id"], row["value"], previous, pairs)
+    return dict(measured=group.measured, gaps=len(records) - group.measured,
+                pairs=pairs, first_change=group.conflict)
 
 
 class Repeats(_Cases):
@@ -797,29 +1337,17 @@ class Repeats(_Cases):
     def _append(self, key, case, row, side):
         group = self._groups.get(key)
         if group is None:
-            group = self._groups[key] = _Repeat()
+            group = self._groups[key] = _Repeat(array("Q"))
         else:
             self._counts[group.status()] -= 1
         value = row["facts"].get(self._measure)
+        group.add(row["id"], value, len(group.slots), self._pairs)
         if value is None:
             self._gaps += 1
-            self._pairs["unresolved"] += len(group.slots)
         else:
-            # Pair this observation with each previous one exactly once.
-            raw = encode(value)
-            same = group.counts.get(raw, 0)
-            self._pairs["same"] += same
-            self._pairs["changed"] += group.measured - same
-            self._pairs["unresolved"] += len(group.slots) - group.measured
-            if not group.measured:
-                group.first = row["id"]
-            elif not same and group.conflict is None:
-                group.conflict = [group.first, row["id"]]
-                if self._first_change is None:
-                    self._first_change = group.conflict
-            group.counts[raw] = same + 1
-            group.measured += 1
             self._measured += 1
+            if self._first_change is None:
+                self._first_change = group.conflict
         group.slots.append(self._ledger._slots[row["id"]])
         self._counts[group.status()] += 1
 
@@ -1774,6 +2302,80 @@ class Overlap(_Groups):
                     groups=[self._detail(k, g) for k, g in self._groups.items()])
 
 
+def _target_changes(before, after):
+    """Compare distinct starts independently of all records the two walks reach."""
+    a, b = set(before), set(after)
+    common = [k for k in before if k in b]
+    return dict(added=[k for k in after if k not in a], removed=[k for k in before if k not in b],
+                shared=len(common), reordered=common != [k for k in after if k in a]), common
+
+
+def _same_content(x, y):
+    # Canonical rows end with the string field "source". Its unescaped
+    # key cannot recur inside that string. A journal changes this citation
+    # on every row at every new head.
+    return x.rpartition(b',"source":')[0] == y.rpartition(b',"source":')[0]
+
+
+def _observation_changes(before, after, first, second):
+    """Report field names and ordered link edits without copying observation payloads."""
+    edits = {k: [before[k], after[k]] for k in ("kind", "mode") if before[k] != after[k]}
+    for field in ("facts", "gaps"):
+        a, b = before[field], after[field]
+        if a != b or (field == "facts" and a and encode(a) != encode(b)):
+            edits[field] = sorted(k for k in a.keys() | b.keys()
+                                  if k not in a or k not in b or encode(a[k]) != encode(b[k]))
+
+    def visible(row, hidden):
+        if row["mode"] in ("gap", "opaque"):
+            return []
+        return [dict(position=i, link=x) for i, x in enumerate(row["links"]) if x[1] not in hidden]
+
+    a, b = visible(before, first), visible(after, second)
+    if a != b:
+        # Trim equal ends by occurrence, preserving full original positions
+        # on both sides. A middle interval can contain unchanged links.
+        start = 0
+        while start < min(len(a), len(b)) and a[start]["link"] == b[start]["link"]:
+            start += 1
+        end = 0
+        while end < min(len(a), len(b)) - start and a[-end-1]["link"] == b[-end-1]["link"]:
+            end += 1
+        if len(a) != start + end or len(b) != start + end:
+            edits["links"] = [a[start:len(a)-end], b[start:len(b)-end]]
+    return edits
+
+
+def upstream_path(side, source):
+    """Expand one source-to-target path, with positions in each child's full link list."""
+    result = []
+    while (hop := side["nodes"][source]["toward"]) is not None:
+        result.append(hop)
+        require(len(result) < len(side["nodes"]), "invalid upstream path")
+        source = hop["id"]
+    return result
+
+
+def route_path(routes, target, *, through=False):
+    """Expand one requested path in source-to-target order, omitting the source itself."""
+    require(type(through) is bool and target in routes["targets"], "expected a target and a boolean side")
+    column = "through" if through else "bypass"
+    result = []
+    while target != routes["source"]:
+        node = routes["nodes"][target]
+        if column not in node:
+            require(not result, "incomplete route")
+            return []
+        hop = node[column]
+        result.append(dict(id=target, **hop))
+        if target == routes["via"]:
+            column = "bypass"
+        target = hop["link"][1]
+        require(len(result) < len(routes["nodes"]), "invalid route")
+    result.reverse()
+    return result
+
+
 class Native:
     """Keep one dense native index across questions and successive appends."""
     def __init__(self, ledger, binary):
@@ -1851,6 +2453,27 @@ class Native:
             unique[key] = self.ledger._slots[key]
         require(unique, message)
         return list(unique), list(unique.values())
+
+    def source_paths(self, source, targets, *, via=None, exclude_labels=()):
+        """Same compact witnesses as Ledger.source_paths, reusing the native index."""
+        h = self.ledger
+        targets, labels = h._route_scope(source, targets, via, exclude_labels)
+        request, _ = self._scope([], labels)
+        del request["hold"]
+        request.update(source=h._slots[source], via=h._slots.get(via))
+        size = min(self._scope_size, (16 * 1024 * 1024 - len(encode(request)) - 128) // 11)
+        require(size > 0, "too many exclusions for the native frame")
+        edges = {}
+        for start in range(0, len(targets), size):
+            handles = [h._slots[k] for k in targets[start:start+size]]
+            for i, bypass, through in self._send(dict(paths=dict(request, targets=handles))):
+                key = h._ids[i]
+                pair = edges.setdefault(key, [None, None])
+                for side, hop in enumerate((bypass, through)):
+                    if hop is not None:
+                        pair[side] = hop
+        require(len(h) == request["head"], "inventory changed while reading paths")
+        return h._route_report(source, targets, via, labels, edges, native=True)
 
     def occurrences(self, sources, targets, *, counts=False):
         """Find each direct use of these sources. Count only visible dependency lists."""

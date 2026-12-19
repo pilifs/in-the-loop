@@ -1559,3 +1559,86 @@ fn direct_occurrences_count_repeated_links_but_deduplicate_both_scopes() {
     assert_eq!(sparse.counts, [(0, 2), (24, 1)]);
     assert_eq!(sparse.matches.unwrap()[0].1, [(24, 0, 0), (0, 2, 0), (0, 3, 0)]);
 }
+
+#[test]
+fn source_paths_match_witnesses_and_keep_only_requested_sides() {
+    use itl_engine::inference::{Boundary::*, Lineage, Witness};
+
+    let mut index = Lineage::default();
+    let mut incoming = Vec::new();
+    for (mode, parents, labels) in [
+        (External, vec![], vec![]),
+        (Opaque, vec![0], vec![1]),
+        (Derived, vec![1], vec![2]),
+        (Derived, vec![1], vec![3]),
+        (Derived, vec![2, 2, 3], vec![4, 5, 6]),
+        (Derived, vec![3, 4], vec![7, 8]),
+        (Gap, vec![1], vec![9]),
+        (Opaque, vec![1], vec![10]),
+        (External, vec![6, 7], vec![11, 12]),
+        (External, vec![4], vec![13]),
+        (Derived, vec![1], vec![14]),
+        (External, vec![10], vec![15]),
+        (External, vec![3, 10], vec![16, 17]),
+    ] {
+        index.append_labeled(mode, &parents, &labels).unwrap();
+        incoming.push(labels);
+    }
+    let head = index.head();
+    let targets = [12, 9, 5, 8, 7, 6, 5, 2, 1, 0];
+    let paths = index.source_paths(head, 1, Some(2), &targets, &[4]).unwrap();
+    assert_eq!(paths, vec![
+        (2, None, Some((1, 0))),
+        (3, Some((1, 0)), None),
+        (4, Some((3, 2)), Some((2, 1))),
+        (5, Some((3, 0)), Some((4, 1))),
+        (9, Some((4, 0)), Some((4, 0))),
+        (12, Some((3, 0)), None),
+    ]);
+
+    let triples: Vec<_> = targets.iter().copied()
+        .filter(|&target| target != 2 && target != 1)
+        .map(|target| (1, 2, target)).collect();
+    let witnesses = index.bypass_witnesses(head, &triples, &[], &[4]).unwrap();
+    for ((_, _, target), expected) in triples.into_iter().zip(witnesses) {
+        let trace = |mut through| {
+            let mut node = target;
+            let mut witness = Witness::default();
+            while node != 1 {
+                let Some((_, bypass, via)) = paths.iter().find(|row| row.0 == node) else {
+                    return Witness::default();
+                };
+                let Some((parent, position)) = (if through { via } else { bypass }) else {
+                    return Witness::default();
+                };
+                witness.ids.push(node);
+                witness.labels.push(incoming[node as usize][*position as usize]);
+                if node == 2 { through = false; }
+                node = *parent;
+            }
+            witness.ids.push(1);
+            witness.ids.reverse();
+            witness.labels.reverse();
+            witness
+        };
+        assert_eq!((trace(true), trace(false)), expected, "target {target}");
+    }
+
+    assert_eq!(index.source_paths(head, 1, Some(2), &[5], &[4]).unwrap(), vec![
+        (2, None, Some((1, 0))),
+        (3, Some((1, 0)), None),
+        (4, None, Some((2, 1))),
+        (5, Some((3, 0)), Some((4, 1))),
+    ]);
+    assert_eq!(index.source_paths(head, 1, None, &[5], &[4]).unwrap(), vec![
+        (3, Some((1, 0)), None),
+        (5, Some((3, 0)), None),
+    ]);
+    assert!(index.source_paths(head, 1, Some(0), &[], &[]).unwrap().is_empty());
+    assert!(index.source_paths(head, 1, Some(1), &[], &[]).is_err());
+    assert!(index.source_paths(head, 1, Some(head), &[], &[]).is_err());
+    assert!(index.source_paths(head, head, None, &[], &[]).is_err());
+    assert!(index.source_paths(head + 1, 1, None, &[], &[]).is_err());
+    assert!(index.source_paths(head - 1, 1, None, &[head - 1], &[]).is_err());
+    assert!(index.source_paths(head, 1, None, &[], &[0]).is_err());
+}
