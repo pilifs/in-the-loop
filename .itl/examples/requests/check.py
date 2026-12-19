@@ -132,6 +132,16 @@ def main(binary):
         record = "request/node_modules/miniflare/dependencies/workerd"
         trial = run(*both, "--id", record)["trial"]
         assert [r["after"]["change"] for r in trial["cases"][0]["readings"]] == ["unsupported", "lost"]
+        for saved, effects in (("all-before", left), ("all-after", right)):
+            lookup = run("questions", "where", record, "--answer", saved)["lookup"]
+            assert lookup["occurrences"] == 2 and lookup["evidence"] == requests["workerd"][record][2]
+            hit, = lookup["studies"]["npm/shared"]["matches"]
+            assert hit["case"] == "workerd" and hit["change"] == effects[record, "workerd"]
+        hidden = f"request/{ORIGIN}/peerDependencies/workerd"
+        lookup = run("questions", "where", hidden, "--answer", "all-after")["lookup"]
+        assert lookup["occurrences"] == 1 and "evidence" not in lookup
+        hit, = lookup["studies"]["npm/shared"]["matches"]
+        assert hit["gap"] == "withheld" and "change" not in hit
         subprocess.check_call(["git", "apply", ".itl/declared.patch"], cwd=repo, env=env)
         adopted = run("ask", "npm/requests")["results"][0]
         assert adopted["cases"] == before["cases"] and adopted["citations"] == before["citations"]

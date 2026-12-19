@@ -40,6 +40,8 @@ After recording commands with `itl run -- PROGRAM [ARGS...]`, try these from any
 
 Use an invocation ID from the first answer. The lookup shows which decisions
 listed it and which outcomes have a recorded dependency path from it.
+To inspect just the saved study at its original head, use
+`itl questions where ID --answer before`.
 For a project inventory try `itl questions where ID --project NAME --input default`.
 Exit zero is the starting expectation.
 An unfinished invocation is unresolved. No command arguments or model requests are captured.
@@ -364,7 +366,7 @@ def calculate(history, spec, arguments, *, legacy_support=False, observations=No
     if legacy_support:
         # Original packets discarded legible but unattributed observations.
         require(isinstance(arguments, dict) and set(arguments) <= {"without"}, "invalid legacy arguments")
-        result = Study(history, spec, _legacy=True).answer(**arguments)
+        result = Study(history, spec, _legacy=True, _observations=observations).answer(**arguments)
     else:
         result = _evaluate(history, spec, arguments, observations=observations)
     return with_pins(history, spec, arguments, result)
@@ -893,6 +895,28 @@ def saved_study(packet, verification, name, file):
     return row, info
 
 
+def saved_lookup(ws, args, modules):
+    require(args.input is None and args.at is None and args.question is None,
+            "a saved answer fixes the input, cutoff and question · omit --input, --at and --question")
+    observations = {}
+    packet, verification, history = replay(ws, args, modules, observations=observations)
+    row, info = saved_study(packet, verification, args.name, args.file)
+    name, spec = info["question"], info["definition"]
+    scope = dict(project=info["project"], input=info["input"], binding=row["binding"], source_id=row["source_id"])
+    index = QuestionIndex(history, _observations=observations)
+    index._add(name, spec, row["arguments"], replayed=row, legacy="legacy" in verification)
+    report = index.lookup(args.id)
+    study = report["studies"][name]
+    study.update(definition_sha256=packet["report"]["definition_sha256"],
+                 question_sha256=row["question_sha256"], input=scope["input"])
+    if "expected" in spec:
+        study["expected"] = spec["expected"]
+    if "where" in spec.get("question", {}):
+        study["where"] = spec["question"]["where"]
+    return dict(lookup=report, scope=scope, skipped={}, errors=[], implementation=modules,
+                answer=dict(name=info["name"], received=info["received"], verified=verification))
+
+
 def add_sources(info, history, row, case):
     if case is None or case not in row["cases"]:
         return
@@ -961,6 +985,11 @@ def replayed_impact(history, info, row, observations):
     return study._impact(row["cases"], row["view"], None)
 
 
+def lookup_hint(args, key="ID"):
+    source = "--file ANSWER --pin SHA256 --inventory FILE" if args.file else "--answer " + args.name
+    return "itl questions where " + shlex.quote(key) + " " + source
+
+
 def challenge(ws, args, modules):
     observations = {}
     packet, verification, history = replay(ws, args, modules, observations=observations)
@@ -971,7 +1000,8 @@ def challenge(ws, args, modules):
     if args.template:
         require(args.id is None, "use --id with --with QUESTION.json")
         if args.case is not None:
-            require(args.case in left["cases"], "case outside the saved roster")
+            require(args.case in left["cases"], "case outside the saved roster · for a record ID try "
+                    + lookup_hint(args, args.case))
             add_sources(first, history, left, args.case)
             with redirect_stdout(sys.stderr):
                 print("Saved reading", args.case, "· input", first["input"])
@@ -1550,7 +1580,7 @@ def show_routes(detail):
             print("   ", label, "·", " → ".join([path[0]["link"][1], *(h.get("id", "…") for h in path)]))
             for hop in path:
                 if "omitted" in hop:
-                    print("     ", hop["omitted"], "intermediate steps omitted · use ask --json on this evidence for all paths")
+                    print("     ", hop["omitted"], "intermediate steps omitted · use --json for the full path data")
                     continue
                 print("     ", hop["id"], f'link[{hop["position"]}]', *hop["link"], "·",
                       hop["capture"] or hop["mode"], "·", hop["source"])
@@ -2024,6 +2054,10 @@ def show_lookup(report):
     data, scope = report["lookup"], report["scope"]
     item = data["observation"]
     local = scope["binding"] == "journal"
+    saved = report.get("answer")
+    if saved:
+        print("Received answer" if saved["received"] else "Saved answer", saved["name"])
+        show(saved["verified"])
     print(scope["project"], "· input", scope["input"], "· inventory", data["revision"])
     if local:
         print("Journal head", scope["source_id"])
@@ -2038,11 +2072,28 @@ def show_lookup(report):
     for ref in data["references"][:6]:
         for hit in ref["matches"][:4]:
             print(" ", ref["id"], f'link[{hit["position"]}]', *hit["link"])
+    if len(data["references"]) > 6 or any(len(r["matches"]) > 4 for r in data["references"][:6]):
+        print("  Showing up to six records and four links each. Use --json for all direct references.")
 
     paths = {}
     for name, study in data["studies"].items():
         matches = study["matches"]
         print(name, "·", study.get("measure", study.get("group")), "·", study["title"])
+        if saved:
+            for field, label in (("rule", "Rule"), ("where", "Filter"), ("expected", "Expected")):
+                if study.get(field):
+                    print(" ", label, json.dumps(study[field], ensure_ascii=False))
+            if "assumptions" in study:
+                print(" ", study["assumptions"])
+        if study.get("withheld_count"):
+            print("  Hypothetical view ·", study["withheld_count"], "withheld ·", study["view_sha256"])
+            print("  Links and paths describe the intact inventory. The rule uses only visible evidence.")
+            if study["withheld_origins"]:
+                print("  Withheld origins", ", ".join(study["withheld_origins"]))
+            if study["withheld"]:
+                print("  This record is withheld.")
+        if "group_by" in study:
+            print("  Grouped by", ", ".join(study["group_by"]))
         if "matches_rule" in study:
             print(" ", measure_label(dict(measure=study["measure"], matches=study["matches_rule"])))
             users = study.get("consulted_by", [])
@@ -2057,7 +2108,7 @@ def show_lookup(report):
                 print("  Other records reached by a dependency path ·", len(links), "· no withdrawal inferred")
             for link in links[:4]:
                 paths[link["id"]] = None
-                print("   ", link["role"], link["id"])
+                print("   ", link["role"], link["id"] + (" · withheld" if link.get("withheld") else ""))
         if "declared_routes" in study:
             print("  Lookup follows all dependencies. The question separately checks", study["declared_routes"])
         if "counts" in study:
@@ -2082,6 +2133,8 @@ def show_lookup(report):
                      "blocked": "direct link, path blocked"}[hit["path"]]
             value = row["gap"] if "gap" in row else json.dumps(row["value"], ensure_ascii=False)
             print(" ", hit["case"], "·", label, "·", row["id"], "·", value)
+            if hit["path"] != "reached" or len(paths) >= 6:
+                print("   ", data["routes"]["nodes"][row["id"]]["source"])
             show_match(row, study.get("linked"))
             if "declared_path" in hit:
                 print("    Declared route ·", hit["declared_path"])
@@ -2090,25 +2143,34 @@ def show_lookup(report):
             if "arm" in hit:
                 print("   ", hit["arm"], "·", hit["occurrences"], "in slot ·",
                       ", ".join(f'{p["left"]}/{p["right"]} {p["state"]}' for p in hit["pairs"]))
+                if hit["arm"] in study.get("when", {}):
+                    show_context(row, study["when"][hit["arm"]], False)
             else:
                 print("   ", describe(hit))
+                if "group" in hit:
+                    print("    Group", hit.get("unassigned") or json.dumps(hit["group"], ensure_ascii=False))
                 if local and "context" in row:
                     show_context(row, [k for k in ("pick", "alternative") if k in row["context"]], True)
         if matches or study.get("dependencies"):
-            target = " " + trace_options(scope) if local or name.startswith("global/") else " --input " + scope["input"]
             if study.get("consulted_by"):
                 case = study["consulted_by"][0]
             elif matches:
                 case = next((hit["case"] for hit in matches if hit.get("state") == "unexpected"), matches[0]["case"])
             else:
                 case = study["dependencies"][0]["cases"][0]
-            print("  Inspect with itl ask", name + target, "--case=" + shlex.quote(case))
+            focus = "--case=" + shlex.quote(case)
+            if not saved:
+                target = " " + trace_options(scope) if local or name.startswith("global/") else " --input " + scope["input"]
+                print("  Inspect with itl ask", name + target, focus)
+            elif "legacy" not in saved["verified"]:
+                source = "--file ANSWER --pin SHA256 --inventory FILE" if saved["received"] else saved["name"]
+                print("  Inspect with itl questions challenge", source, "--template", focus)
     if paths:
         show_routes(route_detail(data["routes"], paths))
     if not data["studies"]:
         print("No maintained case studies on this input. Use --question SCOPE/NAME for a catalog definition.")
-    if not local:
-        print("For a saved support reading use itl questions impact NAME --id=" + shlex.quote(item))
+    if not saved:
+        print("For an earlier reading use itl questions where", shlex.quote(item), "--answer NAME")
         print("Find saved names with itl questions private.")
     for name, reason in report["skipped"].items():
         print("Skipped", name, "·", reason)
@@ -2359,6 +2421,7 @@ def show_private(report):
         print("No readable private work here. Use itl ask SCOPE/NAME --save NAME to save an answer.")
     if report["answers"]:
         print("Recheck with itl questions verify NAME --show. Keep an independent answer pin for --pin.")
+        print("Find references in a saved study with itl questions where ID --answer NAME.")
         if sum(a["operation"] == "support" for a in report["answers"]) >= 2:
             print("Compare further losses with itl questions compare LEFT RIGHT --withdraw-each or --id ID.")
         print("Resume creates a new private draft. Choose a fresh lowercase name after --draft.")
@@ -2695,11 +2758,15 @@ def parser():
     private.add_argument("--json", action="store_true")
     private.add_argument("--recent", type=int, metavar="N",
                          help="read only the N most recently modified answer files, still list all drafts")
-    lookup = actions.add_parser("where", help="find cases and questions referencing a record",
+    lookup = actions.add_parser("where", help="find references in maintained questions or a saved answer",
                                 description="Look up one observation or planned evidence ID in a single inventory. "
-                                            "Check the maintained studies on that input. No draft or saved answer is read.",
+                                            "Check maintained studies or replay one saved study, keeping its settings.",
+                                epilog="Try itl questions where ID --answer NAME or, outside Git, "
+                                       "itl questions where ID --file ANSWER --pin SHA256 --inventory FILE.",
                                 allow_abbrev=False)
     lookup.add_argument("id", metavar="ID")
+    lookup.add_argument("--pin", metavar="SHA256", help="independent answer pin")
+    lookup.add_argument("--inventory", type=Path, help="original inventory for answer replay")
     names = actions.add_parser("fields", help="inspect recorded fields, links and support groups or print a first question",
                                description="Read one checked inventory explicitly. No project code runs. "
                                            "Private field names and labels may appear in the output.",
@@ -2711,6 +2778,9 @@ def parser():
         target = action.add_mutually_exclusive_group(required=True)
         target.add_argument("--project", help="project whose inventory to read")
         target.add_argument("--local", action="store_true", help="read this worktree's journal")
+        if action is lookup:
+            target.add_argument("--answer", dest="name", metavar="NAME", help="replay this private saved study")
+            target.add_argument("--file", type=Path, help="received answer, requires --pin and --inventory")
         action.add_argument("--at", metavar="HEAD", help="use an earlier journal head with --local")
         action.add_argument("--input", help="search this named inventory instead of the project's default")
         action.add_argument("--json", action="store_true")
@@ -2878,6 +2948,10 @@ def run(ws, args, modules):
         return impact(ws, args, modules)
     if args.action == "questions" and args.command == "compare":
         return comparison(ws, args, modules)
+    if args.action == "questions" and args.command == "where":
+        if args.name is not None or args.file is not None:
+            return saved_lookup(ws, args, modules)
+        require(args.pin is None and args.inventory is None, "use --pin or --inventory with --answer or --file")
     projects, defaults = settings(ws)
     project = getattr(args, "project", None)
     if project is not None:
@@ -2917,6 +2991,8 @@ def main(root, journal, modules, argv, *, binary=None):
             print(json.dumps(report, indent=2, allow_nan=False))
         else:
             show(report, root=root)
+            if args.action == "questions" and args.command == "verify":
+                print("For a study with cases, follow a record with", lookup_hint(args))
         return int(bool(report.get("errors")) or any(r["status"] != "ok" for r in report.get("results", [])))
     except ERRORS as exc:
         print("itl:", diagnostic(exc), file=sys.stderr)

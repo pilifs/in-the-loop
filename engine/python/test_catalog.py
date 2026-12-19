@@ -546,6 +546,54 @@ class Catalog(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs from replay"):
             self.ask(*received, "--pin", pin(packet.read_bytes()), "--id", "shared")
 
+    def test_where_replays_saved_settings_and_rejects_mixing_scopes_or_tampering(self):
+        saved = self.ask("ask", "one/review", "--measure", "seen", "--source", "item", "--via", "z",
+                         "--save", "prior")
+        self.put("projects/one/questions/review.json", b"broken")
+        local = ("questions", "where", "item", "--answer", "prior")
+        with patch.object(Ledger, "source_paths", autospec=True, side_effect=Ledger.source_paths) as route:
+            result = self.ask(*local)
+        self.assertEqual(route.call_count, 1)
+        self.assertEqual(result["answer"]["verified"]["result_sha256"], saved["results"][0]["result_sha256"])
+        self.assertFalse(result["answer"]["verified"]["pinned"])
+        study, = result["lookup"]["studies"].values()
+        self.assertEqual(study["measure"], "seen")
+        self.assertEqual(study["declared_routes"], {"source": "item", "via": "z"})
+        self.assertEqual([m["declared_path"] for m in study["matches"]], ["through_only", "bypass_only"])
+        self.assertEqual([m["pairs"][0]["state"] for m in study["matches"]], ["same", "same"])
+        with redirect_stdout(StringIO()) as output:
+            cli.show(result)
+        self.assertNotIn("itl ask", output.getvalue())
+        self.assertIn("challenge prior --template --case=B", output.getvalue())
+        for flags in (("--question", "one/review"), ("--at", "x"), ("--input", "default")):
+            with self.assertRaisesRegex(ValueError, "fixes the input"):
+                self.ask(*local, *flags)
+        for flag in ("--pin", "--inventory"):
+            with self.assertRaisesRegex(ValueError, "--answer"):
+                self.ask("questions", "where", "item", "--project", "one", flag, "x")
+
+        packet = self.ws.answer("prior")
+        self.manifest.unlink()
+        inventory = self.root / "projects/one/fixtures/data.jsonl"
+        received = ("questions", "where", "item", "--file", str(packet), "--inventory", str(inventory))
+        with self.assertRaisesRegex(ValueError, "pin"):
+            self.ask(*received)
+        with self.assertRaisesRegex(ValueError, "pin mismatch"):
+            self.ask(*received, "--pin", "0" * 64)
+        flags = (*received, "--pin", saved["saved"]["sha256"])
+        checked = self.ask(*flags)
+        self.assertTrue(checked["answer"]["verified"]["pinned"])
+        self.assertEqual(checked["lookup"], result["lookup"])
+        inventory.write_bytes(Ledger().export())
+        with self.assertRaisesRegex(ValueError, "pin mismatch"):
+            self.ask(*flags)
+        inventory.write_bytes(self.h.export())
+        forged = json.loads(packet.read_bytes())
+        forged["report"]["results"][0]["cases"]["B"]["a"][0]["value"] = False
+        packet.write_bytes(encode(forged) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            self.ask(*received, "--pin", pin(packet.read_bytes()))
+
     def test_where_uses_only_the_chosen_inventory_and_resolves_the_same_defaults_as_ask(self):
         self.manifest.write_text(self.config + '[projects.one.defaults]\nmeasure="seen"\n'
             '[projects.one.inputs.other]\nsource="secret"\nsha256="' + '0' * 64 + '"\n')
@@ -835,6 +883,9 @@ class Catalog(unittest.TestCase):
             self.ask(*cmd, "--save", "different")
         with patch("subprocess.check_output", side_effect=AssertionError):
             self.assertEqual(self.ask(*verify)["checks"]["original_source"], "unchecked")
+            lookup = self.ask("questions", "where", "one", "--answer", "prior")
+            self.assertEqual(lookup["scope"]["source_id"], "b" * 64)
+            self.assertEqual(lookup["lookup"]["revision"], row["revision"])
             resumed = self.ask("questions", "resume", "prior", "--draft", "copy")
             self.assertTrue(resumed["journal"])
             self.assertEqual(self.ask("questions", "private")["answers"][1]["journal_head"], "b" * 64)
@@ -1265,6 +1316,11 @@ class Catalog(unittest.TestCase):
         self.assertEqual(row["cases"]["bell"]["value"], 1905)
         cli.write(self.ws.answer("old"), encode(packet) + b"\n")
         self.assertIn("unattributed", self.ask("questions", "verify", "old")["legacy"])
+        lookup = self.ask("questions", "where", "c", "--answer", "old")
+        self.assertIn("legacy", lookup["answer"]["verified"])
+        hit, = lookup["lookup"]["studies"]["one/print"]["matches"]
+        self.assertEqual((hit["before"]["value"], hit["gap"]), (1905, "unidentified source"))
+        self.assertNotIn("change", hit)
         with self.assertRaisesRegex(ValueError, "legacy support"):
             self.ask("questions", "challenge", "old", "--template")
         with self.assertRaisesRegex(ValueError, "legacy support"):

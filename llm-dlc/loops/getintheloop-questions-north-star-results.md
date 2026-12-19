@@ -1806,3 +1806,84 @@ Hashing the common prefix once produced the same 1,805 pins. The first
 history of 8,192 cases the 8,321-trial report retained its original pin,
 took 367 ms for a cold replay and used 95,516 KiB peak process RSS.
 All timings are local measurements. No formal proof was attempted.
+
+## Which pitch did the chair review?
+
+At worker base `e31e77b2`, a Terra recipient verified a saved Access
+answer outside Git. The first blocker was `questions where` requiring
+a worktree. The recipient reached the eight-call limit without learning
+which ratings counted. The [new lookup](../../engine/cli/README.md#look-up-a-record-in-an-earlier-answer)
+replays the original answer before indexing the readings. The installed
+reader checks the calculation, even if the declaration no longer exists.
+
+A second Terra reader with the same answer and independent pin found
+ten direct references to `sample/pitch-782` in six shell calls. Four
+readings belonged to the study. Haiku's Y and N differed, yet neither
+model qualified. The separate requests were invalid and author. The
+question required an explicit skip. The reader could cite `access:310`
+but could not locate the table. The [citation guide](../../.itl/examples/readers/sources.md)
+now travels with the public CSV in the example handoff. This mapping
+belongs to the project. A digest alone cannot supply it.
+
+### A path to the chair
+
+The [new question](../../.itl/examples/readers/assignment.patch)
+compares the pitch on the chair record with its linked desk assignment.
+A Luna recipient needed help invoking the installed command on PATH.
+It verified that pitch 572 lacked a panel but missed the recorded path.
+Verification now points to lookup. A fresh Terra recipient working
+outside Git found the whole path and checked the CSV digest and all
+three candidate lines in eight calls. It first tried the sample ID
+as a case ID. That error now suggests looking up the record.
+Both successful recipients reported under ten seconds. These are
+agent observations, with no human timings or controlled comparison.
+
+The desk used Luna's ratings of pitch 572 alongside 782 and 913.
+Only 782 differed on a mark. The two verdicts were both N. The chair
+record names 782. Of 380 candidates, 220 appear on paths to a chair
+without having a panel of their own. All 160 chair IDs match their
+assignments. The two IDs come from the same projector. To check the
+selection separately, the [reader check](../../.itl/examples/readers/check.py)
+recreates the sample, desks and winning cases from the pinned CSV.
+A simulated wrong link flagged pitch 1. A missing link left pitch 782
+unresolved. The original answer rejected that inventory and replayed
+with the original one. Restoring the binding reproduced the adopted
+result pin. Neither dependency paths nor matching IDs establish delivery
+or influence.
+
+### Reproduce the lookup checks
+
+Follow the [installed walkthrough](../../.itl/examples/readers/README.md#which-pitch-did-the-chair-review)
+or run these from a trusted checkout with the new binary on PATH.
+
+```sh
+python3 -I -S -B .itl/examples/readers/check.py "$(command -v itl)"
+python3 -I -S -B .itl/examples/requests/check.py "$(command -v itl)"
+python3 -I -S -B .itl/tests/verify_history.py "$(command -v itl)"
+python3 -I -S -B .itl/tests/measure_where.py "$(command -v itl)"
+python3 -I -S -B .itl/tests/measure_support.py
+```
+
+The 9,820-record Access inventory is 4,370,402 bytes. On Linux with
+Python 3.14.4, the installed lookup outside Git took 216 ms for the
+panel answer, including startup, replay and 9,549 bytes of JSON.
+The npm check found two citations of a single request. Losing it
+cost support only in the saved view that had already withheld a peer.
+The journal check kept later invocations out of an earlier reading
+and kept private answers separate across a fork and a second worktree.
+
+For the 950-pitch jury, preparing the index with 1,900 records withheld
+took 22 ms on the checked ledger. Looking up all 1,805 remaining usable
+marks, including paths and references, took 63.5 ms. Resolving the
+origin anew for each individual `Study.uses` call took 302 ms.
+These local medians of six runs had identical matches and trial pins.
+For just the effects, a single sweep took 14.5 ms. On the synthetic
+8,192-start journal the two-target lookup took 0.17 ms on a prepared
+index. Reaching 8,191 targets took 172 ms plus 80 ms to encode
+12,981,569 bytes. Peak process RSS was 170,504 KiB. Across ten
+cutoffs, 300 lookups agreed with native paths and direct-link scans.
+
+Fifteen earlier packets still reproduced their original answers.
+The independent readers confirmed the 17 receipt trials and the 346
+determined and 140 unresolved ballot withdrawals. These are executable
+checks. No formal proof was attempted.

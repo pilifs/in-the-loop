@@ -119,6 +119,12 @@ itl questions where status/diagnostic-26 --project java
 itl questions where 1325 --project pelican --input votes
 ```
 
+Have a saved reading? Try `itl questions where ID --answer NAME`
+to look up a record under its original settings. A colleague can
+[replay a packet outside Git](../engine/cli/README.md#look-up-a-record-in-an-earlier-answer).
+In [the panel example](examples/readers/README.md#which-pitch-did-the-chair-review),
+pitch 572 appears in a chair's history. The chair reviewed pitch 782.
+
 Three Java prompts reference the status text. Follow `3-2-status` to
 `reading/3-2-status`. The recommendation changed to `established` and
 `java/settled` flags it. The violation report stayed `no`. The four

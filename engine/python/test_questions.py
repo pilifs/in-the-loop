@@ -95,6 +95,62 @@ class Questions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unknown observation"):
             idx.lookup("typo")
 
+    def test_lookup_shares_a_withdrawal_view_without_turning_hidden_ids_into_fresh_losses(self):
+        from itl_support import Projection, Study
+        p = Projection()
+        p.ledger.add("raw", "scan", "original")
+        p.ledger.add("x", "evidence", "first", facts=dict(value="hidden mark", origin="archive"), mode="derived",
+                     links=[("from", "raw", "transcription")])
+        p.evidence("y", "second", "B", origin="hall")
+        p.case("question", "plan", {"votes": ["x", "y"]})
+        spec = dict(schema="itl-support/v1", operation="support", title="Accepted?", input="default",
+                    rule=dict(type="agreement", minimum=1), group="votes", examples=[], assumptions="One origin")
+        reader = Study(p.ledger, spec)
+        args = dict(without_origin=["archive"], withdraw_each=True)
+        expected = reader.answer(**args)
+        idx = QuestionIndex(p.ledger)
+        idx.add("recorded", spec)
+        idx.add("trial", spec, args)
+        args["without_origin"].clear()
+        with patch.object(Study, "_resolve_view", side_effect=AssertionError):
+            report = idx.lookup("x")
+            self.assertNotIn("evidence", report)
+            self.assertTrue(idx.lookup("raw")["studies"]["trial"]["dependencies"][0]["withheld"])
+            trial = report["studies"]["trial"]
+            self.assertTrue(trial["withheld"])
+            self.assertEqual(trial["withheld_origins"], ["archive"])
+            self.assertEqual(trial["view_sha256"], expected["view_sha256"])
+            self.assertEqual(trial["matches"][0]["gap"], "withheld")
+            self.assertNotIn("change", trial["matches"][0])
+            self.assertEqual(report["studies"]["recorded"]["matches"][0]["change"], "gained")
+            hit, = idx.lookup("y")["studies"]["trial"]["matches"]
+        self.assertEqual(hit["change"], "lost")
+        self.assertEqual(hit["view_sha256"], expected["impact"]["trials"][0]["view_sha256"])
+        self.assertEqual(hit, reader.uses("y", without=["x"])[0])
+        for bad in (dict(without=["missing"]), dict(withdraw_each=1), dict(measure="y")):
+            with self.assertRaises(ValueError):
+                idx.add("bad", spec, bad)
+
+    def test_lookup_uses_invocation_groups_and_measures_for_the_same_record(self):
+        h = Ledger()
+        h.add("x", "reading", "page 1", facts=dict(key="a", condition="z", answer=True, score=0, active=True, value=0))
+        h.add("y", "reading", "page 2", facts=dict(key="a", condition="a", answer=False, score=0, active=False))
+        idx = QuestionIndex(h)
+        idx.add("score", STUDY, dict(measure="score", source="x"))
+        spec = dict(FREQUENCY, context=["score", "answer", "absent"], group_by=["answer"])
+        idx.add("group", spec, dict(group_by=["score", "answer"]))
+        idx.add("missing", spec, dict(group_by=["absent"]))
+        score, grouped, gap = idx.lookup("x")["studies"].values()
+        self.assertEqual(score["measure"], "score")
+        self.assertEqual(score["matches"][0]["pairs"][1]["state"], "same")
+        self.assertEqual(score["matches"][0]["declared_path"], "source")
+        self.assertEqual(grouped["group_by"], ["score", "answer"])
+        self.assertEqual(grouped["matches"][0]["group"], [0, True])
+        grouped["matches"][0]["group"].clear()
+        self.assertEqual(idx.lookup("x")["studies"]["group"]["matches"][0]["group"], [0, True])
+        self.assertIsNone(gap["matches"][0]["group"])
+        self.assertIn("absent", gap["matches"][0]["unassigned"])
+
     def test_same_origin_and_group_reuse_observations_before_each_rule_qualifies_them(self):
         from itl_support import Projection
         p = Projection()

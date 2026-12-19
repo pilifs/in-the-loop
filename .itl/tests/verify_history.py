@@ -95,6 +95,10 @@ def check(binary, home):
                    "--inventory", inventory, cwd=home)
     replay = perf_counter() - start
     assert verified["result_sha256"] == row["result_sha256"] and verified["checks"]["original_source"] == "unchecked"
+    received = ask("questions", "where", rejected, "--file", packet, "--pin", choices["saved"]["sha256"],
+                   "--inventory", inventory, cwd=home)
+    assert received["scope"]["source_id"] == head
+    assert received["lookup"]["studies"]["global/picks"]["matches"] == hits
     assert ask("questions", "verify", "review", "--local")["journal_head"] == head
     print(f"Selections · {row['counts']} · {inventory.stat().st_size} inventory bytes · "
           f"{packet.stat().st_size} answer bytes · {elapsed:.3f}s save · {replay:.3f}s replay")
@@ -145,6 +149,10 @@ def check(binary, home):
     assert fresh["cases"][repeat]["value"] is True and fresh["unexpected_ids"] == [later]
     delta = ask("questions", "compare", "linked", "again")["comparison"]
     assert delta["added"] == [repeat] and not delta["changed"] and later in delta["citation_only"]
+    for name, users in (("linked", []), ("again", [repeat])):
+        result = ask("questions", "where", later, "--answer", name)["lookup"]
+        assert result["studies"]["global/same"]["consulted_by"] == users
+        assert result["occurrences"] == len(users)
     assert ask("questions", "verify", "linked", "--local")["result_sha256"] == check["result_sha256"]
     assert not (repo / trial["target"]).exists()
     print("Linked outcomes · exit 3 after exit 0 differs · exit 3 after exit 3 agrees · earlier head restored")
@@ -160,6 +168,11 @@ def check(binary, home):
         run(exe, "run", "--once", rejected, "--", "sh", "-c", "exit 3", cwd=cwd, code=3)
         reading = ask("ask", "global/accepted", "--local", "--save", "mine", cwd=cwd)
         assert reading["results"][0]["distribution"][1]["ids"] == [rejected]
+        run(exe, "questions", "where", rejected, "--answer", "original", cwd=cwd, code=2)
+        old = ask("questions", "where", rejected, "--file", origin, "--pin", first["saved"]["sha256"],
+                  "--inventory", source, cwd=cwd)
+        assert old["scope"]["source_id"] == prior
+        assert old["lookup"]["studies"]["global/outcomes"]["matches"][0]["state"] == "unexpected"
         run(exe, "questions", "compare", "--left-file", origin, "--left-pin", first["saved"]["sha256"],
             "--left-inventory", source, "mine", cwd=cwd, code=2)
     print("Adoption · changed expectation on identical evidence · unrelated invocation IDs kept separate")

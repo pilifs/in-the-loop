@@ -71,6 +71,54 @@ def check(rows, answer, menu=None, condition=None):
     return set(pair["changed_ids"])
 
 
+def check_assignments(raw, h, answer, spec):
+    """Reconstruct the panels from the public columns, independent of the projected links."""
+    from itl_questions import QuestionIndex
+
+    lines = list(csv.DictReader(raw.decode("ascii").splitlines()))
+    pitch = next(iter(lines[0]))
+    records = {int(row[pitch]): (n, row) for n, row in enumerate(lines, 2)}
+    order = Random(594782).sample(range(1, 951), 380)
+    assert sorted(order) == list(records)
+    index = QuestionIndex(h)
+    index.add("assignment", spec)
+    selected = set()
+    for desk in range(160):
+        model = ("Haiku", "Luna")[desk % 2]
+        candidates = order[desk * 380 // 160:(desk + 1) * 380 // 160]
+
+        def differs(i):
+            row = records[i][1]
+            return row[model + ".bundled"].split(".")[1] != row[model + ".separate"].split(".")[1]
+
+        chosen = next((i for i in candidates if differs(i)), candidates[0])
+        selected.add(chosen)
+        assert [i for i in candidates if records[i][1]["asked"] != "-"] == [chosen]
+        assert [i for i in candidates if records[i][1]["chair"] != "-"] == [chosen]
+        key = f"pitch-{chosen:03}"
+        target = "chair/" + key
+        source = f"desk/{desk}"
+        line, _ = records[chosen]
+        case = answer["cases"][target]
+        record, = case["records"]
+        assert case["value"] is True and record["observed"] == key
+        assert record["source"] == f"access:{line}#{TABLE}"
+        assert record["compared_to"] == source and answer["linked"][source]["value"] == key
+        assert index.lookup(source)["studies"]["assignment"]["consulted_by"] == [target]
+        for i in candidates:
+            result = index.lookup(f"sample/pitch-{i:03}")
+            assert result["occurrences"] == 10
+            study = result["studies"]["assignment"]
+            hit, = study["matches"]
+            assert hit["case"] == target and hit["group"] == [model]
+            assert not hit["direct"] and hit["path"] == "reached" and not study["consulted_by"]
+            nodes = result["routes"]["nodes"]
+            assert nodes[target]["bypass"]["link"][1] == source
+            assert nodes[source]["bypass"]["link"][1] == f"access/pitch-{i:03}-{model}-bundled"
+    assert len(selected) == len(answer["cases"]) == 160
+    print("380 candidates reached 160 chair records · 220 candidates had no panel of their own")
+
+
 def verify(binary, home):
     sys.path.insert(0, str(LOOP))
     from access_review import decode_rows
@@ -162,6 +210,58 @@ def verify(binary, home):
     verified = run("questions", "verify", "--file", file.with_name("skip.json"), "--pin", narrow["saved"]["sha256"],
                    "--inventory", inventory, cwd=home)
     assert verified["result_sha256"] == narrow["results"][0]["result_sha256"]
+
+    packet = ("--file", file.with_name("skip.json"), "--pin", narrow["saved"]["sha256"], "--inventory", inventory)
+    lookup = run("questions", "where", "sample/pitch-782", *packet, cwd=home)["lookup"]
+    hits = lookup["studies"]["readers/skip-closed"]["matches"]
+    assert lookup["occurrences"] == 10 and len(hits) == 4
+    for hit in hits:
+        assert hit["eligibility"] == hit["pairs"][0]["state"] == "excluded"
+        assert lookup["routes"]["nodes"][hit["record"]["id"]]["source"] == f"access:310#{TABLE}"
+    assert [hit["record"]["context"]["request"] for hit in hits if hit["arm"] == "separate"] == ["invalid", "author"]
+
+    label = "readers/assignment"
+    draft = run(*fields, "--template", "chair", "case", "--matches", "uses", "panel assignment", "case",
+                "--group-by", "model", "--draft", "assignment", "trial")
+    saved = run("ask", label, "--draft", "trial", "--save", "assignments")
+    Path(draft["created"]).unlink()
+    packet = ("--file", file.with_name("assignments.json"), "--pin", saved["saved"]["sha256"], "--inventory", inventory)
+    result = run("questions", "where", "sample/pitch-572", *packet, cwd=home)
+    study = result["lookup"]["studies"][label]
+    assert not study["consulted_by"] and [m["case"] for m in study["matches"]] == ["chair/pitch-782"]
+    assert run("questions", "where", "sample/pitch-572", "--answer", "assignments")["lookup"] == result["lookup"]
+
+    patch = (HERE / "assignment.patch").read_bytes()
+    subprocess.run(["git", "apply", "-"], input=patch, env=env, cwd=repo, check=True)
+    spec = json.loads((repo / draft["target"]).read_bytes())
+    adopted = run("ask", label)["results"][0]
+    assert adopted["cases"] == saved["results"][0]["cases"]
+    check_assignments(raw, h, adopted, spec)
+
+    # A separate simulated projection crosses one link and loses another.
+    changed = type(h)()
+    for record in h.rows():
+        if record["id"] == "chair/pitch-001":
+            record["links"][0][1] = "desk/111"
+        if record["id"] == "chair/pitch-782":
+            record["links"].clear()
+        changed.add(**record)
+    simulation = home / "simulation.jsonl"
+    simulation.write_bytes(changed.export())
+    bad = subprocess.run([binary, "questions", "where", "desk/111", *packet[:-1], simulation],
+                         cwd=home, env=env, capture_output=True)
+    assert bad.returncode == 2 and b"pin mismatch" in bad.stderr and not bad.stdout
+    config = repo / ".itl/project.toml"
+    config.write_bytes(manifest.replace(h.revision.encode(), changed.revision.encode()))
+    run("questions", "bind", "readers", simulation, "--replace", data=False)
+    later = run("ask", label)["results"][0]
+    assert later["unexpected_ids"] == ["chair/pitch-001"] and later["unresolved_ids"] == ["chair/pitch-782"]
+    assert later["cases"]["chair/pitch-782"]["reason"] == "no matching link"
+    then = run("questions", "where", "desk/111", "--answer", "assignments", "--inventory", inventory)
+    assert then["lookup"]["studies"][label]["consulted_by"] == ["chair/pitch-782"]
+    config.write_bytes(manifest)
+    run("questions", "bind", "readers", inventory, "--replace", data=False)
+    assert run("ask", label)["results"][0]["result_sha256"] == adopted["result_sha256"]
 
 
 if __name__ == "__main__":

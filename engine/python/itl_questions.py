@@ -487,9 +487,14 @@ def route_detail(routes, ids):
     return dict(records=records, omitted=len(keys)-len(records))
 
 
-def _with_routes(h, spec, args, answer, index):
+def _route_query(spec, args):
     query = dict(spec.get("routes", {}))
     query.update((k, args[k]) for k in ("source", "via") if k in args)
+    return query
+
+
+def _with_routes(h, spec, args, answer, index):
+    query = _route_query(spec, args)
     if query:
         require("source" in query, "--via requires a source")
         require(index is None or index.ledger is h, "expected an index on this inventory")
@@ -1079,13 +1084,19 @@ def _contrasts(roster, pair, columns):
                 by_question=question, by_evidence=evidence)
 
 
+def _check_support_args(args):
+    require(isinstance(args, dict) and set(args) <= {"without", "without_origin", "withdraw_each"},
+            "support accepts only without, without_origin or withdraw_each")
+    require(type(args.get("withdraw_each", False)) is bool, "withdraw_each must be a boolean")
+
+
 class QuestionIndex:
     """Map observations back to studies on one checked inventory. No catalog or files required."""
 
-    def __init__(self, ledger):
+    def __init__(self, ledger, *, _observations=None):
         self._ledger = ledger
         self._revision = ledger.revision
-        self._observations = {}
+        self._observations = {} if _observations is None else _observations
         self._studies = {}
         self._records = {}
         self._subjects = {}
@@ -1093,8 +1104,12 @@ class QuestionIndex:
     def _check(self):
         require(self._ledger.revision == self._revision, "inventory changed · rebuild the question index")
 
-    def add(self, name, spec):
-        """Index a resolved declaration under its own name, using its default policy."""
+    def add(self, name, spec, arguments=None):
+        """Index a declaration with evaluate's overrides. A sweep uses its starting view."""
+        self._add(name, spec, {} if arguments is None else arguments)
+
+    def _add(self, name, spec, args, *, replayed=None, legacy=False):
+        # Only the catalog passes a row here, freshly recomputed from this ledger.
         self._check()
         require(_name(name) and name not in self._studies, "expected a distinct question name")
         validate(spec)
@@ -1104,25 +1119,38 @@ class QuestionIndex:
             info["assumptions"] = spec["assumptions"]
         if op == "support":
             from itl_support import Study
-            study = Study(self._ledger, spec, _observations=self._observations)
-            info.update(group=spec["group"], rule=deepcopy(spec["rule"]), roster_size=len(study))
-            for key, role, cases in study.subjects():
+            _check_support_args(args)
+            reader = Study(self._ledger, spec, _observations=self._observations, _legacy=legacy)
+            view = replayed["view"] if replayed is not None else reader._resolve_view(
+                args.get("without", ()), args.get("without_origin", ()))
+            study = dict(reader=reader, hidden=set(view["without"]), trial_pin=reader._trial_pin(view))
+            info.update(group=spec["group"], rule=deepcopy(spec["rule"]), roster_size=len(reader),
+                        view_sha256=pin(encode(view)), withheld_count=len(view["without"]),
+                        withheld_origins=view.get("without_origin", []))
+            for key, role, cases in reader.subjects():
                 self._subjects.setdefault(key, []).append((name, role, cases))
         else:
             require(op in ("patterns", "frequency"), "expected a study with cases")
-            answer = _evaluate(self._ledger, spec, {}, observations=self._observations)
+            answer = replayed
+            if answer is None:
+                answer = _evaluate(self._ledger, spec, args, observations=self._observations)
             # Retain case verdicts and the classification of each target. A lookup
             # doesn't need full distributions, group tables or earlier path forests.
             study = dict(cases=answer["cases"], compare=deepcopy(spec.get("compare")))
             if "eligibility" in answer:
                 study["membership"] = _membership(answer)
                 info.update(when=answer["when"], eligibility=answer["eligibility"]["counts"])
-            info.update(measure=spec["question"]["measure"], roster_size=len(answer["roster"]))
-            if "routes" in spec:
-                info["declared_routes"] = deepcopy(spec["routes"])
+            info.update(measure=args.get("measure", spec["question"]["measure"]), roster_size=len(answer["roster"]))
+            if "routes" in answer:
+                info["declared_routes"] = deepcopy(_route_query(spec, args))
                 study["targets"] = answer["routes"]["targets"]
             if op == "frequency":
                 info["counts"] = answer["counts"]
+                if "breakdown" in answer:
+                    table = answer["breakdown"]
+                    info["group_by"] = table["fields"]
+                    study["groups"] = {case: group["key"] for group in table["groups"] for case in group["ids"]}
+                    study["unassigned"] = table["unassigned"]
                 if "linked" in answer:
                     info["matches_rule"] = deepcopy(spec["question"]["matches"])
                     study["linked"] = answer["linked"]
@@ -1139,10 +1167,14 @@ class QuestionIndex:
         h = self._ledger
         found = item in h
         studies = {}
+        withheld = False
         for name, (info, study) in self._studies.items():
             detail = studies[name] = dict(deepcopy(info), matches=[])
             if info["operation"] == "support":
-                detail.update(matches=study.uses(item), dependencies=[])
+                hidden = study["hidden"]
+                detail.update(matches=study["reader"]._uses(item, hidden, study["trial_pin"]),
+                              withheld=item in hidden, dependencies=[])
+                withheld |= detail["withheld"]
         require(found or any(s["matches"] for s in studies.values()),
                 f"unknown observation or requirement {item}")
         report = dict(revision=self._revision, through=len(h), observation=item, present=found,
@@ -1150,7 +1182,8 @@ class QuestionIndex:
         if not found:
             return report
         source = h[item]
-        if source["kind"] == "evidence" and source["mode"] in ("external", "derived") and "value" in source["facts"]:
+        if (not withheld and source["kind"] == "evidence" and source["mode"] in ("external", "derived")
+                and "value" in source["facts"]):
             report["evidence"] = source["facts"]["value"]
         report.update(h.references(item))
         direct = {r["id"] for r in report["references"]}
@@ -1160,13 +1193,20 @@ class QuestionIndex:
         for target, path in routes["targets"].items():
             if path == "reached":
                 for name, role, cases in self._subjects.get(target, ()):
-                    studies[name]["dependencies"].append(dict(id=target, role=role, cases=list(cases)))
+                    link = dict(id=target, role=role, cases=list(cases))
+                    if target in self._studies[name][1]["hidden"]:
+                        link["withheld"] = True
+                    studies[name]["dependencies"].append(link)
             for name, case, arm, row in self._records.get(target, ()):
                 _, study = self._studies[name]
                 slots = study["cases"][case]
                 match = dict(case=case, record=deepcopy(row), path=path, direct=target in direct)
                 if arm is None:
                     match.update(state=slots["state"], reason=slots["reason"])
+                    if "groups" in study:
+                        match["group"] = deepcopy(study["groups"][case])
+                        if case in study["unassigned"]:
+                            match["unassigned"] = study["unassigned"][case]
                 else:
                     state = study.get("membership", {}).get(case, "eligible")
                     if "membership" in study:
@@ -1195,8 +1235,7 @@ def _evaluate(h, spec, args, *, observations, index=None):
     validate(spec)
     if spec["operation"] == "support":
         from itl_support import Study
-        require(isinstance(args, dict) and set(args) <= {"without", "without_origin", "withdraw_each"},
-                "support accepts only without, without_origin or withdraw_each")
+        _check_support_args(args)
         return Study(h, spec, _observations=observations).answer(**args)
     require(isinstance(args, dict), "expected named arguments")
     if spec["operation"] == "frequency":

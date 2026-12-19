@@ -350,16 +350,17 @@ class Study:
 
     def uses(self, item, *, without=(), without_origin=()):
         """Inspect a case or a requirement, even if absent. Only simulate loss of a visible input."""
-        require(_name(item), "expected an observation ID")
         view = self._resolve_view(without, without_origin)
-        hidden = set(view["without"])
+        return self._uses(item, set(view["without"]), self._trial_pin(view))
+
+    def _uses(self, item, hidden, trial_pin):
+        require(_name(item), "expected an observation ID")
         cases = []
         if item in self._selected.groups:
             case = self._case(item, hidden, None)
             cases.append(dict(case=item, source=case["source"], before=_verdict(case)))
         if item in self._evidence and item not in hidden:
-            withdrawal = pin(encode(self._view([*view["without"], item])))
-            remaining = hidden | {item}
+            withdrawal = trial_pin(item)
         else:
             withdrawal = None
         for key in self._selected.users.get(item, ()):
@@ -367,16 +368,16 @@ class Study:
             match = dict(case=key, source=before["source"], before=_verdict(before),
                          gap=before["gaps"].get(item))
             if withdrawal is not None:
-                after = self._case(key, remaining, None)
+                after = self._case(key, hidden, None, extra=item)
                 match.update(view_sha256=withdrawal, without=_verdict(after), change=_transition(before, after))
             cases.append(match)
         return cases
 
-    def _case(self, key, hidden, policy):
+    def _case(self, key, hidden, policy, *, extra=None):
         inputs = self._selected.groups[key]
         visible, gaps = {}, {}
         for item in inputs:
-            if item in hidden:
+            if item == extra or item in hidden:
                 gaps[item] = "withheld"
             elif item in self._gaps:
                 gaps[item] = self._gaps[item]
@@ -408,6 +409,19 @@ class Study:
     def _view(self, without):
         return dict(base=self._selected.revision, without=without, kind="hypothetical" if without else "recorded")
 
+    def _trial_pin(self, view):
+        # Each trial pins the expanded IDs just as a direct withdrawal
+        # would. Reuse the common prefix across both sweeps and lookups.
+        prefix, _, suffix = encode(self._view([*view["without"], None])).rpartition(b"null")
+        base = sha256(prefix)
+
+        def trial_pin(item):
+            digest = base.copy()
+            digest.update(encode(item) + suffix)
+            return digest.hexdigest()
+
+        return trial_pin
+
     def _impact(self, baseline, view, policy):
         by_item, counts = {}, Counter()
 
@@ -425,18 +439,7 @@ class Study:
             for item, affected in self._trials(set(view["without"]), policy):
                 for key, after in affected.items():
                     record(key, item, after)
-        # Each trial pins the expanded, ordered IDs, just as a direct
-        # answer(without=[*hidden, item]) would. Hash the common prefix
-        # once, even for a source outage affecting thousands of records.
-        # The final null is a placeholder after all the string IDs.
-        prefix, _, suffix = encode(self._view([*view["without"], None])).rpartition(b"null")
-        base = sha256(prefix)
-
-        def trial_pin(item):
-            digest = base.copy()
-            digest.update(encode(item) + suffix)
-            return digest.hexdigest()
-
+        trial_pin = self._trial_pin(view)
         trials = [dict(without=item, view_sha256=trial_pin(item), cases=rows)
                   for item, rows in by_item.items()]
         return dict(trials=trials, counts=dict(counts), memberships=sum(counts.values()))

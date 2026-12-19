@@ -11,7 +11,7 @@ import tomllib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "engine/python"))
 from itl_inference import Ledger, decode, encode, pin, require
-from itl_questions import crossed, evaluate
+from itl_questions import QuestionIndex, crossed, evaluate
 from itl_support import Projection, Study, profile
 
 CASES, BATCHES, SAMPLE = 8192, 128, 33
@@ -99,6 +99,16 @@ def measure_jury():
     direct_pins = timed("Re-encode all ordered IDs separately for trial pins", lambda: [
         pin(encode(dict(base=h.revision, kind="hypothetical", without=[*hidden, t["without"]]))) for t in trials])
     require(direct_pins == [t["view_sha256"] for t in trials], "trial pin differs from expanded ID view")
+    index = QuestionIndex(h)
+    start = perf_counter()
+    index.add("remaining", spec, a)
+    print(f"Prepare record lookup on the restricted jury · {1000*(perf_counter()-start):.1f} ms")
+    matches = timed("Look up every remaining mark with references and paths", lambda: [
+        index.lookup(t["without"])["studies"]["remaining"]["matches"] for t in trials])
+    direct = timed("Resolve the origin for each separate Study.uses call", lambda: [
+        study.uses(t["without"], **a) for t in trials])
+    require(matches == direct and [m[0]["view_sha256"] for m in matches] == direct_pins,
+            "a lookup changed its reading or trial pin")
     data = timed("Encode and pin restricted sweep", lambda: (buf := encode(sweep), pin(buf)))
     print(len(data[0]), "bytes", data[1], sweep["impact"]["counts"])
     pins = timed("Four independent readings through pins",

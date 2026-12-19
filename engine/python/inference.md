@@ -90,6 +90,15 @@ measure resolved. The index reads no manifest, location or private state.
 It shares selections on this revision. After appending a row, build a new
 index. Mutating a returned result cannot change a later lookup.
 
+The optional third argument to `index.add(name, spec, arguments)` takes
+the same settings as `evaluate`. For example, pass `{"measure": "seen"}`
+for an ordered study or `{"group_by": ["route"]}` for a frequency
+study with that context. For grouped results look for `group_by` in
+the study and `group` in each match. A null group has an `unassigned`
+reason. The Python API computes its own answers. Use the
+[CLI replay](../cli/README.md#look-up-a-record-in-an-earlier-answer)
+to verify someone else's packet.
+
 The `references` list retains every direct link position. The `routes`
 forest contains matching records and the steps needed to reach them.
 A direct contextual reference can have `direct=True`
@@ -106,6 +115,17 @@ match even with `present=False`. The study's separate `dependencies` list
 identifies reachable cases or pieces of evidence. Follow the path to each
 with `route_path(result["routes"], entry["id"])`. An upstream record
 can reach evidence without itself being required by the rule.
+
+Pass `{"without_origin": ["Luna"]}` or `{"without": ["1325"]}` to
+keep an earlier withdrawal in place. The index resolves the list of IDs
+and prepares the common part of each trial pin once per view.
+`withdraw_each` leaves lookups at the starting view. Each match tests
+just one further loss if possible. A study reports `withheld` for the
+queried ID and marks withheld records in its dependency list. If any
+indexed view withholds the ID, the shared result omits its raw
+`evidence` value. Other studies still use their own visible inputs.
+All paths and references come from the intact ledger. Hypothetical
+withdrawal cannot provide access control.
 An unknown ID with no such match raises
 `ValueError`. To test all omissions for a wide ballot, call
 `Study.answer(withdraw_each=True)` once so related trials share one count.

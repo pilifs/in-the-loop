@@ -26,7 +26,7 @@ pub(crate) fn run(args: &[OsString]) -> Result<i32> {
     });
     let standalone = args.iter().any(|a| a == "--help" || a == "-h")
         || (args[0] == "questions" && match args.get(1).and_then(|a| a.to_str()) {
-            Some("verify" | "challenge" | "recovery" | "impact") => has("--file"),
+            Some("verify" | "challenge" | "recovery" | "impact" | "where") => has("--file"),
             Some("compare") => has("--left-file") && has("--right-file"),
             _ => false,
         });

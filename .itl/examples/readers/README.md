@@ -156,3 +156,73 @@ To rehearse adoption in the disposable project, review the patch, then
 use `git apply --check .itl/skip-closed.patch`, `git apply .itl/skip-closed.patch`
 and `itl ask readers/skip-closed`. The [check](check.py) exercises this
 path and replays the adopted reading outside Git.
+
+## Which pitch did the chair review?
+
+A reviewer finds `sample/pitch-572` in a chair's history. Did the chair
+review that pitch? Start after [binding the public inventory](#use-the-public-inventory).
+Check the assignment recorded for each chair against the single desk
+record linked by `uses` with the label `panel assignment`.
+
+```sh
+itl questions fields --project readers --template chair case \
+  --matches uses 'panel assignment' case --group-by model --draft assignment trial
+itl ask readers/assignment --draft trial --save assignments
+itl questions where sample/pitch-572 --answer assignments
+itl questions where desk/111 --answer assignments
+itl questions challenge assignments --template --case chair/pitch-782
+```
+
+The first lookup finds a path through Luna's bundled rating to
+`desk/111` and then `chair/pitch-782`. The second finds the record
+consulted by the comparison. The desk and chair both name pitch 782.
+The observation ID at the start of a path can differ from the case ID
+you need for `--case`.
+
+Read the [public ratings](../../../loops/pelican-swarm-benchmark/access-study/ratings.csv#L310)
+using the [citation guide](sources.md). The desk takes the first pitch
+whose two ratings differ on either mark. Here are its candidates in order.
+
+| CSV line | Pitch | Luna bundled | Luna separate | Asked | Chair |
+| --- | --- | --- | --- | --- | --- |
+| 310 | 782 | direct.NY.1 | author.NN.2 | bundled | N |
+| 228 | 572 | direct.YY.1 | skip.YY.2 | – | – |
+| 363 | 913 | direct.YY.1 | skip.YY.2 | – | – |
+
+At 782 the condition marks differ, though the verdicts are both N.
+All 380 sampled pitches contribute candidates. Only 160 reach their own
+chair review. Each chair record agrees with its assignment, 80 for each
+reviewer model. Both fields come from the same projection. The separate
+[check](check.py) reconstructs every desk from the CSV and sample seed,
+including which pitch actually has chair columns. Nothing here establishes
+what the chair saw or why a reviewer chose a particular mark.
+
+To check another interpretation, try `itl questions where sample/pitch-782
+--answer skipped` from [the earlier trial](#does-an-invalid-choice-count-as-a-skip).
+Ten ratings use the sample. Four belong to that comparison. Neither
+pair qualifies because the separate requests were invalid and author.
+
+### Give a colleague the evidence
+
+Find the private answer directory with `itl questions inspect`. Share
+only the permitted `assignments.json` as `answer.json`, the inventory
+as `ratings.jsonl`, [sources.md](sources.md) and the public CSV as
+`ratings.csv`. Give the answer pin separately. With that pin in
+`expected`, the recipient can run these commands without Git.
+
+```sh
+itl questions where sample/pitch-572 --file answer.json --pin "$expected" --inventory ratings.jsonl
+itl questions where desk/111 --file answer.json --pin "$expected" --inventory ratings.jsonl
+sha256sum ratings.csv
+sed -n '1p;228p;310p;363p' ratings.csv
+```
+
+For adoption compare `itl questions diff readers/assignment trial` with
+[assignment.patch](assignment.patch). The reviewed version adds the
+example and explains the shared source. After review in a disposable
+project, run `git apply --check .itl/assignment.patch`, then
+`git apply .itl/assignment.patch` and `itl ask readers/assignment`.
+The check above also tests a separate simulated inventory. Misrouting
+the link for pitch 1 flags a disagreement. Removing the link for pitch
+782 leaves that case unresolved. The old packet rejects the altered
+inventory and still works with the original.

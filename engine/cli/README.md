@@ -296,7 +296,7 @@ same ID. Use `--question SCOPE/NAME` once per study to try specific definitions
 on the selected input, for example at [an earlier cutoff](../../.itl/examples/exhibition/README.md#does-losing-a-record-ever-make-a-date-look-certain).
 Private drafts and saved answers stay out of discovery. One failing study
 leaves the others visible and exits 1. A failed inventory check stops the lookup.
-For a saved support reading try [`itl questions impact NAME --id ID`](#what-if-another-record-disappears).
+For a [saved study](#look-up-a-record-in-an-earlier-answer) choose `--answer NAME` instead.
 
 * **Direct links** include every occurrence, with its position starting at zero.
   A pick names candidate starts. Their eventual outcomes may have been unknown then.
@@ -319,6 +319,45 @@ per study. For every occurrence, use `--json`. See `lookup.references`,
 `lookup.studies`, `lookup.routes` and the separate `skipped` and `errors` fields.
 This is an index of the selected records and declarations. It cannot establish
 delivery, influence or the truth of a source. [Repeat lookups in Python](../python/inference.md#find-the-questions-behind-a-record)
+
+### Look up a record in an earlier answer
+
+Use the observation ID from your evidence. A case ID can be different.
+The following works even if a private draft has since changed or disappeared.
+
+```sh
+itl questions private
+itl questions where 1325 --answer chair
+itl questions where 1564 --answer chair
+```
+
+In the [vote example above](#start-with-a-record-id) line 1564 was
+already withheld. The lookup shows its citation and the gap. It omits the
+vote value and leaves the line out of further trials. Losing 1325 too
+would leave only one visible vote. To test each remaining record in turn
+use [`itl questions impact chair`](#what-if-another-record-disappears).
+
+With a colleague's answer, their permitted inventory and a pin obtained
+independently, try the [panel example](../../.itl/examples/readers/README.md#which-pitch-did-the-chair-review)
+in a directory outside Git.
+
+```sh
+itl questions where sample/pitch-572 --file answer.json --pin "$expected" --inventory ratings.jsonl
+itl questions where desk/111 --file answer.json --pin "$expected" --inventory ratings.jsonl
+```
+
+Both lookups reach `chair/pitch-782`. Only the second names the record
+whose case field the saved question compared. For a field comparison
+look for `consulted_by` in the study's JSON. For an ordered comparison
+check each matching arm's pair status and any eligibility condition.
+
+Lookup replays the entire study and checks its inventory first. It uses
+the saved measure, grouping, routes, rule and withdrawals. Direct links
+and paths describe the intact inventory. A support sweep starts at its
+saved baseline. For a named answer the original binding or retained
+journal inventory is used unless you supply `--inventory FILE`. You
+can also supply `--pin SHA256`. Received answers require both.
+No current question, projector, live journal or private draft is loaded.
 
 ### Count outcomes by group
 
