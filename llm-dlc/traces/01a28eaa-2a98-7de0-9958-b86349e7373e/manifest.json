@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a28eaa-2a98-7de0-9958-b86349e7373e",
+  "status": "open",
+  "title": null,
+  "first_prompt": "I'd like to do a release soon for this project (push to main), which does a bunch of log uploading as well. There are a lot of commits to upload. Last time this took a very long time. I am not worried",
+  "client": {
+    "tool": "codex",
+    "version": "0.179.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-19T14:18:41.220Z",
+  "ended": "2026-12-19T14:26:14.209Z",
+  "duration_seconds": 453,
+  "stats": {
+    "turns": 2,
+    "api_calls": 44,
+    "tool_calls": 79,
+    "tool_errors": 3,
+    "compactions": 0,
+    "peak_context_tokens": 169204,
+    "usage": {
+      "input_tokens": 149244,
+      "output_tokens": 14676,
+      "cache_read_input_tokens": 5137380,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 43,
+    "Bash": 36
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-19T14:18:41.220Z",
+      "ended": "2026-12-19T14:26:14.209Z",
+      "turns": 2,
+      "api_calls": 44,
+      "usage": {
+        "input_tokens": 149244,
+        "output_tokens": 14676,
+        "cache_read_input_tokens": 5137380,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 169204
+    }
+  ],
+  "log": {
+    "sha256": "8d1f8e54ab9f581ff592f76e27fc4a4efde4d3c307694d698469885a45a93656",
+    "bytes": 1269312,
+    "lines": 342,
+    "gzip_bytes": null,
+    "cutId": "cfd67badb54b801ebf65d469aa66fdf8874419ce7cfc04cdf6222517e82a051c",
+    "generation": 1,
+    "stream": "01a28eaa-2a98-7de0-9958-b86349e7373e"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "zvlqyzqlpqsvovnzolnqzrrupryuyplr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for getintheloop-questio...",
+      "body": "Record the watcher’s progress on the single-agent run getintheloop-questions-north-star before landing its work.",
+      "log_sha256": "8d1f8e54ab9f581ff592f76e27fc4a4efde4d3c307694d698469885a45a93656"
+    }
+  ],
+  "logs": {
+    "8d1f8e54ab9f581ff592f76e27fc4a4efde4d3c307694d698469885a45a93656": {
+      "url": null,
+      "bytes": 1269312,
+      "lines": 342,
+      "gzip_bytes": null,
+      "cutId": "cfd67badb54b801ebf65d469aa66fdf8874419ce7cfc04cdf6222517e82a051c",
+      "stream": "01a28eaa-2a98-7de0-9958-b86349e7373e",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}
