@@ -1,0 +1,92 @@
+"""Trusted source check for the Java inventory, both questions and all single withdrawals."""
+from pathlib import Path
+import sys
+import tomllib
+from unittest.mock import patch
+
+ITL = Path(__file__).resolve().parents[1]
+ROOT = ITL.parent
+JAVA = ITL / "projects/java"
+sys.path[:0] = [str(JAVA / "python"), str(ROOT / "engine/python"),
+                str(ROOT / "briefs/artifacts/getintheloop-questions-north-star/checks")]
+import project_receipts
+import reference
+from itl_inference import decode, require
+from itl_questions import evaluate
+
+
+def check_corruption(path, expected):
+    """Changing source bytes must fail projection before any view can use them."""
+    original = Path.read_bytes
+
+    def changed(file):
+        raw = original(file)
+        return raw + b" " if file == path else raw
+
+    with patch.object(Path, "read_bytes", changed):
+        try:
+            project_receipts.project()
+        except ValueError as exc:
+            require(expected in str(exc), f"wrong failure for {path}: {exc}")
+        else:
+            raise ValueError(f"unchecked source at {path}")
+
+
+def verify():
+    config = tomllib.loads((ITL / "project.toml").read_text())["projects"]["java"]["inputs"]["receipts"]
+    h = project_receipts.project()
+    require(h.revision == config["sha256"] and h.export() == (JAVA / "fixtures" / config["fixture"]).read_bytes(),
+            "receipt fixture differs from checked projection")
+    specs = {v: decode((JAVA / f"questions/{v}.json").read_bytes()) for v in reference.VIEWS}
+    jobs = [r["id"] for r in h.rows() if r["kind"] == "evidence"]
+    check_corruption(ROOT / h[jobs[0]]["source"], "unbound receipt")
+    case = next(r for r in h.rows() if r["kind"] == "case" and r["facts"]["citations"])
+    review = ROOT / case["source"]
+    check_corruption(review, "changed source")
+    check_corruption(review.parent / case["facts"]["citations"][0]["path"], "unbound output")
+
+    # reference.java calls the historical reader on intact evidence, then
+    # repeats it with each receipt unavailable. No projected rows enter it.
+    study = reference.java(ROOT)
+    require(study["source"] == h["cohort"]["facts"]["revision"], "wrong source revision")
+    require(jobs == [t["withheld"] for t in study["trials"]], "wrong receipt population")
+    for view, spec in specs.items():
+        require(spec["input"] == "receipts" and set(spec["examples"]) <= study["questions"].keys(),
+                f"wrong source or example for {view}")
+
+    def answers(trial=None):
+        supported = {}
+        for view, spec in specs.items():
+            args = {"without": [trial["withheld"]]} if trial else {}
+            losses = {r["id"]: r["reason"] for r in trial["losses"][view]} if trial else {}
+            result = evaluate(h, spec, args)
+            cases = result["cases"]
+            require(result["roster"] == sorted(study["questions"]) and cases.keys() == study["questions"].keys(),
+                    f"different roster for {view}")
+            for name, ref in study["questions"].items():
+                expected = ref[view].copy()
+                if name in losses:
+                    expected.update(state="incomplete", reason=losses[name])
+                row = cases[name]
+                require(dict(state=row["state"], reason=row["reason"], jobs=row["inputs"]) == expected,
+                        f"reader disagreement for {name} under {view} with {args}")
+            supported[view] = {key for key, row in cases.items() if row["state"] == "covered"}
+        return supported
+
+    base = answers()
+    some = set.union(*base.values())
+    require(set(study["questions"]) - some == set(study["neither"]), "wrong excluded population")
+    print("Java · 13 refutations · 6 covered per reader · 2 shared · 3 outside both")
+    print("Receipt | lost budget | lost attempt | lost either | lost all previously available support")
+    for trial in study["trials"]:
+        current = answers(trial)
+        lost = {v: base[v] - current[v] for v in base}
+        affected = set.union(*lost.values())
+        require(sorted(affected) == trial["affected"], "wrong affected questions")
+        all_lost = some - set.union(*current.values())
+        print(trial["withheld"], len(lost["budget"]), len(lost["attempt"]), len(affected), len(all_lost), sep=" | ")
+    require(answers() == base and h.revision == config["sha256"], "baseline did not recover")
+
+
+if __name__ == "__main__":
+    verify()

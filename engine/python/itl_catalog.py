@@ -10,6 +10,7 @@ import tomllib
 
 from itl_inference import decode, encode, pin, require
 from itl_questions import validate, evaluate
+from itl_support import compare
 from itl_workspace import Workspace, digest, directory, inventory, read, slug, write
 
 GUIDE = b"""# Questions for this checkout
@@ -28,6 +29,10 @@ To count observations, save this as questions/overview.json and run
     {"schema":"itl-question/v1","title":"What was recorded?","operation":"overview"}
 
 Project questions live in projects/<id>/questions/.
+For evidence requirements, export the Python kit with `itl python --inference DIR`
+and `itl python --support DIR`. Use Projection to record evidence and cases.
+Choose a support rule (all, threshold or agreement) and compare two saved
+readings with `itl questions compare BEFORE AFTER`.
 Use `itl questions copy global/overview trial` to make an editable private copy.
 Try it with `itl ask global/overview --project demo --draft trial --save first`.
 Recheck it with `itl questions verify first`. Review a candidate change with
@@ -51,8 +56,12 @@ def manifest(raw):
     require(isinstance(projects, dict), "expected a table of projects")
     for name, config in projects.items():
         require(slug(name) != "global", "global is reserved")
-        require(isinstance(config, dict) and set(config) <= {"title", "fixture", "sha256", "source", "defaults"},
+        require(isinstance(config, dict) and set(config) <= {"title", "fixture", "sha256", "source", "defaults", "inputs"},
                 f"unexpected project settings for {name}")
+        inputs = config.get("inputs", {})
+        require(isinstance(inputs, dict), "expected a table of inputs")
+        for slot in inputs:
+            require(slug(slot) != "default", "default is reserved for the original project input")
         for key in ("title", "source"):
             if key in config:
                 require(isinstance(config[key], str) and config[key].strip(), f"invalid {key} for {name}")
@@ -62,6 +71,18 @@ def manifest(raw):
                 and isinstance(defaults.get("measure", "-"), str) and defaults.get("measure", "-").strip(),
                 "only a named measure is supported in defaults")
     return dict(sorted(projects.items())), data.get("defaults", {})
+
+
+def source_settings(project, config, slot):
+    if slot == "default":
+        return config
+    inputs = config.get("inputs", {})
+    require(slug(slot) in inputs, f"no input {slot} for {project} · check .itl/project.toml")
+    item = inputs[slot]
+    require(isinstance(item, dict) and set(item) <= {"source", "fixture", "sha256"}
+            and isinstance(item.get("source", slot), str) and item.get("source", slot).strip(),
+            f"invalid settings for {project}/{slot}")
+    return item
 
 
 def check_source(config):
@@ -93,8 +114,10 @@ def initialize(ws):
             raw = read(path)
             if name == "project.toml":
                 projects, _ = manifest(raw)
-                for config in projects.values():
+                for name, config in projects.items():
                     check_source(config)
+                    for slot in config.get("inputs", {}):
+                        check_source(source_settings(name, config, slot))
             else:
                 raw.decode("utf-8")
         except FileNotFoundError:
@@ -143,7 +166,8 @@ def discover(ws, projects, selected=None):
                 raw = read(path)
                 spec = declaration(raw)
                 entries[key] = (dict(id=key, scope=scope, file=file, title=spec["title"],
-                                     operation=spec["operation"], definition_sha256=pin(raw)), raw)
+                                     operation=spec["operation"], input=spec.get("input", "default"),
+                                     definition_sha256=pin(raw)), raw)
             except ERRORS as exc:
                 errors.append(f"{file} · {diagnostic(exc)}")
     return entries, errors
@@ -163,7 +187,12 @@ def resolve(spec, args, defaults, config, origin):
     require(op == "trace" or not values.keys() & {"id", "against"}, "only trace accepts --id or --against")
     require(op != "trace" or "id" in values, "trace requires --id")
     require(op == "patterns" or "measure" not in values, "only patterns accepts --measure")
+    if args.without:
+        require(op == "support", "only support questions accept --without")
+        values["without"] = args.without
     origins = {key: "invocation" for key in values}
+    if op == "support":
+        origins["input"] = "invocation" if args.input is not None else origin
     if op == "patterns":
         measure, source = spec["measures"][0], "first declared measure"
         for settings, where in ((defaults, "repository"), (config.get("defaults", {}), "project"),
@@ -204,7 +233,7 @@ def ask(ws, entries, errors, projects, defaults, args, modules):
     require(op == entry["operation"], "private copy changed operation")
     if scope == "global":
         require(args.project or args.all, "choose --project or --all for a shared question")
-        require(not args.all or op == "overview", "only global overview supports --all")
+        require(not args.all or op in ("overview", "support"), "only shared overview and support accept --all")
         targets = list(projects) if args.all else [args.project]
     else:
         require(not args.all and args.project in (None, scope), "target conflicts with project question")
@@ -213,6 +242,10 @@ def ask(ws, entries, errors, projects, defaults, args, modules):
     if args.save is not None:
         slug(args.save)
         require(not args.all, "save one project's answer at a time")
+    require(args.case is None or op == "support", "only support questions accept --case")
+    require(args.input is None or op in ("overview", "trace", "support"),
+            "only overview, trace and support can switch inputs at invocation")
+    slot = slug(args.input if args.input is not None else definition.get("input", "default"))
     origin = "draft" if args.draft else "definition"
     report = dict(question=args.name, file=entry["file"], definition_sha256=pin(raw), origin=origin,
                   operation=op, implementation=modules, results=[])
@@ -224,12 +257,16 @@ def ask(ws, entries, errors, projects, defaults, args, modules):
         config = projects[project]
         spec, values, origins = resolve(definition, args, defaults, config, origin)
         row = dict(project=project, question=args.name, arguments=values, origins=origins,
-                   **input_summary(project, config))
+                   input=slot, expected=None)
         try:
+            config = source_settings(project, config, slot)
+            row.update(input_summary(project, config))
             check_source(config)
-            path = ws.source(project, config)
+            path = ws.source(project, config, slot)
             history = inventory(path, row["expected"])
-            row.update(calculate(history, spec, values), status="ok", checks=checks())
+            calculated = calculate(history, spec, values)
+            require(args.case is None or args.case in calculated["cases"], "case outside the roster")
+            row.update(calculated, status="ok", checks=checks())
         except ERRORS as exc:
             row.update(status="error", error=diagnostic(exc))
         report["results"].append(row)
@@ -240,10 +277,12 @@ def ask(ws, entries, errors, projects, defaults, args, modules):
         require(len(data) <= ANSWER_LIMIT, "answer too large to save")
         write(ws.answer(args.save), data, ws.journal.parent)
         report["saved"] = dict(name=args.save, sha256=pin(data))
+    if args.case:
+        report["focus"] = args.case  # presentation only, never truncate a saved answer
     return report
 
 
-def verify(ws, args, modules):
+def replay(ws, args, modules):
     if args.file:
         require(args.pin and args.inventory and not args.name,
                 "use --file ANSWER with --pin SHA256 and --inventory FILE")
@@ -255,9 +294,15 @@ def verify(ws, args, modules):
         require(pin(raw) == digest(args.pin), "saved answer pin mismatch")
     packet = decode(raw)
     require(packet["schema"] == "itl-question-answer/v1" and isinstance(packet["definition"], str)
+            and set(packet) == {"schema", "definition", "resolved", "report"}
             and encode(packet) + b"\n" == raw, "expected a canonical saved answer")
     report = packet["report"]
+    require(set(report) <= {"question", "file", "definition_sha256", "origin", "operation", "implementation",
+                            "results", "draft", "maintained_sha256", "measures"}
+            and report["origin"] in ("definition", "draft") and isinstance(report["implementation"], dict),
+            "invalid answer metadata")
     row, = report["results"]
+    require(isinstance(row["origins"], dict), "invalid argument origins")
     project = slug(row["project"])
     require(isinstance(report["question"], str), "missing question ID")
     scope, key = report["question"].split("/")
@@ -280,24 +325,49 @@ def verify(ws, args, modules):
         definition["question"].setdefault("measure", spec["question"]["measure"])
     require(encode(spec) == encode(definition) and spec["operation"] == report["operation"],
             "saved definition differs")
+    slot = slug(row.get("input", "default"))  # v1 packets written before named inputs
+    explicit = spec["operation"] == "support" and row["origins"].get("input") == "invocation"
+    require(spec["operation"] in ("trace", "overview") or explicit or slot == spec.get("input", "default"),
+            "saved input differs from the question")
     if args.inventory:
         path = args.inventory.absolute()
     else:
         projects, _ = settings(ws)
-        config = projects[project]
+        config = source_settings(project, projects[project], slot)
         check_source(config)
-        require(config["sha256"] == row["expected"], "project pin changed · supply --inventory FILE")
-        path = ws.source(project, config)
+        require(config.get("sha256") == row["expected"], "project pin changed · supply --inventory FILE")
+        path = ws.source(project, config, slot)
     history = inventory(path, row["expected"])
     replayed = calculate(history, spec, row["arguments"])
-    metadata = {"project", "question", "arguments", "origins", "expected", "source_id", "file", "binding", "status", "checks"}
+    metadata = {"input", "project", "question", "arguments", "origins", "expected", "source_id", "file", "binding", "status", "checks"}
     require(row["status"] == "ok" and row["question"] == report["question"]
             and encode(replayed) == encode({k: v for k, v in row.items() if k not in metadata}),
             "saved answer differs from replay")
-    return dict(question=row["question"], project=project, sha256=pin(raw), pinned=args.pin is not None,
-                revision=history.revision, result_sha256=replayed["result_sha256"],
-                checks=dict(checks(), calculation="replayed"), implementation=modules,
-                same_implementation=modules == report["implementation"])
+    verification = dict(question=row["question"], project=project, sha256=pin(raw), pinned=args.pin is not None,
+                        revision=history.revision, result_sha256=replayed["result_sha256"],
+                        checks=dict(checks(), calculation="replayed"), implementation=modules,
+                        same_implementation=modules == report["implementation"])
+    return packet, verification
+
+
+def comparison(ws, args, modules):
+    def checked(name, path):
+        a = argparse.Namespace(file=None, name=name, pin=None, inventory=path)
+        packet, verification = replay(ws, a, modules)
+        report = packet["report"]
+        require(report["operation"] == "support", "compare two support answers")
+        row, = report["results"]
+        return row, dict(name=name, question=row["question"], project=row["project"], input=row["input"],
+                         definition=packet["resolved"], implementation=report["implementation"],
+                         verified=verification)
+
+    left, first = checked(args.left, args.left_inventory)
+    right, second = checked(args.right, args.right_inventory)
+    require(first["project"] == second["project"], "different projects · align case identities in Python first")
+    result = compare(left, right)
+    result["same"]["implementation"] = first["implementation"] == second["implementation"]
+    result["same"]["input"] = left["input"] == right["input"]
+    return dict(comparison=result, answers=[first, second])
 
 
 def settings(ws):
@@ -311,20 +381,22 @@ def settings(ws):
 
 def listing(ws, projects, entries, errors, args, modules):
     inputs = {}
-    for name, config in projects.items():
-        item = input_summary(name, config)
-        inputs[name] = item
-        try:
-            check_source(config)
-        except ERRORS as exc:
-            errors.append(f".itl/project.toml · {name} · {diagnostic(exc)}")
-            continue
-        if args.command == "inspect" and "fixture" not in config:
+    for name, project in projects.items():
+        for slot in ["default", *sorted(project.get("inputs", {}))]:
+            key = name if slot == "default" else f"{name}/{slot}"
             try:
-                ws.source(name, config)
-                item["binding"] = "bound"
+                config = source_settings(name, project, slot)
+                item = inputs[key] = input_summary(name, config)
+                check_source(config)
             except ERRORS as exc:
-                item.update(binding="unbound", reason=diagnostic(exc))
+                errors.append(f".itl/project.toml · {key} · {diagnostic(exc)}")
+                continue
+            if args.command == "inspect" and "fixture" not in config:
+                try:
+                    ws.source(name, config, slot)
+                    item["binding"] = "bound"
+                except ERRORS as exc:
+                    item.update(binding="unbound", reason=diagnostic(exc))
     report = dict(projects=list(projects), filter=args.project, inputs=inputs,
                   catalog=[e for e, _ in entries.values()], errors=errors)
     if args.command == "inspect":
@@ -359,7 +431,58 @@ def edit(ws, entries, errors, args):
         print(line, end="" if line.endswith("\n") else "\n\\ No newline at end of file\n")
 
 
+def describe(row):
+    if not row:
+        return "outside roster"
+    label = row["state"]
+    if "value" in row:
+        label += " " + str(row["value"])
+    if row["reason"]:
+        label += " · " + row["reason"]
+    if row["gaps"]:
+        label += " · " + ", ".join(f"{k} {v}" for k, v in row["gaps"].items())
+    return label
+
+
+def show_support(row, focus):
+    print(len(row["roster"]), "planned cases ·", row["counts"])
+    print(row["assumptions"])
+    if row["view"]["without"]:
+        print("Hypothetical withdrawal", ", ".join(row["view"]["without"]))
+    examples = row["example_order"] or row["roster"][:1]
+    affected = [k for k in row["roster"] if "withheld" in row["cases"][k]["gaps"].values()]
+    keys = [focus] if focus else list(dict.fromkeys(affected + examples))[:5]
+    for key in keys:
+        case = row["cases"].get(key)
+        print(key, "·", describe(case))
+        if case:
+            print("  Case record", case["source"])
+            for item in case["visible"]:
+                citation = row["citations"][item]
+                print(" ", item, citation["value"], "·", citation["source"])
+    print("Use --case ID for one case or --json for the roster, evidence and gaps.")
+    print("Original sources unchecked · interpretation unassessed")
+
+
 def show(report):
+    if "verification" in report:
+        show(report["verification"])
+        print(report["definition"])
+        show(report["report"])
+        return
+    if "comparison" in report:
+        delta = report["comparison"]
+        print("Replayed", *(a["name"] for a in report["answers"]), "· roster sizes", *delta["sizes"])
+        print("Changed", ", ".join(k for k, v in delta["same"].items() if not v) or "no inputs or settings")
+        for field in ("added", "removed", "gained", "lost", "changed", "unchanged"):
+            print(field, len(delta[field]), end="  ")
+        print()
+        priority = dict.fromkeys(delta["lost"] + delta["gained"] + delta["changed"] + list(delta["details"]))
+        for k in list(priority)[:10]:
+            pair = delta["details"][k]
+            print(k, "·", describe(pair["before"]), "→", describe(pair["after"]))
+        print("Use --json for every difference and both definitions. Source truth and interpretation unchecked.")
+        return
     if "catalog" in report:
         print("Start at .itl/README.md")
         for key, value in report.get("paths", {}).items():
@@ -369,7 +492,7 @@ def show(report):
         for project, item in report["inputs"].items():
             print(project, item["binding"], item.get("reason", item.get("file", item["source_id"])))
         for q in report["catalog"]:
-            print(f"{q['id']} · {q['operation']} · {q['title']}\n  {q['file']}")
+            print(f"{q['id']} · {q['operation']} · input {q['input']} · {q['title']}\n  {q['file']}")
         if not report["catalog"]:
             print("No questions here yet. Follow .itl/README.md to add one.")
         for error in report["errors"]:
@@ -383,9 +506,11 @@ def show(report):
         return
     print(report["question"], "·", report["origin"], report["file"], report["definition_sha256"])
     for r in report["results"]:
-        print(r["project"], "·", r["status"], "·", r["expected"])
+        print(r["project"], "· input", r.get("input", "default"), "·", r["status"], "·", r["expected"])
         if r["status"] != "ok":
             print(r["error"])
+        elif "view" in r:
+            show_support(r, report.get("focus"))
         elif "records" in r:
             print(r["records"], "observations", r["kinds"], "· rows with gaps", len(r["gaps"]))
         elif "path" in r:
@@ -429,6 +554,7 @@ def parser():
     bind = actions.add_parser("bind", help="bind a checked private inventory", allow_abbrev=False)
     bind.add_argument("project")
     bind.add_argument("file", type=Path)
+    bind.add_argument("--input", default="default", help="named input from the project's inputs table")
     bind.add_argument("--replace", action="store_true", help="switch an existing binding after verification")
     for key, help_text in (("copy", "copy a question privately"), ("diff", "show a proposed change without writing")):
         action = actions.add_parser(key, help=help_text, allow_abbrev=False)
@@ -436,20 +562,30 @@ def parser():
         action.add_argument("experiment")
         if key == "diff":
             action.add_argument("--as", dest="new_name", help="propose a new name in this scope")
+    diff = actions.add_parser("compare", help="replay and compare two saved support answers", allow_abbrev=False)
+    diff.add_argument("left")
+    diff.add_argument("right")
+    diff.add_argument("--left-inventory", type=Path)
+    diff.add_argument("--right-inventory", type=Path)
+    diff.add_argument("--json", action="store_true")
     replay = actions.add_parser("verify", help="recompute a saved answer", allow_abbrev=False)
     replay.add_argument("name", nargs="?")
     replay.add_argument("--file", type=Path, help="received answer, requires --pin and --inventory")
     replay.add_argument("--inventory", type=Path)
     replay.add_argument("--pin")
     replay.add_argument("--json", action="store_true")
+    replay.add_argument("--show", action="store_true", help="also display the original answer and definition")
     query = commands.add_parser("ask", help="answer a qualified question", allow_abbrev=False)
     query.add_argument("name", metavar="SCOPE/NAME")
     targets = query.add_mutually_exclusive_group()
     targets.add_argument("--project")
     targets.add_argument("--all", action="store_true", help="shared overview, separately per project")
+    query.add_argument("--input", help="select a named input for overview, trace or support")
     query.add_argument("--id", help="observation to trace")
     query.add_argument("--against", help="compare direct links with this observation")
     query.add_argument("--measure", help="override the comparison measure once")
+    query.add_argument("--without", action="append", metavar="ID", help="withhold this evidence ID in a support view, repeatable")
+    query.add_argument("--case", help="focus text on a support case, saving the full roster")
     query.add_argument("--draft", help="load an explicitly named private copy")
     query.add_argument("--save", help="save a new private answer by name")
     query.add_argument("--json", action="store_true")
@@ -460,16 +596,21 @@ def run(ws, args, modules):
     if args.action == "init":
         return initialize(ws)
     if args.action == "questions" and args.command == "verify":
-        return verify(ws, args, modules)
+        packet, verification = replay(ws, args, modules)
+        if args.show:
+            return dict(verification=verification, **packet)
+        return verification
+    if args.action == "questions" and args.command == "compare":
+        return comparison(ws, args, modules)
     projects, defaults = settings(ws)
     project = getattr(args, "project", None)
     if project is not None:
         require(project in projects, "unknown project · choose " + ", ".join(projects))
     if args.action == "questions" and args.command == "bind":
-        config = projects[project]
+        config = source_settings(project, projects[project], args.input)
         check_source(config)
-        ws.bind(project, config, args.file, replace=args.replace)
-        print("Bound", project, config["sha256"])
+        ws.bind(project, config, args.file, slot=args.input, replace=args.replace)
+        print("Bound", project, args.input, config["sha256"])
         return
     selected = project if args.action == "questions" else None
     entries, errors = discover(ws, projects, selected)

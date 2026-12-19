@@ -19,6 +19,9 @@ def validate(spec):
     require(isinstance(spec, dict) and _name(spec.get("title")), "expected a question with a title")
     base = {"schema", "title", "operation"}
     operation = spec.get("operation")
+    if operation == "support":
+        from itl_support import validate as validate_support
+        return validate_support(spec)
     if operation in ("overview", "trace"):
         require(spec.get("schema") == "itl-question/v1" and set(spec) == base,
                 f"expected only schema, title and operation for itl-question/v1 {operation}")
@@ -162,6 +165,10 @@ def _comparison(h, spec, measure):
 def evaluate(h, spec, args):
     """Run one question on one ledger. The caller owns target selection and pins."""
     validate(spec)
+    if spec["operation"] == "support":
+        from itl_support import Study
+        require(isinstance(args, dict) and set(args) <= {"without"}, "support accepts only without")
+        return Study(h, spec).answer(**args)
     require(isinstance(args, dict) and all(map(_name, args.values())), "expected named arguments")
     if spec["operation"] == "overview":
         require(not args, "overview accepts no arguments")

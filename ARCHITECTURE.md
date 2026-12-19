@@ -6,6 +6,18 @@ The [catalog](engine/python/itl_catalog.py) owns opt-in initialization, manifest
 It reads only shared questions and those of registered projects, with a qualified ID for each.
 The [workspace reader](engine/python/itl_workspace.py) checks fixture paths and keeps private bindings, editable copies and answers separate by the existing worktree identity.
 The [operations](engine/python/itl_questions.py) count records, trace one observation or compare ordered readings on one verified inventory at a time.
+Each project keeps its default inventory and can register additional named inputs under `projects.<id>.inputs`.
+Overview, trace, support and private binding accept `--input`. The catalog resolves one input per target without fallback.
+Saved answers identify this selection. Older packets use the default.
+[Support studies](engine/python/itl_support.py) reuse the inference requirements index for membership.
+A case names its ordered evidence IDs and any policy exclusion. The reader qualifies evidence and owns the cutoff.
+The installed all, agreement and threshold rules see only visible values. A withdrawal pins the original inventory and IDs.
+The catalog replays both saved support answers for `questions compare`, separating roster, input, withdrawal,
+definition and reported implementation changes. `questions verify --show` displays a replayed packet.
+[Python callers](engine/python/support.md) can export the kit with `itl python --support` and
+supply their own policy explicitly. A custom answer has no catalog replay authority.
+The trusted [receipt](.itl/tests/verify_receipts.py) and [ballot](.itl/tests/verify_votes.py) checks
+rebuild projected evidence and compare each intervention to separate readers.
 An explicitly declared roster can include wholly absent cases.
 The whole-choice comparison treats missing or limited previews as gaps even when the display matches a full value.
 An explicit `questions bind --replace` checks the new inventory at the configured pin before switching a private location.
@@ -1838,7 +1850,6 @@ The system timer uses the existing ordinary archive reader to supply a release p
 
 The [question catalog](.itl/README.md) reads pinned offline inventories.
 It has no live projection of claim support across admitted or withdrawn Java receipts.
-The next transfer test is a read-only adapter for that question at a recorded cutoff, keeping registration, support, refutation and delivery decisions separate.
 Broader study automation and a compact encoding of shared citation ancestry remain open.
 The existing v1 assessment pins still cover the full expanded paths.
 

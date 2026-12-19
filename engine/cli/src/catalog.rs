@@ -40,6 +40,7 @@ pub(crate) fn run(args: &[OsString]) -> Result<i32> {
         .spawn().map_err(|e| format!("cannot start Python 3.11+ for project questions ({e})"))?;
     let sources = [
         ("itl_inference", include_str!("../../python/itl_inference.py")),
+        ("itl_support", include_str!("../../python/itl_support.py")),
         ("itl_questions", include_str!("../../python/itl_questions.py")),
         ("itl_workspace", include_str!("../../python/itl_workspace.py")),
         ("itl_catalog", include_str!("../../python/itl_catalog.py")),

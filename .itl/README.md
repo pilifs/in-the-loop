@@ -10,10 +10,53 @@ itl ask global/overview --all
 itl ask global/trace --project java --id 0-1-status --against 0-1-selected
 ```
 
-The [manifest](project.toml) pins separate inventories of 345 Java and 162 Pelican observations.
+The [manifest](project.toml) pins separate default inventories of 345 Java and 162 Pelican observations.
 Choose a project for a shared question. Each project question already names its target.
 In the seven records behind `0-1-status`, look for the extra direct link to `status/diagnostic-54`.
 The adapter added the source and rule to the prepared prompt. Delivery and influence remain unknown.
+
+## Start with one missing vote
+
+```sh
+itl ask pelican/winner --case story-0423/repeat
+itl ask pelican/winner --without 1325 --save missing-keep
+itl ask pelican/winner --without 1326 --save missing-take
+itl questions compare missing-keep missing-take
+itl ask pelican/tally --without 1325
+```
+
+The opening needs two KEEP votes for the critic to win. Hiding line 1325 leaves two TAKE votes.
+The defender still wins. Hiding 1326 instead leaves KEEP and TAKE. Recover that line to settle the winner.
+The full tally needs all three votes either way. These views leave the actual ballot intact.
+Use `itl questions verify missing-take --show` to reopen the saved reading.
+Try [your own evidence and rules](../engine/python/support.md) with the same commands.
+
+## Which receipt would you recover?
+
+```sh
+setup=20261203-093000-verification-intake-commons-codec-455-la-71fbd946
+itl ask java/budget --save budget
+itl ask java/attempt --save attempt
+itl questions compare budget attempt
+itl ask java/budget --without "$setup" --save budget-gap
+itl ask java/attempt --without "$setup" --save attempt-gap
+itl questions compare budget budget-gap
+itl questions compare attempt attempt-gap
+itl ask global/trace --project java --input receipts --id "$setup"
+```
+
+Both [budget](projects/java/questions/budget.json) and [attempt](projects/java/questions/attempt.json)
+cover six of thirteen historical refutations. They share only two. Four lose support and four gain it
+if you switch readers. Three Maven cases have neither form of support.
+Budget needs the setup receipt for both Commons Codec #455 `uniform` questions.
+Only the one under `strict-hex-1` has attempt coverage too. The base question loses its last support.
+The assessment's `formal` stays outside budget and covered under attempt.
+A decision about which evidence standard to accept belongs to the reviewer. No JVM verdict changes.
+
+Try withholding `20261203-125200-verification-intake-commons-codec-455-79c68804` instead.
+The two assessment questions lose all their support. The base retains budget coverage.
+Inspect a full case with `--case ID` or pass its ID to the same trace command.
+Use `--json` on a comparison for differences and the underlying evidence IDs.
 
 ## Change the measurement
 
@@ -110,3 +153,12 @@ python3 -I -S -B .itl/tests/verify_fixtures.py
 It rebuilds both samples in memory, checks their bytes and pins, and compares case membership to calculations from trial attempts and [Reserve ballots](projects/pelican/python/project_reserve.py).
 It checks all 36 planned lookups against the frozen schedule and reports what changed among the eight crews that replaced a nominee.
 The pins detect changes relative to this manifest. They cannot authenticate a copy of the repository.
+
+To check the additional inventories and every single withdrawal against the independent readers,
+run these in the trusted source checkout. They read the pinned cohort and its reviewed outputs
+or the public Reserve CSV. Neither is required to ask the portable questions.
+
+```sh
+python3 -I -S -B .itl/tests/verify_receipts.py
+python3 -I -S -B .itl/tests/verify_votes.py
+```

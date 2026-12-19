@@ -111,6 +111,10 @@ class Ledger:
         for i in range(start, len(self)):
             yield json.loads(self._lines[i])
 
+    def ids(self, kind):
+        """Observation IDs of one kind in ledger order, without decoding the rows."""
+        return (self._ids[i] for i in self._kinds.get(kind, ()))
+
     def _of_kind(self, kind, start):
         # Only decode records which could participate. Start is a global inventory cut.
         slots = self._kinds.get(kind, ())
@@ -1511,6 +1515,11 @@ class Requirements:
         self._pin = pin(self._question)
         self._met, self._unknown, self._excluded = set(), {}, {}
         self._ready = 0
+
+    def memberships(self):
+        """Iterate required IDs and their users in declaration order, including absent IDs."""
+        for key, groups in self._users.items():
+            yield key, tuple(groups)
 
     def _observe(self, key):
         row = self._ledger[key]

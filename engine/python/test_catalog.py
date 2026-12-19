@@ -138,6 +138,86 @@ class Catalog(unittest.TestCase):
         self.ws.journal = self.ws.journal.with_name("other")
         self.assertIn("no private binding", self.ask(*cmd)["results"][0]["error"])
 
+    def test_named_inputs_have_independent_selection_pins_and_replay(self):
+        other = Ledger()
+        other.add("receipt", "file", "trial")
+        self.manifest.write_text(self.config + f'[projects.one.inputs.jobs]\nsha256="{other.revision}"\n')
+        private = self.ws.root.parent / "receipts.jsonl"
+        private.write_bytes(other.export())
+        cmd = ("ask", "global/count", "--project", "one")
+        missing = self.ask(*cmd, "--input", "jobs")["results"][0]
+        self.assertIn("bind one FILE --input jobs", missing["error"])
+        self.assertEqual(self.ask(*cmd)["results"][0]["input"], "default")
+        with redirect_stdout(StringIO()):
+            self.ask("questions", "bind", "one", str(private), "--input", "jobs")
+        self.assertEqual(self.ask("questions", "inspect")["inputs"]["one/jobs"]["binding"], "bound")
+        report = self.ask("ask", "global/count", "--all", "--input", "jobs")
+        self.assertEqual([r["status"] for r in report["results"]], ["ok", "error"])
+        self.assertEqual(report["results"][0]["records"], 1)
+        self.ask(*cmd, "--input", "jobs", "--save", "named")
+        self.assertEqual(self.ask("questions", "verify", "named")["revision"], other.revision)
+        private.write_bytes(self.h.export())
+        self.assertIn("pin mismatch", self.ask(*cmd, "--input", "jobs")["results"][0]["error"])
+        self.assertEqual(self.ask(*cmd)["results"][0]["records"], 3)
+        self.ask(*cmd, "--save", "old")
+        old = self.ws.answer("old")
+        packet = json.loads(old.read_bytes())
+        del packet["report"]["results"][0]["input"]
+        old.write_bytes(encode(packet) + b"\n")
+        self.assertEqual(self.ask("questions", "verify", "old")["revision"], self.h.revision)
+
+    def test_support_replay_across_adoption_and_later_evidence(self):
+        spec = dict(schema="itl-support/v1", operation="support", input="reports", group="approved",
+                    title="Can we sign?", examples=["first"], assumptions="Both must sign.", rule={"type": "all"})
+        path = self.put("questions/ready.json", encode(spec))
+        h = Ledger()
+        h.add("a", "evidence", "inbox", facts={"value": True})
+        h.add("first", "case", "plan", facts={"groups": {"approved": ["a", "b"]}})
+        source = self.put("projects/one/fixtures/reports.jsonl", h.export())
+
+        def select():
+            self.manifest.write_text(self.config + f'[projects.one.inputs.reports]\n'
+                                     f'fixture="reports.jsonl"\nsha256="{h.revision}"\n')
+
+        select()
+        rows = self.ask("ask", "global/ready", "--all")["results"]
+        self.assertEqual([x["status"] for x in rows], ["ok", "error"])
+        cmd = ("ask", "global/ready", "--project", "one")
+        self.ask(*cmd, "--save", "before")
+        old = self.ws.root.parent / "old.jsonl"
+        old.write_bytes(source.read_bytes())
+        h.add("b", "evidence", "inbox", facts={"value": True})
+        source.write_bytes(h.export())
+        select()
+        self.ask(*cmd, "--save", "after")
+        self.ask(*cmd, "--save", "restricted", "--without", "b")
+        self.manifest.write_text(self.manifest.read_text() + '[projects.one.inputs.original]\n'
+                                 f'fixture="old.jsonl"\nsha256="{pin(old.read_bytes())}"\n')
+        self.put("projects/one/fixtures/old.jsonl", old.read_bytes())
+        self.ask(*cmd, "--input", "original", "--save", "original")
+        same = self.ask("questions", "compare", "original", "after")["comparison"]["same"]
+        self.assertTrue(same["question"])
+        self.assertFalse(same["input"])
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, "pin changed"):
+            self.ask("questions", "verify", "before")
+        opened = self.ask("questions", "verify", "before", "--inventory", str(old), "--show")
+        self.assertEqual(opened["resolved"], spec)
+        delta = self.ask("questions", "compare", "before", "after", "--left-inventory", str(old))["comparison"]
+        self.assertEqual(delta["gained"], ["first"])
+        self.assertFalse(delta["same"]["inventory"])
+        self.assertTrue(delta["same"]["question"])
+        lost = self.ask("questions", "compare", "after", "restricted")["comparison"]
+        self.assertEqual(lost["lost"], ["first"])
+        self.assertTrue(lost["same"]["inventory"])
+        self.assertFalse(lost["same"]["withdrawal"])
+        answer = self.ws.answer("restricted")
+        packet = json.loads(answer.read_bytes())
+        packet["report"]["results"][0]["arguments"] = {}
+        answer.write_bytes(encode(packet) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs"):
+            self.ask("questions", "compare", "after", "restricted")
+
     def test_private_edit_portable_replay_and_proposed_diff(self):
         cmd = ("ask", "one/review")
         baseline = self.ask(*cmd)
