@@ -7,7 +7,7 @@ It reads only shared questions and those of registered projects, with a qualifie
 The [workspace reader](engine/python/itl_workspace.py) checks fixture paths and keeps private bindings, editable copies and answers separate by the existing worktree identity.
 The [operations](engine/python/itl_questions.py) count records, trace one observation or compare ordered readings on one verified inventory at a time.
 Each project keeps its default inventory and can register additional named inputs under `projects.<id>.inputs`.
-Overview, trace, references, frequency, support and private binding accept `--input`. The catalog resolves one input per target without fallback.
+All questions and private binding accept `--input`. The catalog resolves one input per target without fallback.
 Saved answers identify this selection. Older packets use the default.
 [Frequency questions](.itl/projects/java/questions/settled.json) name a case key, filters, a measure,
 expected outcomes and optional context. The [ledger](engine/python/itl_inference.py) groups cited
@@ -38,6 +38,15 @@ rebuild projected evidence and compare each intervention to separate readers.
 The references question looks up immediate referrers in the ledger's existing child index.
 It returns all matching link occurrences with zero-based positions, including contextual links.
 The comparison's `--case` display names the records to trace or follow forward.
+The ledger groups ordered readings once per measure for a catalog study. Its incremental
+patterns watch separately maintains statistics for Python investigators following new rows.
+For two saved studies `questions compare` aligns exact ordered pairs by case ID after checking
+the project, kind, key and arm field. It separates changed agreement, gained or lost
+resolution, a revised roster and newly requested pairs. A focused case cites sources
+from each replay's inventory. The original v1 calculation and packet format are unchanged.
+Either side of a support, frequency or ordered comparison can be a received packet with
+an independent answer pin and explicit inventory. Two received packets need no Git root
+or private state. The CLI never installs either packet or trusts it to select a source path.
 An explicitly declared roster can include wholly absent cases.
 The whole-choice comparison treats missing or limited previews as gaps even when the display matches a full value.
 An explicit `questions bind --replace` checks the new inventory at the configured pin before switching a private location.

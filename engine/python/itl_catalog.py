@@ -9,7 +9,7 @@ import sys
 import tomllib
 
 from itl_inference import decode, encode, pin, require
-from itl_questions import validate, evaluate, compare_frequency
+from itl_questions import validate, evaluate, compare_frequency, compare_patterns
 from itl_support import Study, compare
 from itl_workspace import Workspace, digest, directory, inventory, read, slug, write
 
@@ -204,7 +204,7 @@ def resolve(spec, args, defaults, config, origin):
         require(op == "support", "only support questions accept --withdraw-each")
         values["withdraw_each"] = True
     origins = {key: "invocation" for key in values}
-    if op in ("support", "frequency"):
+    if op in ("support", "frequency") or (op == "patterns" and ("input" in spec or args.input is not None)):
         origins["input"] = "invocation" if args.input is not None else origin
     if op == "patterns":
         measure, source = spec["measures"][0], "first declared measure"
@@ -263,7 +263,6 @@ def ask(ws, entries, errors, projects, defaults, args, modules):
         require(not args.all, "save one project's answer at a time")
     require(args.case is None or op in ("patterns", "support", "frequency"),
             "only comparisons, frequency and support accept --case")
-    require(args.input is None or op != "patterns", "patterns uses the default input")
     slot = slug(args.input if args.input is not None else definition.get("input", "default"))
     origin = "draft" if args.draft else "definition"
     report = dict(question=args.name, file=entry["file"], definition_sha256=pin(raw), origin=origin,
@@ -298,7 +297,16 @@ def ask(ws, entries, errors, projects, defaults, args, modules):
         report["saved"] = dict(name=args.save, sha256=pin(data))
     if args.case:
         report["focus"] = args.case  # presentation only, never truncate a saved answer
+    if op == "patterns" and row["status"] == "ok":
+        # A pattern study has one target. Read only the displayed case back from
+        # the checked ledger. Keep the original v1 answer and digest unchanged.
+        key = args.case or next(iter(row["examples"]), row["roster"][0])
+        report["citation"] = dict(case=key, sources=slot_sources(history, row["cases"][key]))
     return report
+
+
+def slot_sources(history, slots):
+    return {r["id"]: history[r["id"]]["source"] for records in slots.values() for r in records}
 
 
 def replay(ws, args, modules):
@@ -345,7 +353,7 @@ def replay(ws, args, modules):
     require(encode(spec) == encode(definition) and spec["operation"] == report["operation"],
             "saved definition differs")
     slot = slug(row.get("input", "default"))  # v1 packets written before named inputs
-    explicit = spec["operation"] in ("support", "frequency") and row["origins"].get("input") == "invocation"
+    explicit = spec["operation"] in ("support", "frequency", "patterns") and row["origins"].get("input") == "invocation"
     require(spec["operation"] in ("trace", "overview", "references") or explicit or slot == spec.get("input", "default"),
             "saved input differs from the question")
     if args.inventory:
@@ -369,29 +377,53 @@ def replay(ws, args, modules):
                         same_implementation=modules == report["implementation"])
     if legacy:
         verification["legacy"] = "Earlier reader omitted gap sources and ignored unattributed values in agreement."
-    return packet, verification
+    return packet, verification, history
 
 
 def comparison(ws, args, modules):
-    def checked(name, path):
-        a = argparse.Namespace(file=None, name=name, pin=None, inventory=path)
-        packet, verification = replay(ws, a, modules)
-        report = packet["report"]
-        require(report["operation"] in ("support", "frequency"), "compare two support or two frequency answers")
-        row, = report["results"]
-        return row, dict(name=name, question=row["question"], project=row["project"], input=row["input"],
-                         definition=packet["resolved"], implementation=report["implementation"],
-                         verified=verification)
+    local = [name for name in (args.first, args.second) if name is not None]
+    require(len(local) + bool(args.left_file) + bool(args.right_file) == 2,
+            "supply two saved names, replacing either with --left-file or --right-file and its pin and inventory")
+    names = iter(local)
 
-    left, first = checked(args.left, args.left_inventory)
-    right, second = checked(args.right, args.right_inventory)
+    def checked(side):
+        path = getattr(args, side + "_file")
+        name = None if path else next(names)
+        a = argparse.Namespace(file=path, name=name, pin=getattr(args, side + "_pin"),
+                               inventory=getattr(args, side + "_inventory"))
+        if path:
+            require(a.pin and a.inventory, f"use --{side}-file ANSWER with --{side}-pin SHA256 and --{side}-inventory FILE")
+        else:
+            require("/" not in name and "." not in name, f"for a received answer use --{side}-file ANSWER "
+                    f"with --{side}-pin SHA256 and --{side}-inventory FILE")
+        packet, verification, history = replay(ws, a, modules)
+        report = packet["report"]
+        require(report["operation"] in ("support", "frequency", "patterns"),
+                "compare two support, frequency or patterns answers of the same kind")
+        row, = report["results"]
+        info = dict(name=path.name if path else name, question=row["question"], project=row["project"],
+                    input=row.get("input", "default"), received=bool(path), definition=packet["resolved"],
+                    implementation=report["implementation"], verified=verification)
+        if args.case is not None and report["operation"] == "patterns":
+            slots = row["cases"].get(args.case, {})
+            info["sources"] = slot_sources(history, slots)
+        return row, info
+
+    left, first = checked("left")
+    right, second = checked("right")
     require(first["project"] == second["project"], "different projects · align case identities in Python first")
     op = first["definition"]["operation"]
     require(op == second["definition"]["operation"], "choose answers to the same kind of question")
-    result = compare_frequency(left, right) if op == "frequency" else compare(left, right)
+    if op == "patterns":
+        result = compare_patterns(left, right, left_spec=first["definition"], right_spec=second["definition"])
+    else:
+        result = compare_frequency(left, right) if op == "frequency" else compare(left, right)
     result["same"]["implementation"] = first["implementation"] == second["implementation"]
-    result["same"]["input"] = left["input"] == right["input"]
+    result["same"]["input"] = first["input"] == second["input"]
     report = dict(comparison=result, answers=[first, second])
+    if args.case is not None:
+        require(args.case in left["cases"] or args.case in right["cases"], "case outside both rosters")
+        report["case"] = dict(id=args.case, before=left["cases"].get(args.case), after=right["cases"].get(args.case))
     if args.id is not None:
         require(op == "support", "--id inspects a withdrawal in two support answers")
         joint = result.get("impact", {})
@@ -630,6 +662,77 @@ def show_frequency_comparison(delta):
     print("Use --json for all changes. Source truth and interpretation unchecked.")
 
 
+def show_slots(arms, slots, sources=None):
+    for arm in arms:
+        records = slots[arm]
+        if not records:
+            print(" ", arm, "· missing")
+        elif len(records) > 1:
+            print(" ", arm, "· duplicate readings")
+        for item in records:
+            value = item["gap"] if "gap" in item else json.dumps(item["value"], ensure_ascii=False)
+            print(" ", arm, item["id"], "·", value)
+            if sources:
+                print("   ", sources[item["id"]])
+
+
+def show_case(report, case):
+    print(case["id"])
+    for side, answer in zip(("before", "after"), report["answers"]):
+        spec = answer["definition"]
+        row = case[side]
+        print(" ", side, "·", answer["question"], "· input", answer["input"])
+        if row is None:
+            print("  outside roster")
+        elif spec["operation"] == "patterns":
+            show_slots(spec["question"]["arms"], row, answer["sources"])
+        elif spec["operation"] == "frequency":
+            print(" ", frequency_label(row))
+            for item in row["records"]:
+                print(" ", item["id"], "·", item["source"], "·", item.get("gap", item["value"]))
+        else:
+            print(" ", describe(row), "·", row["source"])
+            print("  Visible", ", ".join(row["visible"]) or "none")
+
+
+def show_patterns(report):
+    delta = report["comparison"]
+    print("Measures", " → ".join(delta["measures"]))
+    if not delta["same"]["measure"]:
+        print("Different measures · compare agreement within each reading. Raw values can mean different things.")
+    if not delta["same"]["inventory"] and not (delta["same"]["measure"] and delta["same"]["question"]):
+        print("Both evidence and question settings differ. Try the same question on each --input to separate them.")
+
+    def members(label, ids):
+        if ids:
+            print(" ", label, len(ids), "·", ", ".join(ids[:8]) + (" …" if len(ids) > 8 else ""))
+
+    members("Roster added", delta["added"])
+    members("Roster removed", delta["removed"])
+    if delta["scope"]:
+        print("Outside the counts · changed groups", ", ".join(delta["scope"]))
+    for pair in delta["pairs"]:
+        before, after = pair["before"], pair["after"]
+        print(pair["left"], "vs", pair["right"], end=" · ")
+        if before is None or after is None:
+            p = before or after
+            print("added pair" if before is None else "removed pair", "·", p["changed"], "differ ·",
+                  p["same"], "agree ·", p["unresolved"], "unresolved")
+            members("Disagreement", p["changed_ids"])
+            continue
+        print("disagree", before["changed"], "→", after["changed"], "· agree", before["same"], "→", after["same"],
+              "· unresolved", before["unresolved"], "→", after["unresolved"])
+        for key, label in (("became_different", "Agreement → disagreement"), ("became_equal", "Disagreement → agreement"),
+                           ("gained", "Newly resolved"), ("lost", "Newly unresolved")):
+            members(label, pair[key])
+    if "case" in report:
+        show_case(report, report["case"])
+    else:
+        members("Cases with different readings or membership", list(delta["details"]))
+        print("Use --case ID for both readings, including unchanged cases.")
+    print("Use --json for all memberships. Source truth and interpretation unchecked.")
+
+
 def show(report):
     if "verification" in report:
         show(report["verification"])
@@ -641,6 +744,10 @@ def show(report):
         print("Replayed", *(a["name"] for a in report["answers"]), "· roster sizes", *delta["sizes"])
         print("Left", report["answers"][0]["question"], "· right", report["answers"][1]["question"])
         for answer in report["answers"]:
+            if answer["verified"]["pinned"]:
+                print(answer["name"], "· answer pin matched")
+            if not answer["verified"]["same_implementation"]:
+                print(answer["name"], "· replayed with a different implementation")
             if "legacy" in answer["verified"]:
                 print(answer["name"], "·", answer["verified"]["legacy"])
         if "trial" in report:
@@ -653,6 +760,13 @@ def show(report):
             print("Each reading starts at its own baseline. Source truth and interpretation unchecked.")
             return
         print("Changed", ", ".join(k for k, v in delta["same"].items() if not v) or "no inputs or settings")
+        if "pairs" in delta:
+            show_patterns(report)
+            return
+        if "case" in report:
+            show_case(report, report["case"])
+            print("Source truth and interpretation unchecked.")
+            return
         if "flagged" in delta:
             show_frequency_comparison(delta)
             return
@@ -731,30 +845,32 @@ def show(report):
             print("Gaps", r["gaps"] or "none recorded", "· delivery and influence unknown")
         else:
             print(len(r["roster"]), r["population"], "cases · measure", r["measure"], "from", r["origins"]["measure"])
+            if "default_measure" in r:
+                print("Comparing measures on this inventory · default", r["default_measure"], "· chosen", r["measure"])
             for pair in r["pairs"]:
                 print(pair["left"], "vs", pair["right"], "·", pair["changed"], "changed ·",
                       pair["same"], "same ·", pair["unresolved"], "unresolved")
                 for field, label in (("changed_ids", "Changed"), ("unresolved_ids", "Unresolved"),
-                                     ("gained_changed_ids", "New changes"), ("lost_changed_ids", "No longer changed")):
+                                     ("gained_changed_ids", "Disagree only with chosen measure"),
+                                     ("lost_changed_ids", "Disagree only with default measure")):
                     if pair.get(field):
                         ids = pair[field]
                         suffix = f" (showing 8 of {len(ids)})" if len(ids) > 8 else ""
                         print(" ", label, ", ".join(ids[:8]) + suffix)
-            if "focus" in report:
-                key = report["focus"]
-                print(key, "· trace a record with itl ask global/trace --project", r["project"], "--id ID")
-                for arm in r["arms"]:
-                    slots = r["cases"][key][arm]
-                    if not slots:
-                        print(" ", arm, "· missing")
-                    for item in slots:
-                        print(" ", arm, item["id"], "·", item.get("gap", item.get("value")))
+            if "citation" in report:
+                key = report["citation"]["case"]
+                print(key, "· trace a record with itl ask global/trace --project", r["project"],
+                      "--input", r.get("input", "default"), "--id ID")
+                show_slots(r["arms"], r["cases"][key], report["citation"]["sources"])
             print("Examples in order", " | ".join(r["arms"]))
-            for case, values in r["examples"].items():
-                print(case, " | ".join("unresolved" if v is None else str(v) for v in values))
+            for case in r["example_order"]:
+                if case in r["examples"]:
+                    print(case, " | ".join("unresolved" if v is None else json.dumps(v, ensure_ascii=False)
+                                           for v in r["examples"][case]))
             print("Excluded observations", len(r["excluded"]), "· unknown keys", len(r["unknown"]))
             print("Use --json for every case and gap. No causal conclusion follows.")
             print("Available measures", ", ".join(report["measures"]), "· try --measure NAME")
+            print("Save with --save NAME and compare two readings with itl questions compare LEFT RIGHT.")
     if "saved" in report:
         print("Saved", report["saved"]["name"], "· keep this pin separately", report["saved"]["sha256"])
 
@@ -780,13 +896,20 @@ def parser():
         action.add_argument("experiment")
         if key == "diff":
             action.add_argument("--as", dest="new_name", help="propose a new name in this scope")
-    diff = actions.add_parser("compare", help="replay and compare saved support or frequency answers",
-                              allow_abbrev=False)
-    diff.add_argument("left")
-    diff.add_argument("right")
-    diff.add_argument("--left-inventory", type=Path)
-    diff.add_argument("--right-inventory", type=Path)
-    diff.add_argument("--id", help="inspect one record from two --withdraw-each answers")
+    diff = actions.add_parser("compare", help="replay two support, frequency or patterns answers",
+                              description="Compare LEFT RIGHT. Replace either name with its file, pin and inventory.",
+                              epilog="Try itl questions compare --left-file prior.json --left-pin SHA256 "
+                                     "--left-inventory history.jsonl current", allow_abbrev=False)
+    # Keep local names separate so --left-inventory FILE can appear between them.
+    diff.add_argument("first", metavar="FIRST", nargs="?", help="first local name, omitting received sides")
+    diff.add_argument("second", metavar="SECOND", nargs="?", help="second local name when both sides are local")
+    for side in ("left", "right"):
+        diff.add_argument(f"--{side}-file", type=Path, metavar="ANSWER", help=f"received {side} answer")
+        diff.add_argument(f"--{side}-pin", metavar="SHA256", help=f"expected {side} answer pin, required with a file")
+        diff.add_argument(f"--{side}-inventory", type=Path, metavar="FILE", help=f"{side} evidence, required with a file")
+    focus = diff.add_mutually_exclusive_group()
+    focus.add_argument("--id", help="inspect one record from two --withdraw-each answers")
+    focus.add_argument("--case", help="inspect a case in either roster, including unchanged cases")
     diff.add_argument("--json", action="store_true")
     replay = actions.add_parser("verify", help="recompute a saved answer", allow_abbrev=False)
     replay.add_argument("name", nargs="?")
@@ -800,7 +923,7 @@ def parser():
     targets = query.add_mutually_exclusive_group()
     targets.add_argument("--project")
     targets.add_argument("--all", action="store_true", help="shared overview, frequency or support, per project")
-    query.add_argument("--input", help="select a named input for overview, trace, references, frequency or support")
+    query.add_argument("--input", help="select a named project input instead of the question's usual input")
     query.add_argument("--id", help="observation to trace")
     query.add_argument("--against", help="compare direct links with this observation")
     query.add_argument("--measure", help="override the comparison measure once")
@@ -818,7 +941,7 @@ def run(ws, args, modules):
     if args.action == "init":
         return initialize(ws)
     if args.action == "questions" and args.command == "verify":
-        packet, verification = replay(ws, args, modules)
+        packet, verification, _ = replay(ws, args, modules)
         if args.show:
             return dict(verification=verification, **packet)
         return verification

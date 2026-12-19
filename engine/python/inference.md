@@ -927,6 +927,45 @@ such as `where={"round": 1}`. Omit `--counts` for the full
 The same snapshot is available from `watch.answer()` or `h.repeats(**q)`.
 Pass `q` to `h.review` to share the evidence for your interpretation.
 
+## Compare two ordered studies
+
+Export `--inference` and `--questions` to the same private directory.
+With those modules on your Python path and the [Java sample](../../.itl/README.md)
+under the current directory, compare two measures with the evidence fixed.
+
+```python
+from pathlib import Path
+from itl_inference import Ledger, decode
+from itl_questions import evaluate, compare_patterns
+
+root = Path(".itl/projects/java")
+with (root / "fixtures/pool.jsonl").open("rb") as stream:
+    h = Ledger.read(stream, expected="ec5b62aeee299777da7488249c9c17e43c3fb11c646e1433ef6a585dfe2646ae")
+review = decode((root / "questions/review.json").read_bytes())
+reports = decode((root / "questions/reports.json").read_bytes())
+before = evaluate(h, review, {})
+after = evaluate(h, reports, {})
+delta = compare_patterns(before, after, left_spec=review, right_spec=reports)
+for pair in delta["pairs"]:
+    if pair["before"] and pair["after"]:
+        print(pair["left"], pair["right"], pair["became_different"], pair["became_equal"])
+for reading in delta["details"]["1-3-ask"]["after"]["status"]:
+    print(reading, h[reading["id"]]["source"])
+```
+
+Pass the two resolved declarations because v1 readings alone lack the kind,
+case field and arm field. The caller owns the identity mapping. `gained` and
+`lost` report resolution changes among shared cases. An added or removed pair
+has a null side. The result keeps the first study's order followed by additions.
+Plain `evaluate` results leave `same.inventory` unknown. To include a checked
+revision, supply `dict(before, revision=h.revision)` and the equivalent for the
+other answer at its own cutoff. The CLI replays and checks both automatically.
+
+For an ad hoc calculation, `h.pattern_readings(**review["question"])` groups
+measurements under `groups[case][arm]` and returns exclusions and unknown keys.
+This low-level operation reads the field as recorded. Use `evaluate` to apply the
+whole-choice preview rule, planned roster, declared order and requested pairs.
+
 ## Compare a change with an unchanged repeat
 
 Did both originals agree before the variation gave a different answer?

@@ -226,6 +226,59 @@ took 303 ms including pipe transfer. Repeat grouping alone took 174 ms. Every me
 matched. The comparison changes every classification. Timings exclude terminal output,
 private file writes and reading a saved packet.
 
+## Can another checkout challenge an ordered study?
+
+A fresh agent with the installed product at `6b3894a2`, a copy of the project and
+a pinned `java/review` packet could verify the answer. Passing its path to
+`questions compare` failed at name validation. Comparing two local names also
+refused ordered studies. The agent pieced together the membership changes from
+two printouts. This matters even when both sides count one disagreement.
+Comparing selected with repeat, the disagreement moves from `2-4-ask` for
+recommendations to `0-3-ask` for reports. Comparing selected with status, six
+disagreements disappear and `1-3-ask` appears. Fourteen cases stay unresolved.
+The [control](../../.itl/tests/verify_reports.py) checks against the attempts.
+
+The [CLI](../../engine/cli/README.md#compare-with-a-colleagues-reading) now
+accepts a received packet on either side with its pin and matching inventory.
+Two received files compare outside Git. In a fresh service directory a different
+agent got an earlier packet, independent pin and the [Cargo sample](../../.itl/examples/manifests/README.md)
+without the walkthrough. It compared against a locally saved answer in 14 seconds
+and cited both manifests for `serde` by 19 seconds. It also changed the measure and
+found the bridge's new `raw_value` request under an unchanged disagreement. The
+agent needed a separate case lookup to get citations and found “New changes”
+ambiguous. The first answer now cites an example. The text identifies the chosen
+and default measures on that inventory. These are agent observations, not a timed human study.
+
+The [source check](../../.itl/examples/manifests/check.py) reads four pinned Git
+blobs from `172ccaa9460b6cdc63fd1dd21cbc3a43a3585a32` and
+`970785e0e054bdafb9366d28efcc34f7bc2bc0d7`. Requirement disagreements grow
+from one to three. Under feature settings the same two cases disagree at both
+revisions, with different values. Withholding the bridge in memory makes all
+three unresolved. Restoration recovers the full answer. This check concerns
+direct declarations only. It cannot tell a reviewer what a particular build used.
+
+### Cost of a second measure
+
+The [benchmark](../../.itl/tests/measure_patterns.py) uses 24,576 synthetic
+readings across 8,192 cases. The catalog previously built an incremental watch,
+materialized its full answer and counted the pairs again. A single scan per
+measure now transfers the grouped records directly. The watch remains an independent
+control. On this Linux worker the default calculation fell from 332 to 163 ms
+and the alternative including the baseline from 807 to 345 ms in individual runs.
+Reading 3,483,162 bytes took 181 ms, encoding and pinning 1,000,267 answer bytes
+13 ms and comparing the two in-memory readings 12 ms. Peak RSS before the control
+was 71,136 KiB. A fresh Python replay including pipe transfer took 430 ms.
+Both result pins matched the previous version. A separate differential check on
+300 generated studies with gaps, partial choices, duplicates and typed outcomes
+matched the earlier implementation on all three measures for each study.
+
+For the same fixture as a local default input, the offline debug CLI saved
+the alternative in 620 ms and verified it in 721 ms, previously 1,067 and
+1,088 ms. The packet occupied 1,066,847 bytes in both versions. Comparing the
+older baseline with the new alternative including both replays took 1,085 ms.
+These observations include process startup. They are individual measurements
+on shared hardware.
+
 ## Reproduce the checks
 
 The worker started at `221e68349d083687c812f6b20f5b3353270dbf06`. The engine and
@@ -254,6 +307,8 @@ itl python --questions "$modules"
 python3 -I -S -B .itl/tests/verify_settled.py
 python3 -I -S -B .itl/examples/batches/check.py "$PWD" "$modules"
 python3 -I -S -B .itl/tests/measure_frequency.py
+python3 -I -S -B .itl/examples/manifests/check.py "$PWD" "$modules"
+python3 -I -S -B .itl/tests/measure_patterns.py
 python3 -I -S -B .itl/tests/verify_fixtures.py
 python3 -I -S -B .itl/tests/verify_reports.py
 python3 -I -S -B .itl/tests/verify_receipts.py

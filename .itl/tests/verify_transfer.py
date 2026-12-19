@@ -112,8 +112,22 @@ def check(binary, home):
         ask(cwd, "ask", "museum/print", "--draft", "private", ok=False)
     replay = ["questions", "verify", "--file", packet, "--pin", original["saved"]["sha256"], "--inventory", fixture]
     assert ask(home, *replay)["pinned"]
+    # A recipient can compare, without importing either a private answer or a local binding.
+    left = ["--left-file", packet, "--left-pin", original["saved"]["sha256"], "--left-inventory", fixture]
+    received = ask(fork, "ask", "museum/print", "--save", "current")
+    mixed = ask(fork, "questions", "compare", *left, "current", "--case", "bell")
+    assert mixed["case"]["before"]["reason"] == "conflicting observations"
+    assert mixed["case"]["after"]["reason"] == "2 independent sources, need 3"
+    answer = Path(ask(fork, "questions", "inspect")["paths"]["answers"]) / "current.json"
+    right = [f"--right-file={answer}", "--right-pin", received["saved"]["sha256"],
+             "--right-inventory", fork / ".itl/projects/museum/fixtures/event-7.jsonl"]
+    independent = ask(home, "questions", "compare", *left, *right)
+    assert independent["comparison"] == mixed["comparison"]
+    assert all(a["received"] and a["verified"]["pinned"] for a in independent["answers"])
+    ask(home, "questions", "compare", *left, *right[:1], *right[3:], ok=False)
     fixture.write_bytes(b"corrupt")
     ask(home, *replay, ok=False)
+    ask(home, "questions", "compare", *left, *right, ok=False)
     assert ask(repo, "ask", "museum/print", "--input", "five", ok=False)["results"][0]["status"] == "error"
     assert ask(repo, "ask", "museum/print")["results"][0]["result_sha256"] == changed["results"][0]["result_sha256"]
     print("Exhibition · cutoffs, withdrawal, restoration, private patch, fork, linked worktree, portable replay")

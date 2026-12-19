@@ -4,7 +4,7 @@ import json
 import unittest
 
 from itl_inference import Ledger, encode
-from itl_questions import compare_frequency, evaluate, validate
+from itl_questions import compare_frequency, compare_patterns, evaluate, validate
 
 
 TRACE = dict(schema="itl-question/v1", title="Inputs?", operation="trace")
@@ -22,6 +22,68 @@ FREQUENCY = dict(schema="itl-frequency/v1", operation="frequency", title="Expect
 
 
 class Questions(unittest.TestCase):
+    def test_pattern_transitions_separate_eligibility_agreement_and_raw_readings(self):
+        def study(pairs, rows):
+            h = Ledger()
+            for case, outcomes in rows.items():
+                for arm, value in zip(["z", "a", "a"], outcomes):
+                    h.add(str(len(h)), "reading", "run", facts=dict(key=case, condition=arm, answer=value))
+            h.add("excluded", "reading", "run", facts=dict(condition="other"))
+            h.add("gap", "reading", "run", facts=dict(key="one"), gaps=dict(condition="unknown"))
+            spec = dict(STUDY, compare=pairs, roster=list(rows))
+            result = evaluate(h, spec, {})
+            watch = h.watch_patterns(**spec["question"])
+            expected = watch.pairwise(pairs)["pairs"]
+            for pair, counts in zip(result["pairs"], expected, strict=True):
+                self.assertEqual({k: pair[k] for k in counts}, dict(counts, unresolved=counts["unresolved"]
+                                                                   + len(result["absent_ids"])))
+            self.assertEqual(result["unknown"], {"gap": {"condition": "unknown"}})
+            self.assertEqual(result["excluded"], ["excluded"])
+            return spec, result
+
+        left, x = study([["z", "repeat"], ["z", "a"]], {
+            "one": [1, 1], "two": [1, 2], "three": [1], "four": [2, 2], "five": [0, 0],
+            "six": [1, None], "gone": [1, 2], "seven": []})
+        right, y = study([["z", "a"], ["repeat", "z"]], {
+            "new": [1, 1], "six": [1, 2], "five": [False, False], "four": [2, 2, 2],
+            "three": [1, 1], "two": [2, 2], "one": [0, False], "seven": [None]})
+        delta = compare_patterns(x, y, left_spec=left, right_spec=right)
+        self.assertIsNone(delta["same"]["inventory"])
+        self.assertFalse(delta["same"]["population"])
+        self.assertEqual(delta["added"], ["new"])
+        self.assertEqual(delta["removed"], ["gone"])
+        removed, pair, added = delta["pairs"]
+        self.assertIsNone(added["before"])
+        self.assertIsNone(removed["after"])
+        self.assertEqual(pair["became_different"], ["one"])
+        self.assertEqual(pair["became_equal"], ["two"])
+        self.assertEqual(pair["gained"], ["three", "six"])
+        self.assertEqual(pair["lost"], ["four"])
+        self.assertEqual(len(delta["details"]["four"]["after"]["a"]), 2)
+        self.assertEqual(delta["details"]["seven"]["after"]["z"][0]["gap"], "unavailable")
+        self.assertIsNone(delta["details"]["gone"]["after"])
+        with self.assertRaisesRegex(ValueError, "case keys"):
+            compare_patterns(x, y, left_spec=left, right_spec=dict(right, question=dict(right["question"], by=["other"])))
+        with self.assertRaisesRegex(ValueError, "corresponding"):
+            compare_patterns(x, y, left_spec=right, right_spec=left)
+        with self.assertRaisesRegex(ValueError, "named input"):
+            validate(dict(right, input="../change"))
+
+    def test_pattern_comparison_catches_typed_evidence_even_if_agreement_stays_fixed(self):
+        def read(value):
+            h = Ledger()
+            for arm in ("z", "a"):
+                h.add(arm, "reading", "record", facts=dict(condition=arm, key="one", answer={"level": value}))
+            return evaluate(h, STUDY, {})
+
+        x, y = read(0), read(False)
+        delta = compare_patterns(x, y, left_spec=STUDY, right_spec=STUDY)
+        self.assertEqual(list(delta["details"]), ["one"])
+        self.assertFalse(delta["pairs"][1]["became_different"])
+        self.assertEqual(delta["pairs"][1]["after"]["same_ids"], ["one"])
+        self.assertTrue(all(delta["same"][k] for k in ("measure", "arms", "question", "pairs", "population")))
+        self.assertFalse(compare_patterns(x, x, left_spec=STUDY, right_spec=STUDY)["details"])
+
     def test_frequency_typed_values_missing_cases_and_cited_duplicates(self):
         h = Ledger()
         for case, value in (("two", False), ("one", 0), ("three", "unknown"),

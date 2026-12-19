@@ -112,11 +112,20 @@ The comparison leaves the choice of acceptable evidence to you.
 ## Find the record behind a changed case
 
 ```sh
+itl ask java/review --save advice
+itl ask java/reports --save violations
+itl questions compare advice violations --case 1-3-ask
 itl ask java/reports --case 0-3-ask
 itl ask global/trace --project java --id reading/0-3-repeat
 itl ask global/references --project java --id 0-3-repeat
 itl ask global/references --project java --input receipts --id 20261203-093000-verification-intake-commons-codec-455-la-71fbd946
 ```
+
+At `1-3-ask` the three recommendations agree on `open`, yet the report of a
+violation goes from `yes` to `no` when status is supplied. Look at selected versus
+repeat too. Each measure finds one disagreement, on different cases.
+Use [a received answer](../engine/cli/README.md#compare-with-a-colleagues-reading)
+or [try a later revision](examples/manifests/README.md) without changing the question.
 
 A [reader's question](projects/java/questions/reports.json) checks violation reports across all three pairs.
 Repeat and status differ on `0-3-ask` and `1-3-ask`. Only the second also differs between selected and status.

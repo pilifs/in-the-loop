@@ -6,7 +6,7 @@ ITL = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ITL.parent / "engine/python"), str(ITL / "projects/java/python")]
 import project_pool
 from itl_inference import decode, require
-from itl_questions import evaluate
+from itl_questions import compare_patterns, evaluate
 
 
 def verify():
@@ -17,6 +17,15 @@ def verify():
     expected = project_pool.check(h, original)
     require(original["roster"] == spec["roster"] and spec["question"]["measure"] == "seen",
             "different planned lookups or default")
+    delta = compare_patterns(evaluate(h, original, {}), evaluate(h, spec, {}), left_spec=original, right_spec=spec)
+    for pair in delta["pairs"][:2]:
+        left, right = pair["left"], pair["right"]
+        a, b = (expected[left, right, field] for field in ("parent", "seen"))
+        require(pair["became_different"] == [k for k in a if a[k] == "same" and b[k] == "changed"]
+                and pair["became_equal"] == [k for k in a if a[k] == "changed" and b[k] == "same"]
+                and not pair["gained"] and not pair["lost"], "wrong agreement or coverage transitions")
+    require(delta["pairs"][-1]["before"] is None
+            and delta["pairs"][-1]["after"]["changed_ids"] == ["0-3-ask", "1-3-ask"], "wrong added pair")
     for field in ("seen", "parent"):
         states = expected["repeat", "status", field] = {}
         for case in spec["roster"]:

@@ -20,9 +20,16 @@ sys.exit(sys.modules['itl_catalog'].main(sys.argv[1], sys.argv[2], modules, sys.
 
 pub(crate) fn run(args: &[OsString]) -> Result<i32> {
     // A received answer and a separately supplied inventory travel without Git.
+    let has = |flag: &str| args.iter().any(|a| {
+        a.as_encoded_bytes().strip_prefix(flag.as_bytes())
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with(b"="))
+    });
     let standalone = args.iter().any(|a| a == "--help" || a == "-h")
-        || (args[0] == "questions" && args.get(1).is_some_and(|a| a == "verify")
-            && args.iter().any(|a| a == "--file" || a.as_encoded_bytes().starts_with(b"--file=")));
+        || (args[0] == "questions" && match args.get(1).and_then(|a| a.to_str()) {
+            Some("verify") => has("--file"),
+            Some("compare") => has("--left-file") && has("--right-file"),
+            _ => false,
+        });
     let (root, state) = if standalone {
         (env::current_dir()?, Default::default())
     } else {

@@ -337,6 +337,12 @@ class Ledger:
         scan = _Readings(self, {}, kind=kind, by=by, measure=measure, where=where)
         return scan.collect(context)
 
+    def pattern_readings(self, *, kind, by, arm, arms, measure, where=None):
+        """One snapshot of every occurrence by case and arm, without maintaining a watch."""
+        require(name(arm), "expected a condition field")
+        scan = _Slots(self, dict(arm=arm, arms=arms), kind=kind, by=by, measure=measure, where=where)
+        return scan.collect()
+
     def watch_pairs(self, **question):
         return Matched(self, **question)
 
@@ -723,12 +729,15 @@ class _Cases(_Groups):
         return record
 
 
-class _Readings(_Cases):
-    """One pass. Each row is already a fresh copy, so transfer just the requested fields."""
-    def collect(self, context):
-        require(len(self._by) == 1 and isinstance(context, (list, tuple)) and all(map(name, context))
-                and len(context) == len(set(context)), "expected one case key and distinct context fields")
-        self._context = context
+class _Slots(_Cases):
+    """Each row is a fresh copy. Transfer the requested fields directly to the caller."""
+    def __init__(self, ledger, conditions, **question):
+        if "arms" in conditions:
+            self._sides = _pattern_sides(conditions["arms"])
+        super().__init__(ledger, conditions, **question)
+
+    def collect(self):
+        require(len(self._by) == 1, "expected one case key")
         self.update()
         return dict(revision=self._ledger.revision, groups=self._groups,
                     excluded=self._excluded, unknown=self._unknown)
@@ -736,14 +745,29 @@ class _Readings(_Cases):
     def _append(self, key, case, row, side):
         label = case[self._by[0]]
         require(name(label) and label.strip(), "expected string case IDs")
-        record = self._record(row)
+        if side is None:
+            records = self._groups.setdefault(label, [])
+        else:
+            records = self._groups.setdefault(label, {}).setdefault(side, [])
+        records.append(self._record(row))
+
+
+class _Readings(_Slots):
+    def collect(self, context):
+        require(isinstance(context, (list, tuple)) and all(map(name, context))
+                and len(context) == len(set(context)), "expected distinct context fields")
+        self._context = context
+        return super().collect()
+
+    def _record(self, row):
+        record = super()._record(row)
         record["source"] = row["source"]
         if self._context:
             facts = row["facts"]
             record["context"] = {k: facts[k] for k in self._context if facts.get(k) is not None}
             record["context_gaps"] = {k: row["gaps"].get(k, "unavailable")
                                       for k in self._context if facts.get(k) is None}
-        self._groups.setdefault(label, []).append(record)
+        return record
 
 
 class _Repeat:
@@ -1029,15 +1053,19 @@ class _Transitions:
             yield pattern, key, {unit: n, "slots": [arms[i] for i in positions], "example": decode(key)}
 
 
+def _pattern_sides(arms):
+    require(isinstance(arms, (tuple, list)) and len(arms) >= 2 and all(map(name, arms))
+            and len(set(arms)) == len(arms), "expected distinct condition names")
+    return {encode(value): value for value in arms}
+
+
 class Patterns(_Comparison):
     """Keep sparse named slots. Only complete, unambiguous cases enter the joint counts."""
     schema = "itl-patterns/v1"
 
     def __init__(self, ledger, *, arms, **question):
-        require(isinstance(arms, (tuple, list)) and len(arms) >= 2 and all(map(name, arms))
-                and len(set(arms)) == len(arms), "expected distinct condition names")
+        self._sides = _pattern_sides(arms)
         super().__init__(ledger, dict(arms=arms), **question)
-        self._sides = {encode(value): value for value in arms}
         self._pairs, self._partners = {}, {}
         self._agreements = self._coverage = self._crossings = None
         self._other = self._joint = None

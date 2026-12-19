@@ -359,6 +359,70 @@ class Catalog(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.ask(*flags, expected)
 
+    def test_received_pattern_compares_with_a_new_measure_after_adoption(self):
+        cmd = ("ask", "one/review")
+        self.ask(*cmd, "--save", "early")
+        packet = json.loads(self.ws.answer("early").read_bytes())
+        del packet["report"]["results"][0]["input"]  # before named inputs
+        packet["report"]["implementation"] = {"reader": "earlier"}
+        file = self.ws.root.parent / "received.json"
+        file.write_bytes(encode(packet) + b"\n")
+        expected = pin(file.read_bytes())
+        inventory = self.root / "projects/one/fixtures/data.jsonl"
+        response = self.ask(*cmd, "--measure", "seen", "--save", "new")
+        (self.root / "projects/one/questions/review.json").unlink()
+        compare = ("questions", "compare")
+        supplied = ("--left-file", str(file), "--left-inventory", str(inventory), "--left-pin")
+        first = self.ask(*compare, *supplied, expected, "new", "--case", "B")
+        self.assertTrue(first["answers"][0]["verified"]["pinned"])
+        self.assertTrue(first["answers"][0]["received"])
+        self.assertFalse(first["answers"][1]["received"])
+        self.assertEqual(first["answers"][0]["sources"], {"z": "test", "a": "test"})
+        same = first["comparison"]["same"]
+        self.assertEqual({k for k in same if not same[k]}, {"implementation", "measure"})
+        self.assertEqual(first["comparison"]["pairs"][0]["became_equal"], ["B"])
+        with redirect_stdout(StringIO()) as output:
+            cli.show(first)
+        for part in ("answer pin matched", "different implementation", "Disagreement → agreement 1 · B", "z z · true"):
+            self.assertIn(part, output.getvalue())
+        with self.assertRaisesRegex(ValueError, "outside both"):
+            self.ask(*compare, *supplied, expected, "new", "--case", "nobody")
+        with self.assertRaisesRegex(ValueError, "answer pin mismatch"):
+            self.ask(*compare, *supplied, "0" * 64, "new")
+        for args in (("--left-file", str(file), "new"), (str(file), "new"), (*supplied, expected, "early", "new")):
+            with self.assertRaisesRegex(ValueError, "--left-file"):
+                self.ask(*compare, *args)
+        new = self.ws.answer("new")
+        self.manifest.unlink()
+        self.ws.journal = None
+        both = (*compare, *supplied, expected, "--right-file", str(new),
+                "--right-inventory", str(inventory), "--right-pin", response["saved"]["sha256"])
+        self.assertEqual(self.ask(*both)["comparison"], first["comparison"])
+        inventory.write_bytes(b"wrong")
+        with self.assertRaises(ValueError):
+            self.ask(*both)
+
+    def test_patterns_switch_inventory_without_changing_the_question_or_silently_falling_back(self):
+        early = Ledger()
+        early.add("z", "vote", "older", facts=dict(user="B", phase="z", answer="no"))
+        self.manifest.write_text(self.config + f'[projects.one.inputs.early]\nfixture="early.jsonl"\nsha256="{early.revision}"\n')
+        path = self.put("projects/one/fixtures/early.jsonl", early.export())
+        self.put("projects/one/questions/review.json", encode(dict(PAIRS, input="early")))
+        cmd = ("ask", "one/review")
+        first = self.ask(*cmd, "--save", "first")
+        self.assertEqual(first["results"][0]["origins"]["input"], "definition")
+        current = self.ask(*cmd, "--input", "default", "--save", "late")
+        self.assertEqual(current["results"][0]["origins"]["input"], "invocation")
+        delta = self.ask("questions", "compare", "first", "late", "--case", "B")
+        self.assertEqual({k for k, v in delta["comparison"]["same"].items() if not v}, {"inventory", "input"})
+        self.assertEqual(delta["comparison"]["pairs"][0]["gained"], ["B"])
+        self.assertEqual(delta["case"]["before"]["a"], [])
+        self.assertEqual(self.ask("questions", "compare", "first", "--left-inventory", str(path), "late",
+                                  "--case", "B"), delta)
+        path.unlink()
+        self.assertEqual(self.ask(*cmd)["results"][0]["status"], "error")
+        self.assertEqual(self.ask("questions", "verify", "late")["revision"], self.h.revision)
+
     def test_focused_comparison_names_the_missing_value_and_trace_id(self):
         h = Ledger()
         h.add("record", "vote", "trial", facts=dict(user="B", phase="z"), gaps={"answer": "no valid choice"})

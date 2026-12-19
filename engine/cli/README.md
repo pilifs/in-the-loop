@@ -99,7 +99,7 @@ Manifests and declarations have a 1 MiB limit. The ordinary Python API also work
 | [Frequency](../../.itl/projects/java/questions/settled.json) | `itl-frequency/v1`, title, operation `frequency`, input, question, expected, assumptions, examples and optional roster and context | Count outcomes once per case. Use `--case ID` to see the cited records, `--input NAME` for another cutoff and `questions compare LEFT RIGHT` to check two saved answers. |
 | [References](../../.itl/questions/references.json) | `itl-question/v1`, title, operation `references` | Choose `--id` for all direct incoming references, including repeated links with their positions. |
 | [Trace](../../.itl/questions/trace.json) | `itl-question/v1`, title, operation `trace` | Choose `--id` and optionally `--against` for added and removed direct links. |
-| [Comparison](../../.itl/projects/java/questions/review.json) | `itl-inference-study/v1`, title, operation `patterns`, question, measures, compare, examples and optional roster | One string case key, one arm field, ordered arm names and requested pairs. Use `--measure` to compare another allowed field with the default. |
+| [Comparison](../../.itl/projects/java/questions/review.json) | `itl-inference-study/v1`, title, operation `patterns`, question, measures, compare, examples and optional roster and input | One string case key, one arm field, ordered arm names and requested pairs. Use `--measure` to change the field or `--input` to change the inventory. |
 
 For frequency, set `question.kind` to the record kind, `by` to a list with one string ID field,
 `where` to a table of exact field matches (use `{}` for all), and `measure` to a separate field.
@@ -172,6 +172,31 @@ itl questions verify --file attempt.json --pin "$expected" --inventory pool.json
 Verification recomputes the supported operation from the supplied inventory using the receiving binary's modules.
 It does not execute received code. It distinguishes a supplied answer pin, inventory check, replay and implementation match.
 Source authenticity, coverage outside the inventory and interpretation remain separate.
+
+### Compare with a colleague's reading
+
+Compare two saved support, frequency or ordered studies of the same kind in the same
+project. Use `--case ID` for both readings even if the case stayed unresolved.
+To compare a received answer with a local one, replace its name with its file,
+independently obtained answer pin and original inventory.
+
+```sh
+itl ask java/reports --save current
+itl questions compare --left-file attempt.json --left-pin "$expected" \
+  --left-inventory pool.jsonl current --case 0-5-ask
+```
+
+Use the corresponding `--right-file`, `--right-pin` and `--right-inventory` for a
+received second answer. With two files this works outside Git. Neither file is
+imported. For a local saved name you can also supply its pin or earlier inventory.
+Keep the originals and check that both studies use the same meaning for a case ID.
+
+Ordered studies align exact ordered pairs. Reversing a pair removes one and adds
+another. Among shared cases, a newly answerable pair and a pair that now disagrees
+after previously agreeing are separate changes. Use `--json` for each pair's complete
+memberships and the cases whose records, measurements or gaps differ. Try this on
+[two revisions of Cargo manifests](../../.itl/examples/manifests/README.md).
+
 For custom code, export readable copies with `itl python --inference DIR` and `itl python --questions DIR`
 into an existing private directory. Use `itl_questions.evaluate(history, definition, arguments)` on a checked ledger.
 An explicitly launched program runs with your permissions. Compare a patch with the original on the same history and record its changes separately.
