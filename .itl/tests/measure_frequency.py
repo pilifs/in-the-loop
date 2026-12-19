@@ -2,13 +2,14 @@
 from io import BytesIO
 from pathlib import Path
 from resource import RUSAGE_SELF, getrusage
+from statistics import median
 import subprocess
 import sys
 from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "engine/python"))
 from itl_inference import Ledger, encode, pin, require
-from itl_questions import compare_frequency, evaluate
+from itl_questions import case_groups, compare_frequency, evaluate
 
 SIZE = 16384
 SPEC = dict(schema="itl-frequency/v1", operation="frequency", input="default", title="Check",
@@ -45,6 +46,17 @@ def measure():
     start = perf_counter()
     subprocess.run([sys.executable, "-I", "-S", "-B", __file__, revision, digest], input=raw, check=True)
     print(f"fresh Python replay through pin including pipe {perf_counter()-start:.4f}s")
+
+    times, exported = [], []
+    for _ in range(8):
+        start = perf_counter()
+        roster = case_groups(before, after)
+        grouped = perf_counter()
+        wire = encode(roster)
+        times.append(grouped - start)
+        exported.append(perf_counter() - grouped)
+    require([g["ids"] for g in roster["groups"]] == [delta["cleared"], delta["flagged"]], "wrong work lists")
+    print(f"two answers · medians of eight · group {median(times):.4f}s · encode {median(exported):.4f}s · {len(wire)} bytes")
 
     start = perf_counter()
     control = h.repeats(**SPEC["question"])

@@ -13,9 +13,10 @@ import sys
 import tomllib
 
 from itl_inference import Ledger, decode, encode, pin, require, upstream_path
-from itl_questions import (QuestionIndex, _add_sources, _case_readings, _challenge, _compare, _crossed, _evaluate,
-                           case_examples, case_records, check_examples, compare_inputs, field_values, fields, preview_pair,
-                           record_fields, route_detail, setting_changes, template, validate)
+from itl_questions import (QuestionIndex, _add_sources, _case_readings, _case_settings, _challenge, _compare, _crossed,
+                           _evaluate, case_examples, case_groups, case_records, check_examples, compare_inputs,
+                           field_values, fields, preview_pair, record_fields, route_detail, setting_changes, template,
+                           validate)
 from itl_support import Study, agreement_evidence, impact_breakdown, impact_summary, profile, threshold_bounds
 from itl_workspace import LIMIT, Workspace, digest, directory, inventory, opened, read, slug, write
 
@@ -34,6 +35,8 @@ Replay also requires separate access to the intact inventory, even for a withdra
 For a received answer replace --answer NAME with --file ANSWER --pin SHA256 --inventory FILE.
 Use `itl questions verify NAME --case ID` for one case and its sources. A received
 answer uses the same three options in place of NAME.
+Use `--roster` on verify, compare or challenge to find cases by result or reason.
+Replace it with `--members N` to list all IDs in a numbered group.
 Use `itl questions resume NAME --draft TRIAL` to replay a saved study and
 edit its question again. Review the suggested command before asking on new data.
 
@@ -1236,6 +1239,7 @@ def save_challenge(ws, args, raw, first, left, second, right):
 
 
 def challenge(ws, args, modules):
+    require(not (args.template and wants_roster(args)), "use --roster or --members with --with or --draft")
     if args.save is not None:
         require(args.draft, "use --save with --draft SCOPE/NAME TRIAL in a worktree")
         slug(args.save)
@@ -1306,6 +1310,10 @@ def challenge(ws, args, modules):
     if args.save is not None:
         report["saved"] = save_challenge(ws, args, raw, first, left, second, right)
         report["saved"]["supplied_inventory"] = args.inventory is not None
+    if "roster" in report:
+        # A warning can concern a case outside the requested group.
+        report["edits"] = {k: v for k, v in result["edits"].items() if k != "unrecognized"}
+        return report
     return dict(edits=result["edits"], **report, proposal=right)
 
 
@@ -1349,6 +1357,8 @@ def comparison(ws, args, modules):
             "supply two saved names, replacing either with --left-file or --right-file and its pin and inventory")
     names = iter(local)
     sweep = args.withdraw_each or args.id is not None
+    require(not wants_roster(args) or not (args.cross or args.upstream or sweep),
+            "use --roster or --members on the two saved views · omit --upstream, --cross and --withdraw-each")
     require(not (args.cross and sweep), "use --case ID with --cross instead of --id or --withdraw-each")
     require(not sweep or args.case is None, "use --id for a withdrawal or --case for a baseline reading")
     require(not args.upstream or not (args.cross or sweep),
@@ -1427,7 +1437,44 @@ def check_case_id(case, message, *answers):
     raise ValueError(message)
 
 
+def wants_roster(args):
+    return args.roster or args.members is not None
+
+
+def roster_report(args, *sides):
+    table = case_groups(*(row for row, _ in sides))
+    groups = table["groups"]
+    table["total_groups"] = len(groups)
+    if args.members is not None:
+        require(1 <= args.members <= len(groups),
+                f"choose a group from --roster · {len(groups)} groups in this result")
+        table["groups"] = [groups[args.members - 1]]
+        table["selected"] = args.members
+    answers = []
+    for row, info in sides:
+        summary = {k: info[k] for k in ("name", "project", "question", "input", "received", "verified", "journal_head")
+                   if k in info}
+        arguments = row["arguments"] if "arguments" in row else info["arguments"]
+        summary.update(size=len(row["roster"]), population=row.get("population", "planned"),
+                       settings=_case_settings(info["definition"], arguments),
+                       revision=row["revision"], question_sha256=row["question_sha256"], result_sha256=row["result_sha256"])
+        if "default_measure" in row:
+            summary["default_measure"] = row["default_measure"]
+        if "verified" not in info:
+            summary["proposed_input"] = info["definition"].get("input", "default")
+        if "view" in row:
+            summary.update(view_sha256=row["view_sha256"], withheld_count=len(row["view"]["without"]),
+                           sweep="impact" in row)
+        else:
+            summary.update(excluded_records=len(row["excluded"]), unknown_records=len(row["unknown"]),
+                           outside_cases=len(row.get("outside", {})))
+        answers.append(summary)
+    return dict(roster=table, answers=answers)
+
+
 def compared(args, left, right, first, second, result):
+    if wants_roster(args):
+        return dict(same=result["same"], **roster_report(args, (left, first), (right, second)))
     # Put the requested reading before the full case lists in JSON. Large
     # studies can exceed a recipient's display window.
     report = {}
@@ -2717,12 +2764,86 @@ def show_verified_case(report):
         comparisons(default)
 
 
-def show_challenge(report):
-    first, second = report["answers"]
-    reading = report["proposal"]
-    print("Replayed", first["name"], "· tested", second["name"], "with the same installed reader")
-    print("Fixed input", first["input"], "·", reading["revision"])
-    edits = report["edits"]
+def roster_label(reading):
+    if reading is None:
+        return "outside roster"
+    if "eligibility" in reading:
+        return "eligibility " + reading["eligibility"]
+    if "pairs" in reading:
+        parts = [" / ".join(state for _, _, state in reading["pairs"])]
+        for arm, problem in reading["problems"].items():
+            reason = " " + json.dumps(problem["reason"]) if "reason" in problem else ""
+            parts.append(json.dumps(arm) + " " + problem["state"] + reason)
+        return ", ".join(parts)
+    return " ".join([reading["state"], *(json.dumps(reading[k], sort_keys=True)
+                                        for k in ("value", "reason") if k in reading)])
+
+
+def saved_comparison(report):
+    """Continue on the saved pair even if the draft changes. Never print private paths."""
+    first, saved = report["answers"][0], report["saved"]
+    left = "--left-file ANSWER" if first["received"] else first["name"]
+    command = f'itl questions compare {left} {saved["name"]}'
+    if first["verified"]["pinned"]:
+        command += " --left-pin SHA256"
+    if saved["supplied_inventory"]:
+        command += " --left-inventory FILE --right-inventory FILE"
+    return command
+
+
+def show_roster(report):
+    table = report["roster"]
+    answers = report["answers"]
+    labels = ("Saved",) if len(answers) == 1 else ("Left", "Right")
+    for label, side in zip(labels, answers):
+        if "verified" in side:
+            show(side["verified"])
+        else:
+            print("Proposed result", side["result_sha256"], "· same input and installed reader")
+        unit = "case" if side["size"] == 1 else "cases"
+        print(label, side["name"], "· input", side["input"], "·", side["size"], side["population"], unit)
+        show_question(label, side["settings"], {}, default_measure=side.get("default_measure"))
+        if side.get("proposed_input", side["input"]) != side["input"]:
+            print("  Ignoring proposed catalog input", side["proposed_input"])
+        if "compare" in side["settings"]:
+            print("  Pair order", " / ".join(f"{json.dumps(a)} vs {json.dumps(b)}"
+                                            for a, b in side["settings"]["compare"]))
+        if side.get("withheld_count"):
+            print("  Hypothetical withdrawal · records withheld", side["withheld_count"])
+        if side.get("sweep"):
+            print("  Starting view before the additional single withdrawals.")
+        if "excluded_records" in side:
+            print("  Cases outside roster", side["outside_cases"], "· excluded observations", side["excluded_records"],
+                  "· unknown membership", side["unknown_records"])
+    if "edits" in report:
+        show_edits(report["edits"])
+    if "same" in report:
+        changed = [k for k, same in report["same"].items() if not same]
+        print("Changed", ", ".join(changed) or "no inputs or settings")
+        if not report["same"]["question"] or not report["same"].get("measure", True):
+            print("Check what each result means under its own question.")
+    print("Distinct cases", table["size"], "· groups", table["total_groups"], "· each case counted once")
+    selected = "selected" in table
+    for group in table["groups"]:
+        ids = group["ids"]
+        print("Group", group["number"], "·", len(ids), "·", " → ".join(map(roster_label, group["readings"])))
+        if selected:
+            for key in ids:
+                print("  --case=" + shlex.quote(key) if key.isprintable() else "  " + json.dumps(key))
+        else:
+            print(" ", json.dumps(ids[:3]) + (" …" if len(ids) > 3 else ""))
+    if "saved" in report:
+        saved = report["saved"]
+        print("Saved", saved["name"], "· full answer · keep this pin separately", saved["sha256"])
+        print("Continue with the two saved readings. Group numbers apply only to this result.")
+        print(saved_comparison(report), "--case ID" if selected else "--members N")
+    else:
+        if not selected:
+            print("Replace --roster with --members N for every ID in group N. Numbers apply only to this result.")
+        print("Use --case ID instead to check one reading and its sources.")
+
+
+def show_edits(edits):
     if "reminder" in edits:
         print(edits["reminder"])
     if "notice" in edits:
@@ -2732,6 +2853,14 @@ def show_challenge(report):
             print("  Example", item["case"], item["id"], json.dumps(item["value"], ensure_ascii=False), "·", item["source"])
     else:
         print("Edited calculation fields", ", ".join(edits["calculation_fields"]))
+
+
+def show_challenge(report):
+    first, second = report["answers"]
+    reading = report["proposal"]
+    print("Replayed", first["name"], "· tested", second["name"], "with the same installed reader")
+    print("Fixed input", first["input"], "·", reading["revision"])
+    show_edits(report["edits"])
     if second["definition"].get("input", "default") != first["input"]:
         print("  Ignoring proposed catalog input", second["definition"].get("input", "default"))
     if reading.get("view", {}).get("without"):
@@ -2750,6 +2879,7 @@ def show_challenge(report):
         print("Saved", saved["name"], "· full answer for", second["question"], "· keep this pin separately", saved["sha256"])
         option = " --inventory FILE" if saved["supplied_inventory"] else ""
         print("Replay with itl questions verify", saved["name"] + option)
+        print(saved_comparison(report), "--roster")
         show_origin_hint(reading, saved["name"] + option)
         if reading.get("view", {}).get("without"):
             print("Test a return with itl questions recovery", saved["name"] + option, "--restore-each")
@@ -3511,6 +3641,9 @@ def show_notes(item):
 
 
 def show(report, *, root=None, replayed=False):
+    if "roster" in report:
+        show_roster(report)
+        return
     if "example_file" in report:
         name = report["question"]
         print(name, "·", "private draft " + report["draft"] if report["draft"] else "maintained question",
@@ -3609,6 +3742,8 @@ def show(report, *, root=None, replayed=False):
         return
     if "comparison" in report or "crossed" in report:
         delta = report.get("comparison")
+        if delta and not any(k in report for k in ("case", "trial", "upstream", "saved")):
+            print("Use --roster for cases grouped by both readings, including reasons.")
         if "proposal" in report:
             show_challenge(report)
         else:
@@ -3895,6 +4030,8 @@ def show(report, *, root=None, replayed=False):
                 show_routes(route_detail(routes, (item["id"] for item in case_records(r, focus))))
     if "saved" in report:
         inventory = " --inventory FILE" if earlier and earlier["supplied_inventory"] else ""
+        if "roster" in report["results"][0]:
+            print("Find cases by result or reason with itl questions verify", report["saved"]["name"] + inventory, "--roster")
         if target:
             print("Replay with itl questions verify", report["saved"]["name"] + inventory, "--show")
         show_origin_hint(report["results"][0], report["saved"]["name"] + inventory)
@@ -4039,11 +4176,11 @@ def parser():
         diff.add_argument(f"--{side}-file", type=Path, metavar="ANSWER", help=f"received {side} answer")
         diff.add_argument(f"--{side}-pin", metavar="SHA256", help=f"expected {side} answer pin, required with a file")
         diff.add_argument(f"--{side}-inventory", type=Path, metavar="FILE", help=f"{side} evidence, required with a file")
-    focus = diff.add_mutually_exclusive_group()
-    focus.add_argument("--id", help="test losing one record in two support answers")
+    compare_focus = diff.add_mutually_exclusive_group()
+    compare_focus.add_argument("--id", help="test losing one record in two support answers")
     diff.add_argument("--withdraw-each", action="store_true",
                       help="compare further single withdrawals from both saved support views")
-    focus.add_argument("--case", help="inspect a case in either roster, including unchanged cases")
+    compare_focus.add_argument("--case", help="inspect a case in either roster, including unchanged cases")
     diff.add_argument("--upstream", action="store_true",
                       help="find cases with changed inputs, or add --case ID for all changes, paths and sources")
     diff.add_argument("--values-for", metavar="RECORD",
@@ -4128,6 +4265,11 @@ def parser():
     output.add_argument("--export", type=Path, metavar="FILE",
                         help="after replay, copy a named answer to a new owner-only file outside this worktree. "
                              "Includes all cases and private details. Excludes the inventory")
+    for group in (output, compare_focus, focus):
+        group.add_argument("--roster", action="store_true",
+                           help="group cases by result or reason after replay. Add --json for every ID")
+        group.add_argument("--members", type=int, metavar="N",
+                           help="list all case IDs in group N from --roster on this same reading")
     query = commands.add_parser("ask", help="answer a qualified question", allow_abbrev=False)
     query.add_argument("question", metavar="SCOPE/NAME")
     targets = query.add_mutually_exclusive_group()
@@ -4171,6 +4313,8 @@ def run(ws, args, modules):
     if args.action == "questions" and args.command == "verify":
         observations = {} if args.case is not None else None
         packet, verification, history = replay(ws, args, modules, observations=observations, export=args.export)
+        if wants_roster(args):
+            return roster_report(args, saved_study(packet, verification, args))
         if not args.json:
             # Tailor text hints without adding display metadata to verification JSON.
             verification["operation"] = packet["report"]["operation"]
@@ -4251,6 +4395,7 @@ def show_replay_options(args, report):
     if not args.show:
         print("Add --show for the original question and its answer.")
     if operation in ("frequency", "patterns", "support"):
+        print("Use --roster to find cases by result or reason, then --members N to list a whole group.")
         print("Use --case ID for one cited reading." +
               (" A measure override also shows the default." if operation == "patterns" else ""))
         print("Follow a record with", lookup_hint(args))
@@ -4277,7 +4422,7 @@ def main(root, journal, modules, argv, *, binary=None):
             print(json.dumps(report, indent=2, allow_nan=False))
         else:
             show(report, root=root)
-            if args.action == "questions" and args.command == "verify":
+            if args.action == "questions" and args.command == "verify" and not wants_roster(args):
                 show_replay_options(args, report)
         return int(bool(report.get("errors")) or any(r["status"] != "ok" for r in report.get("results", [])))
     except ERRORS as exc:

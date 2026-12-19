@@ -96,6 +96,35 @@ This calculates from the supplied ledger and resolved declaration. To
 check a saved answer's bytes and calculation, use
 [`questions verify --case`](../cli/README.md#inspect-one-case-in-a-saved-answer).
 
+## Find every case with the same reading
+
+Continue with the Reserve ledger and declaration above.
+
+```python
+from itl_questions import case_groups, evaluate
+
+slots = evaluate(h, spec, {})
+books = evaluate(h, spec, {"measure": "manuscript"})
+for group in case_groups(slots, books)["groups"]:
+    left, right = group["readings"]
+    if left["pairs"][0][2] == "same" and right["pairs"][0][2] == "changed":
+        print(group["ids"])
+```
+
+The four IDs include `story-0056`. Pass one answer for a single roster.
+Pass two with the same case identities to group by the joint result.
+Check the declarations with [compare_patterns](#compare-two-ordered-studies)
+first if comparing different studies. Older ordered answers omit the
+case key fields. The CLI checks compatibility before grouping.
+
+The function reads the answers alone. Ordered studies keep all pairs in
+declaration order as `[left, right, state]`. They group by agreement and
+by problems on unresolved arms. To inspect the actual measurements, look
+up each ID in `answer["cases"]`. For frequency and support, groups use
+the state, typed value and reason. The same result may have different
+citations. A missing side is `None`. New IDs follow the first roster in
+their own order. Group numbers start at one and apply only to this table.
+
 ## Find the questions behind a record
 
 Use `QuestionIndex` when you know the observation ID and need the cases

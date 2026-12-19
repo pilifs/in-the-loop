@@ -334,6 +334,9 @@ The inventory stays separate and replay always requires the intact input, includ
 The [Python reader](engine/python/inference.md#inspect-several-cases-together) accepts several case IDs in order.
 For a measure override it reuses the default's grouped records with their original preview checks.
 The case display is separate from the saved format and cannot narrow an export.
+After full replay, [`--roster` and `--members`](engine/cli/README.md#find-cases-by-result-or-reason) on verify, compare and challenge group the starting readings of one or two studies.
+The [question reader](engine/python/inference.md#find-every-case-with-the-same-reading) partitions the union of ordered case IDs by typed outcome and reason, or by eligibility, joint pair states and unresolved arms.
+The catalog checks compatible identities before comparing and limits the displayed memberships without changing a saved answer.
 [Reader tests](engine/python/test_catalog.py) · [Installed CLI checks](engine/cli/tests/adoption.rs)
 
 [Inference review](engine/cli/README.md#why-did-todays-run-differ) projects the verified local

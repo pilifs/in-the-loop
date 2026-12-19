@@ -29,6 +29,7 @@ To [find a saved answer or draft](#return-to-private-work), run `itl questions p
 Use `itl questions verify NAME --export FILE` to [prepare an answer for review](#prepare-an-answer-for-review).
 Received an answer? Try `itl questions verify --file ANSWER --pin SHA256 --inventory FILE --case ID`
 for [one cited case](#inspect-one-case-in-a-saved-answer), or replace `--case ID` with `--show` for examples.
+To [find cases by result or reason](#find-cases-by-result-or-reason), use `--roster`.
 To [try a different rule](#challenge-a-single-answer), use the same files and pin with `questions challenge`.
 The following examples work in this [checkout](../../.itl/README.md) after installation.
 These commands use Git and Python 3.11+ on PATH. The binary supplies its own matching Python modules.
@@ -1006,6 +1007,63 @@ itl questions verify --file attempt.json --pin "$expected" --inventory pool.json
 Verification recomputes the supported operation from the supplied inventory using the receiving binary's modules.
 It does not execute received code. It distinguishes a supplied answer pin, inventory check, replay and implementation match.
 Source authenticity, coverage outside the inventory and interpretation remain separate.
+
+### Find cases by result or reason
+
+Which planned lookups timed out? Which drew an explicit “unknown”?
+From any subdirectory in this checkout, try
+
+```sh
+itl ask java/settled --save diagnostics
+itl questions verify diagnostics --roster
+itl questions verify diagnostics --members 3
+itl questions verify diagnostics --case 5-3-ask
+```
+
+Four lookups timed out. Group 3 lists all four, including the last
+one that the preview omits. The explicit unknown at `0-2-ask` is a
+recorded answer. It belongs to a different group.
+
+Use the same options on two readings. Which recommendations changed
+when new evidence was prepared but stayed the same on a repeat?
+
+```sh
+itl ask java/review --save recommendations
+itl ask java/review --measure seen --save violations
+itl questions compare recommendations violations --roster
+itl questions compare recommendations violations --members 2
+itl questions compare recommendations violations --case 2-4-ask
+```
+
+Read each side in the printed pair order. On the left, `same / changed`
+means agreement on the repeat and disagreement on the status arm.
+Five cases fit. At `2-4-ask` the recommendation changed on **both**
+arms, even though the repeat had the same prepared input. On the
+right, neither pair changed its report of a violation on these six
+lookups. These judgments say nothing about the cause of a change.
+
+* Use `--roster` on `verify`, `compare` or `challenge` with a proposal.
+  Each case appears once. A missing member of one roster is outside
+  that roster. Unknown eligibility, exclusion and an unresolved reading
+  stay distinct. A withdrawal study shows the starting view.
+* The preview shows up to three IDs per group. Replace `--roster` with
+  `--members N` on the same command for every ID in group N. Numbers
+  follow first occurrence and apply only to that result. Keep the
+  answer pins and the proposal. Refer to cases by ID across studies.
+* With `--json`, `roster.groups` contains complete lists in `ids` and
+  the corresponding `readings` in left-to-right order. `--members`
+  returns one such group. Both options check the full answer and
+  limit the display even with `--show`. A draft saved with `--save`
+  still keeps every case. Groups can disclose values and reasons.
+* After `challenge first --draft SCOPE/NAME trial --save second --roster`,
+  continue with `itl questions compare first second --members N`.
+  This reopens both answers even if you edit the draft later. Save
+  names are write-once. If you supplied an inventory, pass it on
+  both sides with `--left-inventory FILE --right-inventory FILE`.
+
+Try [a challenge on 950 pitches](../../.itl/projects/pelican/jury.md#which-twelve-pitches),
+[a received word test](../../.itl/examples/editions/README.md#did-any-passing-draft-fail-after-review)
+or [the same grouping in Python](../python/inference.md#find-every-case-with-the-same-reading).
 
 ### Inspect one case in a saved answer
 

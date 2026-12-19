@@ -14,6 +14,11 @@ run `itl questions verify NAME --export FILE`. The recipient needs the
 intact inventory separately, even for a hypothetical withdrawal.
 Know the case ID? Use `itl questions verify NAME --case ID`.
 [See how the same slot can win with a different manuscript](../engine/cli/README.md#inspect-one-case-in-a-saved-answer).
+To [find every case with a particular result](../engine/cli/README.md#find-cases-by-result-or-reason),
+use `itl questions verify NAME --roster`, then replace `--roster` with
+`--members N` for the group you want. The same options work on
+`compare` and `challenge`. Try [two lists of twelve pitches with no
+overlap](projects/pelican/jury.md#which-twelve-pitches).
 
 Have only an earlier answer and its original input? Try
 `itl questions fields --answer NAME --inventory FILE --id RECORD`

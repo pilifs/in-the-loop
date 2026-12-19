@@ -50,6 +50,89 @@ class Catalog(unittest.TestCase):
     def ask(self, *args):
         return cli.run(self.ws, cli.parser().parse_args(args), {"reader": "installed"})
 
+    def test_roster_replays_every_case_before_showing_a_group_even_outside_the_checkout(self):
+        old = self.h.revision
+        for key in ("crew/5", "crew/3", "crew/1", "crew/2", "crew/4", "unrelated"):
+            self.h.add(key, "vote", "sheet", facts=dict(user=key, phase="z", answer=True, seen=False))
+        data = self.put("projects/one/fixtures/data.jsonl", self.h.export())
+        self.manifest.write_text(self.config.replace(old, self.h.revision))
+        self.ask("ask", "one/review", "--measure", "seen", "--save", "first")
+        path = self.ws.answer("first")
+        self.manifest.unlink()
+        early = ("questions", "verify", "--file", str(path), "--inventory", str(data), "--pin")
+        cmd = (*early, pin(path.read_bytes()))
+        table = self.ask(*cmd, "--roster")
+        self.assertEqual(table["roster"]["size"], 7)
+        self.assertEqual(table["roster"]["total_groups"], 2)
+        self.assertEqual(table["answers"][0]["settings"]["question"]["measure"], "seen")
+        self.assertEqual(table["roster"]["groups"][0]["readings"][0]["pairs"], [["z", "a", "same"]])
+        for n in ("0", "-1", "3"):
+            with self.assertRaisesRegex(ValueError, "group from --roster"):
+                self.ask(*cmd, "--members", n)
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+            self.ask(*cmd, "--roster", "--case", "B")
+        with redirect_stdout(StringIO()) as out:
+            self.assertEqual(cli.main(self.ws.root, self.ws.journal, {}, [*cmd, "--roster"]), 0)
+        self.assertIn("Pair order", out.getvalue())
+        self.assertIn("--members N", out.getvalue())
+        self.assertNotIn("unrelated", out.getvalue())
+        with redirect_stdout(StringIO()) as out:
+            self.assertEqual(cli.main(self.ws.root, self.ws.journal, {}, [*cmd, "--members", "2"]), 0)
+        self.assertIn("unrelated", out.getvalue())
+        focus = self.ask(*cmd, "--members", "1", "--show", "--json")
+        self.assertEqual(focus["roster"]["groups"], table["roster"]["groups"][:1])
+        self.assertNotIn("unrelated", json.dumps(focus))
+        bad = json.loads(path.read_bytes())
+        bad["report"]["results"][0]["cases"]["unrelated"]["z"].clear()
+        path.write_bytes(encode(bad) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            self.ask(*early, pin(path.read_bytes()), "--members", "1")
+
+    def test_grouped_challenge_keeps_withdrawal_and_saves_every_case_including_conflicts(self):
+        from itl_support import Projection
+        p = Projection()
+        for key, value in (("a", True), ("b", 1), ("c", "hidden")):
+            p.evidence(key, "sheet", value, origin=key)
+        p.case("conflict", "plan", {"votes": ["a", "b"]})
+        p.case("working", "plan", {"votes": ["a", "c"]})
+        self.put("projects/one/fixtures/data.jsonl", p.ledger.export())
+        self.manifest.write_text(self.config.replace(self.h.revision, p.ledger.revision))
+        spec = dict(schema="itl-support/v1", operation="support", input="default", group="votes",
+                    title="Agree?", examples=["conflict"], assumptions="Require two.",
+                    rule=dict(type="agreement", minimum=2))
+        self.put("projects/one/questions/agree.json", encode(spec))
+        self.ask("ask", "one/agree", "--without", "c", "--withdraw-each", "--save", "strict")
+        with redirect_stdout(StringIO()):
+            self.ask("questions", "copy", "one/agree", "one")
+        self.ws.draft("one/agree", "one").write_bytes(encode(dict(spec, rule=dict(type="agreement", minimum=1))))
+        cmd = ("questions", "challenge", "strict")
+        with self.assertRaisesRegex(ValueError, "with --with or --draft"):
+            self.ask(*cmd, "--template", "--roster")
+        cmd += ("--draft", "one/agree", "one", "--save", "another")
+        with self.assertRaisesRegex(ValueError, "group from --roster"):
+            self.ask(*cmd, "--members", "3")
+        self.assertFalse(self.ws.answer("another").exists())
+        group = self.ask(*cmd, "--members", "2")
+        self.assertNotIn("hidden", str(group))
+        self.assertNotIn("conflict", str(group))
+        self.assertEqual(group["roster"]["groups"][0]["readings"], [
+            dict(state="unresolved", reason="1 independent source, need 2"), dict(state="determined", value=True)])
+        self.assertTrue(group["answers"][1]["sweep"])
+        self.assertEqual(group["answers"][1]["withheld_count"], 1)
+        with redirect_stdout(StringIO()) as out:
+            cli.show(group)
+        for part in ("full answer", "assumptions are unchanged", "Starting view", "determined true",
+                     "records withheld 1", "itl questions compare strict another --case ID"):
+            self.assertIn(part, out.getvalue())
+        compare = ("questions", "compare", "strict", "another")
+        self.assertEqual(group["roster"], self.ask(*compare, "--members", "2")["roster"])
+        first, second = self.ask(*compare, "--roster")["roster"]["groups"]
+        self.assertEqual(first["ids"], ["conflict"])
+        self.assertEqual(second["ids"], ["working"])
+        for option in ("--cross", "--upstream", "--withdraw-each"):
+            with self.assertRaisesRegex(ValueError, "two saved views"):
+                self.ask(*compare, "--roster", option)
+
     def test_export_copies_the_checked_bytes_once_after_replay(self):
         saved = self.ask("ask", "one/review", "--measure", "seen", "--save", "early")
         raw = self.ws.answer("early").read_bytes()
@@ -1548,6 +1631,17 @@ class Catalog(unittest.TestCase):
         draft.chmod(0o600)
         self.manifest.unlink()
         report = self.ask(*cmd, *target, *expected, "--case", "B")
+        hint = "itl questions compare --left-file ANSWER alternative --left-pin SHA256 --left-inventory FILE --right-inventory FILE"
+        with redirect_stdout(StringIO()) as text:
+            cli.show(report)
+        self.assertIn(hint + " --roster", text.getvalue())
+        grouped = self.ask(*cmd[:-1], "grouped", *target, *expected, "--roster")
+        with redirect_stdout(StringIO()) as text:
+            cli.show(grouped)
+        self.assertIn(hint.replace("alternative", "grouped") + " --members N", text.getvalue())
+        self.assertNotIn("Replace --roster", text.getvalue())
+        self.assertNotIn(str(archive), text.getvalue())
+        self.assertNotIn(str(self.ws.answer("study")), text.getvalue())
         self.assertEqual(report["proposal"], cli.calculate(self.h, PAIRS, {"measure": "answer"}))
         self.assertNotIn("routes", report["proposal"])
         path = self.ws.answer("alternative")
