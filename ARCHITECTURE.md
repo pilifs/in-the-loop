@@ -1859,6 +1859,10 @@ The ledger checks prior bytes and commits one event per receipt before the handl
 [Compatibility tests](llm-dlc/tools/test_writer_attention.py) cover the committed prefix and the conflict when identical content returns at a different revision.
 The [Java control](loops/java-formal-verification/test_writer_receipts.py) checks all 17 facts and the evidence lost under a direct project filter.
 
+[Java writer evidence](loops/java-formal-verification/writer.md) reads a frozen review population with `python3 -ISB loops/java-formal-verification/writer_evidence.py`.
+The [reader](loops/java-formal-verification/writer_evidence.py) joins visible receipts to the separate job files and current batch histories, reporting gaps independently of question support.
+[Tests](loops/java-formal-verification/test_writer_evidence.py) cover receipt withdrawal, missing records and contradictory histories.
+
 With a writer baseline installed, `sync.py commit` prepares the selected files beside the working copy in
 an empty sparse jj workspace. Creation takes the integration lock. The writer forgets the workspace
 without snapshotting other edits and discards its own temporary renders and stale merge candidates.
@@ -2218,6 +2222,76 @@ Publishing guarded evidence to production still needs separate long-lived key cu
 | Can a second host increase project throughput? | The single-host watcher and runner share a local claim and resource ledger. A second host still needs disjoint assignment or fenced shared claims, digest-verified bundle transfer and a matched measurement. [Assembly results](llm-dlc/loops/in-the-loop-proof-assembly-line-brief-results.md) |
 | Has a real promotion been made by moving `main` to the commit itself? | Yes. On 2026-12-05 the user promoted `0d3841859eb3` from `472c73dab0c1` (979 commits) with `sync.py release`, with the default run skipped at their word. `main` and the annotated tag `promotion-alpha/0d3841859eb3…` went to the remote in one atomic update, and `develop` was not touched. Publishing the range's 1,258 logs took about 90 minutes and a second run: 59 uploads failed on connection resets, and the same command finished from the recorded, verified work. Before it, `sync.py release rehearse` ran the whole promotion on stand-ins, and the dry run found nothing that blocks. The user considers the writer's trial run (2026-12-05), and protects the release tags on the remote with a ruleset. The initialized command retries transient delivery errors and shares the checkpoint lock during the final push and readback. Remaining work includes parallel publication, rescanning after rule changes, retiring the alpha name, independent attestation of test coverage, a transfer budget across hosts and the open review findings. [Promotion design results](llm-dlc/loops/in-the-loop-promotion-design-proposal-results.md) · [VF-100, VF-101, VF-121](verification/findings.md) |
 | Which controls still need to be generalized across runs? | Campaign-specific sealed producers, bounded requests for a model worker, resuming after a client refusal, machine-wide run visibility, complete run cost and trace attribution have separate open decisions. Consult the finding’s closure condition and the current implementation before planning another fix. [Findings register](verification/findings.md) · [DLC specification](llm-dlc/specification.md) |
+
+### Moving one writer decision to itl
+
+Start with the [replay and question controls](loops/java-formal-verification/writer.md).
+The [Python factory](engine/README.md) still owns every delivery.
+The next milestone is a disposable Java batch whose receipt can be decided with the Python rule disabled and whose submitting turn can be challenged independently.
+Keep one canonical Git line and one SQLite delivery per `(event, notify)`.
+A submission satisfied without a landing has no fan-out.
+
+1. **Preserve the producer before the workspace disappears.**
+   Start at [the batch observation](jobs/README.md#observing-one-batch-in-memory).
+   Capture intent before mutation and persist the actual locked outcomes privately.
+   Bind request, physical attempt and stable resend keys to the installation, lineage, authorization generation, registered owner, launcher claim and provider binding reference.
+   Connect [the manifest CLI](jobs/pipeline.py), [direct submissions](jobs/lean.py) and [brief evidence](llm-dlc/tools/batch_evidence.py), including shared setup and cached replies.
+   Preserve the separate raw, effective, work, specification and map pins.
+   The in-memory specification digest is a separate readback, which can race a replacement.
+   Bind the exact bytes validated or written and check them again against admission.
+   An absent `before` pin alone cannot establish that there was no prior map.
+   Keep process launches, network and evidence scans outside the batch lock.
+   Use interruption tests before and after each job write, map publication, import and acknowledgement.
+   On a disconnected producer, seal and verify its records before retirement.
+   Admit identical redelivery once, reject conflicting bytes and report a missing observer as a gap in shadow.
+   A map alone cannot prove who first wrote a job.
+2. **Decide one receipt offline.**
+   Build a downstream [Rust rule](engine/src/lib.rs) behind a trusted, bounded entry point using the [source fingerprint pattern](llm-dlc/tools/loop_review/native.py).
+   Keep Git reads and the SQLite sink on the host.
+   The in-process receipt projection trusts the reader and can carry private notes or malformed fields.
+   Check size, types, ordering and digest binding before crossing a process boundary.
+   Represent unsupported inputs explicitly.
+   Version the mapping from ordered path outcomes, checked receipt projections and relevant prior facts.
+   Give the rule responsibility for eligibility, reason order, identity and duplicate or conflict decisions.
+   It must receive enough evidence to decide without Python’s answer, clock, network, files or live executor.
+   Compare exact encoded bytes, including booleans versus numbers, missing versus null, and ordered lists.
+   Preserve the v1 re-landing conflict as a control.
+   Before takeover, distinguish a content fact from a landed occurrence keyed by installation, landing event and job.
+   Bind revision and receipt digest immutably, reject contradictory reuse, and test one intended viewer invalidation through rollback.
+   Never overwrite a historical v1 fact.
+3. **Answer one private question.**
+   Join checked admissions, execution attempts and collected outputs to the Java review and its selected citations.
+   Retain every request and disposition, including a reused job, separately from any supported first writer.
+   Capture the [provider binding](llm-dlc/tools/agent_client.py) while the workspace still exists.
+   Reuse the [turn checks](llm-dlc/tools/loop_review/lineage.py) for a unique work cycle and matching thread.
+   A second claimant can make a link ambiguous, even if one thread matches.
+   A commit trailer or proximity in time cannot establish attribution.
+   Bind each exact [capture cut](llm-dlc/tools/capture_store.py) independently of its visible digest.
+   Show what survives losing one log at the same cutoff, with the first missing link.
+   Keep unavailable, unsupported, conflicting, ambiguous and withdrawn evidence distinct.
+   Keep private identifiers, notes, equality links and raw logs out of tracked fixtures, viewer output and public events.
+4. **Rehearse ownership and recovery before an operator switch.**
+   Start on Python and compare in shadow with no leases, writes to the factory, launches or follow-on work.
+   Freeze installation, descriptor head, SQLite cursor, policy, loaded code and generation at one boundary.
+   Compare like prefixes including pending work, no-ops and consumer progress.
+   Select complete landings from an explicit roster that includes supporting jobs.
+   Leave mixed or unresolved deliveries entirely with Python and record each exclusion.
+   Pin the route across maintenance, manual work, retries and recovery inside [notify](llm-dlc/tools/writer_effects.py).
+   Adding a consumer to `EFFECTS` can enqueue historical work on reconciliation.
+   Fence **each** fact in its SQLite transaction against stale generation, token, expiry and changed prior state.
+   Record the decision, input and policy pins with it.
+   Include the artifact, ABI, rule, lockfile and adapter in [preflight](llm-dlc/tools/writer_service.py) and all new state in [backup and restore](llm-dlc/tools/writer_recovery.py).
+   A missing selected implementation stops that scope.
+   Drain under the effects barrier, reconcile uncertain writes and only reassign proven outstanding work under a newer generation.
+   Never restore an old ledger over later effects.
+
+For acceptance, replay a 49-row submission across two sessions and workspaces, supersede a row, lose a reply and change owners during retry.
+Exercise a success, a failure and a mixed landing, process death after a durable prefix, expired workers, restore, rollback and another restart.
+Require identical deterministic job bytes, exact Java memberships, zero unexplained parity differences and no duplicate dispatch.
+Measure matched latency percentiles, throughput, lock waits and holds, bytes read and retained, oldest pending work and restart cost.
+Keep disposable and live results separate.
+Only after this transfer consider using a private cut index to choose [metrics refresh inputs](llm-dlc/tools/writer_projections.py).
+Admission, scheduling, provider parsing, archive custody and disclosure remain separate decisions.
 
 ## How this page is kept
 

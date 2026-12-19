@@ -28,6 +28,10 @@ Budget coverage checks each linked setup and measurement receipt against the fro
 Attempt coverage follows both sides, named controls and target receipts through the multi-attempt [citation reader](../../engine/python/review_order.py).
 Both check the pinned review. The two views answer different evidence questions. Neither reruns a JVM or establishes a new verdict.
 
+[Follow one question through the writer](writer.md) with `python3 -ISB loops/java-formal-verification/writer_evidence.py`.
+The checkout report links visible receipts to specifications and batch histories.
+It shows where the evidence for a submitting turn ends.
+
 ## Reproduce the policy comparison
 
 With the [built itl binary](../../engine/cli/README.md) on PATH, run `python3 loops/java-formal-verification/compare_policy.py`.
