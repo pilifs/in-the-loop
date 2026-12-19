@@ -539,14 +539,19 @@ class Study:
     def _trial_pin(self, view, *, batch=False):
         # Each trial pins the expanded IDs just as a direct withdrawal
         # would. Reuse the common prefix across both sweeps and lookups.
-        prefix, _, suffix = encode(self._selected.view([*view["without"], None])).rpartition(b"null")
-        base = sha256(prefix)
+        raw = encode(self._selected.view([*view["without"], None]))
+        tail = b"null]}"
+        require(raw.endswith(tail), "expected withdrawal IDs at the end of the canonical view")
+        base = sha256(raw[:-len(tail)])
 
         def trial_pin(item):
             digest = base.copy()
             encoded = encode(item)
             # For a nonempty batch splice its elements into the existing array.
-            digest.update((encoded[1:-1] if batch else encoded) + suffix)
+            if batch:
+                require(isinstance(item, list) and item, "expected a nonempty withdrawal batch")
+                encoded = encoded[1:-1]
+            digest.update(encoded + b"]}")
             return digest.hexdigest()
 
         return trial_pin

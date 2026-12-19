@@ -210,6 +210,9 @@ class Support(unittest.TestCase):
                         self.assertEqual(hit["after"], {k: row[k] for k in ("state", "value", "reason", "possible")
                                                         if k in row})
 
+        with self.assertRaisesRegex(ValueError, "nonempty"):
+            study._trial_pin(saved["view"], batch=True)([])
+
     def test_recovery_describes_all_and_only_minimum_sets_for_each_case(self):
         from itertools import combinations
         p = Projection()
@@ -568,6 +571,9 @@ class Support(unittest.TestCase):
     def test_threshold_tests_distinguish_reversed_labels_from_reversed_choices(self):
         h = project()
         rule = dict(type="threshold", choices=["red", "blue"], minimum=1, outcomes=["A", "B"])
+        for field in ("choices", "outcomes"):
+            with self.assertRaisesRegex(ValueError, "distinct IDs"):
+                Study(h, dict(SPEC, rule=dict(rule, **{field: [False, 0]})))
         first = Study(h, dict(SPEC, rule=rule)).answer()
         changed = dict(rule, minimum=2, outcomes=["B", "A"])
         second = Study(h, dict(SPEC, rule=changed)).answer()

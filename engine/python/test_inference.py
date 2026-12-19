@@ -2,12 +2,13 @@
 from contextlib import redirect_stdout
 from io import BytesIO, StringIO
 import json
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from itl_inference import Ledger, decode, encode, main, pin, route_path, upstream_path
+from itl_inference import HEADER, Ledger, decode, encode, main, pin, route_path, upstream_path
 
 CASES = Path(__file__).resolve().parents[2] / "briefs/artifacts/getintheloop-discovery-north-star/cases.json"
 
@@ -39,7 +40,10 @@ class Inference(unittest.TestCase):
         for h in (a, b):
             h.add("x", "input", "same", facts=dict(code=False if h is a else 0))
             h.add("y", "input", "same", gaps=dict(title="blank" if h is a else "illegible"))
-            h.add("cite", "input", "old" if h is a else "new")
+            source = 'old,"source":"quoted"' if h is a else "new"
+            h.add("cite", "input", source, facts={"source": 0})
+            # The scan compares content by removing this last canonical field.
+            self.assertTrue(h.export().endswith(b',"source":' + encode(source) + b'}\n'))
             h.add("long", "step", "file", links=[("from", "x", "long")])
             h.add("opaque", "step", "file", mode="opaque", links=[("uses", "x" if h is a else "y", "stop")])
             h.add("context", "step", "file", links=[("references", "x", "mention"), ("uses", "cite", "input")])
@@ -966,18 +970,33 @@ class Inference(unittest.TestCase):
         h = fixture(json.loads(CASES.read_bytes()))
         raw = h.export()
         with TemporaryDirectory() as tmp:
-            for data, expected in ((raw, "wrong"), (raw[:-1], pin(raw[:-1])),
+            for data, expected in ((raw, "wrong"), (raw[:-1], h.revision), (raw[:-1], pin(raw[:-1])),
                                    (raw.replace(b'"id":', b'"id":"a","id":'), h.revision)):
                 with self.assertRaises(ValueError):
                     with Ledger.spool(BytesIO(data), expected=expected, directory=tmp):
                         self.fail("invalid history accepted")
-            with Ledger.spool(BytesIO(raw), expected=h.revision, directory=tmp) as disk:
-                with patch("itl_inference.os.pwrite", return_value=1), self.assertRaises(OSError):
+            read, write = os.pread, os.pwrite
+            with (patch("itl_inference.os.pwrite", lambda fd, data, at: write(fd, data[:17], at)),
+                  patch("itl_inference.os.pread", wraps=read) as reads,
+                  Ledger.spool(BytesIO(raw), expected=h.revision, directory=tmp) as disk):
+                reads.assert_not_called()  # no spans require a parent lookup
+                with patch("itl_inference.os.pread", lambda fd, size, at: read(fd, min(size, 13), at)):
+                    self.assertEqual(disk.export(), raw)
+                    self.assertEqual(disk._prefix(2).export(), h._prefix(2).export())
+                with patch("itl_inference.os.pread", side_effect=[b"x", b""]), self.assertRaises(OSError):
+                    disk["B"]
+
+                def stalled(fd, data, at):
+                    return write(fd, data[:5], at) if at == len(raw) - len(HEADER) else 0
+
+                with patch("itl_inference.os.pwrite", stalled), self.assertRaises(OSError):
                     disk.add("late", "case", "reader", links=[("uses", "B", "reason")])
                 self.assertEqual(disk.trace("B"), h.trace("B"))
                 self.assertEqual(disk.export(), raw)
-                disk.add("late", "case", "reader")
-                self.assertEqual(len(disk), len(h) + 1)
+                self.assertEqual(disk.revision, h.revision)
+                self.assertEqual(disk.add("late", "case", "reader"), "late")
+                h.add("late", "case", "reader")
+                self.assertEqual(disk.export(), h.export())
             self.assertEqual(list(Path(tmp).iterdir()), [])
 
     def test_cli_returns_private_assessment_and_compares_offline(self):
@@ -1746,12 +1765,17 @@ class Inference(unittest.TestCase):
             hi += max(possible)
             r = w.any_match(list("abc"), list("bcd"), bounds=1)
             self.assertEqual((r["low"], r["high"]), (lo, hi))
-        for left, right in (([], []), (["a"], ["a"]), (["a","d"], list("abcd"))):
-            r = w.any_match(left, right, bounds=1)
-            self.assertGreaterEqual(r["low"], 0)
-            if left == right:
-                self.assertEqual(r["high"], 0)
-            self.assertEqual(sum(c["cases"] for c in r["cells"]), 81)
+        self.assertNotIn("minimum", r)
+        # One and two shared hits fold into one categorical cell.
+        self.assertEqual(r["cells"][0], dict(left_only="match", shared="match", right_only="match",
+                                             low=0, high=0, cases=5, example={"item": 31}))
+        with patch.object(w, "_last_change", side_effect=AssertionError("rescanned cases")):
+            for left, right in (([], []), (["a"], ["a"]), (["a","d"], list("abcd"))):
+                r = w.any_match(left, right, bounds=1)
+                self.assertGreaterEqual(r["low"], 0)
+                if left == right:
+                    self.assertEqual(r["high"], 0)
+                self.assertEqual(sum(c["cases"] for c in r["cells"]), 81)
         for bad in ("a", [1], ["x"], ["a","a"]):
             with self.assertRaises(ValueError):
                 w.any_match(bad, [], bounds=0)
