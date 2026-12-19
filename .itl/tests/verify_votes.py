@@ -1,5 +1,6 @@
 """Check every single-vote withdrawal against the independent completion calculation."""
-from itertools import combinations
+import csv
+from itertools import combinations, product
 from pathlib import Path
 import sys
 import tomllib
@@ -11,8 +12,8 @@ sys.path[:0] = [str(ROOT / "engine/python"), str(PROJECT / "python"),
 import project_votes
 import reference
 from itl_inference import Ledger, decode, require
-from itl_questions import QuestionIndex, challenge
-from itl_support import Study
+from itl_questions import QuestionIndex, challenge, crossed
+from itl_support import Study, compare_thresholds, threshold_bounds
 
 
 def check_gap(spec):
@@ -26,6 +27,51 @@ def check_gap(spec):
     require(case["state"] == "unresolved" and case["visible"] == ["0", "1"]
             and case["reason"] and case["possible"] == ["critic", "defender"],
             "unrecognized vote disappeared or decided the ballot")
+
+
+def check_thresholds(h, openings, winner):
+    # Read the vote codes again from the CSV checked by reference.pelican.
+    # Do not use the reported slot to decide either test.
+    with (ROOT / "loops/pelican-swarm-benchmark/reserve-study/reserve.csv").open() as stream:
+        next(stream)
+        codes = {str(n): row["code"] for n, row in enumerate(csv.DictReader(stream), 3)}
+    plans = {r["id"]: list(map(str, r["facts"]["vote_lines"])) for r in openings.rows()}
+    strict = dict(winner, title="Unanimous?", assumptions="All three must say KEEP.",
+                  rule=dict(winner["rule"], minimum=3, outcomes=["met", "below"]))
+    studies = [Study(h, spec) for spec in (winner, strict)]
+    cross = crossed((h, winner, {}), (h, strict, dict(without=["1326"])))
+    require(cross["thresholds"]["masked"] == ["story-0423/repeat"], "missed the effect of the withdrawal")
+    # The openings share no vote lines. Hide the same position on each
+    # ballot at once to check all 486 single omissions in three passes.
+    views = [[], ["1326"], *[[ids[i] for ids in plans.values()] for i in range(3)]]
+    for i, hidden in enumerate(views):
+        answers = [study.answer(without=hidden) for study in studies]
+        delta = compare_thresholds(*answers)
+        if i < 2:
+            require(delta == cross["thresholds"]["by_question"][i], "wrong fixed evidence comparison")
+        expected = {key: [] for key in ("met_only_left", "determined_only_left", "determined_only_right",
+                                        "same_result_new_label")}
+        for key, ids in plans.items():
+            visible = [codes[n] for n in ids if n not in hidden]
+            totals = {visible.count("KEEP") + rest.count("KEEP")
+                      for rest in product(("KEEP", "TAKE"), repeat=3 - len(visible))}
+            results = []
+            for answer, minimum in zip(answers, (2, 3)):
+                possible = {total >= minimum for total in totals}
+                met = possible.pop() if len(possible) == 1 else None
+                results.append(met)
+                require(threshold_bounds(answer, key) == dict(choice="KEEP", minimum=minimum,
+                        lower=min(totals), upper=max(totals), met=met), f"wrong count range for {key}")
+                value = None if met is None else answer["rule"]["outcomes"][0 if met else 1]
+                require(answer["cases"][key].get("value") == value, f"wrong outcome at {key}")
+            left, right = results
+            if left is not None and right is not None:
+                expected["same_result_new_label" if left == right else "met_only_left"].append(key)
+            elif left is not right:
+                expected["determined_only_left" if right is None else "determined_only_right"].append(key)
+        require(all(delta[k] == v for k, v in expected.items()) and not delta["met_only_right"]
+                and not delta["same_label_new_result"], f"wrong threshold changes in view {i}")
+    print("Reserve · two votes vs unanimity checked on both views and all single omissions")
 
 
 def verify():
@@ -123,6 +169,7 @@ def verify():
     require(not expected and winner.answer() == baseline and tally.answer() == complete,
             "missing trial or failed restoration")
     check_gap(winner_spec)
+    check_thresholds(h, openings, winner_spec)
     print("Reserve · all 486 withdrawals match the independent reader", control["by_arm"])
 
 

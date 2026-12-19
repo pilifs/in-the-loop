@@ -301,6 +301,42 @@ and gap reasons keyed by ID. Return a dict with state, reason and optional value
 Compare the result to the baseline using `compare`. Custom code has ordinary Python permissions.
 Its reported digest is informational. Only the built-in policies replay in the catalog.
 
+## Compare threshold results
+
+Use two declared threshold answers with matching case IDs and ordered
+choices. For the [opening ballot example](../cli/README.md#did-the-result-change-or-just-its-name),
+let `left` and `right` be the results of `Study.answer()` on the two views.
+
+```python
+from itl_support import compare_thresholds, threshold_bounds
+
+tests = compare_thresholds(left, right)
+print(tests["determined"], tests["met_only_left"], tests["met_only_right"])
+print(tests["same_result_new_label"], tests["same_label_new_result"])
+print(threshold_bounds(right, "story-0423/repeat"))
+```
+
+`compare(left, right)["thresholds"]` includes the same lists. They use
+left roster order. Of the cases determined on both sides, each rule
+returns its first outcome exactly when its own minimum is met. The
+comparison uses that position. It reads no evidence again.
+`determined_only_left` and `determined_only_right` list shared cases
+settled on just one side. Added and removed IDs remain separate.
+The helper returns `None` for other rule types and an `unavailable`
+reason for custom calculations or different choices.
+
+`threshold_bounds` counts visible first choices in one case, then adds
+one per gap to get the upper bound. The result includes `met`, which is
+`None` when the two extremes disagree. An empty or excluded plan has no
+test and returns `None`. The caller must supply a declared threshold answer.
+The bounds also appear in focused case readings under `threshold`.
+
+In `itl_questions.crossed`, `thresholds.by_question` gives both comparisons
+in evidence order. `thresholds.masked` lists cases where the two saved
+tests agree on meeting or missing their minima but another combination
+differs or cannot decide. A case must belong to all four rosters.
+The original labels, states and result pins are unchanged.
+
 ## Which records matter most?
 
 Use `study.answer(withdraw_each=True)` or `itl ask global/color --project lab --withdraw-each`.

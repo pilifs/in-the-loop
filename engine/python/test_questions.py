@@ -594,6 +594,36 @@ class Questions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "left question on right evidence.*unknown route source new"):
             crossed((first, STUDY, dict(source="new")), right)
 
+    def test_crossed_thresholds_match_tests_independently_of_labels_and_roster_edits(self):
+        from itl_support import Projection
+        original = Projection()
+        for k, value in (("a", "yes"), ("b", "no"), ("c", "no")):
+            original.evidence(k, "source " + k, value)
+        original.case("only early", "plan", dict(votes=["a"]))
+        original.case("contest", "plan", dict(votes=["a", "b", "c"]))
+        later = Projection()
+        for k, value in (("a", "yes"), ("b", "no"), ("c", "no")):
+            later.evidence(k, "source " + k, value)
+        later.case("contest", "plan", dict(votes=["a", "b", "c"]))
+        later.case("only late", "plan", dict(votes=["a", "b"]))
+        rule = dict(type="threshold", minimum=2, choices=["yes", "no"], outcomes=["A", "B"])
+        spec = dict(schema="itl-support/v1", operation="support", title="Vote?", input="default", examples=[],
+                    group="votes", rule=rule, assumptions="Majority")
+        strict = dict(spec, rule=dict(rule, minimum=3, outcomes=["met", "below"]))
+        left, right = (original.ledger, spec, {}), (later.ledger, strict, {"without": ["b"]})
+        result = crossed(left, right, case="contest")
+        self.assertEqual(result["tables"][0]["masked"], [])
+        self.assertEqual(result["thresholds"]["masked"], ["contest"])
+        before, after = result["thresholds"]["by_question"]
+        self.assertEqual(before["same_result_new_label"], ["only early", "contest"])
+        self.assertEqual(after["determined_only_right"], ["contest", "only late"])
+        self.assertEqual(after["determined"], 0)
+        self.assertEqual([c["threshold"]["met"] for c in result["cells"]], [False, False, None, False])
+        self.assertEqual(result["cells"][2]["threshold"], dict(choice="yes", minimum=2, lower=1, upper=2, met=None))
+        self.assertNotIn("b", result["cells"][3]["citations"])
+        other = dict(spec, rule=dict(rule, choices=["no", "yes"]))
+        self.assertIn("unavailable", crossed(left, (later.ledger, other, {}))["thresholds"])
+
     def test_crossed_support_keeps_withdrawals_out_of_both_rules(self):
         from itl_support import Projection
         p = Projection()

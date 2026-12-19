@@ -262,8 +262,8 @@ rule on fixed evidence. It has no effect on the historical winners.
 
 With a threshold, `--outcomes` names the two conclusions in order.
 The defaults are `met` and `below`. Use the same labels on both sides
-when they mean the same thing. Otherwise comparisons will report
-differences in the values themselves. An empty plan stays incomplete
+when they mean the same thing. Comparisons show the test result and
+the outcome label separately. An empty plan stays incomplete
 unless the projector explicitly excludes it.
 
 Omit the rule to inspect a group before drafting. This can show private
@@ -277,6 +277,38 @@ With a draft, use [`itl questions challenge NAME --draft SCOPE/NAME TRIAL`](#cha
 to hold a saved answer's evidence fixed. Add `--save NEW` to keep the alternative.
 Review the assumptions and add a success and an abstention to `examples`
 before sharing. Try [two groups on a new project](../../.itl/examples/requests/README.md).
+
+### Did the result change or just its name?
+
+Suppose an editor sends a proposal with the default labels `met` and
+`below`. The recorded rule calls the winners `critic` and `defender`.
+The editor also hid a vote. Reproduce the comparison in a fresh copy.
+
+```sh
+itl ask pelican/winner --save published
+itl questions fields --project pelican --input votes --support votes \
+  --threshold 3 KEEP TAKE --draft unanimity all
+itl ask pelican/unanimity --draft all --without 1326 --save proposal
+itl questions compare published proposal
+itl questions compare published proposal --cross
+itl questions compare published proposal --cross --case story-0423/repeat
+```
+
+All 162 saved values differ. On the intact evidence, only 47 openings
+meet one minimum and miss the other. The remaining 115 have different
+labels for the same test result. Check `story-0021/repeat`. Lines 1188
+and 1495 say KEEP and 1187 says TAKE. Two votes suffice only on the left.
+
+With 1326 hidden, the same 47 switch among 161 openings settled under
+both rules. At `story-0423/repeat`, the possible KEEP count runs from one
+to two. It can reach the left minimum, but never the right. Both saved
+answers fell below their own minima. Crossing them exposes the uncertainty
+of applying the original rule to the editor's evidence.
+
+The [threshold comparison](../python/support.md#compare-threshold-results)
+requires identical choices in the same order. Each side uses its own
+group and minimum. Check the assumptions before interpreting a test as
+a decision. A label can also stay the same while the test flips.
 
 ### Did repeated observations agree?
 

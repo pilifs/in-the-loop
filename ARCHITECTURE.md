@@ -176,6 +176,11 @@ These results can disclose withheld values and give no authority to recover a fi
 The [setup history reader](.itl/examples/batches/retries.py) distinguishes a submitted job, its registered batch work ID and the work identity calculated from its specification.
 The catalog replays both saved support answers for `questions compare`, separating roster, input, withdrawal,
 definition and reported implementation changes. `questions verify --show` displays a replayed packet.
+For [declared thresholds](engine/python/support.md#compare-threshold-results) with identical ordered choices,
+the support reader compares meeting each minimum separately from changes to the outcome labels.
+Focused readings count visible first choices and allow each gap to add one.
+The question reader also checks for agreement between the saved tests that hides a difference on crossing.
+These explanations leave the answer format and result pins unchanged.
 [Python callers](engine/python/support.md) can export the kit with `itl python --support` and
 supply their own policy explicitly. A custom answer has no catalog replay authority.
 The trusted [receipt](.itl/tests/verify_receipts.py) and [ballot](.itl/tests/verify_votes.py) checks

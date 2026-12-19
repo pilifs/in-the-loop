@@ -1199,6 +1199,15 @@ def _crossed(left, right, *, case, replayed, observations):
         result["tables"].append(_contrasts(roster, None, columns))
         if op == "frequency":
             result["expected_on_both"] = _expected_on_both(result["tables"][0]["patterns"])
+        else:
+            from itl_support import compare_thresholds
+            first = compare_thresholds(rows[0], rows[1])
+            if first is not None:
+                if "unavailable" in first:
+                    result["thresholds"] = first
+                else:
+                    result["thresholds"] = dict(by_question=[first, compare_thresholds(rows[2], rows[3])],
+                                                masked=_masked_thresholds(result["tables"][0], rows))
     if op != "support":
         result["value_changes"] = [_changed_values(a, b) for a, b in zip(rows[:2], rows[2:])]
     if any("breakdown" in row for row in rows):
@@ -1226,6 +1235,19 @@ def _crossed(left, right, *, case, replayed, observations):
     return result
 
 
+def _masked_thresholds(table, rows):
+    """Both saved tests settled the same way, but another combination disagreed."""
+    masked = set()
+    for pattern in table["patterns"]:
+        if None in pattern["states"]:
+            continue
+        a, b, c, d = (state["value"] == row["rule"]["outcomes"][0] if isinstance(state, dict) else None
+                      for state, row in zip(pattern["states"], rows))
+        if a is not None and a == d and (a != b or a != c):
+            masked.update(pattern["ids"])
+    return [key for key in rows[0]["roster"] if key in masked]
+
+
 def _add_sources(cell, h, row, case):
     item = row["cases"].get(case)
     if item is None:
@@ -1240,6 +1262,9 @@ def _add_sources(cell, h, row, case):
         cell["citations"] = {k: row["citations"][k] for k in item["visible"]}
         gaps = row.get("gap_sources", {})
         cell["gap_sources"] = {k: gaps[k] for k in item["gaps"] if k in gaps}
+        if row["rule"]["type"] == "threshold":
+            from itl_support import threshold_bounds
+            cell["threshold"] = threshold_bounds(row, case)
     if "routes" in row:
         cell["paths"] = route_detail(row["routes"], (r["id"] for r in case_records(row, case)))
 

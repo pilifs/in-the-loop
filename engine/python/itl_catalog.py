@@ -16,7 +16,7 @@ from itl_inference import Ledger, decode, encode, pin, require, upstream_path
 from itl_questions import (QuestionIndex, _add_sources, _case_readings, _challenge, _compare, _crossed, _evaluate,
                            case_examples, case_records, check_examples, compare_inputs, field_values, fields, preview_pair,
                            record_fields, route_detail, setting_changes, template, validate)
-from itl_support import Study, impact_summary, profile
+from itl_support import Study, impact_summary, profile, threshold_bounds
 from itl_workspace import LIMIT, Workspace, digest, directory, inventory, opened, read, slug, write
 
 GUIDE = b"""# Questions for this checkout
@@ -1316,7 +1316,8 @@ def focused_upstream(report):
     summary = {k: report["comparison"][k] for k in ("same", "sizes", "settings")}
     if "upstream" in report:
         delta = report["comparison"]
-        for k in ("counts", "gained", "lost", "changed", "flagged", "cleared", "different_values", "eligibility"):
+        for k in ("counts", "gained", "lost", "changed", "flagged", "cleared", "different_values", "eligibility",
+                  "thresholds"):
             if k in delta:
                 summary[k] = delta[k]
         if "pairs" in delta:
@@ -1928,6 +1929,40 @@ def show_origin_hint(row, target):
         print("Test whole sources under this rule with itl questions impact", target, "--by-origin")
 
 
+def show_bounds(test):
+    if test is None:
+        return
+    low, high = test["lower"], test["upper"]
+    span = str(low) if low == high else f"{low} to {high}"
+    status = {True: "met", False: "below", None: "unresolved"}[test["met"]]
+    print("  Possible count of", json.dumps(test["choice"], ensure_ascii=False), span,
+          "· minimum", test["minimum"], "·", status)
+
+
+def show_thresholds(summary, label="", focus=None):
+    if "unavailable" in summary:
+        print("Threshold comparison unavailable ·", summary["unavailable"])
+        return
+    left, right = summary["minimum"]
+    changed = len(summary["met_only_left"]) + len(summary["met_only_right"])
+    print("Thresholds" + label, "· count", json.dumps(summary["choice"], ensure_ascii=False),
+          "· left minimum", left, "· right minimum", right)
+    if summary["groups"][0] != summary["groups"][1]:
+        print("  Evidence groups", " → ".join(map(json.dumps, summary["groups"])))
+    print("  Different test result", changed, "of", summary["determined"], "determined under both")
+    for key, title in (("met_only_left", "Met only the left minimum"),
+                       ("met_only_right", "Met only the right minimum"),
+                       ("same_result_new_label", "Same test result, different label"),
+                       ("same_label_new_result", "Same label, different test result"),
+                       ("determined_only_left", "Determined only on the left"),
+                       ("determined_only_right", "Determined only on the right")):
+        ids = summary[key]
+        if ids:
+            hint = " · try --case=" + shlex.quote(ids[0]) if focus is None else (
+                " · includes this case" if focus in ids else "")
+            print(" ", title, str(len(ids)) + hint)
+
+
 def show_support(row, focus):
     print(len(row["roster"]), "planned cases ·", row["counts"])
     print("Group", json.dumps(row["group"]), "· rule", json.dumps(row["rule"]))
@@ -1969,6 +2004,8 @@ def show_support(row, focus):
         case = row["cases"].get(key)
         print(key, "·", describe(case))
         if case:
+            if row["rule"]["type"] == "threshold":
+                show_bounds(threshold_bounds(row, key))
             print("  Case record", case["source"])
             for item in case["visible"]:
                 citation = row["citations"][item]
@@ -2395,6 +2432,7 @@ def show_reading(answer, row, sources, linked=None, eligibility=None):
 
 def show_cited(answer, row):
     show_reading(answer, row, answer.get("sources"), answer.get("linked"), answer.get("eligibility"))
+    show_bounds(answer.get("threshold"))
     if row and "citations" in answer:
         show_citations(answer, row)
     if "paths" in answer:
@@ -2416,7 +2454,8 @@ def show_case(report, case):
     print(case["id"])
     for side, answer in zip(("before", "after"), report["answers"]):
         row = case[side]
-        print(" ", side, "·", answer["question"], "· input", answer["input"])
+        group = " · group " + json.dumps(answer["definition"]["group"]) if "threshold" in answer else ""
+        print(" ", side, "·", answer["question"], "· input", answer["input"] + group)
         if "linked" in answer or "same_as" in answer["definition"].get("question", {}):
             print(" ", measure_label(answer["definition"]["question"]))
         show_cited(answer, row)
@@ -2634,6 +2673,15 @@ def show_crossed(report):
 
     if focus is not None:
         print("Focused case", focus, "· counts cover the entire study")
+    thresholds = study.get("thresholds")
+    if thresholds:
+        if "unavailable" in thresholds:
+            show_thresholds(thresholds)
+        else:
+            for side, summary in zip(("left", "right"), thresholds["by_question"]):
+                show_thresholds(summary, " on " + side + " evidence", focus)
+            members("Saved tests agree but another combination differs", thresholds["masked"])
+            print("Raw states and outcome labels")
     for table in study["tables"]:
         if table["pair"]:
             print(" vs ".join(table["pair"]))
@@ -2689,6 +2737,7 @@ def show_crossed(report):
             print(" ", cell["evidence"], "evidence ·", cell["question"], "question")
             show_reading(report["answers"][j], cell["case"], cell.get("sources"), cell.get("linked"),
                          cell.get("eligibility"))
+            show_bounds(cell.get("threshold"))
             if "paths" in cell:
                 show_routes(cell["paths"])
             for key, item in cell.get("citations", {}).items():
@@ -3484,6 +3533,13 @@ def show(report, *, root=None, replayed=False):
         if "pairs" in delta:
             show_patterns(report)
             return
+        tests = delta.get("thresholds")
+        if tests:
+            if "case" not in report:
+                show_thresholds(tests)
+                print("Raw states and outcome labels")
+            elif "unavailable" in tests:
+                show_thresholds(tests)
         if "case" in report:
             show_case(report, report["case"])
             print("Source truth and interpretation unchecked.")
@@ -3952,6 +4008,14 @@ def run(ws, args, modules):
     if args.action == "questions" and args.command == "verify":
         observations = {} if args.case is not None else None
         packet, verification, history = replay(ws, args, modules, observations=observations, export=args.export)
+        if not args.json:
+            # Tailor text hints without adding display metadata to verification JSON.
+            verification["operation"] = packet["report"]["operation"]
+            if verification["operation"] == "support":
+                row, = packet["report"]["results"]
+                ids = (row["cases"].get(args.case, {}).get("visible", ()) if args.case is not None
+                       else row["citations"])
+                verification["attributed"] = any(origin_label(row["citations"][key]) for key in ids)
         if args.case is not None:
             row, info = saved_study(packet, verification, args)
             check_case_id(args.case, "case outside the saved roster · for a record ID try "
@@ -3962,9 +4026,6 @@ def run(ws, args, modules):
             return dict(verification=verification, input=info["input"], question_sha256=row["question_sha256"], **detail)
         if args.show:
             return dict(verification=verification, **packet)
-        if not args.json:
-            # Tailor text hints without adding display metadata to verification JSON.
-            verification["operation"] = packet["report"]["operation"]
         return verification
     if args.action == "questions" and args.command == "challenge":
         return challenge(ws, args, modules)
@@ -4012,12 +4073,15 @@ def run(ws, args, modules):
 def show_replay_options(args, report):
     if args.export:
         return  # The export already printed the recipient's replay command.
-    operation = (report["settings"]["operation"] if args.case is not None else
-                 report["report"]["operation"] if args.show else report["operation"])
-    if operation == "support" and "legacy" not in report.get("verification", report):
+    verification = report.get("verification", report)
+    operation = verification["operation"]
+    if operation == "support" and "legacy" not in verification:
         target = replay_options(args.name, received=args.file, pinned=args.pin, inventory=args.inventory)
         focus = " --case=" + shlex.quote(args.case) if args.case is not None else ""
-        print("Test losing a whole source with itl questions impact", target, "--by-origin" + focus)
+        if verification["attributed"]:
+            print("Test losing a whole source with itl questions impact", target, "--by-origin" + focus)
+        else:
+            print("Test losing one record at a time with itl questions impact", target + focus)
     if args.case is not None:
         print("Follow a record with", lookup_hint(args))
         return

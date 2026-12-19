@@ -656,6 +656,26 @@ class Catalog(unittest.TestCase):
         named = self.ask("ask", "one/vote", "--draft", "custom")["results"][0]["cases"]
         self.assertEqual(named["split"]["value"], "defer")
         self.assertEqual(named["unknown"]["possible"], ["defer", "elect"])
+        trial = ("questions", "challenge", "t1", "--draft", "one/vote", "custom")
+        report = self.ask(*trial, "--save", "renamed")
+        tests = report["comparison"]["thresholds"]
+        self.assertEqual(tests["met_only_left"], ["split"])
+        self.assertEqual(tests["same_result_new_label"], ["never"])
+        self.assertEqual(tests["determined_only_left"], ["unknown"])
+        self.assertEqual(self.ask("questions", "compare", "t1", "renamed")["comparison"]["thresholds"], tests)
+        focused = self.ask(*trial, "--case", "unknown")
+        before, after = cli.focused_challenge(focused)["answers"]
+        self.assertTrue(before["threshold"]["met"])
+        self.assertEqual(after["threshold"], dict(choice="yes", lower=1, upper=2, minimum=2, met=None))
+        checked = self.ask("questions", "verify", "renamed", "--case", "unknown")
+        self.assertEqual(checked["readings"]["unknown"]["threshold"], after["threshold"])
+        with redirect_stdout(StringIO()) as text:
+            cli.show(report)
+            cli.show(self.ask("questions", "compare", "t1", "renamed", "--cross", "--case", "unknown"))
+            cli.show(checked)
+        for part in ("Same test result, different label 1", "Different test result 1 of 2",
+                     'Possible count of "yes" 1 to 2 · minimum 2 · unresolved', "Thresholds on right evidence"):
+            self.assertIn(part, text.getvalue())
         self.assertNotIn("Count every ballot.", self.ws.answer("t1").read_text())
         draft = self.ask(*group, "--agreement", "2", "--draft", "vote", "agree")
         challenge = self.ask("questions", "challenge", "t2", "--with", draft["created"])
@@ -1555,10 +1575,16 @@ class Catalog(unittest.TestCase):
         report = self.ask(*trial, "--with", str(path))
         focus = cli.focused_challenge(report)
         self.assertEqual(focus["case"]["after"]["value"], "B")
+        self.assertEqual(focus["answers"][1]["threshold"], dict(choice="yes", lower=0, upper=1, minimum=2, met=False))
         self.assertEqual(focus["proposal"]["view"]["without"], ["one"])
         self.assertEqual(focus["proposal"]["result_sha256"], report["proposal"]["result_sha256"])
         self.assertNotIn("cases", focus["proposal"])
         self.assertNotIn(b"withheld-source", encode(report))
+        with redirect_stdout(StringIO()) as output:
+            for args in ((), ("--show",), ("--case", "sample")):
+                self.assertEqual(cli.main(self.ws.root, self.ws.journal, {}, ("questions", "verify", "hidden", *args)), 0)
+        self.assertNotIn("--by-origin", output.getvalue())
+        self.assertIn("itl questions impact hidden --case=sample", output.getvalue())
         withdrawal = self.ask("questions", "challenge", "sweep", "--with", str(path), "--id", "one")
         pair, = cli.focused_challenge(withdrawal)["trial"]["cases"]
         self.assertEqual([r["after"]["state"] for r in pair["readings"]], ["incomplete", "determined"])

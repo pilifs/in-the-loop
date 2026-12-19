@@ -4,7 +4,7 @@ import unittest
 
 from itl_inference import pin
 from itl_questions import evaluate, validate
-from itl_support import Projection, Study, compare, decide
+from itl_support import Projection, Study, compare, compare_thresholds, decide, threshold_bounds
 
 SPEC = dict(schema="itl-support/v1", operation="support", input="default", title="Can we report it?",
             group="sample", examples=["b", "a"], assumptions="Independent sources must agree.",
@@ -498,9 +498,34 @@ class Support(unittest.TestCase):
         self.assertEqual(other["custom_sha256"], pin(b"trial"))
         diff = compare(view, other)
         self.assertIn("ballot", diff["lost"])
+        self.assertIn("custom", diff["thresholds"]["unavailable"])
+        with self.assertRaisesRegex(ValueError, "declared"):
+            threshold_bounds(other, "ballot")
         self.assertFalse(diff["same"]["implementation"])
         self.assertTrue(diff["same"]["question"])
         self.assertEqual(view, study.answer(without=["z"]))
+
+    def test_threshold_tests_distinguish_reversed_labels_from_reversed_choices(self):
+        h = project()
+        rule = dict(type="threshold", choices=["red", "blue"], minimum=1, outcomes=["A", "B"])
+        first = Study(h, dict(SPEC, rule=rule)).answer()
+        changed = dict(rule, minimum=2, outcomes=["B", "A"])
+        second = Study(h, dict(SPEC, rule=changed)).answer()
+        delta = compare(first, second)
+        self.assertEqual(delta["different_values"], ["b", "a"])
+        self.assertIn("d", delta["unchanged"])
+        self.assertEqual(delta["thresholds"], dict(
+            choice="red", minimum=[1, 2], groups=["sample", "sample"], determined=3, met_only_left=["d"], met_only_right=[],
+            determined_only_left=[], determined_only_right=[], same_result_new_label=["b", "a"],
+            same_label_new_result=["d"]))
+        self.assertEqual(compare_thresholds(second, first)["met_only_right"], ["d"])
+        for key in ("e", "f"):
+            self.assertIsNone(threshold_bounds(first, key))
+        self.assertEqual(threshold_bounds(second, "c"), dict(choice="red", minimum=2, lower=0, upper=2, met=None))
+        for choices in (["blue", "red"], ["red", "green"]):
+            third = Study(h, dict(SPEC, rule=dict(rule, choices=choices))).answer()
+            self.assertIn("unavailable", compare_thresholds(first, third))
+        self.assertNotIn("thresholds", compare(first, Study(h, SPEC).answer()))
 
     def test_unattributed_values_can_contradict_but_never_confirm_a_quorum(self):
         p = Projection()

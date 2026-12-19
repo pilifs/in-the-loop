@@ -3682,6 +3682,45 @@ same losses as counting submissions. No setup job ran. A failed setup
 does not establish a defect in the project. The decision to retain an
 archive also depends on other questions the team might ask.
 
+## How many winners actually changed?
+
+From `85a70fd1`, the [two saved ballots](../../engine/cli/README.md#did-the-result-change-or-just-its-name)
+had different values at every opening. The proposed rule required
+unanimity, used the default outcome labels and hid one vote. The
+comparison now gives two answers. All 162 labels differ. On intact
+evidence, 47 openings meet the first minimum and miss the second.
+When 1326 is hidden the same 47 switch among 161 determined on both
+sides. At `story-0423/repeat`, the two saved results both miss their
+minima. Applying the original rule to the restricted view leaves the
+winner unresolved. One to two KEEP votes are possible.
+
+Two fresh Terra readers used private saved answers, the installed CLI,
+public guides, the maintained winner question and the approved votes
+fixture in separate service directories. The first needed a private
+question with aligned labels to isolate the 47 changes. The second
+could read them directly in the crossing and checked the proposal on
+intact evidence. Both reached a cited answer and a private alternative
+on shell call four, batching commands. There is no measured speedup
+for readers. Neither changed a maintained file.
+
+The [ballot check](../../.itl/tests/verify_votes.py) enumerates the possible
+completions from CSV codes for the two views and all 486 single omissions.
+A separate Terra calculation using the same CSV and only opening IDs
+and vote positions from the fixture agreed on the bounds and results.
+With one omission, the original rule alone settles 215 trials, unanimity
+alone settles 140 and both settle 131. These are tests of ballot rules,
+not new editorial decisions. Comparing two declared answers by outcome
+position took 0.017 ms on the last 162-case view, versus 0.92 ms to
+recalculate both answers on existing indexes and compare. Those are
+medians of 50 Python calls excluding parsing and replay.
+
+In the batches project a third reader cited task 539 on call three and
+challenged the rule on call four. Of four changed labels, three reflect
+a different test result. Task 457 misses both minima. The reader also
+found that `specified` gave the same four determinations as `submissions`
+but could not establish its meaning while exploring the saved answer.
+The project notes live in the current manifest, outside that answer.
+
 ## Where this cycle leaves the work
 
 This works for offline investigation. A reader can follow a cited decision,

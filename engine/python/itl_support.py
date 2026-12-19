@@ -828,6 +828,59 @@ def _joint_impact(left, right):
     return dict(trials=trials)
 
 
+def threshold_bounds(answer, case):
+    """Explain one declared threshold using only visible citations and unknown slots."""
+    rule = answer["rule"]
+    require(answer["calculation"] == "declared" and rule["type"] == "threshold",
+            "choose a declared threshold answer")
+    row = answer["cases"][case]
+    if row["state"] not in ("determined", "unresolved"):
+        return None  # no test on an excluded or empty plan
+    choice = rule["choices"][0]
+    lower = sum(answer["citations"][key]["value"] == choice for key in row["visible"])
+    upper = lower + len(row["gaps"])
+    minimum = rule["minimum"]
+    return dict(choice=choice, minimum=minimum, lower=lower, upper=upper,
+                met=None if lower < minimum <= upper else lower >= minimum)
+
+
+def compare_thresholds(left, right):
+    """Compare passing the two minima separately from the names given to the results."""
+    a, b = left["rule"], right["rule"]
+    if a["type"] != "threshold" or b["type"] != "threshold":
+        return None
+    if left["calculation"] != "declared" or right["calculation"] != "declared":
+        return dict(unavailable="A custom calculation need not apply the declared threshold.")
+    if a["choices"] != b["choices"]:
+        return dict(unavailable="Different ordered choices. Check which value each rule counts.")
+    result = dict(choice=a["choices"][0], minimum=[a["minimum"], b["minimum"]],
+                  groups=[left["group"], right["group"]], determined=0,
+                  met_only_left=[], met_only_right=[], determined_only_left=[], determined_only_right=[],
+                  same_result_new_label=[], same_label_new_result=[])
+    # A declared rule has two distinct, ordered outcomes. Classify the
+    # two results by position without scanning the evidence again.
+    for key in left["roster"]:
+        x, y = left["cases"][key], right["cases"].get(key)
+        if y is None:
+            continue
+        if x["state"] != "determined" or y["state"] != "determined":
+            if x["state"] == "determined":
+                result["determined_only_left"].append(key)
+            elif y["state"] == "determined":
+                result["determined_only_right"].append(key)
+            continue
+        result["determined"] += 1
+        before, after = x["value"], y["value"]
+        left_met, right_met = before == a["outcomes"][0], after == b["outcomes"][0]
+        if left_met != right_met:
+            result["met_only_left" if left_met else "met_only_right"].append(key)
+            if before == after:
+                result["same_label_new_result"].append(key)
+        elif before != after:
+            result["same_result_new_label"].append(key)
+    return result
+
+
 def compare(left, right):
     """Compare support answers by stable case ID. Matching counts alone prove nothing."""
     same = dict(inventory=left["view"]["base"] == right["view"]["base"],
@@ -878,6 +931,9 @@ def compare(left, right):
                   gained=gained, lost=lost, both=both, neither=neither, changed=changed, unchanged=unchanged,
                   different_values=different_values, details=details, evidence=evidence,
                   views=[left["view"], right["view"]])
+    thresholds = compare_thresholds(left, right)
+    if thresholds is not None:
+        result["thresholds"] = thresholds
     if "impact" in left or "impact" in right:
         result["impact"] = _joint_impact(left, right)
     return result
