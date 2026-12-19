@@ -93,6 +93,13 @@ def check(root, modules):
     codec, releases = "codec-xxh32-codec-xxh32", "jackson-2x-jackson-releases"
     require(compare_frequency(first, first_code)["cleared"] == [codec]
             and not compare_frequency(current, current_code)["cleared"], "wrong effect of changing the question")
+    # Codec changes status within the same exit group. Jackson and LZ4
+    # enter the zero-exit group from exit one and no recorded exit.
+    grouped = [evaluate(h, spec, dict(group_by=["exit"])) for h in views.values()]
+    changes = compare_frequency(*grouped)["breakdown"]
+    zero, = [g for g in changes["groups"] if g["key"] == [0]]
+    require(zero["reclassified"] == [codec] and zero["entered"] == changes["moved"]
+            == ["lz4-pr181-lz4-pr181", releases], "wrong movement between exit groups")
     study = crossed((views["first"], exits, {}), (views["current"], spec, {}), case=codec)
     table, = study["tables"]
     require(table["masked"] == [codec] and table["by_question"] == [[codec], []], "wrong hidden change")

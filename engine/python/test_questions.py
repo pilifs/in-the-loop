@@ -4,7 +4,7 @@ import json
 import unittest
 
 from itl_inference import Ledger, encode, pin
-from itl_questions import challenge, compare_frequency, compare_patterns, crossed, evaluate, template, validate
+from itl_questions import breakdown, challenge, compare_frequency, compare_patterns, crossed, evaluate, template, validate
 
 
 TRACE = dict(schema="itl-question/v1", title="Inputs?", operation="trace")
@@ -298,6 +298,84 @@ class Questions(unittest.TestCase):
         self.assertTrue(all(delta["same"][k] for k in ("measure", "arms", "question", "pairs", "population")))
         self.assertFalse(compare_patterns(x, x, left_spec=STUDY, right_spec=STUDY)["details"])
 
+    def test_group_context_and_outcome_have_independent_gaps(self):
+        h = Ledger()
+        for case, team in (("a", False), ("b", 0), ("c", "unknown"), ("d", None),
+                           ("double", False), ("double", False), ("split", 0), ("split", False),
+                           ("partial", False), ("partial", None), ("other", "outside")):
+            h.add(str(len(h)), "reading", "r", facts=dict(key=case, active=True, team=team, value=case == "a",
+                                                         extra={"task": [0]}))
+        h.add("gap", "reading", "r", facts=dict(key="gap", active=True, team=0, extra={"task": [0]}),
+              gaps=dict(value="timeout"))
+        spec = dict(FREQUENCY, roster=["gap", "a", "missing", "b", "c", "d", "double", "split", "partial"],
+                    context=["team", "extra"])
+        flat = evaluate(h, spec, {})
+        fields = ["team", "extra"]
+        full = evaluate(h, spec, {"group_by": fields})
+        grouped = full.pop("breakdown")
+        self.assertEqual(encode(full), encode(flat))
+        self.assertEqual(encode(grouped), encode(breakdown(flat, fields)))
+        self.assertEqual(grouped["fields"], fields)
+        zero, false, missing, unknown = grouped["groups"]
+        self.assertEqual(encode(zero["key"]), b'[0,{"task":[0]}]')
+        self.assertEqual(encode(false["key"]), b'[false,{"task":[0]}]')
+        self.assertEqual(zero["ids"], ["gap", "b"])
+        self.assertEqual(false["ids"], ["a", "double"])
+        self.assertEqual(false["counts"], dict(expected=0, unexpected=1, unresolved=1))
+        self.assertEqual(false["distribution"], [dict(value=True, expected=False, count=1)])
+        self.assertEqual(missing["ids"], ["missing", "d", "split", "partial"])
+        self.assertEqual(missing["counts"], dict(expected=1, unexpected=0, unresolved=3))
+        self.assertIsNone(missing["key"])
+        self.assertEqual(unknown["key"][0], "unknown")
+        self.assertEqual(grouped["unassigned"]["split"], "conflicting group values")
+        self.assertEqual(grouped["unassigned"]["missing"], "no matching record")
+        self.assertIn("team", grouped["unassigned"]["partial"])
+        false["key"][1]["task"].clear()
+        self.assertEqual(flat["cases"]["a"]["records"][0]["context"]["extra"], {"task": [0]})
+        for value in ([], None, "team", ["absent"], ["team", "team"], [True]):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                validate(dict(spec, group_by=value))
+            with self.assertRaises(ValueError):
+                evaluate(h, spec, {"group_by": value})
+
+    def test_group_changes_keep_swaps_distinct_from_reclassification_and_roster(self):
+        spec = dict(FREQUENCY, context=["side", "choice"], group_by=["side"])
+
+        def history(pairs):
+            h = Ledger()
+            for key, side, value in pairs:
+                h.add(key, "reading", "report", facts=dict(key=key, active=True, value=value, side=side,
+                                                           choice="ok", choice_view="title"))
+            return h
+
+        first = history([("a", 0, False), ("b", False, False), ("c", "same", True),
+                         ("d", "same", False), ("e", "old", False)])
+        second = history([("b", 0, False), ("a", False, False), ("d", "same", True),
+                          ("c", "same", False), ("f", "new", False)])
+        a, b = (evaluate(h, spec, {}) for h in (first, second))
+        delta = compare_frequency(a, b)
+        self.assertEqual(delta["changed"], ["c", "d"])
+        table = delta["breakdown"]
+        self.assertEqual(table["moved"], ["a", "b"])
+        zero, false, same, old, new = table["groups"]
+        self.assertEqual((zero["entered"], zero["exited"]), (["b"], ["a"]))
+        self.assertEqual((false["entered"], false["exited"]), (["a"], ["b"]))
+        self.assertEqual(same["before"], same["after"])
+        self.assertEqual(same["reclassified"], ["c", "d"])
+        self.assertIsNone(old["after"])
+        self.assertIsNone(new["before"])
+        alt = {"group_by": ["choice"]}
+        masked = evaluate(second, spec, alt)
+        self.assertTrue(all("title only" in v for v in masked["breakdown"]["unassigned"].values()))
+        self.assertIn("unavailable", compare_frequency(a, masked)["breakdown"])
+        plain = evaluate(first, dict(FREQUENCY, context=spec["context"]), {})
+        self.assertFalse(compare_frequency(a, plain)["same"]["group_by"])
+        grid = crossed((first, spec, {}), (second, spec, alt))
+        self.assertEqual(grid["breakdown"]["by_evidence"][0], table)
+        self.assertFalse(grid["breakdown"]["by_evidence"][1]["moved"])
+        self.assertEqual(grid["cells"][3]["result_sha256"], pin(encode(masked)))
+        self.assertIn("unavailable", grid["breakdown"]["by_question"][0])
+
     def test_frequency_typed_values_missing_cases_and_cited_duplicates(self):
         h = Ledger()
         for case, value in (("two", False), ("one", 0), ("three", "unknown"),
@@ -396,7 +474,7 @@ class Questions(unittest.TestCase):
                 validate(dict(FREQUENCY, question=dict(FREQUENCY["question"], **edits)))
         with self.assertRaisesRegex(ValueError, "no matching"):
             evaluate(Ledger(), FREQUENCY, {})
-        with self.assertRaisesRegex(ValueError, "frequency accepts only source and via"):
+        with self.assertRaisesRegex(ValueError, "frequency accepts only source, via and group_by"):
             evaluate(Ledger(), FREQUENCY, {"measure": "other"})
 
     def test_validate_rejects_ambiguous_shapes_before_opening_evidence(self):

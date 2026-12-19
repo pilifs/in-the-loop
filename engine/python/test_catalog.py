@@ -406,6 +406,57 @@ class Catalog(unittest.TestCase):
         self.ws.journal = self.ws.journal.with_name("other")
         self.assertIn("no private binding", self.ask(*cmd)["results"][0]["error"])
 
+    def test_grouped_answers_keep_invocation_fields_across_detached_challenge(self):
+        spec = dict(schema="itl-frequency/v1", operation="frequency", input="default", title="Check?",
+                    question=dict(kind="vote", by=["user"], where=dict(phase="z"), measure="answer"),
+                    context=["phase", "seen"], group_by=["seen"], roster=["B", "C"], expected=["yes"],
+                    examples=[], assumptions="Expect yes.")
+        path = self.put("questions/check.json", encode(spec))
+        cmd = ("ask", "global/check", "--project", "one")
+        self.assertEqual(self.ask(*cmd)["results"][0]["origins"]["group_by"], "definition")
+        opted = (*cmd, "--group-by", "phase", "--group-by", "seen", "--source", "item")
+        initial = self.ask(*opted, "--save", "before")
+        row, = initial["results"]
+        self.assertEqual(row["origins"]["group_by"], "invocation")
+        self.assertEqual(row["breakdown"]["groups"][0]["key"], ["z", True])
+        self.assertEqual(row["routes"]["counts"], {"reached": 1})
+        with redirect_stdout(StringIO()) as text:
+            cli.show(initial)
+        for term in ('phase="z" · seen=true', '1/1 unexpected', 'Unassigned', 'C · no matching record'):
+            self.assertIn(term, text.getvalue())
+        self.assertTrue(self.ask("questions", "verify", "before", "--pin", initial["saved"]["sha256"])["pinned"])
+        with self.assertRaisesRegex(ValueError, "only frequency"):
+            self.ask("ask", "one/review", "--group-by", "seen")
+        saved = self.ws.answer("before")
+        self.manifest.unlink()
+        path.unlink()
+        flags = ("questions", "challenge", "--file", str(saved), "--pin", initial["saved"]["sha256"],
+                 "--inventory", str(self.root / "projects/one/fixtures/data.jsonl"))
+        with redirect_stdout(StringIO()) as template, redirect_stderr(StringIO()):
+            self.ask(*flags, "--template")
+        change = json.loads(template.getvalue())
+        self.assertEqual(change["group_by"], ["phase", "seen"])
+        # Folding the overrides into JSON changes the declaration pin,
+        # even though it reproduces the same counts, memberships and paths.
+        adopted = cli.calculate(self.h, change, {})
+        self.assertNotEqual(adopted["policy_sha256"], row["policy_sha256"])
+        for field in ("cases", "breakdown", "routes", "counts"):
+            self.assertEqual(adopted[field], row[field])
+        change["expected"] = ["no"]
+        proposal = self.put("temporary.json", encode(change))
+        challenge = self.ask(*flags, "--with", str(proposal))
+        self.assertEqual(challenge["edits"]["calculation_fields"], ["expected"])
+        self.assertIn("assumptions", challenge["edits"]["reminder"])
+        with redirect_stdout(StringIO()) as text:
+            cli.show(challenge)
+        self.assertIn("1 reclassified · B", text.getvalue())
+        self.assertIn("0/1 unexpected", text.getvalue())
+        tampered = json.loads(saved.read_bytes())
+        tampered["report"]["results"][0]["breakdown"]["groups"][0]["ids"].append("C")
+        saved.write_bytes(encode(tampered) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            self.ask("questions", "verify", "before", *flags[-2:])
+
     def test_frequency_selection_and_private_expectations_replay_after_adoption(self):
         spec = dict(schema="itl-frequency/v1", operation="frequency", input="default", title="Check?",
                     question=dict(kind="vote", by=["user"], where=dict(phase="z"), measure="answer"),

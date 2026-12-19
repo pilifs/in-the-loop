@@ -814,6 +814,41 @@ additionally checks whole-choice previews and applies the planned roster and exp
 Use `evaluate` when comparing with a catalog answer. Review a useful declaration by
 saving its JSON under `.itl/projects/<project>/questions/` or the shared `.itl/questions/`.
 
+### Group those cases again without reading the inventory
+
+```python
+from itl_questions import breakdown
+
+by_exit = breakdown(first, ["exit"])
+group, missing = by_exit["groups"]
+print(group["key"], group["counts"], group["distribution"])  # [0], one pass and one failure
+print(missing["ids"], by_exit["unassigned"])                 # c has no record
+grouped = evaluate(h, spec, {"group_by": ["exit"]})
+assert grouped["breakdown"] == by_exit
+```
+
+Pass the result of a calculation or a verified replay to `breakdown`. It
+uses the cited context and outcome buckets already in that reading. It
+does no verification itself. Keep a useful breakdown with
+`dict(spec, group_by=["exit"])` or supply a list of fields at invocation
+time to replace the default. [CLI example](../cli/README.md#count-outcomes-by-group)
+
+Each group has a list of key values in field order. The key is null for
+unassigned cases, with an explanation per case in `unassigned`. Duplicates
+can agree on a group without yielding a single outcome. Type distinctions
+also apply to structured context. Group and case order follow the first
+appearance in the roster. The distribution lists only observed values,
+in the full answer's bucket order. Each case occurs in just one group's
+`ids`. To see its evidence, read `first["cases"][case_id]`.
+
+`compare_frequency` aligns identical ordered fields. A group records
+members entering or leaving, including additions to and removals from the
+roster. `moved` covers only cases present on both sides. `reclassified`
+covers changing state within the same group, including a gain or loss of
+resolution. With different fields the group comparison is unavailable
+and both summaries remain accessible. The overall comparison still runs.
+A crossed study checks group changes on each side of the four-way comparison.
+
 ## Did two rules select the same records?
 
 A menu can change order between requests. Count how often the third option was

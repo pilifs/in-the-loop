@@ -38,7 +38,7 @@ def validate(spec):
         base.add("routes")
     if operation == "frequency":
         fields = base | {"input", "question", "expected", "assumptions", "examples"}
-        require(spec.get("schema") == "itl-frequency/v1" and fields <= set(spec) <= fields | {"roster", "context"}
+        require(spec.get("schema") == "itl-frequency/v1" and fields <= set(spec) <= fields | {"roster", "context", "group_by"}
                 and _name(spec["input"]) and re.fullmatch("[a-z][a-z0-9-]*", spec["input"])
                 and _name(spec["assumptions"]), "expected a frequency declaration with input and assumptions")
         q = spec["question"]
@@ -55,6 +55,8 @@ def validate(spec):
                 and len(set(map(encode, values))) == len(values), "expected distinct non-null outcomes")
         _names(spec["examples"], "examples", 0)
         _names(spec.get("context", []), "context", 0)
+        if "group_by" in spec:
+            _group_fields(spec["group_by"], spec.get("context", []))
         if "roster" in spec:
             _names(spec["roster"], "roster")
         return
@@ -212,6 +214,80 @@ def _frequency(h, spec, observations):
                 distribution=[dict(b, count=len(b["ids"])) for b in buckets.values()],
                 unexpected_ids=unexpected, unresolved_ids=unresolved, outside=groups,
                 excluded=detail["excluded"], unknown=detail["unknown"])
+
+
+def _group_fields(fields, context):
+    _names(fields, "group_by")
+    require(set(fields) <= set(context),
+            "choose group_by fields from declared context · " + (", ".join(context) or "no context declared"))
+
+
+def _group_key(records, fields):
+    """A duplicate may identify its group without settling the outcome."""
+    if not records:
+        return None, "no matching record"
+    first = None
+    for record in records:
+        values = record["context"]
+        for field in fields:
+            if field not in values:
+                return None, f'{record["id"]} · {field} · {record["context_gaps"][field]}'
+        # Common single-column labels can be used directly. Bytes from
+        # canonical JSON keep every other key distinct, including 0 and false.
+        label = values[fields[0]]
+        key = label if len(fields) == 1 and isinstance(label, (str, bool)) else encode([values[f] for f in fields])
+        if first is not None and first != key:
+            return None, "conflicting group values"
+        first = key
+    return first, None
+
+
+def breakdown(answer, fields):
+    """Partition one frequency roster by cited context, without reselecting records."""
+    _group_fields(fields, answer["context"])
+    groups, membership, unassigned = {}, {}, {}
+    for case in answer["roster"]:
+        row = answer["cases"][case]
+        key, reason = _group_key(row["records"], fields)
+        if reason:
+            unassigned[case] = reason
+        if key not in groups:
+            values = decode(key) if isinstance(key, bytes) else [key]
+            groups[key] = dict(key=None if key is None else values,
+                               counts=dict(expected=0, unexpected=0, unresolved=0), distribution=[], ids=[])
+        membership[case] = key
+        group = groups[key]
+        group["ids"].append(case)
+        group["counts"][row["state"]] += 1
+
+    # Visit observed combinations only. Even when both dimensions are unique
+    # to a case, never construct the product of group and outcome counts.
+    for bucket in answer["distribution"]:
+        counts = Counter(membership[case] for case in bucket["ids"])
+        for key, count in counts.items():
+            groups[key]["distribution"].append(dict(value=deepcopy(bucket["value"]),
+                                                    expected=bucket["expected"], count=count))
+    return dict(fields=fields.copy(), groups=list(groups.values()), unassigned=unassigned)
+
+
+def _compare_groups(left, right):
+    """Align only identical dimensions. Keep membership changes apart from outcome changes."""
+    a, b = left.get("breakdown"), right.get("breakdown")
+    fields = [s["fields"] if s else [] for s in (a, b)]
+    if fields[0] != fields[1]:
+        return dict(fields=fields, unavailable="different group fields", summaries=[a, b])
+    before, after = ({encode(g["key"]): g for g in s["groups"]} for s in (a, b))
+    groups, moves = [], set()
+    for raw in dict.fromkeys([*before, *after]):
+        x, y = before.get(raw), after.get(raw)
+        old, new = (dict.fromkeys(g["ids"]) if g else {} for g in (x, y))
+        entered = [k for k in new if k not in old]
+        exited = [k for k in old if k not in new]
+        moves.update(k for k in exited if k in right["cases"])
+        reclassified = [k for k in old if k in new and left["cases"][k]["state"] != right["cases"][k]["state"]]
+        groups.append(dict(key=(x or y)["key"], before=x and x["counts"], after=y and y["counts"],
+                           entered=entered, exited=exited, reclassified=reclassified))
+    return dict(fields=fields, groups=groups, moved=[k for k in left["roster"] if k in moves])
 
 
 def case_records(answer, case):
@@ -380,6 +456,9 @@ def compare_frequency(left, right):
     delta = dict(same=same, sizes=[len(a), len(b)], added=added, removed=removed, gained=gained, scope=scope,
                  lost=lost, changed=changed, flagged=flagged, cleared=cleared, details=details,
                  citation_only=citation_only, counts=[left["counts"], right["counts"]])
+    if "breakdown" in left or "breakdown" in right:
+        delta["breakdown"] = _compare_groups(left, right)
+        same["group_by"] = "unavailable" not in delta["breakdown"]
     return _compare_routes(left, right, delta)
 
 
@@ -486,6 +565,8 @@ def template(spec, args):
     op = spec["operation"]
     require(op in ("frequency", "patterns", "support"), "choose a frequency, patterns or support answer")
     trial = deepcopy(spec)
+    if op == "frequency" and "group_by" in args:
+        trial["group_by"] = deepcopy(args["group_by"])
     if op == "patterns" and "measure" in args:
         trial["question"]["measure"] = args["measure"]
     if op != "support":
@@ -515,6 +596,9 @@ def _edits(spec, args, proposal):
     defaults = {"title", "assumptions", "examples", "input", "measures"}
     changed = [k for k in fields if k not in defaults]
     result = dict(fields=fields, calculation_fields=changed)
+    if (spec["operation"] == "frequency" and "assumptions" not in fields
+            and {"expected", "question", "roster"}.intersection(changed)):
+        result["reminder"] = "The assumptions are unchanged. Check that they still describe the proposed rule."
     if not changed:
         result["notice"] = "Same calculation. Changing the description alone cannot change a conclusion."
         if spec["operation"] == "support" and spec["rule"]["type"] == "all":
@@ -639,6 +723,20 @@ def _crossed(left, right, *, case, replayed, observations):
         result["tables"].append(_contrasts(roster, None, columns))
     if op != "support":
         result["value_changes"] = [_changed_values(a, b) for a, b in zip(rows[:2], rows[2:])]
+    if any("breakdown" in row for row in rows):
+        a, b, c, d = rows
+
+        def groups(x, y):
+            if "breakdown" not in x and "breakdown" not in y:
+                return None
+            delta = _compare_groups(x, y)
+            # Every cell already contributes counts on the fixed-question
+            # edges. Do not repeat whole memberships for incompatible keys.
+            delta.pop("summaries", None)
+            return delta
+
+        result["breakdown"] = dict(by_question=[groups(a, b), groups(c, d)],
+                                   by_evidence=[groups(a, c), groups(b, d)])
     if any("routes" in row for row in rows):
         a, b, c, d = rows
 
@@ -726,10 +824,18 @@ def _evaluate(h, spec, args, *, observations, index=None):
         require(isinstance(args, dict) and set(args) <= {"without", "withdraw_each"},
                 "support accepts only without or withdraw_each")
         return Study(h, spec).answer(**args)
-    require(isinstance(args, dict) and all(map(_name, args.values())), "expected named arguments")
+    require(isinstance(args, dict), "expected named arguments")
     if spec["operation"] == "frequency":
-        require(set(args) <= {"source", "via"}, "frequency accepts only source and via")
-        return _with_routes(h, spec, args, _frequency(h, spec, observations), index)
+        require(set(args) <= {"source", "via", "group_by"}, "frequency accepts only source, via and group_by")
+        routes = {k: v for k, v in args.items() if k != "group_by"}
+        require(all(map(_name, routes.values())), "expected named arguments")
+        answer = _frequency(h, spec, observations)
+        if "group_by" in args or "group_by" in spec:
+            table = breakdown(answer, args.get("group_by", spec.get("group_by")))
+            # Present counts ahead of the potentially long roster in JSON.
+            answer = {"counts": answer["counts"], "breakdown": table, **answer}
+        return _with_routes(h, spec, routes, answer, index)
+    require(all(map(_name, args.values())), "expected named arguments")
     if spec["operation"] == "overview":
         require(not args, "overview accepts no arguments")
         kinds, modes, gaps = Counter(), Counter(), {}

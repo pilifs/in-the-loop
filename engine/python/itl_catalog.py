@@ -37,6 +37,7 @@ An unfinished invocation is unresolved. No command arguments or model requests a
 To accept exit 1 too, run `itl questions copy global/outcomes trial` and edit the
 printed private file. Set "expected" to [{"Exit": 0}, {"Exit": 1}] and revise assumptions.
 Use the journal head printed by the first answer to hold the evidence fixed.
+Add --group-by session to both asks for separate counts by recorded session.
 
     itl ask global/outcomes --local --at HEAD --draft trial --save alternative
     itl questions compare before alternative
@@ -258,6 +259,10 @@ def select(entries, errors, name):
 def resolve(spec, args, defaults, config, origin):
     op = spec["operation"]
     values = {k: v for k, v in vars(args).items() if k in ("id", "against", "measure") and v is not None}
+    if args.group_by:
+        require(op == "frequency", "only frequency accepts --group-by")
+        validate(dict(spec, group_by=args.group_by))
+        values["group_by"] = args.group_by
     if args.source is not None or args.via is not None:
         require(op in ("frequency", "patterns"), "only frequency and patterns accept --source and --via")
         require(args.source is not None or "routes" in spec, "--via requires --source or a declared route source")
@@ -278,6 +283,8 @@ def resolve(spec, args, defaults, config, origin):
         require(op == "support", "only support questions accept --withdraw-each")
         values["withdraw_each"] = True
     origins = {key: "invocation" for key in values}
+    if "group_by" in spec:
+        origins.setdefault("group_by", origin)
     for key in spec.get("routes", {}):
         origins.setdefault(key, origin)
     if op in ("support", "frequency") or (op == "patterns" and ("input" in spec or args.input is not None)):
@@ -561,6 +568,9 @@ def challenge(ws, args, modules):
                   'Use your own codes and outcomes. The first choice counts toward the minimum.', file=sys.stderr)
         elif spec["operation"] == "frequency":
             print("Edit expected to change what is flagged, or question.measure to count a different field.", file=sys.stderr)
+            if spec.get("context"):
+                print('To break down counts, set "group_by" to a list of fields from "context".', file=sys.stderr)
+            print("Review assumptions after changing the rule.", file=sys.stderr)
         else:
             print("Edit question.measure or the ordered pairs in compare to change the study.", file=sys.stderr)
         print("Use --case ID to see the saved reading. --with keeps the input and any withdrawals fixed.", file=sys.stderr)
@@ -899,6 +909,66 @@ def route_comparison(delta):
         print("Inspect with --case", ", ".join(delta["cases"][:8]) + (" …" if len(delta["cases"]) > 8 else ""))
 
 
+def group_label(fields, key):
+    if key is None:
+        return "Unassigned"
+    return " · ".join(f"{f}={json.dumps(v, ensure_ascii=False)}" for f, v in zip(fields, key))
+
+
+def group_counts(counts):
+    if counts is None:
+        return "absent"
+    known = counts["expected"] + counts["unexpected"]
+    label = f'{counts["unexpected"]}/{known} unexpected' if known else "none resolved"
+    return f'{label}, {counts["unresolved"]} unresolved'
+
+
+def show_groups(table, focus=None):
+    fields, groups = table["fields"], table["groups"]
+    print("Grouped by", ", ".join(fields), "· denominators include resolved cases only")
+    if focus:
+        shown = [group for group in groups if focus in group["ids"]]
+    else:
+        # Surface groups with review flags and gaps before the routine ones.
+        shown = sorted(groups, key=lambda g: (g["key"] is not None, not g["counts"]["unexpected"],
+                                              not g["counts"]["unresolved"]))[:12]
+    for group in shown:
+        print(" ", group_label(fields, group["key"]), "·", group_counts(group["counts"]))
+        values = group["distribution"]
+        if values:
+            print("   ", ", ".join(f'{b["count"]} × {json.dumps(b["value"], ensure_ascii=False)}'
+                                   for b in values[:5]) + (" …" if len(values) > 5 else ""))
+        if group["key"] is None:
+            key = focus or group["ids"][0]
+            print("   ", key, "·", table["unassigned"][key])
+    if not focus and len(groups) > len(shown):
+        print("Showing", len(shown), "of", len(groups), "groups · add --json for all groups in results[].breakdown.")
+
+
+def show_group_changes(table):
+    if "unavailable" in table:
+        print("Cannot align groups ·", table["unavailable"])
+        for side, summary in zip(("Left", "Right"), table.get("summaries", [])):
+            if summary:
+                print(side)
+                show_groups(summary)
+        return
+    print("Grouped by", ", ".join(table["fields"][0]), "·", len(table["moved"]), "cases moved between groups")
+    changes = [g for g in table["groups"] if g["entered"] or g["exited"] or g["reclassified"]]
+    changes.sort(key=lambda g: not any(c and c["unexpected"] for c in (g["before"], g["after"])))
+    for group in changes[:12]:
+        print(" ", group_label(table["fields"][0], group["key"]), "·",
+              group_counts(group["before"]), "→", group_counts(group["after"]))
+        for field in ("entered", "exited", "reclassified"):
+            ids = group[field]
+            if ids:
+                print("   ", len(ids), field, "·", ", ".join(ids[:2]) + (" …" if len(ids) > 2 else ""))
+    if len(changes) > 12:
+        print("Showing 12 of", len(changes), "changed groups.")
+    if not changes:
+        print("  No changes in group membership or classification.")
+
+
 def show_frequency(row, focus):
     selection = row["selection"]
     print(len(row["roster"]), row["population"], "cases ·", selection["measure"],
@@ -914,6 +984,10 @@ def show_frequency(row, focus):
         print("Showing 12 of", len(row["distribution"]), "distinct outcomes including expectations.")
     print("Outside roster", len(row["outside"]), "cases · excluded observations", len(row["excluded"]),
           "· unknown membership", len(row["unknown"]))
+    if "breakdown" in row:
+        show_groups(row["breakdown"], focus)
+    if row["context"]:
+        print("Use --group-by FIELD once or repeat to combine fields · choose from", ", ".join(row["context"]))
     samples = row["unexpected_ids"][:1] + row["example_order"] + row["unresolved_ids"][:1] + row["roster"][:1]
     cases = [focus] if focus else list(dict.fromkeys(samples))[:5]
     for case in cases:
@@ -945,6 +1019,8 @@ def show_frequency_comparison(delta):
           "· newly resolved", len(delta["gained"]), "· newly unresolved", len(delta["lost"]))
     print("Among cases resolved in both · raw values differ", len(delta["changed"]),
           "· became unexpected", len(delta["flagged"]), "· became expected", len(delta["cleared"]))
+    if "breakdown" in delta:
+        show_group_changes(delta["breakdown"])
     if not delta["same"]["measure"]:
         print("Different measures · a difference in raw values alone does not mean the decision changed.")
     if delta["scope"]:
@@ -1025,6 +1101,8 @@ def show_question(label, spec, arguments):
         print("  Filter", json.dumps(spec["question"]["where"], ensure_ascii=False))
     if "assumptions" in spec:
         print(" ", spec["assumptions"])
+    if spec["operation"] == "frequency" and ("group_by" in arguments or "group_by" in spec):
+        print("  Grouped by", ", ".join(arguments.get("group_by", spec.get("group_by"))))
 
 
 def show_challenge(report):
@@ -1033,6 +1111,8 @@ def show_challenge(report):
     print("Replayed", first["name"], "· tested", second["name"], "with the same installed reader")
     print("Fixed input", first["input"], "·", reading["revision"])
     edits = report["edits"]
+    if "reminder" in edits:
+        print(edits["reminder"])
     if "notice" in edits:
         print(edits["notice"])
         if "unrecognized" in edits:
@@ -1121,6 +1201,12 @@ def show_crossed(report):
             print("  Showing 8 of", len(patterns), "patterns")
     for side, ids in zip(("left", "right"), study.get("value_changes", [])):
         members("Different measured values across evidence under " + side + " question", ids)
+    if "breakdown" in study:
+        for dim, fixed in (("by_question", "evidence"), ("by_evidence", "question")):
+            for side, changes in zip(("left", "right"), study["breakdown"][dim]):
+                if changes:
+                    print("With", side, fixed, "fixed")
+                    show_group_changes(changes)
     if "routes" in study:
         for dim, fixed in (("by_question", "evidence"), ("by_evidence", "question")):
             for side, delta in zip(("left", "right"), study["routes"][dim]):
@@ -1443,6 +1529,8 @@ def parser():
     query.add_argument("--id", help="observation to trace")
     query.add_argument("--source", metavar="ID", help="follow dependencies from this observation to frequency or patterns records")
     query.add_argument("--via", metavar="ID", help="separate paths through this observation from paths bypassing it")
+    query.add_argument("--group-by", action="append", metavar="FIELD",
+                       help="break down a frequency question by declared context, repeat for combined groups")
     query.add_argument("--against", help="compare direct links with this observation")
     query.add_argument("--measure", help="override the comparison measure once")
     views = query.add_mutually_exclusive_group()

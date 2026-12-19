@@ -54,6 +54,38 @@ For a private input omit `fixture` and run `itl questions bind java FILE --input
 Every name has a separate binding and pin. Missing inputs never fall back to another inventory.
 Earlier saved answers use the default.
 
+### Count outcomes by group
+
+```sh
+itl ask java/settled --group-by route --save routes
+itl ask java/settled --group-by route --group-by attached
+```
+
+Use fields from the frequency question's `context`. An invocation replaces
+the question's optional top-level `"group_by": ["route"]`. Repeat the flag
+to combine fields in order. This keeps every roster member and the original
+classification. The fraction in the text counts unexpected outcomes among
+resolved cases. Each group also lists the unresolved count. Empty groups
+are omitted. Text previews up to twelve groups. Use `--case ID` to see that
+case's group or `--json` for the complete `results[].breakdown`.
+
+A group requires all matching records to agree on all requested fields.
+If the route was never recorded, even a known outcome belongs to
+**Unassigned**. Conversely a known route can have an unresolved outcome.
+Duplicates always leave the outcome unresolved. The `unknown` membership
+section still covers observations that could not be selected in the first place.
+
+Save two readings with the same grouping. `itl questions compare LEFT RIGHT`
+shows [who moved between groups](../../.itl/examples/batches/README.md#did-the-same-cases-stay-in-each-group)
+and who changed classification within one. A challenge template preserves
+the selected grouping. Moving an override into the declaration changes its
+policy pin, which is part of the result pin. Compare cases and groups across
+that edit. Once you adopt the proposed declaration verbatim, running it on
+the same inventory without overrides reproduces the proposal result pin.
+Try [another clock](../../.itl/examples/clocks/README.md)
+on the same 97 jobs. For your own runs try
+`itl ask global/outcomes --local --group-by session`.
+
 ### Follow a source across a study
 
 On a frequency or ordered question, add `--source ID` to find which
@@ -220,7 +252,7 @@ Manifests and declarations have a 1 MiB limit. The ordinary Python API also work
 |---|---|---|
 | [Support](../python/support.md) | `itl-support/v1`, title, operation `support`, input, group, rule, examples and assumptions | Ask what is still known with `--without ID`, focus with `--case ID`, or try a different registered cutoff with `--input NAME`. Compare two saved answers with `itl questions compare LEFT RIGHT`. |
 | [Overview](../../.itl/questions/overview.json) | `itl-question/v1`, title, operation `overview` | Count observations, modes and gaps in one pinned inventory. |
-| [Frequency](../../.itl/projects/java/questions/settled.json) | `itl-frequency/v1`, title, operation `frequency`, input, question, expected, assumptions, examples and optional roster and context | Count outcomes once per case. Use `--case ID` to see the cited records, `--input NAME` for another cutoff and `questions compare LEFT RIGHT` to check two saved answers. |
+| [Frequency](../../.itl/projects/java/questions/settled.json) | `itl-frequency/v1`, title, operation `frequency`, input, question, expected, assumptions, examples and optional roster, context and group_by | Count outcomes once per case. Use `--case ID` to see the cited records, `--input NAME` for another cutoff and `questions compare LEFT RIGHT` to check two saved answers. |
 | [References](../../.itl/questions/references.json) | `itl-question/v1`, title, operation `references` | Choose `--id` for all direct incoming references, including repeated links with their positions. |
 | [Trace](../../.itl/questions/trace.json) | `itl-question/v1`, title, operation `trace` | Choose `--id` and optionally `--against` for added and removed direct links. |
 | [Comparison](../../.itl/projects/java/questions/review.json) | `itl-inference-study/v1`, title, operation `patterns`, question, measures, compare, examples and optional roster and input | One string case key, one arm field, ordered arm names and requested pairs. Use `--measure` to change the field or `--input` to change the inventory. |

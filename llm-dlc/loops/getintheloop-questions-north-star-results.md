@@ -578,6 +578,111 @@ output while still checking the full result. The proposed calculation reads
 observations from the checked ledger. The old packet supplies the view
 and cannot select an implementation.
 
+## Which groups account for the exceptions?
+
+At `0a2565e4` a fresh Terra reader needed to inspect JSON manually to
+group the twelve planned Pool lookups by the menu route. They got the
+right counts and reported about a minute to a cited answer and two to
+customization, including friction with their temporary private directories.
+A second Terra reader with the installed candidate and private directories
+already set up reported about four and eight seconds from orientation.
+They saved the baseline, cited coverage at `3-2-ask`, and used a challenge
+file to flag replay at `0-2-ask`. They left the old assumptions in that file.
+A challenge now reminds the reader to check unchanged assumptions when
+the measure, expectations, filters or roster change. It cannot judge the prose.
+
+The [source check](../../.itl/tests/verify_routes.py) independently resolves
+menu letters using each scheduled ordering. The plan route has zero flags
+in five readings, replay zero in two and coverage one in one. All four
+timeouts are unassigned. Accepting only open adds one replay flag.
+A menu choice cannot establish what influenced the recommendation.
+
+### Transferring the question to timing data
+
+The [timing kit](../../.itl/examples/clocks/README.md) asks about the 97
+jobs in a published cost table, excluding three separate reopening receipts.
+It groups one observed result per job by method and trial. Its
+[check](../../.itl/examples/clocks/check.py) reconstructs the portable
+fixture from the CSV and separately reads the collection index, 97
+receipts and 97 archived attempts. The two input pins are in the check.
+It verifies job identity, assigned task, method, trial, each clock or gap
+and the IDs and counts for each grouping.
+
+| Over ten minutes | Whole job | Step | Command |
+| --- | ---: | ---: | ---: |
+| Monolith first | 8 of 12 | 0 of 12 | 0 of 12 |
+| Monolith setup-class | 4 of 4 | 0 of 4 | 0 of 4 |
+| Ranges first | 4 of 7 | 0 of 7 | All 7 unresolved |
+| All 27 groups | 16 of 97 | 0 of 97 | 0 of 56 measured, 41 unresolved |
+
+A Luna reader without the walkthrough tried incompatible target flags,
+then got stuck in truncated JSON. Group counts now precede full case rows
+in the JSON answer. The text walkthrough starts with the exceptions and
+a private edit. A Terra reader with that guide independently ran both
+questions, saved and compared them, and cited line 39. That job took
+651 seconds overall and 594.641 in its step. It has no command reading.
+The reader then grouped by task and found 2 overruns in 16 jobs for
+`chunks-1-14` and 2 in 4 for `eof-bom`. They reported four seconds to a
+citation and eleven to customization from the first clock reading, excluding
+initial exploration. The reader lacked the original receipts. I ran the
+source check separately. These are guided agent observations with different
+starting conditions. Human usability remains unmeasured.
+
+The 12 monolith overruns clear on the command clock. The four ranges
+overruns become unresolved. Declaring the target met would ignore missing
+measurements and the time outside the command. The receipts measure
+different intervals, with whole elapsed recorded to the second and step
+time to milliseconds. They cannot establish which clock a team should
+budget for, success of the underlying work or the effect of another run.
+
+I replayed the reader's two answers outside Git and checked the comparison
+against a four-way crossing. Moving the two grouping flags into the challenge
+template produced a different policy pin from the draft with an arm-only
+default. Only the question, policy and result digests differed in the
+calculation. Cases, group membership and clocks agreed. Adopting the
+proposed file unchanged in another disposable project reproduced result
+`eee4db9cb33cb92ccaf3440bddc6b21f8ee6815d63c3d75178f98e48c2976a13`.
+On changed evidence, the [setup batch](../../.itl/examples/batches/README.md#did-the-same-cases-stay-in-each-group)
+separates two rows entering the zero-exit group from Codec changing status
+inside it.
+
+### Cost and controls
+
+On Linux and CPython 3.14.4, the [measurement](../../.itl/tests/measure_groups.py)
+reuses the 8,192-start synthetic journal. One run took 86 ms to check
+4,174,517 bytes and 63 ms for a flat reading. The first implementation
+encoded even single text and boolean keys as JSON. Direct keys for those
+two types reduced the time to regroup by session from 40 to 23 ms in
+two local observations, with the same result pin. Computing the grouped
+answer again from the checked ledger took 94 ms, encoding 26 ms, and
+fresh Python replay including pipe transfer and result pin 302 ms.
+The grouped answer had 8,192 distinct sessions and 5,437,719 bytes.
+Peak resident memory for the parent including the controls was 116,944 KiB.
+The measurement checks each partition independently. Only observed
+combinations occupy distribution entries. No additional native protocol
+or persistent index was needed for these timings.
+
+With the same journal as a pinned portable fixture and the `outcomes`
+declaration, an installed CLI save by session took 325 ms and detached
+verification with the saved answer pin took 448 ms. The 5,440,188-byte
+packet yielded 2,925 bytes of text on save. The flat answer took
+288 ms to save and 358 ms to verify. Both matched direct Python result
+pins. These are single local runs. The [installed history check](../../.itl/tests/verify_history.py)
+also records commands in a disposable project. One new invocation joins
+an existing session, and the earlier session reading replays unchanged.
+
+In separate randomized development checks, 500 crossings matched 2,000
+ungrouped readings from the previous implementation after removing the
+new table. Canonical JSON grouping independently reproduced the memberships,
+distributions and movement between groups. The previous reader also agreed
+on 750 ungrouped challenges and 750 ungrouped crossings across the three
+study types. The [focused tests](../../engine/python/test_questions.py)
+cover typed keys, conflicting duplicates, unavailable previews, omitted
+records, equal totals with changed members and incompatible groupings.
+The [catalog test](../../engine/python/test_catalog.py) exercises a received
+answer, a route override, adoption of the effective grouping and refusal
+of altered memberships.
+
 ## Reproduce the checks
 
 The worker started at `221e68349d083687c812f6b20f5b3353270dbf06`. The engine and
@@ -606,6 +711,8 @@ itl python --questions "$modules"
 python3 -I -S -B .itl/tests/verify_history.py "$(command -v itl)"
 python3 -I -S -B .itl/tests/verify_challenge.py "$(command -v itl)"
 python3 -I -S -B .itl/tests/measure_history.py
+python3 -I -S -B .itl/tests/measure_groups.py
+python3 -I -S -B .itl/examples/clocks/check.py "$PWD" "$modules"
 python3 -I -S -B .itl/tests/measure_crossed.py "$(command -v itl)"
 python3 -I -S -B .itl/tests/verify_settled.py
 python3 -I -S -B .itl/tests/verify_routes.py

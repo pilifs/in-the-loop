@@ -26,6 +26,12 @@ Saved answers identify this selection. Older packets use the default.
 expected outcomes and optional context. The [ledger](engine/python/itl_inference.py) groups cited
 readings of the selected kind in one pass. The question reader applies whole-choice limits,
 keeps missing or duplicate results unresolved and counts one outcome per resolved case.
+An optional `group_by` or repeated `--group-by` partitions that same roster by declared
+context. [The partition](engine/python/inference.md#group-those-cases-again-without-reading-the-inventory)
+uses cited observations and existing buckets. Missing or conflicting group values
+leave the case unassigned without changing its outcome. Comparisons distinguish
+membership changes from reclassification within a group. The [clock check](.itl/examples/clocks/check.py)
+checks the timing table against separate job registrations, receipts and archived attempts.
 For two saved frequency answers, `questions compare` replays both and distinguishes changes
 in expectations, measured values, case membership and coverage. The [batch reader](.itl/examples/batches/check.py)
 independently checks receipt bindings and selects the first and current submissions for each row.
@@ -75,7 +81,7 @@ an independent answer pin and explicit inventory. Two received packets need no G
 or private state. The CLI never installs either packet or trusts it to select a source path.
 With one answer, [`questions challenge`](engine/cli/README.md#challenge-a-single-answer)
 requires that same replay before printing a template or evaluating an explicit
-JSON proposal. The template folds measure and route overrides into the editable
+JSON proposal. The template folds measure, grouping and route overrides into the editable
 declaration. Input selection and support withdrawals remain with the saved view.
 The [Python comparison](engine/python/inference.md#try-a-different-rule-on-the-same-evidence)
 uses one checked ledger and shares identical selections within the call. It distinguishes
@@ -87,7 +93,7 @@ With [`questions compare --cross`](engine/cli/README.md#what-if-both-the-rule-an
 the catalog replays each saved answer before passing its verified result, resolved
 question and checked ledger to the [question reader](engine/python/itl_questions.py).
 It computes the remaining combinations with the same installed implementation.
-A withdrawal stays with the evidence view. Measure and route overrides stay with
+A withdrawal stays with the evidence view. Measure, grouping and route overrides stay with
 the question. Within this call, identical inventory, selection and context share
 a scan before classification. No received result supplies missing observations.
 The four-way comparison keeps roster changes, unresolved readings, changes of

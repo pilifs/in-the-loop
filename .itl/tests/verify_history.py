@@ -43,6 +43,11 @@ def check(binary, home):
     first = ask("ask", "global/outcomes", "--local", "--save", "original")
     assert first["results"][0]["unexpected_ids"] == [rejected]
     prior = first["results"][0]["source_id"]
+    grouped = ask("ask", "global/outcomes", "--local", "--group-by", "session", "--save", "sessions")
+    sessions = grouped["results"][0]["breakdown"]
+    assert not sessions["unassigned"] and len(sessions["groups"]) == 3
+    assert {tuple(g["ids"]) for g in sessions["groups"]} == {(successful,), (other,), (rejected,)}
+    assert ask("questions", "verify", "sessions", "--local")["journal_head"] == prior
 
     # Independently predict winners from our sequential commands and their exits.
     # Neither the reported pick nor the ledger supplies eligibility or finish order.
@@ -98,7 +103,13 @@ def check(binary, home):
     freeze(b"from " + run("git", "rev-parse", "HEAD"))
     assert ask("questions", "verify", "original", "--local")["journal_head"] == prior
     later = run(exe, "id").strip().decode()
-    run(exe, "run", "--once", later, "--uses", successful, "--", "sh", "-c", "exit 3", code=3)
+    session, = next(g["key"] for g in sessions["groups"] if g["ids"] == [successful])
+    run(exe, "run", "--once", later, "--session", session, "--uses", successful, "--", "sh", "-c", "exit 3", code=3)
+    latest = ask("ask", "global/outcomes", "--local", "--group-by", "session", "--save", "more")
+    pair, = [g for g in latest["results"][0]["breakdown"]["groups"] if g["key"] == [session]]
+    assert set(pair["ids"]) == {successful, later} and pair["counts"] == dict(expected=1, unexpected=1, unresolved=0)
+    groups = ask("questions", "compare", "sessions", "more")["comparison"]["breakdown"]
+    assert not groups["moved"] and [k for g in groups["groups"] for k in g["entered"]] == [later]
     ask("ask", "global/accepted", "--local", "--save", "broader")
     grid = ask("questions", "compare", "original", "broader", "--cross", "--case", later)["crossed"]
     table, = grid["tables"]

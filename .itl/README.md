@@ -25,7 +25,7 @@ The journal, its inventory and saved answers stay private.
 ## How often did a reader recommend settling an open claim?
 
 ```sh
-itl ask java/settled --save recommendations
+itl ask java/settled --group-by route --save recommendations
 itl ask global/trace --project java --id reading/3-2-status
 itl questions copy java/settled strict
 ```
@@ -40,13 +40,23 @@ In the printed private file change `expected` to `["open"]` and describe the str
 standard in `assumptions`. Then run the following.
 
 ```sh
-itl ask java/settled --draft strict --save strict
+itl ask java/settled --draft strict --group-by route --save strict
 itl questions compare recommendations strict
 itl questions verify recommendations --show
 ```
 
 Only `0-2-ask` becomes unexpected. Its explicit `unknown` is a response.
-No underlying recommendation changed. Try [your own outcomes](../engine/python/inference.md#count-one-outcome-per-case)
+The replay group goes from zero to one unexpected answer in two.
+The plan group stays at zero in five, coverage at one in one.
+The four timeouts have no recorded menu choice and stay unassigned.
+Here `route` means a reader's menu choice. The next section checks
+paths through recorded inputs separately. Neither calculation changes
+the underlying recommendations.
+
+To group by two fields, try `itl ask java/settled --group-by route --group-by attached`.
+See [which jobs ran over ten minutes](examples/clocks/README.md) to
+try a different clock and see which jobs become unresolved.
+Try [your own outcomes](../engine/python/inference.md#count-one-outcome-per-case)
 or [compare two real sets of setup receipts](examples/batches/README.md) where a zero exit
 code concealed a failed test obligation.
 

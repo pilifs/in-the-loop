@@ -46,6 +46,22 @@ def verify():
         expected['diagnostic-26'][target] = 'bypass_only' if selected == 'plan' else 'both'
         for source in expected:
             filtered[source][target] = 'neither'
+    # The recorded menu choice supplies a grouping field. It is independent
+    # of the graph routes computed below, and can be missing on a timeout.
+    grouped = evaluate(h, spec, dict(group_by=['route']))
+    counts = {}
+    for group in grouped['breakdown']['groups']:
+        choice = group['key'][0] if group['key'] is not None else None
+        for case in group['ids']:
+            target = 'reading/' + case.removesuffix('ask') + 'status'
+            require(decisions.get(target) == choice, f'wrong recorded choice at {case}')
+        counts[choice] = group['counts']
+    require(counts == {
+        'plan': dict(expected=5, unexpected=0, unresolved=0),
+        'replay': dict(expected=2, unexpected=0, unresolved=0),
+        'coverage': dict(expected=0, unexpected=1, unresolved=0),
+        None: dict(expected=0, unexpected=0, unresolved=4),
+    }, 'changed grouping by menu choice')
     for source in expected:
         result = evaluate(h, spec, dict(source=source, via='status/diagnostic-26'))
         routes = result['routes']

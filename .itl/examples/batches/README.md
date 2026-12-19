@@ -24,6 +24,19 @@ All four current jobs passed. Count one job per row, even if the row has several
 replacements. The first LZ4 job has no receipt in the source checkout. Its later
 success leaves the first outcome unknown.
 
+## Did the same cases stay in each group?
+
+```sh
+itl ask setup/outcomes --input first --group-by exit --save before
+itl ask setup/outcomes --group-by exit --save after
+itl questions compare before after
+```
+
+The zero-exit group goes from one failure in two to none in four.
+Codec changed status within the group. Jackson releases entered from
+exit one. LZ4 entered from the unassigned group as a result became
+available. The first missing receipt still cannot tell us an exit code.
+
 ## Would checking the exit code be enough?
 
 Each available receipt has one step. Make a private copy with
