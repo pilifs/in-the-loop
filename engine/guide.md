@@ -2,6 +2,7 @@
 
 | Goal | Start here | What you can leave out |
 |---|---|---|
+| Find a project question | [Start at the worktree guide](../.itl/README.md) and [list or ask questions](cli/README.md#ask-a-project-question) | Project imports, live agents and providers |
 | Compare the last two attempts | [Run `itl inference`](cli/README.md#why-did-todays-run-differ) | Transcript access and a model account |
 | Check input order and repeated observations | [Align the two direct input lists](python/inference.md#did-the-input-order-change) | Deciding whether an input was influential |
 | Find which requests list a particular source | [Inspect direct occurrences and labels](python/inference.md#where-does-a-source-appear-directly) | Tracing every ancestor |

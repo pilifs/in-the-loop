@@ -1168,3 +1168,84 @@ fn inspect_a_refresh_path_in_the_live_index_before_and_after_a_hold() {
         {"inputs":[[0,1,1],[1,null,2]],"stops":[],"held":[]}
     ]));
 }
+
+#[test]
+fn one_inert_catalog_per_git_worktree_including_nested_and_linked_projects() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let it = |dir: &Path, args: &[&str]| {
+        itl(dir, args).env("HOME", tmp.path()).env("XDG_STATE_HOME", tmp.path().join("state"))
+            .env("GIT_DIR", tmp.path().join("wrong")).env("PYTHONPATH", &repo)
+            .output().unwrap()
+    };
+    let a = repo.join("services/a");
+    let b = repo.join("services/b");
+    fs::create_dir_all(a.join(".itl")).unwrap();
+    fs::create_dir_all(&b).unwrap();
+    fs::write(a.join(".itl/project.toml"), "broken").unwrap();
+    fs::write(repo.join("sitecustomize.py"), "open('unexpected', 'w')").unwrap();
+    let list = ["questions", "list", "--json"];
+    let untouched = snapshot(&repo);
+    assert!(!it(&a, &list).status.success());
+    assert_eq!(snapshot(&repo), untouched);
+    good(it(&b, &["init"]));
+    let root = repo.join(".itl");
+    assert_eq!(fs::read_dir(&root).unwrap().count(), 2);
+    fs::write(root.join("README.md"), "our guide").unwrap();
+    let initialized = snapshot(&repo);
+    good(it(&a, &["init"]));
+    assert_eq!(snapshot(&repo), initialized);
+    fs::create_dir(root.join("questions")).unwrap();
+    let question = r#"{"operation":"overview","title":"Count","schema":"itl-question/v1"}"#;
+    let shared = root.join("questions/count.json");
+    fs::write(&shared, question).unwrap();
+    let before = snapshot(&repo);
+    let catalog = good(it(&repo, &list));
+    assert!(catalog.contains("global/count"));
+    assert_eq!(good(it(&a, &list)), catalog);
+    assert_eq!(good(it(&b, &list)), catalog);
+    assert_eq!(snapshot(&repo), before);
+    assert!(!tmp.path().join("state").exists());
+    assert!(!repo.join("hook-log").exists());
+
+    // Both a submodule and a nested repository stop at their own Git root.
+    git(&b, &["init", "-q", "vendor"]);
+    assert!(!it(&b.join("vendor"), &list).status.success());
+    git(&repo, &["-c", "protocol.file.allow=always", "submodule", "add", "-q",
+                 repo.to_str().unwrap(), "module"]);
+    assert!(repo.join("module/.git").is_file());
+    assert!(!it(&repo.join("module"), &list).status.success());
+
+    let linked = tmp.path().join("linked");
+    let fork = tmp.path().join("fork");
+    git(&repo, &["worktree", "add", "--detach", linked.to_str().unwrap(), "HEAD"]);
+    git(tmp.path(), &["clone", "--local", repo.to_str().unwrap(), fork.to_str().unwrap()]);
+    let mut paths = std::collections::BTreeSet::new();
+    for dir in [&repo, &linked, &fork] {
+        if dir != &repo {
+            assert!(!it(dir, &list).status.success());
+            good(it(dir, &["init"]));
+            fs::create_dir(dir.join(".itl/questions")).unwrap();
+            fs::copy(&shared, dir.join(".itl/questions/count.json")).unwrap();
+        }
+        assert_eq!(good(it(dir, &list)), catalog);
+        let saved = good(it(dir, &["questions", "copy", "global/count", "local"]));
+        assert!(paths.insert(saved.trim().to_string()));
+        assert_eq!(fs::read_to_string(saved.trim()).unwrap(), question);
+        assert!(!it(dir, &["questions", "copy", "global/count", "local"]).status.success());
+    }
+}
+
+#[test]
+fn inference_offers_a_first_capture_and_only_reports_the_one_observed_start() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let start = read(&repo, &["inference"]);
+    assert!(start.contains("itl run") && start.contains("itl demo"));
+    read(&repo, &["run", "--output", "tracked", "--", "true"]);
+    let one = read(&repo, &["inference"]);
+    assert!(one.contains("One attempt") && one.contains("Declared file producers"));
+    assert!(one.contains("provider request unobserved") && !one.contains("between these attempts"));
+    read(&repo, &["run", "--", "true"]);
+    assert!(read(&repo, &["inference"]).contains("between these attempts"));
+}

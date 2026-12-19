@@ -140,6 +140,8 @@ pub(crate) fn generate_demo(dir: &Path) -> Result<()> {
     }
     println!("Synthetic history · no commands ran\nOpen {}", path.join("review.html").display());
     println!("Choose which checks to protect, then follow the draft and citation audit.");
+    println!("From the demo folder, compare the last attempts with itl inference --offline history");
+    println!("In a project, itl questions list shows available questions and their definitions.");
     println!("To check a proposal saved on the first page, run this from the demo folder with your downloaded file");
     println!("itl impact --offline history --at {first} --request request.json {pin} --budget 2 --choice experiment-choice.json");
     Ok(())

@@ -10,14 +10,17 @@ import sys
 import time
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parents[1] / "engine/python"), str(HERE.parent / "pelican-swarm-benchmark")]
-import providers
+sys.path.insert(0, str(HERE.parents[1] / "engine/python"))
 from itl_inference import Ledger, decode, encode, pin, require
 
 INVENTORY = HERE.parent / "discovery/pool.jsonl"
 POOL = "40f2d4e91671ea75d2de63310ea5de847eaed25cbc6842af964a7e4a40cc6e3e"
 CASES = (("diagnostic-54", "primary-1"), ("diagnostic-26", "primary-1"), ("primary-2", "primary-2"))
-CLIENTS = (providers.HAIKU, providers.LUNA)
+# These are part of the recorded v1 protocol. Offline verification must
+# reproduce the same schedule and stop points as the original experiment.
+CLIENTS = (("claude", "claude-haiku-5-5"), ("codex", "gpt-6-luna"))
+STOP_ERRORS = ("sign-in required", "unsupported setting", "unexpected tool use",
+               "could not launch CLI", "provider limit")
 LABELS = {
     "plain": ("Plan and source index", "Repetition log", "Search totals"),
     "domain": ("Registration and eligibility by source", "Witness replay checks", "Schedule coverage"),
@@ -136,8 +139,21 @@ def requests(h, n, wave, step, picks):
         yield i, f"{n}-{i}-{arm}", trial, stage, arm, text, refs
 
 
+def live_providers():
+    """Load the live adapter only for an explicit trial, without changing the import path."""
+    from importlib.util import module_from_spec, spec_from_file_location
+
+    path = HERE.parent / "pelican-swarm-benchmark/providers.py"
+    spec = spec_from_file_location("pool_live_providers", path)
+    providers = module_from_spec(spec)
+    spec.loader.exec_module(providers)
+    require(set(providers.STOP_ERRORS) == set(STOP_ERRORS), "trial stop rules differ from the live adapter")
+    return providers
+
+
 def run(directory, h, status=False):
     require(not directory.resolve().is_relative_to(HERE.parents[1]), "use a new private directory outside the repo")
+    providers = live_providers()
     directory.mkdir(mode=0o700)
     versions = {cli: subprocess.check_output([cli, "--version"], text=True, cwd=directory,
                                              timeout=10).strip() for cli, _ in CLIENTS}
@@ -175,7 +191,7 @@ def run(directory, h, status=False):
                         picks[i] = row["answer"]["pick"]
                     out.write(encode(row) + b"\n")
                 out.flush()
-                if any(r["error"] in providers.STOP_ERRORS for r in rows):
+                if any(r["error"] in STOP_ERRORS for r in rows):
                     return
 
 
@@ -238,7 +254,7 @@ def verify(raw, expected, private=None):
                                      matches_focus=(answer["seen"] == "yes") == h[trial["item"]]["facts"]["outside"]),
                           links=[("uses", x, "recorded comparison") for x in
                                  dict.fromkeys([key, trial["primary"], trial["item"]])])
-                stopped |= row["error"] in providers.STOP_ERRORS
+                stopped |= row["error"] in STOP_ERRORS
             if stopped:
                 break
         if stopped:

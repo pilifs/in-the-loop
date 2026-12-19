@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from itl_inference import Ledger, encode, main, pin
+from itl_inference import Ledger, decode, encode, main, pin
 
 CASES = Path(__file__).resolve().parents[2] / "briefs/artifacts/getintheloop-discovery-north-star/cases.json"
 
@@ -669,6 +669,33 @@ class Inference(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "pin"):
             h.discuss_drafts(note, note, expected=[pin(encode(note)), pair[1]])
 
+    def test_twenty_citations_share_a_chain_but_keep_each_complete_v1_path(self):
+        h = Ledger()
+        for i in range(400):
+            links = [("from", str(i-1), "previous")] if i else []
+            h.add(str(i), "step", "fixture", links=links)
+        leaves = [f"leaf/{i}" for i in range(20)]
+        for key in leaves:
+            h.add(key, "choice", "fixture", facts={"vote": True}, links=[("uses", "399", "input")])
+        question = dict(kind="choice", field="vote", op="eq", value=True)
+        cites = [[key, "vote"] for key in reversed(leaves)]
+        fields = dict(reviewer="editor", cites=cites + [cites[0]], interpretation="Same vote.",
+                      challenge="Shared input?", experiment="Vary the input.")
+        # Build the expected expansion from the known fixture, independently of trace().
+        chain = list(h.rows())[:400]
+        paths = [dict(revision=h.revision, observation=key, included=None, later=[], path=chain + [h[key]])
+                 for key in reversed(leaves)]
+        self.assertEqual(sum(len(p["path"]) for p in paths), 8020)
+        self.assertEqual(len({row["id"] for p in paths for row in p["path"]}), 420)
+        expected = encode(dict(schema="itl-assessment/v1", answer=h.search(**question).answer(),
+                               paths=paths, **fields))
+        note = dict(question=question, **fields)
+        self.assertEqual(h.review(**note), expected)
+        with Ledger.spool(BytesIO(h.export()), expected=h.revision) as disk:
+            with patch.object(disk, "review", side_effect=AssertionError("expanded a packet")), \
+                    patch.object(disk, "trace", side_effect=AssertionError("expanded a path")):
+                self.assertEqual(disk.review_pin(**note), pin(expected))
+
     def test_discuss_drafts_checks_both_windows_on_disk(self):
         h = fixture(json.loads(CASES.read_bytes()))
         first = dict(draft(h), revision=h.revision)
@@ -1025,6 +1052,50 @@ class Inference(unittest.TestCase):
                 main()
             self.assertEqual(json.loads(out.getvalue()), w.coverage())
 
+    def test_ordered_factors_keep_their_slots_across_sorted_json_and_flag_legacy_maps(self):
+        h = Ledger()
+        arms = ["zz", "ab", "ac", "aa"]
+        for case in range(2):
+            for slot, value in zip(arms, [False, False, True, True]):
+                h.add(str(case)+slot, "read", "fixture", facts=dict(item=case, slot=slot, value=value))
+        w = h.watch_patterns(kind="read", by=["item"], arm="slot", arms=arms, measure="value")
+        factors = [dict(levels=["later", "early"], field="z"), dict(levels=["two", "one"], field="a")]
+        pairs = [["zz", "ac"], ["zz", "ab"]]
+        saved = encode(dict(question=w.summary()["question"], factors=factors, pairs=pairs))
+        spec = decode(saved)
+        restored = h.watch_patterns(**spec["question"])
+        crossed = w.crossed(factors)
+        self.assertEqual([(f["field"], f["edges"]["changed"]) for f in crossed["factors"]],
+                         [("z", 4), ("a", 0)])
+        self.assertEqual(restored.crossed(spec["factors"]), crossed)
+        gain = w.interaction(factors, "z", "a", bounds=True)
+        self.assertEqual(gain["complete"], dict(groups=2, first=2, second=2, net=0))
+        self.assertEqual(restored.interaction(spec["factors"], "z", "a", bounds=True), gain)
+        self.assertEqual(restored.pairwise(spec["pairs"]), w.pairwise(pairs))
+        self.assertEqual([p["changed"] for p in w.pairwise(pairs)["pairs"]], [2, 0])
+        for altered in (dict(factors=factors[::-1]), dict(pairs=pairs[::-1]),
+                        dict(factors=[dict(factors[0], levels=["early", "later"]), factors[1]]),
+                        dict(question=dict(spec["question"], arms=arms[::-1]))):
+            self.assertNotEqual(pin(saved), pin(encode(dict(spec, **altered))))
+
+        legacy = {f["field"]: f["levels"] for f in factors}
+        with self.assertWarnsRegex(UserWarning, "ambiguous order"):
+            self.assertEqual(encode(w.crossed(legacy)), encode(crossed))
+        with self.assertWarnsRegex(UserWarning, "ambiguous order"):
+            self.assertEqual(encode(w.interaction(legacy, "z", "a", bounds=True)), encode(gain))
+        with self.assertWarnsRegex(UserWarning, "ambiguous order"):
+            misordered = w.crossed(decode(encode(legacy)))
+        self.assertEqual([(f["field"], f["edges"]["changed"]) for f in misordered["factors"]],
+                         [("a", 4), ("z", 0)])
+        for invalid in (factors[:1], factors[:1]*2, [factors[0], dict(factors[1], levels={"one", "two"})],
+                        [factors[0], dict(factors[1], slot="zz")], [factors[0], {"field": "a"}]):
+            with self.assertRaises(ValueError):
+                w.crossed(invalid)
+            with self.assertRaises(ValueError):
+                w.interaction(invalid, "z", "a", bounds=True)
+        with self.assertRaises(ValueError):
+            w.pairwise({("zz", "ac"), ("zz", "ab")})
+
     def test_crossed_comparisons_change_one_factor_and_retain_typed_evidence(self):
         h = Ledger()
         arms = list("abcdefgh")
@@ -1033,7 +1104,8 @@ class Inference(unittest.TestCase):
         for item, values in enumerate(([False]*4 + [0]*4, ["a", "a", "b", "b"]*2, [1, 2]*4, [True]*8)):
             for slot, value in zip(arms, values):
                 h.add(str(item)+slot, "read", "fixture", facts=dict(item=item, slot=slot, value=value))
-        result = w.crossed(factors)
+        with self.assertWarnsRegex(UserWarning, "ambiguous order"):
+            result = w.crossed(factors)
         self.assertEqual(result["cases"], dict(same=1, changed=3, unresolved=0))
         self.assertEqual([f["field"] for f in result["factors"]], list(factors))
         for i, field in enumerate(result["factors"]):
@@ -1069,7 +1141,7 @@ class Inference(unittest.TestCase):
         h = Ledger()
         q = dict(kind="read", by=["item"], arm="slot", arms=list("abcd"), measure="value")
         w = h.watch_patterns(**q)
-        factors = dict(order=["ab", "ba"], repeat=["first", "second"])
+        factors = [dict(field="order", levels=["ab", "ba"]), dict(field="repeat", levels=["first", "second"])]
 
         def add(item, slot, value):
             h.add(str(len(h)), "read", "fixture", facts=dict(item=item, slot=slot, value=value))
@@ -1110,7 +1182,7 @@ class Inference(unittest.TestCase):
         h = Ledger()
         q = dict(kind="read", by=["item"], arm="slot", arms=list("abcd"), measure="value")
         w = h.watch_patterns(**q)
-        factors = dict(menu=["plain", "named"], repeat=["first", "second"])
+        factors = [dict(field="menu", levels=["plain", "named"]), dict(field="repeat", levels=["first", "second"])]
 
         def add(item, slot, value):
             h.add(str(len(h)), "read", "fixture", facts=dict(item=item, slot=slot, value=value))
@@ -1158,7 +1230,7 @@ class Inference(unittest.TestCase):
     def test_crossed_bounds_use_typed_values_in_the_installed_reader(self):
         h = Ledger()
         q = dict(kind="read", by=["item"], arm="slot", arms=list("abcd"), measure="value")
-        factors = dict(menu=["plain", "named"], repeat=["first", "second"])
+        factors = [dict(field="menu", levels=["plain", "named"]), dict(field="repeat", levels=["first", "second"])]
         for slot, value in zip("abcd", [False, True, 0, 0]):
             h.add(slot, "read", "fixture", facts=dict(item=1, slot=slot, value={"x": value}))
         w = h.watch_patterns(**q)
@@ -1178,8 +1250,8 @@ class Inference(unittest.TestCase):
             for extra in (patterns, pairs + ["--strata", "team"], pairs + ["--directions"]):
                 with patch("sys.argv", args + extra), patch("sys.stderr", StringIO()), self.assertRaises(SystemExit):
                     main()
-            for field, levels in factors.items():
-                patterns.extend(["--factor", field, *levels])
+            for factor in factors:
+                patterns.extend(["--factor", factor["field"], *factor["levels"]])
             with patch("sys.argv", args + patterns), redirect_stdout(StringIO()) as out:
                 main()
             self.assertEqual(encode(json.loads(out.getvalue())), encode(w.crossed(factors, bounds={"x": 0})))
@@ -1187,7 +1259,8 @@ class Inference(unittest.TestCase):
     def test_interaction_compares_gains_at_fixed_repeat_and_replaces_late_examples(self):
         h = Ledger()
         q = dict(kind="read", by=["item"], arm="slot", arms=list("abcdefgh"), measure="value")
-        factors = dict(menu=["plain", "named"], repeat=["first", "second"], reader=["lee", "sam"])
+        factors = [dict(field="menu", levels=["plain", "named"]), dict(field="repeat", levels=["first", "second"]),
+                   dict(field="reader", levels=["lee", "sam"])]
         w = h.watch_patterns(**q)
 
         def add(item, slot, value):
@@ -1234,7 +1307,7 @@ class Inference(unittest.TestCase):
         from itertools import product
         h = Ledger()
         q = dict(kind="read", by=["item"], arm="slot", arms=list("abcd"), measure="value")
-        factors = dict(menu=["plain", "named"], reader=["lee", "sam"])
+        factors = [dict(field="menu", levels=["plain", "named"]), dict(field="reader", levels=["lee", "sam"])]
         low = high = 0
         for i, values in enumerate(product((0, 1, None), repeat=4)):
             for slot, value in zip("abcd", values):

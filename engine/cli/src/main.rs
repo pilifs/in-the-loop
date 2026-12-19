@@ -1,5 +1,6 @@
 //! The product composition root. None of these commands are factory commands.
 mod capture;
+mod catalog;
 mod impact;
 mod inference;
 mod pick;
@@ -16,6 +17,11 @@ fn help() {
     println!("itl  ·  local agent history
 
   itl demo DIRECTORY                Try an offline review in a new folder, no project needed
+  itl init                         Create a guide and manifest in the Git root's .itl/
+  itl questions list [--json]      Discover shared and project questions
+  itl questions inspect            Locate definitions, bindings and private directories
+  itl ask SCOPE/NAME [--json]      Answer from pinned evidence, see itl ask --help
+  itl questions --help             Copy, compare and verify private questions
   itl log                           Look for sessions linked to recent Git commits
   itl id                            Print a fresh handle for a planned invocation or pick
   itl run -- PROGRAM [ARGS...]      Record one foreground invocation
@@ -59,6 +65,7 @@ fn help() {
   itl impact --head                 Save this journal revision before an experiment
   itl python DIRECTORY              Write the matching itl.py client beside a script
   itl python --inference DIRECTORY  Add itl_inference.py for offline investigations
+  itl python --questions DIRECTORY Add itl_questions.py for use with itl_inference.py
   itl python --share DIRECTORY      Add itl_share.py for limited disclosure
   itl inference [FROM TO]           What changed in the last two attempts?
   itl inference --source ID         Which later attempts list this input directly?
@@ -130,13 +137,17 @@ fn withdraw(root: &Path, assertion: Id) -> Result<()> {
 
 fn dispatch(args: &[OsString]) -> Result<i32> {
     if args.first().is_some_and(|a| a == "run") { return capture::run(&args[1..]); }
+    if args.first().is_some_and(|a| a == "init" || a == "questions" || a == "ask") {
+        return catalog::run(args);
+    }
     if args.first().is_some_and(|a| a == "python") {
         use std::io::{ErrorKind, Write};
         let (directory, name, bytes): (_, _, &[u8]) = match args {
             [_, dir] => (dir, "itl.py", include_bytes!("../../python/itl.py")),
             [_, flag, dir] if flag == "--share" => (dir, "itl_share.py", include_bytes!("../../python/itl_share.py")),
+            [_, flag, dir] if flag == "--questions" => (dir, "itl_questions.py", include_bytes!("../../python/itl_questions.py")),
             [_, flag, dir] if flag == "--inference" => (dir, "itl_inference.py", include_bytes!("../../python/itl_inference.py")),
-            _ => return Err("expected itl python [--share | --inference] DIRECTORY".into()),
+            _ => return Err("expected itl python [--share | --inference | --questions] DIRECTORY".into()),
         };
         let path = Path::new(directory).join(name);
         let mut file = match std::fs::File::create_new(&path) {
@@ -149,6 +160,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         let hint = match name {
             "itl.py" => "from itl import History",
             "itl_inference.py" => "from itl_inference import Ledger",
+            "itl_questions.py" => "from itl_questions import evaluate, validate · also export --inference",
             _ => "use with itl.py · from itl_share import Review",
         };
         println!("Wrote {} · Python 3.11+ · {hint}", path.display());

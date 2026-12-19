@@ -1,0 +1,112 @@
+# Ask a question about this checkout
+
+With [`itl`](../engine/cli/README.md) on PATH and Python 3.11 or newer, start anywhere in this Git worktree.
+These questions read public samples offline. They never contact a model or start a job.
+
+```sh
+itl questions list
+itl questions inspect
+itl ask global/overview --all
+itl ask global/trace --project java --id 0-1-status --against 0-1-selected
+```
+
+The [manifest](project.toml) pins separate inventories of 345 Java and 162 Pelican observations.
+Choose a project for a shared question. Each project question already names its target.
+In the seven records behind `0-1-status`, look for the extra direct link to `status/diagnostic-54`.
+The adapter added the source and rule to the prepared prompt. Delivery and influence remain unknown.
+
+## Change the measurement
+
+```sh
+itl ask java/review
+itl ask java/review --measure seen --json
+itl ask global/trace --project java --id reading/0-5-status
+itl ask pelican/review
+itl ask pelican/review --measure manuscript
+```
+
+* [Java](projects/java/questions/review.json) compares the selected record, an unchanged repeat and a reading with status supplied where missing.
+  Of 36 planned lookups, 14 lack comparable responses, including `0-5-ask`. An explicit answer of “unknown” counts as a response.
+  Six recommendations changed between selected and status. Only one report of a violation changed, on a different lookup.
+  Compare `2-4-ask` across all three readings. Its recommendation already changed on the repeat.
+  [These are reviewer responses](../loops/java-formal-verification/pool-status.md). They carry no authority over the JVM verdict.
+* [Pelican](projects/pelican/questions/review.json) compares Plain and Repeat opening ballots for 54 observed crews.
+  Here Repeat offers each writer another draft. The winning writer changed for 23 crews and the winning manuscript changed for 27.
+  In `story-0423` the defender won twice with different manuscripts. Try tracing `story-0423/repeat`.
+  Each observation names the public vote lines. The sample omits later [debate](../loops/pelican-swarm-benchmark/reserve.md) and private text.
+
+## Try a private question
+
+```sh
+itl questions copy java/review violation
+```
+
+In the private file at the printed path, change `question.measure` from `parent` to `seen`. Keep the original definition in Git unchanged.
+
+```sh
+itl ask java/review --draft violation --save first-reading
+itl questions verify first-reading
+itl questions diff java/review violation --as violation
+```
+
+For a calculation beyond these settings, [use Python](../engine/python/inference.md) directly.
+Try grouping the Java readings by differences in the prepared text. See [the Pool calculation](projects/java/python/project_pool.py) for one approach.
+If a question earns a place here, review a small declaration in `projects/<id>/questions/` with an example and a check.
+Put a shared question in `questions/` and try it against both projects. Leave personal drafts, patches and saved answers outside the checkout.
+
+## Follow a reviewer back to its prepared input
+
+This example runs from the Git root with just this folder and the installed CLI.
+It exports two readable modules to a new private directory and uses the same pinned data as the CLI.
+You can edit those copies for an experiment. The CLI continues to run its embedded versions.
+Each reading links back to its attempt by the label `recorded reply`.
+The attempt holds the digest of the prepared request.
+
+```sh
+work=$(mktemp -d "$HOME/itl-reader.XXXXXXXX")
+itl python --inference "$work"
+itl python --questions "$work"
+python3 -I -S -B - "$work" <<'PY'
+from pathlib import Path
+import json, sys, tomllib
+sys.path.insert(0, sys.argv[1])
+import itl_inference, itl_questions
+
+print(itl_inference.__file__, itl_questions.__file__)
+root = Path(".itl")
+project = root / "projects/java"
+settings = tomllib.loads((root / "project.toml").read_text())["projects"]["java"]
+with (project / "fixtures" / settings["fixture"]).open("rb") as stream:
+    h = itl_inference.Ledger.read(stream, expected=settings["sha256"])
+spec = json.loads((project / "questions/review.json").read_bytes())
+answer = itl_questions.evaluate(h, spec, {"measure": "parent"})
+
+def prepared(slot):
+    links = h[slot[0]["id"]]["links"]
+    attempt, = [link[1] for link in links if link[2] == "recorded reply"]
+    return h[attempt]["facts"]["prepared"]
+
+pair = answer["pairs"][1]  # selected vs status
+for case in pair["changed_ids"] + pair["same_ids"]:
+    slots = answer["cases"][case]
+    if prepared(slots["selected"]) != prepared(slots["status"]):
+        print(case, "changed" if case in pair["changed_ids"] else "same")
+print(len(pair["unresolved_ids"]), "unresolved")
+PY
+```
+
+Eight comparable lookups have different prepared inputs. Six recommendations changed.
+Try replacing `parent` with `seen` and see which one changes.
+The prepared input alone cannot establish what the provider received.
+
+## Check against the public sources
+
+The catalog reads data. The following separate check executes repository Python, so run it only in a trusted full checkout, from the root.
+
+```sh
+python3 -I -S -B .itl/tests/verify_fixtures.py
+```
+
+It rebuilds both samples in memory, checks their bytes and pins, and compares case membership to calculations from trial attempts and [Reserve ballots](projects/pelican/python/project_reserve.py).
+It checks all 36 planned lookups against the frozen schedule and reports what changed among the eight crews that replaced a nominee.
+The pins detect changes relative to this manifest. They cannot authenticate a copy of the repository.

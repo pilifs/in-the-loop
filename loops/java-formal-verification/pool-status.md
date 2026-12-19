@@ -20,6 +20,9 @@ Run from the repository root with Python 3.11+. The reader needs no client sign-
 or original answers. It checks the frozen plan, recomputes every prepared input and displays
 all 36 lookup slots, including those missing a usable response. Each row shows the three
 readings in comparison order. Execution order rotates within each row.
+The [protocol](pool_trial.py) keeps the v1 client names and stopping rules with the schedule.
+Only an explicit trial run loads the Pelican provider adapter. For a quick comparison on the
+same public inventory, use [`itl ask java/review`](../../.itl/README.md).
 
 ```sh
 java=loops/java-formal-verification

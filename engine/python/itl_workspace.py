@@ -1,0 +1,131 @@
+"""Local files for catalog commands. The checkout supplies only inert data."""
+from contextlib import contextmanager
+import os
+from pathlib import Path
+import re
+import stat
+
+from itl_inference import Ledger, decode, encode, require
+
+LIMIT = 1024 * 1024
+
+
+def slug(value):
+    require(isinstance(value, str) and re.fullmatch("[a-z][a-z0-9-]*", value),
+            "expected a lowercase name starting with a letter, using only letters, digits and hyphens")
+    return value
+
+
+def digest(value):
+    require(isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value), "invalid SHA-256")
+    return value
+
+
+def _private(fd):
+    info = os.fstat(fd)
+    require(info.st_uid == os.geteuid() and info.st_mode & 0o077 == 0, "expected owner-only private storage")
+
+
+@contextmanager
+def directory(path, *, create=False, private_from=None):
+    """Walk absolute paths one open directory at a time, refusing all symlinks."""
+    require(path.is_absolute() and ".." not in path.parts, "expected an absolute path without '..'")
+    flags = os.O_DIRECTORY | os.O_RDONLY | os.O_NOFOLLOW
+    fd = os.open("/", flags)
+    try:
+        for index, part in enumerate(path.parts[1:], 1):
+            if create:
+                try:
+                    os.mkdir(part, mode=0o700, dir_fd=fd)
+                except FileExistsError:
+                    pass
+            child = os.open(part, flags, dir_fd=fd)
+            os.close(fd)
+            fd = child
+            if private_from and index >= len(private_from.parts) - 1:
+                _private(fd)
+        yield fd
+    finally:
+        os.close(fd)
+
+
+@contextmanager
+def opened(path, *, write=False, private_from=None):
+    with directory(path.parent, create=write, private_from=private_from) as parent:
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL if write else os.O_RDONLY | os.O_NONBLOCK
+        fd = os.open(path.name, flags | os.O_NOFOLLOW, 0o600, dir_fd=parent)
+        with os.fdopen(fd, "wb" if write else "rb") as stream:
+            info = os.fstat(fd)
+            require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "expected an unshared regular file")
+            if private_from:
+                _private(fd)
+            yield stream
+
+
+def read(path, private_from=None, limit=LIMIT):
+    with opened(path, private_from=private_from) as stream:
+        data = stream.read(limit + 1)
+    require(len(data) <= limit, "file too large")
+    return data
+
+
+def write(path, data, private_from=None):
+    with opened(path, write=True, private_from=private_from) as stream:
+        stream.write(data)
+
+
+def inventory(path, expected):
+    with opened(path) as stream:
+        return Ledger.read(stream, expected=digest(expected))
+
+
+class Workspace:
+    """Use the existing worktree identity. No private paths come from a question."""
+    def __init__(self, root, journal):
+        self.root = Path(root)
+        self.itl = self.root / ".itl"
+        self.journal = Path(journal) if journal else None
+
+    def private(self, purpose):
+        require(self.journal is not None, "configure private XDG state outside the worktree")
+        if purpose == "work":
+            home = os.environ.get("XDG_DATA_HOME") or (
+                os.path.join(os.environ["HOME"], ".local/share") if os.environ.get("HOME") else "")
+            base = Path(home) / "itl"
+        else:
+            base = self.journal.parent
+        require(base.is_absolute() and ".." not in base.parts and not base.is_relative_to(self.root),
+                "private storage must be absolute and outside the worktree")
+        return base / purpose / self.journal.name
+
+    def draft(self, name, experiment):
+        scope, key = name.split("/")
+        return self.private("work") / slug(experiment) / slug(scope) / (slug(key) + ".json")
+
+    def answer(self, name):
+        return self.private("answers") / (slug(name) + ".json")
+
+    def binding(self, project):
+        return self.private("bindings") / (slug(project) + ".json")
+
+    def bind(self, project, config, path):
+        require("fixture" not in config, "a portable fixture cannot be overridden")
+        require("sha256" in config, "declare the expected sha256 before binding a private source")
+        path = path.absolute()
+        require(not path.is_relative_to(self.root), "choose a private input outside the worktree")
+        inventory(path, config["sha256"])
+        raw = encode(dict(path=str(path), source=config.get("source", project), sha256=config["sha256"]))
+        write(self.binding(project), raw, self.journal.parent)
+
+    def source(self, project, config):
+        if "fixture" in config:
+            return self.itl / "projects" / project / "fixtures" / config["fixture"]
+        try:
+            record = decode(read(self.binding(project), self.journal.parent))
+        except FileNotFoundError:
+            raise ValueError(f"no private binding for {project} · use itl questions bind {project} FILE") from None
+        require(record["source"] == config.get("source", project) and record["sha256"] == config.get("sha256"),
+                "private binding does not match this source and pin")
+        path = Path(record["path"])
+        require(path.is_absolute() and not path.is_relative_to(self.root), "invalid private location")
+        return path

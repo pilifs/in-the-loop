@@ -17,8 +17,119 @@ Cargo builds the CLI with the graph, journal, standard observations, local stora
 The build uses Cargo's usual cache and installation location. It requires no verifier, Python interpreter, provider SDK or factory.
 For a smaller binary, add `--no-default-features` to omit jj and swarm support.
 
-There is no project initialization step. No hook, service, telemetry, network request, Git or agent configuration change is needed.
+The demo and recording commands work without project initialization. No hook, service, telemetry, network request, Git or agent configuration change is needed.
 The child you explicitly launch keeps its ordinary permissions, environment, repository access and network behavior.
+
+## Ask a project question
+
+For a repository already using ITL, start at `.itl/README.md` and run `itl questions list`.
+The following examples work in this [checkout](../../.itl/README.md) after installation.
+These commands use Git and Python 3.11+ on PATH. The binary supplies its own matching Python modules.
+No provider account, checkout imports, installed Python packages or running factory are needed.
+
+```sh
+itl questions list --json
+itl questions list --project java
+itl questions inspect
+itl ask global/overview --all
+itl ask global/trace --project java --id 0-1-status --against 0-1-selected
+itl ask java/review --measure seen
+itl ask pelican/review --measure manuscript --json
+```
+
+Both review questions are qualified by project.
+A global question requires an explicit target. Only a shared overview accepts `--all`.
+That returns an independent result per project in ID order. A failed input leaves successful answers visible and exits 1.
+Use `--json` for the definition path and SHA-256, implementation digests, target, evidence source and pin,
+resolved arguments and origins, result digest, gaps and example IDs.
+A trace follows recorded dependencies and keeps repeated direct links in their original order.
+An additional input to a prepared prompt is evidence of preparation alone.
+
+### Set up one Git worktree
+
+`itl init` creates only `.itl/README.md` and `.itl/project.toml` at the Git root.
+It preserves an existing guide and valid settings, reports conflicts and never stages changes.
+Listing and answering do not initialize anything. An ordinary nested directory uses the outer worktree.
+A submodule or nested repository has its own root.
+The catalog reads JSON declarations directly under `.itl/questions/` and `.itl/projects/<id>/questions/` for registered projects.
+Both IDs and question basenames match `[a-z][a-z0-9-]*`. The project ID `global` is reserved.
+The same question name can appear in different scopes. No scope shadows another.
+Malformed declarations are reported alongside the valid entries. Listing reads no evidence or drafts.
+
+This is a minimal private project manifest. Replace the placeholder with the expected inventory SHA-256 before binding.
+
+```toml
+schema = "itl-project/v1"
+
+[projects.build]
+title = "Build checks"
+source = "observations"
+sha256 = "<expected inventory digest>"
+```
+
+Use `itl questions bind build /absolute/path/to/inventory.jsonl` to check a private [inference inventory](../python/inference.md)
+outside the checkout and store its path privately.
+To use approved portable data instead, replace `source` with `fixture = "sample.jsonl"` and place that file under
+`.itl/projects/build/fixtures/`. See the [two complete bindings](../../.itl/project.toml).
+A fixture basename uses lowercase letters, digits and hyphens followed by `.jsonl`.
+A private source never falls back to a fixture. An unbound project can still list its questions.
+Keep inputs stable during reads. The catalog rejects symlinks and shared hard links.
+Use `itl questions inspect` to check active paths, module digests and binding status without showing private input locations.
+
+### Declare a question
+
+Save a UTF-8 JSON object in the chosen question directory. The file name supplies the local name.
+Manifests and declarations have a 1 MiB limit. The ordinary Python API also works without a manifest.
+
+| Operation | Declaration | Controls |
+|---|---|---|
+| [Overview](../../.itl/questions/overview.json) | `itl-question/v1`, title, operation `overview` | Count observations, modes and gaps in one pinned inventory. |
+| [Trace](../../.itl/questions/trace.json) | `itl-question/v1`, title, operation `trace` | Choose `--id` and optionally `--against` for added and removed direct links. |
+| [Comparison](../../.itl/projects/java/questions/review.json) | `itl-inference-study/v1`, title, operation `patterns`, question, measures, compare, examples and optional roster | One string case key, one arm field, ordered arm names and requested pairs. Use `--measure` to compare another allowed field with the default. |
+
+Omit the roster to report only observed cases. An explicit ordered roster can retain wholly absent cases.
+A duplicate, missing measurement or missing partner leaves a pair unresolved.
+An observed answer of “unknown” still counts. The same case may be resolved for another pair.
+Keep the domain's roster check independent of the reader.
+The default measure is the first allowed measure, overridden in order by `[defaults]` in the manifest,
+`[projects.<id>.defaults]`, `question.measure` and finally the invocation.
+Only `measure` is supported in defaults. A draft replaces the whole declaration.
+The catalog never loads project Python, runs commands from a question or adopts an interpretation.
+
+### Keep an experiment private
+
+```sh
+itl questions copy java/review alternative
+# Edit the printed private file. Try changing question.measure to seen.
+itl ask java/review --draft alternative --save attempt
+itl questions verify attempt
+itl questions diff java/review alternative --as violation
+```
+
+The last command prints a proposed new file in the same scope. Omit `--as` to compare with the existing definition.
+Review the diff, source pin and an independent example before adopting a change.
+Drafts live under `$XDG_DATA_HOME/itl/work/<worktree-id>/<experiment>/`.
+Bindings and answers use `$XDG_STATE_HOME/itl/{bindings,answers}/<worktree-id>/` outside the [journal](../local/README.md#storage-contract).
+Defaults are `~/.local/share` and `~/.local/state`. Destinations must be new and owner-only.
+A moved checkout, clone or linked worktree gets its own local identity. Bind again explicitly.
+A question, input or guide cannot grant permission to open another worktree's drafts.
+
+Save one target per name. Keep the answer SHA-256 independently.
+The private answer file contains the declaration, resolved calculation, evidence identity, results and implementation digests.
+The 32 MiB limit applies to the saved file. Keep the original evidence separately, including earlier versions.
+To replay after the project changes, pass `--inventory FILE` with the earlier input.
+For an independent check, share only permitted files. This form works without Git or a checkout.
+
+```sh
+itl questions verify --file attempt.json --pin "$expected" --inventory pool.jsonl --json
+```
+
+Verification recomputes the supported operation from the supplied inventory using the receiving binary's modules.
+It does not execute received code. It distinguishes a supplied answer pin, inventory check, replay and implementation match.
+Source authenticity, coverage outside the inventory and interpretation remain separate.
+For custom code, export readable copies with `itl python --inference DIR` and `itl python --questions DIR`
+into an existing private directory. Use `itl_questions.evaluate(history, definition, arguments)` on a checked ledger.
+An explicitly launched program runs with your permissions. Compare a patch with the original on the same history and record its changes separately.
 
 ## Why did today's run differ?
 
@@ -75,6 +186,7 @@ reports later attempts with capture gaps as unknown and respects
 [occurrence query](../python/inference.md#where-does-a-source-appear-directly).
 
 In a Git worktree, put `itl run --instructions AGENTS.md --` before your usual command on two occasions.
+With no attempts, `itl inference` offers a first recording command and a separate demo. With one, it shows the recorded origin, files, outcome and capture gaps.
 Use a file that exists, or omit `--instructions AGENTS.md`. Include `--output PATH` before `--` to
 fingerprint a result on success. Run `itl inference` to compare the last two starts or supply two IDs.
 Each wrapper can start a new local session even if the underlying client resumes a conversation.

@@ -1145,8 +1145,12 @@ from itertools import product
 from itl_inference import Ledger
 
 h = Ledger()
-factors = dict(question=["retell", "reread"], order=["ab", "ba"], repeat=["first", "again"])
-arms = ["/".join(levels) for levels in product(*factors.values())]
+factors = [
+    dict(field="question", levels=["retell", "reread"]),
+    dict(field="order", levels=["ab", "ba"]),
+    dict(field="repeat", levels=["first", "again"]),
+]
+arms = ["/".join(levels) for levels in product(*(f["levels"] for f in factors))]
 w = h.watch_patterns(kind="vote", by=["pair", "reader"], arm="slot", arms=arms, measure="book")
 for i, slot in enumerate(arms):
     h.add(f"vote/{i}", "vote", "fixture",
@@ -1167,10 +1171,31 @@ question edge goes from Elm at `vote/0` to Ash at `vote/4`. The
 `directions` rows give counts and one example for each measured
 transition, including equal values.
 
-Give each factor two distinct level names. **Arm order defines the
-design.** Use the order from `product(*factors.values())`, with the last
-factor varying fastest. Preserve that order when sharing the design.
-Sorting dictionary keys can silently relabel the comparisons.
+**Arm order defines the design.** Give each factor a distinct field name
+and two distinct level names. Both `crossed` and `interaction` require one
+arm per combination in product order, with the last factor varying fastest.
+Keep the factors, levels, arms and any requested pairs in arrays.
+The underlying pattern question includes the arms. Save the other choices
+with it so their order survives a JSON round trip.
+
+```python
+from itl_inference import decode, encode, pin
+
+pairs = [[arms[0], arms[4]], [arms[0], arms[1]]]
+design = encode(dict(question=w.summary()["question"], factors=factors, pairs=pairs))
+print(pin(design))
+saved = decode(design)
+reopened = h.watch_patterns(**saved["question"])
+assert reopened.crossed(saved["factors"])["factors"] == rows
+print(reopened.pairwise(saved["pairs"])["pairs"])
+```
+
+Sorting the keys of these objects preserves the comparison. Reordering
+an array changes the design digest. Include any bounds or interaction
+arguments when saving those questions too. A legacy dictionary of
+several factors still uses its iteration order and raises a warning.
+Sorting that dictionary may already have relabeled the comparisons.
+Recover the intended order from the original design before converting it.
 Check against the recorded inputs that each slot actually received its
 intended treatment. For the repeat, check whether the requests were
 identical. Multiple edges from the same case share evidence.
@@ -1224,8 +1249,9 @@ from itertools import product
 import pool_status
 
 h = pool_status.inventory(pool_status.RECEIPTS.read_bytes(), pool_status.PIN)
-factors = dict(menu=["plain", "domain"], model=["claude-haiku-5-5", "gpt-6-luna"])
-arms = ["/".join(values) for values in product(*factors.values())]
+factors = [dict(field="menu", levels=["plain", "domain"]),
+           dict(field="model", levels=["claude-haiku-5-5", "gpt-6-luna"])]
+arms = ["/".join(values) for values in product(*(f["levels"] for f in factors))]
 for r in list(h.rows()):
     if r["kind"] != "lookup":
         continue
@@ -1534,5 +1560,9 @@ To check the bytes of a received assessment file itself, use `h.verify` or
 
 The draft comparison keeps the answers and the positions for one path at a time.
 It caches up to 8 MiB of encoded rows per assessment plus their parent positions.
+A [regression test](test_inference.py) checks 20 cited observations that share
+one chain of 400 ancestors. The 420 distinct rows occupy 8,020 path entries
+in the complete v1 assessment. Streaming preserves every one of those entries
+in the hash, including the order of the paths and every repeated field citation.
 A large answer, a single large row or a large history index can still require
 substantial memory. Use `h.trace(id)` to inspect a cited path at the current head.

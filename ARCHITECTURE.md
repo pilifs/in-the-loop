@@ -1,5 +1,18 @@
 # Architecture of in-the-loop
 
+[Project questions](engine/cli/README.md#ask-a-project-question) start at [one worktree guide](.itl/README.md).
+The [CLI](engine/cli/src/catalog.rs) resolves the current Git root and runs its embedded modules under isolated Python 3.11+.
+The [catalog](engine/python/itl_catalog.py) owns opt-in initialization, manifest and declaration discovery, argument resolution and saved-answer replay.
+It reads only shared questions and those of registered projects, with a qualified ID for each.
+The [workspace reader](engine/python/itl_workspace.py) checks fixture paths and keeps private bindings, editable copies and answers separate by the existing worktree identity.
+The [operations](engine/python/itl_questions.py) count records, trace one observation or compare ordered readings on one verified inventory at a time.
+An explicitly declared roster can include wholly absent cases.
+The [domain checks](.itl/tests/verify_fixtures.py) separately reconstruct allowed Java and Pelican evidence, including case membership.
+Neither listing nor answering loads these checks, a provider or any other project code.
+A saved `itl-question-answer/v1` carries the definition, resolved settings, evidence and calculation identities, result and execution metadata for replay with a trusted reader.
+It grants no execution, adoption or publication authority.
+[Reader tests](engine/python/test_catalog.py) · [Installed CLI checks](engine/cli/tests/adoption.rs)
+
 [Inference review](engine/cli/README.md#why-did-todays-run-differ) projects the verified local
 journal at one committed head. The wrapper observes invocations, declarations and file hashes.
 Only an observer of a request can describe its contents. The [lineage index](engine/src/inference.rs)
@@ -39,7 +52,9 @@ the cases matched on the caller's key. Observations are indexed by kind. [Patter
 A [pairwise comparison](engine/python/inference.md#how-often-did-two-readers-disagree)
 uses the same roster for each requested pair and retains comparisons between
 observed slots even when another slot is missing.
-A [crossed comparison](engine/python/inference.md#did-the-question-matter-more-than-the-presentation-order) varies one binary factor at a time in the supplied slot order. The Python reader counts transitions among observed pairs and gives a cited example of each, including in partial cases.
+A [crossed comparison](engine/python/inference.md#did-the-question-matter-more-than-the-presentation-order) varies one binary factor at a time in the supplied slot order.
+Use ordered field and level arrays for portable designs. Legacy maps retain their iteration order with a warning when ambiguous.
+The Python reader counts transitions among observed pairs and gives a cited example of each, including in partial cases.
 Optional [bounds per factor](engine/python/inference.md#which-factors-could-the-missing-replies-reverse) use the same ordered outcomes and the paired calculation. Each factor holds the other levels fixed and retains an example of every combination of measured and uncertain sides.
 The [interaction comparison](engine/python/inference.md#did-the-menu-change-both-models-choices-equally) compares one factor’s gain at two levels of another on matched groups of four slots, giving the observed difference on complete groups and its range across all groups.
 The [shortlist comparison](engine/python/inference.md#what-did-a-narrower-shortlist-leave-out) counts cases with any matching outcome in each of two sets of slots. It bounds the change while resolving each shared unknown only once.
@@ -1818,6 +1833,12 @@ The routed runner charges scratch expansion to the data device and control recor
 The system timer uses the existing ordinary archive reader to supply a release plan or a bounded sample. A dedicated cleanup identity checks the bound generations or the member against the registered manifest, and reports its own UID. Its only purge exercise operates on a separate disposable journal and volume. The host operator installs the account, ACLs and system schedules. [Timer handover](jobs/storage.md#system-timer-handover)
 
 ## What is not built yet
+
+The [question catalog](.itl/README.md) reads pinned offline inventories.
+It has no live projection of claim support across admitted or withdrawn Java receipts.
+The next transfer test is a read-only adapter for that question at a recorded cutoff, keeping registration, support, refutation and delivery decisions separate.
+Broader study automation and a compact encoding of shared citation ancestry remain open.
+The existing v1 assessment pins still cover the full expanded paths.
 
 [Loop-local run review](loops/README.md#review-a-run) leaves Java records in place.
 A producer writing to new paths still needs matching phase prompts and landing scopes, narrowed worker views, disclosure controls and viewer refresh.

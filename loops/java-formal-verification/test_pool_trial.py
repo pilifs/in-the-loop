@@ -1,6 +1,8 @@
 """Compare two labels for the same lookup without contacting any provider."""
 from pathlib import Path
+import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -8,7 +10,20 @@ import pool_status as status
 import pool_trial as t
 
 
+def reply_data(text="", error=""):
+    return SimpleNamespace(text=text, error=error, usage={})
+
+
 class PoolTrial(unittest.TestCase):
+    def test_offline_projection_has_no_provider_import(self):
+        with patch.dict(sys.modules, {"providers": None}), patch.object(sys, "path", sys.path.copy()):
+            del sys.modules["pool_trial"], sys.modules["pool_status"]
+            import pool_status as offline
+
+            with patch.object(offline.trial, "live_providers", side_effect=AssertionError("live import")):
+                h = offline.inventory(offline.RECEIPTS.read_bytes(), offline.PIN)
+                self.assertEqual(h.revision, "ec5b62aeee299777da7488249c9c17e43c3fb11c646e1433ef6a585dfe2646ae")
+
     def test_one_experiment_holds_the_excerpts_and_record_contents_fixed(self):
         h = t.inputs()
         waves = list(t.schedule())
@@ -31,7 +46,9 @@ class PoolTrial(unittest.TestCase):
         tmp = self.enterContext(tempfile.TemporaryDirectory())
         path = Path(tmp) / "private"
         with patch.object(t.subprocess, "check_output", return_value="v1"), \
-                patch.object(t.providers, "invoke", side_effect=reply):
+                patch.object(t, "live_providers") as adapter:
+            adapter.return_value.__file__ = __file__
+            adapter.return_value.invoke.side_effect = reply
             t.run(path, t.inputs(), followup)
         return path, (path / "receipts.jsonl").read_bytes()
 
@@ -57,8 +74,8 @@ class PoolTrial(unittest.TestCase):
     def test_interrupted_status_trial_keeps_planned_slots_without_inventing_decisions(self):
         def reply(cli, model, prompt, timeout):
             if t.ASK in prompt:
-                return t.providers.Reply('{"pick":"B"}' if cli == "claude" else "malformed")
-            return t.providers.Reply(error="provider limit")
+                return reply_data('{"pick":"B"}' if cli == "claude" else "malformed")
+            return reply_data(error="provider limit")
 
         path, raw = self.mock_trial(reply, True)
         h = status.inventory(raw, t.pin(raw), path)
@@ -105,8 +122,8 @@ class PoolTrial(unittest.TestCase):
     def test_public_check_replays_the_route_and_private_check_binds_answers(self):
         def reply(cli, model, prompt, timeout):
             if t.ASK in prompt:
-                return t.providers.Reply('{"pick":"A","question":"private question"}')
-            return t.providers.Reply('{"parent":"open","seen":"yes","next":"private action"}')
+                return reply_data('{"pick":"A","question":"private question"}')
+            return reply_data('{"parent":"open","seen":"yes","next":"private action"}')
 
         path, raw = self.mock_trial(reply)
         self.assertNotIn(b"private", raw)
@@ -152,7 +169,7 @@ class PoolTrial(unittest.TestCase):
     def test_an_invalid_answer_cannot_direct_dispatch_or_erase_a_hard_stop(self):
         self.assertEqual(t.choice('{"pick":"C","pick":"B"}', "ask"), {})
         self.assertEqual(t.choice('{"pick":"../other"}', "ask"), {})
-        _, raw = self.mock_trial(lambda *args: t.providers.Reply(error="provider limit"))
+        _, raw = self.mock_trial(lambda *args: reply_data(error="provider limit"))
         h = t.verify(raw, t.pin(raw))
         self.assertEqual(h.search("attempt", "stage", "eq", "ask").answer()["matches"],
                          ["0-0-ask", "0-1-ask"])

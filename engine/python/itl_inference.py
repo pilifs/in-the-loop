@@ -14,6 +14,7 @@ import json
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryFile
+import warnings
 
 HEADER = b'{"schema":"itl-inference/v1"}\n'
 # These are recorded dependencies for refresh. Other relations are context
@@ -1059,12 +1060,27 @@ class Patterns(_Comparison):
 
     def _design(self, factors):
         arms = tuple(self._sides.values())
-        require(isinstance(factors, dict) and len(arms) == 1 << len(factors) and all(map(name, factors))
-                and all(isinstance(pair, (tuple, list)) and len(pair) == 2 and all(map(name, pair))
-                        and pair[0] != pair[1] for pair in factors.values()),
-                "expected two named levels per factor and one arm per combination")
+        legacy = isinstance(factors, dict)
+        require(isinstance(factors, (list, tuple, dict)) and len(factors) < len(arms).bit_length()
+                and len(arms) == 1 << len(factors), "expected one arm per factor combination")
+        if legacy:
+            factors = [dict(field=k, levels=v) for k, v in factors.items()]
+        ordered = []
+        strides = {}
         # In product order, flipping one bit changes just that factor.
-        return self._patterns(), arms, {field: len(arms) >> (bit + 1) for bit, field in enumerate(factors)}
+        for bit, factor in enumerate(factors):
+            require(isinstance(factor, dict) and factor.keys() == {"field", "levels"},
+                    "expected ordered factors with field and levels")
+            field, levels = factor["field"], factor["levels"]
+            require(name(field) and field not in strides, "expected distinct factor names")
+            require(isinstance(levels, (tuple, list)) and len(levels) == 2 and all(map(name, levels))
+                    and levels[0] != levels[1], "expected two distinct named levels per factor")
+            ordered.append(dict(field=field, levels=list(levels)))
+            strides[field] = len(arms) >> (bit + 1)
+        if legacy and len(ordered) > 1:
+            warnings.warn("Legacy factor map has ambiguous order after serialization. Using iteration order. "
+                          "Supply an ordered list of {field, levels} records.", stacklevel=3)
+        return self._patterns(), arms, ordered, strides
 
     def _patterns(self):
         result = self.summary()
@@ -1241,13 +1257,12 @@ class Patterns(_Comparison):
                     low=low, high=high, cells=cells)
 
     def crossed(self, factors, *, bounds=_NO_BOUNDS):
-        """Vary one binary factor at a time in product order. Optionally bound a chosen outcome."""
+        """Vary one binary factor at a time in product order. Pass ordered {field, levels} records."""
         require(bounds is not None, "expected a non-null comparison value")
         target = None if bounds is _NO_BOUNDS else encode(bounds)
-        result, arms, strides = self._design(factors)
+        result, arms, ordered, strides = self._design(factors)
         result["factors"] = [
-            dict(field=field, levels=list(levels), **self._factor(arms, strides[field], target))
-            for field, levels in factors.items()]
+            dict(factor, **self._factor(arms, strides[factor["field"]], target)) for factor in ordered]
         return result
 
     def _factor(self, arms, stride, target):
@@ -1290,7 +1305,7 @@ class Patterns(_Comparison):
         """Compare a factor's gain at the second level of another factor with its gain at the first."""
         require(bounds is not None, "expected a non-null comparison value")
         target = encode(bounds)
-        result, arms, strides = self._design(factors)
+        result, arms, ordered, strides = self._design(factors)
         require(name(change) and name(across) and change != across and change in strides and across in strides,
                 "expected two different factors from the design")
         x, y = strides[change], strides[across]
@@ -1316,8 +1331,7 @@ class Patterns(_Comparison):
                 first_gain += n * first_min
                 second_gain += n * second_min
             cells.append(dict(pattern=list(pattern), **row))
-        return dict(result, change=change, across=across, value=decode(target),
-                    factors=[dict(field=k, levels=list(v)) for k, v in factors.items()],
+        return dict(result, change=change, across=across, value=decode(target), factors=ordered,
                     groups=len(groups) * len(self._groups), cells=cells, low=low, high=high,
                     complete=dict(groups=complete, first=first_gain, second=second_gain, net=second_gain - first_gain))
 
@@ -1436,6 +1450,7 @@ class Patterns(_Comparison):
 
     def pairwise(self, pairs):
         """Compare selected slots on the same case roster, even in incomplete patterns."""
+        require(not isinstance(pairs, (dict, set, frozenset)), "expected ordered pairs")
         pairs = list(pairs)
         require(pairs and all(isinstance(p, (list, tuple)) and len(p) == 2 and p[0] != p[1]
                               and all(name(s) and encode(s) in self._sides for s in p) for p in pairs),
@@ -2179,16 +2194,16 @@ def main():
         parser.error("--joint-agreements needs --patterns")
     if args.sensitivity and args.patterns is None:
         parser.error("--sensitivity needs --patterns")
+    factor_names = {k for k, _, _ in args.factor or ()}
     if args.factor:
         if args.patterns is None:
             parser.error("--factor needs --patterns")
-        factors = {k: [a, b] for k, a, b in args.factor}
-        if len(factors) != len(args.factor):
+        if len(factor_names) != len(args.factor):
             parser.error("duplicate factor name")
-        args.factor = factors
+        args.factor = [dict(field=k, levels=[a, b]) for k, a, b in args.factor]
     if args.interaction:
         fields = set(args.interaction)
-        if not args.factor or args.bounds is None or len(fields) != 2 or not fields <= args.factor.keys():
+        if args.bounds is None or len(fields) != 2 or not fields <= factor_names:
             parser.error("--interaction needs --bounds and two distinct --factor names")
     if args.selected_match and (args.bounds is None or args.patterns is None):
         parser.error("--selected-match needs --patterns and --bounds")

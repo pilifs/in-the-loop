@@ -295,7 +295,16 @@ pub fn run(mut args: &[&str]) -> Result<()> {
         Some(path) => Store::offline_history(path)?,
         None => {
             let cwd = env::current_dir()?;
-            Store::read_history(cwd.ancestors().find(|p| p.join(".git").exists()).ok_or("no Git worktree")?)?
+            let root = cwd.ancestors().find(|p| p.join(".git").exists()).ok_or("no Git worktree")?;
+            match Store::read_history(root) {
+                Err(e) if e.to_string() == "no recorded history" && !export && ids.is_empty()
+                    && source.is_none() && bypass.is_none() && at.is_none() => {
+                    println!("No recorded attempts. Record a command with itl run -- PROGRAM [ARGS...]");
+                    println!("To try a synthetic history separately, run itl demo first-review");
+                    return Ok(());
+                }
+                result => result?,
+            }
         }
     };
     let head = at.unwrap_or(&history.head().sha256);
@@ -340,7 +349,19 @@ pub fn run(mut args: &[&str]) -> Result<()> {
     let find = |id: &Id| attempts.iter().copied().find(|&i| workflow.steps[i].invocation == *id).ok_or("unknown invocation");
     let (left, right) = match ids.as_slice() {
         [] if attempts.len() >= 2 => (attempts[attempts.len()-2], attempts[attempts.len()-1]),
-        [] => return Err("record two attempts with itl run first".into()),
+        [] => {
+            if let Some(&i) = attempts.first() {
+                let a = &rows[i];
+                println!("One attempt · {}\nJournal {head}", a["id"]);
+                println!("Starting commit {} · client {} · declared context {}", a["base"], a["client"], a["context"]);
+                println!("Declared file producers {} · output bytes {}", a["files"], a["output"]);
+                println!("Capture gap {} · outcome {} · provider request unobserved", a["gap"], a["outcome"]);
+            } else {
+                println!("No recorded attempts at this revision. Try itl demo first-review separately.");
+            }
+            println!("Compare two starts after recording another with itl run -- PROGRAM [ARGS...]");
+            return Ok(());
+        }
         [a, b] => (find(a)?, find(b)?),
         _ => return Err("expected two invocation IDs or neither".into()),
     };
