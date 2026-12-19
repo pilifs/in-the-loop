@@ -76,6 +76,10 @@ class Catalog(unittest.TestCase):
         self.assertEqual(target.read_bytes(), raw)
         received = ("questions", "verify", "--file", str(target), *verify[3:])
         self.assertTrue(self.ask(*received)["same_implementation"])
+        with redirect_stdout(StringIO()) as text:
+            self.assertEqual(cli.main(self.ws.root, self.ws.journal, {}, received), 0)
+        self.assertIn("--case ID", text.getvalue())
+        self.assertNotIn("--export FILE", text.getvalue())
         with self.assertRaisesRegex(ValueError, "private saved answer"):
             self.ask(*received, "--export", str(target.parent / "second"))
         self.assertEqual([target], list(target.parent.iterdir()))
@@ -152,6 +156,12 @@ class Catalog(unittest.TestCase):
         direct = self.ask("ask", "one/review", "--input", "archive")["results"][0]
         first = self.ask("ask", "global/trace", "--project", "one", "--input", "archive",
                          "--id", "z", "--against", "a", "--save", "first")
+        for options in ([], ["--show"]):
+            with redirect_stdout(StringIO()) as text:
+                self.assertEqual(cli.main(self.ws.root, self.ws.journal, {}, ["questions", "verify", "first", *options]), 0)
+            self.assertNotIn("--case", text.getvalue())
+            self.assertNotIn("questions where", text.getvalue())
+            self.assertIn("questions fields --answer first", text.getvalue())
         packet = self.ws.answer("first")
         data = data.rename(self.root.parent / "original.jsonl")
         self.manifest.write_text(self.config)

@@ -2443,10 +2443,12 @@ def show_question(label, spec, arguments, *, default_measure=None):
 def show_verified_case(report):
     (key, reading), = report["readings"].items()
     settings = report["settings"]
-    print(key, "·", report["size"], report["population"], "cases · input", report["input"])
+    unit = "case" if report["size"] == 1 else "cases"
+    print(key, "·", report["size"], report["population"], unit, "· input", report["input"])
     show_question("Saved", settings, {}, default_measure=reading.get("default", {}).get("measure"))
     if report.get("withheld_count"):
-        print("Hypothetical withdrawal ·", report["withheld_count"], "records across the inventory")
+        unit = "record" if report["withheld_count"] == 1 else "records"
+        print("Hypothetical withdrawal ·", report["withheld_count"], unit, "across the inventory")
     if report.get("sweep"):
         print("Starting view before the additional single withdrawals.")
     answer = dict(reading, definition=settings)
@@ -3868,6 +3870,9 @@ def run(ws, args, modules):
             return dict(verification=verification, input=info["input"], question_sha256=row["question_sha256"], **detail)
         if args.show:
             return dict(verification=verification, **packet)
+        if not args.json:
+            # Tailor text hints without adding display metadata to verification JSON.
+            verification["operation"] = packet["report"]["operation"]
         return verification
     if args.action == "questions" and args.command == "challenge":
         return challenge(ws, args, modules)
@@ -3912,6 +3917,28 @@ def run(ws, args, modules):
     return edit(ws, projects, defaults, entries, errors, args)
 
 
+def show_replay_options(args, report):
+    if args.export:
+        return  # The export already printed the recipient's replay command.
+    if args.case is not None:
+        print("Follow a record with", lookup_hint(args))
+        return
+    operation = report["report"]["operation"] if args.show else report["operation"]
+    if not args.show:
+        print("Add --show for the original question and its answer.")
+    if operation in ("frequency", "patterns", "support"):
+        print("Use --case ID for one cited reading." +
+              (" A measure override also shows the default." if operation == "patterns" else ""))
+        print("Follow a record with", lookup_hint(args))
+    if args.name:
+        print("Add --export FILE to copy the full answer for review. The inventory stays separate.")
+    print("Explore the checked input with itl questions fields", answer_target(args))
+    print("Add --id RECORD for values and direct sources." +
+          (" With withdrawals, use --support GROUP instead." if operation == "support" else ""))
+    print("In a worktree, ask another question with itl ask SCOPE/NAME", answer_target(args),
+          "[--draft TRIAL] --save NEW")
+
+
 def main(root, journal, modules, argv, *, binary=None):
     args = parser().parse_args(argv)
     try:
@@ -3927,20 +3954,7 @@ def main(root, journal, modules, argv, *, binary=None):
         else:
             show(report, root=root)
             if args.action == "questions" and args.command == "verify":
-                if args.case is not None:
-                    print("Follow a record with", lookup_hint(args))
-                    return 0
-                if not args.show:
-                    print("Add --show for the full question and example readings, or --case ID for one cited case.")
-                elif report["report"]["operation"] in ("frequency", "patterns", "support"):
-                    print("Use --case ID for a single cited reading. A measure override also shows the default.")
-                if args.name and not args.export:
-                    print("Add --export FILE to copy the full answer for review. The inventory stays separate.")
-                print("Explore the checked input with itl questions fields", answer_target(args))
-                print("Add --id RECORD for values and direct sources. With withdrawals, use --support GROUP instead.")
-                print("In a worktree, ask another question with itl ask SCOPE/NAME", answer_target(args),
-                      "[--draft TRIAL] --save NEW")
-                print("For a study with cases, follow a record with", lookup_hint(args))
+                show_replay_options(args, report)
         return int(bool(report.get("errors")) or any(r["status"] != "ok" for r in report.get("results", [])))
     except ERRORS as exc:
         print("itl:", diagnostic(exc), file=sys.stderr)
