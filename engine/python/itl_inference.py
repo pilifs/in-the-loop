@@ -1234,8 +1234,8 @@ def validate_match(rule):
 class _Repeat:
     __slots__ = ("slots", "counts", "measured", "first", "conflict")
 
-    def __init__(self):
-        self.slots = array("Q")
+    def __init__(self, slots=None):
+        self.slots = slots
         self.counts = {}
         self.measured = 0
         self.first = self.conflict = None
@@ -1244,6 +1244,37 @@ class _Repeat:
         if self.measured < 2:
             return "single" if self.measured else "empty"
         return "changed" if self.conflict else "same"
+
+    def add(self, key, value, previous, pairs):
+        """Pair this observation with each previous one exactly once."""
+        if value is None:
+            pairs["unresolved"] += previous
+            return
+        # String keys cannot collide with canonical JSON bytes for other types.
+        raw = value if isinstance(value, str) else encode(value)
+        same = self.counts.get(raw, 0)
+        pairs["same"] += same
+        pairs["changed"] += self.measured - same
+        pairs["unresolved"] += previous - self.measured
+        if not self.measured:
+            self.first = key
+        elif not same and self.conflict is None:
+            self.conflict = [self.first, key]
+        self.counts[raw] = same + 1
+        self.measured += 1
+
+
+def repeat_summary(records):
+    """Count unordered pairs and keep a first disagreement among one case's readings."""
+    pairs = dict(same=0, changed=0, unresolved=0)
+    if len(records) < 2:
+        measured = int(bool(records) and records[0]["value"] is not None)
+        return dict(measured=measured, gaps=len(records) - measured, pairs=pairs, first_change=None)
+    group = _Repeat()
+    for previous, row in enumerate(records):
+        group.add(row["id"], row["value"], previous, pairs)
+    return dict(measured=group.measured, gaps=len(records) - group.measured,
+                pairs=pairs, first_change=group.conflict)
 
 
 class Repeats(_Cases):
@@ -1258,29 +1289,17 @@ class Repeats(_Cases):
     def _append(self, key, case, row, side):
         group = self._groups.get(key)
         if group is None:
-            group = self._groups[key] = _Repeat()
+            group = self._groups[key] = _Repeat(array("Q"))
         else:
             self._counts[group.status()] -= 1
         value = row["facts"].get(self._measure)
+        group.add(row["id"], value, len(group.slots), self._pairs)
         if value is None:
             self._gaps += 1
-            self._pairs["unresolved"] += len(group.slots)
         else:
-            # Pair this observation with each previous one exactly once.
-            raw = encode(value)
-            same = group.counts.get(raw, 0)
-            self._pairs["same"] += same
-            self._pairs["changed"] += group.measured - same
-            self._pairs["unresolved"] += len(group.slots) - group.measured
-            if not group.measured:
-                group.first = row["id"]
-            elif not same and group.conflict is None:
-                group.conflict = [group.first, row["id"]]
-                if self._first_change is None:
-                    self._first_change = group.conflict
-            group.counts[raw] = same + 1
-            group.measured += 1
             self._measured += 1
+            if self._first_change is None:
+                self._first_change = group.conflict
         group.slots.append(self._ledger._slots[row["id"]])
         self._counts[group.status()] += 1
 

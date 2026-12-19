@@ -25,6 +25,65 @@ FREQUENCY = dict(schema="itl-frequency/v1", operation="frequency", title="Expect
 
 
 class Questions(unittest.TestCase):
+    def test_repeat_conflict_survives_gaps_while_agreement_requires_all_values(self):
+        h = Ledger()
+        values = {"same": ["false", "false"], "different": [None, [0], [False], [0]],
+                  "partial": [1, 1, None], "one": [True], "outside": [1, 2]}
+        for key, observations in values.items():
+            for i, value in enumerate(observations):
+                h.add(key + str(i), "reading", "sheet", facts=dict(active=True, key=key, value=value))
+        h.add("no", "reading", "sheet", facts=dict(active=False))
+        h.add("unknown", "reading", "sheet", facts=dict(active=True))
+        q = dict(FREQUENCY["question"], repeats="all")
+        spec = dict(FREQUENCY, schema="itl-frequency/v2", question=q, expected=[True],
+                    roster=["same", "different", "partial", "one", "absent"])
+        a = evaluate(h, spec, {})
+        self.assertEqual(a["counts"], dict(expected=1, unexpected=1, unresolved=3))
+        self.assertEqual(a["unexpected_ids"], ["different"])
+        self.assertEqual(a["repeats"], dict(measured=8, gaps=2, singletons=1,
+                                           pairs=dict(same=3, changed=2, unresolved=5)))
+        self.assertEqual(a["cases"]["different"]["repeats"]["first_change"], ["different1", "different2"])
+        self.assertEqual([a["cases"][k]["reason"] for k in a["unresolved_ids"]],
+                         ["missing repeated value", "only one matching record", "no matching record"])
+        self.assertEqual(list(a["outside"]), ["outside"])
+        self.assertEqual(a["excluded"], ["no"])
+        self.assertEqual(a["unknown"], {"unknown": {"key": "unavailable"}})
+        examples = case_examples(h, spec, ["different", "partial"])
+        self.assertEqual([r["status"] for r in check_examples(h, spec, examples)], ["ok", "ok"])
+        examples["cases"]["different"]["repeats"]["pairs"]["changed"] = 1
+        self.assertEqual(check_examples(h, spec, examples)[0]["status"], "mismatch")
+        plain = dict(spec, question=FREQUENCY["question"])
+        with patch.object(h, "readings", wraps=h.readings) as read:
+            delta = challenge(h, plain, {}, spec)["comparison"]
+            self.assertEqual(read.call_count, 1)
+        self.assertFalse(delta["same"]["repeats"])
+        self.assertEqual(delta["gained"], ["same", "different"])
+        self.assertEqual(delta["lost"], ["one"])
+        for change in (dict(schema="itl-frequency/v1"), dict(expected=[1]), dict(question=dict(q, repeats=True)),
+                       dict(question=dict(q, by="observation")),
+                       dict(question=dict(q, matches=dict(relation="uses", label="a", field="key")))):
+            with self.assertRaises(ValueError):
+                validate(dict(spec, **change))
+
+    def test_repeats_keep_partial_choices_as_gaps_and_clashing_context_unassigned(self):
+        h = Ledger()
+        for i, state in enumerate(("complete", "complete", "prefix", "unknown")):
+            h.add(str(i), "reading", "sheet", facts=dict(key="run", team=True, choice_view=state,
+                                                        choice="red" if i < 2 else "blue", trial=i))
+        q = dict(kind="reading", measure="choice", by=["key", "team"], where={}, repeats="all")
+        spec = dict(FREQUENCY, schema="itl-frequency/v2", question=q, context=["trial"], group_by=["trial"])
+        key = case_id("run", True)
+        before = evaluate(h, spec, {})
+        self.assertEqual(before["unresolved_ids"], [key])
+        self.assertEqual(before["breakdown"]["unassigned"], {key: "conflicting group values"})
+        self.assertEqual(before["repeats"]["pairs"], dict(same=1, changed=0, unresolved=5))
+        self.assertNotIn("blue", str(before))
+        h.add("last", "reading", "sheet", facts=dict(key="run", team=True, choice_view="complete", choice="green"))
+        after = evaluate(h, spec, {})
+        self.assertEqual(after["counts"]["expected"], 1)
+        self.assertEqual(compare_frequency(before, after)["gained"], [key])
+        self.assertEqual(after["cases"][key]["repeats"]["first_change"], ["0", "last"])
+
     def test_upstream_starts_include_consulted_context_without_promoting_a_reference(self):
         h = Ledger()
         h.add("source", "original", "page")

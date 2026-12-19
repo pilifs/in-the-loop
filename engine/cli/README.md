@@ -155,6 +155,42 @@ on a saved answer. Use the private path printed by the draft command.
 Review the assumptions and add a success and an abstention to `examples`
 before sharing. Try [two groups on a new project](../../.itl/examples/requests/README.md).
 
+### Did repeated observations agree?
+
+Use `--repeats` when a case can have any number of records and you want
+to find disagreements. In this checkout, try two measures on the same
+prepared requests. The case key includes the model and input digest.
+
+```sh
+itl questions fields --project java --template attempt parent \
+  --where stage '"decide"' --by model --by prepared --repeats --draft advice trial
+itl questions fields --project java --template attempt seen \
+  --where stage '"decide"' --by model --by prepared --repeats --draft violations trial
+itl ask java/advice --draft trial --save advice
+itl ask java/violations --draft trial --save violations
+itl questions compare advice violations
+itl questions where 0-3-repeat --answer violations
+```
+
+Of 30 groups, eight have one observation. Among the other 22, one
+group gives different recommendations. A different group disagrees
+about seeing a violation. Its replies of no, no and yes contribute
+two disagreeing pairs out of three. Each case counts once regardless
+of its size. The 14 planned lookups without decisions appear in
+`java/review`. They have no decision input to group here.
+
+Choose a string key with `--by` or [combine fields](#count-the-same-cases-in-two-inputs).
+The default expectation is agreement. One unequal pair gives false,
+even if another record has a gap. True requires at least two matching
+records and a value on every one. Otherwise the case stays unresolved.
+Each pair containing a gap is unresolved. Use `--expect false` to flag
+unanimous cases instead. The first disagreement follows inventory order.
+
+By default a frequency question still requires a unique record per case.
+Use `--repeats` only when each occurrence should count. For independent
+sources, use a [plan with named origins](#start-with-a-plan).
+For a handoff across two snapshots see [the setup locks](../../.itl/examples/revisions/README.md).
+
 ### Compare two arms on your own cases
 
 In this checkout, make a private comparison between two versions of

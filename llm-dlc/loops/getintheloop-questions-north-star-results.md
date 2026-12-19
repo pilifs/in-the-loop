@@ -2455,3 +2455,215 @@ tests across 80 targets with zero skips. The test inventory lint passed.
 Another 750 generated comparisons matched the four original calculations,
 250 each for frequency, ordered and support studies. The exhibition
 transfer, receipt and ballot withdrawals and the installed guide passed.
+
+## When the same commit appears in many batches, do the reports agree?
+
+At `e5e8e50485fa` a fresh Terra reader with only the CLI, public guides
+and a bound project stopped after four commands. The number of records
+per commit varies from one to four. Comparing two named batches would
+leave most comparisons out. A frequency question would treat each
+repeat as ambiguous. Python already had an incremental repeat counter.
+
+The [catalog](../../engine/cli/README.md#did-repeated-observations-agree)
+now exposes `--repeats`. The shared counter tracks frequencies and
+the first disagreement in inventory order, without building a list
+of pairs. The question checks whole choices and filters first. A
+single contradiction settles disagreement. Agreement requires at least
+two records and a value from each. A planned case with no observations,
+one record, and a missing value in a repeated group have separate reasons.
+Absent plans limit the answer to observed cases. Repeating a record
+doesn't establish independent sources.
+
+### One more batch changes the question worth asking
+
+The [walkthrough](../../.itl/examples/revisions/README.md) uses
+only public setup metadata at two Git revisions pinned by the
+[projector](../../.itl/examples/revisions/project.py). Each row is
+one upstream revision in one batch lock. Group by the commit ID.
+Seven commits in the later snapshot have more than one repository
+alias. Adding the alias to the key would split those cases.
+
+| Inventory | Measure | Agree | Disagree | Unresolved | Pairs agreeing / disagreeing / unresolved |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 573 entries at `979da07596` | Reported status | 101 | 4 | 350 | 126 / 5 / 0 |
+| Same | Finding | 87 | 0 | 368 | 110 / 0 / 21 |
+| 751 entries at `970785e0e0` | Reported status | 121 | 12 | 463 | 163 / 16 / 0 |
+| Same | Finding | 102 | 0 | 494 | 126 / 0 / 53 |
+
+These are commit counts. For the 455 earlier commits, 22 singletons
+gain a partner and three agreements on status become disagreements.
+The later snapshot adds another 141 commits. There are 133 repeated
+commits in the later inventory. All 12 status disagreements involve
+`not-checked`. Treating that status as a gap costs 31 answers, including
+19 apparent agreements. The 102 remaining answers include agreements
+on a missing signature. This cannot tell us which commits to trust.
+
+Try `itl questions compare old now --cross --case ef3426f033060917e38d519c43dc47f30c036774`
+from the walkthrough. Two batches report verification at both cutoffs.
+A new third entry cites a key the batch did not have. That changes
+agreement on status to disagreement and agreement on findings to an
+unresolved result. All three report the same tree. A reviewer interested
+in the change can inspect that batch's setup choices. No signature,
+repository or producer was independently authenticated here.
+
+### What another reader could do
+
+A new Terra reader on an empty catalog found the first disagreement
+at jsoup `1eb02ea3` in four CLI calls, including the two citations and
+a separate singleton. Two more calls tested the alternative on findings.
+The seventh proposed a patch. The drafts still had empty examples.
+I added the titles, assumptions and case IDs in the [review patch](../../.itl/examples/revisions/review.patch).
+A third reader received the adopted questions, inventories and saved
+labels. It explained the Spring case after four calls and tested
+agreement on the tree IDs after seven. All readers began inside a service
+directory with an installed binary, CLI and inference guides and private
+bindings already prepared. None needed a hint or the original conversation.
+These are agent trials. Human usability and setup effort remain unmeasured.
+
+The [Java transfer](../../.itl/README.md#did-the-same-prepared-request-draw-different-answers)
+uses the existing 345 records without adapter edits. Grouping 66 decisions
+by model and prepared digest yields 22 repeated cases and eight singletons.
+The recommendation disagrees at `2-4-selected` versus `2-4-repeat`.
+The reported violation disagrees at `0-3-repeat` with both partners.
+All 50 pairs and group memberships match a separate grouping by the
+attempts' nested answers. The 36 lookups are filtered out. Two administrative
+records have unknown membership. Fourteen lookups with no decisions
+remain visible in `java/review`. Prepared input equality leaves delivery
+and model state unknown.
+
+### Would two matching findings suffice?
+
+A private alternative ignores gaps after finding two legible entries.
+At the first cutoff this accepts jsoup `1eb02ea3` and at the second
+it accepts jsoup and Spring `ef3426f0`. It answers whether the available
+findings agree. It cannot show coverage across every batch.
+Run this in the walkthrough shell with `work` still set.
+
+```sh
+itl python --questions "$work/modules"
+python3 -I -S -B - "$work" <<'PY'
+import json, sys, tomllib
+from pathlib import Path
+work = Path(sys.argv[1])
+sys.path.insert(0, str(work / "modules"))
+from itl_inference import Ledger, encode
+from itl_questions import evaluate
+root = work / "repo/.itl"
+cfg = tomllib.loads((root / "project.toml").read_text())["projects"]["locks"]
+spec = json.loads((root / "projects/locks/questions/findings.json").read_bytes())
+for cut, src in (("early", cfg["inputs"]["early"]), ("later", cfg)):
+    with (work / (cut + ".jsonl")).open("rb") as stream:
+        h = Ledger.read(stream, expected=src["sha256"])
+    answer = evaluate(h, spec, {})
+    for case, row in answer["cases"].items():
+        values = [encode(r["value"]) for r in row["records"] if r["value"] is not None]
+        alternative = ("unexpected" if len(set(values)) > 1 else
+                       "expected" if len(values) >= 2 else "unresolved")
+        if alternative != row["state"]:
+            print(cut, case, row["state"], alternative)
+    assert answer == evaluate(h, spec, {})
+PY
+```
+
+### Checks and cost
+
+Rebuild and run the following in the trusted full checkout.
+
+```sh
+cargo build --locked --offline --manifest-path engine/Cargo.toml -p itl --no-default-features -j 1
+export PATH="$PWD/engine/target/debug:$PATH"
+python3 -I -S -B .itl/examples/revisions/check.py "$(command -v itl)"
+python3 -I -S -B .itl/tests/verify_transfer.py "$(command -v itl)"
+python3 -I -S -B .itl/tests/verify_fixtures.py
+python3 -I -S -B .itl/tests/verify_receipts.py
+python3 -I -S -B .itl/tests/verify_votes.py
+python3 -I -S -B briefs/artifacts/getintheloop-questions-north-star/checks/reference.py .
+```
+
+The [check](../../.itl/examples/revisions/check.py) enumerates pairs
+directly and checks case IDs, reasons in the lock, positions, witnesses
+and all four classifications. Initially its path component ordering
+swapped two batches whose names share a prefix. Sorting by the complete
+path as in the projected inventory restored exact agreement. Separate
+top-level pin lists matched all common revision entries. Six earlier
+and twelve later entries lacked this second check.
+
+A local fork and a second worktree inherited the declarations alone.
+Binding just one inventory left the other unavailable. With both
+bound the comparisons matched, including the focused case. A detached
+comparison reproduced them with independent answer pins and rejected
+exchanged inventories. Fifteen earlier packets replayed with the same
+answers. Both reference studies and the exhibition exercise passed.
+Enumerating sequences of length zero through four over nine values
+(including null, false, zero, arrays and strings) checked 7,381 groups
+and 41,634 pairs against direct enumeration, in memory and spooled.
+
+On Linux with Python 3.14.4, medians of five fresh CLI processes were
+134 ms to ask about status, 138 ms for replay of findings and 143 ms
+to replay both answers and complete the four readings. The comparison
+wrote 59,625 JSON bytes. Peak child RSS was 40,708 KiB. With the two
+checked ledgers in memory, one findings calculation took 2.8 ms and
+all four with comparison and encoding took 16.3 ms.
+
+One case with 30,000 observations took 104–149 ms over three runs
+on a loaded ledger, then 8–11 ms to encode 1,290,412 bytes. The
+449,985,000 pairs require only three counts and a disagreement witness.
+Try this after exporting the modules in the walkthrough.
+
+```sh
+python3 -I -S -B - "$work/modules" <<'PY'
+from time import perf_counter
+import sys
+sys.path.insert(0, sys.argv[1])
+from itl_inference import Ledger, encode
+from itl_questions import evaluate
+h = Ledger()
+for i in range(30000):
+    h.add(str(i), "reading", "sheet", facts=dict(key="one", value=None if i % 17 == 16 else i % 3))
+q = dict(kind="reading", by=["key"], where={}, measure="value")
+spec = dict(schema="itl-frequency/v2", title="Repeated?", operation="frequency", input="default",
+            question=dict(q, repeats="all"), expected=[True], assumptions="All records", examples=[])
+start = perf_counter()
+answer = evaluate(h, spec, {})
+done = perf_counter()
+raw = encode(answer)
+end = perf_counter()
+pairs = answer["repeats"]["pairs"]
+assert sum(pairs.values()) == 30000 * 29999 // 2
+assert pairs == h.watch_repeats(**q).summary()["pairs"]
+print(pairs, len(raw), done - start, end - done)
+PY
+```
+
+### Can every verdict agree when a mark disagrees and another is missing?
+
+Using the [ratings inventory](../../.itl/examples/readers/README.md#use-the-public-inventory)
+in a fresh project, keep all ten ratings per pitch. This pools both
+models and five policies deliberately. It measures disagreement among
+those ratings. It cannot establish repeatability under fixed conditions.
+
+```sh
+itl questions fields --project readers --template access action --by case --repeats --draft action trial
+itl questions fields --project readers --template access verdict --by case --repeats --draft verdict trial
+itl ask readers/action --draft trial --save action
+itl ask readers/verdict --draft trial --save verdict
+itl questions compare action verdict --case pitch-158
+```
+
+On [line 62](../../loops/pelican-swarm-benchmark/access-study/ratings.csv#L62),
+Haiku's author mark is `?N` and Luna's is `YN`. The negative condition
+settles both verdicts. With the other eight negative action marks this
+gives 28 agreeing pairs, eight disagreements and nine gaps on action.
+All 45 verdict pairs agree. The other case where an action disagreement
+becomes unanimous on verdict is pitch 107.
+
+On the 9,820-record ledger the 380 pitches yielded 57 disagreements
+on action and 190 on verdict. Direct enumeration from the CSV gave matching counts for
+34,200 pairs across both measures. With the input
+already read, two Python answers and their comparison took 36–40 ms
+in four runs.
+
+The changed-test run `8797c09bb34043898afea22812d8f4b2` passed
+1,029 tests on 80 targets with zero skips. The test cost inventory
+lint passed. This was an offline calculation and replay exercise.
+No formal proof ran.

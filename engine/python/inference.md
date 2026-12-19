@@ -1327,6 +1327,33 @@ invalidates an earlier example. Prior results stay frozen.
 
 ## Did the same input get different answers?
 
+To [keep this question in a catalog](../cli/README.md#did-repeated-observations-agree),
+use `--repeats` with a case key. The equivalent Python on a checked Pool
+ledger needs only the exported inference and questions modules.
+
+```python
+from itl_questions import evaluate
+spec = dict(schema="itl-frequency/v2", title="Do recommendations agree?",
+            operation="frequency", input="default", expected=[True], examples=[],
+            assumptions="One case per model and prepared digest. Count all decisions.",
+            question=dict(kind="attempt", by=["model", "prepared"], measure="parent",
+                          where={"stage": "decide"}, repeats="all"))
+answer = evaluate(h, spec, {})
+print(answer["counts"], answer["repeats"]["pairs"])
+for key in answer["unexpected_ids"]:
+    print(key, answer["cases"][key]["repeats"]["first_change"])
+```
+
+`itl_inference.repeat_summary(records)` accepts a sequence of readings
+with `id` and `value` from one case. It returns the counts of measured
+and missing values, the first disagreeing IDs and unordered pair counts.
+It keeps one frequency per distinct measured value. The question applies
+the same choice preview checks as other frequency questions before counting.
+It accepts a contradiction despite gaps and requires two or more records
+with no gaps for agreement. For two matching values and one gap, the watch
+below says the measured values are the same. The question abstains.
+Neither calculation establishes independent attempts.
+
 Group repeated attempts by the fields that identify the input. A case
 can have any number of observations. For example, use the
 [Pool status study](../../loops/java-formal-verification/pool-status.md)

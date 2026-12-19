@@ -498,6 +498,46 @@ class Catalog(unittest.TestCase):
         self.ask(*template, "--expect", '"yes"', "--draft", "single", "trial")
         self.assertEqual(self.ask("ask", "one/single", "--draft", "trial")["results"][0]["unresolved_ids"], ["B"])
 
+    def test_repeats_draft_keeps_the_late_conflict_visible_in_preview_lookup_and_replay(self):
+        old = self.h.revision
+        for i in range(7):
+            self.h.add("r" + str(i), "vote", "sheet", facts=dict(user="B", seen=True if i < 5 else None))
+        self.h.add("end", "vote", "last line", facts=dict(user="B", seen=False))
+        self.put("projects/one/fixtures/data.jsonl", self.h.export())
+        self.manifest.write_text(self.config.replace(old, self.h.revision))
+        cmd = ("questions", "fields", "--project", "one", "--template", "vote", "seen", "--repeats")
+        for more in ((), ("--by", "user", "--pair", "phase", "z", "a"),
+                     ("--by", "user", "--matches", "from", "data", "seen"), ("--by", "user", "--expect", "0")):
+            with self.assertRaisesRegex(ValueError, "repeats"):
+                self.ask(*cmd, *more)
+        trial = self.ask(*cmd, "--by", "user", "--draft", "consistent", "private")
+        name = "one/consistent"
+        saved = self.ask("ask", name, "--draft", "private", "--save", "today")
+        result, = saved["results"]
+        self.assertEqual(result["counts"], dict(expected=0, unexpected=1, unresolved=0))
+        self.assertEqual(result["repeats"]["pairs"], dict(same=21, changed=7, unresolved=17))
+        lookup = self.ask("questions", "where", "end", "--answer", "today")
+        hit, = lookup["lookup"]["studies"][name]["matches"]
+        self.assertIs(hit["value"], False)
+        self.assertEqual(hit["repeats"]["first_change"], ["z", "end"])
+        with redirect_stdout(StringIO()) as text:
+            cli.show(saved)
+            cli.show(lookup)
+        for phrase in ("First disagreement · z / end", "end · last line", "r5 · sheet", "7 disagree", "of 10 records"):
+            self.assertIn(phrase, text.getvalue())
+        self.assertNotIn("r4 · sheet", text.getvalue())
+        draft = Path(trial["created"])
+        self.put("projects/one/questions/consistent.json", draft.read_bytes())
+        draft.unlink()
+        self.assertEqual(self.ask("ask", name)["results"][0]["cases"], result["cases"])
+        self.assertTrue(self.ask("questions", "verify", "today", "--pin", saved["saved"]["sha256"])["pinned"])
+        path = self.ws.answer("today")
+        altered = json.loads(path.read_bytes())
+        altered["report"]["results"][0]["repeats"]["pairs"]["changed"] = 0
+        path.write_bytes(encode(altered) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            self.ask("questions", "verify", "today")
+
     def test_count_composite_cases_across_inputs_without_matching_record_ids(self):
         other = Ledger()
         other.add("first", "input", "test")

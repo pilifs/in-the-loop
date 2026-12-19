@@ -101,6 +101,8 @@ with --where FIELD JSON. To keep both readings when the earlier trial
 used a cache, add --when before cached true. Add --also FIELD for a second measure.
 
 To count cases across inputs, use the same --by fields with --expect or --matches.
+For any number of runs per task, try --template job passed --by task --repeats.
+One disagreement settles a case. Agreement needs two or more records and no gaps.
 Save one answer per input with --input NAME --save LABEL. Run
 `itl questions compare LEFT RIGHT --cross` to see which expectations hold on both.
 
@@ -470,7 +472,7 @@ def frequency_template(args, slot, q, data):
     require(q["where"].keys() <= data["fields"].keys(), "unknown filter field")
     require(set(args.by or ()) <= data["fields"].keys(), "unknown case field")
     require(not args.also, "use --also FIELD with --pair")
-    require(args.matches or args.expect, "choose --expect JSON or --matches RELATION LABEL FIELD")
+    require(args.matches or args.expect or args.repeats, "choose --expect JSON, --matches RELATION LABEL FIELD or --repeats")
     expected = [decode(v) for v in args.expect] if args.expect else [True]
     assumptions = "Review the expected outcomes and any filters."
     title = f"Which {kind} observations have unexpected {measure} values?"
@@ -491,11 +493,16 @@ def frequency_template(args, slot, q, data):
         q["matches"] = dict(relation=relation, label=label, field=field)
         title = f"Does {measure} on each selected {kind} match {field} on the linked record?"
         assumptions = "Require one matching link per selected observation. Keep missing values unresolved."
-    if args.by:
+    if args.repeats:
+        q["repeats"] = "all"
+        title = f"Do repeated {kind} records agree on {measure}?"
+        assumptions = ("Compare all matching observations per case. One disagreeing pair suffices for false. "
+                       "True needs at least two observations and no missing values. Count each record once.")
+    elif args.by:
         assumptions = "Require one matching observation per case. " + assumptions
     elif not args.matches:
         assumptions = "Count each recorded observation once. " + assumptions
-    schema = "itl-frequency/v2" if len(args.by or ()) > 1 else "itl-frequency/v1"
+    schema = "itl-frequency/v2" if args.repeats or len(args.by or ()) > 1 else "itl-frequency/v1"
     spec = dict(schema=schema, title=title, operation="frequency", input=slot, question=q,
                 expected=expected, assumptions=assumptions, examples=[])
     if args.group_by:
@@ -567,6 +574,8 @@ def explore(ws, projects, args):
     support_rule = args.complete or args.agreement is not None or args.threshold
     require(args.support is not None or not support_rule, "use --support GROUP with a support rule")
     require(not args.when or args.pair, "use --when ARM FIELD JSON with --pair")
+    require(not args.repeats or (args.by and not args.pair and not args.matches),
+            "use --repeats with --by KEY and without --pair or --matches")
     require(args.template or not any((args.matches, args.expect, args.group_by, args.by, args.pair, args.also)),
             "use --template KIND FIELD to start a frequency or paired question")
     require(not args.where or args.template or args.values, "use --where with --values or --template")
@@ -1839,6 +1848,8 @@ def show_group_changes(table):
 
 def measure_label(selection):
     field = selection["measure"]
+    if "repeats" in selection:
+        return "agreement across repeats of " + field
     if "matches" not in selection:
         return field
     rule = selection["matches"]
@@ -1863,6 +1874,32 @@ def show_match(record, linked):
         print("    Showing 5 of", len(record["links"]), "matching links")
 
 
+def show_repeats(detail):
+    pairs = detail["pairs"]
+    print("  Unordered pairs ·", pairs["same"], "agree ·", pairs["changed"], "disagree ·",
+          pairs["unresolved"], "unresolved")
+    if detail.get("first_change"):
+        print("  First disagreement ·", " / ".join(detail["first_change"]))
+
+
+def sample_records(reading, focus):
+    records = reading["records"]
+    if "repeats" not in reading:
+        return records
+    detail = reading["repeats"]
+    show_repeats(detail)
+    if focus or len(records) <= 5:
+        return records
+    # A disagreement or the only missing value might come after thousands of identical runs.
+    keys = set(detail["first_change"] or ())
+    gap = next((r for r in records if "gap" in r), None)
+    if gap:
+        keys.add(gap["id"])
+    keys.update(r["id"] for r in records[:2])
+    print("  Showing", len(keys), "of", len(records), "records · use --case for all")
+    return [r for r in records if r["id"] in keys]
+
+
 def show_frequency(row, focus):
     selection = row["selection"]
     print(len(row["roster"]), row["population"], "cases ·", measure_label(selection),
@@ -1884,22 +1921,35 @@ def show_frequency(row, focus):
         print("Showing 12 of", len(row["distribution"]), "distinct outcomes including expectations.")
     print("Outside roster", len(row["outside"]), "cases · excluded observations", len(row["excluded"]),
           "· unknown membership", len(row["unknown"]))
-    duplicates = sum(len(row["cases"][k]["records"]) > 1 for k in row["unresolved_ids"])
-    if duplicates:
-        print(duplicates, "cases with multiple records. Check for another --by key or --where filter.")
+    if "repeats" in row:
+        totals = row["repeats"]
+        print("Across the roster ·", totals["singletons"], "cases with only one record ·",
+              totals["measured"], "values ·", totals["gaps"], "gaps")
+        show_repeats(totals)
+    else:
+        duplicates = sum(len(row["cases"][k]["records"]) > 1 for k in row["unresolved_ids"])
+        if duplicates:
+            print(duplicates, "cases with multiple records. Check for another --by key or --where filter.")
+            if selection["by"] != "observation":
+                print("To test agreement across all records per case, draft with --repeats.")
     if "breakdown" in row:
         show_groups(row["breakdown"], focus, row["cases"] if "matches" in selection else None)
     if row["context"]:
         print("Use --group-by FIELD once or repeat to combine fields · choose from", ", ".join(row["context"]))
     samples = row["unexpected_ids"][:1] + row["example_order"] + row["unresolved_ids"][:1] + row["roster"][:1]
+    if "repeats" in row:
+        gap = next((k for k in row["unresolved_ids"] if row["cases"][k]["repeats"]["gaps"]
+                    and len(row["cases"][k]["records"]) > 1), None)
+        if gap:
+            samples.insert(1, gap)
     cases = [focus] if focus else list(dict.fromkeys(samples))[:5]
     for case in cases:
         reading = row["cases"].get(case)
         print(case, "·", frequency_label(reading))
         if reading:
-            for record in reading["records"]:
+            for record in sample_records(reading, focus):
                 print(" ", record["id"], "·", record["source"])
-                if len(reading["records"]) > 1:
+                if len(reading["records"]) > 1 or "repeats" in reading:
                     print("   ", record.get("gap", json.dumps(record["value"], ensure_ascii=False)))
                 show_match(record, row.get("linked"))
                 if row["context"]:
@@ -1920,17 +1970,20 @@ def frequency_label(row):
 
 
 def show_frequency_comparison(delta):
-    for label, counts in zip(("Left", "Right"), delta["counts"]):
+    for label, counts, totals in zip(("Left", "Right"), delta["counts"], delta.get("repeats", (None, None))):
         print(label, "· unexpected", counts["unexpected"], "of", counts["expected"] + counts["unexpected"],
               "resolved · unresolved", counts["unresolved"])
+        if totals:
+            show_repeats(totals)
     print("Roster added", len(delta["added"]), "· removed", len(delta["removed"]),
           "· newly resolved", len(delta["gained"]), "· newly unresolved", len(delta["lost"]))
     print("Expected in both answers", delta["both_expected"])
-    print("Among cases resolved in both · raw values differ", len(delta["changed"]),
+    label = "case results" if "repeats" in delta else "raw values"
+    print("Among cases resolved in both ·", label, "differ", len(delta["changed"]),
           "· became unexpected", len(delta["flagged"]), "· became expected", len(delta["cleared"]))
     if "breakdown" in delta:
         show_group_changes(delta["breakdown"])
-    if not delta["same"]["measure"] or not delta["same"].get("matches", True):
+    if not all(delta["same"].get(k, True) for k in ("measure", "matches", "repeats")):
         print("Different measures · a difference in raw values alone does not mean the decision changed.")
     if "linked" in delta:
         print("Linked readings added, removed or changed", len(delta["linked"]))
@@ -1947,7 +2000,12 @@ def show_frequency_comparison(delta):
         print(key, "·", frequency_label(pair["before"]), "→", frequency_label(pair["after"]))
         for side in ("before", "after"):
             if pair[side]:
-                print(" ", side, "·", ", ".join(r["id"] for r in pair[side]["records"]) or "no record")
+                records = pair[side]["records"]
+                shown = records[:5] if "repeats" in pair[side] else records
+                suffix = f" … ({len(records)} records)" if len(shown) < len(records) else ""
+                print(" ", side, "·", ", ".join(r["id"] for r in shown) + suffix or "no record")
+                if "repeats" in pair[side]:
+                    show_repeats(pair[side]["repeats"])
     print("Use --json for all changes. Source truth and interpretation unchecked.")
 
 
@@ -1989,6 +2047,8 @@ def show_reading(answer, row, sources, linked=None, eligibility=None):
         show_slots(spec["question"]["arms"], row, sources, eligibility)
     elif spec["operation"] == "frequency":
         print(" ", frequency_label(row))
+        if "repeats" in row:
+            show_repeats(row["repeats"])
         for item in row["records"]:
             print(" ", item["id"], "·", item["source"], "·", item.get("gap", item["value"]))
             show_match(item, linked)
@@ -2208,6 +2268,8 @@ def show_crossed(report):
             population = cell.get("population", "registered")
             print(" ", cell["evidence"], "evidence ·", cell["question"], "question ·", cell["size"], population,
                   "·", ", ".join(f"{v} {k}" for k, v in counts.items()))
+            if "repeats" in cell:
+                show_repeats(cell["repeats"])
             if any(cell.get(k) for k in ("outside", "excluded", "unknown")):
                 print("   Outside roster", cell["outside"], "cases · excluded observations", cell["excluded"],
                       "· unknown membership", cell["unknown"])
@@ -2231,8 +2293,9 @@ def show_crossed(report):
             print(f"  {a}, {b} | {c}, {d}{suffix}")
         if len(patterns) > 8:
             print("  Showing 8 of", len(patterns), "patterns")
-    for side, ids in zip(("left", "right"), study.get("value_changes", [])):
-        members("Different measured values across evidence under " + side + " question", ids)
+    for side, ids, cell in zip(("left", "right"), study.get("value_changes", []), study["cells"]):
+        label = "agreement results" if "repeats" in cell else "measured values"
+        members("Different " + label + " across evidence under " + side + " question", ids)
     if "breakdown" in study:
         for dim, fixed in (("by_question", "evidence"), ("by_evidence", "question")):
             for side, changes in zip(("left", "right"), study["breakdown"][dim]):
@@ -2369,6 +2432,8 @@ def show_lookup(report):
             users = study.get("consulted_by", [])
             print("  Cases consulting this linked field", len(users), "·", ", ".join(users[:8]) or "none",
                   "…" if len(users) > 8 else "")
+        if "repeats" in study:
+            print(" ", measure_label(study))
         unit = "direct case or requirement matches" if study["operation"] == "support" else "matching records"
         print("  Roster size", study["roster_size"], "·", unit, str(len(matches)) + (" (first 8 shown)" if len(matches) > 8 else ""))
         if study.get("dependencies"):
@@ -2417,6 +2482,8 @@ def show_lookup(report):
                     show_context(row, study["when"][hit["arm"]], False)
             else:
                 print("   ", describe(hit))
+                if "repeats" in hit:
+                    show_repeats(hit["repeats"])
                 if "group" in hit:
                     print("    Group", hit.get("unassigned") or json.dumps(hit["group"], ensure_ascii=False))
                 if local and "context" in row:
@@ -2647,6 +2714,7 @@ def show_fields(report):
     print("Repeat --by for a combined case key. Use plain arm names and JSON filters, e.g. --where stage '\"test\"'.")
     print("Keep the partner with --when ARM FIELD JSON. To select by a measured outcome, put that arm first.")
     print("Count outcomes with --template KIND FIELD --expect JSON. Add --by KEY for each field identifying a case.")
+    print("Test agreement across all records per case with --template KIND FIELD --by KEY --repeats.")
     print("To compare values, use --template KIND FIELD with a --matches line above. Replace its FIELD with"
           " the field on the earlier record.")
     print("Filter with --where FIELD JSON and group with --group-by FIELD. Repeat for multiple fields.")
@@ -2782,6 +2850,8 @@ def show(report, *, root=None):
         print("Review a new declaration with itl questions diff", report["question"], report["trial"])
         if scope["binding"] == "fixture":
             print("Add --check CASE for each public example you want to test after adoption.")
+        else:
+            print("Review assumptions and add approved case IDs to examples in the draft before sharing.")
         return
     if "discovery" in report:
         show_values(report)
@@ -3125,7 +3195,10 @@ def parser():
     names.add_argument("--also", action="append", metavar="FIELD",
                        help="offer another measure with --pair, repeatable")
     names.add_argument("--expect", action="append", metavar="JSON",
-                       help="an expected JSON value, repeatable. Required unless using --matches or --pair")
+                       help="an expected JSON value, repeatable. Required unless using --matches, --repeats or --pair")
+    names.add_argument("--repeats", action="store_true",
+                       help="compare every record per --by case, expecting agreement. A disagreement settles "
+                            "the case. Agreement needs at least two records and no gaps")
     names.add_argument("--matches", nargs=3, metavar=("RELATION", "LABEL", "FIELD"),
                        help="compare with one direct linked field, expecting true unless overridden")
     names.add_argument("--where", nargs=2, action="append", metavar=("FIELD", "JSON"),

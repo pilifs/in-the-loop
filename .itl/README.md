@@ -49,6 +49,25 @@ or take the same commands to an [empty npm catalog](examples/requests/README.md)
 Including peer and development requests leaves thirteen dependencies
 with matching requests. Two names change places.
 
+## Did the same prepared request draw different answers?
+
+```sh
+itl questions fields --project java --template attempt parent \
+  --where stage '"decide"' --by model --by prepared --repeats --draft decisions trial
+itl ask java/decisions --draft trial --save decisions
+itl questions where 2-4-repeat --answer decisions
+```
+
+On the same prepared input, Haiku recommended `refuted` and then
+`open`. This is the only disagreement in 22 repeated groups.
+Eight single observations stay unresolved. Switch to the [violation
+report](../engine/cli/README.md#did-repeated-observations-agree) and
+one group still disagrees. It belongs to Luna.
+
+Try the same question on [setup records](examples/revisions/README.md).
+Three batches can agree on a Git tree while disagreeing on what
+they checked about it.
+
 ## Compare two trials without writing code
 
 Try a [private comparison](../engine/cli/README.md#compare-two-arms-on-your-own-cases)

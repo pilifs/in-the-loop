@@ -58,7 +58,17 @@ keeps missing or duplicate results unresolved and counts one outcome per resolve
 For a [combined key](engine/cli/README.md#count-the-same-cases-in-two-inputs)
 the catalog emits `itl-frequency/v2`. The ledger uses the same ordered, typed
 case IDs as paired studies. V1 retains its single field or observation ID.
-The unit can also be the observation ID itself. With
+The unit can also be the observation ID itself.
+With [`--repeats`](engine/cli/README.md#did-repeated-observations-agree),
+v2 frequency questions explicitly compare all matching records per case.
+The ledger's incremental watch and [repeat_summary](engine/python/itl_inference.py)
+share the counter for unordered pairs and the first disagreement in inventory order.
+The watch describes measured values. The question reader requires at least two
+records and no gaps for agreement. A contradictory pair settles disagreement even
+with other values missing. The [lock check](.itl/examples/revisions/check.py)
+enumerates each pair from two Git trees, separating changes in reported signature
+status from gaps in what a batch checked.
+With
 [`matches`](engine/python/inference.md#compare-a-field-across-a-recorded-link) the ledger
 compares the selected field to one earlier field by exact relation and label.
 Repeated links retain every position and prevent a unique comparison. Each distinct

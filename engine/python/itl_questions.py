@@ -3,7 +3,7 @@ from collections import ChainMap, Counter
 from copy import deepcopy
 import re
 
-from itl_inference import DEPENDENCIES, case_id, decode, encode, pin, require, route_path, validate_match
+from itl_inference import DEPENDENCIES, case_id, decode, encode, pin, repeat_summary, require, route_path, validate_match
 
 
 def _name(value):
@@ -61,7 +61,7 @@ def validate(spec):
                 and _name(spec["input"]) and re.fullmatch("[a-z][a-z0-9-]*", spec["input"])
                 and _name(spec["assumptions"]), "expected a frequency declaration with input and assumptions")
         q = spec["question"]
-        require(isinstance(q, dict) and set(q) - {"matches"} == {"kind", "by", "where", "measure"}
+        require(isinstance(q, dict) and set(q) - {"matches", "repeats"} == {"kind", "by", "where", "measure"}
                 and _name(q["kind"]) and _name(q["measure"]), "expected kind, by, where and measure")
         if q["by"] != "observation":
             _names(q["by"], "by")
@@ -75,6 +75,10 @@ def validate(spec):
         if "matches" in q:
             validate_match(q["matches"])
             require(all(type(v) is bool for v in values), "matches requires boolean expectations")
+        if "repeats" in q:
+            require(v2 and q["repeats"] == "all" and q["by"] != "observation" and "matches" not in q,
+                    "repeats needs itl-frequency/v2, all, case fields and no matches")
+            require(all(type(v) is bool for v in values), "repeats requires boolean expectations")
         _names(spec["examples"], "examples", 0)
         _names(spec.get("context", []), "context", 0)
         if "group_by" in spec:
@@ -311,28 +315,53 @@ def _grouped(h, q, context, observations, baseline=None, arm_context=None):
     return detail
 
 
+def _frequency_reading(reading, totals):
+    """By default require a unique record. Only an explicit repeat study pools them."""
+    records = reading["records"]
+    if totals is None:
+        if not records:
+            return None, "no matching record"
+        if len(records) > 1:
+            return None, "multiple matching records"
+        return records[0]["value"], records[0].get("gap")
+    detail = reading["repeats"] = repeat_summary(records)
+    totals["singletons"] += len(records) == 1
+    totals["measured"] += detail["measured"]
+    totals["gaps"] += detail["gaps"]
+    for state, count in detail["pairs"].items():
+        totals["pairs"][state] += count
+    if detail["first_change"]:
+        return False, None
+    if not records:
+        return None, "no matching record"
+    if len(records) == 1:
+        return None, "only one matching record"
+    if detail["gaps"]:
+        return None, "missing repeated value"
+    return True, None
+
+
 def _frequency(h, spec, observations):
     """Count cases once. Keep occurrences and gaps even when no value qualifies."""
     q = spec["question"]
     context = spec.get("context", [])
-    detail = _grouped(h, q, context, observations)
+    selection = q.copy()
+    repeats = selection.pop("repeats", None)
+    detail = _grouped(h, selection, context, observations)
     groups = detail["groups"] if observations is None else detail["groups"].copy()
     roster = spec["roster"].copy() if "roster" in spec else sorted(groups)
     require(roster, "no matching case IDs in this inventory")
     buckets = {encode(v): dict(value=deepcopy(v), expected=True, ids=[]) for v in spec["expected"]}
     cases, unresolved, unexpected = {}, [], []
+    totals = None
+    if repeats:
+        totals = dict(singletons=0, measured=0, gaps=0, pairs=dict(same=0, changed=0, unresolved=0))
     for case in roster:
-        records = groups.pop(case, [])
-        value = _value(records)
+        reading = cases[case] = dict(records=groups.pop(case, []))
+        value, reason = _frequency_reading(reading, totals)
         if value is None:
-            if not records:
-                reason = "no matching record"
-            elif len(records) > 1:
-                reason = "multiple matching records"
-            else:
-                reason = records[0]["gap"]
             unresolved.append(case)
-            cases[case] = dict(state="unresolved", reason=reason, records=records)
+            reading.update(state="unresolved", reason=reason)
             continue
         raw = encode(value)
         if raw not in buckets:
@@ -342,7 +371,7 @@ def _frequency(h, spec, observations):
         if not bucket["expected"]:
             unexpected.append(case)
         state = "expected" if bucket["expected"] else "unexpected"
-        cases[case] = dict(state=state, value=value, reason=None, records=records)
+        reading.update(state=state, value=value, reason=None)
     counts = dict(expected=len(roster) - len(unresolved) - len(unexpected),
                   unexpected=len(unexpected), unresolved=len(unresolved))
     result = dict(base=h.revision, policy_sha256=pin(encode(spec)), selection=deepcopy(q), context=context.copy(),
@@ -353,6 +382,8 @@ def _frequency(h, spec, observations):
                 excluded=detail["excluded"], unknown=detail["unknown"])
     if "linked" in detail:
         result["linked"] = detail["linked"]
+    if repeats:
+        result["repeats"] = totals
     return result
 
 
@@ -663,6 +694,8 @@ def compare_frequency(left, right):
                 filters=encode(q["where"]) == encode(r["where"]), measure=q["measure"] == r["measure"],
                 expectations=expectations(left) == expectations(right), context=left["context"] == right["context"])
     linked, revised = {}, set()
+    if "repeats" in q or "repeats" in r:
+        same["repeats"] = q.get("repeats") == r.get("repeats")
     if "matches" in q or "matches" in r:
         same["matches"] = q.get("matches") == r.get("matches")
         before, after = left.get("linked", {}), right.get("linked", {})
@@ -716,6 +749,8 @@ def compare_frequency(left, right):
                  both_expected=both_expected, citation_only=citation_only, counts=[left["counts"], right["counts"]])
     if "matches" in same:
         delta["linked"] = linked
+    if "repeats" in same:
+        delta["repeats"] = [left.get("repeats"), right.get("repeats")]
     if "breakdown" in left or "breakdown" in right:
         delta["breakdown"] = _compare_groups(left, right)
         same["group_by"] = "unavailable" not in delta["breakdown"]
@@ -899,7 +934,7 @@ def _example_readings(h, spec, keys, view):
             cases[key] = dict(eligibility=_membership(row).get(key, "eligible"), arms=case, pairs=[])
         else:
             reading = cases[key] = {k: v for k, v in case.items()
-                                    if k in ("state", "value", "possible", "inputs", "gaps") or k == "reason" and v}
+                                    if k in ("state", "value", "possible", "inputs", "gaps", "repeats") or k == "reason" and v}
             if op == "frequency":
                 # Keep repeated record IDs and link positions. Leave unrelated context in the fixture.
                 reading["records"] = [{k: r[k] for k in ("id", "links", "compared_to", "gap") if k in r}
@@ -1108,6 +1143,8 @@ def _crossed(left, right, *, case, replayed, observations):
             else:
                 cell.update(population=row["population"], excluded=len(row["excluded"]), unknown=len(row["unknown"]),
                             outside=len(row.get("outside", {})))
+                if "repeats" in row:
+                    cell["repeats"] = row["repeats"]
             if case is not None:
                 _focus(cell, h, row, case, op)
             cells.append(cell)
@@ -1315,6 +1352,8 @@ class QuestionIndex:
                 study["targets"] = answer["routes"]["targets"]
             if op == "frequency":
                 info["counts"] = answer["counts"]
+                if "repeats" in answer:
+                    info["repeats"] = spec["question"]["repeats"]
                 if "breakdown" in answer:
                     table = answer["breakdown"]
                     info["group_by"] = table["fields"]
@@ -1372,6 +1411,10 @@ class QuestionIndex:
                 match = dict(case=case, record=deepcopy(row), path=path, direct=target in direct)
                 if arm is None:
                     match.update(state=slots["state"], reason=slots["reason"])
+                    if "repeats" in slots:
+                        match["repeats"] = deepcopy(slots["repeats"])
+                        if "value" in slots:
+                            match["value"] = slots["value"]
                     if "groups" in study:
                         match["group"] = deepcopy(study["groups"][case])
                         if case in study["unassigned"]:
