@@ -320,8 +320,9 @@ class Ledger:
         states = "('retry','blocked','waiting','leased')" if include_leased else "('retry','blocked','waiting')"
         return bool(
             self.db.execute(
-                f"""UPDATE deliveries SET state='pending',token=NULL,expiry=NULL,due=0
-            WHERE event=? AND consumer=? AND state IN {states}""",
+                f"""UPDATE deliveries SET state='pending',token=NULL,expiry=NULL,due=0,
+                detail=CASE WHEN consumer='public-transfer' THEN json_remove(detail,'$.consecutiveFailures') ELSE detail END
+                WHERE event=? AND consumer=? AND state IN {states}""",
                 (event, consumer),
             ).rowcount
         )

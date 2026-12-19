@@ -13,6 +13,7 @@ from measure import perf
 import transfer_budget as transfers
 
 CDN_BASE = "https://terminalvalue.net"
+RETRY_AFTER_CEILING = 600
 
 
 def log_url(sid: str, sha: str, base: str = CDN_BASE) -> str:
@@ -64,10 +65,36 @@ def remote_matches(url: str, sha: str, *, served) -> bool:
 
 class RetryableRead(OSError):
     """No reliable answer about the served bytes."""
-    def __init__(self, message, headers=None):
+    def __init__(self, message, headers=None, *, retry_after=None):
         super().__init__(message)
-        delay = (headers or {}).get("Retry-After", "")
-        self.retry_after = int(delay) if delay.isdigit() and len(delay) <= 8 else 0
+        if retry_after is None:
+            delay = str((headers or {}).get("Retry-After", "")).strip()
+            retry_after = 0
+            if delay.isascii() and delay.isdecimal():
+                # Bound the conversion even for a malformed, very long integer.
+                delay = delay.lstrip("0") or "0"
+                retry_after = int(delay) if len(delay) <= len(str(RETRY_AFTER_CEILING)) else RETRY_AFTER_CEILING
+        self.retry_after = min(RETRY_AFTER_CEILING, max(0, retry_after))
+
+
+class _CompressedBody:
+    """Count the payload even for chunked responses. Check short reads before gzip sees them."""
+    def __init__(self, response, record):
+        self.response, self.record = response, record
+        record["bytes"] = 0
+
+    def read(self, n):
+        try:
+            data = self.response.read(n)
+        except http.client.IncompleteRead as exc:
+            self.record["bytes"] += len(exc.partial)
+            raise
+        self.record["bytes"] += len(data)
+        # HTTPResponse.read(n) can return a short prefix without raising. Gzip would
+        # accept EOF between members or reject a one-byte header as corrupt.
+        if len(data) < n and self.response.length:
+            raise RetryableRead("short CDN response")
+        return data
 
 
 def verified_length(url, sha, *, cdn_folder, base=CDN_BASE):
@@ -95,11 +122,14 @@ def verified_length(url, sha, *, cdn_folder, base=CDN_BASE):
             with urllib.request.urlopen(req, timeout=60) as response:
                 if response.status != 200:
                     raise RetryableRead("incomplete CDN response")
-                compressed = response.length
-                size = verify(response)
+                try:
+                    size = verify(_CompressedBody(response, slot.record))
+                except EOFError as exc:
+                    if response.length == 0 or getattr(response, "chunked", False):
+                        raise ValueError("integrity failure in served gzip") from exc
+                    raise
                 if response.length:
                     raise RetryableRead("short CDN response")
-                slot.record["bytes"] = compressed
                 return size
     except urllib.error.HTTPError as exc:
         if exc.code == 404:

@@ -183,6 +183,17 @@ def stand_ins(s: Services, root: Path, base: str, develop: str, tools: str) -> t
     return remote, checkout
 
 
+def with_progress(stage, items):
+    """Only counts travel to the job log while large private files are being processed."""
+    total, next_report = len(items), 0
+    for index, item in enumerate(items, 1):
+        if time.monotonic() >= next_report:
+            print(f"rehearsal progress {stage} {index - 1}/{total}", flush=True)
+            next_report = time.monotonic() + 10
+        yield item
+    print(f"rehearsal progress {stage} {total}/{total}", flush=True)
+
+
 def seed(s: Services, root: Path, base: str, head: str) -> dict:
     """What a promotion trusts, copied: this machine's facts, its record of whose decisions the redaction decisions
     are, its detection store, its archive's journal. And each log still to publish, put into the stand-in
@@ -218,25 +229,32 @@ def seed(s: Services, root: Path, base: str, head: str) -> dict:
                                      inferred_from=f"the session's manifest in the workspace {Path(mark['where']).name}", by="the rehearsal's seeding")
     pending = [(t["session"], t["digest"].split(":", 1)[1]) for t in doc["members"]["traces"] if t["disposition"] == "pending"]
     pending = [pair for pair in pending if pair not in marks]
-    sizes = {}
-    for sid, sha in pending:
-        path, where = promotion.log_source(s, sid, sha, root / "seed", locations)
-        if path is None:
-            seeded["missing"].append(f"{sid}/{sha}")
-            continue
-        dest = spool / sha[:2] / f"{sha}.gz"  # where artifacts.log_from_archive looks first, by the digest alone
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        if sha not in sizes:
-            shutil.copyfile(path, dest)
-            sizes[sha] = dest.stat().st_size
-        seeded["logs"][where.split(" (")[0]] = seeded["logs"].get(where.split(" (")[0], 0) + 1
+    sources, stage = {}, root / "seed"
+    for sid, sha in with_progress("seeding", pending):
+        if sha not in sources:
+            path, where = promotion.log_source(s, sid, sha, stage, locations)
+            if path is None:
+                seeded["missing"].append(f"{sid}/{sha}")
+                continue
+            dest = spool / sha[:2] / f"{sha}.gz"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            # Archive recovery already placed a private copy inside this rehearsal.
+            # Only move that disposable copy. Keep every source workspace intact.
+            if path.resolve().is_relative_to(stage.resolve()):
+                path.replace(dest)
+            else:
+                shutil.copyfile(path, dest)
+            sources[sha] = where.split(" (")[0]
+        origin = sources[sha]
+        seeded["logs"][origin] = seeded["logs"].get(origin, 0) + 1
     # The writer restores its sample by the private store's object key. Both names are disposable.
-    for sha in sizes:
+    for sha in sources:
         dest = root / "store" / artifacts.BUCKETS["ordinary"] / artifacts.object_key(sha, "gzip")
         dest.parent.mkdir(parents=True, exist_ok=True)
         os.link(spool / sha[:2] / (sha + ".gz"), dest)
     # What the promotion would have its uploader finish first: the rehearsal uploads nothing real, so it stops at these.
-    waiting = promotion_records.originals(s, promotion_records.frozen(s, base, head), head)["unverified"] if seeded["journal"] else []
+    waiting = promotion_records.originals(s, promotion_records.frozen(s, base, head), head,
+                                          traces=[], seed_spool=spool)["unverified"] if seeded["journal"] else []
     seeded.update(expected=doc["expected"], pending=len(pending), traces=doc["held"]["traces"], originals_waiting=len(waiting), withheld=len(marks))
     return seeded
 
@@ -269,7 +287,7 @@ def forget_repo_config(s: Services, checkout: Path) -> None:
 
 def run_writer(s, checkout: Path, head: str, env: dict, log: Path) -> int:
     """That checkout's own `sync.py release --rev HEAD`, to its end, its output shown as it comes and kept."""
-    argv = [sys.executable, str(checkout / "llm-dlc" / "tools" / "sync.py"), "release", "--rev", head, "--skip-tests", SKIPPED]
+    argv = [sys.executable, "-u", str(checkout / "llm-dlc" / "tools" / "sync.py"), "release", "--rev", head, "--skip-tests", SKIPPED]
     with open(log, "wb") as out:
         proc = subprocess.Popen(argv, cwd=checkout, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         for line in proc.stdout:
@@ -287,7 +305,7 @@ def observe(s: Services, root: Path, remote: Path, base: str, head: str, develop
     receipt = promotion.read_receipt(message)
     state = promotion._load(root / "state" / "llm-traces" / "releases" / f"{base[:12]}-{head[:12]}.json")
     served, wrong = set(), 0
-    for path in sorted((root / "cdn").rglob("*.jsonl.gz")):
+    for path in with_progress("verifying", sorted((root / "cdn").rglob("*.jsonl.gz"))):
         try:
             with gzip.open(path, "rb") as body:
                 ok = hashlib.file_digest(body, "sha256").hexdigest() == path.name.split(".", 1)[0]
@@ -448,7 +466,7 @@ def _rehearse(s: Services, rev: str, base_rev: str | None, keep: bool) -> int:
         try:
             records(s).mkdir(parents=True, exist_ok=True)
             s.state.atomic_write(records(s) / f"{ident}.json", json.dumps(record, indent=1, sort_keys=True) + "\n")
-            print(f"  record: {records(s) / f'{ident}.json'}" + (f"; the rehearsal's folder is kept: {root}" if keep else ""))
+            print(f"  record: {records(s) / f'{ident}.json'}" + (f"; the rehearsal's folder is kept: {root}" if keep else ""), flush=True)
         finally:
             if not keep:
                 forget_repo_config(s, root / "checkout")

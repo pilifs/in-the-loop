@@ -640,7 +640,10 @@ class _Body:
         self.conn, self.response = conn, response
 
     def read(self, n: int = -1) -> bytes:
-        return self.response.read(n) if n >= 0 else self.response.read()
+        data = self.response.read(n) if n >= 0 else self.response.read()
+        if len(data) < n and self.response.length:
+            raise http.client.IncompleteRead(data, self.response.length)
+        return data
 
     def close(self) -> None:
         self.response.close()
@@ -827,7 +830,7 @@ class TraceClosures:
         ).fetchone()
         return row[0] if row else None
 
-    def closed(self, sha: str, *, refresh: bool = False) -> bool:
+    def closed(self, sha: str, *, refresh: bool = False, strict: bool = False) -> bool:
         # A reader may already have learned a closure from the remote store.
         marks = []
         catalog = cache_home() / "catalog/ordinary/closures" / f"{sha}.gzip"
@@ -840,7 +843,7 @@ class TraceClosures:
         try:
             st = path.stat()
         except FileNotFoundError:
-            return self._closed(marks, sha, refresh)
+            return self._closed(marks, sha, refresh, strict)
         try:
             if self.identity != (st.st_dev, st.st_ino):
                 if self.close:
@@ -853,7 +856,7 @@ class TraceClosures:
             local = [dict(row) for row in rows]
             if closing(local):
                 return True
-            return self._closed(marks + local, sha, refresh)
+            return self._closed(marks + local, sha, refresh, strict)
         except sqlite3.Error as exc:
             raise Unavailable(f"cannot determine archive closure of {sha}") from exc
 
@@ -866,7 +869,7 @@ class TraceClosures:
         return tuple(row) if row else None
 
     @staticmethod
-    def _closed(marks, sha, refresh):
+    def _closed(marks, sha, refresh, strict):
         mark = closing(marks)
         if mark and refresh and mark["cause"] != "withdrawn":
             # A remote refusal can be lifted. The reader checks subsequent marks
@@ -874,6 +877,8 @@ class TraceClosures:
             try:
                 return Reader().closed(sha) is not None
             except (Unavailable, StoreError, OSError, ValueError):
+                if strict:
+                    raise
                 return True
         return mark is not None
 
@@ -2657,13 +2662,14 @@ def ordinary_log_paths(sha: str) -> tuple[Path, Path]:
     return home() / "spool" / name, home() / "retained" / name
 
 
-def log_from_archive(sha: str, dest: Path, remote: bool = True) -> str | None:
+def log_from_archive(sha: str, dest: Path, remote: bool = True, *, strict: bool = False) -> str | None:
     """Put the redacted trace log named SHA (the SHA-256 of its uncompressed content, as an `LLM-Trace` line gives it)
     at DEST as a `.jsonl.gz` file, from the private archive: this machine's spool or retained object,
     else the ordinary store, read by the key the digest gives and with no listing.
     Whatever is taken is decoded and hashed first, and nothing is put at DEST that does not hold the content of
     its name. Returns where it came from ("spool" or "store"), or None when the archive has no such log that
-    verifies; an archive that cannot be asked (no credential, a store that does not answer) is None too."""
+    verifies. With strict=True a publisher may try another copy only on absence. Closure, failed verification
+    and failures to contact the store raise so that publication can distinguish them."""
     if not re.fullmatch(r"[0-9a-f]{64}", sha):
         return None
     dest = Path(dest)
@@ -2672,11 +2678,15 @@ def log_from_archive(sha: str, dest: Path, remote: bool = True) -> str | None:
         try:
             retain_log(source, dest, sha)
         except (ManifestError, OSError, EOFError, zlib.error):
+            if strict:
+                raise
             return False
         return True
     # A log that was withdrawn, or that the rules in use refuse, is closed: nothing of it is handed out, from the
     # spool, the cache or the store (until 2026-12-03 it stayed readable for good once it was sealed).
-    if TraceClosures().closed(sha, refresh=remote):
+    if TraceClosures().closed(sha, refresh=remote, strict=strict):
+        if strict:
+            raise ManifestError("trace is closed in the private archive")
         return None
     for source in ordinary_log_paths(sha):
         if source.exists() and place(source):
@@ -2686,6 +2696,8 @@ def log_from_archive(sha: str, dest: Path, remote: bool = True) -> str | None:
     try:
         reader = Reader()
         if reader.closed(sha) is not None:
+            if strict:
+                raise ManifestError("trace is closed in the private archive")
             return None
         cached = reader.cache / "objects" / "ordinary" / sha[:2] / f"{sha}.gz"
         if cached.exists() and place(cached):
@@ -2695,12 +2707,16 @@ def log_from_archive(sha: str, dest: Path, remote: bool = True) -> str | None:
         dest.parent.mkdir(parents=True, exist_ok=True)
         tmp = dest.with_name(f".{dest.name}.fetch.{secrets.token_hex(6)}")
         try:
-            if read_verified(reader.store("ordinary"), object_key(sha, "gzip"), sha, "gzip", None, to=tmp) == "ok" and place(tmp):
+            status = read_verified(reader.store("ordinary"), object_key(sha, "gzip"), sha, "gzip", None, to=tmp)
+            if status == "ok" and place(tmp):
                 return "store"
+            if strict and status != "absent":
+                raise ManifestError("private trace failed verification")
         finally:
             tmp.unlink(missing_ok=True)
     except (Unavailable, StoreError, OSError, ValueError):
-        pass
+        if strict:
+            raise
     return None
 
 

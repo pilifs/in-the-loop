@@ -13,32 +13,32 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-19T16:01:36.778Z",
-  "duration_seconds": 1815347,
+  "ended": "2026-12-19T17:01:44.643Z",
+  "duration_seconds": 1818955,
   "stats": {
-    "turns": 118,
-    "api_calls": 5838,
-    "tool_calls": 11368,
-    "tool_errors": 250,
+    "turns": 120,
+    "api_calls": 6079,
+    "tool_calls": 11814,
+    "tool_errors": 262,
     "compactions": 14,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 13246714,
-      "output_tokens": 2193825,
-      "cache_read_input_tokens": 1730918002,
+      "input_tokens": 13617376,
+      "output_tokens": 2266203,
+      "cache_read_input_tokens": 1825783967,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5676,
-    "exec": 5354,
+    "Bash": 5857,
+    "exec": 5582,
     "wait": 168,
-    "apply_patch": 50,
-    "send_message": 45,
-    "followup_task": 23,
-    "spawn_agent": 21,
-    "request_user_input_async": 11,
-    "send_message_to_user_async": 10,
+    "apply_patch": 76,
+    "send_message": 46,
+    "followup_task": 26,
+    "spawn_agent": 24,
+    "send_message_to_user_async": 13,
+    "request_user_input_async": 12,
     "sleep": 10
   },
   "files_touched": [
@@ -50,6 +50,24 @@
     "~/code/in-the-loop-junit6281-contract/verification/findings.md",
     "~/code/in-the-loop-junit6281-contract/verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/hints.md",
     "~/code/in-the-loop-proof-retention-findings/verification/findings.md",
+    "~/code/in-the-loop-release-recovery/ARCHITECTURE.md",
+    "~/code/in-the-loop-release-recovery/jobs/README.md",
+    "~/code/in-the-loop-release-recovery/jobs/pipeline.py",
+    "~/code/in-the-loop-release-recovery/jobs/storage.md",
+    "~/code/in-the-loop-release-recovery/jobs/test_release_rehearsal.py",
+    "~/code/in-the-loop-release-recovery/jobs/workloads/release_rehearsal.py",
+    "~/code/in-the-loop-release-recovery/llm-dlc/operating-notes.md",
+    "~/code/in-the-loop-release-recovery/llm-dlc/specification.md",
+    "~/code/in-the-loop-release-recovery/llm-dlc/tools/loop_review/capacity.md",
+    "~/code/in-the-loop-release-recovery/llm-dlc/tools/loop_review/capacity_versions.py",
+    "~/code/in-the-loop-release-recovery/llm-dlc/tools/promotion.py",
+    "~/code/in-the-loop-release-recovery/llm-dlc/tools/promotion_records.py",
+    "~/code/in-the-loop-release-recovery/llm-dlc/tools/rehearsal.py",
+    "~/code/in-the-loop-release-recovery/llm-dlc/tools/test_rehearsal.py",
+    "~/code/in-the-loop-release-recovery/llm-dlc/tools/test_release_reads.py",
+    "~/code/in-the-loop-release-recovery/llm-dlc/tools/test_writer_publication.py",
+    "~/code/in-the-loop-release-recovery/llm-dlc/tools/writer_publication.py",
+    "~/code/in-the-loop-release-recovery/verification/experiments/event-driven-commits/rehearse.py",
     "~/code/in-the-loop-test-feedback/lib/tests/fixtures/application-core/compile.py",
     "~/code/in-the-loop-test-feedback/lib/tests/support/application_build.rs",
     "~/code/in-the-loop-test-feedback/lib/tools/run_evidence.py",
@@ -282,24 +300,24 @@
     {
       "index": 14,
       "started": "2026-12-15T08:46:23.676Z",
-      "ended": "2026-12-19T16:01:36.778Z",
-      "turns": 5,
-      "api_calls": 72,
+      "ended": "2026-12-19T17:01:44.643Z",
+      "turns": 7,
+      "api_calls": 313,
       "usage": {
-        "input_tokens": 196748,
-        "output_tokens": 16233,
-        "cache_read_input_tokens": 10205865,
+        "input_tokens": 567410,
+        "output_tokens": 88611,
+        "cache_read_input_tokens": 105071830,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 201633
+      "peak_context_tokens": 515239
     }
   ],
   "log": {
-    "sha256": "17035b03b3e08dbe2578383be0e97a55bb2e08d76caa3df333fe5fba2c49afb5",
-    "bytes": 62312622,
-    "lines": 44461,
+    "sha256": "4ad9e383a347c7ce097cae9a8696b858d755f04516287b32ad80af1c10d52f79",
+    "bytes": 65035852,
+    "lines": 46317,
     "gzip_bytes": null,
-    "cutId": "aa7f48fa093451b44b98663be52fe25e952d1181ff126a73946989cdb9f5b0f1",
+    "cutId": "f30d771f908f7c786d53caf6641ecc21b94278a7702650864e8343bd1c31df71",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7712,6 +7730,22 @@
       "summary": "Give the release rehearsal six CPUs and 12 GiB (verification pending)",
       "body": "Job 20261219-155632-rehearse-2-301-commits-through-the-initi supersedes 20261219-150833-rehearse-2-301-commits-through-the-initi-17e7f70dce26 with a 12 GiB reservation and hard cap. Keep the original writer revision 1c5f4502cfce, the same 2,301-commit range, 90 GiB disk reservation and four-hour timeout. Select the replacement by ID to avoid running the earlier request.\n\nValidated the job schema, compared its steps and outputs with the original and checked that the host scheduler accepts the requested limits. All 881 tests in 38 selected suites passed.",
       "log_sha256": "17035b03b3e08dbe2578383be0e97a55bb2e08d76caa3df333fe5fba2c49afb5"
+    },
+    {
+      "change_id": "qkpulrrwxvmooqtmkuyymzxzwnqylymy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover release deliveries and run an isolated operator rehearsal (verification pending)",
+      "body": "Verify streamed readbacks through short responses, bound retries per recovery, preserve the lifetime count and distinguish unavailable storage from integrity failures. Archive the selected range's publication records across attempts and reconcile a lost Git acknowledgement against the exact tag. Require verified evidence for each missing output, including a failed job whose source alone is in range.\n\nJob 20261219-162607-rehearse-the-pinned-december-19-release-583192dab27b rehearses 76d884bd4061 through c35673ddba71 at six CPUs and 12 GiB. The operator selects the installed tool in a refreshed integration checkout. Ordinary jobs keep their isolated filesystem. A disposable one-log trial passed through the installed writer with local stand-ins, including the tag and delivery checks.\n\nAll 3,195 tests in 188 selected suites passed without skips or retries. Test cost lint passed. The dry run for c35673ddba71 reported zero blockers after verifying the failed rehearsal's exact archived result. The large rehearsal and live release are separate operator actions.",
+      "log_sha256": "695cb7cc502f326703e368fc791d0f9873e453887844704ad623dbabd896c2bb"
+    },
+    {
+      "change_id": "psuyqrlzlnrkxnmmnmxxkookurzqzmzx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Align the release rehearsal with the landed Java writer (verification pending)",
+      "body": "Merge 1ea7f9df71 and 4e591f4dce. Preserve the shared ledger event builder and the public transfer retry budget. The previous rehearsal was pinned before the event builder landed. Replacement job 20261219-165631-rehearse-the-pinned-december-19-release pins the combined writer and exercises the same 2,310 commits through c35673ddba71. The operator selects it from the integration checkout after landing.\n\nAll 188 suites selected from the release branch passed with 3,119 tests and no retries or skips. Test cost lint and the disposable one-log rehearsal passed. A clean default test run covered the pinned release target with 323 of 323 suites passing. The release dry run recognized that receipt and reported no blockers. No real promotion ran.",
+      "log_sha256": "4ad9e383a347c7ce097cae9a8696b858d755f04516287b32ad80af1c10d52f79"
     }
   ],
   "logs": {
@@ -10238,6 +10272,24 @@
       "lines": 44461,
       "gzip_bytes": null,
       "cutId": "aa7f48fa093451b44b98663be52fe25e952d1181ff126a73946989cdb9f5b0f1",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "695cb7cc502f326703e368fc791d0f9873e453887844704ad623dbabd896c2bb": {
+      "url": null,
+      "bytes": 64684265,
+      "lines": 45846,
+      "gzip_bytes": null,
+      "cutId": "dc8033986a30c2f9ba45e471afe4d94c93556734935a9c032b9ea62e86b224ad",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "4ad9e383a347c7ce097cae9a8696b858d755f04516287b32ad80af1c10d52f79": {
+      "url": null,
+      "bytes": 65035852,
+      "lines": 46317,
+      "gzip_bytes": null,
+      "cutId": "f30d771f908f7c786d53caf6641ecc21b94278a7702650864e8343bd1c31df71",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }

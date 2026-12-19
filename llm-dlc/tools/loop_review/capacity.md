@@ -241,6 +241,9 @@ Their headers and all admission logic remain in scope.
 The projection also permits the plain `submission_turn` helper and changes to the literal help text of `--session` and `--from-file`.
 The reader also recognizes the reviewed submission change that validates readiness operations before writing.
 Only the body of `cmd_submit` changed from `bf6f7667`. Both projections still bind that body.
+The operator-selected release rehearsal has its own reviewed fingerprint. It narrows job selection,
+uses the generic workload's reservation of the full memory limit and follows the same CPU, memory,
+admission, timeout and clock rules. The fingerprint includes the entire new adapter.
 These exclusions apply only to recognition of the rules. The exact inventory still covers the job writer and its schemas.
 A loadable workload whose module name starts with `test_` leaves that revision unverified because the runner excludes those files from its digest.
 An unsupported combination remains unverified. A detached reader can repeat the decisions but cannot check the source tree.

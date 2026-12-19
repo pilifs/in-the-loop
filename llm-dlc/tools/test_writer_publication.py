@@ -123,6 +123,14 @@ class Transfers(unittest.TestCase):
         base = fixture.remote_ref("main")
         doc = promotion.inventory(sync.services(), base, head)
         self.assertTrue(any("no verified private" in problem for problem in doc["open"]), doc["open"])
+        # Only a documented failure with no outputs can explain an absent input.
+        original = {"id": "lost", "kind": "job-outputs", "state": "missing_input",
+                    "access": "ordinary", "job": None, "session": sid}
+        custody = {"occurrences": [original, dict(original, id="empty", absence="failed job reported no outputs")],
+                   "jobs": 0, "gaps": [], "unverified": ["lost (unexplained missing input)"], "by_kind": {}}
+        with mock.patch.object(promotion.promotion_records, "originals", return_value=custody):
+            held = promotion.inventory(sync.services(), base, head)
+        self.assertEqual(held["held"]["originals"], {"open": 1, "recorded-absent": 1})
         with contextlib.closing(artifacts.Archive()) as archive:
             receipt = archive.seal_log(path, sha, "traces/side/log", session=sid)
             archive.upload()
@@ -303,6 +311,161 @@ class Transfers(unittest.TestCase):
             ["git", "--git-dir", str(run.fixture.remote), "rev-parse", "refs/heads/main"], text=True
         ).strip()
         self.assertNotEqual(remote_main, receipt["after"])
+
+    def remote_main(self, run):
+        return subprocess.check_output(["git", "--git-dir", str(run.fixture.remote), "rev-parse", "main"],
+                                       text=True).strip()
+
+    @cost("tool")
+    def test_existing_original_wins_over_a_correction_and_an_expired_alias(self):
+        from capture_store import CaptureStore
+
+        run, _, data, event = self.prepare()
+        s = sync.services()
+        base = run.fixture.remote_ref("main")
+        sid, sha = event["session"], event["digest"]
+        old = hashlib.sha256(b"old rendition").hexdigest()
+        promotion.record_publication(s, sid, sha, "resealed", **{"as": promotion.qualified(old)})
+        promotion.record_publication(s, sid, old, "unpublished", url=sync.log_url(sid, old))
+        path = run.fixture.cdn / "raw-traces" / sid / (sha + ".jsonl.gz")
+        path.parent.mkdir(parents=True)
+        path.write_bytes(gzip.compress(data))
+        with mock.patch.object(CaptureStore, "rendition", return_value={"sha256": old}), \
+             mock.patch.object(CaptureStore, "assemble", side_effect=AssertionError("second rendition")):
+            answer = writer_publication.publish(s, run.authority, event)
+        self.assertEqual((answer["sha256"], answer["bytes"], answer["puts"]), (sha, len(data), 0))
+        self.assertEqual(run.fixture.puts, [])
+        self.assertEqual(promotion.publications(s)[sid, promotion.qualified(sha)]["disposition"], "public")
+        self.assertEqual(promotion.publications(s)[sid, promotion.qualified(old)]["disposition"], "unpublished")
+        self.assertEqual(self.remote_main(run), base)
+
+    @cost("tool")
+    def test_a_later_request_archives_reused_facts_from_an_interrupted_release(self):
+        run, receipt, _, event = self.prepare()
+        s = sync.services()
+        first = writer_publication.publish(s, run.authority, event)
+        _, second, _ = run.producer("second", receipt["after"])
+        writer_effects.work(run.authority, "private-transfer", writer_effects.transfer)
+        head = run.fixture.checkpointed()
+        self.assertEqual(head, second["after"])
+        unrelated = promotion.record_publication(s, "other", first["sha256"], "public", url="https://example.invalid/")
+        code, out, err = run.fixture.run_release("--rev", head)
+        self.assertEqual(code, 0, out + err)
+        facts, report = promotion.sealed_facts(s)
+        self.assertEqual(report["unreadable"], [])
+        self.assertNotIn(unrelated, facts["publications"])
+        self.assertEqual({r["session"] for r in facts["publications"]}, {first["session"], "evidence-second"})
+        self.assertEqual(len(run.fixture.puts), 2)
+        self.assertEqual(self.remote_main(run), head)
+
+    @cost("tool")
+    def test_workspace_withhold_precedes_ordinary_custody_preflight_for_only_that_digest(self):
+        from test_promotion_records import SESSION, LOG
+
+        run = Outage(self, initialize=False)
+        fixture = run.fixture
+        head = fixture.ready(stored=False)
+        run.authority.initialize(head, "preflight")
+        manifest = sync.manifest_path(SESSION)
+        current = json.loads(manifest.read_text())
+        current["logs"][LOG]["withdrawn"] = "withheld in this disposable workspace"
+        manifest.write_text(json.dumps(current))
+        code, out, err = fixture.run_release("--rev", head, "--dry-run")
+        self.assertEqual(code, 0, err)
+        self.assertIn("0 thing(s) above would block", out)
+        self.assertEqual(promotion.publications(sync.services()), {})
+        code, out, err = fixture.run_release("--rev", head)
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(fixture.puts, [])
+        self.assertEqual(promotion.publications(sync.services())[SESSION, promotion.qualified(LOG)]["disposition"], "withdrawn")
+        self.assertEqual(self.remote_main(run), head)
+
+    @cost("tool")
+    def test_recovery_after_git_accepts_uses_the_original_request_even_when_preflight_would_fail(self):
+        run, receipt, _, event = self.prepare()
+        head = receipt["after"]
+        code, _, err = run.fixture.run_release("--rev", head, "--skip-tests", "different selection")
+        self.assertEqual(code, 1)
+        self.assertIn("test selection differs", err)
+        self.assertFalse(run.fixture.puts)
+        with run.authority.ledger() as ledger:
+            command = ledger.command(event["command"])
+        for state in ({"id": "unrelated", "tree": command["payload"]["tree"]},
+                      {"id": command["payload"]["promotion"], "tree": "wrong"}):
+            with self.assertRaisesRegex(ValueError, "frozen request"):
+                writer_publication._resume(command, None, state)
+        push = promotion.push
+
+        def lost(*args, **kwargs):
+            self.assertTrue(push(*args, **kwargs)[0])
+            raise KeyboardInterrupt()
+
+        with mock.patch.object(promotion, "push", lost), self.assertRaises(KeyboardInterrupt):
+            run.fixture.run_release("--rev", head)
+        self.assertEqual(self.remote_main(run), head)
+        with mock.patch.object(promotion, "inventory", side_effect=AssertionError("re-froze an accepted release")), \
+             mock.patch.object(promotion, "push", side_effect=AssertionError("repeated push")):
+            with mock.patch.object(promotion.promotion_records, "seal", side_effect=KeyboardInterrupt), \
+                 self.assertRaises(KeyboardInterrupt):
+                run.fixture.run_release("--rev", head)
+            base = command["payload"]["base"]
+            self.assertNotEqual(run.fixture.state_of(base, head)["stage"], "promoted")
+            code, out, err = run.fixture.run_release("--rev", head)
+        self.assertEqual(code, 0, out + err)
+        with run.authority.ledger() as ledger:
+            self.assertEqual(ledger.command(event["command"])["state"], "completed")
+        self.assertEqual(len(run.fixture.puts), 1)
+
+    @cost("tool")
+    def test_a_source_only_job_needs_verified_evidence_of_the_same_empty_failure(self):
+        run = Outage(self, initialize=False)
+        fixture = run.fixture
+        head = fixture.commit("Source for a later job", {"work.txt": "source"})
+        fixture.checkpointed()
+        run.authority.initialize(head, "later-job")
+        base = self.remote_main(run)
+        s = sync.services()
+        record = Path(fixture.tmp.name) / "result.json"
+        meta = {"job": "later", "attempt": 1, "source": {"commit": head}}
+        with contextlib.closing(artifacts.Archive()) as archive:
+            missing = archive.missing("job-outputs", "later/outputs", "no output", notes={"attemptId": "first"}, **meta)
+            data = {"id": "later", "status": "failed", "outputs": [], "sourceCommit": head,
+                    "attempt": {"id": "first"}, "originals": {"attempt": 1, "occurrences": {"outputs": missing["id"]}}}
+            record.write_text(json.dumps(data))
+            receipt = archive.capture(record, "job-result", "later/result.json", **meta)
+            self.assertIsNone(promotion.promotion_records._failed_attempt(archive, missing["id"]))
+            archive.upload()
+            spool = archive.object_path("ordinary", receipt["raw"]["sha256"], "gzip")
+        doc = promotion.inventory(s, base, head)
+        item = next(o for o in doc["members"]["originals"] if o["occurrence"] == missing["id"])
+        self.assertEqual((item["bytes"], item["absenceReceipt"]), ("recorded-absent", receipt["id"]))
+        seed = Path(fixture.tmp.name) / "seed"
+        originals = promotion.promotion_records.originals(s, promotion.promotion_records.frozen(s, base, head),
+                                                         head, traces=[], seed_spool=seed)
+        self.assertFalse(originals["unverified"])
+        self.assertEqual(gzip.decompress(next(seed.rglob("*.gz")).read_bytes()), record.read_bytes())
+        spool.chmod(0o600)
+        spool.write_bytes(gzip.compress(b"{}"))
+        damaged = promotion.inventory(s, base, head)
+        self.assertTrue(any("unexplained missing input" in p for p in damaged["open"]))
+
+    @cost("tool")
+    def test_a_fence_during_the_test_gate_stops_a_previously_verified_delivery(self):
+        run, receipt, _, event = self.prepare()
+        base = self.remote_main(run)
+        gate = promotion.gate
+
+        def withdraw(*args):
+            result = gate(*args)
+            writer_publication.mark_withdrawal(event["session"], event["digest"], "verified-copy")
+            return result
+
+        with mock.patch.object(promotion, "gate", withdraw):
+            code, out, err = run.fixture.run_release("--rev", receipt["after"])
+        self.assertNotEqual(code, 0, out + err)
+        self.assertEqual(self.remote_main(run), base)
+        self.assertIsNone(run.fixture.remote_tag(receipt["after"])[0])
+        self.assertEqual(len(run.fixture.puts), 1)
 
     @cost("tool")
     def test_subsumed_checkpoint_keeps_the_individual_transition_unconfirmed(self):

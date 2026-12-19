@@ -1955,13 +1955,20 @@ session and digest to an ordinary private trace receipt, including sessions know
 The [request handler](llm-dlc/tools/writer_publication.py) checks a size-stratified sample directly against
 the private store before issuing any deliveries. Final inventory verification covers replacement digests too.
 An unexplained missing original blocks publication. A failed job with an empty output list and a capture
-recording that nothing was produced is reported separately.
+recording that nothing was produced is reported separately. If only its source commit is in range,
+the inventory requires the same attempt's verified ordinary job result to explain the absence.
 The synchronous [publisher](llm-dlc/tools/release_delivery.py) reuses a preparation context for the request.
 It reads private spool files in place and searches workspaces only for recovery. The [served reader](llm-dlc/tools/served_logs.py)
 checks the complete gzip stream. The ledger records the verified size and digest before projecting publication facts.
-The finalizer checks the exact identities against those receipts, verifies a batch of facts in private storage
-and confirms the exact tag object before answering the command. [Rehearsal](llm-dlc/tools/rehearsal.py) initializes
+The finalizer checks the exact identities against those receipts, verifies facts for the entire selected
+range in private storage, including publications reused from earlier requests, and confirms the exact tag
+object before answering the command. Recovery after Git accepts the update verifies that tag and main's
+ancestry without reauthorizing transfers. [Rehearsal](llm-dlc/tools/rehearsal.py) initializes
 an isolated authority when the source uses one. Its independent observer compares the ledger and every served object.
+For a queued rehearsal the operator selects one committed job with `jobs/pipeline.py run --release-rehearsal JOB`.
+The [adapter](jobs/workloads/release_rehearsal.py) validates the range and starts the installed tool under
+the job's resource limits. The host process receives no job export, caller-supplied script or job environment.
+The ordinary collector receives the summary.
 An operator can inspect a command, its individual deliveries or the trace at one revision. [Remote effects](llm-dlc/tools/writer_publication.py)
 
 The keeper retains the staged result until the writer line holds the same receipt bytes. A restart

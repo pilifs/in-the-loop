@@ -1345,6 +1345,16 @@ def fetches(job) -> bool:
     return any(step_network(job, s) == "fetch" for s in job.get("steps") or [])
 
 
+def rehearsal_hold(job):
+    if workload_name(job) == "release_rehearsal":
+        return f"operator selection required: python3 jobs/pipeline.py run --release-rehearsal {job['id']}"
+    # The earlier jobs asked an isolated export to open the host checkout.
+    if (job.get("case") == "event-driven-commits" and workload_name(job) == "generic"
+            and any(isinstance(s, dict) and workload("release_rehearsal").COMMAND.fullmatch(str(s.get("run")))
+                    for s in job.get("steps") or [])):
+        return "legacy rehearsal requires a replacement with the release_rehearsal workload"
+
+
 def storage_service_step(job, step):
     """The generated producer commands. Their consumer subprocesses get the isolated input view."""
     if job.get("purpose") != "resolve" or step.get("cwd", ".") != ".":
@@ -1958,6 +1968,8 @@ class Runner:
         self.running = {}      # id -> {"plan", "thread", "steps": [Step]}
         self.instance, self.sequence = uuid.uuid4().hex, 0
         self.finished = []     # ids finished in this run
+        self.release_job = None
+        self.release_passed = False
         self.threads = []      # the workers that have not ended: one outlives its job's place in `running` by its release
         self.broken = set()    # ids whose run the pipeline itself failed around: released, and not taken again by this runner
         self.stopping = False
@@ -2039,6 +2051,14 @@ class Runner:
                 continue
             if wanted and job_id not in wanted:
                 self.held[job_id] = "this runner was started for other jobs by name"
+                continue
+            if self.release_job is not None and job != self.release_job:
+                self.held[job_id] = "outside the selected release rehearsal"
+                continue
+            if self.release_job is None and (why := rehearsal_hold(job)):
+                self.held[job_id] = why
+                if wanted and job_id in wanted:
+                    print(f"{job_id}: held: {why}", flush=True)
                 continue
             if min_priority is not None and priority_of(job, priorities) < min_priority:
                 self.held[job_id] = f"its priority {priority_of(job, priorities)} is under this runner's minimum of {min_priority}"
@@ -2530,6 +2550,8 @@ class Runner:
         with self.lock:
             self.running.pop(job_id, None)
             self.finished.append(job_id)
+            if job == self.release_job:
+                self.release_passed = result["status"] == "passed"
         self.release(job_id)
         print(f"{job_id}: {result['summary']}", flush=True)
 
@@ -2551,6 +2573,10 @@ class Runner:
             result["status"] = "error"
             result["attention"].append(f"its source revision {source[:12]} is a conflicted jj commit, so its tree is jj's "
                                        f"conflict layout, not the sources: resolve the conflict and submit the job again")
+            return
+        if workload_name(job) == "release_rehearsal":
+            # Start with an empty output tree. No submitted code or links enter the host step.
+            entry["rehearsal"] = workload_of(job).launch(self, job, source, work, entry["attempt"])
             return
         archive = subprocess.run(["git", "archive", "--format=tar", source], cwd=ROOT, capture_output=True)
         if archive.returncode != 0:
@@ -2735,8 +2761,12 @@ class Runner:
                                        f"here ({offline.get('why')}): it was not run")
             box, step_env = None, env
             run = spec["run"]
+            cwd = work / spec.get("cwd", ".")
             service = entry.get("storageLease") and storage_service_step(job, spec)
-            if service:
+            if workload_name(job) == "release_rehearsal":
+                run, step_env = entry["rehearsal"]
+                service, cwd = True, CODE
+            elif service:
                 # A producer is the runner's installed service, never code supplied in the job's export.
                 # Do not give a submitted environment (including Python or shell startup hooks) this authority.
                 _, script, *arguments = shlex.split(run)
@@ -2809,7 +2839,7 @@ class Runner:
             # After its children stop, keep that directory with this attempt's private logs.
             diagnostics = work / (".test-evidence-" + uuid.uuid4().hex)
             step_env["ITL_TEST_RUNS"] = str(diagnostics)
-            outcome = step.run(run, work / spec.get("cwd", "."), step_env, log, log.with_suffix(".stats"),
+            outcome = step.run(run, cwd, step_env, log, log.with_suffix(".stats"),
                                self.wrapper, timeout)
             if (polls := outcome.get("stallPreview", {}).get("polls")) is not None:
                 if len(polls) <= polls_left:
@@ -3878,7 +3908,14 @@ def handed_over(runner, landed):
 def cmd_run(args):
     config = load_config(args)
     isolation = isolation_of(config["runner"])
+    selected = None
+    if getattr(args, "release_rehearsal", None) is not None:
+        selected = workload("release_rehearsal").admit(args, isolation)
+        # A one-shot operator run must report its own result even if the checkout
+        # advanced while it ran. Never replace it with a second runner.
+        config["runner"]["handover"] = "off"
     runner = Runner(config, isolation)
+    runner.release_job = selected
     lock = open(runner.state / "runner.lock", "a+")
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -4143,6 +4180,9 @@ def cmd_run(args):
     finished = runner.finished
     print(f"finished {len(finished)} job(s)" + (f": {', '.join(finished)}" if finished else "") +
           ("; collect them with: python3 verification/pipeline.py collect" if finished else ""))
+    if selected and not runner.release_passed:
+        print(f"No passing rehearsal from this invocation. Inspect python3 jobs/pipeline.py status {selected['id']}", file=sys.stderr)
+        return 1
     return 0
 
 
@@ -4382,6 +4422,9 @@ def lifecycle_view(config, revs, full=()):
                     why = (f"{names}: it starts once a runner on a line that reads it looks at the queue ({ends})"
                            + ("; to run it now, ask for it again without the word (`resubmit ID --drop FIELD`)" if fields else ""))
                     row["heldFor"] = {"kind": "job-format", "needs": needed, "fields": fields, "runnerReads": reads["level"]}
+            elif verdict == "queued" and (hold := rehearsal_hold(job)):
+                verdict, why = "held", hold
+                row["heldFor"] = {"kind": "operator-rehearsal"}
             elif verdict == "queued" and job_id in decided:   # what only a runner at work knows: no room, a priority it leaves
                 verdict, why = decided[job_id].get("state", verdict), decided[job_id].get("why")
             elif verdict == "queued" and job_id in decided_away:
@@ -6684,6 +6727,7 @@ def main(argv=None):
 
     p = sub.add_parser("run", help="run pending jobs")
     budget(p)
+    p.add_argument("--release-rehearsal", metavar="JOB", help="operator terminal only: run one installed release rehearsal on stand-ins")
     p.add_argument("--rev", help="the commit whose jobs to run (default: jj's @- here and in every other workspace, else HEAD)")
     p.add_argument("--watch", action="store_true", help="keep going when the queue is empty, for jobs committed later")
     p.add_argument("--min-priority", type=int, help="only jobs at this priority or above (verification/priorities.json, else the job's own)")
