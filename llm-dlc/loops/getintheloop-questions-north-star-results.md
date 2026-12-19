@@ -2272,3 +2272,20 @@ Pelican controls still give two common cases among the two six-case
 readings and 346 determined winners among 486 withdrawals. Withholding
 the Codec setup changes starting evidence for two budget cases and
 zero attempt cases. No formal proof ran.
+
+### Can the next reader disagree about what counts as unexpected?
+
+The [private challenge](../../.itl/examples/glossary/README.md#challenge-the-expectation-on-the-original-evidence)
+accepts either observed Boolean state. It clears exactly the original
+36 exceptions while every measured value stays fixed. The catalog still
+cannot find those 36 entries by technique. The installed check verifies
+the exception IDs against Git and replays the first answer with its pin.
+
+A second Terra reader made this challenge from the reviewed declaration
+and two saved readings in a fresh checkout. The reader found the saved
+names with `itl questions private` after trying top-level help. In 11 CLI
+calls the reader traced the definition edit, challenged the rule and
+reopened the first answer without an independent pin. The reader described
+the edit as a switch to path merging. Both definitions still say “path
+by path”. Only the later text mentions merging. Neither establishes what
+an earlier execution actually did.

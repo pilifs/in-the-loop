@@ -75,9 +75,10 @@ def check(binary, home):
     trial = run("ask", label, "--draft", "trial", "--save", "private")
     subprocess.run(["git", "apply", "-"], input=(HERE / "findable.patch").read_bytes(), cwd=repo, env=env, check=True)
     spec = json.loads((repo / ".itl/projects/index/questions/findable.json").read_bytes())
-    answers = []
+    answers, saved = [], {}
     for h, original_rows, name, slot in zip(ledgers, listings, ("old", "new"), ("earlier", "default"), strict=True):
-        answer = run("ask", label, "--input", slot, "--save", name)["results"][0]
+        saved[name] = run("ask", label, "--input", slot, "--save", name)
+        answer = saved[name]["results"][0]
         assert answer["roster"] == sorted(original_rows)
         absent = sorted(k for k, terms in original_rows.items() if not terms)
         assert len(absent) == 36 and answer["unexpected_ids"] == absent and not answer["unresolved_ids"]
@@ -106,6 +107,21 @@ def check(binary, home):
     for side, table in zip(("before", "after"), listings):
         fields = case["upstream"]["values"][side]
         assert fields == dict(facts=dict(description=table["124"]["own-checker"]), gaps={})
+    # A catalog can accept both states even if the editor wants every listing tagged.
+    proposal = json.loads(run("questions", "challenge", "old", "--template", data=False))
+    proposal.update(expected=[True, False],
+                    assumptions="Technique tags are optional. A missing measurement stays unresolved.")
+    path = home / "optional.json"
+    path.write_text(json.dumps(proposal))
+    challenge = run("questions", "challenge", "old", "--with", path)
+    delta = challenge["comparison"]
+    assert delta["same"]["inventory"] and delta["same"]["population"] and not delta["changed"]
+    assert delta["cleared"] == sorted(k for k, tags in a.items() if not tags)
+    assert challenge["proposal"]["counts"] == dict(expected=141, unexpected=0, unresolved=0)
+    assert challenge["proposal"]["cases"]["001"]["value"] is False
+    replay = run("questions", "verify", "old", "--pin", saved["old"]["saved"]["sha256"])
+    assert replay["pinned"] and replay["result_sha256"] == saved["old"]["results"][0]["result_sha256"]
+    print("Accepting optional tags cleared exactly 36 flags on the original inventory")
     print("36 untagged in both · 11 affected by one edited definition · 2 additions · private answer replayed")
 
 

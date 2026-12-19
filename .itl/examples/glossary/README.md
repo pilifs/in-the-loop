@@ -73,3 +73,28 @@ private. To reproduce the [independent check](check.py), run
 from the original full checkout. It reads each example directly from Git,
 reconstructs the list of descriptions for each listing, and compares the
 IDs and wording to both the installed answer and the Python calculation.
+
+## Challenge the expectation on the original evidence
+
+From the disposable repository, ask the narrower question of whether
+the recorded state is permitted. The catalog accepts both true and false.
+
+```sh
+itl ask index/findable --input earlier --save first
+itl questions challenge first --template > "$work/optional.json"
+```
+
+Edit the private file. Set `expected` to `[true, false]` and replace
+`assumptions` with “Technique tags are optional. A missing measurement
+stays unresolved.” Keep the original inventory and measurement fixed.
+
+```sh
+itl questions challenge first --with "$work/optional.json"
+itl questions challenge first --with "$work/optional.json" --case 001
+itl questions verify first
+```
+
+All 36 flags clear. Listing 001 still has no technique tag. Accepting
+that state does nothing to make it easier to find by technique. The
+original answer still replays with 36 exceptions. For an independent
+identity check supply the separately retained answer pin to `verify`.
