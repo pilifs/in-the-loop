@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from itl_inference import Ledger, case_id, encode, pin
-from itl_questions import (QuestionIndex, breakdown, case_examples, case_readings, case_targets, challenge, check_examples,
+from itl_questions import (QuestionIndex, breakdown, case_examples, case_groups, case_readings, case_targets, challenge, check_examples,
                            compare_frequency, compare_inputs, compare_patterns, crossed, evaluate, field_values, preview_pair,
                            record_fields, template, validate)
 
@@ -25,6 +25,53 @@ FREQUENCY = dict(schema="itl-frequency/v1", operation="frequency", title="Expect
 
 
 class Questions(unittest.TestCase):
+    def test_case_groups_preserve_typed_values_reasons_and_each_rosters_order(self):
+        h = Ledger()
+        for key, value in (("b", [False]), ("zero", [0]), ("a", [False]), ("gap", None), ("new", "[0]")):
+            h.add(key, "reading", "file", facts=dict(active=True, key=key, value=value))
+        early = evaluate(h, dict(FREQUENCY, roster=["b", "zero", "gap", "a", "no record"]), {})
+        later = evaluate(h, dict(FREQUENCY, expected=[[False]]), {})
+        old = encode(early)
+        table = case_groups(early, later)
+        self.assertEqual(table["size"], 6)
+        groups = table["groups"]
+        self.assertEqual([g["ids"] for g in groups], [["b", "a"], ["zero"], ["gap"], ["no record"], ["new"]])
+        self.assertEqual([g["number"] for g in groups], [1, 2, 3, 4, 5])
+        self.assertEqual([r["state"] for r in groups[0]["readings"]], ["unexpected", "expected"])
+        self.assertEqual([encode(g["readings"][0]["value"]) for g in groups[:2]], [b"[false]", b"[0]"])
+        self.assertEqual(groups[2]["readings"][0], dict(state="unresolved", reason="unavailable"))
+        self.assertEqual(groups[3]["readings"], [dict(state="unresolved", reason="no matching record"), None])
+        self.assertEqual(groups[4]["readings"], [None, dict(state="unexpected", value="[0]")])
+        groups[0]["readings"][0]["value"].clear()
+        self.assertEqual(encode(early), old)
+        with self.assertRaisesRegex(ValueError, "different case keys"):
+            case_groups(early, dict(later, selection=dict(later["selection"], by="observation")))
+        with self.assertRaisesRegex(ValueError, "with cases"):
+            case_groups(evaluate(h, OVERVIEW, {}))
+
+    def test_case_groups_keep_joint_pair_states_and_explain_only_eligible_gaps(self):
+        h = Ledger()
+        for i, (key, arm) in enumerate((("one", "z"), ("one", "a"), ("one", "a"),
+                                        ("two", "z"), ("two", "repeat"), ("skip", "z"))):
+            h.add(str(i), "reading", "sheet", facts=dict(key=key, condition=arm, keep=key != "skip",
+                                                          answer=[arm], score=1))
+        h.add("late", "reading", "sheet", facts=dict(key="two", condition="a"), gaps=dict(answer="timeout"))
+        spec = dict(STUDY, roster=["two", "skip", "one", "missing"], schema="itl-inference-study/v2",
+                    question=dict(STUDY["question"], where={}), assumptions="Require first.", when={"z": {"keep": True}})
+        a = evaluate(h, spec, {})
+        b = evaluate(h, STUDY, {"measure": "score"})
+        table = case_groups(a, b)
+        self.assertEqual(table["size"], 4)
+        two, skip, one, missing = [g["readings"] for g in table["groups"]]
+        self.assertEqual(two[0], dict(pairs=[["z", "repeat", "changed"], ["z", "a", "unresolved"]],
+                                      problems={"a": dict(state="gap", reason="timeout")}))
+        self.assertEqual(two[1]["pairs"][0], ["z", "repeat", "same"])
+        self.assertEqual(skip[0], {"eligibility": "excluded"})
+        self.assertEqual(one[0]["problems"], {"repeat": dict(state="absent"), "a": dict(state="duplicate")})
+        self.assertEqual(missing, [{"eligibility": "unknown"}, None])
+        self.assertNotIn("timeout", str(two[1]))
+        self.assertEqual(case_groups(a)["groups"][0]["readings"], [two[0]])
+
     def test_cited_cases_reuse_both_scans_and_keep_the_default_preview_boundary(self):
         h = Ledger()
         for key, view in [("full", "complete"), ("short", "prefix")]:

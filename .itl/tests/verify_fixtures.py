@@ -9,7 +9,7 @@ sys.path[:0] = [str(ITL.parent / "engine/python"), str(ITL / "projects/java/pyth
 import project_pool
 import project_reserve
 from itl_inference import decode, require
-from itl_questions import case_readings, evaluate
+from itl_questions import case_groups, case_readings, evaluate
 
 
 def verify(name, source, settings):
@@ -22,9 +22,23 @@ def verify(name, source, settings):
     expected = source.check(h, spec)
     default = spec["question"]["measure"]
     cases = list(next(iter(expected.values())))
+    original = evaluate(h, spec, {})
     for measure in spec["measures"]:
         if measure == default:
             continue
+        groups = case_groups(original, evaluate(h, spec, {"measure": measure}))["groups"]
+        members = [k for g in groups for k in g["ids"]]
+        require(len(members) == len(cases) and set(members) == set(cases), "missing or duplicate roster member")
+        for g in groups:
+            for key in g["ids"]:
+                for field, cell in zip((default, measure), g["readings"], strict=True):
+                    require(cell["pairs"] == [[x, y, expected[x, y, field][key]] for x, y in spec["compare"]],
+                            f"{name} joint reading differs at {key}")
+                    if name == "java":
+                        lookup = h[key]["facts"]
+                        why = lookup["error"] or "no valid choice"
+                        gaps = {} if lookup["answer"] else {a: dict(state="gap", reason=why) for a in spec["question"]["arms"]}
+                        require(cell["problems"] == gaps, f"different missing readings for {key}")
         focused = case_readings(h, spec, {"measure": measure}, cases)
         require(list(focused["readings"]) == cases, "missing or reordered readings")
         for key, reading in focused["readings"].items():

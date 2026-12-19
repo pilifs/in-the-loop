@@ -889,6 +889,96 @@ def _membership(answer):
     return answer.get("eligibility", {}).get("states", {})
 
 
+def _ordered_readings(answer):
+    # Reuse the reported partitions. A case contributes one joint reading
+    # even if an arm belongs to several comparisons.
+    states = {k: [] for k in answer["roster"]}
+    for pair in answer["pairs"]:
+        for state in ("same", "changed", "unresolved"):
+            entry = (pair["left"], pair["right"], state)
+            for key in pair[state + "_ids"]:
+                states[key].append(entry)
+    eligibility = _membership(answer)
+
+    def reading(key):
+        if key not in states:
+            return None
+        if eligibility.get(key, "eligible") != "eligible":
+            return eligibility[key]
+        problems = {}
+        for left, right, state in states[key]:
+            if state != "unresolved":
+                continue
+            for arm in (left, right):
+                records = answer["cases"][key][arm]
+                if not records:
+                    problems[arm] = ("absent", None)
+                elif len(records) > 1:
+                    problems[arm] = ("duplicate", None)
+                elif "gap" in records[0]:
+                    problems[arm] = ("gap", records[0]["gap"])
+        return tuple(states[key]), tuple(problems.items())
+
+    return reading
+
+
+def _outcome_key(case):
+    # Use strings directly on the common path. For every other value
+    # canonical bytes keep typed JSON distinct, including nested false vs 0.
+    def typed(value):
+        return value if value is None or isinstance(value, str) else encode(value)
+
+    if case is None:
+        return None
+    return case["state"], typed(case.get("value")), typed(case.get("reason"))
+
+
+def _group_reading(key, ordered):
+    if key is None:
+        return None
+    if not ordered:
+        return {field: decode(v) if isinstance(v, bytes) else v
+                for field, v in zip(("state", "value", "reason"), key) if v is not None}
+    if isinstance(key, str):
+        return dict(eligibility=key)
+    pairs, problems = key
+    return dict(pairs=list(map(list, pairs)),
+                problems={arm: dict(state=status, reason=reason) if reason else dict(state=status)
+                          for arm, (status, reason) in problems})
+
+
+def case_groups(answer, other=None):
+    """Partition one roster or two aligned rosters by their actual readings.
+
+    Pass results of evaluate() or Study.answer(). As in a comparison, supply
+    the same case identities on both sides. Old ordered results don't carry
+    their key fields, so check their declarations with compare_patterns first.
+    None in a group means outside that roster, never a missing measurement.
+    """
+    rows = [answer] if other is None else [answer, other]
+    require(all("cases" in r and "roster" in r for r in rows), "choose a question with cases")
+    if other is not None:
+        require(all((k in answer) == (k in other) for k in ("pairs", "view")),
+                "choose answers to the same kind of question")
+        if "selection" in answer and "selection" in other:
+            require(all(answer["selection"].get(k) == other["selection"].get(k) for k in ("kind", "by", "arm")),
+                    "different case keys, kinds or arm fields · align identities in Python first")
+    ordered = "pairs" in answer
+    columns = [_ordered_readings(row) for row in rows] if ordered else []
+    roster = dict.fromkeys(k for row in rows for k in row["roster"])
+    groups = {}
+    for key in roster:
+        if ordered:
+            signature = tuple(read(key) for read in columns)
+        else:
+            signature = tuple(_outcome_key(row["cases"].get(key)) for row in rows)
+        if signature not in groups:
+            readings = [_group_reading(k, ordered) for k in signature]
+            groups[signature] = dict(number=len(groups) + 1, readings=readings, ids=[])
+        groups[signature]["ids"].append(key)
+    return dict(size=len(roster), groups=list(groups.values()))
+
+
 def _pair_state(slots, first, second):
     left, right = _value(slots[first]), _value(slots[second])
     if left is None or right is None:
@@ -1282,12 +1372,15 @@ def case_readings(h, spec, args, cases, *, index=None):
     return _case_readings(h, spec, args, cases, row, observations)
 
 
-def _case_readings(h, spec, args, cases, row, observations):
+def _case_settings(spec, args):
     # Keep the effective settings without copying a potentially large plan or examples.
     omit = {"schema", "input", "roster", "examples", "measures"}
-    settings = _settings({k: v for k, v in spec.items() if k not in omit}, args)
+    return _settings({k: v for k, v in spec.items() if k not in omit}, args)
+
+
+def _case_readings(h, spec, args, cases, row, observations):
     report = dict(revision=h.revision, size=len(row["roster"]), population=row.get("population", "planned"),
-                  settings=settings, readings={})
+                  settings=_case_settings(spec, args), readings={})
     if "view" in row:
         report.update(view_sha256=row["view_sha256"], withheld_count=len(row["view"]["without"]),
                       sweep="impact" in row)

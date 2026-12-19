@@ -68,6 +68,19 @@ def check(binary, home):
     assert verified["exported"]["bytes"] == packet.stat().st_size
     source = ["--file", packet, "--pin", saved["saved"]["sha256"], "--inventory", inventory]
     inspect = ["questions", "fields", *source]
+    failures = run(home, "questions", "verify", *source, "--members", "2")["roster"]["groups"][0]["ids"]
+    assert failures == sorted(k for k, r in rows.items() if not r["final"])
+    assert failures[-1] == "edition/pitch-947-Luna-plain"
+    initial = home / "initial.json"
+    initial.write_bytes(subprocess.check_output([binary, *inspect, "--template", "edition", "initial", "--expect", "true"],
+                                               cwd=home, env=env))
+    table = run(home, "questions", "challenge", *source, "--with", initial, "--roster")["roster"]
+    expected = {}
+    for k, row in sorted(rows.items()):
+        expected.setdefault((row["final"], row["initial"]), []).append(k)
+    assert table["size"] == len(rows)
+    assert [(tuple(r["value"] for r in g["readings"]), g["ids"]) for g in table["groups"]] == list(expected.items())
+    print("Final and initial", {pair: len(ids) for pair, ids in expected.items()})
     key = answer["unexpected_ids"][0]
     detail = run(home, *inspect, "--id", key)["detail"]
     assert key == "edition/pitch-029-Luna-named"

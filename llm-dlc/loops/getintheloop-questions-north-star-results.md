@@ -3962,6 +3962,56 @@ museum transfer caught a change to the existing summary. Keeping the
 new rankings beside it restored that check, including the fork, linked
 worktree and portable replay. All 15 earlier packets replayed too.
 
+## Which twelve pitches did the new rule settle?
+
+At `410081b0` a Terra reader could see one pitch lacking a second
+reader. They used Python to extract the full list. Even after they
+changed the rule the comparison printed only ten of twelve gains.
+[Group cases by their readings](../../engine/cli/README.md#find-cases-by-result-or-reason)
+with `--roster` and replace it with `--members N` for all IDs in
+one group. The number is local to that result. The calculation,
+saved bytes and pins are unchanged.
+
+Another Terra reader used the installed commands and shell tools on
+the 950 pitches. They reported a useful result within a minute and
+found [two disjoint lists of twelve](../../.itl/projects/pelican/jury.md#which-twelve-pitches).
+One list gained a Y from an additional reading with two models still
+required. The other gained a Y by accepting one model on the full
+evidence. At pitch 935 Haiku supplied no condition mark on either
+reading. Luna supplied both Y marks. A duplicate cannot establish a
+second model. All 633 conflicts remained unresolved. The reader
+initially tried the wrong draft command, then edited a template and
+received a warning about its unchanged assumptions. The guide uses
+the one-model declaration already in the project.
+
+In a separate trial a Terra reader received only a saved word test,
+pin, original inventory, CSV, binary and public guide. Outside Git,
+without Python or a JSON processor, they identified the last of
+27 failures and checked its zero counts in line 191. They tried two
+private alternatives. [Comparing final with initial directly](../../.itl/examples/editions/README.md#did-any-passing-draft-fail-after-review)
+shows the same 663 improvements among 1,900 observations, with no
+passing draft becoming a failure. Nobody saw the private text.
+These were agent trials. Human usability remains unmeasured.
+
+The [jury](../../.itl/tests/verify_jury.py) and
+[word test](../../.itl/examples/editions/check.py) checks compare
+exact memberships with the public tables. The [fixture check](../../.itl/tests/verify_fixtures.py)
+checks joint pair results against both original readers. The 14 Pool
+lookups unresolved on both measures split into 12 timeouts and two
+without a valid choice. Fifteen earlier packets replayed outside Git.
+The exhibition fork and linked worktree, 17 historical receipt
+withdrawals and 486 opening vote omissions also passed.
+
+On this host, `python3 -I -S -B .itl/tests/measure_frequency.py`
+grouped two calculated answers on 16,384 cases in 12.3 ms and
+encoded all 185,737 bytes in 0.5 ms, medians of eight. Serializing
+each joint result as a key took about 40 ms in an earlier trial.
+The [Python reader](../../engine/python/inference.md#find-every-case-with-the-same-reading)
+now uses strings directly while preserving typed equality for nested
+values. A fresh Python process replayed one answer through its result
+pin in 254 ms including input transfer. Peak memory before the
+independent check was 278,580 KiB.
+
 ## Where this cycle leaves the work
 
 This works for offline investigation. A reader can follow a cited decision,

@@ -58,6 +58,29 @@ The current card requires *roll* and forbids *glide*. Neither occurs
 in the draft or the repair according to the counts. That explains the
 failed check. The text of the line and the peer's reasoning remain private.
 
+## Did any passing draft fail after review?
+
+Outside Git, start with the same two files and pin. Ask the original
+question about the first line by making a separate declaration.
+
+```sh
+itl questions verify --file prior.json --pin "$expected" --inventory edition.jsonl --roster
+itl questions verify --file prior.json --pin "$expected" --inventory edition.jsonl --members 2
+itl questions fields --file prior.json --pin "$expected" --inventory edition.jsonl \
+  --id edition/pitch-947-Luna-plain
+itl questions fields --file prior.json --pin "$expected" --inventory edition.jsonl \
+  --template edition initial --expect true > initial.json
+itl questions challenge --file prior.json --pin "$expected" --inventory edition.jsonl \
+  --with initial.json --roster
+```
+
+Read **final on the left**, initial on the right. All 27 final
+failures started as failures. For the last ID in group 2,
+[line 191, Luna.plain](../../../loops/pelican-swarm-benchmark/edition-study/lines.csv#L191)
+lists zero required words on both attempts. Another 663 lines failed
+initially and passed at the end. The remaining 1,210 passed twice.
+These counts cannot tell us why a peer returned a draft.
+
 ## Ask about the drafts that passed
 
 Create a second worktree with just the manifest. Leave it unbound.

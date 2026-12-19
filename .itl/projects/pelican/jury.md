@@ -169,3 +169,36 @@ here even though the stated reason stays the same.
 The challenge accepts one named model. It settles 12 more cases on
 the full evidence. It leaves all 633 conflicts unresolved. No score
 or reader recommendation here establishes the correct interpretation.
+
+## Which twelve pitches?
+
+Start with `once` and `twice` above. Compare another reading under
+the existing rule with accepting a single model on the full input.
+Use the maintained one-model declaration directly. The challenge
+keeps the input from `twice`, even though the declaration defaults
+to the smaller sample.
+
+```sh
+rule="$(git rev-parse --show-toplevel)/.itl/projects/pelican/questions/condition.json"
+itl questions compare once twice --roster
+itl questions compare once twice --members 5
+itl questions compare once twice --case pitch-013 --upstream
+itl questions verify twice --roster
+itl questions challenge twice --with "$rule" --roster
+itl questions challenge twice --with "$rule" --members 3
+itl questions challenge twice --with "$rule" --case pitch-935
+```
+
+Group 5 of the comparison and group 3 of the challenge both go from
+one model to a determined Y. **The lists have no pitch in common.**
+
+* With two models required, 12 pitches gain a Y when the second
+  readings arrive. At [pitch 13](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L14)
+  Luna's first condition mark was unknown. The second supplies Y
+  alongside Haiku's Y. Two other pitches gain N and X respectively.
+* On the full evidence 12 pitches still lack a second model. Allowing
+  one model settles those 12 as Y. At [pitch 935](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L936)
+  both Haiku marks are unknown. Luna's two Y marks count once.
+
+The ID lists identify which decisions to review. The numbers next
+to the groups apply only to these commands and these inputs.

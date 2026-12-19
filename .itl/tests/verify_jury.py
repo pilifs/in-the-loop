@@ -11,6 +11,7 @@ sys.path[:0] = [str(ITL.parent / "engine/python"), str(PROJECT / "python"), str(
 import jury_card
 import project_jury
 from itl_inference import decode, require
+from itl_questions import case_groups
 from itl_support import Study, agreement_evidence, compare
 
 
@@ -169,6 +170,38 @@ def check_rereads(first, later, cases, minimum):
           "conflict changes", {k: len(v) for k, v in changes.items()})
 
 
+def check_work_lists(first, twice, relaxed, cases):
+    """Distinguish another reading from dropping the second model requirement."""
+    def mark(case, arms, minimum):
+        observations = [(model, case["votes"][model][arm]["condition"])
+                        for model in jury_card.MODELS for arm in arms]
+        marks = {v for _, v in observations} - {"?"}
+        if len(marks) > 1:
+            return "conflicting observations"
+        origins = len({m for m, v in observations if v != "?"})
+        if origins < minimum:
+            return f"{origins} independent source{'s' if origins != 1 else ''}, need {minimum}"
+        return marks.pop()
+
+    def check(left, right, before, after):
+        expected = {}
+        for case in cases:
+            pair = (mark(case, *before), mark(case, *after))
+            expected.setdefault(pair, []).append(case["id"])
+        groups = case_groups(left, right)["groups"]
+        actual = [(tuple(r.get("value", r.get("reason")) for r in g["readings"]), g["ids"]) for g in groups]
+        require(actual == list(expected.items()), "jury work list differs from the marks")
+        return expected["1 independent source, need 2", "Y"]
+
+    once = (["real"], 2)
+    both = (["real", "duplicate"], 2)
+    extra = check(first, twice, once, both)
+    fewer = check(twice, relaxed, both, (both[0], 1))
+    require(len(extra) == len(fewer) == 12 and set(extra).isdisjoint(fewer)
+            and extra[0] == "pitch-013" and fewer[-1] == "pitch-935", "changed work lists")
+    print("New Y from another reading", len(extra), "from accepting one model", len(fewer), "in common", 0)
+
+
 def verify():
     raw = (ITL.parent / project_jury.SOURCE).read_bytes()
     scores = (LOOP / "roundtable-study/scores.csv").read_bytes()
@@ -178,7 +211,7 @@ def verify():
     inputs = tomllib.loads((ITL / "project.toml").read_text())["projects"]["pelican"]["inputs"]
     spec = decode((PROJECT / "questions/condition.json").read_bytes())
     require(spec["rule"] == dict(type="agreement", minimum=1), "different catalog rule")
-    early = {}
+    early, late = {}, {}
     for name, size, arms in (("jury-sample", 20, ["real", "duplicate"]), ("jury-first", 950, ["real"]),
                              ("jury", 950, ["real", "duplicate"])):
         h = project_jury.project(raw, reread="duplicate" in arms, limit=size)
@@ -193,6 +226,7 @@ def verify():
             if name == "jury-first":
                 early[minimum] = full
             if name == "jury":
+                late[minimum] = full
                 check_rereads(early[minimum], full, control["cases"], minimum)
             outages = [study.answer(without_origin=[m]) for m in jury_card.MODELS]
             for answer, origin in zip([full, *outages], [None, *jury_card.MODELS], strict=True):
@@ -224,6 +258,7 @@ def verify():
                         and haiku["cases"]["pitch-002"]["value"] == "X"
                         and luna["cases"]["pitch-002"]["value"] == "Y"
                         and compare(full, haiku)["lost"] == ["pitch-017"], "changed counterexamples")
+    check_work_lists(early[2], late[2], late[1], control["cases"])
 
 
 if __name__ == "__main__":
