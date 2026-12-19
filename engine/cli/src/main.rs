@@ -1,5 +1,6 @@
 //! The product composition root. None of these commands are factory commands.
 mod capture;
+mod events;
 mod catalog;
 mod impact;
 mod inference;
@@ -44,6 +45,9 @@ fn help() {
   itl questions impact NAME        Test one further loss at a time on a saved support view
   itl questions recovery NAME      Find the fewest withheld records needed per conclusion
   itl questions --help             Copy, compare and verify private questions
+  itl events [--json]              Inspect application events, optionally --offline DIRECTORY
+  itl events append                Record a JSON array from standard input
+  itl python --events DIRECTORY    Export the application events client
   itl sessions                      List sessions, most recent activity first
   itl show [NUMBER | SESSION]       Reopen a session (default latest)
   itl log                           Look for sessions linked to recent Git commits
@@ -182,11 +186,12 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         use std::io::{ErrorKind, Write};
         let (directory, name, bytes): (_, _, &[u8]) = match args {
             [_, dir] => (dir, "itl.py", include_bytes!("../../python/itl.py")),
+            [_, flag, dir] if flag == "--events" => (dir, "itl_events.py", include_bytes!("../../python/itl_events.py")),
             [_, flag, dir] if flag == "--share" => (dir, "itl_share.py", include_bytes!("../../python/itl_share.py")),
             [_, flag, dir] if flag == "--support" => (dir, "itl_support.py", include_bytes!("../../python/itl_support.py")),
             [_, flag, dir] if flag == "--questions" => (dir, "itl_questions.py", include_bytes!("../../python/itl_questions.py")),
             [_, flag, dir] if flag == "--inference" => (dir, "itl_inference.py", include_bytes!("../../python/itl_inference.py")),
-            _ => return Err("expected itl python [--share | --inference | --questions | --support] DIRECTORY".into()),
+            _ => return Err("expected itl python [--events | --share | --inference | --questions | --support] DIRECTORY".into()),
         };
         let path = Path::new(directory).join(name);
         let mut file = match std::fs::File::create_new(&path) {
@@ -197,6 +202,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         };
         file.write_all(bytes)?;
         let hint = match name {
+            "itl_events.py" => "from itl_events import Events, event",
             "itl.py" => "from itl import History",
             "itl_inference.py" => "from itl_inference import Ledger",
             "itl_support.py" => "from itl_support import Projection, Study · also export --inference",
@@ -241,6 +247,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 _ => return Err("unexpected argument".into()),
             }
         }
+        ["events", rest @ ..] => events::run(rest)?,
         ["id"] => println!("{}", fresh()?),
         ["pick", rest @ ..] => return pick::run(rest),
         ["impact", rest @ ..] => impact::run(rest)?,

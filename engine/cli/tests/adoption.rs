@@ -1439,3 +1439,40 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     fs::write(Path::new(read(&repo, &["path"]).trim()).join(data.file_name()), "changed").unwrap();
     assert!(!itl(&repo, &["show"]).output().unwrap().status.success());
 }
+
+#[test]
+fn application_import_has_no_dispatch_authority() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    read(&repo, &["python", "--events", "."]);
+    let copy = tmp.path().join("copy");
+    fs::DirBuilder::new().mode(0o700).create(&copy).unwrap();
+    let script = r#"
+from itl_events import Events, event, identity
+import sys, subprocess
+h = Events(executable=sys.argv[1])
+calls = []
+def count(e, token):
+    calls.append(token)
+    return {"words":2}
+h.subscribe("docs", "Edition", "count", count)
+a = event("docs", "1", "Edition", {})
+b = event("docs", "2", "Edition", {}, inputs=[identity("docs","1")])
+assert h.append([a,a]) == [identity("docs","1")]
+assert h.emit(a) == identity("docs","1") and not calls
+assert h.emit(b) == h.emit(b)
+assert len(calls) == 1
+rows = h.read()
+assert len(rows) == 4 and rows[-1]["inputs"] == calls and rows[-1]["data"]["words"] == 2
+assert h.append([a,b]) == []
+for bad in [dict(a,data={"changed":True}), dict(b,key="3",inputs=["9"*32])]:
+    try: h.append([event("docs","4","Edition",{}),bad])
+    except ValueError: pass
+    else: raise AssertionError()
+assert rows == h.read()
+path = subprocess.check_output([sys.argv[1],"snapshot",sys.argv[2]], text=True).strip()
+assert rows == Events(executable=sys.argv[1]).read(offline=path) and len(calls) == 1
+"#;
+    good(command(&repo, "python3").args(["-c",script,env!("CARGO_BIN_EXE_itl")]).arg(copy).output().unwrap());
+}
+

@@ -46,6 +46,10 @@ After committing, use `itl link --invocation ID HEAD` once per contributing step
 Follow a handoff with the printed `itl show` command, check its evidence and link that step too if appropriate.
 Use `itl withdraw ASSERTION` to correct a mistake. For a broader claim see [whole sessions](#connect-a-session-to-work).
 
+## Record a domain event
+
+Use [application events](../python/events.md) to record a batch from a program, subscribe a local handler and inspect results with `itl events`.
+
 ## Ask a project question
 
 In a repository already using ITL, run `itl questions list` from any subdirectory.

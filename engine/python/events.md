@@ -1,0 +1,47 @@
+# Record an application event
+
+Start in a Git worktree with a commit. Install [itl](../cli/README.md#install-one-binary).
+Export the standalone client with `itl python --events .` in your script directory.
+Run the script below from the worktree. Only a short edition reference and the count enter history.
+
+```python
+from itl_events import Events, event
+
+events = Events()
+words = "the local guide".split()
+events.subscribe("docs", "Edited", "count", lambda row, request: {"words": len(words)})
+edition = events.emit(event("docs", "guide@1", "Edited", {"document": "guide"}))
+events.append([event("docs", "index@1", "Indexed", {}, inputs=[edition])])
+for row in events.read():
+    print(row["kind"], row["data"])
+```
+
+Try [word_count.py](word_count.py) against an actual document. From this repository run
+`python3 engine/python/word_count.py README.md`, then `itl events`. Run it twice on the same bytes.
+Only the first delivery counts words. Change the document for another edition.
+Omit the subscription to record without automation. The previous request and outcome remain readable.
+
+## Contract
+
+* `itl events append` reads a JSON array on standard input. Each item has a source namespace, occurrence key,
+  kind, positive integer version, optional occurred time string, ordered inputs and a JSON data object.
+  Use one source per independent stream and include the native position or attempt in the key.
+  Use exact JSON integers in the signed 64-bit range, strings for wider identifiers and decimal quantities.
+  Choose the data explicitly. This is a private store with no redaction or access grant.
+* The ID is the first 16 SHA-256 bytes of UTF-8 `itl-event/v1`, NUL, source, NUL and key.
+  Use `identity(source, key)` to reference an earlier event, even within a batch.
+  An input can also be an existing standard observation such as an invocation ID.
+  The worktree writer checks prior inputs, rejects conflicting retries and returns only newly added IDs.
+  A group permits up to 4,095 events, 8 MiB of input and 1 MiB per encoded payload.
+* Version 1 of the local envelope stores the event with its first recording time in milliseconds.
+  Standard extension topic 0x49544c0a binds its bytes under a single Git observation of the initial checkout.
+  That anchor does not assert contribution. Older standard readers retain opaque commitments.
+  `itl events --json` checks payloads and adds the ID, recording time and journal offset.
+  Use offsets for arrival order and inputs for declared dependencies. Treat source names as claims.
+  `itl events --json --offline DIRECTORY` reads the same events from a private snapshot.
+* Only a new event passed to `emit` on this configured Python object can invoke a handler.
+  Subscriptions match source, kind and version. A request is committed first.
+  Use its ID for destination deduplication. A handler returns a JSON object or raises an exception.
+  Failure records the exception class and propagates. A process interruption can leave an event without a
+  request or a request without a known outcome. Reconcile with the destination before attempting the work again.
+  Reading, importing through `append`, restoring a snapshot and repeating the same event never retry effects.

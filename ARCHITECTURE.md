@@ -837,6 +837,10 @@ The [CLI](engine/cli/src/main.rs) owns demo, log, id, run, pick, link, withdraw,
 [Session views](engine/cli/src/sessions.rs) own `itl sessions`, `show` and the invocation scope of `link --invocation`, `why` and `withdraw`.
 [Private attachments](engine/local/src/payload.rs) bind an optional label, a single-step assertion or its withdrawal to an invocation by a v1 extension (topic 0x49544c09).
 Earlier readers see opaque references. A v1 Linked assertion continues to cover the whole session.
+[Application events](engine/cli/src/events.rs) own `itl events`, checked batch append and occurrence deduplication on that same journal.
+Topic 0x49544c0a commits to the retained JSON. An initial Git observation anchors the stream. Application inputs name earlier records.
+The exported [Python interface](engine/python/itl_events.py) owns explicit live subscriptions, request recording and outcome capture.
+Import, offline replay and projection have no dispatch step. The application supplies all executable handlers.
 For `itl demo DIRECTORY` the [example](engine/cli/src/impact/request/demo.rs) builds a synthetic standard journal in memory.
 The local store verifies and saves it to a new offline directory. The ordinary request and budget readers render three pinned stages from that recording.
 The proposed selections never change the simulation or authorize work.
