@@ -43,6 +43,15 @@ on the starting view. The support reader shares the requirements index with repl
 and counts withheld IDs separately from visible gaps. The
 [word test check](.itl/examples/editions/check.py) compares an alternative
 on a received answer with the individual counts and dispositions in the public table.
+[`ask --answer` and `ask --file`](engine/cli/README.md#ask-another-question-on-the-same-input)
+reuse that replay path in a worktree. The catalog takes the original inventory,
+project, input and starting withdrawal into an independent calculation of a
+current question or private draft. A withdrawal permits only support questions.
+The two calculations share one ledger and matching observation indexes.
+The earlier packet digest in `origins.inventory_answer_sha256` records how
+the input was selected. Replay never follows the reference. A supplied
+inventory remains external. The [character reference check](.itl/examples/entities/check.py)
+starts from an overview and tests two measures against the installed Python tables.
 With [`questions diff --check CASE`](engine/cli/README.md#keep-examples-that-can-fail) the catalog
 can propose inert case expectations alongside a draft. Project fixtures alone qualify.
 The catalog advertises checks by filename and reads them only on explicit request.

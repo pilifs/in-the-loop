@@ -50,6 +50,58 @@ class Catalog(unittest.TestCase):
     def ask(self, *args):
         return cli.run(self.ws, cli.parser().parse_args(args), {"reader": "installed"})
 
+    def test_ask_starts_a_separate_study_from_the_input_behind_a_received_trace(self):
+        data = self.put("projects/one/fixtures/votes.jsonl", self.h.export())
+        self.manifest.write_text(self.config + f'[projects.one.inputs.archive]\nfixture="votes.jsonl"\nsha256="{self.h.revision}"\n')
+        direct = self.ask("ask", "one/review", "--input", "archive")["results"][0]
+        first = self.ask("ask", "global/trace", "--project", "one", "--input", "archive",
+                         "--id", "z", "--against", "a", "--save", "first")
+        packet = self.ws.answer("first")
+        data = data.rename(self.root.parent / "original.jsonl")
+        self.manifest.write_text(self.config)
+        args = ("--file", str(packet), "--inventory", str(data))
+        pinned = (*args, "--pin", first["saved"]["sha256"])
+        with self.assertRaisesRegex(ValueError, "--pin"):
+            self.ask("ask", "one/review", *args)
+        with self.assertRaisesRegex(ValueError, "mismatched"):
+            self.ask("ask", "two/review", *pinned)
+        for option in ("--input", "--at"):
+            with self.assertRaisesRegex(ValueError, "fixes the input"):
+                self.ask("ask", "one/review", *pinned, option, "other")
+        with self.assertRaisesRegex(ValueError, "--answer"):
+            self.ask("ask", "one/review", "--inventory", str(data))
+        with self.assertRaisesRegex(ValueError, "pin mismatch"):
+            self.ask("ask", "one/review", *args, "--pin", "0" * 64, "--save", "wrong")
+        draft = self.ask("questions", "fields", *pinned, "--template", "vote", "answer",
+                         "--by", "user", "--pair", "phase", "z", "a", "--draft", "global/votes", "trial")
+        with patch.object(cli, "project_inventory", side_effect=AssertionError):
+            result = self.ask("ask", "global/votes", "--draft", "trial", *pinned, "--save", "fresh")
+            maintained = self.ask("ask", "one/review", "--answer", "first", "--inventory", str(data))
+        self.assertEqual(maintained["results"][0]["result_sha256"], direct["result_sha256"])
+        row, = result["results"]
+        self.assertEqual(row["input"], "archive")
+        self.assertEqual(row["pairs"], direct["pairs"])
+        self.assertEqual(row["arguments"], dict(measure="answer"))
+        self.assertNotIn("comparison", result)
+        with redirect_stdout(StringIO()) as text:
+            cli.show(draft)
+            cli.show(result)
+        self.assertIn("ask global/votes --draft trial --file ANSWER --pin SHA256 --inventory FILE", text.getvalue())
+        self.assertIn("verify fresh --inventory FILE", text.getvalue())
+        forged = json.loads(packet.read_bytes())
+        forged["report"]["results"][0]["path"] = []
+        packet.write_bytes(encode(forged) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            self.ask("ask", "one/review", *args, "--pin", pin(packet.read_bytes()), "--save", "wrong")
+        self.assertFalse(self.ws.answer("wrong").exists())
+        packet.unlink()
+        self.manifest.unlink()
+        verified = self.ask("questions", "verify", "fresh", "--inventory", str(data), "--show")
+        self.assertEqual(verified["verification"]["inventory_answer_sha256"], first["saved"]["sha256"])
+        self.assertEqual(verified["report"]["results"], result["results"])
+        self.assertNotIn("input_answer", verified["report"])
+        self.assertNotIn(str(data), self.ws.answer("fresh").read_text())
+
     def test_fields_replay_the_supplied_inventory_before_inspecting_or_writing(self):
         saved = self.ask("ask", "one/review", "--save", "old")
         packet = self.ws.answer("old")
@@ -150,6 +202,19 @@ class Catalog(unittest.TestCase):
         self.assertEqual(draft["support"]["unrecognized"], 0)
         challenge = self.ask("questions", "challenge", "held", "--draft", "one/new", "trial")
         self.assertEqual(challenge["proposal"]["view_sha256"], start["results"][0]["view_sha256"])
+        ask = ("ask", "one/new", "--draft", "trial", "--answer", "held")
+        with self.assertRaisesRegex(ValueError, "withholds evidence"):
+            self.ask("ask", "global/trace", "--answer", "held", "--id", "panel")
+        with self.assertRaisesRegex(ValueError, "withdrawal is fixed"):
+            self.ask(*ask, "--without", "b")
+        trial = self.ask(*ask, "--save", "separate")
+        row, = trial["results"]
+        self.assertEqual(row["view"], start["results"][0]["view"])
+        self.assertEqual(row["arguments"], dict(without_origin=["absent"]))
+        self.assertNotIn("impact", row)
+        self.assertNotIn("secret", json.dumps(trial))
+        self.assertEqual(self.ask(*ask, "--withdraw-each")["results"][0]["impact"], challenge["proposal"]["impact"])
+        self.ask("questions", "verify", "separate")
 
     def test_upstream_replays_both_studies_before_tracing_the_focused_case(self):
         old = Ledger()

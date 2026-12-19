@@ -136,8 +136,9 @@ Omit the last option and its arguments to list fields, or use
 add `--template edition review --where initial true --expect '"accept"' --group-by model --draft global/returns trial`.
 Choose `global` or the original registered project. Journals use `global`.
 Use [challenge](#challenge-a-single-answer) with `--draft global/returns trial`
-to test a compatible operation and case key. A different case key needs
-a separate study. No declaration or binding is installed.
+to test a compatible operation and case key. To change either, [ask a
+separate question](#ask-another-question-on-the-same-input). No declaration
+or binding is installed.
 
 Each call replays the original calculation first. A named answer uses
 the pinned project input or retained journal projection unless you supply
@@ -153,6 +154,45 @@ visible values, gaps and a separate count of withheld IDs. A sweep
 uses its starting view. The draft itself carries no withdrawals.
 Use `challenge` to retain them. Only [recovery](#which-records-would-restore-a-conclusion)
 should be used to test the contents of withheld evidence.
+
+### Ask another question on the same input
+
+Start with one prepared request. Did other readers change what they
+reported about a violation? In this checkout, try
+
+```sh
+itl ask global/trace --project java --id 0-1-status --against 0-1-selected --save request
+itl ask java/review --answer request --measure seen --case 1-3-ask --save reports
+itl ask global/references --answer reports --id status/diagnostic-54
+```
+
+The trace shows an extra link to `status/diagnostic-54`. The second
+command uses the **whole inventory** behind that trace. Of 36 lookups,
+one reported violation changes between selected and status, 21 agree and
+14 cannot be compared. The change belongs to a different lookup.
+The third command shows where the diagnostic was referenced.
+
+In an initialized worktree use a maintained question or add `--draft TRIAL`.
+For a received answer, replace `--answer request` with
+`--file ANSWER --pin SHA256 --inventory FILE`. See the
+[character reference example](../../.itl/examples/entities/README.md)
+for a draft that starts from an overview in an unbound project.
+
+* The earlier answer must replay first. It supplies the project, input
+  and cutoff. Use a shared question or one from that project. A journal
+  requires a shared question on the default input. Omit `--project`,
+  `--input`, `--local`, `--at` and `--all`.
+* The question you name now supplies its own roster, filters and
+  settings, with the usual defaults and overrides. A saved withdrawal
+  stays fixed and restricts the new question to support rules. Start
+  from an intact answer to choose another withdrawal. A sweep supplies
+  its starting view. Add `--withdraw-each` to run another sweep.
+* The two answers can address different units. No comparison is implied.
+  Use `questions compare` on compatible studies. The earlier packet's
+  digest records how the new answer selected its input. Replay of the new
+  answer needs only its own packet and matching inventory. When supplying
+  a file, keep it for `itl questions verify NEW --inventory FILE`. ITL
+  neither imports the file nor changes any binding.
 
 ### Start with a plan
 

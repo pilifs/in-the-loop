@@ -1335,6 +1335,14 @@ fn catalog_replays_picks_at_their_own_cutoffs_and_never_reuses_a_late_finish() {
 
     // Replay and comparison use only the two retained projections.
     fs::rename(&path, tmp.path().join("detached")).unwrap();
+    // Ask about picks on an outcome answer's prefix. The late finish
+    // and the pick made after that finish are both outside this input.
+    let cursor = json(&["ask", "global/picks", "--answer", "early", "--save", "cursor", "--json"]);
+    assert_eq!(cursor["results"][0]["source_id"], head.trim());
+    assert_eq!(cursor["results"][0]["unresolved_ids"], serde_json::json!([none]));
+    assert!(cursor["results"][0]["cases"].get(last_id).is_none());
+    let verify = json(&["questions", "verify", "cursor", "--json"]);
+    assert_eq!(verify["inventory_answer_sha256"], early["saved"]["sha256"]);
     let diff = json(&["questions", "compare", "early", "later", "--json"]);
     assert_eq!(diff["comparison"]["gained"], serde_json::json!([late]));
     assert_eq!(diff["comparison"]["citation_only"].as_array().unwrap().len(), 3);

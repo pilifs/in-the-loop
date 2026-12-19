@@ -13,6 +13,10 @@ new project, see [the Cargo transfer](examples/consumers/README.md).
 Have only an earlier answer and its original input? Try
 `itl questions fields --answer NAME --inventory FILE --id RECORD`
 to inspect one observation and follow its direct sources.
+Run `itl ask SCOPE/NAME --answer NAME --inventory FILE` to
+[ask a different question](../engine/cli/README.md#ask-another-question-on-the-same-input).
+Try an [overview of character references](examples/entities/README.md)
+to find two changes a length check misses.
 [Start from a colleague's answer](examples/editions/README.md) to
 find a failed word check and count peer returns on already passing drafts.
 

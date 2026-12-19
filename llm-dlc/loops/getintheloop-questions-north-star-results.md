@@ -3093,12 +3093,171 @@ the fixture. The npm, picker and Edition walkthroughs passed, as did
 the follow-up selection `182186485e8b4070ab975ac4a207692e` with
 300 tests and zero skips.
 
+## Can a trace lead to a different question without a new binding?
+
+At `b078b0ee` a recipient could draft a comparison from a trace but
+could not run it. A trace has no cases to compare. The ordinary ask
+went back to the current, unbound project. The new [ask
+target](../../engine/cli/README.md#ask-another-question-on-the-same-input)
+lets the recipient choose the earlier input. The question and its
+settings come from the current worktree and invocation.
+
+### One prepared request and the other 35 lookups
+
+```sh
+itl ask global/trace --project java --id 0-1-status --against 0-1-selected --save request
+itl ask java/review --answer request --measure seen --case 1-3-ask --save reports
+itl ask global/references --answer reports --id status/diagnostic-54
+```
+
+The extra prepared input `status/diagnostic-54` is referenced at
+position 2 by `0-1-status`, `2-0-status` and `5-0-status`. All three
+changed their recommendations relative to selected. The only change
+to the reported violation occurred elsewhere, at `1-3-ask`, from yes
+to no. The [attempt receipts](../../.itl/projects/java/python/project_pool.py)
+confirmed every membership in the new draft and maintained question.
+Of 36 selected versus status pairs, 21 agreed and 14 stayed unresolved.
+These observations cannot establish influence or a changed JVM result.
+
+Three fresh Terra readers started in disposable service directories
+with the installed binary, manuals, a trace packet, its independent pin
+and the original Pool fixture. The replacement project had no binding.
+Their task prohibited rebinding and scripts.
+
+* The first produced a private pair on call 12. On call 15, past the
+  requested limit, the ordinary ask needed a current binding. No citation
+  or saved result.
+* With the new target, the second tried to resume the trace, which has
+  no editable case study. They cited the link on call 11 but exhausted
+  12 calls before making a draft.
+* With the received-answer path in help, the third cited the link on
+  call two, made a private pair on five, saved on six and verified the
+  new answer with an independent pin on eight. They chose the name
+  `global/trace` for the pair in an empty catalog. A maintainer would
+  need another name where the trace declaration already exists.
+
+The readers got no coaching. They differed in how much help they
+read, so these trials cannot measure the effect of changing help alone.
+Human usability remains unmeasured.
+
+### Transfer to character references
+
+A fourth Terra reader got an overview of 2,377 records, a manifest and
+the same kind of handoff. After trying the unbound project they used
+the supplied files, made a draft on call eight and cited `lang` on
+nine. In twelve calls they saved both readings, replayed the first
+without a second pin and produced a diff. The [adoption
+patch](../../.itl/examples/entities/printing.patch) keeps their calculation
+and adds domain wording and examples.
+
+All three blocks in the [walkthrough](../../.itl/examples/entities/README.md)
+ran from a fresh directory. The [source check](../../.itl/examples/entities/check.py)
+compared each exact value, length and missing partner against Python's
+`entitydefs` and `html.unescape`. Among 252 names in both tables, only
+`lang` and `rang` differ. Both still expand to one code point. The 1,873
+other names lack a legacy entry, including `AMP`. Code point length
+cannot establish equivalence. Both readers use the same underlying
+Python tables. Neither checks a browser, font or document.
+
+To run the adopted question directly, continue in `$work/reader` from
+the walkthrough. The ledger and declaration can live anywhere.
+
+```sh
+itl python --questions "$work/modules"
+python3 -I -S -B - "$work" <<'PY'
+from pathlib import Path
+import sys, json, tomllib
+work = Path(sys.argv[1])
+sys.path.insert(0, str(work / "modules"))
+from itl_inference import Ledger
+from itl_questions import evaluate
+
+pin = tomllib.loads(Path(".itl/project.toml").read_text())["projects"]["entities"]["sha256"]
+spec = json.loads(Path(".itl/projects/entities/questions/printing.json").read_bytes())
+with (work / "names.jsonl").open("rb") as stream:
+    ledger = Ledger.read(stream, expected=pin)
+for measure in spec["measures"]:
+    result = evaluate(ledger, spec, {"measure": measure})
+    pair, = result["pairs"]
+    print(measure, pair["changed_ids"], pair["unresolved"])
+PY
+```
+
+### Boundaries and checks
+
+The input answer must replay before the new calculation. Its digest
+is kept as an origin, never followed. The supplied inventory stays
+external. The saved question replayed after the overview was removed.
+Only support rules are allowed on a withdrawal. They keep the precise
+starting view even across groups. Supplementary sweeps require a fresh
+request. A simulated withdrawal still requires the intact evidence.
+
+```sh
+itl ask global/overview --project pelican --input votes --save openings
+itl ask pelican/tally --answer openings --without 1325 --withdraw-each --save partial
+itl ask pelican/winner --answer partial --save chosen
+itl questions verify chosen
+python3 -I -S -B .itl/examples/entities/check.py "$(command -v itl)"
+python3 -I -S -B .itl/tests/verify_fixtures.py
+python3 -I -S -B .itl/tests/verify_receipts.py
+python3 -I -S -B .itl/tests/verify_votes.py
+```
+
+Hiding 1325 left all 162 winners determined. The analogous Java trial
+on `receipts`, from budget to attempt with the Codec setup ending
+`71fbd946` withheld, left six covered and seven excluded. Both matched
+the direct calculation by result digest. The preceding binary replayed
+both new answers and the maintained Pool study. The new reader replayed
+15 earlier packets. Independent checks passed for 17 receipt and 486
+vote withdrawals, the exhibition, npm and the picker.
+
+In an unbound fork and a linked worktree the picker list question on a
+received Asia outage still withheld 74 records. Draft and maintained
+answers agreed with the direct calculation after binding. Incorrect
+pins, changed inventories and an attempt to replace the withdrawal
+were refused. The journal test asked about picks using an earlier
+process answer after removing the live journal. Neither the late
+completion nor the later pick entered the answer.
+
+### Cost of another question
+
+On Linux with Python 3.14.4 and a debug binary without default features,
+use the [Access inventory](../../.itl/examples/readers/README.md) and
+the verdict draft there. Copy the shared trace into the disposable
+catalog, save a trace of `desk/111` and supply its file, pin and
+inventory to the pair question. Five fresh processes per command on
+9,820 records (4,370,402 bytes) gave the following medians including
+JSON output.
+
+| Operation | Milliseconds |
+| --- | ---: |
+| Direct ask and save with an existing binding | 236 |
+| Verify the trace | 213 |
+| Verify then separately ask and save with a binding | 455 |
+| Ask and save from the trace in one command | 238 |
+| Replay the new answer with a pin | 250 |
+
+Every run matched the direct result for all 760 pairs. The combined
+command opens one ledger. It emitted 414,611 bytes and saved 237,650
+bytes, 98 more than the direct answer. Peak child RSS across the
+measurement was 43,040 KiB. This measures a small trace on a large
+inventory. A costly prior question must still be recalculated.
+
+In a separate instrumented check, all 29 same-inventory combinations
+of nine Java and Pelican invocations opened their input once, reproduced
+the direct result digest and replayed on their own. Repeating the same
+pair, frequency or support selection used one corresponding ledger scan
+for the two calculations.
+
+The changed-test run `83a2cf48e2c34cf784db7f4dee7128bc` passed 592
+tests across 25 targets with zero skips. Cost inventory lint passed.
+
 ## Where this cycle leaves the work
 
 This works for offline investigation. A reader can follow a cited decision,
 change the standard privately, review a proposed declaration and replay
-an earlier answer on its original evidence. A recipient can follow the underlying sources and
-save a new calculation against that view without rebinding. A second checkout can test
+an earlier answer on its original evidence. A recipient can start with a trace or overview, follow the underlying
+sources and save a different question on the same input without rebinding. A second checkout can test
 changed evidence and find which single return would help or undermine
 a conclusion. Java, Pelican, the exhibition, the picker and the word test
 have separate source checks. The picker exercise uses a simulated outage with known

@@ -26,6 +26,8 @@ Run `itl questions list` from anywhere in this Git worktree.
 
 Use `itl questions private` to find this worktree's drafts and saved answers.
 Use `itl questions fields --answer NAME` to explore the original evidence.
+Run another question on that input with `itl ask SCOPE/NAME --answer NAME`.
+For a private draft add `--draft TRIAL`. Use `--save NEW` for a separate answer.
 For a received answer replace --answer NAME with --file ANSWER --pin SHA256 --inventory FILE.
 Use `itl questions resume NAME --draft TRIAL` to replay a saved study and
 edit its question again. Review the suggested command before asking on new data.
@@ -579,13 +581,13 @@ def saved_inventory(ws, args, modules, observations):
                   name=args.name, supplied_inventory=args.inventory is not None)
     if "question" in spec:
         answer["key"] = case_key(spec)
-    scope = dict(project=row["project"], input=row.get("input", "default"), binding=row["binding"],
-                 source_id=row["source_id"], expected=history.revision, answer=answer)
+    scope = dict(project=row["project"], input=row.get("input", "default"), **evidence_source(row),
+                 expected=history.revision, answer=answer)
     if "view" in row:
         scope.update(view_sha256=row["view_sha256"], withheld=len(row["view"]["without"]))
         if row["arguments"].get("withdraw_each"):
             scope["sweep"] = True
-    return history, scope, row.get("view", {}).get("without", [])
+    return history, scope, row.get("view", {})
 
 
 def case_key(spec):
@@ -610,7 +612,8 @@ def explore(ws, projects, args, modules):
         add_filter(where, field, raw, "--where")
     observations = {} if args.support is not None else None
     if projects is None:
-        h, scope, hidden = saved_inventory(ws, args, modules, observations)
+        h, scope, view = saved_inventory(ws, args, modules, observations)
+        hidden = view.get("without", [])
     else:
         h, scope = selected_inventory(ws, projects, args)
         hidden = []
@@ -796,41 +799,63 @@ def save_answer(ws, name, raw, spec, report, *, projection=None):
     return dict(name=name, sha256=pin(data))
 
 
-def ask(ws, entries, errors, projects, defaults, args, modules):
-    if args.draft is not None and args.name not in entries:
-        target = new_target(ws, projects, args.name)
-        entry = dict(file=target, scope=args.name.split("/")[0])
-    else:
-        entry, raw = select(entries, errors, args.name)
-    scope = entry["scope"]
-    if args.draft is not None:
-        path = ws.draft(args.name, args.draft)
-        raw = read(path, ws.private("work").parents[1])
-    definition = declaration(raw)
-    op = definition["operation"]
-    require(op == entry.get("operation", op), "private copy changed operation")
+def ask_targets(projects, scope, definition, args):
+    require(args.pin is None and args.inventory is None, "use --pin or --inventory with --answer or --file")
     require(args.local or args.at is None, "--at requires --local")
     if args.local:
         require(scope == "global" and args.input is None and definition.get("input", "default") == "default",
                 "--local requires a shared question on the default input, without --input")
         targets = ["local"]
     elif scope == "global":
-        require(args.project or args.all, "choose --project, --all or --local for a shared question")
-        require(not args.all or op in ("overview", "support", "frequency"),
+        require(args.project or args.all, "choose --project, --all or --local for a shared question, or reuse --answer or --file")
+        require(not args.all or definition["operation"] in ("overview", "support", "frequency"),
                 "only shared overview, frequency and support accept --all")
         targets = list(projects) if args.all else [args.project]
     else:
         require(not args.all and args.project in (None, scope), "target conflicts with project question")
         targets = [scope]
     require(targets, "no projects configured")
+    return targets
+
+
+def ask(ws, entries, errors, projects, defaults, args, modules):
+    if args.draft is not None and args.question not in entries:
+        target = new_target(ws, projects, args.question)
+        entry = dict(file=target, scope=args.question.split("/")[0])
+    else:
+        entry, raw = select(entries, errors, args.question)
+    scope = entry["scope"]
+    if args.draft is not None:
+        path = ws.draft(args.question, args.draft)
+        raw = read(path, ws.private("work").parents[1])
+    definition = declaration(raw)
+    op = definition["operation"]
+    require(op == entry.get("operation", op), "private copy changed operation")
+    earlier = args.name is not None or args.file is not None
+    observations = {} if earlier else None
+    if earlier:
+        history, source, view = saved_inventory(ws, args, modules, observations)
+        question_path(args.question, source["project"])
+        targets = [source["project"]]
+        if source["binding"] == "journal":
+            require(scope == "global" and definition.get("input", "default") == "default",
+                    "a journal needs a shared question on the default input")
+        if source.get("withheld"):
+            require(op == "support", "this view withholds evidence · choose a support question")
+            require(not args.without and not args.without_origin,
+                    "the saved withdrawal is fixed · use the intact answer to choose another")
+    else:
+        targets = ask_targets(projects, scope, definition, args)
     if args.save is not None:
         slug(args.save)
         require(not args.all, "save one project's answer at a time")
     require(args.case is None or op in ("patterns", "support", "frequency"),
             "only comparisons, frequency and support accept --case")
-    slot = slug(args.input if args.input is not None else definition.get("input", "default"))
+    slot = source["input"] if earlier else slug(
+        args.input if args.input is not None else definition.get("input", "default"))
+    journal = args.local or (earlier and source["binding"] == "journal")
     origin = "draft" if args.draft else "definition"
-    report = dict(question=args.name, file=entry["file"], definition_sha256=pin(raw), origin=origin,
+    report = dict(question=args.question, file=entry["file"], definition_sha256=pin(raw), origin=origin,
                   operation=op, implementation=modules, results=[])
     if args.draft:
         report["draft"] = args.draft
@@ -839,28 +864,39 @@ def ask(ws, entries, errors, projects, defaults, args, modules):
     if op == "patterns":
         report["measures"] = definition["measures"]
     for project in targets:
-        config = {} if args.local else projects[project]
+        config = {} if journal else projects.get(project, {})
         spec, values, origins = resolve(definition, args, defaults, config, origin)
-        row = dict(project=project, question=args.name, arguments=values, origins=origins,
+        row = dict(project=project, question=args.question, arguments=values, origins=origins,
                    input=slot, expected=None)
         try:
-            if args.local:
+            if earlier:
+                row.update(evidence_source(source), expected=history.revision)
+                origins.update(input="invocation", inventory_answer_sha256=source["answer"]["verified"]["sha256"])
+                if source.get("withheld"):
+                    # Keep the starting withdrawal, never a sweep, filter or
+                    # measure from the prior calculation.
+                    option = "without_origin" if "without_origin" in view else "without"
+                    values[option] = view[option]
+                    origins[option] = "answer"
+            elif args.local:
                 history = local_inventory(ws, args.at)
                 row.update(journal_source(history))
-                if op == "frequency" and "roster" not in spec:
-                    kind = spec["question"]["kind"]
-                    require(next(history.ids(kind), None) is not None, f"no {kind} records at this journal head")
             else:
                 history = project_inventory(ws, project, config, slot, row)
-            calculated = calculate(history, spec, values)
+            if journal and op == "frequency" and "roster" not in spec:
+                kind = spec["question"]["kind"]
+                require(next(history.ids(kind), None) is not None, f"no {kind} records at this journal head")
+            calculated = calculate(history, spec, values, observations=observations)
             if args.case is not None:
                 check_case_id(args.case, "case outside the roster", calculated)
-            row.update(calculated, status="ok", checks=checks(projected=args.local))
+            row.update(calculated, status="ok", checks=checks(projected=journal))
         except ERRORS as exc:
             row.update(status="error", error=diagnostic(exc))
         report["results"].append(row)
     if args.save and row["status"] == "ok":
         report["saved"] = save_answer(ws, args.save, raw, spec, report, projection=history if args.local else None)
+    if earlier:
+        report["input_answer"] = source["answer"]  # no private labels in the saved packet
     if args.case:
         report["focus"] = args.case  # presentation only, never truncate a saved answer
     if op == "patterns" and row["status"] == "ok":
@@ -977,6 +1013,9 @@ def replay(ws, args, modules, *, observations=None):
     if reproject:
         verification["checks"]["original_source"] = "local journal projection matched"
         verification["journal_head"] = row["source_id"]
+    if "inventory_answer_sha256" in row["origins"]:
+        require(row["origins"].get("input") == "invocation", "invalid inventory origin")
+        verification["inventory_answer_sha256"] = digest(row["origins"]["inventory_answer_sha256"])
     if "challenge_sha256" in report:
         verification["challenge_sha256"] = report["challenge_sha256"]
     if legacy:
@@ -984,10 +1023,12 @@ def replay(ws, args, modules, *, observations=None):
     return packet, verification, history
 
 
-def saved_study(packet, verification, name, file):
+def saved_study(packet, verification, args):
+    name, file = args.name, args.file
     report = packet["report"]
     require(report["operation"] in ("support", "frequency", "patterns"),
-            "choose a support, frequency or patterns answer")
+            f'choose a support, frequency or patterns answer · {report["operation"]} has no cases'
+            f' · draft a new question with itl questions fields {answer_target(args)}')
     row, = report["results"]
     info = dict(name=file.name if file else name, question=row["question"], project=row["project"],
                 input=row.get("input", "default"), received=bool(file), definition=packet["resolved"],
@@ -1002,7 +1043,7 @@ def saved_lookup(ws, args, modules):
             "a saved answer fixes the input, cutoff and question · omit --input, --at and --question")
     observations = {}
     packet, verification, history = replay(ws, args, modules, observations=observations)
-    row, info = saved_study(packet, verification, args.name, args.file)
+    row, info = saved_study(packet, verification, args)
     name, spec = info["question"], info["definition"]
     scope = dict(project=info["project"], input=info["input"], binding=row["binding"], source_id=row["source_id"])
     index = QuestionIndex(history, _observations=observations)
@@ -1043,7 +1084,7 @@ def recovery(ws, args, modules):
     packet, verification, history = replay(ws, args, modules, observations=observations)
     require(packet["report"]["operation"] == "support" and "legacy" not in verification,
             "recovery needs a current support answer with a hypothetical withdrawal")
-    row, info = saved_study(packet, verification, args.name, args.file)
+    row, info = saved_study(packet, verification, args)
     require(row["view"]["without"], "save one support view with --without ID or --without-origin NAME")
     info["supplied_inventory"] = args.inventory is not None
     study = Study(history, info["definition"], _observations=observations)
@@ -1063,7 +1104,7 @@ def impact(ws, args, modules):
     packet, verification, history = replay(ws, args, modules, observations=observations)
     require(packet["report"]["operation"] == "support" and "legacy" not in verification,
             "impact needs a current support answer")
-    row, info = saved_study(packet, verification, args.name, args.file)
+    row, info = saved_study(packet, verification, args)
     view = row["view"]
     report = dict(answer=info, total=len(row["roster"]), counts=row["counts"], view_sha256=row["view_sha256"])
     if args.id is None:
@@ -1133,6 +1174,10 @@ def challenge_origins(spec, view):
     return origins
 
 
+def evidence_source(row):
+    return {k: row[k] for k in ("binding", "source_id", "file", "journal_first") if k in row}
+
+
 def save_challenge(ws, args, raw, first, left, second, right):
     """Keep the replayed evidence identity and the new calculation, never the old result."""
     name, trial = args.draft
@@ -1142,7 +1187,7 @@ def save_challenge(ws, args, raw, first, left, second, right):
     if journal:
         require(name.startswith("global/") and spec.get("input", "default") == "default",
                 "saving a journal study needs a global draft on the default input")
-    source = {k: left[k] for k in ("binding", "source_id", "file", "journal_first") if k in left}
+    source = evidence_source(left)
     row = dict(right, **source, project=first["project"], question=name, input=first["input"],
                expected=right["revision"], arguments=view, origins=challenge_origins(spec, view),
                status="ok", checks=checks(projected=journal))
@@ -1160,7 +1205,7 @@ def challenge(ws, args, modules):
         slug(args.save)
     observations = {}
     packet, verification, history = replay(ws, args, modules, observations=observations)
-    left, first = saved_study(packet, verification, args.name, args.file)
+    left, first = saved_study(packet, verification, args)
     spec, settings = first["definition"], left["arguments"]
     require("legacy" not in verification,
             "cannot challenge legacy support under the same reader · compare separate saved answers instead")
@@ -1286,7 +1331,7 @@ def comparison(ws, args, modules):
             require("/" not in name and "." not in name, f"for a received answer use --{side}-file ANSWER "
                     f"with --{side}-pin SHA256 and --{side}-inventory FILE")
         packet, verification, history = replay(ws, a, modules, observations=observations)
-        row, info = saved_study(packet, verification, name, path)
+        row, info = saved_study(packet, verification, a)
         if sweep:
             require(info["definition"]["operation"] == "support" and "legacy" not in verification,
                     "testing withdrawals needs two current support answers")
@@ -1496,6 +1541,8 @@ def answer_heading(packet, name, drafts):
                    revision=digest(row["expected"]), definition_sha256=digest(report["definition_sha256"]))
     if row["binding"] == "journal":
         heading["journal_head"] = digest(row["source_id"])
+    if "inventory_answer_sha256" in row["origins"]:
+        heading["inventory_answer_sha256"] = digest(row["origins"]["inventory_answer_sha256"])
     if report["origin"] == "draft":
         trial = heading["draft"] = slug(report["draft"])
         if "challenge_sha256" in report:
@@ -1528,7 +1575,7 @@ def resume(ws, projects, entries, args, modules):
     """Replay first, then write only the effective declaration to a fresh private file."""
     require(not args.file or args.target, "choose a destination with --as SCOPE/NAME for a received answer")
     packet, verification, _ = replay(ws, args, modules)
-    row, original = saved_study(packet, verification, args.name, args.file)
+    row, original = saved_study(packet, verification, args)
     require("legacy" not in verification, "cannot resume legacy support under the same reader")
     name = args.target or original["question"]
     entry = entries.get(name)
@@ -2052,7 +2099,7 @@ def sample_records(reading, focus):
     return [r for r in records if r["id"] in keys]
 
 
-def show_frequency(row, focus, *, replayed=False):
+def show_frequency(row, focus, *, replayed=False, target=None):
     selection = row["selection"]
     print(len(row["roster"]), row["population"], "cases ·", measure_label(selection),
           "where", selection["where"] or "(all)")
@@ -2114,7 +2161,7 @@ def show_frequency(row, focus, *, replayed=False):
     else:
         print("Use --case ID for one case or --json for all memberships.")
     if not replayed:
-        print("With global/trace installed, run itl ask global/trace", trace_options(row), "--id ID")
+        print("With global/trace installed, run itl ask global/trace", target or trace_options(row), "--id ID")
     print("Unexpected means outside the declared expectations. Source truth and interpretation unchecked.")
 
 
@@ -2835,6 +2882,8 @@ def show_exploration(scope):
         print("Exploring the entire checked inventory, before question filters.")
     if "key" in answer:
         print("For a challenge keep the", answer["operation"], "case key", json.dumps(answer["key"]))
+    if answer["operation"] in ("trace", "references", "overview"):
+        print("See the original reading with itl questions verify", saved_target(answer), "--show")
 
 
 def show_record(detail, scope):
@@ -3030,6 +3079,8 @@ def show_private(report):
             labels.append("draft " + row["draft"] + " (" + row["draft_status"] + ")")
         if "challenge_sha256" in row:
             labels.append("challenge of " + row["challenge_sha256"][:12])
+        if "inventory_answer_sha256" in row:
+            labels.append("input from answer " + row["inventory_answer_sha256"][:12])
         print("Answer", row["name"], "·", " · ".join(labels))
         print(" ", json.dumps(row["title"]), "· inventory", row["revision"][:12])
         if row["operation"] in ("patterns", "frequency", "support"):
@@ -3048,6 +3099,7 @@ def show_private(report):
             print("Find cases with changed inputs using itl questions compare LEFT RIGHT --upstream.")
         print("Find references in a saved study with itl questions where ID --answer NAME.")
         print("Explore the original input with itl questions fields --answer NAME.")
+        print("Ask a separate question with itl ask SCOPE/NAME --answer NAME.")
         if sum(a["operation"] == "support" for a in report["answers"]) >= 2:
             print("Compare further losses with itl questions compare LEFT RIGHT --withdraw-each or --id ID.")
         print("Resume creates a new private draft. Choose a fresh lowercase name after --draft.")
@@ -3140,8 +3192,9 @@ def show(report, *, root=None, replayed=False):
                 print("Try itl questions challenge", saved_target(scope["answer"]),
                       "--draft", report["question"], report["trial"], "--save alternative")
             else:
-                print("Cannot compare this draft directly. A challenge needs the same operation and case key")
-                print("and a current answer format. Check the draft on a separately bound input with itl ask.")
+                print("This is a separate question. A challenge needs a compatible operation and case key.")
+            print("Ask on the original input with itl ask", report["question"], "--draft", report["trial"],
+                  fields_target(scope), "--save fresh")
         else:
             print("Try itl ask", report["question"] + source, "--draft", report["trial"], "--save first")
         if "other_inputs" in scope:
@@ -3333,11 +3386,19 @@ def show(report, *, root=None, replayed=False):
               "· same implementation", report["same_implementation"])
         if "challenge_sha256" in report:
             print("Challenged answer", report["challenge_sha256"], "· reference only, replay it separately")
+        if "inventory_answer_sha256" in report:
+            print("Input from answer", report["inventory_answer_sha256"], "· reference only, replay it separately")
         if "journal_head" in report:
             print("Local journal projection matched at", report["journal_head"], "· interpretation unassessed")
         else:
             print("Original sources unchecked · interpretation unassessed")
         return
+    target = None
+    earlier = report.get("input_answer")
+    if earlier:
+        target = saved_target(earlier, named=True)
+        show(earlier["verified"])
+        print("New question on the original input before filters · separate from the earlier result")
     if report["origin"] == "draft":
         print(report["question"], "· private draft", report["draft"], report["definition_sha256"])
         if "maintained_sha256" in report:
@@ -3356,7 +3417,7 @@ def show(report, *, root=None, replayed=False):
         if r["status"] != "ok":
             print(r["error"])
         elif "distribution" in r:
-            show_frequency(r, report.get("focus"), replayed=replayed)
+            show_frequency(r, report.get("focus"), replayed=replayed, target=target)
         elif "view" in r:
             show_support(r, report.get("focus"))
         elif "records" in r:
@@ -3369,7 +3430,10 @@ def show(report, *, root=None, replayed=False):
                 for match in record["matches"]:
                     print(" ", match["position"], *match["link"])
             print("A recorded reference alone does not establish use or delivery.")
-            print("Find matching questions with itl questions where ID", trace_options(r))
+            if target:
+                print("Inspect a record with itl questions fields", target, "--id ID")
+            elif not replayed:
+                print("Find matching questions with itl questions where ID", trace_options(r))
         elif "path" in r:
             print(r["observation"], "·", r["source"])
             print("Recorded ancestry including target", ", ".join(r["path"]))
@@ -3408,7 +3472,7 @@ def show(report, *, root=None, replayed=False):
                 if "selection" in r:
                     print(key, "· use --case", shlex.quote(key), "to focus on this case")
                 else:
-                    print(key, "· trace a record with itl ask global/trace", trace_options(r), "--id ID")
+                    print(key, "· trace a record with itl ask global/trace", target or trace_options(r), "--id ID")
                 show_slots(r["arms"], r["cases"][key], report["citation"]["sources"],
                            r["eligibility"]["states"][key] if "eligibility" in r else None)
             if r["example_order"]:
@@ -3435,8 +3499,11 @@ def show(report, *, root=None, replayed=False):
                 print("Witnesses for", focus, "· use --case ID for another case")
                 show_routes(route_detail(routes, (item["id"] for item in case_records(r, focus))))
     if "saved" in report:
+        inventory = " --inventory FILE" if earlier and earlier["supplied_inventory"] else ""
+        if target:
+            print("Replay with itl questions verify", report["saved"]["name"] + inventory, "--show")
         if "linked" in report["results"][0]:
-            print("Try itl questions challenge", report["saved"]["name"], "--template to edit this comparison.")
+            print("Try itl questions challenge", report["saved"]["name"] + inventory, "--template to edit this comparison.")
         print("Saved", report["saved"]["name"], "· keep this pin separately", report["saved"]["sha256"])
 
 
@@ -3446,7 +3513,10 @@ def parser():
     init = commands.add_parser("init", help="create the guide and manifest", allow_abbrev=False)
     init.add_argument("--history", action="store_true",
                       help="also add shared outcomes, picks, trace and references questions for itl run")
-    catalog = commands.add_parser("questions", help="discover and customize project questions")
+    catalog = commands.add_parser("questions", help="discover and customize project questions",
+                                  description="Received an answer? Start with itl questions verify --file ANSWER "
+                                              "--pin SHA256 --inventory FILE --show. Use the same files with "
+                                              "itl questions fields to draft a question, then itl ask to run it.")
     actions = catalog.add_subparsers(dest="command", required=True)
     for key, help_text in (("list", "list inert declarations"), ("inspect", "show private locations and loaded modules")):
         action = actions.add_parser(key, help=help_text, allow_abbrev=False)
@@ -3605,7 +3675,7 @@ def parser():
     mode.add_argument("--restore-each", action="store_true", help="test each withheld record alone across cases")
     mode.add_argument("--id", help="show the effect of returning one withheld record, with sources")
     recover.add_argument("--inventory", type=Path, help="original intact evidence file")
-    resume = actions.add_parser("resume", help="replay an answer and recover its question as a new private draft",
+    resume = actions.add_parser("resume", help="recover a support, frequency or patterns study as a private draft",
                                 description="Resume a saved support, frequency or patterns study. Reuse the effective "
                                             "calculation. Leave input overrides and withdrawals with the old answer.",
                                 epilog="Run itl questions private to find your answer name. For example, "
@@ -3638,12 +3708,18 @@ def parser():
                           help="rebuild a named journal answer's inventory from the recorded head instead of a file")
     replay.add_argument("--show", action="store_true", help="also display the original answer and definition")
     query = commands.add_parser("ask", help="answer a qualified question", allow_abbrev=False)
-    query.add_argument("name", metavar="SCOPE/NAME")
+    query.add_argument("question", metavar="SCOPE/NAME")
     targets = query.add_mutually_exclusive_group()
     targets.add_argument("--project")
     targets.add_argument("--all", action="store_true", help="shared overview, frequency or support, per project")
     targets.add_argument("--local", action="store_true",
                          help="read this worktree's itl run journal for a shared question. --save keeps a private inventory too")
+    targets.add_argument("--answer", dest="name", metavar="NAME",
+                         help="replay a saved answer and ask on its input before filters, retaining any withdrawal")
+    targets.add_argument("--file", type=Path, metavar="ANSWER",
+                         help="use a received answer's input, requires --pin and --inventory")
+    query.add_argument("--pin", metavar="SHA256", help="independent pin for the earlier answer")
+    query.add_argument("--inventory", type=Path, help="original inventory for answer replay")
     query.add_argument("--at", metavar="HEAD", help="use an earlier committed journal head with --local")
     query.add_argument("--input", help="select a named project input instead of the question's usual input")
     query.add_argument("--id", help="observation to trace")
@@ -3738,6 +3814,8 @@ def main(root, journal, modules, argv, *, binary=None):
                     print("Add --show for the question and example readings.")
                 print("Explore the checked input with itl questions fields", answer_target(args))
                 print("Add --id RECORD for values and direct sources. With withdrawals, use --support GROUP instead.")
+                print("In a worktree, ask another question with itl ask SCOPE/NAME", answer_target(args),
+                      "[--draft TRIAL] --save NEW")
                 print("For a study with cases, follow a record with", lookup_hint(args))
         return int(bool(report.get("errors")) or any(r["status"] != "ok" for r in report.get("results", [])))
     except ERRORS as exc:
