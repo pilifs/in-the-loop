@@ -1,0 +1,50 @@
+--- /dev/null
++++ b/verification/experiments/event-driven-commits/initialized-release.json
+@@ -0,0 +1,47 @@
++{
++  "base": "76d884bd406166511ed44d3416df8898fc43b37b",
++  "checks": {
++    "each log in the stand-in CDN holds the content of its name, and there is one for each the writer published": true,
++    "its develop was not written": true,
++    "its tag is on the commit and carries the receipt of this promotion": true,
++    "the initialized writer completed its request and the CDN exactly matches its receipts": true,
++    "the stand-in's main is the commit itself": true,
++    "this repository has no tag of the rehearsal": true
++  },
++  "commit": "c35673ddba7171b07ab15552044026c3f02862d7",
++  "exit": 0,
++  "id": "20261219T170952Z-c35673ddba71",
++  "result": "promoted on the stand-ins",
++  "schema": "itl-release-rehearsal/v1",
++  "sourceOnDevelop": true,
++  "timing_seconds": {
++    "eligible_cut_to_main": 9.24,
++    "gate": 0.0,
++    "inventory": 1.35,
++    "originals": 0.66,
++    "publish": 0.55,
++    "push": 1.54,
++    "seal": 0.42,
++    "stand_ins_and_seeding": 248.73,
++    "total": 9.24,
++    "writer": 1876.23
++  },
++  "tools": "39bdd4f15e9a3168280aca8fc97130fa0b261bab",
++  "work": {
++    "commits_made": 0,
++    "deliveryWallSeconds": 1789.92,
++    "facts": 2228,
++    "from": {
++      "the private archive": 2044
++    },
++    "manifest_rewrites": 0,
++    "published": 2044,
++    "putBytes": 20367269074,
++    "puts": 2044,
++    "retries": 0,
++    "return_merges": 0,
++    "scans": 2041,
++    "to_publish": 2044,
++    "workspace_adoptions": 0
++  }
++}

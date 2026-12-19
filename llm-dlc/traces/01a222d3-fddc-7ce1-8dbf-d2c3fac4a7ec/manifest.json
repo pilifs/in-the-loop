@@ -13,31 +13,31 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-19T17:01:44.643Z",
-  "duration_seconds": 1818955,
+  "ended": "2026-12-19T23:37:34.771Z",
+  "duration_seconds": 1842705,
   "stats": {
-    "turns": 120,
-    "api_calls": 6079,
-    "tool_calls": 11814,
-    "tool_errors": 262,
-    "compactions": 14,
+    "turns": 122,
+    "api_calls": 6137,
+    "tool_calls": 11913,
+    "tool_errors": 264,
+    "compactions": 15,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 13617376,
-      "output_tokens": 2266203,
-      "cache_read_input_tokens": 1825783967,
+      "input_tokens": 13723380,
+      "output_tokens": 2284150,
+      "cache_read_input_tokens": 1849085095,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5857,
-    "exec": 5582,
+    "Bash": 5902,
+    "exec": 5634,
     "wait": 168,
     "apply_patch": 76,
     "send_message": 46,
     "followup_task": 26,
     "spawn_agent": 24,
-    "send_message_to_user_async": 13,
+    "send_message_to_user_async": 15,
     "request_user_input_async": 12,
     "sleep": 10
   },
@@ -300,24 +300,38 @@
     {
       "index": 14,
       "started": "2026-12-15T08:46:23.676Z",
-      "ended": "2026-12-19T17:01:44.643Z",
-      "turns": 7,
-      "api_calls": 313,
+      "ended": "2026-12-19T23:35:15.562Z",
+      "turns": 9,
+      "api_calls": 355,
       "usage": {
-        "input_tokens": 567410,
-        "output_tokens": 88611,
-        "cache_read_input_tokens": 105071830,
+        "input_tokens": 601533,
+        "output_tokens": 101910,
+        "cache_read_input_tokens": 127335425,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 515239
+      "peak_context_tokens": 549690
+    },
+    {
+      "index": 15,
+      "started": "2026-12-19T23:35:15.574Z",
+      "ended": "2026-12-19T23:37:34.771Z",
+      "turns": 0,
+      "api_calls": 16,
+      "usage": {
+        "input_tokens": 71881,
+        "output_tokens": 4648,
+        "cache_read_input_tokens": 1037533,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 77663
     }
   ],
   "log": {
-    "sha256": "4ad9e383a347c7ce097cae9a8696b858d755f04516287b32ad80af1c10d52f79",
-    "bytes": 65035852,
-    "lines": 46317,
+    "sha256": "b5422cf73c97080c3be6f61449721c16f82b40d46d93c2d67e1854d027992f63",
+    "bytes": 65520165,
+    "lines": 46743,
     "gzip_bytes": null,
-    "cutId": "f30d771f908f7c786d53caf6641ecc21b94278a7702650864e8343bd1c31df71",
+    "cutId": "f6a9948701a372d51e02fa6f9e1a85297e4abdbac746ea8c39c8e74fcb0b6c9b",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7746,6 +7760,14 @@
       "summary": "Align the release rehearsal with the landed Java writer (verification pending)",
       "body": "Merge 1ea7f9df71 and 4e591f4dce. Preserve the shared ledger event builder and the public transfer retry budget. The previous rehearsal was pinned before the event builder landed. Replacement job 20261219-165631-rehearse-the-pinned-december-19-release pins the combined writer and exercises the same 2,310 commits through c35673ddba71. The operator selects it from the integration checkout after landing.\n\nAll 188 suites selected from the release branch passed with 3,119 tests and no retries or skips. Test cost lint and the disposable one-log rehearsal passed. A clean default test run covered the pinned release target with 323 of 323 suites passing. The release dry run recognized that receipt and reported no blockers. No real promotion ran.",
       "log_sha256": "4ad9e383a347c7ce097cae9a8696b858d755f04516287b32ad80af1c10d52f79"
+    },
+    {
+      "change_id": "ttvprykkzvpvwozzvlzxmrzpywmllmzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed, 1 failed",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261219-155632-rehearse-2-301-commits-through-the-initi: failed: 1 failed step(s) in 0.4s, peak 43.8 MiB (estimated 1h05m, 12.0 GiB); not fulfilled: required output verification/experiments. 20261219-165631-rehearse-the-pinned-december-19-release: passed, wrote verification/experiments/event-driven-commits/initialized-release.json. Both were run by hand by the user and collected at their request.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "b5422cf73c97080c3be6f61449721c16f82b40d46d93c2d67e1854d027992f63"
     }
   ],
   "logs": {
@@ -10290,6 +10312,15 @@
       "lines": 46317,
       "gzip_bytes": null,
       "cutId": "f30d771f908f7c786d53caf6641ecc21b94278a7702650864e8343bd1c31df71",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "b5422cf73c97080c3be6f61449721c16f82b40d46d93c2d67e1854d027992f63": {
+      "url": null,
+      "bytes": 65520165,
+      "lines": 46743,
+      "gzip_bytes": null,
+      "cutId": "f6a9948701a372d51e02fa6f9e1a85297e4abdbac746ea8c39c8e74fcb0b6c9b",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }
