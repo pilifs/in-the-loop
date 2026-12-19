@@ -4,6 +4,9 @@
 The [CLI](engine/cli/src/catalog.rs) resolves the current Git root and runs its embedded modules under isolated Python 3.11+.
 The [catalog](engine/python/itl_catalog.py) owns opt-in initialization, manifest and declaration discovery, argument resolution and saved-answer replay.
 It reads only shared questions and those of registered projects, with a qualified ID for each.
+The embedded [renderer](engine/python/itl_catalog_render.py) formats text and follow-up commands.
+It samples long lists of references after reporting the totals. The catalog retains the complete
+occurrences in the JSON response and in saved answers.
 Text listings give paths relative to the caller's directory while catalog JSON keeps paths relative to the Git root.
 With [`itl init --history`](engine/cli/README.md#ask-about-your-own-runs) the catalog adds
 shared declarations for process outcomes, selection order, tracing and direct references.

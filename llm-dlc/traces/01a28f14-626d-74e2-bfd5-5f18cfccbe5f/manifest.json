@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T16:16:11.353Z",
-  "ended": "2026-12-19T22:35:36.766Z",
-  "duration_seconds": 22765,
+  "ended": "2026-12-19T22:39:03.513Z",
+  "duration_seconds": 22972,
   "stats": {
     "turns": 5,
-    "api_calls": 288,
-    "tool_calls": 495,
+    "api_calls": 306,
+    "tool_calls": 524,
     "tool_errors": 7,
     "compactions": 1,
-    "peak_context_tokens": 298607,
+    "peak_context_tokens": 306409,
     "usage": {
-      "input_tokens": 697238,
-      "output_tokens": 91011,
-      "cache_read_input_tokens": 48622952,
+      "input_tokens": 705199,
+      "output_tokens": 94445,
+      "cache_read_input_tokens": 54067273,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 270,
-    "Bash": 211,
+    "exec": 288,
+    "Bash": 222,
     "followup_task": 10,
     "spawn_agent": 3,
     "list_agents": 1
@@ -54,24 +54,24 @@
     {
       "index": 1,
       "started": "2026-12-19T21:55:31.620Z",
-      "ended": "2026-12-19T22:35:36.766Z",
+      "ended": "2026-12-19T22:39:03.513Z",
       "turns": 2,
-      "api_calls": 151,
+      "api_calls": 169,
       "usage": {
-        "input_tokens": 298098,
-        "output_tokens": 47815,
-        "cache_read_input_tokens": 29190024,
+        "input_tokens": 306059,
+        "output_tokens": 51249,
+        "cache_read_input_tokens": 34634345,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 298607
+      "peak_context_tokens": 306409
     }
   ],
   "log": {
-    "sha256": "1bc006eee8711fc2e9e85ac782a7f2b79141c2461ef370c1513846d3dded5d36",
-    "bytes": 4109210,
-    "lines": 2229,
+    "sha256": "6293dcd7bf766f07d9c60c96637475be5126a27abedc52564e0f46358032c85f",
+    "bytes": 4188084,
+    "lines": 2368,
     "gzip_bytes": null,
-    "cutId": "fb618671f119906eefeec4b6f5d24dc0f1d7f58b02f1af55d91ce88767f480d9",
+    "cutId": "20ab1647e5864d7630028437d0c82c4102a146999eb1e5d8b2c4bc43cdf5d147",
     "generation": 1,
     "stream": "01a28f14-626d-74e2-bfd5-5f18cfccbe5f"
   },
@@ -156,6 +156,14 @@
       "summary": "Sync private projections and replacement bindings before publication",
       "body": "Stage replacements in the open directory, flush and sync the file, then replace and sync its parent. New private names keep exclusive creation. The catalog tests share a parser and exercise the disk barrier only at the write boundary. Verified interrupted writes, a failed directory sync, retry and all 58 catalog cases with real syncs enabled.",
       "log_sha256": "1bc006eee8711fc2e9e85ac782a7f2b79141c2461ef370c1513846d3dded5d36"
+    },
+    {
+      "change_id": "vonksynssnxoqpwunyqtsolwsxxxmmpz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate question rendering and preview long evidence lists",
+      "body": "Embed the renderer alongside the catalog and preserve Python imports. Lead with totals, flag sampled links and observations, and direct readers to the full JSON or one case. Validate malformed private names independently of other answers. Checked portable replay of 15 answers saved by the previous implementation, linked and nested worktrees, detached challenges, the CLI and the catalog tests.",
+      "log_sha256": "6293dcd7bf766f07d9c60c96637475be5126a27abedc52564e0f46358032c85f"
     }
   ],
   "logs": {
@@ -219,6 +227,15 @@
       "lines": 2229,
       "gzip_bytes": null,
       "cutId": "fb618671f119906eefeec4b6f5d24dc0f1d7f58b02f1af55d91ce88767f480d9",
+      "stream": "01a28f14-626d-74e2-bfd5-5f18cfccbe5f",
+      "generation": 1
+    },
+    "6293dcd7bf766f07d9c60c96637475be5126a27abedc52564e0f46358032c85f": {
+      "url": null,
+      "bytes": 4188084,
+      "lines": 2368,
+      "gzip_bytes": null,
+      "cutId": "20ab1647e5864d7630028437d0c82c4102a146999eb1e5d8b2c4bc43cdf5d147",
       "stream": "01a28f14-626d-74e2-bfd5-5f18cfccbe5f",
       "generation": 1
     }

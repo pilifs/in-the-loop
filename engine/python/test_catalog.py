@@ -623,7 +623,9 @@ class Catalog(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "positive"):
             self.ask(*private, "--recent", "0")
         self.ws.answer("other").symlink_to(self.ws.answer("before"))
-        cli.write(self.ws.answer("bad"), b'{}')
+        malformed = json.loads(self.ws.answer("before").read_bytes())
+        malformed["report"]["question"] = "wrong/scope/name"
+        cli.write(self.ws.answer("bad"), encode(malformed))
         cli.write(self.ws.answer("broad"), self.ws.answer("before").read_bytes())
         self.ws.answer("broad").chmod(0o644)
         (self.ws.private("work") / "alias").symlink_to(question.parents[1])
@@ -640,6 +642,7 @@ class Catalog(unittest.TestCase):
                          [("before", "seen", "changed"), ("now", "answer", "same bytes")])
         self.assertEqual([x["title"] for x in report["drafts"]], ["Revised"])
         self.assertEqual(len(report["errors"]), 4)
+        self.assertTrue(any("answer bad" in error and "SCOPE/NAME" in error for error in report["errors"]))
         with redirect_stdout(StringIO()) as text, redirect_stderr(StringIO()):
             cli.show(report)
         self.assertIn("itl questions resume before --draft revisit", text.getvalue())
@@ -1993,8 +1996,21 @@ class Catalog(unittest.TestCase):
         self.assertEqual(row["added_links"], [])
         self.assertEqual(row["origins"]["id"], "invocation")
         self.put("questions/refs.json", encode(dict(TRACE, operation="references")))
-        users, = self.ask("ask", "global/refs", "--project", "one", "--id", "item")["results"]
-        self.assertEqual(users["occurrences"], 2)
+        old = self.h.revision
+        for i in range(5):
+            self.h.add(f"use{i}", "vote", "test", links=[("uses", "item", str(n)) for n in range(5)])
+        self.put("projects/one/fixtures/data.jsonl", self.h.export())
+        self.manifest.write_text(self.config.replace(old, self.h.revision))
+        report = self.ask("ask", "global/refs", "--project", "one", "--id", "item")
+        with redirect_stdout(StringIO()) as out:
+            cli.show(report)
+        lines = out.getvalue().splitlines()
+        self.assertIn("27 links from 7 records", "\n".join(lines[:5]))
+        self.assertIn("Showing 18 of 27 links. Use --json", out.getvalue())
+        self.assertNotIn("use4", out.getvalue())
+        self.assertLess(len(lines), 40)
+        users, = report["results"]
+        self.assertEqual(users["references"][-1]["matches"][-1]["position"], 4)
         with self.assertRaisesRegex(ValueError, "requires --id"):
             self.ask("ask", "global/refs", "--project", "one")
 
