@@ -932,6 +932,11 @@ class Catalog(unittest.TestCase):
             self.ask(*template, "--expect", '"yes"')
         self.assertEqual(json.loads(out.getvalue())["expected"], ["yes"])
         query = (*template, "--matches", "uses", "earlier", "answer", "--draft", "same", "trial")
+        with self.assertRaisesRegex(ValueError, "new question name without the project prefix"):
+            self.ask(*query[:-2], "one/review", "trial")
+        with self.assertRaisesRegex(ValueError, "new question name.*copy one/review TRIAL"):
+            self.ask(*query[:-2], "review", "trial")
+        self.assertFalse(self.ws.draft("one/review", "trial").exists())
         born = self.ask(*query)
         draft = Path(born["created"])
         self.assertFalse(draft.is_relative_to(self.ws.root))
@@ -1132,8 +1137,9 @@ class Catalog(unittest.TestCase):
             for value in ("private", "secret", "page 4"):
                 self.assertNotIn(value, str(r))
         with redirect_stdout(StringIO()) as out:
-            for r in (whole, single, grouped):
+            for r in (saved, whole, single, grouped):
                 cli.show(r)
+        self.assertIn("itl questions impact view --by-origin", out.getvalue())
         for text in ("Most losses 1", "Without origin book", "Same change alone · none", "page 2",
                      "Without copy · retained", "conflict was hidden"):
             self.assertIn(text, out.getvalue())

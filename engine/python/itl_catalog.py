@@ -443,7 +443,8 @@ def new_target(ws, projects, name):
         read(path)
     except FileNotFoundError:
         return str(path.relative_to(ws.root))
-    raise ValueError(f"{name} already exists · inspect the declaration or use questions copy")
+    raise ValueError(f"{name} already exists · choose a new question name for a template "
+                     f"or edit this one with itl questions copy {name} TRIAL")
 
 
 def add_filter(filters, field, raw, option):
@@ -713,7 +714,8 @@ def write_template(ws, projects, args, scope, spec, *, preview=None, support=Non
             name = key
             projects, _ = settings(ws)
         else:
-            require("/" not in key, "use --draft NAME TRIAL without the project prefix · the inventory selects the scope")
+            require("/" not in key, "use --draft NAME TRIAL with a new question name without the project prefix "
+                    "· for example --draft alternative trial · use questions copy to edit an existing question")
             name = ("global" if args.local else args.project) + "/" + slug(key)
         target = new_target(ws, projects, name)
         path = ws.draft(name, trial)
@@ -1921,6 +1923,11 @@ def origin_label(item):
     return name if isinstance(name, str) and name.strip() else None
 
 
+def show_origin_hint(row, target):
+    if "view" in row and any(origin_label(item) for item in row["citations"].values()):
+        print("Test whole sources under this rule with itl questions impact", target, "--by-origin")
+
+
 def show_support(row, focus):
     print(len(row["roster"]), "planned cases ·", row["counts"])
     print("Group", json.dumps(row["group"]), "· rule", json.dumps(row["rule"]))
@@ -2576,6 +2583,7 @@ def show_challenge(report):
         print("Saved", saved["name"], "· full answer for", second["question"], "· keep this pin separately", saved["sha256"])
         option = " --inventory FILE" if saved["supplied_inventory"] else ""
         print("Replay with itl questions verify", saved["name"] + option)
+        show_origin_hint(reading, saved["name"] + option)
         if reading.get("view", {}).get("without"):
             print("Test a return with itl questions recovery", saved["name"] + option, "--restore-each")
 
@@ -3122,6 +3130,9 @@ def show_plan(plan, scope):
             print("  itl questions fields", fields_target(scope), support_flag(plan["group"]),
                   "--threshold N", shlex.join(choices), draft_flag(scope))
     print("Add", draft_flag(scope), "to save the question privately.")
+    print("Choose a new question name." +
+          (" Include its scope." if "answer" in scope else " Omit the project prefix."))
+    print("To edit an existing question, use itl questions copy SCOPE/NAME TRIAL.")
 
 
 def show_support_rule(review):
@@ -3675,6 +3686,7 @@ def show(report, *, root=None, replayed=False):
         inventory = " --inventory FILE" if earlier and earlier["supplied_inventory"] else ""
         if target:
             print("Replay with itl questions verify", report["saved"]["name"] + inventory, "--show")
+        show_origin_hint(report["results"][0], report["saved"]["name"] + inventory)
         if "linked" in report["results"][0]:
             print("Try itl questions challenge", report["saved"]["name"] + inventory, "--template to edit this comparison.")
         print("Saved", report["saved"]["name"], "· keep this pin separately", report["saved"]["sha256"])
@@ -3770,8 +3782,9 @@ def parser():
     names.add_argument("--group-by", action="append", metavar="FIELD",
                        help="include this context field and group by it in the template, repeatable")
     names.add_argument("--draft", nargs=2, metavar=("NAME", "TRIAL"),
-                       help="write this template privately. With --answer or --file use --draft SCOPE/NAME TRIAL "
-                            "in the original project scope or global")
+                       help="choose a new question name. With --project or --local omit the prefix. "
+                            "With --answer or --file use --draft SCOPE/NAME TRIAL in the original project scope "
+                            "or global. To edit an existing question use questions copy")
     lookup.add_argument("--question", action="append", metavar="SCOPE/NAME",
                         help="run only these studies on the selected inventory, even if normally on another input")
     bind = actions.add_parser("bind", help="bind a checked private inventory", allow_abbrev=False)

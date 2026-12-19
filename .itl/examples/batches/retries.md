@@ -112,3 +112,34 @@ counts. Task 457 stays below. At 538 a failure and a pass leave the
 first missing receipt decisive under both rules. For a comparison with
 the adopted `setup/repeated` use `--outcomes repeated below-two` when
 creating the draft to express the same conclusions with the adopted names.
+
+## Which receipts would we miss most?
+
+Start with `jobs` and `work-ids` from the two drafts above. Both
+settle four of the five tasks. Imagine losing all current receipts,
+then separately all earlier ones.
+
+```sh
+itl questions impact jobs --by-origin
+itl questions impact work-ids --by-origin
+itl questions impact jobs --by-origin --case 539-landed-tests
+itl questions impact work-ids --by-origin --case 539-landed-tests
+itl questions verify jobs
+```
+
+| What counts as an attempt? | Cases lost without prior receipts | Cases lost without current receipts |
+| --- | --- | --- |
+| Each submission | 539, 551, 451 | 457 |
+| First submission per registered work ID | None | 539, 551, 451, 457 |
+
+At 539 the two earlier failures establish repeated failure even if
+the current pass is unavailable. They share one registered work ID.
+Counting just its first submission leaves a two-job plan. The current
+pass alone rules out two failures. Without it, either outcome is possible.
+
+The [source check](#check-the-source) tests both outages by trying
+every possible completion of the unknown results. Counting distinct
+job specifications gives the same losses as counting submissions.
+Task 538 is already unresolved. Neither outage can cost that answer.
+The choice of what to preserve depends on the question. No job ran
+again and no actual receipt was withdrawn.

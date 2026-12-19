@@ -3634,6 +3634,54 @@ replays passed. A replay checks the calculation. Only a separate
 source reader can test the projection, and neither establishes the
 correct policy or whether any actual outage occurred.
 
+## Does the same receipt archive matter under another retry rule?
+
+Starting at `29d2b4d6`, four readers were given a disposable service directory,
+installed CLI, public guides and the [batches project](../../.itl/examples/batches/project.toml)
+with its questions and approved fixtures. They did not receive the
+worked example or source checker. The assignment was to choose between
+prior and current receipts for questions about repeated job failures,
+then count only one job per registered work ID.
+
+The two runs with the earlier CLI reached cited answers on shell calls
+4 and 3 and private alternatives on calls 8 and 7. Both first tried
+`--draft setup/repeated perwork` or its equivalent in `questions fields --project setup`,
+then dropped the prefix and collided with the maintained question.
+The second run had the revised written guide but still used the old
+binary. That reader found the changed cases but did not check both
+outages again under the new rule. The CLI now explains both naming
+constraints when inspecting a support plan and in the diagnostics.
+
+The next reader reached a citation on call 4 and a new standard on
+call 7. They still tried the qualified existing name. The revised
+diagnostic let them correct both parts at once. They found three changed
+cases but did not repeat the outages under the alternative. The save
+message now gives an impact command for the saved rule when it has
+attributed values. This works for both an ask and a saved challenge.
+
+The fourth Terra reader cited a task on call 3, changed the standard
+on call 7 and reported both outage rankings by call 8. They needed
+one correction on draft naming. All four trials used agents. These
+observations show where readers needed help, without measuring
+human usability or attributing a speedup to a change in wording.
+
+[Try the two drafts](../../.itl/examples/batches/retries.md#start-from-the-receipts-alone)
+on the history pin in the manifest. Losing earlier receipts costs
+three answers under the submission rule, losing current ones costs
+one. Under the first submission per registered work ID these counts
+are zero and four. Task 539 has two failures sharing a registered
+ID. The current pass rules out two failures in the two-job plan.
+The earlier failures already settle the three-job plan. Task 538
+lacks a receipt here and stays unresolved under both rules.
+
+The [check](../../.itl/examples/batches/retries.py) uses the pinned
+batch map, job definitions and receipts and a separate results index.
+It tries every completion of unknown statuses for all five tasks under
+three groupings. The grouping by recomputed work identity gives the
+same losses as counting submissions. No setup job ran. A failed setup
+does not establish a defect in the project. The decision to retain an
+archive also depends on other questions the team might ask.
+
 ## Where this cycle leaves the work
 
 This works for offline investigation. A reader can follow a cited decision,

@@ -106,7 +106,11 @@ by comparing against the worker's own prior draft instead.
   by default. Add `--expect false` to flag matches instead.
 * **Keep.** A template prints JSON unless you add `--draft NAME TRIAL`.
   That writes a new private declaration and prints its path and suggested
-  commands. For a local journal the proposed name is `global/NAME`.
+  commands. Choose a **new** question name. With `--project pelican`,
+  write `--draft handoffs trial` to propose `pelican/handoffs`.
+  With `--local` the proposed name is `global/NAME`. Only an
+  [earlier answer](#explore-the-input-behind-an-answer) needs a
+  qualified destination such as `--draft pelican/handoffs trial`.
   Edit the file and run the printed ask again with a fresh save name.
   Review the assumptions, any sensitive details, the examples and the
   proposed patch. Only an adopted file appears in the catalog.

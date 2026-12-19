@@ -92,6 +92,10 @@ def check(root, modules):
         study = Study(h, spec)
         report = study.recovery(without_origin=["prior"])
         require(report["view"]["without"] == prior and report["roster"] == list(tasks), "different withdrawal")
+        effects = study.origin_impact()
+        trials = {t["origin"]: {r["case"]: r for r in t["cases"]} for t in effects["trials"]}
+        require(list(trials) == ["prior", "current"] and all(list(r) == list(tasks) for r in trials.values()),
+                "wrong outage population")
         for task, row in tasks.items():
             entries = row["history"]
             # Here every submitted job has a distinct specification by
@@ -104,20 +108,30 @@ def check(root, modules):
             for key in ids:
                 require(report["citations"].get(key, {}).get("value") == statuses.get(key), f"wrong status at {key}")
 
-            def reading(recovered):
-                known = {row["current"], *recovered}
+            def reading(known):
                 votes = [statuses.get(job) if job in known else None for job in ids]
                 possible = {"repeated" if votes.count("failed") + sum(rest) >= 2 else "below-two"
                             for rest in product((0, 1), repeat=votes.count(None))}
                 return possible.pop() if len(possible) == 1 else None
 
-            before, intact = reading([]), reading(ids)
+            current = row["current"]
+            before, intact = reading([current]), reading(ids)
             require(before == result["current"].get("value") and intact == result["intact"].get("value"),
                     f"wrong decision at {task}")
             options = [list(s) for i in range(len(ids)) for s in combinations(ids[:-1], i)
-                       if intact and reading(s) == intact]
+                       if intact and reading([current, *s]) == intact]
             require(result["restore"] == (options[0] if options else None), f"wrong restoration at {task}")
+            for origin, hidden in (("current", [current]), ("prior", ids[:-1])):
+                hit = trials[origin][task]
+                after = reading(set(ids) - set(hidden))
+                change = "unsupported" if not intact else "lost" if not after else "retained"
+                require(hit["withdrawn"] == hidden and hit["after"].get("value") == after
+                        and hit["change"] == change, f"wrong {origin} outage at {task}")
+                if change == "lost":
+                    alone = [job for job in hidden if reading(set(ids) - {job}) is None]
+                    require(hit["alone"] == alone, f"wrong single losses at {task}")
             print(group, task, before, "to", intact, "minimum", result["minimum"])
+        print(group, "most losses", effects["summary"]["lost"])
 
 
 if __name__ == "__main__":
