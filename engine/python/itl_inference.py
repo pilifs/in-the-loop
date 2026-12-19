@@ -403,8 +403,11 @@ class Ledger:
                 changed[key] = edits
             elif a[key]["source"] != b[key]["source"]:
                 citations.append(key)
-        return dict(before=before, after=after, entered=entered, left=left,
-                    changed=changed, citation_only=citations)
+        result = dict(before=before, after=after, entered=entered, left=left,
+                      changed=changed, citation_only=citations)
+        if before["targets"] != after["targets"]:
+            result["target_changes"], _ = _target_changes(before["targets"], after["targets"])
+        return result
 
     def scan_upstream(self, other, cases, *, later_cases=None, without=(), later_without=()):
         """Find one nearest visible record change per case, sharing work across starts."""
@@ -466,21 +469,39 @@ class Ledger:
         for case, roots in a.items():
             if case not in b:
                 continue
+            difference = None
             if roots != b[case]:
                 result["different_targets"].append(case)
+                difference, roots = _target_changes(roots, b[case])
+                result.setdefault("target_changes", {})[case] = difference
+                # Keep the roster report small. A full trace of one case
+                # returns the added and removed IDs in their original order.
+                for field in ("added", "removed"):
+                    difference[field] = len(difference[field])
+                if not roots:
+                    continue
             elif not roots:
                 result["no_targets"].append(case)
-            elif identical:
-                result["unchanged"].append(case)
-            else:
+                continue
+
+            # Different target lists can still share a changed input.
+            # Only start at IDs visible in both lists, in the left order.
+            hit = None
+            if not identical:
                 for key in roots:
                     if key not in nearest:
                         settle(key)
                 hit = closest(roots)
-                if hit:
-                    result["changed"][case] = dict(record=hit[1], distance=hit[0])
+            if hit:
+                change = dict(record=hit[1], distance=hit[0])
+                if difference is not None:
+                    difference["changed"] = change
                 else:
-                    result["unchanged" if cited.isdisjoint(roots) else "citation_only"].append(case)
+                    result["changed"][case] = change
+            elif difference is not None:
+                difference["citation_only"] = not cited.isdisjoint(roots)
+            else:
+                result["unchanged" if cited.isdisjoint(roots) else "citation_only"].append(case)
         return result
 
     def source_paths(self, source, targets, *, via=None, exclude_labels=()):
@@ -2279,6 +2300,14 @@ class Overlap(_Groups):
         return dict(self.summary(), schema="itl-overlap/v1", excluded=self._excluded.copy(),
                     unknown={k: v.copy() for k, v in self._unknown.items()},
                     groups=[self._detail(k, g) for k, g in self._groups.items()])
+
+
+def _target_changes(before, after):
+    """Compare distinct starts independently of all records the two walks reach."""
+    a, b = set(before), set(after)
+    common = [k for k in before if k in b]
+    return dict(added=[k for k in after if k not in a], removed=[k for k in before if k not in b],
+                shared=len(common), reordered=common != [k for k in after if k in a]), common
 
 
 def _same_content(x, y):

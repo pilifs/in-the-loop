@@ -39,6 +39,15 @@ def measure():
     require(scan["changed"] == {key: dict(record=ids[i - i % 32], distance=i % 32)
                                 for i, key in enumerate(ids)}, "wrong nearest change")
     print(len(timed("encode roster", encode, scan)), "roster bytes")
+    # Give each case one more starting record, keeping its own earlier one.
+    starts = {key: [key] for key in ids[1:]}
+    later = {key: [ids[0], key] for key in starts}
+    extended = timed("retained inputs in 8191 expanded cases", a.scan_upstream, b, starts, later_cases=later)
+    changes = extended["target_changes"]
+    require(list(changes) == list(starts) and all(
+        changes[k] == dict(shared=1, added=1, removed=0, reordered=False, changed=scan["changed"][k])
+        for k in starts), "an extra starting record masked a shared change")
+    print(len(timed("encode expanded roster", encode, extended)), "expanded roster bytes")
     # Limit the quadratic control to one prefix. Both methods see the same targets.
     subset = {key: [key] for key in ids[:256]}
     prefix = timed("shared 256", a.scan_upstream, b, subset)

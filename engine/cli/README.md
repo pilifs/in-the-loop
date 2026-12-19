@@ -1384,10 +1384,18 @@ Arrows run from input to reading. Each source printed beside a changed
 record belongs to that record. In the [panel exercise](../../.itl/examples/readers/README.md#can-another-candidate-change-without-changing-the-assignment)
 the changed mark and the final decision appear on different lines.
 
-The roster scan separates additions and removals, changed starting records
-(different IDs or order), and shared cases with no visible starting records.
-For the remaining cases it distinguishes changes to the recorded inputs from
-changes to citations alone. It shows one nearest change per affected case.
+The roster scan separates cases added or removed from cases whose
+starting records changed. For example, in the [jury study](../../.itl/projects/pelican/jury.md#why-did-the-reading-stay-unresolved)
+every pitch adds two records and retains the two it already had.
+The scan checks those retained inputs too. Adding or removing a record
+can coincide with a change to one that stayed. Reordering refers only
+to the relative order of retained IDs.
+
+For matching starts and for the shared part of differing lists, the
+scan distinguishes changed inputs from changes to citations alone.
+It shows one nearest change per affected case. Use `--case ID` to
+inspect paths through added or removed records. Those paths can meet
+even if the two lists share no starting ID.
 Zero links back means the starting record itself changed. The reading
 comparison below it answers a different question. For example, all 160 panel
 readings gained new citations, but only one had changed facts behind it.

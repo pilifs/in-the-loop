@@ -67,6 +67,24 @@ def check_build(root):
                 require(start == key, "incomplete path")
         require(set(delta["changed"]) == {p for p in x[key] & y[key] if early[p] != late[p]},
                 f"wrong changed packages for {key}")
+    # Now use each package's list of direct dependencies as the starts.
+    # A new entry can coexist with an edit under a retained entry.
+    scan = a.scan_upstream(b, early, later_cases=late)
+    for key in early.keys() & late.keys():
+        if early[key] == late[key]:
+            require(key not in scan["different_targets"], f"same list at {key}")
+            continue
+        common = set(early[key]) & set(late[key])
+        expected = set().union(*(x[k] & y[k] for k in common))
+        edited = {k for k in expected if early[k] != late[k]}
+        row = scan["target_changes"][key]
+        require(row["added"] == len(late[key]) - len(common) and row["shared"] == len(common)
+                and row["removed"] == len(early[key]) - len(common)
+                and ("changed" in row) == bool(edited), f"wrong retained inputs at {key}")
+    require(scan["target_changes"]["jvmcontract"] == dict(shared=7, added=1, removed=0, reordered=False,
+                                                         changed=dict(record="cc", distance=1)),
+            "adding cadical masked a change under stacker")
+    print("jvmcontract gained cadical and still uses stacker with a changed input cc")
     starts = [case_targets(answer, "stacker") for answer in answers]
     delta = a.compare_upstream(b, starts[0], later_targets=starts[1])
     require(delta["entered"] == {"jobserver": "absent", "getrandom": "elsewhere", "r-efi": "elsewhere"}

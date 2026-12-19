@@ -381,6 +381,32 @@ cases fall under `citation_only` or `unchanged`. A record change stops
 that branch of the scan. Unchanged branches share their nearest result
 across cases, so even a long chain needs only one visit per reached ID.
 
+When the lists differ, `target_changes[case]` reports counts for
+`added`, `removed` and `shared` starting IDs. `reordered` compares
+the relative order of shared IDs only. With shared starts, a
+`changed` result gives the nearest change on those paths, breaking
+ties in left order. Where no such change exists, `citation_only`
+reports whether a citation changed. With no shared starts neither
+finding is available. For example, start each package at its
+immediate dependencies in the same two lockfiles.
+
+```python
+def dependencies(h):
+    return {r["id"]: [link[1] for link in r["links"]] for r in h.rows()}
+
+before, after = dependencies(a), dependencies(b)
+scan = a.scan_upstream(b, before, later_cases=after)
+print(scan["target_changes"]["jvmcontract"])
+detail = a.compare_upstream(b, before["jvmcontract"], later_targets=after["jvmcontract"])
+print(detail["target_changes"]["added"])  # ['cadical']
+```
+
+Seven dependencies stay on the list. One of those, `stacker`,
+points to the changed `cc` record. The single-case walk gives the
+actual added and removed IDs and follows **both** full lists. Paths
+through different starting IDs can meet at a shared ancestor that
+the roster scan never visits.
+
 For all changes in a single case, use `case=` as above. To see the changed
 facts and gaps on one record reached on both sides, add `values_for=record_id`.
 An absent key remains absent. The values may be private. For one pair of

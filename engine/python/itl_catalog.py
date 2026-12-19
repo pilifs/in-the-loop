@@ -2508,26 +2508,44 @@ def show_case(report, case):
 
 def show_scan(scan):
     changed = scan["changed"]
-    starts = scan["different_targets"]
+    starts = scan.get("target_changes", {})
     direct = sum(hit["distance"] == 0 for hit in changed.values())
-    print("Shared cases with changed records", len(changed), "· at a starting record", direct,
-          "· only further upstream", len(changed) - direct)
-    if starts:
-        print("  Different starting IDs or order", len(starts), "· inspect these cases separately")
+    print("Cases with the same starting IDs in order · changed inputs", len(changed),
+          "· at a starting record", direct, "· only further upstream", len(changed) - direct)
     print("  Citations alone", len(scan["citation_only"]), "· unchanged", len(scan["unchanged"]),
           "· no visible starting records in either view", len(scan["no_targets"]))
-    for case, hit in islice(changed.items(), 12):
+    for case, hit in islice(changed.items(), 6):
         print(" ", case, "· nearest changed record", hit["record"], "· links back", hit["distance"])
-    for case in starts[:6]:
-        print(" ", case, "· starting records differ")
+    changes = {k: v["changed"] for k, v in starts.items() if "changed" in v}
+    if starts:
+        print("Cases with edits to the starting list", len(starts), "· counts can overlap")
+        for field, label in (("added", "Added starting records"), ("removed", "Removed starting records"),
+                             ("reordered", "Shared starting IDs reordered")):
+            cases = [k for k, v in starts.items() if v[field]]
+            hint = " · try --case=" + shlex.quote(cases[0]) if cases else ""
+            print(" ", label, "· case count", str(len(cases)) + hint)
+        shared = sum(v["shared"] > 0 for v in starts.values())
+        citations = sum(v.get("citation_only", False) for v in starts.values())
+        print("  Cases retaining at least one starting ID", shared, "· changes on those paths", len(changes),
+              "· citations alone", citations, "· no shared starting IDs", len(starts) - shared)
+        for case, hit in islice(changes.items(), 6):
+            print(" ", case, "· nearest changed record", hit["record"], "· links back", hit["distance"])
+        print("  Use --case to check paths from added and removed records too.")
     if changed or starts:
-        key = next(iter(changed)) if changed else starts[0]
+        key = next(iter(changed)) if changed else next(iter(changes or starts))
         print("For sources and all changes in one case, keep --upstream and add --case=" + shlex.quote(key))
     print("Use --json for every case ID. Omit --upstream for full readings. Dependencies alone cannot establish influence.")
 
 
 def show_upstream(delta):
     print("Recorded dependencies · paths run from input to reading")
+    if "target_changes" in delta:
+        diff = delta["target_changes"]
+        print("  Shared starting IDs", diff["shared"], "· retained order", not diff["reordered"])
+        for field, label in (("added", "Added starting records"), ("removed", "Removed starting records")):
+            ids = diff[field]
+            if ids:
+                print(" ", label, len(ids), "·", ", ".join(ids[:6]) + (" …" if len(ids) > 6 else ""))
     sides = ("before", "after")
     for name in sides:
         side = delta[name]

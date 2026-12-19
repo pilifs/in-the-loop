@@ -419,6 +419,14 @@ class Catalog(unittest.TestCase):
         self.assertEqual(delta["left"], {"b": "withheld"})
         scan = self.ask("questions", "compare", "first", "next", "--upstream")
         self.assertEqual(scan["upstream"]["different_targets"], ["panel"])
+        self.assertEqual(scan["upstream"]["target_changes"]["panel"],
+                         dict(added=0, removed=1, shared=1, reordered=False, citation_only=False))
+        with redirect_stdout(StringIO()) as text:
+            cli.show(scan)
+            cli.show(result)
+        self.assertIn("Removed starting records · case count 1 · try --case=panel", text.getvalue())
+        self.assertIn("Cases retaining at least one starting ID 1 · changes on those paths 0", text.getvalue())
+        self.assertIn("Removed starting records 1 · b", text.getvalue())
         for item in ("a", "b", "other"):
             with self.assertRaisesRegex(ValueError, "reached on both"):
                 self.ask("questions", "compare", "first", "next", "--case", "panel", "--upstream", "--values-for", item)

@@ -53,6 +53,8 @@ class Inference(unittest.TestCase):
         self.assertEqual(scan, dict(changed={"linked": dict(record="y", distance=1),
                                               "tie": dict(record="y", distance=0),
                                               "short": dict(record="x", distance=0)},
+                                    target_changes={"order": dict(added=0, removed=0, shared=2, reordered=True,
+                                                                  changed=dict(record="y", distance=1))},
                                     different_targets=["order"], no_targets=["blank"], citation_only=["other"],
                                     unchanged=["stop"], removed=["removed"], added=["added"]))
         for case, hit in scan["changed"].items():
@@ -66,6 +68,37 @@ class Inference(unittest.TestCase):
         for invalid in ({"case": "x"}, {"case": ["x"]}, {"case": ["unknown"]}, ["x"]):
             with self.assertRaises(ValueError):
                 a.scan_upstream(b, invalid, **hidden)
+
+    def test_new_starts_do_not_mask_edits_under_the_retained_starts(self):
+        a, b = Ledger(), Ledger()
+        for h in (a, b):
+            h.add("ancestor", "data", "page", facts={"value": h is a})
+            h.add("keep", "reply", "page", links=[("uses", "ancestor", "input")])
+            h.add("cite", "reply", "old" if h is a else "new")
+            h.add("other", "reply", "page")
+            h.add("extra", "reply", "page", links=[("uses", "keep", "input")])
+        first = dict(both=["keep", "other", "cite"], order=["keep", "cite"], new=["cite"],
+                     replace=["keep"], empty=[], hidden=["keep", "other"])
+        last = dict(both=["cite", "extra", "keep"], order=["cite", "keep"], new=["extra", "cite"],
+                    replace=["extra"], empty=["extra"], hidden=["keep"])
+        with Ledger.spool(BytesIO(b.export()), expected=b.revision) as disk:
+            scan = a.scan_upstream(disk, first, later_cases=last, later_without=["other"])
+        self.assertEqual(scan["different_targets"], list(first))
+        self.assertFalse(scan["changed"])
+        changes = scan["target_changes"]
+        nearest = dict(record="ancestor", distance=1)
+        self.assertEqual(changes["both"], dict(added=1, removed=1, shared=2, reordered=True, changed=nearest))
+        self.assertEqual(changes["order"], dict(added=0, removed=0, shared=2, reordered=True, changed=nearest))
+        self.assertEqual(changes["new"], dict(added=1, removed=0, shared=1, reordered=False, citation_only=True))
+        self.assertEqual(changes["replace"], dict(added=1, removed=1, shared=0, reordered=False))
+        self.assertEqual(changes["empty"], dict(added=1, removed=0, shared=0, reordered=False))
+        self.assertEqual(changes["hidden"], dict(added=0, removed=1, shared=1, reordered=False, changed=nearest))
+        # Starting elsewhere can still reach the same edited ancestor.
+        focused = a.compare_upstream(b, ["keep"], later_targets=["extra"])
+        self.assertEqual(focused["target_changes"], dict(added=["extra"], removed=["keep"],
+                                                         shared=0, reordered=False))
+        self.assertEqual(focused["left"], {})
+        self.assertEqual(list(focused["changed"]), ["ancestor"])
 
     def test_scan_upstream_settles_a_shared_history_once_without_recursion(self):
         a, b = Ledger(), Ledger()

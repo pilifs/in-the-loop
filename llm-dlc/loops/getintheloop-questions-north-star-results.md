@@ -3805,6 +3805,38 @@ RSS. JSON took 263 and 260 ms for 1,302,309 and 1,310,556 bytes.
 Replay dominates those times. In 600 generated comparisons the existing
 fields still encoded identically, including changes to typed values.
 
+## Did adding records hide another change?
+
+On top of `c99370db`, [compare the two jury readings with `--upstream`](../../.itl/projects/pelican/jury.md#why-did-the-reading-stay-unresolved).
+Earlier versions classified every pitch under different starting IDs
+or order and stopped there. The roster scan now checks shared records
+even if a case has gained other records. Each of the 950 pitches kept
+both original readings in order. Each gained two. The scan found no
+change under the retained records. A third fresh Terra reader used four
+shell calls to distinguish addition from replacement, trace the new
+conflict at pitch 48 and cross the two answers. They found the heading
+ambiguous. The text now prints zero counts for removals and reordering.
+
+The [separate lockfile reader](../../.itl/examples/lockfile/README.md#check-the-pinned-originals)
+checked direct dependency lists. The two revisions of `lib/Cargo.lock`
+show that adding `cadical` to `jvmcontract` coincides with a change
+under `stacker`, one of the seven retained dependencies. The nearest
+change is one step back at `cc`. A reviewer who followed only the new
+dependency would miss it. A scan of shared starts alone cannot see
+an edit on a path reached only through different starts. Use
+`--case ID` for both full paths.
+
+Run `python3 -I -S -B .itl/tests/measure_upstream.py`. On a
+synthetic chain, checking the retained records of 8,191 expanded
+cases took 58 ms and encoding took 6 ms for 1,578,433 bytes. Every
+nearest change matched the same scan before adding a starting ID.
+Peak process memory was 145,920 KiB including the two full traces.
+Another check varied target membership and order over 500 generated
+ledger pairs, including withheld records, repeated links and disk
+storage. It compared the result for shared starts with individual
+walks. The fork, linked worktree, local history, Java and ballot
+checks retained their original results.
+
 ## Where this cycle leaves the work
 
 This works for offline investigation. A reader can follow a cited decision,

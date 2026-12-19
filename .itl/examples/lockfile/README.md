@@ -59,6 +59,12 @@ privately and replace `stacker` under `roster` and `examples`, then update
 the title and expected version. A direct [Python comparison](../../../engine/python/inference.md#compare-a-case-across-inventories)
 can also start at any package without changing a declaration.
 
+What if you start at each package's direct dependencies instead?
+The [Python example](../../../engine/python/inference.md#compare-a-case-across-inventories)
+uses that roster. For `jvmcontract` it finds one new dependency,
+`cadical`. It also finds the change to `cc` through `stacker`,
+one of seven dependencies still on the list.
+
 ## Check the pinned originals
 
 Run from the full trusted in-the-loop checkout with the four pinned Git revisions.

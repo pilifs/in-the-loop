@@ -226,10 +226,14 @@ The comparison's `--case` display names the records to trace or follow forward.
 With [`--upstream`](engine/cli/README.md#did-the-inputs-behind-this-case-change),
 both inventories stay available after replay. The question reader selects the
 case records or visible requirements and recorded gaps for each side.
-The ledger scans shared cases with matching ordered starts. It records the
+The ledger compares ordered starts in shared cases, counting additions and
+removals separately from a change in the order of retained IDs.
+It scans the retained starts even when the lists differ and records the
 nearest change once per observation, reusing that result for other paths and cases.
 An unchanged link list allows a shared traversal. A changed record ends that
-branch. Different starts, empty starts, additions and removals stay separate.
+branch. Cases with different starts have their own results under `target_changes`.
+A [lockfile check](.itl/examples/lockfile/check.py) verifies that an added dependency
+leaves a change under a retained dependency visible.
 The [catalog check](.itl/examples/glossary/check.py) independently identifies
 the cases that use a revised definition in the original Git trees.
 Adding `--case ID` requests both full paths for that case.

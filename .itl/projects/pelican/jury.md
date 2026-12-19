@@ -138,14 +138,16 @@ inventories above. Compare what the teams would investigate next.
 ```sh
 itl ask pelican/corroborated --input jury-first --save once
 itl ask pelican/corroborated --input jury --save twice
-itl questions compare once twice
-itl questions compare once twice --case pitch-048
+itl questions compare once twice --upstream
+itl questions compare once twice --upstream --case pitch-048
 itl questions compare once twice --case pitch-005
 itl questions compare once twice --case pitch-299
 itl questions challenge twice --with "$(git rev-parse --show-toplevel)/.itl/projects/pelican/questions/condition.json"
 itl questions verify twice --case pitch-048
 ```
 
+All 950 cases gain readings. Each keeps both original marks in order,
+including any unknowns. None of those records changed.
 Of 950 pitches, 291 qualify twice, 119 lose support, 14 gain it
 and **526 stay unresolved**. In 28 of those 526 the obstacle changes
 from too few readers to a conflict. At [pitch 48](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L49),
