@@ -67,7 +67,7 @@ def rebuild(root, modules):
 def check(root, modules):
     views = rebuild(root, modules)
     from itl_inference import decode, require
-    from itl_questions import compare_frequency, evaluate
+    from itl_questions import compare_frequency, crossed, evaluate
     spec = decode((BASE / "projects/setup/questions/outcomes.json").read_bytes())
     exits = dict(spec, question=dict(spec["question"], measure="exit"), expected=[0],
                  title="Did the step exit successfully?", context=["status", "credited", "minimum", "evidence"],
@@ -93,6 +93,16 @@ def check(root, modules):
     codec, releases = "codec-xxh32-codec-xxh32", "jackson-2x-jackson-releases"
     require(compare_frequency(first, first_code)["cleared"] == [codec]
             and not compare_frequency(current, current_code)["cleared"], "wrong effect of changing the question")
+    study = crossed((views["first"], exits, {}), (views["current"], spec, {}), case=codec)
+    table, = study["tables"]
+    require(table["masked"] == [codec] and table["by_question"] == [[codec], []], "wrong hidden change")
+    require(study["value_changes"] == [[releases], [codec, releases]], "wrong comparable values")
+    for cell, answer in zip(study["cells"], (first_code, first, current_code, current), strict=True):
+        require(cell["case"] == answer["cases"][codec], "wrong Codec citation")
+    states = {key: p["states"] for p in table["patterns"] for key in p["ids"]}
+    for key in spec["roster"]:
+        require(states[key] == [a["cases"][key]["state"] for a in (first_code, first, current_code, current)],
+                f"wrong mixed policy and evidence result for {key}")
     context = first["cases"][codec]["records"][0]["context"]
     require((context["exit"], context["credited"], context["minimum"]) == (0, 8, 40), "wrong Codec evidence")
     for before, after, changed in ((first, current, [codec, releases]), (first_code, current_code, [releases])):

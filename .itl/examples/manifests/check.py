@@ -14,7 +14,7 @@ ROSTER = ["itl-engine", "serde", "serde_json"]
 def check(root, modules):
     sys.path.insert(0, str(modules))
     from itl_inference import Ledger, decode, pin, require
-    from itl_questions import compare_patterns, evaluate
+    from itl_questions import compare_patterns, crossed, evaluate
 
     pins = decode((HERE / "source-pins.json").read_bytes())
     project = HERE / "projects/crates"
@@ -88,6 +88,14 @@ def check(root, modules):
             "stable agreement hid changed features")
     for name, value in (("before", []), ("after", ["raw_value"])):
         require(details["serde_json"][name]["bridge"][0]["value"]["features"] == value, "wrong bridge feature")
+    study = crossed((inventory(EARLY), spec, {}), (inventory(LATE), spec, {"measure": "features"}), case="serde")
+    table, = study["tables"]
+    require(table["masked"] == ["serde"] and table["by_question"] == [["serde_json"], ["serde"]]
+            and table["by_evidence"] == [["serde", "serde_json"], []], "wrong agreement changes")
+    require(study["value_changes"] == [["serde", "serde_json"], ["itl-engine", "serde_json"]],
+            "unchanged disagreement hid a changed declaration")
+    for cell, answer in zip(study["cells"], (early, early_features, late, late_features), strict=True):
+        require(cell["case"] == answer["cases"]["serde"], "wrong serde declarations")
     missing = evaluate(inventory(LATE, withheld="bridge"), spec, {})
     require(compare(late, missing)[0]["lost"] == ROSTER and compare(missing, late)[0]["gained"] == ROSTER,
             "an unavailable manifest is different from a dependency omitted from an available manifest")

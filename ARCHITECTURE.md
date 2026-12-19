@@ -73,6 +73,15 @@ from each replay's inventory. The original v1 calculation and packet format are 
 Either side of a support, frequency or ordered comparison can be a received packet with
 an independent answer pin and explicit inventory. Two received packets need no Git root
 or private state. The CLI never installs either packet or trusts it to select a source path.
+With [`questions compare --cross`](engine/cli/README.md#what-if-both-the-rule-and-the-evidence-changed),
+the catalog replays each saved answer before passing its verified result, resolved
+question and checked ledger to the [question reader](engine/python/itl_questions.py).
+It computes the remaining combinations with the same installed implementation.
+A withdrawal stays with the evidence view. Measure and route overrides stay with
+the question. Within this call, identical inventory, selection and context share
+a scan before classification. No received result supplies missing observations.
+The four-way comparison keeps roster changes, unresolved readings, changes of
+classification, raw measurements and route changes distinct. It writes no packet.
 An explicitly declared roster can include wholly absent cases.
 The whole-choice comparison treats missing or limited previews as gaps even when the display matches a full value.
 An explicit `questions bind --replace` checks the new inventory at the configured pin before switching a private location.

@@ -116,6 +116,14 @@ Only the one under `strict-hex-1` has attempt coverage too. The base question lo
 The assessment's `formal` stays outside budget and covered under attempt.
 A decision about which evidence standard to accept belongs to the reviewer. No JVM verdict changes.
 
+**What if the team changed readers just as the receipt went missing?**
+Run `itl questions compare budget attempt-gap --cross`. Both saved answers
+cover the assessment's `uniform`. The other two combinations show why
+that agreement could mislead you. Only budget loses coverage when the
+receipt disappears. Add `--case` and the full ID printed for that case
+to see the required records and the exact gap. The [same command](../engine/cli/README.md#what-if-both-the-rule-and-the-evidence-changed)
+works with two received answers outside Git.
+
 Try withholding `20261203-125200-verification-intake-commons-codec-455-79c68804` instead.
 The two assessment questions lose all their support. The base retains budget coverage.
 Inspect a full case with `--case ID` or pass its ID to the same trace command.

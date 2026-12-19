@@ -10,8 +10,9 @@ import subprocess
 import sys
 import tomllib
 
-from itl_inference import Ledger, decode, encode, pin, require, route_path
-from itl_questions import validate, evaluate, compare_frequency, compare_patterns, case_records
+from itl_inference import Ledger, decode, encode, pin, require
+from itl_questions import (_crossed, _evaluate, case_records, compare_frequency, compare_patterns,
+                           route_detail, validate)
 from itl_support import Study, compare
 from itl_workspace import Workspace, digest, directory, inventory, read, slug, write
 
@@ -41,6 +42,8 @@ Use the journal head printed by the first answer to hold the evidence fixed.
     itl questions diff global/outcomes trial --as accepted
 
 After another run, save a fresh answer with --save later and compare before later.
+If the rule changed too, use `itl questions compare before later --cross` to
+check each rule on both histories. Add --case ID to see all four readings.
 Use `itl questions verify before --show` to reopen the original. Each saved answer
 retains a private inventory outside Git. Keep the answer pin independently.
 Use `itl questions verify before --local --pin SHA256` to check against the journal too.
@@ -290,14 +293,14 @@ def resolve(spec, args, defaults, config, origin):
     return spec, values, origins
 
 
-def calculate(history, spec, arguments, *, legacy_support=False):
+def calculate(history, spec, arguments, *, legacy_support=False, observations=None):
     """Keep result equality independent of interpreter, paths and invocation syntax."""
     if legacy_support:
         # Original packets discarded legible but unattributed observations.
         require(isinstance(arguments, dict) and set(arguments) <= {"without"}, "invalid legacy arguments")
         result = Study(history, spec, _legacy=True).answer(**arguments)
     else:
-        result = evaluate(history, spec, arguments)
+        result = _evaluate(history, spec, arguments, observations=observations)
     return dict(revision=history.revision, through=len(history),
                 question_sha256=pin(encode([spec, arguments])), result_sha256=pin(encode(result)), **result)
 
@@ -411,7 +414,7 @@ def slot_sources(history, slots):
     return {r["id"]: history[r["id"]]["source"] for records in slots.values() for r in records}
 
 
-def replay(ws, args, modules):
+def replay(ws, args, modules, *, observations=None):
     if args.file:
         require(args.pin and args.inventory and not args.name,
                 "use --file ANSWER with --pin SHA256 and --inventory FILE")
@@ -480,7 +483,7 @@ def replay(ws, args, modules):
     if journal:
         require(all(row[k] == value for k, value in journal_source(history).items()), "journal identity differs")
     legacy = spec["operation"] == "support" and "support_version" not in row
-    replayed = calculate(history, spec, row["arguments"], legacy_support=legacy)
+    replayed = calculate(history, spec, row["arguments"], legacy_support=legacy, observations=observations)
     metadata = {"input", "project", "question", "arguments", "origins", "expected", "source_id", "file", "binding", "status", "checks"}
     if journal:
         metadata.add("journal_first")
@@ -504,6 +507,7 @@ def comparison(ws, args, modules):
     require(len(local) + bool(args.left_file) + bool(args.right_file) == 2,
             "supply two saved names, replacing either with --left-file or --right-file and its pin and inventory")
     names = iter(local)
+    observations = {} if args.cross else None
 
     def checked(side):
         path = getattr(args, side + "_file")
@@ -515,7 +519,7 @@ def comparison(ws, args, modules):
         else:
             require("/" not in name and "." not in name, f"for a received answer use --{side}-file ANSWER "
                     f"with --{side}-pin SHA256 and --{side}-inventory FILE")
-        packet, verification, history = replay(ws, a, modules)
+        packet, verification, history = replay(ws, a, modules, observations=observations)
         report = packet["report"]
         require(report["operation"] in ("support", "frequency", "patterns"),
                 "compare two support, frequency or patterns answers of the same kind")
@@ -523,15 +527,15 @@ def comparison(ws, args, modules):
         info = dict(name=path.name if path else name, question=row["question"], project=row["project"],
                     input=row.get("input", "default"), received=bool(path), definition=packet["resolved"],
                     implementation=report["implementation"], verified=verification)
-        if args.case is not None and report["operation"] == "patterns":
+        if not args.cross and args.case is not None and report["operation"] == "patterns":
             slots = row["cases"].get(args.case, {})
             info["sources"] = slot_sources(history, slots)
-        if args.case in row["cases"] and "routes" in row:
+        if not args.cross and args.case in row["cases"] and "routes" in row:
             info["paths"] = route_detail(row["routes"], (r["id"] for r in case_records(row, args.case)))
-        return row, info
+        return row, info, (history, packet["resolved"], row["arguments"]) if args.cross else None
 
-    left, first = checked("left")
-    right, second = checked("right")
+    left, first, original = checked("left")
+    right, second, alternative = checked("right")
     if "journal_first" in left or "journal_first" in right:
         require(left.get("journal_first") == right.get("journal_first"),
                 "different journal origins · invocation IDs are scoped to one history")
@@ -540,6 +544,13 @@ def comparison(ws, args, modules):
     require(first["project"] == second["project"], "different projects · align case identities in Python first")
     op = first["definition"]["operation"]
     require(op == second["definition"]["operation"], "choose answers to the same kind of question")
+    if args.cross:
+        require(args.id is None, "use --case ID with --cross instead of --id")
+        require("legacy" not in first["verified"] and "legacy" not in second["verified"],
+                "cannot cross legacy support · save both answers with the current reader first")
+        return dict(answers=[first, second],
+                    crossed=_crossed(original, alternative, case=args.case, replayed=(left, right),
+                                     observations=observations))
     if op == "patterns":
         result = compare_patterns(left, right, left_spec=first["definition"], right_spec=second["definition"])
     else:
@@ -767,29 +778,6 @@ def route_summary(routes):
     print("Save each reading with --save NAME, then run itl questions compare LEFT RIGHT --case ID.")
 
 
-def route_detail(routes, ids):
-    """Expand paths only for the selected records. The saved result shares prefixes."""
-    def step(hop):
-        key = hop["id"]
-        record = routes["nodes"][key]
-        return dict(hop, source=record["source"], mode=record["mode"], capture=record.get("capture"))
-
-    # Even one ambiguous slot can have thousands of targets at the end
-    # of a long shared chain. Keep this presentation separate from replay.
-    records = []
-    keys = list(ids)
-    for key in keys[:6]:
-        paths = {}
-        for label, side in (("through", True), ("bypass" if routes["via"] else "path", False)):
-            hops = route_path(routes, key, through=side)
-            if len(hops) > 12:
-                hops = hops[:6] + [dict(omitted=len(hops)-12)] + hops[-6:]
-            paths[label] = [step(hop) if "id" in hop else hop for hop in hops]
-        records.append(dict(id=key, state=routes["targets"][key], gaps=routes["nodes"][key].get("gaps"),
-                            paths=paths))
-    return dict(records=records, omitted=len(keys)-len(records))
-
-
 def show_routes(detail):
     if detail["omitted"]:
         print("  Additional target records omitted from preview", detail["omitted"])
@@ -803,7 +791,7 @@ def show_routes(detail):
             print("   ", label, "·", " → ".join([path[0]["link"][1], *(h.get("id", "…") for h in path)]))
             for hop in path:
                 if "omitted" in hop:
-                    print("     ", hop["omitted"], "intermediate steps omitted · see the saved answer with questions verify NAME --show --json")
+                    print("     ", hop["omitted"], "intermediate steps omitted · use ask --json on this evidence for all paths")
                     continue
                 print("     ", hop["id"], f'link[{hop["position"]}]', *hop["link"], "·",
                       hop["capture"] or hop["mode"], "·", hop["source"])
@@ -902,27 +890,132 @@ def show_slots(arms, slots, sources=None):
                 print("   ", sources[item["id"]])
 
 
+def show_reading(answer, row, sources):
+    spec = answer["definition"]
+    if row is None:
+        print("  outside roster")
+    elif spec["operation"] == "patterns":
+        show_slots(spec["question"]["arms"], row, sources)
+    elif spec["operation"] == "frequency":
+        print(" ", frequency_label(row))
+        for item in row["records"]:
+            print(" ", item["id"], "·", item["source"], "·", item.get("gap", item["value"]))
+            if spec.get("context"):
+                show_context(item, spec["context"], "journal_head" in answer)
+    else:
+        print(" ", describe(row), "·", row["source"])
+        print("  Visible", ", ".join(row["visible"]) or "none")
+
+
 def show_case(report, case):
     print(case["id"])
     for side, answer in zip(("before", "after"), report["answers"]):
-        spec = answer["definition"]
         row = case[side]
         print(" ", side, "·", answer["question"], "· input", answer["input"])
-        if row is None:
-            print("  outside roster")
-        elif spec["operation"] == "patterns":
-            show_slots(spec["question"]["arms"], row, answer["sources"])
-        elif spec["operation"] == "frequency":
-            print(" ", frequency_label(row))
-            for item in row["records"]:
-                print(" ", item["id"], "·", item["source"], "·", item.get("gap", item["value"]))
-                if spec.get("context"):
-                    show_context(item, spec["context"], "journal_head" in answer)
-        else:
-            print(" ", describe(row), "·", row["source"])
-            print("  Visible", ", ".join(row["visible"]) or "none")
+        show_reading(answer, row, answer.get("sources"))
         if "paths" in answer:
             show_routes(answer["paths"])
+
+
+def show_crossed(report):
+    study = report["crossed"]
+    print("Both questions on both evidence views · calculated here with the installed reader")
+    for label, answer, cell in zip(("Left", "Right"), report["answers"], study["cells"][::3]):
+        spec = answer["definition"]
+        if study["operation"] == "support":
+            setting = spec["group"] + " " + json.dumps(spec["rule"], ensure_ascii=False)
+        else:
+            setting = cell["arguments"].get("measure", spec["question"]["measure"])
+            if "expected" in spec:
+                setting += " · expected " + json.dumps(spec["expected"], ensure_ascii=False)
+        print(label, "question ·", setting, "·", spec["title"])
+        print(label, "evidence ·", answer["input"], "·", cell["revision"])
+        if cell.get("view", {}).get("without"):
+            print("  Hypothetical · withheld", ", ".join(cell["view"]["without"]))
+        if spec.get("question", {}).get("where"):
+            print("  Filter", json.dumps(spec["question"]["where"], ensure_ascii=False))
+        if "assumptions" in spec:
+            print(" ", spec["assumptions"])
+    print(dict(frequency="Comparing outcome classes. Raw values can differ within a class.",
+               support="Comparing support states and determined values.",
+               patterns="Comparing agreement on shared ordered pairs. Raw readings can differ within a class.")[study["operation"]])
+    for side, pairs in zip(("Left", "Right"), study["unpaired"]):
+        for pair in pairs:
+            print(side, "question only ·", " vs ".join(pair), "· no shared comparison")
+
+    def state_label(value):
+        if value is None:
+            return "outside roster"
+        if isinstance(value, dict):
+            return value["state"] + " " + json.dumps(value["value"], ensure_ascii=False)
+        return value
+
+    focus = study["case"]
+
+    def members(what, ids):
+        note = ""
+        if focus is not None:
+            note = " · includes this case" if focus in ids else ""
+        elif ids:
+            note = " · " + ids[0] + (" …" if len(ids) > 1 else "")
+        print(" ", what, str(len(ids)) + note)
+
+    if focus is not None:
+        print("Focused case", focus, "· counts cover the entire study")
+    for table in study["tables"]:
+        if table["pair"]:
+            print(" vs ".join(table["pair"]))
+        for cell, counts in zip(study["cells"], table["counts"]):
+            population = cell.get("population", "registered")
+            print(" ", cell["evidence"], "evidence ·", cell["question"], "question ·", cell["size"], population,
+                  "·", ", ".join(f"{v} {k}" for k, v in counts.items()))
+            if any(cell.get(k) for k in ("outside", "excluded", "unknown")):
+                print("   Outside roster", cell["outside"], "cases · excluded observations", cell["excluded"],
+                      "· unknown membership", cell["unknown"])
+        members("Saved classifications match but another combination differs", table["masked"])
+        members("Outside at least one roster", table["partial"])
+        print("Changes among shared cases")
+        for side, q in zip(("left", "right"), table["by_question"]):
+            members("Switch question on " + side + " evidence", q)
+        for side, e in zip(("left", "right"), table["by_evidence"]):
+            members("Switch evidence under " + side + " question", e)
+        patterns = table["patterns"]
+        if focus is not None:
+            patterns = [p for p in patterns if focus in p["ids"]]
+        print("Left evidence [left, right question] | right evidence [left, right question]")
+        for p in patterns[:8]:
+            a, b, c, d = map(state_label, p["states"])
+            suffix = ""
+            if focus is None:
+                n = len(p["ids"])
+                suffix = f" · {n} including {p['ids'][0]}" if n > 1 else " · " + p["ids"][0]
+            print(f"  {a}, {b} | {c}, {d}{suffix}")
+        if len(patterns) > 8:
+            print("  Showing 8 of", len(patterns), "patterns")
+    for side, ids in zip(("left", "right"), study.get("value_changes", [])):
+        members("Different measured values across evidence under " + side + " question", ids)
+    if "routes" in study:
+        for dim, fixed in (("by_question", "evidence"), ("by_evidence", "question")):
+            for side, delta in zip(("left", "right"), study["routes"][dim]):
+                if delta is not None:
+                    label = "Route changes with " + side + " " + fixed + " fixed"
+                    if "unavailable" in delta:
+                        print(" ", label, "·", delta["unavailable"])
+                    else:
+                        members(label, delta["cases"])
+    if focus is not None:
+        for cell, j in zip(study["cells"], (0, 1, 0, 1)):
+            print(" ", cell["evidence"], "evidence ·", cell["question"], "question")
+            show_reading(report["answers"][j], cell["case"], cell.get("sources"))
+            if "paths" in cell:
+                show_routes(cell["paths"])
+            for key, item in cell.get("citations", {}).items():
+                print("   ", key, "·", item["source"], "·", json.dumps(item["value"], ensure_ascii=False))
+            for key, source in cell.get("gap_sources", {}).items():
+                print("   ", key, "·", source)
+    else:
+        print("Use --case ID for all four readings and their sources.")
+    print("Use --json for all memberships and pins. Source truth and interpretation unchecked.")
 
 
 def show_patterns(report):
@@ -930,8 +1023,6 @@ def show_patterns(report):
     print("Measures", " → ".join(delta["measures"]))
     if not delta["same"]["measure"]:
         print("Different measures · compare agreement within each reading. Raw values can mean different things.")
-    if not delta["same"]["inventory"] and not (delta["same"]["measure"] and delta["same"]["question"]):
-        print("Both evidence and question settings differ. Try the same question on each --input to separate them.")
 
     def members(label, ids):
         if ids:
@@ -969,9 +1060,10 @@ def show(report):
         print(report["definition"])
         show(report["report"])
         return
-    if "comparison" in report:
-        delta = report["comparison"]
-        print("Replayed", *(a["name"] for a in report["answers"]), "· roster sizes", *delta["sizes"])
+    if "comparison" in report or "crossed" in report:
+        delta = report.get("comparison")
+        sizes = ["· roster sizes", *delta["sizes"]] if delta else []
+        print("Replayed", *(a["name"] for a in report["answers"]), *sizes)
         print("Left", report["answers"][0]["question"], "· right", report["answers"][1]["question"])
         for answer in report["answers"]:
             if "journal_head" in answer:
@@ -982,6 +1074,9 @@ def show(report):
                 print(answer["name"], "· replayed with a different implementation")
             if "legacy" in answer["verified"]:
                 print(answer["name"], "·", answer["verified"]["legacy"])
+        if "crossed" in report:
+            show_crossed(report)
+            return
         if "trial" in report:
             trial = report["trial"]
             print("Hypothetical withdrawal", trial["without"], "·", trial["source"])
@@ -992,6 +1087,11 @@ def show(report):
             print("Each reading starts at its own baseline. Source truth and interpretation unchecked.")
             return
         print("Changed", ", ".join(k for k, v in delta["same"].items() if not v) or "no inputs or settings")
+        fixed = delta["same"]
+        if ("impact" not in delta and all("legacy" not in a["verified"] for a in report["answers"])
+                and (not fixed["inventory"] or not fixed.get("withdrawal", True))
+                and not all(fixed.get(k, True) for k in ("question", "measure", "routes"))):
+            print("Try --cross to run each question on both evidence views.")
         if "routes" in delta:
             route_comparison(delta["routes"])
         if "pairs" in delta:
@@ -1167,6 +1267,8 @@ def parser():
     focus = diff.add_mutually_exclusive_group()
     focus.add_argument("--id", help="inspect one record from two --withdraw-each answers")
     focus.add_argument("--case", help="inspect a case in either roster, including unchanged cases")
+    diff.add_argument("--cross", action="store_true",
+                      help="run each question on both checked evidence views and compare one change at a time")
     diff.add_argument("--json", action="store_true")
     replay = actions.add_parser("verify", help="recompute a saved answer", allow_abbrev=False)
     replay.add_argument("name", nargs="?")

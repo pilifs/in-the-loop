@@ -124,8 +124,22 @@ def check(binary, home):
     independent = ask(home, "questions", "compare", *left, *right)
     assert independent["comparison"] == mixed["comparison"]
     assert all(a["received"] and a["verified"]["pinned"] for a in independent["answers"])
+    # Both saved print readings abstain on Bell, for different reasons.
+    # Holding the two-source rule fixed exposes the intervening correction.
+    grid = ask(home, "questions", "compare", *left, *right, "--cross", "--case", "bell")["crossed"]
+    assert grid == ask(fork, "questions", "compare", *left, "current", "--cross", "--case", "bell")["crossed"]
+    table, = grid["tables"]
+    assert table["masked"] == ["atlas", "bell"] and table["by_evidence"] == [["atlas", "bell"], []]
+    a, b, c, d = grid["cells"]
+    assert a["case"]["reason"] == b["case"]["reason"] == "conflicting observations"
+    assert c["case"]["value"] == "1905" and c["case"]["visible"] == ["b1", "b3"]
+    assert d["case"]["reason"] == "2 independent sources, need 3"
+    assert c["result_sha256"] == ask(repo, "questions", "verify", "default")["result_sha256"]
+    assert ask(home, "questions", "compare", *left, *right, "--cross", "--case", "coda")["crossed"][
+        "cells"][1]["gap_sources"]["c1"].startswith("labels.json#")
     ask(home, "questions", "compare", *left, *right[:1], *right[3:], ok=False)
     fixture.write_bytes(b"corrupt")
+    ask(home, "questions", "compare", *left, *right, "--cross", ok=False)
     ask(home, *replay, ok=False)
     ask(home, "questions", "compare", *left, *right, ok=False)
     assert ask(repo, "ask", "museum/print", "--input", "five", ok=False)["results"][0]["status"] == "error"

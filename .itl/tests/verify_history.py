@@ -97,6 +97,15 @@ def check(binary, home):
     run("git", "apply", "-", data=patch)
     freeze(b"from " + run("git", "rev-parse", "HEAD"))
     assert ask("questions", "verify", "original", "--local")["journal_head"] == prior
+    later = run(exe, "id").strip().decode()
+    run(exe, "run", "--once", later, "--uses", successful, "--", "sh", "-c", "exit 3", code=3)
+    ask("ask", "global/accepted", "--local", "--save", "broader")
+    grid = ask("questions", "compare", "original", "broader", "--cross", "--case", later)["crossed"]
+    table, = grid["tables"]
+    assert table["partial"] == [later] and not table["masked"] and table["by_evidence"] == [[], []]
+    assert table["by_question"][0] == [rejected] and set(table["by_question"][1]) == {later, rejected}
+    assert [r["case"] and r["case"]["state"] for r in grid["cells"]] == [None, None, "unexpected", "expected"]
+    assert grid["cells"][1]["result_sha256"] == ask("questions", "verify", "accepted")["result_sha256"]
     fork, second = home / "fork", home / "second"
     run("git", "clone", "-q", "--local", repo, fork, cwd=home)
     run("git", "worktree", "add", "-q", "--detach", second, "HEAD")

@@ -12,7 +12,7 @@ sys.path[:0] = [str(JAVA / "python"), str(ROOT / "engine/python"),
 import project_receipts
 import reference
 from itl_inference import decode, require
-from itl_questions import evaluate
+from itl_questions import crossed, evaluate
 from itl_support import compare
 
 
@@ -91,6 +91,18 @@ def verify():
         affected = set.union(*lost.values())
         require(sorted(affected) == trial["affected"], "wrong affected questions")
         all_lost = some - set.union(*current.values())
+        # Read the classifications directly from the historical reader.
+        grid = crossed((h, specs["budget"], {}), (h, specs["attempt"], {"without": [trial["withheld"]]}))
+        table, = grid["tables"]
+        require([set(ids) for ids in table["by_evidence"]] == [lost["budget"], lost["attempt"]],
+                "different losses with the reader held fixed")
+        states = {key: p["states"] for p in table["patterns"] for key in p["ids"]}
+        for key, reference_row in study["questions"].items():
+            expected = [reference_row[v]["state"] for v in ("budget", "attempt")]
+            expected.extend("incomplete" if key in lost[v] else reference_row[v]["state"]
+                            for v in ("budget", "attempt"))
+            require(states[key] == expected, f"unexpected reading for {key}")
+        require(set(table["masked"]) == (lost["budget"] & current["attempt"]), "wrong hidden loss")
         row = joint[trial["withheld"]]
         require(set(row["lost_left"]) == lost["budget"] and set(row["lost_right"]) == lost["attempt"]
                 and sorted(row["lost_either"]) == trial["affected"] and set(row["lost_all"]) == all_lost

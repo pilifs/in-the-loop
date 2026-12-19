@@ -50,6 +50,40 @@ class Catalog(unittest.TestCase):
     def ask(self, *args):
         return cli.run(self.ws, cli.parser().parse_args(args), {"reader": "installed"})
 
+    def test_cross_replays_received_answers_without_loading_a_changed_checkout(self):
+        spec = dict(schema="itl-frequency/v1", operation="frequency", title="Expected?", input="default",
+                    question=dict(kind="vote", by=["user"], where=dict(phase="z"), measure="answer"),
+                    expected=["no"], assumptions="A single no.", examples=[])
+        question = self.put("projects/one/questions/read.json", encode(spec))
+        cmd = ("ask", "one/read")
+        left = self.ask(*cmd, "--save", "before")
+        question.write_bytes(encode(dict(spec, expected=["yes"])))
+        right = self.ask(*cmd, "--save", "after")
+        path = self.root / "projects/one/fixtures/data.jsonl"
+        self.manifest.unlink()
+        question.unlink()
+        first, second = self.ws.answer("before"), self.ws.answer("after")
+        self.ws.journal = None
+        base = ("questions", "compare", "--cross", "--case", "B", "--left-file", str(first),
+                "--right-file", str(second), "--left-inventory", str(path), "--right-inventory", str(path),
+                "--right-pin", right["saved"]["sha256"], "--left-pin")
+        with patch.object(Ledger, "readings", autospec=True, side_effect=Ledger.readings) as scan:
+            report = self.ask(*base, left["saved"]["sha256"])
+        self.assertEqual(scan.call_count, 1)  # one inventory and measure, two different expectations
+        self.assertTrue(all(a["verified"]["pinned"] for a in report["answers"]))
+        self.assertEqual(report["crossed"]["tables"][0]["by_question"], [["B"], ["B"]])
+        with redirect_stdout(StringIO()) as text:
+            cli.show(report)
+        for snippet in ("Switch question on right evidence 1", "unexpected", "expected", "z · test"):
+            self.assertIn(snippet, text.getvalue())
+        with self.assertRaisesRegex(ValueError, "answer pin mismatch"):
+            self.ask(*base, "0" * 64)
+        packet = json.loads(first.read_bytes())
+        packet["report"]["results"][0]["counts"]["unexpected"] = 1
+        first.write_bytes(encode(packet) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            self.ask(*base, pin(first.read_bytes()))
+
     def test_saved_route_comparison_replays_the_whole_roster_and_expands_one_case(self):
         cmd = ("ask", "one/review", "--source", "item", "--via", "z")
         first = self.ask(*cmd, "--case", "B", "--save", "both")
@@ -137,6 +171,8 @@ class Catalog(unittest.TestCase):
             self.assertEqual(self.ask(*verify)["checks"]["original_source"], "unchecked")
             with self.assertRaisesRegex(ValueError, "different journal origins"):
                 self.ask("questions", "compare", "prior", "different")
+            with self.assertRaisesRegex(ValueError, "different journal origins"):
+                self.ask("questions", "compare", "prior", "different", "--cross")
             other = ("questions", "verify", "--file", str(self.ws.answer("prior")),
                      "--pin", saved["saved"]["sha256"])
             with self.assertRaisesRegex(ValueError, "--inventory"):
@@ -436,6 +472,8 @@ class Catalog(unittest.TestCase):
         cli.write(self.ws.answer("old"), encode(packet) + b"\n")
         self.assertIn("unattributed", self.ask("questions", "verify", "old")["legacy"])
         diff = self.ask("questions", "compare", "old", "now")["comparison"]
+        with self.assertRaisesRegex(ValueError, "legacy support"):
+            self.ask("questions", "compare", "old", "now", "--cross")
         self.assertEqual(diff["lost"], ["bell"])
         self.assertTrue(diff["same"]["inventory"])
 

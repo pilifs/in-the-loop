@@ -325,6 +325,51 @@ For custom code, export readable copies with `itl python --inference DIR` and `i
 into an existing private directory. Use `itl_questions.evaluate(history, definition, arguments)` on a checked ledger.
 An explicitly launched program runs with your permissions. Compare a patch with the original on the same history and record its changes separately.
 
+### What if both the rule and the evidence changed?
+
+Use `--cross` on two saved answers to run each question on each evidence
+view. It works with the [same received files](#compare-with-a-colleagues-reading)
+even if neither question is still in the checkout. Keep each independent pin.
+Try this in the example checkout with two fresh save names.
+
+```sh
+setup=20261203-093000-verification-intake-commons-codec-455-la-71fbd946
+itl ask java/budget --save registered
+itl ask java/attempt --without "$setup" --save cited
+itl questions compare registered cited --cross
+```
+
+Add `--case ID` using the full ID ending in `strict-hex-1#uniform`. Both
+saved answers say covered. Hold the budget reader fixed and hide the
+receipt. That same question loses coverage. Hold the attempt reader fixed
+and it stays covered. Both readers see the same hypothetical withdrawal.
+Nothing was deleted.
+
+The two saved classifications can match even when another combination
+disagrees. The report highlights those cases. Check the denominator
+for each combination. A missing roster member is outside the comparison
+on that side. An unresolved reading is still a member. Each comparison
+counts changes only among cases present on both sides of that comparison.
+
+* Support compares states and determined values. The evidence view includes
+  all explicit `--without` IDs. For a sweep pick one view to save first.
+  Legacy support answers still replay separately using their earlier semantics.
+* Frequency compares expected, unexpected and unresolved. See the
+  [zero-exit counterexample](../../.itl/examples/batches/README.md).
+* Ordered studies compare agreement for each shared pair in its declared
+  direction. A pair requested by only one question stays separate.
+  [Two Cargo revisions](../../.itl/examples/manifests/README.md) show why the
+  raw values still matter. Both frequency and ordered studies report changed
+  measurements under each fixed question and changes in requested paths separately.
+
+Both answers must replay with the installed reader. The two additional
+calculations read only the checked inventories, using the original resolved
+questions, including overrides. If one cannot run on the other's evidence,
+the command names the combination and the obstacle. Use ordinary compare
+to inspect the two originals. A successful calculation leaves the meaning
+of IDs and the suitability of the alternative rule for a reviewer to assess.
+[Use the same operation in Python](../python/inference.md#try-two-rules-on-two-histories).
+
 ## Why did today's run differ?
 
 Try this without a project or model. The demo writes a new private folder.

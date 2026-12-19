@@ -425,6 +425,86 @@ Saved answers share witness steps. A preview shows up to six target records
 and the first and last six steps of a long path. An unchanged shortest path
 does not rule out a changed alternative.
 
+## Did the new standard miss a failure?
+
+Two reviewers accepted the selected Codec job. One checked the original
+step's exit code. The other checked the replacement job's fulfillment.
+Could the newer standard have accepted the original too? The answer is no.
+The [batch investigation](../../.itl/examples/batches/README.md) preserves
+both independent axes. Try `itl questions compare codes late --cross` and
+add `--case codec-xxh32-codec-xxh32`.
+
+| Job selection | Exit zero | Fulfilled job | Unresolved under both |
+| --- | --- | --- | --- |
+| First | 2 of 3 known | 1 of 3 known | LZ4 |
+| Current | 4 of 4 | 4 of 4 | None |
+
+The [source check](../../.itl/examples/batches/check.py) verifies all four
+classifications for every row from the original job definitions and receipts.
+Only Codec changes class on the first inventory when the rule changes.
+Its first job ending `fa555ac7` credited 8 tests against 40 despite exit
+zero. The replacement ending `26a6d3f7` credited 55. Jackson releases failed
+both checks before replacement. Jackson tip passed both throughout. The
+current LZ4 receipt supplies no information about the first job's missing
+result. This comparison cannot say what would have happened on an unchanged
+rerun.
+
+Two fresh Terra agents received copies of the CLI, its previous guide, the
+same two answer files from `1b1231f0`, separate answer pins and the two
+permitted inventories. There was no Git checkout, project code or conversation
+to consult. The first agent cited Codec in about 15 seconds and reconstructed
+all four calculations with exported Python in about 31 seconds. The second
+agent found the new option after the ordinary comparison, cited the record
+in about 10 seconds and reported the checked four-way result by 14 seconds.
+Both identified the LZ4 gap and the limit on source verification. The second
+noticed the changed implementation. They needed no additional hints. These
+are two individual agent observations. Human usability remains unmeasured.
+
+The [reader](../../engine/python/inference.md#try-two-rules-on-two-histories)
+uses the receiving implementation for every cell. Both packet replays must
+match. It runs the other combinations against the checked ledgers. If a group
+or route endpoint is missing it names the failing combination. It keeps missing
+membership separate from abstention. Unmatched ordered pairs, changed route
+witnesses and changed values under a fixed measure stay separate from the
+classification. A legacy support answer still replays but cannot be crossed
+using the current rule semantics. Save a current reading on the same inventory
+first. A sweep contains many views, so choose one withdrawal for this comparison.
+
+* [Java](../../.itl/tests/verify_receipts.py) checks all four states on all
+  13 refutations for each of the 17 individual withdrawals against the
+  historical reader. Saving intact budget and attempt without the Codec
+  setup conceals one budget loss at `strict-hex-1#uniform`.
+* [Cargo](../../.itl/examples/manifests/check.py) checks the same operation on
+  ordered readings against four pinned manifests. The early requirement and
+  later feature comparisons both agree for `serde`. The later requirement
+  comparison disagrees. The feature comparison keeps its disagreement on
+  `serde_json` despite the bridge's new request for `raw_value`.
+* [Exhibition](../../.itl/tests/verify_transfer.py) checks a fork and a
+  standalone recipient. Requiring three originals after the correction and
+  two before it leaves Bell unresolved twice for different reasons. Only the
+  earlier rule on later evidence accepts 1905. The digest equals the separately
+  saved answer from before adoption. [Local history](../../.itl/tests/verify_history.py)
+  checks that an added invocation remains outside both earlier readings.
+
+### Cost of the four readings
+
+The [measurement](../../.itl/tests/measure_crossed.py) uses two synthetic
+8,192-start inventories of 4,174,517 and 4,161,717 bytes. Accepting exit 1
+changes 256 classifications before the late completions and 512 afterwards.
+The 256 newly resolved cases are distinct from a change to the expectation.
+In the initial implementation four calculations and the comparison took
+405 ms. Reusing grouped observations within one call and reusing identical
+calculations gave 267 ms including result digests. Four independent calculations
+took 312 ms in that run. All four result pins matched. Two standards on a single
+inventory took 126 ms. The compact report occupied 333,561 bytes and Python
+peak resident memory before launching the CLI was 80,412 KiB.
+
+The offline debug CLI saved the two answers in 284 and 251 ms. Their sizes
+were 3,764,038 and 3,746,590 bytes. Standalone comparison including startup,
+checking both files and inventories, both replays, the alternative readings
+and 479,705 bytes of JSON output took 701 ms. The entire crossed result
+matched the Python API. These are individual timings on shared hardware.
+
 ## Reproduce the checks
 
 The worker started at `221e68349d083687c812f6b20f5b3353270dbf06`. The engine and
@@ -452,6 +532,7 @@ itl python --support "$modules"
 itl python --questions "$modules"
 python3 -I -S -B .itl/tests/verify_history.py "$(command -v itl)"
 python3 -I -S -B .itl/tests/measure_history.py
+python3 -I -S -B .itl/tests/measure_crossed.py "$(command -v itl)"
 python3 -I -S -B .itl/tests/verify_settled.py
 python3 -I -S -B .itl/tests/verify_routes.py
 python3 -I -S -B .itl/examples/lockfile/check.py "$PWD" "$modules"

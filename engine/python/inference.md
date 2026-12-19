@@ -60,6 +60,46 @@ one original rule. To try your own calculation read the ordered
 admit a completion that the selection never saw. An analysis of later arrivals
 belongs in a [separate study](../cli/README.md#what-if-we-waited).
 
+## Try two rules on two histories
+
+Use the question and private alternative from
+[the journal example](#use-the-same-journal-as-a-catalog-question).
+After another recorded command, keep the original ledger and open the later one.
+Each side of `crossed` takes the same three arguments as `evaluate`, as a tuple.
+Use two checked ledgers from any layout. Check case identities before combining
+them. A journal's first committed group is one such check.
+
+```python
+from itl_questions import crossed
+
+later = Ledger.local(for_questions=True)
+if history["journal"]["facts"]["first"] != later["journal"]["facts"]["first"]:
+    raise ValueError("different journals")
+report = crossed((history, spec, {}), (later, trial, {}))
+table, = report["tables"]
+print("Switch rule on each history", table["by_question"])
+print("Switch history under each rule", table["by_evidence"])
+print("Matching endpoints hide a difference", table["masked"])
+print("Missing from at least one roster", table["partial"])
+```
+
+`cells` are in evidence order, with both questions in order for each view.
+Each cell pins the inventory, effective declaration and arguments, and result.
+The CLI exposes the same report under `crossed` with
+[`questions compare --cross --json`](../cli/README.md#what-if-both-the-rule-and-the-evidence-changed).
+For IDs in a table's `patterns`, the four `states` follow cell order.
+A null means outside the roster. The two change lists for each factor use
+members shared at that step. Only cases in all four cells can be `masked`.
+Pass `case=ID` for all four readings and citations without changing the counts.
+
+Frequency tables compare classifications. Ordered studies have one table
+per common ordered pair. In both, `value_changes` holds the cases where
+one or more values changed across histories under each fixed question.
+Only slots with exactly one known reading at both cutoffs qualify.
+For support studies export `itl python --support DIR` too. A hypothetical
+withdrawal travels with the inventory. Use `{"without": ["record-id"]}`
+for that side's arguments. [Check all 17 receipts](../../.itl/tests/verify_receipts.py).
+
 ## Send a smaller history
 
 Choose an explicit list of observations. Keep the originals for

@@ -3,8 +3,8 @@ from copy import deepcopy
 import json
 import unittest
 
-from itl_inference import Ledger, encode
-from itl_questions import compare_frequency, compare_patterns, evaluate, validate
+from itl_inference import Ledger, encode, pin
+from itl_questions import compare_frequency, compare_patterns, crossed, evaluate, validate
 
 
 TRACE = dict(schema="itl-question/v1", title="Inputs?", operation="trace")
@@ -22,6 +22,103 @@ FREQUENCY = dict(schema="itl-frequency/v1", operation="frequency", title="Expect
 
 
 class Questions(unittest.TestCase):
+    def test_crossed_frequency_keeps_partial_membership_and_typed_values(self):
+        def ledger(later):
+            h = Ledger()
+            for key, active, value in (("a", True, 0 if later else False), ("b", False, 0),
+                                       ("c", later, 0), ("d", not later, False)):
+                h.add(key, "reading", "run", facts=dict(key=key, active=active, value=value))
+            return h
+
+        a, b = ledger(False), ledger(True)
+        first = dict(FREQUENCY, expected=[0, False])
+        second = dict(FREQUENCY, roster=["a", "c", "missing"], expected=[0])
+        result = crossed((a, first, {}), (b, second, {}), case="c")
+        table, = result["tables"]
+        self.assertEqual(table["masked"], ["a"])
+        self.assertEqual(table["partial"], ["d", "c", "missing"])
+        self.assertEqual(table["by_question"], [["a"], []])
+        self.assertEqual(table["by_evidence"], [[], ["a", "c"]])
+        self.assertEqual(result["value_changes"], [["a"], ["a"]])
+        self.assertEqual([x["case"] and x["case"]["state"] for x in result["cells"]],
+                         [None, "unresolved", "expected", "expected"])
+        self.assertEqual(table["counts"][1], {"unresolved": 2, "unexpected": 1})
+        self.assertEqual(table["patterns"][0]["states"], ["expected", "unexpected", "expected", "expected"])
+        for x, (h, spec) in zip(result["cells"], ((a, first), (a, second), (b, first), (b, second))):
+            self.assertEqual(x["result_sha256"], pin(encode(evaluate(h, spec, {}))))
+            self.assertEqual(x["revision"], h.revision)
+        with self.assertRaisesRegex(ValueError, "case keys"):
+            crossed((a, first, {}), (b, dict(second, question=dict(second["question"], by=["other"])), {}))
+        # Only the right question on left evidence finds b. Neither saved roster needs to mention it.
+        other = dict(first, question=dict(first["question"], where={"active": False}))
+        b = Ledger()
+        b.add("f", "reading", "run", facts=dict(key="f", active=True, value=0))
+        b.add("g", "reading", "run", facts=dict(key="g", active=False, value=0))
+        study = crossed((a, first, {}), (b, other, {}), case="b")
+        self.assertEqual([bool(x["case"]) for x in study["cells"]], [False, True, False, False])
+        self.assertIn("b", study["tables"][0]["partial"])
+
+    def test_crossed_study_holds_measure_and_routes_with_the_question(self):
+        def sample(later):
+            h = Ledger()
+            h.add("root", "file", "input")
+            h.add("gate", "rule", "check", links=[("uses", "root", "source")])
+            for arm in ("a", "z"):
+                changed = arm == "a" and later
+                h.add(arm, "reading", "new" if later else "old", links=[
+                    ("from", "root" if changed else "gate", "read")],
+                    facts=dict(key="one", condition=arm, answer=int(changed), score=[False if later else 0]))
+            return h
+
+        first, second = sample(False), sample(True)
+        spec = dict(STUDY, compare=[["z", "a"], ["repeat", "z"]])
+        left = (first, STUDY, dict(source="root", via="gate"))
+        right = (second, spec, dict(measure="score", source="root"))
+        study = crossed(left, right, case="one")
+        self.assertEqual(study["unpaired"], [[["z", "repeat"]], [["repeat", "z"]]])
+        table, = study["tables"]
+        self.assertEqual(table["pair"], ["z", "a"])
+        self.assertEqual(table["masked"], ["one"])
+        self.assertEqual(table["patterns"][0]["states"], ["same", "same", "changed", "same"])
+        self.assertEqual(study["value_changes"], [["one"], ["one"]])
+        self.assertEqual(study["routes"]["by_evidence"][0]["reclassified"], {"a": ["through_only", "bypass_only"]})
+        self.assertEqual(study["routes"]["by_evidence"][1]["witness_changed"], {"a": ["bypass"]})
+        self.assertEqual(study["cells"][1]["sources"], {"a": "old", "z": "old"})
+        self.assertEqual(study["cells"][2]["paths"]["records"][1]["state"], "bypass_only")
+        with self.assertRaisesRegex(ValueError, "no shared ordered pair"):
+            crossed(left, (second, dict(spec, compare=[["a", "z"]]), {}))
+        first.add("new", "file", "after")
+        with self.assertRaisesRegex(ValueError, "left question on right evidence.*unknown route source new"):
+            crossed((first, STUDY, dict(source="new")), right)
+
+    def test_crossed_support_keeps_withdrawals_out_of_both_rules(self):
+        from itl_support import Projection
+        p = Projection()
+        p.evidence("one", "source1", [False], origin="first")
+        p.evidence("two", "source2", [0], origin="second")
+        p.evidence("gap", "source3", gap="faded")
+        p.case("print", "plan", dict(year=["one", "two", "gap"], other=["two"]))
+        spec = dict(schema="itl-support/v1", operation="support", title="Print?", input="default", examples=[],
+                    group="year", rule=dict(type="agreement", minimum=1), assumptions="One source and no conflict")
+        h = p.ledger
+        left = (h, spec, dict(without=["one"]))
+        right = (h, dict(spec, group="other"), dict(without=["two"]))
+        study = crossed(left, right, case="print")
+        cells = study["cells"]
+        self.assertEqual([x["view"]["without"] for x in cells], [["one"], ["one"], ["two"], ["two"]])
+        self.assertEqual(cells[0]["gap_sources"], {"gap": "source3"})
+        self.assertEqual(cells[3]["citations"], {})
+        self.assertEqual(cells[3]["case"]["gaps"], {"two": "withheld"})
+        self.assertEqual(study["tables"][0]["by_evidence"], [["print"], ["print"]])
+        self.assertEqual(crossed(left, right, case="print"), study)
+        self.assertEqual(evaluate(h, spec, {})["cases"]["print"]["reason"], "conflicting observations")
+        q = Projection()
+        q.case("print", "plan", dict(year=["missing"]))
+        with self.assertRaisesRegex(ValueError, "right question on left evidence.*missing group other"):
+            crossed((q.ledger, spec, {}), right)
+        with self.assertRaisesRegex(ValueError, "one view"):
+            crossed((h, spec, {"withdraw_each": True}), right)
+
     def test_route_witness_changes_are_distinct_from_membership_and_value_changes(self):
         def study(later):
             h = Ledger()

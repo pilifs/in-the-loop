@@ -3,7 +3,7 @@ from collections import Counter
 from copy import deepcopy
 import re
 
-from itl_inference import Ledger, encode, pin, require
+from itl_inference import Ledger, decode, encode, pin, require, route_path
 
 
 def _name(value):
@@ -154,15 +154,30 @@ def _whole_choices(h, kind):
     return view
 
 
-def _frequency(h, spec):
+def _grouped(h, q, context, observations):
+    """Share a scan within one crossing, before applying a roster or judging outcomes."""
+    if observations is not None:
+        key = h.revision, encode([q, context])
+        if key in observations:
+            return observations[key]
+    if context is None:
+        ledger = _whole_choices(h, q["kind"]) if q["measure"] == "choice" else h
+        detail = ledger.pattern_readings(**q)
+    else:
+        fields = {*q["by"], q["measure"], *q["where"], *context}
+        ledger = _whole_choices(h, q["kind"]) if "choice" in fields else h
+        detail = ledger.readings(**q, context=context)
+    if observations is not None:
+        observations[key] = detail
+    return detail
+
+
+def _frequency(h, spec, observations):
     """Count cases once. Keep occurrences and gaps even when no value qualifies."""
     q = spec["question"]
-    key, = q["by"]
     context = spec.get("context", [])
-    fields = {key, q["measure"], *q["where"], *context}
-    ledger = _whole_choices(h, q["kind"]) if "choice" in fields else h
-    detail = ledger.readings(**q, context=context)
-    groups = detail["groups"]
+    detail = _grouped(h, q, context, observations)
+    groups = detail["groups"] if observations is None else detail["groups"].copy()
     roster = spec["roster"].copy() if "roster" in spec else sorted(groups)
     require(roster, "no matching case IDs in this inventory")
     buckets = {encode(v): dict(value=deepcopy(v), expected=True, ids=[]) for v in spec["expected"]}
@@ -207,6 +222,29 @@ def case_records(answer, case):
             yield from row[arm]
     else:
         yield from row["records"]
+
+
+def route_detail(routes, ids):
+    """Expand paths only for the selected records. The saved result shares prefixes."""
+    def step(hop):
+        key = hop["id"]
+        record = routes["nodes"][key]
+        return dict(hop, source=record["source"], mode=record["mode"], capture=record.get("capture"))
+
+    # Even one ambiguous slot can have thousands of targets at the end
+    # of a long shared chain. Keep this presentation separate from replay.
+    records = []
+    keys = list(ids)
+    for key in keys[:6]:
+        paths = {}
+        for label, side in (("through", True), ("bypass" if routes["via"] else "path", False)):
+            hops = route_path(routes, key, through=side)
+            if len(hops) > 12:
+                hops = hops[:6] + [dict(omitted=len(hops)-12)] + hops[-6:]
+            paths[label] = [step(hop) if "id" in hop else hop for hop in hops]
+        records.append(dict(id=key, state=routes["targets"][key], gaps=routes["nodes"][key].get("gaps"),
+                            paths=paths))
+    return dict(records=records, omitted=len(keys)-len(records))
 
 
 def _with_routes(h, spec, args, answer, index):
@@ -281,6 +319,11 @@ def _compare_routes(left, right, delta):
     return delta
 
 
+def _different_value(a, b):
+    # Python equality alone can conflate 0 and false, including inside arrays.
+    return a != b or (not isinstance(a, str) and encode(a) != encode(b))
+
+
 def compare_frequency(left, right):
     """Compare the reported values and the reviewer's expectations separately."""
     q, r = left["selection"], right["selection"]
@@ -308,8 +351,7 @@ def compare_frequency(left, right):
             elif y["state"] == "unresolved":
                 lost.append(k)
             else:
-                if x["value"] != y["value"] or (not isinstance(x["value"], str)
-                                                and encode(x["value"]) != encode(y["value"])):
+                if _different_value(x["value"], y["value"]):
                     changed.append(k)
                 if x["state"] != y["state"]:
                     (flagged if y["state"] == "unexpected" else cleared).append(k)
@@ -392,10 +434,9 @@ def compare_patterns(left, right, *, left_spec, right_spec):
     return _compare_routes(left, right, delta)
 
 
-def _comparison(h, spec, measure):
+def _comparison(h, spec, measure, observations):
     q = dict(spec["question"], measure=measure)
-    ledger = _whole_choices(h, q["kind"]) if measure == "choice" else h
-    detail = ledger.pattern_readings(**q)
+    detail = _grouped(h, q, None, observations)
     groups = detail["groups"]
 
     # Pairwise uses all cases seen on any arm. A case seen only on a third
@@ -429,8 +470,164 @@ def _comparison(h, spec, measure):
                 missing_examples=[case for case in spec["examples"] if case not in cases])
 
 
+def crossed(left, right, *, case=None):
+    """Run both questions on both evidence views. Each side is (ledger, spec, args).
+
+    Supply independently checked ledgers with the same case identities. The order
+    is left then right evidence, with the left then right question on each.
+    A support withdrawal belongs to the evidence view. No result is an input.
+    """
+    return _crossed(left, right, case=case, replayed=(), observations={})
+
+
+def _crossed(left, right, *, case, replayed, observations):
+    # The catalog has already recomputed both diagonals. Reuse just those
+    # verified rows, never let a saved answer supply the other two readings.
+    sides = (left, right)
+    for _, spec, args in sides:
+        validate(spec)
+        require(isinstance(args, dict), "expected question arguments")
+        require(args.get("withdraw_each", False) is False,
+                "cross one view at a time · use --without ID instead of --withdraw-each")
+    op = left[1]["operation"]
+    require(op == right[1]["operation"] and op in ("support", "frequency", "patterns"),
+            "cross two support, frequency or patterns questions of the same kind")
+    unpaired = [[], []]
+    if op != "support":
+        a, b = left[1]["question"], right[1]["question"]
+        require(all(a.get(k) == b.get(k) for k in ("kind", "by", "arm")),
+                "different case keys, kinds or arm fields · align identities in Python first")
+    if op == "patterns":
+        first, second = (dict.fromkeys(map(tuple, s["compare"])) for _, s, _ in sides)
+        pairs = [p for p in first if p in second]
+        require(pairs, "no shared ordered pair · select at least one comparison in the same direction")
+        unpaired = [[list(p) for p in x if p not in y] for x, y in ((first, second), (second, first))]
+
+    cells, rows = [], []
+    names = ("left", "right")
+    cache = {(r["revision"], r["question_sha256"]): (r, r["result_sha256"]) for r in replayed}
+    for i, (h, _, view) in enumerate(sides):
+        for j, (_, spec, settings) in enumerate(sides):
+            args = view if op == "support" else settings
+            key = h.revision, pin(encode([spec, args]))
+            if key not in cache:
+                try:
+                    result = _evaluate(h, spec, args, observations=observations)
+                except (ValueError, KeyError) as exc:
+                    label = f"{names[j]} question on {names[i]} evidence"
+                    raise ValueError(f"cannot run {label} · {exc}") from exc
+                cache[key] = result, pin(encode(result))
+            row, result_pin = cache[key]
+            rows.append(row)
+            cell = dict(evidence=names[i], question=names[j], revision=h.revision, arguments=deepcopy(args),
+                        question_sha256=key[1], result_sha256=result_pin, size=len(row["roster"]))
+            if op == "support":
+                cell.update(view=row["view"], view_sha256=row["view_sha256"])
+            else:
+                cell.update(population=row["population"], excluded=len(row["excluded"]), unknown=len(row["unknown"]),
+                            outside=len(row.get("outside", {})))
+            if case is not None:
+                _focus(cell, h, row, case, op)
+            cells.append(cell)
+
+    roster = dict.fromkeys(k for row in rows for k in row["roster"])
+    require(case is None or case in roster, "case outside all four rosters")
+    result = dict(operation=op, cells=cells, case=case, unpaired=unpaired, tables=[])
+    if op == "patterns":
+        indices = [{(p["left"], p["right"]): p for p in row["pairs"]} for row in rows]
+        for pair in pairs:
+            columns = [{k: state for state in ("same", "changed", "unresolved")
+                        for k in index[pair][state + "_ids"]} for index in indices]
+            result["tables"].append(_contrasts(roster, pair, columns))
+    else:
+        # Do not equate False with 0 or coerce structured conclusions to text.
+        columns = [{k: encode(dict(state=r["state"], value=r["value"]))
+                    if op == "support" and "value" in r else r["state"]
+                    for k, r in row["cases"].items()} for row in rows]
+        result["tables"].append(_contrasts(roster, None, columns))
+    if op != "support":
+        result["value_changes"] = [_changed_values(a, b) for a, b in zip(rows[:2], rows[2:])]
+    if any("routes" in row for row in rows):
+        a, b, c, d = rows
+
+        def routes(x, y):
+            return _compare_routes(x, y, dict(same={})).get("routes")
+
+        result["routes"] = dict(by_question=[routes(a, b), routes(c, d)],
+                                by_evidence=[routes(a, c), routes(b, d)])
+    return result
+
+
+def _focus(cell, h, row, case, op):
+    cell["case"] = item = row["cases"].get(case)
+    if item is None:
+        return
+    if op == "patterns":
+        cell["sources"] = {r["id"]: h[r["id"]]["source"] for r in case_records(row, case)}
+    if op == "support":
+        cell["citations"] = {k: row["citations"][k] for k in item["visible"]}
+        cell["gap_sources"] = {k: row["gap_sources"][k] for k in item["gaps"] if k in row["gap_sources"]}
+    if "routes" in row:
+        cell["paths"] = route_detail(row["routes"], (r["id"] for r in case_records(row, case)))
+
+
+def _changed_values(left, right):
+    """Under one fixed question, compare only slots with a single value on both sides."""
+    if left is right:
+        return []
+
+    def differ(a, b):
+        if a is None or b is None:
+            return False
+        return _different_value(a, b)
+
+    changed = []
+    for key in left["roster"]:
+        a, b = left["cases"][key], right["cases"].get(key)
+        if b is None:
+            continue
+        if "arms" in left:
+            if any(differ(_value(a[arm]), _value(b[arm])) for arm in left["arms"]):
+                changed.append(key)
+        elif differ(a.get("value"), b.get("value")):
+            changed.append(key)
+    return changed
+
+
+def _contrasts(roster, pair, columns):
+    """Compare only shared members on each edge. None means outside the roster."""
+    groups, masked, partial = {}, [], []
+    question, evidence = [[], []], [[], []]
+    for k in roster:
+        states = tuple(col.get(k) for col in columns)
+        a, b, c, d = states
+        groups.setdefault(states, []).append(k)
+        for x, y, changed in ((a, b, question[0]), (c, d, question[1]),
+                              (a, c, evidence[0]), (b, d, evidence[1])):
+            if x is not None and y is not None and x != y:
+                changed.append(k)
+        if None in states:
+            partial.append(k)
+        elif a == d and (a != b or a != c):
+            masked.append(k)
+    patterns = [dict(states=[decode(v) if isinstance(v, bytes) else v for v in states], ids=ids)
+                for states, ids in groups.items()]
+    counts = [Counter() for _ in columns]
+    for pattern in patterns:
+        for col, state in zip(counts, pattern["states"]):
+            if state is not None:
+                col[state["state"] if isinstance(state, dict) else state] += len(pattern["ids"])
+    return dict(pair=list(pair) if pair else None, patterns=patterns, counts=list(map(dict, counts)),
+                masked=masked, partial=partial,
+                by_question=question, by_evidence=evidence)
+
+
 def evaluate(h, spec, args, *, index=None):
     """Run one question on one ledger. The caller owns target selection and pins."""
+    return _evaluate(h, spec, args, index=index, observations=None)
+
+
+def _evaluate(h, spec, args, *, observations, index=None):
     validate(spec)
     if spec["operation"] == "support":
         from itl_support import Study
@@ -440,7 +637,7 @@ def evaluate(h, spec, args, *, index=None):
     require(isinstance(args, dict) and all(map(_name, args.values())), "expected named arguments")
     if spec["operation"] == "frequency":
         require(set(args) <= {"source", "via"}, "frequency accepts only source and via")
-        return _with_routes(h, spec, args, _frequency(h, spec), index)
+        return _with_routes(h, spec, args, _frequency(h, spec, observations), index)
     if spec["operation"] == "overview":
         require(not args, "overview accepts no arguments")
         kinds, modes, gaps = Counter(), Counter(), {}
@@ -460,10 +657,10 @@ def evaluate(h, spec, args, *, index=None):
     default = spec["question"]["measure"]
     measure = args.get("measure", default)
     require(measure in spec["measures"], "choose a measure from " + ", ".join(spec["measures"]))
-    result = _comparison(h, spec, measure)
+    result = _comparison(h, spec, measure, observations)
     if measure != default:
         result["default_measure"] = default
-        baseline = _comparison(h, spec, default)
+        baseline = _comparison(h, spec, default, observations)
         for pair, before in zip(result["pairs"], baseline["pairs"], strict=True):
             for field in ("changed_ids", "unresolved_ids"):
                 old, new = set(before[field]), set(pair[field])

@@ -42,6 +42,18 @@ itl ask global/trace --project setup --input first --id 20261213-100000-proof-fo
 itl ask global/trace --project setup --id 20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7
 ```
 
+If you received just the first exit reading and the current job status,
+try both rules on both inventories in one command.
+
+```sh
+itl questions compare codes late --cross --case codec-xxh32-codec-xxh32
+```
+
+Both saved readings classify Codec as expected. On the first inventory,
+switching from exit to status flags Codec. On the current inventory
+neither rule flags it. The missing first LZ4 receipt remains unresolved
+under both rules. Use `--case lz4-pr181-lz4-pr181` to see the gap.
+
 Only Jackson releases exited nonzero. Codec exited zero but its first receipt
 credited 8 tests against a minimum of 40. The later job credited 55 from JUnit XML.
 The code and status rules agree for every current job. Follow the two links to different

@@ -29,6 +29,12 @@ itl ask global/trace --project crates --id bridge/serde_json
 itl questions verify early --show
 ```
 
+Try `itl questions compare early late-features --cross --case serde`.
+Both saved comparisons agree on this dependency. Reuse the early requirement
+question on the later manifest and the two crates disagree. The feature
+question still finds agreement. The separate list of changed measurements
+also identifies `serde_json` even though both feature comparisons disagree.
+
 The alternative compares the default feature setting and sorted explicit
 feature names. Both revisions show the same two disagreements, `itl-engine`
 and `serde_json`. The later bridge newly requests `raw_value` for `serde_json`.
