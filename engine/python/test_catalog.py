@@ -50,6 +50,115 @@ class Catalog(unittest.TestCase):
     def ask(self, *args):
         return cli.run(self.ws, cli.parser().parse_args(args), {"reader": "installed"})
 
+    def test_private_names_survive_missing_catalog_and_isolate_unreadable_neighbors(self):
+        private = ("questions", "private")
+        self.assertFalse(self.ask(*private)["answers"])
+        self.assertFalse(self.ws.journal.parent.exists())
+        with redirect_stdout(StringIO()):
+            self.ask("questions", "copy", "one/review", "old")
+        question = self.ws.draft("one/review", "old")
+        self.ask("ask", "one/review", "--draft", "old", "--save", "before", "--measure", "seen")
+        question.write_bytes(encode(dict(PAIRS, title="Revised")))
+        self.ask("ask", "one/review", "--draft", "old", "--save", "now")
+        os.utime(self.ws.answer("before"), (1, 1))
+        with patch.object(cli, "read", wraps=cli.read) as reader:
+            recent = self.ask(*private, "--recent", "1")
+            self.assertEqual([x["name"] for x in recent["answers"]], ["now"])
+            self.assertEqual(recent["omitted"], 1)
+            self.assertEqual([c.args[0] for c in reader.call_args_list], [question, self.ws.answer("now")])
+        with self.assertRaisesRegex(ValueError, "positive"):
+            self.ask(*private, "--recent", "0")
+        self.ws.answer("other").symlink_to(self.ws.answer("before"))
+        cli.write(self.ws.answer("bad"), b'{}')
+        cli.write(self.ws.answer("broad"), self.ws.answer("before").read_bytes())
+        self.ws.answer("broad").chmod(0o644)
+        (self.ws.private("work") / "alias").symlink_to(question.parents[1])
+        with patch.object(Workspace, "private_files", side_effect=AssertionError):
+            for action in ("list", "inspect"):
+                self.assertNotIn("drafts", self.ask("questions", action))
+        self.manifest.unlink()
+        with patch.object(cli, "inventory", side_effect=AssertionError), patch.object(cli, "local_inventory", side_effect=AssertionError):
+            report = self.ask(*private)
+        before, now = report["answers"]
+        self.assertFalse(report["replayed"])
+        self.assertNotIn("cases", json.dumps(report))
+        self.assertEqual([(x["name"], x["measure"], x["draft_status"]) for x in (before, now)],
+                         [("before", "seen", "changed"), ("now", "answer", "same bytes")])
+        self.assertEqual([x["title"] for x in report["drafts"]], ["Revised"])
+        self.assertEqual(len(report["errors"]), 4)
+        with redirect_stdout(StringIO()) as text, redirect_stderr(StringIO()):
+            cli.show(report)
+        self.assertIn("itl questions resume before --draft revisit", text.getvalue())
+        question.unlink()
+        self.assertEqual(self.ask(*private)["answers"][0]["draft_status"], "unavailable")
+        self.ws.journal = self.ws.journal.with_name("another-worktree")
+        self.assertEqual(self.ask(*private), dict(answers=[], drafts=[], errors=[], replayed=False))
+
+    def test_resume_recovers_effective_measure_and_routes_without_overwriting_later_edits(self):
+        query = ("ask", "one/review")
+        with redirect_stdout(StringIO()):
+            self.ask("questions", "copy", "one/review", "old")
+        saved = self.ask(*query, "--draft", "old", "--measure", "seen", "--source", "item",
+                         "--via", "a", "--save", "first")
+        old = self.ws.draft("one/review", "old")
+        old.write_bytes(encode(dict(PAIRS, title="Later")))
+        resume = ("questions", "resume", "first", "--pin", saved["saved"]["sha256"])
+        with self.assertRaisesRegex(ValueError, "already exists"):
+            self.ask(*resume, "--draft", "old")
+        self.assertEqual(json.loads(old.read_bytes())["title"], "Later")
+        result = self.ask(*resume, "--draft", "new")
+        draft = Path(result["created"])
+        self.assertEqual(result["definition_sha256"], pin(draft.read_bytes()))
+        spec = json.loads(draft.read_bytes())
+        self.assertEqual(spec["question"]["measure"], "seen")
+        self.assertEqual(spec["routes"], dict(source="item", via="a"))
+        self.assertEqual(spec["title"], PAIRS["title"])
+        self.assertFalse(draft.stat().st_mode & 0o077)
+        again = self.ask(*query, "--draft", "new", "--save", "next")
+        self.assertEqual(again["results"][0]["cases"], saved["results"][0]["cases"])
+        self.assertNotIn("default_measure", again["results"][0])
+        pair = self.ask("questions", "compare", "first", "next")
+        self.assertFalse(pair["comparison"]["same"]["question"])
+        self.assertEqual(pair["comparison"]["settings"], dict(fields=[], calculation_fields=[]))
+        with redirect_stdout(StringIO()) as text:
+            cli.show(pair)
+        self.assertIn("Same settings for case readings", text.getvalue())
+        self.assertEqual(pin(self.ws.answer("first").read_bytes()), saved["saved"]["sha256"])
+
+    def test_received_resume_checks_packet_and_original_before_writing_to_an_explicit_target(self):
+        saved = self.ask("ask", "one/review", "--save", "old")
+        file = self.ws.answer("old")
+        evidence = self.root / "projects/one/fixtures/data.jsonl"
+        args = ("questions", "resume", "--file", str(file), "--inventory", str(evidence), "--draft", "mine")
+        expected = saved["saved"]["sha256"]
+        with self.assertRaisesRegex(ValueError, "destination"):
+            self.ask(*args, "--pin", expected)
+        for target in ("unregistered/trial", "global/trace", "two/../trial", "/abs", "two/.."):
+            with self.assertRaises(ValueError):
+                self.ask(*args, "--pin", expected, "--as", target)
+        args += ("--as", "two/trial")
+        with self.assertRaisesRegex(ValueError, "answer pin mismatch"):
+            self.ask(*args, "--pin", "0"*64)
+        payload = file.read_bytes()
+        altered = json.loads(payload)
+        altered["report"]["results"][0]["pairs"][0]["same"] = 99
+        file.write_bytes(encode(altered) + b"\n")
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            self.ask(*args, "--pin", pin(file.read_bytes()))
+        file.write_bytes(payload)
+        evidence.write_bytes(Ledger().export())
+        with self.assertRaisesRegex(ValueError, "pin mismatch"):
+            self.ask(*args, "--pin", expected)
+        self.assertFalse(self.ws.private("work").exists())
+        evidence.write_bytes(self.h.export())
+        result = self.ask(*args, "--pin", expected)
+        self.assertEqual(Path(result["created"]), self.ws.draft("two/trial", "mine"))
+        self.assertEqual(Path(result["created"]).read_bytes(), encode(PAIRS))
+        self.assertTrue(result["resumed"]["pinned"])
+        self.assertEqual(self.ask("ask", "two/trial", "--draft", "mine")["results"][0]["cases"],
+                         saved["results"][0]["cases"])
+        self.assertFalse((self.root / "projects/two/questions/trial.json").exists())
+
     def test_first_private_question_from_a_checked_inventory_through_adoption(self):
         old = self.h.revision
         self.h.add("last", "vote", "log", facts=dict(answer="yes", seen=True),
@@ -465,6 +574,9 @@ class Catalog(unittest.TestCase):
             self.ask(*cmd, "--save", "different")
         with patch("subprocess.check_output", side_effect=AssertionError):
             self.assertEqual(self.ask(*verify)["checks"]["original_source"], "unchecked")
+            resumed = self.ask("questions", "resume", "prior", "--draft", "copy")
+            self.assertTrue(resumed["journal"])
+            self.assertEqual(self.ask("questions", "private")["answers"][1]["journal_head"], "b" * 64)
             with self.assertRaisesRegex(ValueError, "different journal origins"):
                 self.ask("questions", "compare", "prior", "different")
             with self.assertRaisesRegex(ValueError, "different journal origins"):
@@ -612,6 +724,10 @@ class Catalog(unittest.TestCase):
         self.assertTrue(self.ask("questions", "verify", "before", "--pin", initial["saved"]["sha256"])["pinned"])
         with self.assertRaisesRegex(ValueError, "only frequency"):
             self.ask("ask", "one/review", "--group-by", "seen")
+        resumed = self.ask("questions", "resume", "before", "--draft", "edited")
+        again = self.ask(*cmd, "--draft", "edited")["results"][0]
+        self.assertEqual(again["breakdown"], row["breakdown"])
+        self.assertEqual(again["routes"], row["routes"])
         saved = self.ws.answer("before")
         self.manifest.unlink()
         path.unlink()
@@ -621,6 +737,7 @@ class Catalog(unittest.TestCase):
             self.ask(*flags, "--template")
         change = json.loads(template.getvalue())
         self.assertEqual(change["group_by"], ["phase", "seen"])
+        self.assertEqual(json.loads(Path(resumed["created"]).read_bytes()), change)
         # Folding the overrides into JSON changes the declaration pin,
         # even though it reproduces the same counts, memberships and paths.
         adopted = cli.calculate(self.h, change, {})
@@ -736,6 +853,13 @@ class Catalog(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "save baseline.*Redirected --json"):
             self.ask("questions", "challenge", "output.json", "--template")
         latest = self.ask(*cmd, "A", "--save", "last")
+        trial = self.ask("questions", "resume", "first", "--draft", "again")
+        self.assertEqual((trial["previous_input"], trial["previous_view"]), ("early", ["without_origin"]))
+        again = self.ask("ask", "one/marks", "--draft", "again")["results"][0]
+        self.assertEqual(again["input"], "default")
+        self.assertFalse(again["view"]["without"])
+        self.assertEqual(self.ask("questions", "private")["answers"][0]["options"]["without_origin"],
+                         dict(first="A", count=1))
         self.ask(*cmd, "B", "--save", "opposite")
         row = latest["results"][0]
         self.assertEqual(row["arguments"], {"without_origin": ["A"]})
@@ -882,6 +1006,8 @@ class Catalog(unittest.TestCase):
         self.assertIn("unattributed", self.ask("questions", "verify", "old")["legacy"])
         with self.assertRaisesRegex(ValueError, "legacy support"):
             self.ask("questions", "challenge", "old", "--template")
+        with self.assertRaisesRegex(ValueError, "legacy support"):
+            self.ask("questions", "resume", "old", "--draft", "trial")
         with self.assertRaisesRegex(ValueError, "current support"):
             self.ask("questions", "recovery", "old")
         diff = self.ask("questions", "compare", "old", "now")["comparison"]

@@ -131,7 +131,7 @@ for key in result["proposal"]["unresolved_ids"]:
     print(key, result["proposal"]["cases"][key]["reason"])
 ```
 
-`template` copies the question with the effective measure and route
+`template` copies the question with the effective measure, grouping and route
 settings. Edit these directly. A saved invocation cannot override your
 changes. An input cutoff or hypothetical support withdrawal stays outside
 the declaration. Both calculations use the one ledger you supplied and
@@ -140,6 +140,16 @@ you can supply a reusable path index as `index=`. An identical selection
 and context can share a single scan. The returned proposal is safe to edit
 independently of the original. For support studies also export
 `itl python --support DIR`.
+
+To compare two sets of settings without reading records, use
+`itl_questions.setting_changes((spec, args), (candidate, {}))`.
+The `fields` list compares the two effective templates and
+`calculation_fields` omits titles, assumptions, example IDs, input defaults
+and the menu of measures. Moving an override into the declaration can
+leave both lists empty even when the declaration bytes changed.
+Check the evidence, withdrawals and actual case readings separately.
+[Resume](../cli/README.md#return-to-private-work) uses this same template
+after replaying a saved study.
 
 ## Try two rules on two histories
 

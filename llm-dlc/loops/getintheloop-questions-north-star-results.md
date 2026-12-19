@@ -1133,6 +1133,131 @@ of the 2,128,839-byte packet took 329 ms. Peak RSS was 95,684 KiB in the
 parent. The measurement includes no live providers or factory jobs.
 It covers one shared input and does not predict throughput on other graphs.
 
+## Returning to a question after the draft changed
+
+At `d3beca5d` an agent returned to the [manifest exercise](../../.itl/examples/manifests/README.md)
+with the installed binary in a fresh Git project. From a service directory it had
+public CLI and Python documentation, the two permitted inventories and its own
+private work. The checkout had no walkthrough. The task was to find an earlier
+comparison of requested features, recover the question in an editable draft,
+rerun on today's data and explain a change. No one supplied the answer name.
+The reader found three files in the private directory in five shell commands
+but could not identify the earlier comparison.
+
+To reproduce the setup, copy the manifest exercise to a fresh Git root
+as `.itl`. From a service subdirectory run the following. The two edits
+only change the title of the new private file.
+
+```sh
+itl ask crates/dependencies --save baseline
+file=$(itl questions copy crates/dependencies inspect)
+sed -i 's/Which direct dependency declarations differ between the core and bridge?/Which feature requests differ across crates?/' "$file"
+itl ask crates/dependencies --draft inspect --measure features --input early --save launch
+sed -i 's/Which feature requests differ across crates?/Did requirements change?/' "$file"
+itl ask crates/dependencies --draft inspect --save overwrite
+```
+
+`itl questions private` now finds `launch` by the selected measure and input.
+The same trial name on `overwrite` points at different bytes. To check the answer
+against the original pin add `--pin` and the separately retained digest to resume.
+Use fresh draft and answer names.
+
+```sh
+itl questions private
+itl questions resume launch --draft revisit
+itl ask crates/dependencies --draft revisit --save next
+itl questions compare launch next --case serde_json
+```
+
+The bridge adds `raw_value`. The core keeps `float_roundtrip`.
+Both comparisons disagree on two cases. The override becomes a draft default.
+The declaration changes while the case settings stay fixed. The saved answer's
+supplementary comparison with the requirement default remains in the original.
+[Return to private work](../../engine/cli/README.md#return-to-private-work)
+explains how to select another cutoff or recover an answer from permitted files.
+An unchecked private listing gives leads only. Draft titles, paths, options and
+IDs may be sensitive. Listing the maintained catalog opens none of those files.
+
+### Fresh trials
+
+These were separate disposable projects with the same setup. They measure
+agent effort under a twelve-command limit. Readers grouped commands differently.
+There was no human trial and these counts do not estimate a success rate.
+
+* A Terra reader verified and recovered `launch`, saved `next` and correctly
+  explained the bridge change. Reading both guides in full truncated the output.
+  A Luna reader reached the comparison in seven reported commands after trying
+  the question key and qualified ID as answer names. It took a changed declaration
+  to mean the readings used different rules. Comparison now checks the two
+  effective templates separately and names the unchanged case settings.
+* A further Luna reader recognized `launch` but stopped at help, unsure what
+  draft name to supply. The listing now prints a resume command per study
+  and explains that the new name is the reader's choice. The next reader
+  chose `baseline` and found no change. It correctly identified the measure
+  on `launch` yet used the requirement comparison. The selected measure and
+  input now come first. A final Luna reader recovered `launch` in seven
+  reported shell commands through comparison. It distinguished the declaration
+  edit from the fixed case settings and gave the new feature values.
+  It did not spell out the earlier empty bridge request. The local trials
+  supplied no independent answer pin.
+
+### Carrying the same method into a new project
+
+Another Terra reader received only the binary, product docs, the old
+`launch` answer, an independent pin and inventory, and a [second project](../../.itl/examples/consumers/README.md)
+with its own projections and no catalog questions. In six reported shell
+commands including grouped calls, it verified the earlier reading with a
+different implementation, resumed into `clients/dependencies`, changed the
+title, arms and pair, read both revisions and left [this patch](../../.itl/examples/consumers/clients.patch).
+It found all three reversals without a product edit. It initially looked
+for Git history and maintained questions in the empty repository.
+
+A separate [check](../../.itl/examples/consumers/check.py) verifies the
+[two inventory pins](../../.itl/examples/consumers/project.toml) and
+[four manifest blobs](../../.itl/examples/consumers/source-pins.json) at
+`588bc2891414` and `9f3dff734819`. It regenerates the transfer using a
+freshly saved override, observes three unresolved cases under the old
+arm names, regenerates the exact patch and checks both adopted result pins.
+The CLI adds `graph` on `itl-engine`, breaking agreement with storage.
+It also starts declaring `serde` and `serde_json` as ordinary dependencies,
+bringing both into agreement. The earlier development dependency on
+`serde_json` shows why the table matters. Actual enabled features,
+intent and compatibility remain untested.
+
+### Cost and controls
+
+Run from the trusted checkout with the rebuilt CLI on PATH.
+
+```sh
+python3 -I -S -B .itl/examples/consumers/check.py "$(command -v itl)"
+python3 -I -S -B .itl/tests/verify_transfer.py "$(command -v itl)"
+python3 -I -S -B .itl/tests/measure_private.py "$(command -v itl)"
+```
+
+The fork and linked worktree listed no inherited private work. Resuming one
+pinned two-source printing rule on the fork recovered Bell's year on the
+new data without replacing the adopted three-source rule. A separate replay
+of 15 older saved answers outside Git reproduced all result pins.
+The Java and Pelican controls above still matched. The focused catalog tests
+cover altered answers, changed inventory, changed and missing drafts, a
+different journal head, explicit destinations, permission failures, symlinks
+and unsupported legacy semantics. A malformed fixture first failed format
+validation. The pin check uses a different well-formed ledger.
+
+An initial in-process decode of 32 large answers took 835 ms. Listing
+now accepts `--recent N` to read file metadata and decode just the requested
+answer files. It keeps no extra index. A file's modification time cannot
+establish evidence order. On Linux and CPython 3.14.4 one final installed
+CLI run used 32 copies of an 8,192-case answer in separate files totaling
+120,449,440 bytes. Full listing took 922 ms including startup, recent one
+124 ms, returning 15,137 and 563 bytes respectively. Both listed the same
+selected answer. A cold pinned replay and resume took 350 ms, a new ask
+266 ms, the initial save 301 ms. The result pin was
+`a0282f599d81ae9692a3b98cbbc70544667f15ccd04fd4074f2422251ed2e5c9`.
+Peak child RSS was 74,984 KiB. These timings use local files, with no
+attempt to flush the filesystem cache. Full discovery still scales with
+the total packet bytes. The limit applies only to answers, not drafts.
+
 ## Reproduce the checks
 
 The worker started at `221e68349d083687c812f6b20f5b3353270dbf06`. The engine and

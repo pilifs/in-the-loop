@@ -14,14 +14,18 @@ import tomllib
 
 from itl_inference import Ledger, decode, encode, pin, require
 from itl_questions import (QuestionIndex, _challenge, _compare, _crossed, _evaluate, case_records, fields,
-                           linked_fields, route_detail, template, validate)
+                           linked_fields, route_detail, setting_changes, template, validate)
 from itl_support import Study
-from itl_workspace import LIMIT, Workspace, digest, directory, inventory, read, slug, write
+from itl_workspace import LIMIT, Workspace, digest, directory, inventory, opened, read, slug, write
 
 GUIDE = b"""# Questions for this checkout
 
 Run `itl questions list` from anywhere in this Git worktree.
 `itl questions inspect` shows the active definitions, bindings and private paths.
+
+Use `itl questions private` to find this worktree's drafts and saved answers.
+Use `itl questions resume NAME --draft TRIAL` to replay a saved study and
+edit its question again. Review the suggested command before asking on new data.
 
 ## Ask about your own runs
 
@@ -843,6 +847,8 @@ def comparison(ws, args, modules):
                     crossed=_crossed(original, alternative, case=args.case, replayed=(left, right),
                                      observations=observations))
     result = _compare(left, right, first["definition"], second["definition"])
+    result["settings"] = setting_changes((first["definition"], left["arguments"]),
+                                          (second["definition"], right["arguments"]))
     result["same"]["implementation"] = first["implementation"] == second["implementation"]
     result["same"]["input"] = first["input"] == second["input"]
     return compared(args, left, right, first, second, result)
@@ -926,6 +932,121 @@ def listing(ws, projects, entries, errors, args, modules):
                 paths[key] = None
         report.update(paths=paths, implementation=modules, python=sys.version.split()[0])
     return report
+
+
+def private_listing(ws, recent=None):
+    """Show local leads only. No catalog, inventory, bindings or journal required."""
+    require(recent is None or recent > 0, "choose a positive number of recent answers")
+    drafts, answers, errors = [], [], []
+    current = {}
+    for path, base in ws.private_files("work", errors):
+        name, trial = path.parent.name + "/" + path.stem, path.parents[1].name
+        try:
+            raw = read(path, base)
+            spec = declaration(raw)
+            current[name, trial] = pin(raw)
+            drafts.append(dict(question=name, draft=trial, title=spec["title"], operation=spec["operation"],
+                               input=spec.get("input", "default"), definition_sha256=current[name, trial],
+                               file=str(path)))
+        except ERRORS as exc:
+            errors.append(f"draft {name} {trial} · {diagnostic(exc)} · {path}")
+    files = ws.private_files("answers", errors)
+    report = dict(drafts=drafts, answers=answers, errors=errors, replayed=False)
+    if recent is not None:
+        # A modification time is a browsing hint only. It never selects an evidence cutoff.
+        times = []
+        for path, base in files:
+            try:
+                with opened(path, private_from=base) as stream:
+                    times.append((-os.fstat(stream.fileno()).st_mtime_ns, path, base))
+            except ERRORS as exc:
+                errors.append(f"answer {path.stem} · {diagnostic(exc)}")
+        files = ((path, base) for _, path, base in sorted(times)[:recent])
+        report["omitted"] = max(0, len(times) - recent)
+    for path, base in files:
+        try:
+            answers.append(answer_heading(decode(read(path, base, ANSWER_LIMIT)), path.stem, current))
+        except ERRORS as exc:
+            errors.append(f"answer {path.stem} · {diagnostic(exc)}")
+    return report
+
+
+def answer_heading(packet, name, drafts):
+    """Extract labels, never results. A match refers only to the declaration bytes."""
+    require(isinstance(packet, dict) and packet.get("schema") == "itl-question-answer/v1",
+            "expected a saved answer")
+    report, spec = packet["report"], packet["resolved"]
+    row, = report["results"]
+    require(isinstance(report["question"], str), "expected a question ID")
+    scope, key = report["question"].split("/")
+    question = slug(scope) + "/" + slug(key)
+    validate(spec)
+    arguments = row["arguments"]
+    require(isinstance(arguments, dict), "missing saved arguments")
+    heading = dict(name=name, question=question, operation=spec["operation"], title=spec["title"],
+                   project=slug(row["project"]), input=slug(row.get("input", "default")),
+                   revision=digest(row["expected"]), definition_sha256=digest(report["definition_sha256"]))
+    if row["binding"] == "journal":
+        heading["journal_head"] = digest(row["source_id"])
+    if report["origin"] == "draft":
+        trial = heading["draft"] = slug(report["draft"])
+        actual = drafts.get((question, trial))
+        heading["draft_status"] = ("unavailable" if actual is None else
+                                   "same bytes" if actual == heading["definition_sha256"] else "changed")
+    if spec["operation"] in ("patterns", "frequency"):
+        heading["measure"] = arguments.get("measure", spec["question"]["measure"])
+        require(isinstance(heading["measure"], str), "invalid saved measure")
+    if spec["operation"] == "support":
+        heading["rule"] = spec["rule"]["type"]
+    # Keep large withdrawals out of the listing, but distinguish one view from another.
+    options = {}
+    for key in ("id", "against", "group_by", "source", "via", "without", "without_origin", "withdraw_each"):
+        values = arguments.get(key)
+        if values is None:
+            continue
+        if isinstance(values, list):
+            require(values and isinstance(values[0], str), "invalid saved option")
+            options[key] = dict(first=values[0], count=len(values))
+        else:
+            require(isinstance(values, (str, bool)), "invalid saved option")
+            options[key] = values
+    heading["options"] = options
+    return heading
+
+
+def resume(ws, projects, entries, args, modules):
+    """Replay first, then write only the effective declaration to a fresh private file."""
+    require(not args.file or args.target, "choose a destination with --as SCOPE/NAME for a received answer")
+    packet, verification, _ = replay(ws, args, modules)
+    row, original = saved_study(packet, verification, args.name, args.file)
+    require("legacy" not in verification, "cannot resume legacy support under the same reader")
+    name = args.target or original["question"]
+    entry = entries.get(name)
+    if entry:
+        require(entry[0]["operation"] == original["definition"]["operation"],
+                "different maintained operation · choose a new question with --as SCOPE/NAME")
+    else:
+        new_target(ws, projects, name)
+    # Keep field order and formatting when possible for a small review diff.
+    raw = packet["definition"].encode()
+    definition = decode(raw)
+    declared = encode(definition)
+    if definition["operation"] == "patterns":
+        definition["question"].setdefault("measure", original["definition"]["question"]["measure"])
+    effective = template(definition, row["arguments"])
+    if encode(effective) != declared:
+        raw = (json.dumps(effective, indent=2, allow_nan=False) + "\n").encode()
+    require(len(raw) <= LIMIT, "draft too large · inspect questions challenge --template")
+    path = ws.draft(name, args.draft)
+    try:
+        write(path, raw, ws.private("work").parents[1])
+    except FileExistsError:
+        raise ValueError("draft already exists · choose a fresh --draft name") from None
+    return dict(resumed=verification, question=name, draft=args.draft, created=str(path),
+                definition_sha256=pin(raw), input=effective.get("input", "default"),
+                previous_input=original["input"], previous_view=list(row["arguments"]) if "rule" in effective else [],
+                supplied_inventory=args.inventory is not None,
+                journal="journal_head" in original, received=bool(args.file), name=args.name)
 
 
 def edit(ws, projects, entries, errors, args):
@@ -1709,7 +1830,85 @@ def show_fields(report):
     print("Keep private labels and values out of shared declarations. No source truth or influence checked.")
 
 
+def show_private(report):
+    print("Private to this worktree · saved labels only · no answers replayed")
+    if "omitted" in report:
+        print("By file modification time · omitted", report["omitted"], "older answers")
+    for row in report["drafts"]:
+        print("Draft", row["question"], "--draft", row["draft"], "·", json.dumps(row["title"]))
+        print(" ", row["file"])
+    taken = {r["draft"] for r in report["drafts"]}
+    trial = "revisit"
+    for i in range(2, len(taken) + 2):
+        if trial not in taken:
+            break
+        trial = f"revisit-{i}"
+    for row in report["answers"]:
+        source = ("journal " + row["journal_head"][:12] if "journal_head" in row
+                  else row["project"] + " --input " + row["input"])
+        labels = [source, row["question"], row["operation"]]
+        if "measure" in row:
+            labels.insert(0, "measure " + json.dumps(row["measure"]))
+        if "rule" in row:
+            labels.append(row["rule"])
+        for key, option in row["options"].items():
+            label = "--" + key.replace("_", "-")
+            if isinstance(option, dict):
+                label += " " + json.dumps(option["first"])
+                if option["count"] > 1:
+                    label += f' (+{option["count"] - 1})'
+            elif option is not True:
+                label += " " + json.dumps(option)
+            labels.append(label)
+        if "draft" in row:
+            labels.append("draft " + row["draft"] + " (" + row["draft_status"] + ")")
+        print("Answer", row["name"], "·", " · ".join(labels))
+        print(" ", json.dumps(row["title"]), "· inventory", row["revision"][:12])
+        if row["operation"] in ("patterns", "frequency", "support"):
+            print("  itl questions resume", row["name"], "--draft", trial)
+    for error in report["errors"]:
+        print(error, file=sys.stderr)
+    if not report["answers"] and not report["drafts"]:
+        print("No readable private work here. Use itl ask SCOPE/NAME --save NAME to save an answer.")
+    if report["answers"]:
+        print("Recheck with itl questions verify NAME --show. Keep an independent answer pin for --pin.")
+        print("Resume creates a new private draft. Choose a fresh lowercase name after --draft.")
+
+
+def show_resumed(report):
+    check = report["resumed"]
+    show(check)
+    print("New private draft", report["created"])
+    print("Review the title, assumptions and examples. Calculation overrides are now in the declaration.")
+    question, trial = report["question"], report["draft"]
+    if report["received"] or question != check["question"]:
+        print("Check the input name, roster, fields and any comparison pairs against the destination project.")
+    if report["previous_view"]:
+        print("No hypothetical view carried over. Previous options",
+              ", ".join("--" + k.replace("_", "-") for k in report["previous_view"]))
+    if report["previous_input"] != report["input"]:
+        print("Earlier input", report["previous_input"], "· draft selects", report["input"])
+    target = []
+    if question.startswith("global/"):
+        if report["received"]:
+            target = ["--project", "PROJECT"]
+        else:
+            target = ["--local"] if report["journal"] else ["--project", check["project"]]
+    print("Try on current evidence with a fresh save name")
+    print("  itl ask", question, "--draft", trial, *target, "--save next")
+    if report["name"] and question == check["question"]:
+        option = " --left-inventory FILE" if report["supplied_inventory"] else ""
+        print("  itl questions compare", report["name"], "next" + option)
+    print("Review the proposed change with itl questions diff", question, trial)
+
+
 def show(report, *, root=None):
+    if "drafts" in report:
+        show_private(report)
+        return
+    if "resumed" in report:
+        show_resumed(report)
+        return
     if "created" in report:
         scope = report["scope"]
         source = " --local --at " + scope["source_id"] if scope["binding"] == "journal" else ""
@@ -1773,14 +1972,16 @@ def show(report, *, root=None):
             if fixed["without_origin"] and not fixed["withdrawal"]:
                 print("Same origins, different ordered list of evidence IDs.")
         labels = {"withdrawal": "withheld IDs", "without_origin": "selected origins"}
-        if "proposal" in report:
+        if "proposal" in report or "settings" in delta:
             labels["question"] = "declaration"
         changed = [labels.get(k, k) for k, v in fixed.items() if not v]
         print("Changed", ", ".join(changed) or "no inputs or settings")
-        if ("proposal" not in report and "impact" not in delta
+        settings = delta.get("settings")
+        if settings and not settings["calculation_fields"] and not fixed["question"]:
+            print("Same settings for case readings after applying overrides. The declarations differ.")
+        if (settings and settings["calculation_fields"] and "impact" not in delta
                 and all("legacy" not in a["verified"] for a in report["answers"])
-                and (not fixed["inventory"] or not fixed.get("withdrawal", True))
-                and not all(fixed.get(k, True) for k in ("question", "measure", "routes"))):
+                and (not fixed["inventory"] or not fixed.get("withdrawal", True))):
             print("Try --cross to run each question on both evidence views.")
         if "routes" in delta:
             route_comparison(delta["routes"])
@@ -1820,6 +2021,7 @@ def show(report, *, root=None):
         def here(path):
             return os.path.relpath(Path(root) / path) if root else path
 
+        print("Find your drafts and saved answers with itl questions private.")
         if report["guide"]:
             print("Start at", here(report["guide"]))
         elif report["catalog"]:
@@ -1955,6 +2157,12 @@ def parser():
         action = actions.add_parser(key, help=help_text, allow_abbrev=False)
         action.add_argument("--project")
         action.add_argument("--json", action="store_true")
+    private = actions.add_parser("private", help="find private drafts and saved answers in this worktree",
+                                 description="Read local drafts and answer labels. No inventory or journal is read. "
+                                             "Use verify to check an answer.", allow_abbrev=False)
+    private.add_argument("--json", action="store_true")
+    private.add_argument("--recent", type=int, metavar="N",
+                         help="read only the N most recently modified answer files, still list all drafts")
     lookup = actions.add_parser("where", help="find cases and questions referencing a record",
                                 description="Look up one observation or planned evidence ID in a single inventory. "
                                             "Check the maintained studies on that input. No draft or saved answer is read.",
@@ -2027,7 +2235,18 @@ def parser():
                                         "limited. Then try itl questions recovery limited --case ID.", allow_abbrev=False)
     recover.add_argument("--case", help="focus text and JSON on one case with sources")
     recover.add_argument("--inventory", type=Path, help="original intact evidence file")
-    for action in (replay, trial, recover):
+    resume = actions.add_parser("resume", help="replay an answer and recover its question as a new private draft",
+                                description="Resume a saved support, frequency or patterns study. Reuse the effective "
+                                            "calculation. Leave input overrides and withdrawals with the old answer.",
+                                epilog="Run itl questions private to find your answer name. For example, "
+                                       "itl questions resume baseline --draft revisit creates a new draft called "
+                                       "revisit. You do not need the old draft.",
+                                allow_abbrev=False)
+    resume.add_argument("--draft", required=True, metavar="TRIAL", help="new private draft name")
+    resume.add_argument("--as", dest="target", metavar="SCOPE/NAME",
+                        help="destination question in this checkout, required with --file")
+    resume.add_argument("--inventory", type=Path, help="original evidence file")
+    for action in (replay, trial, recover, resume):
         action.add_argument("name", nargs="?", help="private saved answer name")
         action.add_argument("--file", type=Path, help="received answer, requires --pin and --inventory")
         action.add_argument("--pin", metavar="SHA256", help="independent answer pin")
@@ -2076,6 +2295,8 @@ def parser():
 def run(ws, args, modules):
     if args.action == "init":
         return initialize(ws, args.history)
+    if args.action == "questions" and args.command == "private":
+        return private_listing(ws, args.recent)
     if args.action == "questions" and args.command == "verify":
         packet, verification, _ = replay(ws, args, modules)
         if args.show:
@@ -2105,6 +2326,8 @@ def run(ws, args, modules):
     entries, errors = discover(ws, projects, selected)
     if args.action == "ask":
         return ask(ws, entries, errors, projects, defaults, args, modules)
+    if args.command == "resume":
+        return resume(ws, projects, entries, args, modules)
     if args.command in ("list", "inspect"):
         return listing(ws, projects, entries, errors, args, modules)
     if args.command == "where":

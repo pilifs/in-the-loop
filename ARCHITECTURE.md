@@ -30,6 +30,17 @@ or create a private draft even before the first definition exists. The draft nee
 explicit name on `ask` and `diff`. Its answer cites a proposed path and omits the
 maintained digest until a corresponding definition exists. Only a reviewed addition
 to the checkout makes a question discoverable. Listing and inspecting remain inert.
+[`questions private`](engine/cli/README.md#return-to-private-work) explicitly lists this
+worktree's drafts and saved labels. It reads no evidence or project declarations.
+The workspace reader checks ownership and paths. File times can narrow the listing,
+but only the inventory pin chooses a replay. `questions resume` requires replay
+before writing a fresh private draft from the [effective template](engine/python/inference.md#try-a-different-rule-on-the-same-evidence).
+Invocation measures, grouping and path settings travel with the question. A selected
+input, journal head and hypothetical view stay with the saved answer. A received
+answer requires an explicit destination, pin and inventory. Comparison separates
+declaration changes from changes in effective settings for case readings.
+The [consumer check](.itl/examples/consumers/check.py) verifies this transfer
+against pinned Cargo manifests and a reader's proposed patch.
 [Frequency questions](.itl/projects/java/questions/settled.json) name a case key, filters, a measure,
 expected outcomes and optional context. The [ledger](engine/python/itl_inference.py) groups cited
 readings of the selected kind in one pass. The question reader applies whole-choice limits,

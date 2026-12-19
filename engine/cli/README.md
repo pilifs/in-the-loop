@@ -25,6 +25,7 @@ The child you explicitly launch keeps its ordinary permissions, environment, rep
 In a repository already using ITL, run `itl questions list` from any subdirectory.
 The text listing gives paths you can open from there, starting with the worktree guide.
 Catalog JSON keeps project paths relative to the Git root.
+To [find a saved answer or draft](#return-to-private-work), run `itl questions private`.
 The following examples work in this [checkout](../../.itl/README.md) after installation.
 These commands use Git and Python 3.11+ on PATH. The binary supplies its own matching Python modules.
 No provider account, checkout imports, installed Python packages or running factory are needed.
@@ -435,6 +436,71 @@ itl questions verify --file attempt.json --pin "$expected" --inventory pool.json
 Verification recomputes the supported operation from the supplied inventory using the receiving binary's modules.
 It does not execute received code. It distinguishes a supplied answer pin, inventory check, replay and implementation match.
 Source authenticity, coverage outside the inventory and interpretation remain separate.
+
+### Return to private work
+
+Forgot a name, changed a draft or lost the override you used? Run
+`itl questions private` from the same worktree. It reads private files
+on request, even if the checkout's catalog is missing. Look for an **Answer**
+by the measure and input you used. The title can still describe the old
+default when you picked another measure. Use the answer name after
+`resume`, then choose a new name after `--draft`.
+A draft marked **changed** has different
+bytes now. The listing only reports saved labels. Run a replay to check the
+calculation. Neither `list` nor `inspect` enumerates private work.
+
+Add `--recent 5` to decode only the five most recently modified answers
+and list all drafts. File times help you browse. They cannot establish
+the order of the original evidence. The output can reveal private titles,
+paths, filters on sources and withheld IDs.
+
+For example, after saving `attempt` above, run
+
+```sh
+itl questions private
+itl questions resume attempt --draft recovered
+itl ask java/review --draft recovered --save next
+itl questions compare attempt next
+itl questions diff java/review recovered --as reports-again
+```
+
+Use a fresh trial and save name. Resume replays the saved answer before
+creating a private file. Supply `--pin SHA256` to check the answer against
+an independently retained digest. If the evidence moved, add
+`--inventory FILE` for the original input and use `--left-inventory FILE`
+on compare. Resume works for frequency, ordered and current support studies.
+It needs an initialized checkout. Use `--as SCOPE/NAME` to propose another
+name or move into a different project.
+
+* The new file keeps the question's declared input default. An earlier
+  `--input`, journal head, hypothetical withdrawal or sweep stays with the
+  old answer. Ask again to select today's evidence. To repeat a hypothetical
+  view, supply those options again explicitly.
+* The selected measure, grouping and source path options become declaration
+  settings. Compare distinguishes a changed declaration from the same
+  effective settings for case readings. A measure override originally
+  compared against the old default too. Making it the new default drops
+  that supplementary comparison.
+* Review the draft before sharing it. It can contain private IDs, examples,
+  assumptions and filters. Check the field names, roster, comparison order
+  and titles against the new project. A replay cannot settle their meaning.
+
+With a colleague's **permitted** answer and inventory, supply an independent
+pin and explicitly choose the destination in your current worktree.
+
+```sh
+itl questions resume --file answer.json --inventory earlier.jsonl --pin "$expected" \
+  --as demo/reading --draft imported
+itl questions fields --project demo
+```
+
+Only the question is copied. No binding, result, inventory, code or permission
+travels with it. Edit the printed private file, then try
+`itl ask demo/reading --draft imported`. Review
+`itl questions diff demo/reading imported` before adopting the declaration.
+For a read-only trial without a checkout use [challenge](#challenge-a-single-answer).
+Try [a transfer between two Cargo projects](../../.itl/examples/consumers/README.md)
+where using the old comparison labels leaves all three cases unresolved.
 
 ### Which records would restore a conclusion?
 

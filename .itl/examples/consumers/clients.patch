@@ -1,0 +1,41 @@
+--- /dev/null
++++ b/.itl/projects/clients/questions/dependencies.json
+@@ -0,0 +1,38 @@
++{
++  "schema": "itl-inference-study/v1",
++  "title": "Which direct dependency feature requests differ across clients?",
++  "operation": "patterns",
++  "input": "default",
++  "question": {
++    "kind": "cargo-declaration",
++    "by": [
++      "dependency"
++    ],
++    "arm": "manifest",
++    "arms": [
++      "local",
++      "cli"
++    ],
++    "measure": "features"
++  },
++  "measures": [
++    "requirement",
++    "features"
++  ],
++  "compare": [
++    [
++      "local",
++      "cli"
++    ]
++  ],
++  "roster": [
++    "itl-engine",
++    "serde",
++    "serde_json"
++  ],
++  "examples": [
++    "serde_json",
++    "serde",
++    "itl-engine"
++  ]
++}

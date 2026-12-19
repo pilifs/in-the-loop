@@ -11,10 +11,11 @@ import secrets
 from itl_inference import Ledger, decode, encode, require
 
 LIMIT = 1024 * 1024
+SLUG = re.compile("[a-z][a-z0-9-]*")
 
 
 def slug(value):
-    require(isinstance(value, str) and re.fullmatch("[a-z][a-z0-9-]*", value),
+    require(isinstance(value, str) and SLUG.fullmatch(value),
             "expected a lowercase name starting with a letter, using only letters, digits and hyphens")
     return value
 
@@ -108,6 +109,35 @@ class Workspace:
 
     def answer(self, name):
         return self.private("answers") / (slug(name) + ".json")
+
+    def private_files(self, purpose, errors):
+        """Enumerate only our existing answer names or trial/scope/question triples."""
+        require(purpose in ("answers", "work"), "expected answers or work")
+        try:
+            root = self.private(purpose)
+        except ValueError as exc:
+            errors.append(f"{purpose} · {exc}")
+            return
+        base = self.journal.parent if purpose == "answers" else root.parents[1]
+
+        def descend(path, levels):
+            try:
+                with directory(path, private_from=base) as fd:
+                    names = sorted(os.listdir(fd))
+            except FileNotFoundError:
+                return
+            except (OSError, ValueError) as exc:
+                reason = exc.strerror if isinstance(exc, OSError) else str(exc)
+                errors.append(f"{purpose}/{path.relative_to(root)} · {reason}")
+                return
+            for name in names:
+                if levels:
+                    if SLUG.fullmatch(name):
+                        yield from descend(path / name, levels - 1)
+                elif name.endswith(".json") and SLUG.fullmatch(name[:-5]):
+                    yield path / name, base
+
+        yield from descend(root, 2 if purpose == "work" else 0)
 
     def projection(self, expected):
         return self.private("inventories") / (digest(expected) + ".jsonl")

@@ -142,6 +142,8 @@ def check(binary, home):
         assert result["studies"]["global/catalog"] == later["studies"]["global/catalog"]
         assert ask(cwd, "ask", "museum/print")["results"][0]["result_sha256"] == changed["results"][0]["result_sha256"]
         assert ask(cwd, "questions", "inspect")["paths"]["work"] != paths["work"]
+        private = ask(cwd, "questions", "private")
+        assert not private["drafts"] and not private["answers"]
         ask(cwd, "questions", "verify", "first", ok=False)
         ask(cwd, "ask", "museum/print", "--draft", "private", ok=False)
     replay = ["questions", "verify", "--file", packet, "--pin", original["saved"]["sha256"], "--inventory", fixture]
@@ -153,6 +155,13 @@ def check(binary, home):
     # A recipient can compare, without importing either a private answer or a local binding.
     left = ["--left-file", packet, "--left-pin", original["saved"]["sha256"], "--left-inventory", fixture]
     received = ask(fork, "ask", "museum/print", "--save", "current")
+    # Opt into one earlier two-source rule after the fork adopted the three-source rule.
+    resume = ask(fork, "questions", "resume", "--file", packet, "--pin", original["saved"]["sha256"],
+                 "--inventory", fixture, "--as", "museum/print", "--draft", "earlier")
+    assert resume["resumed"]["pinned"] and Path(resume["created"]).read_bytes() != draft.read_bytes()
+    assert ask(fork, "ask", "museum/print", "--draft", "earlier")["results"][0]["cases"]["bell"]["value"] == "1905"
+    assert ask(fork, "ask", "museum/print") == {k: v for k, v in received.items() if k != "saved"}
+    assert not ask(second, "questions", "private")["drafts"]
     mixed = ask(fork, "questions", "compare", *left, "current", "--case", "bell")
     assert mixed["case"]["before"]["reason"] == "conflicting observations"
     assert mixed["case"]["after"]["reason"] == "2 independent sources, need 3"

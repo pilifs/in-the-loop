@@ -4,6 +4,12 @@ With [`itl`](../engine/cli/README.md) on PATH and Python 3.11 or newer, start an
 Saved answer names are private and write-once. Choose fresh names when repeating a walkthrough.
 These questions read public samples offline. They never contact a model or start a job.
 
+Returning to earlier work? Run `itl questions private` to find an answer
+by its measure and input. Use `itl questions resume NAME --draft revisit`
+to [recover its question](../engine/cli/README.md#return-to-private-work)
+even if the original draft changed. To try another team's question in a
+new project, see [the Cargo transfer](examples/consumers/README.md).
+
 ```sh
 itl questions list
 itl questions inspect

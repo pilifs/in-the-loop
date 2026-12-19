@@ -646,14 +646,23 @@ def _compare(left, right, first, second):
     return compare(left, right)
 
 
+def setting_changes(left, right):
+    """Compare two (declaration, arguments) pairs independent of evidence views.
+
+    These are settings for the case readings. An override can also request
+    supplementary comparisons with the old default in the original packet.
+    """
+    first, second = template(*left), template(*right)
+    fields = sorted(k for k in first.keys() | second.keys()
+                    if encode(first.get(k)) != encode(second.get(k)))
+    defaults = {"title", "assumptions", "examples", "input", "measures"}
+    return dict(fields=fields, calculation_fields=[k for k in fields if k not in defaults])
+
+
 def _edits(spec, args, proposal):
     """Compare the settings that run here, after resolving invocation overrides."""
-    effective = template(spec, args)
-    fields = sorted(k for k in effective.keys() | proposal.keys()
-                    if encode(effective.get(k)) != encode(proposal.get(k)))
-    defaults = {"title", "assumptions", "examples", "input", "measures"}
-    changed = [k for k in fields if k not in defaults]
-    result = dict(fields=fields, calculation_fields=changed)
+    result = setting_changes((spec, args), (proposal, {}))
+    fields, changed = result["fields"], result["calculation_fields"]
     if ("assumptions" not in fields and (
             (spec["operation"] == "frequency" and {"expected", "question", "roster"}.intersection(changed))
             or (spec["operation"] == "support" and changed))):
