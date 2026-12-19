@@ -323,13 +323,13 @@ Start with README.md for the two investigations, transfer exercise and offline r
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `98ecdfafba76d9f31f0919222e79cce7cdd093bc`
 
-Not yet executed.
+Domain run getintheloop-questions-north-star landed at 98ecdfafba76d9f31f0919222e79cce7cdd093bc.
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
-| domain | 1 | original | running | codex / gpt-6.3-astra (ultra) | `3ede2017-67e` | unknown | `tsxpwpsswokw` |
+| domain | 1 | original | established | codex / gpt-6.3-astra (ultra) | `3ede2017-67e` | $373.79 | `98ecdfafba76` |
 
 ### Runtime Bindings
 
@@ -337,7 +337,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | running | new | phase-start | `3ede2017-67e7-4288-99f6-fd0db63524f5` | — |
+| domain | completed | new | phase-start | `3ede2017-67e7-4288-99f6-fd0db63524f5` | — |
 | review | inactive | disabled | admission | `—` | — |
 
 ### Durable Changelog
@@ -345,6 +345,7 @@ Not yet executed.
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
 | 2026-12-19T01:24:46Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Companion north star for getintheloop.org: make questions a core concept of the library (why did agents do this, how often, what was unexpec… |
+| 2026-12-19T14:32:51Z | 1 → 1 | result-recorded | brief_queue.py | result-recorded | Landed getintheloop-questions-north-star at 98ecdfafba76d9f31f0919222e79cce7cdd093bc |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -356,6 +357,32 @@ Not yet executed.
     "ev-529082b767185cac": {
       "at": "2026-12-19T01:24:46Z",
       "kind": "created"
+    },
+    "land-bind-19a86ad9b085cc": {
+      "at": "2026-12-19T14:32:51Z",
+      "causalOrder": [
+        "2026-12-19T14:32:51Z",
+        "1-land",
+        "19a86ad9b085cc"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-res-19a86ad9b085cc": {
+      "at": "2026-12-19T14:32:51Z",
+      "causalOrder": [
+        "2026-12-19T14:32:51Z",
+        "land-res-19a86ad9b085cc"
+      ],
+      "kind": "result-recorded"
+    },
+    "land-run-19a86ad9b085cc": {
+      "at": "2026-12-19T14:32:51Z",
+      "causalOrder": [
+        "2026-12-19T14:32:51Z",
+        "1-land",
+        "19a86ad9b085cc"
+      ],
+      "kind": "run-recorded"
     },
     "launch-bind-831cda294b2ae3": {
       "at": "2026-12-19T01:26:16Z",
@@ -394,44 +421,97 @@ Not yet executed.
       "priorDefinitionSha256": null,
       "priorRevision": null,
       "reason": "Companion north star for getintheloop.org: make questions a core concept of the library (why did agents do this, how often, what was unexpected, where was it referenced), with a performant core, an adapter layer and extension points for domain modelling; the user reviews on develop (no review phase)."
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-19T14:32:51Z",
+      "causalOrder": [
+        "2026-12-19T14:32:51Z",
+        "land-res-19a86ad9b085cc"
+      ],
+      "changes": [],
+      "eventId": "land-res-19a86ad9b085cc",
+      "eventRef": "land-res-19a86ad9b085cc",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "d26f044089c893308150e1df38f9411794aebaceed1e6ef7ef2a4cb07cb3e2a8",
+      "newRevision": 1,
+      "priorDefinitionSha256": "d26f044089c893308150e1df38f9411794aebaceed1e6ef7ef2a4cb07cb3e2a8",
+      "priorRevision": 1,
+      "reason": "Landed getintheloop-questions-north-star at 98ecdfafba76d9f31f0919222e79cce7cdd093bc"
     }
   ],
   "definitionSha256": "d26f044089c893308150e1df38f9411794aebaceed1e6ef7ef2a4cb07cb3e2a8",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-19T14:32:51Z",
+        "land-res-19a86ad9b085cc"
+      ],
+      "consumedRevision": [
+        "2026-12-19T14:32:51Z",
+        "land-res-19a86ad9b085cc"
+      ],
+      "publicationState": [
+        "2026-12-19T14:32:51Z",
+        "land-res-19a86ad9b085cc"
+      ],
+      "resultRevision": [
+        "2026-12-19T14:32:51Z",
+        "land-res-19a86ad9b085cc"
+      ],
+      "status": [
+        "2026-12-19T14:32:51Z",
+        "land-res-19a86ad9b085cc"
+      ],
+      "summary": [
+        "2026-12-19T14:32:51Z",
+        "land-res-19a86ad9b085cc"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "d26f044089c893308150e1df38f9411794aebaceed1e6ef7ef2a4cb07cb3e2a8",
+    "consumedRevision": 1,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "98ecdfafba76d9f31f0919222e79cce7cdd093bc",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run getintheloop-questions-north-star landed at 98ecdfafba76d9f31f0919222e79cce7cdd093bc."
   },
   "runs": [
     {
-      "at": "2026-12-19T01:26:16Z",
+      "at": "2026-12-19T14:32:51Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "tsxpwpsswokwoqltxuuvpypsznxttvox",
       "briefRevision": 1,
       "causalOrder": [
-        "2026-12-19T01:26:16Z",
-        "0-launch",
-        "831cda294b2ae3"
+        "2026-12-19T14:32:51Z",
+        "1-land",
+        "19a86ad9b085cc"
       ],
       "client": "codex",
       "definitionSha256": "d26f044089c893308150e1df38f9411794aebaceed1e6ef7ef2a4cb07cb3e2a8",
       "effort": "ultra",
-      "eventId": "launch-run-831cda294b2ae3",
+      "endedAt": "2026-12-19T14:26:17Z",
+      "eventId": "land-run-19a86ad9b085cc",
+      "landedRevision": "98ecdfafba76d9f31f0919222e79cce7cdd093bc",
       "model": "gpt-6.3-astra",
       "phase": "domain",
       "runId": "getintheloop-questions-north-star",
       "session": "3ede2017-67e7-4288-99f6-fd0db63524f5",
       "startedAt": "2026-12-19T01:26:16Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-getintheloop-questions-north-star/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 373.7883
+      },
       "workspace": "foundation-domain-streams"
     }
   ],
@@ -449,19 +529,19 @@ Not yet executed.
       "state": "inactive"
     },
     {
-      "at": "2026-12-19T01:26:16Z",
+      "at": "2026-12-19T14:32:51Z",
       "attempt": 1,
       "baseRevision": "tsxpwpsswokwoqltxuuvpypsznxttvox",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-19T01:26:16Z",
-        "0-launch",
-        "831cda294b2ae3"
+        "2026-12-19T14:32:51Z",
+        "1-land",
+        "19a86ad9b085cc"
       ],
       "client": "codex",
       "definitionSha256": "d26f044089c893308150e1df38f9411794aebaceed1e6ef7ef2a4cb07cb3e2a8",
       "effort": "ultra",
-      "eventId": "launch-bind-831cda294b2ae3",
+      "eventId": "land-bind-19a86ad9b085cc",
       "hostAdmission": {
         "admitted": {
           "cycles": null,
@@ -473,6 +553,7 @@ Not yet executed.
           "memory": "30G"
         }
       },
+      "landedRevision": "98ecdfafba76d9f31f0919222e79cce7cdd093bc",
       "model": "gpt-6.3-astra",
       "phase": "domain",
       "requestedSession": "new",
@@ -484,7 +565,7 @@ Not yet executed.
       "revision": 1,
       "run": "getintheloop-questions-north-star",
       "selectionRule": "new",
-      "state": "running",
+      "state": "completed",
       "workspace": "foundation-domain-streams"
     },
     {
