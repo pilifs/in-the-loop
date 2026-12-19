@@ -7,12 +7,13 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import sys
 import tomllib
 
 from itl_inference import Ledger, decode, encode, pin, require
-from itl_questions import (_challenge, _compare, _crossed, _evaluate, case_records, route_detail,
+from itl_questions import (QuestionIndex, _challenge, _compare, _crossed, _evaluate, case_records, route_detail,
                            template, validate)
 from itl_support import Study
 from itl_workspace import Workspace, digest, directory, inventory, read, slug, write
@@ -28,11 +29,15 @@ Run `itl init --history` once to add shared declarations. Review them under ques
 After recording commands with `itl run -- PROGRAM [ARGS...]`, try these from any subdirectory.
 
     itl ask global/outcomes --local --save before
+    itl questions where ID --local
     itl ask global/trace --local --id ID
     itl ask global/references --local --id ID
     itl ask global/outcomes --local --source ID
 
-Use an invocation ID from the first answer. Exit zero is the starting expectation.
+Use an invocation ID from the first answer. The lookup shows which decisions
+listed it and which outcomes have a recorded dependency path from it.
+For a project inventory try `itl questions where ID --project NAME --input default`.
+Exit zero is the starting expectation.
 An unfinished invocation is unresolved. No command arguments or model requests are captured.
 To accept exit 1 too, run `itl questions copy global/outcomes trial` and edit the
 printed private file. Set "expected" to [{"Exit": 0}, {"Exit": 1}] and revise assumptions.
@@ -256,6 +261,17 @@ def select(entries, errors, name):
     return entries[name]
 
 
+def pattern_default(spec, defaults, config, origin):
+    measure, source = spec["measures"][0], "first declared measure"
+    for settings, where in ((defaults, "repository"), (config.get("defaults", {}), "project"),
+                            (spec["question"], origin)):
+        if "measure" in settings:
+            measure, source = settings["measure"], where
+    spec = dict(spec, question=dict(spec["question"], measure=measure))
+    validate(spec)
+    return spec, source
+
+
 def resolve(spec, args, defaults, config, origin):
     op = spec["operation"]
     values = {k: v for k, v in vars(args).items() if k in ("id", "against", "measure") and v is not None}
@@ -293,14 +309,8 @@ def resolve(spec, args, defaults, config, origin):
     if op in ("support", "frequency") or (op == "patterns" and ("input" in spec or args.input is not None)):
         origins["input"] = "invocation" if args.input is not None else origin
     if op == "patterns":
-        measure, source = spec["measures"][0], "first declared measure"
-        for settings, where in ((defaults, "repository"), (config.get("defaults", {}), "project"),
-                                (spec["question"], origin)):
-            if "measure" in settings:
-                measure, source = settings["measure"], where
-        spec = dict(spec, question=dict(spec["question"], measure=measure))
-        validate(spec)
-        values.setdefault("measure", measure)
+        spec, source = pattern_default(spec, defaults, config, origin)
+        values.setdefault("measure", spec["question"]["measure"])
         origins.setdefault("measure", source)
         require(values["measure"] in spec["measures"], "choose a measure from " + ", ".join(spec["measures"]))
     return spec, values, origins
@@ -346,6 +356,70 @@ def local_inventory(ws, at):
     except subprocess.CalledProcessError:
         raise ValueError("could not read that journal head · check itl inference in this worktree. "
                          "To record a first command use itl run -- PROGRAM [ARGS...]") from None
+
+
+def project_inventory(ws, project, config, slot, row):
+    selected = source_settings(project, config, slot)
+    row.update(input_summary(project, selected))
+    check_source(selected)
+    return inventory(ws.source(project, selected, slot), row["expected"])
+
+
+def where(ws, entries, errors, projects, defaults, args, modules):
+    require(args.local or args.at is None, "--at requires --local")
+    require(not args.local or args.input is None, "--local cannot select a project input")
+    slot = slug(args.input if args.input is not None else "default")
+    project = args.project or "local"
+    config = {} if args.local else projects[project]
+    scope = dict(project=project, input=slot)
+    if args.local:
+        h = local_inventory(ws, args.at)
+        scope.update(journal_source(h))
+    else:
+        h = project_inventory(ws, project, config, slot, scope)
+
+    index = QuestionIndex(h)
+    skipped = {}
+    for name in args.question or entries:
+        entry, raw = select(entries, errors, name)
+        if entry["operation"] not in ("patterns", "frequency", "support"):
+            require(not args.question, f"{name} has no cases")
+            continue
+        if slot != entry["input"] and not args.question:
+            skipped[name] = "input " + entry["input"]
+            continue
+        try:
+            require(not args.local or entry["input"] == "default", "--local requires the default input")
+            spec = declaration(raw)
+            if spec["operation"] == "patterns":
+                spec, _ = pattern_default(spec, defaults, config, "definition")
+            if args.local and spec["operation"] == "frequency" and "roster" not in spec:
+                kind = spec["question"]["kind"]
+                if next(h.ids(kind), None) is None:
+                    skipped[name] = f"no {kind} records at this head"
+                    continue
+            index.add(name, spec)
+        except ERRORS as exc:
+            errors.append(f"{name} · {diagnostic(exc)}")
+    try:
+        report = index.lookup(args.id)
+    except ValueError as exc:
+        if args.local:
+            hint = "check the ID and --at with itl ask global/outcomes --local"
+            if len(args.id) >= 8:
+                candidates = (key for kind in ("attempt", "choice") for key in h.ids(kind)
+                              if key.startswith(args.id[:8]))
+                similar = list(islice(candidates, 4))
+                if similar:
+                    hint += " · check full IDs starting the same way · " + ", ".join(similar)
+        else:
+            inputs = ["default", *sorted(config.get("inputs", {}))]
+            hint = f"check the ID on input {slot} · available --input names · " + ", ".join(inputs)
+        raise ValueError(" · ".join([str(exc), hint, *errors])) from None
+    for name, study in report["studies"].items():
+        entry = entries[name][0]
+        study.update(file=entry["file"], definition_sha256=entry["definition_sha256"], input=entry["input"])
+    return dict(lookup=report, scope=scope, skipped=skipped, errors=errors, implementation=modules)
 
 
 def ask(ws, entries, errors, projects, defaults, args, modules):
@@ -397,11 +471,7 @@ def ask(ws, entries, errors, projects, defaults, args, modules):
                     kind = spec["question"]["kind"]
                     require(next(history.ids(kind), None) is not None, f"no {kind} records at this journal head")
             else:
-                config = source_settings(project, config, slot)
-                row.update(input_summary(project, config))
-                check_source(config)
-                path = ws.source(project, config, slot)
-                history = inventory(path, row["expected"])
+                history = project_inventory(ws, project, config, slot, row)
             calculated = calculate(history, spec, values)
             require(args.case is None or args.case in calculated["cases"], "case outside the roster")
             row.update(calculated, status="ok", checks=checks(projected=args.local))
@@ -1311,7 +1381,93 @@ def show_patterns(report):
     print("Use --json for all memberships. Source truth and interpretation unchecked.")
 
 
+def show_lookup(report):
+    data, scope = report["lookup"], report["scope"]
+    item = data["observation"]
+    local = scope["binding"] == "journal"
+    print(scope["project"], "· input", scope["input"], "· inventory", data["revision"])
+    if local:
+        print("Journal head", scope["source_id"])
+    print(item, "·", data.get("source", "absent from inventory · named in a requirement"))
+    if data["present"]:
+        root = data["routes"]["nodes"][item]
+        if root["mode"] in ("gap", "opaque"):
+            print("Source boundary", root["mode"], root.get("gaps", {}))
+    if "evidence" in data:
+        print("Recorded evidence", json.dumps(data["evidence"], ensure_ascii=False))
+    print("Direct links", data["occurrences"], "· referring records", len(data["references"]), "· positions start at 0")
+    for ref in data["references"][:6]:
+        for hit in ref["matches"][:4]:
+            print(" ", ref["id"], f'link[{hit["position"]}]', *hit["link"])
+
+    paths = {}
+    for name, study in data["studies"].items():
+        matches = study["matches"]
+        print(name, "·", study.get("measure", study.get("group")), "·", study["title"])
+        unit = "direct case or requirement matches" if study["operation"] == "support" else "matching records"
+        print("  Roster size", study["roster_size"], "·", unit, str(len(matches)) + (" (first 8 shown)" if len(matches) > 8 else ""))
+        if study.get("dependencies"):
+            direct = {hit["case"] for hit in matches}
+            links = [link for link in study["dependencies"] if link["id"] not in direct]
+            if links:
+                print("  Other records reached by a dependency path ·", len(links), "· no withdrawal inferred")
+            for link in links[:4]:
+                paths[link["id"]] = None
+                print("   ", link["role"], link["id"])
+        if "declared_routes" in study:
+            print("  Lookup follows all dependencies. The question separately checks", study["declared_routes"])
+        if "counts" in study:
+            print("  Whole roster ·", study["counts"])
+        for hit in matches[:8]:
+            if "before" in hit:
+                print(" ", hit["case"], "·", describe(hit["before"]))
+                if "gap" not in hit:
+                    print("    Case record itself ·", hit["source"])
+                elif hit["gap"] is not None:
+                    print("    Requirement already unresolved ·", hit["gap"])
+                else:
+                    print("    Without this input (hypothetical) ·", hit["change"], "·", describe(hit["without"]))
+                    if hit["change"] == "gained":
+                        print("    Losing evidence can hide a disagreement.")
+                continue
+            row = hit["record"]
+            label = {"source": "record itself", "reached": "dependency", "unreached": "direct reference only",
+                     "blocked": "direct link, path blocked"}[hit["path"]]
+            value = row["gap"] if "gap" in row else json.dumps(row["value"], ensure_ascii=False)
+            print(" ", hit["case"], "·", label, "·", row["id"], "·", value)
+            if "declared_path" in hit:
+                print("    Declared route ·", hit["declared_path"])
+            if hit["path"] == "reached":
+                paths[row["id"]] = None
+            if "arm" in hit:
+                print("   ", hit["arm"], "·", hit["occurrences"], "in slot ·",
+                      ", ".join(f'{p["left"]}/{p["right"]} {p["state"]}' for p in hit["pairs"]))
+            else:
+                print("   ", describe(hit))
+                if local and "context" in row:
+                    show_context(row, [k for k in ("pick", "alternative") if k in row["context"]], True)
+        if matches or study.get("dependencies"):
+            target = " " + trace_options(scope) if local or name.startswith("global/") else " --input " + scope["input"]
+            if matches:
+                case = next((hit["case"] for hit in matches if hit.get("state") == "unexpected"), matches[0]["case"])
+            else:
+                case = study["dependencies"][0]["cases"][0]
+            print("  Inspect with itl ask", name + target, "--case=" + shlex.quote(case))
+    if paths:
+        show_routes(route_detail(data["routes"], paths))
+    if not data["studies"]:
+        print("No case studies on this input. Use --question SCOPE/NAME to try one explicitly.")
+    for name, reason in report["skipped"].items():
+        print("Skipped", name, "·", reason)
+    for error in report["errors"]:
+        print(error, file=sys.stderr)
+    print("Use --json for every match and link. A reference alone establishes neither delivery nor influence.")
+
+
 def show(report):
+    if "lookup" in report:
+        show_lookup(report)
+        return
     if "verification" in report:
         show(report["verification"])
         print(report["definition"])
@@ -1403,7 +1559,7 @@ def show(report):
         return
     if "catalog" in report:
         if report["guide"]:
-            print("Start at", report["guide"])
+            print("Start at", report["guide"], "from the Git root")
         elif report["catalog"]:
             print("Run itl ask SCOPE/NAME. For a shared question add --project PROJECT or --local.")
         for key, value in report.get("paths", {}).items():
@@ -1420,6 +1576,9 @@ def show(report):
             print("For your recorded runs try itl init --history.")
         elif any(q["id"] == "global/outcomes" for q in report["catalog"]):
             print("For your recorded runs try itl ask global/outcomes --local.")
+            print("Have an invocation ID? Run itl questions where ID --local from here.")
+        if report["projects"]:
+            print("Find a record across studies with itl questions where ID --project NAME [--input NAME].")
         for error in report["errors"]:
             print(error, file=sys.stderr)
         return
@@ -1462,6 +1621,7 @@ def show(report):
                 for match in record["matches"]:
                     print(" ", match["position"], *match["link"])
             print("A recorded reference alone does not establish use or delivery.")
+            print("Find matching questions with itl questions where ID", trace_options(r))
         elif "path" in r:
             print(r["observation"], "·", r["source"])
             print("Recorded ancestry including target", ", ".join(r["path"]))
@@ -1524,6 +1684,19 @@ def parser():
         action = actions.add_parser(key, help=help_text, allow_abbrev=False)
         action.add_argument("--project")
         action.add_argument("--json", action="store_true")
+    lookup = actions.add_parser("where", help="find cases and questions referencing a record",
+                                description="Look up one observation or planned evidence ID in a single inventory. "
+                                            "Check the maintained studies on that input. No draft or saved answer is read.",
+                                allow_abbrev=False)
+    lookup.add_argument("id", metavar="ID")
+    target = lookup.add_mutually_exclusive_group(required=True)
+    target.add_argument("--project", help="project whose inventory to read")
+    target.add_argument("--local", action="store_true", help="check shared questions on this worktree's journal")
+    lookup.add_argument("--at", metavar="HEAD", help="use an earlier journal head with --local")
+    lookup.add_argument("--input", help="search this named inventory instead of the project's default")
+    lookup.add_argument("--question", action="append", metavar="SCOPE/NAME",
+                        help="run only these studies on the selected inventory, even if normally on another input")
+    lookup.add_argument("--json", action="store_true")
     bind = actions.add_parser("bind", help="bind a checked private inventory", allow_abbrev=False)
     bind.add_argument("project")
     bind.add_argument("file", type=Path)
@@ -1628,11 +1801,15 @@ def run(ws, args, modules):
         print("Bound", project, args.input, config["sha256"])
         return
     selected = project if args.action == "questions" else None
+    if args.action == "questions" and args.command == "where" and args.local:
+        selected = "global"
     entries, errors = discover(ws, projects, selected)
     if args.action == "ask":
         return ask(ws, entries, errors, projects, defaults, args, modules)
     if args.command in ("list", "inspect"):
         return listing(ws, projects, entries, errors, args, modules)
+    if args.command == "where":
+        return where(ws, entries, errors, projects, defaults, args, modules)
     return edit(ws, entries, errors, args)
 
 

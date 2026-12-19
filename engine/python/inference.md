@@ -60,6 +60,56 @@ one original rule. To try your own calculation read the ordered
 admit a completion that the selection never saw. An analysis of later arrivals
 belongs in a [separate study](../cli/README.md#what-if-we-waited).
 
+## Find the questions behind a record
+
+Use `QuestionIndex` when you know the observation ID and need the cases
+that refer to it. Register resolved questions on one checked ledger, under
+names of your choice. Reuse the same index for more IDs. The example uses
+the journal, declarations and alternative expectation above.
+
+```python
+from itl_questions import QuestionIndex
+from itl_inference import route_path
+
+index = QuestionIndex(history)
+index.add("original", spec)
+index.add("alternative", trial)
+for key in before["unexpected_ids"]:
+    result = index.lookup(key)
+    print(key, "direct links", result["occurrences"])
+    for name, study in result["studies"].items():
+        for hit in study["matches"]:
+            target = hit["record"]["id"]
+            print(name, hit["case"], hit["state"], hit["path"])
+            if hit["path"] == "reached":
+                print(route_path(result["routes"], target))
+```
+
+The ledger can come from any layout. Supply the declaration with its default
+measure resolved. The index reads no manifest, location or private state.
+It shares selections on this revision. After appending a row, build a new
+index. Mutating a returned result cannot change a later lookup.
+
+The `references` list retains every direct link position. The `routes`
+forest contains matching records and the steps needed to reach them.
+A direct contextual reference can have `direct=True`
+and `path="unreached"`. A gap or opaque referrer has `path="blocked"`.
+A study with its own route settings also gives `declared_path` for that
+separate query. Ordered matches give the arm, slot size and status of each
+pair that includes the arm. Repeated rows can leave that comparison unresolved.
+
+For [support questions](support.md), also export `itl python --support DIR`.
+The index uses `Study.uses(key)` to return the case itself or the cases that
+name the requirement, in roster order. Look for `before` and, for a usable
+input, `without`, `change` and `view_sha256`. A missing requirement can
+match even with `present=False`. The study's separate `dependencies` list
+identifies reachable cases or pieces of evidence. Follow the path to each
+with `route_path(result["routes"], entry["id"])`. An upstream record
+can reach evidence without itself being required by the rule.
+An unknown ID with no such match raises
+`ValueError`. To test all omissions for a wide ballot, call
+`Study.answer(withdraw_each=True)` once so related trials share one count.
+
 ## Try a different rule on the same evidence
 
 With `history` and `spec` from the journal example, change just the

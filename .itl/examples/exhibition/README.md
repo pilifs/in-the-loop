@@ -51,8 +51,15 @@ file with `--inventory FILE` and the saved answer digest with `--pin SHA256`.
 ## Does losing a record ever make a date look certain?
 
 ```sh
+itl questions where b2 --project museum --input five --question global/catalog --question museum/print
+itl questions where b3 --project museum
+itl questions where c1 --project museum
 itl ask global/catalog --project museum --input five --withdraw-each --case bell
 ```
+
+Both questions normally use the latest inventory. Naming them explicitly
+checks the earlier evidence. Losing `b2` would hide the disagreement from
+cataloging. Losing its replacement `b3` would cost Bell its printable year.
 
 At event five, hiding `b1` leaves 1906. Hiding `b2` leaves 1905. Each counts as a
 gain in answerability because the other record is out of view. Both records really

@@ -7,6 +7,7 @@ from bisect import bisect_left
 from collections import OrderedDict
 from contextlib import contextmanager
 from hashlib import sha256
+from heapq import heappop, heappush
 from io import BytesIO
 from itertools import islice
 import os
@@ -322,16 +323,48 @@ class Ledger:
     def source_paths(self, source, targets, *, via=None, exclude_labels=()):
         """Shortest dependency paths, sharing prefixes. Use route_path for one witness."""
         targets, labels = self._route_scope(source, targets, via, exclude_labels)
+        return self._paths(source, targets, via, labels)
+
+    def _downstream(self, source, targets):
+        """Only reachable targets and immediate referrers from an indexed set of readings."""
+        return self._paths(source, targets, None, {}, sparse=True)
+
+    def _children_from(self, source, best):
+        # The caller settles each parent before resuming this walk. A contextual
+        # link can bring its child into view but cannot extend a path by itself.
+        pending, seen = [], set()
+        key = source
+        while True:
+            if key in best:
+                for slot in self._children.get(key, ()):
+                    if slot not in seen:
+                        heappush(pending, slot)
+                        seen.add(slot)
+            if not pending:
+                return
+            pos = heappop(pending)
+            key = self._ids[pos]
+            yield pos
+
+    def _paths(self, source, targets, via, labels, *, sparse=False):
         # For equal lengths keep the first eligible dependency looking back
         # from the target. Earlier observations are already final.
         start = self._slots[source]
-        end = max((self._slots[k] for k in targets), default=start)
         best = {source: [(0, None), None]}
-        for i in range(start + 1, end + 1):
+        if sparse:
+            direct = set(self._children.get(source, ()))
+            matches = [source] if source in targets else []
+            slots = self._children_from(source, best) if targets else ()
+        else:
+            end = max((self._slots[k] for k in targets), default=start)
+            slots = range(start + 1, end + 1)
+        for i in slots:
             row = json.loads(self._lines[i])
+            key = row["id"]
+            if sparse and i in direct and key in targets:
+                matches.append(key)
             if row["mode"] in ("opaque", "gap"):
                 continue
-            key = row["id"]
             pair = [None, None]
             for position, link in enumerate(row["links"]):
                 relation, parent, label = link[:3]
@@ -346,6 +379,11 @@ class Ledger:
                         pair[column] = distance, (position, link)
             if any(pair):
                 best[key] = pair
+                if sparse and i not in direct and key in targets:
+                    matches.append(key)
+
+        if sparse:
+            targets = matches
 
         # Prune even the unused side of a join. Each selected hop is
         # materialized just once, including on long chains of targets.

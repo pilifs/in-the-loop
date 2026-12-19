@@ -7,7 +7,7 @@ ITL = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ITL.parent / 'engine/python'), str(ITL / 'projects/java/python')]
 import project_pool
 from itl_inference import decode, require, route_path
-from itl_questions import compare_frequency, evaluate
+from itl_questions import QuestionIndex, compare_frequency, evaluate
 
 
 def verify():
@@ -94,6 +94,23 @@ def verify():
                         require(h[step['id']]['links'][step['position']] == step['link'], 'wrong link occurrence')
     require(decisions['reading/0-2-status'] == 'replay' and decisions['reading/3-2-status'] == 'coverage',
             'changed lookup choices')
+    index = QuestionIndex(h)
+    for key in ('reports', 'review', 'settled'):
+        index.add(key, decode((folder / f'questions/{key}.json').read_bytes()))
+    lookup = index.lookup('status/diagnostic-26')
+    attached = [target for target, choice in decisions.items() if choice != 'plan']
+    for name, study in lookup['studies'].items():
+        require([m['record']['id'] for m in study['matches']] == attached, f'wrong status targets for {name}')
+        for hit in study['matches']:
+            target = hit['record']['id']
+            event = target.removeprefix('reading/')
+            original = attempts[event]['answer']
+            require(hit['case'] == event.removesuffix('status') + 'ask' and hit['path'] == 'reached' and not hit['direct']
+                    and hit['record']['value'] == original[study['measure']], f'wrong reading at {target}')
+            if name == 'settled':
+                require((hit['state'] == 'unexpected') == (original['parent'] == 'established'), 'wrong flag')
+            else:
+                require(hit['arm'] == 'status', 'wrong arm')
     print('Pool · primary search reaches 6, diagnostic reaches 8, 4 timeouts. '
           'At 0-2 only the diagnostic has a path. At 3-2 the primary path bypasses the attachment.')
 

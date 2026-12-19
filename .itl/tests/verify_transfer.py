@@ -51,6 +51,17 @@ def check(binary, home):
         assert result["references"][0]["matches"][0]["link"] == ["cites", key, "year"]
     assert ask(service, *refs, "b2", "--input", "five")["results"][0]["occurrences"] == 1
     assert ask(service, *refs, "b2", ok=False)["results"][0]["status"] == "error"
+    where = ["questions", "where", "--project", "museum"]
+    readers = ["--question", "global/catalog", "--question", "museum/print"]
+    early = ask(service, *where, "b2", "--input", "five", *readers)["lookup"]
+    assert early["references"][0]["id"] == "bell"
+    assert [s["matches"][0]["change"] for s in early["studies"].values()] == ["gained", "unsupported"]
+    assert ask(service, *where, "b2", ok=False) is None
+    later = ask(service, *where, "b3")["lookup"]
+    assert [s["matches"][0]["change"] for s in later["studies"].values()] == ["retained", "lost"]
+    for study in ask(service, *where, "c1")["lookup"]["studies"].values():
+        hit, = study["matches"]
+        assert hit["gap"] == "year illegible" and "without" not in hit
     text = call(service, exe, "ask", "global/trace", "--project", "museum", "--id", "atlas")
     assert b"labels.json#/works/0" in text and b"a3" in text
     # Removing one side of a dispute makes a year look knowable. Neither view is a correction.
@@ -120,6 +131,10 @@ def check(binary, home):
     paths = ask(repo, "questions", "inspect")["paths"]
     packet = Path(paths["answers"]) / "first.json"
     for cwd in (fork, second):
+        result = ask(cwd, *where, "b3")["lookup"]
+        assert result["revision"] == later["revision"]
+        assert result["studies"]["museum/print"]["matches"][0]["before"]["state"] == "unresolved"
+        assert result["studies"]["global/catalog"] == later["studies"]["global/catalog"]
         assert ask(cwd, "ask", "museum/print")["results"][0]["result_sha256"] == changed["results"][0]["result_sha256"]
         assert ask(cwd, "questions", "inspect")["paths"]["work"] != paths["work"]
         ask(cwd, "questions", "verify", "first", ok=False)

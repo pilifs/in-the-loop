@@ -1303,6 +1303,25 @@ fn catalog_replays_picks_at_their_own_cutoffs_and_never_reuses_a_late_finish() {
     assert_eq!(context(last_id)["pick"]["winner"], slow);
     let refs = json(&["ask", "global/references", "--local", "--id", &fast, "--json"]);
     assert_eq!(refs["results"][0]["occurrences"], 3);
+    let before = json(&["questions", "where", &late, "--local", "--at", head.trim(), "--json"]);
+    let after = json(&["questions", "where", &late, "--local", "--json"]);
+    assert_eq!(before["lookup"]["revision"], early["results"][0]["revision"]);
+    assert_eq!(after["lookup"]["revision"], rows["revision"]);
+    assert_eq!(before["lookup"]["studies"]["global/outcomes"]["matches"][0]["state"], "unresolved");
+    assert_eq!(after["lookup"]["studies"]["global/outcomes"]["matches"][0]["state"], "expected");
+    let picks = &after["lookup"]["studies"]["global/picks"]["matches"];
+    let prior = &before["lookup"]["studies"]["global/picks"]["matches"];
+    assert_eq!(prior.as_array().unwrap().len(), 2);
+    assert_eq!(picks.as_array().unwrap().len(), 2);
+    assert_eq!(picks[0]["case"], first_id);
+    assert_eq!(picks[1]["case"], none);
+    assert_eq!(picks[1]["state"], "unresolved");
+    for (i, hit) in picks.as_array().unwrap().iter().enumerate() {
+        assert_eq!(hit["record"]["context"], prior[i]["record"]["context"]);
+        assert_eq!(hit["direct"], true);
+        assert_eq!(hit["path"], "unreached");
+        assert!(hit["record"]["context"]["pick"]["candidates"][0]["finished"].is_null());
+    }
     let check = json(&["questions", "verify", "early", "--pin", early["saved"]["sha256"].as_str().unwrap(),
                        "--local", "--json"]);
     assert_eq!(check["journal_head"], head.trim());

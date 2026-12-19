@@ -54,6 +54,46 @@ For a private input omit `fixture` and run `itl questions bind java FILE --input
 Every name has a separate binding and pin. Missing inputs never fall back to another inventory.
 Earlier saved answers use the default.
 
+### Start with a record ID
+
+From any service directory, look up an invocation in your journal or
+an observation in a single project inventory. For example, in this checkout
+
+```sh
+itl questions where status/diagnostic-26 --project java
+itl questions where 1564 --project pelican --input votes
+itl ask pelican/winner --without 1564 --case story-0423/repeat --save chair
+```
+
+The lookup checks the shared and project studies that normally use that input.
+Omitting `--input` selects `default`. It never searches a second inventory for the
+same ID. Use `--question SCOPE/NAME` once per study to try specific definitions
+on the selected input, for example at [an earlier cutoff](../../.itl/examples/exhibition/README.md#does-losing-a-record-ever-make-a-date-look-certain).
+Private drafts and saved answers stay out of discovery. One failing study
+leaves the others visible and exits 1. A failed inventory check stops the lookup.
+
+* **Direct links** include every occurrence, with its position starting at zero.
+  A pick names candidate starts. Their eventual outcomes may have been unknown then.
+* **Frequency and ordered studies** show matching roster records in inventory
+  order. Look for the record itself, immediate references and recorded dependency
+  paths. Context alone cannot extend a path. The lookup follows every visible
+  dependency regardless of the study's separate route settings. The matching
+  arm can belong to an unresolved pair. An unexpected frequency result is a
+  judgment under that question's default. Whole-roster counts include other cases.
+* **Support studies** use the actual requirement lists for each group. A case
+  can name even an absent ID. For a visible input, the lookup checks what
+  withholding just that ID would do. An already missing input has a reason
+  and no simulated loss. Try `itl questions where cohort --project java --input receipts`.
+  The cohort reaches all 13 roster records. Neither reader requires it as a receipt.
+  To keep the whole reading, run the suggested
+  `itl ask` command and add `--without ID --save NAME`.
+
+Text previews six direct referrers, four links per referrer and eight matches
+per study. For every occurrence, use `--json`. See `lookup.references`,
+`lookup.studies`, `lookup.routes` and the separate `skipped` and `errors` fields.
+This is an index of the selected records and declarations. It cannot establish
+delivery, influence or the truth of a source. [Repeat lookups in Python](../python/inference.md#find-the-questions-behind-a-record)
+
 ### Count outcomes by group
 
 ```sh
@@ -177,6 +217,7 @@ and put it first in the list.
 second=$(itl id)
 itl run --once "$second" -- true
 choice=$(itl pick "$second" "$first")
+itl questions where "$second" --local
 itl ask global/picks --local --case "$choice"
 ```
 
@@ -186,6 +227,9 @@ groups at the decision. A candidate still pending then stays pending in this
 comparison forever. A pick without two unique answers remains unresolved.
 The alternative changes no selection. A different winner need not supply
 different bytes. No provider reasoning or downstream effect is established.
+Use `itl questions where ID --local --at HEAD` to inspect an earlier head.
+An unknown ID fails. The error can show up to four IDs starting with the
+same eight characters for you to check. Always supply the complete ID.
 
 **What stays private?** Only an explicit `--local` reads this worktree's journal.
 Use it with a shared declaration on the default input. A manifest, `--project`,

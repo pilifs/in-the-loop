@@ -10,7 +10,7 @@ sys.path[:0] = [str(ROOT / "engine/python"), str(PROJECT / "python"),
 import project_votes
 import reference
 from itl_inference import Ledger, decode, require
-from itl_questions import challenge
+from itl_questions import QuestionIndex, challenge
 from itl_support import Study
 
 
@@ -37,6 +37,9 @@ def verify():
     winner = Study(h, winner_spec)
     tally_spec = decode((PROJECT / "questions/tally.json").read_bytes())
     tally = Study(h, tally_spec)
+    index = QuestionIndex(h)
+    index.add("tally", tally_spec)
+    index.add("winner", winner_spec)
     control = reference.pelican(ROOT)
     with (PROJECT / "fixtures/reserve.jsonl").open("rb") as stream:
         openings = Ledger.read(stream, expected=control["openings"])
@@ -54,6 +57,14 @@ def verify():
     require(sweep["memberships"] == len(control["trials"]), "wrong number of opening and line pairs")
     for trial, check in zip(sweep["trials"], control["trials"], strict=True):
         result, = trial["cases"]
+        lookup = index.lookup(str(check["withheld"]))
+        vote, = lookup["studies"]["winner"]["matches"]
+        ballot, = lookup["studies"]["tally"]["matches"]
+        require(vote["case"] == ballot["case"] == check["opening"]
+                and vote["view_sha256"] == ballot["view_sha256"] == trial["view_sha256"]
+                and vote["without"]["possible"] == check["possible"]
+                and vote["without"]["state"] == check["state"] and ballot["without"]["state"] == check["record"],
+                "different question or effect for a hidden vote")
         require(trial["without"] == str(check["withheld"]) and result["case"] == check["opening"]
                 and result["possible"] == check["possible"] and result["state"] == check["state"]
                 and result["change"] == ("retained" if check["state"] == "determined" else "lost"),

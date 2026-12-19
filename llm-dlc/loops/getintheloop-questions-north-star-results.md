@@ -792,6 +792,106 @@ after accounting for the new selection in the view. Focused tests check
 unattributed records, recorded gaps, conflicting readings, different
 requirements, unknown origins, tampering and typed disagreements.
 
+## Starting with an ID instead of a question
+
+On the tree based on `f3741f0f0d7a`, I tried to find the studies behind
+one recorded input from a service directory. [The new lookup](../../engine/cli/README.md#start-with-a-record-id)
+reads one inventory. Use the [public Python index](../../engine/python/inference.md#find-the-questions-behind-a-record)
+to investigate many records at the same cutoff. No question or index
+is installed by a lookup.
+
+```sh
+itl questions where status/diagnostic-26 --project java
+itl questions where cohort --project java --input receipts
+itl questions where 20261203-093000-verification-intake-commons-codec-455-la-71fbd946 --project java --input receipts
+itl questions where 1325 --project pelican --input votes
+itl questions where 1564 --project pelican --input votes
+itl questions where pitch-017/Haiku.real --project pelican --input jury-sample
+```
+
+The three links to the status text reach three status readings in each
+of three questions. At `0-2-ask`, the changed recommendation was an
+explicit unknown. At `1-3-ask`, the violation report changed but the
+recommendation held. At `3-2-ask`, the recommendation changed from
+open to established, the only exception under `java/settled`. Link 3
+of `3-2-status` names the prepared input and link 1 of
+`reading/3-2-status` names the recorded reply. This cannot show
+influence. Four timed-out cases in that study have no such witness.
+
+The registration reaches all 13 Java cases. Neither reader counts
+the registration as a receipt. The setup ending `71fbd946` is an
+actual requirement of two budget cases. The [receipt check](../../.itl/tests/verify_receipts.py)
+compares every lookup to historical losses and reasons for both readers
+on all 17 receipts. The [vote check](../../.itl/tests/verify_votes.py)
+checks both policies against completions and the single-withdrawal view
+pin for all 486 lines. Removing 1325 preserves the winner, removing 1564
+does not. A recorded gap such as Haiku's mark on pitch 17 gets no invented
+withdrawal. The [transfer check](../../.itl/tests/verify_transfer.py)
+tries two rules on an earlier museum inventory, then a replacement
+record and an adopted stricter rule in a fork and linked worktree.
+
+### Where readers stopped
+
+Fresh agents got copied binaries, public files and disposable projects,
+without the original session. Before lookup, Terra reported about
+15 seconds to a cited Pool reading and 30 seconds across five shell
+calls to cover both Java and vote 1564. Another Terra reader used the
+lookup to name the same cases and effects in four shell calls, reporting
+seconds to the first citation and under a minute overall. Searching
+Pelican's default inventory for 1564 failed. The error now lists the
+configured input names without trying other bindings.
+
+A Luna reader starting in a service directory saw only shared questions
+and stopped because there was no guide there. Listing now identifies
+the worktree root as the base of the guide and suggests
+`itl questions where ID --local`. A second reader found that command,
+mistyped the last digit of an invocation and stopped. The command
+still refuses an unknown ID and now suggests exact local IDs sharing
+the first eight characters. A third reader was explicitly asked to
+check a handwritten ID with one wrong digit. It recovered the ID and
+all three references, reporting 0.4 seconds to the first answer and
+1.5 seconds across four CLI calls. These are agent estimates on small
+examples with different prompts. Human usability remains unmeasured.
+
+At journal head `edc827fa75c7b580f7a78baa7cb177abbdefb861839f06c8fdd9ea87452e3172`,
+invocation `7235aad7f6556d7eaeceebf8e2b37e13` had finished successfully.
+At the first two picks it was still pending. In the second, the other
+candidate exited 3. Neither ordering had a winner. Only the third pick
+would have switched, from the success in group 1 to that in group 10.
+The [installed binary test](../../engine/cli/tests/adoption.rs) checks
+a pending start on both sides of completion. The [history exercise](../../.itl/tests/verify_history.py)
+checks the order and decisions for all 13 references to a failed invocation.
+
+### Lookup cost and controls
+
+```sh
+python3 -I -S -B .itl/tests/measure_where.py "$(command -v itl)"
+python3 -I -S -B .itl/tests/verify_routes.py
+python3 -I -S -B .itl/tests/verify_history.py "$(command -v itl)"
+python3 -I -S -B .itl/tests/verify_transfer.py "$(command -v itl)"
+```
+
+CPython 3.14.4, Linux, debug CLI without default features, same synthetic
+8,192 invocations as the journal measurement. The 4,174,517-byte inventory
+took 85 ms to check and 96 ms to index three expectations. Previously a
+single full path calculation materialized all target records even when
+just two matched, taking 30 ms on the checked ledger. The index visits
+children in observation order and shares one path forest across studies.
+
+| Matching targets | Reused lookup | Encode | Output bytes | Fresh process through pin | Three full answers and comparison |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 0.19 ms | 0.04 ms | 4,754 | 286 ms | 312 ms |
+| 8,191 | 184 ms | 82 ms | 12,981,569 | 597 ms | 557 ms |
+
+Single runs. The fresh process reads the piped inventory, rebuilds the
+index, checks the lookup and reproduces its digest. The final column
+starts with a checked ledger and includes the equality check against
+the lookup. These timings have different boundaries. Peak parent RSS
+including controls was 171,484 KiB. A broad answer still incurs the cost
+of emitting each match. Across ten growing inventories, 300 additional
+lookups agreed with the Rust path reader plus an independent scan of
+direct links, including context, parallel edges and blocked targets.
+
 ## Reproduce the checks
 
 The worker started at `221e68349d083687c812f6b20f5b3353270dbf06`. The engine and

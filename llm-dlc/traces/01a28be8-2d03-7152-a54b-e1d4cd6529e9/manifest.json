@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T01:26:19.167Z",
-  "ended": "2026-12-19T05:12:21.235Z",
-  "duration_seconds": 13562,
+  "ended": "2026-12-19T05:35:50.247Z",
+  "duration_seconds": 14971,
   "stats": {
-    "turns": 10,
-    "api_calls": 1079,
-    "tool_calls": 1896,
+    "turns": 11,
+    "api_calls": 1189,
+    "tool_calls": 2107,
     "tool_errors": 22,
-    "compactions": 9,
+    "compactions": 10,
     "peak_context_tokens": 242114,
     "usage": {
-      "input_tokens": 1988291,
-      "output_tokens": 435561,
-      "cache_read_input_tokens": 154352537,
+      "input_tokens": 2221430,
+      "output_tokens": 482963,
+      "cache_read_input_tokens": 172511618,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 987,
-    "Bash": 734,
-    "apply_patch": 101,
-    "spawn_agent": 48,
+    "exec": 1089,
+    "Bash": 800,
+    "apply_patch": 138,
+    "spawn_agent": 53,
     "followup_task": 9,
-    "list_agent_models": 7,
+    "list_agent_models": 8,
     "send_message": 7,
     "list_agents": 2,
     "wait": 1
@@ -49,7 +49,10 @@
     ".itl/tests/measure_crossed.py",
     ".itl/tests/measure_support.py",
     ".itl/tests/verify_challenge.py",
+    ".itl/tests/verify_history.py",
+    ".itl/tests/verify_receipts.py",
     ".itl/tests/verify_reports.py",
+    ".itl/tests/verify_routes.py",
     ".itl/tests/verify_transfer.py",
     ".itl/tests/verify_votes.py",
     "ARCHITECTURE.md",
@@ -57,6 +60,7 @@
     "engine/cli/src/catalog.rs",
     "engine/cli/src/inference.rs",
     "engine/cli/src/main.rs",
+    "engine/cli/tests/adoption.rs",
     "engine/python/inference.md",
     "engine/python/itl_catalog.py",
     "engine/python/itl_inference.py",
@@ -65,6 +69,7 @@
     "engine/python/itl_workspace.py",
     "engine/python/support.md",
     "engine/python/test_catalog.py",
+    "engine/python/test_inference.py",
     "engine/python/test_questions.py",
     "engine/python/test_support.py",
     "llm-dlc/loops/getintheloop-questions-north-star-results.md"
@@ -199,24 +204,38 @@
     {
       "index": 9,
       "started": "2026-12-19T04:51:42.750Z",
-      "ended": "2026-12-19T05:12:21.235Z",
+      "ended": "2026-12-19T05:15:09.899Z",
       "turns": 1,
-      "api_calls": 112,
+      "api_calls": 118,
       "usage": {
-        "input_tokens": 224962,
-        "output_tokens": 41094,
-        "cache_read_input_tokens": 17204335,
+        "input_tokens": 227726,
+        "output_tokens": 46091,
+        "cache_read_input_tokens": 18598447,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 230941
+      "peak_context_tokens": 233616
+    },
+    {
+      "index": 10,
+      "started": "2026-12-19T05:15:09.905Z",
+      "ended": "2026-12-19T05:35:50.247Z",
+      "turns": 1,
+      "api_calls": 104,
+      "usage": {
+        "input_tokens": 230375,
+        "output_tokens": 42405,
+        "cache_read_input_tokens": 16764969,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 228079
     }
   ],
   "log": {
-    "sha256": "6bd75502dafd9f0a95929f0a0d3191237fd5745d8a7e3bf6929ccafd80ac275e",
-    "bytes": 15975518,
-    "lines": 8357,
+    "sha256": "f9680cf5fb93424727c998aec87f2eb2221f8bd8082028fbe0d029d60c43a91a",
+    "bytes": 17700047,
+    "lines": 9230,
     "gzip_bytes": null,
-    "cutId": "9a50d1dae3c3fba3ed1a8547dc34364538966c96836d2f199a26e29438e213a3",
+    "cutId": "1499b99c14142d0c9be03d81837ddf58fcc24722eb08ceb7d2e53acb737a5676",
     "generation": 1,
     "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9"
   },
@@ -341,6 +360,14 @@
       "summary": "Withhold a whole evidence source in support questions",
       "body": "Resolve named origins at the checked cutoff, including assigned gaps and records needed by a different rule. Keep the selection and its ordered IDs in the saved view. Share raw requirements within a comparison and recheck eligibility under each rule. Show differing values among supported cases and help readers distinguish gaps from hypothetical withdrawals.\n\nAdd a portable Pelican jury question and two full input pins. On the 20-pitch sample either reader alone resolves 16 cases, but only 13 overlap and seven of those disagree. Verify the projection against all 950 pitches and follow the same origin across a museum correction.\n\nThe changed suite cc89a60a3baf4b4da92e6266b72afadd passed 573 tests across 26 targets with no skips. Checked old and received answers, 500 randomized support crossings, a disposable adoption, a fork and a linked worktree, the independent Java and Reserve controls and fresh reader trials. On the jury inventory the four matched result pins took 47 ms together versus 99 ms independently.",
       "log_sha256": "6bd75502dafd9f0a95929f0a0d3191237fd5745d8a7e3bf6929ccafd80ac275e"
+    },
+    {
+      "change_id": "mlzmprmtzkqplysrxzwykkokrotuqvwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find the questions and decisions that reference a record",
+      "body": "Add itl questions where and a reusable Python QuestionIndex for one checked project inventory or journal head. Follow direct links and dependency paths into ordered and frequency readings. Distinguish roster and evidence paths from a rule's explicit requirements, and test the loss of just one usable input. Preserve earlier picks when a candidate completes later.\n\nFresh readers traced Pool and Pelican records and recovered a mistyped invocation ID. Across 15 inventories, 1,499 lookups agreed with direct references, native paths and study memberships. Replaying 15 prior packets outside Git matched fresh results. The changed suite e3dab34eb7874004bb9fd89322dc8eed passed 1,011 tests across 81 targets with no skips. Independent readers checked all 17 receipts and 486 vote omissions.",
+      "log_sha256": "f9680cf5fb93424727c998aec87f2eb2221f8bd8082028fbe0d029d60c43a91a"
     }
   ],
   "logs": {
@@ -476,6 +503,15 @@
       "lines": 8357,
       "gzip_bytes": null,
       "cutId": "9a50d1dae3c3fba3ed1a8547dc34364538966c96836d2f199a26e29438e213a3",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "f9680cf5fb93424727c998aec87f2eb2221f8bd8082028fbe0d029d60c43a91a": {
+      "url": null,
+      "bytes": 17700047,
+      "lines": 9230,
+      "gzip_bytes": null,
+      "cutId": "1499b99c14142d0c9be03d81837ddf58fcc24722eb08ceb7d2e53acb737a5676",
       "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
       "generation": 1
     }

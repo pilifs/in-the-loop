@@ -12,7 +12,7 @@ sys.path[:0] = [str(JAVA / "python"), str(ROOT / "engine/python"),
 import project_receipts
 import reference
 from itl_inference import decode, require
-from itl_questions import crossed, evaluate
+from itl_questions import QuestionIndex, crossed, evaluate
 from itl_support import compare
 
 
@@ -51,9 +51,15 @@ def verify():
     study = reference.java(ROOT)
     require(study["source"] == h["cohort"]["facts"]["revision"], "wrong source revision")
     require(jobs == [t["withheld"] for t in study["trials"]], "wrong receipt population")
+    index = QuestionIndex(h)
     for view, spec in specs.items():
+        index.add(view, spec)
         require(spec["input"] == "receipts" and set(spec["examples"]) <= study["questions"].keys(),
                 f"wrong source or example for {view}")
+    for reader in index.lookup("cohort")["studies"].values():
+        require(not reader["matches"] and reader["dependencies"] == [
+            dict(id=key, role="case", cases=[key]) for key in sorted(study["questions"])],
+            "the registration defines the roster without being a receipt")
 
     def answers(trial=None):
         supported = {}
@@ -87,6 +93,12 @@ def verify():
     print("Receipt | lost budget | lost attempt | lost either | lost all previously available support")
     for trial in study["trials"]:
         current = answers(trial)
+        lookup = index.lookup(trial["withheld"])
+        for view in specs:
+            hits = lookup["studies"][view]["matches"]
+            actual = {hit["case"]: hit["without"]["reason"] for hit in hits}
+            require(actual == {loss["id"]: loss["reason"] for loss in trial["losses"][view]}
+                    and all(hit["change"] == "lost" for hit in hits), f"different receipt uses for {view}")
         lost = {v: base[v] - current[v] for v in base}
         affected = set.union(*lost.values())
         require(sorted(affected) == trial["affected"], "wrong affected questions")

@@ -5,7 +5,8 @@ import unittest
 from unittest.mock import patch
 
 from itl_inference import Ledger, encode, pin
-from itl_questions import breakdown, challenge, compare_frequency, compare_patterns, crossed, evaluate, template, validate
+from itl_questions import (QuestionIndex, breakdown, challenge, compare_frequency, compare_patterns,
+                           crossed, evaluate, template, validate)
 
 
 TRACE = dict(schema="itl-question/v1", title="Inputs?", operation="trace")
@@ -23,6 +24,77 @@ FREQUENCY = dict(schema="itl-frequency/v1", operation="frequency", title="Expect
 
 
 class Questions(unittest.TestCase):
+    def test_record_lookup_separates_context_dependencies_and_case_classification(self):
+        h = Ledger()
+        h.add("start", "input", "schedule")
+        h.add("step", "process", "page", links=[("from", "start", "context")])
+        for key, case, arm, relation, parent in [
+                ("only", "c", "z", "references", "start"),
+                ("seen", "a", "z", "uses", "step"),
+                ("again", "a", "z", "uses", "step"),
+                ("other", "a", "a", "uses", "only"),
+                ("ambiguous", "b", "repeat", "uses", "start")]:
+            h.add(key, "reading", "page", facts=dict(key=case, condition=arm, active=True, value=0, answer=False),
+                  links=[(relation, parent, "first"), (relation, parent, "second")])
+        idx = QuestionIndex(h)
+        spec = dict(FREQUENCY, roster=["c", "a", "missing"])
+        with patch.object(Ledger, "readings", autospec=True, side_effect=Ledger.readings) as scan:
+            idx.add("one", spec)
+            idx.add("two", dict(spec, expected=[0]))
+            self.assertEqual(scan.call_count, 1)
+        idx.add("pairs", dict(STUDY, routes=dict(source="start", exclude_labels=["context"])))
+        report = idx.lookup("start")
+        self.assertEqual(report["occurrences"], 5)
+        self.assertEqual(list(report["routes"]["targets"]), ["only", "seen", "again", "ambiguous"])
+        one, two, pairs = report["studies"].values()
+        self.assertEqual([(hit["case"], hit["state"], hit["direct"], hit["path"]) for hit in one["matches"]],
+                         [("c", "unexpected", True, "unreached"), ("a", "unresolved", False, "reached"),
+                          ("a", "unresolved", False, "reached")])
+        self.assertEqual(two["matches"][0]["state"], "expected")
+        self.assertEqual(one["counts"], dict(unexpected=1, expected=0, unresolved=2))
+        self.assertEqual(pairs["matches"][1]["occurrences"], 2)
+        self.assertEqual(pairs["matches"][1]["declared_path"], "unreached")
+        self.assertEqual(pairs["matches"][1]["pairs"][1]["state"], "unresolved")
+        self.assertEqual(pairs["matches"][-1]["arm"], "repeat")
+        self.assertEqual(idx.lookup("other")["studies"]["two"]["matches"][0]["path"], "source")
+        one["matches"][0]["record"]["value"] = "changed"
+        self.assertEqual(idx.lookup("start")["studies"]["one"]["matches"][0]["record"]["value"], 0)
+        with self.assertRaisesRegex(ValueError, "distinct question"):
+            idx.add("one", spec)
+        h.add("next", "input", "later")
+        with self.assertRaisesRegex(ValueError, "rebuild"):
+            idx.lookup("start")
+
+    def test_lookup_finds_unrecorded_requirements_without_manufacturing_a_link_or_loss(self):
+        from itl_support import Projection
+        p = Projection()
+        p.ledger.add("raw", "scan", "original")
+        p.ledger.add("x", "evidence", "first", facts=dict(value="A"), mode="derived",
+                     links=[("from", "raw", "transcription")])
+        p.evidence("y", "second", "B", origin="hall")
+        p.evidence("gap", "third", gap="illegible")
+        p.case("case", "plan", dict(votes=["x", "y", "missing", "gap"], other=["y"]))
+        spec = dict(schema="itl-support/v1", operation="support", title="Accepted?", input="default",
+                    rule=dict(type="agreement", minimum=1), group="votes", examples=[], assumptions="One origin")
+        idx = QuestionIndex(p.ledger)
+        idx.add("votes", spec)
+        idx.add("other", dict(spec, group="other"))
+        upstream = idx.lookup("raw")["studies"]
+        self.assertEqual(upstream["votes"]["dependencies"], [dict(id="x", role="evidence", cases=["case"])])
+        self.assertFalse(upstream["votes"]["matches"] or upstream["other"]["dependencies"])
+        absent = idx.lookup("missing")
+        self.assertEqual((absent["present"], absent["occurrences"]), (False, 0))
+        self.assertEqual(absent["studies"]["votes"]["matches"][0]["gap"], "absent")
+        self.assertNotIn("without", absent["studies"]["votes"]["matches"][0])
+        self.assertEqual(idx.lookup("gap")["studies"]["votes"]["matches"][0]["gap"], "illegible")
+        self.assertEqual(idx.lookup("case")["studies"]["other"]["matches"][0]["before"]["value"], "B")
+        users = idx.lookup("x")["studies"]
+        self.assertEqual(users["votes"]["matches"][0]["change"], "gained")
+        self.assertEqual(users["other"]["matches"], [])
+        self.assertEqual(idx.lookup("y")["occurrences"], 2)
+        with self.assertRaisesRegex(ValueError, "unknown observation"):
+            idx.lookup("typo")
+
     def test_same_origin_and_group_reuse_observations_before_each_rule_qualifies_them(self):
         from itl_support import Projection
         p = Projection()

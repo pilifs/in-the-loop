@@ -65,6 +65,17 @@ The trusted [receipt](.itl/tests/verify_receipts.py) and [ballot](.itl/tests/ver
 rebuild projected evidence and compare each intervention to separate readers.
 The references question looks up immediate referrers in the ledger's existing child index.
 It returns all matching link occurrences with zero-based positions, including contextual links.
+[`questions where`](engine/cli/README.md#start-with-a-record-id) reads one selected
+project inventory or an explicit local journal prefix. It indexes the maintained
+case studies for that input, or just the named declarations on that inventory.
+[QuestionIndex](engine/python/inference.md#find-the-questions-behind-a-record) shares
+selections on a single revision and maps roster readings back to their questions.
+The ledger visits children in observation order and extends shortest paths only
+along recorded dependencies. A direct reference to a candidate start still
+appears alongside the original pick without assigning it a later completion.
+The support reader independently checks group membership, including missing
+requirements, and evaluates only the cases that name a selected input for the
+hypothetical withdrawal. Lookup writes no answer or index to disk.
 Frequency and ordered questions can [follow a source](engine/python/inference.md#follow-one-source-to-a-population)
 to each record in the roster. A handoff splits paths into those through it and those avoiding it.
 [Ledger.source_paths](engine/python/itl_inference.py) computes both shortest witnesses in observation order.

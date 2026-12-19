@@ -22,6 +22,26 @@ For [your own runs](../engine/cli/README.md#ask-about-your-own-runs), use
 `itl ask global/picks --local` shows which winners depend on selection order.
 The journal, its inventory and saved answers stay private.
 
+## Which questions refer to this record?
+
+If you have an invocation ID, try `itl questions where ID --local`.
+To try two records from this checkout, run
+
+```sh
+itl questions where status/diagnostic-26 --project java
+itl questions where 1325 --project pelican --input votes
+```
+
+Three Java prompts reference the status text. Follow `3-2-status` to
+`reading/3-2-status`. The recommendation changed to `established` and
+`java/settled` flags it. The violation report stayed `no`. The four
+timeouts in the full roster have no demonstrated path from this attachment.
+
+Vote 1325 appears in just one opening. The two rules for that opening
+disagree about what would be lost. The tally becomes incomplete while
+the winner stays known. Try 1564 instead, or [challenge the rule](#start-with-one-missing-vote).
+[How lookup treats a link, a path and a requirement](../engine/cli/README.md#start-with-a-record-id)
+
 ## How often did a reader recommend settling an open claim?
 
 ```sh

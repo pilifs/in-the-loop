@@ -50,6 +50,65 @@ class Catalog(unittest.TestCase):
     def ask(self, *args):
         return cli.run(self.ws, cli.parser().parse_args(args), {"reader": "installed"})
 
+    def test_where_uses_only_the_chosen_inventory_and_resolves_the_same_defaults_as_ask(self):
+        self.manifest.write_text(self.config + '[projects.one.defaults]\nmeasure="seen"\n'
+            '[projects.one.inputs.other]\nsource="secret"\nsha256="' + '0' * 64 + '"\n')
+        spec = json.loads(encode(PAIRS))
+        del spec["question"]["measure"]
+        self.put("questions/pair.json", encode(spec))
+        self.put("projects/one/questions/extra.json", encode(dict(spec, input="other")))
+        self.put("projects/one/questions/bad.json", encode(dict(spec, routes={"source": "missing"})))
+        self.put("projects/two/questions/broken.json", b"invalid")
+        cmd = ("questions", "where", "item", "--project", "one")
+        with patch.object(cli, "inventory", wraps=cli.inventory) as read, patch.object(Ledger, "local", side_effect=AssertionError):
+            result = self.ask(*cmd)
+            self.assertEqual(read.call_count, 1)
+        self.assertEqual(len(result["errors"]), 1)
+        self.assertIn("one/bad", result["errors"][0])
+        self.assertEqual(result["skipped"], {"one/extra": "input other"})
+        studies = result["lookup"]["studies"]
+        self.assertEqual(list(studies), ["global/pair", "one/review"])
+        self.assertEqual(studies["global/pair"]["measure"], self.ask("ask", "global/pair", "--project", "one")["results"][0]["measure"])
+        self.assertEqual(studies["global/pair"]["matches"][0]["pairs"][0]["state"], "same")
+        self.assertEqual(studies["one/review"]["matches"][0]["pairs"][0]["state"], "changed")
+        with redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
+            cli.show(result)
+        self.assertIn("item → z", out.getvalue())
+        self.assertIn("one/bad", err.getvalue())
+        result = self.ask(*cmd, "--question", "one/extra")
+        self.assertEqual(list(result["lookup"]["studies"]), ["one/extra"])
+        self.assertEqual(result["scope"]["input"], "default")
+        self.assertEqual(result["lookup"]["studies"]["one/extra"]["input"], "other")
+        with self.assertRaisesRegex(ValueError, "bind"):
+            self.ask(*cmd, "--input", "other")
+        with self.assertRaisesRegex(ValueError, "unknown observation"):
+            self.ask("questions", "where", "typo", "--project", "one")
+        with self.assertRaisesRegex(ValueError, "requires --local"):
+            self.ask(*cmd, "--at", "a" * 64)
+        self.put("projects/one/fixtures/data.jsonl", Ledger().export())
+        with self.assertRaisesRegex(ValueError, "pin mismatch"):
+            self.ask(*cmd)
+
+    def test_local_lookup_never_rebinds_an_unknown_id_or_reads_project_studies(self):
+        with redirect_stdout(StringIO()):
+            self.ask("init", "--history")
+        self.ws.binary = "/installed/itl"
+        self.put("projects/one/questions/broken.json", b"invalid")
+        key = "a" * 32
+        data = encode(dict(schema="itl-inference-questions/v1", first="1" * 64, revision="b" * 64, opaque=0,
+                           records=[dict(id=key, context=[], files=[], outcome=None, gap=False)]))
+        with patch("subprocess.check_output", return_value=data):
+            args = ("--local", "--at", "b" * 64)
+            with self.assertRaisesRegex(ValueError, "unknown observation.*" + key):
+                self.ask("questions", "where", key[:-1] + "1", *args)
+            report = self.ask("questions", "where", key, *args)
+            self.assertFalse(report["errors"])
+            self.assertIn("no choice", report["skipped"]["global/picks"])
+            self.assertEqual(report["lookup"]["studies"]["global/outcomes"]["matches"][0]["state"], "unresolved")
+            self.assertFalse(self.ws.journal.parent.exists())
+            with self.assertRaisesRegex(ValueError, "cannot select"):
+                self.ask("questions", "where", key, *args, "--input", "default")
+
     def test_challenge_keeps_overrides_editable_after_checkout_and_defaults_disappear(self):
         spec = dict(PAIRS, routes=dict(source="item", exclude_labels=[]))
         self.put("projects/one/questions/review.json", encode(spec))

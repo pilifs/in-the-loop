@@ -157,6 +157,10 @@ def _supported(case):
     return case["state"] in ("covered", "determined")
 
 
+def _verdict(case):
+    return {k: case[k] for k in ("state", "reason", "value", "possible") if k in case}
+
+
 def _transition(before, after):
     if not _supported(before):
         return "gained" if _supported(after) else "unsupported"
@@ -260,6 +264,35 @@ class Study:
         """Evidence row counts by exact origin, across the entire frozen inventory."""
         return {name: len(keys) for name, keys in self._selected.by_origin().items()}
 
+    def __len__(self):
+        return len(self._selected.groups)
+
+    def subjects(self):
+        """Recorded targets of upstream paths, separately from policy use of a particular ID."""
+        for key in self._selected.groups:
+            yield key, "case", (key,)
+        for key, users in self._selected.users.items():
+            if key in self._selected.available:
+                yield key, "evidence", users
+
+    def uses(self, item):
+        """Inspect a case or a requirement, even if absent. Only simulate loss of a visible input."""
+        require(_name(item), "expected an observation ID")
+        cases = []
+        if item in self._selected.groups:
+            case = self._case(item, (), None)
+            cases.append(dict(case=item, source=case["source"], before=_verdict(case)))
+        withdrawal = pin(encode(self._view([item]))) if item in self._evidence else None
+        for key in self._selected.users.get(item, ()):
+            before = self._case(key, (), None)
+            match = dict(case=key, source=before["source"], before=_verdict(before),
+                         gap=before["gaps"].get(item))
+            if withdrawal is not None:
+                after = self._case(key, {item}, None)
+                match.update(view_sha256=withdrawal, without=_verdict(after), change=_transition(before, after))
+            cases.append(match)
+        return cases
+
     def _case(self, key, hidden, policy):
         inputs = self._selected.groups[key]
         visible, gaps = {}, {}
@@ -295,8 +328,7 @@ class Study:
         def record(key, item, after):
             change = _transition(baseline[key], after)
             counts[change] += 1
-            verdict = {k: after[k] for k in ("state", "reason", "value", "possible") if k in after}
-            by_item.setdefault(item, []).append(dict(case=key, change=change, **verdict))
+            by_item.setdefault(item, []).append(dict(case=key, change=change, **_verdict(after)))
 
         if policy is None:
             for key, before in baseline.items():

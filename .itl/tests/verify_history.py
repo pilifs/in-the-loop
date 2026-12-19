@@ -77,6 +77,15 @@ def check(binary, home):
         assert observed["alternative"]["winner"] == b
         assert observed["alternative"]["order"] != receipt["order"]
     assert ask("ask", "global/references", "--local", "--id", rejected)["results"][0]["occurrences"] == 13
+    lookup = ask("questions", "where", rejected, "--local", "--at", head)["lookup"]
+    assert lookup["revision"] == row["revision"] and lookup["occurrences"] == 13
+    hits = lookup["studies"]["global/picks"]["matches"]
+    assert [hit["case"] for hit in hits] == [*expected, empty]
+    for hit in hits:
+        assert hit["direct"] and hit["path"] == "unreached"
+        assert hit["state"] == row["cases"][hit["case"]]["state"]
+        assert hit["record"]["context"] == row["cases"][hit["case"]]["records"][0]["context"]
+    assert lookup["studies"]["global/outcomes"]["matches"][0]["state"] == "unexpected"
     assert run(exe, "impact", "--head").strip().decode() == head
     paths = ask("questions", "inspect")["paths"]
     packet = Path(paths["answers"]) / "review.json"

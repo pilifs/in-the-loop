@@ -34,6 +34,27 @@ def draft(h):
 
 
 class Inference(unittest.TestCase):
+    def test_sparse_paths_follow_only_reachable_children_in_inventory_order(self):
+        h = Ledger()
+        h.add("root", "input", "page")
+        h.add("context", "note", "index", links=[("cites", "root", "listed")])
+        h.add("left", "note", "page", links=[("uses", "root", "a")])
+        h.add("right", "note", "page", links=[("uses", "root", "b")])
+        h.add("hidden", "note", "page", mode="opaque", links=[("uses", "root", "x")])
+        h.add("join", "reply", "page", links=[("cites", "root", "note"), ("uses", "right", "r"),
+                                               ("uses", "left", "l"), ("uses", "right", "another")])
+        h.add("indirect", "reply", "page", links=[("uses", "join", "summary")])
+        h.add("outside", "reply", "page", links=[("uses", "context", "c"), ("uses", "hidden", "h")])
+        h.add("other", "reply", "page")
+        targets = ["root", "context", "hidden", "join", "indirect"]
+        expected = h.source_paths("root", targets)
+        self.assertEqual(expected["nodes"]["join"]["bypass"]["position"], 1)
+        for ledger in (h, self.enterContext(Ledger.spool(BytesIO(h.export()), expected=h.revision))):
+            actual = ledger._downstream("root", set(targets) | {"outside", "other"})
+            self.assertEqual(list(actual["targets"]), targets)
+            self.assertEqual(actual, expected)
+            self.assertEqual(ledger._downstream("hidden", {"outside"}), ledger.source_paths("hidden", ["outside"]))
+
     def test_source_paths_share_steps_without_promoting_context_or_crossing_stops(self):
         h = Ledger()
         h.add("start", "source", "evidence", facts=dict(text="abc"))
