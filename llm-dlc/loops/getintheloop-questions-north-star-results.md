@@ -2667,3 +2667,170 @@ The changed-test run `8797c09bb34043898afea22812d8f4b2` passed
 1,029 tests on 80 targets with zero skips. The test cost inventory
 lint passed. This was an offline calculation and replay exercise.
 No formal proof ran.
+
+## Which single record would restore the most answers?
+
+A new [time-zone picker](../../.itl/examples/zones/README.md) gives one
+[real record](../../.itl/examples/zones/sources/zone1970.tab#L40)
+five users. With Asia withheld, restoring Dubai gives AE, OM, RE and
+SC a section again. It also contradicts TF's remaining
+[Indian/Maldives](../../.itl/examples/zones/sources/zone1970.tab#L218)
+entry. The next record worth recovering depends on the decision.
+
+| Standard with Asia offline | Best single return | New answers matching the intact reading | Cases that some single return can restore |
+| --- | --- | ---: | ---: |
+| Suggest a section when all visible entries agree | Bangkok | 5 | 53 |
+| Check that the list is complete | Dubai | 5 | 46 |
+| Require both in private Python | Bangkok or Dubai | 4 | 44 |
+
+The roster is all 249 codes in the public-domain tzdb 2026e table.
+BV and HM have no entries. The 312 location rows yield 423 memberships.
+The [projector](../../.itl/examples/zones/project.py) pins both files.
+The cutoff is the whole inventory at
+`cf6c2f0e613a7c052fd93c5b2870bb154da612a9a4f32ba0ce0ae43a3e1a6ce1`.
+A section is the first component of a zone name. The calculation
+holds the plan fixed. It cannot select a user's time zone.
+
+With all entries, 238 suggestions have support. Removing the 74 Asia
+rows costs 53 and makes two more appear possible, leaving 187.
+Returning any of 19 records can expose either the RU or TF conflict.
+There are only two such codes. If Indian is also down, returning Dubai
+produces five apparent gains. Only four match the intact evidence.
+The fifth is provisional because TF still lacks Maldives.
+Vietnam has two Asia rows. Returning Bangkok suffices for a suggestion,
+but getting the complete list also needs Ho Chi Minh City.
+
+### How the decision changed the interface
+
+Three fresh Terra readers got a nested directory, public tables, bound
+inventory, installed product, public guides and a private saved answer.
+Each worked in a separate project without scripts, source repository,
+session context or independent answer pin. These were agent trials.
+Human usability remains unmeasured.
+
+* At `72c8932d28cd` a reader cited a hidden RU conflict after two
+  commands. After seven they could neither rank the alternatives from
+  per-case minima nor find a way to try completeness from the template.
+* With [single returns](../../engine/cli/README.md#which-one-record-would-help-the-most)
+  a second reader found Bangkok and Dubai after five commands. They
+  supplied one draft name instead of two, then created the private
+  alternative on call eight and found the changed leader on call ten.
+  The hint now names both arguments.
+* With Asia and Indian both missing, a third reader disputed the fifth
+  gain on call three and found Bangkok on call four. They challenged
+  the view with completeness on call eight. The private draft path
+  was cumbersome. Asked specifically for the new leaders, they found
+  the tie on call twelve. Each row completes four lists. They correctly separated coverage from agreement.
+
+The [question patch](../../.itl/examples/zones/section.patch) adds just
+the declaration. The clean command replays the saved question and
+checks the same view before explicitly consulting the intact records.
+Each trial identifies one ID to remove from the original ordered
+withdrawal. Losses and provisional gains stay separate from newly
+supported intact answers. Each case counts once per ID. No cost model
+chooses between records, and the maximum says nothing about the best
+combination of two. A genuinely unavailable inventory cannot supply
+this calculation.
+
+### Which Commons Codec receipt should we recover?
+
+Try both readers on the same two missing records in this checkout.
+
+```sh
+setup=20261203-093000-verification-intake-commons-codec-455-la-71fbd946
+measurement=20261203-125200-verification-intake-commons-codec-455-79c68804
+itl ask java/budget --without "$setup" --without "$measurement" --save gap
+itl ask java/attempt --without "$setup" --without "$measurement" --save attempt
+itl questions recovery gap --restore-each
+itl questions recovery attempt --restore-each
+itl questions recovery gap --id "$measurement"
+```
+
+Budget would regain the base uniform question by returning the setup.
+The named uniform assessment needs both receipts. Attempt can regain
+both assessed questions by returning just the measurement. The setup
+has no role in that reading. None of these views revises the verdicts.
+
+### Checks and cost
+
+Run the [example commands](../../.itl/examples/zones/README.md) from
+a trusted checkout. With the built CLI on PATH, use
+
+```sh
+python3 -I -S -B .itl/examples/zones/check.py "$(command -v itl)"
+python3 -I -S -B .itl/tests/verify_receipts.py
+python3 -I -S -B .itl/tests/verify_votes.py
+python3 -I -S -B .itl/tests/verify_fixtures.py
+python3 -I -S -B .itl/tests/verify_transfer.py "$(command -v itl)"
+python3 -I -S -B .itl/examples/requests/check.py "$(command -v itl)"
+python3 -I -S -B briefs/artifacts/getintheloop-questions-north-star/checks/reference.py .
+```
+
+A separate table reader reproduced 816 returns and 990 case effects
+across three rules and three outages, including an America outage.
+The Java reader matched both possible returns in each of 16 double
+withdrawals under both methods. The independent vote completions
+matched 972 ways to put one of two withheld votes back. In a separate
+seeded check, 4,410 record trials on 300 small rosters matched direct
+recalculation and focused lookup. Fifteen old packets replayed.
+A local fork and a linked worktree inherited the picker declaration
+without the draft, answer or binding. After explicit binding each
+reproduced both recovery modes. Detached replay with the independent
+answer pin agreed and rejected a modified inventory.
+
+On Linux with Python 3.14.4, the medians of five fresh CLI processes
+were 117 ms to ask with Asia offline, 127 ms to verify, 127 ms for a
+focused return and 120 ms to replay and test all 74 returns. The last
+wrote 91,798 JSON bytes. Peak child RSS was 39,928 KiB. Process times
+overlap. In the same loaded Python study the median for 74 full
+recalculations was 54.16 ms. Shared calculation took 0.75 ms plus
+0.25 ms to encode 45,524 bytes. For a direct check after the Python
+walkthrough, run the following with the same study.
+
+```python
+from time import perf_counter
+from itl_inference import encode
+
+ids = study.answer(without_origin=["Asia"])["view"]["without"]
+start = perf_counter()
+direct = {}
+for item in ids:
+    cases = study.answer(without=[k for k in ids if k != item])["cases"]
+    direct[item] = {k: (c["state"], c.get("value"), c["reason"])
+                    for k, c in cases.items() if item in c["inputs"]}
+middle = perf_counter()
+table = study.restorations(without_origin=["Asia"])
+done = perf_counter()
+raw = encode(table)
+print(middle - start, done - middle, perf_counter() - done, len(raw))
+for trial in table["trials"]:
+    for hit in trial["cases"]:
+        row = hit["after"]
+        assert direct[trial["restore"]][hit["case"]] == (row["state"], row.get("value"), row["reason"])
+```
+
+One synthetic plan had 30,000 identical yes values from one origin,
+one case naming them all and 300 more naming successive blocks of
+100 IDs. With the whole origin withheld and agreement requiring one
+source, all 30,000 records tied at two restorations. Across three runs
+on the loaded study, the 60,000 effects took 311–346 ms and encoding
+12,113,676 bytes took 73–89 ms. Peak process RSS was 131,300 KiB.
+Custom policies receive the full evidence for each trial and can cost
+more on wide plans.
+
+In-memory and spooled ledgers agreed on the two-section outage, the
+America outage and an explicit reversed list of 74 IDs. The changed-test
+run `f841f1a9ef074e2693e9bd630ac365fb` passed 622 tests across 26 targets
+with zero skips. The cost inventory lint passed.
+
+## Stopping point
+
+Reached for offline investigation. A reader can follow a cited decision,
+change the standard privately, review a proposed declaration and replay
+an earlier answer on its original evidence. A second checkout can test
+changed evidence and find which single return would help or undermine
+a conclusion. Java, Pelican, the exhibition and the picker have separate
+source checks. The picker exercise uses a simulated outage with known
+originals. It cannot predict the content of a genuinely missing row.
+No record was recovered or withdrawn in the factory, no live agents
+were dispatched by a question and no formal proof was attempted.

@@ -53,6 +53,7 @@ def check_remaining(h, specs, jobs):
     require(set(joint) == set(jobs) - {setup}, "wrong population after setup withdrawal")
     for item, trial in joint.items():
         later = read(setup, item)
+        only_item = read(item)
         lost = {}
         for v, trials in sweeps.items():
             expected = {}
@@ -67,10 +68,18 @@ def check_remaining(h, specs, jobs):
                 expected[key] = dict(case=key, state=after["state"], reason=after["reason"],
                                      change="lost" if key in lost[v] else "unsupported")
             require({r["case"]: r for r in trials.get(item, [])} == expected, f"wrong effect of {item} on {v}")
+            # With two records missing, returning either alone must reproduce
+            # the historical reader with just the other record missing.
+            returns = Study(h, specs[v]).restorations(without=[setup, item])
+            for restored, target in zip(returns["trials"], (only_item, baseline), strict=True):
+                key = restored["restore"]
+                actual = {r["case"]: (r["after"]["state"], r["after"]["reason"]) for r in restored["cases"]}
+                wanted = {k: (r[v]["state"], r[v]["reason"]) for k, r in target.items() if key in r[v]["jobs"]}
+                require(actual == wanted, f"different reading after returning {key} under {v}")
         either = lost["budget"] | lost["attempt"]
         last = {k for k in either if all(r["state"] != "covered" for r in later[k].values())}
         require(set(trial["lost_either"]) == either and set(trial["lost_all"]) == last, "wrong remaining support")
-    print("Codec setup still withheld ·", len(joint), "additional receipt losses match the historical reader")
+    print("Codec setup still withheld ·", len(joint), "additional receipt losses and both returns match the historical reader")
 
 
 def verify():

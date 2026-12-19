@@ -85,6 +85,20 @@ def verify():
                 and result["change"] == ("retained" if check["state"] == "determined" else "lost"),
                 "withdrawal disagrees with the two possible completions")
     expected = {str(t["withheld"]): t for t in control["trials"]}
+    # Leave one position visible per opening. Each individual return
+    # gives one of the independently checked two-vote completions.
+    for position in range(3):
+        missing = [key for case in baseline["cases"].values()
+                   for i, key in enumerate(case["inputs"]) if i != position]
+        result = winner.restorations(without=missing)
+        for trial, line in zip(result["trials"], missing, strict=True):
+            hit, = trial["cases"]
+            other, = set(result["cases"][hit["case"]]["current"]["gaps"]) - {line}
+            ref = expected[other]
+            require(trial["restore"] == line and ref["opening"] == hit["case"]
+                    and hit["after"]["possible"] == ref["possible"] and hit["after"]["state"] == ref["state"]
+                    and hit["change"] == ("restored" if ref["state"] == "determined" else "unsupported"),
+                    f"wrong restoration of line {line} while hiding {other}")
     for (line, outcomes), (missing, ballots) in zip(winner.trials(), tally.trials(), strict=True):
         trial = expected.pop(line)
         key = trial["opening"]

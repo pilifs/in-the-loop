@@ -280,6 +280,11 @@ allows both outcomes. The tally needs all three. The command checks the
 proposed set with the other records still withheld. It uses the known
 votes in hindsight and cannot predict genuinely missing votes.
 
+If you can recover only one record, run
+`itl questions recovery no-votes --restore-each`. Here none would suffice.
+In [a time-zone picker](examples/zones/README.md), returning one row
+restores four suggestions and reveals a conflict in a fifth.
+
 Try [five setup tasks](examples/batches/retries.md) to see why one
 task needs zero additional receipts, three need two each and one
 cannot be settled even with every available receipt.

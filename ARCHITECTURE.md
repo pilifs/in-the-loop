@@ -127,6 +127,14 @@ A gain can reflect a hidden conflict. No trial changes the evidence.
 The [support reader](engine/python/support.md#find-the-smallest-restorations) computes the fewest additional evidence IDs needed for each intact conclusion separately.
 It groups alternatives and checks one minimum set under the same rule with all other withdrawals still in effect.
 An intact conflict, exclusion or lack of support yields no set.
+With [`--restore-each`](engine/cli/README.md#which-one-record-would-help-the-most)
+the same replay precedes a separate trial for each withheld ID.
+[Study.restorations](engine/python/support.md#return-one-record-across-cases)
+counts newly supported answers that match the intact conclusion, provisional
+gains and losses separately. It computes each trial from the saved withdrawal,
+sharing visible counts across a case. An explicit `--id` visits just that
+record's users after replay. The [picker check](.itl/examples/zones/check.py)
+recomputes each effect from the two public time-zone tables.
 These results can disclose withheld values and give no authority to recover a file.
 The [setup history reader](.itl/examples/batches/retries.py) distinguishes a submitted job, its registered batch work ID and the work identity calculated from its specification.
 The catalog replays both saved support answers for `questions compare`, separating roster, input, withdrawal,

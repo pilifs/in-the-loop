@@ -149,6 +149,69 @@ class Support(unittest.TestCase):
             with self.assertRaises(ValueError):
                 study.recovery(**kwargs)
 
+    def test_restoring_one_shared_record_can_both_reverse_and_restore_answers(self):
+        p = Projection()
+        p.evidence("conflict", "first", 0, origin="hidden")
+        p.evidence("also", "second", False, origin="hidden")
+        p.evidence("open", "third", False, origin="visible")
+        p.evidence("unused", "fourth", "x", origin="hidden")
+        p.case("new", "plan", {"sample": ["conflict"]})
+        p.case("lost", "plan", {"sample": ["open", "conflict"]})
+        p.case("premature", "plan", {"sample": ["conflict", "also"]})
+        p.case("untouched", "plan", {"sample": ["open"]})
+        study = Study(p.ledger, dict(SPEC, rule=dict(type="agreement", minimum=1)))
+        view = dict(without_origin=["hidden"])
+        baseline = study.answer(**view)
+        p.evidence("later", "not at cutoff", 1, origin="hidden")
+        table = study.restorations(**view)
+        self.assertEqual(table["view_sha256"], baseline["view_sha256"])
+        self.assertEqual(table["roster"], ["new", "lost", "premature"])
+        self.assertEqual(table["total"], 4)
+        first, second, unused = table["trials"]
+        self.assertEqual(first["counts"], dict(restored=1, lost=1, provisional=1))
+        self.assertEqual([c["change"] for c in first["cases"]], ["restored", "lost", "provisional"])
+        self.assertEqual(second["counts"], dict(provisional=1))
+        self.assertEqual(unused, dict(restore="unused", cases=[], counts={}))
+        self.assertEqual(table["summary"], dict(most_restored=1, leaders=["conflict"], with_loss=["conflict"],
+                                                mixed=["conflict"], with_provisional=["conflict", "also"],
+                                                distinct_cases=dict(restored=1, lost=1, provisional=1)))
+        focus = study.restorations(record="also", **view)
+        self.assertEqual(focus["trials"], [second])
+        self.assertEqual(focus["summary"]["leaders"], [])
+        self.assertEqual(focus["roster"], ["premature"])
+        self.assertEqual(set(focus["citations"]), {"conflict", "also"})
+        self.assertEqual(study.answer(**view), baseline)
+        for record in ("later", "open", "absent", ""):
+            with self.assertRaisesRegex(ValueError, "withheld evidence"):
+                study.restorations(record=record, **view)
+
+    def test_single_returns_match_direct_recalculation_including_first_gap_and_invalid_vote(self):
+        p = Projection()
+        ids = ["x", "copy", "no", "other", "bad", "blank", "absent"]
+        for key, value, origin in zip(ids[:-1], ["Y", "Y", "N", "Y", "?", None],
+                                      ["A", "A", None, "B", "C", "A"], strict=True):
+            p.evidence(key, key, value, origin=origin, gap="faded" if value is None else None)
+        for i in range(len(ids)):
+            p.case(str(i), "list", {"sample": ids[i:] + ids[:i]})
+        p.case("small", "list", {"sample": ids[:3]})
+        for rule in (dict(type="all"), dict(type="all", missing="need {id}"),
+                     dict(type="threshold", minimum=2, choices=["Y", "N"], outcomes=["up", "down"]),
+                     dict(type="agreement", minimum=1), dict(type="agreement", minimum=2)):
+            study = Study(p.ledger, dict(SPEC, rule=rule))
+            for hidden in (ids[:-1], ids[2:-1], ["blank", "x"], ["no"]):
+                result = study.restorations(without=hidden)
+                custom = study.restorations(without=hidden, policy=decide)
+                self.assertEqual(custom, dict(result, calculation="custom, unchecked"))
+                self.assertEqual([t["restore"] for t in result["trials"]], hidden)
+                for trial in result["trials"]:
+                    item = trial["restore"]
+                    direct = study.answer(without=[key for key in hidden if key != item])
+                    for hit in trial["cases"]:
+                        row = direct["cases"][hit["case"]]
+                        self.assertEqual(hit["after"], {k: row[k] for k in ("state", "reason", "value", "possible")
+                                                        if k in row})
+                        self.assertEqual(trial.get("gap"), row["gaps"].get(item))
+
     def test_origin_view_freezes_all_groups_and_does_not_leak_attributed_gaps(self):
         p = Projection()
         p.evidence("a", "hidden", False, origin="A")

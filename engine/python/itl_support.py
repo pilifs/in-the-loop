@@ -158,6 +158,44 @@ def _supported(case):
     return case["state"] in ("covered", "determined")
 
 
+def _restorations(rule, current, items, evidence, gaps):
+    """Put back one original observation at a time, sharing the visible counts."""
+    visible, missing = current["visible"], current["gaps"]
+    if rule["type"] == "all":
+        # The first gap determines the reason. Only restoring that ID can
+        # expose the second gap, and the original may itself be illegible.
+        keys = iter(missing)
+        first, second = next(keys), next(keys, None)
+        for item in items:
+            if item != first:
+                yield item, _verdict(current)
+            elif item in gaps:
+                yield item, _missing(rule, item, gaps[item])
+            elif second is not None:
+                yield item, _missing(rule, second, missing[second])
+            else:
+                yield item, dict(state="covered", reason=None)
+    elif rule["type"] == "threshold":
+        yes = rule["choices"][0]
+        count = sum(evidence[key]["value"] == yes for key in visible)
+        for item in items:
+            if item in gaps:
+                yield item, _verdict(current)
+            else:
+                yield item, _threshold(rule, count + (evidence[item]["value"] == yes), len(missing) - 1)
+    else:
+        origins = {evidence[k]["origin"] for k in visible if _name(evidence[k].get("origin"))}
+        values = {encode(evidence[k]["value"]) for k in visible}
+        for item in items:
+            if item in gaps:
+                yield item, _verdict(current)
+                continue
+            origin, value = evidence[item].get("origin"), evidence[item]["value"]
+            independent = len(origins) + (_name(origin) and origin not in origins)
+            distinct = len(values) + (encode(value) not in values)
+            yield item, _agreement(rule["minimum"], independent, distinct, value)
+
+
 def _verdict(case):
     return {k: case[k] for k in ("state", "reason", "value", "possible") if k in case}
 
@@ -168,6 +206,28 @@ def _transition(before, after):
     if not _supported(after):
         return "lost"
     return "retained" if encode(before.get("value")) == encode(after.get("value")) else "revised"
+
+
+def _restoration_summary(trials):
+    """Count each case once per effect even when many records could produce it."""
+    effects = {name: set() for name in ("restored", "lost", "provisional")}
+    best = max(t["counts"].get("restored", 0) for t in trials)
+    leaders, losses, mixed, provisional = [], [], [], []
+    for trial in trials:
+        key, counts = trial["restore"], trial["counts"]
+        if best and counts.get("restored") == best:
+            leaders.append(key)
+        if "lost" in counts:
+            losses.append(key)
+            if "restored" in counts:
+                mixed.append(key)
+        if "provisional" in counts:
+            provisional.append(key)
+        for hit in trial["cases"]:
+            if hit["change"] in effects:
+                effects[hit["change"]].add(hit["case"])
+    return dict(most_restored=best, leaders=leaders, with_loss=losses, mixed=mixed,
+                with_provisional=provisional, distinct_cases={k: len(v) for k, v in effects.items()})
 
 
 def _recovery_choices(rule, intact, evidence, hidden):
@@ -463,24 +523,36 @@ class Study:
             view["without_origin"] = without_origin
         return view
 
-    def recovery(self, *, without=(), without_origin=(), case=None):
-        """Read intact values explicitly. Find minimum restorations separately for each case."""
+    def _recovery_view(self, without, without_origin):
         view = self._resolve_view(without, without_origin)
         require(view["without"], "recovery needs a hypothetical withdrawal with --without or --without-origin")
-        hidden = set(view["without"])
-        require(case is None or case in self._selected.groups, "case outside the roster")
-        keys = [case] if case is not None else self._selected.groups
+        return view
+
+    def _recovery_table(self, view, hidden, keys, policy):
         cases, citations, gaps = {}, {}, {}
         for key in keys:
-            current = self._case(key, hidden, None)
-            intact = self._case(key, (), None)
+            current = self._case(key, hidden, policy)
+            intact = self._case(key, (), policy)
             for item in intact["visible"]:
                 if item not in citations:
                     citations[item] = deepcopy(self._evidence[item])
             for item in intact["gaps"]:
                 if item in self._gap_sources:
                     gaps[item] = self._gap_sources[item]
-            row = cases[key] = dict(current=current, intact=intact, minimum=None, restore=None)
+            cases[key] = dict(current=current, intact=intact)
+        return dict(view=view, view_sha256=pin(encode(view)), policy_sha256=pin(encode(self._spec)),
+                    roster=list(cases), cases=cases, citations=citations, gap_sources=gaps)
+
+    def recovery(self, *, without=(), without_origin=(), case=None):
+        """Read intact values explicitly. Find minimum restorations separately for each case."""
+        view = self._recovery_view(without, without_origin)
+        hidden = set(view["without"])
+        require(case is None or case in self._selected.groups, "case outside the roster")
+        keys = [case] if case is not None else self._selected.groups
+        table = self._recovery_table(view, hidden, keys, None)
+        for key, row in table["cases"].items():
+            current, intact = row["current"], row["intact"]
+            row.update(minimum=None, restore=None)
             if not _supported(intact):
                 # Never suggest suppressing contradictory reports to obtain agreement.
                 row["status"] = ("masked_conflict" if _supported(current) else
@@ -499,9 +571,51 @@ class Study:
             row.update(status="recoverable" if need else "retained", minimum=need, restore=restore,
                        unit=unit, target=target, have=have, options=options if need else [],
                        after=_verdict(after))
-        return dict(view=view, view_sha256=pin(encode(view)), policy_sha256=pin(encode(self._spec)),
-                    roster=list(cases), counts=dict(Counter(r["status"] for r in cases.values())),
-                    cases=cases, citations=citations, gap_sources=gaps)
+        table["counts"] = dict(Counter(r["status"] for r in table["cases"].values()))
+        return table
+
+    def restorations(self, *, without=(), without_origin=(), record=None, policy=None):
+        """Test returning each withheld ID alone. Read intact values to check apparent gains."""
+        view = self._recovery_view(without, without_origin)
+        hidden = set(view["without"])
+        require(record is None or (_name(record) and record in hidden), "choose a withheld evidence ID")
+        selected = [record] if record is not None else view["without"]
+        users = self._selected.users
+        trials = {item: dict(restore=item, cases=[]) for item in selected}
+        if record is not None:
+            keys = users.get(record, ())
+        else:
+            touched = {key for item in selected for key in users.get(item, ())}
+            keys = (key for key in self._selected.groups if key in touched)
+        table = self._recovery_table(view, hidden, keys, policy)
+        for key, row in table["cases"].items():
+            current, intact = row["current"], row["intact"]
+            items = [item for item in current["inputs"] if item in trials]
+            if policy is None:
+                results = _restorations(self._spec["rule"], current, items, self._evidence, self._gaps)
+            else:
+                # Explicit Python policies get a fresh view for every trial.
+                results = self._custom_restorations(key, items, hidden, policy)
+            for item, after in results:
+                change = _transition(current, after)
+                if change == "gained":
+                    change = "restored" if _transition(intact, after) == "retained" else "provisional"
+                trials[item]["cases"].append(dict(case=key, change=change, after=after))
+        for item, trial in trials.items():
+            trial["counts"] = dict(Counter(r["change"] for r in trial["cases"]))
+            if item in self._gaps:
+                trial["gap"] = self._gaps[item]
+        table.update(trials=list(trials.values()), summary=_restoration_summary(trials.values()),
+                     total=len(self), record=record,
+                     calculation="custom, unchecked" if policy is not None else "declared")
+        return table
+
+    def _custom_restorations(self, key, items, hidden, policy):
+        for item in items:
+            hidden.remove(item)
+            after = self._case(key, hidden, policy)
+            hidden.add(item)
+            yield item, _verdict(after)
 
     def answer(self, *, without=(), without_origin=(), withdraw_each=False, policy=None, implementation=None):
         """Custom code runs only on a caller's explicit request. Its identity is self-reported."""

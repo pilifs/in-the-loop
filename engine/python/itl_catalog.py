@@ -129,6 +129,7 @@ Use --draft NAME TRIAL to start privately, ask each with --save and
 compare the saved readings with `itl questions compare BEFORE AFTER`.
 After saving a hypothetical withdrawal, use `itl questions recovery NAME`
 to see which original records would restore each intact conclusion.
+Add --restore-each to see which single record would restore the most.
 Use `itl questions impact NAME` to test further losses one at a time.
 Add --id ID for one record and the cases that need it.
 Use `itl questions copy global/overview trial` to make an editable private copy.
@@ -977,8 +978,11 @@ def recovery(ws, args, modules):
     row, info = saved_study(packet, verification, args.name, args.file)
     require(row["view"]["without"], "save one support view with --without ID or --without-origin NAME")
     study = Study(history, info["definition"], _observations=observations)
-    result = study.recovery(without=row["arguments"].get("without", ()),
-                            without_origin=row["arguments"].get("without_origin", ()), case=args.case)
+    view = {k: row["arguments"][k] for k in ("without", "without_origin") if k in row["arguments"]}
+    if args.restore_each or args.id is not None:
+        result = study.restorations(**view, record=args.id)
+    else:
+        result = study.recovery(**view, case=args.case)
     require(result["view_sha256"] == row["view_sha256"] and result["policy_sha256"] == row["policy_sha256"],
             "recovery view or policy differs from replay")
     return dict(answer=info, total=len(study), recovery=result, recovery_sha256=pin(encode(result)))
@@ -1660,6 +1664,7 @@ def show_support(row, focus):
         affected = [k for k in row["roster"] if not hidden.isdisjoint(row["cases"][k]["inputs"])]
         print("Hypothetical withdrawal", withdrawal_label(row["view"]), "· cases using those IDs", len(affected))
         print("Save with --save NAME, then try itl questions recovery NAME to check against the intact records.")
+        print("Add --restore-each to test the return of each withheld record separately.")
         if row["rule"]["type"] == "agreement":
             print("Withholding a conflicting reading can make a case look settled.")
     origins = dict.fromkeys(name for item in row["citations"].values() if (name := origin_label(item)))
@@ -2518,12 +2523,67 @@ def show_lookup(report):
     print("Use --json for every match and link. A reference alone establishes neither delivery nor influence.")
 
 
+def show_restorations(result):
+    trials = result["trials"]
+    print("Return one withheld record at a time. All other withdrawals stay in place.")
+    print(len(trials), "records ·", sum(len(t["cases"]) for t in trials), "case and record pairs ·",
+          len(result["roster"]), "of", result["total"], "cases use these records")
+    print("Restored answers match the intact reading. Provisional gains lack that support.")
+    if result["record"] is not None:
+        trial, = trials
+        key = trial["restore"]
+        if not trial["cases"]:
+            print(key, "· unused by the saved group")
+            return
+        if "gap" in trial:
+            print(key, "· still a gap ·", trial["gap"], "·", result["gap_sources"].get(key, "no source"))
+        else:
+            print(key, "·", result["citations"][key]["source"], "·", trial["counts"])
+        for hit in trial["cases"]:
+            row = result["cases"][hit["case"]]
+            print(hit["case"], "·", hit["change"], "·", row["current"]["source"])
+            print("  Saved ·", describe(row["current"]))
+            print("  After returning", key, "·", describe(hit["after"]))
+            print("  Intact ·", describe(row["intact"]))
+            show_citations(result, row["intact"])
+        return
+
+    unused = sum(not t["cases"] for t in trials)
+    gaps = sum("gap" in t for t in trials)
+    if unused or gaps:
+        print(unused, "unused by this group ·", gaps, "still gaps on return")
+    summary = result["summary"]
+    print("Distinct cases across trials ·", summary["distinct_cases"])
+    print("Most intact answers restored by one record", summary["most_restored"],
+          "· records reaching it", len(summary["leaders"]))
+    print("Records costing an answer", len(summary["with_loss"]), "· also restoring one", len(summary["mixed"]),
+          "· records producing provisional gains", len(summary["with_provisional"]))
+    examples = dict.fromkeys(summary["leaders"][:4] + summary["mixed"][:2] +
+                             summary["with_loss"][:1] + summary["with_provisional"][:2])
+    by_id = {t["restore"]: t for t in trials if t["restore"] in examples}
+    for key in examples:
+        print(" ", key, "·", result["citations"][key]["source"])
+        for change in ("restored", "lost", "provisional"):
+            keys = [hit["case"] for hit in by_id[key]["cases"] if hit["change"] == change]
+            if keys:
+                print("   ", change, len(keys), "·", ", ".join(keys[:8]) + (" …" if len(keys) > 8 else ""))
+    print("Use --id ID for one return with reasons and sources, or --restore-each --json for every trial.")
+
+
 def show_recovery(report):
     answer, result = report["answer"], report["recovery"]
     show(answer["verified"])
     show_question("Saved", answer["definition"], {})
     print("Hypothetical withdrawal", withdrawal_label(result["view"]), "· view", result["view_sha256"])
     print("Using the intact inventory, including withheld values. No records changed.")
+    if not answer["received"] and answer["definition"]["rule"]["type"] != "all":
+        print("To test completeness alone, use the same withdrawal with a private draft.")
+        print("Give --draft two names, for the question and trial.")
+        print("  itl questions fields --project", answer["project"], "--input", answer["input"],
+              support_flag(answer["definition"]["group"]), "--complete --draft complete trial")
+    if "trials" in result:
+        show_restorations(result)
+        return
     print(len(result["roster"]), "of", report["total"], "cases ·",
           " · ".join(f"{k.replace('_', ' ')} {v}" for k, v in result["counts"].items()))
     print("Minimum additional records per case, with all other withdrawals still in place.")
@@ -2565,6 +2625,7 @@ def show_recovery(report):
                 print("  Withheld" if item in current["gaps"] else "  Visible", item, "·", ref["value"],
                       "·", ref["source"] + (" · origin " + origin if origin else ""))
     print("Use --case ID for one case with sources, or --json for the complete calculation.")
+    print("Use --restore-each for the most answers restored by one record and any losses, or --id ID for one return.")
 
 
 def show_preview(data):
@@ -2760,6 +2821,8 @@ def show_private(report):
             print("  itl questions resume", row["name"], "--draft", trial)
         if row["operation"] == "support":
             print("  itl questions impact", row["name"], "[--id ID]")
+            if "without" in row["options"] or "without_origin" in row["options"]:
+                print("  itl questions recovery", row["name"], "--restore-each")
     for error in report["errors"]:
         print(error, file=sys.stderr)
     if not report["answers"] and not report["drafts"]:
@@ -3279,12 +3342,15 @@ def parser():
                                 allow_abbrev=False)
     losses.add_argument("--id", help="inspect one record and all cases requiring it, including gaps")
     losses.add_argument("--inventory", type=Path, help="original intact evidence file")
-    recover = actions.add_parser("recovery", help="find a minimum set of withheld records per case",
+    recover = actions.add_parser("recovery", help="find minimum sets per case or test returning one withheld record",
                                  description="Replay a saved support withdrawal and inspect the intact values, "
                                              "including those withheld. This calculation never changes the inventory.",
                                  epilog="Save a support reading with --without ID or --without-origin NAME and --save "
                                         "limited. Then try itl questions recovery limited --case ID.", allow_abbrev=False)
-    recover.add_argument("--case", help="focus text and JSON on one case with sources")
+    mode = recover.add_mutually_exclusive_group()
+    mode.add_argument("--case", help="focus text and JSON on one case with sources")
+    mode.add_argument("--restore-each", action="store_true", help="test each withheld record alone across cases")
+    mode.add_argument("--id", help="show the effect of returning one withheld record, with sources")
     recover.add_argument("--inventory", type=Path, help="original intact evidence file")
     resume = actions.add_parser("resume", help="replay an answer and recover its question as a new private draft",
                                 description="Resume a saved support, frequency or patterns study. Reuse the effective "

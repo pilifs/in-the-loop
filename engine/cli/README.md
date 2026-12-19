@@ -924,6 +924,30 @@ itl questions recovery --file answer.json --pin "$expected" --inventory votes.js
 
 Try [a dispute about which setup attempts count](../../.itl/examples/batches/retries.md).
 
+### Which one record would help the most?
+
+With an intact inventory and a saved hypothetical withdrawal, try
+
+```sh
+itl questions recovery absent --restore-each
+itl questions recovery absent --id 1326
+```
+
+Both commands **read the withheld values** after replay. Each trial
+returns just one ID. A single vote won't settle this opening. To see a
+shared record change five cases, try [the picker](../../.itl/examples/zones/README.md).
+
+The summary counts new answers matching the intact result. It gives
+equal weight to each case, with no deduction for lost support.
+Read the losses separately. Returning a record may expose a conflict.
+A provisional gain still disagrees with the intact reading or lacks
+its support. To see the reason, use `--id` with a withheld record.
+For a visible record use `questions impact NAME --id ID` to try losing it.
+
+Use `--restore-each --json` for every trial, including ties, gaps and
+records outside the question's group. The [Python calculation](../python/support.md#return-one-record-across-cases)
+can use your own rule. No command retrieves a file or chooses an action.
+
 ### Challenge a single answer
 
 Start here if you have one saved reading and want to test a different rule.

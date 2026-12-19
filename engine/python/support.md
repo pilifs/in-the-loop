@@ -229,6 +229,43 @@ case memberships and the values read and returned. It never enumerates
 combinations. Only declared rules have these guarantees. For an experiment
 with a custom rule, evaluate your proposed restorations explicitly.
 
+## Return one record across cases
+
+Use the same index to ask what each withheld ID would change on its own.
+As with `recovery`, the calculation reads the intact originals.
+
+```python
+result = study.restorations(without_origin=["spectrometer"])
+assert result["summary"]["leaders"] == ["lab"]
+assert result["trials"][0]["counts"] == {"restored": 1}
+assert result["view_sha256"] == away["view_sha256"]
+```
+
+The ordered `trials` include each withheld ID, even an unused one
+with no cases or an original gap that stays unreadable. Each trial
+starts at `view` and removes just its `restore` ID from the expanded
+`without` list. To repeat that trial directly, pass the remaining IDs
+to `study.answer(without=...)`. Pass `record="lab"` to `restorations`
+to restrict the calculation and its summary to that ID. The returned
+`roster` lists only cases that use the selected IDs. `total` gives
+the full case count.
+
+Each hit has a case ID, a change and the verdict after that return.
+Look up `cases[id]` for the saved and intact readings with their inputs.
+New support matching the intact conclusion is `restored`. Other gains
+are `provisional`. A return can also cost support (`lost`), keep it
+(`retained`), change the answer (`revised`) or leave it `unsupported`.
+The summary keeps every tie for the most restored answers, or no
+leaders when none return. `distinct_cases` counts each case once per
+effect, even when several IDs can produce that effect.
+
+The built-in rules scan the selected plans and share counts or the
+first two gaps across trials. The calculation stores the two starting
+readings once per case. A [custom policy](../../.itl/examples/zones/README.md#change-the-standard)
+receives full copies of the visible evidence and gaps separately for
+each reading. A wide case can then cost quadratic time. Only use
+deterministic, case-local policies. These results are marked unchecked.
+
 ## Decide what qualifies
 
 Each case has a stable ID, a source reference, and an ordered list of distinct evidence IDs per group.

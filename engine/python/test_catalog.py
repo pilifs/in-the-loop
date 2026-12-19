@@ -698,6 +698,55 @@ class Catalog(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs from replay"):
             self.ask(*flags, "--pin", pin(packet.read_bytes()))
 
+    def test_recovery_replays_shared_returns_and_distinguishes_partial_answers_from_restorations(self):
+        from itl_support import Projection
+        p = Projection()
+        p.evidence("shared", "catalog#1", "A", origin="box")
+        p.evidence("missing", "catalog#2", "B", origin="box")
+        p.evidence("known", "catalog#3", "C", origin="desk")
+        p.evidence("gap", "catalog#4", gap="illegible", origin="box")
+        p.case("one", "list", {"index": ["shared"]})
+        p.case("two", "list", {"index": ["shared", "known"]})
+        p.case("three", "list", {"index": ["shared", "missing"]})
+        p.case("four", "list", {"index": ["gap"]})
+        source = self.put("projects/one/fixtures/data.jsonl", p.ledger.export())
+        self.manifest.write_text(self.config.replace(self.h.revision, p.ledger.revision))
+        spec = dict(schema="itl-support/v1", operation="support", input="default", group="index",
+                    title="Section?", examples=[], assumptions="One visible section",
+                    rule=dict(type="agreement", minimum=1))
+        path = self.put("projects/one/questions/section.json", encode(spec))
+        saved = self.ask("ask", "one/section", "--without-origin", "box", "--save", "offline")
+        packet = self.ws.answer("offline")
+        original = packet.read_bytes()
+        self.assertNotIn(b"catalog#1", original)
+        path.unlink()
+        cmd = ("questions", "recovery", "offline")
+        sweep = self.ask(*cmd, "--restore-each")
+        shared = self.ask(*cmd, "--id", "shared")
+        self.assertEqual(shared["recovery"]["trials"], sweep["recovery"]["trials"][:1])
+        self.assertEqual(shared["recovery"]["roster"], ["one", "two", "three"])
+        self.assertNotIn("gap", shared["recovery"]["gap_sources"])
+        with redirect_stdout(StringIO()) as text:
+            cli.show(self.ask("questions", "private"))
+            cli.show(sweep)
+            cli.show(shared)
+            cli.show(self.ask(*cmd, "--id", "gap"))
+        for part in ("recovery offline --restore-each", "restored 1 · one", "lost 1 · two",
+                     "provisional 1 · three", "catalog#3", "still a gap · illegible", "--complete --draft"):
+            self.assertIn(part, text.getvalue())
+        with self.assertRaisesRegex(ValueError, "withheld"):
+            self.ask(*cmd, "--id", "known")
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+            self.ask(*cmd, "--case", "one", "--restore-each")
+        self.manifest.unlink()
+        flags = ("questions", "recovery", "--file", str(packet), "--inventory", str(source), "--restore-each")
+        remote = self.ask(*flags, "--pin", saved["saved"]["sha256"])
+        self.assertEqual(remote["recovery"], sweep["recovery"])
+        self.assertEqual(pin(encode(remote["recovery"])), sweep["recovery_sha256"])
+        self.assertEqual(packet.read_bytes(), original)
+        with self.assertRaisesRegex(ValueError, "pin"):
+            self.ask(*flags, "--pin", "0" * 64)
+
     def test_impact_replays_a_restricted_answer_and_counts_records_separately_from_cases(self):
         from itl_support import Projection
         p = Projection()
