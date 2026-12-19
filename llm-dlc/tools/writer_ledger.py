@@ -15,6 +15,20 @@ def encoded(value):
     return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
+def fact_document(repository, kind, aggregate, cause, fields):
+    """Build the exact v1 event without opening the ledger or scheduling a delivery."""
+    identity = hashlib.sha256(encoded([repository, kind, aggregate, cause]).encode()).hexdigest()
+    return {
+        **fields,
+        "schema": "itl-writer-event/v1",
+        "id": identity,
+        "kind": kind,
+        "aggregate": aggregate,
+        "repository": repository,
+        "cause": cause,
+    }
+
+
 class Ledger:
     def __init__(self, path: Path, *, readonly: bool = False):
         self.path = Path(path)
@@ -212,16 +226,7 @@ class Ledger:
         return self.command(identity)
 
     def fact(self, repository, kind, aggregate, cause, fields, consumers=()):
-        identity = hashlib.sha256(encoded([repository, kind, aggregate, cause]).encode()).hexdigest()
-        doc = {
-            **fields,
-            "schema": "itl-writer-event/v1",
-            "id": identity,
-            "kind": kind,
-            "aggregate": aggregate,
-            "repository": repository,
-            "cause": cause,
-        }
+        doc = fact_document(repository, kind, aggregate, cause, fields)
         self.insert_event(doc, consumers)
         return doc
 

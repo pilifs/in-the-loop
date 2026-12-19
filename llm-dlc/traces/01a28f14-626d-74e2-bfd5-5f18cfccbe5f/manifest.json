@@ -1,0 +1,88 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a28f14-626d-74e2-bfd5-5f18cfccbe5f",
+  "status": "open",
+  "title": null,
+  "first_prompt": "See the attached files to get an idea of where we are going to aim our next long-running effort. I'd like you to build a foundation for this. Use a new workspace for the foundational build. This found",
+  "client": {
+    "tool": "codex",
+    "version": "0.179.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-19T16:16:11.353Z",
+  "ended": "2026-12-19T16:36:54.786Z",
+  "duration_seconds": 1243,
+  "stats": {
+    "turns": 2,
+    "api_calls": 88,
+    "tool_calls": 153,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 176954,
+    "usage": {
+      "input_tokens": 160797,
+      "output_tokens": 33220,
+      "cache_read_input_tokens": 10159551,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 84,
+    "Bash": 65,
+    "spawn_agent": 3,
+    "followup_task": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-19T16:16:11.353Z",
+      "ended": "2026-12-19T16:36:54.786Z",
+      "turns": 2,
+      "api_calls": 88,
+      "usage": {
+        "input_tokens": 160797,
+        "output_tokens": 33220,
+        "cache_read_input_tokens": 10159551,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 176954
+    }
+  ],
+  "log": {
+    "sha256": "8abbb0585834c4a67bad8ee5b759f6657d9887aa07dcf6592b31be52da709d69",
+    "bytes": 1387636,
+    "lines": 692,
+    "gzip_bytes": null,
+    "cutId": "93978af7daa778643005706a54eeb56ce76320fe16ba4b1b17c1228acf36cbc0",
+    "generation": 1,
+    "stream": "01a28f14-626d-74e2-bfd5-5f18cfccbe5f"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "vvqozvtnmqurmlokkkxvzmuwtuxylvtl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate receipt reads, v1 decisions and durable writes",
+      "body": "Keep the Python notify handler authoritative and expose its decision for offline replay. Compare reads, failure boundaries and exact event bytes with the original handler. Pin the 17 Java receipts and the loss of budget support when five indirect receipts are withheld.\n\nCompared every fact and return value through retry on c35673dd. All 3,895 facts matched the reference digest and no work was enqueued. The Java withdrawal checks, inventory lint and all 3,091 selected tests passed.",
+      "log_sha256": "8abbb0585834c4a67bad8ee5b759f6657d9887aa07dcf6592b31be52da709d69"
+    }
+  ],
+  "logs": {
+    "8abbb0585834c4a67bad8ee5b759f6657d9887aa07dcf6592b31be52da709d69": {
+      "url": null,
+      "bytes": 1387636,
+      "lines": 692,
+      "gzip_bytes": null,
+      "cutId": "93978af7daa778643005706a54eeb56ce76320fe16ba4b1b17c1228acf36cbc0",
+      "stream": "01a28f14-626d-74e2-bfd5-5f18cfccbe5f",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-java-writer-foundation"
+}

@@ -1848,6 +1848,12 @@ can be further ahead while an earlier job awaits recovery. Reconciliation from a
 verifies its ancestry and fills missing rows while retaining completed receipts and their lease history.
 An uninitialized checkout can inspect its status before restoring a private backup. [Delivery ledger](llm-dlc/tools/writer_ledger.py)
 
+For each landed top-level receipt, [notify](llm-dlc/tools/writer_attention.py) reads the exact Git blob and projects the fields used by the [job attention policy](jobs/job_attention.py).
+Given that projection, its original digest, repository and revision, `receipt_fact` builds the v1 event offline.
+The ledger checks prior bytes and commits one event per receipt before the handler reads the next path.
+[Compatibility tests](llm-dlc/tools/test_writer_attention.py) cover the committed prefix and the conflict when identical content returns at a different revision.
+The [Java control](loops/java-formal-verification/test_writer_receipts.py) checks all 17 facts and the evidence lost under a direct project filter.
+
 With a writer baseline installed, `sync.py commit` prepares the selected files beside the working copy in
 an empty sparse jj workspace. Creation takes the integration lock. The writer forgets the workspace
 without snapshotting other edits and discards its own temporary renders and stale merge candidates.
