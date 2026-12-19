@@ -1,0 +1,88 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a28eb1-ef76-7fe2-b6c3-d3a5962f5a3b",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Analyze the command that just ran in main:1 for me. Are these workspaces actually safe to delete? The size number is wrong which is making me nervous. I also don't understand where they came from beca",
+  "client": {
+    "tool": "codex",
+    "version": "0.179.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-19T14:26:30.137Z",
+  "ended": "2026-12-19T14:41:24.758Z",
+  "duration_seconds": 895,
+  "stats": {
+    "turns": 3,
+    "api_calls": 44,
+    "tool_calls": 67,
+    "tool_errors": 3,
+    "compactions": 0,
+    "peak_context_tokens": 61952,
+    "usage": {
+      "input_tokens": 52777,
+      "output_tokens": 8385,
+      "cache_read_input_tokens": 2083936,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 31,
+    "Bash": 26,
+    "wait": 9,
+    "send_message_to_user_async": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-19T14:26:30.137Z",
+      "ended": "2026-12-19T14:41:24.758Z",
+      "turns": 3,
+      "api_calls": 44,
+      "usage": {
+        "input_tokens": 52777,
+        "output_tokens": 8385,
+        "cache_read_input_tokens": 2083936,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 61952
+    }
+  ],
+  "log": {
+    "sha256": "fcbffc9af6acaccc1ce8508cfa003c3096d0d7aeb1ad75dd2142985f81eed1b4",
+    "bytes": 377741,
+    "lines": 284,
+    "gzip_bytes": null,
+    "cutId": "8b1bd287f1a5d17801c4b62ef26bcec5a2dc2cfb7bd7a9998ce0ee1b77362623",
+    "generation": 1,
+    "stream": "01a28eb1-ef76-7fe2-b6c3-d3a5962f5a3b"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "wumlvksrmknzxorzxqxwmxxvqyqutvuw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the queue hold after the questions north star",
+      "body": "The questions north star finished at the user's word after 35 cycles. The queue stays held while the user works on publishing to main; this records the hold's refreshed reason in the queue journal, and the decision record of the early-setup preparation run for boot-u16-u20-logging that the finish left uncommitted. Only these three files; another session's edit to llm-dlc/tools/promotion_records.py stays uncommitted.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "fcbffc9af6acaccc1ce8508cfa003c3096d0d7aeb1ad75dd2142985f81eed1b4"
+    }
+  ],
+  "logs": {
+    "fcbffc9af6acaccc1ce8508cfa003c3096d0d7aeb1ad75dd2142985f81eed1b4": {
+      "url": null,
+      "bytes": 377741,
+      "lines": 284,
+      "gzip_bytes": null,
+      "cutId": "8b1bd287f1a5d17801c4b62ef26bcec5a2dc2cfb7bd7a9998ce0ee1b77362623",
+      "stream": "01a28eb1-ef76-7fe2-b6c3-d3a5962f5a3b",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

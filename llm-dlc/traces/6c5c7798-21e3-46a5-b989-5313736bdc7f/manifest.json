@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-19T14:32:30.273Z",
-  "duration_seconds": 2927104,
+  "ended": "2026-12-19T14:43:45.070Z",
+  "duration_seconds": 2927778,
   "stats": {
-    "turns": 4477,
-    "api_calls": 20411,
-    "tool_calls": 17986,
+    "turns": 4478,
+    "api_calls": 20421,
+    "tool_calls": 17995,
     "tool_errors": 178,
     "compactions": 50,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 50286,
-      "output_tokens": 8649472,
-      "cache_read_input_tokens": 6393935923,
-      "cache_creation_input_tokens": 30608280
+      "input_tokens": 50308,
+      "output_tokens": 8654177,
+      "cache_read_input_tokens": 6395938771,
+      "cache_creation_input_tokens": 30616325
     }
   },
   "tools": {
-    "Bash": 17310,
+    "Bash": 17319,
     "SendMessage": 305,
     "Edit": 104,
     "ToolSearch": 54,
@@ -820,24 +820,24 @@
     {
       "index": 50,
       "started": "2026-12-19T10:29:49.021Z",
-      "ended": "2026-12-19T14:32:30.273Z",
-      "turns": 14,
-      "api_calls": 67,
+      "ended": "2026-12-19T14:43:45.070Z",
+      "turns": 15,
+      "api_calls": 77,
       "usage": {
-        "input_tokens": 162,
-        "output_tokens": 31889,
-        "cache_read_input_tokens": 11207625,
-        "cache_creation_input_tokens": 181885
+        "input_tokens": 184,
+        "output_tokens": 36594,
+        "cache_read_input_tokens": 13210473,
+        "cache_creation_input_tokens": 189930
       },
-      "peak_context_tokens": 197051
+      "peak_context_tokens": 205416
     }
   ],
   "log": {
-    "sha256": "46f47ccbd975b04c12efcb1fd25ebfefdb87d74804487a6e34de240debfd13ef",
-    "bytes": 78120701,
-    "lines": 101007,
+    "sha256": "a903e3bf7ef13fcb8f73a22e19ba5fe32cdf43e0eae58dc9660fd6b3308cac96",
+    "bytes": 78161684,
+    "lines": 101054,
     "gzip_bytes": null,
-    "cutId": "3df4957158e6129e013642933b72c93a92829e9b4cf5742c5edac994438c4d11",
+    "cutId": "7c38a66d4f5885bc20b5e22ddc0f693b2172ba728d93c06b3ff1520f1f51f08e",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -55040,6 +55040,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "46f47ccbd975b04c12efcb1fd25ebfefdb87d74804487a6e34de240debfd13ef"
+    },
+    {
+      "change_id": "wumlvksrmknzxorzxqxwmxxvqyqutvuw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the queue hold after the questions north star",
+      "body": "The questions north star finished at the user's word after 35 cycles. The queue stays held while the user works on publishing to main; this records the hold's refreshed reason in the queue journal, and the decision record of the early-setup preparation run for boot-u16-u20-logging that the finish left uncommitted. Only these three files; another session's edit to llm-dlc/tools/promotion_records.py stays uncommitted.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "a903e3bf7ef13fcb8f73a22e19ba5fe32cdf43e0eae58dc9660fd6b3308cac96"
     }
   ],
   "logs": {
@@ -77354,6 +77362,15 @@
       "lines": 101007,
       "gzip_bytes": null,
       "cutId": "3df4957158e6129e013642933b72c93a92829e9b4cf5742c5edac994438c4d11",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "a903e3bf7ef13fcb8f73a22e19ba5fe32cdf43e0eae58dc9660fd6b3308cac96": {
+      "url": null,
+      "bytes": 78161684,
+      "lines": 101054,
+      "gzip_bytes": null,
+      "cutId": "7c38a66d4f5885bc20b5e22ddc0f693b2172ba728d93c06b3ff1520f1f51f08e",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
