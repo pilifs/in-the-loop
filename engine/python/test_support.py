@@ -1,4 +1,5 @@
 """Reusable investigations on a small ordered plan, with no checkout or services."""
+from itertools import product
 import unittest
 
 from itl_inference import pin
@@ -111,6 +112,26 @@ class Support(unittest.TestCase):
             strict.answer(withdraw_each=True, without=["x"])
         with self.assertRaises(ValueError):
             evaluate(h, SPEC, {"withdraw_each": "yes"})
+
+    def test_compact_trials_match_recomputing_each_omission_with_shared_sources_and_gaps(self):
+        p = Projection()
+        # Identical values can share an origin or come from two independent reports.
+        for i, (value, origin) in enumerate((("yes", "A"), ("yes", "A"), ("yes", "B"),
+                                              ("no", None), ("other", "C"), (None, None))):
+            p.evidence(str(i), "receipt", value, gap="unreadable" if value is None else None, origin=origin)
+        inputs = ["0", "1", "2", "3", "4", "5", "absent"]
+        for i, keep in enumerate(product((False, True), repeat=len(inputs))):
+            ids = [key for key, include in zip(inputs, keep) if include]
+            p.case(f"row-{i}", "plan", {"sample": ids[::-1] if i % 2 else ids})
+        for rule in (dict(type="all"), dict(type="all", missing="need {id}"),
+                     dict(type="threshold", choices=["yes", "no"], outcomes=["pass", "fail"], minimum=2),
+                     dict(type="agreement", minimum=1), dict(type="agreement", minimum=2)):
+            study = Study(p.ledger, dict(SPEC, rule=rule))
+            impact = study.answer(withdraw_each=True)["impact"]
+            # A Python callback still receives every visible value, never cached outcomes.
+            direct = study.answer(withdraw_each=True, policy=decide)["impact"]
+            self.assertEqual(impact, direct)
+            self.assertEqual([t["without"] for t in impact["trials"]], [i for i, _ in study.trials()])
 
     def test_threshold_bounds_and_private_policy_see_only_visible_values(self):
         spec = dict(SPEC, rule=dict(type="threshold", choices=["red", "blue"],

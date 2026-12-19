@@ -118,9 +118,13 @@ for row in compare(original, alternative)["impact"]["trials"]:
     print(row["without"], row["lost_left"], row["lost_right"], row["lost_all"])
 ```
 
-The shared input index visits only cases using that record. The denominator for the
-transition counts is the number of record and case pairs, including shared records once
-per case. A case retains its answer, loses it, gains one, remains unsupported or revises
+The compact report shares counts across a case's trials. For the built-in rules, work
+scales with case and input memberships plus the data read and written. Use `study.trials()`
+when you need each full list of remaining inputs. For a case with many inputs, returning
+all those lists can take quadratic time. Custom policies still receive the full visible
+data on every call.
+
+Count transitions over record and case pairs. A shared record contributes once per case. A case retains its answer, loses it, gains one, remains unsupported or revises
 its value. A gain can expose an important conflict that the withdrawal hid.
 For a custom policy, use `covered` or `determined` for supported states and keep it
 deterministic and local to a case.

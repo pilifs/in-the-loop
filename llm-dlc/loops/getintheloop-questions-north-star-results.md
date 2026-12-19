@@ -230,11 +230,44 @@ Cold calculation from inventory bytes through that pin took 384 ms. Peak RSS was
 for the parent. The peak varied between measurements. These timings include
 neither pretty printing nor reading a saved answer back from disk.
 
+### What if one case requires thousands of records?
+
+The shared-history workload had just three inputs per case. With 2,048 distinct
+reports for one case, each single omission originally rebuilt and read nearly the
+whole list again. The agreement study took 2.91 seconds after indexing. The compact
+report now counts each value and origin once per case and adjusts the counts for
+each omission. A threshold uses the remaining votes. The all rule retains the first
+gap in input order. Full visible lists remain available through the Python iterator,
+and a custom policy still gets all visible fields on each call.
+
+One local measurement per cell in milliseconds. The earlier CLI was built from
+`1116dcc1`. Each save includes process startup, input verification, calculation, text
+output to a pipe and writing the packet. Verification reads the saved packet and
+inventory, checks the answer pin and recomputes the result.
+
+| Rule | Earlier save | Current save | Earlier verification | Current verification | Current calculation on index |
+|---|---:|---:|---:|---:|---:|
+| All | 324 | 126 | 341 | 129 | 8 |
+| Threshold | 489 | 119 | 510 | 126 | 12 |
+| Agreement | 3022 | 117 | 2986 | 137 | 14 |
+
+The final binary also replayed all three older packets with unchanged result pins.
+Run `measure_support.py` above to reproduce the indexed comparison and see those
+pins. Its `wide_case` builds the inventory and definitions. For the CLI checks the
+project was `checks` with that inventory as default, the question name was the rule
+type. For agreement, run `itl ask checks/agreement --withdraw-each --save reading`
+then `itl questions verify reading --pin SHA256` with the printed pin. A focused [test](../../engine/python/test_support.py)
+compares the compact results with direct calculation for all 128 subsets of seven inputs
+under five rules, including shared origins, an unsigned conflict, a gap and a missing ID.
+The 8,321-trial report on the original shared history also retained its full result pin.
+
 ## Verification record
 
 The changed suites passed on stable trees. The support run `cf69d902ed06478dbce0009e4fb4c5c3`
 executed 1,476 tests across 117 targets. The references run `a925bf2ce575479aa192f89480906e81`
-executed 936 across 80. These suites overlap. The earlier moving-tree run was incomplete
+executed 936 across 80. The adapter transfer run `19d0463a9f354df7972bc7e746235245`
+executed 939 across 80 and the withdrawal run `02eabfbac0914aa9be328b7cf1ea603b`
+executed 540 across 26. These suites overlap. The earlier moving-tree run was incomplete
 even though all its suites passed. No formal proof, live model sampling or publication was attempted.
 The final clean-install pass exposed a missing-choice display that said `None` despite a
 recorded reason. The focused view now shows the gap, and mutations of a returned structured

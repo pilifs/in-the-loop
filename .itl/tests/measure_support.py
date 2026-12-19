@@ -9,7 +9,7 @@ from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "engine/python"))
 from itl_inference import Ledger, encode, pin, require
-from itl_support import Study
+from itl_support import Projection, Study
 
 CASES, BATCHES, SAMPLE = 8192, 128, 33
 SPEC = dict(schema="itl-support/v1", operation="support", input="checks", group="required",
@@ -31,6 +31,30 @@ def project():
               links=[("uses", "plan", "schedule"), ("cites", batch, "setup"),
                      ("cites", batch, "control"), ("uses", result, "measurement")])
     return h
+
+
+def wide_case(size=2048):
+    """One case with many distinct reports. Check against full inputs on selected trials."""
+    p = Projection()
+    inputs = [p.evidence(f"r{i}", f"log/{i}", "yes", origin=f"o{i}") for i in range(size)]
+    p.case("all", "register", {"required": inputs})
+    for rule in (dict(type="all"),
+                 dict(type="threshold", minimum=size // 2, choices=["yes", "no"], outcomes=["pass", "fail"]),
+                 dict(type="agreement", minimum=2)):
+        spec = dict(SPEC, rule=rule, input="default", examples=["all"])
+        study = Study(p.ledger, spec)
+        start = perf_counter()
+        result = study.answer(withdraw_each=True)
+        elapsed = perf_counter() - start
+        trials = result["impact"]["trials"]
+        require([t["without"] for t in trials] == inputs, "wrong wide case order")
+        for i in (0, size // 2, size - 1):
+            direct = study.answer(without=[inputs[i]])
+            case, = trials[i]["cases"]
+            require(trials[i]["view_sha256"] == direct["view_sha256"]
+                    and all(case.get(f) == direct["cases"]["all"].get(f)
+                            for f in ("state", "reason", "value", "possible")), "wide case mismatch")
+        print(f"{size} inputs in one case · {rule['type']} · {elapsed:.4f}s", pin(encode(result)))
 
 
 def measure():
@@ -104,6 +128,7 @@ def measure():
 if __name__ == "__main__":
     if len(sys.argv) == 1:
         measure()
+        wide_case()
     else:
         _, inventory_pin, result_pin, *options = sys.argv
         require(options in ([], ["--withdraw-each"]), "unknown replay option")

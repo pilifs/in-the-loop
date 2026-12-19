@@ -68,6 +68,31 @@ class Projection:
                                facts=dict(context, groups=groups, excluded=excluded or {}), links=links)
 
 
+def _missing(rule, key, gap):
+    reason = rule.get("missing", "{id}").replace("{id}", key)
+    if "missing" not in rule:
+        reason += " · " + gap
+    return dict(state="incomplete", reason=reason)
+
+
+def _agreement(minimum, origins, distinct, value):
+    if distinct > 1:
+        return dict(state="unresolved", reason="conflicting observations")
+    if origins < minimum:
+        noun = "source" if origins == 1 else "sources"
+        return dict(state="unresolved", reason=f"{origins} independent {noun}, need {minimum}")
+    return dict(state="determined", value=deepcopy(value), reason=None)
+
+
+def _threshold(rule, count, missing):
+    # All completions fall between the two extremes. No recorded outcome is an input.
+    first, other = rule["outcomes"]
+    if count < rule["minimum"] <= count + missing:
+        return dict(state="unresolved", possible=sorted((first, other)), reason="both outcomes remain possible")
+    value = first if count >= rule["minimum"] else other
+    return dict(state="determined", value=value, possible=[value], reason=None)
+
+
 def decide(rule, visible, gaps):
     """Replaceable Python policy. Visible maps IDs to cited values, gaps to explanations."""
     if not visible and not gaps:
@@ -76,30 +101,56 @@ def decide(rule, visible, gaps):
         if not gaps:
             return dict(state="covered", reason=None)
         key = next(iter(gaps))
-        reason = rule.get("missing", "{id}").replace("{id}", key)
-        if "missing" not in rule:
-            reason += " · " + gaps[key]
-        return dict(state="incomplete", reason=reason)
+        return _missing(rule, key, gaps[key])
 
-    minimum = rule["minimum"]
     if rule["type"] == "agreement":
         # A legible contradiction still matters when its author is unknown.
         origins = {item["origin"] for item in visible.values() if _name(item.get("origin"))}
         values = {encode(item["value"]): item["value"] for item in visible.values()}
-        if len(values) > 1:
-            return dict(state="unresolved", reason="conflicting observations")
-        if len(origins) < minimum:
-            noun = "source" if len(origins) == 1 else "sources"
-            return dict(state="unresolved", reason=f"{len(origins)} independent {noun}, need {minimum}")
-        return dict(state="determined", value=deepcopy(next(iter(values.values()))), reason=None)
+        return _agreement(rule["minimum"], len(origins), len(values), next(iter(values.values()), None))
 
-    # All completions fall between the two extremes. No recorded outcome is an input.
-    first, other = rule["outcomes"]
     count = sum(item["value"] == rule["choices"][0] for item in visible.values())
-    if count < minimum <= count + len(gaps):
-        return dict(state="unresolved", possible=sorted((first, other)), reason="both outcomes remain possible")
-    value = first if count >= minimum else other
-    return dict(state="determined", value=value, possible=[value], reason=None)
+    return _threshold(rule, count, len(gaps))
+
+
+def _withdrawals(rule, case, evidence):
+    """Compute all single omissions from counts shared across a case."""
+    visible, gaps = case["visible"], case["gaps"]
+    if not visible:
+        return
+    if rule["type"] == "all":
+        # An earlier gap still supplies the first reason after a later record is hidden.
+        earlier = None
+        for item in case["inputs"]:
+            if item in gaps:
+                if earlier is None:
+                    earlier = _missing(rule, item, gaps[item])
+            else:
+                yield item, earlier or _missing(rule, item, "withheld")
+    elif rule["type"] == "threshold":
+        yes = rule["choices"][0]
+        count = sum(evidence[item]["value"] == yes for item in visible)
+        for item in visible:
+            remaining = count - (evidence[item]["value"] == yes)
+            yield item, _threshold(rule, remaining, len(gaps) + 1)
+    else:
+        # Remove an origin or a value from the distinct count only at its last occurrence.
+        # When agreement is possible any remaining observation is representative.
+        origins = Counter()
+        values = {}
+        for item in visible:
+            origin = evidence[item].get("origin")
+            if _name(origin):
+                origins[origin] += 1
+            values[item] = encode(evidence[item]["value"])
+        counts = Counter(values.values())
+        for item in visible:
+            origin = evidence[item].get("origin")
+            independent = len(origins) - (_name(origin) and origins[origin] == 1)
+            distinct = len(counts) - (counts[values[item]] == 1)
+            other = visible[-1] if item == visible[0] else visible[0]
+            value = evidence[other]["value"] if distinct == 1 else None
+            yield item, _agreement(rule["minimum"], independent, distinct, value)
 
 
 def _supported(case):
@@ -196,17 +247,25 @@ class Study:
         return dict(base=self._revision, without=without, kind="hypothetical" if without else "recorded")
 
     def _impact(self, baseline, policy):
-        trials, counts = [], Counter()
-        for item, affected in self.trials(policy=policy):
-            rows = []
-            for key, after in affected.items():
-                change = _transition(baseline[key], after)
-                counts[change] += 1
-                # Share the roster, citations and input lists with the baseline.
-                # A trial has exactly one withheld input and never repeats the whole inventory.
-                verdict = {k: after[k] for k in ("state", "reason", "value", "possible") if k in after}
-                rows.append(dict(case=key, change=change, **verdict))
-            trials.append(dict(without=item, view_sha256=pin(encode(self._view([item]))), cases=rows))
+        by_item, counts = {}, Counter()
+
+        def record(key, item, after):
+            change = _transition(baseline[key], after)
+            counts[change] += 1
+            verdict = {k: after[k] for k in ("state", "reason", "value", "possible") if k in after}
+            by_item.setdefault(item, []).append(dict(case=key, change=change, **verdict))
+
+        if policy is None:
+            for key, before in baseline.items():
+                for item, after in _withdrawals(self._spec["rule"], before, self._evidence):
+                    record(key, item, after)
+        else:
+            # Preserve callback order and deliver every visible field on each invocation.
+            for item, affected in self.trials(policy=policy):
+                for key, after in affected.items():
+                    record(key, item, after)
+        trials = [dict(without=item, view_sha256=pin(encode(self._view([item]))), cases=rows)
+                  for item, rows in by_item.items()]
         return dict(trials=trials, counts=dict(counts), memberships=sum(counts.values()))
 
     def answer(self, *, without=(), withdraw_each=False, policy=None, implementation=None):
