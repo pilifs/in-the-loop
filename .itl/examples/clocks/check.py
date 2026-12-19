@@ -102,6 +102,45 @@ def check(root, modules):
     delta = compare_frequency(whole, command)
     require(len(delta["cleared"]) == 12 and len(delta["lost"]) == 41 and not delta["breakdown"]["moved"],
             "wrong command comparison")
+    pairs(history, jobs, decode((project_dir / "questions/change.json").read_bytes()))
+
+
+def pairs(history, jobs, spec):
+    """Read trial, task and timing directly from registrations and receipts."""
+    from itl_inference import require
+    from itl_questions import compare_patterns, evaluate
+    roster = defaultdict(dict)
+    outside = set()
+    for job, data in jobs.items():
+        trial, task = data["trial"], data["task"]
+        if data["arm"] != "monolith" or trial not in ("first", "whole-job"):
+            outside.add(job)
+            continue
+        require(trial not in roster[task], f"duplicate {trial} for {task}")
+        roster[task][trial] = job
+    require(len(roster) == 12 and len(outside) == 81, "different monolith study")
+    results = {}
+    for measure, field in CLOCKS.items():
+        answer = results[measure] = evaluate(history, spec, dict(measure=measure))
+        require(answer["roster"] == sorted(roster) and not answer["unknown"] and
+                set(answer["excluded"]) == outside, "different trial membership")
+        pair, = answer["pairs"]
+        require([pair["left"], pair["right"]] == ["first", "whole-job"], "wrong order")
+        for task, slots in roster.items():
+            values = []
+            for trial in ("first", "whole-job"):
+                job = slots.get(trial)
+                elapsed = jobs[job][field] if job else None
+                value = elapsed <= 600 if elapsed is not None else None
+                values.append(value)
+                expected = [dict(id=job, value=value)] if job else []
+                require(answer["cases"][task][trial] == expected, f"wrong time for {task} in {trial}")
+            state = "unresolved" if None in values else "same" if values[0] == values[1] else "changed"
+            require(task in pair[state + "_ids"], f"wrong comparison for {task}")
+        print(measure, pair["changed"], "changed", pair["same"], "same", pair["unresolved"], "unresolved")
+    change = compare_patterns(results["withinWhole"], results["withinCommand"], left_spec=spec, right_spec=spec)
+    require(change["pairs"][0]["became_equal"] == ["eof-bom", "eof-stream", "units-bom", "units-stream"],
+            "wrong changes between clocks")
 
 
 if __name__ == "__main__":

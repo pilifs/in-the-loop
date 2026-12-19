@@ -1,0 +1,35 @@
+--- /dev/null
++++ b/.itl/projects/readers/questions/access-pair.json
+@@ -0,0 +1,32 @@
++{
++  "schema": "itl-inference-study/v2",
++  "operation": "patterns",
++  "input": "default",
++  "title": "Did verdict differ between bundled and separate?",
++  "assumptions": "Require one reading on each side per observed case. Missing or duplicate readings stay unresolved.",
++  "question": {
++    "kind": "access",
++    "by": [
++      "case",
++      "model"
++    ],
++    "where": {},
++    "measure": "verdict",
++    "arm": "arm",
++    "arms": [
++      "bundled",
++      "separate"
++    ]
++  },
++  "measures": [
++    "verdict",
++    "shown"
++  ],
++  "compare": [
++    [
++      "bundled",
++      "separate"
++    ]
++  ],
++  "examples": []
++}

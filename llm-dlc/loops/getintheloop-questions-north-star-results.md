@@ -1258,6 +1258,131 @@ Peak child RSS was 74,984 KiB. These timings use local files, with no
 attempt to flush the filesystem cache. Full discovery still scales with
 the total packet bytes. The limit applies only to answers, not drafts.
 
+## Which two records belong in a comparison?
+
+The [Cargo handoff](../../.itl/examples/consumers/README.md) required
+someone to find the new arm names in the input. A further transfer
+to the [timing table](../../.itl/examples/clocks/README.md#did-the-same-tasks-meet-the-limit-in-a-later-trial)
+failed. The Python ledger could filter a comparison by method. A
+private catalog study could only compare all the methods together.
+A frequency reader could count jobs, but the unit here was a task
+observed in two trials.
+
+Use [the pair template](../../engine/cli/README.md#compare-two-arms-on-your-own-cases)
+to name the field containing the two labels. Check the values explicitly
+with `--values`. Ordinary discovery still omits values. Each preview
+checks the requested fields and reports missing partners and duplicates.
+For a duplicate it can name fields that distinguish the readings within
+one case and match across the two sides. This hint examines the first
+such case with both arms present and at most 16 records per arm. It
+cannot decide which fields identify the work or whether a matching
+value is meaningful. V2 records the filter and assumption. V1 studies
+keep their existing semantics and result pins.
+
+### Which jobs met the deadline?
+
+Keep `arm = monolith`. Compare `first` with `whole-job` in that order.
+Only four of twelve tasks have both trial labels. All four missed the
+ten-minute whole-job limit on the first run and met it on the whole-job
+trial. Both command times met the limit in every matched pair. At
+`chunks-1-14` the original job took 691 seconds, with a 557.508 second
+command. The later `whole-setup` observation belongs to a different
+trial. Neither clock can answer the paired question on that task.
+The [check](../../.itl/examples/clocks/check.py) matches every selected
+and excluded job, clock and gap to the independent registrations and
+receipts. No new job was run.
+
+Five agents started in separate service directories with a copied
+CLI, guide files, manifest and inventory, no declarations and a
+ten-command limit. Command counts are agent reports.
+
+* Terra on the earlier build saved a count of 97 observations after nine
+  calls and could not construct a paired question.
+* Luna tried `first-trial` in the method field and got no cases. It
+  reported a save, but the worktree had only a draft. No answer was
+  written. Creation now catches an empty observed selection and points
+  to fields containing the supplied labels.
+* Terra cited a change after five calls and found a gap. The alternate
+  measure was undeclared. The diagnostic now shows how to add it.
+* Luna produced duplicates on every task and switched to comparing
+  methods. That missed the intended question. The preview now points
+  to the method field for an explicit filter or an additional key.
+* Terra with the updated guide and binary completed the two readings
+  in six calls, including a private question, a saved answer, the
+  four changed cases, a missing partner and the command-time alternative.
+  The first reading for the gap is true only under the command clock.
+
+### What changed when the interface offered a lookup?
+
+The [Access handoff](../../.itl/examples/readers/README.md) took the
+existing public factory export directly, without editing the projector.
+The [agent's patch](../../.itl/examples/readers/access-pair.patch)
+groups by pitch and requested model. One field alone would merge
+different reviewers and produce 380 ambiguous cases. The new key
+recovers 760. A second Terra reader, working independently from the
+CSV and the seeded assignment, reproduced the totals and both menu
+strata. A separate [executable check](../../.itl/examples/readers/check.py)
+derives every pair and source line from the public table, applies the
+patch after a private investigation and checks both menu filters.
+The CLI and exported Python agreed.
+
+| Offer during scoring compared with ask first | Different | Same | Unresolved |
+| --- | ---: | ---: | ---: |
+| Verdict | 117 | 596 | 47 |
+| Reason shown | 101 | 659 | 0 |
+| Verdict with peer option first | 67 | 295 | 18 |
+| Verdict with author option first | 50 | 301 | 29 |
+
+Of the 117 verdict changes, 26 coincide with a different reason
+shown. Among the other 91 is pitch 9 for Luna. Both reason fields
+say none. The action mark stayed Y while the condition mark changed
+from N to Y. A reviewer investigating that case should inspect the
+different rating instructions and turns before crediting a lookup.
+Pitch 8 for Haiku has an unclear action on the separate turn, leaving
+the verdict unresolved. The table establishes neither the contents
+received by a provider nor the cause of a judgment.
+
+A fresh Terra agent with only the bound inventory, manifest,
+installed CLI and docs first chose `condition` as the arm field.
+It corrected the choice with `--values`, reached a cited answer
+and customization at shell call ten, and saved both answers within
+twelve. It did not capture the patch file before the limit. I
+captured the diff of its private draft and checked exact reproduction
+and adoption elsewhere. The guide includes the redirection. No human
+trial was conducted.
+
+### Verification and cost
+
+On Linux with CPython 3.14.4 and a locked offline debug binary without
+default features, the 9,820-row Access export was 4,370,402 bytes,
+revision `3baf79ad37174736c23233386c3be69f1748b8beceaf1f1318ce26d4f4f0a441`.
+One local CLI pass including startup, verification and JSON output
+took 223 ms to preview and write the combined draft, 261 ms to
+answer and save it, 225 ms for the alternate answer and 366 ms to
+replay and compare both. The first packet was 237,596 bytes. Replay
+outside Git with an independent pin took 232 ms.
+
+On [24,576 synthetic readings](../../.itl/tests/measure_patterns.py)
+the previous worker revision `7c512a4d` took 119 ms in process for
+the first answer and 249 ms to change the measure. Sharing selection
+and key construction across the two measures took 103 and 178 ms
+on the final run. The result pins matched, including
+`d88e52ccf1864dabb8956a07470c34c2a4e399ae87bff32969183c3478222045`
+for the alternate. Peak parent RSS before the independent control
+rose from 68,232 to 72,100 KiB. Cold Python replay including transfer
+took 364 ms. These are individual observations. The filesystem cache
+was not cleared. A difference in preview requirements still calls
+for separate scans.
+
+The focused checks cover partial previews, typed keys and filters,
+an absent planned case, misleading delimiters, a duplicate removed
+from a later view, four-way comparison and matching filter identity.
+A separate seeded check over 9,660 generated records agreed with a
+manual enumeration on 1,056 classifications. Fifteen earlier packets
+replayed outside Git. Java receipt and Pelican ballot controls, the
+museum fork and linked worktree, Cargo transfers, dialogue and jury
+checks also passed. The work used offline calculations only.
+
 ## Reproduce the checks
 
 The worker started at `221e68349d083687c812f6b20f5b3353270dbf06`. The engine and
@@ -1290,6 +1415,7 @@ python3 -I -S -B .itl/tests/verify_challenge.py "$(command -v itl)"
 python3 -I -S -B .itl/tests/measure_history.py
 python3 -I -S -B .itl/tests/measure_groups.py
 python3 -I -S -B .itl/examples/clocks/check.py "$PWD" "$modules"
+python3 -I -S -B .itl/examples/readers/check.py "$(command -v itl)"
 python3 -I -S -B .itl/tests/measure_crossed.py "$(command -v itl)"
 python3 -I -S -B .itl/tests/verify_settled.py
 python3 -I -S -B .itl/tests/verify_routes.py

@@ -108,6 +108,80 @@ what a worker knew then. Use `global/picks` to check the candidates visible
 at a local selection. A new declaration using these options needs a reader
 that supports them. Earlier readers can report an unsupported declaration.
 
+### Compare two arms on your own cases
+
+In this checkout, make a private comparison between two versions of
+the same review. Start with field names. If you can display the data,
+look up the recorded values of one field.
+
+```sh
+itl questions fields --project java
+itl questions fields --project java --values reading arm
+itl questions fields --project java --template reading parent \
+  --by lookup --pair arm selected status --also seen --draft replies trial
+itl ask java/replies --draft trial --save advice
+itl ask java/replies --draft trial --measure seen --save reports
+itl questions compare advice reports --case 1-3-ask
+itl questions diff java/replies trial
+```
+
+Use the two arm names as plain strings. To limit **both** sides to
+one group of observations, add `--where FIELD JSON` to the template.
+For instance, `--where stage '"test"'` matches a string. A missing
+filter makes eligibility unknown unless a different filter or arm
+already excludes the record. The field named in `--pair` supplies the
+arm labels. It can be any field with string values.
+
+`--values` counts observations of the selected kind, including repeated
+readings. It gives each distinct JSON value with the first observation
+ID, in input order. Text shows up to twelve and omits long values.
+`--json` includes them all. Values, gap reasons and IDs can be private.
+Use the same `--where` filters to inspect just the intended group.
+An unavailable, partial or title-only choice supplies no whole value.
+
+A pair needs a case key shared by both arms. If each item has two
+reviewers, try `--by item --by reviewer`. The preview reports missing
+arms and duplicate readings. Both keep the pair unresolved. It may
+name fields that separate readings on one ambiguous case and match
+across its arms. Check that they mean what you intend before grouping
+or filtering. The draft keeps your chosen key. One key
+uses its original string ID. For several fields, copy the printed
+JSON array as a single shell argument, such as
+`--case '["pitch-009","Luna"]'`. Order matters.
+
+To add an alternate measure, repeat `--also FIELD` at creation or edit
+the draft's `measures` array. Here is a complete declaration like the
+one produced above.
+
+```json
+{
+  "schema": "itl-inference-study/v2",
+  "operation": "patterns",
+  "input": "default",
+  "title": "Did the two recommendations differ?",
+  "assumptions": "Keep each observed lookup. Require one answer per arm.",
+  "question": {
+    "kind": "reading", "by": ["lookup"], "where": {},
+    "arm": "arm", "arms": ["selected", "status"], "measure": "parent"
+  },
+  "measures": ["parent", "seen"],
+  "compare": [["selected", "status"]],
+  "examples": ["1-3-ask"]
+}
+```
+
+At `1-3-ask` the recommendations agree but the violation reports differ.
+The template uses observations on either selected arm. If the plan
+includes cases absent on both sides, add an ordered `roster` of case
+IDs and review the assumptions. A roster must include every observed
+case in scope. V2 keeps the outcome fields out of keys and filters.
+Older readers require a new installation to read these declarations.
+
+See [the timing example](../../.itl/examples/clocks/README.md#did-the-same-tasks-meet-the-limit-in-a-later-trial)
+for a filter and [the rating example](../../.itl/examples/readers/README.md)
+for a combined key. For a frequency template you can also supply
+a single `--by FIELD` to count per case in place of the observation ID.
+
 ### Start with a record ID
 
 From any service directory, look up an invocation in your journal or
@@ -353,6 +427,7 @@ Manifests and declarations have a 1 MiB limit. The ordinary Python API also work
 | [Frequency](../../.itl/projects/java/questions/settled.json) | `itl-frequency/v1`, title, operation `frequency`, input, question, expected, assumptions, examples and optional roster, context and group_by | Count outcomes once per case. Use `--case ID` to see the cited records, `--input NAME` for another cutoff and `questions compare LEFT RIGHT` to check two saved answers. |
 | [References](../../.itl/questions/references.json) | `itl-question/v1`, title, operation `references` | Choose `--id` for all direct incoming references, including repeated links with their positions. |
 | [Trace](../../.itl/questions/trace.json) | `itl-question/v1`, title, operation `trace` | Choose `--id` and optionally `--against` for added and removed direct links. |
+| [Paired comparison](#compare-two-arms-on-your-own-cases) | `itl-inference-study/v2`, comparison fields plus assumptions and question.where | One or more fields per case and exact filters on the observations. |
 | [Comparison](../../.itl/projects/java/questions/review.json) | `itl-inference-study/v1`, title, operation `patterns`, question, measures, compare, examples and optional roster and input | One string case key, one arm field, ordered arm names and requested pairs. Use `--measure` to change the field or `--input` to change the inventory. |
 
 For frequency, set `question.kind` to the record kind, `by` to a list with one string ID field

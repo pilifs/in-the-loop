@@ -43,6 +43,20 @@ def name(value):
     return isinstance(value, str) and bool(value)
 
 
+def case_id(*parts):
+    """Address one string key directly, or a tuple by its canonical JSON array."""
+    if len(parts) == 1:
+        require(name(parts[0]) and parts[0].strip(), "expected string case IDs")
+        return parts[0]
+    require(parts and None not in parts, "expected non-null case fields")
+    return encode(parts).decode("ascii")
+
+
+def _excluded(facts, filters):
+    """An observed mismatch excludes even when another filter is unknown."""
+    return any(facts.get(k) is not None and encode(facts[k]) != v for k, v in filters.items())
+
+
 def _object(pairs):
     result = dict(pairs)
     require(len(result) == len(pairs), "duplicate JSON key")
@@ -500,11 +514,52 @@ class Ledger:
         scan = _Readings(self, {}, kind=kind, by=by, measure=measure, where=where)
         return scan.collect(context, matches, prepare)
 
-    def pattern_readings(self, *, kind, by, arm, arms, measure, where=None):
-        """One snapshot of every occurrence by case and arm, without maintaining a watch."""
+    def value_counts(self, kind, field, *, where=None, prepare=None):
+        """Count observations by exact value. Keep only one ID per distinct value."""
+        where = {} if where is None else where
+        require(name(kind) and name(field) and isinstance(where, dict) and all(map(name, where))
+                and None not in where.values(), "expected kind, field and exact filters")
+        filters = {key: encode(value) for key, value in where.items()}
+        unseen = {field, *filters}
+        buckets = {}
+        records = excluded = unknown = gaps = 0
+        first_gap = None
+        for row in self._of_kind(kind, 0):
+            records += 1
+            if unseen:
+                unseen.difference_update(row["facts"], row["gaps"])
+            if prepare:
+                row = prepare(row)
+            facts = row["facts"]
+            if filters:
+                if _excluded(facts, filters):
+                    excluded += 1
+                    continue
+                if any(facts.get(k) is None for k in filters):
+                    unknown += 1
+                    continue
+            value = facts.get(field)
+            if value is None:
+                gaps += 1
+                if first_gap is None:
+                    first_gap = dict(id=row["id"], reason=row["gaps"].get(field, "unavailable"))
+                continue
+            key = encode(value)
+            if key not in buckets:
+                buckets[key] = dict(value=value, count=0, first=row["id"])
+            buckets[key]["count"] += 1
+        require(records and not unseen, f"unknown kind or field · check questions fields for {kind} {sorted(unseen)}")
+        return dict(revision=self.revision, kind=kind, field=field, where=decode(encode(where)),
+                    records=records, excluded=excluded, unknown=unknown, selected=records-excluded-unknown,
+                    gaps=gaps, first_gap=first_gap, values=list(buckets.values()))
+
+    def pattern_readings(self, *, kind, by, arm, arms, measure, where=None, prepare=None, also=None):
+        """Group occurrences by case and arm. Optionally read a second measure on those same rows."""
         require(name(arm), "expected a condition field")
         scan = _Slots(self, dict(arm=arm, arms=arms), kind=kind, by=by, measure=measure, where=where)
-        return scan.collect()
+        if also is not None:
+            require(name(also) and also != measure, "expected a distinct second measure")
+        return scan.collect(prepare, also)
 
     def watch_pairs(self, **question):
         return Matched(self, **question)
@@ -857,7 +912,7 @@ class _Groups:
                 if side is None:
                     self._excluded.append(key)
                     continue
-            if any(facts.get(k) is not None and encode(facts[k]) != v for k,v in self._filters.items()):
+            if self._filters and _excluded(facts, self._filters):
                 self._excluded.append(key)
                 continue
             missing = {k: row["gaps"].get(k, "unavailable") for k in self._required if facts.get(k) is None}
@@ -896,10 +951,14 @@ class _Cases(_Groups):
         self._measure = measure
 
     def _record(self, row):
-        record = dict(id=row["id"], value=row["facts"].get(self._measure))
-        if record["value"] is None:
-            record["gap"] = row["gaps"].get(self._measure, "unavailable")
-        return record
+        return _measurement(row, self._measure)
+
+
+def _measurement(row, field):
+    record = dict(id=row["id"], value=row["facts"].get(field))
+    if record["value"] is None:
+        record["gap"] = row["gaps"].get(field, "unavailable")
+    return record
 
 
 class _Slots(_Cases):
@@ -909,44 +968,57 @@ class _Slots(_Cases):
             self._sides = _pattern_sides(conditions["arms"])
         super().__init__(ledger, conditions, **question)
 
-    def collect(self):
-        require(len(self._by) <= 1, "expected one case key")
-        self.update()
-        return dict(revision=self._ledger.revision, groups=self._groups,
-                    excluded=self._excluded, unknown=self._unknown)
-
-    def _accept(self, row, side):
-        # These answers use the string itself. No JSON grouping key is needed.
-        label = row["facts"][self._by[0]] if self._by else row["id"]
-        require(name(label) and label.strip(), "expected string case IDs")
-        if side is None:
-            records = self._groups.setdefault(label, [])
-        else:
-            records = self._groups.setdefault(label, {}).setdefault(side, [])
-        records.append(self._record(row))
-
-
-class _Readings(_Slots):
-    def _case_fields(self, by):
-        return () if by == "observation" else super()._case_fields(by)
-
-    def collect(self, context, matches, prepare):
-        require(isinstance(context, (list, tuple)) and all(map(name, context))
-                and len(context) == len(set(context)), "expected distinct context fields")
-        self._context = context
+    def collect(self, prepare, also=None):
         self._prepare = prepare
-        self._matches = matches
-        if matches is not None:
-            validate_match(matches)
-            self._linked, self._encoded = {}, {}
-        result = super().collect()
-        if matches is not None:
-            result["linked"] = self._linked
+        self._also = also
+        if also is not None:
+            self._other = {}
+        self.update()
+        result = dict(revision=self._ledger.revision, groups=self._groups,
+                      excluded=self._excluded, unknown=self._unknown)
+        if also is not None:
+            result["also"] = self._other
         return result
 
     def _input_rows(self, start):
         rows = super()._input_rows(start)
         return map(self._prepare, rows) if self._prepare else rows
+
+    def _accept(self, row, side):
+        if len(self._by) > 1:
+            label = case_id(*(row["facts"][field] for field in self._by))
+        else:
+            label = case_id(row["facts"][self._by[0]] if self._by else row["id"])
+        if side is None:
+            records = self._groups.setdefault(label, [])
+        else:
+            records = self._groups.setdefault(label, {}).setdefault(side, [])
+            if self._also is not None:
+                other = self._other.setdefault(label, {}).setdefault(side, [])
+                other.append(_measurement(row, self._also))
+        records.append(self._record(row))
+
+
+class _Readings(_Slots):
+    def _case_fields(self, by):
+        if by == "observation":
+            return ()
+        fields = super()._case_fields(by)
+        require(len(fields) == 1, "expected one case key")
+        return fields
+
+    def collect(self, context, matches, prepare):
+        require(isinstance(context, (list, tuple)) and all(map(name, context))
+                and len(context) == len(set(context)), "expected distinct context fields")
+        self._context = context
+        self._matches = matches
+        if matches is not None:
+            validate_match(matches)
+            self._linked, self._encoded = {}, {}
+        result = super().collect(prepare)
+        if matches is not None:
+            result["linked"] = self._linked
+        return result
 
     def _compare(self, row, record):
         rule = self._matches

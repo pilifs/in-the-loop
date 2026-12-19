@@ -4,9 +4,9 @@ import json
 import unittest
 from unittest.mock import patch
 
-from itl_inference import Ledger, encode, pin
+from itl_inference import Ledger, case_id, encode, pin
 from itl_questions import (QuestionIndex, breakdown, challenge, compare_frequency, compare_patterns,
-                           crossed, evaluate, template, validate)
+                           crossed, evaluate, field_values, preview_pair, template, validate)
 
 
 TRACE = dict(schema="itl-question/v1", title="Inputs?", operation="trace")
@@ -345,6 +345,111 @@ class Questions(unittest.TestCase):
         delta = compare_patterns(routed, evaluate(h, spec, dict(source="other")), left_spec=spec, right_spec=spec)
         self.assertEqual(delta["routes"]["cases"], ["one"])
         self.assertEqual(delta["routes"]["reclassified"]["other"], ["unreached", "source"])
+
+    def test_values_are_typed_and_filtered_with_preview_boundaries(self):
+        h = Ledger()
+        for i, value in enumerate([False, 0, 0.0, [0], [False], [0], None]):
+            h.add(str(i), "vote", "sheet", facts=dict(team="A", seen=True, choice=value, choice_view="complete"))
+        h.add("partial", "vote", "sheet", facts=dict(team="A", seen=True, choice="secret", choice_view="prefix"))
+        h.add("missing", "vote", "sheet", facts=dict(team="A", seen=True))
+        h.add("unknown", "vote", "sheet", facts=dict(team="A"))
+        h.add("excluded", "vote", "sheet", facts=dict(seen=1))
+        h.add("other", "different", "sheet", facts=dict(team="A", seen=True))
+        table = field_values(h, "vote", "choice", where=dict(team="A", seen=True))
+        self.assertEqual([table[k] for k in ("records", "selected", "excluded", "unknown", "gaps")], [11, 9, 1, 1, 3])
+        self.assertEqual(table["first_gap"]["id"], "6")
+        self.assertEqual(encode([v["value"] for v in table["values"]]), b'[false,0,0.0,[0],[false]]')
+        self.assertEqual(table["values"][3], dict(value=[0], count=2, first="3"))
+        self.assertNotIn(b"secret", encode(table))
+        table["values"][3]["value"].append(1)
+        self.assertEqual(h["3"]["facts"]["choice"], [0])
+        self.assertEqual(field_values(h, "vote", "seen", where=dict(choice="secret"))["selected"], 0)
+        with self.assertRaisesRegex(ValueError, "unknown kind"):
+            field_values(h, "vote", "missing")
+        with self.assertRaisesRegex(ValueError, "non-null"):
+            field_values(h, "vote", "choice", where=dict(team=None))
+
+    def test_ordered_composite_keys_keep_typed_membership_and_gaps_across_a_filter_change(self):
+        h = Ledger()
+        for i, (case, reader) in enumerate([("x/y", "z"), ("x", "y/z"), ("x", False), ("x", 0)]):
+            for arm in ("z", "a"):
+                facts = dict(key=case, reader=reader, answer=i if arm == "z" else 0, score=0,
+                             condition=arm, active=False)
+                h.add(f"{i}/{arm}", "reading", "sheet", facts=facts)
+        h.add("duplicate", "reading", "sheet", facts=facts)
+        h.add("other", "reading", "sheet", facts=dict(facts, active=0))
+        h.add("out", "reading", "sheet", facts=dict(condition="else"))
+        h.add("gap", "reading", "sheet", facts=dict(condition="z", key="x"), gaps=dict(reader="late"))
+        cases = ['["x/y","z"]', '["x","y/z"]', '["x",false]', '["x",0]', '["new",true]']
+        question = dict(STUDY["question"], by=["key", "reader"], where=dict(active=False), arms=["z", "a"])
+        spec = dict(STUDY, schema="itl-inference-study/v2", assumptions="One reading per reviewer.",
+                    question=question, compare=[["z", "a"]], examples=cases[:1], roster=cases)
+        raw = {k: v for k, v in spec.items() if k != "roster"}
+        self.assertEqual(preview_pair(h, raw), dict(cases=4, missing={"z": 0, "a": 0}, duplicates=1,
+                                                    excluded=2, unknown=1))
+        before_duplicate = h.excerpt([k for k in h.ids("reading") if k != "duplicate"])
+        by_key = dict(raw, question=dict(question, by=["key"]), examples=[])
+        self.assertEqual(preview_pair(before_duplicate, by_key)["distinct_fields"], ["reader"])
+        answer = evaluate(h, spec, {})
+        pair, = answer["pairs"]
+        self.assertEqual(answer["roster"], cases)
+        self.assertEqual(pair["same_ids"], cases[:1])
+        self.assertEqual(pair["changed_ids"], cases[1:3])
+        self.assertEqual(pair["unresolved_ids"], cases[3:])
+        self.assertEqual(answer["absent_ids"], cases[-1:])
+        self.assertEqual(answer["excluded"], ["other", "out"])
+        self.assertEqual(answer["unknown"], {"gap": dict(reader="late", active="unavailable")})
+        self.assertEqual(case_id("x", 0), cases[3])
+        other = dict(spec, question=dict(question, where=dict(active=0)))
+        with self.assertRaisesRegex(ValueError, "matching selection"):
+            compare_patterns(answer, answer, left_spec=spec, right_spec=other)
+        delta = challenge(h, spec, {}, other)["comparison"]
+        self.assertFalse(delta["same"]["filters"])
+        self.assertFalse(delta["same"]["question"])
+        self.assertEqual(delta["pairs"][0]["lost"], cases[:3])
+        self.assertEqual(delta["pairs"][0]["both_different"], [])
+        with patch.object(h, "_of_kind", wraps=h._of_kind) as scan:
+            b = evaluate(h, spec, dict(measure="score"))
+            self.assertEqual(scan.call_count, 1)
+        self.assertEqual(b["pairs"][0]["lost_changed_ids"], cases[1:3])
+        self.assertEqual(b["selection"]["measure"], "score")
+        study = crossed((h, spec, {}), (before_duplicate, other, {"measure": "score"}), case=cases[3])
+        self.assertEqual([len(c["case"]["a"]) for c in study["cells"]], [2, 1, 1, 1])
+        self.assertEqual(study["tables"][0]["by_evidence"][0], cases[3:4])
+        index = QuestionIndex(h)
+        index.add("filtered", spec)
+        self.assertEqual(index.lookup("2/z")["studies"]["filtered"]["matches"][0]["case"], cases[2])
+        self.assertFalse(index.lookup("other")["studies"]["filtered"]["matches"])
+        with self.assertRaisesRegex(ValueError, "case keys"):
+            challenge(h, spec, {}, dict(raw, question=dict(question, by=["reader", "key"])))
+        for edit in (dict(where=dict(score=0)), dict(by=["answer"]), dict(where=dict(condition="a")),
+                     dict(where=dict(active=None)), dict(where=[])):
+            with self.assertRaises(ValueError):
+                validate(dict(raw, question=dict(question, **edit)))
+        for bad in ('[1]', '["x", 0]', '["x",null]', 'abc'):
+            with self.assertRaises(ValueError):
+                validate(dict(raw, examples=[bad]))
+
+    def test_partial_choice_cannot_supply_a_filter_or_component_of_a_pair(self):
+        h = Ledger()
+        for i, view in enumerate(("prefix", "complete", "title", "title-prefix", "unknown")):
+            h.add(str(i), "reading", "sheet", facts=dict(key="k", condition="z", answer=10,
+                                                         choice="word", choice_view=view))
+        h.add("match", "reading", "sheet", facts=dict(key="k", condition="a", answer=10,
+                                                       choice="word", choice_view="complete"))
+        for by, where in ((["key", "choice"], {}), (["key"], dict(choice="word"))):
+            q = dict(STUDY["question"], where=where, by=by)
+            spec = dict(STUDY, schema="itl-inference-study/v2", assumptions="One word.", question=q, examples=[])
+            result = evaluate(h, spec, {})
+            self.assertEqual(result["pairs"][1]["same"], 1)
+            self.assertEqual(set(result["unknown"]), {"0", "2", "3", "4"})
+            self.assertEqual(result["unknown"]["0"]["choice"], "text limited for display")
+        self.assertEqual(h["0"]["facts"]["choice"], "word")
+        mixed = dict(STUDY, measures=["answer", "choice"])
+        with patch.object(h, "_of_kind", wraps=h._of_kind) as scan:
+            full = evaluate(h, mixed, dict(measure="choice"))
+            self.assertEqual(scan.call_count, 2)
+        self.assertEqual(full["cases"]["k"]["z"][0]["gap"], "text limited for display")
 
     def test_pattern_transitions_separate_eligibility_agreement_and_raw_readings(self):
         def study(pairs, rows):

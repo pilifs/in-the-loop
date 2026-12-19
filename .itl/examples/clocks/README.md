@@ -57,6 +57,38 @@ time here. Before replacing the target, decide whether the time spent
 outside the command matters. None of these clocks establishes whether
 the work succeeded or another run would be faster.
 
+## Did the same tasks meet the limit in a later trial?
+
+Inspect the trial names for just one method. Use `--values` only when you
+can display the selected values and record IDs.
+
+```sh
+itl questions fields --project timing --values job trial --where arm '"monolith"'
+itl questions fields --project timing --template job withinWhole \
+  --by task --pair trial first whole-job --where arm '"monolith"' \
+  --also withinCommand --draft deadlines trial
+itl ask timing/deadlines --draft trial --save jobs
+itl ask timing/deadlines --draft trial --measure withinCommand --save commands
+itl questions compare jobs commands --case eof-bom
+itl ask timing/deadlines --draft trial --case chunks-1-14
+```
+
+The field `arm` names a method. Keep it fixed, and use `trial` for
+the two sides. Of the 24 monolith observations, 12 are first trials and
+four are whole-job trials. The other eight use different trial labels.
+
+At `eof-bom`, the whole job went from 693 seconds to 591 seconds.
+Both measured commands fit. The same change of classification occurred
+at `eof-stream`, `units-bom` and `units-stream`. Eight tasks, including
+`chunks-1-14`, have no whole-job trial. Its `whole-setup` record cannot
+settle the question. The four matched pairs alone cannot establish an
+improvement for all twelve tasks or whether any check succeeded.
+
+The [maintained question](projects/timing/questions/change.json) adds
+examples, the step clock and the definition of the limit. Try
+`itl ask timing/change --measure withinStep` or inspect your own
+proposal with `itl questions diff timing/deadlines trial`.
+
 ## Check the projection
 
 From the full trusted source checkout, use the following to run

@@ -1268,6 +1268,52 @@ measurements under `groups[case][arm]` and returns exclusions and unknown keys.
 This low-level operation reads the field as recorded. Use `evaluate` to apply the
 whole-choice preview rule, planned roster, declared order and requested pairs.
 
+## Keep distinct readers on the same case
+
+With the [Access inventory](../../.itl/examples/readers/README.md) open
+as `h`, use its recorded field names. Inspect values only for fields
+you are permitted to display. The checked catalog path uses the same
+operations.
+
+```python
+from itl_inference import case_id
+from itl_questions import field_values, preview_pair, evaluate, compare_patterns
+
+print(field_values(h, "access", "arm", where={"first": "peer"}))
+spec = dict(schema="itl-inference-study/v2", title="Different verdicts?",
+            operation="patterns", assumptions="One public rating per side for each pitch and model.",
+            question=dict(kind="access", by=["case", "model"], where={},
+                          arm="arm", arms=["bundled", "separate"], measure="verdict"),
+            measures=["verdict", "shown"], compare=[["bundled", "separate"]],
+            examples=[case_id("pitch-009", "Luna")])
+print(preview_pair(h, spec))
+a = evaluate(h, spec, {})
+b = evaluate(h, spec, {"measure": "shown"})
+pair, = compare_patterns(a, b, left_spec=spec, right_spec=spec)["pairs"]
+print(len(pair["both_different"]), len(pair["became_equal"]))  # 26 and 91
+print(a["cases"][case_id("pitch-009", "Luna")])
+```
+
+`field_values` uses the whole-choice rule and distinguishes missing
+values from unknown filters. `preview_pair` checks a single observed
+pair before adding any roster. V2 carries the effective selection and
+assumptions in the result. The declaration supplies the ordered fields
+in `by`. A single key must be a nonblank string. For multiple fields
+`case_id(*parts)` encodes the non-null JSON values as one canonical
+array string. Use it for planned roster IDs, examples and lookups.
+It distinguishes `false` from `0` and preserves separators inside names.
+A comparison requires the same fields in the same order. A changed
+filter can remove cases from an observed roster or leave missing slots
+on a fixed one.
+
+For a lower-level scan, `h.value_counts(kind, field, where=...)` uses
+raw values. `h.pattern_readings(**spec["question"], also="shown")`
+adds a second set of groups under `also` with the same membership and
+one traversal. Both accept `prepare`, a caller-supplied function returning
+a qualified row from a fresh copy. The catalog shares the scan only
+when both measures have the same preview rules. A saved declaration
+cannot supply a function.
+
 ## Compare a change with an unchanged repeat
 
 Did both originals agree before the variation gave a different answer?

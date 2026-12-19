@@ -3,7 +3,7 @@ from collections import ChainMap, Counter
 from copy import deepcopy
 import re
 
-from itl_inference import Ledger, decode, encode, pin, require, route_path, validate_match
+from itl_inference import case_id, decode, encode, pin, require, route_path, validate_match
 
 
 def _name(value):
@@ -14,6 +14,11 @@ def _names(values, field, minimum=1):
     require(isinstance(values, list) and len(values) >= minimum and all(map(_name, values))
             and len(set(values)) == len(values),
             f"expected {field} to be an array of at least {minimum} distinct names")
+
+
+def _filters(where):
+    require(isinstance(where, dict) and all(_name(k) and v is not None for k, v in where.items()),
+            "expected a table of exact non-null filters")
 
 
 def validate(spec):
@@ -47,9 +52,7 @@ def validate(spec):
         if q["by"] != "observation":
             _names(q["by"], "by")
             require(len(q["by"]) == 1, 'expected one case field or by="observation"')
-        require(isinstance(q["where"], dict)
-                and all(_name(k) and v is not None for k, v in q["where"].items()),
-                "expected one case field and a table of exact filters")
+        _filters(q["where"])
         require([q["measure"]] != q["by"] and q["measure"] not in q["where"],
                 "do not select cases by the measured outcome")
         values = spec["expected"]
@@ -65,24 +68,40 @@ def validate(spec):
         if "roster" in spec:
             _names(spec["roster"], "roster")
         return
-    require(operation == "patterns" and spec.get("schema") == "itl-inference-study/v1",
+    v2 = spec.get("schema") == "itl-inference-study/v2"
+    require(operation == "patterns" and (v2 or spec.get("schema") == "itl-inference-study/v1"),
             "unsupported operation or question schema")
     fields = base | {"question", "measures", "compare", "examples"}
+    selection = {"kind", "by", "arm", "arms", "measure"}
+    if v2:
+        fields.add("assumptions")
+        require(_name(spec.get("assumptions")), "describe the comparison assumptions")
+        selection.add("where")
     require(fields <= set(spec) <= fields | {"roster", "input"}, "unexpected or missing study fields")
     if "input" in spec:
         require(_name(spec["input"]) and re.fullmatch("[a-z][a-z0-9-]*", spec["input"]),
                 "expected a named input")
     q = spec["question"]
-    require(isinstance(q, dict) and set(q) == {"kind", "by", "arm", "arms", "measure"}
+    require(isinstance(q, dict) and set(q) == selection
             and _name(q["kind"]) and _name(q["arm"]), "expected kind, by, arm, arms and measure")
     _names(q["by"], "by")
-    require(len(q["by"]) == 1 and q["arm"] not in q["by"], "expected one case key distinct from arm")
+    require((v2 or len(q["by"]) == 1) and q["arm"] not in q["by"], "expected case fields distinct from arm")
     _names(q["arms"], "arms", 2)
     _names(spec["measures"], "measures")
     require(q["measure"] in spec["measures"], "default measure must be in measures")
     _names(spec["examples"], "examples", 0)
     if "roster" in spec:
         _names(spec["roster"], "roster")
+    if v2:
+        _filters(q["where"])
+        require(q["arm"] not in q["where"], "select arms in arms, not where")
+        require(set(spec["measures"]).isdisjoint([*q["by"], q["arm"], *q["where"]]),
+                "do not select cases by any measured outcome")
+        if len(q["by"]) > 1:
+            for key in (*spec.get("roster", ()), *spec["examples"]):
+                parts = decode(key)
+                require(isinstance(parts, list) and len(parts) == len(q["by"]) and case_id(*parts) == key,
+                        "expected canonical JSON array IDs in by order")
     pairs = spec["compare"]
     require(isinstance(pairs, list) and pairs, "expected an array of comparisons")
     seen = set()
@@ -155,26 +174,87 @@ def _whole_choice(row):
     return row
 
 
-def _whole_choices(h, kind):
-    """Project just the comparison rows. Never change the pinned source ledger."""
-    view = Ledger()
-    for row in h.rows():
-        if row["kind"] != kind:
+def _pattern_prepare(q):
+    # V1 qualified only the measured value. Keep old results replayable.
+    if q["measure"] == "choice":
+        return _whole_choice
+    if "where" in q and ("choice" in q["where"] or "choice" in q["by"] or q["arm"] == "choice"):
+        return _whole_choice
+
+
+def _pair_fields(h, spec, groups):
+    """Find fields separating one ambiguous case without returning their values."""
+    q = spec["question"]
+    for slots in groups.values():
+        if len(slots) != 2 or not 2 <= max(map(len, slots.values())) <= 16:
             continue
-        _whole_choice(row)
-        view.add(row["id"], kind, row["source"], facts=row["facts"], gaps=row["gaps"], mode=row["mode"])
-    return view
+        left, right = ([h[r["id"]]["facts"] for r in records] for records in slots.values())
+        candidates = set.intersection(*(set(row) for row in left + right))
+        candidates.difference_update(q["by"], q["where"], spec["measures"], {q["arm"], "choice"})
+        for field in sorted(candidates):
+            if any(row[field] is None for row in left + right):
+                continue
+            a, b = ({encode(row[field]) for row in rows} for rows in (left, right))
+            if len(a) == len(left) and len(b) == len(right) and not a.isdisjoint(b):
+                yield field
+        return
 
 
-def _grouped(h, q, context, observations):
+def preview_pair(h, spec):
+    """Check a new pair's fields and coverage before a reader keeps a draft."""
+    validate(spec)
+    require(spec["schema"] == "itl-inference-study/v2" and "roster" not in spec
+            and len(spec["question"]["arms"]) == 2, "expected one observed pair")
+    q = spec["question"]
+    prepare = _pattern_prepare(q)
+    unseen = {*q["by"], *q["where"], q["arm"], *spec["measures"]}
+
+    def check(row):
+        if unseen:
+            unseen.difference_update(row["facts"], row["gaps"])
+        return prepare(row) if prepare else row
+
+    detail = h.pattern_readings(**q, prepare=check)
+    groups = detail["groups"]
+    require(not unseen, f"unknown kind or fields · check questions fields for {q['kind']} {sorted(unseen)}")
+    if not groups:
+        # Offer field names for the requested labels, never sample other values.
+        found = {arm: set() for arm in q["arms"]}
+        for key in h.ids(q["kind"]):
+            for field, value in h[key]["facts"].items():
+                if isinstance(value, str) and value in found and field != "choice":
+                    found[value].add(field)
+        hints = [f"{label!r} occurs in {sorted(keys)}" for label, keys in found.items() if keys]
+        raise ValueError(" · ".join(["no matching cases · check --by and --where",
+                         f"inspect --values {q['kind']} {q['arm']}", *hints]))
+    missing = {arm: sum(arm not in row for row in groups.values()) for arm in q["arms"]}
+    duplicate = sum(any(len(records) > 1 for records in row.values()) for row in groups.values())
+    preview = dict(cases=len(groups), missing=missing, duplicates=duplicate,
+                   excluded=len(detail["excluded"]), unknown=len(detail["unknown"]))
+    if duplicate:
+        candidates = list(_pair_fields(h, spec, groups))
+        if candidates:
+            preview.update(kind=q["kind"], distinct_fields=candidates)
+    return preview
+
+
+def _grouped(h, q, context, observations, baseline=None):
     """Share a scan within one crossing, before applying a roster or judging outcomes."""
     if observations is not None:
         key = h.revision, encode([q, context])
         if key in observations:
             return observations[key]
     if context is None:
-        ledger = _whole_choices(h, q["kind"]) if q["measure"] == "choice" else h
-        detail = ledger.pattern_readings(**q)
+        prepare = _pattern_prepare(q)
+        also = None
+        if baseline is not None and observations is not None and prepare is _pattern_prepare(baseline):
+            other = h.revision, encode([baseline, None])
+            if other not in observations:
+                also = baseline["measure"]
+        detail = h.pattern_readings(**q, prepare=prepare, also=also)
+        if also is not None:
+            groups = detail.pop("also")
+            observations[other] = dict(detail, groups=groups)
     else:
         fields = {q["measure"], *q["where"], *context, q.get("matches", {}).get("field")}
         prepare = _whole_choice if "choice" in fields or q["by"] == ["choice"] else None
@@ -234,26 +314,35 @@ def linked_fields(answer, records):
     return {r["compared_to"]: answer["linked"][r["compared_to"]] for r in records if "compared_to" in r}
 
 
-def fields(h):
+def field_values(h, kind, field, *, where=None):
+    """Explicitly read one field's distribution with the catalog's preview limits."""
+    if where is not None:
+        _filters(where)
+    prepare = _whole_choice if field == "choice" or (where and "choice" in where) else None
+    return h.value_counts(kind, field, where=where, prepare=prepare)
+
+
+def fields(h, *, kind=None):
     """Describe the recorded vocabulary without sampling values or inferring an expectation."""
     kinds = {}
-    for row in h.rows():
-        kind = kinds.setdefault(row["kind"], dict(records=0, fields={}, links={}))
-        kind["records"] += 1
+    rows = h.rows() if kind is None else (h[key] for key in h.ids(kind))
+    for row in rows:
+        data = kinds.setdefault(row["kind"], dict(records=0, fields={}, links={}))
+        data["records"] += 1
         for key, value in row["facts"].items():
-            field = kind["fields"].setdefault(key, dict(present=0, gaps=0))
+            field = data["fields"].setdefault(key, dict(present=0, gaps=0))
             field["gaps" if value is None else "present"] += 1
         for key in row["gaps"]:
-            kind["fields"].setdefault(key, dict(present=0, gaps=0))["gaps"] += 1
+            data["fields"].setdefault(key, dict(present=0, gaps=0))["gaps"] += 1
         counts = Counter((link[0], link[2]) for link in row["links"])
         for (relation, label), count in counts.items():
-            group = kind["links"].setdefault((relation, label),
+            group = data["links"].setdefault((relation, label),
                 dict(relation=relation, label=label, occurrences=0, records=0, multiple=0))
             group["occurrences"] += count
             group["records"] += 1
             group["multiple"] += count > 1
-    for kind in kinds.values():
-        kind["links"] = list(kind["links"].values())
+    for data in kinds.values():
+        data["links"] = list(data["links"].values())
     return kinds
 
 
@@ -528,14 +617,18 @@ def compare_patterns(left, right, *, left_spec, right_spec):
         require(spec["operation"] == "patterns" and spec["question"]["arms"] == answer["arms"]
                 and spec["compare"] == [[p["left"], p["right"]] for p in answer["pairs"]]
                 and answer["measure"] in spec["measures"], "supply the corresponding study declaration")
+        selection = dict(spec["question"], measure=answer["measure"]) if "where" in spec["question"] else None
+        require(encode(selection) == encode(answer.get("selection")), "supply the matching selection and filters")
     q, r = left_spec["question"], right_spec["question"]
     require(all(q[k] == r[k] for k in ("kind", "by", "arm")),
             "different case keys, kinds or arm fields · align identities in Python first")
     same = dict(inventory=left["revision"] == right["revision"] if "revision" in left and "revision" in right else None,
-                question=left_spec == right_spec, measure=left["measure"] == right["measure"],
+                question=encode(left_spec) == encode(right_spec), measure=left["measure"] == right["measure"],
                 population=left["population"] == right["population"] and left["roster"] == right["roster"],
                 arms=left["arms"] == right["arms"], pairs=left_spec["compare"] == right_spec["compare"])
     a, b = left["cases"], right["cases"]
+    if "where" in q or "where" in r:
+        same["filters"] = encode(q.get("where", {})) == encode(r.get("where", {}))
     added = [k for k in right["roster"] if k not in a]
     removed = [k for k in left["roster"] if k not in b]
     common = [k for k in left["roster"] if k in b]
@@ -567,7 +660,8 @@ def compare_patterns(left, right, *, left_spec, right_spec):
                 lost.append(k)
             elif (k in old_diff) != (k in new_diff):
                 (different if k in new_diff else equal).append(k)
-        pair.update(gained=gained, lost=lost, became_different=different, became_equal=equal)
+        pair.update(gained=gained, lost=lost, became_different=different, became_equal=equal,
+                    both_different=[k for k in common if k in old_diff and k in new_diff])
     scope = {k: dict(before=left[k], after=right[k]) for k in ("excluded", "unknown") if left[k] != right[k]}
     delta = dict(same=same, sizes=[len(a), len(b)], added=added, removed=removed,
                  measures=[left["measure"], right["measure"]], pairs=pairs, details=details, scope=scope)
@@ -578,12 +672,13 @@ def _pair_state(slots, first, second):
     left, right = _value(slots[first]), _value(slots[second])
     if left is None or right is None:
         return "unresolved"
-    return "same" if encode(left) == encode(right) else "changed"
+    return "changed" if _different_value(left, right) else "same"
 
 
 def _comparison(h, spec, measure, observations):
     q = dict(spec["question"], measure=measure)
-    detail = _grouped(h, q, None, observations)
+    baseline = spec["question"] if measure != spec["question"]["measure"] else None
+    detail = _grouped(h, q, None, observations, baseline)
     groups = detail["groups"]
 
     # Pairwise uses all cases seen on any arm. A case seen only on a third
@@ -605,7 +700,8 @@ def _comparison(h, spec, measure, observations):
             pair[status + "_ids"] = members
     examples = {case: [_value(cases[case][arm]) for arm in q["arms"]]
                 for case in spec["examples"] if case in cases}
-    return dict(measure=measure, arms=q["arms"].copy(), pairs=pairs, cases=cases,
+    selection = dict(selection=deepcopy(q), assumptions=spec["assumptions"]) if "where" in q else {}
+    return dict(**selection, measure=measure, arms=q["arms"].copy(), pairs=pairs, cases=cases,
                 excluded=detail["excluded"], unknown=detail["unknown"],
                 population="planned" if "roster" in spec else "observed",
                 roster=roster.copy(), absent_ids=absent, examples=examples,
@@ -664,7 +760,8 @@ def _edits(spec, args, proposal):
     result = setting_changes((spec, args), (proposal, {}))
     fields, changed = result["fields"], result["calculation_fields"]
     if ("assumptions" not in fields and (
-            (spec["operation"] == "frequency" and {"expected", "question", "roster"}.intersection(changed))
+            ("assumptions" in spec and spec["operation"] in ("frequency", "patterns")
+             and {"expected", "question", "roster", "compare"}.intersection(changed))
             or (spec["operation"] == "support" and changed))):
         result["reminder"] = "The assumptions are unchanged. Check that they still describe the proposed rule."
     if (spec["operation"] == "support" and "rule" in changed
@@ -1031,6 +1128,8 @@ def _evaluate(h, spec, args, *, observations, index=None):
     default = spec["question"]["measure"]
     measure = args.get("measure", default)
     require(measure in spec["measures"], "choose a measure from " + ", ".join(spec["measures"]))
+    if measure != default and observations is None:
+        observations = {}
     result = _comparison(h, spec, measure, observations)
     if measure != default:
         result["default_measure"] = default

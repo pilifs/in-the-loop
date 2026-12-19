@@ -159,6 +159,51 @@ class Catalog(unittest.TestCase):
                          saved["results"][0]["cases"])
         self.assertFalse((self.root / "projects/two/questions/trial.json").exists())
 
+    def test_find_arm_labels_and_save_an_ordered_private_question(self):
+        command = ("questions", "fields", "--project", "one")
+        values = self.ask(*command, "--values", "vote", "phase", "--where", "seen", "true")
+        self.assertEqual(values["discovery"]["values"], [dict(value=k, count=1, first=k) for k in ("z", "a")])
+        with redirect_stdout(StringIO()) as text:
+            cli.show(values)
+        self.assertIn("2 distinct values", text.getvalue())
+        template = (*command, "--template", "vote", "answer", "--by", "user")
+        with self.assertRaisesRegex(ValueError, "occurs in .*phase"):
+            self.ask(*template, "--pair", "seen", "z", "a", "--draft", "pair", "trial")
+        self.assertFalse(self.ws.draft("one/pair", "trial").exists())
+        with self.assertRaisesRegex(ValueError, "JSON value"):
+            self.ask(*template, "--where", "phase", "z")
+        pair = (*template, "--pair", "phase", "z", "a", "--also", "seen", "--by", "seen")
+        with self.assertRaisesRegex(ValueError, "measured outcome"):
+            self.ask(*pair)
+        pair = (*template, "--pair", "phase", "z", "a", "--also", "seen")
+        for extra in [("--expect", "true"), ("--matches", "uses", "note", "vote"), ("--group-by", "seen")]:
+            with self.assertRaisesRegex(ValueError, "omit"):
+                self.ask(*pair, *extra)
+        with redirect_stdout(StringIO()) as text, redirect_stderr(StringIO()) as hint:
+            self.ask(*pair)
+        self.assertEqual(json.loads(text.getvalue())["question"]["arms"], ["z", "a"])
+        self.assertIn("missing per arm", hint.getvalue())
+        data = self.ask(*pair, "--draft", "pair", "trial")
+        self.assertEqual(data["preview"]["missing"], dict(z=0, a=0))
+        cmd = ("ask", "one/pair", "--draft", "trial")
+        first = self.ask(*cmd, "--save", "before", "--case", "B")
+        self.assertEqual(first["results"][0]["pairs"][0]["changed_ids"], ["B"])
+        self.assertEqual(first["citation"]["sources"], dict(z="test", a="test"))
+        self.ask(*cmd, "--measure", "seen", "--save", "after")
+        delta = self.ask("questions", "compare", "before", "after")
+        self.assertEqual(delta["comparison"]["pairs"][0]["became_equal"], ["B"])
+        proposal = self.put("proposal.json", Path(data["created"]).read_bytes())
+        self.assertEqual(self.ask("questions", "challenge", "after", "--with", str(proposal))["comparison"]
+                         ["pairs"][0]["became_different"], ["B"])
+        self.assertTrue(self.ask("questions", "verify", "before", "--pin", first["saved"]["sha256"])["pinned"])
+        with self.assertRaisesRegex(ValueError, 'measures.*extra'):
+            self.ask(*cmd, "--measure", "extra")
+        missing = self.ask(*template, "--pair", "phase", "z", "missing", "--draft", "pair", "gap")
+        self.assertEqual(missing["preview"]["missing"], dict(z=0, missing=1))
+        self.assertEqual(self.ask("ask", "one/pair", "--draft", "gap")["results"][0]["pairs"][0]["unresolved"], 1)
+        self.ask(*template, "--expect", '"yes"', "--draft", "single", "trial")
+        self.assertEqual(self.ask("ask", "one/single", "--draft", "trial")["results"][0]["unresolved_ids"], ["B"])
+
     def test_first_private_question_from_a_checked_inventory_through_adoption(self):
         old = self.h.revision
         self.h.add("last", "vote", "log", facts=dict(answer="yes", seen=True),

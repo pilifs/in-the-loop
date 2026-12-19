@@ -25,7 +25,9 @@ All questions and private binding accept `--input`. The catalog resolves one inp
 Saved answers identify this selection. Older packets use the default.
 [`questions fields`](engine/cli/README.md#start-with-an-inventory) explicitly opens one
 checked input or journal prefix. The question reader counts field availability and
-direct link occurrences by kind. The catalog can print an inert frequency declaration
+direct link occurrences by kind. Explicit `--values KIND FIELD` reads one field
+with optional exact filters. It counts observations in first-seen order with one
+example ID per value. The catalog can print an inert frequency or pair declaration
 or create a private draft even before the first definition exists. The draft needs an
 explicit name on `ask` and `diff`. Its answer cites a proposed path and omits the
 maintained digest until a corresponding definition exists. Only a reviewed addition
@@ -123,12 +125,24 @@ Python callers can supply a reusable native index. Its `paths` request calls
 [Lineage::source_paths](engine/src/inference.rs) on a prefix of the index
 and translates dependency offsets back to full link positions. A declaration cannot select a binary.
 The comparison's `--case` display names the records to trace or follow forward.
-The ledger groups ordered readings once per measure for a catalog study. Its incremental
+The ledger groups ordered readings by case and arm. An alternate measure shares
+the default's scan when both apply the same preview checks. Its incremental
 patterns watch separately maintains statistics for Python investigators following new rows.
 For two saved studies `questions compare` aligns exact ordered pairs by case ID after checking
 the project, kind, key and arm field. It separates changed agreement, gained or lost
 resolution, a revised roster and newly requested pairs. A focused case cites sources
-from each replay's inventory. The original v1 calculation and packet format are unchanged.
+from each replay's inventory. The original v1 results and packet format are unchanged.
+[Pair templates](engine/cli/README.md#compare-two-arms-on-your-own-cases)
+produce `itl-inference-study/v2`. Each declaration carries assumptions and
+exact observation filters. The [question reader](engine/python/itl_questions.py)
+checks for unknown keys, duplicates and missing partners before saving a
+new draft. The ledger keeps a single string ID or encodes multiple case
+fields as a canonical JSON array string in declared order. The answer records
+the effective selection. Comparisons check that selection, align only equal
+key definitions and show the cases where both studies found a disagreement.
+The [Access check](.itl/examples/readers/check.py) uses the public ratings and
+menu assignment. The [clock check](.itl/examples/clocks/check.py) pairs tasks
+within one method using trial labels in the original registrations.
 Either side of a support, frequency or ordered comparison can be a received packet with
 an independent answer pin and explicit inventory. Two received packets need no Git root
 or private state. The CLI never installs either packet or trusts it to select a source path.

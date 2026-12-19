@@ -28,6 +28,19 @@ For [your own runs](../engine/cli/README.md#ask-about-your-own-runs), use
 `itl ask global/picks --local` shows which winners depend on selection order.
 The journal, its inventory and saved answers stay private.
 
+## Compare two trials without writing code
+
+Try a [private comparison](../engine/cli/README.md#compare-two-arms-on-your-own-cases)
+starting with `itl questions fields --project java --values reading arm`.
+It shows 36 observations on each of three arms. Choose two with
+`--pair` and use `--by lookup` to match them.
+
+For another project, try [one method across two trials](examples/clocks/README.md#did-the-same-tasks-meet-the-limit-in-a-later-trial)
+or [two reviewers per pitch](examples/readers/README.md). In the latter,
+matching by pitch alone leaves every comparison ambiguous. Adding the
+reviewer model reveals 117 verdict changes. Just 26 of those coincide
+with a change in the reason shown.
+
 ## Did a revision keep the supplied prop?
 
 Try a [question](projects/pelican/questions/kept.json) on a simulated studio.
