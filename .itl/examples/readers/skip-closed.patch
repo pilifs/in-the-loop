@@ -1,0 +1,39 @@
+--- /dev/null
++++ b/.itl/projects/readers/questions/skip-closed.json
+@@ -0,0 +1,36 @@
++{
++  "schema": "itl-inference-study/v2",
++  "operation": "patterns",
++  "input": "default",
++  "title": "Did verdict differ between separate and closed?",
++  "assumptions": "Require every case condition on a unique reading of its named arm. Count only eligible cases. Missing or duplicate partners stay unresolved.",
++  "question": {
++    "kind": "access",
++    "by": [
++      "case",
++      "model"
++    ],
++    "where": {},
++    "measure": "verdict",
++    "arm": "arm",
++    "arms": [
++      "separate",
++      "closed"
++    ]
++  },
++  "measures": [
++    "verdict"
++  ],
++  "compare": [
++    [
++      "separate",
++      "closed"
++    ]
++  ],
++  "examples": [],
++  "when": {
++    "separate": {
++      "request": "skip"
++    }
++  }
++}

@@ -4,3 +4,13 @@ schema = "itl-project/v1"
 title = "Did offering the lookup change the rating?"
 source = "ratings"
 sha256 = "3baf79ad37174736c23233386c3be69f1748b8beceaf1f1318ce26d4f4f0a441"
+
+[projects.readers.field_notes.access]
+action = "First mark on the rewrite. N means the action failed. See request for the lookup decision."
+arm = "Rating policy. The closed preset provides no reason. The separate policy asks before rating."
+case = "Pitch ID. Match on case and model together."
+condition = "Second mark on the rewrite. X means no explicit condition."
+model = "Requested reviewer model for this rating."
+request = "Lookup decision. An explicit skip differs from an invalid reply. Presets record fixed."
+shown = "Reason prepared for scoring. Both skip and invalid choices on separate give none."
+verdict = "N if either mark is N, Y for YY or YX. Otherwise unresolved."

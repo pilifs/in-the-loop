@@ -41,6 +41,13 @@ matching by pitch alone leaves every comparison ambiguous. Adding the
 reviewer model reveals 117 verdict changes. Just 26 of those coincide
 with a change in the reason shown.
 
+To [select cases by just one arm](../engine/cli/README.md#select-cases-by-one-arm),
+add `--when ARM FIELD JSON`. In the ratings project,
+`--when separate request '"skip"'` keeps the preset rating for each
+explicit skip. In [the test inventory](examples/suite/README.md),
+`--when before pending true` finds seven tests that left the default
+run while their cost tier stayed the same.
+
 ## Did a revision keep the supplied prop?
 
 Try a [question](projects/pelican/questions/kept.json) on a simulated studio.

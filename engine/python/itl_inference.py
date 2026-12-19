@@ -553,13 +553,19 @@ class Ledger:
                     records=records, excluded=excluded, unknown=unknown, selected=records-excluded-unknown,
                     gaps=gaps, first_gap=first_gap, values=list(buckets.values()))
 
-    def pattern_readings(self, *, kind, by, arm, arms, measure, where=None, prepare=None, also=None):
-        """Group occurrences by case and arm. Optionally read a second measure on those same rows."""
+    def pattern_readings(self, *, kind, by, arm, arms, measure, where=None, prepare=None, also=None,
+                         arm_context=None):
+        """Group occurrences, optionally reading a second measure and extra fields per named arm."""
         require(name(arm), "expected a condition field")
         scan = _Slots(self, dict(arm=arm, arms=arms), kind=kind, by=by, measure=measure, where=where)
         if also is not None:
             require(name(also) and also != measure, "expected a distinct second measure")
-        return scan.collect(prepare, also)
+        if arm_context is not None:
+            require(isinstance(arm_context, dict) and arm_context.keys() <= set(arms)
+                    and all(isinstance(fields, (tuple, list)) and fields and all(map(name, fields))
+                            and len(set(fields)) == len(fields) for fields in arm_context.values()),
+                    "expected distinct context fields for each named arm")
+        return scan.collect(prepare, also, arm_context)
 
     def watch_pairs(self, **question):
         return Matched(self, **question)
@@ -961,6 +967,12 @@ def _measurement(row, field):
     return record
 
 
+def _context(row, fields):
+    facts = row["facts"]
+    return dict(context={k: facts[k] for k in fields if facts.get(k) is not None},
+                context_gaps={k: row["gaps"].get(k, "unavailable") for k in fields if facts.get(k) is None})
+
+
 class _Slots(_Cases):
     """Each row is a fresh copy. Transfer the requested fields directly to the caller."""
     def __init__(self, ledger, conditions, **question):
@@ -968,9 +980,10 @@ class _Slots(_Cases):
             self._sides = _pattern_sides(conditions["arms"])
         super().__init__(ledger, conditions, **question)
 
-    def collect(self, prepare, also=None):
+    def collect(self, prepare, also=None, arm_context=None):
         self._prepare = prepare
         self._also = also
+        self._arm_context = arm_context
         if also is not None:
             self._other = {}
         self.update()
@@ -989,14 +1002,21 @@ class _Slots(_Cases):
             label = case_id(*(row["facts"][field] for field in self._by))
         else:
             label = case_id(row["facts"][self._by[0]] if self._by else row["id"])
+        record = self._record(row)
         if side is None:
             records = self._groups.setdefault(label, [])
         else:
             records = self._groups.setdefault(label, {}).setdefault(side, [])
+            context = self._arm_context and self._arm_context.get(side)
+            if context:
+                record.update(_context(row, context))
             if self._also is not None:
                 other = self._other.setdefault(label, {}).setdefault(side, [])
-                other.append(_measurement(row, self._also))
-        records.append(self._record(row))
+                second = _measurement(row, self._also)
+                if context:
+                    second.update(_context(row, context))
+                other.append(second)
+        records.append(record)
 
 
 class _Readings(_Slots):
@@ -1061,10 +1081,7 @@ class _Readings(_Slots):
         if self._matches is not None:
             self._compare(row, record)
         if self._context:
-            facts = row["facts"]
-            record["context"] = {k: facts[k] for k in self._context if facts.get(k) is not None}
-            record["context_gaps"] = {k: row["gaps"].get(k, "unavailable")
-                                      for k in self._context if facts.get(k) is None}
+            record.update(_context(row, self._context))
         return record
 
 

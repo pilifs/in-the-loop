@@ -1383,6 +1383,106 @@ replayed outside Git. Java receipt and Pelican ballot controls, the
 museum fork and linked worktree, Cargo transfers, dialogue and jury
 checks also passed. The work used offline calculations only.
 
+## Did the reviewer explicitly skip the lookup?
+
+A cold reader's private question at worker revision `54eba9d9`
+applied `--where request '"skip"'` to both sides of the
+[Access trial](../../.itl/examples/readers/README.md#does-an-invalid-choice-count-as-a-skip).
+Every closed preset has request `fixed`. The saved calculation saw
+632 separate ratings and no partners. Replaying that answer with
+the new binary reproduced the problem. Challenging it on those
+same bytes with the [reader's new rule](../../.itl/examples/readers/skip-closed.patch)
+restored the partners, resolving 600 comparisons.
+
+The new rule checks `request` on the separate arm **after** grouping.
+All 760 candidates stay inspectable. Holding the evidence fixed,
+changing the condition to `shown = none` admits 27 invalid choices.
+They account for the entire increase in disagreements.
+
+| Eligibility on separate | Eligible | Excluded | Different verdict | Same verdict | Unresolved |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Explicit skip | 632 | 128 | 59 | 541 | 32 |
+| No reason shown | 659 | 101 | 62 | 563 | 34 |
+
+Luna at pitch 19 changed verdict despite an explicit skip. Haiku at
+pitch 782 changed verdict after an invalid choice. A reviewer looking
+for deliberate skips should leave the second case out. The table cannot
+establish intent after an invalid choice, provider delivery or a causal effect.
+The [independent check](../../.itl/examples/readers/check.py) reads the
+pitch ID from the first CSV column, reconstructs verdicts and membership
+for every row and checks the cited lines. A separate agent initially
+misread the rating rule. Its corrected totals matched but its reported
+IDs and codes did not. For example, line 10 has pitch 19, not pitch 10.
+I used the pinned table for every identity. The three extra disagreements
+are Haiku at 782, 827 and 847.
+
+### What readers could do unaided
+
+Three fresh Terra agents had an installed CLI, docs, an empty catalog
+and a private binding in separate Git projects. The task specified an
+explicit skip, the two policies and the case unit. The first stopped
+at the ten-command limit with the missing partners. A second with
+`--when` saved and replayed an answer in eight commands but mistook
+a negative action rating for a skip. That selected 35 cases and left
+eligibility unknown for ten. The project can now describe these
+fields in the [manifest](../../.itl/examples/readers/project.toml).
+Those notes appear in discovery, value counts and the condition
+preview. They supply no facts to the calculation or replay.
+
+A third agent using that manifest reached the cited answer in six
+commands and replayed it by command nine. It supplied no independent
+answer pin. I captured the draft diff, checked adoption in a new
+project and verified the saved packet with its pin outside Git.
+These are individual agent trials, with self-reported effort. No
+human trial or controlled comparison of usability was done.
+
+### Did seven tests leave the default run?
+
+An [unrelated project](../../.itl/examples/suite/README.md) pairs Rust
+test registrations by file and name. Before revision `ea2e5c7e`, 63
+were marked pending. Seven acquired ignore annotations while their
+cost tiers stayed the same. At `970785e0` all seven were still ignored.
+Asking which tests remained pending would miss every change. Of 703
+candidates, one lacked an earlier record. The later input has 1,182
+candidates including 480 without earlier records. These are unknown
+eligibility, distinct from an unresolved measurement on a member.
+
+The [adapter](../../.itl/examples/suite/project.py) pins the three
+inventory blobs. The [control](../../.itl/examples/suite/check.py)
+reads the original source annotations in twelve files at all three
+revisions. It matched all 75 proof-tier identities and annotations
+at each. This checks the selection rule. It establishes no test result.
+A Luna reader stopped at command six after using `pair` as a field name.
+The CLI now explains the outcome field and gives a complete example.
+A new Terra reader initially qualified the private name with a project,
+recovered, reached a citation at command seven and displayed the
+[patch](../../.itl/examples/suite/pending-ignore.patch) at nine. It
+checked both measures at the later cutoff and a missing earlier record
+within thirteen calls. The draft diagnostic now explains the prefix.
+Neither project required code in the engine naming its fields or rules.
+
+### Cost and controls
+
+On the same 9,820-record Access inventory and environment as above, one
+installed CLI run took 218 ms to preview and create the skip draft,
+227 ms to calculate, save and return 530,538 bytes of JSON, 254 ms to
+challenge it and 232 ms for a cold detached replay. The result pin was
+`8f1f06c82cae882a65295f453834423d5842e4ebf41f67a4db87f56ea15b9a3d`.
+
+In the [synthetic measurement](../../.itl/tests/measure_patterns.py)
+the original 24,576 records took 176 ms to check, 107 ms to answer and
+19 ms to encode and pin the 1,392,776-byte conditional result. The
+spooled reading and a cold replay including the pipe transfer (388 ms)
+matched result `d1fd039e5a9f13c1c25cd2c62e6672718f14cf3ed85232af5cb4a504e1b48ea6`.
+Two full evaluations and comparison took 258 ms. A challenge varying
+only the accepted value of one field took 190 ms including an independent
+copy of the proposal. One index took 161 ms for the first question and
+37–41 ms each for four more sharing its projected fields. Peak RSS with
+the controls retained was 97,852 KiB. These are single observations.
+Changing which fields the rule reads can require another scan.
+Fifteen earlier packets replayed outside Git and the Java, Pelican,
+museum, timing, Cargo and journal controls passed.
+
 ## Reproduce the checks
 
 The worker started at `221e68349d083687c812f6b20f5b3353270dbf06`. The engine and
@@ -1426,6 +1526,8 @@ python3 -I -S -B .itl/examples/batches/retries.py "$PWD" "$modules"
 python3 -I -S -B .itl/tests/measure_frequency.py
 python3 -I -S -B .itl/examples/manifests/check.py "$PWD" "$modules"
 python3 -I -S -B .itl/tests/measure_patterns.py
+python3 -I -S -B .itl/tests/measure_patterns.py --conditions
+python3 -I -S -B .itl/examples/suite/check.py "$(command -v itl)"
 python3 -I -S -B .itl/tests/verify_fixtures.py
 python3 -I -S -B .itl/tests/verify_reports.py
 python3 -I -S -B .itl/tests/verify_receipts.py

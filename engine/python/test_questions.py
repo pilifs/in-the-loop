@@ -430,6 +430,89 @@ class Questions(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate(dict(raw, examples=[bad]))
 
+    def test_case_conditions_keep_partners_and_separate_unknown_membership_from_missing_outcomes(self):
+        h = Ledger()
+        for i, (key, side, flag) in enumerate((
+            ("in", "z", False), ("in", "a", 0), ("out", "z", 0), ("out", "a", False),
+            ("missing", "z", False), ("absent", "a", False), ("gap", "z", None),
+            ("duplicate", "z", False), ("duplicate", "z", False), ("duplicate", "a", True),
+            ("unclear", "z", False), ("unclear", "a", True),
+        )):
+            facts = dict(key=key, condition=side, score=0, answer=None if key == "unclear" else side)
+            if flag is not None:
+                facts["flag"] = [flag]
+            h.add(str(i), "reading", "source", facts=facts, gaps={} if flag is not None else dict(flag="no response"))
+        q = dict(STUDY["question"], arms=["z", "a"], where={})
+        spec = dict(STUDY, schema="itl-inference-study/v2", question=q, when={"z": {"flag": [False]}},
+                    compare=[["z", "a"]], assumptions="Choose by first arm.", examples=[])
+        self.assertEqual(preview_pair(h, spec)["eligibility"], dict(eligible=3, excluded=1, unknown=3))
+        roster = ["in", "out", "missing", "absent", "gap", "duplicate", "unclear", "planned"]
+        spec["roster"] = roster
+        a = evaluate(h, spec, {})
+        self.assertEqual(a["eligibility"]["counts"], dict(eligible=3, excluded=1, unknown=4))
+        self.assertEqual(a["eligibility"]["states"]["duplicate"], "unknown")
+        self.assertEqual(a["eligibility"]["states"]["planned"], "unknown")
+        self.assertEqual(a["cases"]["gap"]["z"][0]["context_gaps"], dict(flag="no response"))
+        self.assertNotIn("context", a["cases"]["in"]["a"][0])
+        self.assertEqual(a["pairs"][0]["changed_ids"], ["in"])
+        self.assertEqual(a["pairs"][0]["unresolved_ids"], ["missing", "unclear"])
+        with patch.object(h, "_of_kind", wraps=h._of_kind) as scan:
+            b = evaluate(h, spec, dict(measure="score"))
+            self.assertEqual(scan.call_count, 1)
+        self.assertEqual(b["pairs"][0]["same_ids"], ["in", "unclear"])
+        other = dict(spec, when={"z": {"flag": [0]}})
+        with patch.object(h, "_of_kind", wraps=h._of_kind) as scan:
+            change = challenge(h, spec, {}, other)
+            self.assertEqual(scan.call_count, 1)
+        delta = change["comparison"]
+        self.assertFalse(delta["same"]["when"] or delta["same"]["eligibility"])
+        self.assertEqual(delta["eligibility"]["transitions"], [
+            dict(before="eligible", after="excluded", ids=["in", "missing", "unclear"]),
+            dict(before="excluded", after="eligible", ids=["out"])])
+        self.assertFalse(any(delta["pairs"][0][k] for k in ("gained", "lost", "became_equal", "became_different")))
+        change["proposal"]["cases"]["in"]["z"][0]["context"]["flag"].append(1)
+        self.assertEqual(change["original"]["cases"]["in"]["z"][0]["context"]["flag"], [False])
+        with self.assertRaisesRegex(ValueError, "matching case"):
+            compare_patterns(a, a, left_spec=spec, right_spec=other)
+        both = dict(spec, when={"z": {"flag": [False]}, "a": {"flag": [False]}})
+        states = evaluate(h, both, {})["eligibility"]["states"]
+        self.assertEqual(states["missing"], "unknown")
+        self.assertEqual(states["duplicate"], "excluded")
+        idx = QuestionIndex(h)
+        idx.add("filtered", spec)
+        hit, = idx.lookup("3")["studies"]["filtered"]["matches"]
+        self.assertEqual(hit["eligibility"], "excluded")
+        self.assertEqual(hit["pairs"][0]["state"], "excluded")
+        later = h.excerpt([i for i in h.ids("reading") if i != "0"])
+        result = crossed((h, spec, {}), (later, other, {}), case="in")
+        self.assertEqual([c["eligibility"] for c in result["cells"]],
+                         ["eligible", "excluded", "unknown", "unknown"])
+        table, = result["tables"]
+        self.assertEqual(table["patterns"][0]["states"], ["changed", "excluded", "unknown", "unknown"])
+        self.assertEqual(table["by_evidence"], [["in"], ["in"]])
+        self.assertFalse(table["partial"])
+
+    def test_case_condition_qualifies_choice_and_rejects_invalid_or_circular_rules(self):
+        h = Ledger()
+        h.add("clip", "reading", "source", facts=dict(key="a", condition="z", choice="yes", choice_view="prefix"))
+        spec = dict(STUDY, schema="itl-inference-study/v2", question=dict(STUDY["question"], where={}),
+                    assumptions="Require a full choice.", when={"z": {"choice": "yes"}})
+        a = evaluate(h, spec, {})
+        self.assertEqual(a["eligibility"]["states"], {"a": "unknown"})
+        self.assertEqual(a["cases"]["a"]["z"][0]["context_gaps"], {"choice": "text limited for display"})
+        self.assertEqual(a["cases"]["a"]["z"][0]["context"], {})
+        for when in (None, {}, [], {"new": {"ok": True}}, {"z": {}}, {"z": {"x": None}},
+                     {"z": {"score": 0}}, {"a": {"answer": 2}}, {"z": {"condition": "z"}}):
+            with self.assertRaises(ValueError):
+                validate(dict(spec, when=when))
+        with self.assertRaises(ValueError):
+            validate(dict(STUDY, when=spec["when"]))
+        with self.assertRaises(ValueError):
+            validate(dict(spec, question=dict(spec["question"], where={"choice": "yes"})))
+        for context in ([], {"none": ["choice"]}, {"z": ["x", "x"]}, {"a": "unexpected"}):
+            with self.assertRaises(ValueError):
+                h.pattern_readings(**spec["question"], arm_context=context)
+
     def test_partial_choice_cannot_supply_a_filter_or_component_of_a_pair(self):
         h = Ledger()
         for i, view in enumerate(("prefix", "complete", "title", "title-prefix", "unknown")):

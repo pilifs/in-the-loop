@@ -90,7 +90,8 @@ This can print private data. To compare two trials on the same tasks, try
     itl questions fields --project demo --template check passed --by task --pair trial before after --draft change trial
 
 Repeat --by for a combination such as task and reader. Filter both trials
-with --where FIELD JSON. Add --also FIELD for a second measure.
+with --where FIELD JSON. To keep both readings when the earlier trial
+used a cache, add --when before cached true. Add --also FIELD for a second measure.
 
 To count observations, save this as questions/overview.json and run
 `itl ask global/overview --project demo`. Use --json for the checked result.
@@ -134,7 +135,8 @@ def manifest(raw):
     require(isinstance(projects, dict), "expected a table of projects")
     for name, config in projects.items():
         require(slug(name) != "global", "global is reserved")
-        require(isinstance(config, dict) and set(config) <= {"title", "fixture", "sha256", "source", "defaults", "inputs"},
+        require(isinstance(config, dict) and set(config) <= {
+                "title", "fixture", "sha256", "source", "defaults", "inputs", "field_notes"},
                 f"unexpected project settings for {name}")
         inputs = config.get("inputs", {})
         require(isinstance(inputs, dict), "expected a table of inputs")
@@ -160,7 +162,7 @@ def source_settings(project, config, slot):
         raise ValueError(f"no input {slot} for {project} · --input names · {names} · "
                          f"to inspect the default use itl questions fields --project {project}")
     item = inputs[slot]
-    require(isinstance(item, dict) and set(item) <= {"source", "fixture", "sha256"}
+    require(isinstance(item, dict) and set(item) <= {"source", "fixture", "sha256", "field_notes"}
             and isinstance(item.get("source", slot), str) and item.get("source", slot).strip(),
             f"invalid settings for {project}/{slot}")
     return item
@@ -414,6 +416,15 @@ def new_target(ws, projects, name):
     raise ValueError(f"{name} already exists · inspect the declaration or use questions copy")
 
 
+def add_filter(filters, field, raw, option):
+    require(field not in filters, f"{option} repeated filter field {field}")
+    try:
+        filters[field] = decode(raw)
+    except ValueError as exc:
+        sample = "ARM FIELD" if option == "--when" else "FIELD"
+        raise ValueError(f"""{option} needs a JSON value · for a string try {option} {sample} '"name"'""") from exc
+
+
 def pair_template(args, slot, q):
     arm, left, right = args.pair
     require(args.by, "use --by FIELD for the case key shared by the two arms")
@@ -421,10 +432,17 @@ def pair_template(args, slot, q):
             "--pair compares two readings directly · omit --matches, --expect and --group-by")
     measures = [q["measure"], *(args.also or ())]
     q.update(arm=arm, arms=[left, right])
-    return dict(schema="itl-inference-study/v2", operation="patterns", input=slot,
+    spec = dict(schema="itl-inference-study/v2", operation="patterns", input=slot,
                 title=f"Did {q['measure']} differ between {left} and {right}?",
                 assumptions="Require one reading on each side per observed case. Missing or duplicate readings stay unresolved.",
                 question=q, measures=measures, compare=[[left, right]], examples=[])
+    if args.when:
+        spec["when"] = {}
+        for side, field, raw in args.when:
+            add_filter(spec["when"].setdefault(side, {}), field, raw, "--when")
+        spec["assumptions"] = ("Require every case condition on a unique reading of its named arm. "
+                               "Count only eligible cases. Missing or duplicate partners stay unresolved.")
+    return spec
 
 
 def frequency_template(args, slot, q, data):
@@ -461,28 +479,51 @@ def frequency_template(args, slot, q, data):
     return spec
 
 
+def field_notes(projects, scope):
+    """Project vocabulary for exploration only. Keep it out of questions and replay."""
+    project, slot = scope["project"], scope["input"]
+    notes = source_settings(project, projects[project], slot).get("field_notes", {})
+    require(isinstance(notes, dict) and all(
+        kind.strip() and isinstance(fields, dict) and all(
+            key.strip() and isinstance(note, str) and note.strip() and note.isprintable()
+            for key, note in fields.items()) for kind, fields in notes.items()),
+        f"expected field_notes.KIND.FIELD with single-line text for {project}/{slot}")
+    return notes
+
+
 def explore(ws, projects, args):
+    require(not args.when or args.pair, "use --when ARM FIELD JSON with --pair")
     require(args.template or not any((args.matches, args.expect, args.draft, args.group_by, args.by,
                                      args.pair, args.also)), "use --template KIND FIELD to start a new question")
     require(not args.where or args.template or args.values, "use --where with --values or --template")
     where = {}
     for field, raw in args.where or ():
-        require(field not in where, "repeated filter field")
-        try:
-            where[field] = decode(raw)
-        except ValueError as exc:
-            raise ValueError("""--where needs a JSON value · for a string try --where FIELD '"name"'""") from exc
+        add_filter(where, field, raw, "--where")
     h, scope = selected_inventory(ws, projects, args)
+    notes = {} if args.local else field_notes(projects, scope)
     if args.values:
-        return dict(discovery=field_values(h, *args.values, where=where), scope=scope)
+        result = field_values(h, *args.values, where=where)
+        kind, field = args.values
+        if field in notes.get(kind, {}):
+            result["project_note"] = notes[kind][field]
+        return dict(discovery=result, scope=scope)
     if not args.template:
-        return dict(fields=fields(h), scope=scope)
+        vocabulary = fields(h)
+        for kind, data in vocabulary.items():
+            for key, stats in data["fields"].items():
+                if key in notes.get(kind, {}):
+                    stats["project_note"] = notes[kind][key]
+        return dict(fields=vocabulary, scope=scope)
 
     kind, measure = args.template
     q = dict(kind=kind, by=args.by or "observation", where=where, measure=measure)
     if args.pair:
         spec = pair_template(args, scope["input"], q)
         preview = preview_pair(h, spec)
+        if args.when:
+            selected = {key: notes[kind][key] for _, key, _ in args.when if key in notes.get(kind, {})}
+            if selected:
+                preview["project_notes"] = selected
     else:
         spec = frequency_template(args, scope["input"], q, fields(h, kind=kind).get(kind))
         validate(spec)
@@ -490,6 +531,7 @@ def explore(ws, projects, args):
     require(len(data) <= LIMIT, "template too large")
     if args.draft:
         key, trial = args.draft
+        require("/" not in key, "use --draft NAME TRIAL without the project prefix · the inventory selects the scope")
         name = ("global" if args.local else args.project) + "/" + slug(key)
         target = new_target(ws, projects, name)
         path = ws.draft(name, trial)
@@ -650,7 +692,7 @@ def ask(ws, entries, errors, projects, defaults, args, modules):
         first = row["roster"][0]
         if "selection" in row:
             pair = row["pairs"][0]
-            first = next(iter(pair["changed_ids"] or pair["unresolved_ids"]), first)
+            first = next(iter(pair["changed_ids"] or pair["unresolved_ids"] or pair["same_ids"]), first)
         key = args.case or next(iter(row["examples"]), first)
         report["citation"] = dict(case=key, sources=slot_sources(history, row["cases"][key]))
     return report
@@ -773,6 +815,8 @@ def add_sources(info, history, row, case):
         return
     if "arms" in row:
         info["sources"] = slot_sources(history, row["cases"][case])
+        if "eligibility" in row:
+            info["eligibility"] = row["eligibility"]["states"][case]
     if "linked" in row:
         info["linked"] = linked_fields(row, row["cases"][case]["records"])
     if "view" in row:
@@ -828,6 +872,8 @@ def challenge(ws, args, modules):
             print("Review assumptions after changing the rule.", file=sys.stderr)
         else:
             print("Edit question.measure or the ordered pairs in compare to change the study.", file=sys.stderr)
+            if "where" in spec["question"]:
+                print('Use top-level "when": {"ARM": {"FIELD": "value"}} to select whole cases.', file=sys.stderr)
         print("Use --case ID to see the saved reading. --with keeps the input and any withdrawals fixed.", file=sys.stderr)
         print(json.dumps(template(spec, settings), indent=2, allow_nan=False))
         return
@@ -1496,7 +1542,19 @@ def show_frequency_comparison(delta):
     print("Use --json for all changes. Source truth and interpretation unchecked.")
 
 
-def show_slots(arms, slots, sources=None):
+def show_eligibility(counts):
+    print("Cases ·", counts["eligible"], "eligible ·", counts["excluded"], "excluded ·",
+          counts["unknown"], "eligibility unknown")
+
+
+def show_conditions(spec):
+    if "when" in spec:
+        print("  Case conditions by arm", json.dumps(spec["when"], ensure_ascii=False))
+
+
+def show_slots(arms, slots, sources=None, eligibility=None):
+    if eligibility:
+        print("  Case eligibility ·", eligibility)
     for arm in arms:
         records = slots[arm]
         if not records:
@@ -1506,16 +1564,20 @@ def show_slots(arms, slots, sources=None):
         for item in records:
             value = item["gap"] if "gap" in item else json.dumps(item["value"], ensure_ascii=False)
             print(" ", arm, item["id"], "·", value)
+            if "context" in item:
+                print("    For eligibility", json.dumps(item["context"], ensure_ascii=False))
+                if item["context_gaps"]:
+                    print("    Missing", json.dumps(item["context_gaps"], ensure_ascii=False))
             if sources:
                 print("   ", sources[item["id"]])
 
 
-def show_reading(answer, row, sources, linked=None):
+def show_reading(answer, row, sources, linked=None, eligibility=None):
     spec = answer["definition"]
     if row is None:
         print("  outside roster")
     elif spec["operation"] == "patterns":
-        show_slots(spec["question"]["arms"], row, sources)
+        show_slots(spec["question"]["arms"], row, sources, eligibility)
     elif spec["operation"] == "frequency":
         print(" ", frequency_label(row))
         for item in row["records"]:
@@ -1529,7 +1591,7 @@ def show_reading(answer, row, sources, linked=None):
 
 
 def show_cited(answer, row):
-    show_reading(answer, row, answer.get("sources"), answer.get("linked"))
+    show_reading(answer, row, answer.get("sources"), answer.get("linked"), answer.get("eligibility"))
     for key, item in answer.get("citations", {}).items():
         name = origin_label(item)
         print("   ", key, "·", json.dumps(item["value"], ensure_ascii=False), "·",
@@ -1560,6 +1622,7 @@ def show_question(label, spec, arguments):
     print(label, "question ·", setting, "·", spec["title"])
     if spec.get("question", {}).get("where"):
         print("  Filter", json.dumps(spec["question"]["where"], ensure_ascii=False))
+    show_conditions(spec)
     if "assumptions" in spec:
         print(" ", spec["assumptions"])
     if spec["operation"] == "frequency" and ("group_by" in arguments or "group_by" in spec):
@@ -1680,7 +1743,8 @@ def show_crossed(report):
     if focus is not None:
         for cell, j in zip(study["cells"], (0, 1, 0, 1)):
             print(" ", cell["evidence"], "evidence ·", cell["question"], "question")
-            show_reading(report["answers"][j], cell["case"], cell.get("sources"), cell.get("linked"))
+            show_reading(report["answers"][j], cell["case"], cell.get("sources"), cell.get("linked"),
+                         cell.get("eligibility"))
             if "paths" in cell:
                 show_routes(cell["paths"])
             for key, item in cell.get("citations", {}).items():
@@ -1699,6 +1763,7 @@ def show_patterns(report):
         for answer in report["answers"]:
             q = answer["definition"]["question"]
             print(" ", answer["name"], "· by", ", ".join(q["by"]), "· filters", json.dumps(q.get("where", {})))
+            show_conditions(answer["definition"])
     if not delta["same"]["measure"]:
         print("Different measures · compare agreement within each reading. Raw values can mean different things.")
 
@@ -1708,6 +1773,13 @@ def show_patterns(report):
 
     members("Roster added", delta["added"])
     members("Roster removed", delta["removed"])
+    if "eligibility" in delta:
+        for label, counts in zip(("Before", "After"), delta["eligibility"]["counts"]):
+            print(label, end=" · ")
+            show_eligibility(counts)
+        for change in delta["eligibility"]["transitions"]:
+            members("Eligibility " + change["before"] + " → " + change["after"], change["ids"])
+        print("Agreement and resolution transitions cover cases eligible under both rules.")
     if delta["scope"]:
         print("Outside the counts · changed groups", ", ".join(delta["scope"]))
     for pair in delta["pairs"]:
@@ -1723,13 +1795,19 @@ def show_patterns(report):
               "· unresolved", before["unresolved"], "→", after["unresolved"])
         if not delta["same"]["measure"]:
             print("  Disagree under both measures", len(pair["both_different"]))
+        for key, label in (("entered", "Newly eligible"), ("left_eligible", "No longer eligible")):
+            for state, ids in pair.get(key, {}).items():
+                members(label + " · " + state, ids)
         for key, label in (("became_different", "Agreement → disagreement"), ("became_equal", "Disagreement → agreement"),
                            ("gained", "Newly resolved"), ("lost", "Newly unresolved")):
             members(label, pair[key])
     if "case" in report:
         show_case(report, report["case"])
     else:
-        members("Cases with different readings or membership", list(delta["details"]))
+        label = "Cases with different readings or membership"
+        if "eligibility" in delta:
+            label = "Cases with different readings, eligibility fields or membership"
+        members(label, list(delta["details"]))
         print("Use --case ID for both readings, including unchanged cases.")
     print("Use --json for all memberships. Source truth and interpretation unchecked.")
 
@@ -1776,6 +1854,9 @@ def show_lookup(report):
             print("  Lookup follows all dependencies. The question separately checks", study["declared_routes"])
         if "counts" in study:
             print("  Whole roster ·", study["counts"])
+        if "eligibility" in study:
+            show_conditions(study)
+            show_eligibility(study["eligibility"])
         for hit in matches[:8]:
             if "before" in hit:
                 print(" ", hit["case"], "·", describe(hit["before"]))
@@ -1877,6 +1958,10 @@ def show_recovery(report):
 def show_preview(data):
     print(data["cases"], "observed cases · missing per arm", json.dumps(data["missing"]),
           "· excluded observations", data["excluded"], "· unknown keys or filters", data["unknown"])
+    if "eligibility" in data:
+        show_eligibility(data["eligibility"])
+    for key, note in data.get("project_notes", {}).items():
+        print("Project note for", json.dumps(key), "·", note)
     if data["duplicates"]:
         print(data["duplicates"], "cases with duplicate readings. Check for another --by key or --where filter.")
         for field in data.get("distinct_fields", [])[:3]:
@@ -1887,6 +1972,7 @@ def show_preview(data):
                       "JSON to keep one value or --by", key, "to keep separate cases.")
     if data["cases"] in data["missing"].values():
         print("One arm is absent throughout. Check the labels with --values KIND ARM_FIELD.")
+        print("If a filter applies to one arm only, use --when ARM FIELD JSON in place of --where FIELD JSON.")
 
 
 def show_values(report):
@@ -1896,6 +1982,8 @@ def show_values(report):
     print("Selected", table["selected"], "· excluded", table["excluded"], "· unknown filters", table["unknown"])
     values = table["values"]
     print(json.dumps(table["field"]), "·", len(values), "distinct values ·", table["gaps"], "selected without a value")
+    if "project_note" in table:
+        print("Project note ·", table["project_note"])
     for item in values[:12]:
         value = encode(item["value"]).decode()
         print(" ", value if len(value) <= 120 else "[long value · see --json]",
@@ -1905,6 +1993,7 @@ def show_values(report):
     if table["first_gap"]:
         print("First gap", json.dumps(table["first_gap"]))
     print("""Use --where FIELD JSON to filter, e.g. --where stage '"test"'. For --pair use plain arm names.""")
+    print("To select a whole case by one arm and keep its partner, use --when ARM FIELD JSON with --pair.")
     print("These are observation counts. Check the case key before comparing pairs.")
 
 
@@ -1916,19 +2005,24 @@ def show_fields(report):
         print(json.dumps(kind), "·", data["records"], "record" if data["records"] == 1 else "records")
         for key, stats in data["fields"].items():
             print(" ", json.dumps(key), "·", stats["present"], "present ·", stats["gaps"], "gaps")
+            if "project_note" in stats:
+                print("    Project note ·", stats["project_note"])
         for group in data["links"]:
             label = group["label"]
             print("  --matches", group["relation"], shlex.quote(label) if label.isprintable() else "[see --json]",
                   "FIELD ·", group["occurrences"],
                   "occurrences in", group["records"], "records ·", group["multiple"], "with multiple matches")
     print("Inspect one field with --values KIND FIELD (can reveal private values and IDs).")
-    print("Compare two arms with --template KIND MEASURE --by KEY --pair ARM_FIELD LEFT RIGHT [--also MEASURE].")
+    print("Compare two arms with --template KIND FIELD --by KEY --pair ARM_FIELD LEFT RIGHT [--also FIELD].")
+    print("FIELD is the outcome to compare. Check exact arm names with --values KIND ARM_FIELD.")
+    print("Example · --template job passed --by task --pair trial before after --when before cached true")
     print("Repeat --by for a combined case key. Use plain arm names and JSON filters, e.g. --where stage '\"test\"'.")
+    print("Keep the partner when selecting by one arm with --when ARM FIELD JSON.")
     print("Count outcomes with --template KIND FIELD --expect JSON.")
     print("To compare values, use --template KIND FIELD with a --matches line above. Replace its FIELD with"
           " the field on the earlier record.")
     print("Filter with --where FIELD JSON and group with --group-by FIELD. Repeat for multiple fields.")
-    print("Add --draft NAME TRIAL to start privately, even with an empty catalog.")
+    print("Add --draft NAME TRIAL without a project prefix to start privately, even with an empty catalog.")
     print("Keep private labels and values out of shared declarations. No source truth or influence checked.")
 
 
@@ -2216,6 +2310,13 @@ def show(report, *, root=None):
                 q = r["selection"]
                 print("By", ", ".join(q["by"]), "· arms from", q["arm"], "· filters", json.dumps(q["where"]))
                 print(r["assumptions"])
+            if "eligibility" in r:
+                show_conditions(r)
+                show_eligibility(r["eligibility"]["counts"])
+                for state in ("unknown", "excluded"):
+                    key = next((k for k in r["roster"] if r["eligibility"]["states"][k] == state), None)
+                    if key is not None:
+                        print("  Eligibility", state, "· try --case", shlex.quote(key))
             if "default_measure" in r:
                 print("Comparing measures on this inventory · default", r["default_measure"], "· chosen", r["measure"])
             for pair in r["pairs"]:
@@ -2234,12 +2335,14 @@ def show(report, *, root=None):
                     print(key, "· use --case", shlex.quote(key), "to focus on this case")
                 else:
                     print(key, "· trace a record with itl ask global/trace", trace_options(r), "--id ID")
-                show_slots(r["arms"], r["cases"][key], report["citation"]["sources"])
+                show_slots(r["arms"], r["cases"][key], report["citation"]["sources"],
+                           r["eligibility"]["states"][key] if "eligibility" in r else None)
             if r["example_order"]:
                 print("Examples in order", " | ".join(r["arms"]))
             for case in r["example_order"]:
                 if case in r["examples"]:
-                    print(case, " | ".join("unresolved" if v is None else json.dumps(v, ensure_ascii=False)
+                    label = " · " + r["eligibility"]["states"][case] if "eligibility" in r else ""
+                    print(case + label, " | ".join("unresolved" if v is None else json.dumps(v, ensure_ascii=False)
                                            for v in r["examples"][case]))
             print("Excluded observations", len(r["excluded"]), "· unknown keys", len(r["unknown"]))
             print("Use --json for every case and gap. No causal conclusion follows.")
@@ -2301,7 +2404,7 @@ def parser():
     mode.add_argument("--values", nargs=2, metavar=("KIND", "FIELD"),
                       help="show counts and example IDs for one field (may reveal private values)")
     mode.add_argument("--template", nargs=2, metavar=("KIND", "FIELD"),
-                      help="draft a frequency question or use --pair for a comparison")
+                      help="choose the record kind and outcome field to count or compare, e.g. --template job passed")
     names.add_argument("--by", action="append", metavar="KEY",
                        help="case field. Required with --pair, repeat for a combined key")
     names.add_argument("--pair", nargs=3, metavar=("ARM_FIELD", "LEFT", "RIGHT"),
@@ -2313,7 +2416,10 @@ def parser():
     names.add_argument("--matches", nargs=3, metavar=("RELATION", "LABEL", "FIELD"),
                        help="compare with one direct linked field, expecting true unless overridden")
     names.add_argument("--where", nargs=2, action="append", metavar=("FIELD", "JSON"),
-                       help="""filter --values or --template on an exact value, e.g. --where stage '"test"'. Repeatable""")
+                       help="""filter individual observations on both sides, e.g. --where stage '"test"'. Repeatable""")
+    names.add_argument("--when", nargs=3, action="append", metavar=("ARM", "FIELD", "JSON"),
+                       help="""select whole cases by one side of --pair, e.g. --when before stage '"test"'.
+                               Keep the partner. Repeat to require all conditions""")
     names.add_argument("--group-by", action="append", metavar="FIELD",
                        help="include this context field and group by it in the template, repeatable")
     names.add_argument("--draft", nargs=2, metavar=("NAME", "TRIAL"),

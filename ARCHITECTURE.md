@@ -143,6 +143,16 @@ key definitions and show the cases where both studies found a disagreement.
 The [Access check](.itl/examples/readers/check.py) uses the public ratings and
 menu assignment. The [clock check](.itl/examples/clocks/check.py) pairs tasks
 within one method using trial labels in the original registrations.
+A v2 study can [select whole cases](engine/cli/README.md#select-cases-by-one-arm)
+with top-level `when`. The ledger collects extra fields only on the named
+arms. After observation filtering and grouping, the question reader checks
+the unique readings, preserving unknown and excluded membership separately
+from the eligible pairs. All roster records remain addressable. Replay checks
+the conditions and cited fields. Comparison distinguishes eligibility
+transitions from resolution changes. The [test inventory example](.itl/examples/suite/README.md)
+checks both snapshots against Rust annotations. Per-input `field_notes` in the
+project manifest provide inert vocabulary for field discovery and previews.
+They have no part in calculation, saved answers or replay.
 Either side of a support, frequency or ordered comparison can be a received packet with
 an independent answer pin and explicit inventory. Two received packets need no Git root
 or private state. The CLI never installs either packet or trusts it to select a source path.

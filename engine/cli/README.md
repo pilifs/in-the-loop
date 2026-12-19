@@ -182,6 +182,56 @@ for a filter and [the rating example](../../.itl/examples/readers/README.md)
 for a combined key. For a frequency template you can also supply
 a single `--by FIELD` to count per case in place of the observation ID.
 
+### Select cases by one arm
+
+Use `--when ARM FIELD JSON` to choose a whole case while keeping the
+other arm. For example, compare the paired verdicts only when the
+separate reviewer explicitly skipped the offered lookup. From the
+[ratings project](../../.itl/examples/readers/README.md#does-an-invalid-choice-count-as-a-skip)
+with the inventory bound, try
+
+```sh
+itl questions fields --project readers --template access verdict \
+  --by case --by model --pair arm separate closed \
+  --when separate request '"skip"' --draft skip-closed trial
+itl ask readers/skip-closed --draft trial --case '["pitch-019","Luna"]'
+```
+
+This adds `"when": {"separate": {"request": "skip"}}` at the top level
+of a v2 declaration. `question.where` first filters individual records.
+Then `when` checks the resulting slots by arm, for every comparison.
+Repeat it to require all conditions. Use distinct fields from the
+observation filters, arm field and measured outcomes. A missing or
+duplicate required reading, or a missing field, leaves eligibility
+unknown unless another known condition rules the case out. A duplicate
+cannot qualify even when one copy matches.
+
+Only eligible cases enter the agreement counts. A missing partner
+on an unconstrained arm leaves an eligible case unresolved. Use
+`--case` to see the determining fields or gaps. The roster, routes
+and saved answer still include excluded and uncertain cases. Check
+permissions before sharing any of these records. A comparison shows
+changes to eligibility separately from changes of agreement or
+resolution among the cases eligible on both sides.
+[Try it on test selection](../../.itl/examples/suite/README.md).
+
+If a field name is ambiguous, give the project an explanation in
+`.itl/project.toml`. For example
+
+```toml
+[projects.readers.field_notes.access]
+request = "Lookup decision. Presets record fixed."
+action = "First mark on the rewrite. See request for the lookup decision."
+```
+
+For another input use `[projects.PROJECT.inputs.INPUT.field_notes.KIND]`.
+Single-line notes belong to just that input. They appear in
+`questions fields`, `--values` and the applicable case condition preview.
+The catalog keeps these project descriptions separate from the
+calculation and the replay packet. Record assumptions needed for
+review in the question itself. Older installations can reject manifest
+keys they do not recognize.
+
 ### Start with a record ID
 
 From any service directory, look up an invocation in your journal or
@@ -427,7 +477,7 @@ Manifests and declarations have a 1 MiB limit. The ordinary Python API also work
 | [Frequency](../../.itl/projects/java/questions/settled.json) | `itl-frequency/v1`, title, operation `frequency`, input, question, expected, assumptions, examples and optional roster, context and group_by | Count outcomes once per case. Use `--case ID` to see the cited records, `--input NAME` for another cutoff and `questions compare LEFT RIGHT` to check two saved answers. |
 | [References](../../.itl/questions/references.json) | `itl-question/v1`, title, operation `references` | Choose `--id` for all direct incoming references, including repeated links with their positions. |
 | [Trace](../../.itl/questions/trace.json) | `itl-question/v1`, title, operation `trace` | Choose `--id` and optionally `--against` for added and removed direct links. |
-| [Paired comparison](#compare-two-arms-on-your-own-cases) | `itl-inference-study/v2`, comparison fields plus assumptions and question.where | One or more fields per case and exact filters on the observations. |
+| [Paired comparison](#compare-two-arms-on-your-own-cases) | `itl-inference-study/v2`, comparison fields plus assumptions, question.where and optional [when](#select-cases-by-one-arm) | One or more fields per case, observation filters and case conditions. |
 | [Comparison](../../.itl/projects/java/questions/review.json) | `itl-inference-study/v1`, title, operation `patterns`, question, measures, compare, examples and optional roster and input | One string case key, one arm field, ordered arm names and requested pairs. Use `--measure` to change the field or `--input` to change the inventory. |
 
 For frequency, set `question.kind` to the record kind, `by` to a list with one string ID field

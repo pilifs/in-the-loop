@@ -105,3 +105,54 @@ menu order and marks independently from the CSV and checks every ID
 and source line. It compares the proposed patch, applies it in an
 empty project, removes the draft, checks the two menu orders, then
 replays the first answer outside Git with its pin.
+
+## Does an invalid choice count as a skip?
+
+Both lead to scoring without a reason. Only a skip records the explicit
+choice. Compare the separate lookup policy with the closed preset.
+Start after binding the [public inventory](#use-the-public-inventory).
+
+```sh
+itl questions fields --project readers --values access request
+itl questions fields --project readers --template access verdict \
+  --by case --by model --pair arm separate closed \
+  --when separate request '"skip"' --draft skip-closed trial
+itl ask readers/skip-closed --draft trial --save skipped
+itl questions diff readers/skip-closed trial > "$work/skip.patch"
+cmp "$work/skip.patch" .itl/skip-closed.patch
+```
+
+The [proposed patch](skip-closed.patch) keeps both ratings when the
+separate reviewer chose to skip. A filter of `--where request '"skip"'`
+would discard every closed rating, because its request is `fixed`.
+Of 760 observed pitch and model combinations, 632 qualify and 128 are
+excluded. Of the 600 resolved comparisons, 59 verdicts differ and 541
+agree. The remaining 32 have an unclear rating. Check Luna on
+[pitch 19](../../../loops/pelican-swarm-benchmark/access-study/ratings.csv#L10).
+The separate rating was `skip.YY.2` and the closed rating was `fixed.YN.1`.
+On [pitch 2](../../../loops/pelican-swarm-benchmark/access-study/ratings.csv#L3)
+Haiku's closed action mark was unclear.
+
+Try changing the standard to any separate rating prepared without
+a reason. Review the extra cases before deciding which question to keep.
+
+```sh
+itl questions fields --project readers --template access verdict \
+  --by case --by model --pair arm separate closed \
+  --when separate shown '"none"' > "$work/none.json"
+itl questions challenge skipped --with "$work/none.json"
+itl questions challenge skipped --with "$work/none.json" --case '["pitch-782","Haiku"]'
+itl questions verify skipped
+```
+
+All 27 newly eligible choices were invalid. Three have changed verdicts,
+22 agree and two are unresolved. For [pitch 782](../../../loops/pelican-swarm-benchmark/access-study/ratings.csv#L310),
+Haiku gave `invalid.YY.2` under the separate policy and `fixed.NN.1`
+under the preset. Both marks differ. Nothing establishes that this
+reviewer *wanted* to skip. The public codes also cannot establish
+that the initial scoring requests reached a provider unchanged.
+
+To rehearse adoption in the disposable project, review the patch, then
+use `git apply --check .itl/skip-closed.patch`, `git apply .itl/skip-closed.patch`
+and `itl ask readers/skip-closed`. The [check](check.py) exercises this
+path and replays the adopted reading outside Git.

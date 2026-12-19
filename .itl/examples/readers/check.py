@@ -17,7 +17,7 @@ TABLE = "95168211d0485541f5e85ecea089d274097669c092d5f17b72873310d1526e4a"
 ARMS = ("bundled", "separate")
 
 
-def expected(raw):
+def expected(raw, arms=ARMS):
     # Independent of the projected fields, pairs and sample membership.
     header, *rows = csv.reader(raw.decode("ascii").splitlines())
     ranks = {i+1: j for j, i in enumerate(Random(594782).sample(range(950), 380))}
@@ -28,16 +28,18 @@ def expected(raw):
             first = ("peer", "author")[(ranks[pitch] + k) % 2]
             case = f"pitch-{pitch:03}"
             key = json.dumps([case, model], separators=(",", ":"))
-            for arm in ARMS:
+            for arm in arms:
                 request, marks, _ = row[header.index(model + "." + arm)].split(".")
                 verdict = "N" if "N" in marks else "Y" if marks in ("YY", "YX") else None
                 shown = request if request in ("peer", "author") else "none"
-                yield key, arm, first, f"access/{case}-{model}-{arm}", line, dict(verdict=verdict, shown=shown)
+                yield key, arm, first, f"access/{case}-{model}-{arm}", line, dict(
+                    verdict=verdict, shown=shown, request=request)
 
 
-def check(rows, answer, menu=None):
+def check(rows, answer, menu=None, condition=None):
     measure = answer["measure"]
     cases = {}
+    membership = {}
     for key, arm, first, obs, line, values in rows:
         if menu and menu != first:
             continue
@@ -45,18 +47,27 @@ def check(rows, answer, menu=None):
         assert record["id"] == obs and record["value"] == values[measure], (key, line, measure)
         if values[measure] is None:
             assert record["gap"] == "unclear or unreadable"
+        if condition and arm == "separate":
+            field, value = condition
+            assert record["context"] == {field: values[field]}
+            membership[key] = "eligible" if values[field] == value else "excluded"
         cases.setdefault(key, []).append(values[measure])
     assert answer["roster"] == sorted(cases) and not answer["unknown"]
     pair, = answer["pairs"]
-    assert (pair["left"], pair["right"]) == ARMS
+    assert (pair["left"], pair["right"]) == (("separate", "closed") if condition else ARMS)
+    if condition:
+        assert answer["eligibility"]["states"] == membership
+        assert Counter(answer["eligibility"]["counts"]) == Counter(membership.values())
     totals = Counter()
     for key, values in cases.items():
+        if membership.get(key) == "excluded":
+            continue
         a, b = values
         state = "unresolved" if None in values else "same" if a == b else "changed"
         assert key in pair[state + "_ids"]
         totals[state] += 1
     assert all(totals[s] == pair[s] for s in ("same", "changed", "unresolved"))
-    print(measure, menu or "both orders", dict(totals))
+    print(measure, condition or menu or "both orders", dict(totals))
     return set(pair["changed_ids"])
 
 
@@ -124,6 +135,33 @@ def verify(binary, home):
                  "--inventory", inventory, cwd=home)
     assert result["result_sha256"] == original["results"][0]["result_sha256"]
     print(file.stat().st_size, "answer bytes · 26 common disagreements · detached replay matched")
+
+    arms = ("separate", "closed")
+    rows = list(expected(raw, arms))
+    for _, _, _, obs, line, _ in rows:
+        assert h[obs]["source"] == f"access:{line}#{TABLE}"
+    template = (*fields, "--template", "access", "verdict", "--by", "case", "--by", "model",
+                "--pair", "arm", *arms, "--when", "separate")
+    draft = run(*template, "request", '"skip"', "--draft", "skip-closed", "trial")
+    assert draft["preview"]["eligibility"] == dict(eligible=632, excluded=128, unknown=0)
+    patch = run("questions", "diff", "readers/skip-closed", "trial", data=False)
+    assert patch == (HERE / "skip-closed.patch").read_bytes()
+    subprocess.run(["git", "apply", "-"], input=patch, env=env, cwd=repo, check=True)
+    Path(draft["created"]).unlink()
+    narrow = run("ask", "readers/skip-closed", "--save", "skip")
+    before = check(rows, narrow["results"][0], condition=("request", "skip"))
+    proposal = home / "none.json"
+    proposal.write_bytes(run(*template, "shown", '"none"', data=False))
+    result = run("questions", "challenge", "skip", "--with", proposal)
+    after = check(rows, result["proposal"], condition=("shown", "none"))
+    pair, = result["comparison"]["pairs"]
+    assert pair["entered"]["changed"] == sorted(after - before) == [
+        f'["pitch-{n}","Haiku"]' for n in (782, 827, 847)]
+    assert (len(before), len(after), len(pair["entered"]["unresolved"])) == (59, 62, 2)
+    assert not any(pair[k] for k in ("gained", "lost", "became_different", "became_equal"))
+    verified = run("questions", "verify", "--file", file.with_name("skip.json"), "--pin", narrow["saved"]["sha256"],
+                   "--inventory", inventory, cwd=home)
+    assert verified["result_sha256"] == narrow["results"][0]["result_sha256"]
 
 
 if __name__ == "__main__":

@@ -1,0 +1,18 @@
+schema = "itl-project/v1"
+
+[projects.suite]
+title = "Which Rust tests left the default run?"
+source = "change"
+sha256 = "a326642d562844ffc2c304d0d6303ae18efedaac5497382e8a12c32e2c95fe72"
+
+[projects.suite.field_notes.test]
+file = "Rust source path. Pair by file and test in that order."
+test = "Test name within that file."
+snapshot = "Before or after a change to test annotations."
+pending = "Marked retier pending in this snapshot. A pending test runs by default."
+ignored = "Marked ignored, so the default run skips this test."
+tier = "Cost classification. A proof classification alone does not imply an ignored test."
+
+[projects.suite.inputs.later]
+source = "later"
+sha256 = "96df75ef49e35e4fa738f7673bfa2c59a025f6f01996e4ce19519f0a1d26a5ad"

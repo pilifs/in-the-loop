@@ -1314,6 +1314,52 @@ a qualified row from a fresh copy. The catalog shares the scan only
 when both measures have the same preview rules. A saved declaration
 cannot supply a function.
 
+## Select whole cases by a named arm
+
+The [rating example](../../.itl/examples/readers/README.md#does-an-invalid-choice-count-as-a-skip)
+tests how much it matters to distinguish an explicit skip from an
+invalid lookup. With the same checked Access ledger as above, run
+
+```python
+from itl_questions import challenge
+
+skip = dict(spec, title="Did the verdict change after an explicit skip?",
+            question=dict(spec["question"], arms=["separate", "closed"]),
+            assumptions="Only separate records with an explicit skip qualify.",
+            compare=[["separate", "closed"]], measures=["verdict"],
+            when={"separate": {"request": "skip"}}, examples=[case_id("pitch-019", "Luna")])
+none = dict(skip, title="Did the verdict change without a reason shown?",
+            assumptions="Include invalid choices if no reason was shown.",
+            when={"separate": {"shown": "none"}})
+report = challenge(h, skip, {}, none)
+print(report["original"]["eligibility"]["counts"])  # 632 eligible
+print(report["proposal"]["eligibility"]["counts"])  # 659 eligible
+pair, = report["comparison"]["pairs"]
+print(pair["entered"]["changed"])  # pitches 782, 827 and 847 for Haiku
+```
+
+The roster includes every candidate after observation filtering.
+`eligibility.states` assigns each one `eligible`, `excluded` or
+`unknown`. The last two remain inspectable in `cases` but do not
+contribute to a pair's three outcome counts. All conditions apply
+together. A known mismatch on a unique reading excludes the case.
+Otherwise any missing field or missing or duplicate qualifying slot
+makes eligibility unknown. Use fields different from the measured
+outcomes. Whole-choice limits apply to these fields too.
+
+In a comparison, `eligibility.transitions` lists changes among shared
+roster IDs. Each shared ordered pair breaks out the results for those
+that `entered` or `left_eligible`. Additions to the roster itself are
+still separate. In a crossed comparison `unknown` means missing
+eligibility evidence, `unresolved` means an eligible comparison lacks
+a value and null means outside the roster.
+
+For a custom policy, `h.pattern_readings(**skip["question"],
+arm_context={"separate": ["request"]})` supplies `context` and
+`context_gaps` on just the requested records. It leaves classification
+to you. The installed reader can reuse a scan for different accepted
+values of the same fields. The question cannot supply Python code.
+
 ## Compare a change with an unchanged repeat
 
 Did both originals agree before the variation gave a different answer?

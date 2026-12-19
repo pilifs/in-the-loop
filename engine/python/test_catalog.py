@@ -159,6 +159,47 @@ class Catalog(unittest.TestCase):
                          saved["results"][0]["cases"])
         self.assertFalse((self.root / "projects/two/questions/trial.json").exists())
 
+    def test_project_notes_explain_case_conditions_without_changing_the_saved_calculation(self):
+        self.config += ('[projects.one.field_notes.vote]\nseen="Did this reviewer see the menu?"\n'
+                        '[projects.one.inputs.other]\nfixture="data.jsonl"\n'
+                        f'sha256="{self.h.revision}"\n[projects.one.inputs.other.field_notes.vote]\nseen="Alternative"\n')
+        self.manifest.write_text(self.config)
+        fields = ("questions", "fields", "--project", "one")
+        note = "Did this reviewer see the menu?"
+        self.assertEqual(self.ask(*fields)["fields"]["vote"]["fields"]["seen"]["project_note"], note)
+        values = self.ask(*fields, "--values", "vote", "seen", "--input", "other")
+        self.assertEqual(values["discovery"]["project_note"], "Alternative")
+        template = (*fields, "--template", "vote", "answer", "--by", "user", "--pair", "phase", "z", "a")
+        when = ("--when", "z", "seen", "true")
+        with self.assertRaisesRegex(ValueError, "with --pair"):
+            self.ask(*fields, *when)
+        for extra in (when, ("--when", "a", "seen", "raw"), ("--when", "a", "missing", "true")):
+            with self.assertRaises(ValueError):
+                self.ask(*template, *when, *extra, "--draft", "choice", "other")
+        data = self.ask(*template, *when, "--draft", "choice", "trial")
+        self.assertEqual(data["preview"]["project_notes"], dict(seen=note))
+        self.assertEqual(data["preview"]["eligibility"]["eligible"], 1)
+        result = self.ask("ask", "one/choice", "--draft", "trial", "--save", "yes")
+        self.assertNotIn(note, self.ws.answer("yes").read_text())
+        self.manifest.write_text(self.config.replace(note, "Updated display note"))
+        self.assertTrue(self.ask("questions", "verify", "yes", "--pin", result["saved"]["sha256"])["pinned"])
+        self.ask(*template, "--when", "z", "seen", "false", "--draft", "choice", "other")
+        other = self.ask("ask", "one/choice", "--draft", "other", "--save", "no")
+        self.assertEqual(other["results"][0]["pairs"][0]["changed"], 0)
+        report = self.ask("questions", "compare", "no", "yes", "--case", "B")
+        self.assertEqual(report["comparison"]["pairs"][0]["entered"]["changed"], ["B"])
+        self.assertFalse(report["comparison"]["pairs"][0]["gained"])
+        with redirect_stdout(StringIO()) as text:
+            for row in (data, result, other, report, values):
+                cli.show(row)
+        for message in (note, "Case eligibility · excluded", "Newly eligible · changed 1", "Alternative"):
+            self.assertIn(message, text.getvalue())
+        self.manifest.write_text(self.config.replace('"Alternative"', '42'))
+        with self.assertRaisesRegex(ValueError, "field_notes"):
+            self.ask(*fields, "--input", "other")
+        self.assertEqual(self.ask("questions", "verify", "yes")["result_sha256"],
+                         result["results"][0]["result_sha256"])
+
     def test_find_arm_labels_and_save_an_ordered_private_question(self):
         command = ("questions", "fields", "--project", "one")
         values = self.ask(*command, "--values", "vote", "phase", "--where", "seen", "true")
