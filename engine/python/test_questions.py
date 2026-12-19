@@ -782,6 +782,23 @@ class Questions(unittest.TestCase):
             field_values(h, "vote", "missing")
         with self.assertRaisesRegex(ValueError, "non-null"):
             field_values(h, "vote", "choice", where=dict(team=None))
+        for field, where in (("choice", None), ("team", {"choice": False})):
+            with self.assertRaisesRegex(ValueError, "unknown kind or field"):
+                field_values(h, "different", field, where=where)
+
+        def qualify(row):
+            facts = row["facts"]
+            facts["enabled"] = facts.pop("seen")
+            facts["result"] = False
+            row["gaps"]["note"] = "pending"
+            return row
+
+        counts = h.value_counts("different", "result", where={"enabled": True}, prepare=qualify)
+        self.assertEqual(counts["values"], [dict(value=False, count=1, first="other")])
+        self.assertEqual(h.value_counts("different", "note", prepare=qualify)["first_gap"]["reason"], "pending")
+        with self.assertRaisesRegex(ValueError, "unknown kind or field"):
+            h.value_counts("different", "seen", prepare=qualify)
+        self.assertEqual(h["other"]["facts"], dict(team="A", seen=True))
 
     def test_ordered_composite_keys_keep_typed_membership_and_gaps_across_a_filter_change(self):
         h = Ledger()

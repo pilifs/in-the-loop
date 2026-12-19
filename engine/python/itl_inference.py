@@ -90,16 +90,28 @@ class _Spool:
             raise IndexError(index)
         start = self._offsets[index]
         size = self._offsets[index+1] - start
-        raw = os.pread(self._file.fileno(), size, start)
-        if len(raw) != size:
-            raise OSError("short inventory read")
-        return raw
+        fd = self._file.fileno()
+        chunk = os.pread(fd, size, start)
+        if len(chunk) == size:
+            return chunk
+        raw = bytearray()
+        while chunk:
+            raw.extend(chunk)
+            if len(raw) == size:
+                return bytes(raw)
+            chunk = os.pread(fd, size - len(raw), start + len(raw))
+        raise OSError("short inventory read")
 
     def append(self, raw):
         require(self._writable, "read-only historical inventory")
         start = self._offsets[-1]
-        if os.pwrite(self._file.fileno(), raw, start) != len(raw):
-            raise OSError("short inventory write")
+        fd = self._file.fileno()
+        done = 0
+        while done < len(raw):
+            n = os.pwrite(fd, memoryview(raw)[done:] if done else raw, start + done)
+            if not n:
+                raise OSError("short inventory write")
+            done += n
         self._offsets.append(start + len(raw))
 
     def prefix(self, through):
@@ -148,6 +160,9 @@ class Ledger:
 
     def add(self, id, kind, source, *, facts=None, gaps=None, links=(), mode="external"):
         """An ordered link is [relation, earlier id, evidence] with optional byte span."""
+        return self._append(None, id, kind, source, facts=facts, gaps=gaps, links=links, mode=mode)
+
+    def _append(self, original, /, id, kind, source, *, facts=None, gaps=None, links=(), mode="external"):
         require(all(map(name, (id, kind, source))) and id not in self._slots, "invalid or duplicate observation")
         facts = {} if facts is None else facts
         gaps = {} if gaps is None else gaps
@@ -178,6 +193,9 @@ class Ledger:
                 part = before.encode()[start:start+size]
                 require(len(part) == size and part == after.encode()[offset:offset+size], "span mismatch")
         raw = encode(dict(id=id, kind=kind, source=source, mode=mode, facts=facts, gaps=gaps, links=links)) + b"\n"
+        # Compare at import without rereading each newly spooled row.
+        if original is not None:
+            require(original == raw, "expected canonical observation")
         # A failed disk write must leave every index at the previous revision.
         slot = len(self)
         self._lines.append(raw)
@@ -227,8 +245,7 @@ class Ledger:
     def _read(self, stream, expected):
         require(stream.readline() == HEADER, "unknown inventory")
         for raw in stream:
-            self.add(**decode(raw))
-            require(raw == self._lines[-1], "expected canonical observation")
+            self._append(raw, **decode(raw))
         require(self.revision == expected, "history pin mismatch")
         return self
 
@@ -696,10 +713,10 @@ class Ledger:
         first_gap = None
         for row in self._of_kind(kind, 0):
             records += 1
-            if unseen:
-                unseen.difference_update(row["facts"], row["gaps"])
             if prepare:
                 row = prepare(row)
+            if unseen:
+                unseen.difference_update(row["facts"], row["gaps"])
             facts = row["facts"]
             if filters:
                 if _excluded(facts, filters):
@@ -1478,6 +1495,14 @@ def _threshold_gain(before, after, shared, minimum):
     return 0
 
 
+def _threshold_cell(matches, cases, a, shared, b, minimum):
+    """Accumulate both marginal counts and return the joint range for one case."""
+    for side, part in (("left", a), ("right", b)):
+        matches[side]["low"] += cases * (part[0] + shared[0] >= minimum)
+        matches[side]["high"] += cases * (part[1] + shared[1] >= minimum)
+    return -_threshold_gain(b, a, shared, minimum), _threshold_gain(a, b, shared, minimum)
+
+
 def _bounds(target, cells, unit):
     complete = left = right = low = high = 0
     for cell in cells:
@@ -1801,12 +1826,7 @@ class Patterns(_Comparison):
         low = high = 0
         for (a, shared, b), bucket in sorted(self._ranges.items()):
             n = len(bucket)
-            for side, part in (("left", a), ("right", b)):
-                matches[side]["low"] += n * (part[0] + shared[0] >= minimum)
-                matches[side]["high"] += n * (part[1] + shared[1] >= minimum)
-
-            lower = -_threshold_gain(b, a, shared, minimum)
-            upper = _threshold_gain(a, b, shared, minimum)
+            lower, upper = _threshold_cell(matches, n, a, shared, b, minimum)
             low += n * lower
             high += n * upper
             cells.append(dict(left_only=dict(low=a[0], high=a[1]), right_only=dict(low=b[0], high=b[1]),
@@ -1830,6 +1850,10 @@ class Patterns(_Comparison):
                     outcome = "unknown"
             return outcome
 
+        # Reuse the same outcome patterns across different shortlists. At
+        # minimum one, each part's hit range can be capped at one before
+        # combining cases, keeping the categorical cells and their examples.
+        hits = {"other": (0, 0), "unknown": (0, 1), "match": (1, 1)}
         result = self._patterns()
         counts = _Transitions()
         for shape, bucket in self._crossings.items():
@@ -1840,22 +1864,12 @@ class Patterns(_Comparison):
         low = high = 0
         matches = {k: dict(low=0, high=0) for k in ("left", "right")}
         for (a, shared, b), _, row in counts.rows(arms, "cases"):
-            for side, part in (("left", a), ("right", b)):
-                if "match" in (part, shared):
-                    matches[side]["low"] += row["cases"]
-                if part != "other" or shared != "other":
-                    matches[side]["high"] += row["cases"]
-            # A shared hit makes both lists match. With a possible
-            # shared hit, zero is reachable alongside the exclusive gains.
-            lower, upper = _delta(a, b)
-            if shared == "match":
-                lower = upper = 0
-            elif shared == "unknown":
-                lower, upper = min(0, lower), max(0, upper)
-            low += row["cases"] * lower
-            high += row["cases"] * upper
+            n = row["cases"]
+            lower, upper = _threshold_cell(matches, n, hits[a], hits[shared], hits[b], minimum=1)
+            low += n * lower
+            high += n * upper
             cells.append(dict(left_only=a, shared=shared, right_only=b, low=lower, high=upper,
-                              cases=row["cases"], example=row["example"]))
+                              cases=n, example=row["example"]))
         return dict(result, left=list(left), right=list(right), value=decode(target), matches=matches,
                     low=low, high=high, cells=cells)
 

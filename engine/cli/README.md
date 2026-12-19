@@ -51,6 +51,10 @@ A global question requires an explicit target. Use [your own runs](#ask-about-yo
 That returns an independent result per project in ID order. A failed input leaves successful answers visible and exits 1.
 Use `--json` for the definition path and SHA-256, implementation digests, target, evidence source and pin,
 resolved arguments and origins, result digest, gaps and example IDs.
+The text view of references shows the total, then up to six referring
+records and four links per record. Use `--json` for every occurrence.
+For a support question, use `--case ID` to see all visible inputs to one
+case when the overview shows a sample. Saving keeps the complete answer.
 A trace follows recorded dependencies and keeps repeated direct links in their original order.
 An additional input to a prepared prompt is evidence of preparation alone.
 

@@ -8,6 +8,7 @@ In process, against the pipeline's own functions and a folder of its own for the
 that is resubmitted (jobs/test_fanout.py runs them).
 """
 
+import argparse
 import copy
 import hashlib
 import json
@@ -168,20 +169,61 @@ class WorkThatChangedAndWorkThatWasTriedAgain(Batches):
         self.assertNotEqual(history[0]["work"], history[1]["work"])
 
     def test_a_resubmission_with_other_resources_is_the_same_work_and_the_map_follows_it(self):
-        first = batch.submit(self.manifest, pipeline)
-        old_id = first["jobs"][12]
+        self.manifest["rows"] = [self.row("R12"), self.row("R13")]
+        self.row("R13")["override"] = {"source": {"revision": "0123abcd"}}
+        plain, old_id = batch.submit(self.manifest, pipeline)["jobs"]
         old = json.loads(pipeline.layout.find_job(self.root, old_id).read_text())
         self.assertEqual(old["batch"]["row"], "R13")
         new_id = "20261128-100000-case-r13-of-the-fixture"
-        self.assertTrue(batch.follow(self.root, pipeline, old, new_id, "resubmitted with other resources"))
+        args = argparse.Namespace(id=old_id, revision=None, drop=[], cpus=None, memory="512M", duration=None,
+                                  memory_limit=None, timeout=None, disk=None, estimate_notes=None)
+        self.enterContext(mock.patch.object(pipeline, "load_config", return_value={"runner": {"state_dir": self.root}}))
+        timing = self.enterContext(mock.patch.object(pipeline, "job_moment"))
+        names = self.enterContext(mock.patch.object(pipeline, "new_id", return_value=new_id))
+        self.enterContext(mock.patch.object(pipeline, "print", create=True))
+        before = self.files()
+        for changes in ({"revision": "different"}, {"refresh_source": True}, {"id": plain, "revision": "0123abcd"}):
+            with self.subTest(changes=changes), self.assertRaisesRegex(SystemExit, "submit --manifest"):
+                pipeline.cmd_resubmit(argparse.Namespace(**(vars(args) | changes)))
+        permit = {"family": "later", "run": "setup", "generation": "a" * 32}
+        with mock.patch.dict(os.environ, ITL_EARLY_SETUP=json.dumps(permit)), self.assertRaisesRegex(SystemExit, "submit --manifest"):
+            pipeline.cmd_resubmit(args)
+        wrong = batch.read_map(self.root, "fixture-49")
+        wrong["rows"]["R13"]["work"] = "different"
+        with mock.patch.object(pipeline.batch, "read_map", return_value=wrong), self.assertRaisesRegex(SystemExit, "current job"):
+            pipeline.cmd_resubmit(args)
+        wrong["rows"]["R13"]["work"] = old["batch"]["work"]
+        wrong["rows"]["R13"]["history"][0]["work"] = "different"
+        with mock.patch.object(pipeline.batch, "read_map", return_value=wrong), self.assertRaisesRegex(SystemExit, "conflicts"):
+            pipeline.cmd_resubmit(args)
+        self.assertEqual(self.files(), before)
+        timing.assert_not_called()
+        pipeline.cmd_resubmit(args)
+        retry = json.loads(pipeline.layout.find_job(self.root, new_id).read_bytes())
+        self.assertEqual((retry["source"], retry["resources"]["memory"]), (old["source"], "512M"))
+        self.assertEqual(batch.work_identity(retry), old["batch"]["work"])
         entry = batch.read_map(self.root, "fixture-49")["rows"]["R13"]
         self.assertEqual((entry["current"], [h["why"] for h in entry["history"]], len({h["work"] for h in entry["history"]})),
-                         (new_id, ["submitted", "resubmitted with other resources"], 1))
+                         (new_id, ["submitted", "resubmitted: the same work, with other resources or at another time"], 1))
         # Submitting the manifest again leaves the row with the job it was resubmitted as.
         said = {r["row"]: r for r in batch.submit(self.manifest, pipeline)["rows"]}
         self.assertEqual((said["R13"]["did"], said["R13"]["job"]), ("there", new_id))
         self.assertFalse(batch.follow(self.root, pipeline, old, "20261128-110000-again", "a second time, from the old job"))   # it is not the row's current job any more
         self.assertFalse(batch.follow(self.root, pipeline, {"id": "20261128-120000-not-a-batchs"}, "x", "y"))
+        args.id, args.revision = new_id, old["source"]["revision"]
+        with self.assertRaisesRegex(SystemExit, "already exists"):
+            pipeline.cmd_resubmit(args)  # the same timestamp would overwrite the job being superseded
+        names.return_value = "20261128-110000-again"
+        pipeline.cmd_resubmit(args)
+        self.assertEqual(batch.submit(self.manifest, pipeline)["jobs"], [plain, names.return_value])
+        # A historical retry carried another source under the old work digest. Even restoring
+        # the original pin would be a change from that definition.
+        prior = pipeline.layout.find_job(self.root, new_id)
+        prior.write_text(json.dumps(dict(retry, source={"revision": "other"})))
+        before = self.files()
+        with self.assertRaisesRegex(SystemExit, "already differs"):
+            pipeline.cmd_resubmit(args)
+        self.assertEqual(self.files(), before)
 
     def test_a_row_the_manifest_no_longer_has_keeps_its_job_and_is_named(self):
         batch.submit(self.manifest, pipeline)

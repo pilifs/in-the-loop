@@ -329,7 +329,9 @@ ID and keeps the new ledger in memory.
 Use `--spool DIR` with an existing inventory and a writable directory on
 disk. The reader validates the entire input and its pin before answering.
 It keeps the canonical rows in a private temporary file and removes the
-file on exit. Allow space for the inventory and any rows you add.
+file on exit. Import compares the input directly with its canonical encoding.
+Short reads and writes resume at the next byte. A stalled write leaves the
+previous revision and indexes intact. Allow space for the inventory and any rows you add.
 
 ```sh
 mkdir -p "$HOME/.cache/in-the-loop"
@@ -1627,7 +1629,10 @@ For a lower-level scan, `h.value_counts(kind, field, where=...)` uses
 raw values. `h.pattern_readings(**spec["question"], also="shown")`
 adds a second set of groups under `also` with the same membership and
 one traversal. Both accept `prepare`, a caller-supplied function returning
-a qualified row from a fresh copy. The catalog shares the scan only
+a qualified row from a fresh copy. In `value_counts` the measured field
+and filters must each occur in the prepared facts or gaps of at least
+one row of that kind. A preparation can derive a field or rename it.
+The catalog shares the scan only
 when both measures have the same preview rules. A saved declaration
 cannot supply a function.
 

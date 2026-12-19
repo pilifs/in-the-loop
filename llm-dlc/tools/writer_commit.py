@@ -277,6 +277,13 @@ def prepare(services, authority, snapshot, parents, paths, message, *, only=None
         if len(parents) > 1 and jj(folder, "log", "--no-graph", "-r", "@", "-T", "conflict") == "true":
             raise WriterError("private merge still has unresolved conflicts")
         candidate = jj(folder, "log", "--no-graph", "-r", "@", "-T", "commit_id", snapshot=True)
+        # With --only, an evidence file can still have its parent's bytes even
+        # when the producer's checkout matches the note. Check the frozen tree.
+        if extra or any(path.startswith(change_log.ROOT) for path in paths):
+            try:
+                change_log.validate(authority.call, parents[0], candidate)
+            except (ValueError, TypeError, KeyError) as exc:
+                raise WriterError(f"invalid change record ({exc}). Check the selected evidence and regenerate the note.") from exc
         # Pin the completed candidate before forgetting the sparse workspace.
         name = "refs/itl/writer/v1/prepared/" + key([candidate, change])
         with authority.lock():

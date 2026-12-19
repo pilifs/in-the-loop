@@ -36,6 +36,10 @@ python3 llm-dlc/tools/change_log.py note --kind capability --id initializer-loop
 
 Append `--write` to create the file. Include it and the evidence together in your usual `sync.py commit`. A preview creates no files. Save the human explanation in the title and scope. Use plain text and repository-relative evidence paths. Give a brief name with `--brief`. A finding keeps its provisional id and resolves via the [number map](../verification/finding-ids.json). A bespoke assessment needs `--kind assessment --case DIR` with its pinned comparison directory and evidence in that directory.
 
+Preparation checks the evidence in the selected commit. If it differs, check which files
+you included with `--only`. If the supporting files changed after the preview, regenerate
+the uncommitted note with the final evidence and include only the new version.
+
 Reuse an ID for a material revision to the same subject. The builder links its predecessor. An unchanged repeat produces no new note. To correct authored commentary, use the same ID and `--kind correction` with the existing evidence. Preserve earlier files. Never add a note to a commit already accepted.
 
 ## Standard project reviews

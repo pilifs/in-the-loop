@@ -4,6 +4,9 @@
 The [CLI](engine/cli/src/catalog.rs) resolves the current Git root and runs its embedded modules under isolated Python 3.11+.
 The [catalog](engine/python/itl_catalog.py) owns opt-in initialization, manifest and declaration discovery, argument resolution and saved-answer replay.
 It reads only shared questions and those of registered projects, with a qualified ID for each.
+The embedded [renderer](engine/python/itl_catalog_render.py) formats text and follow-up commands.
+It samples long lists of references after reporting the totals. The catalog retains the complete
+occurrences in the JSON response and in saved answers.
 Text listings give paths relative to the caller's directory while catalog JSON keeps paths relative to the Git root.
 With [`itl init --history`](engine/cli/README.md#ask-about-your-own-runs) the catalog adds
 shared declarations for process outcomes, selection order, tracing and direct references.
@@ -19,6 +22,8 @@ rebuilds it from the saved head before replay. Received answers cannot request t
 Comparisons require the same first committed group for invocation identities and separate
 citation changes from changed outcomes. No question changes a decision or launches a run.
 The [workspace reader](engine/python/itl_workspace.py) checks fixture paths and keeps private bindings, editable copies and answers separate by the existing worktree identity.
+It syncs staged projections and binding replacements before renaming them and syncs the containing directory afterward.
+New private names use exclusive creation.
 The [operations](engine/python/itl_questions.py) count records, trace one observation or compare ordered readings on one verified inventory at a time.
 Each project keeps its default inventory and can register additional named inputs under `projects.<id>.inputs`.
 All questions and private binding accept `--input`. The catalog resolves one input per target without fallback.
@@ -180,6 +185,10 @@ record's users after replay. The [picker check](.itl/examples/zones/check.py)
 recomputes each effect from the two public time-zone tables.
 These results can disclose withheld values and give no authority to recover a file.
 The [setup history reader](.itl/examples/batches/retries.py) distinguishes a submitted job, its registered batch work ID and the work identity calculated from its specification.
+For new batch retries, [resubmit](jobs/pipeline.py) preserves the source pin and [checks](jobs/batch.py)
+the old and proposed work against the registration. Under the batch lock it checks the local history
+before publishing the job and advances only the row still naming its predecessor.
+Use a [changed manifest](jobs/README.md#a-batch-from-a-manifest) to register different work.
 The catalog replays both saved support answers for `questions compare`, separating roster, input, withdrawal,
 definition and reported implementation changes. `questions verify --show` displays a replayed packet.
 For cases [still unresolved or still incomplete](engine/python/support.md#explain-persistent-uncertainty),
@@ -1982,7 +1991,9 @@ transaction publishes the group and its per-case receipt aliases. Each command c
 from a lost acknowledgement, including for a review with no changes. Independent consumers render the candidate register,
 test costs, script inventory and metrics from committed inputs. [Change notes](llm-dlc/history.md) live in the original producer's commits.
 [The builder and reader](llm-dlc/tools/change_log.py) bind a public identity, previous revision and evidence hashes.
-The producer prepares selected reviews before freezing the candidate. The independent review writer binds its
+The producer prepares selected reviews before freezing the candidate. When it adds a note,
+it checks the evidence in the frozen tree before pinning the commit, including partial selections.
+The independent review writer binds its
 new note in the same attestation as the prepared files. Admission checks each introduction and both parents.
 A scoped phase can add evidence for its own pinned case only. The collector describes job execution in the batch subject.
 [Review subjects](llm-dlc/tools/review_history.py) use the existing assessment grades and identify

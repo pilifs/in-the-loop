@@ -53,6 +53,7 @@ pub(crate) fn run(args: &[OsString]) -> Result<i32> {
         ("itl_support", include_str!("../../python/itl_support.py")),
         ("itl_questions", include_str!("../../python/itl_questions.py")),
         ("itl_workspace", include_str!("../../python/itl_workspace.py")),
+        ("itl_catalog_render", include_str!("../../python/itl_catalog_render.py")),
         ("itl_catalog", include_str!("../../python/itl_catalog.py")),
     ];
     // Only the above constants cross this pipe. Questions and evidence are data.

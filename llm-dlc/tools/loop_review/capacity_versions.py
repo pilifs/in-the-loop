@@ -182,6 +182,8 @@ _CLOCK_SCOPES = {
     "36f4dcc8f6580e9f1d18898ec1dcbc7f45145191e2d21b54e6868f8f1c9607d9",
     # The operator-selected release rehearsal retains the generic reservation and the same clocks.
     "662760e4de298ae52e8d79e820b03cd09ddb99078f9654ec820a7bb53b9b97e5",
+    # Batch retry identity checks and resubmit help. The same admission program and clocks as 6ca65f92.
+    "ede9e040e9652d1861001b28f993db905330644f36afbe670406a117e3bd97dc",
 }
 
 

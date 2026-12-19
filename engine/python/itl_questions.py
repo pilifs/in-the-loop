@@ -404,8 +404,21 @@ def field_values(h, kind, field, *, where=None):
     """Explicitly read one field's distribution with the catalog's preview limits."""
     if where is not None:
         _filters(where)
-    prepare = _whole_choice if field == "choice" or (where and "choice" in where) else None
-    return h.value_counts(kind, field, where=where, prepare=prepare)
+    if field != "choice" and not (where and "choice" in where):
+        return h.value_counts(kind, field, where=where)
+
+    # A synthetic gap explains a missing choice on an individual record.
+    # It cannot establish that this kind records choices at all.
+    recorded = False
+
+    def qualify(row):
+        nonlocal recorded
+        recorded = recorded or "choice" in row["facts"] or "choice" in row["gaps"]
+        return _whole_choice(row)
+
+    table = h.value_counts(kind, field, where=where, prepare=qualify)
+    require(recorded, f"unknown kind or field · check questions fields for {kind} ['choice']")
+    return table
 
 
 def record_fields(h, key):

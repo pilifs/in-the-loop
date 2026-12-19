@@ -1258,6 +1258,11 @@ ordinary job of the second format: committed, scheduled, retried and collected l
 | A `resubmit` of a row's job (the same work, other resources, or with a word taken out: `resubmit ID --drop resources.disk`) makes the row that job, and the map says so; a rerun of the same job is another attempt of it | The three stay apart in the row's history: one entry a job, with its work identity and why it came |
 | A row the manifest no longer has keeps its jobs and is listed as withdrawn | Nothing goes silently |
 
+A batch retry keeps the source pin, if any. An explicit `--revision` must match it exactly.
+To add, change or remove a pin, edit the row in the manifest and use `submit --manifest FILE`.
+This also applies when an older resubmission already differs from the work recorded in the map.
+`resubmit` checks both the existing job and its replacement against the registered work before writing either a job or a map.
+
 `wait --batch NAME` blocks until every row is **settled**: it has a result this working copy can read, or it will
 not start as things are (blocked, unschedulable, invalid), and each of those is then printed with its reason. It
 exits 0 then, 3 when `--timeout` came first, 4 when the queue could not be read, and **5, `held`, as soon as every
