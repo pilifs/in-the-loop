@@ -118,7 +118,7 @@ def check(binary, home):
     draft.write_text(json.dumps(spec, indent=2) + "\n")
     changed = ask(repo, "ask", "museum/print", "--draft", "private")
     assert not changed["results"][0]["counts"].get("determined")
-    patch = call(repo, exe, "questions", "diff", "museum/print", "private")
+    patch = call(repo, exe, "questions", "diff", "museum/print", "private", "--check", "atlas", "--check", "bell")
     call(repo, "git", "apply", "-", data=patch)
     assert print_spec.read_bytes() == draft.read_bytes()
     assert ask(repo, "questions", "verify", "strict")["checks"]["calculation"] == "replayed"
@@ -136,6 +136,9 @@ def check(binary, home):
     paths = ask(repo, "questions", "inspect")["paths"]
     packet = Path(paths["answers"]) / "first.json"
     for cwd in (fork, second):
+        examples = ask(cwd, "questions", "check", "museum/print")
+        assert [(r["case"], r["status"], r["actual"]["state"]) for r in examples["results"]] == [
+            ("atlas", "ok", "unresolved"), ("bell", "ok", "unresolved")]
         result = ask(cwd, *where, "b3")["lookup"]
         assert result["revision"] == later["revision"]
         assert result["studies"]["museum/print"]["matches"][0]["before"]["state"] == "unresolved"
@@ -169,6 +172,9 @@ def check(binary, home):
     resume = ask(fork, "questions", "resume", "--file", packet, "--pin", original["saved"]["sha256"],
                  "--inventory", fixture, "--as", "museum/print", "--draft", "earlier")
     assert resume["resumed"]["pinned"] and Path(resume["created"]).read_bytes() != draft.read_bytes()
+    earlier = ask(fork, "questions", "check", "museum/print", "--draft", "earlier", ok=False)
+    assert [r["status"] for r in earlier["results"]] == ["mismatch", "mismatch"]
+    assert [r["actual"]["value"] for r in earlier["results"]] == ["1912", "1905"]
     assert ask(fork, "ask", "museum/print", "--draft", "earlier")["results"][0]["cases"]["bell"]["value"] == "1905"
     assert ask(fork, "ask", "museum/print") == {k: v for k, v in received.items() if k != "saved"}
     assert not ask(second, "questions", "private")["drafts"]

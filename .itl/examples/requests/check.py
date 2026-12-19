@@ -145,6 +145,24 @@ def main(binary):
         subprocess.check_call(["git", "apply", ".itl/declared.patch"], cwd=repo, env=env)
         adopted = run("ask", "npm/requests")["results"][0]
         assert adopted["cases"] == before["cases"] and adopted["citations"] == before["citations"]
+        examples = run("questions", "check", "npm/requests")
+        assert [r["case"] for r in examples["results"]] == ["unenv", "workerd"]
+        for row in examples["results"]:
+            case = before["cases"][row["case"]]
+            assert row["status"] == "ok" and row["actual"]["inputs"] == case["inputs"]
+            assert all(case[k] == v for k, v in row["expected"].items())
+        # The total alone cannot catch leaving out peers.
+        draft = Path(subprocess.check_output([binary, "questions", "copy", "npm/requests", "narrow"],
+                                              cwd=service, env=env, text=True).strip())
+        draft.write_text(json.dumps(dict(json.loads(draft.read_bytes()), group="regular-optional")))
+        narrow = run("ask", "npm/requests", "--draft", "narrow")["results"][0]
+        assert narrow["counts"]["determined"] == adopted["counts"]["determined"] == 13
+        result = subprocess.run([binary, "questions", "check", "npm/requests", "--draft", "narrow", "--json"],
+                                cwd=service, env=env, capture_output=True)
+        assert result.returncode == 1
+        assert [(r["case"], r["status"], r["actual"]["state"]) for r in json.loads(result.stdout)["results"]] == [
+            ("unenv", "mismatch", "unresolved"), ("workerd", "mismatch", "determined")]
+        assert run("questions", "check", "npm/requests") == examples
         assert run("questions", "verify", "all-before")["result_sha256"] == before["result_sha256"]
     print("Pinned source, both groups, withdrawal, replay, restoration and adopted patch checked")
 

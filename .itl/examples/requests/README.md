@@ -38,7 +38,7 @@ itl questions fields --project npm --support declared --agreement 2 --draft requ
 itl ask npm/requests --draft broad --case unenv --save broad
 itl questions compare narrow broad
 itl questions compare narrow broad --case workerd
-itl questions diff npm/requests broad > "$work/proposed.patch"
+itl questions diff npm/requests broad --check unenv --check workerd > "$work/proposed.patch"
 ```
 
 Including peer and development requests still gives thirteen names.
@@ -102,14 +102,18 @@ the patch in this disposable copy.
 cd "$work/repo"
 git apply --check .itl/declared.patch
 git apply .itl/declared.patch
+itl questions check npm/requests
 itl ask npm/requests --save adopted
 itl questions compare broad adopted
 itl questions verify narrow
 ```
 
 The descriptions differ and all 94 readings agree. A recipient needs
-the manifest, approved sample and reviewed declaration. Neither private
-draft is part of the patch.
+the manifest, approved sample, reviewed declaration and check file.
+Neither private draft is part of the patch. To test the narrower rule
+against the same two examples, run `itl questions check npm/requests --draft narrow`.
+Expect exit 1. Both cases fail even though thirteen names still qualify.
+Run the check without the draft to see both pass again.
 
 ## Check the source separately
 

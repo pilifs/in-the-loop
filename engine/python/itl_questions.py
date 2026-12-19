@@ -804,6 +804,70 @@ def _comparison(h, spec, measure, observations):
                 missing_examples=[case for case in spec["examples"] if case not in cases])
 
 
+def _example_readings(h, spec, keys, view):
+    """Project the selected cases from one ordinary calculation, including abstentions."""
+    op = spec["operation"]
+    require(op in ("support", "frequency", "patterns"), "choose a question with cases")
+    require(isinstance(view, dict) and (not view or op == "support" and len(view) == 1
+            and view.keys() <= {"without", "without_origin"}), "only support examples accept a withdrawal")
+    for field, ids in view.items():
+        _names(ids, field)
+    row = evaluate(h, spec, view)
+    cases = {}
+    for key in keys:
+        case = row["cases"].get(key)
+        if case is None:
+            continue
+        if op == "patterns":
+            cases[key] = dict(eligibility=_membership(row).get(key, "eligible"), arms=case, pairs=[])
+        else:
+            reading = cases[key] = {k: v for k, v in case.items()
+                                    if k in ("state", "value", "possible", "inputs", "gaps") or k == "reason" and v}
+            if op == "frequency":
+                # Keep repeated record IDs and link positions. Leave unrelated context in the fixture.
+                reading["records"] = [{k: r[k] for k in ("id", "links", "compared_to", "gap") if k in r}
+                                      for r in case["records"]]
+    # Read the classifications that were actually reported. Scan each partition
+    # once, even if every case was requested.
+    for pair in row.get("pairs", ()):
+        for state in ("same", "changed", "unresolved"):
+            for key in pair[state + "_ids"]:
+                if key in cases:
+                    cases[key]["pairs"].append([pair["left"], pair["right"], state])
+    if "breakdown" in row:
+        for group in row["breakdown"]["groups"]:
+            for key in group["ids"]:
+                if key in cases:
+                    cases[key]["group"] = dict(zip(row["breakdown"]["fields"], group["key"])) if group["key"] else None
+    return cases
+
+
+def case_examples(h, spec, cases, *, view=None):
+    """Propose expectations for review on a fixed inventory. No paths or execution settings."""
+    _names(cases, "cases")
+    view = {} if view is None else deepcopy(view)
+    readings = _example_readings(h, spec, cases, view)
+    for key in cases:
+        require(key in readings, f"case outside the roster · {key}")
+    return dict(schema="itl-case-examples/v1", inventory_sha256=h.revision, operation=spec["operation"],
+                view=view, cases=readings)
+
+
+def check_examples(h, spec, examples):
+    """Recalculate independently of the expected values. A dropped case always fails."""
+    require(isinstance(examples, dict) and set(examples) == {"schema", "inventory_sha256", "operation", "view", "cases"}
+            and examples["schema"] == "itl-case-examples/v1" and isinstance(examples["cases"], dict),
+            "expected itl-case-examples/v1")
+    require(examples["inventory_sha256"] == h.revision, "example inventory pin mismatch · supply the original fixture")
+    require(examples["operation"] == spec["operation"], "different example operation")
+    expected = examples["cases"]
+    _names(list(expected), "cases")
+    actual = _example_readings(h, spec, expected, examples["view"])
+    return [dict(case=k, expected=v, actual=actual.get(k),
+                 status="ok" if k in actual and encode(v) == encode(actual[k]) else "mismatch")
+            for k, v in expected.items()]
+
+
 def template(spec, args):
     """Make a portable declaration from a resolved question and its overrides.
 

@@ -28,6 +28,15 @@ For [your own runs](../engine/cli/README.md#ask-about-your-own-runs), use
 `itl ask global/picks --local` shows which winners depend on selection order.
 The journal, its inventory and saved answers stay private.
 
+## Check a question before adopting a change
+
+Run `itl questions check java/settled` for an unexpected recommendation,
+an explicit unknown and a timeout. Try `itl questions check pelican/winner`
+to see why one missing vote can leave the winner known in one opening
+and unresolved in another. Check a private alternative with `--draft NAME`.
+To [propose your own checks](../engine/cli/README.md#keep-examples-that-can-fail),
+add `--check CASE` for each approved example to `itl questions diff`.
+
 ## Start with a plan and no question
 
 Run `itl questions fields --project java --input receipts --support budget`.

@@ -32,6 +32,14 @@ or create a private draft even before the first definition exists. The draft nee
 explicit name on `ask` and `diff`. Its answer cites a proposed path and omits the
 maintained digest until a corresponding definition exists. Only a reviewed addition
 to the checkout makes a question discoverable. Listing and inspecting remain inert.
+With [`questions diff --check CASE`](engine/cli/README.md#keep-examples-that-can-fail) the catalog
+can propose inert case expectations alongside a draft. Project fixtures alone qualify.
+The catalog advertises checks by filename and reads them only on explicit request.
+`questions check` resolves the maintained question or a private draft and checks both the
+manifest and example pins on the fixed fixture. The [question reader](engine/python/inference.md#check-selected-cases)
+takes expectations from one ordinary calculation and tests them against a new one.
+Only exact case readings count. No expected value enters the calculation.
+These checks stay separate from answer replay and [source verification](.itl/examples/requests/check.py).
 [`questions private`](engine/cli/README.md#return-to-private-work) explicitly lists this
 worktree's drafts and saved labels. It reads no evidence or project declarations.
 The workspace reader checks ownership and paths. File times can narrow the listing,

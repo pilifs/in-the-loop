@@ -894,6 +894,35 @@ additionally checks whole-choice previews and applies the planned roster and exp
 Use `evaluate` when comparing with a catalog answer. Review a useful declaration by
 saving its JSON under `.itl/projects/<project>/questions/` or the shared `.itl/questions/`.
 
+### Check selected cases
+
+Continue the example above. A reviewer can keep expectations in any
+layout. Inspect the proposed readings independently before keeping them.
+
+```python
+from itl_questions import case_examples, check_examples
+
+examples = case_examples(h, spec, ["a", "c"])
+print(examples["cases"])  # one failure and one missing receipt
+for row in check_examples(h, alt, examples):
+    if row["status"] != "ok":
+        print(row["case"], row["expected"], row["actual"])
+```
+
+Each call evaluates the whole question once on the checked ledger.
+Only selected case readings enter the examples. The inventory pin must
+match. The reviewed question may change. Outcomes compare as typed JSON
+and an absent case always fails. A change to the explanation of a gap
+can fail even when the class stays the same. A passing sample says
+nothing about unselected cases or the correctness of the original source.
+
+For a support question, export `itl_support` too. Pass
+`view={"without": ["1326"]}` or `view={"without_origin": ["A"]}`
+to `case_examples` for one hypothetical view. For the [CLI format](../cli/README.md#keep-examples-that-can-fail)
+the returned object goes under `examples` beside the qualified question
+ID, project and fixture input. A reviewer can supply separately derived
+expectations in the same format.
+
 ### Compare a field across a recorded link
 
 A turn can be its own case. Use `by="observation"` for the ledger ID,

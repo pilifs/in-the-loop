@@ -13,8 +13,9 @@ import sys
 import tomllib
 
 from itl_inference import Ledger, decode, encode, pin, require
-from itl_questions import (QuestionIndex, _challenge, _compare, _crossed, _evaluate, case_records, field_values, fields,
-                           linked_fields, preview_pair, route_detail, setting_changes, template, validate)
+from itl_questions import (QuestionIndex, _challenge, _compare, _crossed, _evaluate, case_examples, case_records,
+                           check_examples, field_values, fields, linked_fields, preview_pair, route_detail,
+                           setting_changes, template, validate)
 from itl_support import Study, impact_summary, profile
 from itl_workspace import LIMIT, Workspace, digest, directory, inventory, opened, read, slug, write
 
@@ -84,7 +85,10 @@ question is in Git, use the following with your own field names.
     itl ask demo/results --draft trial --save first
     itl questions diff demo/results trial
 
-Review the proposed patch before adding a question to Git.
+Review the proposed patch before adding a question to Git. For an approved
+fixture, add --check CASE for each example you want a fresh checkout to test.
+Include an example where the question should abstain. Review the proposed
+values and IDs against the source. After adoption run itl questions check demo/results.
 
 To see the values of one field, add --values KIND FIELD to questions fields.
 This can print private data. To compare two trials on the same tasks, try
@@ -560,7 +564,11 @@ def explore(ws, projects, args):
         add_filter(where, field, raw, "--where")
     h, scope = selected_inventory(ws, projects, args)
     if args.support is not None:
-        plan = profile(h, args.support)
+        try:
+            plan = profile(h, args.support)
+        except ValueError as exc:
+            raise ValueError(f"{exc} · inspect groups with itl questions fields --project {args.project} "
+                             f"--input {scope['input']}") from None
         notes = group_notes(projects, scope)
         if args.support in notes:
             plan["project_note"] = notes[args.support]
@@ -1172,6 +1180,19 @@ def listing(ws, projects, entries, errors, args, modules):
     for name, project in projects.items():
         if args.project and args.project != name:
             continue
+        # Advertise the command by filename alone. Read expectations only on check.
+        for scope in (name, "global"):
+            folder = check_folder(scope, name)
+            try:
+                with directory(ws.root / folder) as fd:
+                    for file in os.listdir(fd):
+                        key = scope + "/" + file[:-5]
+                        if file.endswith(".json") and key in entries:
+                            entries[key][0].setdefault("example_projects", []).append(name)
+            except FileNotFoundError:
+                pass
+            except ERRORS as exc:
+                errors.append(f"{folder} · {diagnostic(exc)}")
         for slot in ["default", *sorted(project.get("inputs", {}))]:
             key = name if slot == "default" else f"{name}/{slot}"
             try:
@@ -1317,13 +1338,83 @@ def resume(ws, projects, entries, args, modules):
                 journal="journal_head" in original, received=bool(args.file), name=args.name)
 
 
-def edit(ws, projects, entries, errors, args):
+def check_folder(scope, project):
+    folder = Path(".itl/projects") / project / "checks"
+    return folder / "global" if scope == "global" else folder
+
+
+def check_target(name, project):
+    scope, key = name.split("/")
+    if scope == "global":
+        require(project, "choose --project for a shared question's examples")
+    else:
+        require(project in (None, scope), "target conflicts with project question")
+        project = scope
+    return project, check_folder(scope, project) / (key + ".json")
+
+
+def sample(ws, config, defaults, project, slot, spec):
+    # A proposed or adopted example may never select a private binding or journal.
+    require("fixture" in source_settings(project, config, slot),
+            "examples require a pinned fixture · choose --input NAME when proposing checks")
+    if spec["operation"] == "patterns":
+        spec, _ = pattern_default(spec, defaults, config, "definition")
+    return project_inventory(ws, project, config, slot, {}), spec
+
+
+def check_proposal(ws, projects, defaults, name, spec, args):
+    project, target = check_target(name, args.project)
+    slot = slug(args.input if args.input is not None else spec.get("input", "default"))
+    h, spec = sample(ws, projects[project], defaults, project, slot, spec)
+    view = {k: v for k, v in vars(args).items() if k in ("without", "without_origin") and v}
+    examples = case_examples(h, spec, args.check, view=view)
+    proposal = dict(question=name, project=project, input=slot, examples=examples)
+    new = (json.dumps(proposal, indent=2, allow_nan=False) + "\n").encode()
+    require(len(new) <= LIMIT, "examples too large · choose fewer cases")
+    try:
+        raw = read(ws.root / target)
+    except FileNotFoundError:
+        raw = None
+    else:
+        raw.decode()
+        print(f"Review the proposed replacement of {target}. Include every case you want to keep.", file=sys.stderr)
+    return target, raw, new
+
+
+def check_question(ws, projects, defaults, entries, errors, args, modules):
+    if args.name not in entries and args.draft is not None:
+        new_target(ws, projects, args.name)
+        raise ValueError("no adopted checks yet · propose examples with itl questions diff "
+                         f"{args.name} {slug(args.draft)} --check CASE")
+    entry, raw = select(entries, errors, args.name)
+    project, target = check_target(args.name, args.project)
+    try:
+        data = read(ws.root / target)
+    except FileNotFoundError:
+        raise ValueError(f"no examples at {target} · propose them with questions diff {args.name} TRIAL --check CASE") from None
+    check = decode(data.decode())
+    require(isinstance(check, dict) and set(check) == {"question", "project", "input", "examples"}
+            and check["question"] == args.name and check["project"] == project,
+            f"expected example checks for {args.name} on {project} at {target}")
+    if args.draft is not None:
+        raw = read(ws.draft(args.name, args.draft), ws.private("work").parents[1])
+    spec = declaration(raw)
+    require(entry["operation"] == spec["operation"], "private copy changed operation")
+    slot = slug(check["input"])
+    h, spec = sample(ws, projects[project], defaults, project, slot, spec)
+    results = check_examples(h, spec, check["examples"])
+    return dict(example_file=str(target), examples_sha256=pin(data), question=args.name, draft=args.draft,
+                definition_sha256=pin(raw), implementation=modules, project=project, input=slot,
+                default_input=spec.get("input", "default"), inventory_sha256=h.revision,
+                view=check["examples"]["view"], results=results, checks=checks())
+
+
+def edit(ws, projects, defaults, entries, errors, args):
     if args.command == "diff" and args.name not in entries:
         entry = dict(file=new_target(ws, projects, args.name))
-        raw, before = b"", "/dev/null"
+        raw = None
     else:
         entry, raw = select(entries, errors, args.name)
-        before = "a/" + entry["file"]
     path = ws.draft(args.name, args.experiment)
     base = ws.private("work").parents[1]
     if args.command == "copy":
@@ -1331,16 +1422,29 @@ def edit(ws, projects, entries, errors, args):
         print(path)
         return
     new = read(path, base)
-    operation = declaration(new)["operation"]
+    spec = declaration(new)
+    operation = spec["operation"]
     require(operation == entry.get("operation", operation), "private copy changed operation")
     target = Path(entry["file"])
     if args.new_name:
         target = target.with_name(slug(args.new_name) + ".json")
         require(not (ws.root / target).exists(), "question already exists")
-        raw, before = b"", "/dev/null"
-    for line in difflib.unified_diff(raw.decode().splitlines(True), new.decode().splitlines(True),
-                                     fromfile=before, tofile="b/" + str(target)):
-        print(line, end="" if line.endswith("\n") else "\n\\ No newline at end of file\n")
+        raw = None
+    patches = [(target, raw, new)]
+    if args.check:
+        name = args.name.split("/")[0] + "/" + target.stem
+        patches.append(check_proposal(ws, projects, defaults, name, spec, args))
+        hint = f" --project {args.project}" if args.project else ""
+        print(f"Review the expected readings against the source. After adoption run itl questions check {name}{hint}",
+              file=sys.stderr)
+    else:
+        require(all(v is None for v in (args.project, args.input, args.without, args.without_origin)),
+                "choose --check CASE to select an example fixture or view")
+    for target, raw, new in patches:
+        before = "a/" + str(target) if raw is not None else "/dev/null"
+        for line in difflib.unified_diff((raw or b"").decode().splitlines(True), new.decode().splitlines(True),
+                                         fromfile=before, tofile="b/" + str(target)):
+            print(line, end="" if line.endswith("\n") else "\n\\ No newline at end of file\n")
 
 
 def describe(row):
@@ -1349,9 +1453,9 @@ def describe(row):
     label = row["state"]
     if "value" in row:
         label += " " + str(row["value"])
-    if row["reason"]:
+    if row.get("reason"):
         label += " · " + row["reason"]
-    gaps = [f"{k} {v}" for k, v in row.get("gaps", {}).items() if row["reason"] != f"{k} · {v}"]
+    gaps = [f"{k} {v}" for k, v in row.get("gaps", {}).items() if row.get("reason") != f"{k} · {v}"]
     if gaps:
         label += " · " + ", ".join(gaps)
     return label
@@ -2455,6 +2559,29 @@ def show_resumed(report):
 
 
 def show(report, *, root=None):
+    if "example_file" in report:
+        name = report["question"]
+        print(name, "·", "private draft " + report["draft"] if report["draft"] else "maintained question",
+              "·", report["example_file"])
+        print("Fixture", report["project"], report["input"], report["inventory_sha256"])
+        if report["default_input"] != report["input"]:
+            print("The question normally uses", report["default_input"])
+        if report["view"]:
+            print("Hypothetical withdrawal", json.dumps(report["view"]))
+        for item in report["results"]:
+            print(item["case"], "·", item["status"])
+            if item["status"] != "ok":
+                print("  expected", json.dumps(item["expected"]))
+                print("  actual", json.dumps(item["actual"]) if item["actual"] is not None else "outside roster")
+            else:
+                case = item["actual"]
+                if "pairs" in case:
+                    print(" ", case["eligibility"], *(" · " + a + " → " + b + " " + state
+                                                       for a, b, state in case["pairs"]))
+                else:
+                    print(" ", describe(case))
+        print("Only these examples checked · original sources and interpretation unchecked")
+        return
     if "drafts" in report:
         show_private(report)
         return
@@ -2474,6 +2601,8 @@ def show(report, *, root=None):
             print("Use question.where for filters. Set context and group_by to lists of fields for a breakdown.")
         print("Try itl ask", report["question"] + source, "--draft", report["trial"], "--save first")
         print("Review a new declaration with itl questions diff", report["question"], report["trial"])
+        if scope["binding"] == "fixture":
+            print("Add --check CASE for each public example you want to test after adoption.")
         return
     if "discovery" in report:
         show_values(report)
@@ -2612,6 +2741,9 @@ def show(report, *, root=None):
             print(project, "· --input", item["input"], "·", item["binding"], item.get("reason", source))
         for q in report["catalog"]:
             print(f"{q['id']} · {q['operation']} · input {q['input']} · {q['title']}\n  {here(q['file'])}")
+            for project in q.get("example_projects", ()):
+                target = " --project " + project if q["scope"] == "global" else ""
+                print("  Test examples with itl questions check", q["id"] + target)
         if not report["catalog"]:
             print("No questions here yet.", f'Follow {here(report["guide"])} to add one.' if report["guide"]
                   else "Run itl init to add a guide.")
@@ -2831,6 +2963,22 @@ def parser():
         action.add_argument("experiment")
         if key == "diff":
             action.add_argument("--as", dest="new_name", help="propose a new name in this scope")
+            action.add_argument("--check", action="append", metavar="CASE",
+                                help="also propose exact case checks on a pinned fixture, repeat for each public case")
+            action.add_argument("--project", help="project fixture for a shared question's checks")
+            action.add_argument("--input", help="fixture to use for checks, defaults to the question's input")
+            view = action.add_mutually_exclusive_group()
+            view.add_argument("--without", action="append", metavar="ID", help="withhold in the example only, repeatable")
+            view.add_argument("--without-origin", action="append", metavar="NAME",
+                              help="withhold an origin in the example only, repeatable")
+    check = actions.add_parser("check", help="test one question against its reviewed fixture examples",
+                               description="Recalculate the named cases on the pinned sample. No project code runs.",
+                               epilog="Propose examples with itl questions diff SCOPE/NAME TRIAL --check CASE.",
+                               allow_abbrev=False)
+    check.add_argument("name", metavar="SCOPE/NAME")
+    check.add_argument("--project", help="required for shared questions")
+    check.add_argument("--draft", help="check a private draft against the same expectations")
+    check.add_argument("--json", action="store_true")
     diff = actions.add_parser("compare", help="replay two support, frequency or patterns answers",
                               description="Compare LEFT RIGHT. Replace either name with its file, pin and inventory.",
                               epilog="Try itl questions compare --left-file prior.json --left-pin SHA256 "
@@ -2976,7 +3124,9 @@ def run(ws, args, modules):
         return listing(ws, projects, entries, errors, args, modules)
     if args.command == "where":
         return where(ws, entries, errors, projects, defaults, args, modules)
-    return edit(ws, projects, entries, errors, args)
+    if args.command == "check":
+        return check_question(ws, projects, defaults, entries, errors, args, modules)
+    return edit(ws, projects, defaults, entries, errors, args)
 
 
 def main(root, journal, modules, argv, *, binary=None):

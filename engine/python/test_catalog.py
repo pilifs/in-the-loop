@@ -50,6 +50,84 @@ class Catalog(unittest.TestCase):
     def ask(self, *args):
         return cli.run(self.ws, cli.parser().parse_args(args), {"reader": "installed"})
 
+    def test_check_proposal_carries_a_pinned_example_without_writing_or_importing_state(self):
+        name = "one/review"
+        with redirect_stdout(StringIO()) as text, redirect_stderr(StringIO()):
+            self.ask("questions", "copy", name, "private")
+            self.ask("questions", "diff", name, "private", "--as", "test", "--check", "B")
+        raw = text.getvalue().split("\n", 1)[1]
+        self.assertIn("+++ b/.itl/projects/one/questions/test.json", raw)
+        self.assertIn("+++ b/.itl/projects/one/checks/test.json", raw)
+        self.assertNotIn("private", raw)
+        self.assertFalse((self.root / "projects/one/checks").exists())
+        data = "\n".join(line[1:] for line in raw.rsplit("@@\n", 1)[-1].splitlines())
+        proposal = json.loads(data)
+        self.assertEqual(proposal["question"], "one/test")
+        self.assertEqual(proposal["examples"]["inventory_sha256"], self.h.revision)
+        self.put("projects/one/questions/test.json", encode(PAIRS))
+        path = self.put("projects/one/checks/test.json", data.encode())
+        cmd = ("questions", "check", "one/test")
+        result = self.ask(*cmd)
+        self.assertEqual(result["results"][0]["actual"]["pairs"], [["z", "a", "changed"]])
+        self.assertEqual(result["examples_sha256"], pin(path.read_bytes()))
+        with redirect_stdout(StringIO()) as text:
+            self.ask("questions", "copy", "one/test", "another")
+            cli.show(result)
+        draft = self.ws.draft("one/test", "another")
+        draft.write_bytes(encode(dict(PAIRS, question=dict(PAIRS["question"], measure="seen"))))
+        with redirect_stdout(StringIO()) as text:
+            self.assertEqual(cli.main(self.ws.root, self.ws.journal, {}, [*cmd, "--draft", "another"]), 1)
+        self.assertIn("mismatch", text.getvalue())
+        self.assertIn("same", text.getvalue())
+        self.assertEqual(self.ask(*cmd), result)
+        path.write_bytes(b'{"invalid":true}')
+        with patch.object(cli, "inventory", side_effect=AssertionError):
+            for action in ("list", "inspect"):
+                with redirect_stdout(StringIO()) as text:
+                    cli.show(self.ask("questions", action), root=self.ws.root)
+                self.assertIn("itl questions check one/test", text.getvalue())
+            with self.assertRaisesRegex(ValueError, "expected example"):
+                self.ask(*cmd)
+        self.assertEqual(self.ask("ask", "one/test")["results"][0]["status"], "ok")
+        path.unlink()
+        path.symlink_to(self.manifest)
+        with self.assertRaises(OSError):
+            self.ask(*cmd)
+
+    def test_global_checks_resolve_defaults_and_never_open_private_bindings(self):
+        from itl_questions import case_examples
+        spec = json.loads(encode(PAIRS))
+        del spec["question"]["measure"]
+        self.put("questions/review.json", encode(spec))
+        self.manifest.write_text(self.config + '[projects.one.defaults]\nmeasure="seen"\n'
+                                 '[projects.one.inputs.private]\nsource="restricted"\n')
+        check = dict(question="global/review", project="one", input="default",
+                     examples=case_examples(self.h, PAIRS, ["B"]))
+        path = self.put("projects/one/checks/global/review.json", encode(check))
+        cmd = ("questions", "check", "global/review")
+        with self.assertRaisesRegex(ValueError, "choose --project"):
+            self.ask(*cmd)
+        with self.assertRaisesRegex(ValueError, "no examples"):
+            self.ask(*cmd, "--project", "two")
+        row, = self.ask(*cmd, "--project", "one")["results"]
+        self.assertEqual(row["status"], "mismatch")
+        self.assertEqual(row["actual"]["pairs"], [["z", "a", "same"]])
+        path.write_bytes(encode(dict(check, input="private")))
+        with redirect_stdout(StringIO()):
+            self.ask("questions", "copy", "global/review", "d")
+        diff = ("questions", "diff", "global/review", "d", "--project", "one", "--check", "B")
+        with patch.object(Workspace, "source", side_effect=AssertionError), redirect_stdout(StringIO()) as text:
+            for args in [(*cmd, "--project", "one"), (*diff, "--input", "private")]:
+                with self.assertRaisesRegex(ValueError, "pinned fixture"):
+                    self.ask(*args)
+            self.assertEqual(text.getvalue(), "")
+        with redirect_stdout(StringIO()) as text, redirect_stderr(StringIO()):
+            self.ask(*diff)
+        self.assertIn("+++ b/.itl/projects/one/checks/global/review.json", text.getvalue())
+        with redirect_stdout(StringIO()) as text, self.assertRaisesRegex(ValueError, "outside the roster"):
+            self.ask(*diff, "--as", "alternative", "--check", "absent")
+        self.assertEqual(text.getvalue(), "")
+
     def test_private_names_survive_missing_catalog_and_isolate_unreadable_neighbors(self):
         private = ("questions", "private")
         self.assertFalse(self.ask(*private)["answers"])

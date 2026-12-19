@@ -1887,3 +1887,73 @@ Fifteen earlier packets still reproduced their original answers.
 The independent readers confirmed the 17 receipt trials and the 346
 determined and 140 unresolved ballot withdrawals. These are executable
 checks. No formal proof was attempted.
+
+## Can a second checkout catch the wrong standard?
+
+At worker revision `f2297f01`, a fresh Terra reader given the CLI,
+docs, sample and an empty npm catalog proposed the right agreement
+rule and named both examples in seven shell calls. A switch from all
+declarations to just regular and optional ones would still give 13
+agreements. Nothing in that patch would fail.
+
+With [case checks](../../engine/cli/README.md#keep-examples-that-can-fail),
+another Terra reader proposed and ran both checks in eight shell calls.
+Both readers first guessed the wrong group name. The diagnostic now
+points back to the project's list of groups. The second reader's clone
+of the uncommitted sample was empty, so it tested a filesystem copy.
+The [reviewed patch](../../.itl/examples/requests/declared.patch) keeps
+that reader's checks byte for byte. It adds domain language and names the
+examples for display on ordinary asks. These are agent observations,
+with no human trial or controlled timing comparison.
+
+I applied the patch to just the project manifest and approved sample,
+recorded that tree in a disposable local Git repository, then made a
+local clone and a second worktree. Both had the two checks at SHA-256
+`32802df5079696aa24ae44fc562f97da7653b79d97bcea1caaac07431a6dd6f6`.
+Neither inherited the draft or answer. Both checks fail on the narrower
+draft. The [independent reader](../../.itl/examples/requests/check.py)
+checked each request and pointer against the lock. Two paths agree on
+`unenv`. One is a peer request. A peer request also supplies the
+disagreement for `workerd`. This says nothing about compatible versions.
+
+A simulated change to that peer's request for `workerd` brought the total
+to fourteen. The example pin still rejected the revised inventory even
+after its project pin changed. Restoring the source and manifest restored
+the checks and result pin. An earlier installation could ask the new
+declaration. Fifteen earlier answer packets also replayed on the new
+installation using their original inventories outside Git.
+
+### Reproduce
+
+With the installed binary on PATH in a trusted source checkout, run
+
+```sh
+itl questions check java/settled
+itl questions check pelican/winner
+python3 -I -S -B .itl/tests/verify_settled.py
+python3 -I -S -B .itl/tests/verify_votes.py
+python3 -I -S -B .itl/tests/verify_receipts.py
+python3 -I -S -B .itl/examples/requests/check.py "$(command -v itl)"
+python3 -I -S -B .itl/tests/verify_transfer.py "$(command -v itl)"
+```
+
+The first two checks keep the explicit unknown distinct from a timeout
+and a missing vote distinct from an undecidable winner. After hiding
+1323 and 1326 on story 423, Plain still has two TAKE votes while Repeat
+has one of each. The source checks separately confirmed the planned
+Java readings, all 486 single omissions and all 17 receipt trials.
+In the museum transfer, a fork and linked worktree tested a third-source
+requirement. Reopening the earlier two-source policy as a private
+draft failed both examples. Neither the source checks nor the reviewed
+expectations change a historical decision.
+
+Using the [synthetic ordered fixture](../../.itl/tests/measure_patterns.py)
+on Linux and Python 3.14.4, I compared the exported Python functions
+on a checked ledger of 24,576 records. Median over six calls was 124 ms
+for a full evaluation, 116 ms to propose the first three cases in roster
+order and 135 ms to check them. Compact expectations occupied 679 bytes
+against 1,000,267 bytes for the result. Checking all 8,192 cases in the
+Python API took 249 ms. A CLI check file is limited to 1 MiB. These are
+local observations on one ledger, excluding loading and export. They
+support one evaluation per check file. They do not show a faster
+evaluator or validate the interpretation. No formal proof was attempted.

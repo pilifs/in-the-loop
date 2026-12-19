@@ -27,6 +27,9 @@ fn help() {
                                    Replay a study and edit its question again
   itl questions fields --project NAME [--input NAME]
                                    Explore recorded fields and draft a first question
+  itl questions diff SCOPE/NAME TRIAL [--check CASE]
+                                   Propose a question and optional fixture checks
+  itl questions check SCOPE/NAME   Test reviewed examples against their pinned fixture
   itl questions where ID --local   Find the decisions that reference an invocation
   itl questions where ID --project NAME [--input NAME]
                                    Find the studies that reference a project record

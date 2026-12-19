@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from itl_inference import Ledger, case_id, encode, pin
-from itl_questions import (QuestionIndex, breakdown, challenge, compare_frequency, compare_patterns,
+from itl_questions import (QuestionIndex, breakdown, case_examples, challenge, check_examples, compare_frequency, compare_patterns,
                            crossed, evaluate, field_values, preview_pair, template, validate)
 
 
@@ -24,6 +24,70 @@ FREQUENCY = dict(schema="itl-frequency/v1", operation="frequency", title="Expect
 
 
 class Questions(unittest.TestCase):
+    def test_case_examples_compare_typed_classifications_and_missing_members_by_identity(self):
+        h = Ledger()
+        for key, value in [("yes", False), ("no", 0), ("extra", False)]:
+            h.add(key, "reading", "page", facts=dict(key=key, active=True, value=value, origin="desk"))
+        spec = dict(FREQUENCY, context=["origin"], group_by=["origin"], roster=["yes", "no", "gap"])
+        examples = case_examples(h, spec, ["yes", "no", "gap"])
+        self.assertNotIn("extra", json.dumps(examples))
+        self.assertEqual(examples["cases"]["yes"]["group"], {"origin": "desk"})
+        self.assertEqual(examples["cases"]["gap"]["reason"], "no matching record")
+        readings = check_examples(h, dict(spec, title="Edited"), examples)
+        self.assertEqual([r["status"] for r in readings], ["ok"] * 3)
+        examples["cases"]["yes"]["value"] = 0
+        results = check_examples(h, dict(spec, roster=["yes", "no"]), examples)
+        self.assertEqual([r["status"] for r in results], ["mismatch", "ok", "mismatch"])
+        self.assertIsNone(results[-1]["actual"])
+        for cases in ([], ["yes", "yes"], ["missing"]):
+            with self.assertRaises(ValueError):
+                case_examples(h, spec, cases)
+        for invalid in (dict(examples, cases={}), dict(examples, schema="future"),
+                        dict(examples, view={"measure": "origin"}), dict(examples, path="elsewhere")):
+            with self.assertRaises(ValueError):
+                check_examples(h, spec, invalid)
+        h.add("late", "note", "page")
+        with self.assertRaisesRegex(ValueError, "inventory pin"):
+            check_examples(h, spec, examples)
+
+    def test_case_examples_include_ordered_membership_duplicates_and_unresolved_pairs(self):
+        h = Ledger()
+        for key, side in [("one", "z"), ("one", "a"), ("one", "a"), ("two", "a"), ("out", "z")]:
+            h.add(str(len(h)), "reading", "page", facts=dict(key=key, condition=side, ok=key != "out", answer=True))
+        spec = dict(STUDY, schema="itl-inference-study/v2", question=dict(STUDY["question"], where={}),
+                    assumptions="Use z", when={"z": {"ok": True}})
+        draft = case_examples(h, spec, ["two", "one", "out"])
+        cases = draft["cases"]
+        self.assertEqual([r["eligibility"] for r in cases.values()], ["unknown", "eligible", "excluded"])
+        self.assertFalse(cases["two"]["pairs"] or cases["out"]["pairs"])
+        self.assertEqual([r["id"] for r in cases["one"]["arms"]["a"]], ["1", "2"])
+        self.assertEqual(cases["one"]["pairs"], [["z", "repeat", "unresolved"], ["z", "a", "unresolved"]])
+        results = check_examples(h, dict(spec, compare=spec["compare"][::-1]), draft)
+        self.assertEqual([r["case"] for r in results if r["status"] == "mismatch"], ["one"])
+
+    def test_case_examples_use_only_the_explicit_support_view_and_recompute_after_rule_changes(self):
+        from itl_support import Projection
+        p = Projection()
+        p.evidence("first", "line 1", "yes", origin="A")
+        p.evidence("other", "line 2", "no", origin="B")
+        p.case("vote", "plan", {"votes": ["first", "other"]})
+        spec = dict(schema="itl-support/v1", operation="support", title="Who?", input="default", group="votes",
+                    assumptions="Require agreement", examples=[], rule=dict(type="agreement", minimum=1))
+        view = {"without_origin": ["B"]}
+        draft = case_examples(p.ledger, spec, ["vote"], view=view)
+        view["without_origin"].clear()
+        self.assertEqual(draft["cases"]["vote"], dict(state="determined", value="yes", inputs=["first", "other"],
+                                                      gaps={"other": "withheld"}))
+        self.assertNotIn("line 2", json.dumps(draft))
+        self.assertEqual(check_examples(p.ledger, spec, draft)[0]["status"], "ok")
+        changed = dict(spec, rule=dict(spec["rule"], minimum=2))
+        self.assertEqual(check_examples(p.ledger, changed, draft)[0]["status"], "mismatch")
+        self.assertEqual(evaluate(p.ledger, spec, {})["cases"]["vote"]["reason"], "conflicting observations")
+        for invalid in ({"withdraw_each": True}, {"without": []}, {"without": ["absent"]}, {"without": ["other"],
+                        "without_origin": ["A"]}):
+            with self.assertRaises(ValueError):
+                check_examples(p.ledger, spec, dict(draft, view=invalid))
+
     def test_record_lookup_separates_context_dependencies_and_case_classification(self):
         h = Ledger()
         h.add("start", "input", "schedule")

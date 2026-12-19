@@ -14,3 +14,38 @@
 +  "assumptions": "Use regular, optional, peer and development requests. Count each requesting path once. Any differing request string prevents agreement. This tests literal agreement only.",
 +  "examples": ["unenv", "workerd"]
 +}
+--- /dev/null
++++ b/.itl/projects/npm/checks/requests.json
+@@ -0,0 +1,32 @@
++{
++  "question": "npm/requests",
++  "project": "npm",
++  "input": "default",
++  "examples": {
++    "schema": "itl-case-examples/v1",
++    "inventory_sha256": "1ca86d1c0c1d1424fb2c2e52d53d63ee9a252b4ff7acef153389657474ee3577",
++    "operation": "support",
++    "view": {},
++    "cases": {
++      "unenv": {
++        "state": "determined",
++        "value": "2.0.0-rc.24",
++        "inputs": [
++          "request/node_modules/@cloudflare/unenv-preset/peerDependencies/unenv",
++          "request/node_modules/wrangler/dependencies/unenv"
++        ],
++        "gaps": {}
++      },
++      "workerd": {
++        "state": "unresolved",
++        "reason": "conflicting observations",
++        "inputs": [
++          "request/node_modules/@cloudflare/unenv-preset/peerDependencies/workerd",
++          "request/node_modules/miniflare/dependencies/workerd",
++          "request/node_modules/wrangler/dependencies/workerd"
++        ],
++        "gaps": {}
++      }
++    }
++  }
++}
