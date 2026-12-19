@@ -42,6 +42,10 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from batch_observation import Observation
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.append(str(Path(__file__).resolve().parent))
@@ -234,11 +238,15 @@ def _locked(root: Path, batch: str):
     return lock
 
 
+def map_pin(document):
+    return immutable.digest(immutable.encoded(document)) if document is not None else None
+
+
 def save_view(root, p, document, previous):
     """A manifest or supersession publishes its handoff before the mutable map is replaced."""
     folder = root / FOLDER / "history" / document["batch"] / "views"
-    key = immutable.digest(immutable.encoded(document))
-    prev = immutable.digest(immutable.encoded(previous)) if previous else None
+    key = map_pin(document)
+    prev = map_pin(previous)
     path = folder / (key + ".json")
     if key != prev or not path.is_file():
         # Row order is the submitted input order. Preserve the rendering order of the compatibility map as well
@@ -277,11 +285,16 @@ def rebuild_views(root, p):
     return repaired
 
 
-def submit(manifest: dict, p, dry_run: bool = False) -> dict:
+def submit(manifest: dict, p, dry_run: bool = False, *, observation: Observation | None = None) -> dict:
     """Write the batch's jobs and its map, or (dry run) say what would be written. What it did, row by row:
     `written`, `there` (the same work, already a job: left as it is) or `superseded` (the row's work changed: a new
     job, naming the old one). A second submission of the same manifest, at the same time or after a first one was
-    killed, ends with the same files."""
+    killed, ends with the same files.
+
+    An optional private observation follows one invocation in memory. No observer is installed by default.
+    Dry runs leave it untouched."""
+    if dry_run:
+        observation = None
     root = p.ROOT
     try:
         manifest = family_gate.bind_manifest(manifest)
@@ -289,27 +302,42 @@ def submit(manifest: dict, p, dry_run: bool = False) -> dict:
         raise Problem([f"invalid setup manifest: {exc}"]) from None
     jobs = expand(manifest, p)          # the whole batch, before anything is written
     batch = manifest["batch"]
+    manifest_hash = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
+    if observation is not None:
+        observation.begin(manifest, manifest_hash, jobs)
     lock = None if dry_run else _locked(root, batch)
     try:
         earlier = read_map(root, batch)
+        if observation is not None:
+            observation.before = map_pin(earlier)
         if earlier and earlier.get("created") != manifest["created"]:
             raise Problem([f"batch {batch} was created {earlier.get('created')}, and this manifest says {manifest['created']}: "
                            f"it is another batch (give it another name), or the manifest's `created` was changed (put it back)"])
         rows, report = dict((earlier or {}).get("rows") or {}), []
-        manifest_hash = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
+
+        def resolved(item, action="map-only", path=None):
+            report.append(item)
+            if observation is not None:
+                observation.record(item, rows[item["row"]], action, path)
+
         journal = root / FOLDER / "history" / batch
         entry = journal / (manifest_hash + ".json")
         delivered = json.loads(entry.read_bytes()) if entry.is_file() else None
         if earlier and delivered and earlier["manifest"] not in (manifest_hash, delivered.get("previous")):
             # A delivered manifest is immutable. A delayed duplicate cannot withdraw a new row or undo a repair.
+            for r in delivered["rows"]:
+                resolved({"row": r, "job": rows[r]["current"], "did": "there"})
+            if observation is not None:
+                observation.after = observation.before
+                observation.map_action = "unchanged"
             return {"batch": batch, "created": manifest["created"], "map": map_path(root, batch).relative_to(root).as_posix(),
-                    "rows": [{"row": r, "job": rows[r]["current"], "did": "there"} for r in delivered["rows"]],
+                    "rows": report,
                     "jobs": [rows[r]["current"] for r in delivered["rows"]], "withdrawn": earlier.get("withdrawn", [])}
         for job in jobs:
             row, work = job["batch"]["row"], job["batch"]["work"]
             had = rows.get(row)
             if had and had["work"] != work and any(h["work"] == work for h in had["history"]):
-                report.append({"row": row, "job": had["current"], "did": "there"})
+                resolved({"row": row, "job": had["current"], "did": "there"})
                 continue
             if had and had["work"] == work:
                 # The row's work is what it was. Its current job may be a later one with the same work (a resubmission).
@@ -320,12 +348,13 @@ def submit(manifest: dict, p, dry_run: bool = False) -> dict:
                         job["supersedes"] = had["history"][-2]["job"]
                     if not dry_run:
                         p.write_json(path, p.ordered({"$schema": p.schema_ref(path, "job.schema.json", True), **job}))
-                    report.append({"row": row, "job": job["id"], "did": "written"})
+                    resolved({"row": row, "job": job["id"], "did": "written"}, "repair", path)
                     continue
                 missing = not current and assembly_records.identity(job)
                 if missing or (current and work_identity(json.loads(current.read_bytes())) != work):
                     raise Problem([f"row {row}: its current job {had['current']} is missing or its immutable work has changed"])
-                report.append({"row": row, "job": had["current"], "did": "there"})
+                resolved({"row": row, "job": had["current"], "did": "there"},
+                         "reuse" if current else "map-only", current)
                 continue
             path = p.layout.find_job(root, job["id"]) or p.layout.new_job(root, job["id"])
             if had:
@@ -343,8 +372,9 @@ def submit(manifest: dict, p, dry_run: bool = False) -> dict:
             history = [*((had or {}).get("history") or []),
                        {"job": job["id"], "work": work, "why": "the row's work changed" if had else "submitted"}]
             rows[row] = {"current": job["id"], "work": work, "history": history}
-            report.append({"row": row, "job": job["id"], "did": "superseded" if had else ("there" if there is not None else "written"),
-                           **({"supersedes": had["current"]} if had else {})})
+            resolved({"row": row, "job": job["id"], "did": "superseded" if had else ("there" if there is not None else "written"),
+                      **({"supersedes": had["current"]} if had else {})},
+                     "write" if there is None else "reuse", path)
         order = [j["batch"]["row"] for j in jobs]
         gone = [row for row in rows if row not in order]
         document = {"schema": MAP_SCHEMA, "batch": batch, "title": manifest.get("title"), "created": manifest["created"],
@@ -358,6 +388,9 @@ def submit(manifest: dict, p, dry_run: bool = False) -> dict:
                                   "previous": (earlier or {}).get("manifest"), "rows": order,
                                   "jobs": {r: rows[r]["current"] for r in order}}))
             save_view(root, p, document, earlier)
+            if observation is not None:
+                observation.after = map_pin(document)
+                observation.map_action = "saved"
         return {"batch": batch, "created": manifest["created"], "map": map_path(root, batch).relative_to(root).as_posix(),
                 "rows": report, "jobs": [rows[row]["current"] for row in order], "withdrawn": sorted(gone)}
     finally:

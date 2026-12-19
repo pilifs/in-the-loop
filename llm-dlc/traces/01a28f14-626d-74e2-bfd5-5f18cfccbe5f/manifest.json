@@ -12,51 +12,51 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T16:16:11.353Z",
-  "ended": "2026-12-19T16:36:54.786Z",
-  "duration_seconds": 1243,
+  "ended": "2026-12-19T16:45:36.267Z",
+  "duration_seconds": 1765,
   "stats": {
     "turns": 2,
-    "api_calls": 88,
-    "tool_calls": 153,
+    "api_calls": 109,
+    "tool_calls": 185,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 176954,
+    "peak_context_tokens": 190168,
     "usage": {
-      "input_tokens": 160797,
-      "output_tokens": 33220,
-      "cache_read_input_tokens": 10159551,
+      "input_tokens": 174593,
+      "output_tokens": 36198,
+      "cache_read_input_tokens": 14072833,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 84,
-    "Bash": 65,
+    "exec": 104,
+    "Bash": 76,
     "spawn_agent": 3,
-    "followup_task": 1
+    "followup_task": 2
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-19T16:16:11.353Z",
-      "ended": "2026-12-19T16:36:54.786Z",
+      "ended": "2026-12-19T16:45:36.267Z",
       "turns": 2,
-      "api_calls": 88,
+      "api_calls": 109,
       "usage": {
-        "input_tokens": 160797,
-        "output_tokens": 33220,
-        "cache_read_input_tokens": 10159551,
+        "input_tokens": 174593,
+        "output_tokens": 36198,
+        "cache_read_input_tokens": 14072833,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 176954
+      "peak_context_tokens": 190168
     }
   ],
   "log": {
-    "sha256": "8abbb0585834c4a67bad8ee5b759f6657d9887aa07dcf6592b31be52da709d69",
-    "bytes": 1387636,
-    "lines": 692,
+    "sha256": "bcc65d9a6f9fcad9a504946b3b652b69dfebbc7c96b34f73964ef63b97b4b2e0",
+    "bytes": 1520342,
+    "lines": 853,
     "gzip_bytes": null,
-    "cutId": "93978af7daa778643005706a54eeb56ce76320fe16ba4b1b17c1228acf36cbc0",
+    "cutId": "cb9c32336ab4e4bd5ecd1e0c4316bbe978045a17a90547788743b574005c32b9",
     "generation": 1,
     "stream": "01a28f14-626d-74e2-bfd5-5f18cfccbe5f"
   },
@@ -69,6 +69,14 @@
       "summary": "Separate receipt reads, v1 decisions and durable writes",
       "body": "Keep the Python notify handler authoritative and expose its decision for offline replay. Compare reads, failure boundaries and exact event bytes with the original handler. Pin the 17 Java receipts and the loss of budget support when five indirect receipts are withheld.\n\nCompared every fact and return value through retry on c35673dd. All 3,895 facts matched the reference digest and no work was enqueued. The Java withdrawal checks, inventory lint and all 3,091 selected tests passed.",
       "log_sha256": "8abbb0585834c4a67bad8ee5b759f6657d9887aa07dcf6592b31be52da709d69"
+    },
+    {
+      "change_id": "rmkvnnqmkyrlnxsqqyzwkkqtmpnqypwt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Observe a batch invocation without changing job or map bytes",
+      "body": "Give a caller an opt-in in-memory record of the request, actual row decisions and map heads. Keep intended and returned work distinct through supersession and delayed duplicates. A local readback is separate from an admission or an attribution. No live caller records attempts.\n\nThe 49-row control matched the original two-submitter result. Tested interruption after 20 writes, reuse, repair, early setup binding, missing readback and dry run behavior. Inventory lint and all 3,097 selected tests passed.",
+      "log_sha256": "bcc65d9a6f9fcad9a504946b3b652b69dfebbc7c96b34f73964ef63b97b4b2e0"
     }
   ],
   "logs": {
@@ -78,6 +86,15 @@
       "lines": 692,
       "gzip_bytes": null,
       "cutId": "93978af7daa778643005706a54eeb56ce76320fe16ba4b1b17c1228acf36cbc0",
+      "stream": "01a28f14-626d-74e2-bfd5-5f18cfccbe5f",
+      "generation": 1
+    },
+    "bcc65d9a6f9fcad9a504946b3b652b69dfebbc7c96b34f73964ef63b97b4b2e0": {
+      "url": null,
+      "bytes": 1520342,
+      "lines": 853,
+      "gzip_bytes": null,
+      "cutId": "cb9c32336ab4e4bd5ecd1e0c4316bbe978045a17a90547788743b574005c32b9",
       "stream": "01a28f14-626d-74e2-bfd5-5f18cfccbe5f",
       "generation": 1
     }

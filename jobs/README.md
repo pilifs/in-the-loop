@@ -1260,6 +1260,29 @@ queue-wide `wait` works as before beside it.
 job with its state, reason, result and attempts, and the jobs it had before with theirs. A row whose job nobody
 can find is `missing`, and counted as that. The audit joins every map with the specifications both ways.
 
+### Observing one batch in memory
+
+A library caller can pass a fresh [Observation](batch_observation.py) as the keyword `observation` to [batch.submit](batch.py).
+[Tests](test_batch_observation.py) exercise the real file decisions in disposable repositories.
+No CLI installs an observer. Expansion and dry runs leave it untouched.
+
+- The caller supplies an `Invocation` with a logical request and a distinct physical attempt.
+  Raw manifest digest, launcher and binding references are optional caller claims.
+  The observation records the effective manifest digest and declared run after family binding.
+  A declared run can differ from the calling process.
+- `requested` contains the expanded job and work by row before any write.
+  The locked `outcomes` record the job and work returned, supersession and the local file action.
+  A delayed duplicate can return newer work. Resubmission can change an ID while keeping the same work.
+  A `written` report can repair a missing file. A `superseded` report can reuse a file left by an interrupted writer.
+  `map-only` means no file was inspected. A missing readback digest proves nothing about file contents.
+- `before` and `after` are content pins of the map, separate from the manifest hash.
+  `saved` means the map write returned, even if the head stayed the same. `unchanged` records a delayed return without a write.
+  No final action leaves the result unknown. A partial list is evidence only for the recorded prefix.
+
+These records stay in the caller’s process and are lost on process death.
+They confer no admission, attribution or permission to run work.
+Keep them private and outside job and map bytes.
+
 ## The state of every job, and its reason
 
 `python3 jobs/pipeline.py view` prints one document, `itl-job-lifecycle/v1`, with every job the queue's commits

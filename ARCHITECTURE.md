@@ -1848,6 +1848,11 @@ can be further ahead while an earlier job awaits recovery. Reconciliation from a
 verifies its ancestry and fills missing rows while retaining completed receipts and their lease history.
 An uninitialized checkout can inspect its status before restoring a private backup. [Delivery ledger](llm-dlc/tools/writer_ledger.py)
 
+A [batch submission](jobs/batch.py) can supply an [in-memory observation](jobs/README.md#observing-one-batch-in-memory) to record the requested and returned jobs and work, actual file actions and map heads.
+[Tests](jobs/test_batch_observation.py) separate a partial write, repair, replacement and delayed duplicate.
+The observation stays in the caller and changes no persisted job or map.
+The CLI records no new submission history.
+
 For each landed top-level receipt, [notify](llm-dlc/tools/writer_attention.py) reads the exact Git blob and projects the fields used by the [job attention policy](jobs/job_attention.py).
 Given that projection, its original digest, repository and revision, `receipt_fact` builds the v1 event offline.
 The ledger checks prior bytes and commits one event per receipt before the handler reads the next path.
