@@ -40,7 +40,9 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   further 19 to 25% less and half the memory; a command that projects the journal then holds up to a quarter
   less memory at its peak, and takes 5 to 12% less on a journal whose steps declare no inputs; a verification
   then takes 31 to 35% less and every command that reads a journal 18 to 34% less, because the standard rule
-  reads its own records and the journal's check of them is the one it was; neither they nor `itl pick` and `itl demo` end in a panic any more when their reader
+  reads its own records and the journal's check of them is the one it was; `itl impact --export`, which the
+  Python client reads for every local workflow, then takes a further 16 to 29% less time and 16 to 34% less
+  memory at 8,000 steps and more; neither they nor `itl pick` and `itl demo` end in a panic any more when their reader
   leaves, as with `| head`.
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
   its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
@@ -1602,6 +1604,48 @@ events run's store reaches the journal through the same three functions (`journa
 `Journal::resolve`) and writes the same records, so each of E1's two scans and every reader's one is this much
 shorter there once the two lines meet.
 
+### The saved workflow without a tree of values
+
+`itl impact --export` is what the Python client reads for a local workflow (`_local` in `engine/python/itl.py`),
+and with `--since` it saves a trial or a fresh attempt. Each of the three forms was built as a tree of values and
+printed from it (`serde_json::json!` in `engine/cli/src/impact.rs`), as `inference --json` was
+[before](#the-export-without-a-tree-of-values): at 32,000 dense steps the tree takes 29 ms to build and 50 to
+print, holds two to six times the bytes it prints (the difference in the largest resident size below), and is
+then freed value by value.
+
+The three forms now go to the writer a step at a time, from types in a new `engine/cli/src/impact/export.rs` that
+borrow from the projection and declare their names in the order the tree printed them. The two things a workflow
+holds whose own types declare another order, a pick and the starts of a fresh attempt, still pass through a small
+tree each, since there are few of them and one of the types is the events run's. The bytes are the same:
+
+- A test builds a journal in memory with every name a saved step can have (a conversation that is also a use,
+  bytes, a request, a gap, a pick made while a candidate was pending and the arrival that follows) and holds each
+  of the three forms to what the tree prints for the same value. It is one test, in process, and the binary's five
+  unit tests take 0.19 s together. Declaring two names out of order in a step or in a trial, printing a pick that
+  is not there, and printing arrivals that are empty each make it fail.
+- Against the binary before, byte for byte and exit code for exit code: 333 runs on the generated journals of
+  2,000 to 32,000 steps, dense, sparse and without edges; 656 commands on a workflow the binaries recorded
+  themselves, with 8 picks, 655 the same and `pick --json` with its fresh ID as before; 648 on the demo's history,
+  where the fresh form and, for each of its 12 steps as the one tried, a trial are asked at four heads. Of the
+  forms asked there, four come back as `itl-fresh/v3`, four as `itl-trial/v6`, three as a workflow and the rest
+  are refusals, the same ones.
+
+| `impact --export`, best of 9, old and new interleaved | Printed | Before | After | Time | Memory |
+|---|---:|---:|---:|---:|---:|
+| dense, 2,000 steps | 1.1 MB | 42.4 ms, 17.3 MB | 36.1 ms, 15.2 MB | -15% | -12% |
+| dense, 8,000 | 4.3 MB | 180.5 ms, 56.7 MB | 151.2 ms, 47.9 MB | -16% | -16% |
+| dense, 32,000 | 17.0 MB | 793.4 ms, 214.6 MB | 639.8 ms, 180.6 MB | -19% | -16% |
+| sparse, 2,000 | 0.7 MB | 24.2 ms, 13.9 MB | 20.5 ms, 12.7 MB | -15% | -9% |
+| sparse, 8,000 | 2.6 MB | 106.9 ms, 43.5 MB | 81.8 ms, 33.3 MB | -23% | -24% |
+| sparse, 32,000 | 10.5 MB | 445.0 ms, 161.1 MB | 343.2 ms, 121.1 MB | -23% | -25% |
+| no edges, 2,000 | 0.6 MB | 17.6 ms, 13.2 MB | 15.6 ms, 12.6 MB | -12% | -5% |
+| no edges, 8,000 | 2.2 MB | 82.0 ms, 40.1 MB | 61.1 ms, 27.1 MB | -26% | -32% |
+| no edges, 32,000 | 8.9 MB | 340.9 ms, 147.8 MB | 240.9 ms, 97.3 MB | -29% | -34% |
+
+`impact --head`, which only verifies, was run in the same rounds as a control and is within 3% either way. In
+process, building and printing take 12 ms at 32,000 dense steps where the tree took 79. What the command still
+holds is the decoded history and the report it prints at the end, as [above](#what-a-reading-command-holds).
+
 ### What grows with the journal and with the catalog
 
 Both halves of `itl` were run at three sizes to look for a cost that grows faster than its input.
@@ -1806,6 +1850,7 @@ cd engine && cargo test --workspace --locked
 cd engine/python && python3 -m unittest -q test_catalog test_questions test_support test_inference
 # the export's key order, and the closed pipe as an error value
 cd engine && cargo test --locked -p itl --bin itl inference
+cd engine && cargo test --locked -p itl --bin itl a_saved_workflow
 # what an edge may name: the completions of earlier groups, with the outputs they had then
 cd engine && cargo test --locked -p itl-standard --test observations a_trial
 # a rule's own reader: every kind of record from its encoding, and the journal's check of a reader that is wrong
