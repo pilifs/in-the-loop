@@ -2273,3 +2273,10 @@ On CPU 6 of the same shared host with rustc 1.99.1, the median time for full rec
 Median group commit time for all 98 groups was 636.41 ms before and 614.77 ms after.
 The first fork after readback took 4 µs before and 44 µs after, including allocation of the copied state.
 All ten files were byte-identical, with SHA-256 `b5175ba7647f9eed1ef3d12d08ada2cec6c2a128c7d7d249d07eb719c911e9a3`.
+
+A rule may read its own inputs for that decoding. `Rule::read_input` takes one input from the front of the compact JSON its encoder writes and says how many bytes it was.
+The journal asks it before the general decoder, encodes whatever it returns with the general encoder and takes it only when that is the line on record, byte for byte.
+A rule without a reader, a reader that returns `None` and a line the encoder would not write all go to the general decoder as before, which also words every refusal.
+A reader therefore has one duty: never return a value the general decoder refuses from that value's own encoding.
+The standard `Archive` reads its records this way ([`Record::read`](standard/src/model.rs)).
+On a 200,000-record history of 58.9 MB in groups of 512, on a shared host, full recovery took 397 to 409 ms before and 240 to 244 ms after.

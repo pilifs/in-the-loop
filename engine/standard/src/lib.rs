@@ -29,6 +29,8 @@ impl Rule for Archive {
     type Effect = ();
 
     fn transition(&self, _: &mut (), _: At, _: &Record, _: &mut Vec<()>) {}
+
+    fn read_input(json: &[u8]) -> Option<(Record, usize)> { Record::read(json) }
 }
 
 /// Fold an independently verified stream into any downstream rule. No effects

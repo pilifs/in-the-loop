@@ -30,7 +30,9 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   `itl inference` takes 21 to 26% less on a workflow journal of 2,000 to 32,000 steps and `itl impact` 10 to 17%
   less; `itl inference --json`, which the catalog reads for every question about the local journal, then takes a
   further 19 to 25% less and half the memory; a command that projects the journal then holds up to a quarter
-  less memory at its peak, and takes 5 to 12% less on a journal whose steps declare no inputs; neither they nor `itl pick` and `itl demo` end in a panic any more when their reader
+  less memory at its peak, and takes 5 to 12% less on a journal whose steps declare no inputs; a verification
+  then takes 31 to 35% less and every command that reads a journal 18 to 34% less, because the standard rule
+  reads its own records and the journal's check of them is the one it was; neither they nor `itl pick` and `itl demo` end in a panic any more when their reader
   leaves, as with `| head`.
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
   its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
@@ -925,6 +927,10 @@ restricted after it is made (`:290`), and the four report files of the CLI, as E
 | `itl inference`, a journal of 2,000 and of 32,000 steps that declare no inputs (2.3 and 36.5 MB), best of 15 | 18.7 and 334 ms | 16.4 and 301 ms | [A step's keys when an edge asks for them](#a-steps-keys-when-an-edge-asks-for-them) |
 | The workflow projection of those two journals, in process | 2.1 and 61.7 ms | 0.7 and 30.1 ms | the same |
 | Verification alone, the same journal (`impact --head`) | 179 ms | 177 ms | unchanged: what the others are measured against |
+| Verification alone, then, a dense journal of 8,000 and of 32,000 steps (24 and 97 MB), best of 11 | 168.7 and 670.3 ms | 110.1 and 433.2 ms | [A rule reads its own inputs](#a-rule-reads-its-own-inputs) |
+| `itl inference` on those two journals | 208.5 and 841.1 ms | 148.5 and 617.0 ms | the same |
+| `itl impact --export` on those two journals | 234.5 and 1,069 ms | 179.1 and 800 ms | the same |
+| A 200,000-record journal in groups of 512 (58.9 MB), in process: verify, read, append | 397 to 409, 444 to 455, 842 to 864 ms | 240 to 244, 283, 523 to 526 ms | the same; an append's second scan is E1 |
 
 Machine: AMD EPYC 9V74, release builds, best of five in memory for the journal rows, three runs each for the
 commands. The journal benchmark is a scratch crate outside the checkout; the two tests added to the repository
@@ -1053,9 +1059,10 @@ was 383, in safe Rust and with no dependency. The engine had no test of its dige
 themselves, and a digest that only agrees with itself would orphan every journal written before; the one test
 added checks published digests at each padding boundary and over a million bytes.
 
-What these do not reach is the shape of the cost. A verification is hashing (now 33%), JSON decoding (35%) and
-canonical re-encoding (15%) of every byte ever written, and the journal's format fixes the last two. Two proposals
-follow from that, neither applied:
+What these do not reach is the shape of the cost. A verification is hashing (33% at that point), JSON decoding
+(35%) and canonical re-encoding (15%) of every byte ever written. The last two were taken down later
+([below](#a-rule-reads-its-own-inputs)), and hashing is now more than half. Two proposals follow from that, neither
+applied:
 
 - **Hardware SHA-256.** The CPU's SHA instructions would give about four times the 464 MB/s and take a quarter off
   every verification. They need `unsafe` or a dependency, and the engine forbids the first and has none of the
@@ -1319,6 +1326,93 @@ would have to look: at 32,000 steps it is about 67 ms beside 77 for the view's r
 quarter the size and would need the whole digest checked somewhere else. That is under 3% of a command at a size no
 journal on this machine approaches, and was not built.
 
+### A rule reads its own inputs
+
+After the changes above, three quarters and more of a command that reads a journal was verification, and a
+verification does three things to every frame: it hashes the frame, decodes its input line with the general JSON
+decoder, and encodes what it decoded to compare that with the line. Timed inside the frame loop, with counters that
+are not in the commit, on the dense journal of 8,000 steps (24.2 MB, 71,954 records): 159 ms, of which the hash is
+52, the decoding 46, the encoding 40, and the rest (reading, the rule, the outcome lines, the comparisons) about 20.
+Two changes, in `engine/src/journal.rs`, `engine/src/lib.rs` and `engine/standard/src/model.rs`, none a file the
+events run edits:
+
+- **A rule may read its own inputs.** `Rule::read_input` is a new method whose default reads nothing. The journal
+  reads the input line by its shape (`template`: the parent, the offset, then each event's slot and input) and asks
+  the rule for each input. `Archive` answers with `Record::read`, which takes a record by position: each field's
+  name where the encoder puts it, an ID as 32 digits, a digest as 32 numbers. That is 15 ms where the general
+  decoder took 46. **The check is the one before.** The journal encodes what it was given with the general encoder
+  and takes it only when that is the line on record, byte for byte. Everything else goes to the general decoder as
+  before, which also words every refusal: a rule without a reader, a reader that returns nothing, a byte out of
+  place, a number spelled another way. So a reader that is wrong is only slower. The one thing it owes is never to
+  return a value the general decoder would refuse from that value's own encoding, which for a record means that a
+  commit ID goes through the decoder's check.
+- **The frame's writer is compiled into the encoder.** The encoder hands the frame its bytes a few at a time, a
+  hundred times for one record, and each was a call into the standard library's general `write_all` loop around
+  the frame's bounded `write`. The frame now provides `write_all` itself, small enough to be inlined, with its
+  refusal out of line: encoding the same lines takes 20 ms where it took 40. This one serves every rule, and the
+  writer as well as recovery.
+
+One detail of the reader is a third of its time (24 ms to 15): it reads an ID's 32 digits with no branch that
+depends on the digit. An ID's digits are as good as random, and a branch on "digit or letter" is mispredicted
+nearly half the time. The same treatment of a digest's bytes, which have one to three digits, measured slower and
+was left out.
+
+Checked five ways.
+
+- **Changed journals, both binaries.** 48,053 journals whose last frame differs from a valid one, each under a
+  checksum and a head of its own so that the verification is what judges it: one byte changed to each of six
+  others, dropped, doubled, or a `0` or a space put before it, at every position of six frames, and the
+  respellings one byte cannot make (a number as `1.0`, `1e0`, `+1`, `01`, or out of range; a field repeated,
+  missing or unknown; an escape in a name; an ID in capitals, short or long; a digest byte of 256; white space; a
+  trailing comma; a line doubled). `impact --head` and `inference --json` on each: 96,106 runs, and the binary
+  before and the binary after agree on every exit code, output and message. 6,747 runs accept (a changed digit is
+  another valid record); the rest refuse in at least forty wordings, from `expected a 32-digit lowercase ID at
+  line 1 column N` and `broken parent link` to `outcome differs at offset N`.
+- **Generated journals.** 37 commands on each of nine journals (three shapes at 2,000, 8,000 and 32,000 steps): 333
+  runs, the same bytes.
+- **Recorded journals.** The 656 commands on a history recorded by each binary: 655 print the same from both, and
+  the other is the random ID of `pick --json`. The demo's 600 commands print the same.
+- **The reader against the general decoder.** `v1_session_bytes_and_identifier_spelling_are_stable` was extended,
+  and no test added. All fourteen kinds of record (each fact, each outcome, both widths of commit ID, the largest
+  numbers) are read from their own encoding, which is what keeps a history on the faster way. Then eight changes at
+  every position of each, 21,656 inputs: 3,138 are read and encode to what was read, 164 are read and encode to
+  something else (which the journal's comparison turns away), and every record that is read comes back unchanged
+  from the general decoder. It takes 0.06 s in a debug build.
+- **The journal's check.** `journal_inputs_decode_once_on_recovery_and_must_round_trip_on_commit` already counted
+  the general decoder's calls. It now also recovers the same bytes under a rule with a reader (no call), under a
+  reader that is wrong by one in every number (the same head, and three calls: the general decoder read them), and
+  a frame whose input is spelled `+3`, which that reader takes for a number: the refusal is the general decoder's,
+  word for word. With the comparison taken out of `verify` this test fails; with a reader that mistakes a negative
+  exit code the first one fails.
+
+| In process, best of 7 | Before | After |
+|---|---:|---:|
+| Verification (`recover`), dense journal of 8,000 steps, 24.2 MB | 159 ms | 96 to 98 ms |
+| Of which the input lines decoded | 46 ms | 15 ms |
+| Of which the input lines encoded again | 40 ms | 20 ms |
+| The same journal at 32,000 steps, 96.7 MB | 620 ms | 385 ms |
+| 8,000 steps without declared inputs, and with a fifth of them declaring | 51.5 and 72.9 ms | 36 and 49 ms |
+| A 200,000-record journal in groups of 512, 58.9 MB: verify, read, append | 397 to 409, 444 to 455, 842 to 864 ms | 240 to 244, 283, 523 to 526 ms |
+
+| Through the binary, best of 11, old and new interleaved | 2,000 steps | 8,000 steps | 32,000 steps |
+|---|---:|---:|---:|
+| Verification alone (`impact --head`), dense | 45.2 to 29.8 ms | 168.7 to 110.1 | 670.3 to 433.2 |
+| `inference`, dense | 53.8 to 37.0 | 208.5 to 148.5 | 841.1 to 617.0 |
+| `inference --json`, dense | 54.3 to 39.6 | 218.9 to 155.5 | 919.0 to 695.3 |
+| `impact TENTH`, dense | 53.0 to 37.6 | 216.4 to 156.8 | 942.2 to 686.7 |
+| `impact --export`, dense | 56.5 to 40.0 | 234.5 to 179.1 | 1,069 to 800 |
+| `inference`, no declared inputs | 19.3 to 13.2 | 74.2 to 54.7 | 322.9 to 242.1 |
+| `inference`, a fifth with inputs | 27.0 to 20.2 | 111.4 to 79.1 | 455.6 to 345.1 |
+
+Across the 90 pairs of that run, verification alone takes 31 to 35% less and the other commands 18 to 34% less.
+
+What is left of a verification is the hash, now 54% of it (52 of 96 ms), the encoding, 21%, and the reader, 15%.
+The hash is the hardware proposal above. The encoding could go the reader's way only if a hand-written encoder
+checked a hand-written reader, and the general encoder is what makes the reader safe to believe: not done. The
+events run's store reaches the journal through the same three functions (`journal::history`, `Journal::resume`,
+`Journal::resolve`) and writes the same records, so each of E1's two scans and every reader's one is this much
+shorter there once the two lines meet.
+
 ### What grows with the journal and with the catalog
 
 Both halves of `itl` were run at three sizes to look for a cost that grows faster than its input.
@@ -1518,6 +1612,9 @@ cd engine/python && python3 -m unittest -q test_catalog test_questions test_supp
 cd engine && cargo test --locked -p itl --bin itl inference
 # what an edge may name: the completions of earlier groups, with the outputs they had then
 cd engine && cargo test --locked -p itl-standard --test observations a_trial
+# a rule's own reader: every kind of record from its encoding, and the journal's check of a reader that is wrong
+cd engine && cargo test --locked -p itl-standard --test observations v1_session
+cd engine && cargo test --locked -p itl-engine --test event_engine journal_inputs
 # the closed pipe: exit 0 and nothing on standard error
 cd engine && cargo build --release --locked -p itl && ./target/release/itl inference --json | head -c 1
 ./target/release/itl demo "$(mktemp -u)" | head -c 1

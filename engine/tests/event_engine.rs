@@ -590,16 +590,61 @@ fn journal_inputs_decode_once_on_recovery_and_must_round_trip_on_commit() {
         }
     }
 
+    // The same rule with a reader of its own inputs, which adds SKEW to each number it reads.
+    #[derive(serde::Serialize)]
+    struct Reads<const SKEW: u32>;
+
+    impl<const SKEW: u32> Rule for Reads<SKEW> {
+        type Input = Value;
+        type State = ();
+        type Decision = u32;
+        type Effect = ();
+
+        fn transition(&self, _: &mut (), _: At, item: &Value, _: &mut Vec<()>) -> u32 {
+            item.number
+        }
+
+        fn read_input(json: &[u8]) -> Option<(Value, usize)> {
+            let digits = json.strip_prefix(b"{\"number\":")?;
+            let end = digits.iter().position(|b| *b == b'}')?;
+            let number: u32 = std::str::from_utf8(&digits[..end]).ok()?.parse().ok()?;
+            Some((Value { number: number + SKEW, lost: false }, json.len() - digits.len() + end + 1))
+        }
+    }
+
     let event = |number, lost| Event { run: 0, input: Value { number, lost } };
     let mut bytes = Vec::new();
     let writer = Journal::create(Memory { bytes: &mut bytes, fail: false }, ID, Echo).unwrap();
     let (writer, _) = writer.commit(0, &[event(1, false), event(2, false)]).unwrap();
+    let cut = writer.committed_bytes() as usize;
     let (writer, tip) = writer.commit(2, &[event(3, false)]).unwrap();
     let err = writer.commit(3, &[event(4, true)]).err().unwrap();
     assert_eq!(err.to_string(), "input does not round trip");
     READS.set(0);
     recover(bytes.as_slice(), ID, Echo, Some(tip.head())).unwrap();
     assert_eq!(READS.get(), 3);
+
+    // A rule that reads its own inputs spares the general decoder every one of them. A reader
+    // that gets them wrong changes nothing: its inputs do not encode to the bytes on record,
+    // so the general decoder reads those, once each.
+    READS.set(0);
+    let (_, head) = recover(bytes.as_slice(), ID, Reads::<0>, Some(tip.head())).unwrap();
+    assert_eq!((READS.get(), &head), (0, tip.head()));
+    let (_, head) = recover(bytes.as_slice(), ID, Reads::<1>, Some(tip.head())).unwrap();
+    assert_eq!((READS.get(), &head), (3, tip.head()));
+
+    // The last frame again with its input spelled `+3`, under a length and a checksum of its
+    // own. The reader takes that for a number and the encoder never writes it, so the refusal
+    // is the general decoder's, word for word.
+    assert_eq!("+3".parse(), Ok(3u32));
+    let body = String::from_utf8(bytes[cut + 4..bytes.len() - 64].to_vec()).unwrap().replace(":3}", ":+3}");
+    let mut spelled = bytes[..cut].to_vec();
+    spelled.extend_from_slice(&(body.len() as u32).to_le_bytes());
+    spelled.extend_from_slice(body.as_bytes());
+    spelled.extend_from_slice(itl_engine::journal::sha256_hex(body.as_bytes()).as_bytes());
+    let general = recover(spelled.as_slice(), ID, Echo, None).err().unwrap().to_string();
+    assert!(general.starts_with("expected value"), "{general}");
+    assert_eq!(recover(spelled.as_slice(), ID, Reads::<0>, None).err().unwrap().to_string(), general);
 }
 
 #[test]
