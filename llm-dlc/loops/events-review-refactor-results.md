@@ -7,7 +7,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 34, the ninety-two commits `e27e3e78c2a1` to `2aed08bb4188`. Sixty-one
+- **Reviewed:** events-run cycles 1 to 35, the ninety-five commits `e27e3e78c2a1` to `b1c4487bfe03`. Sixty-one
   findings follow, forty-two of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
@@ -157,6 +157,12 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   them; that conversation's answer text still refuses the whole turn, which the factory's observer reads past.
   `itl show --tools --json` and the client's `tools()` give a program the tool calls of a session, and agree
   with the factory's turn reader on 3,100 hand-made attempts.
+  Cycle 35 adds no finding, fixes E3 and takes half of E2. A snapshot now copies beside the writers: during
+  one of 2,000 payload files a second program made 208 appends and none was refused, where cycle 34's build
+  refused four of seven and skipped a launch. The session views print a journal that lacks an attachment and
+  hide what the missing file could have withdrawn; a changed file still stops them, as do the JSON views. And
+  independent handlers can be recorded in groups: a build of 64 pages on a journal of 30,000 events takes 2.2 s
+  in groups of 16 where it takes 26 s one outcome at a time.
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -241,7 +247,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 34. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 35. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -2978,6 +2984,97 @@ report's journal head (`llm-dlc/tools/event_demo.py:683-697`), and stops if they
 eight of `engine/python/test_events.py` and the 39 of `test_factory_events.py`. A trial merge of this run's
 tip with `2aed08bb4188` conflicts only in the generated test inventory and one trace manifest.
 
+#### Read and found correct in cycle 35
+
+Three commits, and no new finding. `0d1ebf5e3ecb` is the local store's snapshot, `167d157f0c8e` the Python
+client's reactions, `b1c4487bfe03` the session views of a journal with a file missing. Checked on an export of
+`b1c4487bfe03` with a release build of it, and with cycle 34's binary and client beside its own.
+
+**E3 is fixed.** A snapshot held the journal's lock while it wrote and synced every payload file, so a recording
+beside it waited two seconds and gave up. It now takes the clean head, the open journal file and its length
+under the shared lock, lets the lock go, copies that many bytes, verifies the copy against the head and reads
+the payloads to copy from the copy's own index (`engine/local/src/snapshot.rs:24-58`). A journal only grows and
+a payload file is never replaced, so the bytes it reads are the ones the head covers; bytes already past the
+head at the capture, a journal cut short and a changed payload each fail the verification, in its new test. A
+journal with an unfinished append is refused at the capture as before (`engine/local/src/lib.rs:232-233`). On a
+journal of 2,000 single-event appends, a payload file each, with a second program appending one event after
+another for as long as the snapshot runs and `itl run --events -- true` started beside it:
+
+| | Cycle 34 | Cycle 35 |
+|---|---|---|
+| the snapshot alone | 9.4 s | 9.1 s |
+| the snapshot beside the writer | 8.8 s | 13.5 s |
+| appends made meanwhile | 7, the slowest 0.73 s | 208, the slowest 0.16 s |
+| appends refused | 4 (the lock) | none |
+| `itl run --events -- true` beside it | exit 2 after 2.0 s, the launch skipped | exit 0 in 0.18 s |
+
+Each copy holds the events up to the head the command printed, the same bytes as the live journal read at that
+head, and none appended later (203 of them under cycle 35); `itl replay COPY` passes on all four. `--at` with a head that is not
+the current one is refused as before. What the snapshot costs is unchanged: one sync a payload file
+(`engine/local/src/payload.rs:36-46`), 4.5 ms each here, which now delays nobody.
+
+**Half of E2 is taken.** E2 was that one missing or unreadable payload stopped every reader. The store now tells
+an absent file from a wrong one (`payload.rs:15-31`), and the four text views of sessions go on without an
+absent one (`engine/cli/src/sessions.rs:59-114,295-305`). A repository with two labelled steps, a scoped
+assertion on each, the second withdrawn, and two application events; each of eleven views under both builds:
+
+| The store | Cycle 34 | Cycle 35 |
+|---|---|---|
+| whole | eleven views print | the same bytes |
+| without one step's label | `sessions`, `show`, `why`, `log`, `why --json`, `replay` exit 2 | the four text views print, with "Incomplete session details" and "step links unknown" for that step; `why --json` and `replay` exit 2 and name the file |
+| without the withdrawal of a step's assertion | the same six exit 2 | the same; the assertion is shown nowhere, and no link is suggested for that step |
+| without the application events' file | `show`, `events --json`, `show --tools --json`, `replay` exit 2 | `show` prints the processes and says the application part is left out; the other three exit 2 |
+| one byte of a label's file changed | every view that reads details exits 2 | the same bytes |
+
+The case that could overstate is the third: a missing file may be the withdrawal of an assertion that is still
+on disk. The reader hides every scoped assertion of a step with a missing detail and suggests no new one for it
+(`sessions.rs:100-113`), so nothing withdrawn comes back; whole-session assertions and their withdrawals are
+journal records and are shown. `itl link` and `itl withdraw` now read the details of the one step they change
+(`engine/cli/src/main.rs:186-190`, `sessions.rs:53-55,134`): with the first step's label missing, an assertion
+for the second step is recorded, and one for the first is refused, naming the file. What is left of E2 is by
+design and stated in the README: a file whose bytes do not match stops every reader of it, and the JSON views,
+`replay` and a new snapshot want every file. One thing for a reader in that state: the refusal for a changed
+file is "extension payload does not match journal" and names no file, where the one for an absent file does
+(`payload.rs:25-31`).
+
+**Reactions in groups.** `emit_many(rows, reaction_batch_size=N)` requests up to `N` handlers in one append,
+runs them, and records their outcomes in one append; follow-ups are requested the same way once their parents'
+outcomes are committed (`engine/python/itl_events.py:332-440`). One workflow of 24 pages, a handler and a
+follow-up each, with one handler that raises, one that returns a list and one that returns more than the
+recorder takes, on a new journal under each form:
+
+| | Rows | Appends | Handlers run |
+|---|---:|---:|---|
+| cycle 34's client | 114 | 69 | 45, each once |
+| cycle 35's, as it is by default | the same rows in the same order | 69 | the same calls in the same order |
+| in groups of 1 | the same rows | 92 | the same calls in the same order |
+| in groups of 4 | the same rows | 31 | each once |
+| in groups of 16 | the same rows | 21 | each once |
+| in groups of 256 | the same rows | 17 | each once |
+
+Every form raises the same three errors and records the same three `Failed` rows, and no handler runs twice.
+The default is cycle 34's behaviour to the row. Two things a caller would not guess: a group size of 1 is not
+the default but one request at a time, 92 appends where the default makes 69 (the README says "requests one
+action at a time"); and a result the recorder refuses costs its group a search by halves, which is where 12 of
+the 17 appends of the last row go (a clean run of that size makes five). Where it pays is E1's cost, an append
+that replays the journal: 64 pages and their follow-ups on a journal grown to 30,000 events take 26.0 s and
+194 appends by default, 2.2 s and 17 appends in groups of 16, and 0.7 s and five appends in groups of 64. A
+group that is interrupted leaves up to `N` requests whose handlers ran with no outcome on record, which the
+document says. `subscribe` now refuses a version that is not a whole number from 1 (`True` and `1.0` used to
+replace the version 1 handler) and a source or kind that no event can have (`itl_events.py:317-324`).
+
+**The boundary.** The commits change the engine's local store and CLI, the exported client and their documents.
+No file of the factory's tools, the queue, the operational writer, an external service or the publication
+settings changes.
+
+**The views, the demonstrations, the tests and the merge.** On nine journals (six demonstration copies of
+cycles 34 and 35 and three made for this review) 180 session and event views of 180 print the same bytes under
+the two binaries, and `events --json` of the 12,771 retained review events and of the retained rounds is the
+same, so the factory's nine reports, whose files did not change, read what they read. The three demonstrations
+end with exit 0 and 97, 97 and 98 events, and add none on a repeat. The engine's 42 `adoption` tests pass, the
+local store's four and the eleven of `engine/python/test_events.py`. A trial merge of this run's tip with
+`b1c4487bfe03` conflicts only in the generated test inventory and one trace manifest.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -4635,7 +4732,7 @@ would be one call. `jobs/storage_copy.py` is free today, but the caller that wou
 
 ## Next
 
-1. Review events-run cycle 35 and whatever follows, starting after `2aed08bb4188`.
+1. Review events-run cycle 36 and whatever follows, starting after `b1c4487bfe03`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -5009,3 +5106,13 @@ folder, with and without `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.fsync GIT_CON
 `unseen`: the function in the tree against the other form on 20,000 seeded random sets of legs over paths that
 share prefixes with and without a folder between them, git replaced by three functions that answer from a
 made-up tree and now and then cannot; three deliberate mistakes in the other form were each noticed.
+
+The cycle 35 checks used an export of `b1c4487bfe03` and a release build of it, with cycle 34's binary and its
+`itl_events.py` beside its own. For the snapshot: a new repository with 2,000 appends of one event each; for
+each binary a snapshot into a new folder alone, one with `--at` sixty-four zeros, and one beside a thread that
+appends one event after another and an `itl run --events -- true` started 0.3 s in; `events --json` of the copy
+against `events --json --at HEAD` of the live journal for the head the snapshot printed, and `itl replay COPY`.
+For the missing file: the repository of the table, each payload file found by what was added since the step
+before, moved to a folder beside the store and back; the changed file is the label's with one bit flipped and
+its mode kept. For the reactions: the workflow of the table on a new journal a form, each handler's calls and
+the client's appends counted; then 64 pages on a journal first grown by 30,000 made-up events.

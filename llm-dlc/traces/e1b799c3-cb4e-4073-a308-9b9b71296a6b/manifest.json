@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T16:05:51.050Z",
-  "duration_seconds": 54426,
+  "ended": "2026-12-20T16:16:39.567Z",
+  "duration_seconds": 55075,
   "stats": {
     "turns": 13,
-    "api_calls": 2404,
-    "tool_calls": 2489,
+    "api_calls": 2423,
+    "tool_calls": 2510,
     "tool_errors": 20,
     "compactions": 17,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 4808,
-      "output_tokens": 2863671,
-      "cache_read_input_tokens": 566194086,
-      "cache_creation_input_tokens": 6726323
+      "input_tokens": 4846,
+      "output_tokens": 2900969,
+      "cache_read_input_tokens": 572628104,
+      "cache_creation_input_tokens": 6802208
     }
   },
   "tools": {
-    "Bash": 2380,
+    "Bash": 2401,
     "Read": 48,
     "Edit": 30,
     "Write": 28,
@@ -319,24 +319,24 @@
     {
       "index": 17,
       "started": "2026-12-20T15:22:13.120Z",
-      "ended": "2026-12-20T16:05:51.050Z",
+      "ended": "2026-12-20T16:16:39.567Z",
       "turns": 0,
-      "api_calls": 103,
+      "api_calls": 122,
       "usage": {
-        "input_tokens": 206,
-        "output_tokens": 114713,
-        "cache_read_input_tokens": 19669953,
-        "cache_creation_input_tokens": 284095
+        "input_tokens": 244,
+        "output_tokens": 152011,
+        "cache_read_input_tokens": 26103971,
+        "cache_creation_input_tokens": 359980
       },
-      "peak_context_tokens": 299519
+      "peak_context_tokens": 375404
     }
   ],
   "log": {
-    "sha256": "95b7f045e54941d491fc2b4f656ab1f16d7f64f654da9369bceb99fc40fec15a",
-    "bytes": 17062896,
-    "lines": 11885,
+    "sha256": "f5b2c91386d7b35767ed2e61f13afa4b9e205949ca8ca94ed224fad12c23ead4",
+    "bytes": 17258908,
+    "lines": 11994,
     "gzip_bytes": null,
-    "cutId": "3fdc8dee52b0975122a0504df8e726b2bc00d0e1069bf04bd5f559bb4cbf2d43",
+    "cutId": "b04f10b0b93c3562a050dbcf905aac2f169613c2975196339d0293cc9b6aa88a",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -915,6 +915,14 @@
       "summary": "Stop the archive and queue tests waiting for SQLite's syncs",
       "body": "The archive's journal is a SQLite file at synchronous=FULL, so each of its commits is a sync made inside SQLite, which the tests' existing replacement of os.fsync never reached: in test_promotion.py those were 35 of 91 seconds, beside 11 of os.fsync. lib/tools/unsynced.py is one call for a fixture that replaces os.fsync and keeps every connection the test's own process opens at synchronous=OFF, setting the level again after any statement that sets another; no statement is rewritten, and both end with the test. Sandbox (test_checkpoint.py), Case (test_artifacts.py) and World (test_queue_kinds.py) call it, and test_brief_queue.py, test_wave_operations.py and test_brief_batch.py once in setUpModule. No product file changes, and a child a test starts syncs as before.\n\nEach file alone: test_promotion.py 96 s to 41 s, test_artifacts.py 24 s to 9 s, test_brief_queue.py 45 s to 38 s, test_wave_operations.py 9 s to 4 s, test_brief_batch.py 4 s to 0.6 s, test_publication_guard.py 14 s to 11 s, each passing the tests it passed. Two in-process tests of the helper were added (30 ms). Verified with test_costs.py run --changed: 69 files, 1,339 tests, a clean pass. The operating note on tests and the disk now names the helper, and the results page records the measurements, what is left (jj's own waits, and the repository each test builds) and two places measured and left alone.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "95b7f045e54941d491fc2b4f656ab1f16d7f64f654da9369bceb99fc40fec15a"
+    },
+    {
+      "change_id": "mmokzlrwkvpuxnmrywuttrzxzzpwmorx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 35",
+      "body": "Cycle 35 of the events run (0d1ebf5e3ecb, 167d157f0c8e, b1c4487bfe03) was read by revision and checked on an export with a release build, cycle 34's binary and Python client beside it. It adds no finding. It fixes E3, this review's finding that a snapshot held the journal's lock while it synced every payload: beside a snapshot of 2,000 payload files a second program now makes 208 appends with none refused and a launch through itl run --events takes 0.18 s, where cycle 34's build refused four appends of seven and skipped the launch. It takes half of E2: the four text views of sessions print a journal that lacks an attachment, mark the step, and hide every scoped assertion the missing file could have withdrawn; a changed file and the JSON views stay strict, by design.\n\nThe client's new grouping of reactions leaves, by default, the same rows in the same order with the same appends as cycle 34's client on a workflow with three kinds of failing handler; in groups it leaves the same rows with each handler run once, and on a journal of 30,000 events a build of 64 pages takes 2.2 s in groups of 16 where it takes 26 s by default. Two things a caller would not guess are recorded (a group size of 1 makes more appends than the default; a refused result costs its group a search by halves). 180 of 180 views print the same under both binaries, the three demonstrations end as before, the export's tests pass and a trial merge conflicts only in the test inventory and one trace manifest. Only the results page and a change note change.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "f5b2c91386d7b35767ed2e61f13afa4b9e205949ca8ca94ed224fad12c23ead4"
     }
   ],
   "logs": {
@@ -1572,6 +1580,15 @@
       "lines": 11885,
       "gzip_bytes": null,
       "cutId": "3fdc8dee52b0975122a0504df8e726b2bc00d0e1069bf04bd5f559bb4cbf2d43",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "f5b2c91386d7b35767ed2e61f13afa4b9e205949ca8ca94ed224fad12c23ead4": {
+      "url": null,
+      "bytes": 17258908,
+      "lines": 11994,
+      "gzip_bytes": null,
+      "cutId": "b04f10b0b93c3562a050dbcf905aac2f169613c2975196339d0293cc9b6aa88a",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }
