@@ -1118,7 +1118,10 @@ the tests' own syncs were 84 s of 2,049 s that day, in files that each build a w
 A test that calls a command built to be waited on by a watcher (`single_run.py wait`, which looks every two
 seconds) caps that command's sleep for the length of the call, as `SingleRunTest.wait` in
 `llm-dlc/tools/test_single_run.py` does (`mock.patch.object(single_run.time, "sleep", ...)`, 0.05 s), and keeps the
-command's own deadline. A test file that drives the same command uses that helper instead of a cap of its own.
+command's own deadline. A test file that drives the same command uses that helper instead of a cap of its own. Looking
+often also meets instants that a watcher's pace seldom does: at the end of a run `wait` can say that the loop is gone
+between its controller's record of the end and the end's event, so the helper looks once more when an end comes
+without its event.
 
 **Why:** a stand-in's cycle is over in about a second, so each wait slept most of two for nothing. On 2026-12-20
 that was 70 sleeps and 140 of the 164 s of `test_single_run.py`, which takes 99 s with the cap, and ten sleeps in

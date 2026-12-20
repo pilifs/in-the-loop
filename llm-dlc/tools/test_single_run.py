@@ -202,6 +202,14 @@ class SingleRunTest(unittest.TestCase):
         with mock.patch.object(single_run.time, "sleep", lambda seconds: pause(min(seconds, 0.05))):
             while time.time() < until:
                 thing = json.loads(self.tool("wait", name, "--timeout", 60, ok=False)[1])
+                if thing.get("kind") == "ended" and "event" not in thing and "next" not in thing:
+                    # `wait` can say that the loop's process is gone in the instant between its controller's record of
+                    # the end and the end's event (single_run.py, next_thing: the record it judges by was read before
+                    # the check that the loop still runs). The event is then the next thing; a loop that is really
+                    # gone has none. The more often a test looks, the more often it looks in that instant.
+                    after = json.loads(self.tool("wait", name, "--timeout", 2, ok=False)[1])
+                    if after.get("kind") == "ended" and "event" in after:
+                        thing = after
                 if kind is None or thing.get("kind") == kind:
                     return thing
                 self.assertNotIn(thing.get("kind"), ("ended", "not-running"), thing)

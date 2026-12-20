@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T11:56:14.736Z",
-  "duration_seconds": 39450,
+  "ended": "2026-12-20T11:56:27.949Z",
+  "duration_seconds": 39463,
   "stats": {
     "turns": 13,
-    "api_calls": 1781,
-    "tool_calls": 1834,
+    "api_calls": 1782,
+    "tool_calls": 1835,
     "tool_errors": 16,
     "compactions": 13,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 3562,
-      "output_tokens": 2184045,
-      "cache_read_input_tokens": 417813624,
-      "cache_creation_input_tokens": 5187945
+      "input_tokens": 3564,
+      "output_tokens": 2184894,
+      "cache_read_input_tokens": 418176436,
+      "cache_creation_input_tokens": 5189565
     }
   },
   "tools": {
-    "Bash": 1751,
+    "Bash": 1752,
     "Read": 42,
     "Write": 23,
     "Edit": 15,
@@ -254,24 +254,24 @@
     {
       "index": 13,
       "started": "2026-12-20T11:08:11.442Z",
-      "ended": "2026-12-20T11:56:14.736Z",
+      "ended": "2026-12-20T11:56:27.949Z",
       "turns": 0,
-      "api_calls": 157,
+      "api_calls": 158,
       "usage": {
-        "input_tokens": 314,
-        "output_tokens": 168100,
-        "cache_read_input_tokens": 33287330,
-        "cache_creation_input_tokens": 347390
+        "input_tokens": 316,
+        "output_tokens": 168949,
+        "cache_read_input_tokens": 33650142,
+        "cache_creation_input_tokens": 349010
       },
-      "peak_context_tokens": 362814
+      "peak_context_tokens": 364434
     }
   ],
   "log": {
-    "sha256": "53cbc7560663213a5f3d45dc74998b6b8bbc50648820a1e9e7bcc8e28a516feb",
-    "bytes": 13008157,
-    "lines": 9006,
+    "sha256": "3bc8460963d9420df46b0175e1cffd02c47d6ea16de2ad9cb4ddd67c6da820c6",
+    "bytes": 13013732,
+    "lines": 9012,
     "gzip_bytes": null,
-    "cutId": "8c04af200251caa46c5bf4124c2073befbaaf6e2ab4560944c1f4fe026c15a66",
+    "cutId": "b632f5734c7833f5754c3b27623a1b136008f9070c827424a4bb5bc3915cde05",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -722,6 +722,14 @@
       "summary": "Ask jj whether a change is empty only where the commit index reads it",
       "body": "sync.py builds its commit index in one jj call: every change that carries a session's trailer and every mutable ancestor of @, 8,720 rows on 2026-12-20. The call took 8.1 s, and 7.9 of them went to one of its seven fields, empty, for which jj compares each change's tree with its parents'. The flag is read in one place: link_commits leaves out a change that is empty and has no description, and session_state keeps the flag so that a session is synced again when such a change gains content. For a change with a description, which is every row with a trailer, it decides nothing. The template now says if(description, false, empty), so jj compares trees only for a change with no description. The call takes 0.15 s and commit_index 0.5 s. Every sync, push and promotion builds the index at least once, as does a commit in a checkout with no writer configured; a commit through the writer does not.\n\nOf the 8,720 rows three differ: described, immutable and empty, where the flag was true and is now false. A sync cache from before is not read again in any case, since an edit to a tool has every session synced once more. The test that compares the index with jj on this checkout's history now also checks that the rows the index calls empty are the changes jj names for mutable, undescribed and empty, at the same operation; it takes 6 s where it took 14.8. Verified: test_costs.py run --changed chose the 190 Python test files that read sync.py, clean pass, 3,134 tests; the cost lint agrees. The results page has the measurements, and a section on a race in single_run.py wait whose test-side handling is the next commit.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "53cbc7560663213a5f3d45dc74998b6b8bbc50648820a1e9e7bcc8e28a516feb"
+    },
+    {
+      "change_id": "zmylkokxvuzuysskvmmxvxsotvwsvvoy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Have the single-run tests take the real end when wait says the loop is gone",
+      "body": "single_run.py wait can answer that a loop's process is gone and recorded no end in the instant between its controller's record of the end and the end's event: next_thing judges by a record it read before the check that the loop still runs. The next wait gives the real end. The tests' helper has looked twenty times a second since this run's earlier commit, so it looks in that instant more often than a watcher does, and on 2026-12-20, in a loaded run of 190 test files, one test of test_single_run.py met it (KeyError: 'event') and passed when the runner tried again. The helper now looks once more, for at most two seconds, when an end comes without its event, and returns the end with its event if that follows; a loop that is really gone has none, and the first answer stands.\n\nThe race itself is in single_run.py, which is the events run's file and was not touched: the results page records it as a finding (low, reproduced on a made-up run in a temporary folder, with the fix: judge by one reading of the record, or append the event before the record). Verified: in three counted runs of the file afterwards none of its 73 waits met the instant, at a look every 0.05 s and every 0.005 s; test_costs.py run --changed, clean pass, 190 targets and 3,134 tests, with this change in the tree. The operating notes' rule for a test of a command that polls gains the sentence.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "3bc8460963d9420df46b0175e1cffd02c47d6ea16de2ad9cb4ddd67c6da820c6"
     }
   ],
   "logs": {
@@ -1235,6 +1243,15 @@
       "lines": 9006,
       "gzip_bytes": null,
       "cutId": "8c04af200251caa46c5bf4124c2073befbaaf6e2ab4560944c1f4fe026c15a66",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "3bc8460963d9420df46b0175e1cffd02c47d6ea16de2ad9cb4ddd67c6da820c6": {
+      "url": null,
+      "bytes": 13013732,
+      "lines": 9012,
+      "gzip_bytes": null,
+      "cutId": "b632f5734c7833f5754c3b27623a1b136008f9070c827424a4bb5bc3915cde05",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }
