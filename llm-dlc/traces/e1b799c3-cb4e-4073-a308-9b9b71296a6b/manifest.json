@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T02:06:22.543Z",
-  "duration_seconds": 4058,
+  "ended": "2026-12-20T02:06:53.448Z",
+  "duration_seconds": 4088,
   "stats": {
     "turns": 1,
-    "api_calls": 197,
-    "tool_calls": 213,
+    "api_calls": 199,
+    "tool_calls": 215,
     "tool_errors": 5,
     "compactions": 1,
     "peak_context_tokens": 414867,
     "usage": {
-      "input_tokens": 394,
-      "output_tokens": 270001,
-      "cache_read_input_tokens": 48654456,
-      "cache_creation_input_tokens": 730394
+      "input_tokens": 398,
+      "output_tokens": 272519,
+      "cache_read_input_tokens": 49342350,
+      "cache_creation_input_tokens": 734188
     }
   },
   "tools": {
-    "Bash": 201,
+    "Bash": 203,
     "Read": 6,
     "Write": 5,
     "Agent": 1
@@ -59,24 +59,24 @@
     {
       "index": 1,
       "started": "2026-12-20T01:31:20.296Z",
-      "ended": "2026-12-20T02:06:22.543Z",
+      "ended": "2026-12-20T02:06:53.448Z",
       "turns": 0,
-      "api_calls": 104,
+      "api_calls": 106,
       "usage": {
-        "input_tokens": 208,
-        "output_tokens": 131314,
-        "cache_read_input_tokens": 23401525,
-        "cache_creation_input_tokens": 327430
+        "input_tokens": 212,
+        "output_tokens": 133832,
+        "cache_read_input_tokens": 24089419,
+        "cache_creation_input_tokens": 331224
       },
-      "peak_context_tokens": 342854
+      "peak_context_tokens": 346648
     }
   ],
   "log": {
-    "sha256": "328d5ecb9cc8b5f6d1537f7c1a7aa29a79633a204fbf768e47d0d37d50dcb4c6",
-    "bytes": 1804684,
-    "lines": 1023,
+    "sha256": "0c3c5d8c6f89fd4769c9133947e9d469261bb30af1c7fc5af9cf01854566588e",
+    "bytes": 1816676,
+    "lines": 1035,
     "gzip_bytes": null,
-    "cutId": "57701d23b857331398fb3520dbdc8132457c6097eef6da77afaf64a4406258bf",
+    "cutId": "b153b2ada6b5cf49146fdd01cc80aeff1aedc657b4fb0a260794bb5055326fba",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -183,6 +183,14 @@
       "summary": "Note the two private folders itl questions writes to, and TMPDIR for the test runner",
       "body": "Two rules of practice from the events-review-refactor run, in llm-dlc/operating-notes.md. itl questions copy, --save and --draft write private drafts under XDG_DATA_HOME as well as answers under XDG_STATE_HOME: a hand-run comparison of two binaries that redirected only the second left a draft in the real folder and made the other binary fail with File exists (the draft was removed). And lib/tools/test_costs.py run uses /tmp when TMPDIR is unset, where an empty /tmp/.git dated 2026-12-11 makes llm-dlc/tools/test_viewer_snapshot.py refuse its folder: the note says the failure is the missing TMPDIR. Documentation only; nothing was run for it.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "328d5ecb9cc8b5f6d1537f7c1a7aa29a79633a204fbf768e47d0d37d50dcb4c6"
+    },
+    {
+      "change_id": "pnwzlrysqkxxyvnlrkxzskumsxnsnznr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say what is left of an itl questions command's start",
+      "body": "The Next section of llm-dlc/loops/events-review-refactor-results.md now holds the measured breakdown of the 37 to 47 ms a catalog command takes after this run's changes (interpreter 6 ms, standard library about 10, the embedded modules about 7, the work 3 to 7), so that the next pass does not measure it again, and names the decision that follows it. Measured in process on this machine; no code changed.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "0c3c5d8c6f89fd4769c9133947e9d469261bb30af1c7fc5af9cf01854566588e"
     }
   ],
   "logs": {
@@ -309,6 +317,15 @@
       "lines": 1023,
       "gzip_bytes": null,
       "cutId": "57701d23b857331398fb3520dbdc8132457c6097eef6da77afaf64a4406258bf",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "0c3c5d8c6f89fd4769c9133947e9d469261bb30af1c7fc5af9cf01854566588e": {
+      "url": null,
+      "bytes": 1816676,
+      "lines": 1035,
+      "gzip_bytes": null,
+      "cutId": "b153b2ada6b5cf49146fdd01cc80aeff1aedc657b4fb0a260794bb5055326fba",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

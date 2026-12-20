@@ -560,10 +560,14 @@ imports are most of it.
 ## Next
 
 1. Review events-run cycle 6 and whatever follows, starting after `d10c53a2b6c8`.
-2. `Ledger.read` in `itl_inference.py` decodes each line, encodes it again for the canonical check, and decodes it
-   once more at each lookup: about half of a replay. What is left of a command's 37 to 47 ms after that is the
-   interpreter (6 ms), the modules every command needs (`argparse`, `json`, `hashlib`, `pathlib`, `re`) and
-   loading the six embedded modules.
+2. What is left of a command's 37 to 47 ms, measured, so that the next pass starts from it: the interpreter's own
+   start, 6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and
+   `copy` 0.9 each), about 10; the six embedded modules, 1.4 ms to read 1.7 MB from the pipe, 2.3 to decode and
+   load their code and about 3 to run their bodies; the work itself, 3 to 7 (of which `Ledger.read` in
+   `itl_inference.py` is about half: it decodes each line, encodes it again for the canonical check, and decodes it
+   once more at each lookup). No single item above 6 ms remains under a Python child process. The step after
+   these is a decision for a person: answer help and the listing from the Rust binary, which starts in under a
+   millisecond, or keep the child and accept about 35 ms.
 3. The proposals under [the command line](#proposals-not-applied-because-they-change-what-is-printed), in the order
    a person chooses.
 4. When the events run has ended and its line has landed: E1's two store changes, with the benchmark, as the first
