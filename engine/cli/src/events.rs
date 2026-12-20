@@ -278,10 +278,11 @@ struct Export {
 }
 
 // Keep at most one decoded pack. All readers check occurrence identity.
-fn visit(store: &Store, offsets: std::ops::Range<u64>, mut accept: impl FnMut(Export) -> Result<()>) -> Result<()> {
+fn visit(store: &Store, attachments: impl Iterator<Item = (u64, Id, Id, [u8; 32])>,
+         mut accept: impl FnMut(Export) -> Result<()>) -> Result<()> {
     let mut previous = None;
     let mut index = HashMap::new();
-    for (offset, id, _, pin) in store.attachments_in(APPLICATION, offsets) {
+    for (offset, id, _, pin) in attachments {
         if previous != Some(pin) {
             index = unpack(store, pin)?;
             previous = Some(pin);
@@ -317,7 +318,7 @@ pub fn uses(store: &Store, session: Id) -> Result<Activity> {
     let mut turns = codex::Turns::default();
     let mut counts = HashMap::<Id, References>::new();
     let mut seen = HashSet::new();
-    visit(store, 0..store.count(), |row| {
+    visit(store, store.attachments(APPLICATION), |row| {
         turns.observe(store, session, &row);
         seen.clear();
         for input in row.event.inputs {
@@ -346,7 +347,7 @@ pub fn read(store: &Store, json: bool, focus: Option<Id>, suffix: &str, output: 
     let base = output.len();
     let mut rows = Vec::new();
     let mut past_focus = false;
-    visit(store, 0..store.count(), |row| {
+    visit(store, store.attachments(APPLICATION), |row| {
         if focus.is_some() {
             if row.event.inputs.iter().any(|i| selected.contains(i)) {
                 selected.insert(row.id);
@@ -414,7 +415,7 @@ fn inspect(store: &Store, target: Id, json: bool, suffix: &str, output: &mut Vec
     let &(offset, ..) = store.view().issues().iter()
         .find(|&&(_, id, decision)| id == target && decision == itl_standard::Decision::Opaque)
         .ok_or_else(missing)?;
-    visit(store, offset..offset + 1, |row| {
+    visit(store, store.attachments_in(APPLICATION, offset..offset + 1), |row| {
         if json {
             serde_json::to_writer(&mut *output, &row)?;
             output.push(b'\n');
@@ -449,6 +450,49 @@ fn inspect(store: &Store, target: Id, json: bool, suffix: &str, output: &mut Vec
             }
         }
         writeln!(output, "Trace inputs and results  → itl events --from {target}{suffix}")?;
+        Ok(())
+    })
+}
+
+// A projection may know several occurrence IDs before it knows which
+// were committed. Select their packs under one lock and one journal head.
+fn lookup(args: &[&str]) -> Result<()> {
+    let offline = match args {
+        [] => None,
+        ["--offline", dir] => Some(*dir),
+        _ => return Err("expected events lookup [--offline DIRECTORY]".into()),
+    };
+    // Finish reading a possible pipeline before taking the journal lock.
+    const MAX: u64 = 1024 * 1024;
+    let mut bytes = Vec::new();
+    std::io::stdin().take(MAX + 1).read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > MAX { return Err("lookup exceeds 1 MiB".into()); }
+    let ids: Vec<Id> = serde_json::from_slice(&bytes)?;
+    if ids.len() > itl_local::MAX_RECORDS { return Err("expected at most 4096 event IDs".into()); }
+    let wanted: HashSet<_> = ids.into_iter().collect();
+    let store = match offline {
+        Some(dir) => Store::offline(dir.into())?,
+        None => Store::read(&git::root(&env::current_dir()?)?)?,
+    };
+    crate::report::print(store, offline.is_some(), |store, _, output| {
+        for &id in &wanted {
+            if let Some(record) = store.view().record(id) {
+                if !matches!(record.fact, Fact::Extension { topic: APPLICATION, .. }) {
+                    return Err(format!("expected an application event ID, found observation {id}").into());
+                }
+            }
+        }
+        let selected = store.attachments(APPLICATION).filter(|(_, id, ..)| wanted.contains(id));
+        output.push(b'[');
+        visit(store, selected, |row| {
+            if output.len() > 1 { output.push(b','); }
+            serde_json::to_writer(&mut *output, &row)?;
+            if output.len() + 2 > 16 * 1024 * 1024 {
+                return Err("lookup result exceeds 16 MiB, request fewer IDs".into());
+            }
+            Ok(())
+        })?;
+        output.extend_from_slice(b"]\n");
         Ok(())
     })
 }
@@ -494,7 +538,7 @@ fn changes(mut args: &[&str]) -> Result<()> {
     write!(output, "{{\"head\":{},\"through\":{},\"events\":[", json!(target.sha256), json!(through.sha256))?;
     drop(history);
     let base = output.len();
-    visit(&store, offsets, |row| {
+    visit(&store, store.attachments_in(APPLICATION, offsets), |row| {
         if output.len() != base { output.push(b','); }
         serde_json::to_writer(&mut output, &row)?;
         Ok(())
@@ -506,6 +550,7 @@ fn changes(mut args: &[&str]) -> Result<()> {
 }
 
 pub fn run(mut args: &[&str]) -> Result<()> {
+    if let ["lookup", tail @ ..] = args { return lookup(tail); }
     if let ["changes", tail @ ..] = args { return changes(tail); }
     if let ["import-codex", id] = args {
         return codex::import(id.parse()?);

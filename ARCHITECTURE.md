@@ -984,6 +984,12 @@ with the next subscription. An ambiguous write still stops dispatch.
 the one committed pack containing the named event. The CLI links direct inputs
 to other events or sessions. `itl show` lists up to three direct references per
 session or invocation and keeps the full count and trace link.
+`itl events lookup` reads a set of application IDs at one head. It selects
+attachments before decoding and returns existing occurrences in journal order.
+Intake uses this path to preserve the original caller when a receipt is imported.
+The Python client's `reaction` checks one trigger, request and optional outcome
+together. The word-count example and the factory progress demonstration use
+this read without installing a handler.
 The [Codex adapter](engine/cli/src/events/codex.rs) consumes a single authorized
 exec JSON stream on standard input for `itl events import-codex INVOCATION`.
 It records a declared association and bounded tool metadata through the same

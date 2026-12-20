@@ -1714,6 +1714,18 @@ def inspect(row, *args):
     return subprocess.check_output([sys.argv[1],"events","inspect",row["id"],*args], text=True)
 assert h.inspect(rows[63]["id"]) == rows[63]
 assert h.inspect(rows[63]["id"],offline=path) == rows[63]
+# One set lookup, independent of input order, duplicates or absent IDs.
+wanted = [rows[i] for i in (1, 3, 4, 6, 63, 100, -1)]
+ids = [r["id"] for r in wanted]
+assert list(h.lookup([*reversed(ids), ids[1], "f"*32], offline=path).values()) == wanted
+assert h.lookup([]) == {}
+assert h.reaction(rows[2]["id"], "count", offline=path) == {"request":rows[3], "outcome":rows[4]}
+assert h.reaction(rows[1]["id"], "count") is None
+for check in [lambda: h.lookup(["oops"]), lambda: h.lookup([start,ids[0]]),
+              lambda: h.lookup([ids[0]]*4097), lambda: h.reaction("f"*32,"count")]:
+    try: check()
+    except ValueError: pass
+    else: raise AssertionError()
 assert json.loads(inspect(rows[4],"--offline",path,"--json")) == rows[4]
 result = inspect(rows[4])
 assert 'data {"words":2}' in result and join not in result
@@ -1816,6 +1828,8 @@ for name, token in seen:
     assert [r["kind"] for r in history] == ["Saved","Requested","Requested","Failed","Completed"]
     assert history[3]["data"] == {"error":"LookupError"} and history[3]["inputs"] == [history[1]["id"]]
     assert history[4]["inputs"] == [token] and token == history[2]["id"]
+    assert h.reaction(history[0]["id"],"publish") == dict(request=history[1],outcome=history[3])
+    assert h.reaction(history[0]["id"],"render") == dict(request=history[2],outcome=history[4])
 assert h.emit_many(live) == [] and len(seen) == 2
 try: h.emit(page("third"))
 except LookupError: pass
@@ -1847,6 +1861,10 @@ try: h.emit(page("conflict"))
 except ValueError as error: assert "conflicting occurrence" in str(error)
 else: raise AssertionError()
 assert [r["kind"] for r in h.read(focus=identity("pages","conflict"))] == ["Saved","Requested","Requested","Requested","Completed"]
+incomplete = h.reaction(identity("pages","conflict"),"render")
+assert incomplete["request"]["kind"] == "Requested" and incomplete["outcome"] is None
+assert h.reaction(identity("pages","import"),"render") is None
+assert len(seen) == 10
 assert h.read(offline=path) == rows[:-1]
 # The example identifies the exact file edition and the selected
 # reaction. Another consumer can cite the same request.
@@ -1865,7 +1883,22 @@ for edition in (lf,crlf):
     assert result["kind"] == "Completed" and result["data"]["words"] == 2
     assert result["data"]["edition"] == next(r["key"] for r in h.read(focus=edition) if r["id"] == edition)
 assert sum(1 for r in h.read() if r["source"] == "reaction/word-count" and r["kind"] == "Completed") == 2
+# Occupying the expected IDs does not establish the declared chain.
+for label in ["wrong request", "wrong handler", "wrong result", "wrong links"]:
+    trigger, = h.append([event("docs",label,"Edition",{})])
+    name = "reaction/word-count"
+    req, = h.append([event(name,trigger,"Unrelated" if label=="wrong request" else "Requested",
+                           {"handler":"other" if label=="wrong handler" else "word-count"}, inputs=[trigger])])
+    h.append([event(name,req,"Completed",{"words":4242}, version=2 if label=="wrong result" else 1,
+                    inputs=[req,trigger] if label=="wrong links" else [req])])
+    try: outcome(h,trigger)
+    except ValueError: pass
+    else: raise AssertionError(label)
 packed.write_bytes(b"[]")
+assert h.reaction(rows[2]["id"],"count")["outcome"] == rows[4]
+assert outcome(h,lf)["data"]["words"] == 2
+rejected = subprocess.run([sys.argv[1],"events","lookup"],input=json.dumps(ids),capture_output=True,text=True)
+assert rejected.returncode and not rejected.stdout
 # A verified journal interval needs only the payloads in that interval.
 assert h.changes(after,at=delta["head"]) == delta
 try: h.changes(at=after)

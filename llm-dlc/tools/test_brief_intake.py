@@ -85,12 +85,14 @@ class Intake(unittest.TestCase):
                                                   "invocation", "chosen"])
         self.assertEqual(confirmation["data"]["origins"]["effort"], preview["origins"]["effort"])
         (self.root / q.KINDS).unlink()
-        history = Mock()
-        history.read.return_value = [dict(r, id=events.identity(r["source"], r["key"])) for r in rows]
+        history = Mock(spec=["lookup"])
+        admission = events.identity(confirmation["source"], confirmation["key"])
+        history.lookup.return_value = {admission: dict(confirmation, id=admission)}
         group = events.Group(history)
         observer.restore(group, self.root, "sample", receipt)
+        history.lookup.assert_called_once_with([admission])
         self.assertEqual(group.rows, rows)
-        history.read.return_value = []
+        history.lookup.return_value = {}
         group = events.Group(history)
         observer.restore(group, self.root, "sample", receipt)
         self.assertEqual(group.rows[1]["inputs"], confirmation["inputs"][:1])

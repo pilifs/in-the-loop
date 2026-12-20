@@ -392,9 +392,13 @@ def publish_review(history, folder, writer, base, case, result, local):
     links = {**disclosures, **writer_events.evidence_links(history.read(), records, deliveries)}
     target = folder / "progress.json"
     writer_events.refresh(history, target)
-    writer_events.snapshot(group, records, deliveries, links=links, live=True)
+    trigger = writer_events.snapshot(group, records, deliveries, links=links, live=True)
     preview_costs(history, folder)
-    view = json.loads(target.read_bytes())
+    rendered = target.read_bytes()
+    refresh = history.reaction(trigger, "consumer-progress")
+    require(refresh["outcome"]["kind"] == "Completed"
+            and refresh["outcome"]["data"]["sha256"] == digest(rendered), "refresh lost the delivered bytes")
+    view = json.loads(rendered)
     require(view["consumers"] == expected, "writer consumer progress changed")
     require(view["invalidations"] == json.loads(json.dumps(coalesce_ledger_events(records))), "viewer changed")
     import publication_guard
@@ -416,7 +420,10 @@ def publish_review(history, folder, writer, base, case, result, local):
     copy = folder / "copy"
     copy.mkdir()
     archive = call(history.executable, "snapshot", copy)
-    replay = Events(executable=history.executable).read(offline=archive)
+    reader = Events(executable=history.executable)
+    require(reader.reaction(trigger, "consumer-progress", offline=archive) == refresh and not target.exists(),
+            "reopening the reaction changed the recorded outcome or rendered again")
+    replay = reader.read(offline=archive)
     import cost_events
     costs = call(sys.executable, "-I", ROOT / "lib/tools/test_costs.py", "history",
                  "--itl", history.executable, "--offline", archive, "--json")

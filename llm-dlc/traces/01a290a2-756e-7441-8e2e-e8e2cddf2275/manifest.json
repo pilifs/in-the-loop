@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T05:07:55.564Z",
-  "duration_seconds": 20379,
+  "ended": "2026-12-20T05:20:43.103Z",
+  "duration_seconds": 21146,
   "stats": {
     "turns": 12,
-    "api_calls": 1580,
-    "tool_calls": 2838,
-    "tool_errors": 43,
+    "api_calls": 1638,
+    "tool_calls": 2941,
+    "tool_errors": 44,
     "compactions": 11,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 2975951,
-      "output_tokens": 577907,
-      "cache_read_input_tokens": 265912624,
+      "input_tokens": 3027950,
+      "output_tokens": 591341,
+      "cache_read_input_tokens": 277465516,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1450,
-    "Bash": 1240,
-    "apply_patch": 99,
+    "exec": 1508,
+    "Bash": 1282,
+    "apply_patch": 102,
     "spawn_agent": 31,
     "followup_task": 13,
     "wait": 4,
@@ -71,10 +71,12 @@
     "llm-dlc/tools/discovery_events.py",
     "llm-dlc/tools/event_demo.py",
     "llm-dlc/tools/factory_events.py",
+    "llm-dlc/tools/intake_events.py",
     "llm-dlc/tools/merge_discovery.py",
     "llm-dlc/tools/project_plan.py",
     "llm-dlc/tools/reassessment_events.py",
     "llm-dlc/tools/sync_commands/writer.py",
+    "llm-dlc/tools/test_brief_intake.py",
     "llm-dlc/tools/test_capture_store.py",
     "llm-dlc/tools/test_commit_writer.py",
     "llm-dlc/tools/test_factory_events.py",
@@ -246,24 +248,24 @@
     {
       "index": 11,
       "started": "2026-12-20T04:57:22.242Z",
-      "ended": "2026-12-20T05:07:55.564Z",
+      "ended": "2026-12-20T05:20:43.103Z",
       "turns": 1,
-      "api_calls": 66,
+      "api_calls": 124,
       "usage": {
-        "input_tokens": 162597,
-        "output_tokens": 20649,
-        "cache_read_input_tokens": 8106605,
+        "input_tokens": 214596,
+        "output_tokens": 34083,
+        "cache_read_input_tokens": 19659497,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 168248
+      "peak_context_tokens": 219590
     }
   ],
   "log": {
-    "sha256": "5c048a5e460c055fe952738f149e2ae3dcc649cc48b86d53b82f3a25ce9696ec",
-    "bytes": 22718940,
-    "lines": 12405,
+    "sha256": "b3a50125dfff4165676e026cbe0e00dde68bb9011b3b04f19a38e87852196e62",
+    "bytes": 23198468,
+    "lines": 12870,
     "gzip_bytes": null,
-    "cutId": "98047b39c23758405b398a7c866bd4c7fcd66383cb6a7609fcbc2d3b0a85a8ef",
+    "cutId": "830ea09a882fc49d9191e96c85a0a6099727b1c6dc53f15c363f562207a712c0",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -620,6 +622,14 @@
       "summary": "Follow Codex tool outcomes from a local session",
       "body": "Import one authorized exec JSON stream under a recorded invocation. Pin the supplied bytes and keep only bounded metadata. In itl show, distinguish the declared import from the factory client, keep tool and process outcomes separate and link each visible result to its event.\n\nAll 546 selected checks passed, along with inventory lint and a minimal CLI build check. In a disposable checkout six client modes and 4,094 tool observations exercised the importer. The 79-event factory demo checked the offline link against its own turn reader and a second import added zero. Seven reports matched live and offline after extending the snapshot to 2,770 events.",
       "log_sha256": "5c048a5e460c055fe952738f149e2ae3dcc649cc48b86d53b82f3a25ce9696ec"
+    },
+    {
+      "change_id": "mxmqrouvxqpsopzxtrrvmxywvqytltnm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check reaction requests and outcomes at one journal head",
+      "body": "Add itl events lookup and Python Events.lookup for bounded reads of selected application records. Events.reaction checks the trigger, handler, exact request and optional outcome together. The word-count example previously accepted a result under an unrelated request. Intake can now preserve a caller on reimport without opening unrelated packs.\n\nThe first changed-test selection found an intake mock that only supplied a full history. It now requires a lookup of the exact admission ID. The corrected selection passed 3,458 checks across 209 targets with no skips. Inventory lint and the minimal CLI build check passed. The 79-event demo checked the progress file against the reaction and reopened the outcome offline while the file was absent. A 2,770-event lookup matched the complete offline replay.",
+      "log_sha256": "b3a50125dfff4165676e026cbe0e00dde68bb9011b3b04f19a38e87852196e62"
     }
   ],
   "logs": {
@@ -1016,6 +1026,15 @@
       "lines": 12405,
       "gzip_bytes": null,
       "cutId": "98047b39c23758405b398a7c866bd4c7fcd66383cb6a7609fcbc2d3b0a85a8ef",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "b3a50125dfff4165676e026cbe0e00dde68bb9011b3b04f19a38e87852196e62": {
+      "url": null,
+      "bytes": 23198468,
+      "lines": 12870,
+      "gzip_bytes": null,
+      "cutId": "830ea09a882fc49d9191e96c85a0a6099727b1c6dc53f15c363f562207a712c0",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

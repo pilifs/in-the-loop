@@ -32,6 +32,42 @@ one object in the same format as an item of `history.read()`. You can supply
 journal and the pack holding that event. Other packs can remain unread.
 An unknown ID or a standard observation such as a session gives an error.
 
+## Check a reaction without running it
+
+Use the triggering ID and the handler name. For the first example above,
+open a fresh client with no subscriptions.
+
+```python
+history = Events()
+record = history.reaction(edition, "count")
+if record is None:
+    print("No request recorded")
+elif record["outcome"] is None:
+    print("No outcome recorded for", record["request"]["id"])
+else:
+    result = record["outcome"]
+    print(result["kind"], result["data"])
+```
+
+The result is a `Completed` or `Failed` event. A request alone leaves the
+external effect unknown. A missing triggering event or another record occupying
+an expected request or outcome ID raises `ValueError`. Pass the ID returned by
+`emit`, since the request's own ID identifies its response with this handler.
+The client checks event types, versions, handler name and exact inputs.
+These checks establish the links in the history. The application still
+owns the meaning of the result and verification at the destination.
+
+For your own projections, `history.lookup(ids)` returns a dictionary by event ID
+in journal order. Both methods accept `offline=copy`. A lookup checks a single
+journal head and opens only the packs containing selected events. Missing IDs
+are absent from the dictionary. Duplicate IDs select one event. Malformed IDs,
+standard observations and damaged selected packs fail the entire lookup.
+
+The CLI equivalent, `itl events lookup [--offline DIRECTORY]`, takes a JSON
+array of up to 4,096 IDs on standard input and prints a JSON array of events.
+Keep the input within 1 MiB and the result within 16 MiB. For larger sets,
+use separate lookups on a snapshot or [page through the history](#resume-a-projection).
+
 ## React to a group of changes
 
 For example, record a documentation build and two pages together. The application

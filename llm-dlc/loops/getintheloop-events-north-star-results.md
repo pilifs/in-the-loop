@@ -45,6 +45,33 @@ exports and the word-count example recorded 2,770 events. Seven factory reports
 agreed live and offline. Writer progress and the cost view stayed unchanged.
 Each of the 105 in-window PRs opened its original receipt by ITL event ID.
 
+## Check an automatic result
+
+[Read one reaction](../../engine/python/events.md#check-a-reaction-without-running-it)
+using the input ID and handler name. The word-count example previously accepted
+a completion even if the event in the request slot was unrelated. The shared
+reader now rejects that history. It distinguishes an absent request from one
+whose outcome is unknown. The factory example checked the refresh against
+the rendered file and then reopened its outcome with the file absent.
+
+A paused handler on a version 2 event left one request in the first snapshot.
+The next snapshot added the completion. Reading the first snapshot again
+still showed the unknown outcome. In the rounding exercise the same fix
+event emitted twice triggered one passing check. The earlier session showed
+the failed check from a scripted Codex stream.
+
+Receipt recovery in an empty journal added two observations. A repeat with
+an unrelated damaged pack added zero. Damage to the selected admission
+blocked recovery and left the head unchanged. The intake test now requires
+the adapter to request only the admission ID.
+
+One set lookup recovered all 2,770 events of a saved history in journal order
+from a reversed list of IDs with Git unavailable. Selecting the three word-count
+events took a median 0.084 seconds against 0.322 seconds for tracing the edition
+through that history in four local debug reads each. Both returned the same
+three events. Lookup still checks the journal on every call. Only the selected
+packs need to be decoded.
+
 ## Reopen a tool call
 
 [The standalone example](../../engine/cli/README.md#follow-the-tools-in-a-codex-turn)

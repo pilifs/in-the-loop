@@ -44,6 +44,13 @@ def _encode(batch):
     return json.dumps(batch, allow_nan=False, ensure_ascii=False, separators=(",", ":")).encode()
 
 
+def _reaction_source(name):
+    if (not isinstance(name, str) or not name.strip() or len(("reaction/" + name).encode()) > 1024
+            or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in name)):
+        raise ValueError("expected a short handler name")
+    return "reaction/" + name
+
+
 class Events:
     def __init__(self, root=".", executable="itl"):
         self.root = Path(root).resolve()
@@ -81,6 +88,34 @@ class Events:
         args = [] if offline is None else ["--offline", str(Path(offline).resolve())]
         return self._call("inspect", ident, "--json", *args)
 
+    def lookup(self, ids, *, offline=None):
+        """Read a set of application events at one head. Absent IDs have no entry."""
+        args = [] if offline is None else ["--offline", str(Path(offline).resolve())]
+        rows = self._call("lookup", *args, raw=_encode(list(ids)))
+        return {row["id"]: row for row in rows}
+
+    def reaction(self, trigger, name, *, offline=None):
+        """Read a v1 request with its optional outcome. None means no request."""
+        source = _reaction_source(name)
+        token = identity(source, trigger)
+        result = identity(source, token)
+        rows = self.lookup([trigger, token, result], offline=offline)
+        if trigger not in rows:
+            raise ValueError("unknown triggering event")
+        request, outcome = rows.get(token), rows.get(result)
+        if request is None and outcome is None:
+            return None
+        # A deterministic ID alone says nothing about the record's meaning.
+        if (not request or request["version"] != 1 or request["kind"] != "Requested"
+                or request["source"] != source or request["key"] != trigger
+                or request["inputs"] != [trigger] or request["data"].get("handler") != name):
+            raise ValueError("expected a matching reaction request")
+        if outcome and (outcome["version"] != 1 or outcome["kind"] not in ("Completed", "Failed")
+                        or outcome["source"] != source or outcome["key"] != token
+                        or outcome["inputs"] != [token]):
+            raise ValueError("expected a matching reaction outcome")
+        return {"request": request, "outcome": outcome}
+
     def changes(self, after=None, *, at=None, groups=32, offline=None):
         """Return a page of events, its inclusive cursor (through) and the selected head.
 
@@ -113,9 +148,9 @@ class Events:
 
     def subscribe(self, source, kind, name, handler, *, version=1):
         """Install trusted Python code just for future live writes on this object."""
-        if (not isinstance(name, str) or not name.strip() or len(("reaction/" + name).encode()) > 1024
-                or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in name) or not callable(handler)):
-            raise ValueError("expected a short handler name and a callable")
+        _reaction_source(name)
+        if not callable(handler):
+            raise ValueError("expected a callable handler")
         self._handlers.setdefault((source, kind, version), {})[name] = handler
 
     def emit(self, row):
@@ -148,7 +183,7 @@ class Events:
                 continue
             fresh.remove(ident)
             for name, handler in handlers.get((source, row["kind"], row["version"]), ()):
-                request = event("reaction/" + name, ident, "Requested", {"handler": name}, inputs=[ident])
+                request = event(_reaction_source(name), ident, "Requested", {"handler": name}, inputs=[ident])
                 pending.append((request, handler, row))
                 # Bound request bytes even with JSON-escaped 1 KiB names.
                 if len(pending) == 256:

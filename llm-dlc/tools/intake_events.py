@@ -142,7 +142,7 @@ def restore(group, root, name, receipt):
     # while still checking both the decision and all the receipt fields on reimport.
     tree = local_tree(root, receipt["commit"])
     admitted = identity("intake", receipt["definitionSha256"])
-    prior = next((r for r in group.history.read() if r["id"] == admitted), None)
+    prior = group.history.lookup([admitted]).get(admitted)
     observe(group, tree, name, receipt=receipt, inputs=prior["inputs"] if prior else ())
 
 

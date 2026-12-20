@@ -73,6 +73,10 @@ Use `append` for historical input. Use `emit` or [`emit_many`](../engine/python/
 for live observations in an explicitly configured application.
 [The progress handler](tools/writer_events.py) subscribes to one version of a delivery snapshot.
 The application chooses the destination. A consumer can be removed without losing the history.
+The demo [checks the recorded reaction](../engine/python/events.md#check-a-reaction-without-running-it)
+using the ID returned by the live writer scan and the name `consumer-progress`.
+It compares the digest with the rendered progress file, deletes the file and
+reads the same request and outcome offline before rebuilding the view.
 
 For one command, use `itl run --events -- python3 jobs/pipeline.py submit ...` in a trusted checkout.
 For existing submissions and collection set `ITL_EVENT_CLI` to an absolute trusted binary in the calling environment.

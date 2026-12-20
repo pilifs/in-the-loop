@@ -48,6 +48,8 @@ fn help() {
   itl events [--json] [--from ID]  Follow application inputs and results, optionally --offline DIRECTORY
   itl events inspect ID [--json] [--offline DIRECTORY]
                                    Open one event's recorded data and direct inputs
+  itl events lookup [--offline DIRECTORY]
+                                   Read a JSON array of IDs from stdin and return recorded events
   itl events changes [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]
                                    Read a JSON page through a verified journal revision
   itl events import-codex INVOCATION

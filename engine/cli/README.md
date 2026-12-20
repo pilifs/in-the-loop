@@ -158,6 +158,10 @@ the recording time and links to direct inputs. Add `--json` to return exactly on
 object. With `--offline DIRECTORY` the links stay in that snapshot. Inspection checks
 the journal and the pack containing this event. Use `itl replay` to check every payload.
 
+For several known IDs, pipe a JSON array into `itl events lookup`.
+In Python, use [`history.lookup(ids)` or `history.reaction(trigger, name)`](../python/events.md#check-a-reaction-without-running-it)
+to check the recorded results in one read. These commands also work offline.
+
 To [resume a projection](../python/events.md#resume-a-projection), start with
 `itl events changes`. Save the returned `through` revision with your view.
 Use `itl events changes --after REVISION` to read the next complete groups.

@@ -3,7 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 import sys
 
-from itl_events import Events, event, identity
+from itl_events import Events, event
 
 
 def refresh(path, history):
@@ -19,13 +19,8 @@ def refresh(path, history):
 
 
 def outcome(history, edition):
-    source = "reaction/word-count"
-    request = identity(source, edition)
-    result = identity(source, request)
-    for row in history.read(focus=edition):
-        if (row["id"] == result and row["inputs"] == [request]
-                and row["version"] == 1 and row["kind"] in ("Completed", "Failed")):
-            return row
+    reaction = history.reaction(edition, "word-count")
+    return reaction and reaction["outcome"]
 
 
 if __name__ == "__main__":
