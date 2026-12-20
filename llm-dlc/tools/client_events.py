@@ -1,4 +1,4 @@
-"""Opt-in observation of the factory's Codex adapter. No log file or reply text needed."""
+"""Opt-in observation of factory client turns. No log file or reply text needed."""
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -9,7 +9,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "engine/python"))
 from itl_events import Events, event, identity
 
 SOURCE = "agent-client/codex"
+AGY = "agent-client/agy"
+CLIENTS = {SOURCE: "codex", AGY: "agy"}
 TOOLS = ("command_execution", "mcp_tool_call", "collab_tool_call", "web_search", "file_change")
+AGY_TOOLS = {
+    "run_command": "command_execution",
+    "read_file": "file_read", "view_file": "file_read",
+    "edit_file": "file_change", "replace_file_content": "file_change",
+    "multi_replace_file_content": "file_change", "write_file": "file_change", "write_to_file": "file_change",
+}
 
 
 def now():
@@ -21,6 +29,12 @@ class Recording:
 
     def __init__(self, env, cwd, session, number, given):
         self.history, invocation = Events.launched(cwd)
+        self.source = "agent-client/" + given.get("client", "codex")
+        if self.source not in CLIENTS:
+            raise ValueError("unknown client")
+        if self.source == AGY and given["resumed"]:
+            self._check_conversation(given["resumed"])
+        self.thread = None
         self.attempt = uuid.uuid4().hex
         self.rows = []
         self.pending = {}
@@ -54,9 +68,9 @@ class Recording:
 
     def add(self, suffix, kind, data, *inputs, at=None):
         key = self.attempt + "/" + suffix
-        self.rows.append(event(SOURCE, key, kind, dict(attempt=self.attempt, **data),
+        self.rows.append(event(self.source, key, kind, dict(attempt=self.attempt, **data),
                                inputs=dict.fromkeys(i for i in inputs if i), occurred=at or now()))
-        return identity(SOURCE, key)
+        return identity(self.source, key)
 
     def flush(self):
         self.history.append(self.rows)
@@ -70,29 +84,61 @@ class Recording:
         self.add("result", "LaunchFailed", {}, self.selection)
         self.flush()
 
+    @staticmethod
+    def _check_conversation(thread):
+        if not isinstance(thread, str) or str(uuid.UUID(thread)) != thread:
+            raise ValueError("expected an agy conversation UUID")
+
     def binding(self, thread):
+        if self.source == AGY:
+            self._check_conversation(thread)
+        if thread == self.thread:
+            return
+        self.thread = thread
         self.bound = self.add("binding", "ThreadBound", dict(thread=thread), self.delivery)
         self.flush()
+
+    def step(self, step):
+        """Observe an agy step without matching by display order or reading its output."""
+        if step.get("step_type") != "tool":
+            return
+        info = step.get("tool_info") or {}
+        name = step.get("tool_name") or info.get("name")
+        state = step.get("state")
+        if (not isinstance(name, str) or name not in AGY_TOOLS or info.get("name", name) != name
+                or state not in ("ACTIVE", "DONE", "ERROR", "CANCELED")):
+            return
+        conversation = step.get("conversation_id") or self.thread
+        if (conversation and not isinstance(conversation, str)) or (self.thread and conversation != self.thread):
+            return
+        index = step.get("step_index")
+        handle = (conversation, name, index) if type(index) is int and index >= 0 else None
+        status = "cancelled" if state == "CANCELED" else (
+            "failed" if state == "ERROR" or info.get("error") else "completed")
+        self._tool(AGY_TOOLS[name], handle, state == "ACTIVE", status)
 
     def item(self, kind, item):
         tool = item.get("type")
         if tool not in TOOLS:
             return
+        handle = (tool, item["id"]) if isinstance(item.get("id"), str) and item["id"] else None
+        self._tool(tool, handle, kind == "item.started", item.get("status"), item.get("exit_code"))
+
+    def _tool(self, tool, handle, opening, status, code=None):
         self.index += 1
         data = dict(tool=tool, position=self.index)
         # Provider item IDs are local to the attempt. Never store commands,
         # tool arguments, file names, arbitrary status text or output.
-        handle = (tool, item["id"]) if isinstance(item.get("id"), str) and item["id"] else None
-        if kind == "item.started":
+        if opening:
             ref = self.add(str(self.index), "ToolStarted", data, self.bound or self.delivery)
             if handle:
                 # Repeated open IDs have no unambiguous partner.
                 self.pending[handle] = None if handle in self.pending else ref
         else:
-            if type(item.get("exit_code")) is int:
-                data["exit"] = item["exit_code"]
-            if item.get("status") in ("completed", "failed", "cancelled"):
-                data["status"] = item["status"]
+            if type(code) is int:
+                data["exit"] = code
+            if status in ("completed", "failed", "cancelled"):
+                data["status"] = status
             # Once ambiguous, an ID stays ambiguous for this attempt.
             start = self.pending.pop(handle) if self.pending.get(handle) else None
             self.add(str(self.index), "ToolFinished", data, self.bound or self.delivery, start)
@@ -149,43 +195,54 @@ def turns(rows):
             continue
         if source == "agent-client" and kind == "ClientAttempt" and row["inputs"]:
             report = owners.get(row["inputs"][0])
-            if (report and report["session"] == data["session"] and report["invocation"] == data["invocation"]
+            if (report and report["selection"] is None and report["session"] == data["session"]
+                    and report["invocation"] == data["invocation"]
                     and report["promptSha256"] == data["promptSha256"]):
                 report.update(number=data["attempts"], thread=data["thread"], resume=data["resumed"])
                 report["result"] = dict(event=ident, outcome="binding snapshot", **data["outcome"])
                 results[ident] = report
             continue
-        if (source != SOURCE or not row["inputs"] or kind not in (
+        if (source not in CLIENTS or not row["inputs"] or kind not in (
                 "ContextSelected", "ContextSupplied", "ThreadBound", "ToolStarted", "ToolFinished",
                 "LaunchFailed", "ClientAttempt")):
             continue
         attempt = data["attempt"]
         if kind == "ContextSelected":
-            report = dict(**data, selection=ident, inputs=row["inputs"][1:], supplied=None, thread=None, result=None,
-                          binding=None, tools=[], submissions=[], captures=[], captureDetails=[])
+            if data["invocation"] != row["inputs"][0]:
+                continue
+            report = dict(data, client=CLIENTS[source], selection=ident, inputs=row["inputs"][1:],
+                          supplied=None, thread=None, result=None, binding=None, tools=[],
+                          submissions=[], captures=[], captureDetails=[])
             reports.append(report)
             owners[ident] = report
             continue
         report = owners.get(row["inputs"][0])
-        if not report or report.get("attempt") != attempt:
+        if not report or report.get("client") != CLIENTS[source] or report.get("attempt") != attempt:
+            continue
+        parent = row["inputs"][0]
+        if kind in ("ContextSupplied", "LaunchFailed"):
+            if parent != report["selection"]:
+                continue
+        elif parent != report["supplied"] and parent != report["binding"]:
             continue
         if kind == "ContextSupplied":
             report["supplied"] = ident
             owners[ident] = report
-        elif kind == "ThreadBound":
+        elif kind == "ThreadBound" and parent == report["supplied"]:
             report["thread"] = data["thread"]
             report["binding"] = ident
             owners[ident] = report
         elif kind == "ToolStarted":
             tool = dict(tool=data["tool"], start=ident, finish=None)
-            tools[attempt, ident] = tool
+            tools[report["selection"], ident] = tool
             report["tools"].append(tool)
         elif kind == "ToolFinished":
-            tool = next((tools[attempt, ref] for ref in row["inputs"] if (attempt, ref) in tools), None)
+            start = (report["selection"], row["inputs"][1]) if len(row["inputs"]) == 2 else None
+            tool = tools.pop(start) if start in tools and tools[start]["tool"] == data["tool"] else None
             if tool is None:
                 tool = dict(tool=data["tool"], start=None)
                 report["tools"].append(tool)
-            tool.update(finish=ident, status=data.get("status"), exit=data.get("exit"))
+            tool.update(finish=ident, status=data.get("status"), exit=data.get("exit") if source == SOURCE else None)
         elif kind in ("LaunchFailed", "ClientAttempt"):
             if kind != "ClientAttempt" or row["inputs"][0] != report["binding"]:
                 report["binding"] = None
@@ -216,9 +273,10 @@ def describe(reports):
         return json.dumps(value, ensure_ascii=True) if isinstance(value, str) else value
 
     if not reports:
-        print("No recorded Codex turns. Launch agent_client.py with itl run --events.")
+        print("No recorded client turns. Launch agent_client.py with itl run --events.")
     for report in reports:
-        print("session", report["session"], "turn", report["number"], "invocation", report["invocation"])
+        print("session", report["session"], report.get("client", "legacy"), "turn", report["number"],
+              "invocation", report["invocation"])
         if report.get("run") or report.get("phase"):
             print("  run", show(report.get("run")), "phase", show(report.get("phase")))
         if report.get("legBinding"):
@@ -232,7 +290,8 @@ def describe(reports):
         if report["supplied"]:
             print("  prompt supplied to process", report["supplied"])
         if report["thread"]:
-            print("  bound thread", show(report["thread"]))
+            label = "conversation" if report.get("client") == "agy" else "thread"
+            print("  bound", label, show(report["thread"]))
         for tool in report["tools"]:
             state = tool.get("status") or ("finished" if tool["finish"] else "no recorded finish")
             if tool.get("exit") is not None:

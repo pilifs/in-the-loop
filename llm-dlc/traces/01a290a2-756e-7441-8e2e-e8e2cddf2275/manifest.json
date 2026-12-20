@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T06:41:13.574Z",
-  "duration_seconds": 25977,
+  "ended": "2026-12-20T07:02:22.943Z",
+  "duration_seconds": 27246,
   "stats": {
-    "turns": 15,
-    "api_calls": 1999,
-    "tool_calls": 3566,
-    "tool_errors": 57,
-    "compactions": 14,
+    "turns": 16,
+    "api_calls": 2089,
+    "tool_calls": 3721,
+    "tool_errors": 59,
+    "compactions": 15,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 3752340,
-      "output_tokens": 729981,
-      "cache_read_input_tokens": 340656985,
+      "input_tokens": 3964695,
+      "output_tokens": 771148,
+      "cache_read_input_tokens": 354786587,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1839,
-    "Bash": 1544,
-    "apply_patch": 124,
-    "spawn_agent": 39,
-    "followup_task": 14,
+    "exec": 1918,
+    "Bash": 1613,
+    "apply_patch": 127,
+    "spawn_agent": 41,
+    "followup_task": 16,
     "wait": 4,
     "list_agents": 1,
     "send_message": 1
@@ -48,6 +48,7 @@
     "engine/cli/README.md",
     "engine/cli/src/capture.rs",
     "engine/cli/src/events.rs",
+    "engine/cli/src/events/turns.rs",
     "engine/cli/src/main.rs",
     "engine/cli/src/report.rs",
     "engine/cli/src/sessions.rs",
@@ -300,24 +301,38 @@
     {
       "index": 14,
       "started": "2026-12-20T06:23:55.751Z",
-      "ended": "2026-12-20T06:41:13.574Z",
+      "ended": "2026-12-20T06:48:23.759Z",
       "turns": 1,
-      "api_calls": 115,
+      "api_calls": 126,
       "usage": {
-        "input_tokens": 194444,
-        "output_tokens": 29517,
-        "cache_read_input_tokens": 16488415,
+        "input_tokens": 197223,
+        "output_tokens": 41452,
+        "cache_read_input_tokens": 18690147,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 198734
+      "peak_context_tokens": 201409
+    },
+    {
+      "index": 15,
+      "started": "2026-12-20T06:48:23.765Z",
+      "ended": "2026-12-20T07:02:22.943Z",
+      "turns": 1,
+      "api_calls": 79,
+      "usage": {
+        "input_tokens": 209576,
+        "output_tokens": 29232,
+        "cache_read_input_tokens": 11927870,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 214546
     }
   ],
   "log": {
-    "sha256": "2401a29633733a3af677ca9554870438ddb9970028a1dfe617dc19d3411b785e",
-    "bytes": 28826844,
-    "lines": 15707,
+    "sha256": "277d1ee2deb33fc29d77eb4f3203bdb108422a7dd00a582458c4f26982022ea8",
+    "bytes": 30399858,
+    "lines": 16434,
     "gzip_bytes": null,
-    "cutId": "79411dcc3719d3cc7b903e0d4f3fb6599e5725fe9a88c0a4f2aadad2a2840066",
+    "cutId": "c26f48bc0a93c7326f2c466fa2104b82bb01474d4b7092022063d54c596484bc",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -722,6 +737,14 @@
       "summary": "Trace pinned job inputs and prepared bundles through ITL",
       "body": "Record each requested result and acknowledge the complete export in the runner. The job view connects consumer receipts to exact producer bytes and shared setup bundles in either import order. A checked step output can supply missing bundle evidence while the original resolver summary remains visible. Historical retries that added a source pin require both specifications and the batch transition, and cannot match on registered work alone.\n\nThe local walkthrough ran a second build against the first result, reopened the selection before execution and rebuilt the final view offline. Intentional stops during and after export kept distinct acknowledgments. All 3,895 retained collector receipts replayed with 782 matching prepared bundles, including 25 supported by checked outputs. Reimport in both orders added zero. The changed run passed 3,252 tests in 193 suites with zero skipped. Cost lint passed.",
       "log_sha256": "2401a29633733a3af677ca9554870438ddb9970028a1dfe617dc19d3411b785e"
+    },
+    {
+      "change_id": "vvlmvopsmkmwtvpuoskvrlxmmlzxywwl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trace Antigravity CLI turns through ITL sessions and factory jobs",
+      "body": "Observe agy prompt selection and delivery, confirmed conversation, tool activity and client outcomes at the same boundaries as Codex. Keep provider identities distinct in sessions, controller launches and job requests. The offline demonstration accepts either stand-in.\n\nBoth demos recorded 93 events and added zero on reimport. Two disposable controller launches continued the same agy conversation and linked eight requests to four turns. Eight offline views matched replay at six revisions of an extended 2,806-event history. The changed tests passed 3,434 checks across 206 targets with no skips. Cost lint passed. A separate check for inconsistent conversation IDs follows.",
+      "log_sha256": "277d1ee2deb33fc29d77eb4f3203bdb108422a7dd00a582458c4f26982022ea8"
     }
   ],
   "logs": {
@@ -1172,6 +1195,15 @@
       "lines": 15707,
       "gzip_bytes": null,
       "cutId": "79411dcc3719d3cc7b903e0d4f3fb6599e5725fe9a88c0a4f2aadad2a2840066",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "277d1ee2deb33fc29d77eb4f3203bdb108422a7dd00a582458c4f26982022ea8": {
+      "url": null,
+      "bytes": 30399858,
+      "lines": 16434,
+      "gzip_bytes": null,
+      "cutId": "c26f48bc0a93c7326f2c466fa2104b82bb01474d4b7092022063d54c596484bc",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

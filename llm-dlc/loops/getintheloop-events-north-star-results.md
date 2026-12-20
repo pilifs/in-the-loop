@@ -242,7 +242,21 @@ and one sealed capture. The two earlier demo snapshots still show their original
 
 Four scripted attempts under one invocation produced two successes on one thread, a refused
 mismatched resume and an incomplete turn despite exit zero. No prompt or reply text entered
-the observations. The provider is still a local stand-in. Other clients retain their existing paths.
+the observations. The provider is still a local stand-in.
+
+[Run the factory with agy](../factory-events.md#follow-a-client-turn) using
+`event_demo.py --client agy`. Both client stand-ins completed the same flow
+with 93 events each and zero additions on repeat import. The agy turn linked
+the approved settings, a verified capture and both requests for one job.
+The session showed the tool status without extracting an exit from command
+output. One test recovered from a tool denial. Another ended in a client
+error despite a zero process exit.
+
+In a separate disposable loop, two agy reservations continued one conversation.
+Four text turns submitted eight requests for two jobs. The snapshot at the
+first exit showed four requests. On the extended 2,806-event journal, eight
+factory views matched at six cutoffs without Git. Claude Code still runs
+directly from the loop. Its turns lack these client observations.
 
 The [capture importer](../factory-events.md#follow-a-sealed-capture) now uses the provider
 thread from the ordinary writer capture receipt. The earlier example used the factory UUID.

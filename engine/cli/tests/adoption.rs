@@ -2086,3 +2086,42 @@ fn declared_codex_turns_keep_only_metadata_and_pair_explicit_tool_calls() {
     assert_eq!(offline.matches("web_search").count(), 3);
     assert!(offline.lines().filter(|l| l.contains("itl ")).all(|l| l.contains(" --offline '")));
 }
+
+#[test]
+fn observed_client_turns_keep_tools_results_and_exits_with_their_provider() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    read(&repo, &["python", "--events", "."]);
+    let child = r#"
+from itl_events import Events, event, identity
+h, invocation = Events.launched()
+rows = []
+def add(client, key, kind, *inputs, **data):
+    source = "agent-client/" + client
+    rows.append(event(source, key, kind, dict(data, attempt="same"), inputs=inputs))
+    return identity(source, key)
+def launch(client):
+    selection = add(client, "select", "ContextSelected", invocation, invocation=invocation)
+    return add(client, "argv", "ContextSupplied", selection)
+agy, codex = launch("agy"), launch("codex")
+read = add("agy", "read", "ToolStarted", agy, tool="file_read")
+add("codex", "wrong", "ToolFinished", agy, read, tool="command_execution", status="completed")
+add("agy", "finish", "ToolFinished", agy, read, tool="file_read", status="failed")
+add("agy", "orphan", "ToolFinished", agy, tool="command_execution", status="cancelled")
+result = add("agy", "result", "ClientAttempt", agy, outcome="error_during_execution", exit=0)
+add("codex", "other", "ClientAttempt", agy, outcome="success", exit=9)
+add("codex", "result", "ClientAttempt", codex, outcome="success", exit=0)
+h.append(rows)
+print(result)
+"#;
+    let result = read(&repo, &["run", "--events", "--", "python3", "-c", child]);
+    let dest = tmp.path().join("copy");
+    fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
+    let copy = read(&repo, &["snapshot", dest.to_str().unwrap()]);
+    let seen = good(itl(tmp.path(), &["show", "--tools", "--offline", copy.trim()]).env("PATH", "").output().unwrap());
+    assert!(seen.contains(&format!("agy turn (client adapter)  failed  ·  tool entries 2  ·  child exit 0  → itl events inspect {} --offline", result.trim())));
+    assert!(seen.contains("file_read  failed  → itl events inspect"));
+    assert!(seen.contains("command_execution  cancelled  no recorded start"));
+    assert!(seen.contains("Codex turn (client adapter)  success  ·  tool entries 0"));
+    assert!(!seen.contains("exit 9"));
+}

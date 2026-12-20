@@ -95,7 +95,7 @@ def discovery(history, folder, pair):
     return row["event"]
 
 
-def intake(history, folder, case):
+def intake(history, folder, case, client):
     import brief_queue
     import brief_intake
     import intake_events
@@ -121,8 +121,9 @@ def intake(history, folder, case):
     api.commit = lambda root, paths, title, body: commit(title, *paths)
     api.Landed = lambda root: SimpleNamespace(commit=git("rev-parse", "HEAD"))
     api.landed_bytes = lambda root, path, rev: subprocess.check_output(["git", "cat-file", "blob", rev + ":" + path])
-    args = api.queue_parser().parse_args(["intake", "preview", name, "--set", "client=codex",
-        "--set", "model=gpt-6.3-astra", "--set", "effort=high", "--set", "session=new", "--set", "review=none"])
+    model = {"codex": "gpt-6.3-astra", "agy": "gemini-4-carbon"}[client]
+    args = api.queue_parser().parse_args(["intake", "preview", name, "--set", "client=" + client,
+        "--set", "model=" + model, "--set", "effort=high", "--set", "session=new", "--set", "review=none"])
     view = brief_intake.prepare(api, root, api.read(root), args)[0]
     require(not intake_events.briefs(history.read()), "preview appeared as an admission")
     args.confirm = view["preview"]
@@ -147,23 +148,27 @@ def intake(history, folder, case):
     return admission["event"], report["settings"]
 
 
-def provider():
+def provider(client):
     # Runs only inside this demo's explicitly selected client stand-in.
-    import codex_standin
     for _ in range(2):
         result = call(sys.executable, ROOT / "jobs/pipeline.py", "submit", "--manifest", "batch.json",
                       "--json")
         require(len(json.loads(result)["jobs"]) == 1, "expected one job")
+    if client == "agy":
+        import agy_standin
+        return agy_standin.main()
+    import codex_standin
     return codex_standin.main()
 
 
 def agent(history, folder, selected, plan, writer):
     # The foreground wrapper and the provider session have distinct identities.
     cli = history.executable
-    require(plan["client"] == "codex" and plan["session"] == "new", "unexpected client plan")
+    client = plan["client"]
+    require(client in ("codex", "agy") and plan["session"] == "new", "unexpected client plan")
     session = str(uuid.uuid4())
     runner = folder / "standin"
-    runner.write_text(f"#!{sys.executable} -I\nimport runpy\nraise SystemExit(runpy.run_path({str(Path(__file__).resolve())!r})['provider']())\n")
+    runner.write_text(f"#!{sys.executable} -I\nimport runpy\nraise SystemExit(runpy.run_path({str(Path(__file__).resolve())!r})['provider']({client!r}))\n")
     runner.chmod(0o700)
     settings = dict(isolation="none", link=[], after_collect=[], handover="off", memory_floor="0",
                     readiness_dir=str(folder / "readiness"), workers=1, cpus=1, memory="1G", job_memory_max="512M")
@@ -197,10 +202,12 @@ def agent(history, folder, selected, plan, writer):
     launch = history.changes()["head"]
     print("Launch head", launch)
     call(cli, "run", "--events", "--instructions", "instructions", "--label", "submit and check reuse",
-         "--", sys.executable, TOOLS / "agent_client.py", "run", "--client", "codex", "--session", session,
+         "--", sys.executable, TOOLS / "agent_client.py", "run", "--client", client, "--session", session,
          "--model", plan["model"], "--effort", plan["effort"], prompt,
-         env={**os.environ, "AGENT_CLIENT_CODEX": str(runner), "CODEX_STANDIN_STATE": str(folder / "client"),
-              "CODEX_HOME": str(folder / "provider"), "CODEX_STANDIN_USAGE": "10,2",
+         env={**os.environ, "AGENT_CLIENT_" + client.upper(): str(runner),
+              client.upper() + "_STANDIN_STATE": str(folder / "client"),
+              client.upper() + "_HOME": str(folder / "provider"), "CODEX_STANDIN_USAGE": "10,2",
+              "AGENT_CLIENT_HOOKS": "off",
               "ITL_EVENT_REQUEST": "index-claims",
               "ITL_EVENT_INPUT": selected, "ITL_EVENT_LEG": leg})
     with patch.object(writer_runs, "release_host_budget"):
@@ -210,15 +217,18 @@ def agent(history, folder, selected, plan, writer):
     observed = history.read()
     require(prompt not in json.dumps(observed), "prompt text entered the journal")
     turn, = client_events.turns(observed)
-    require(turn["session"] == session and turn["supplied"] and turn["result"]["outcome"] == "success"
-            and turn["promptSha256"] == digest(prompt.encode()) and turn["thread"], "missing client observations")
+    require(turn["client"] == client and turn["session"] == session and turn["supplied"] and turn["thread"]
+            and turn["result"]["outcome"] == "success" and turn["promptSha256"] == digest(prompt.encode()),
+            "missing client observations")
     started, = run_events.legs(history.read(at=launch), [])
     ended, = run_events.legs(observed, [turn])
     require(started["binding"] == leg and started["admission"] and not started["end"]
             and ended["end"]["outcome"] == "clean" and ended["command"] == intent
-            and ended["turns"][0]["selection"] == turn["selection"], "controller and client disagree")
+            and ended["turns"][0]["client"] == client and ended["turns"][0]["selection"] == turn["selection"],
+            "controller and client disagree")
     require(turn["inputs"] == [selected, leg] and len(turn["submissions"]) == 2
-            and turn["tools"][0]["exit"] == 0, "incomplete turn activity")
+            and turn["tools"][0]["exit"] == (0 if client == "codex" else None)
+            and turn["tools"][0]["start"] and turn["tools"][0]["finish"], "incomplete turn activity")
     inv = turn["invocation"]
     rows = [r for r in history.read(focus=inv) if r["kind"] == "JobResolved"]
     require([r["data"]["file_action"] for r in rows] == ["write", "reuse"], "missing submission observations")
@@ -233,7 +243,8 @@ def agent(history, folder, selected, plan, writer):
     import sync
     os.environ.update(ITL_ORIGINALS_OFF="", ITL_ORIGINALS_HOME=str(folder / "archive"))
     try:
-        log, = (folder / "provider").glob("sessions/*/*/*/rollout-*.jsonl")
+        pattern = "sessions/*/*/*/rollout-*.jsonl" if client == "codex" else "brain/*/.system_generated/logs/transcript_full.jsonl"
+        log, = (folder / "provider").glob(pattern)
         services = SimpleNamespace(
             traces=SimpleNamespace(transcript_of=lambda sid: log, sid_of=sync.sid_of, transcripts_of=sync.transcripts_of,
                                    seal_transcripts=lambda paths: None),
@@ -533,12 +544,15 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
             and not retained["requests"] and len(local_job["requests"]) == 2
             and all(t["job"] == local_job["job"] and [r["event"] for r in t["results"]] == [receipt["event"]]
                     for t in turn["jobs"])
-            and all(r["turns"][0]["selection"] == turn["selection"] for r in local_job["requests"]),
+            and all(r["turns"][0]["client"] == turn["client"] and r["turns"][0]["selection"] == turn["selection"]
+                    for r in local_job["requests"]),
             "lost the client link to the shared result")
     tool, = turn["tools"]
     session = call(history.executable, "show", "--tools", "--offline", archive, env=dict(os.environ, PATH=""))
-    require(turn["invocation"] in session and "Codex turn (client adapter)  success" in session
-            and f'command_execution  completed  exit 0  → itl events inspect {tool["finish"]}' in session,
+    name, status = ("Codex", "completed  exit 0") if turn["client"] == "codex" else ("agy", "completed")
+    require(turn["invocation"] in session and f"{name} turn (client adapter)  success" in session
+            and f'child exit 0  → itl events inspect {turn["result"]["event"]}' in session
+            and f'command_execution  {status}  → itl events inspect {tool["finish"]}' in session,
             "session lost the client tool outcome")
     earlier = call(history.executable, "show", "--tools", "--at", submitted, "--offline", archive,
                    env=dict(os.environ, PATH=""))
@@ -607,7 +621,7 @@ def check_plan(history, case):
     return [c["event"] for c in plan["claims"]], registered, cursor
 
 
-def demo(folder, cli):
+def demo(folder, cli, client):
     root, base = start(folder)
     import commit_writer
     import factory_events
@@ -615,7 +629,8 @@ def demo(folder, cli):
     writer.initialize(base, "local-factory")
     history = Events(root, cli)
     case = Java(ROOT, next((ROOT / "verification/projects/apache/commons-io/879").glob("*-*")))
-    admitted, plan = intake(history, folder, case)
+    admitted, plan = intake(history, folder, case, client)
+    require(plan["client"] == client, "unexpected client decision")
     group = Group(history)
     claims, observed, cursor = check_plan(history, case)
     Path("claims.txt").write_text("".join(c + "\n" for c in claims))
@@ -681,17 +696,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--itl", type=Path, required=True)
     parser.add_argument("--keep", type=Path)
+    parser.add_argument("--client", choices=("codex", "agy"), default="codex", help="local client stand-in")
     args = parser.parse_args()
     cli = args.itl.resolve(strict=True)
     if args.keep:
         folder = args.keep.resolve()
         require(not folder.is_relative_to(ROOT), "choose a directory outside this checkout")
         folder.mkdir(mode=0o700)
-        demo(folder, cli)
+        demo(folder, cli, args.client)
     else:
         with tempfile.TemporaryDirectory(prefix="itl-factory-") as path:
             try:
-                demo(Path(path).resolve(), cli)
+                demo(Path(path).resolve(), cli, args.client)
             finally:
                 os.chdir(ROOT)
 

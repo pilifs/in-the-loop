@@ -1,22 +1,20 @@
 //! A caller can explicitly associate one exec stream with a recorded start.
 //! The factory's live observer makes a different claim about the same tools.
-use super::{commit, session_input, Event, Export, Literal};
+use super::{commit, Event, Literal};
 use crate::Result;
-use itl_local::Store;
 use itl_standard::Id;
 use serde_json::{Map, Value};
 use std::{collections::HashMap, io::{self, Read, Write}};
 
-const IMPORT: &str = "codex-exec";
-const CLIENT: &str = "agent-client/codex";
+pub(super) const IMPORT: &str = "codex-exec";
 
-fn tool(value: Option<&Value>) -> Option<&'static str> {
+pub(super) fn tool(value: Option<&Value>) -> Option<&'static str> {
     const TOOLS: [&str; 5] = ["command_execution", "mcp_tool_call", "collab_tool_call", "web_search", "file_change"];
     let name = value?.as_str()?;
     TOOLS.into_iter().find(|&t| t == name)
 }
 
-fn status(value: Option<&Value>) -> Option<&'static str> {
+pub(super) fn status(value: Option<&Value>) -> Option<&'static str> {
     match value?.as_str()? {
         "completed" => Some("completed"),
         "failed" => Some("failed"),
@@ -125,128 +123,4 @@ pub(super) fn import(invocation: Id) -> Result<()> {
     let added = commit(&root, rows, Some(invocation))?;
     writeln!(io::stdout().lock(), "{} new events  ·  declared Codex turn {id}  → itl events --from {id}", added.len())?;
     Ok(())
-}
-
-struct Call {
-    name: &'static str,
-    start: Option<Id>,
-    finish: Option<Id>,
-    status: Option<&'static str>,
-    exit: Option<i64>,
-}
-
-#[derive(Default)]
-struct Turn {
-    attempt: Option<String>,
-    outcome: Option<&'static str>,
-    calls: Vec<Call>,
-    open: HashMap<Id, usize>,
-}
-
-impl Turn {
-    fn item(&mut self, row: &Export, opening: bool) {
-        let e = &row.event;
-        let Some(name) = tool(e.data.get("tool")) else { return };
-        let mut call = Call { name, start: None, finish: None, status: None, exit: None };
-        if opening {
-            self.open.insert(row.id, self.calls.len());
-            call.start = Some(row.id);
-        } else {
-            call.finish = Some(row.id);
-            call.status = status(e.data.get("status"));
-            call.exit = e.data.get("exit").and_then(Value::as_i64);
-            if let [_, start] = e.inputs.as_slice() {
-                if let Some(&i) = self.open.get(start) {
-                    if self.calls[i].name == name {
-                        self.open.remove(start);
-                        call.start = Some(*start);
-                        self.calls[i] = call;
-                        return;
-                    }
-                }
-            }
-        }
-        self.calls.push(call);
-    }
-}
-
-#[derive(Clone, Copy)]
-enum Stage { Selection, Supplied, Bound, Imported }
-
-#[derive(Default)]
-pub struct Turns {
-    turns: HashMap<Id, Vec<Turn>>,
-    owners: HashMap<Id, (Id, usize, Stage)>,
-}
-
-impl Turns {
-    // Use the same pass over the application packs as direct session references.
-    // Resolve the factory's physical attempts by first input, never by proximity.
-    pub(super) fn observe(&mut self, store: &Store, session: Id, row: &Export) {
-        let event = &row.event;
-        let source = event.source.as_str();
-        if event.version != 1 || !matches!(source, IMPORT | CLIENT) { return; }
-        let Some(&parent) = event.inputs.first() else { return };
-        let kind = event.kind.as_str();
-        let data = &event.data;
-        let attempt = data.get("attempt").and_then(Value::as_str).filter(|s| !s.is_empty());
-        if matches!((source, kind), (IMPORT, "TurnImported") | (CLIENT, "ContextSelected")) {
-            if session_input(store, parent) != Some(("invocation", session)) { return; }
-            let mut turn = Turn::default();
-            let stage = if source == IMPORT {
-                if event.key != parent.to_string() || data.get("basis").and_then(Value::as_str) != Some("declared") { return; }
-                turn.outcome = status(data.get("outcome"));
-                Stage::Imported
-            } else {
-                if attempt.is_none() || data.get("invocation").and_then(Value::as_str) != Some(&parent.to_string()) { return; }
-                turn.attempt = attempt.map(str::to_owned);
-                Stage::Selection
-            };
-            let turns = self.turns.entry(parent).or_default();
-            self.owners.insert(row.id, (parent, turns.len(), stage));
-            turns.push(turn);
-            return;
-        }
-        let Some(&(start, i, stage)) = self.owners.get(&parent) else { return };
-        let turn = &mut self.turns.get_mut(&start).unwrap()[i];
-        if (source == CLIENT) != turn.attempt.is_some() || attempt != turn.attempt.as_deref() { return; }
-        match (stage, kind) {
-            (Stage::Selection, "ContextSupplied") => { self.owners.insert(row.id, (start, i, Stage::Supplied)); }
-            (Stage::Supplied, "ThreadBound") => { self.owners.insert(row.id, (start, i, Stage::Bound)); }
-            (Stage::Selection, "LaunchFailed") => turn.outcome = Some("launch failed"),
-            (Stage::Supplied | Stage::Bound, "ClientAttempt") => {
-                turn.outcome = match data.get("outcome").and_then(Value::as_str) {
-                    Some("success") => Some("success"),
-                    Some("error_no_result") => Some("no result"),
-                    Some("error_cancelled") => Some("cancelled"),
-                    Some("error_mismatched_thread" | "error_during_execution" | "error_authentication") => Some("failed"),
-                    _ => None,
-                };
-            }
-            (Stage::Imported | Stage::Supplied | Stage::Bound, "ToolStarted" | "ToolFinished") =>
-                turn.item(row, kind == "ToolStarted"),
-            _ => {}
-        }
-    }
-
-    pub fn render(&self, out: &mut impl Write, invocation: Id, session: Id, all: bool, suffix: &str) -> io::Result<()> {
-        for turn in self.turns.get(&invocation).into_iter().flatten() {
-            let source = if turn.attempt.is_some() { "client adapter" } else { "declared import" };
-            let outcome = turn.outcome.unwrap_or("outcome unknown");
-            writeln!(out, "    Codex turn ({source})  {outcome}  ·  tool entries {}", turn.calls.len())?;
-            let limit = if all { turn.calls.len() } else { 3 };
-            for call in turn.calls.iter().take(limit) {
-                let state = call.status.unwrap_or(if call.finish.is_none() { "no recorded finish" } else { "finished" });
-                write!(out, "      {}  {state}", call.name)?;
-                if let Some(code) = call.exit { write!(out, "  exit {code}")?; }
-                if call.start.is_none() { write!(out, "  no recorded start")?; }
-                let id = call.finish.or(call.start).unwrap();
-                writeln!(out, "  → itl events inspect {id}{suffix}")?;
-            }
-            if turn.calls.len() > limit {
-                writeln!(out, "      See all tools  → itl show {session} --tools{suffix}")?;
-            }
-        }
-        Ok(())
-    }
 }

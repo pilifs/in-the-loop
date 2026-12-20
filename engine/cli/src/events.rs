@@ -1,6 +1,7 @@
 //! A source occurrence has one identity across retries, independent of
 //! arrival time and batch boundaries. Only producers interpret the data.
 mod codex;
+mod turns;
 
 use crate::Result;
 use itl_adapters::git;
@@ -341,11 +342,11 @@ pub struct References {
 
 pub struct Activity {
     pub references: HashMap<Id, References>,
-    pub turns: codex::Turns,
+    pub turns: turns::Turns,
 }
 
 pub fn uses(store: &Store, session: Id, steps: &HashMap<Id, &Step>) -> Result<Activity> {
-    let mut turns = codex::Turns::default();
+    let mut turns = turns::Turns::default();
     let mut counts = HashMap::<Id, References>::new();
     let mut seen = HashSet::new();
     visit(store, store.attachments(APPLICATION), |row| {

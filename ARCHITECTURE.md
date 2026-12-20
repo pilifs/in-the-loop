@@ -674,18 +674,20 @@ observes the writer controller in the agent worktree. The [run adapter](llm-dlc/
 reads the exact `ContinueRun`, reservation and start by native ID. It verifies the launch intent,
 parent, generation and queue selection before recording `AgentLegBound` with the factory session.
 The binding links an earlier matching admission and prerequisite when available.
-The loop wraps each Codex text turn in `itl run --events`. The selected context names the binding.
+The loop wraps each Codex or agy text turn in `itl run --events`. The selected context names the binding.
 After the writer commits the controller exit, the adapter records `AgentLegEnded` separately.
 These targeted reads share the writer scan encoding and never advance the delivery snapshot.
 `factory_events.py legs [RUN]` joins only explicit bindings to client attempts.
 The writer still owns controller state and any subsequent wake.
 
-Under `itl run --events`, the [Codex observer](llm-dlc/tools/client_events.py) on
+Under `itl run --events`, the [client observer](llm-dlc/tools/client_events.py) on
 `agent_client.py run` records the selected prompt digest, successful argument delivery or failed launch,
-confirmed thread binding, tool observations and adapter result. The child can reference the selection
-from its submissions. `factory_events.py turns` follows these references without a binding file or transcript.
+confirmed thread binding, tool observations and adapter result. Codex and agy have distinct event sources.
+The [agy adapter](llm-dlc/tools/agy_client.py) observes provider steps before translating them
+for display. It accepts a binding at initialization or on a result that first names the conversation.
+The child can reference the selection from its submissions. `factory_events.py turns` follows these references without a binding file or transcript.
 For `import-capture RESULT --receipt FILE --store DIRECTORY`, the adapter matches a saved writer capture
-receipt to the result's confirmed provider thread. [CaptureStore](llm-dlc/tools/capture_store.py)
+receipt to the result's confirmed thread or conversation ID. [CaptureStore](llm-dlc/tools/capture_store.py)
 verifies the exact redacted cut without joining its segments into a log. A `SessionCaptured`
 observation identifies the version. A separate `CaptureLinked` assertion names the result that
 the caller chose. Neither the asynchronous capture hook nor a resumed thread attributes turns.
@@ -1027,9 +1029,10 @@ this read without installing a handler.
 The [Codex adapter](engine/cli/src/events/codex.rs) consumes a single authorized
 exec JSON stream on standard input for `itl events import-codex INVOCATION`.
 It records a declared association and bounded tool metadata through the same
-checked append. A full input digest pins one edition per invocation. During
-the session scan it also follows the factory observer's selection, supply and
-binding references. `itl show --tools` expands each preview. A finish can only
+checked append. A full input digest pins one edition per invocation. The
+[turn reader](engine/cli/src/events/turns.rs) follows the Codex and agy observers'
+selection, supply and binding references in the same session scan. It checks the
+event source and attempt at each step. `itl show --tools` expands each preview. A finish can only
 close an explicit matching start in the same turn. Process status and commit
 assertions remain independent of both sources.
 `itl events changes` selects complete groups after an optional cursor and up to

@@ -417,7 +417,7 @@ def job_activity(rows, job=None):
         outcomes = {r["event"]: fields(r, "event status attempt") for r in group["results"]}
         for request in group["requests"]:
             contexts = linked.get(request["submission"], [])
-            request["turns"] = [fields(t, "session invocation selection supplied run phase legBinding")
+            request["turns"] = [fields(t, "client session invocation selection supplied run phase legBinding")
                                 for t in contexts]
             if contexts:
                 detail = fields(request, "submission request attempt event action batch row run storedRun mapAdvanced requested supersedes")
@@ -457,7 +457,7 @@ def describe_jobs(groups):
                 print("    inputs", *request["inputs"])
             describe_pins(request.get("requestedResultInputs", []), "requested")
             for turn in request["turns"]:
-                print("    linked session", turn["session"], "invocation", turn["invocation"])
+                print("    linked session", turn["session"], turn.get("client", "legacy"), "invocation", turn["invocation"])
                 if turn.get("legBinding"):
                     print("      controller run", json.dumps(turn["run"]), "binding", turn["legBinding"])
             print("    resolved", request["event"], "→", " ".join(request["results"]) or "no matching receipt")
@@ -505,7 +505,7 @@ def main():
     legs.add_argument("run", nargs="?")
     turns = sub.add_parser("turns", help="follow the recorded client attempts of a factory session")
     turns.add_argument("session", nargs="?")
-    capture = sub.add_parser("import-capture", help="link a verified main-stream cut to a bound Codex turn")
+    capture = sub.add_parser("import-capture", help="link a verified main-stream cut to a bound client turn")
     capture.add_argument("result", help="result event ID from turns")
     capture.add_argument("--receipt", type=Path, required=True, help="saved writer capture JSON")
     capture.add_argument("--store", type=Path, required=True, help="matching private copy of trace-cuts")
@@ -583,7 +583,7 @@ def main():
         if args.session:
             reports = [r for r in reports if r["session"] == args.session]
             if not reports:
-                parser.error("no recorded Codex turn for session")
+                parser.error("no recorded client turn for session")
         return print(json.dumps(reports)) if args.json else client_events.describe(reports)
     if args.action == "releases":
         import writer_events

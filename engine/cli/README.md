@@ -153,8 +153,10 @@ For a previously recorded invocation, use
 `itl events import-codex INVOCATION < authorized-turn.jsonl`.
 The association is your declaration. It cannot establish a provider binding,
 model use or contribution to a commit. The client categories shown by the
-wrapper still come from executable names. The factory's live adapter appears
-separately and needs no import.
+wrapper still come from executable names. The [factory adapters](../../llm-dlc/factory-events.md#follow-a-client-turn)
+show Codex and Antigravity CLI (agy) turns separately and need no import.
+For these turns, follow the result link to inspect the client outcome alongside
+the child exit. An agy command reports its tool status only.
 
 Supply one finished recording per invocation. A well-formed stream with a
 `turn.started` and no terminal record shows an unknown outcome. A second import

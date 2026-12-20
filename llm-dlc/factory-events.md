@@ -38,7 +38,7 @@ To revisit the local agent and its commit, run
 The ordinary discovery command replays fixture responses for an enrollment, a poll
 and an independent check. The enrollment stays in shadow mode. A scripted reviewer
 selects the recorded comparison and confirms a preview in the disposable queue. Intake verifies the committed
-decision and definition. The demo reads the resulting plan from ITL to configure its Codex stand-in.
+decision and definition. The demo reads the resulting plan from ITL to configure its client stand-in.
 The generation check records three claims in a copy containing only the plan and comparison.
 The writer reserves one controller launch. The scripted client submits the same manifest twice. The runner counts the recorded claims once.
 Each side of the historical comparison uses the original Java job, separate from that local count.
@@ -153,16 +153,38 @@ become direct inputs. The writer still owns scheduling and delivery.
 
 If that initial observation fails, the controller reports a gap and continues
 without wrapping the client. Once enabled, the loop uses `itl run --events`
-for each Codex text turn, including the summary. This requires a durable
+for each Codex or agy text turn, including the summary. This requires a durable
 invocation start before dispatch. A later recording error leaves the client
 running. Do not repeat a launch to recover missing history. A writer scan can
 restore the controller receipts. A lost client binding cannot be reconstructed
-from a reused session, run label or thread. Compaction and fork operations and
-other clients retain their existing paths.
+from a reused session, run label or thread. Compaction, forking and Claude Code retain
+their existing paths.
 
 ## Follow a client turn
 
-The demo uses the normal `agent_client.py run --client codex` path with a local stand-in.
+The demo uses `agent_client.py run --client codex` by default. To try Antigravity
+CLI (agy), use a fresh folder. Both options run the normal adapter with a local stand-in.
+
+```sh
+python3 -I llm-dlc/tools/event_demo.py --client agy --itl "$itl" --keep "$lab/agy"
+agy_copy=$(find "$lab/agy/copy" -mindepth 1 -maxdepth 1 -type d)
+"$itl" show --tools --offline "$agy_copy"
+python3 -I llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$agy_copy"
+```
+
+The wrapper reports the process it started. The next line identifies the
+client, its result and the child exit. Follow the result ID to inspect the
+exact attempt. The `turns`, `legs` and `jobs` views carry that client identity
+through both submissions. In JSON, `thread` holds the confirmed Codex thread
+or agy conversation. A requested resume alone leaves that field empty.
+
+Agy reports command, file read and file change steps. An explicit start and
+finish pair by tool name and step index in one conversation and attempt.
+A finish alone stays visible. A completed command has no separate exit code
+in this stream. A failed tool can precede a successful turn, and a child
+can exit zero even when the adapter reports failure.
+
+
 For an existing trusted launch, prefix the command with `itl run --events --` in the same
 worktree. The recording option keeps the command's ordinary behavior and permissions.
 A real client can contact its provider. Use the demo above to stay offline.
@@ -611,8 +633,10 @@ python3 -I "$factory" --itl "$itl" turns --offline "$copy"
 The demo already linked this version, so reimport adds zero. Follow the link ID with
 `"$itl" events --from ID --offline "$copy"` to see both the attempt and the exact capture.
 For another trusted copy, supply the saved JSON output of `sync.py writer capture` and
-its matching private `trace-cuts` directory. The adapter verifies the main stream against
-the provider thread and checks the whole sealed version. It saves metadata only.
+its matching private `trace-cuts` directory. The adapter checks the main stream ID
+against the confirmed thread or conversation and verifies the whole sealed version.
+The receipt identifies the stream by ID alone. Choose a copy from the intended
+provider. ITL saves metadata only.
 Subagent streams stay separate. A link declares which version you chose to associate.
 The cut can cover more than one turn or stop before the last incomplete record.
 Resuming the thread never automatically adds the link to a later turn.
@@ -656,7 +680,7 @@ still refers to its own handoff.
 |---|---|---|
 | Merge | Discovery command or verified export → MergeObserved, MergeReadFinished, DiscoveryObserved | Historical status computes coverage and links to the same observation as intake. The demo replays fixture responses. The retained wave uses saved provider reads. |
 | Admission | Durable definition, committed decision and `intake_delivery` receipt → BriefDecisionRecorded, BriefAdmitted | Historical intake show reads ITL. The demo uses ordinary intake with a scripted reviewer and Git plumbing in place of the jj commit service. Retained starts and delegated round membership come from their own records. |
-| Agent | `writer_runs`, foreground invocation, `agent_client` and `CaptureStore` → AgentLegBound, ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured, CaptureLinked | The legs and turns views follow a writer reservation through the scripted client’s submissions. The demo stands in for the detached controller. A saved receipt supplies a verified capture version. Original archival is stubbed. |
+| Agent | `writer_runs`, foreground invocation, `agent_client` and `CaptureStore` → AgentLegBound, ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured, CaptureLinked | The legs and turns views follow a writer reservation through the scripted Codex or agy client’s submissions. The demo stands in for the detached controller. A saved receipt supplies a verified capture version. Original archival is stubbed. |
 | Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored, JobInputsRecorded, ReadinessReported | Jobs, turns and legs link two requests to one receipt. A second build checks its exported output. The jobs view also links retained Java attempts to shared preparation bundles. |
 | Registration and checks | `project_plan` check and revise, collector outputs → ClaimRegistered, PlanRecorded, ExecutionRecorded, CheckerExecuted or WorkerOutput | The claims view follows registration before setup and individual collected attempts before review. Commons IO 879 reuses one retained job for three claims. |
 | Qualification | `project_review.verify_target`, `paired_claims`, `project_assessment` and the retained review → ClaimReviewed, CallerQualification, PairedClaimReviewed, ClaimReassessed | The claims and cases views separate sides, pairs and later judgments. Reassessments cite the selected review and any new measurements. No new prover runs. |

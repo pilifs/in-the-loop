@@ -151,7 +151,7 @@ def legs(rows, turns):
         if (not leg or ref not in turn["inputs"]
                 or any(leg[k] != turn.get(k) for k in ("run", "session", "phase"))):
             raise ValueError("turn refers to a different controller")
-        leg["turns"].append(fields(turn, "selection invocation supplied result submissions jobs"))
+        leg["turns"].append(fields(turn, "client selection invocation supplied result submissions jobs"))
     return sorted(commands.values(), key=lambda leg: (leg["repository"], leg["run"], leg["generation"]))
 
 
@@ -175,7 +175,7 @@ def describe(reports):
             if leg["dependency"]:
                 print("  prerequisite", leg["dependency"], leg["predecessor"] or "unobserved")
         for turn in leg["turns"]:
-            print("  invocation", turn["invocation"], "selection", turn["selection"],
+            print("  invocation", turn["invocation"], turn.get("client", "legacy"), "selection", turn["selection"],
                   "supplied", turn["supplied"] or "unobserved")
             if turn["result"]:
                 print("    client", turn["result"]["outcome"], turn["result"]["event"])

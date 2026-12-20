@@ -507,9 +507,9 @@ run_claude() {
         export FEATURE_LOOP_TURN_RECEIPTS=1 FEATURE_LOOP_TURN_RUN="$PROMPT" FEATURE_LOOP_TURN_LEG="$leg"
         export FEATURE_LOOP_TURN_CYCLE="${cycle:-0}" FEATURE_LOOP_TURN_KIND="${3:-turn}"
       fi
-      if [[ "$CLIENT" == codex && "$event_cli" == /* && -n "$binding" ]]; then
+      if [[ "$event_cli" == /* && -n "$binding" ]]; then
         export ITL_EVENT_LEG="$binding"
-        wrapper=("$event_cli" run --events --label "Codex ${3:-turn}" --)
+        wrapper=("$event_cli" run --events --label "${CLIENT^} ${3:-turn}" --)
       fi
       exec "${wrapper[@]}" python3 "$AGENT_CLIENT" run --client "$CLIENT" --session "$SESSION_ID" --model "$MODEL" --effort "$EFFORT" \
         --cwd "$ROOT" "${codex_compact[@]}" "${agent_options[@]}" "$1"

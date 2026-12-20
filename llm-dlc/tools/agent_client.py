@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The client boundary of a loop's turn: one place that starts or resumes a turn of Claude Code or of Codex.
+"""The client boundary for Codex and Antigravity CLI (agy) loop turns.
 
 The loops build one instruction and decide everything around it (feature-loop.sh, single_run.py); which client carries a turn is decided here and nowhere else. Claude Code's turns are started by
 the loops as they always were, with the arguments they always had. A Codex turn is started by this file, which
@@ -63,8 +63,8 @@ are in it, that no AGENTS.md or AGENTS.override.md shadows it, and that it fits 
 sources' paths and digests and pass or fail, never the text.
 
 Standard library only by default. FEATURE_LOOP_TURN_RECEIPTS=1 opts Codex turns into local signed
-observations (cryptography, loop_review/turns.md). With itl run --events the Codex adapter also
-records the selected context digest, dispatch, binding, tool outcomes and result in the worktree
+observations (cryptography, loop_review/turns.md). With itl run --events the Codex and agy adapters
+record the selected context digest, dispatch, binding, tool outcomes and result in the worktree
 journal (client_events.py). A missing observer never prevents a turn.
 """
 from __future__ import annotations
@@ -755,25 +755,28 @@ def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prom
             print("agent_client.py: could not flush turn receipt", file=sys.stderr)
 
 
-def _dispatch_codex(turn, n, before, argv, model, effort, observer, given):
-    session, cwd, attempt = turn.session, turn.cwd, turn.attempt
-    last = attempt.with_suffix(".last.md")
-    committed: list[str] = []  # the commands of this turn that made a commit without sync.py
-    compactions = Compactions((before or {}).get("thread"))
-    tokens: dict | None = None  # the thread's totals, once the turn has ended
-    env, parent = child_env(session)
+def event_observer(env, turn, n, given, argv):
+    """Shared opt-in observation. Client dispatch and outcome handling stay independent."""
     recording = None
-    if env.get("ITL_EVENT_CLI") and env.get("ITL_EVENT_INVOCATION"):
-        try:
+    try:
+        if env.get("ITL_EVENT_CLI") and env.get("ITL_EVENT_INVOCATION"):
             here = str(Path(__file__).resolve().parent)
             if here not in sys.path:
                 sys.path.insert(0, here)
             from client_events import Recording
-            if hashlib.sha256(argv[-1].encode()).hexdigest() != given["prompt"]["sha256"]:
-                raise ValueError("selected prompt differs from the argument supplied to Codex")
-            recording = Recording(env, cwd, session, n, given)
-        except Exception:
-            print("agent_client.py: ITL selection unavailable, continuing client", file=sys.stderr)
+            if turn.client == "agy":
+                if argv[1] != "-p":
+                    raise ValueError("expected agy prompt argument")
+                prompt = argv[2]
+            else:
+                prompt = argv[-1]
+            if hashlib.sha256(prompt.encode()).hexdigest() != given["prompt"]["sha256"]:
+                raise ValueError("selected prompt differs from the argument supplied to the client")
+            recording = Recording(env, turn.cwd, turn.session, n, given)
+    except Exception:
+        print("agent_client.py: ITL selection unavailable, continuing client", file=sys.stderr)
+    finally:
+        env.pop("ITL_EVENT_LEG", None)
 
     def observe(method, *args):
         nonlocal recording
@@ -784,6 +787,17 @@ def _dispatch_codex(turn, n, before, argv, model, effort, observer, given):
                 recording = None
                 print("agent_client.py: ITL observation interrupted, continuing client", file=sys.stderr)
 
+    return observe
+
+
+def _dispatch_codex(turn, n, before, argv, model, effort, observer, given):
+    session, cwd, attempt = turn.session, turn.cwd, turn.attempt
+    last = attempt.with_suffix(".last.md")
+    committed: list[str] = []  # the commands of this turn that made a commit without sync.py
+    compactions = Compactions((before or {}).get("thread"))
+    tokens: dict | None = None  # the thread's totals, once the turn has ended
+    env, parent = child_env(session)
+    observe = event_observer(env, turn, n, given, argv)
     try:
         child = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                  stderr=open(attempt.with_suffix(".stderr"), "w"), text=True)
@@ -839,8 +853,7 @@ def _dispatch_codex(turn, n, before, argv, model, effort, observer, given):
                 continue
             if kind in ("item.started", "item.completed"):
                 item = event.get("item") or {}
-                if recording:
-                    observe("item", kind, item)
+                observe("item", kind, item)
                 turn.items += kind == "item.completed"
                 if kind == "item.completed" and item.get("type") == "agent_message" and (item.get("text") or "").strip():
                     turn.last_text = item["text"]
