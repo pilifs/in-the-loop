@@ -633,10 +633,17 @@ For your own trusted discovery commands, set an absolute `ITL_EVENT_CLI` in
 the intended worktree. After a write the adapter records one bounded scan per
 affected repository. It retains the comparison and pin blocker, omitting PR titles,
 operator explanations, provider error text, policy configuration and the external
-review catalog. Each scan must fit [one append](../engine/python/events.md).
-Recover a missed observation by importing a verified export. The export cannot
+review catalog. Recover a missed observation by importing a verified export. The export cannot
 identify the original caller. Import and historical status leave the source and
 admission gate alone.
+
+Long scans use [ordered batches](../engine/python/events.md#import-a-long-history).
+You may see individual receipts before the status advances. Retry the same export
+after an interruption. Only the final `DiscoveryObserved` marks a complete scan.
+Its ID still identifies the full receipt order. New scans with at least 64 receipts
+use linked pages of 64 plus the remaining IDs. The adapter checks the source
+history on every scan. A matching page lets it skip sending that prefix to ITL.
+Each individual receipt and its references must fit a 1 MiB payload.
 
 The reader selects the longest recorded source history when the others are prefixes.
 Use `--cut ID` with the printed discovery cut for an earlier status or when the

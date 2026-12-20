@@ -612,7 +612,12 @@ affected repository's journal under its source lock. After release the
 reconciliation starts and outcomes, merge observations and operator actions.
 `factory_events.py import-discovery DIRECTORY --digest PIN` verifies a saved export
 through the ordinary restore reader in memory and records the same facts.
-Each `DiscoveryObserved` lists the exact source order. `merge_discovery.py status --history DIRECTORY`
+Each `DiscoveryObserved` identifies the exact source order. A v1 cut lists
+the receipts directly. A v2 cut names the last complete `DiscoveryPage`
+and the remaining receipts. Each page binds 64 normalized observations
+and the preceding page. The adapter reuses a matching prefix and writes
+the cut and any export or command receipt together at the end.
+`merge_discovery.py status --history DIRECTORY`
 runs the roster calculation on that order alone. The longest compatible prefix wins.
 Diverging enrollments or cuts require an explicit `--cut ID`. The status view can
 follow a PR by the same ID selected by a workflow. Its `--at HEAD` bounds the ITL
@@ -1102,6 +1107,10 @@ The event decoder treats object keys literally and rejects duplicates at every d
 The CLI distinguishes JSON and byte limit refusals on append (exit 3) from journal
 errors. A refused handler result lets the Python client record failure and continue
 with the next subscription. An ambiguous write still stops dispatch.
+The [Python client](engine/python/itl_events.py) splits ordered imports with
+`Events.append_batches`. Each group commits independently. Closing records
+share the last group. The discovery and writer adapters use this to advance
+their views only after importing all inputs. Import never dispatches a reaction.
 `itl events --from ID` follows inputs backwards and results forwards independently in journal order.
 `itl events inspect ID` and Python's `Events.inspect` check the journal and open
 the one committed pack containing the named event. The CLI links direct inputs

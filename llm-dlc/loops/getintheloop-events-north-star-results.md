@@ -228,8 +228,16 @@ The submitted patch did not match the candidate rebased range. Reconsider those
 pins when a complete landed aggregate identifies the original change.
 Two Jackson Core enrollments required separate cut IDs. Commons Text 770 already
 had a workflow observation. Its source ID stayed unchanged through the backfill
-and all five imports added zero on a second pass in reverse order. Each discovery
-scan currently has to fit one ITL append.
+and all five imports added zero on a second pass in reverse order.
+
+The [discovery adapter](../tools/discovery_events.py) now imports longer
+histories through [ordered batches](../../engine/python/events.md#import-a-long-history).
+Extending the Commons Text export with 2,050 quiet polls from a local replay
+produced 4,112 native receipts. Importing twice added 4,177 events then zero
+with #770 already recorded. The next poll sent 19 rows including retries
+from the unfinished page. The final snapshot reproduced all 4,116 native IDs,
+two earlier cuts and the round 5 membership without Git or the source database.
+The adapter still reads and checks the full source journal on each scan.
 
 ## Follow a round before a review exists
 

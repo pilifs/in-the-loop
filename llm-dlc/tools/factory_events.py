@@ -45,6 +45,14 @@ class Group:
         self.rows.clear()
         return ids
 
+    def flush_scan(self, *, closing=1):
+        """Finish a validated scan with its progress and optional receipt together."""
+        if not 1 <= closing <= len(self.rows):
+            raise ValueError("missing scan completion")
+        added = self.history.append_batches(self.rows[:-closing], final=self.rows[-closing:])
+        self.rows.clear()
+        return added
+
 
 def merge(group, observation):
     from writer_ledger import fact_document
@@ -699,9 +707,15 @@ def main():
         import discovery_events
         try:
             cut = discovery_events.restore(group, args.folder, args.digest)
+        except discovery_events.HistoryError as exc:
+            parser.error(f"cannot check discovery history: {exc}")
         except (OSError, KeyError, TypeError, AttributeError, ValueError):
             parser.error("cannot verify the discovery export, digest and ordered receipts")
-        print(len(group.flush()), "new observations, discovery cut", cut)
+        try:
+            added = group.flush_scan(closing=2)
+        except (OSError, ValueError) as exc:
+            parser.error(f"cannot record discovery export: {exc}")
+        print(len(added), "new observations, discovery cut", cut)
         return
     if args.action == "import-capture":
         from capture_store import CaptureStore

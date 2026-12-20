@@ -8,7 +8,11 @@ import writer_events
 from writer_ledger import fact_document
 
 
-class History:
+class History(events.Events):
+    def _call(self, command, *, raw):
+        assert command == "append"
+        return {"added": self.append(json.loads(raw))}
+
     def __init__(self, root):
         self.root = root
         self.rows = {}
@@ -57,6 +61,55 @@ class Integration(unittest.TestCase):
         self.assertNotIn(expected["actions"][0]["reason"], json.dumps(rows))
         with self.assertRaises(ValueError):
             discovery_events.restore(events.Group(None), base, "0" * 64)
+
+    def test_discovery_pages_keep_the_legacy_cut_and_check_same_id_retries(self):
+        from unittest.mock import patch
+        import discovery_events as adapter
+        import merge_discovery as discovery
+        base = events.ROOT / "verification/experiments/merged-pr-discovery/databind"
+        pin = json.loads((base / "manifest.json").read_bytes())["snapshotDigest"]
+        native = discovery.Journal(Path(":memory:"), True)
+        self.addCleanup(native.close)
+        discovery.restore(native, base, pin)
+        receipts = native.events()
+        roster = json.loads((base / "roster.json").read_bytes())
+        repo = roster["enrollment"]["numericId"]
+        history = History(None)
+
+        def report(cut=None):
+            return adapter.status(list(history.rows.values()), repo, *roster["interval"], roster["asOf"], cut)
+
+        group = events.Group(history)
+        # Simulate an installation that already recorded this export before paging.
+        with patch.object(adapter, "PAGE", 4096):
+            original = adapter.restore(group, base, pin)
+        group.flush()
+        self.assertEqual(adapter.restore(group, base, pin), original)
+        self.assertEqual(group.flush_scan(closing=2), [])
+        early = adapter.snapshot(group, receipts[:64])
+        group.flush()
+        self.assertEqual(report()["history"]["cut"], original)
+        self.assertEqual(len(report(early)["history"]["receipts"]), 64)
+        # Reconstruct in the other order. A single page can end inside a poll.
+        history = History(None)
+        group = events.Group(history)
+        self.assertEqual(adapter.snapshot(group, receipts[:64]), early)
+        group.flush()
+        self.assertEqual(adapter.restore(group, base, pin), original)
+        self.assertEqual(len(group.rows), len(receipts) - 64 + 2)
+        group.flush_scan(closing=2)
+        self.assertEqual(history.rows[original]["version"], 2)
+        self.assertEqual(report()["rosterDigest"], roster["rosterDigest"])
+        self.assertEqual(report(early)["openReads"], [receipts[1]["cause"]])
+        # The enrollment ID commits to the configuration but omits its source.
+        changed = dict(receipts[0], source=dict(receipts[0]["source"], sha256="0" * 64))
+        adapter.snapshot(group, [changed, *receipts[1:]])
+        with self.assertRaisesRegex(ValueError, "different content"):
+            group.flush_scan()
+        page = history.rows[history.rows[early]["inputs"][0]]
+        page["inputs"].reverse()
+        with self.assertRaisesRegex(ValueError, "discovery page"):
+            report()
 
     def test_progress_is_bounded_by_the_first_gap_and_drops_private_details(self):
         group = events.Group(None)
@@ -118,7 +171,7 @@ class Integration(unittest.TestCase):
         self.assertEqual(writer_events.progress(conflict, cut=done), writer_events.progress(history))
 
     def test_large_scan_advances_only_on_its_final_observation(self):
-        class Journal:
+        class Journal(History):
             def __init__(self):
                 self.by_id = {}
                 self.stop = False

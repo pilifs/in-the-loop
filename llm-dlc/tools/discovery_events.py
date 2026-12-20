@@ -2,13 +2,14 @@
 from pathlib import Path
 import os
 
-from factory_events import Events, Group, fields, identity, merge
+from factory_events import Events, Group, event, fields, identity, merge
 import merge_discovery as discovery
 from merge_provider import digest
 
 
 def snapshot(group, events):
     """Preserve native order even if a workflow imported a particular merge first."""
+    start_index = len(group.rows)
     first = discovery.enrollment(events)
     repo = discovery.key(first["config"]["numericId"])
     source = "discovery/" + repo
@@ -79,9 +80,85 @@ def snapshot(group, events):
             raise ValueError("unknown merge journal operation")
         refs[native] = group.add(controls, native, kind, data, *inputs, at=e.get("finishedAt", e["at"]))
         previous = native
-    order = list(refs.values())
-    return group.add("discovery-cuts", digest(order), "DiscoveryObserved",
-                     dict(repository=repo, enrollment=first["id"], count=len(order)), *order)
+    return _cut(group, start_index, list(refs.values()), repo, first["id"])
+
+
+# Fixed boundaries make retries independent of which earlier exports or
+# polls happened to arrive first. Never treat an unfinished page as a cut.
+PAGE = 64
+_BODY = "source key kind version occurred inputs data"
+
+
+def _page(previous, enrollment, count, rows):
+    # A native ID alone does not pin the result of a poll. Commit to all
+    # permitted fields as well, so a changed outcome cannot reuse this page.
+    refs = [identity(r["source"], r["key"]) for r in rows]
+    data = dict(enrollment=enrollment, count=count,
+                sha256=digest([fields(r, _BODY) for r in rows]))
+    inputs = ([previous] if previous else []) + refs
+    return event("discovery-pages", digest([data, inputs]), "DiscoveryPage", data, inputs=inputs)
+
+
+def _match(row, expected):
+    return (row is not None and not row.get("stdout") and fields(row, _BODY) == expected
+            and row["id"] == identity(expected["source"], expected["key"]))
+
+
+class HistoryError(Exception):
+    """A verified source scan could not be compared to the local journal."""
+
+
+def _existing(history, probes):
+    # Only a writer can reconcile an interrupted append. A failed read
+    # gets one such recovery attempt before we require a checked lookup.
+    try:
+        try:
+            return history.lookup(probes)
+        except ValueError:
+            history.append([])
+            return history.lookup(probes)
+    except (OSError, ValueError) as exc:
+        raise HistoryError(str(exc)) from exc
+
+
+def _cut(group, start, order, repo, enrollment):
+    key = digest(order)
+    meta = dict(repository=repo, enrollment=enrollment, count=len(order))
+    if len(order) < PAGE:
+        return group.add("discovery-cuts", key, "DiscoveryObserved", meta, *order)
+
+    pages = []
+    previous = None
+    for end in range(PAGE, len(order) + 1, PAGE):
+        page = _page(previous, enrollment, end, group.rows[start + end - PAGE:start + end])
+        previous = identity(page["source"], page["key"])
+        pages.append((previous, page))
+
+    cut = identity("discovery-cuts", key)
+    # Look up the preceding page too for the poll that completes a page.
+    probes = [cut, *(ref for ref, _ in pages[-2:])]
+    found = _existing(group.history, probes) if group.history is not None else {}
+    if found.get(cut, {}).get("version") == 1:
+        # The existing occurrence (including any export receipt) must
+        # survive an upgrade byte for byte. Recheck the original rows too.
+        return group.add("discovery-cuts", key, "DiscoveryObserved", meta, *order)
+
+    reused = 0
+    for ref, page in reversed(pages[-2:]):
+        if _match(found.get(ref), page):
+            reused = page["data"]["count"]
+            break
+    receipts = group.rows[start:]
+    del group.rows[start:]
+    for _, page in pages[reused // PAGE:]:
+        end = page["data"]["count"]
+        group.rows.extend(receipts[end - PAGE:end])
+        group.rows.append(page)
+    tail = len(pages) * PAGE
+    group.rows.extend(receipts[tail:])
+    inputs = [previous, *order[tail:]]
+    group.rows.append(event("discovery-cuts", key, "DiscoveryObserved", meta, inputs=inputs, version=2))
+    return cut
 
 
 def restore(group, folder, pin):
@@ -107,7 +184,57 @@ def record(events, command):
     if invoked:
         group.add("discovery-commands", digest([invoked, command, cut]), "DiscoveryChecked",
                   dict(command=command), invoked, cut)
-    group.flush()
+    group.flush_scan(closing=2 if invoked else 1)
+
+
+def _ordered(cuts, by_id):
+    """Expand the longest paged cut once. Other cuts must name its prefixes."""
+    for row in cuts:
+        n = row["data"]["count"]
+        if (type(n) is not int or n < 1 or n > len(by_id) or row["version"] not in (1, 2)
+                or row["version"] == 1 and len(row["inputs"]) != n
+                or row["version"] == 2 and (n < PAGE or len(row["inputs"]) != 1 + n % PAGE)):
+            raise ValueError("invalid discovery cut")
+    selected = max(cuts, key=lambda r: r["data"]["count"])
+    enrollment = selected["data"]["enrollment"]
+
+    def independent():
+        return ValueError("independent discovery histories, select --cut from " + ", ".join(r["id"] for r in cuts))
+
+    if any(r["data"]["enrollment"] != enrollment for r in cuts):
+        raise independent()
+    paged = max((r for r in cuts if r["version"] == 2), key=lambda r: r["data"]["count"], default=None)
+    pages = {}
+    if paged:
+        ref = paged["inputs"][0]
+        end = paged["data"]["count"] // PAGE * PAGE
+        while end:
+            page = by_id.get(ref)
+            if not page or len(page["inputs"]) != PAGE + (end > PAGE):
+                raise ValueError("missing discovery page")
+            previous = page["inputs"][0] if end > PAGE else None
+            refs = page["inputs"][-PAGE:]
+            if selected["version"] == 1 and refs != selected["inputs"][end - PAGE:end]:
+                raise independent()
+            expected = _page(previous, enrollment, end, [by_id[i] for i in refs])
+            if not _match(page, expected):
+                raise ValueError("mismatched discovery page")
+            pages[end] = ref
+            ref, end = previous, end - PAGE
+    if selected["version"] == 1:
+        order = selected["inputs"]
+    else:
+        order = [ref for page in reversed(pages.values()) for ref in by_id[page]["inputs"][-PAGE:]]
+        order.extend(selected["inputs"][1:])
+    if len(set(order)) != len(order) or digest(order) != selected["key"]:
+        raise ValueError("invalid discovery cut")
+    for row in cuts:
+        n = row["data"]["count"]
+        end = n // PAGE * PAGE
+        expected = order[:n] if row["version"] == 1 else [pages[end], *order[end:n]]
+        if n > len(order) or row["inputs"] != expected:
+            raise independent()
+    return selected, order
 
 
 def status(rows, ident, start, end, at, cut=None):
@@ -117,13 +244,8 @@ def status(rows, ident, start, end, at, cut=None):
             and r["data"]["repository"] == repo and (cut is None or cut == r["id"])]
     if not cuts:
         raise ValueError("no matching discovery cut for this repository")
-    selected = max(cuts, key=lambda r: len(r["inputs"]))
-    order = selected["inputs"]
-    if any(r["inputs"] != order[:len(r["inputs"])] for r in cuts):
-        raise ValueError("independent discovery histories, select --cut from " + ", ".join(r["id"] for r in cuts))
-    if not order or digest(order) != selected["key"] or selected["data"]["count"] != len(order):
-        raise ValueError("invalid discovery cut")
     by_id = {r["id"]: r for r in rows}
+    selected, order = _ordered(cuts, by_id)
     events = []
     source = "discovery/" + repo
     for ref in order:

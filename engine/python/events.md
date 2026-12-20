@@ -167,6 +167,43 @@ a lookalike event cannot start the follow-up. An interruption can leave a
 completed parent with no follow-up request. Each emit uses the handlers
 installed at its start. The client saves no executable configuration.
 
+## Import a long history
+
+Use `history.append_batches(rows, final=...)` for ordered imports that can
+span several commits to the journal. For example, import the results of a
+documentation build that already ran. This fixture generates its page list
+locally.
+
+```python
+from itl_events import Events, event, identity
+
+history = Events()
+source = "manual/build-7"
+count = 4100
+
+def pages():
+    previous = []
+    for number in range(1, count + 1):
+        key = str(number)
+        yield event(source, key, "PageRendered", {"page": number}, inputs=previous)
+        previous = [identity(source, key)]
+
+complete = event(source, "index", "IndexComplete", {"pages": count},
+                 inputs=[identity(source, str(count))])
+print(len(history.append_batches(pages(), final=[complete])))
+```
+
+Expect 4,101 new events on the first run and zero on the next. The client
+freezes each row as it arrives and splits by event count and UTF-8 byte size.
+It reads `final` first and keeps those rows together in the last append.
+Each event must still fit a single payload. Imports never run subscriptions.
+
+An interruption can leave pages visible before the index is complete.
+Make the reader wait for `IndexComplete` and check the chain of inputs.
+Retry the same stream with unchanged keys and content to finish it. Other
+writers can append between batches. Use `append` when the whole operation
+must commit together.
+
 ## Resume a projection
 
 A dashboard can keep its own state and resume after the last group it processed.

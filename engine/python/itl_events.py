@@ -201,6 +201,48 @@ class Events:
         """Import a bounded group. Unchanged observations return no new IDs."""
         return self._call("append", raw=_encode(list(rows)))["added"]
 
+    def append_batches(self, rows, *, final=()):
+        """Import an ordered stream and append its closing records together.
+
+        Each append commits independently. Failure can leave a prefix
+        visible. Retry with the same keys and content. Never dispatch.
+        """
+        # Freeze each row as yielded, including when an iterator reuses
+        # an object. Measure and send exactly the same compact UTF-8 bytes.
+        limit = 8 * 1024 * 1024
+        closing = []
+        closing_size = 0
+        for row in final:
+            raw = _encode(row)
+            closing_size += len(raw) + 1
+            if len(closing) == 4095 or closing_size + 1 > limit:
+                raise ValueError("closing events must fit one append")
+            closing.append(raw)
+
+        added = []
+        def send(batch):
+            raw = b"[" + b",".join(batch) + b"]"
+            added.extend(self._call("append", raw=raw)["added"])
+
+        batch = []
+        size = 1  # one bracket plus a separator or closing bracket per row
+        for row in rows:
+            raw = _encode(row)
+            cost = len(raw) + 1
+            if cost + 1 > limit:
+                raise ValueError("single event exceeds the journal batch limit")
+            if len(batch) == 4095 or size + cost > limit:
+                send(batch)
+                batch, size = [], 1
+            batch.append(raw)
+            size += cost
+        if len(batch) + len(closing) > 4095 or size + closing_size > limit:
+            send(batch)
+            batch = []
+        if batch or closing:
+            send(batch + closing)
+        return added
+
     def subscribe(self, source, kind, name, handler, *, version=1):
         """Install trusted Python code just for future live writes on this object."""
         step = Subscription(name, handler)

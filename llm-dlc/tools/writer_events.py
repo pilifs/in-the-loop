@@ -251,23 +251,7 @@ def observe_records(group, records, links=None):
 
 def flush_scan(group):
     """Import a validated scan in journal order. Only the last row can advance progress."""
-    rows = group.rows
-    added = []
-    start, size = 0, 0
-    for index, row in enumerate(rows):
-        # Match the Python client's default JSON array encoding, including
-        # opening/closing brackets or the separator for each extra row.
-        cost = len(json.dumps(row, allow_nan=False)) + 2
-        if cost > 8 * 1024 * 1024:
-            raise ValueError("single writer event exceeds the journal batch limit")
-        if index - start == 4095 or size + cost > 8 * 1024 * 1024:
-            added.extend(group.history.append(rows[start:index]))
-            start, size = index, 0
-        size += cost
-    if start < len(rows):
-        added.extend(group.history.append(rows[start:]))
-    rows.clear()
-    return added
+    return group.flush_scan() if group.rows else []
 
 
 def _cut(group, repository, through, last, deliveries, seen):
