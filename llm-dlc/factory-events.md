@@ -638,7 +638,11 @@ application records in Python, run
 The [progress reader](tools/writer_events.py) uses this selection for both
 the automatic refresh and offline status. Both wait for a complete read.
 The refresh considers observations up to its trigger, even if more work
-arrived before the handler started.
+arrived before the handler started. The saved report includes viewer
+invalidations using the [same rules](tools/viewer_invalidations.py) as
+the live ledger reader. You can read them without the viewer exporter,
+site policy or writer database. A landed change still awaits a checkpoint
+before its Git evidence can become public.
 
 The importer prints the ID of each completed scan, including on retry. You can import
 an older scan after a newer one. Progress uses the highest writer sequence and requires

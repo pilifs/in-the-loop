@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T16:34:17.156Z",
-  "duration_seconds": 61561,
+  "ended": "2026-12-20T16:51:43.393Z",
+  "duration_seconds": 62607,
   "stats": {
-    "turns": 37,
-    "api_calls": 4670,
-    "tool_calls": 8188,
-    "tool_errors": 107,
-    "compactions": 36,
+    "turns": 38,
+    "api_calls": 4734,
+    "tool_calls": 8295,
+    "tool_errors": 108,
+    "compactions": 37,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 8694999,
-      "output_tokens": 1776103,
-      "cache_read_input_tokens": 800957898,
+      "input_tokens": 8842357,
+      "output_tokens": 1808356,
+      "cache_read_input_tokens": 809743713,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4275,
-    "Bash": 3436,
-    "apply_patch": 333,
-    "spawn_agent": 90,
+    "exec": 4334,
+    "Bash": 3480,
+    "apply_patch": 335,
+    "spawn_agent": 92,
     "followup_task": 40,
     "wait": 12,
     "list_agents": 1,
@@ -663,24 +663,38 @@
     {
       "index": 36,
       "started": "2026-12-20T16:19:01.392Z",
-      "ended": "2026-12-20T16:34:17.156Z",
+      "ended": "2026-12-20T16:44:01.422Z",
       "turns": 1,
-      "api_calls": 102,
+      "api_calls": 116,
       "usage": {
-        "input_tokens": 211812,
-        "output_tokens": 26122,
-        "cache_read_input_tokens": 16667100,
+        "input_tokens": 215863,
+        "output_tokens": 42588,
+        "cache_read_input_tokens": 19738815,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 217486
+      "peak_context_tokens": 221424
+    },
+    {
+      "index": 37,
+      "started": "2026-12-20T16:44:01.431Z",
+      "ended": "2026-12-20T16:51:43.393Z",
+      "turns": 1,
+      "api_calls": 50,
+      "usage": {
+        "input_tokens": 143307,
+        "output_tokens": 15787,
+        "cache_read_input_tokens": 5714100,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 151089
     }
   ],
   "log": {
-    "sha256": "606512f1e2f8ac1fba5855cb1746f42633dc3aa315a6e24d9066d3d808941325",
-    "bytes": 65554937,
-    "lines": 37017,
+    "sha256": "2c70656eab2852b9648378b052105a0c9f4530452042f6c6e1ae756a2f4e3cd1",
+    "bytes": 66511066,
+    "lines": 37508,
     "gzip_bytes": null,
-    "cutId": "c4e2c33b0ed36d19bd0a00d60a0a929ec68143f232002520307a3e99e0b29fb3",
+    "cutId": "8606f0cfca484b90f3278e8a5f39bfeef31092bae60af07389abb3851ad868d9",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1469,6 +1483,14 @@
       "summary": "Select event sources without changing replay cursors",
       "body": "Add repeatable exact source and literal prefix filters to events changes, Events.changes and Events.pages. Check every payload in the interval before returning a complete page. The Python client can select locally with either earlier page reader.\n\nWriter status from a snapshot and the automatic progress refresh now share a reader. A live trigger includes earlier settlements through that event. An explicit scan selects that exact delivery state. Test cost history requests only its two sources. Each report waits for a complete stream.\n\nAll 3,533 selected tests passed. On a 3,042-event factory copy, the writer received 30 rows and test costs received three with all 70 group boundaries unchanged. Replayed eight stages for three client stand-ins. A 14,576-delivery example matched the native writer after backfill and an interrupted refresh preserved the previous file.",
       "log_sha256": "606512f1e2f8ac1fba5855cb1746f42633dc3aa315a6e24d9066d3d808941325"
+    },
+    {
+      "change_id": "sopnrxzownxrvzryzystwyqtqqrppnry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read saved writer progress independently of the viewer",
+      "body": "Share the pure path classification and invalidation rules between ITL replay and the live viewer. Keep the ledger reader imports available and bind the rules into the viewer snapshot reader digest. A saved progress report no longer needs the site policy or exporter package.\n\nThe changed selection passed 3,196 tests across 191 files. A disposable tools copy with neither the site nor the exporter reproduced identical reports for 10 and 19 deliveries at two demo heads and for 3,644 deliveries of one consumer. All three local client walkthroughs replayed without adding observations.",
+      "log_sha256": "2c70656eab2852b9648378b052105a0c9f4530452042f6c6e1ae756a2f4e3cd1"
     }
   ],
   "logs": {
@@ -2351,6 +2373,15 @@
       "lines": 37017,
       "gzip_bytes": null,
       "cutId": "c4e2c33b0ed36d19bd0a00d60a0a929ec68143f232002520307a3e99e0b29fb3",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "2c70656eab2852b9648378b052105a0c9f4530452042f6c6e1ae756a2f4e3cd1": {
+      "url": null,
+      "bytes": 66511066,
+      "lines": 37508,
+      "gzip_bytes": null,
+      "cutId": "8606f0cfca484b90f3278e8a5f39bfeef31092bae60af07389abb3851ad868d9",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

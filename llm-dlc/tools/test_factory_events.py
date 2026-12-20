@@ -188,7 +188,8 @@ class Integration(unittest.TestCase):
         from unittest.mock import patch
         from sync_commands import writer
 
-        fact = fact_document("r", "ProjectionRequested", "cost", "1", {"handler": "test-costs"})
+        fact = fact_document("r", "ViewPublished", "cost", "1",
+                             {"handler": "test-costs", "files": {"costs.json": "pin"}})
         group = events.Group(History(None))
         cut = writer_events.snapshot(group, [dict(seq=1, id=fact["id"], kind=fact["kind"], payload=fact)], [])
         group.flush()
@@ -202,7 +203,11 @@ class Integration(unittest.TestCase):
             raise ValueError("incomplete stream")
 
         with patch.object(events.Events, "pages", return_value=pages) as read, redirect_stdout(out), redirect_stderr(err):
-            self.assertEqual(writer.run(None, [*args, "--cut", cut]), 0)
+            # Saved progress can be read with just the tools, without the
+            # exporter's installation or the site's editorial policy.
+            with patch.dict("sys.modules", {"viewer_export": None, "viewer_export.ledger_reader": None}) as modules:
+                del modules["writer_events"]
+                self.assertEqual(writer.run(None, [*args, "--cut", cut]), 0)
             read.assert_called_once_with(offline=Path("saved"), at=head, sources="writer-progress",
                                          source_prefixes="writer/")
             read.return_value = pages[:-1]
@@ -213,7 +218,10 @@ class Integration(unittest.TestCase):
             self.assertEqual(writer.run(None, [*args, "--cut", cut]), 1)
             self.assertEqual(writer.run(None, ["status", "--at", ""]), 1)
             self.assertEqual(read.call_count, 4)
-        self.assertEqual(json.loads(out.getvalue())["through"], 1)
+        report = json.loads(out.getvalue())
+        self.assertEqual(report["through"], 1)
+        self.assertEqual(report["invalidations"], [["view", "cost", dict(
+            seq=1, eventId=fact["id"], handler="test-costs", revision=None, files=["costs.json"])]])
         self.assertIn("no recorded writer delivery snapshot", err.getvalue())
         self.assertIn("malformed writer scan", err.getvalue())
         self.assertIn("incomplete stream", err.getvalue())

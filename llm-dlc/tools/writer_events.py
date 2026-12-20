@@ -7,6 +7,7 @@ from pathlib import Path
 
 from factory_events import Group, checked_link, digest, event, fields, identity, key
 import factory_launch
+from viewer_invalidations import coalesce_ledger_events
 
 
 # No prompts, raw evidence, reasons, delivery detail, credentials or signatures.
@@ -513,7 +514,6 @@ def progress(rows, consumer=None, *, cut=None):
                               observedThrough=items[-1]["event"] if items else None,
                               nextOutstanding=first["event"] if first else None,
                               settledThrough=prefix[-1]["event"] if prefix else None))
-    from viewer_export.ledger_reader import coalesce_ledger_events
     return dict(consumers=consumers, deliveries=deliveries, through=cut["through"],
                 invalidations=coalesce_ledger_events(scans))
 

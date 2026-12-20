@@ -919,7 +919,10 @@ Both readers require a complete stream before returning a view.
 It selects the highest writer sequence with all previously observed events, deliveries
 and settlements. When these agree, arrival order breaks ties for transient states.
 If no whole scan covers that evidence, select a specific `DeliveriesObserved` event with
-`--cut ID`. The reader skips authority discovery and SQLite. Ordinary status retains the live writer.
+`--cut ID`. The reader skips authority discovery and the writer database. Ordinary status retains the live writer.
+[Viewer invalidation rules](llm-dlc/tools/viewer_invalidations.py) classify the same paths and
+coalesce the same events for both the ledger reader and ITL. Rebuilding that part of status
+needs neither the viewer exporter nor its site policy. The viewer snapshot pins the shared rules.
 The [disposable demonstration](llm-dlc/tools/event_demo.py) owns its fixtures, client stand-in and local destination.
 
 ## The path the project is built around

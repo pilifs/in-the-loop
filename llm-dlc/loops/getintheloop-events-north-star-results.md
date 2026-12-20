@@ -4,6 +4,13 @@
 
 ## Where the work stands
 
+Rebuilding [writer progress](../factory-events.md#import-other-sources)
+used to stop at a missing `llm-dlc/site/policy.json`. With only the Python
+tools and the ITL binary, the two demo stages now reproduce all 10 and 19
+deliveries and the same viewer invalidations as the full checkout. The same
+comparison matched all 3,644 deliveries for one consumer in a larger copy.
+Neither replay needed the viewer exporter or access to Git.
+
 [Source filters](../../engine/python/events.md#resume-a-projection) let a
 projection keep its cursor while receiving just its own rows. With one group
 per page in a 3,042-event factory copy, the writer received 30 rows and the
