@@ -528,8 +528,15 @@ def prepare_leg_files(run, new, prompt, given, owes):
     owed = prompt is None and not new and bool(owes.get("firstText")) and run.first.exists()
     if not owed:
         write(run.first, prompt or run.message.read_text())
-    for stale in ("events.jsonl", "ended.seen", "commands", "commands.taken", *[p.name for p in run.dir.glob("verdict-*.json")]):
-        (run.dir / stale).unlink(missing_ok=True)
+    with conductor.command_lock(run.dir):
+        # Commands sent as the old leg exited never belong to its successor.
+        leg = len(run.read().get("legs") or [])
+        for name in ("commands", "commands.taken"):
+            path = run.dir / name
+            if path.exists():
+                path.rename(run.dir / f"{name}.{leg}.{time.time_ns()}.unconfirmed")
+        for stale in ("events.jsonl", "ended.seen", *[p.name for p in run.dir.glob("verdict-*.json")]):
+            (run.dir / stale).unlink(missing_ok=True)
     return owed
 
 
@@ -1118,9 +1125,10 @@ def _locked_loop(run: Run, observation=None) -> int:
     legs = list(run.read().get("legs") or [])
     if legs:
         legs[-1] = {**legs[-1], "ended": loop["ended"], "status": status, "record": record, **({"needs": needs["kind"]} if needs else {})}
-    run.update(loop=loop, legs=legs)
-    conductor.append_event(run.dir, type="ended", status=status, record=record, session=data["session"], note=how,
-                           **({"needs": needs} if needs else {}))
+    with conductor.command_lock(run.dir):
+        run.update(loop=loop, legs=legs)
+        conductor.append_event(run.dir, type="ended", status=status, record=record, session=data["session"], note=how,
+                               **({"needs": needs} if needs else {}))
     return status
 
 
@@ -1548,8 +1556,12 @@ def next_thing(run: Run, interval: float) -> dict | None:
                         f"any later edits and use single_run.py stop {run.name} to reconcile the clean reviewed head. "
                         f"Then run brief_queue.py next --finished {run.name}."}
 
-    def ended_reply(event: dict) -> dict:
-        (run.dir / "ended.seen").write_text(conductor.now() + "\n")
+    def ended_reply(event: dict) -> dict | None:
+        # A restart clears the event and its acknowledgement together.
+        with conductor.command_lock(run.dir):
+            if conductor.pending(run.dir) != event:
+                return None
+            (run.dir / "ended.seen").write_text(conductor.now() + "\n")
         needs = event.get("needs") if isinstance(event.get("needs"), dict) else None
         return {"kind": "ended",
                 # First, and in words for the user: a watcher that reads this tells them at once, and judges
@@ -1791,23 +1803,39 @@ def cmd_message(run: Run, text: str | None) -> int:
     return 0
 
 
+def queue_command(run, data, line, *, stop=None):
+    """Publish only to the controller that the command addressed."""
+    with conductor.command_lock(run.dir):
+        current = run.read()
+        leg = len(data.get("legs") or [])
+        if (len(current.get("legs") or []) != leg or current.get("loop") != data.get("loop")
+                or not run.running()):
+            raise Problem("the run leg changed or ended before the command could be sent")
+        if stop is not None:
+            run.update(stopAsked={"at": conductor.now(), "leg": leg, **stop})
+        if line is not None:
+            conductor.publish_locked(run.dir, line)
+        else:
+            os.killpg(int(current["loop"]["pid"]), signal.SIGINT)
+
+
 def cmd_cycles(run: Run, line: str) -> int:
     if not re.fullmatch(r"[-+=]?\d+|[-+]|inf", line.replace(" ", "")):
         raise Problem(f"cycles takes +N, -N, =N or inf, as the loop's terminal does: {line!r}")
+    data = run.read()
     if not run.running():
         raise Problem(f"the run {run.name} is not under way: `start --cycles N` sets its count")
-    if (run.read().get("queue") or {}).get("phase") == "final" and line.replace(" ", "") not in ("0", "=0"):
+    if (data.get("queue") or {}).get("phase") == "final" and line.replace(" ", "") not in ("0", "=0"):
         raise Problem("the final review has one cycle")
-    if line.replace(" ", "") in ("0", "=0"):
-        # No cycle more: a stop, by another name, and recorded as one (cmd_stop says why the state keeps it).
-        run.update(stopAsked={"at": conductor.now(), "now": False, "leg": len(run.read().get("legs") or []), "by": "cycles 0"})
-    conductor.cmd_command(run.dir, line)
+    stop = {"now": False, "by": "cycles 0"} if line.replace(" ", "") in ("0", "=0") else None
+    queue_command(run, data, line, stop=stop)
     print(f"left for the loop: {line} (applied when its cycle under way ends)")
     return 0
 
 
 def cmd_stop(run: Run, now: bool) -> int:
     from writer_workspace import configured
+    data = run.read()
     reconciled = None
     if authority := configured(run.root):
         import writer_runs
@@ -1815,7 +1843,7 @@ def cmd_stop(run: Run, now: bool) -> int:
             reconciled = writer_runs.stop(authority, run)
         except writer_runs.WriterError as exc:
             raise Problem(str(exc)) from exc
-    loop = run.read().get("loop") or {}
+    loop = data.get("loop") or {}
     if not run.running():
         if reconciled == "cancelled":
             print(f"the run {run.name} is not under way (cancelled its unconfirmed launch reservation)")
@@ -1824,17 +1852,13 @@ def cmd_stop(run: Run, now: bool) -> int:
         else:
             print(f"the run {run.name} is not under way")
         return 0
-    # That a stop was asked of this leg stays in the run's own state. The command's file does not: the loop takes it
-    # (conductor.py commands deletes `commands.taken` once read) and then ends with status 0, as a run that ended by
-    # itself does, and a reader of the end (brief_queue.run_end, for the dispatcher) must be able to tell the two
-    # apart. `start` clears it with the loop's record.
-    run.update(stopAsked={"at": conductor.now(), "now": bool(now), "leg": len(run.read().get("legs") or [])})
+    # The dispatcher needs the fact that this leg was asked to stop even
+    # when the loop has applied the command and ended with status zero.
+    queue_command(run, data, None if now else "stop", stop={"now": bool(now)})
     if now:
-        os.killpg(int(loop["pid"]), signal.SIGINT)  # the loop records the interruption; its files stay as they are
         print(f"interrupted the run {run.name} (pid {loop['pid']}) mid-cycle: what it had not committed stays in the "
               f"working copy, and `single_run.py start {run.name}` continues the session")
         return 0
-    conductor.cmd_command(run.dir, "stop")
     asked = conductor.pending(run.dir)
     print(f"the run {run.name} ends after its cycle under way, which still compacts and summarizes; `wait` returns "
           f"`ended` when it has" + (f". A question is open (event {asked['n']}): answer it `stop`, which ends the run now"

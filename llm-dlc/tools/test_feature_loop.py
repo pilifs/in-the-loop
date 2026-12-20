@@ -207,6 +207,28 @@ class TheLoop(unittest.TestCase):
         self.assertIsNone(single_run.handoff_summary(run, 1, start))
 
     @cost("tool")
+    def test_a_lost_acknowledgement_never_replays_a_relative_count(self):
+        # The process taking commands exits normally. Only the separate
+        # acknowledgement fails, after the shell has changed its count.
+        tool = self.root / "llm-dlc/tools/conductor.py"
+        source = tool.read_text()
+        tool.write_text(source.replace("    args = p.parse_args(argv)",
+                                       '    if "--ack" in argv: return 1\n    args = p.parse_args(argv)'))
+        conductor.cmd_command(self.run_dir, "stop")
+        conductor.cmd_command(self.run_dir, "+1")
+        first = self.loop()
+        self.assertEqual(first.returncode, 1, first.stdout)
+        self.assertIn("1 cycle(s) to run", first.stdout)
+        self.assertFalse(self.calls())
+        pending, = self.run_dir.glob("commands.0.*.pending")
+        self.assertEqual(pending.read_text(), "stop\n+1\n")
+        tool.write_text(source)
+        again = self.loop()
+        self.assertEqual(again.returncode, 1)
+        self.assertIn("no acknowledgement", again.stderr)
+        self.assertFalse(self.calls())
+
+    @cost("tool")
     def test_optional_recording_can_drop_out_before_a_turn_or_its_summary(self):
         # On the cycle the recorder cannot write a start. By the summary
         # the binary itself is gone. Neither failure may stop the client.

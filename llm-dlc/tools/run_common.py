@@ -14,6 +14,7 @@ What a turn cost is not here: session_costs.py records it, under one meaning for
 """
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import re
@@ -116,10 +117,14 @@ class Run:
 
     def update(self, **fields) -> dict:
         self.dir.mkdir(parents=True, exist_ok=True)
-        data = {**self.read(), **fields}
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(data, indent=1) + "\n")
-        os.replace(tmp, self.path)
+        # A watcher and a controller can update different fields at once.
+        # Guard the read as well as the replacement to retain both updates.
+        with self.path.with_suffix(".lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            data = {**self.read(), **fields}
+            tmp = self.path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(data, indent=1) + "\n")
+            os.replace(tmp, self.path)
         return data
 
     def run_json(self) -> dict:

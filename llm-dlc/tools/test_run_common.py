@@ -35,6 +35,22 @@ class ARunsState(unittest.TestCase):
         (self.run.dir / "watch.json").write_text("not JSON")
         self.assertEqual(self.run.read(), {})  # a file that cannot be read is no state, never an error
 
+    def test_an_end_and_stop_written_together_both_survive(self):
+        from concurrent.futures import ThreadPoolExecutor
+        import threading
+        with ThreadPoolExecutor(2) as pool:
+            start = threading.Barrier(2)
+
+            def record(**fields):
+                start.wait(3)
+                self.run.update(**fields)
+
+            first = pool.submit(record, stopAsked={"leg": 1})
+            second = pool.submit(record, loop={"status": 0})
+            first.result()
+            second.result()
+        self.assertEqual(self.run.read(), {"loop": {"status": 0}, "stopAsked": {"leg": 1}})
+
     def test_times_are_printed_as_a_summary_reads_them_and_a_process_is_alive_or_not(self):
         self.assertEqual((run_common.span(59), run_common.span(600), run_common.span(3 * 3600 + 5 * 60)), ("0 min", "10 min", "3 h 05 min"))
         self.assertEqual(run_common.clock(0), "00:00")

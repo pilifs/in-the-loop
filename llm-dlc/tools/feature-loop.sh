@@ -360,10 +360,10 @@ echo "0 $CYCLES" >"$STATE"
 # and write them back afterwards.
 with_state() {
   {
-    flock 9
-    read -r cycle remaining <"$STATE"
+    flock 9 || exit 1
+    read -r cycle remaining <"$STATE" || exit 1
     "$@"
-    echo "$cycle $remaining" >"$STATE"
+    echo "$cycle $remaining" >"$STATE" || exit 1
   } 9>"$LOCK"
 }
 
@@ -718,10 +718,18 @@ judge_run() {
 
 # The conductor's command lines (conductor.py command), applied as if typed in the terminal.
 apply_commands() {
-  local line
-  while IFS= read -r line; do
-    [[ -n "$line" ]] && with_state apply "$line"
-  done < <(python3 llm-dlc/tools/conductor.py commands "$LOOP_CONDUCTOR" 2>/dev/null)
+  local batch token line leg=${FEATURE_LOOP_LEG:-0}
+  # Do not start more work after a failed read, a lost batch or an
+  # uncertain acknowledgement. The saved lines belong to this leg only.
+  batch=$(python3 llm-dlc/tools/conductor.py commands "$LOOP_CONDUCTOR" --leg "$leg") || exit 1
+  [[ -n "$batch" ]] || return 0
+  {
+    read -r token || exit 1
+    while IFS= read -r line; do
+      if [[ -n "$line" ]]; then with_state apply "$line" || exit 1; fi
+    done
+  } <<<"$batch"
+  python3 llm-dlc/tools/conductor.py commands "$LOOP_CONDUCTOR" --leg "$leg" --ack "$token" "$remaining" || exit 1
 }
 
 # Tell whoever watches where the loop is (conductor.py note): an event that asks nothing.

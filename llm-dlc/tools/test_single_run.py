@@ -111,7 +111,7 @@ if prompt == "/compact" and os.environ.get("STANDIN_COMPACT") == "signed-out-onc
           "result": "Failed to authenticate: this login reached its time limit and cannot be renewed"})
     sys.exit(1)
 # what the session's shell sees of the run that started it
-call["run"] = sorted(k for k in os.environ if k.startswith(("RUN_STREAMS_", "FEATURE_LOOP_", "LOOP_WATCH_", "PROVE_LOOP_"))
+call["run"] = sorted(k for k in os.environ if k.startswith(("RUN_STREAMS_", "FEATURE_LOOP_", "LOOP_WATCH_", "PROVE_LOOP_", "ITL_EVENT_"))
                      or k == "LOOP_CONDUCTOR")
 with open(log, "a") as f:
     f.write(json.dumps(call) + "\n")
@@ -123,7 +123,6 @@ emit({"type": "result", "subtype": "success", "result": "the stand-in's report o
 '''
 
 
-@cost("tool")
 class ControllerEnd(unittest.TestCase):
     def test_wait_rechecks_the_same_leg_before_reporting_a_missing_end(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(single_run, "state", return_value={}):
@@ -139,6 +138,7 @@ class ControllerEnd(unittest.TestCase):
             with mock.patch.object(run, "running", finishing):
                 self.assertIsNone(single_run.next_thing(run, 60))
             self.assertNotIn("told", run.read())
+            conductor.append_event(run.dir, type="run", needsVerdict=True, deadline=time.time() + 300)
             event = conductor.append_event(run.dir, type="ended", status=0)
             self.assertEqual(single_run.next_thing(run, 60)["event"], event)
             self.assertEqual(single_run.next_thing(run, 60)["kind"], "not-running")
@@ -158,7 +158,25 @@ class ControllerEnd(unittest.TestCase):
                 self.assertIn("process is gone", single_run.next_thing(run, 60)["note"])
                 self.assertEqual(single_run.next_thing(run, 60)["kind"], "not-running")
 
+    def test_cycle_zero_is_scoped_to_its_controller_even_after_interrupted_delivery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = single_run.Run(Path(tmp), "fixture")
+            first = run.update(loop=dict(started="one", pid=os.getpid()), legs=[{}])
+            with contextlib.redirect_stdout(io.StringIO()):
+                single_run.cmd_cycles(run, "=0")
+            self.assertEqual(run.read()["stopAsked"]["leg"], 1)
+            run.update(loop=dict(started="one", ended="now"))
+            single_run.prepare_leg_files(run, False, "prompt", "continue", {})
+            archived, = run.dir.glob("commands.1.*.unconfirmed")
+            self.assertEqual(archived.read_text(), "=0\n")
+            run.update(loop=dict(started="two", pid=os.getpid()), legs=[{}, {}], stopAsked=None)
+            with self.assertRaisesRegex(single_run.Problem, "leg changed"):
+                single_run.queue_command(run, first, "stop", stop={"now": False})
+            self.assertIsNone(run.read()["stopAsked"])
+            self.assertFalse((run.dir / "commands").exists())
 
+
+@cost("tool")
 class SingleRunTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -409,6 +427,8 @@ class SingleRunTest(unittest.TestCase):
         # The loop took the command and its file is gone, and the status is a run's that ended by itself: that a
         # stop was asked of this leg is in the run's own state, for whoever reads how it ended.
         self.assertFalse(any((self.run_dir() / name).exists() for name in ("commands", "commands.taken")))
+        applied, = self.run_dir().glob("commands.1.*.applied-0")
+        self.assertEqual(applied.read_text(), "stop\n")
         asked = json.loads((self.run_dir() / "watch.json").read_text())["stopAsked"]
         self.assertEqual((asked["now"], asked["leg"], bool(asked["at"])), (False, 1, True))
         status, _, err = self.tool("start", "thing", "--fork", PARENT, ok=False)

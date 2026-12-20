@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T21:02:37.201Z",
-  "duration_seconds": 2555,
+  "ended": "2026-12-20T21:06:41.497Z",
+  "duration_seconds": 2799,
   "stats": {
     "turns": 3,
-    "api_calls": 161,
-    "tool_calls": 259,
-    "tool_errors": 4,
+    "api_calls": 185,
+    "tool_calls": 303,
+    "tool_errors": 5,
     "compactions": 0,
-    "peak_context_tokens": 376340,
+    "peak_context_tokens": 412319,
     "usage": {
-      "input_tokens": 385956,
-      "output_tokens": 48188,
-      "cache_read_input_tokens": 40428552,
+      "input_tokens": 423032,
+      "output_tokens": 56923,
+      "cache_read_input_tokens": 49915388,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 127,
-    "Bash": 116,
-    "followup_task": 10,
+    "exec": 149,
+    "Bash": 137,
+    "followup_task": 11,
     "send_message": 3,
     "spawn_agent": 3
   },
@@ -40,24 +40,24 @@
     {
       "index": 0,
       "started": "2026-12-20T20:20:02.422Z",
-      "ended": "2026-12-20T21:02:37.201Z",
+      "ended": "2026-12-20T21:06:41.497Z",
       "turns": 3,
-      "api_calls": 161,
+      "api_calls": 185,
       "usage": {
-        "input_tokens": 385956,
-        "output_tokens": 48188,
-        "cache_read_input_tokens": 40428552,
+        "input_tokens": 423032,
+        "output_tokens": 56923,
+        "cache_read_input_tokens": 49915388,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 376340
+      "peak_context_tokens": 412319
     }
   ],
   "log": {
-    "sha256": "c70a2ca36f113e666b16d321c6d2acec3b2d830d26fca21af41e9364a0ebaf23",
-    "bytes": 3080223,
-    "lines": 1243,
+    "sha256": "af5408ac28c464fc0720d9e7660ecbfd2ac4bf579b6762601f3b86949a668ff7",
+    "bytes": 3381545,
+    "lines": 1433,
     "gzip_bytes": null,
-    "cutId": "3368157c85fdd017695351dc01b6327ba8ab6ac2abc0313f0e4f033f93c93466",
+    "cutId": "a3a69b9f6dce318340eea60ad2c926a5f209e4387b56eeecf542b279fad85843",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -102,6 +102,14 @@
       "summary": "Scope selected turn registrations to their Java cases",
       "body": "Ignore an unrelated registration before reading its plan digest when the report already knows its selected cases. Keep registration checks strict within those cases and when checking a job across cases.\n\nThe regression failed on an unrelated registration without a digest. It now compares turn, leg, job and unrestricted reads including malformed selected records. All 191 selected suites passed together.",
       "log_sha256": "c70a2ca36f113e666b16d321c6d2acec3b2d830d26fca21af41e9364a0ebaf23"
+    },
+    {
+      "change_id": "smokwmtwpqmkwoynkttnuxoyoznpxvrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Track command batches through application by the intended leg",
+      "body": "Keep the ordered lines with their run leg until the shell acknowledges the updated cycle count. A lost acknowledgement stops further work without replaying a relative increment. Preserve the stop request for dispatch and serialize watcher and controller updates.\n\nForced the original publication race, interrupted a batch after applying stop and +1 and checked that no further turn ran. Exercised a replacement leg, an unanswered verdict, cycle zero, a normal stop and concurrent state updates in isolated tests.",
+      "log_sha256": "af5408ac28c464fc0720d9e7660ecbfd2ac4bf579b6762601f3b86949a668ff7"
     }
   ],
   "logs": {
@@ -147,6 +155,15 @@
       "lines": 1243,
       "gzip_bytes": null,
       "cutId": "3368157c85fdd017695351dc01b6327ba8ab6ac2abc0313f0e4f033f93c93466",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "af5408ac28c464fc0720d9e7660ecbfd2ac4bf579b6762601f3b86949a668ff7": {
+      "url": null,
+      "bytes": 3381545,
+      "lines": 1433,
+      "gzip_bytes": null,
+      "cutId": "a3a69b9f6dce318340eea60ad2c926a5f209e4387b56eeecf542b279fad85843",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

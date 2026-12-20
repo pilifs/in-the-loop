@@ -45,8 +45,10 @@ The loop's side, for feature-loop.sh:
         append the question, wait for its verdict, and print `VERDICT<TAB>REASON`, or `none` after the deadline
     conductor.py note DIR TYPE [KEY=VALUE ...]
         append an event that asks nothing: where the loop is, for whoever watches
-    conductor.py commands DIR
-        print the lines `command` left and forget them
+    conductor.py commands DIR [--leg N [--ack ID REMAINING]]
+        print the lines `command` left. A loop claims one batch for its leg,
+        then acknowledges the batch after applying the ordered lines.
+        Without a leg the original one-shot reader still prints lines alone.
 
 To judge: read what the session did since the cycle began or the last compaction (the transcript the event names,
 the commits and the working copy's diff, the test runs and jobs), and whether the same failure or file keeps
@@ -136,10 +138,12 @@ def pending(directory: Path) -> dict | None:
     """The first event the conductor has to act on: one asking for a verdict that has none and whose deadline has
     not passed, or the loop's end if nobody has been told of it."""
     events = read_events(directory)
-    withdrawn = {e.get("event") for e in events if e.get("type") == "withdrawn"}
-    for e in events:
+    # An interrupt can end the leg with a verdict still outstanding.
+    for e in reversed(events):
         if e.get("type") == "ended":
             return None if (directory / "ended.seen").exists() else e
+    withdrawn = {e.get("event") for e in events if e.get("type") == "withdrawn"}
+    for e in events:
         if (e.get("needsVerdict") and e["n"] not in withdrawn and read_verdict(directory, e["n"]) is None
                 and e.get("deadline", 0) > time.time()):
             return e
@@ -286,23 +290,52 @@ def command_lock(directory: Path):
         yield
 
 
-def cmd_command(directory: Path, line: str) -> int:
-    # Hold through close. An open appender can otherwise successfully
-    # flush into an inode the loop has already taken and unlinked.
-    with command_lock(directory), open(directory / COMMANDS, "a") as f:
+def publish_locked(directory: Path, line: str):
+    """Append under command_lock, including the close that flushes the line."""
+    with open(directory / COMMANDS, "a") as f:
         f.write(" ".join(line.split()) + "\n")
+
+
+def cmd_command(directory: Path, line: str) -> int:
+    with command_lock(directory):
+        publish_locked(directory, line)
     return 0
 
 
-def cmd_commands(directory: Path) -> int:
-    """Take the queued lines once, serialized with appenders and other readers."""
+def cmd_commands(directory: Path, leg: int | None = None, ack=None) -> int:
+    """Retain the exact batch until the loop confirms its new cycle count.
+
+    A lost reply leaves the outcome unknown. Never send the lines a
+    second time: an increment in the batch may already have taken effect.
+    """
     with command_lock(directory):
         path = directory / COMMANDS
+        watch = directory / "watch.json"
+        if watch.exists() or leg:
+            current = len(json.loads(watch.read_text()).get("legs") or [])
+            if leg is not None and current != leg:
+                sys.exit("commands belong to a different run leg")
+        if leg is not None:
+            prefix = f"commands.{leg}."
+            if ack is not None:
+                token, left = ack
+                if not token.isdecimal() or not (left == "inf" or left.isdecimal()):
+                    sys.exit("invalid command acknowledgement")
+                pending = directory / f"{prefix}{token}.pending"
+                pending.rename(directory / f"{prefix}{token}.applied-{left}")
+                return 0
+            if any(directory.glob(prefix + "*.pending")):
+                sys.exit("an earlier command batch has no acknowledgement, check the loop before continuing")
         try:
             lines = path.read_text()
         except FileNotFoundError:
             return 0
-        path.unlink()
+        if leg is None:
+            path.unlink()
+        else:
+            token = time.time_ns()
+            path.rename(directory / f"{prefix}{token}.pending")
+            lines = f"{token}\n" + lines
     sys.stdout.write(lines)
     return 0
 
@@ -344,6 +377,8 @@ def main(argv: list[str]) -> int:
     n.add_argument("fields", nargs="*", metavar="KEY=VALUE")
     t = sub.add_parser("commands", help="the loop's side: take the queued command lines")
     t.add_argument("directory", type=Path)
+    t.add_argument("--leg", type=int)
+    t.add_argument("--ack", nargs=2, metavar=("ID", "REMAINING"))
     args = p.parse_args(argv)
     if args.command == "wait":
         return cmd_wait(args.directory, args.timeout)
@@ -357,7 +392,9 @@ def main(argv: list[str]) -> int:
         append_event(args.directory, type=args.type, **fields(args.fields))
         return 0
     if args.command == "commands":
-        return cmd_commands(args.directory)
+        if args.ack and args.leg is None:
+            p.error("--ack requires --leg")
+        return cmd_commands(args.directory, args.leg, args.ack)
     return cmd_events(args.directory)
 
 
