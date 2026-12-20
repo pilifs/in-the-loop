@@ -255,6 +255,70 @@ class Integration(unittest.TestCase):
             self.assertEqual(receipt, dict(through=7, sha256=events.digest(path.read_bytes())))
             self.assertFalse(temporary.exists())
 
+    def test_history_reader_options_do_not_leak_into_live_commands(self):
+        import argparse
+        from contextlib import redirect_stderr
+        from io import StringIO
+        from unittest.mock import patch
+        import brief_intake
+        import merge_discovery
+        import rounds
+        from sync_commands import writer
+
+        intake = argparse.ArgumentParser()
+        brief_intake.parser(intake.add_subparsers())
+
+        def show_brief(options):
+            args = intake.parse_args(["intake", "show", "sample", *options])
+            return brief_intake.cli(None, events.ROOT, args)
+
+        def factory(options):
+            with patch("sys.argv", ["factory_events.py", *options, "show", "--offline", "copy"]):
+                events.main()
+
+        # Stop at the reader boundary. No executable is started and no live state consulted.
+        class Read(Exception):
+            pass
+
+        def read(history, **kwargs):
+            raise Read(history.executable, kwargs["offline"])
+
+        self.enterContext(patch.object(events.Events, "read", read))
+        self.enterContext(patch.object(events.Events, "pages", read))
+        self.enterContext(patch.object(merge_discovery, "Journal", side_effect=AssertionError("live discovery")))
+        self.enterContext(patch.object(rounds, "on_record", side_effect=AssertionError("live rounds")))
+        for value in (None, "", "itl", "./my-itl", "/fixture/itl"):
+            options = [] if value is None else ["--itl", value]
+            saved = ["--history", "copy", *options]
+            with self.subTest(value=value), redirect_stderr(StringIO()) as err:
+                for run, args in ((merge_discovery.main, ["status", "1"]), (rounds.main, ["show"])):
+                    if options:
+                        with self.assertRaises(SystemExit) as refused, redirect_stderr(StringIO()) as reason:
+                            run([*args, *options])
+                        self.assertEqual(refused.exception.code, 2)
+                        self.assertIn("--itl requires --history", reason.getvalue())
+                    with self.assertRaises(Read) as seen:
+                        run([*args, *saved])
+                    self.assertEqual(seen.exception.args, ("itl" if value is None else value, Path("copy")))
+                with self.assertRaises(Read) as seen:
+                    factory(options)
+                self.assertEqual(seen.exception.args, ("itl" if value is None else value, Path("copy")))
+                with self.assertRaises(Read) as seen:
+                    show_brief(saved)
+                self.assertEqual(seen.exception.args, (value or "itl", Path("copy")))
+                if options:
+                    with self.assertRaisesRegex(brief_intake.Problem, "--itl requires --history"):
+                        show_brief(options)
+                    self.assertEqual(writer.run(None, ["status", *options]), 1)
+                    self.assertIn("--itl requires --history", err.getvalue())
+                if value and not Path(value).is_absolute():
+                    self.assertEqual(writer.run(None, ["status", *saved]), 1)
+                    self.assertIn("absolute path", err.getvalue())
+                else:
+                    with self.assertRaises(Read) as seen:
+                        writer.run(None, ["status", *saved])
+                    self.assertEqual(seen.exception.args, (value or "itl", Path("copy")))
+
     def test_writer_status_bounds_the_scan_selection_before_reading_progress(self):
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO

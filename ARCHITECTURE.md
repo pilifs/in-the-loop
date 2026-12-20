@@ -618,6 +618,8 @@ rounds, brief intake and writer status all accept the same `--at HEAD`. Each rea
 selects the verified journal prefix before applying its own filters. A discovery or
 writer `--cut ID` must identify a source observation in that prefix. The demo saves
 its journal heads under `heads/` alongside one final snapshot.
+Discovery status, round and intake inspection, and writer status accept `--itl` only
+with `--history`. The standalone factory and test-cost readers also work on local journals.
 
 The intake and round adapters specify the event sources and kinds shared
 by the factory reports and their respective `--history` views. The round

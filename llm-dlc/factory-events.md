@@ -33,6 +33,12 @@ writer scan. Open the outcome of `consumer-backlog` with
 <details>
 <summary>Open the individual reports and rebuild writer progress</summary>
 
+Use `--history DIRECTORY` when passing `--itl` to `merge_discovery.py status`,
+`rounds.py show`, `brief_queue.py intake show` or `sync.py writer status`.
+Omit `--itl` to find the reader on `PATH`. Writer status requires an absolute path
+for an explicit reader. Both `factory_events.py` and `test_costs.py history` can also
+read a local journal when you omit `--offline`.
+
 ```sh
 python3 llm-dlc/tools/merge_discovery.py status 70001 --history "$copy" --itl "$itl" --format md
 python3 llm-dlc/tools/factory_events.py --itl "$itl" show --offline "$copy"
