@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T07:25:04.109Z",
-  "duration_seconds": 23179,
+  "ended": "2026-12-20T07:44:55.318Z",
+  "duration_seconds": 24370,
   "stats": {
     "turns": 13,
-    "api_calls": 1083,
-    "tool_calls": 1117,
-    "tool_errors": 8,
+    "api_calls": 1141,
+    "tool_calls": 1175,
+    "tool_errors": 10,
     "compactions": 9,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 2166,
-      "output_tokens": 1346722,
-      "cache_read_input_tokens": 246942300,
-      "cache_creation_input_tokens": 3434346
+      "input_tokens": 2282,
+      "output_tokens": 1413926,
+      "cache_read_input_tokens": 262794769,
+      "cache_creation_input_tokens": 3558257
     }
   },
   "tools": {
-    "Bash": 1057,
+    "Bash": 1113,
     "Read": 32,
-    "Write": 16,
+    "Write": 18,
     "Edit": 11,
     "Agent": 1
   },
@@ -44,10 +44,12 @@
     "engine/standard/src/lib.rs",
     "engine/standard/src/model.rs",
     "llm-dlc/loops/events-review-refactor-results.md",
+    "~/.cache/in-the-loop/review-refactor/bench/src/bin/hashbench.rs",
     "~/.cache/in-the-loop/review-refactor/bench/src/bin/phase.rs",
     "~/.cache/in-the-loop/review-refactor/scripts/page13a.py",
     "~/.cache/in-the-loop/review-refactor/scripts/page13b.py",
     "~/.cache/in-the-loop/review-refactor/scripts/page16.py",
+    "~/.cache/in-the-loop/review-refactor/scripts/page16b.py",
     "~/.cache/in-the-loop/review-refactor/scripts/scale.sh",
     "~/.cache/in-the-loop/review-refactor/scripts/tamper.py",
     "~/.cache/in-the-loop/review-refactor/scripts/verify1.sh",
@@ -188,24 +190,24 @@
     {
       "index": 9,
       "started": "2026-12-20T07:12:09.401Z",
-      "ended": "2026-12-20T07:25:04.109Z",
+      "ended": "2026-12-20T07:44:55.318Z",
       "turns": 0,
-      "api_calls": 58,
+      "api_calls": 116,
       "usage": {
-        "input_tokens": 116,
-        "output_tokens": 68838,
-        "cache_read_input_tokens": 7878966,
-        "cache_creation_input_tokens": 195486
+        "input_tokens": 232,
+        "output_tokens": 136042,
+        "cache_read_input_tokens": 23731435,
+        "cache_creation_input_tokens": 319397
       },
-      "peak_context_tokens": 210910
+      "peak_context_tokens": 334821
     }
   ],
   "log": {
-    "sha256": "451d540625e50eee3d516f5efcf9bbd8d3ae421cead4490cbc0049960d365754",
-    "bytes": 8418447,
-    "lines": 5477,
+    "sha256": "28f8241dc2c82d7d1f616c49f55f7f2aad2fac1b2de95a55f59cbf111f584971",
+    "bytes": 8792195,
+    "lines": 5762,
     "gzip_bytes": null,
-    "cutId": "89b326d00a4f6e611372d6e41ae3f622cd101caae26d34c482bf74b4d0eabc88",
+    "cutId": "ec3bd4ff01cc34e3d2ebe5ccf7a00877c64603b201a16f333d6c59b1bdf278e4",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -512,6 +514,14 @@
       "summary": "Record the review of the events run's cycle 16",
       "body": "Cycle 16 of the events run (ab80e2aa50f3, 5ffd5976025d, 4dc1a24a776c) gives Antigravity CLI (agy) turns what Codex turns have: the loop wraps them in itl run --events when a controller asks, the adapter records selection, delivery, binding, tool steps and result under its own source, and itl events import-agy declares a saved stream. The results page now covers cycles 1 to 16, fifty-three commits, forty-five findings, twenty-six reproduced.\n\nE44 (low, reproduced): when the agy observer stops at a conversation ID that disagrees, the tool rows it had not yet written go with it and no row records the stop. Run through agent_client.py under itl run --events with a script printing the stream: a turn of 60 commands whose result names another conversation leaves no tool in the journal, one of 70 leaves 64, one of 130 leaves 128; the client's own result stays success. A foreign step before a late binding stops the whole observation where the same step after an init binding is passed over, and a pair splits when the conversation is first named between a start and its finish. E45 (low, reproduced): import-agy refuses a whole stream at the first of seven shapes the adapter's own reader passes over (an init without a conversation, no init, a step of another conversation, a nameless tool step, a line that is not JSON, a line after the result, a result without a status), and the shared importer's refusals now name the event source instead of the provider.\n\nRead and found correct: the loop's change is one condition behind the two variables single_run.py sets only when a controller's observation was requested; nothing new is on by default; the operational writer, the queue's program, external services and publication settings are untouched. A Codex stream declared by cycle 15's build and again by cycle 16's adds no event in either order and events --json prints the same bytes; show --tools gains one pointer per declared turn. One invocation takes one stream of one provider. At 4,094 observations a first import takes 66 to 88 ms. Both demonstrations end with 93 events. The UUID form the recorder requires matches all 3,516 local conversation folder names (names counted only). A trial merge of this run's tip with the cycle's tip conflicts only in the generated test inventory and one trace manifest. No file of the events run was edited and nothing was run in its workspace.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "451d540625e50eee3d516f5efcf9bbd8d3ae421cead4490cbc0049960d365754"
+    },
+    {
+      "change_id": "uuquwvwuvyurlvuywwnzkkqoqwuxlqzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read a journal at two heads in one replay",
+      "body": "A question about what was added since an earlier head (itl impact --since with --replace or --fresh, and a request's --status, --budget and --successor) reads the workflow at both heads. TrialWindow::read in engine/standard/src/workflow.rs did that by projecting the history twice from its first group, and kept the first projection's view of every record until both were done. The state one group hands to the next is now a value, Replay: advance replays the groups up to a count, snapshot copies the workflow as it stands, finish gives the workflow and the view away. One prefix is advance and finish, the code it was; two prefixes are one replay with a copy of the earlier steps on the way. No command, output or refusal changes.\n\nVerified: the workflows of both prefixes, serialised and hashed, are the same before and after at five earlier heads of three generated journals (2,000, 8,000 and 32,000 steps), with the three refusals in the same words. Through the binaries before and after, 1,318 of 1,319 compared commands print the same bytes (15 trial commands on the generated journals, the 648 request forms of the demo, 655 of 656 on a freshly recorded history) and the other is the random ID of pick --json. The existing test a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite was extended and none added: every pair of its journal's nine heads read together is each prefix read alone, and the journal gained two uninterpreted commitments so that a prefix's own count is checked. Five deliberate mistakes in the new code each fail a test. cargo test --workspace --locked: 258 passed; test_costs.py run --changed: clean pass, 258 tests in 15 targets; the cost lint agrees.\n\nMeasured: with the earlier head ten groups back, both prefixes in process take 9.9 to 4.9 ms, 58.1 to 24.9 and 285.3 to 151.7 ms at the three sizes; itl impact --replace ID --since HEAD --export takes 39.9 to 33.3, 171.4 to 141.6 and 738.3 to 619.8 ms (16 to 17% less) and its peak memory goes from 20.7 to 15.4, 70.1 to 50.8 and 268.8 to 191.3 MB; a single prefix is unchanged. The results page also records a proposal that needs a file of the events run: a frame's checksum covers its own bytes alone, so a journal's frames can be hashed on several threads in safe Rust, which a scratch program puts at two fifths off a verification with four threads.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "28f8241dc2c82d7d1f616c49f55f7f2aad2fac1b2de95a55f59cbf111f584971"
     }
   ],
   "logs": {
@@ -863,6 +873,15 @@
       "lines": 5477,
       "gzip_bytes": null,
       "cutId": "89b326d00a4f6e611372d6e41ae3f622cd101caae26d34c482bf74b4d0eabc88",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "28f8241dc2c82d7d1f616c49f55f7f2aad2fac1b2de95a55f59cbf111f584971": {
+      "url": null,
+      "bytes": 8792195,
+      "lines": 5762,
+      "gzip_bytes": null,
+      "cutId": "ec3bd4ff01cc34e3d2ebe5ccf7a00877c64603b201a16f333d6c59b1bdf278e4",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

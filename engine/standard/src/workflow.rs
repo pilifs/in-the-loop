@@ -81,7 +81,7 @@ pub fn request(id: Id, invocation: Id, digest: [u8; 32]) -> Record {
     extension(id, REQUEST, invocation, digest)
 }
 
-#[derive(Debug, Eq, PartialEq, Serialize)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct Step {
     /// Handle of the start or pick. Only invocations have a session.
     pub invocation: Id,
@@ -155,18 +155,63 @@ impl Workflow {
     fn through(history: &History<Archive>, count: usize, revision: &str)
         -> Result<(Self, Owner<Index>), &'static str>
     {
-        let mut index = Owner::new(Index, 1);
-        let mut steps = Vec::new();
-        // Looked up for every declared input and never listed, so neither needs an order.
-        let mut ids = HashMap::new();
-        let mut prior = HashMap::new();
-        // Completions in the order they were committed, with the output each had then.
-        let mut completed = Vec::new();
+        Ok(Replay::default().advance(history, count)?.finish(revision))
+    }
+}
+
+/// A projection between two committed groups: what one group hands to the next. A reader of two
+/// prefixes of one history copies the earlier workflow on the way to the later, and replays once.
+struct Replay<'a> {
+    index: Owner<Index>,
+    steps: Vec<Step>,
+    // Looked up for every declared input and never listed, so neither needs an order.
+    ids: HashMap<Id, usize>,
+    prior: HashMap<(u32, [u8; 32]), Id>,
+    // Completions in the order they were committed, with the output each had then.
+    completed: Vec<(Id, Option<[u8; 32]>)>,
+    opaque: usize,
+    before: &'a str,
+    groups: usize,
+}
+
+impl Default for Replay<'_> {
+    fn default() -> Self {
+        Self { index: Owner::new(Index, 1), steps: Vec::new(), ids: HashMap::new(), prior: HashMap::new(),
+               completed: Vec::new(), opaque: 0, before: "", groups: 0 }
+    }
+}
+
+impl<'a> Replay<'a> {
+    fn arrivals(&self) -> BTreeMap<Id, Arrival> {
+        let mut arrivals = BTreeMap::new();
+        for pick in self.steps.iter().filter_map(|s| s.pick.as_ref()) {
+            for c in pick.candidates.iter().filter(|c| c.outcome.is_none()) {
+                let s = &self.steps[self.ids[&c.invocation]];
+                if let Some(at) = s.finished {
+                    arrivals.insert(c.invocation, Arrival { at, eligible: s.outcome == Some(Outcome::Exit(0)) });
+                }
+            }
+        }
+        arrivals
+    }
+
+    /// The workflow of the groups replayed so far, for a reader that goes on to a later prefix.
+    fn snapshot(&self, revision: &str) -> Workflow {
+        Workflow { revision: revision.to_owned(), steps: self.steps.clone(), opaque: self.opaque,
+                   arrivals: self.arrivals() }
+    }
+
+    fn finish(self, revision: &str) -> (Workflow, Owner<Index>) {
+        let arrivals = self.arrivals();
+        (Workflow { revision: revision.to_owned(), steps: self.steps, opaque: self.opaque, arrivals }, self.index)
+    }
+
+    /// Replay the committed groups from where this stands to the first `count` of the history.
+    fn advance(self, history: &'a History<Archive>, count: usize) -> Result<Self, &'static str> {
+        let Self { mut index, mut steps, mut ids, mut prior, mut completed, mut opaque, mut before, groups } = self;
         let mut finished = Vec::new();
-        let mut opaque = 0;
-        let mut before = "";
         let mut decisions = Vec::new();
-        for (group, (events, commit)) in history.groups().take(count).enumerate() {
+        for (group, (events, commit)) in history.groups().enumerate().take(count).skip(groups) {
             let parent = before;
             before = &commit.head().sha256;
             decisions.clear();
@@ -273,16 +318,7 @@ impl Workflow {
             }
             completed.extend(finished.iter().map(|&at| (steps[at].invocation, steps[at].output)));
         }
-        let mut arrivals = BTreeMap::new();
-        for pick in steps.iter().filter_map(|s| s.pick.as_ref()) {
-            for c in pick.candidates.iter().filter(|c| c.outcome.is_none()) {
-                let s = &steps[ids[&c.invocation]];
-                if let Some(at) = s.finished {
-                    arrivals.insert(c.invocation, Arrival { at, eligible: s.outcome == Some(Outcome::Exit(0)) });
-                }
-            }
-        }
-        Ok((Self { revision: revision.to_owned(), steps, opaque, arrivals }, index))
+        Ok(Self { index, steps, ids, prior, completed, opaque, before, groups: groups.max(count) })
     }
 }
 
@@ -339,8 +375,9 @@ impl TrialWindow {
         let start = boundary(history, parent)?;
         let end = boundary(history, revision)?;
         if start > end { return Err("status head precedes the parent"); }
-        Ok(Self { parent: Workflow::through(history, start, parent)?.0,
-                  later: Workflow::through(history, end, revision)?.0 })
+        let replay = Replay::default().advance(history, start)?;
+        let earlier = replay.snapshot(parent);
+        Ok(Self { parent: earlier, later: replay.advance(history, end)?.finish(revision).0 })
     }
 
     pub fn parent(&self) -> &Workflow { &self.parent }

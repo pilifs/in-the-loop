@@ -53,8 +53,10 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   reads its own records and the journal's check of them is the one it was; `itl impact --export`, which the
   Python client reads for every local workflow, then takes a further 16 to 29% less time and 16 to 34% less
   memory at 8,000 steps and more, and the client's own build of that workflow 31 to 50% less, so a local read
-  from Python takes 24 to 34% less in all; neither they nor `itl pick` and `itl demo` end in a panic any more when their reader
-  leaves, as with `| head`.
+  from Python takes 24 to 34% less in all; a command that compares the journal at two heads (`impact --since`
+  and the request forms that report progress) replays it once where it replayed it twice, and takes 16 to 17%
+  less time and 26 to 29% less memory when the earlier head is recent; neither they nor `itl pick` and `itl demo`
+  end in a panic any more when their reader leaves, as with `| head`.
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
   its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
   the events run's (E29, E31, E34, E37).
@@ -1292,6 +1294,8 @@ restricted after it is made (`:290`), and the four report files of the CLI, as E
 | `itl inference` on those two journals | 208.5 and 841.1 ms | 148.5 and 617.0 ms | the same |
 | `itl impact --export` on those two journals | 234.5 and 1,069 ms | 179.1 and 800 ms | the same |
 | A 200,000-record journal in groups of 512 (58.9 MB), in process: verify, read, append | 397 to 409, 444 to 455, 842 to 864 ms | 240 to 244, 283, 523 to 526 ms | the same; an append's second scan is E1 |
+| `itl impact --replace ID --since HEAD --export`, the head ten groups back, dense journals of 2,000, 8,000 and 32,000 steps, best of 8 | 39.9, 171.4 and 738.3 ms | 33.3, 141.6 and 619.8 ms | [A pair of prefixes in one replay](#a-pair-of-prefixes-in-one-replay) |
+| Peak memory of that command | 20.7, 70.1 and 268.8 MB | 15.4, 50.8 and 191.3 MB | the same |
 
 Machine: AMD EPYC 9V74, release builds, best of five in memory for the journal rows, three runs each for the
 commands. The journal benchmark is a scratch crate outside the checkout; the two tests added to the repository
@@ -1428,6 +1432,26 @@ applied:
 - **Hardware SHA-256.** The CPU's SHA instructions would give about four times the 464 MB/s and take a quarter off
   every verification. They need `unsafe` or a dependency, and the engine forbids the first and has none of the
   second. A decision for a person.
+- **The frames' checksums on several threads.** A frame's checksum covers its own bytes and nothing else: the
+  parent's digest is text inside the payload, compared and not hashed in. So the checksums of a journal's frames
+  can be computed in any order, on `std::thread::scope`, with no `unsafe` and no dependency. A scratch program
+  that finds the frames as `read_frame` does and checks every checksum, on the two shapes of journal measured
+  here:
+
+  | Journal | One thread | Two | Four | Eight |
+  |---|---:|---:|---:|---:|
+  | Workflow, dense, 2,000 steps: 4,002 frames, 5.8 MB | 13.0 ms | 6.9 | 4.1 | 2.5 |
+  | The same at 8,000 steps: 16,002 frames, 23.1 MB | 52.0 ms | 27.5 | 13.7 | 7.0 |
+  | The same at 32,000 steps: 64,002 frames, 92.4 MB | 208.0 ms | 104.6 | 53.0 | 35.4 |
+  | Application events, 64,064 of them: 265 frames, 20.2 MB | 43.9 ms | 23.6 | 11.9 | 6.8 |
+
+  A verification of the third journal takes 385 ms in process, so four threads would take it to about 230, two
+  fifths less, and about 30 ms would go from the 161 that `itl sessions` takes on the fourth with the events
+  run's build. Those two figures are sums of measurements and not a build: the change is to the frame loop of `engine/src/journal.rs`, which the events run
+  edits. What it has to keep: a frame's refusal still comes before the replay of that frame and after the replay
+  of the one before it, so the checks are computed ahead and read in order; the read ahead is bounded in bytes;
+  a scan that stops at a pinned head leaves the frames after it unread, as the resolving reader needs. Whether a
+  recorder may take more than one core is a person's to say, and a setting if not always.
 - **The store, not the codec.** E1's fixes are worth more than any constant factor: one scan for each append is 45%
   off every recording at any size, and a checkpoint takes the cost from the size of the history to the size of what
   is new. Both are in `engine/local/src/lib.rs`, which the events run edits.
@@ -1892,6 +1916,48 @@ the same graph for its own commands (`local_graph` in
 would build nothing but the records a caller asks for. That moves a responsibility and adds a saved form, and is
 [next](#next) rather than here.
 
+### A pair of prefixes in one replay
+
+`itl impact --since HEAD`, with `--replace`, `--fresh` or a request's `--status`, `--budget` and `--successor`,
+asks what was added to the journal since an earlier head. It reads the journal at both heads
+(`TrialWindow::read` in `engine/standard/src/workflow.rs`), and it did that by projecting the history twice from
+its first group: once up to the earlier head and once up to the later. The earlier head of such a question is
+usually recent, so the second projection repeated nearly all of the first, and the view of the first (every
+record, cloned) stayed in memory until both were done.
+
+The projection is a fold over the committed groups, and what one group hands to the next is seven values. They are
+now a value of their own, `Replay`, with three operations: `advance` replays the groups up to a count, `snapshot`
+copies the workflow as it stands, and `finish` gives the workflow and the view away. One prefix is
+`advance` and `finish`, the code it was. Two prefixes are `advance`, `snapshot`, `advance`, `finish`: one replay,
+and a copy of the earlier steps in place of a second view. `advance` takes and returns the value, so the loop
+works on locals as it did, and a single prefix measures as before: 5.8, 33.4 and 157.5 ms in process at the three
+sizes below, and 5.4, 30.5 and 148.7 after.
+
+Checked four ways. The workflows of both prefixes, serialised and hashed, are the same from the code before and
+after at five earlier heads of three generated journals (the first group, a quarter, half, ten groups and one
+group before the head), with the three refusals in the same words. Through the two binaries, the trial export and
+its refused text form print the same bytes on those journals, the 648 commands of the demo's request forms print
+the same, and the 656 commands on a freshly recorded history print the same but for the random ID of `pick
+--json`. The existing test `a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite` was extended, and
+no test added: for every pair of the journal's nine heads, the pair read together is each prefix read alone
+(revision, steps, opaque count and arrivals), and the journal gained two commitments the projection does not
+interpret, so that a prefix's own count of them is checked. Five mistakes were then made on purpose in the new
+code: the earlier workflow copied after the later replay, a group dropped on resuming, the previous head
+forgotten, the pending completions forgotten, the count of uninterpreted commitments restarted. Each fails a
+test, the last one only since the extension. The engine's 258 tests pass.
+
+| The earlier head is | 2,000 steps | 8,000 steps | 32,000 steps |
+|---|---:|---:|---:|
+| ten groups back: both prefixes, in process, best of five runs | 9.9 to 4.9 ms | 58.1 to 24.9 | 285.3 to 151.7 |
+| ten groups back: `impact --replace ID --since HEAD --export`, best of 8 | 39.9 to 33.3 ms | 171.4 to 141.6 | 738.3 to 619.8 |
+| ten groups back: the same question as text, refused after the read | 39.4 to 33.3 ms | 167.3 to 139.6 | 728.1 to 594.3 |
+| ten groups back: peak memory of the export | 20.7 to 15.4 MB | 70.1 to 50.8 | 268.8 to 191.3 |
+| half the journal back: the export | 35.3 to 33.7 ms | 154.2 to 141.0 | 680.5 to 588.6 |
+| no earlier head (`impact --export`, the control) | 32.4 to 33.2 ms | 141.5 to 144.5 | 606.2 to 611.6 |
+
+A pair of prefixes now costs what one does. What is left above verification in such a command is one projection
+and the print; the request forms (`--status`, `--budget`) gain the same, by the same function.
+
 ### What grows with the journal and with the catalog
 
 Both halves of `itl` were run at three sizes to look for a cost that grows faster than its input.
@@ -2061,7 +2127,9 @@ file is the events run's to edit.
   are the events run's since cycle 14. What is left in a verification after the rule's own reader is the hash
   (54%), the encoding of the witness (21%) and the reader (15%); a further step there (a hardware SHA-256, which
   needs `unsafe` or a dependency and is a person's decision, or a frame checked as it is read) is a change to
-  that file and waits for the events run's line to land.
+  that file and waits for the events run's line to land. So does the one step that needs neither: the frames'
+  checksums computed on several threads, which a scratch program puts at two fifths off a verification with four
+  ([above](#sha-256-with-its-rounds-unrolled)).
 
 ## Next
 
@@ -2088,7 +2156,9 @@ file is the events run's to edit.
    as its reader and ARCHITECTURE.md in the same commit; `engine/cli/src/impact.rs` and `engine/python/itl.py`
    are both free today.
 6. When the events run has ended and its line has landed: E1's two store changes, with the benchmark, as the first
-   refactor that may touch `engine/local`; a projection fed as the store verifies, which would take a reading
+   refactor that may touch `engine/local`; the frames' checksums on several threads in `engine/src/journal.rs`,
+   with a person's word on whether a recorder may take more than one core
+   ([above](#sha-256-with-its-rounds-unrolled)); a projection fed as the store verifies, which would take a reading
    command's peak memory from the decoded history to the journal's bytes
    ([above](#the-export-without-a-tree-of-values)); then one writer and one root for every command in `main.rs`.
 
@@ -2103,7 +2173,8 @@ cd engine/python && python3 -m unittest -q test_catalog test_questions test_supp
 # the export's key order, and the closed pipe as an error value
 cd engine && cargo test --locked -p itl --bin itl inference
 cd engine && cargo test --locked -p itl --bin itl a_saved_workflow
-# what an edge may name: the completions of earlier groups, with the outputs they had then
+# what an edge may name: the completions of earlier groups, with the outputs they had then; and a pair of
+# prefixes read in one replay against each read alone
 cd engine && cargo test --locked -p itl-standard --test observations a_trial
 # a rule's own reader: every kind of record from its encoding, and the journal's check of a reader that is wrong
 cd engine && cargo test --locked -p itl-standard --test observations v1_session

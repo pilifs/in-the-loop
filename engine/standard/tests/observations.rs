@@ -214,7 +214,7 @@ fn a_pinned_archive_supports_independent_views_and_detects_an_edit() {
 
 #[test]
 fn a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite() {
-    use itl_standard::workflow::{consumes, output, Trial, Workflow};
+    use itl_standard::workflow::{consumes, output, Trial, TrialWindow, Workflow};
     let start = |id| row(id, Harness, Started {
         session: Id(1), at_ms: 1, base: None, instructions: None,
     });
@@ -227,17 +227,19 @@ fn a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite() {
     let reads = |id, invocation, parent| Event {
         run: 0, input: consumes(Id(id), Id(invocation), Id(parent), Some([7; 32])),
     };
+    // A commitment this projection does not interpret: it is counted, and a prefix counts its own.
+    let other = |id, cause| row(id, Extension, itl_standard::Fact::Extension { topic: 5, cause: Id(cause), sha256: [7; 32] });
     let mut bytes = Vec::new();
     let id = Archive::identity("overlap");
     let mut writer = Journal::create(Memory(&mut bytes), id, Archive).unwrap();
     let mut heads = vec![];
     for group in [
         vec![session(1, 1, Client::Other), start(2), start(3), finish(4, 3)],
-        vec![finish(5, 2)],
+        vec![finish(5, 2), other(40, 2)],
         vec![start(6), uses(7, 6, 2), finish(8, 6)],
         vec![start(9), uses(10, 9, 3), finish(11, 9)],
         vec![start(12), uses(13, 12, 9), finish(14, 12)],
-        vec![row(15, Harness, Gap { invocation: Id(3) })],
+        vec![row(15, Harness, Gap { invocation: Id(3) }), other(41, 3)],
         // A step is named by what was committed before the group that names it: its completion,
         // and the bytes it bound then. The same edges one group early name nothing.
         vec![start(16), finish(17, 16), Event { run: 0, input: output(Id(18), Id(16), [7; 32]) },
@@ -261,6 +263,7 @@ fn a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite() {
     assert!(!trial.parent.steps[1].gap);
     let whole = Workflow::read(&saved).unwrap();
     assert!(whole.steps[1].gap);
+    assert_eq!((trial.parent.opaque, trial.extra_opaque, whole.opaque), (0, 1, 2));
     let edges = |id| whole.steps.iter().find(|s| s.invocation == Id(id))
         .map(|s| (s.context.clone(), s.inputs.clone(), s.gap)).unwrap();
     assert_eq!(edges(19), (vec![], vec![], true));
@@ -277,6 +280,19 @@ fn a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite() {
         }
         assert_eq!(index.state(0), alone.state(0));
         assert_eq!(index.next_offset(), alone.next_offset());
+    }
+    // A pair of prefixes is read in one replay, the earlier copied on the way: each is the prefix read alone.
+    for (i, j) in (0..heads.len()).flat_map(|i| (0..heads.len()).map(move |j| (i, j))) {
+        let Ok(window) = TrialWindow::read(&saved, pin(i), pin(j)) else {
+            assert!(i > j);
+            continue;
+        };
+        assert!(i <= j);
+        for (prefix, head) in [(window.parent(), pin(i)), (window.later(), pin(j))] {
+            let alone = Workflow::at(&saved, head).unwrap();
+            assert_eq!((&prefix.revision, &prefix.steps, prefix.opaque, &prefix.arrivals),
+                       (&alone.revision, &alone.steps, alone.opaque, &alone.arrivals));
+        }
     }
     let many = Trial::read_many(&saved, pin(0), pin(4), &[Id(9), Id(12)]).unwrap();
     assert_eq!(many.additional, [Id(12)]);
