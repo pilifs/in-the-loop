@@ -44,7 +44,18 @@ Open the producer with `itl show` to follow a handoff to the session that declar
 outcome. Open that session to follow the same link back. Times are UTC. Start order follows
 the journal even when a clock changes.
 
-After committing, use `itl link --invocation ID HEAD` once per contributing step.
+After committing, try `itl why HEAD --file expected.txt` if you recorded an output.
+Use the exact file name relative to the repository root, even from a subdirectory.
+ITL compares the committed bytes with each recorded output from a step started on
+a direct parent of the commit. You can edit the working file before asking.
+The lookup needs a local regular Git file of at most 1 MiB. It skips steps already
+covered by an assertion or withdrawal. A match can be a copy or a file that
+predated the command. ITL has no record of the original path or who wrote it.
+
+Inspect each possible contribution with the suggested `itl show` command.
+Only confirm the steps that contributed. The printed link commands pin the full
+commit ID, so they still refer to this commit after the branch advances.
+You can also use `itl link --invocation ID HEAD` directly for any contributing step.
 `itl log` lists each contributing session once per commit. `itl why HEAD` shows the linked steps
 in start order. Later uses of those steps stay in the session view.
 Follow a handoff with the printed `itl show` command, check its evidence and link that step too if appropriate.

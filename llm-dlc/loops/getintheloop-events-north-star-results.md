@@ -142,6 +142,12 @@ reports stayed identical. The word-count reaction completed once across two call
 
 ## Evidence and limits
 
+In the [session walkthrough](../../engine/cli/README.md#reopen-a-session), `itl why HEAD --file expected.txt`
+can lead to a first link. The adoption check found both steps that had matching outputs
+after the working file changed. The unrelated session, a later step and a withdrawn
+assertion stayed out of the suggestions. Looking up the file left the journal head unchanged.
+The lookup uses local Git. The saved snapshot still shows confirmed links on its own.
+
 The first integration test run caught an unrecognized runner fingerprint. The new fingerprint covers the optional observer in the submission commands. The admission and timeout code and the workload implementations stayed unchanged. The rerun passed all 3,212 tests in 192 selected suites. Tests also exercise unconfirmed intake, inline prompt exclusion, outstanding deliveries before later completions and an open side awaiting evidence.
 
 A nested payload accepted at the JSON depth limit once made its entire pack unreadable. The reader now decodes each entry separately and reopened the failing history unchanged. Tests cover that boundary and reject wide Python integers before a handler sees them. A focused traversal excludes siblings even when they share an input or contribute to the same downstream view.

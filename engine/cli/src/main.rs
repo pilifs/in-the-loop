@@ -110,6 +110,7 @@ fn help() {
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
   itl withdraw ASSERTION            Correct an operator link, retaining its history
   itl why [REV]                     Show evidence for one commit
+  itl why [REV] --file PATH         Find possible contributions by committed file bytes
   itl why COMMIT --offline DIR      Inspect a full commit ID in a snapshot
   itl replay [DIRECTORY]            Verify and rebuild history without running commands
   itl snapshot DIRECTORY [--at HEAD]  Copy the full current history for private replay
@@ -287,13 +288,27 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         }
         ["why", id, "--offline", dir] => {
             report::print(Store::offline(dir.into())?, true, |s, suffix, out|
-                sessions::why(s, &Oid::try_from((*id).to_string())?, suffix, out))?;
+                sessions::why(s, &Oid::try_from((*id).to_string())?, None, suffix, out))?;
         }
-        ["why", rest @ ..] if rest.len() <= 1 => {
+        ["why", rest @ ..] => {
+            let (rev, file) = match rest {
+                [] => ("HEAD", None),
+                [rev] => (*rev, None),
+                ["--file", path] => ("HEAD", Some(*path)),
+                [rev, "--file", path] => (*rev, Some(*path)),
+                _ => return Err("expected why [REV] [--file PATH] or why COMMIT --offline DIR".into()),
+            };
             let root = git::root(&env::current_dir()?)?;
-            let (commit, _) = resolve(&root, rest.first().copied().unwrap_or("HEAD"))?;
+            let (commit, _) = resolve(&root, rev)?;
+            let lookup = if let Some(path) = file {
+                let bytes = git::file(&root, &commit.id, path, capture::LIMIT)?;
+                Some(sessions::FileLookup {
+                    path, pin: itl_engine::sha256(&bytes),
+                    parents: commit.parents.into_iter().map(Oid::try_from).collect::<std::result::Result<_, _>>()?,
+                })
+            } else { None };
             report::print(Store::read(&root)?, false, |s, suffix, out|
-                sessions::why(s, &Oid::try_from(commit.id)?, suffix, out))?;
+                sessions::why(s, &Oid::try_from(commit.id)?, lookup, suffix, out))?;
         }
         ["link", "--invocation", id, rest @ ..] if rest.len() <= 1 => {
             sessions::link(&git::root(&env::current_dir()?)?, id.parse()?, rest.first().copied().unwrap_or("HEAD"))?;

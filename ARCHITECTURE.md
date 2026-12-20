@@ -900,6 +900,9 @@ The run controller, worker view and admission workflow read the same [run record
 The [standalone product](engine/cli/README.md) composes replaceable [Rust packages](engine/guide.md).
 The [CLI](engine/cli/src/main.rs) owns demo, log, id, run, pick, link, withdraw, why, compare, impact, path, snapshot, replay and the optional swarm simulation.
 [Session views](engine/cli/src/sessions.rs) own `itl sessions`, `show` and the invocation scope of `link --invocation`, `why` and `withdraw`.
+For `itl why REV --file PATH` the [Git adapter](engine/adapters/src/git.rs) reads one bounded regular blob
+at that revision. The view suggests steps with matching output fingerprints on immediate parents.
+Existing links and withdrawals suppress suggestions. Only the operator can confirm a contribution.
 [Private attachments](engine/local/src/payload.rs) bind an optional label, a single-step assertion or its withdrawal to an invocation by a v1 extension (topic 0x49544c09).
 Earlier readers see opaque references. A v1 Linked assertion continues to cover the whole session.
 [Application events](engine/cli/src/events.rs) own `itl events`, checked batch append and occurrence deduplication on that same journal.

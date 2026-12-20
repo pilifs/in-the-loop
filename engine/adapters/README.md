@@ -7,7 +7,7 @@ enables all three by default.
 
 | Feature | Interface | Runtime |
 | --- | --- | --- |
-| `git` | `git::root`, `git::resolve`, `git::log` | Unix and Git with `--no-lazy-fetch` |
+| `git` | `git::root`, `git::resolve`, `git::log`, `git::file` | Unix and Git with `--no-lazy-fetch` |
 | `jj` | `jj::resolve` | Includes `git` and requires an existing colocated jj repository |
 | `harness` | `harness::kind`, `harness::run`, `harness::run_with_env` | Single-threaded Linux process, `libc` |
 
@@ -21,6 +21,10 @@ the full object ID and its ordered parent IDs. A shallow clone stops at
 its local boundary and retains parent IDs beyond it. An unavailable
 revision or an unborn HEAD returns an error. A commit alone establishes
 no link to an agent.
+
+For an explicit content comparison, `git::file` takes the resolved commit ID,
+a literal repository-relative path and a byte limit. It checks the tree entry
+for a regular file and reads the raw blob with no checkout filters.
 
 The reader calls fixed Git plumbing commands. It disables lazy fetches,
 transports, optional locks, hooks, the filesystem monitor, pagers, replacement

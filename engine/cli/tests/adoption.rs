@@ -1412,7 +1412,7 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
         "sh", "-c", "echo 2 > expected"], 0);
     let (_, fail) = run(&["run", "--session", &a, "--label", "check before", "--", "test", "1", "=", "2"], 1);
     let (c, _) = run(&["run", "--label", "unrelated", "--", "sh", "-c", "echo docs > manual"], 0);
-    let (b, fix) = run(&["run", "--label", "check rounding", "--input", &example, "expected", "--",
+    let (b, fix) = run(&["run", "--label", "check rounding", "--input", &example, "expected", "--output", "rule", "--",
         "sh", "-c", "echo 2 > rule && cmp expected rule"], 0);
     assert!(read(&repo, &["sessions"]).contains("itl show 3"));
     assert!(read(&repo, &["show", "2"]).contains("unrelated"));
@@ -1423,9 +1423,34 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     let picked = read(&repo, &["pick", &fix, &fail]);
     assert!(read(&repo, &["show", &b]).contains(&format!("selected for pick {}", picked.trim())));
     assert!(read(&repo, &["show", &a]).contains(&format!("candidate for pick {}", picked.trim())));
-    git(&repo, &["add", "expected"]);
+    symlink("expected", repo.join("alias")).unwrap();
+    fs::write(repo.join("large"), vec![0u8; 1024 * 1024 + 1]).unwrap();
+    fs::create_dir(repo.join("cases")).unwrap();
+    fs::write(repo.join("cases/a[*]"), b"2\n").unwrap();
+    git(&repo, &["add", "expected", "alias", "large", "cases"]);
     let first = save("rule");
-    assert!(read(&repo, &["why"]).contains("no active session evidence"));
+    let unlinked = read(&repo, &["why"]);
+    assert!(unlinked.contains("no active session evidence") && unlinked.contains("--file PATH"));
+    fs::write(repo.join("expected"), "different now").unwrap();
+    let head = read(&repo, &["impact", "--head"]);
+    let possible = read(&repo, &["why", "--file", "expected"]);
+    assert!(possible.contains("Output bytes match") && possible.contains("may have existed"));
+    assert_eq!(possible.matches("itl link --invocation").count(), 2);
+    for (id, session) in [(&example, &a), (&fix, &b)] {
+        assert!(possible.contains(&format!("itl link --invocation {id} {first}")));
+        assert!(possible.contains(&format!("itl show {session}")));
+    }
+    assert!(!possible.contains(&c) && !possible.contains(&fail));
+    let nested = itl(&repo, &["why", &first, "--file", "cases/a[*]"])
+        .current_dir(repo.join("cases")).output().unwrap();
+    assert!(good(nested).contains(&example));
+    assert!(read(&repo, &["why", "--file", "tracked"]).contains("No new matches"));
+    for invalid in ["alias", "large", "cases", "../expected", "/expected", "cases/*", ":(glob)*"] {
+        let rejected = itl(&repo, &["why", "--file", invalid]).output().unwrap();
+        assert!(!rejected.status.success() && rejected.stdout.is_empty(), "{invalid}");
+    }
+    assert_eq!(head, read(&repo, &["impact", "--head"]));
+    assert_eq!(unlinked, read(&repo, &["why"]));
     for id in [&fix, &fail, &example] { read(&repo, &["link", "--invocation", id]); }
     let log = read(&repo, &["log"]);
     assert!(!log.contains("extension at") && log.contains("itl replay"));
@@ -1437,7 +1462,7 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     assert!(why.contains("check rounding") && !why.contains(&c));
     assert!(why.find("write expected").unwrap() < why.find("check before").unwrap());
     assert!(why.find("check before").unwrap() < why.find("check rounding").unwrap());
-    let (_, later) = run(&["run", "--session", &b, "--label", "notes", "--uses", &fix,
+    let (_, later) = run(&["run", "--session", &b, "--label", "notes", "--uses", &fix, "--output", "rule",
                            "--", "sh", "-c", "echo done > notes"], 0);
     let second = save("notes");
     read(&repo, &["link", "--invocation", &later]);
@@ -1448,6 +1473,8 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     let link = read(&repo, &["link", "--invocation", &fix, &first]);
     read(&repo, &["withdraw", link.split_whitespace().nth(2).unwrap()]);
     assert!(!read(&repo, &["why", &first]).contains("check rounding"));
+    let corrected = read(&repo, &["why", &first, "--file", "rule"]);
+    assert!(corrected.contains("No new matches") && !corrected.contains(&later));
     let dest = tmp.path().join("today's snapshot");
     fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
     let copy = read(&repo, &["snapshot", dest.to_str().unwrap()]);

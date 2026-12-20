@@ -207,7 +207,13 @@ pub fn show(store: &Store, list: bool, selector: Option<&str>, suffix: &str, out
     Ok(())
 }
 
-pub fn why(store: &Store, commit: &Oid, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
+pub struct FileLookup<'a> {
+    pub path: &'a str,
+    pub pin: [u8; 32],
+    pub parents: HashSet<Oid>,
+}
+
+pub fn why(store: &Store, commit: &Oid, lookup: Option<FileLookup<'_>>, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let view = store.view();
     let details = Details::read(store)?;
     let steps = if store.count() == 0 { vec![] } else { Workflow::read(&store.history()?)?.steps };
@@ -240,6 +246,28 @@ pub fn why(store: &Store, commit: &Oid, suffix: &str, out: &mut Vec<u8>) -> Resu
     else { writeln!(out, "Correct an operator assertion with itl withdraw ASSERTION")?; }
     for claim in view.claims().filter(|claim| &claim.commit == commit && claim.withdrawn_by.is_some()) {
         writeln!(out, "  withdrawn assertion {}  session {}", claim.id, claim.session)?;
+    }
+    if let Some(file) = lookup {
+        // Compare only against outputs observed on a parent. A later step
+        // started on this very commit can see identical bytes by construction.
+        // Suppress both existing assertions and ones the operator withdrew.
+        let covered: HashSet<_> = view.claims().filter(|c| &c.commit == commit).map(|c| c.session).collect();
+        writeln!(out, "Possible contributions for {:?}  ·  SHA-256 {}", file.path, itl_engine::digest_hex(file.pin))?;
+        let mut matched = false;
+        for row in view.invocations() {
+            if covered.contains(&row.session) || links.get(&row.id).is_some_and(|ls| ls.iter().any(|(_, l)| &l.commit == commit))
+                || !row.base.as_ref().is_some_and(|base| file.parents.contains(base))
+                || steps[&row.id].output != Some(file.pin) { continue; }
+            if !matched {
+                writeln!(out, "  Output bytes match. The file may have existed before the command. Check each step before linking.")?;
+                matched = true;
+            }
+            writeln!(out, "  {}  {}  → itl show {}", row.id, summary(store, &details, row), row.session)?;
+            writeln!(out, "    To confirm → itl link --invocation {} {commit}", row.id)?;
+        }
+        if !matched { writeln!(out, "  No new matches among steps started on a parent of this commit")?; }
+    } else if suffix.is_empty() && !found {
+        writeln!(out, "To look up an observed output use itl why {commit} --file PATH")?;
     }
     Ok(())
 }
