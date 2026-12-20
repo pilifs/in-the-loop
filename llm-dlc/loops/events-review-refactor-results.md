@@ -7,7 +7,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 36, the ninety-six commits `e27e3e78c2a1` to `35c89c250bcd`. Sixty-one
+- **Reviewed:** events-run cycles 1 to 37, the ninety-eight commits `e27e3e78c2a1` to `008f58a94d9f`. Sixty-one
   findings follow, forty-two of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
@@ -166,6 +166,12 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   Cycle 36 adds no finding and fixes E34: a paged read is one process that verifies the journal once and
   writes a page a line, so 4,000 groups are read in 0.05 s where they took 2.3 s and 125 processes, with the
   same pages, and the client still reads page by page through any earlier binary.
+  Cycle 37 adds no finding and takes part of E60. A reader that meets an unfinished append now names the command
+  that completes it, an empty append, and that command no longer needs the branch to have a commit: after writers
+  ended at both points of a real write, the two builds leave the same journal, and only the earlier one then
+  reports a failure on a branch with no commit. A paged read can be asked for chosen sources: the command checks
+  every payload as before and writes the chosen rows alone, so a reader of 68 rows among 30,000 receives 24 kB
+  where it received 11 MB, in 144 ms where the whole stream took 175.
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -250,7 +256,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 36. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 37. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -3134,6 +3140,135 @@ add none on a repeat. The engine's 42 `adoption` tests pass, the local store's f
 `engine/python/test_events.py` and the five of `lib/tools/test_cost_observations.py`. A trial merge of this
 run's tip with `35c89c250bcd` conflicts only in the generated test inventory and one trace manifest.
 
+#### Read and found correct in cycle 37
+
+Two commits, `a76a5dd8672a` and `008f58a94d9f`, and no new finding. The first makes an unfinished append
+something a person can end; the second lets a paged read ask for chosen sources, and has the writer's two
+progress readers and the test inventory's history use it. Checked on an export of `008f58a94d9f` with a release
+build, and with cycle 36's binary, client and tools beside its own.
+
+**Part of E60 is taken.** E60 is the append killed between its intent and its end: every reader is refused
+until some later append completes the group. Two things change. The refusal names what to run, "unfinished
+append, run this in the original worktree to reconcile it" and then `echo '[]' | itl events append`
+(`engine/local/src/lib.rs:243-245`). And an empty append returns once the writer is open, before it looks for
+the worktree's commit (`engine/cli/src/events.rs:257-259`). An empty append wrote nothing in either build; the
+earlier one resolved `HEAD` first whenever the journal held no application event yet.
+
+The unfinished appends here were left by writers that really ended in the middle of a write: a small preloaded
+library (`crash_at_tip.c`) ends the recorder just after the first replacement of the head's file, when the
+intent is written and no frame is, or just before the second, when the frame is written and the intent is
+still there. Six journals (a branch with a commit or without one, an application event already recorded or
+none, the ended write an event or an `itl run`), so twelve unfinished appends, each then given to both builds
+from the same saved bytes:
+
+| After the ended write | Cycle 36 | Cycle 37 |
+|---|---|---|
+| `itl sessions` | exit 2 | exit 2, and names the command |
+| the empty append, ten of the twelve | exit 0, `{"added":[]}` | the same |
+| the empty append on a branch with no commit, no application event yet (two) | exit 2, "Git commit history unavailable locally", after it completed the group | exit 0, `{"added":[]}` |
+| the journal afterwards, all twelve | whole: no pending row, `sessions` and `replay` pass, the ended write's event there once | the same bytes |
+| a second empty append | changes nothing | changes nothing |
+
+With no journal at all an empty append leaves the lock file and nothing else, in both builds. Through the
+client, `append([])` returns an empty list, the pending event is recorded and its handler is not called, as
+the document says; `append_batches([])` and `emit_many([])` start no process and leave the unfinished append
+where it is, which the document says of the first. `--launch` with a start the journal does not hold still
+ends with exit 4.
+
+What is left of E60:
+
+- The observers' five-second limit still ends a slow recorder with a kill.
+- A writer that ended before its second replacement leaves its `tip-…` file: one in each of the six journals
+  of that kind here and in each of the six cut short below, after the recovery as before it. Nothing removes
+  them.
+- A frame cut short behind an intent (six more journals of that kind with five bytes taken off the end) is
+  refused by both builds as before: `itl: failed to fill whole buffer`, from the reader's new advice as from any other
+  append. That is the behaviour `engine/local/README.md` describes (a torn frame stops automatic recording,
+  keep both files), but the sentence names neither the journal nor the files to keep, and it is now where the
+  reader's advice leads. A sentence of its own in `Journal::resolve` would finish the change, for instance
+  "the journal ends inside the unfinished group: keep `events` and `tip`, see the storage contract". Low, and
+  part of E60 and not a finding of its own.
+
+**Source selection.** `itl events changes` takes `--source NAME` and `--source-prefix TEXT`, each any number of
+times, and the client's `changes` and `pages` take `sources` and `source_prefixes`
+(`engine/cli/src/events.rs:612-689`, `engine/python/itl_events.py:138-168,369-415`). The command reads and
+checks every pack of a page as before and leaves out the rows that were not chosen, so the cursors, the page
+boundaries and the refusals are those of an unfiltered read. Checked on a repository of 972 events in 310
+groups from twelve sources (a name of 1,024 bytes, one with a leading space, one in letters outside ASCII,
+`docs` beside `docs-old` and `Docs`), ten of the groups with no application event:
+
+- 672 traversals (14 selections, four page sizes, six pairs of cursor and endpoint, live and from a snapshot)
+  give the pages and the single page that a filter of my own gives over the unfiltered pages, under three
+  binaries. Cycle 37's takes one process a traversal. Under cycle 36's the client reads the unfiltered stream
+  and filters it, two processes. Under cycle 35's it reads page by page, 27,440 processes for the 672.
+- The raw stream holds the unfiltered rows key for key and in order under the same heads and cursors, 64,619
+  bytes where the whole is 307,419.
+- 14 bad values (empty, blank, a line break, a control character, 1,025 bytes, a flag with no value) are
+  refused with exit 2 and no output; a name and a prefix of exactly 1,024 bytes are taken. The client refuses
+  40 bad selections (an empty list, an empty name among good ones, bytes, a number, 513 two-byte letters)
+  before it starts a process.
+- One byte changed in a pack that holds only rows of a source left out: the selected read stops after the
+  same 276 pages as the unfiltered one, with the same sentence, under the three binaries.
+- Every binary kept from cycles 10 to 35 answers the new options with the first usage line the client knows,
+  cycle 36's with the second, and the client reads the same pages from each. Cycle 9's has no `changes`, and
+  its refusal is passed on.
+
+What the selection saves is what crosses the pipe. On the journal of 30,000 events, best of five:
+
+| Read | Time | Bytes out |
+|---|---:|---:|
+| the whole stream | 175 ms | 11,183,526 |
+| `--source agy-stream`, 68 rows | 144 ms | 24,356 |
+| `--source absent` | 144 ms | 660 |
+
+Through the client: 229 ms for every row, 160 ms for the 68 chosen by the command, 235 ms for the 68 chosen by
+the client from cycle 36's stream. The 144 ms that remain are the command's reading and checking of every
+pack, which the commit keeps on purpose.
+
+**The writer's progress reader.** `sync.py writer status --history` and the automatic refresh now read
+through one function, `read_progress`, which asks for the `writer-progress` source and the `writer/` prefix
+(`llm-dlc/tools/writer_events.py:454-484`). The change to `llm-dlc/tools/sync_commands/writer.py` is inside the
+`--history` branch (`:270-273`), which returns before the writer's authority is opened, so the operational
+writer does what it did. Before, the status read the whole journal, or the ancestry of the chosen scan, and
+the refresh read the whole journal and cut it at its trigger. The two were compared on made-up histories
+written with the importer's own `snapshot` and `flush_scan`: one of 44 scans of a growing ledger, with scans
+imported late, other programs' events between them and a competing scan near the end; one of six scans over
+4,014 facts and 8,018 deliveries, four of them paged, 56 delivery pages. Cycle 36's tools and cycle 37's
+each answered the same queries from a snapshot: every scan as a trigger; as `--cut` a third of the scans, a
+writer fact, another program's event, a delivery page and an ID the journal does not hold; four consumers;
+five endpoints.
+
+| History | Queries | The same view | Refused by both | Different |
+|---|---:|---:|---:|---:|
+| 44 scans | 406 | 196 | 210 | 0 |
+| six scans, four paged | 228 | 98 | 130 | 0 |
+
+Four refusals change their words. An ID the journal does not hold was "itl: unknown event or observation"
+and is "unknown event or observation, expected a recorded DeliveriesObserved event ID", and so is an event
+outside the writer's sources, which was the second half alone. A trigger that is no scan and a trigger that
+is absent, neither of which a subscription can produce, have sentences of their own where one borrowed the
+no-scan sentence and the other ended in a bare `StopIteration`. With cycle 36's binary the shared reader gives
+the same 634 answers in twice the processes.
+
+In time there is nothing to choose on a history that is all writer rows: without a cut 126 and 123 ms, the
+refresh at the last scan 127 and 125 ms, the last scan as `--cut` 87 and 95 ms. The first scan as `--cut` goes
+from 52 to 83 ms, because the shared reader reads on to the head to see the stream end whole where the earlier
+one read five rows. The gain is on a journal shared with other programs, where the reader now receives the
+writer's rows alone; the commit measured that on its factory copy, 30 rows of 3,042. E35 stands as it was:
+without a cut every recorded scan is decoded and checked on every read.
+
+The test inventory's `history` asks for `test-costs` and `test-costs/timing`, the two sources
+`cost_events.observations` keeps (`lib/tools/cost_events.py:99-102`), so it reads what it read.
+
+**The views, the demonstrations, the tests and the merge.** On seven journals 155 of 162 session and event
+views print the same bytes under the two binaries; the other seven are the one invalid call in the list,
+whose usage line now names the new options. The nine factory views print the same bytes from the three
+demonstration snapshots under cycle 36's tools and binary and under cycle 37's. The three demonstrations end
+with exit 0 and 97, 97 and 98 events, and add none on a repeat. The engine's 42 `adoption` tests pass, the
+local store's four, the fourteen of `engine/python/test_events.py`, the 39 of `test_factory_events.py` and the
+five of `lib/tools/test_cost_observations.py`. A trial merge of this run's tip with `008f58a94d9f` conflicts
+only in the generated test inventory and one trace manifest.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -4791,7 +4926,7 @@ would be one call. `jobs/storage_copy.py` is free today, but the caller that wou
 
 ## Next
 
-1. Review events-run cycle 37 and whatever follows, starting after `35c89c250bcd`.
+1. Review events-run cycle 38 and whatever follows, starting after `008f58a94d9f`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -5184,3 +5319,17 @@ binary, with the processes each starts counted. Then the 66 traversals of the te
 groups beside a thread that appends one event after another; a traversal closed after two pages, with the
 recorder's processes counted before and after; and the newest payload file moved beside the store and back.
 `events changes --stream` was given to every binary kept from cycles 9 to 36 for its answer.
+
+The cycle 37 checks used an export of `008f58a94d9f` and a release build of it, with cycle 36's binary, its
+`itl_events.py` and its `llm-dlc/tools` beside its own, and cycle 35's binary for the page-by-page client.
+For the unfinished appends: `crash_at_tip.c`, built with `gcc -shared -fPIC` and preloaded, ends a process
+just after its first rename onto a file named `tip` or just before its second; each case is a new repository
+and state folder, the ended write is one `itl events append` of one event or one `itl run -- true`, the
+journal folder is saved once and restored for each binary, and the torn cases have five bytes taken off
+`events`. For the selection: one repository of 300 appends of one to six made-up events from twelve sources,
+ten of the appends replaced by an `itl run -- true`, read under counting stand-ins for the three binaries; then every
+kept binary given `events changes --stream --source docs`; then the three timings on the journal of 30,000
+events from cycle 34. For the progress reader: the two histories were written by `writer_events.snapshot` and
+`flush_scan` from made-up facts (`writer_ledger.fact_document`) and deliveries whose states move at random;
+one process with each cycle's tools answered the queries from a snapshot, the earlier one as its two callers
+did (`progress(read(focus=cut), cut=cut)` and `progress(read()[:trigger + 1])`).
