@@ -44,15 +44,27 @@ def _keep_claim_inputs(history, rows):
               and old["inputs"][1:] == candidates[ref]["inputs"]}
     available = history.lookup(setups) if setups else {}
     revised = list(rows)
+    last_gap = {}
     for index, row in enumerate(rows):
+        if row["kind"] in ("AttemptPending", "ExecutionUnavailable"):
+            last_gap[row["source"]] = row
         old = prior.get(identity(row["source"], row["key"]))
         if (old and old["version"] == 1 and old["kind"] == row["kind"] and old["inputs"] != row["inputs"]
-                and _compatible_inputs(row, old["inputs"], available)):
+                and _compatible_inputs(row, old["inputs"], available, last_gap.get(row["source"]))):
             revised[index] = dict(row, inputs=old["inputs"])
     return revised
 
 
-def _compatible_inputs(row, earlier, available):
+def _review_gap(row, gap):
+    """Earlier imports attached the last missing execution in the review to every unsupported side."""
+    data = row["data"]
+    return (data["conclusion"] == "open" and not data.get("receipt")
+            and gap is not None and gap["source"] == row["source"] and gap["version"] == 1
+            and gap["kind"] in ("AttemptPending", "ExecutionUnavailable")
+            and gap["key"] == key(data["reviewSha256"], gap["data"]["job"]))
+
+
+def _compatible_inputs(row, earlier, available, last_gap):
     source, kind, refs, data = row["source"], row["kind"], row["inputs"], row["data"]
     if kind == "ClaimRegistered":
         setup = available.get(earlier[0]) if earlier else None
@@ -70,6 +82,10 @@ def _compatible_inputs(row, earlier, available):
             return False
         return earlier == refs[:2] or earlier == refs[:3]
     if kind == "ClaimReviewed" and refs:
+        # Check the old order against the attempts imported from these
+        # review bytes. The writer checks the gap and its receipt again.
+        if len(refs) == 1 and _review_gap(row, last_gap):
+            return earlier == [refs[0], identity(source, last_gap["key"])]
         if data["conclusion"] == "withheld at admission":
             # Older readers linked every ungraded row, including another
             # attempt. The new decision names the exact one.
@@ -308,6 +324,9 @@ def reviewed(row, by_id):
     """Use only links present at this cut. Never substitute a later edition's outcome."""
     data = row["data"]
     result = dict(**data, event=row["id"], inputs=row["inputs"])
+    result.pop("unconfirmedAttempt", None)
+    if len(row["inputs"]) == 2 and _review_gap(row, by_id.get(row["inputs"][1])):
+        result.update(inputs=row["inputs"][:1], unconfirmedAttempt=row["inputs"][1])
     if data.get("kind") == "complete finite original JVM":
         if census := population_view(row, by_id):
             result["population"] = census
@@ -577,6 +596,8 @@ def describe_side(side):
               census["event"])
     if admission := side.get("admission"):
         print("    admission", admission["job"], admission["event"])
+    if attempt := side.get("unconfirmedAttempt"):
+        print("    unconfirmed attempt link", attempt)
     if retained := side.get("retained"):
         origin = retained["origin"]
         print("    retained", retained["job"], "from", origin["case"], "revision", origin["revision"], retained["event"])

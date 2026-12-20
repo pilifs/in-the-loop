@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T20:59:06.410Z",
-  "duration_seconds": 2344,
+  "ended": "2026-12-20T21:02:04.760Z",
+  "duration_seconds": 2522,
   "stats": {
     "turns": 3,
-    "api_calls": 141,
-    "tool_calls": 222,
-    "tool_errors": 2,
+    "api_calls": 158,
+    "tool_calls": 253,
+    "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 350286,
+    "peak_context_tokens": 369966,
     "usage": {
-      "input_tokens": 358091,
-      "output_tokens": 40558,
-      "cache_read_input_tokens": 33190747,
+      "input_tokens": 379542,
+      "output_tokens": 47184,
+      "cache_read_input_tokens": 39311526,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 109,
-    "Bash": 97,
+    "exec": 124,
+    "Bash": 113,
     "followup_task": 10,
     "send_message": 3,
     "spawn_agent": 3
@@ -40,24 +40,24 @@
     {
       "index": 0,
       "started": "2026-12-20T20:20:02.422Z",
-      "ended": "2026-12-20T20:59:06.410Z",
+      "ended": "2026-12-20T21:02:04.760Z",
       "turns": 3,
-      "api_calls": 141,
+      "api_calls": 158,
       "usage": {
-        "input_tokens": 358091,
-        "output_tokens": 40558,
-        "cache_read_input_tokens": 33190747,
+        "input_tokens": 379542,
+        "output_tokens": 47184,
+        "cache_read_input_tokens": 39311526,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 350286
+      "peak_context_tokens": 369966
     }
   ],
   "log": {
-    "sha256": "d148b4c3d12e7e945003dd06441eca4f5b4efea3fd99d118036161da487cfcc6",
-    "bytes": 2853310,
-    "lines": 1074,
+    "sha256": "2fad261c425a8a2a85a4743b39d2a9cc790ddddaab5f59ed03363ed197173880",
+    "bytes": 3036384,
+    "lines": 1219,
     "gzip_bytes": null,
-    "cutId": "30458bea497f3ed64beb83e9d0c123377e9a512907205aaa7336825dad800719",
+    "cutId": "add9b859a2e4131af33031e95526cb3f27c542db0e8d0b352965eed5439419e3",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -86,6 +86,14 @@
       "summary": "Recheck the same controller before suggesting a restart",
       "body": "The controller can finish between two watcher reads and publish its terminal event a moment later. Check the current leg and live process before reporting a missing end, and prefer the recorded outcome.\n\nReproduced the stale restart advice before the change. All 55 single-run tests passed, including an interrupted publication, an actual death and a concurrent restart.",
       "log_sha256": "d148b4c3d12e7e945003dd06441eca4f5b4efea3fd99d118036161da487cfcc6"
+    },
+    {
+      "change_id": "yrqnvvrrspksltqymxmzyslwvpxqpzzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep unrelated attempts off open claim sides",
+      "body": "An open Java claim can have its own reason. Keep pending and unavailable attempts independently. Reimports preserve exact older inputs, while the claims view marks those links unconfirmed.\n\nReproduced the incorrect link on both sides of the general claim in Guava 8921. Checked changed receipts, reordered attempts, old inputs, zero-addition retries and the separate Commons Collections 701 case. The isolated evidence run passed all 191 selected suites.",
+      "log_sha256": "2fad261c425a8a2a85a4743b39d2a9cc790ddddaab5f59ed03363ed197173880"
     }
   ],
   "logs": {
@@ -113,6 +121,15 @@
       "lines": 1074,
       "gzip_bytes": null,
       "cutId": "30458bea497f3ed64beb83e9d0c123377e9a512907205aaa7336825dad800719",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "2fad261c425a8a2a85a4743b39d2a9cc790ddddaab5f59ed03363ed197173880": {
+      "url": null,
+      "bytes": 3036384,
+      "lines": 1219,
+      "gzip_bytes": null,
+      "cutId": "add9b859a2e4131af33031e95526cb3f27c542db0e8d0b352965eed5439419e3",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

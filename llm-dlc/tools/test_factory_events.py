@@ -1192,20 +1192,96 @@ class Integration(unittest.TestCase):
                     f"ITL history gap · skipped {r['id']} {r['source']} {r['kind']}" for r in rows if r["id"] in gaps])
 
     def test_pending_receipt_keeps_a_registered_side_open_without_an_execution(self):
+        import claim_events
+        case = events.Java(events.ROOT, next(events.ROOT.glob("verification/projects/apache/commons-io/879/*-*")))
+        pending = [dict(job=job, state="waiting", blocker="waiting for input") for job in ("a", "b")]
+        sides = {side: dict(conclusion="open", kind="open", blocker=reason)
+                 for side, reason in (("parent", "waiting for input"), ("fix", "declared scope"))}
+        for attempts in (pending[:1], pending, pending[::-1]):
+            waiting = dict(url=case.pair["url"], revisions=case.plan["revisions"],
+                           attempts=attempts, claims=[dict(id="bytes", sides=sides)])
+            history = History(None)
+            group = claim_events.JavaGroup(history)
+            case.register(group)
+            case.collect(group, pinned_review=json.dumps(waiting).encode())
+            gaps = [r for r in group.rows if r["kind"] == "AttemptPending"]
+            self.assertEqual([r["data"]["job"] for r in gaps], [a["job"] for a in attempts])
+            registered = case.claims[case.force["planSha256"], "bytes"]
+            for row in group.rows[-2:]:
+                self.assertEqual(row["kind"], "ClaimReviewed")
+                self.assertEqual(row["inputs"], [registered])
+                self.assertEqual(row["data"]["blocker"], sides[row["data"]["side"]]["blocker"])
+
+            # The previous importer added exactly the last pending job. No
+            # other attempt is interchangeable, even with the same reason.
+            refs = [events.identity(r["source"], r["key"]) for r in gaps]
+            for ref in refs:
+                history.rows.clear()
+                history.append([dict(r, inputs=[registered, ref]) if r["kind"] == "ClaimReviewed" else r
+                                for r in group.rows])
+                if ref != refs[-1]:
+                    with self.assertRaises(OccurrenceConflict):
+                        group.flush()
+                else:
+                    self.assertEqual(group.flush(), [])
+
+    def test_open_guava_sides_keep_their_reason_without_inheriting_an_unavailable_job(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
         from unittest.mock import patch
-        root = Path(__file__).resolve().parents[2]
-        case = events.Java(root, next((root / "verification/projects/apache/commons-io/879").glob("*-*")))
-        group = events.Group(None)
+        import claim_events
+        case = events.Java(events.ROOT, next(events.ROOT.glob("verification/projects/google/guava/8921/*-*")))
+        history = History(None)
+        group = claim_events.JavaGroup(history)
         case.register(group)
-        waiting = dict(url=case.pair["url"], revisions=case.plan["revisions"],
-                       attempts=[dict(job="later", state="waiting", blocker="waiting for input")],
-                       claims=[dict(id="bytes", sides={"parent": dict(conclusion="open", kind="open",
-                                                                        blocker="waiting for input")})])
-        with patch.object(Path, "read_bytes", return_value=json.dumps(waiting).encode()):
-            case.collect(group)
-        self.assertEqual([r["kind"] for r in group.rows[-2:]], ["AttemptPending", "ClaimReviewed"])
-        self.assertEqual(group.rows[-1]["data"]["blocker"], "waiting for input")
-        self.assertEqual(len(group.rows[-1]["inputs"]), 2)
+        case.collect(group)
+        current = list(group.rows)
+        gap, = [r for r in current if r["kind"] == "ExecutionUnavailable"]
+        self.assertTrue(gap["data"]["job"].endswith("0aba2d51"))
+        unavailable = events.identity(gap["source"], gap["key"])
+        registered = case.claims[case.force["planSha256"], "general"]
+        sides = [r for r in current if r["kind"] == "ClaimReviewed" and r["data"]["claim"] == "general"]
+        self.assertEqual({r["data"]["side"] for r in sides}, {"parent", "fix"})
+        for row in sides:
+            self.assertEqual(row["inputs"], [registered])
+            self.assertEqual(row["data"]["conclusion"], "open")
+            self.assertIn("do not exhaust", row["data"]["blocker"])
+        group.flush()
+        group.rows.extend(current)
+        self.assertEqual(group.flush(), [])
+        jobs = events.job_activity(history.rows.values())[1]
+        self.assertTrue(any(result.get("judgments") for job in jobs for result in job["results"]))
+        self.assertFalse(any(j["claim"] == "general" for job in jobs for r in job["results"]
+                             for j in r.get("judgments", [])))
+
+        # Reopen the old cut and retry against it. Raw inputs remain
+        # inspectable. The projection marks the old citation explicitly.
+        history.rows.clear()
+        history.append([dict(r, inputs=[registered, unavailable]) if r in sides else r for r in current])
+        original = json.dumps(history.rows)
+        group.rows.extend(current)
+        self.assertEqual(group.flush(), [])
+        plan, = [p for p in claim_events.claims(history.rows.values(), "general")
+                 if p["planSha256"] == case.force["planSha256"]]
+        reviews = plan["claims"][0]["reviews"]
+        self.assertEqual(len(reviews), 2)
+        for side in reviews:
+            self.assertEqual(side["inputs"], [registered])
+            self.assertEqual(side["unconfirmedAttempt"], unavailable)
+        self.assertEqual(events.job_activity(history.rows.values())[1], jobs)
+        with patch("sys.argv", ["factory_events.py", "claims", "general", "--offline", "copy", "--at", "cut"]), \
+                patch.object(events.Events, "read", return_value=list(history.rows.values())) as read, \
+                redirect_stdout(StringIO()) as out:
+            events.main()
+        read.assert_called_once_with(offline=Path("copy"), at="cut", focus=None)
+        self.assertEqual(out.getvalue().count("unconfirmed attempt link " + unavailable), 2)
+        self.assertEqual(json.dumps(history.rows), original)
+        for row, change in ((gap, dict(receiptSha256="changed")), (sides[0], dict(blocker="changed")),
+                            (sides[1], dict(claim="other")), (sides[1], dict(receipt="wrong"))):
+            group.rows = [dict(r, data=dict(r["data"], **change)) if r is row else r for r in current]
+            with self.assertRaises(OccurrenceConflict):
+                group.flush()
+        self.assertEqual(json.dumps(history.rows), original)
 
     def test_plan_actions_are_scoped_to_the_checking_attempt_and_its_revision(self):
         from unittest.mock import patch

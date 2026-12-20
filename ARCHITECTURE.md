@@ -734,6 +734,11 @@ an earlier JVM measurement instead links its finite rows to `MeasurementReused`
 through the [worker's reuse check](llm-dlc/tools/project_reuse.py).
 `AdmissionWithheld` identifies the particular admission receipt for a blocked
 side. The claims reader can also display these links after reimport of earlier history.
+A pending job or an unavailable execution belongs to the review. Its position cannot
+identify which side it blocked. The importer keeps an open side's own reason and
+registration. For an older side that cited the last such job, the claims reader
+reports the link as unconfirmed. A retry preserves the original inputs only when
+they match the older rule for those exact review bytes.
 For a `reviewed-evidence` plan, [the reassessment adapter](llm-dlc/tools/reassessment_events.py)
 reads the prior review at the selected local commit. Registration and import both use
 [`project_assessment.reviewed_plan`](llm-dlc/tools/project_assessment.py) to assign claims

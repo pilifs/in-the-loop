@@ -348,7 +348,6 @@ class Java:
             raise ValueError("duplicate reviewed claim")
         support = {}
         pairs = {claim["paired"]["job"]: None for claim in report["claims"] if "paired" in claim}
-        blockers = []
         retained = None
         if self.plan.get("retainedAttempt") or report.get("firstReceiptPublication"):
             from attempt_events import retained_attempt
@@ -357,12 +356,10 @@ class Java:
             for attempt in report["attempts"]:
                 job = attempt["job"]
                 if not attempt.get("receiptSha256"):
-                    blockers.append(group.add(self.source, key(review_pin, job), "AttemptPending",
-                                    fields(attempt, "job state blocker")))
+                    group.add(self.source, key(review_pin, job), "AttemptPending",
+                              fields(attempt, "job state blocker"))
                     continue
-                rows, gap = self.execution(group, job, attempt=attempt, pairs=pairs)
-                if gap:
-                    blockers.append(gap)
+                rows, _ = self.execution(group, job, attempt=attempt, pairs=pairs)
                 for match, attempts in rows.items():
                     support.setdefault(match, []).extend(attempts)
         conclusions = []
@@ -396,8 +393,8 @@ class Java:
                     raise ValueError("formal caller conclusion needs its separate qualification")
                 if retained:
                     refs.append(retained)
-                if not refs and blockers:
-                    refs.append(blockers[-1])
+                # An open side can carry the claim's own reason. Pending
+                # jobs and unavailable executions describe the whole review.
                 detail = fields(answer, "kind conclusion formalConclusion checkerBlocker blocker checkedEntry bounds assume assert receipt")
                 conclusions.append(group.add(self.source, key(review_pin, name, side), "ClaimReviewed",
                     dict(**detail, claim=name, side=side, planSha256=pin, reviewSha256=review_pin),

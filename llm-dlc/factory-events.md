@@ -949,6 +949,12 @@ review yet. Only the Java review supplies the conclusion. A previous registratio
 the checkout stays separate as `EarlierExecution` when the review identifies it as such.
 Filtering by claim lists only jobs with a row for that claim.
 
+An open side can reflect a limitation in the plan itself. A pending job or a missing
+execution alone cannot explain that side. Earlier imports sometimes attached the
+last such attempt in the review. The claims view labels this **unconfirmed attempt
+link** and lists its event ID separately as `unconfirmedAttempt` in JSON. The
+original inputs remain available through `itl events inspect`.
+
 ### Find who made a measurement
 
 Use the helper from the retained merge example. The JUnit reviews reuse one job
