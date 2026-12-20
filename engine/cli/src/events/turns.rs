@@ -23,6 +23,7 @@ struct Turn {
     stdout: Option<Id>,
     outcome: Option<&'static str>,
     result: Option<Id>,
+    interruption: Option<(&'static str, Id)>,
     supplied: bool,
     bound: bool,
     exit: Option<i64>,
@@ -128,9 +129,9 @@ impl Turns {
         let Some(&(start, i, stage)) = self.owners.get(&parent) else { return };
         let turn = &mut self.turns.get_mut(&start).unwrap()[i];
         if source != turn.source || row.stdout != turn.stdout || attempt != turn.attempt.as_deref() { return; }
-        // A factory result closes this attempt. Standalone stream roots
-        // declare the outcome before listing the tools.
-        if !provider && turn.result.is_some() { return; }
+        // A factory result or observation stop closes this attempt. Standalone
+        // stream roots declare the outcome before listing the tools.
+        if !provider && (turn.result.is_some() || turn.interruption.is_some()) { return; }
         if matches!(kind, "ContextSupplied" | "ThreadBound" | "LaunchFailed" | "ClientAttempt")
             && event.inputs.len() != 1 { return; }
         if matches!(kind, "ClientAttempt" | "LaunchFailed") && data.get("outcome").is_some_and(|v| !v.is_string()) {
@@ -149,6 +150,16 @@ impl Turns {
             (Stage::Selection, "LaunchFailed") if !turn.supplied => {
                 turn.outcome = Some("launch failed");
                 turn.result = Some(row.id);
+            }
+            (Stage::Supplied | Stage::Bound, "TurnObservationInterrupted")
+                if event.inputs.len() == 1 && matches!(stage, Stage::Bound) == turn.bound
+                    && data.get("reason").and_then(Value::as_str) == Some("unconfirmed-identity")
+                    && event.key.strip_suffix("/interruption") == attempt => {
+                let stage = match data.get("stage").and_then(Value::as_str) {
+                    Some("init") => "init", Some("step") => "step", Some("result") => "result",
+                    _ => return,
+                };
+                turn.interruption = Some((stage, row.id));
             }
             (Stage::Supplied | Stage::Bound, "ClientAttempt") => {
                 turn.result = Some(row.id);
@@ -182,6 +193,12 @@ impl Turns {
             if let Some(code) = turn.exit { write!(out, "  ·  child exit {code}")?; }
             if let Some(result) = turn.result { write!(out, "  → itl events inspect {result}{suffix}")?; }
             writeln!(out)?;
+            if let Some((stage, id)) = turn.interruption {
+                writeln!(out, "      observation stopped at {stage} · client identity unconfirmed  → itl events inspect {id}{suffix}")?;
+                if !turn.bound && !turn.calls.is_empty() {
+                    writeln!(out, "      tools observed on the process only, no confirmed conversation")?;
+                }
+            }
             let limit = if all { turn.calls.len() } else { 3 };
             for call in turn.calls.iter().take(limit) {
                 let state = call.status.unwrap_or(if call.finish.is_none() { "no recorded finish" } else { "finished" });

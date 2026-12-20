@@ -249,6 +249,9 @@ wrapper still come from executable names. The [factory adapters](../../llm-dlc/f
 show Codex and Antigravity CLI (agy) turns separately and need no import.
 For these turns, follow the result link to inspect the client outcome alongside
 the child exit. An agy command reports its tool status only.
+If the adapter loses track of the conversation, the turn shows where
+observation stopped. Inspect the linked interruption to distinguish this
+from a client result. The wrapper's exit still describes the process.
 
 Supply one finished recording per invocation. A well-formed stream with a
 `turn.started` and no terminal record shows an unknown outcome. A second import

@@ -535,11 +535,14 @@ print(json.dumps(dict(added=[])))
         import hashlib
         import agy_client
         import client_events
-        for init, step, result, linked in ((CONV_ID, CONV_ID, CONV_ID, True),
-                                           (None, CONV_ID, CONV_ID, True),
-                                           (CONV_ID, CONV_ID, SUB_ID, False),
-                                           (None, SUB_ID, CONV_ID, False)):
-            with self.subTest(init=init, step=step, result=result):
+        for init, step, result, envelope, linked in (
+                (CONV_ID, CONV_ID, CONV_ID, None, True),
+                (None, CONV_ID, CONV_ID, CONV_ID, True),
+                (CONV_ID, CONV_ID, SUB_ID, None, False),
+                (None, SUB_ID, CONV_ID, None, False),
+                (CONV_ID, CONV_ID, CONV_ID, SUB_ID, False),
+                (None, CONV_ID, CONV_ID, SUB_ID, False)):
+            with self.subTest(init=init, step=step, result=result, envelope=envelope):
                 history = mock.Mock()
                 rows = []
                 history.append.side_effect = lambda batch: rows.extend(batch)
@@ -551,7 +554,8 @@ print(json.dumps(dict(added=[])))
                 stream = [dict(event="init", conversation_id=init)] if init else []
                 stream.extend([dict(event="step_update", step_update=dict(conversation_id=step,
                                step_type="tool", tool_name="run_command", step_index=1, state="DONE")),
-                               dict(event="result", result=dict(status="SUCCESS", conversation_id=result))])
+                               dict(event="result", conversation_id=envelope,
+                                    result=dict(status="SUCCESS", conversation_id=result))])
                 child = SimpleNamespace(stdout=[json.dumps(x) + "\n" for x in stream])
                 with (mock.patch.object(client_events.Events, "launched", return_value=(history, "1" * 32)),
                       mock.patch("sys.stderr", new=io.StringIO()) as err):
@@ -561,12 +565,31 @@ print(json.dumps(dict(added=[])))
                                                 "local", "high", 1, None, None, turn, observe)
                     self.assertTrue(turn.ended)
                     observe("finished", 0, "success")
-                report, = client_events.turns([dict(r, id=client_events.identity(r["source"], r["key"])) for r in rows])
+                recorded = [dict(r, id=client_events.identity(r["source"], r["key"])) for r in rows]
+                report, = client_events.turns(recorded)
                 self.assertEqual(bool(report["result"]), linked)
                 self.assertEqual("ITL observation interrupted" in err.getvalue(), not linked)
+                tool, = report["tools"]
+                self.assertIsNone(tool["start"])
+                self.assertEqual(tool["status"], "completed")
                 if linked:
                     self.assertEqual(report["thread"], CONV_ID)
-                    self.assertIsNone(report["tools"][0]["start"])
+                    self.assertNotIn("interruption", report)
+                    continue
+                self.assertNotIn(SUB_ID, json.dumps(recorded))
+                self.assertEqual(report["thread"], init)
+                parent = report["binding"] if init else report["supplied"]
+                self.assertEqual(recorded[-1]["inputs"], [parent])
+                self.assertEqual(recorded[-1]["kind"], "TurnObservationInterrupted")
+                self.assertEqual(report["interruption"], dict(event=recorded[-1]["id"],
+                                 stage="result", reason="unconfirmed-identity"))
+                self.assertNotIn("interruption", client_events.turns(recorded[:-1])[0])
+                late = client_events.event(client_events.AGY, "late", "ClientAttempt",
+                        dict(attempt=report["attempt"], outcome="success"), inputs=[parent])
+                late["id"] = client_events.identity(late["source"], late["key"])
+                gaps = []
+                self.assertEqual(client_events.turns([*recorded, late], on_gap=gaps.append), [report])
+                self.assertEqual(gaps, [late])
 
     def test_itl_pairs_only_explicit_tool_steps_on_the_same_client_attempt(self):
         import client_events
@@ -581,6 +604,7 @@ print(json.dumps(dict(added=[])))
         def step(name, state, index, **extra):
             turn.step(dict(step_type="tool", tool_name=name, state=state, step_index=index, **extra))
         step("private", "DONE", 0)
+        turn.step(dict(step_type="tool", tool_name="read_file", state="DONE", step_index=0), SUB_ID)
         step("run_command", "ACTIVE", 0, conversation_id="other")
         step("read_file", "ACTIVE", 0)
         step("read_file", "DONE", False)

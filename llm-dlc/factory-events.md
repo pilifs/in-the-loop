@@ -342,9 +342,17 @@ finish pair by tool name and step index in one conversation and attempt.
 A finish alone stays visible. A completed command has no separate exit code
 in this stream. A failed tool can precede a successful turn, and a child
 can exit zero even when the adapter reports failure. When a result names a
-different conversation from the binding, observation stops. The client
-continues and the turn has no linked result or capture. A conversation
+different conversation from the binding, observation stops. A conversation
 ID in an earlier step alone never establishes a binding.
+
+When the agy or Codex observer cannot confirm a consistent identity, it
+saves the remaining tool observations with a `TurnObservationInterrupted`
+event. `itl show`, `turns` and `legs` name the stage and link to that event.
+The client continues. `turns --json` shows an `interruption` and a null
+`result`. Without a binding, the tools belong only to the observed process.
+The conflicting ID stays out of the event. Neither a later result nor a
+capture can complete this attempt. Losing the journal itself can still
+leave just the last batch that reached disk.
 
 To follow a Claude Code turn with a stand-in, run
 

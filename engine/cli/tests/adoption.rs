@@ -2332,11 +2332,18 @@ late = add("agy", "late", "ThreadBound", agy, thread="too late")
 add("agy", "replacement", "ClientAttempt", late, outcome="success", exit=9)
 add("agy", "duplicate", "ClientAttempt", agy, outcome="success", exit=9)
 add("codex", "ambiguous", "ClientAttempt", codex, agy, outcome="error_cancelled", exit=9)
+add("codex", "same/interruption", "TurnObservationInterrupted", codex, stage="unexpected", reason="unconfirmed-identity")
 add("codex", "result", "ClientAttempt", codex, outcome="success", exit=0)
+selected = add("agy", "again", "ContextSelected", invocation, invocation=invocation)
+supplied = add("agy", "again/argv", "ContextSupplied", selected)
+add("agy", "again/first", "ToolStarted", supplied, tool="file_read")
+stop = add("agy", "same/interruption", "TurnObservationInterrupted", supplied, stage="result", reason="unconfirmed-identity")
+add("agy", "again/late", "ClientAttempt", supplied, outcome="success", exit=9)
 h.append(rows)
-print(result)
+print(result, stop)
 "#;
-    let result = read(&repo, &["run", "--events", "--", "python3", "-c", child]);
+    let ids = read(&repo, &["run", "--events", "--", "python3", "-c", child]);
+    let (result, stop) = ids.trim().split_once(' ').unwrap();
     let dest = tmp.path().join("copy");
     fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
     let copy = read(&repo, &["snapshot", dest.to_str().unwrap()]);
@@ -2345,6 +2352,10 @@ print(result)
     assert!(seen.contains("file_read  failed  → itl events inspect"));
     assert!(seen.contains("command_execution  cancelled  no recorded start"));
     assert!(seen.contains("Codex turn (client adapter)  success  ·  tool entries 0"));
+    assert!(seen.contains("agy turn (client adapter)  outcome unknown  ·  tool entries 1"));
+    assert!(seen.contains(&format!("observation stopped at result · client identity unconfirmed  → itl events inspect {stop} --offline")));
+    assert!(seen.contains("tools observed on the process only"));
+    assert_eq!(seen.matches("observation stopped").count(), 1);
     assert!(!seen.contains("exit 9"));
 }
 

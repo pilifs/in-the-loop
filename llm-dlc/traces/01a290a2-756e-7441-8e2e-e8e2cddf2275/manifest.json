@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T14:36:52.136Z",
-  "duration_seconds": 54515,
+  "ended": "2026-12-20T14:43:23.173Z",
+  "duration_seconds": 54907,
   "stats": {
     "turns": 33,
-    "api_calls": 4148,
-    "tool_calls": 7277,
-    "tool_errors": 99,
+    "api_calls": 4189,
+    "tool_calls": 7350,
+    "tool_errors": 100,
     "compactions": 32,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 7770580,
-      "output_tokens": 1581787,
-      "cache_read_input_tokens": 711241864,
+      "input_tokens": 7813973,
+      "output_tokens": 1593755,
+      "cache_read_input_tokens": 718832174,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3795,
-    "Bash": 3074,
-    "apply_patch": 284,
-    "spawn_agent": 81,
+    "exec": 3833,
+    "Bash": 3102,
+    "apply_patch": 290,
+    "spawn_agent": 82,
     "followup_task": 34,
     "wait": 7,
     "list_agents": 1,
@@ -78,6 +78,7 @@
     "llm-dlc/factory-events.md",
     "llm-dlc/loops/getintheloop-events-north-star-results.md",
     "llm-dlc/tools/agent_client.py",
+    "llm-dlc/tools/agy_client.py",
     "llm-dlc/tools/brief_intake.py",
     "llm-dlc/tools/capture_store.py",
     "llm-dlc/tools/claim_events.py",
@@ -101,6 +102,7 @@
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync_commands/writer.py",
     "llm-dlc/tools/test_agent_client.py",
+    "llm-dlc/tools/test_agy.py",
     "llm-dlc/tools/test_brief_intake.py",
     "llm-dlc/tools/test_capture_store.py",
     "llm-dlc/tools/test_commit_writer.py",
@@ -139,6 +141,11 @@
     "~/.cache/in-the-loop/domain-streams-tmp/session33/draft/llm-dlc/tools/run_events.py",
     "~/.cache/in-the-loop/domain-streams-tmp/session33/draft/llm-dlc/tools/test_agent_client.py",
     "~/.cache/in-the-loop/domain-streams-tmp/session33/draft/llm-dlc/tools/test_agy.py",
+    "~/.cache/in-the-loop/domain-streams-tmp/session33/offline/engine/cli/tests/adoption.rs",
+    "~/.cache/in-the-loop/domain-streams-tmp/session33/offline/engine/python/events.md",
+    "~/.cache/in-the-loop/domain-streams-tmp/session33/offline/engine/python/itl_events.py",
+    "~/.cache/in-the-loop/domain-streams-tmp/session33/offline/engine/python/test_events.py",
+    "~/.cache/in-the-loop/domain-streams-tmp/session33/offline/llm-dlc/loops/getintheloop-events-north-star-results.md",
     "~/.cache/in-the-loop/domain-streams-tmp/tmp.5RAfi5qJQd/lib/tools/cost_events.py",
     "~/.cache/in-the-loop/domain-streams-tmp/tmp.5RAfi5qJQd/lib/tools/cost_observations.py",
     "~/.cache/in-the-loop/domain-streams-tmp/tmp.5RAfi5qJQd/lib/tools/test_cost_observations.py",
@@ -597,24 +604,24 @@
     {
       "index": 32,
       "started": "2026-12-20T14:27:59.290Z",
-      "ended": "2026-12-20T14:36:52.136Z",
+      "ended": "2026-12-20T14:43:23.173Z",
       "turns": 1,
-      "api_calls": 57,
+      "api_calls": 98,
       "usage": {
-        "input_tokens": 157838,
-        "output_tokens": 17903,
-        "cache_read_input_tokens": 6863794,
+        "input_tokens": 201231,
+        "output_tokens": 29871,
+        "cache_read_input_tokens": 14454104,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 165992
+      "peak_context_tokens": 207856
     }
   ],
   "log": {
-    "sha256": "7e306e6df586009514a7fd9a17b40c888b1807d378bb9161af26470b27898247",
-    "bytes": 58779492,
-    "lines": 32850,
+    "sha256": "ac172f0bfca82ddcbc325d4b3fb5a268d6f38dc35d87272b38fbdd10083406a6",
+    "bytes": 59136365,
+    "lines": 33193,
     "gzip_bytes": null,
-    "cutId": "c46569495bd0f5958d65c2a95b92e7f5680ea409d57af0ec46bc6ed0883b1be1",
+    "cutId": "19f630406a5e9aa06a02f0c0eec5aa3396c8e8007b53bc10a1236d7963b72c49",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1315,6 +1322,14 @@
       "summary": "Freeze Python events as producers yield each row",
       "body": "Encode each row before advancing the iterator, enforce the group limits before writing and take the handler tree before iteration. Reusing a row or payload now keeps each occurrence intact in history and in its reactions.\n\nAll 3,519 selected tests passed. An exported client kept three distinct imports and sent three different page values through two handlers. Repeating the input ran none. Oversized batches left the head unchanged and the 4,101-event import tutorial added zero events on repeat.",
       "log_sha256": "7e306e6df586009514a7fd9a17b40c888b1807d378bb9161af26470b27898247"
+    },
+    {
+      "change_id": "yyzpzrnuqkoqkknlxxxkwptuvzznkszq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep observed tools when a client identity changes",
+      "body": "Save buffered tool events together with the stage where the Codex or agy observer lost confidence in the provider ID. Session, turn and controller views distinguish that interruption from the client result. Only a confirmed result can support a capture link.\n\nAll 3,464 selected tests passed. Ten scripted turns replayed at their own cutoffs without Git. Three conflicting agy results retained all 60, 70 and 130 pairs. Four interrupted turns under two reservations still linked to eight job requests. The previous readers and current ones agreed on 86 saved histories.",
+      "log_sha256": "ac172f0bfca82ddcbc325d4b3fb5a268d6f38dc35d87272b38fbdd10083406a6"
     }
   ],
   "logs": {
@@ -2098,6 +2113,15 @@
       "lines": 32850,
       "gzip_bytes": null,
       "cutId": "c46569495bd0f5958d65c2a95b92e7f5680ea409d57af0ec46bc6ed0883b1be1",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "ac172f0bfca82ddcbc325d4b3fb5a268d6f38dc35d87272b38fbdd10083406a6": {
+      "url": null,
+      "bytes": 59136365,
+      "lines": 33193,
+      "gzip_bytes": null,
+      "cutId": "19f630406a5e9aa06a02f0c0eec5aa3396c8e8007b53bc10a1236d7963b72c49",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

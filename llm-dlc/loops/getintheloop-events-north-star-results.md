@@ -4,6 +4,13 @@
 
 ## Where the work stands
 
+[Client observation](../factory-events.md#follow-a-client-turn) now records
+where it stopped when provider identities disagree. In disposable agy turns
+with a conflicting result, 60, 70 and 130 tool calls previously left 0,
+64 and 128 pairs. All three now retain every pair. A second Codex thread ID
+likewise left the first thread and its tool visible. The clients still
+reported success to their callers. ITL recorded no result for those turns.
+
 The [Python client](../../engine/python/events.md#react-to-a-group-of-changes)
 now copies each event as a producer yields it. In a disposable worktree,
 reusing a row previously collapsed three imports into one. Reusing just

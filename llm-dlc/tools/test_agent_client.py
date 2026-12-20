@@ -322,6 +322,35 @@ print(json.dumps(dict(added=[])))
         self.assertFalse(any(t["start"] and t["finish"] for t in seen["tools"]))
         self.assertNotIn("private", json.dumps(rows))
 
+    def test_second_thread_stops_observation_with_the_last_buffered_tools(self):
+        import hashlib
+        import client_events
+        store = mock.Mock()
+        batches = []
+        store.append.side_effect = lambda rows: batches.append(list(rows))
+        env = dict(ITL_EVENT_CLI="observer", ITL_EVENT_INVOCATION="step")
+        turn = agent_client.Turn(self.session, self.cwd, self.base / "attempt", client="codex")
+        given = dict(model="local", effort="high", resumed=None, started="now",
+                     prompt={"sha256": hashlib.sha256(b"test").hexdigest()})
+        with (mock.patch.object(client_events.Events, "launched", return_value=(store, "step")),
+              mock.patch("sys.stderr.write") as warn):
+            observe = agent_client.event_observer(env, turn, 1, given, ["codex", "test"])
+            observe("supplied")
+            observe("binding", "first")
+            for i in range(129):
+                observe("item", "item.started", dict(type="command_execution", id=str(i)))
+            observe("binding", "private-other")
+            observe("finished", 0, "success")
+        self.assertEqual(list(map(len, batches)), [1, 1, 1, 128, 2])
+        self.assertNotIn("private-other", str((batches, warn.call_args_list)))
+        rows = [dict(r, id=client_events.identity(r["source"], r["key"])) for batch in batches for r in batch]
+        report, = client_events.turns(rows)
+        self.assertEqual(report["thread"], "first")
+        self.assertEqual(len(report["tools"]), 129)
+        self.assertIsNone(report["result"])
+        self.assertEqual(report["interruption"]["stage"], "init")
+        self.assertEqual(rows[-1]["inputs"], [report["binding"]])
+
     def test_a_long_turn_flushes_tool_events_in_groups_and_leaves_open_actions_visible(self):
         import client_events
         rows, sizes = [], []

@@ -354,7 +354,7 @@ def _read_agy_stream(ac, child, attempt: Path, session: str, cwd: Path, model: s
                         child.terminate()
                         break
                     if isinstance(ev.get("init"), dict) and ev["init"].get("conversation_id"):
-                        observe("check_conversation", ev["init"]["conversation_id"])
+                        observe("check_conversation", ev["init"]["conversation_id"], "init")
                     observe("binding", turn.thread)
                     ac.emit({"type": "system", "subtype": "init", "session_id": session, "client": "agy",
                              "thread_id": turn.thread, "model": model, "cwd": str(cwd)})
@@ -362,19 +362,23 @@ def _read_agy_stream(ac, child, attempt: Path, session: str, cwd: Path, model: s
                 step = ev.get("step_update") or {}
                 # The display can synthesize a tool use for a terminal update.
                 # Observe the provider step before display translation.
-                observe("step", step)
+                observe("step", step, ev.get("conversation_id"))
                 _handle_step_update(ac, step, session, turn, text_buf, started_tools, committed, denied)
             elif kind == "result":
                 res = ev.get("result") or {}
-                if turn.thread and res.get("conversation_id"):
-                    # The client has already bound the init. A conflicting result
-                    # must not become evidence for that conversation.
-                    observe("check_conversation", res["conversation_id"])
-                if not turn.thread and res.get("conversation_id"):
+                bind_result = not turn.thread and res.get("conversation_id")
+                if bind_result:
                     mismatch = _bind_conv(ac, res["conversation_id"], session, cwd, model, effort, n, attempt, before, parent, turn)
                     if mismatch:
                         break
-                    observe("binding", turn.thread)
+                # Check both positions before observing a late binding. An
+                # envelope ID alone cannot establish the client's binding.
+                if ev.get("conversation_id"):
+                    observe("check_conversation", ev["conversation_id"], "result")
+                if bind_result:
+                    observe("binding", turn.thread, "result")
+                elif res.get("conversation_id"):
+                    observe("check_conversation", res["conversation_id"], "result")
                 own, tokens_total = agy_turn_tokens(res.get("usage") or {}, (before or {}).get("tokens"))
                 turn.usage = agy_usage_of(own)
                 turn.ended = True

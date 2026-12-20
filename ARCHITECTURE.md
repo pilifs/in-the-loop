@@ -782,6 +782,12 @@ invocation nor commit filters include this turn. The fallback excludes
 controller bindings and Claude's stdout confirmation.
 The [agy adapter](llm-dlc/tools/agy_client.py) observes provider steps before translating them
 for display. It accepts a binding at initialization or on a result that first names the conversation.
+When the Codex or agy observer cannot confirm a consistent provider ID,
+it appends the tools observed so far and `TurnObservationInterrupted` together.
+The interruption cites the confirmed binding or the argument delivery alone.
+It ends observation of that attempt without establishing a client result or
+authorizing a capture link. The client keeps running. A failed journal call
+can still leave an incomplete turn without an interruption record.
 For Claude Code, [the loop](llm-dlc/tools/feature-loop.sh) adds `--tools claude` and allocates
 one invocation per cycle or summary. The [Claude observer](llm-dlc/tools/claude_events.py)
 records the selection, returns its invocation ID through a fresh private file for this

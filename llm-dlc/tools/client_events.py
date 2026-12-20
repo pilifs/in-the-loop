@@ -27,6 +27,13 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 
+def _conversation_id(value):
+    try:
+        return isinstance(value, str) and str(uuid.UUID(value)) == value
+    except ValueError:
+        return False
+
+
 class Recording:
     """One physical attempt, even when the launcher or unbound attempt number repeats."""
 
@@ -37,9 +44,9 @@ class Recording:
             raise ValueError("unknown client")
         # A step can name the conversation before the first binding.
         # Only the launcher's own successful bind establishes ThreadBound.
-        self.conversation = None
-        if self.source == AGY and given["resumed"]:
-            self.check_conversation(given["resumed"])
+        self.conversation = given["resumed"] if self.source == AGY else None
+        if self.conversation and not _conversation_id(self.conversation):
+            raise ValueError("expected an agy conversation UUID")
         self.thread = None
         # The Claude loop runs exactly one exec per invocation. Its finishing
         # process finds that selection by ID without a second state file.
@@ -108,25 +115,34 @@ class Recording:
         self.add("result", "LaunchFailed", {}, self.selection)
         self.flush()
 
-    def check_conversation(self, thread):
-        if self.conversation:
-            if self.conversation != thread:
-                raise ValueError("inconsistent agy conversation")
+    def _interrupt(self, stage):
+        # Only a local identity check can end observation this way. Write
+        # the safe prefix and its boundary together. Never retry an append
+        # whose outcome is unknown.
+        self.add("interruption", "TurnObservationInterrupted",
+                 dict(stage=stage, reason="unconfirmed-identity"), self.bound or self.delivery)
+        self.flush()
+        raise ValueError("unconfirmed client identity")
+
+    def check_conversation(self, thread, stage):
+        if self.conversation == thread:
             return
-        if not isinstance(thread, str) or str(uuid.UUID(thread)) != thread:
-            raise ValueError("expected an agy conversation UUID")
+        if self.conversation or not _conversation_id(thread):
+            self._interrupt(stage)
         self.conversation = thread
 
-    def binding(self, thread):
+    def binding(self, thread, stage="init"):
         if self.source == AGY:
-            self.check_conversation(thread)
+            self.check_conversation(thread, stage)
         if thread == self.thread:
             return
+        if self.bound or not isinstance(thread, str) or not thread:
+            self._interrupt(stage)
         self.thread = thread
         self.bound = self.add("binding", "ThreadBound", dict(thread=thread), self.delivery)
         self.flush()
 
-    def step(self, step):
+    def step(self, step, envelope=None):
         """Observe an agy step without matching by display order or reading its output."""
         if step.get("step_type") != "tool":
             return
@@ -136,10 +152,12 @@ class Recording:
         if (not isinstance(name, str) or name not in AGY_TOOLS or info.get("name", name) != name
                 or state not in ("ACTIVE", "DONE", "ERROR", "CANCELED")):
             return
-        if conversation := step.get("conversation_id"):
+        for conversation in (envelope, step.get("conversation_id")):
+            if not conversation:
+                continue
             if self.thread and conversation != self.thread:
                 return  # A different conversation's tool cannot belong to this binding.
-            self.check_conversation(conversation)
+            self.check_conversation(conversation, "step")
         index = step.get("step_index")
         handle = (self.conversation, name, index) if type(index) is int and index >= 0 else None
         status = "cancelled" if state == "CANCELED" else (
@@ -226,6 +244,11 @@ def _readable(row):
         return valid_selection(row)
     if not row["inputs"] or not _valid_attempt(data):
         return False
+    if kind == "TurnObservationInterrupted":
+        return (row["source"] in (SOURCE, AGY) and len(row["inputs"]) == 1
+                and data.get("reason") == "unconfirmed-identity"
+                and data.get("stage") in ("init", "step", "result")
+                and row["key"] == f'{data["attempt"]}/interruption')
     if kind in ("ThreadBound", "ClientAttempt", "LaunchFailed", "ContextSupplied"):
         expected = 2 if row["source"] == CLAUDE and kind == "ContextSupplied" else 1
         if len(row["inputs"]) != expected:
@@ -323,7 +346,7 @@ def turns(rows, *, on_gap=None):
             continue
         if (source not in CLIENTS or kind not in (
                 "ContextSelected", "ContextSupplied", "ThreadBound", "ToolStarted", "ToolFinished",
-                "LaunchFailed", "ClientAttempt")):
+                "LaunchFailed", "ClientAttempt", "TurnObservationInterrupted")):
             continue
         if not _readable(row):
             gap(row)
@@ -351,7 +374,7 @@ def turns(rows, *, on_gap=None):
         # Capture links resolve the exact result through this report. Once
         # complete, a sibling binding must never change what it confirmed.
         # Job submissions and captures can still arrive independently.
-        if (report["result"] is not None
+        if (report["result"] is not None or "interruption" in report
                 or (kind in ("ContextSupplied", "LaunchFailed") and report["supplied"] is not None)
                 or (kind == "ThreadBound" and report["binding"] is not None)):
             gap(row)
@@ -375,6 +398,11 @@ def turns(rows, *, on_gap=None):
             owners[ident] = report
         elif kind in ("ToolStarted", "ToolFinished") and source != CLAUDE:
             _tool(report, tools, row)
+        elif kind == "TurnObservationInterrupted":
+            if parent != (report["binding"] or report["supplied"]):
+                gap(row)
+                continue
+            report["interruption"] = dict(event=ident, stage=data["stage"], reason=data["reason"])
         elif kind in ("LaunchFailed", "ClientAttempt"):
             if kind != "ClientAttempt" or row["inputs"][0] != report["binding"]:
                 report["binding"] = None
@@ -427,6 +455,11 @@ def describe_submissions(turn, indent):
                 print(indent + "   ", result["status"], "·", result["event"])
 
 
+def describe_interruption(turn, indent):
+    if stop := turn.get("interruption"):
+        print(indent + "observation stopped at", stop["stage"], "· client identity unconfirmed", stop["event"])
+
+
 def describe(reports):
     def show(value):
         return json.dumps(value, ensure_ascii=True) if isinstance(value, str) else value
@@ -455,6 +488,9 @@ def describe(reports):
             print("  bound", label, show(report["thread"]))
         if report.get("stream"):
             print("  observed stdout", report["stream"])
+        describe_interruption(report, "  ")
+        if report.get("interruption") and not report["binding"] and report["tools"]:
+            print("  tools observed on the process only, no confirmed conversation")
         for tool in report["tools"]:
             state = tool.get("status") or ("finished" if tool["finish"] else "no recorded finish")
             if tool.get("exit") is not None:

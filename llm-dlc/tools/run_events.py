@@ -171,12 +171,12 @@ def legs(rows, turns, *, on_gap=None):
                 on_gap(selections[turn["selection"]])
                 continue
             raise ValueError("turn refers to a different controller")
-        leg["turns"].append(fields(turn, "client selection invocation supplied result submissions jobs planActions"))
+        leg["turns"].append(fields(turn, "client selection invocation supplied result interruption submissions jobs planActions"))
     return sorted(commands.values(), key=lambda leg: (leg["repository"], leg["run"], leg["generation"]))
 
 
 def describe(reports):
-    from client_events import describe_plans, describe_submissions
+    from client_events import describe_interruption, describe_plans, describe_submissions
     if not reports:
         print("No recorded controller requests.")
     for leg in reports:
@@ -199,6 +199,7 @@ def describe(reports):
                   "supplied", turn["supplied"] or "unobserved")
             if turn["result"]:
                 print("    client", turn["result"]["outcome"], turn["result"]["event"])
+            describe_interruption(turn, "    ")
             describe_plans(turn, "    ", detailed=False)
             describe_submissions(turn, "    ")
         if not leg["turns"]:
