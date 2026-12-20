@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T21:44:40.868Z",
-  "duration_seconds": 5078,
+  "ended": "2026-12-20T21:44:44.542Z",
+  "duration_seconds": 5082,
   "stats": {
     "turns": 4,
-    "api_calls": 342,
-    "tool_calls": 573,
+    "api_calls": 343,
+    "tool_calls": 574,
     "tool_errors": 13,
     "compactions": 1,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 640408,
-      "output_tokens": 110138,
-      "cache_read_input_tokens": 114797919,
+      "input_tokens": 640803,
+      "output_tokens": 110265,
+      "cache_read_input_tokens": 114866791,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "exec": 288,
     "Bash": 259,
-    "followup_task": 18,
+    "followup_task": 19,
     "send_message": 4,
     "spawn_agent": 3,
     "list_agents": 1
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-20T21:42:20.729Z",
-      "ended": "2026-12-20T21:44:40.868Z",
+      "ended": "2026-12-20T21:44:44.542Z",
       "turns": 0,
-      "api_calls": 23,
+      "api_calls": 24,
       "usage": {
-        "input_tokens": 64931,
-        "output_tokens": 4664,
-        "cache_read_input_tokens": 1071855,
+        "input_tokens": 65326,
+        "output_tokens": 4791,
+        "cache_read_input_tokens": 1140727,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 68894
+      "peak_context_tokens": 69267
     }
   ],
   "log": {
-    "sha256": "9799bc372f60717c5ae663880556ed4ad9cb3a6ed2212eaf5585554c02b7605a",
-    "bytes": 4996120,
-    "lines": 2671,
+    "sha256": "2ba4056f89ffeaee9d741729026396646e6d8aa357cfa7309f4e628c4765b690",
+    "bytes": 4997484,
+    "lines": 2676,
     "gzip_bytes": null,
-    "cutId": "cdd745cf987fe39addc2b6ce6587a3106f4a91336f80e70a1e099022b2fef80f",
+    "cutId": "e41f9cdcfd2a5f666d07812f1a678e3fd2ef9abdb1d633324f995cb288b30868",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -165,6 +165,14 @@
       "summary": "Close the progress descriptor on every refresh failure",
       "body": "Give the raw descriptor one owner across stream setup and close. Remove only the temporary created by this refresh on an interrupted write or replacement, preserving the last published view.\n\nAdapted the failure cases from review f044f61a4aa8. The factory event tests exercised failures before and after wrapping, a partial write, an interrupted rename, a successful retry and an existing temporary.",
       "log_sha256": "9799bc372f60717c5ae663880556ed4ad9cb3a6ed2212eaf5585554c02b7605a"
+    },
+    {
+      "change_id": "uuoyqmzlorrzzwztmzxpuxzlvoporums",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep later gap schemas out of legacy claim retries",
+      "body": "Use only version one of a pending or unavailable attempt to recognize an old claim citation. A later schema can neither replace that candidate nor authorize a new citation.\n\nAdapted review 08f3a2fa95d1 and extended the factory event test. Mixed versions reproduced the old conflict, preserved a justified retry and rejected a later-schema citation both with and without a matching earlier gap.",
+      "log_sha256": "2ba4056f89ffeaee9d741729026396646e6d8aa357cfa7309f4e628c4765b690"
     }
   ],
   "logs": {
@@ -264,6 +272,15 @@
       "lines": 2671,
       "gzip_bytes": null,
       "cutId": "cdd745cf987fe39addc2b6ce6587a3106f4a91336f80e70a1e099022b2fef80f",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "2ba4056f89ffeaee9d741729026396646e6d8aa357cfa7309f4e628c4765b690": {
+      "url": null,
+      "bytes": 4997484,
+      "lines": 2676,
+      "gzip_bytes": null,
+      "cutId": "e41f9cdcfd2a5f666d07812f1a678e3fd2ef9abdb1d633324f995cb288b30868",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

@@ -46,7 +46,7 @@ def _keep_claim_inputs(history, rows):
     revised = list(rows)
     last_gap = {}
     for index, row in enumerate(rows):
-        if row["kind"] in ("AttemptPending", "ExecutionUnavailable"):
+        if row["version"] == 1 and row["kind"] in ("AttemptPending", "ExecutionUnavailable"):
             last_gap[row["source"]] = row
         old = prior.get(identity(row["source"], row["key"]))
         if (old and old["version"] == 1 and old["kind"] == row["kind"] and old["inputs"] != row["inputs"]

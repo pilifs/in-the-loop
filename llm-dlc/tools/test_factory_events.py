@@ -1284,6 +1284,7 @@ class Integration(unittest.TestCase):
 
             # The previous importer added exactly the last pending job. No
             # other attempt is interchangeable, even with the same reason.
+            proposal = list(group.rows)
             refs = [events.identity(r["source"], r["key"]) for r in gaps]
             for ref in refs:
                 history.rows.clear()
@@ -1294,6 +1295,22 @@ class Integration(unittest.TestCase):
                         group.flush()
                 else:
                     self.assertEqual(group.flush(), [])
+
+            # A later schema cannot supply or displace a v1 citation.
+            future = events.event(case.source, events.key(case.review_pin, "future"),
+                                  "ExecutionUnavailable", dict(job="future"), version=2)
+            proposal.insert(-2, future)
+            future_id = events.identity(case.source, future["key"])
+            history.append([future])
+            group.rows.extend(proposal)
+            self.assertEqual(group.flush(), [])
+            for batch in (proposal, [r for r in proposal if r not in gaps]):
+                history.rows.clear()
+                history.append([dict(r, inputs=[registered, future_id]) if r["kind"] == "ClaimReviewed" else r
+                                for r in batch])
+                group.rows = list(batch)
+                with self.assertRaises(OccurrenceConflict):
+                    group.flush()
 
     def test_open_guava_sides_keep_their_reason_without_inheriting_an_unavailable_job(self):
         from contextlib import redirect_stdout
