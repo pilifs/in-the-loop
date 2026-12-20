@@ -404,7 +404,14 @@ def markdown(doc):
         lines.append(f"| [#{r['number']}]({r['locator']}) | {r['baseBranch']} | {r['mergedAt']} | {pin} | {reviews} |")
     if "history" in doc:
         lines += ["", "Discovery cut `" + doc["history"]["cut"] + "`", ""]
-        lines.extend(f"* #{r['number']} · {r['consumerDisposition']} · `{r['event']}`" for r in doc["rows"])
+        for r in doc["rows"]:
+            lines.append(f"* #{r['number']} · {r['consumerDisposition']} · `{r['event']}`")
+            for b in r.get("briefs", []):
+                lines.append(f"  * Declared input to {b['name']} revision {b['revision']} · `{b['event']}`")
+            for selection in r.get("selections", []):
+                lines.append(f"  * Selected for {selection['position']} · `{selection['event']}`")
+                for m in selection["members"]:
+                    lines.append(f"    * {m['parent']} round {m['round']} · {m['slot']} · {m['disposition']} · `{m['event']}`")
     if coverage.get("reason"):
         lines += ["", f"Open window. {coverage['reason']}. Missing {coverage.get('missing')}. Extra {coverage.get('extra')}."]
         if coverage.get("source"):
@@ -531,6 +538,7 @@ def main(argv=None):
             cmd.add_argument("--history", type=Path, help="read only this private ITL snapshot")
             cmd.add_argument("--itl", default="itl")
             cmd.add_argument("--cut", help="a specific DiscoveryObserved event ID")
+            cmd.add_argument("--at", help="ITL revision within --history, including downstream decisions")
         if name == "export":
             cmd.add_argument("--out", required=True, type=Path)
             cmd.add_argument("--revision", help="exact Git revision of the running collector (default: working-copy parent)")
@@ -543,13 +551,15 @@ def main(argv=None):
             if getattr(a, field, None):
                 setattr(a, field, utc(instant(getattr(a, field))))
         if a.command == "status":
+            if a.at and not a.history:
+                parser.error("--at requires --history")
             if a.cut and not a.history:
                 parser.error("--cut requires --history")
             if a.history:
                 if a.catalog:
                     parser.error("historical discovery does not consult a review catalog")
                 import discovery_events
-                rows = discovery_events.Events(executable=a.itl).read(offline=a.history)
+                rows = discovery_events.Events(executable=a.itl).read(offline=a.history, at=a.at)
                 doc = discovery_events.status(rows, a.repo, a.start, a.end, a.as_of or utc(), a.cut)
                 print(markdown(doc) if a.format == "md" else json.dumps(doc, indent=2))
                 return 0

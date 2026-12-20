@@ -615,8 +615,25 @@ through the ordinary restore reader in memory and records the same facts.
 Each `DiscoveryObserved` lists the exact source order. `merge_discovery.py status --history DIRECTORY`
 runs the roster calculation on that order alone. The longest compatible prefix wins.
 Diverging enrollments or cuts require an explicit `--cut ID`. The status view can
-follow a PR by the same ID selected by a workflow. The operational gate still reads
-the discovery journal.
+follow a PR by the same ID selected by a workflow. Its `--at HEAD` bounds the ITL
+observations, including downstream decisions. `--cut ID` selects the source journal.
+A declared merge input on a brief admission appears separately from the factory's
+selection for a round. The operational gate still reads the discovery journal.
+
+With `ITL_EVENT_CLI` configured, [round handoff](llm-dlc/tools/round_handoff.py) records
+merge rounds after committing membership records and again after committing results.
+The [round adapter](llm-dlc/tools/round_events.py) also reads a trusted local copy
+through `factory_events.py import-round PARENT ROUND`. Each position selects the exact
+merge through the frozen registration and recorded provider reads. `RoundDeclared`
+names those selections. Each available membership records an admission, a link to
+an existing owner, an observation request or a refusal. The case importer uses the
+same identities. The adapter reproduces the results with `rounds.results` before
+appending `RoundSealed`. A seal records the queue's dispositions and review references.
+The separate Java importer checks the actual assessment. `factory_events.py rounds`
+matches its membership, case and review digest. `rounds.py show --history DIRECTORY`
+rebuilds the merge round inventory without consulting the checkout or queue.
+The queue still owns release, settlement and resumption.
+
 With `ITL_EVENT_CLI` configured, a successful `project_plan.py check` with questions and
 the durable revision writer use the [claim adapter](llm-dlc/tools/claim_events.py).
 `import-java CASE --plan-only` reopens those registrations before setup. A revision records the

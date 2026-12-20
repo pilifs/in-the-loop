@@ -519,6 +519,47 @@ The reader selects the longest recorded source history when the others are prefi
 Use `--cut ID` with the printed discovery cut for an earlier status or when the
 same repository has independent enrollments. Use `--as-of` for the source clock
 within that cut. Without it, ages are computed at the time of the query.
+Use `--at HEAD` to bound the ITL history, including decisions made after discovery.
+The list below the table links each merge to its recorded selections and memberships.
+The demo's scripted intake instead shows a declared input to `local-recheck`.
+The brief view follows that declaration back to the merge.
+
+### Follow a whole merge round
+
+From the [same demo worktree](#follow-a-retained-merge-through-review), open a round
+that includes work with no review. The only inputs are local copies of the registration,
+discovery export, provider recordings and round records. A synchronous source handoff
+also needs the existing owner's comparison and review files.
+
+```sh
+parent=in-the-loop-continuous-merged-pr-verific
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-round "$parent" 1
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-round "$parent" 2
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-round in-the-loop-merge-intake-hardening-2 5
+round_copy=$(in_demo_worktree "$itl" snapshot "$(mktemp -d)")
+python3 llm-dlc/tools/rounds.py show --history "$round_copy" --itl "$itl"
+python3 -I "$factory" --itl "$itl" rounds "$parent" --offline "$round_copy"
+python3 -I "$factory" --itl "$itl" rounds in-the-loop-merge-intake-hardening-2 5 --offline "$round_copy"
+```
+
+In round 1 the queue refused three entries, took two existing reviews as inputs and
+admitted three cases. Two reported and one was blocked. Round 2 links the three
+existing source reviews with zero new starts. Follow either selection for Jackson
+Core #1807 to see the same discovery. Both decisions remain visible. In the last
+command, the assessment link opens the exact Commons Text review imported earlier.
+Use `"$itl" events --from ID --offline "$round_copy"` to inspect its inputs.
+
+The importer also accepts a declaration alone or a partial set of memberships.
+Run it again as records arrive. A missing seal leaves the outcome unknown. A
+reported outcome alone supplies no Java verdict. The adapter checks the saved
+plan and the seal, and trusts the supplied copy for provenance. It does not
+verify Git ancestry. Use `--root CHECKOUT` to read a different trusted copy.
+Each round must fit [one append](../engine/python/events.md).
+
+For an independently authorized queue in a trusted worktree, an absolute
+`ITL_EVENT_CLI` enables the same recording after membership and result commits
+for rounds made entirely from merge selections. If recording fails, import
+the saved round. Repeating a release or settlement is unnecessary.
 
 ### Record plans as you work
 
@@ -699,7 +740,7 @@ still refers to its own handoff.
 | Family | Authoritative input and ITL fact | Consumer and demonstrated boundary |
 |---|---|---|
 | Merge | Discovery command or verified export → MergeObserved, MergeReadFinished, DiscoveryObserved | Historical status computes coverage and links to the same observation as intake. The demo replays fixture responses. The retained wave uses saved provider reads. |
-| Admission | Durable definition, committed decision and `intake_delivery` receipt → BriefDecisionRecorded, BriefAdmitted | Historical intake show reads ITL. The demo uses ordinary intake with a scripted reviewer and Git plumbing in place of the jj commit service. Retained starts and delegated round membership come from their own records. |
+| Admission | Durable definition, committed decision and `intake_delivery` receipt → BriefDecisionRecorded, BriefAdmitted. Merge round records → RoundDeclared, membership decisions, RoundSealed | Historical intake and round views read ITL. The demo uses ordinary intake with a scripted reviewer and Git plumbing in place of the jj commit service. The retained rounds include refusals and existing reviews. |
 | Agent | `writer_runs`, foreground invocation, `agent_client` and `CaptureStore` → AgentLegBound, ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured, CaptureLinked | The legs and turns views follow a writer reservation through the scripted Codex or agy client’s submissions. The demo stands in for the detached controller. A saved receipt supplies a verified capture version. Original archival is stubbed. |
 | Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored, JobInputsRecorded, ReadinessReported | Jobs, turns and legs link two requests to one receipt. A second build checks its exported output. The jobs view also links retained Java attempts to shared preparation bundles. |
 | Registration and checks | `project_plan` check and revise, collector outputs → ClaimRegistered, PlanRecorded, ExecutionRecorded, CheckerExecuted or WorkerOutput | The claims view follows registration before setup and individual collected attempts before review. Commons IO 879 reuses one retained job for three claims. |

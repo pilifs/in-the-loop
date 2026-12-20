@@ -299,12 +299,9 @@ class Java:
                     support.setdefault((name, side, expected), []).append((ref, qualified))
         return support, None
 
-    def collect(self, group, *, pinned_review=None):
-        from claim_events import paired_review, qualification
+    def read_review(self, pinned_review=None):
         review = pinned_review if pinned_review is not None else (self.directory / "review.json").read_bytes()
         report, review_pin = json.loads(review), digest(review)
-        self.finite.clear()
-        self.jobs.clear()
         self.review_pin = review_pin
         self.report = report
         pin = self.force["planSha256"]
@@ -313,6 +310,13 @@ class Java:
                 or (self.pair.get("mergeIntake") and not report.get("planSha256"))
                 or report.get("planSha256", pin) != pin):
             raise ValueError("review belongs to another plan")
+
+    def collect(self, group, *, pinned_review=None):
+        from claim_events import paired_review, qualification
+        self.read_review(pinned_review)
+        self.finite.clear()
+        self.jobs.clear()
+        report, review_pin, pin = self.report, self.review_pin, self.force["planSha256"]
         if self.plan.get("route", {}).get("kind") == "reviewed-evidence":
             from reassessment_events import reassess
             return reassess(group, self)
@@ -386,6 +390,8 @@ def describe(rows):
         if not isinstance(payload, dict):
             payload = {}
         visible = fields(payload, "name run phase invocation number landing case job count claim side kind conclusion formalConclusion checkerBlocker stoppedAt state handler status after aggregate generation destination")
+        if row["source"] in ("merge-rounds", "merge-intake", "rounds", "round-results"):
+            visible.update(fields(data, "parent round position slot merge entry sealSha256"))
         if row["kind"] == "ClaimReassessed" and row["source"].startswith("java/"):
             visible.update(fields(payload, "verdict subject formal"))
         if row["source"] == "intake" and row["kind"] == "BriefAdmitted":
@@ -530,6 +536,13 @@ def main():
     discovery = sub.add_parser("import-discovery", help="read a pinned merge discovery export")
     discovery.add_argument("folder", type=Path)
     discovery.add_argument("--digest", required=True, help="expected snapshotDigest")
+    wave = sub.add_parser("import-round", help="read a declared merge round and any memberships and seal")
+    wave.add_argument("parent")
+    wave.add_argument("round")
+    wave.add_argument("--root", type=Path, default=ROOT)
+    rounds = sub.add_parser("rounds", help="follow selected merges to their admissions and sealed outcomes")
+    rounds.add_argument("parent", nargs="?")
+    rounds.add_argument("round", nargs="?")
     java = sub.add_parser("import-java")
     java.add_argument("case", type=Path)
     stage = java.add_mutually_exclusive_group()
@@ -540,7 +553,7 @@ def main():
     claims = sub.add_parser("claims", help="follow registrations, attempts and reviewed sides by plan")
     claims.add_argument("claim", nargs="?")
     cases = sub.add_parser("cases", help="show retained assessments with their discovery and launch evidence")
-    for report in (briefs, turns, legs, releases, submissions, cases, claims, jobs):
+    for report in (briefs, rounds, turns, legs, releases, submissions, cases, claims, jobs):
         report.add_argument("--at", metavar="HEAD", help="rebuild through this exact journal revision")
         report.add_argument("--offline", type=Path)
         report.add_argument("--json", action="store_true")
@@ -600,6 +613,14 @@ def main():
             if not reports:
                 parser.error("no recorded attempt for submission")
         return print(json.dumps(reports)) if args.json else writer_events.describe_submissions(reports)
+    if args.action == "rounds":
+        import round_events
+        try:
+            reports = [r for r in round_events.reports(rows) if (not args.parent or r["parent"] == args.parent)
+                       and (not args.round or r["round"] == args.round)]
+        except (KeyError, TypeError, AttributeError, IndexError, ValueError):
+            parser.error("inconsistent round observations")
+        return print(json.dumps(reports)) if args.json else round_events.describe(reports)
     if args.action == "cases":
         import workflow_events
         reports = workflow_events.cases(rows)
@@ -615,6 +636,16 @@ def main():
             parser.error("no recorded request or result for job")
         return print(json.dumps(groups)) if args.json else describe_jobs(groups)
     group = Group(history)
+    if args.action == "import-round":
+        import round_events
+        from merge_provider import Unavailable
+        try:
+            wave = round_events.Wave(args.root.resolve(), args.parent, args.round)
+            declared = wave.observe(group)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, Unavailable):
+            parser.error("cannot verify the merge declaration, discovery inputs, memberships or results")
+        print(len(group.flush()), "new observations, round", declared)
+        return
     if args.action == "import-discovery":
         import discovery_events
         try:

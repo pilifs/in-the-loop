@@ -30,6 +30,7 @@ import queue_state
 import contextlib
 import hashlib
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -330,6 +331,20 @@ def landed_declaration(q, root: Path, entry: dict, round_: str) -> dict:
     return declaration
 
 
+def observe_round(root, document):
+    """A gap in local history cannot undo committed memberships or request another release."""
+    cli = os.environ.get("ITL_EVENT_CLI")
+    if not cli:
+        return
+    try:
+        positions = document.get("positions") or document["members"]
+        if positions and all("mergeIntake" in p for p in positions):
+            import round_events
+            round_events.record(root, document, cli)
+    except Exception as exc:
+        print(f"ITL round history gap ({type(exc).__name__}). Recover with import-round PARENT ROUND.", file=sys.stderr)
+
+
 def _release_one(q, root: Path, name: str, round_: str, done: list[dict]) -> None:
     data = q.read(root)
     entry = named(q, data, name)
@@ -414,6 +429,7 @@ def _release_one(q, root: Path, name: str, round_: str, done: list[dict]) -> Non
                      f"{len(written)} of the {len(members)} membership(s) of round {round_} of the brief {name} have their record "
                      f"under {rounds.folder(name, round_)}/members/. The release is not finished and no case of the round "
                      f"is started: {unanswered}")
+            observe_round(root, declaration)
         _note(q, root, name, held=unanswered)
         raise q.Problem(unanswered)
     q.commit(root, [*written, q.LOG], f"Release round {round_} of {name}",
@@ -424,6 +440,7 @@ def _release_one(q, root: Path, name: str, round_: str, done: list[dict]) -> Non
         owner = named(q, fresh, name)
         queue_state.transition(owner, "round-release", "queue", "membership committed", round_id=round_, plan=declaration["planSha256"])
     _note(q, root, name, held=None)
+    observe_round(root, declaration)
 
 
 def release(q, root: Path, report: dict | None = None) -> list[dict]:
@@ -1039,6 +1056,7 @@ def _settle_one(q, root: Path, name: str) -> dict | None:
              f"Every membership of round {round_} of the brief {name} has a landed report or a recorded disposition "
              f"({', '.join(f'{n} {s}' for s, n in sorted(receipt['denominator']['byOutcome'].items()))}). The results receipt "
              f"{target} is the round's one record of them, and {summary} is what the brief's next phase is given.")
+    observe_round(root, receipt)
     with q.locked(root) as fresh:
         mine = named(q, fresh, name)
         if not mine or (mine.get("awaiting") or {}).get("round") != round_:

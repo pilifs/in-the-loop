@@ -1,100 +1,20 @@
 """Read a retained merge assessment. Only the frozen sources can answer here."""
 import json
 
-from factory_events import digest, fields, job_result, key, merge
+from factory_events import digest, fields, job_result, key
+from round_events import Wave, discovery, source_review
 
 
 def membership(case):
-    import merge_intake
-    import rounds
-    link = dict(case.pair.get("mergeIntake") or {})
-    if not link:
-        raise ValueError("no merge wave recorded for this comparison. Use import-java without --workflow")
-    parent, wave = link.pop("wave")
-    slot = link.pop("slot")
-    merge_intake.checked_link(link)
-    if not rounds.KEY.fullmatch(parent) or not rounds.ROUND.fullmatch(wave):
-        raise ValueError("invalid merge wave")
-    plan = rounds.read_declaration(case.root, parent, wave)
-    if not plan or (plan["parent"], plan["round"]) != (parent, wave):
-        raise ValueError("missing matching round declaration")
-    member = next((m for m in rounds.memberships(plan) if m["slot"] == slot), None)
-    pins = dict(parent=case.pair["before"], fix=case.pair["after"])
-    if (not member or member.get("mergeIntake") != link or member["operation"] != "delegate"
-            or member["url"] != case.pair["url"] or member["assessment"] != case.pair.get("assessment")
-            or member["revisions"] != pins or case.handoff["revisions"] != pins or case.handoff["url"] != member["url"]):
-        raise ValueError("case does not match a delegated comparison")
-    path = rounds.folder(parent, wave) / "members" / (slot + ".json")
-    raw = merge_intake.local(case.root, path).read_bytes()
-    record = json.loads(raw)
-    expected = rounds.membership_record(plan, member, dict(name=case.pair["entry"], project=case.path),
-                                       family=record["family"], admitted=record["admitted"])
-    if ("refused" in record or not record.get("entry") or any(record.get(k) != v for k, v in expected.items())):
-        raise ValueError("no matching admitted membership for this entry and case")
-    return record, digest(raw)
-
-
-def source_review(case, record):
-    """A synchronous source handoff can predate the round that linked it."""
-    import project_review
-    linked = record["existingIntake"]
-    publication = linked["publication"]
-    admission = json.loads((case.directory / "admission.json").read_bytes())
-    if not (linked["case"] == admission["case"] == case.path and linked["entry"] == record["entry"]
-            and linked["subscription"] == record["mergeIntake"]["subscription"]
-            and linked["generation"] == admission["generation"] and admission["assessment"] == case.pair["assessment"]
-            and admission["handoff"] == "source-handoff" and case.report["evidenceClass"] == "pinned-source"
-            and admission["newProofJobs"] == admission["newSetupTasks"] == linked["newStarts"] == 0
-            and case.report["claims"] == case.report["attempts"] == case.handoff["tasks"] == []
-            and publication["review"] == case.path + "/review.json"
-            and publication["reviewSha256"] == linked["sourceReviewSha256"] == case.review_pin
-            and project_review.matches_source_handoff(case.pair, case.report, admission, case.handoff,
-                                                      case.plan, case.force["planSha256"])):
-        raise ValueError("source handoff differs from the linked publication")
-    return dict(generation=linked["generation"], newStarts=0, **fields(publication, "commit review reviewSha256"))
+    wave, member = Wave.for_case(case)
+    return wave.membership(member, case)
 
 
 def intake(group, case):
-    import merge_intake
-    record, pin = membership(case)
-    link = record["mergeIntake"]
-    request = merge_intake.registration(case.root, link)
-    if (request["parent"], str(request["round"])) != (record["parent"], record["round"]):
-        raise ValueError("wrong wave registration")
-    position = next((p for p in request["positions"] if p["position"] == record["position"]), None)
-    if not position:
-        raise ValueError("registration lacks this position")
-    repo = position["repository"]
-    source = request["sources"][repo]
-    events, roster = merge_intake.frozen_snapshot(case.root, source, request["at"])
-    # select reopens only the pinned provider tapes. reopen would also consult the live gate.
-    origin, pair = merge_intake.select(case.root, request, position, {repo: roster})
-    names = "url kind before after method submittedHead targetTip"
-    if any(link[k] != v for k, v in origin.items()) or fields(pair, names) != fields(case.pair, names):
-        raise ValueError("registration selects a different discovery or revision pair")
-    prior = None
-    for e in events:
-        if e["kind"] != "MergeObserved" or e["aggregate"] != link["merge"]:
-            continue
-        if e["supersedes"] != prior:
-            raise ValueError("disconnected discovery history")
-        observed = merge(group, e)
-        if e["id"] == link["observation"]:
-            break
-        prior = e["id"]
-    else:
-        raise ValueError("missing selected observation")
-    selected = group.add("merge-intake", key(link["sha256"], record["position"]), "MergeSelected",
-                         dict(**link, position=record["position"], snapshot=source["digest"]), observed, at=request["at"])
-    admitted = record["admitted"]
-    allowed = "client model effort session handover handoverCompactAt proofMode generate generateClient generateEffort generateKind generateSession generateCompactAt setup setupClient setupEffort"
-    settings = {stage: fields(values, allowed) for stage, values in admitted.get("settings", {}).items()
-                if stage in ("generate", "setup", "domain")}
-    existing = source_review(case, record) if "existingIntake" in record else None
-    return group.add("rounds", key(record["parent"], record["round"], record["slot"]), "RoundMemberAdmitted",
-                     dict(**fields(record, "case entry parent round slot position assessment attempt planSha256 requested"),
-                          existing=existing, membershipSha256=pin, requestedSettings=record.get("settings"), settings=settings,
-                          **fields(admitted, "line epoch")), selected, at=admitted["at"])
+    wave, member = Wave.for_case(case)
+    record, pin = wave.membership(member, case)
+    selected = wave.select(group, member)
+    return wave.release(group, selected, record, pin, case)
 
 
 def setup_receipts(group, case, handoff, setup):
@@ -208,11 +128,7 @@ def cases(rows):
         inputs = [by_id[i] for i in row["inputs"]]
         admitted, = [r for r in inputs if r["source"] == "rounds" and r["kind"] == "RoundMemberAdmitted"]
         selected = by_id[admitted["inputs"][0]]
-        discovery = by_id[selected["inputs"][0]]
-        if (selected["source"] != "merge-intake" or selected["kind"] != "MergeSelected"
-                or discovery["source"] != "discovery/" + selected["data"]["subscription"]
-                or discovery["key"] != selected["data"]["observation"]):
-            raise ValueError("assessment lacks its selected discovery")
+        observed = discovery(selected, by_id)
         finished = {r["inputs"][0] for r in inputs if r["source"] == "assembly" and r["kind"] == "PhaseFinished"}
         stages = [dict(**r["data"], event=r["id"], started=r["inputs"][0], finished=r["inputs"][0] in finished)
                   for r in inputs if r["source"] == "assembly" and r["kind"] == "PhaseInputsChecked"]
@@ -223,7 +139,8 @@ def cases(rows):
         reassessed = [claim_events.reassessment(r, by_id) for r in inputs
                       if r["source"] == "java/" + row["data"]["case"] and r["kind"] == "ClaimReassessed"]
         reports.append(dict(**row["data"], event=row["id"], merge=selected["data"]["merge"],
-                            discovery=discovery["id"], admission=admitted["data"], phases=stages, sides=sides, pairs=pairs))
+                            discovery=observed["id"], selection=selected["id"], membership=admitted["id"],
+                            admission=admitted["data"], phases=stages, sides=sides, pairs=pairs))
         if reassessed:
             reports[-1]["reassessments"] = reassessed
     return reports
@@ -237,6 +154,7 @@ def describe(reports):
         admission = report["admission"]
         print(report["url"], admission["slot"], report["event"])
         print("  discovery", report["merge"], report["discovery"])
+        print("  selection", report["selection"], "membership", report["membership"])
         if admission["existing"]:
             print("  linked existing review", admission["entry"], "round", admission["round"], "zero new starts")
         else:

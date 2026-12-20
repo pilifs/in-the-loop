@@ -145,4 +145,35 @@ def status(rows, ident, start, end, at, cut=None):
     doc["history"] = dict(cut=selected["id"], receipts={e["id"]: ref for e, ref in zip(events, order)})
     for row in doc["rows"]:
         row["event"] = identity(source, row["receipt"])
+    handoffs(doc, rows, by_id)
     return doc
+
+
+def handoffs(doc, rows, by_id):
+    """Enrich the roster only after computing coverage. A declared input grants no admission."""
+    import round_events
+    targets = {r["event"]: r for r in doc["rows"]}
+    for r in targets.values():
+        r.update(briefs=[], selections=[])
+    selected = {}
+    for row in rows:
+        if row["version"] != 1:
+            continue
+        data = row["data"]
+        if (row["source"], row["kind"]) == ("intake", "BriefAdmitted"):
+            for ref in row["inputs"]:
+                if ref in targets:
+                    targets[ref]["briefs"].append(dict(event=row["id"], **fields(data, "name revision")))
+        elif (row["source"], row["kind"]) == ("merge-intake", "MergeSelected"):
+            if data["enrollment"] != doc["enrollmentReceipt"]:
+                continue
+            observed = round_events.discovery(row, by_id)
+            if observed["id"] in targets:
+                link = dict(event=row["id"], position=data["position"], members=[])
+                selected[row["id"]] = link
+                targets[observed["id"]]["selections"].append(link)
+        elif row["source"] == "rounds" and row["kind"] in round_events.MEMBERS:
+            ref, = row["inputs"]
+            if ref in selected:
+                selected[ref]["members"].append(dict(event=row["id"], disposition=round_events.disposition(row),
+                                                      **fields(data, "parent round slot")))

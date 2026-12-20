@@ -525,7 +525,12 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
             and roster["lastCompleteFrontier"] == "2026-11-30T00:00:00Z", "review lost its discovery")
     import intake_events
     require(intake_events.briefs(before) == intake_events.briefs(replay), "offline brief projection changed")
-    require(sum(r["kind"] == "BriefAdmitted" for r in selected) == 1, "review lost the approved input")
+    admission, = [r for r in selected if r["kind"] == "BriefAdmitted"]
+    merge, = roster["rows"]
+    require(merge["briefs"] == [dict(name="local-recheck", revision=1, event=admission["id"])]
+            and not merge["selections"]
+            and intake_events.briefs(replay)[0]["admission"]["discoveries"][0]["event"] == merge["event"],
+            "a declared input was lost or treated as a round selection")
     turns, jobs = job_activity(replay)
     live_turns, live_jobs = job_activity(before)
     require(jobs == live_jobs and turns == live_turns, "offline job or client projection changed")

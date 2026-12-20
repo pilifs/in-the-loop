@@ -195,6 +195,22 @@ had a workflow observation. Its source ID stayed unchanged through the backfill
 and all five imports added zero on a second pass in reverse order. Each discovery
 scan currently has to fit one ITL append.
 
+## Follow a round before a review exists
+
+The [round walkthrough](../factory-events.md#follow-a-whole-merge-round) reopens
+the original declarations and their pinned provider reads. Recalculating three
+historical plans with today's settings changed the requested model. The adapter
+keeps the recorded choices. Across seven rounds, 19 members received new
+delegations, three linked existing source handoffs, two requested earlier
+reviews and three were refused.
+
+The ordinary round inventory and its offline ITL reconstruction agreed. The
+seals recorded 16 reports, two observations, five blocked cases, three refusals
+and one policy hold. All 27 memberships opened from their exact discovery records.
+Importing the rounds again in reverse order added zero events. A changed review
+digest prevented a match to the earlier assessment. The importer reads trusted
+copies and leaves Git ancestry checks to the project view. No cases were run.
+
 ## Return to a recorded stage
 
 [Reopen a session and its commit at the same revision](../../engine/cli/README.md#reopen-the-same-moment).

@@ -1026,6 +1026,9 @@ def main(argv=None) -> int:
     p = sub.add_parser("show", help="the rounds on record in this checkout")
     p.add_argument("parent", nargs="?")
     p.add_argument("round", nargs="?")
+    p.add_argument("--history", type=Path, help="show recorded merge rounds from this ITL snapshot only")
+    p.add_argument("--itl", default="itl")
+    p.add_argument("--at", help="ITL revision within --history")
     p.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     try:
@@ -1046,7 +1049,18 @@ def main(argv=None) -> int:
             view = forecast(json.loads(a.file.read_text()))
             print(json.dumps(view, indent=1) if a.json else forecast_text(view))
             return 0
-        rows = [r for r in on_record(a.root, a.parent) if not a.round or r["round"] == a.round]
+        if a.at and not a.history:
+            ap.error("--at requires --history")
+        if a.history:
+            import round_events
+            try:
+                events = round_events.Events(executable=a.itl).read(offline=a.history, at=a.at)
+                observed = list(round_events.on_record(events, a.parent))
+            except (KeyError, TypeError, AttributeError, IndexError, ValueError) as exc:
+                raise Problem("cannot read the selected ITL round history") from exc
+        else:
+            observed = on_record(a.root, a.parent)
+        rows = [r for r in observed if not a.round or r["round"] == a.round]
         if a.json:
             print(json.dumps(rows, indent=1))
         else:

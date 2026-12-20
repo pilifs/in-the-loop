@@ -148,16 +148,19 @@ def restore(group, root, name, receipt):
 
 def briefs(rows):
     """One view per decision. A later scan can add a launch to a known decision."""
-    reports = {}
+    reports, merges = {}, {}
     for row in rows:
         if row["version"] != 1:
             continue
         source, kind, data, ident = row["source"], row["kind"], row["data"], row["id"]
-        if (source, kind) == ("queue-journal", "BriefDecisionRecorded"):
+        if kind == "MergeObserved" and source.startswith("discovery/") and data.get("repository") == source.removeprefix("discovery/"):
+            merges[ident] = dict(event=ident, **fields(data, "repository number"))
+        elif (source, kind) == ("queue-journal", "BriefDecisionRecorded"):
             reports[ident] = dict(**data, decision=ident, journal=row["key"], time=row["occurred"],
                                   admission=None, starts=[], history=[])
         elif (source, kind) == ("intake", "BriefAdmitted"):
-            admission = dict(commit=data["commit"], event=ident, inputs=row["inputs"])
+            admission = dict(commit=data["commit"], event=ident, inputs=row["inputs"],
+                             discoveries=[merges[i] for i in row["inputs"] if i in merges])
             report = reports.get(row["inputs"][0]) if row["inputs"] else None
             if report:
                 if report["definitionSha256"] != data["definitionSha256"]:
@@ -182,6 +185,8 @@ def describe(reports):
             print("  decision", report["action"], report["time"], report["decision"])
         if admission := report["admission"]:
             print("  admitted at", admission["commit"], admission["event"])
+            for merge in admission["discoveries"]:
+                print("  declared merge input", merge["repository"], "PR", merge["number"], merge["event"])
         else:
             print("  no recorded confirmation receipt")
         settings = report["settings"]
