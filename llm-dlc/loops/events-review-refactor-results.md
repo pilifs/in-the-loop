@@ -7,8 +7,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 15, the fifty commits `e27e3e78c2a1` to `20ccd315586c`. Forty-three
-  findings follow, twenty-four of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
+- **Reviewed:** events-run cycles 1 to 16, the fifty-three commits `e27e3e78c2a1` to `4dc1a24a776c`. Forty-five
+  findings follow, twenty-six of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
   resumes at a journal revision, which E1 asked for and which spares that reader E2; it verifies the whole
@@ -29,7 +29,13 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   pinned results and prepared bundles to the receipts that produced them. For that the queue's runner now writes
   a field into the receipt of every job with result inputs, with no switch: the first change to what the live
   queue does that is not opt-in, harmless by reading and a person's to accept (E43). The job view of one job
-  now also stops at an unexpected row of any other (E42).
+  now also stops at an unexpected row of any other (E42). Cycle 16 gives a turn of Antigravity CLI (agy) what a
+  Codex turn has: the loop wraps it in the same command when a controller asks, the adapter records selection,
+  delivery, binding, tool steps and result under a source of its own, and `itl events import-agy` declares a
+  saved stream. All of it sits behind the switches of earlier cycles. When the observer meets a conversation ID
+  that disagrees it stops, and the tool rows it still held go with it: a turn of 60 commands then leaves no tool
+  in the journal, one of 70 leaves 64, and nothing says the observation stopped (E44). The import refuses a whole
+  stream at the first of seven shapes that the adapter's own reader passes over (E45).
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -64,7 +70,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 15. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 16. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -74,7 +80,7 @@ cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, 
 `1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, of
 `fd4091db165f`, the end of cycle 9, for E31 to E33, of `22294cc4030d`, the end of cycle 10, for E34 to E36, of
 `3fe8c6733784`, the end of cycle 11, for E37 and E38, of `2b4859732ddf`, the end of cycle 12, for E39, and of
-`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, and of `20ccd315586c`, the end of cycle 15, from E43 on.
+`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, and of `4dc1a24a776c`, the end of cycle 16, from E44 on.
 *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
@@ -125,6 +131,8 @@ weakness to fix when the file is next open.
 | E41 | low | The text of `itl events` and `itl replay` keeps the decoded history for the whole listing, for a link that only an event citing a pick needs: 45 MB where it held 36 at 64,064 events | `863654a6af25` | `engine/cli/src/events.rs:309-334,386,454,611-615`, `engine/cli/src/main.rs:234-235,255-256` |
 | E42 | low | The `turns`, `legs` and `jobs` views now share one join, so one row that either projection does not expect stops all three, with a message that names neither the row nor the stream | `a93bee969987` | `llm-dlc/tools/factory_events.py:396-423,528-532`, `jobs/job_events.py:194-212`, `llm-dlc/tools/client_events.py:162` |
 | E43 | low | The queue's runner writes a new field into the receipt of every job with result inputs, with no switch: the first change to what the live queue does that is not opt-in | `20ccd315586c` | `jobs/pipeline.py:2587-2592`, `llm-dlc/tools/test_writer_staging.py:40-44`, `llm-dlc/tools/loop_review/capacity_versions.py:191-192` |
+| E44 | low | When the agy observer stops at a conversation ID that disagrees, the tool rows it had not yet written go with it and no row records the stop: a turn of 60 commands leaves no tool in the journal, one of 70 leaves 64 | `5ffd5976025d` | `llm-dlc/tools/client_events.py:90-97,118-123,153-154`, `llm-dlc/tools/agent_client.py:781-788`, `llm-dlc/tools/agy_client.py:357,372` |
+| E45 | low | `itl events import-agy` refuses a whole stream at the first of seven shapes the adapter's own reader passes over, a step of another conversation among them; the shared importer's refusals now name the event source where they named the provider | `4dc1a24a776c` | `engine/cli/src/events/agy.rs:48-57,60-67,79-80`, `engine/cli/src/events/stream.rs:60-70`, `engine/cli/README.md:196-197` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -1150,6 +1158,99 @@ alone. No hook was added: the submission and collection observers are the opt-in
 import is a command a person runs. The operational writer, external services and publication settings are not
 touched; the queue's program is, by the one statement of E43.
 
+### E44 and E45, briefly
+
+- **E44, an observation that stops takes its unwritten tools with it (low, reproduced).** The client recorder
+  keeps a turn's tool rows in memory and writes them at 128 rows or with the result
+  (`llm-dlc/tools/client_events.py:153-154`). `5ffd5976025d` has the agy recorder stop when a conversation ID
+  disagrees with the one it holds: `check_conversation` raises (`:90-97`), the adapter's `observe` drops the
+  recording (`llm-dlc/tools/agent_client.py:781-788`), and the rows not yet written are gone with it. The
+  disagreement the commit was written for arrives last, in the result (`llm-dlc/tools/agy_client.py:372`). Run
+  through `agent_client.py` under `itl run --events`, with a script that prints a stream in the provider's place:
+  an init, N commands each with its start and its finish, and a result that names another conversation. The
+  client's own result is `success` and its exit 0 every time, as the commit intends. The journal holds a bound
+  turn with no result and, for N = 60, no tool; for N = 70, 64 tools; for N = 130, 128. For a turn under 64
+  tools `factory_events.py turns` reports no tool entry and `itl show` prints `outcome unknown  ·  tool entries
+  0`, which by reading is also what a turn that used no tool and was killed before its result would print. No
+  row says the observer stopped. Two more of the same family, on the same harness:
+  - An init that names no conversation, steps of one conversation with one step of another among them, and a
+    result that names the first: the observer stops at the foreign step, and the turn is recorded unbound, with
+    no result and no tool. The same foreign step after an init that did name the conversation is passed over
+    (`:118-120`) and the turn is recorded whole. Which of the two a turn gets depends on where the provider first
+    printed the ID.
+  - A start that names no conversation and a finish that names it are recorded as two entries, a start with no
+    finish and a finish with no start: the pairing key holds the conversation the recorder knew at each
+    (`:123`). A recording has one conversation or stops, so that part of the key can only split a pair. The
+    provider's stand-in names the conversation in every step, so this needs a stream nobody has shown.
+
+  *Fix:* write the held rows before the recording is dropped (each was consistent when it was observed), and add
+  one row that says the observation stopped and at which stage, so that both views can print it; pass over a step
+  of another conversation before the binding as after it; pair on the tool's name and step index alone.
+- **E45, a declared agy stream is refused at the first row the adapter passes over (low, reproduced).**
+  `4dc1a24a776c` adds `itl events import-agy INVOCATION`, with one importer for both providers
+  (`engine/cli/src/events/stream.rs`) and E39's rule for both: one edition, whole or nothing. The agy reader
+  answers "malformed" to seven shapes that the factory's adapter reads past, and each refuses the whole stream
+  with `expected one agy-stream JSON turn, check line N` (`engine/cli/src/events/agy.rs:48-57,60-67,79-80`,
+  `stream.rs:63-70`). Run on the cycle's build:
+
+  | The stream has | The adapter (`llm-dlc/tools/agy_client.py`) | `import-agy` |
+  |---|---|---|
+  | an init that names no conversation, a result that does | binds at the result (`:373-377`) | refused at line 1 |
+  | no init | binds at the result | refused at line 1 |
+  | a step of another conversation, named on the row or in the step | shows it; the observer passes over it once bound | refused at that line |
+  | a tool step without a name | shows it as `tool` (`:287`) | refused at that line |
+  | a line that is not JSON | skips it (`:344-345`) | refused at that line |
+  | a line after the result | reads on | refused at that line |
+  | a result without a status | a failed turn | refused at that line |
+
+  The README states two of them: "The first record must be an `init` with a conversation ID" and "Conflicting
+  IDs stop the import" (`engine/cli/README.md:196-197`). The third row is the one that matters. The observer's own
+  comment expects another conversation's tools in a turn's stream (`client_events.py:120`), and a turn that has
+  one can never be declared: the refusal is final for those bytes. Whether the provider prints such steps in
+  print mode was not checked, since no stream of a real turn was read for this review. The same commit changes
+  the wording of `import-codex`'s refusals, which now name the event source where they named the provider:
+  `expected one codex-exec JSON turn, check line 10` where cycle 15's build says `expected one Codex exec JSON
+  turn, check line 10` (`stream.rs:63`), and `provider line N exceeds 2 MiB` (`:60`). *Fix:* pass over a step
+  that names another conversation, as the observer does once bound, and count such steps in the declared turn's
+  row; accept an init without a conversation when the result names one; print the provider's name in a refusal.
+
+#### Read and found correct in cycle 16
+
+The loop's change is one condition. `feature-loop.sh:510` no longer asks for `CLIENT == codex`, inside the branch
+that only Codex and agy turns reach, and still asks for the two variables that `single_run.py` sets only when a
+controller's observation was requested (`llm-dlc/tools/single_run.py:1028-1029`). Claude Code's turns start as
+before. So nothing new is on by default, and two earlier findings now hold for an agy turn as for a Codex one:
+E40 (the wrapper starts nothing when it cannot record) and E16 (the selection, the delivery and the binding are
+each an append on the turn's own path). In `agent_client.py` the observer's set-up moved into `event_observer`
+for both clients (`:758-790`): with no event command and invocation in the environment it makes no recording and
+every `observe` call returns at once, and it now removes `ITL_EVENT_LEG` from the child's environment in every
+case, where the variable used to be removed only while a recording was being made. The prompt check reads agy's
+prompt at its place on the command line (`agy_client.py:200-202`). In the ten turns run through the adapter on
+made-up streams, the client's exit and its result were the same with the observer stopped as with it recording.
+
+The recorder requires an agy conversation ID to be a UUID in its canonical form (`client_events.py:95-96`). The
+names of all 3,516 conversation folders in this machine's agy home have that form (names counted, nothing
+read). By reading, the two readers of a turn, `client_events.turns` and `engine/cli/src/events/turns.rs`, apply
+the same rules: a selection must cite its own invocation first, a row belongs to a turn by its first input, its
+source and its attempt, a finish joins the start it cites when both name the same tool, and an agy tool carries
+a status and never an exit code.
+
+A Codex stream declared by cycle 15's build and declared again by cycle 16's adds no event, and the same the
+other way round; `itl events --json` prints the same bytes from both builds, before and after. `itl show --tools`
+differs in one line of twelve: a declared turn's line gains the pointer to its own event, 55 bytes for each
+declared turn. One invocation takes one stream of one provider: the other provider's import is refused with a
+sentence that says so, in both orders, and another edition from the same provider with `conflicting occurrence`.
+At the limit of 4,094 observations a first Codex import takes 66 ms with cycle 15's build and 69 with cycle
+16's, and an agy import 88 ms; a repeat takes 32 to 34 ms and `itl show --tools` of that turn 24 to 25 ms. Both
+demonstrations (`event_demo.py` with `--client codex` and with `--client agy`) end with 93 application events
+and a repeat import that adds none.
+
+The three views that share E42's join stop at an unexpected row under the new source as under the others: after
+one `ToolStarted` under `agent-client/agy` with no `attempt`, `turns`, `legs` and `jobs` each exit 2 with the
+same sentence. The two lines still merge without a conflict in any source file: a trial merge of this run's tip
+with `4dc1a24a776c` conflicts in `lib/tests/costs.json` and one trace manifest, both generated. The operational
+writer, the queue's program, external services and publication settings are not touched in this cycle.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -1964,7 +2065,7 @@ file is the events run's to edit.
 
 ## Next
 
-1. Review events-run cycle 16 and whatever follows, starting after `20ccd315586c`.
+1. Review events-run cycle 17 and whatever follows, starting after `4dc1a24a776c`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -2061,3 +2162,19 @@ changes no engine file) and exports of both cycles' tools, two `JobSubmitted` wi
 `jobs/direct` for jobs `one` and `two`, `factory_events.py --itl ITL jobs one --json` and `jobs --json` from each
 export, then a `JobCollected` under `collector/two` whose `receiptSha256` is not its key, and the four commands
 again.
+E44, E45 and the cycle 16 checks used release builds of `7140d130bfa6` and of `4dc1a24a776c`, and an export of the
+latter. For E44: in a fresh repository, `itl run --events --label 'Agy turn' -- python3
+EXPORT/llm-dlc/tools/agent_client.py run --client agy --session UUID --model gemini-4-carbon --effort high --cwd
+REPO 'a question'`, with `AGENT_CLIENT_AGY` naming a script that prints a stream file, `AGENT_CLIENT_STATE` and
+`AGY_HOME` in the scratch folder and `AGENT_CLIENT_HOOKS=off`, then `factory_events.py --itl ITL turns SESSION
+--json` and `itl show --tools`. The streams: an `init` with a conversation UUID, N pairs of `step_update` rows
+(`step_type` `tool`, `tool_name` `run_command`, one `step_index` a pair, `state` `ACTIVE` then `DONE`, each
+naming the conversation) and a `result` whose `conversation_id` is another UUID, for N = 60, 70 and 130; then the
+two streams of the list, an `init` with no conversation in each. For E45: `itl run --once ID --label 'a turn' --
+cat FILE`, then `itl events import-agy ID < FILE` for a stream of each row of the table. For the Codex stream
+across builds: eleven lines (a thread and a turn started, a command with its start and finish, a message, a file
+change started twice and finished once, a web search finished, an error, the turn completed) declared by one
+build and then by the other in one repository, with `itl events --json` and `itl show --tools` from both builds
+before and after. For the limit: 2,047 pairs in one stream for each provider, the first import and three
+repeats. For the conversation names: the count of entries of `~/.gemini/antigravity-cli/brain` and the count of
+those that match the canonical UUID pattern.
