@@ -7,12 +7,15 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 10, the forty commits `e27e3e78c2a1` to `22294cc4030d`. Thirty-six
-  findings follow, eighteen of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
+- **Reviewed:** events-run cycles 1 to 11, the forty-three commits `e27e3e78c2a1` to `3fe8c6733784`. Thirty-eight
+  findings follow, twenty of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
   resumes at a journal revision, which E1 asked for and which spares that reader E2; it verifies the whole
   journal for each page of 32 groups, so a report at a revision grows with the square of the journal (E34).
+  Cycle 11 puts an observer in the merge discovery command, opt-in: it sends an enrollment's whole journal on
+  every command, so the event journal grows with the square of the polls, and three weeks of polls at the default
+  cadence end the recording for good, the advised recovery included (E37).
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -29,7 +32,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   leaves, as with `| head`.
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
   its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
-  the events run's (E29, E31, E34).
+  the events run's (E29, E31, E34, E37).
 - **The `itl questions` command line:** its seventeen commands and the six overlapping withdrawal forms are mapped
   [below](#the-itl-questions-command-line). The calculation behind them was already one; the catalog now declares
   one command for each invocation, reads one declaration for `ask` and one shared inventory for `compare`, with the
@@ -42,7 +45,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 10. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 11. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -50,7 +53,8 @@ the live queue, promotions.
 Line numbers are those of `059fd2a43e24`, the end of cycle 2, for E1 to E14, and of `2a82ddb98aa2`, the end of
 cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, of
 `1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, of
-`fd4091db165f`, the end of cycle 9, for E31 to E33, and of `22294cc4030d`, the end of cycle 10, from E34 on. *Reproduced* means the scenario was run against a
+`fd4091db165f`, the end of cycle 9, for E31 to E33, of `22294cc4030d`, the end of cycle 10, for E34 to E36, and
+of `3fe8c6733784`, the end of cycle 11, from E37 on. *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
 weakness to fix when the file is next open.
@@ -93,6 +97,8 @@ weakness to fix when the file is next open.
 | E34 | medium | A resumed projection verifies the whole journal for every page of 32 groups: a report at a revision takes 21 times the same report at the head at 4,000 groups, and four times as long for twice the journal | `73cb79804225` | `engine/cli/src/events.rs:375-423`, `engine/python/itl_events.py:79-103`, `llm-dlc/tools/factory_events.py:455-465`, `llm-dlc/tools/event_demo.py:448-453` |
 | E35 | low | Writer progress decodes and re-hashes every scan the journal holds on every read: 16 ms for each recorded scan of 12,000 deliveries | `526ef5841cc9` | `llm-dlc/tools/writer_events.py:250-266,339-370,520-525` |
 | E36 | low | The Java import's list of tolerated older shapes went from three to six in one cycle; the writer's command file gained a flag; the history reader loads the exporter package | `be4b7998a7c6`, `22294cc4030d`, `526ef5841cc9` | `llm-dlc/tools/claim_events.py:27-50`, `llm-dlc/tools/sync_commands/writer.py:205,259-270`, `llm-dlc/tools/writer_events.py:402` |
+| E37 | medium | The discovery observer sends an enrollment's whole journal on every command, as one group under a cut that cites all of it: 24.5 MB of event journal after 800 quiet polls, four times that for twice the polls, and past 4,094 discovery events nothing is recorded again, the advised recovery included | `192aaf3bf580` | `llm-dlc/tools/discovery_events.py:10-84,99-110,113-125`, `llm-dlc/tools/merge_discovery.py:597-613`, `llm-dlc/tools/factory_events.py:522-528` |
+| E38 | low | After one step recorded with `--file-names`, every earlier binary fails on that store in `sessions`, `show`, `why`, `log` and `replay`; the reader has no way to pass over a detail it does not know | `3fe8c6733784` | `engine/cli/src/sessions.rs:17-24,46-60`, `engine/cli/src/capture.rs:155-160,198`, `engine/cli/README.md:62-63` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -709,6 +715,122 @@ more caller, and E31's `emit_many` is the same code 26 lines further down (`itl_
 the live queue, an external service or the publication settings changed in cycle 10; the one file of the
 operational writer that did is the command file above, in its history branch.
 
+### E37. The discovery observer sends the whole journal on every command (medium)
+
+`192aaf3bf580`: `llm-dlc/tools/discovery_events.py`, `llm-dlc/tools/merge_discovery.py:597-613`. With
+`ITL_EVENT_CLI` set, every writing command of `merge_discovery.py` (`enroll`, `poll`, `poll-due`, `reconcile`,
+`restore`, the operator's four) copies the journal of each repository it touched while it holds discovery's lock
+(`:606`), lets the lock go, and hands each copy to `discovery_events.record` before it prints its answer
+(`:607-614`). `record` calls `snapshot` (`discovery_events.py:10-84`), which checks and adds **every** event the
+enrollment has had since it began, then one `DiscoveryObserved` whose inputs are all of them in order (`:82-84`),
+and flushes the lot as one group (`:110`). The engine drops the events it already has, so what each command adds
+is its new events and a cut as long as the journal. Three things follow, and they are E29's resend, E5's one batch
+and E5's cut that cites everything, in a third importer, one cycle after the writer's importer was given pages.
+
+*Reproduced* on a build of `3fe8c6733784`: one enrolled repository, a replayed provider answer with no closed pull
+request, one `poll` every 15 minutes of source time (the default cadence), each a process with `ITL_EVENT_CLI` set:
+
+| Recorded polls | Event journal | Events in it | Inputs cited by its cuts | One recorded poll | One `itl events --json` |
+|---:|---:|---:|---:|---:|---:|
+| 50 | 0.22 MB | 152 | 2,601 | 0.12 s | 0.01 s |
+| 100 | 0.62 MB | 302 | 10,201 | 0.13 s | 0.01 s |
+| 200 | 1.94 MB | 602 | 40,401 | 0.18 s | 0.03 s |
+| 400 | 6.67 MB | 1,202 | 160,801 | 0.18 s | 0.05 s |
+| 800 | 24.54 MB | 2,402 | 641,601 | 0.30 s | 0.19 s |
+
+A poll writes two discovery events, and the same poll without the observer takes 0.12 s. The cuts cite
+(polls + 1)² inputs, 38 bytes each, and they are the journal: 2,402 events take 24.5 MB, and a poll at that
+length adds about 60 KB for its 1,601 inputs. At 800 polls `status --history` answers in 0.37 to 0.40 s where
+the command's own `status` takes 0.10 s, and its largest process holds 131 MB, since it decodes every cut (`Events.read`, then a comparison of each cut with the
+longest as a prefix, `discovery_events.py:116-123`). It gives the same `rosterDigest` as the command, so what the
+adapter records is right; the finding is what it costs and where it stops.
+
+Where it stops was run too. A discovery journal grown without the observer, then one recorded `poll`:
+
+| Discovery events | The recorded command | Event journal afterwards |
+|---:|---|---|
+| 4,095 | exit 0 in 0.22 s, `discovery saved but ITL recording failed (ValueError). Recover with export and factory_events.py import-discovery.` | no events |
+| 4,099 | the same | no events |
+| 4,103 | the same | no events |
+
+And the recovery the warning names, on exports of that journal cut at four lengths:
+
+| Exported events | `factory_events.py import-discovery` |
+|---:|---|
+| 4,103 | exit 1, a traceback ending `ValueError: itl: at most 4095 application events per group` |
+| 4,095 | the same |
+| 4,094 | the same |
+| 4,093 | exit 0, `4095 new observations` |
+
+`engine/cli/src/events.rs:191-193` refuses a group of 4,095 events or more. A live command's group is the journal
+and its cut, so 4,094 discovery events are the last that record (4,093 under `itl run --events`, which adds
+`DiscoveryChecked`); the import adds `DiscoveryExportChecked` and stops one earlier, and its `flush` is outside
+the `try` that turns a bad export into a message (`factory_events.py:524-528`).
+
+*Failing scenario.* A repository enrolled at the default cadence of 900 s makes 96 polls a day, two events each.
+On day 22 its journal passes 4,094 events. From then on every discovery command of that repository prints the
+warning and records nothing, `import-discovery` ends in a traceback, and no later command can catch up, because
+each one sends the whole journal again. `status --history` goes on answering from the last cut that fitted, with
+nothing in its answer to say that the cut is days old. A repository with merges gets there sooner (each
+observation and each reconcile adds events), and one whose observer is switched on after three weeks of use
+never records at all, which is the first table. Before that day the one journal the worktree's other recorders
+and readers share has grown to about 160 MB for this repository alone, by the proportion above (4.19 million
+cited inputs; not run), and E1 and E20 charge every one of them for it. The documentation says "each scan must
+fit one append" (`llm-dlc/factory-events.md`); it does not say that a scan is the enrollment's whole life, so
+that time alone exhausts it, or that the recovery has the same limit. No discovery state exists at the default
+path on this machine today, so nothing here is near it yet.
+
+Two lesser things in the same lines. The recording runs between the saved work and the printed answer with no
+time limit (`itl_events.py:62-64`), as in E16 and E27: a journal held by a snapshot (E3) or a long verification
+(E20) delays the answer of `poll-due`, whose caller is a timer. And `status --history` takes `itl` from `PATH`
+unless told (`merge_discovery.py:532`), where recording insists on an absolute path (`discovery_events.py:101-103`);
+E12 is the same default.
+
+*Suggested fix.* Send what is new, in groups that fit, under a cut that names its predecessor.
+1. A cut's key is the digest of its order, so the adapter can find the longest recorded cut that is a prefix of
+   the journal it holds, check the prefix by that digest alone, and add only the events after it.
+2. A new cut cites the cut before it and the new events, not the whole order. `status` then walks the chain,
+   which is linear, and the prefix test of `:122` becomes the chain itself. The journal grows by the events and
+   one short cut a command.
+3. Flush in groups under the limit, as `writer_events` has done since cycle 8, so a first import of a long
+   journal, and `import-discovery`, work at any length; and catch the client's refusal in `import-discovery`.
+4. Give `record` a time limit, or leave the recording to a consumer that reads the discovery journal after the
+   command has answered.
+
+### E38, briefly
+
+- **E38, one named step and every earlier binary stops reading the store (low, reproduced).** `3fe8c6733784`
+  adds `InputNames` and `OutputName` to `Detail` (`engine/cli/src/sessions.rs:17-24`), written as attachments by
+  `itl run --file-names` (`capture.rs:155-160,198`). `Details::read` decodes every detail of the store into that
+  enum before any session is shown (`sessions.rs:46-60`), and an enum decoded by name has no variant for a name it
+  does not know. With the binary of cycle 10 on a store written by the binary of cycle 11: before the named step,
+  `sessions` and `show` exit 0; after one `itl run --file-names --output out.txt -- true`, the older binary's
+  `sessions`, `show`, `why`, `log` and `replay` all exit 2 with ``itl: unknown variant `OutputName`, expected one
+  of `Label`, `Link`, `Withdraw` at line 1 column 13``, and its `events` still exits 0. The new binary reads
+  everything. A detail cannot be taken back, so the store stays closed to the older binary. The README says so in
+  part ("Older session readers can reject the new detail types", `engine/cli/README.md:62-63`): `log` and `replay`
+  are not session readers and fail too, and the sentence does not say that one opted-in step decides it for the
+  whole store, or that a private snapshot carries it to whoever restores it. The older binaries cannot be mended;
+  today's can be, for the next optional detail. Fix: decode a detail as the known enum or else as any JSON value
+  (an untagged pair of the two), and pass over the second, so that a reader shows what it understands; then say
+  in the README which commands of an earlier installation stop, and that there is no way back for a store.
+
+Read and found correct in cycle 11: `events inspect ID` of `724969c713ad` (`engine/cli/src/events.rs`, with
+`Events.inspect` in the client) opens the payload of the one event asked for, so it answers where an old payload
+of another event is gone (E2), and escapes control characters in the data it prints; `itl show` now names the
+first three events that cite the session and each of its invocations, from the same pass over every event of the
+journal that it made before (`uses`, E8). The discovery adapter refuses a journal whose identities, supersession chain or read pairs
+do not hold together (`discovery_events.py:19-79`), keeps titles, operator reasons and provider error text out of
+the journal as its page says, and reproduced the command's roster digest at 800 polls. In `3fe8c6733784` a name is
+a base name, saved only for a file whose fingerprint was taken, one slot for each matched input in the order
+declared, and `--file-names` given twice is refused. E1, E3 and E20 stand: nothing in `engine/local` changed in
+cycle 11. On the boundary: `merge_discovery.py` is the reader of an external service and the source of the
+admission gate, and it now hosts an observer, as the writer (E27), the queue (E10), the client (E17) and the plan
+command (E26) do. It is opt-in by `ITL_EVENT_CLI`, runs after discovery's lock is let go, and a failure in it
+costs the command a line on standard error, not its exit code or its saved work; a delay is not bounded (above).
+`status --history` returns before the state folder is opened (`:548-555`), and the other commands do what they
+did when the variable is unset.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -1250,7 +1372,7 @@ file is the events run's to edit.
 
 ## Next
 
-1. Review events-run cycle 11 and whatever follows, starting after `22294cc4030d`.
+1. Review events-run cycle 12 and whatever follows, starting after `3fe8c6733784`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -1299,3 +1421,12 @@ event at a time, read at 500, 1,000, 2,000 and 4,000 groups by `read()`, by `pag
 `changes(at=HEAD, groups=10**9)` and by `python3 -I llm-dlc/tools/factory_events.py --itl ITL turns --json` with
 and without `--at HEAD`; for E35 no journal, the rows of `writer_events.snapshot` on a `Group(None)` as that
 tree's `test_factory_events.py` collects them, 1 to 64 scans, best of three calls of `writer_events.progress`.
+E37 and E38 used the same paths of `3fe8c6733784` and a release build. For E37: `merge_discovery.py --state DIR
+enroll apache/commons-io --start T --replay TAPE`, then `poll 70001 --replay TAPE` 800 times with `ITL_EVENT_CLI`
+set, each tape a `github-merge-reads/v1` file of three reads (the repository by name and by number, and an empty
+first page of closed pull requests) dated 15 minutes after the one before; for the limit, the same polls made by
+`merge_discovery.main` in one process without the variable, and one recorded `poll` at 2,046, 2,047 and 2,048 of
+them; for the recovery, `merge_discovery.export` of the first 4,093, 4,094 and 4,095 events and of all of that
+journal, with a made-up revision, then `factory_events.py --itl ITL import-discovery DIR --digest D` in a new
+repository. For E38: `itl run --label first -- true` and `itl run --file-names --output out.txt -- true` with the
+new binary, then `sessions`, `show`, `why`, `log`, `replay` and `events` with the release build of `4a7dd17608c0`.

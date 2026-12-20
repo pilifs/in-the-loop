@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T04:56:54.811Z",
-  "duration_seconds": 14290,
+  "ended": "2026-12-20T05:09:45.938Z",
+  "duration_seconds": 15061,
   "stats": {
     "turns": 10,
-    "api_calls": 649,
-    "tool_calls": 670,
+    "api_calls": 704,
+    "tool_calls": 726,
     "tool_errors": 8,
-    "compactions": 5,
-    "peak_context_tokens": 416315,
+    "compactions": 6,
+    "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 1298,
-      "output_tokens": 807425,
-      "cache_read_input_tokens": 150438101,
-      "cache_creation_input_tokens": 2096902
+      "input_tokens": 1408,
+      "output_tokens": 862091,
+      "cache_read_input_tokens": 159014442,
+      "cache_creation_input_tokens": 2284190
     }
   },
   "tools": {
-    "Bash": 639,
+    "Bash": 694,
     "Read": 23,
-    "Write": 6,
+    "Write": 7,
     "Agent": 1,
     "Edit": 1
   },
@@ -41,6 +41,7 @@
     "~/.cache/in-the-loop/review-refactor/scripts/scale.sh",
     "~/.cache/in-the-loop/review-refactor/scripts/verify1.sh",
     "~/.cache/in-the-loop/review-refactor/scripts/verify10.py",
+    "~/.cache/in-the-loop/review-refactor/scripts/verify11.py",
     "~/.cache/in-the-loop/review-refactor/scripts/verify2.sh"
   ],
   "context_windows": [
@@ -117,24 +118,38 @@
     {
       "index": 5,
       "started": "2026-12-20T04:14:14.870Z",
-      "ended": "2026-12-20T04:56:54.811Z",
+      "ended": "2026-12-20T05:00:07.861Z",
       "turns": 3,
-      "api_calls": 113,
+      "api_calls": 123,
       "usage": {
-        "input_tokens": 226,
-        "output_tokens": 135560,
-        "cache_read_input_tokens": 25082600,
-        "cache_creation_input_tokens": 355306
+        "input_tokens": 246,
+        "output_tokens": 151636,
+        "cache_read_input_tokens": 28975676,
+        "cache_creation_input_tokens": 404607
       },
-      "peak_context_tokens": 367209
+      "peak_context_tokens": 416510
+    },
+    {
+      "index": 6,
+      "started": "2026-12-20T05:02:06.164Z",
+      "ended": "2026-12-20T05:09:45.938Z",
+      "turns": 0,
+      "api_calls": 45,
+      "usage": {
+        "input_tokens": 90,
+        "output_tokens": 38590,
+        "cache_read_input_tokens": 4683265,
+        "cache_creation_input_tokens": 137987
+      },
+      "peak_context_tokens": 153371
     }
   ],
   "log": {
-    "sha256": "bf55b02acbdaec91e1d3c619dfd25756427b451a4a9bc4cd2a554c0be4622656",
-    "bytes": 5178626,
-    "lines": 3258,
+    "sha256": "9b589c49cf7622e0cc780729696f401251e6ec7dc316d9fc9f0c0938c5005da5",
+    "bytes": 5606021,
+    "lines": 3545,
     "gzip_bytes": null,
-    "cutId": "dfb1fa28db2f545616fc7163e1ac8d2b24bebdfc776c2577c84f8ed3ca1430f3",
+    "cutId": "16351e85d4c2fa02e67d9bcb6439103aa78a43cf5f764907177e3f1eae9af1fc",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -353,6 +368,14 @@
       "summary": "Keep the standard view's records in a list and their positions in the table",
       "body": "A scratch program with a counting allocator showed where a reading command's memory went on a journal of 32,000 steps (97 MB, 287,954 records): 76 MB for the verified history, 102 MB for the standard view, 16 MB for the workflow, and 42 MB more while the view's table doubled. The view kept every first delivery in one hash table whose bucket was the record itself beside its ID, 176 bytes.\n\nengine/standard/src/view.rs now keeps the records in a list in the order they arrived, and in the table a record's position, 32 bytes to a bucket. View::record, the check for an earlier delivery and the check of an extension's cause read through the position; marking a record applied no longer probes the table a second time. Two views are equal as before, when they hold the same deliveries in whatever order, which is now written out since a list compares in order. Nothing a caller can see changes.\n\nChecked: 7,300 random streams of 186,000 records through the view before and the view now give the same decisions, issues, invocations, claims, records, sessions and parents, and 21,900 pairs of views from reordered or shortened streams compare equal exactly when the views before did. The three batteries print the same bytes as the binary before (111 runs on generated journals, 656 commands on each of two recorded ones, 600 on the demo). One existing test in engine/standard/tests/observations.rs is extended: it reads every delivery back by ID whatever was decided about it, and compares the views of two unrelated records in either order and of one alone. test_costs.py run --changed: clean pass, 257 tests; lint agrees.\n\nMeasured: peak memory of itl inference 61 to 48 MB at 8,000 steps and 235 to 180 MB at 32,000; the view's replay in a new process, best of 21, 3.8 to 3.1 ms, 19.6 to 15.9 and 107.6 to 79.6 at 2,000, 8,000 and 32,000 steps; a whole command 1 to 5% less. Replayed nine times in one process the layout before was faster at 18,000 records and slower above; a command replays once. The results page has the section, and says what is left: the history itself, which a projection fed as the store verifies would not hold, in a file the events run edits.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "bf55b02acbdaec91e1d3c619dfd25756427b451a4a9bc4cd2a554c0be4622656"
+    },
+    {
+      "change_id": "qmommqpxvwrymwtzuzokukmtqqsmzpwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 11",
+      "body": "Cycle 11 of the events north star run (three commits to 3fe8c6733784: the discovery status rebuilt from recorded reads, events inspect, optional file names on a session handoff) was read by revision and its tree exported to a scratch folder and built there; nothing was run in that run's workspace and none of its files was edited.\n\nE37 (medium, reproduced): with ITL_EVENT_CLI set, every writing command of merge_discovery.py sends the enrollment's whole discovery journal as one group under a DiscoveryObserved cut that cites all of it. Measured with a replayed provider answer and one poll every 15 minutes of source time: the event journal is 0.22, 0.62, 1.94, 6.67 and 24.54 MB after 50, 100, 200, 400 and 800 recorded polls, and the cuts cite (polls + 1) squared inputs. A discovery journal of 4,095 events or more records nothing (exit 0 and a warning), and the recovery the warning names, factory_events.py import-discovery, ends in a traceback from 4,094 exported events on and works at 4,093. At the default cadence that is day 22 of an enrollment. Suggested: send what is new, in groups under the limit, under a cut that cites the cut before it.\n\nE38 (low, reproduced): after one itl run --file-names step, the binary of cycle 10 exits 2 with 'unknown variant OutputName' in sessions, show, why, log and replay on that store; the README names session readers only. Suggested: readers pass over a detail they do not know.\n\nRead and found correct: events inspect, the adapter's checks of the discovery journal and its roster digest at 800 polls, how names are paired with inputs. The page (llm-dlc/loops/events-review-refactor-results.md) now covers cycles 1 to 11, thirty-eight findings, twenty reproduced, with the method under Reproduce.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "9b589c49cf7622e0cc780729696f401251e6ec7dc316d9fc9f0c0938c5005da5"
     }
   ],
   "logs": {
@@ -605,6 +628,15 @@
       "lines": 3258,
       "gzip_bytes": null,
       "cutId": "dfb1fa28db2f545616fc7163e1ac8d2b24bebdfc776c2577c84f8ed3ca1430f3",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "9b589c49cf7622e0cc780729696f401251e6ec7dc316d9fc9f0c0938c5005da5": {
+      "url": null,
+      "bytes": 5606021,
+      "lines": 3545,
+      "gzip_bytes": null,
+      "cutId": "16351e85d4c2fa02e67d9bcb6439103aa78a43cf5f764907177e3f1eae9af1fc",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }
