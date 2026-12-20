@@ -7,7 +7,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 25, the seventy commits `e27e3e78c2a1` to `c6db9146880e`. Fifty-six
+- **Reviewed:** events-run cycles 1 to 26, the seventy-two commits `e27e3e78c2a1` to `dbc370e453c3`. Fifty-six
   findings follow, thirty-seven of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
@@ -92,7 +92,12 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   receipts, so a poll sends what follows the last page the journal holds, and gives the Python client
   `append_batches`, which the discovery and the writer imports now share. No finding: both were tried on the
   real binary and hold. An earlier version of the tools refuses a journal that holds a paged cut, with a reason
-  that is not the real one.
+  that is not the real one. Cycle 26 fixes E40 and E55: the loop starts a turn through `itl run
+  --events-if-available`, which replaces itself with the client when it cannot record, so a journal held for five
+  seconds, a binary that is not there and a binary from before the flag each leave the turn run once, its stream
+  whole and its status passed on. It also records a plan check that stops at the plan's blocker as
+  `PlanCheckBlocked`, beside a `PlanBlockerRecorded` row that an import adds to an older registration. No
+  finding.
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -144,7 +149,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 25. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 26. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -2073,6 +2078,57 @@ demonstrations end with exit 0 and 96, 96 and 97 events, and add none on a repea
 publication settings changes: `writer_events.py` is the events run's reader of the writer's records, and the
 discovery hook is the one that was there.
 
+#### Read and found correct in cycle 26
+
+Two commits. `80ddb12eff79` adds `--events-if-available` to `itl run` (`engine/cli/src/capture.rs`, one line of
+help in `main.rs`, one test in `tests/adoption.rs`) and has the loop use it (`llm-dlc/tools/feature-loop.sh`,
+`claude_events.py`). `dbc370e453c3` is Python: the plan observer and the claims reader (`claim_events.py`), two
+lines of `project_plan.py`, and the reports. Checked on an export of `dbc370e453c3` with a release build of it.
+
+**E40 and E55 are fixed.** With the flag, a start that cannot be recorded prints "itl: capture gap (…),
+continuing without recording", takes every `ITL_EVENT_` variable out of the environment and replaces the
+recorder with the command (`capture.rs:220-230,292,304-306`). It refuses `--once`, `--request` and
+`--context-from` (`:286-288`), and plain `--events` is as strict as it was. The loop asks the binary's help for
+the flag before it starts anything, and goes on without a wrapper when the binary does not answer or does not
+know it (`feature-loop.sh:468-481`). For Claude Code the invocation now comes back from the turn itself: the
+helper writes it to a file the loop made for this turn (`claude_events.py:32-36`), and the loop confirms the
+turn only with what it reads there (`feature-loop.sh:537-545`); `itl id` and `--once` are gone from the path.
+
+The turn was driven by hand as the script does, around the stand-in client of cycle 23's check. Recorded as
+before when nothing is in the way: status 0 and 7 passed on, the first and the resumed turn confirmed, a lock
+held one second waited out. With the journal's lock held five seconds: the client runs once after 2.1 s, its
+624 bytes reach the loop, status 0 or 7 comes back, the gap is on standard error, and no confirmation is
+tried, where cycle 23's script ended the run. With a binary path that names no file, and with cycle 25's
+binary: the client runs unwrapped in under 50 ms. The recorder alone under a held lock: with the new flag the
+child runs with none of three stale `ITL_EVENT_` variables and its status 5 comes back; `--events` exits 2 and
+starts nothing; a plain `run` starts the child, as before. With `--once` the flag is refused, and a program
+that does not exist gives 127. No file of a turn is left behind. An un-opted loop passes through none of the
+new lines, and the 16 tests of `test_feature_loop.py` pass.
+
+**A plan check that stops at a blocker.** The observer in `project_plan.py` is the one that was there, behind
+`ITL_EVENT_CLI`, and now says `PlanCheckBlocked` when the check's answer holds a first blocker
+(`project_plan.py:436`). The export holds 26 plans with a blocker, with 127 claims, as the commit says. On the
+document's example, Spring Boot 51173, with the real binary: a check under `itl run --events` exits 0 with its
+question and its blocker and records the plan, a `PlanBlockerRecorded` row and one `PlanCheckBlocked`; a second
+check adds one more action, as a second `PlanChecked` did; `claims offline-smoke` prints both and the registered
+blocker. On a journal in which cycle 25's tools recorded the same plan and a check of it (as `PlanChecked`):
+cycle 26's `claims` prints the bytes cycle 25's prints, an import with `--plan-only` adds the one blocker row
+and nothing else, and later checks are `PlanCheckBlocked`. Cycle 25's tools read every one of these journals
+and print what they printed before the new rows, which they pass over. Under an invocation the journal does
+not hold, the check exits 0, the registration is saved and standard error says "ITL plan action unconfirmed
+(ValueError). Registration saved." (`claim_events.py:94-105`). A check takes 124 ms with the observer and 95
+without. A blocker row that is not the plan's would stop `claims`, `turns` and `legs` as the rows of E53 to E56
+do (`claim_events.py:341-350`), by reading; it is the same family and has the same fix.
+
+**The reports, the demonstrations, the tests and the merge.** On the journal of every retained review (12,771
+events) and of the retained rounds, cycle 26's nine reports print the bytes cycle 25's print. The three
+demonstrations end with exit 0 and 96, 96 and 97 events, and add none on a repeat. The 33 tests of
+`test_factory_events.py`, 30 of `test_project_plan.py` and nine of `test_round_events.py` pass, and the 37 of the
+engine's `adoption` test, one of them new. A trial merge of
+this run's tip with `dbc370e453c3` conflicts only in the generated test inventory and one trace manifest. No
+file of the queue, the operational writer, an external service or the publication settings changes; the two
+hooks are the ones that were there, each behind its variable.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -3253,7 +3309,7 @@ the changes `mutable() & ::@ & description(exact:"") & empty()` names, at the sa
 
 ## Next
 
-1. Review events-run cycle 26 and whatever follows, starting after `c6db9146880e`.
+1. Review events-run cycle 27 and whatever follows, starting after `dbc370e453c3`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -3493,3 +3549,12 @@ with made-up rows of each size, counting the rows and bytes of each call. For th
 `discovery_events.status` for each cut; the same with `discovery_events.PAGE = 8`. For the merge: `git
 merge-tree --write-tree` with an object folder of its own, `git archive` of the merged tree's `engine`, and
 `cargo test --release --locked -p itl-engine --test event_engine`, `-p itl-local` and `cargo build` there.
+The cycle 26 checks used an export of `dbc370e453c3` and a release build of it, with cycle 25's tools in a
+folder beside its own. For E40 and E55: the lines of `feature-loop.sh:468-545` by hand around the stand-in client
+(`itl help`, a file from `mktemp`, `itl run --events-if-available --tools claude -- python3 -I claude_events.py
+launch 7 cycle --notify FILE claude -p …`, then `confirm`), with `flock -x` held on the journal's folder for one
+and for five seconds, with a path that names no file and with cycle 25's binary; then `itl run` alone with each
+of `--events-if-available`, `--events` and neither under the held lock. For the blocked check: `itl run --events
+-- python3 llm-dlc/tools/project_plan.py check https://github.com/spring-projects/spring-boot/pull/51173` twice in
+a new state folder, `factory_events.py claims offline-smoke` from both versions, and the same after cycle 25's
+tools made the first check and `import-java --plan-only` followed.

@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T11:56:27.949Z",
-  "duration_seconds": 39463,
+  "ended": "2026-12-20T11:56:59.178Z",
+  "duration_seconds": 39494,
   "stats": {
     "turns": 13,
-    "api_calls": 1782,
-    "tool_calls": 1835,
+    "api_calls": 1784,
+    "tool_calls": 1837,
     "tool_errors": 16,
     "compactions": 13,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 3564,
-      "output_tokens": 2184894,
-      "cache_read_input_tokens": 418176436,
-      "cache_creation_input_tokens": 5189565
+      "input_tokens": 3568,
+      "output_tokens": 2186515,
+      "cache_read_input_tokens": 418906435,
+      "cache_creation_input_tokens": 5191256
     }
   },
   "tools": {
-    "Bash": 1752,
+    "Bash": 1754,
     "Read": 42,
     "Write": 23,
     "Edit": 15,
@@ -254,24 +254,24 @@
     {
       "index": 13,
       "started": "2026-12-20T11:08:11.442Z",
-      "ended": "2026-12-20T11:56:27.949Z",
+      "ended": "2026-12-20T11:56:59.178Z",
       "turns": 0,
-      "api_calls": 158,
+      "api_calls": 160,
       "usage": {
-        "input_tokens": 316,
-        "output_tokens": 168949,
-        "cache_read_input_tokens": 33650142,
-        "cache_creation_input_tokens": 349010
+        "input_tokens": 320,
+        "output_tokens": 170570,
+        "cache_read_input_tokens": 34380141,
+        "cache_creation_input_tokens": 350701
       },
-      "peak_context_tokens": 364434
+      "peak_context_tokens": 366125
     }
   ],
   "log": {
-    "sha256": "3bc8460963d9420df46b0175e1cffd02c47d6ea16de2ad9cb4ddd67c6da820c6",
-    "bytes": 13013732,
-    "lines": 9012,
+    "sha256": "1cfc5b57119be12e49fc9080928d1db9c70eb98d911e717c13c9307a9202fbcf",
+    "bytes": 13022655,
+    "lines": 9020,
     "gzip_bytes": null,
-    "cutId": "b632f5734c7833f5754c3b27623a1b136008f9070c827424a4bb5bc3915cde05",
+    "cutId": "f0fe89c7c650087c449ddb1266c9d07b9e6daeea4b21b8e10c28c58b4aa00c7a",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -730,6 +730,14 @@
       "summary": "Have the single-run tests take the real end when wait says the loop is gone",
       "body": "single_run.py wait can answer that a loop's process is gone and recorded no end in the instant between its controller's record of the end and the end's event: next_thing judges by a record it read before the check that the loop still runs. The next wait gives the real end. The tests' helper has looked twenty times a second since this run's earlier commit, so it looks in that instant more often than a watcher does, and on 2026-12-20, in a loaded run of 190 test files, one test of test_single_run.py met it (KeyError: 'event') and passed when the runner tried again. The helper now looks once more, for at most two seconds, when an end comes without its event, and returns the end with its event if that follows; a loop that is really gone has none, and the first answer stands.\n\nThe race itself is in single_run.py, which is the events run's file and was not touched: the results page records it as a finding (low, reproduced on a made-up run in a temporary folder, with the fix: judge by one reading of the record, or append the event before the record). Verified: in three counted runs of the file afterwards none of its 73 waits met the instant, at a look every 0.05 s and every 0.005 s; test_costs.py run --changed, clean pass, 190 targets and 3,134 tests, with this change in the tree. The operating notes' rule for a test of a command that polls gains the sentence.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "3bc8460963d9420df46b0175e1cffd02c47d6ea16de2ad9cb4ddd67c6da820c6"
+    },
+    {
+      "change_id": "wnrntkqrmyplnwrqmvzomnkvrplmxouk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 26",
+      "body": "Cycle 26 of the events run (80ddb12eff79 and dbc370e453c3) fixes findings E40 and E55 of this review: the loop starts a turn through itl run --events-if-available, which replaces itself with the client when it cannot record, and takes a Claude Code turn's invocation from a file the turn's own helper writes, so itl id and --once are gone from the path. It also records a plan check that stops at the plan's blocker as PlanCheckBlocked, beside a PlanBlockerRecorded row that an import adds to an older registration. No new finding. A blocker row that is not the plan's would stop three reports as the rows of E53 to E56 do, by reading.\n\nChecked on an export of dbc370e453c3 and a release build, in scratch folders: the loop's wrapped turn by hand around a stand-in client, with the journal's lock held one and five seconds, a binary path that names no file and cycle 25's binary (the client runs once each time, its stream whole and its status passed on); the recorder alone under a held lock with the new flag, with --events and with neither; the document's blocked check on Spring Boot 51173 with the real binary, alone and on a journal cycle 25's tools began, read by both versions; nine reports against cycle 25's bytes on the retained journals; the three demonstrations (96, 96 and 97 events, none on a repeat); the 33, 30, 9 and 16 Python tests and the 37 of the engine's adoption test; a trial merge, which conflicts only in the generated test inventory and one trace manifest.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "1cfc5b57119be12e49fc9080928d1db9c70eb98d911e717c13c9307a9202fbcf"
     }
   ],
   "logs": {
@@ -1252,6 +1260,15 @@
       "lines": 9012,
       "gzip_bytes": null,
       "cutId": "b632f5734c7833f5754c3b27623a1b136008f9070c827424a4bb5bc3915cde05",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "1cfc5b57119be12e49fc9080928d1db9c70eb98d911e717c13c9307a9202fbcf": {
+      "url": null,
+      "bytes": 13022655,
+      "lines": 9020,
+      "gzip_bytes": null,
+      "cutId": "f0fe89c7c650087c449ddb1266c9d07b9e6daeea4b21b8e10c28c58b4aa00c7a",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }
