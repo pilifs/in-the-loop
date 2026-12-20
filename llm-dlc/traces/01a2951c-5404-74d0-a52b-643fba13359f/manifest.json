@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T23:27:51.722Z",
-  "duration_seconds": 11269,
+  "ended": "2026-12-20T23:28:12.243Z",
+  "duration_seconds": 11290,
   "stats": {
     "turns": 6,
-    "api_calls": 556,
-    "tool_calls": 943,
+    "api_calls": 558,
+    "tool_calls": 947,
     "tool_errors": 22,
     "compactions": 1,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 1095995,
-      "output_tokens": 187696,
-      "cache_read_input_tokens": 164392078,
+      "input_tokens": 1097033,
+      "output_tokens": 188350,
+      "cache_read_input_tokens": 165170709,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 478,
-    "Bash": 430,
+    "exec": 480,
+    "Bash": 432,
     "followup_task": 27,
     "send_message": 4,
     "spawn_agent": 3,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-20T21:42:20.729Z",
-      "ended": "2026-12-20T23:27:51.722Z",
+      "ended": "2026-12-20T23:28:12.243Z",
       "turns": 2,
-      "api_calls": 237,
+      "api_calls": 239,
       "usage": {
-        "input_tokens": 520518,
-        "output_tokens": 82222,
-        "cache_read_input_tokens": 50666014,
+        "input_tokens": 521556,
+        "output_tokens": 82876,
+        "cache_read_input_tokens": 51444645,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 389235
+      "peak_context_tokens": 390226
     }
   ],
   "log": {
-    "sha256": "7f203b6f0e39fc5eff5db96e5cfc6a9eef1dead7e5df35fad86b7fc06638b078",
-    "bytes": 7706448,
-    "lines": 4366,
+    "sha256": "5f3f755181715b8556d3211752f09a97ac7108a1dbfef4b5ed9db7b157257ce6",
+    "bytes": 7719497,
+    "lines": 4382,
     "gzip_bytes": null,
-    "cutId": "62727ec9edb4e61e3553ce6f2d1bd46ec85c93518db4bfe3d94320e250875c92",
+    "cutId": "edd1c57e0fbc5b9d2eeb59ca010e434a5aa41f10e4e2da6d41abda8d8b64f46b",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -293,6 +293,14 @@
       "summary": "Read workspace names and folders together",
       "body": "Use one jj query for workspace locations in run_common and sync. Fall back to individual root lookups on older versions. Keep working-copy snapshots off.\n\nAdapted f8a43bbef90f. The isolated workspace and sync controls passed for spaces, deleted and forgotten roots, the fallback and the number of queries.",
       "log_sha256": "7f203b6f0e39fc5eff5db96e5cfc6a9eef1dead7e5df35fad86b7fc06638b078"
+    },
+    {
+      "change_id": "xupnknpunomvzvxuzsoosrnsluqmsqzs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Limit commit index tree comparisons to undescribed changes",
+      "body": "Ask jj for emptiness only where that property can exclude a change from session linking. A described change is always eligible on that criterion. Preserve producer evidence, visible history and the other index fields.\n\nAdapted 88abc84ad918. A nonempty synthetic repository at a pinned operation kept the same linked commits and rendered manifests after the one affected cache entry was recomputed. A repeated sync skipped both unchanged sessions.",
+      "log_sha256": "5f3f755181715b8556d3211752f09a97ac7108a1dbfef4b5ed9db7b157257ce6"
     }
   ],
   "logs": {
@@ -536,6 +544,15 @@
       "lines": 4366,
       "gzip_bytes": null,
       "cutId": "62727ec9edb4e61e3553ce6f2d1bd46ec85c93518db4bfe3d94320e250875c92",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "5f3f755181715b8556d3211752f09a97ac7108a1dbfef4b5ed9db7b157257ce6": {
+      "url": null,
+      "bytes": 7719497,
+      "lines": 4382,
+      "gzip_bytes": null,
+      "cutId": "edd1c57e0fbc5b9d2eeb59ca010e434a5aa41f10e4e2da6d41abda8d8b64f46b",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

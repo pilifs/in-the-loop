@@ -1083,14 +1083,18 @@ def literals_note(redact: Redactor, states: LocalCache) -> str | None:
             "this command syncs and checks every session again: minutes, once in each workspace")
 
 
-INDEX_TEMPLATE = ('change_id ++ "\\t" ++ commit_id ++ "\\t" ++ immutable ++ "\\t" ++ empty ++ "\\t" ++ '
+# `empty` is asked only of a change with no description, the one case in which link_commits reads it
+# (`~(empty() & description(exact:""))`). To say it jj compares a change's tree with its parents', and asked of every
+# row of the index (8,720 on 2026-12-20, three of them empty, all three described) that was 7.9 of the call's 8.1 s.
+INDEX_TEMPLATE = ('change_id ++ "\\t" ++ commit_id ++ "\\t" ++ immutable ++ "\\t" ++ if(description, false, empty) ++ "\\t" ++ '
                   'current_working_copy ++ "\\t" ++ author.timestamp().utc().format("%s") ++ "\\t" ++ '
                   'json(description) ++ "\\n"')
 
 
 def commit_index() -> list[dict] | None:
     """In one jj call, every change link_commits could stamp or list for any session: those that
-    carry a session trailer and the mutable ancestors of @. None without jj, or if the call fails."""
+    carry a session trailer and the mutable ancestors of @. A row's `empty` says the change is empty and has no
+    description; a described change is never said to be empty. None without jj, or if the call fails."""
     if not has_jj():
         return None
     r = jj("log", "--no-graph", "-r", f'description(substring:"{TRAILER}: ") | (mutable() & ::@)', "-T", INDEX_TEMPLATE)
