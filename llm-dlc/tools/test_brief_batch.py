@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -22,6 +23,14 @@ import proof_line
 import project_submission
 import queue_state
 from queue_settings import Problem
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from unsynced import unsynced  # noqa: E402
+
+
+def setUpModule():
+    # Nothing reads these made-up queues after a power cut (lib/tools/unsynced.py).
+    unittest.addModuleCleanup(unsynced())
 
 
 class Budget:

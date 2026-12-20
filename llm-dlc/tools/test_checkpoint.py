@@ -21,6 +21,7 @@ import sync
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+from unsynced import unsynced  # noqa: E402
 
 TOKEN = "gh" + "p_" + "Zx9" * 12          # the shape of a GitHub token, made up
 SESSION = "11111111-2222-4333-8444-555555555555"
@@ -31,6 +32,7 @@ class Sandbox(unittest.TestCase):
     """A jj repository with a bare remote that has `main`, and sync.py pointed at it."""
 
     def setUp(self):
+        unsynced(self)  # the test's own syncs only: jj and git are children, and sync as they do
         self.tmp = tempfile.TemporaryDirectory()
         base = Path(self.tmp.name)
         self.root, self.remote = base / "root", base / "remote.git"

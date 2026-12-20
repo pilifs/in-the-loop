@@ -12,27 +12,27 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T15:33:13.864Z",
-  "duration_seconds": 52469,
+  "ended": "2026-12-20T16:05:51.050Z",
+  "duration_seconds": 54426,
   "stats": {
     "turns": 13,
-    "api_calls": 2355,
-    "tool_calls": 2439,
+    "api_calls": 2404,
+    "tool_calls": 2489,
     "tool_errors": 20,
     "compactions": 17,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 4710,
-      "output_tokens": 2802433,
-      "cache_read_input_tokens": 554026391,
-      "cache_creation_input_tokens": 6619344
+      "input_tokens": 4808,
+      "output_tokens": 2863671,
+      "cache_read_input_tokens": 566194086,
+      "cache_creation_input_tokens": 6726323
     }
   },
   "tools": {
-    "Bash": 2331,
+    "Bash": 2380,
     "Read": 48,
     "Edit": 30,
-    "Write": 27,
+    "Write": 28,
     "Agent": 1,
     "TaskStop": 1,
     "ToolSearch": 1
@@ -45,6 +45,7 @@
     "engine/src/lib.rs",
     "engine/standard/src/lib.rs",
     "engine/standard/src/model.rs",
+    "lib/tools/unsynced.py",
     "llm-dlc/loops/events-review-refactor-results.md",
     "llm-dlc/operating-notes.md",
     "llm-dlc/tools/run_common.py",
@@ -318,24 +319,24 @@
     {
       "index": 17,
       "started": "2026-12-20T15:22:13.120Z",
-      "ended": "2026-12-20T15:33:13.864Z",
+      "ended": "2026-12-20T16:05:51.050Z",
       "turns": 0,
-      "api_calls": 54,
+      "api_calls": 103,
       "usage": {
-        "input_tokens": 108,
-        "output_tokens": 53475,
-        "cache_read_input_tokens": 7502258,
-        "cache_creation_input_tokens": 177116
+        "input_tokens": 206,
+        "output_tokens": 114713,
+        "cache_read_input_tokens": 19669953,
+        "cache_creation_input_tokens": 284095
       },
-      "peak_context_tokens": 192540
+      "peak_context_tokens": 299519
     }
   ],
   "log": {
-    "sha256": "34c864b84c863c1b3fff013eb2a7b8b6ed49e2670643bf2516e6c8db61fdd457",
-    "bytes": 16760976,
-    "lines": 11642,
+    "sha256": "95b7f045e54941d491fc2b4f656ab1f16d7f64f654da9369bceb99fc40fec15a",
+    "bytes": 17062896,
+    "lines": 11885,
     "gzip_bytes": null,
-    "cutId": "e13bff10cd153bfd0964c2a48505752db953e4449812e447d72f0b18e8861b10",
+    "cutId": "3fdc8dee52b0975122a0504df8e726b2bc00d0e1069bf04bd5f559bb4cbf2d43",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -906,6 +907,14 @@
       "summary": "Record the review of the events run's cycle 34",
       "body": "Cycle 34 of the events run (306748d592c0, 44dfd1558c6c, 2aed08bb4188) was read by revision and checked on an export with a release build, cycle 33's binary beside it. It adds no finding and takes most of E45: the engine's reader of an agy stream now follows a turn whose conversation is named only by its result, and after a named init passes over another conversation's tool steps and counts them. Of E45's seven refused shapes three are now taken. What is left of its third row is measured: another conversation's answer text (a step that is not a tool step) still refuses the whole turn in the import and leaves a failed capture in the foreground, where the factory observer's step rule records the turn's pair. The fix is one condition in engine/cli/src/events/agy.rs.\n\nThe new report of a session's tool calls (itl show --tools --json, the client's tools()) is built by the reader the text view uses: 130 of 134 session views print the same under both binaries and the other four differ by the new count alone. It agrees with the factory's turn reader on 3,100 hand-made client attempts, in the binding rule the third commit changes and in every tool's fields. It costs what itl show costs, a pass over every application event: 134 ms at 30,000 events for under 1 kB. The three demonstrations end as before, the export's 41 adoption tests and its client and report tests pass, and a trial merge conflicts only in the test inventory and one trace manifest. Only the results page and a change note change.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "34c864b84c863c1b3fff013eb2a7b8b6ed49e2670643bf2516e6c8db61fdd457"
+    },
+    {
+      "change_id": "voqprrqtqmkuvlmkskpzssqqsmqwqyot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop the archive and queue tests waiting for SQLite's syncs",
+      "body": "The archive's journal is a SQLite file at synchronous=FULL, so each of its commits is a sync made inside SQLite, which the tests' existing replacement of os.fsync never reached: in test_promotion.py those were 35 of 91 seconds, beside 11 of os.fsync. lib/tools/unsynced.py is one call for a fixture that replaces os.fsync and keeps every connection the test's own process opens at synchronous=OFF, setting the level again after any statement that sets another; no statement is rewritten, and both end with the test. Sandbox (test_checkpoint.py), Case (test_artifacts.py) and World (test_queue_kinds.py) call it, and test_brief_queue.py, test_wave_operations.py and test_brief_batch.py once in setUpModule. No product file changes, and a child a test starts syncs as before.\n\nEach file alone: test_promotion.py 96 s to 41 s, test_artifacts.py 24 s to 9 s, test_brief_queue.py 45 s to 38 s, test_wave_operations.py 9 s to 4 s, test_brief_batch.py 4 s to 0.6 s, test_publication_guard.py 14 s to 11 s, each passing the tests it passed. Two in-process tests of the helper were added (30 ms). Verified with test_costs.py run --changed: 69 files, 1,339 tests, a clean pass. The operating note on tests and the disk now names the helper, and the results page records the measurements, what is left (jj's own waits, and the repository each test builds) and two places measured and left alone.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "95b7f045e54941d491fc2b4f656ab1f16d7f64f654da9369bceb99fc40fec15a"
     }
   ],
   "logs": {
@@ -1554,6 +1563,15 @@
       "lines": 11642,
       "gzip_bytes": null,
       "cutId": "e13bff10cd153bfd0964c2a48505752db953e4449812e447d72f0b18e8861b10",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "95b7f045e54941d491fc2b4f656ab1f16d7f64f654da9369bceb99fc40fec15a": {
+      "url": null,
+      "bytes": 17062896,
+      "lines": 11885,
+      "gzip_bytes": null,
+      "cutId": "3fdc8dee52b0975122a0504df8e726b2bc00d0e1069bf04bd5f559bb4cbf2d43",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

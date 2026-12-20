@@ -190,7 +190,10 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   test that compares the sync's commit index with jj's own answer for every session asks jj six times where it
   asked 2,600, and `test_performance.py` takes 48 s where it took 298; the five test files of the readiness
   resolver no longer wait for a serving loop's next look when they stop a server, nor for Python's next look
-  when a short step ends, and take 96 s together where they took 147 ([below](#what-the-tests-cost)).
+  when a short step ends, and take 96 s together where they took 147; and the tests of the promotion, the
+  archive and the brief queue no longer wait for SQLite's syncs of an archive nobody will read, which no
+  patch of `os.fsync` reaches: `test_promotion.py` takes 41 s where it took 96, and six files 103 s where
+  they took 192 ([below](#what-the-tests-cost)).
 - **A step behind a door:** `jobs/door.py enter`, which is started before every command that runs behind a
   repository door, reaches the command in 33 ms where it took 49; the resolver sees such a command end when it
   ends, not at Python's next look up to 50 ms later; and it stops an open door's serving at once, where each
@@ -4318,6 +4321,64 @@ One test pins it, in a millisecond: the world's view is empty and its `pipeline`
 stand-ins taken out it fails after 8.8 s, on the real view. The rule is in
 [the operating notes](../operating-notes.md#a-test-on-a-made-up-checkout-stands-in-for-the-job-pipeline).
 
+### A test's own SQLite commits waited for the disk too
+
+The count of syncs above was a counter around `os.fsync`, and by it `test_promotion.py` spent 7 of its 99 s
+syncing. A profile of the file says otherwise: 96 s for 35 tests, of which the process and its children use
+33 s of CPU. The rest is waiting, and most of it in one place the counter could not see. The archive's journal
+is a SQLite file in WAL mode at `synchronous=FULL` (`llm-dlc/tools/artifacts.py:951-954`, "an acknowledged
+capture survives a power cut"), so every commit of it is a sync made inside SQLite, and so is the checkpoint
+when its last connection closes. The 35 tests open that journal 1,058 times. The same tests, run with one or
+both kinds of sync replaced in the test's process:
+
+| `test_promotion.py`, 35 tests | Wall |
+|---|---:|
+| as it was | 90.7 s |
+| `os.fsync` does nothing | 79.3 s |
+| SQLite at `synchronous=OFF` | 55.4 s |
+| both | 47.9 s |
+
+`lib/tools/unsynced.py` is that, as one call for a fixture: `unsynced(self)` replaces `os.fsync` and has every
+connection that `sqlite3.connect` then opens run at `synchronous=OFF`, setting the level again after any
+statement or script of the code under test that sets another. No statement is rewritten, a caller's own kind of
+connection is kept, and both replacements end with the test. It reaches the test's process alone. `Sandbox` in
+`test_checkpoint.py` (the repository with a remote that the checkpoint, promotion, guard and change-note tests
+are built on), `Case` in `test_artifacts.py` and `World` in `test_queue_kinds.py` call it, the last where it
+replaced `os.fsync` alone; `test_brief_queue.py`, `test_wave_operations.py` and `test_brief_batch.py`, whose
+classes share no fixture, call it once in `setUpModule`. No product file changed. Two tests of the helper were
+added, both in process, 30 ms together.
+
+| One file alone, `python3 -m unittest` | tests | before | with `unsynced` |
+|---|---:|---:|---:|
+| `test_promotion.py` | 35 | 96.2 s | 40.6 s |
+| `test_brief_queue.py` | 63 | 45.1 s | 38.1 s |
+| `test_artifacts.py` | 59 | 23.7 s | 9.3 s |
+| `test_publication_guard.py` | 11 | 14.1 s | 10.7 s |
+| `test_wave_operations.py` | 68 | 9.1 s | 3.8 s |
+| `test_brief_batch.py` | 15 | 4.0 s | 0.6 s |
+
+The six take 103 s where they took 192, and pass the tests they passed. The other files on `Sandbox` hardly
+move (`test_checkpoint.py` 28 s to 24 s, `test_commit_writer.py` 5.4 s to 4.5 s, `test_change_log.py` 4.3 s
+both ways), and `test_landing.py` and `test_round_handoff.py` not at all: their time is elsewhere. The tests of
+what changed and of everything built on the three fixtures pass: 69 files, 1,339 tests, none skipped.
+
+What these files still wait for is jj. Their children take 52 s of `test_promotion.py`'s wall and 23 s of CPU:
+127 calls of `jj commit` at 167 ms each, 175 of `jj git` at 63 ms. In an empty repository on this disk a
+`jj commit` takes 76 ms of wall and 24 ms of CPU, with or without git's `core.fsync=none`, where a `git commit`
+takes 5 ms; the wait is jj's own and no setting of ours shortens it. What can shrink is how often a test
+asks: `Sandbox.setUp` builds the same repository for every test (a bare remote, `jj git init`, a commit, a
+bookmark, a push) in 0.51 to 0.55 s, and the promotion tests' own on top of it take 0.64 to 0.73 s; about 110
+tests are built on it, a minute of the default run in set-up alone. That is [next](#next).
+
+Two more places were measured and left. The queue's check of what a worker was shown
+(`llm-dlc/tools/worker_view.py:1047-1088`, `unseen`) compares every path with every path a leg hides: 1.39 s for
+30 legs that each hide 1,740 paths, where a form that looks a path's folders up in a set answers in 0.03 s and
+gives the same answer and the same problems on 20,000 random cases. In the tests it is 0.55 s of
+`test_worker_view.py` in 133 calls, so it was not changed: it is the queue's code at a round's seal, and the
+gain waits for a campaign of that size. And every `brief_queue.py` command builds its parser of 65 commands,
+6.1 ms, of which 2.6 ms are argparse's 195 lookups of a translation under `LANG=en_US.UTF-8` (0.4 ms under
+`LANG=C`); the command takes 160 ms, 76 of them imports, so the parser is not where its time is.
+
 ## What the session sync costs
 
 ### The commit index asks whether a change is empty only where that is read
@@ -4608,6 +4669,9 @@ would be one call. `jobs/storage_copy.py` is free today, but the caller that wou
    ([above](#sha-256-with-its-rounds-unrolled)); a projection fed as the store verifies, which would take a reading
    command's peak memory from the decoded history to the journal's bytes
    ([above](#the-export-without-a-tree-of-values)); then one writer and one root for every command in `main.rs`.
+7. The repository that `Sandbox.setUp` builds for each of about 110 tests (`llm-dlc/tools/test_checkpoint.py`),
+   0.5 s a test: build it once a process and copy it, if a copy behaves as a built one does (the remote's
+   path is in git's configuration; what jj keeps of its own path is to be checked).
 
 ## Reproduce
 
@@ -4934,3 +4998,14 @@ streams with a named init given to `client_events.Recording.step` on an object m
 the report: the views timed (best of five) on that journal grown to 3,000 and 30,000 events with made-up
 application rows; `show`, `show --tools`, `sessions` and the event reads for every session and invocation
 under both binaries. For the two readers: 600 and 2,500 attempts from two seeds, compared attempt by attempt.
+
+For the tests' SQLite syncs: `test_promotion.py` under `cProfile`; then with every child timed from its start to
+the return of its first wait and grouped by command, and `os.fsync` timed, in one process; then four runs of the
+file by a runner that replaces `os.fsync`, `sqlite3.connect`, both or neither before it loads the tests, and
+the same two ways for fourteen more files. The table's "before" is that runner with neither (the first row:
+the file alone before the change), its "with `unsynced`" each file alone after it. `jj commit`, `jj log`,
+`jj bookmark set` and `git commit` were timed with their children's CPU in a new repository under the cache
+folder, with and without `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.fsync GIT_CONFIG_VALUE_0=none`. For
+`unseen`: the function in the tree against the other form on 20,000 seeded random sets of legs over paths that
+share prefixes with and without a folder between them, git replaced by three functions that answer from a
+made-up tree and now and then cannot; three deliberate mistakes in the other form were each noticed.

@@ -38,9 +38,15 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
 import immutable  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+from unsynced import unsynced  # noqa: E402
 
 DURATION = {"generate": 2, "setup": 3, "domain": 5}
 COST = {"generate": 1000, "setup": 1500, "domain": 6000}
+
+
+def setUpModule():
+    # Nothing reads these made-up queues and checkouts after a power cut (lib/tools/unsynced.py).
+    unittest.addModuleCleanup(unsynced())
 
 
 class Wave:

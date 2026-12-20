@@ -1099,19 +1099,27 @@ worktree, and the second binary then failed with `File exists`, which read as a 
 ## A test on a made-up checkout does not wait for the disk
 
 A fixture that builds a checkout, a queue or an archive in a temporary folder and drives the real writers there
-replaces `os.fsync` for the length of each test, as `World.setUp` in `llm-dlc/tools/test_queue_kinds.py` does
-(`mock.patch("os.fsync", lambda fd: None)`, stopped with `addCleanup`). Nothing reads that folder after a power
-cut. A test of durability itself (that a writer syncs a file before it renames it) patches or counts `os.fsync`
-inside the test, and still can: its patch stands in place of the fixture's for as long as it lasts. The stub
-reaches the test's own process alone, so a child the test starts syncs as before.
+calls `unsynced(self)` first in its `setUp`, before it opens anything (`lib/tools/unsynced.py`, reached as
+`cost_tier` is). A file whose classes share no fixture says it once, in `setUpModule`:
+`unittest.addModuleCleanup(unsynced())`. For the length of the test, in its own process, `os.fsync` returns at
+once and a SQLite connection the code opens runs with `synchronous=OFF`, whatever level the code then asks for.
+Nothing reads that folder after a power cut, and what a connection reads and writes is the same. A test of
+durability itself (that a writer syncs a file before it renames it) patches or counts `os.fsync` inside the
+test, and still can: its patch stands in place of the fixture's for as long as it lasts. The stub reaches the
+test's own process alone, so a child the test starts (jj, git, a tool run as a command) syncs as before. `World`
+in `llm-dlc/tools/test_queue_kinds.py`, `Sandbox` in `test_checkpoint.py` and `Case` in `test_artifacts.py` call
+it, and with them every test built on those three.
 
 **Why:** the queue and the round handoff sync every record they write, and one sync takes 4 to 8 ms on this
 machine's disk. On 2026-12-20 `test_round_handoff.py` made 27,843 of them in a run of 221 s, and
-`test_forked_proving.py` 6,739, which were 54 of its 86.5 s. With the stub in the one fixture both are built on,
-they take 54 s and 5.7 s and pass the same tests. Over the other 184 test files of `llm-dlc/tools/` and `jobs/`
-the tests' own syncs were 84 s of 2,049 s that day, in files that each build a world of their own
-(`test_brief_queue.py`, `test_wave_operations.py`, `test_artifacts.py`, `test_promotion.py` and
-`test_brief_batch.py` lead, with 6 to 8 s each).
+`test_forked_proving.py` 6,739, which were 54 of its 86.5 s. With `os.fsync` replaced in the one fixture both are
+built on, they take 54 s and 5.7 s and pass the same tests. The archive's journal is SQLite at `synchronous=FULL`,
+so each of its commits is a sync that no patch of `os.fsync` reaches: in `test_promotion.py` those were 35 s of
+91 s, beside 11 s of `os.fsync`. With both replaced, the same day: `test_promotion.py` 96 s to 41 s,
+`test_artifacts.py` 24 s to 9 s, `test_brief_queue.py` 45 s to 38 s, `test_wave_operations.py` 9 s to 4 s,
+`test_brief_batch.py` 4 s to 0.6 s and `test_publication_guard.py` 14 s to 11 s, each passing the tests it
+passed. What is left of such a file's wait is jj's own: a `jj commit` there takes 76 to 170 ms, a third of it
+CPU, and git's `core.fsync` does not change it.
 
 ## A test on a made-up checkout stands in for the job pipeline
 

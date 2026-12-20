@@ -45,7 +45,8 @@ lib/
   models/              the tool's models of JDK classes, in Java, with their contracts (models/README.md)
   tests/               integration tests over Java fixtures compiled at test time (fixtures/), the conformance corpus,
                        and costs.json, every test's cost tier (#tests)
-  tools/               the test runner by cost tier and its lint: test_costs.py, cost_tier.py
+  tools/               the test runner by cost tier and its lint: test_costs.py, cost_tier.py; unsynced.py, with
+                       which a test's fixture stops waiting for the disk
   python/              what Python consumers share of the library: jvmcontract_io.py, the reader of proof output
                        (#proof-output); jvm_disassembly.py, a class file's methods as javap prints them; and
                        jvm_array_induction.py, historical array induction readback (#array-induction)

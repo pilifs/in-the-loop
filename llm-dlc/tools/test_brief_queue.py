@@ -26,6 +26,7 @@ import test_single_run
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+from unsynced import unsynced  # noqa: E402
 
 TOOLS = Path(__file__).resolve().parent
 # A setup record as `jobs/setup.py record` writes it into a setup run's page: one heading and its five sections.
@@ -50,6 +51,11 @@ KEPT = a_case("made/up#1", "https://github.com/made/up/pull/1", ("Intent", "a, t
               ("Remaining defect", "still null on the merge"))
 DROPPED = a_case("other/thing#22", "https://github.com/other/thing/pull/22", ("Intent", "a and b, in either order"),
                  ("Control", "unchanged"), ("Challenge", "the same"))
+
+
+def setUpModule():
+    # Nothing reads these made-up queues and checkouts after a power cut (lib/tools/unsynced.py).
+    unittest.addModuleCleanup(unsynced())
 
 
 class TheQueuesRules(unittest.TestCase):

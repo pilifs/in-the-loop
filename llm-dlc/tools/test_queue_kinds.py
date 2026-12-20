@@ -24,6 +24,7 @@ import single_run
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402,F401
+from unsynced import unsynced  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 TEMPLATE = "# Texts\n\n## First text\n\nFirst of {name}: {{brief}}.\n\n## Continue message\n\nGo on, {name}: {{brief}}.\n"
@@ -71,9 +72,7 @@ class World(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.root, True)
         # The made-up checkout lasts one test and nothing reads it after a power cut. The queue syncs every record
         # it writes, which was three quarters of the time of the tests built on this world.
-        unsynced = mock.patch("os.fsync", lambda fd: None)
-        unsynced.start()
-        self.addCleanup(unsynced.stop)
+        unsynced(self)
         (self.root / "llm-dlc/loop-summaries").mkdir(parents=True)
         (self.root / "llm-dlc/loops").mkdir(parents=True)
         if self.kinds is not None:

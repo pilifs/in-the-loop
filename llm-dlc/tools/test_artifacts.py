@@ -22,6 +22,7 @@ import artifacts
 from artifacts import Archive, DirStore, Reader, StoreError, Unavailable
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+from unsynced import unsynced  # noqa: E402
 
 
 def sha(data: bytes) -> str:
@@ -30,6 +31,7 @@ def sha(data: bytes) -> str:
 
 class Case(unittest.TestCase):
     def setUp(self):
+        unsynced(self)  # before the archive is opened: its journal commits without waiting for the disk
         self.tmp = tempfile.TemporaryDirectory()
         self.dir = Path(self.tmp.name)
         self.env = mock.patch.dict(os.environ, {
