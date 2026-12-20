@@ -1842,6 +1842,10 @@ class Incremental(SyncFixture):
 
             with mock.patch.object(sync, "jj", pinned):
                 index = sync.commit_index()
+                # The index asks jj for `empty` only where a change has no description. Those are what link_commits
+                # leaves out, and no row with a trailer is among them.
+                left_out = sync.jj_commits('mutable() & ::@ & description(exact:"") & empty()', must=True)
+                self.assertEqual({x["change_id"] for x in index if x["empty"]}, {x["change_id"] for x in left_out})
                 spans = {sid: m for sid, m in sync.all_manifests().items() if m.get("started") and m.get("ended")}
                 # jj is asked once for all the trailers and once for each few hundred spans. Asked twice a session, as
                 # until 2026-12-20, it was started 2,600 times for 1,299 sessions, four of this file's five minutes.

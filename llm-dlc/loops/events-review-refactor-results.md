@@ -125,6 +125,10 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   second where the command looks every two, and `test_single_run.py` takes 99 s where it took 164; the one
   test that compares the sync's commit index with jj's own answer for every session asks jj six times where it
   asked 2,600, and `test_performance.py` takes 48 s where it took 298 ([below](#what-the-tests-cost)).
+- **The session sync's commit index:** `sync.py` builds it in one `jj` call, which took 8.1 s for 8,720 changes,
+  7.9 of them to say whether each change is empty. It now asks that only of a change with no description, the
+  one case in which the answer is read, and takes 0.5 s; every sync, push and promotion makes the call at
+  least once ([below](#the-commit-index-asks-whether-a-change-is-empty-only-where-that-is-read)).
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
   its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
   the events run's (E29, E31, E34, E37).
@@ -3089,6 +3093,26 @@ file is the events run's to edit.
   from the first group again (`engine/cli/src/impact/request/guard.rs:53,72`). One `TrialWindow::read` in the
   recorder would give both from one replay ([above](#a-pair-of-prefixes-in-one-replay)); `capture.rs` is the
   events run's.
+- **`single_run.py wait` can say that a loop is gone while its controller records the end (low, reproduced).**
+  The controller writes the run's record with the loop's end and then appends the end's event
+  (`llm-dlc/tools/single_run.py:1082-1101`). `next_thing` reads the record first (`:1510`), looks for a pending
+  event, and then asks `run.running()`, which reads the record again (`:1555`, `run_record.py:136-138`). When the
+  controller's first write falls between those two reads and its event is not there yet, the guard for exactly
+  this moment (`:1559`: the record says ended and the controller is alive, so wait) judges by the record read
+  before the end, finds no end in it, and `wait` answers `{"kind": "ended", "note": "the loop's process is gone
+  and recorded no end: read the end of its output (`output`), and `single_run.py start NAME` continues the
+  run"}` (`:1563-1566`) for a run that ended as it should. The next `wait` gives the real end. Reproduced on a
+  made-up run in a temporary folder, with the record rewritten between the two reads: that answer, then
+  "ended" with its event and status 0; with the record read once, the same moment answers nothing and waits.
+  Met once in the tests, in a loaded run on 2026-12-20
+  ([below](#the-single-run-tests-look-twenty-times-a-second)).
+
+  *Failing scenario.* A watcher's `wait` falls in that instant at the end of a run whose cycles ran out. It is
+  told the loop died without a record and that `start` continues the run, and a watcher that follows the note
+  starts a leg nobody asked for. At one look every two seconds the instant is seldom met. *Fix:* judge by one
+  reading of the record, taken after the check that the loop runs (`loop = (run.read().get("loop") or {})`
+  inside the branch), or have the controller append the event before it writes the record's end.
+  `single_run.py` is the events run's file (since `ba945700bd15`), though these lines are older (2026-12-15).
 - **The journal's own file.** `engine/src/journal.rs`, `engine/tests/event_engine.rs` and `engine/README.md` are the
   events run's since cycle 14. What is left in a verification after the rule's own reader is the hash (47% since the
   second pass over the digest), the encoding of the witness and the reader; a further step there (a hardware
@@ -3158,6 +3182,17 @@ sleeps itself. The processor time of the first file is the same before and after
 children's. What a test still waits for is the stand-in loop's own work; one look costs 5 ms. The rule is in
 [the operating notes](../operating-notes.md#a-test-of-a-command-that-polls-looks-more-often-than-a-person-would).
 
+A test that looks more often also looks more often in a bad instant. On 2026-12-20, in a run of the 190 test
+files that read `sync.py`, beside another run's tests and a build, one test of `test_single_run.py` failed and
+passed when the runner tried it again: `self.wait("earlier", kind="ended")["event"]` found no `event`, because
+`wait` had said that the loop's process was gone, in the instant between its controller's record of the end and
+the end's event ([the finding](#findings-that-need-a-file-this-run-leaves-alone)). The helper now takes that
+answer for what it is: when an "ended" comes without an event it looks once more, for at most two seconds,
+and returns the end with its event if that is what follows; a loop that is really gone has none, and the
+first answer stands. Counted afterwards on a quieter machine, in three runs of the file, none of its 73 waits
+met the instant: two runs at a look every 0.05 s (103 and 97 s) and one at a look every 0.005 s (96 s, so
+looking more often still buys nothing).
+
 ### One test asked jj twice for every session
 
 `test_performance.py` was the slowest test file of the tools, 298 s for 149 tests run alone, and it runs for
@@ -3184,8 +3219,37 @@ depends on the checkout as it did before, and the test now fails if no session h
 | the one test | 250 s | 14.8 s |
 | `test_performance.py`, 149 tests | 298 s | 47.8 s |
 
-Eight of the 14.8 s are the index's own `jj` call. The rule is in
+Eight of the 14.8 s were the index's own `jj` call, which is taken up
+[below](#the-commit-index-asks-whether-a-change-is-empty-only-where-that-is-read): the test now takes 6 s. The
+rule is in
 [the operating notes](../operating-notes.md#a-test-that-reads-the-checkouts-history-asks-jj-a-fixed-number-of-times).
+
+## What the session sync costs
+
+### The commit index asks whether a change is empty only where that is read
+
+`sync.commit_index` (`llm-dlc/tools/sync.py`) lists, in one `jj log`, every change that carries a session's
+trailer and every mutable ancestor of `@`, with seven fields a row. On 2026-12-20 that was 8,720 rows and
+8.1 s, on this machine with other work running. Timed a field at a time, six of the seven take 0.15 to 0.19 s
+for all the rows, and `empty` takes 7.9: to say it, jj compares each change's tree with its parents'.
+
+The answer is read in one place. `link_commits` leaves out of a session's changes the ones that are empty
+and have no description (`~(empty() & description(exact:""))`), and `session_state` keeps the flag in the
+state it compares, so that a session is synced again when such a change gains content. For a change with a
+description, which is every row with a trailer, the flag decides nothing. The template now says
+`if(description, false, empty)`: jj compares trees only for a change with no description, of which the index
+holds the working copy and little else. The call takes 0.15 s and `commit_index` 0.5 s with the reading of
+its rows. Of the 8,720 rows three differ, all three described, immutable and empty, where the flag was true
+and is now false. A sync cache made before this is not read again in any case: an edit to a tool has every
+session synced once more, as it always has.
+
+`sync.py sync`, a push and a promotion build the index at least once, and again after each session whose
+sync described a change; so does `sync.py commit` in a checkout with no writer configured. A commit that
+goes through the writer, as in every workspace of a run, does not build it.
+
+The test that compares the index with jj on this checkout's history
+([above](#one-test-asked-jj-twice-for-every-session)) now also checks that the rows the index calls empty are
+the changes `mutable() & ::@ & description(exact:"") & empty()` names, at the same operation.
 
 ## Next
 
@@ -3257,6 +3321,9 @@ cd llm-dlc/tools && time python3 -m unittest -q test_queue_kinds test_queue_agen
 cd llm-dlc/tools && time python3 -m unittest -q test_single_run test_brief_queue test_review_phase
 # the test that compares the commit index with jj for every session of this checkout
 cd llm-dlc/tools && time python3 -m unittest -q test_performance.Incremental.test_the_span_covers_what_jj_counts_as_made
+# the commit index, and its one costly field alone
+python3 -c 'import sys, time; sys.path.insert(0, "llm-dlc/tools"); import sync; t = time.time(); print(len(sync.commit_index()), time.time() - t)'
+time jj log --ignore-working-copy --no-graph -r 'description(substring:"LLM-Trace: ") | (mutable() & ::@)' -T 'empty ++ "\n"' | sort | uniq -c
 ```
 
 The findings were reproduced with `git archive 3e9647ddf95f engine jobs llm-dlc/tools | tar -x` into a scratch
