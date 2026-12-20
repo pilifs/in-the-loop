@@ -7,8 +7,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 41, the 107 commits `e27e3e78c2a1` to `fb1bc61fd8d8`. Sixty-two
-  findings follow, forty-three of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
+- **Reviewed:** events-run cycles 1 to 42, the 109 commits `e27e3e78c2a1` to `2e2907670918`. Sixty-three
+  findings follow, forty-four of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
   resumes at a journal revision, which E1 asked for and which spares that reader E2; it verifies the whole
@@ -200,6 +200,13 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   importers lose no append where they lost 4 of 128. A page's reader keeps the directory as long as it did,
   so E62 stands for those. `itl events --session` and `--commit` follow a session's or a commit's work, and
   equal the unions of the earlier build's `--from` answers on four random histories.
+  Cycle 42 gives a refused group its own exit status, 5, with the disputed ID, and the Python client an
+  exception that carries it; six binaries back to cycle 9 and both clients agree on eight conflicting groups,
+  and the journal's files are the same bytes after each. The job and Java imports now recover an older
+  layout from lookups by ID: over 200 retained cases written as older editions wrote them, cycle 41's tools
+  and cycle 42's leave the same journals in 195 of 195, both refuse a changed review, and a collector's
+  request citation, which stopped a Java import, is now kept (195 of 195). The lookups cost what the whole
+  read cost, since each verifies the journal: E63, low.
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -288,7 +295,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 41. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 42. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -368,6 +375,7 @@ weakness to fix when the file is next open.
 | E60 | low | The observers' five-second limit ends a slow call of the recorder with a kill, and an append killed between its intent and its end leaves the journal with an unfinished append: every reader is refused until some later append completes it, the row whose outcome the caller was told is unknown appears then, and the killed writer's temporary files stay. Of 70 appends killed at random points on 30,000 events, 7 left that state | `e25857a16fdb` | `engine/python/itl_events.py:123-129`, `engine/python/factory_launch.py:8-17`, `engine/local/src/lib.rs:232-233,284-290,321-325`, `engine/local/src/payload.rs:30-34` |
 | E61 | low | A waiting writer now holds new readers at a second lock, and nothing lets a reader past writers that keep arriving: with two programs appending back to back every read is refused after its two seconds (0 of 30 on 3,000 events, 0 of 12 on 30,000), where cycles 28 and 30 made every one. Three writers that each rest 0.2 s between appends do the same | `9f76b8d7e165` | `engine/local/src/lib.rs:117-143` |
 | E62 | low | Readers now take their turn between writers, out of the same two seconds: from four importers and four readers on 30,000 events an append is refused where none was (2 of 128; 5 of 160 at five and three; 17 of 192 at six and six, where 5 were), and a refused append is a row lost | `d418db39a686` | `engine/local/src/lib.rs:120-142` |
+| E63 | low | The recovery of an older layout asks the journal three or four lookups between its two appends, and each verifies the whole journal as an append does: a case imported again takes 368 ms on 30,000 events, where the whole read it replaces took 370, and 1.5 s on 120,000, where 1.5 (2.2 s with a fourth lookup). Its memory no longer grows with the journal (47 MB where 251) | `4b31a9f56866` | `jobs/job_events.py:187,193`, `llm-dlc/tools/claim_events.py:40,45` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -3735,6 +3743,120 @@ directory's lock from inside a report), the local store's five, the fifteen of `
 and the 40 of `test_factory_events.py`. A trial merge of this run's tip with `fb1bc61fd8d8` conflicts only in
 the generated test inventory and one trace manifest.
 
+### E63, briefly
+
+- **E63, the recovery of an older layout verifies the journal once for every lookup (low, measured).** When
+  an import is refused for a conflict, `keep_request_inputs` looks up the collector's rows and then the
+  requests they cite (`jobs/job_events.py:187,193`), and `_keep_claim_inputs` the Java rows and then their
+  setups (`llm-dlc/tools/claim_events.py:40,45`): three or four `events lookup` calls between the refused
+  append and the revised one. Each opens the journal as an append does and verifies all of it (E1), so each
+  costs what an append costs. One Java case of 20 rows, imported again over a journal that holds it in an
+  older layout behind made-up events, lowest of five, cycle 42's binary under both:
+
+  | Events before the case | Older layout | Cycle 41's tools (one whole read) | Cycle 42's tools (lookups) |
+  |---|---|---|---|
+  | 30,000 | registration, worker | 370 ms (appends 74 and 75, the read 168), 102 MB | 368 ms (appends 73 and 72, three lookups of 74 or 75), 47 MB |
+  | 120,000 | registration, worker | 1,473 ms (the read 658), 251 MB | 1,507 ms (three lookups of 303 to 316), 48 MB |
+  | 120,000 | and the collector's request | refused, as before cycle 42 | 2,160 ms on a busier machine (four lookups of 366 to 391) |
+
+  What cycle 42 gains is memory: the adapter no longer holds the whole history. The time is the same, and
+  with the collector's citations a fourth lookup is added. Over 195 small journals the lookups take 14.5 ms
+  a case where the read took 10.
+
+  *Failing scenario.* An adapter's edition changes the inputs it cites, and the 200 retained cases are
+  imported again into a factory journal of 120,000 events: each waits 1.5 to 2.2 s, of which 0.9 to 1.5 s
+  are lookups that verify the same journal three or four times over. *Fix:* one lookup for both sets of
+  candidates (the collector's rows and the Java rows of the group, at most 4,096 together, since a group
+  holds no more) and one for what they cite (the requests and the setups): two verifications where there
+  are four, by the calls measured about 290 ms where 368 on 30,000 events and 1.2 s where 1.5 on 120,000.
+  E1's remedy would take the rest. Low: the path runs only when an import meets an older layout.
+
+#### Read and found correct in cycle 42
+
+Two commits: `4b31a9f56866` (a conflict has its own exit status and its ID; older citations kept from
+lookups) and `2e2907670918` (the factory's imports say how to inspect it). One finding, E63, low; three
+remarks. Checked on an export of `2e2907670918` with a release build, beside cycle 41's export and binary.
+
+**A refused group answers 5 and names one ID.** `stage` returns a typed error where it returned a text
+(`engine/cli/src/events.rs:107-115,295-314`) and `main` turns it into exit 5 for `events append` alone
+(`engine/cli/src/main.rs:388`). Eight conflicting groups on a new journal (a stored event with other data,
+another kind, other inputs, another version, another time; the same after a new row; two new rows that
+disagree; the same after an unchanged retry), three others, under six binaries:
+
+| Binary | The eight conflicts | Journal's files the same bytes, nothing printed | The ID named last | An unchanged retry, an unknown earlier input, a payload that is no event |
+|---|---|---|---|---|
+| cycle 42 | exit 5 | 8 of 8 | 8 of 8 | 0, 2, 3 |
+| cycles 41, 40, 37, 24, 9 | exit 2 | 8 of 8 each | 8 of 8 each | 0, 2, 3 |
+
+The client raises `OccurrenceConflict` with the right ID 48 of 48 under those six binaries
+(`engine/python/itl_events.py:338-344`: exit 5, or exit 2 with exactly the older text), and the two other
+refusals stay a `ValueError` and an `InvalidPayload`. Cycle 41's client reads cycle 42's exit 5 as the
+`ValueError` it was, with "conflicting occurrence" in its text, 8 of 8, which is what the earlier adapters
+test for: a checkout between the two keeps recovering. A launched append adds its `--launch` after
+`append`, so both tests of the arguments hold for it (`itl_events.py:310-311`, by reading). One case moved
+out of the conflict: a retry whose stored pack does not hold its ID is now "application identity differs
+from journal", exit 2 (`events.rs:312`); I could not make one.
+
+**An older layout is recovered from lookups, and gives the journals the whole read gave.** For each of the
+200 cases under `verification/projects` that the adapter reads (of 239 folders), the rows it writes today
+were taken, a new journal was written as an older edition would have left it, and the case was imported
+again through the real binary, as `import-java` does (`JavaGroup.flush`) and, for the collector's rows, as
+`import-job` does (`append_collection`). The rules are the four the adapters carry: a registration that
+cited its setup first (1,383 rows), a worker's or checker's output that cited its claim and collector alone
+(2,310), a review without its qualification or population (4), a collector's row that cited the request
+which returned its job (252). 1,254 trials, each under cycle 41's tools and cycle 42's:
+
+| Import | Older layout | Trials | Cycle 41's tools | Cycle 42's tools |
+|---|---|---|---|---|
+| Java | none (a plain repeat) | 200 | adds none | adds none |
+| Java | registration, worker and review together | 195 | recovers, adds none | the same journal |
+| Java | one of the three alone | 39, 39 and 1 | recovers | the same journal |
+| Java | the three, and one review's conclusion changed | 195 | refused, journal as it was | refused, journal as it was |
+| Java | the collector's request | 195 | **refused** | recovers, adds none |
+| Java | all four | 195 | **refused** | recovers, adds none |
+| job | the collector's request | 195 | recovers | the same journal |
+
+No trial ends in anything but an import or a conflict, and the journal's rows after a trial are the rows
+before it in all of them. The two rows in bold are the cycle's correction: the same receipt passed
+`import-job` and stopped `import-java`. Cycle 42's tools with cycle 41's binary give the same answers and
+journals as with cycle 42's, 1,254 of 1,254 (the older text, read as the conflict). By reading: the rules
+are the earlier ones with the tail of a worker's inputs now checked against the execution and measurement
+the row itself names (`claim_events.py:61-70`), which every row the adapter writes satisfies
+(`factory_events.py:313-316`); a failed second append leaves the group's rows as the caller proposed them
+(`claim_events.py:27-31`), where the earlier code had rewritten them in place.
+
+**The factory's imports stop with one line and the command.** A journal that holds a receipt under another
+time, then `import-job` and `import-java --job` in that worktree:
+
+| | Exit | Traceback | Names the ID and `itl events inspect ID` | Prints the stored value | Journal's files |
+|---|---|---|---|---|---|
+| cycle 42's tools, binary 42 or 41 | 5 | none | yes | no | the same bytes |
+| cycle 41's tools, binary 42 or 41 | 1 | ends `ValueError: itl: conflicting occurrence ID` | the ID alone | no | the same bytes |
+
+`itl events inspect ID` then shows the stored event there. By reading, all seven import commands reach the
+one handler (`factory_events.py:760-765`): their appends are at `:781`, `:792`, `:815`, `:834` and `:874`,
+none inside a `try` that takes a `ValueError` but the discovery's, which hands the conflict on first
+(`:793-794`), and no adapter they call appends a row on its own. The commit says seven were exercised and the
+events run's page names three; two were run here.
+
+**Three remarks.** (1) After a conflict between two rows of one group, no event is stored under the ID,
+and the command the diagnostic gives answers "itl: expected an application event ID, see itl events", exit
+2, as it does for any ID it does not hold: `events.md` says a group can conflict with itself, and the
+message does not say that the ID is simply not there. The diagnostic names `itl` whatever `--itl` was
+given. (2) Of the rules carried over, the retained cases exercise the review's in four rows and never the
+two others: no worker's output here has a fourth input and no review is withheld at admission, and the new
+test covers the registration, the collector and the checker. Those branches came through the rewrite
+unexercised. (3) The recovery's cost is E63.
+
+**The views, the demonstrations, the tests and the merge.** On seven journals 118 of 118 session and event
+views print the same bytes under cycle 41's binary and cycle 42's. The nine factory views print the same
+bytes from the three demonstration copies under cycle 41's tools and binary, cycle 42's, and cycle 42's
+tools with cycle 41's binary. The three demonstrations end with exit 0 and 97, 97 and 98 events, and add
+none on a repeat. The engine's 44 `adoption` tests pass, the two unit tests of the binary, the local
+store's five, the sixteen of `engine/python/test_events.py`, the 42 of `test_factory_events.py`, the ten of
+`test_round_events.py` and the eighteen of `test_brief_intake.py`. A trial merge of this run's tip with
+`2e2907670918` conflicts only in the generated test inventory and one trace manifest.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -4775,6 +4897,30 @@ file is the events run's to edit.
   reading of the record, taken after the check that the loop runs (`loop = (run.read().get("loop") or {})`
   inside the branch), or have the controller append the event before it writes the record's end.
   `single_run.py` is the events run's file (since `ba945700bd15`), though these lines are older (2026-12-15).
+- **A Codex or agy turn that starts in the second of an earlier call is charged that call again (low,
+  reproduced).** A turn's cost is the calls in its thread's log at or after the turn's start
+  (`llm-dlc/tools/agent_client.py:619,623` at `2e2907670918`, `priced_turn`), and the start is kept to the
+  whole second (`:335`; the same at `:648` for the compactions read as a turn goes and at `:1144` for a
+  fork's compaction), while the log's stamps carry fractions. A call made at 12:00:05.400 is therefore at or after the start of a
+  turn that begins at 12:00:05.900, and is counted in both turns. The loop's tests show it as soon as the loop
+  loses its accidental second of waiting
+  ([below](#a-question-looks-for-its-verdict-once-a-second-and-a-cost-depends-on-it)): the compaction after a
+  cycle, which calls no model in the stand-in and reads "cost unknown", is priced at the cycle's $0.50, and
+  the turn after it at $1.00.
+
+  *Failing scenario.* A compaction ends and the next cycle's turn begins within the same second (nothing but
+  the loop's own work is between them), or a watcher that answers at once is asked through a conductor that
+  looks more often than once a second: the later turn's row in the cost journal holds the earlier call too,
+  and the run's `spent` counts it twice. With the conductor as it is, a question between a cycle's turn and
+  its compaction keeps them at least a second apart, so the stand-in's turns never meet; I have no figure from
+  a real run, whose logs this run does not read. *Fix:* keep the three starts to the millisecond (the
+  comparison stays one of strings), and have the stand-in stamp a call with the time it is made, where it
+  writes `SECOND.999` (`codex_standin.py:183,217,252,301`) to sit after a start cut to the second. With both,
+  in the fixture's own copies, the cost test passes 30 of 30 under the faster conductor, where 7 of 15 failed
+  in the same hour without. The patch is kept:
+  `~/.cache/in-the-loop/review-refactor/patches/turn-start-milliseconds.patch` (SHA-256 `e1500acbfd7e…`,
+  made on this run's tree, where the three lines are the same). `agent_client.py` is the events run's file;
+  these lines are older (2026-11-27).
 - **The journal's own file.** `engine/src/journal.rs`, `engine/tests/event_engine.rs` and `engine/README.md` are the
   events run's since cycle 14. What is left in a verification after the rule's own reader is the hash (47% since the
   second pass over the digest), the encoding of the witness and the reader; a further step there (a hardware
@@ -5218,6 +5364,34 @@ when a process ends; and the tests of what changed pass: 25 files, 248 tests, no
 still examined where it is the subject: `test_checkpoint.py` runs it in its own tests, which this leaves as
 they were.
 
+### A question looks for its verdict once a second, and a cost depends on it
+
+`conductor.py ask` writes the loop's question and then looks for its verdict once a second
+(`llm-dlc/tools/conductor.py:269-274`), so an answer given a tenth of a second after the question is read
+nine tenths later. A stand-in's watcher answers at once: in `test_review_phase.py` the process tree showed
+`conductor.py ask` as the deepest live process for 8.7 of the file's 65 s. A pause that grows with the wait
+(a twentieth of the time waited, between 20 ms and a second: an answer after T seconds is read within T/20,
+and from 20 s on the pause is the second it was) was written with a test on a clock that moves only while
+the question sleeps, and measured:
+
+| | As it is | With the growing pause |
+|---|---|---|
+| `test_conductor.py`, 20 tests | 2.2 s | 0.9 s |
+| `test_review_phase.py`, 24 tests, a quiet hour | 61.0 s | 51.6 s |
+| the same, two rounds in turn on a busy machine | 87.2 and 95.7 s | 73.2 and 67.1 s |
+| `test_single_run.py`, 53 tests, a quiet hour | 98.5 s | 93.5 s |
+
+**It was not taken.** With it `test_single_run.py` failed in two of five runs, always in
+`test_a_codex_runs_turns_each_cost_what_they_report_and_the_log_gives_both_figures`, and that test alone
+fails 20 of 30 times with the pause and 0 of 30 without, in turns. The test is right and the pause is not
+the defect: a Codex turn's start is kept to the second in `agent_client.py`, so a turn that begins in the
+second of an earlier call is charged that call again, and the question's one-second look is what has kept
+the stand-in's turns a second apart
+([above](#findings-that-need-a-file-this-run-leaves-alone), with the fix and its check: 30 of 30 pass).
+`agent_client.py` is the events run's file, so the order is theirs: the turn's start first, then the pause.
+Both patches are kept (`conductor-ask-pause.patch`, SHA-256 `d762601be32e…`, beside the other), and
+`conductor.py` and its test are as they were.
+
 ## What the session sync costs
 
 ### The commit index asks whether a change is empty only where that is read
@@ -5474,7 +5648,7 @@ would be one call. `jobs/storage_copy.py` is free today, but the caller that wou
 
 ## Next
 
-1. Review events-run cycle 42 and whatever follows, starting after `fb1bc61fd8d8`.
+1. Review events-run cycle 43 and whatever follows, starting after `2e2907670918`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -5507,12 +5681,19 @@ would be one call. `jobs/storage_copy.py` is free today, but the caller that wou
    person's word on the level the binary is built for
    ([above](#sha-256-with-its-rounds-unrolled)); a projection fed as the store verifies, which would take a reading
    command's peak memory from the decoded history to the journal's bytes
-   ([above](#the-export-without-a-tree-of-values)); then one writer and one root for every command in `main.rs`.
+   ([above](#the-export-without-a-tree-of-values)); then one writer and one root for every command in `main.rs`;
+   and a turn's start to the millisecond in `agent_client.py`, after which the question's growing pause can be
+   taken ([above](#a-question-looks-for-its-verdict-once-a-second-and-a-cost-depends-on-it): two patches kept,
+   some 10 s of `test_review_phase.py` and 5 of `test_single_run.py`).
 7. `test_promotion.py` (28 s for 35 tests) and `test_checkpoint.py` (17 s for 38) now wait for the jj commands
    of the test bodies, 0.1 to 0.2 s each: in the promotion's, 57 `jj commit` (9 s), 263 `jj log` (3 s), 70
    `jj git` (3 s) and 383 `jj config` (2 s). The fixtures hold what every test repeats (`prepared_sandbox()`
    the base, the kept folder the promotion's first two steps). What is left is in the code under test: the
-   `jj config` and `jj log` calls a promotion makes more than once for one answer. `bootstrapped()` in
+   `jj config` and `jj log` calls a promotion makes more than once for one answer. Measured since: a release
+   starts 32 processes, which take 113 of its 191 ms, and the repeated ones (`jj config get` about four times,
+   22 ms together, `git config user.email` about three, `jj workspace list` under two, 14 ms) are asked where
+   the redactor is built (`sync.py:529`) and by `workspace_roots()`: some 20 ms of a release, inside the code
+   that decides what is redacted, and left. `bootstrapped()` in
    `test_checkpoint.py`, called by 30 of its tests, was left: the bootstrap is partly what they examine.
 
 ## Reproduce
@@ -5947,3 +6128,21 @@ and to flip one of its bytes meanwhile; `verify41d.py` reads whole listings besi
 compares each with the last. For the traces: `verify41a.py` with seeds 1 to 4, each in a new repository
 whose handlers are two Python subscriptions, the unions built from cycle 40's `--from` answers and ordered
 as the whole listing is. For the views: `verify41f.py`, which names what differs in each.
+
+The cycle 42 checks used an export of `2e2907670918` and a release build of it, beside cycle 41's. For the
+exit status: `verify42a.py` makes a repository for each of six binaries and gives it the eleven groups,
+then the same groups to cycle 42's client and cycle 41's in new interpreters. For the older layouts:
+`verify42b.py EXPORT ITL LABS OUT`, run with cycle 41's export and with cycle 42's (each uses its own
+tools), writes a journal for every case and rule in a new repository and imports the case again;
+`verify42c.py` compares two such runs trial by trial. For E63: `verify42d.py EXPORT ITL LABS PADDING`
+(`RULES="R1 R2 R4"` gives both tool versions the same older layout), which times the binary's calls one by
+one. For the factory's commands: `verify42e.py`. For the views: `verify41f.py` again, and the nine factory
+views under three pairs of tools and binary.
+
+The conductor's pause: `tree_sampler.py COMMAND...` samples the process tree of a test run for its deepest
+live process; the two versions of `conductor.py` were timed in turn on the same three test files;
+`codex_cost_race.py N`, run in `llm-dlc/tools`, repeats the cost test and prints the cost journal's rows and
+the loop's log on a failure, `codex_cost_race2.py` the stand-in thread's stamps beside them, and
+`codex_cost_race3.py N [plain]` repeats it with the fixture's own copy of `agent_client.py` keeping its three
+starts to the millisecond and a copy of the stand-in stamping the time (nothing in the checkout changes).
+Both patches are in `~/.cache/in-the-loop/review-refactor/patches/`.
