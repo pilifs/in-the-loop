@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T02:45:00.161Z",
-  "duration_seconds": 6375,
+  "ended": "2026-12-20T02:45:29.503Z",
+  "duration_seconds": 6405,
   "stats": {
     "turns": 4,
-    "api_calls": 322,
-    "tool_calls": 340,
+    "api_calls": 325,
+    "tool_calls": 343,
     "tool_errors": 6,
     "compactions": 2,
     "peak_context_tokens": 414867,
     "usage": {
-      "input_tokens": 644,
-      "output_tokens": 414591,
-      "cache_read_input_tokens": 77518994,
-      "cache_creation_input_tokens": 1074491
+      "input_tokens": 650,
+      "output_tokens": 416972,
+      "cache_read_input_tokens": 78571743,
+      "cache_creation_input_tokens": 1078400
     }
   },
   "tools": {
-    "Bash": 321,
+    "Bash": 324,
     "Read": 13,
     "Write": 5,
     "Agent": 1
@@ -73,24 +73,24 @@
     {
       "index": 2,
       "started": "2026-12-20T02:09:40.880Z",
-      "ended": "2026-12-20T02:45:00.161Z",
+      "ended": "2026-12-20T02:45:29.503Z",
       "turns": 3,
-      "api_calls": 122,
+      "api_calls": 125,
       "usage": {
-        "input_tokens": 244,
-        "output_tokens": 140025,
-        "cache_read_input_tokens": 27829998,
-        "cache_creation_input_tokens": 337850
+        "input_tokens": 250,
+        "output_tokens": 142406,
+        "cache_read_input_tokens": 28882747,
+        "cache_creation_input_tokens": 341759
       },
-      "peak_context_tokens": 349753
+      "peak_context_tokens": 353662
     }
   ],
   "log": {
-    "sha256": "42fc0e179e5de620d72bbfb45f5bf92fcc2425d025d6ecf5550cff07e8e3998c",
-    "bytes": 2666494,
-    "lines": 1636,
+    "sha256": "ae531a6ad2eda439b9541c21f1fd192847039ec207580432b026d5cfce284494",
+    "bytes": 2682316,
+    "lines": 1651,
     "gzip_bytes": null,
-    "cutId": "ead64fd9992b885debf84b6d5891d45249ed858184b7db8c46884994ad25a8b6",
+    "cutId": "f0b8fa603808eb7a03a06cc23208c54a14a42d32d957bbe8f2591e2c5993346a",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -237,6 +237,14 @@
       "summary": "Send the catalog's sources and code to Python as bytes",
       "body": "itl questions, itl ask and itl init run a Python interpreter on six embedded modules. At every start the launcher (engine/cli/src/catalog.rs) wrote it one JSON document of 1.7 MB: the sources as JSON strings and the build's compiled code as base64 inside JSON. The Rust side escaped 558 KB of source to make it and the Python side parsed all of it and decoded the base64 before it could load a module. Both now move bytes: a line naming the sources and their sizes, the sources, the build's line (the interpreter it was made for, each module's source digest and code size) and the code as marshal wrote it, 1.4 MB in all. engine/cli/build.rs writes that last part as catalog-code.bin.\n\nThe checks are the ones before: a module's code is taken only under the interpreter build that made it and when the digest of the source that crossed the pipe equals the one the build recorded, and anything else compiles that source at start; ARCHITECTURE.md's sentence about it stays true. Through the release binary, 146 runs (73 commands from the root and from engine/python, every help page and eighteen usage errors) print the same bytes as the build before, the implementation digests an answer records included. The launcher's guard test loads both ways (44 ms with the build's code, 129 ms compiling, debug build); python3 lib/tools/test_costs.py run --changed: clean pass, 254 executed in the 15 Rust test binaries.\n\nMeasured, interleaved with the build before: eleven commands take a best-of-40 sum of 430 ms where they took 471 (questions list 36.3 to 31.8 ms, ask java/review 37.7 to 33.9); the battery's 41 commands that exit 0 take a sum of minima of 1,533 ms where they took 1,701. The binary is the same size: the code is 282 KB smaller without base64, and three sources that engine/cli/src/main.rs embeds again for its export command are no longer folded into the catalog's copies by the linker (290 KB); one table for both needs main.rs, which the events run edits, and is noted in the results page.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "42fc0e179e5de620d72bbfb45f5bf92fcc2425d025d6ecf5550cff07e8e3998c"
+    },
+    {
+      "change_id": "ozwtokysmslnkvmplqmvlvqpywwwllkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say where the next pass of the events review starts",
+      "body": "The results page of the events review (llm-dlc/loops/events-review-refactor-results.md) now names the three commits of the events run's unfinished cycle 7 that were on its line when this pass ended, and that they edit engine/adapters/src/git.rs and engine/cli/src/main.rs, which the page's note on finding the root depends on. One summary sentence is rewrapped. Nothing else changes.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "ae531a6ad2eda439b9541c21f1fd192847039ec207580432b026d5cfce284494"
     }
   ],
   "logs": {
@@ -408,6 +416,15 @@
       "lines": 1636,
       "gzip_bytes": null,
       "cutId": "ead64fd9992b885debf84b6d5891d45249ed858184b7db8c46884994ad25a8b6",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "ae531a6ad2eda439b9541c21f1fd192847039ec207580432b026d5cfce284494": {
+      "url": null,
+      "bytes": 2682316,
+      "lines": 1651,
+      "gzip_bytes": null,
+      "cutId": "f0b8fa603808eb7a03a06cc23208c54a14a42d32d957bbe8f2591e2c5993346a",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

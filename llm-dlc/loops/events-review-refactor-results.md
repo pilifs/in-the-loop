@@ -14,8 +14,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 - **Measured:** what every `itl` command pays as the journal grows, and where the time goes.
 - **Optimised, in landed code the events run does not touch:** `itl questions`, `itl ask` and `itl init` took 130
   to 159 ms for a listing or a help page and now take 32 to 43 for most commands (`questions list` 32 ms,
-  `ask java/review` 34, `ask pelican/winner` 36, best of 40); reading and checking an inventory in the catalog's Python takes about 40% less; reading a journal
-  of 200,000 records takes 17% less and appending to it 14% less.
+  `ask java/review` 34, `ask pelican/winner` 36, best of 40); reading and checking an inventory in the catalog's
+  Python takes about 40% less; reading a journal of 200,000 records takes 17% less and appending to it 14% less.
 - **The `itl questions` command line:** its seventeen commands and the six overlapping withdrawal forms are mapped
   [below](#the-itl-questions-command-line). The calculation behind them was already one; the catalog now declares
   one command for each invocation, reads one declaration for `ask` and one shared inventory for `compare`, with the
@@ -707,7 +707,10 @@ file is the events run's to edit.
 
 ## Next
 
-1. Review events-run cycle 7 and whatever follows, starting after `1dff24b7800a`.
+1. Review events-run cycle 7 and whatever follows, starting after `1dff24b7800a`. Three of its commits were on
+   the line, the cycle unfinished, when this pass ended (`aeeb79d59b27`, `9a485d845b33`, `1b7afff446bd`); they
+   edit `engine/adapters/src/git.rs` and `engine/cli/src/main.rs`, so the root-finding note
+   [above](#findings-that-need-a-file-this-run-leaves-alone) is to be read again against them.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
