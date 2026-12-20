@@ -46,7 +46,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   then takes 31 to 35% less and every command that reads a journal 18 to 34% less, because the standard rule
   reads its own records and the journal's check of them is the one it was; `itl impact --export`, which the
   Python client reads for every local workflow, then takes a further 16 to 29% less time and 16 to 34% less
-  memory at 8,000 steps and more; neither they nor `itl pick` and `itl demo` end in a panic any more when their reader
+  memory at 8,000 steps and more, and the client's own build of that workflow 16 to 35% less, so a local read
+  from Python takes 16 to 24% less in all; neither they nor `itl pick` and `itl demo` end in a panic any more when their reader
   leaves, as with `| head`.
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
   its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
@@ -1714,6 +1715,48 @@ tree each, since there are few of them and one of the types is the events run's.
 process, building and printing take 12 ms at 32,000 dense steps where the tree took 79. What the command still
 holds is the decoded history and the report it prints at the end, as [above](#what-a-reading-command-holds).
 
+### The client's own build of a workflow
+
+`History.local` in `engine/python/itl.py` runs that export, parses it and builds a `History` from it: a node or
+two and a claim for each step, a continuation for each conversation, and a pin, the SHA-256 of the history's own
+canonical inventory, which every `History` computes when it is made. At 32,000 dense steps the build took as long
+as the engine's whole export, verification included. Two things in it were work done again for every record:
+
+- The inventory was made with `dataclasses.asdict`, which copies each record through a recursive walk: 128,000
+  records at 32,000 dense steps. The five kinds of record a history holds in number (node, claim, choice, arrival,
+  continuation) each check, when made, that their fields hold names, numbers, Booleans, None or tuples of them, so
+  the fields themselves are what `asdict` returns; `_row` now takes them as they are. An output keeps `asdict`.
+- Each step's verdict is its outcome as canonical JSON, and each was encoded by an encoder made for it. A journal
+  has a handful of distinct outcomes; each is now encoded once.
+
+The inventory, the pin, the order of nodes, the topological order and every verdict are the same, compared
+between the module before and after on 14 stores: the nine generated journals, a recorded workflow with 8 picks
+and four demo histories, each also as seven or more narrower histories of one subject. `test_costs.py run
+--changed` chose 860 tests in 84 targets, among them the adoption suite's cross-language contract
+(`engine/python/check_queries.py`), and all pass.
+
+| Best of 5, old and new interleaved | Build, before | Build, after | A local read, before both changes | After both |
+|---|---:|---:|---:|---:|
+| dense, 2,000 steps | 34.0 ms | 25.1 | 96.0 ms | 76.3 |
+| dense, 8,000 | 154.7 | 129.9 | 420.5 | 326.0 |
+| dense, 32,000 | 864.2 | 647.6 | 2,011.9 | 1,690.1 |
+| sparse, 2,000 | 27.0 | 19.5 | 68.7 | 52.7 |
+| sparse, 8,000 | 113.4 | 86.9 | 293.1 | 229.3 |
+| sparse, 32,000 | 564.0 | 368.0 | 1,255.8 | 1,017.9 |
+| no edges, 2,000 | 24.6 | 17.7 | 55.0 | 44.4 |
+| no edges, 8,000 | 100.8 | 74.9 | 220.6 | 167.8 |
+| no edges, 32,000 | 459.5 | 330.8 | 993.6 | 827.1 |
+
+The last two columns are `History.local` with the binary and the module before this section and the one above,
+and with both after: 16 to 24% less. What is left in the build, by its profile at 32,000 dense steps: the standard
+library's topological sorter, about a quarter, whose order nine loops of the client follow and which therefore
+stays; the checks each record makes of its own fields, about a quarter; the inventory and its hash, a fifth. The
+build still grows a little faster than the workflow, 4.2 to 5 times for 4 times the steps. The engine builds
+the same graph for its own commands (`local_graph` in
+`engine/cli/src/impact.rs`), from the same projection, by index; a client that received that inventory and its pin
+would build nothing but the records a caller asks for. That moves a responsibility and adds a saved form, and is
+[next](#next) rather than here.
+
 ### What grows with the journal and with the catalog
 
 Both halves of `itl` were run at three sizes to look for a cost that grows faster than its input.
@@ -1903,7 +1946,13 @@ file is the events run's to edit.
    tenth: the second decode of each evidence row above, the question that `Requirements.answer` decodes back for
    a caller that discards it, and a deep copy of each citation in `Study.answer`. Together about a tenth of
    `ask pelican/winner` at a hundred times today's inventory by its profile, and under a millisecond at today's.
-5. When the events run has ended and its line has landed: E1's two store changes, with the benchmark, as the first
+5. The inventory from the engine. `History.local` builds in Python, from the exported steps, the graph that
+   `local_graph` builds in Rust for `itl impact`, and then hashes its own canonical form of it for a pin: at
+   32,000 steps that is 650 ms beside an export of 640. A form of the export that carries the inventory and its
+   pin would leave the client the records a caller asks for. It needs a new saved form, the client's `restore`
+   as its reader and ARCHITECTURE.md in the same commit; `engine/cli/src/impact.rs` and `engine/python/itl.py`
+   are both free today.
+6. When the events run has ended and its line has landed: E1's two store changes, with the benchmark, as the first
    refactor that may touch `engine/local`; a projection fed as the store verifies, which would take a reading
    command's peak memory from the decoded history to the journal's bytes
    ([above](#the-export-without-a-tree-of-values)); then one writer and one root for every command in `main.rs`.

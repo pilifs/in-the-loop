@@ -33,6 +33,14 @@ def _names(items):
     return tuple(_name(i) for i in items)
 
 
+def _row(item):
+    """The fields of a node, claim, choice, arrival or continuation, as `asdict` gives them. Each of these checks
+    that its fields hold names, numbers, Booleans, None or tuples of them, which `asdict` would copy through a
+    recursive walk: that walk was most of an export, and every history makes one for its pin.
+    """
+    return {name: getattr(item, name) for name in item.__dataclass_fields__}
+
+
 def _unique(rows, kind):
     items = {}
     for row in rows:
@@ -527,17 +535,17 @@ class History:
     def export(self):
         """Canonical private inventory. Keep its pin independently."""
         data = dict(schema="itl-history/v1", revision=self.revision, omitted=self.omitted, opaque=self.opaque,
-                    claims=[asdict(c) for c in self.claims.values()])
+                    claims=[_row(c) for c in self.claims.values()])
         if self.choices:
-            data.update(schema="itl-history/v2", choices=[asdict(c) for c in self.choices.values()])
+            data.update(schema="itl-history/v2", choices=[_row(c) for c in self.choices.values()])
         if self.arrivals:
-            data.update(schema="itl-history/v3", arrivals=[asdict(a) for a in self.arrivals.values()])
+            data.update(schema="itl-history/v3", arrivals=[_row(a) for a in self.arrivals.values()])
         if self._named:
             data.update(schema="itl-history/v4", outputs=[asdict(o) for o in self._named.values()])
         if self.continuations:
-            data.update(schema="itl-history/v5", continuations=[asdict(c) for c in self.continuations.values()])
+            data.update(schema="itl-history/v5", continuations=[_row(c) for c in self.continuations.values()])
         keys = self._keys[:self._base_count] if self.choices else self._keys
-        return _encode(dict(data, nodes=[asdict(self.nodes[k]) for k in keys]))
+        return _encode(dict(data, nodes=[_row(self.nodes[k]) for k in keys]))
 
     @classmethod
     def restore(cls, raw, *, expected, binary="itl"):
@@ -635,6 +643,8 @@ class History:
             raise ValueError("incomplete late observations")
         receipts = {k: "receipt/" + k if k in pending and (k in late or s["gap"] or s["outcome"] is None) else k
                     for k, s in steps.items()}
+        # A journal has a handful of distinct outcomes. Encode each once, under what it prints as.
+        verdicts = {}
         for step in w["steps"]:
             key = step["invocation"]
             if "conversation" in step:
@@ -680,7 +690,10 @@ class History:
                 if step["output"] is not None:
                     nodes.append(Node("bytes/" + key, list(dict.fromkeys([key, receipts[key]])), kind="artifact", basis="observed",
                                       sha256=bytes(step["output"]).hex()))
-                verdict = _encode(step["outcome"]).decode()
+                outcome = step["outcome"]
+                verdict = verdicts.get(text := repr(outcome))
+                if verdict is None:
+                    verdict = verdicts[text] = _encode(outcome).decode()
             if subjects is None or key in subjects:
                 claims.append(Claim(key, [receipts[key]], verdict=verdict))
         return cls(nodes, claims, choices=choices, arrivals=arrivals, continuations=continuations,

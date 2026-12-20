@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T06:50:41.635Z",
-  "duration_seconds": 21117,
+  "ended": "2026-12-20T07:00:59.905Z",
+  "duration_seconds": 21735,
   "stats": {
     "turns": 13,
-    "api_calls": 986,
-    "tool_calls": 1020,
+    "api_calls": 1010,
+    "tool_calls": 1044,
     "tool_errors": 8,
     "compactions": 8,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 1972,
-      "output_tokens": 1231785,
-      "cache_read_input_tokens": 224555966,
-      "cache_creation_input_tokens": 3162060
+      "input_tokens": 2020,
+      "output_tokens": 1258746,
+      "cache_read_input_tokens": 233114909,
+      "cache_creation_input_tokens": 3209184
     }
   },
   "tools": {
-    "Bash": 962,
+    "Bash": 986,
     "Read": 32,
     "Write": 14,
     "Edit": 11,
@@ -172,24 +172,24 @@
     {
       "index": 8,
       "started": "2026-12-20T06:24:52.414Z",
-      "ended": "2026-12-20T06:50:41.635Z",
+      "ended": "2026-12-20T07:00:59.905Z",
       "turns": 0,
-      "api_calls": 93,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 186,
-        "output_tokens": 120553,
-        "cache_read_input_tokens": 19601721,
-        "cache_creation_input_tokens": 318186
+        "input_tokens": 234,
+        "output_tokens": 147514,
+        "cache_read_input_tokens": 28160664,
+        "cache_creation_input_tokens": 365310
       },
-      "peak_context_tokens": 333610
+      "peak_context_tokens": 380734
     }
   ],
   "log": {
-    "sha256": "30e8e41d1c489d391567489021f8fbf02d2a2afde1a3fcb1c412be7c5ab98990",
-    "bytes": 7760807,
-    "lines": 4983,
+    "sha256": "e77c84622e14baefcbf39115b2262995be19881d7680ea326440388dd244c2ad",
+    "bytes": 7906871,
+    "lines": 5100,
     "gzip_bytes": null,
-    "cutId": "de2fed715584b9fc2d26182a622954fe0cf79c594d2ed06837506b3b3bb90e06",
+    "cutId": "54f910438944d5f285369e4239686495f1387ff3ec0a56fa78dd47e55b28c3a4",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -472,6 +472,14 @@
       "summary": "Record the review of the events run's cycle 15",
       "body": "Cycle 15 of the events run (20ccd315586c) is reviewed on the results page. E43 (low, a boundary for a person to accept or have gated): Runner.prepare in jobs/pipeline.py now sets runnerRoles.preparation.resultInputsExported in the receipt of every job that names result inputs, with no variable guarding it. It is the first change to what the live queue does that is not opt-in, against the brief's sentence that the queue stays untouched. By reading nothing fails: the role record exists before prepare runs, the receipt schema leaves it open, and a receipt without the field reads as export unknown. The field is not redundant, and the page says which two cases only it distinguishes.\n\nE42 is widened and reproduced with the tools of cycles 14 and 15: the job view no longer passes over other jobs' rows, so one inconsistent receipt row of a second job makes 'jobs one' exit 2 where it printed the first job. Read and found correct: pins are copied without their staged review, the new facts sit beside the original JobCollected under their own keys, a resolver that reported no verdict is matched only through a separately checked output, and a retry that added a source pin is accepted only by the explicit import.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "30e8e41d1c489d391567489021f8fbf02d2a2afde1a3fcb1c412be7c5ab98990"
+    },
+    {
+      "change_id": "uvyqkozmwvsrvuzznkoxkkttwmslloky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build a local workflow in the Python client without copying every record",
+      "body": "History.local in engine/python/itl.py reads itl impact --export and builds a History, which computes its pin, the SHA-256 of its canonical inventory, when it is made. That inventory was built with dataclasses.asdict, a recursive copy of every node, claim and continuation (128,000 records at 32,000 dense steps), and each step's verdict was encoded by a JSON encoder made for it. The five record kinds that check their own fields are now taken as they are (_row), and each distinct outcome is encoded once. An output keeps asdict. Nothing a caller sees changes.\n\nVerified: the inventory, pin, node order, topological order and verdicts are the same between the module before and after on 14 stores (nine generated journals of 2,000 to 32,000 steps, a recorded workflow with 8 picks, four demo histories), each also as narrower histories of one subject. test_costs.py run --changed: clean pass, 860 tests in 84 targets, including the adoption suite's cross-language contract. Best of 5, interleaved: the build takes 16 to 35% less (864 to 648 ms at 32,000 dense steps), and a whole local read with the typed export of the commit before 16 to 24% less (2,012 to 1,690 ms).\n\nThe results page says what is left in the build and proposes, as a next item, an export form that carries the inventory the engine already builds for its own commands.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "e77c84622e14baefcbf39115b2262995be19881d7680ea326440388dd244c2ad"
     }
   ],
   "logs": {
@@ -796,6 +804,15 @@
       "lines": 4983,
       "gzip_bytes": null,
       "cutId": "de2fed715584b9fc2d26182a622954fe0cf79c594d2ed06837506b3b3bb90e06",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "e77c84622e14baefcbf39115b2262995be19881d7680ea326440388dd244c2ad": {
+      "url": null,
+      "bytes": 7906871,
+      "lines": 5100,
+      "gzip_bytes": null,
+      "cutId": "54f910438944d5f285369e4239686495f1387ff3ec0a56fa78dd47e55b28c3a4",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }
