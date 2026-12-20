@@ -222,7 +222,9 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   archive and the brief queue no longer wait for SQLite's syncs of an archive nobody will read, which no
   patch of `os.fsync` reaches: `test_promotion.py` takes 41 s where it took 96, and six files 103 s where
   they took 192; and the 89 tests that start from the checkpoint tests' repository copy one made once a
-  process, where each built its own with four jj commands: the eight files take 69 s where they took 88
+  process, where each built its own with four jj commands: the eight files take 69 s where they took 88,
+  and the promotion tests, which each began with the same commit and bootstrap checkpoint, copy the
+  repository the first of them left, so that `test_promotion.py` takes 28 s where it took 33
   ([below](#what-the-tests-cost)).
 - **A step behind a door:** `jobs/door.py enter`, which is started before every command that runs behind a
   repository door, reaches the command in 33 ms where it took 49; the resolver sees such a command end when it
@@ -4923,7 +4925,37 @@ calls, the two rule sets of a comparison, and the promotion's publications under
 rule and its reason are in `llm-dlc/operating-notes.md`.
 
 What these files wait for now is the tests' own jj commands, 0.1 to 0.2 s each: `test_promotion.py` still
-takes 33 s for 35 tests.
+took 33 s for 35 tests.
+
+#### The promotion tests' own first two steps
+
+A profile of `test_promotion.py` on the copied fixture put a third of that in `Promotion.setUp`
+(`llm-dlc/tools/test_promotion_records.py`), which ran two steps of its own after `Sandbox.setUp` for every
+test: a commit that ignores the logs' folder (`jj commit`, 0.17 s) and the bootstrap checkpoint (one `jj git`,
+a `jj log`, a `git push`, three `git ls-remote` and two `jj config`). The rest is the children the test
+bodies start, 3,967 of them: 57 `jj commit`, 263 `jj log`, 70 `jj git`, 383 `jj config`, 133 `git push`, 117
+`jj workspace`, 287 `git ls-remote`, and 2,657 shorter ones, 2 ms each on average.
+
+The two steps change the repository and its remote and nothing else. After `Promotion.setUp` alone the
+fixture's folder holds `root`, `remote.git` and the empty jj configuration: no state of the tools, no archive,
+no original. So the first promotion test of a process runs them as before and keeps the two folders as they
+then are (`kept(root, remote)` in `test_checkpoint.py`, a copy in a temporary folder that the process removes
+when it ends), and every later one copies that folder where it copied the prepared base: `Sandbox.setUp` asks
+`self.prepared()` for the folder to copy, and `Promotion.prepared()` answers with the kept one once there is
+one. The first fixture of a process and the second and third, copied from the kept folder, give the same
+answers to fourteen questions (jj's log with the bookmarks, operation log, status, bookmarks and remotes;
+git's refs, configuration and status; the remote's refs; `git fsck --strict` on both sides; the tree and the
+ignore file of `main`; the files outside `.jj` and `.git`), with IDs, times and the folder's name replaced.
+
+`test_promotion.py` alone in one process, with the two files as they were at `ec123e4bfe` and as they are, the
+lower of two rounds run turn about: 32.8 s before and 27.7 s after, with 5.9 s and 0.7 s of it in
+`Promotion.setUp` over its 35 uses. Two earlier pairs on a busier machine were 39.1 s to 28.5 s and 45.3 s to
+37.2 s. `test_promotion_records.py` has one test on the fixture and takes what it took, 0.9 s. The 35 and the
+2 pass in file order; the 37 together pass in two shuffled orders, and 92 tests of five files on `Sandbox`
+(the two, the checkpoint, the publication guard and the change notes) in a third; no temporary folder is left
+when a process ends; and the tests of what changed pass: 25 files, 248 tests, none skipped. The bootstrap is
+still examined where it is the subject: `test_checkpoint.py` runs it in its own tests, which this leaves as
+they were.
 
 ## What the session sync costs
 
@@ -5215,10 +5247,12 @@ would be one call. `jobs/storage_copy.py` is free today, but the caller that wou
    ([above](#sha-256-with-its-rounds-unrolled)); a projection fed as the store verifies, which would take a reading
    command's peak memory from the decoded history to the journal's bytes
    ([above](#the-export-without-a-tree-of-values)); then one writer and one root for every command in `main.rs`.
-7. `test_promotion.py` (33 s for 35 tests) and `test_checkpoint.py` (17 s for 38) now wait for the jj commands
-   of the tests themselves, 0.1 to 0.2 s each. Count them by test and by command, and see which a test repeats
-   that a prepared repository could already hold (the promotion tests' own set-up on top of `Sandbox`, which
-   took 0.1 to 0.2 s a test, first), as `prepared_sandbox()` now holds the base.
+7. `test_promotion.py` (28 s for 35 tests) and `test_checkpoint.py` (17 s for 38) now wait for the jj commands
+   of the test bodies, 0.1 to 0.2 s each: in the promotion's, 57 `jj commit` (9 s), 263 `jj log` (3 s), 70
+   `jj git` (3 s) and 383 `jj config` (2 s). The fixtures hold what every test repeats (`prepared_sandbox()`
+   the base, the kept folder the promotion's first two steps). What is left is in the code under test: the
+   `jj config` and `jj log` calls a promotion makes more than once for one answer. `bootstrapped()` in
+   `test_checkpoint.py`, called by 30 of its tests, was left: the bootstrap is partly what they examine.
 
 ## Reproduce
 
@@ -5597,6 +5631,15 @@ copy was searched for the prepared folder's name. The table's two columns are on
 that loads either the tree's `test_checkpoint.py` or the one of the commit before from a folder placed first
 on the path, times `Sandbox.setUp`, and runs one test file; the eight files were run turn about, twice. The
 shuffled orders flatten the files' tests into one suite and shuffle it with seeds 1 and 2.
+
+For the promotion's kept fixture: the profile wrapped `subprocess.run` and `Promotion.setUp` in one process
+running `test_promotion.py` (`promotion_setup_prof.py`); what the two steps leave in the fixture's folder was
+listed after a `setUp` alone, and every file of it searched for the folder's name (`promotion_base_probe.py`,
+`promotion_base_probe2.py`); `promotion_same.py` made three `Promotion` fixtures in one process and compared
+the fourteen answers of the first with those of the two copied ones; `fixture_pair2.py` loads
+`test_checkpoint.py` and `test_promotion_records.py` either from the tree or, placed first on the path, from a
+folder holding the two as they were at `ec123e4bfe`, times `Promotion.setUp` and runs one test file; and
+`shuffled_tests.py` ran the shuffled orders with seeds 1, 2 and 3.
 
 The cycle 38 checks used an export of `0611a7073d17` with cycle 37's `llm-dlc/tools` beside its own and cycle
 37's binary. For E35: one repository with 4,096 made-up facts and three settled deliveries each, 32 scans by

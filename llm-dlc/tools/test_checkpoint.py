@@ -70,15 +70,31 @@ def prepared_sandbox() -> Path:
     return _PREPARED[0]
 
 
+def kept(root: Path, remote: Path) -> Path:
+    """A copy of a fixture's repository and remote as they are now, for the later tests of this process to start from.
+
+    A fixture whose every test begins with the same steps on top of `Sandbox` runs them in its first test, keeps the
+    result with this, and names the kept folder in `prepared`: nothing but the two folders may hold what they did."""
+    base = Path(tempfile.mkdtemp(prefix="sandbox-"))
+    atexit.register(_discard, base, os.getpid())
+    shutil.copytree(root, base / "root", symlinks=True)
+    shutil.copytree(remote, base / "remote.git", symlinks=True)
+    return base
+
+
 class Sandbox(unittest.TestCase):
     """A jj repository with a bare remote that has `main`, and sync.py pointed at it."""
+
+    def prepared(self) -> Path:
+        """The folder whose `root` and `remote.git` this fixture copies."""
+        return prepared_sandbox()
 
     def setUp(self):
         unsynced(self)  # the test's own syncs only: jj and git are children, and sync as they do
         self.tmp = tempfile.TemporaryDirectory()
         base = Path(self.tmp.name)
         self.root, self.remote = base / "root", base / "remote.git"
-        made = prepared_sandbox()
+        made = self.prepared()
         for folder in (self.root, self.remote):
             shutil.copytree(made / folder.name, folder, symlinks=True)
         subprocess.run(["git", "-C", str(self.root), "remote", "set-url", "origin", str(self.remote)], check=True)

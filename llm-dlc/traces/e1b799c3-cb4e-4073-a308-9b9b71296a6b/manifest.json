@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T17:47:26.817Z",
-  "duration_seconds": 60522,
+  "ended": "2026-12-20T18:03:22.878Z",
+  "duration_seconds": 61478,
   "stats": {
     "turns": 13,
-    "api_calls": 2563,
-    "tool_calls": 2663,
+    "api_calls": 2592,
+    "tool_calls": 2692,
     "tool_errors": 22,
-    "compactions": 18,
-    "peak_context_tokens": 416510,
+    "compactions": 19,
+    "peak_context_tokens": 416963,
     "usage": {
-      "input_tokens": 5126,
-      "output_tokens": 3109598,
-      "cache_read_input_tokens": 608041297,
-      "cache_creation_input_tokens": 7219120
+      "input_tokens": 5184,
+      "output_tokens": 3137420,
+      "cache_read_input_tokens": 614119386,
+      "cache_creation_input_tokens": 7317886
     }
   },
   "tools": {
-    "Bash": 2544,
+    "Bash": 2573,
     "Read": 48,
     "Write": 35,
     "Edit": 31,
@@ -340,24 +340,38 @@
     {
       "index": 18,
       "started": "2026-12-20T16:39:39.448Z",
-      "ended": "2026-12-20T17:47:26.817Z",
+      "ended": "2026-12-20T17:58:58.783Z",
       "turns": 0,
-      "api_calls": 124,
+      "api_calls": 136,
       "usage": {
-        "input_tokens": 248,
-        "output_tokens": 184424,
-        "cache_read_input_tokens": 29053156,
-        "cache_creation_input_tokens": 376121
+        "input_tokens": 272,
+        "output_tokens": 201445,
+        "cache_read_input_tokens": 33893479,
+        "cache_creation_input_tokens": 401539
       },
-      "peak_context_tokens": 391545
+      "peak_context_tokens": 416963
+    },
+    {
+      "index": 19,
+      "started": "2026-12-20T17:59:24.005Z",
+      "ended": "2026-12-20T18:03:22.878Z",
+      "turns": 0,
+      "api_calls": 17,
+      "usage": {
+        "input_tokens": 34,
+        "output_tokens": 10801,
+        "cache_read_input_tokens": 1237766,
+        "cache_creation_input_tokens": 73348
+      },
+      "peak_context_tokens": 88772
     }
   ],
   "log": {
-    "sha256": "ea00e18387c5906ad2d8371ae1b129dfe7f02667e6a76e80a016e5e67791bb4e",
-    "bytes": 18316023,
-    "lines": 12750,
+    "sha256": "0f517727fc8c75be8e6be2c69a354e5fc74ecdc071ecadf23e0fcc4cb5fa7a25",
+    "bytes": 18481494,
+    "lines": 12916,
     "gzip_bytes": null,
-    "cutId": "557d5d9e79845c353a4f71e0523027a30cce2906c1527a01a668e78c7cf1f276",
+    "cutId": "8dfe82666399e9eaa2a3f21d1109d883a57ae9fd80921d47caa47f9eefeda945",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -984,6 +998,14 @@
       "summary": "Record the review of the events run's cycle 39 and finding E62",
       "body": "Cycle 39 of the events run (78a1979db2ed, b976759d8415 and d418db39a686) is reviewed in llm-dlc/loops/events-review-refactor-results.md. E61 is fixed: a reader that waits behind a writer keeps its place, and beside two importers on a journal of 30,000 events every read is made where one of three was. One new finding, E62 (low, reproduced): the readers' turn comes out of the two seconds a writer also has, so from four importers and four readers on an append is now and then refused where none was (2 of 128; 17 of 192 at six and six, where 5 were), and a refused append is a row lost. The suggested fix, by reading: a reader can pin the head and verify the append-only journal with no directory lock.\n\nVerified on an export of d418db39a686 with a release build, beside the build of cycles 37 and 38. Locks: importers and readers as threads of processes on the journal of 30,000 events, each mix once and the three mixes of E62 four times; mixed builds; the journal replays at the end. itl why: the same JSON bytes under both builds in 182 of 182 checks on four random histories, and every covered step and assertion once in the text. Reactions by commit: equal to the union of the session and ID selections in 166 of 166, 1,264 rows. The run's own tests pass (adoption 44, local 5, client 14, factory 40), the demonstrations end with 97, 97 and 98 events, 162 of 162 views print the same bytes, and a trial merge conflicts only in the test inventory and one trace manifest.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "ea00e18387c5906ad2d8371ae1b129dfe7f02667e6a76e80a016e5e67791bb4e"
+    },
+    {
+      "change_id": "uumypystupnpmzruqrqtnuskmklmvmvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Copy the repository the first promotion test prepared for each later one",
+      "body": "Every promotion test began with the same two steps on top of the checkpoint tests' fixture: a commit that ignores the logs' folder and a bootstrap checkpoint, 0.2 s of jj and git commands in each of 35 tests. The two change the repository and its remote and nothing else, so the first promotion test of a process now runs them and keeps the two folders (kept() in llm-dlc/tools/test_checkpoint.py), and each later one copies the kept folder: Sandbox.setUp asks self.prepared() which folder to copy, and Promotion.prepared() in test_promotion_records.py answers with the kept one. The operating notes say when a fixture may do this (steps that write nothing outside the repository and its remote).\n\nVerified: the first fixture of a process and two copied ones give the same answers to fourteen questions of jj and git; test_promotion.py (35) and test_promotion_records.py (2) pass in file order, the 37 in two shuffled orders, and 92 tests of five files on the fixture in a third; no temporary folder is left; test_costs.py run --changed is a clean pass of 25 files, 248 tests, none skipped. Back to back, the lower of two rounds: test_promotion.py 32.8 s before, 27.7 s after, with 5.9 s and 0.7 s in the set-up. The results page has the profile of what the tests still wait for.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "0f517727fc8c75be8e6be2c69a354e5fc74ecdc071ecadf23e0fcc4cb5fa7a25"
     }
   ],
   "logs": {
@@ -1695,6 +1717,15 @@
       "lines": 12750,
       "gzip_bytes": null,
       "cutId": "557d5d9e79845c353a4f71e0523027a30cce2906c1527a01a668e78c7cf1f276",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "0f517727fc8c75be8e6be2c69a354e5fc74ecdc071ecadf23e0fcc4cb5fa7a25": {
+      "url": null,
+      "bytes": 18481494,
+      "lines": 12916,
+      "gzip_bytes": null,
+      "cutId": "8dfe82666399e9eaa2a3f21d1109d883a57ae9fd80921d47caa47f9eefeda945",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

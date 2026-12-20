@@ -1130,6 +1130,12 @@ when the process ends. A fixture copies the two folders and sets `origin` to its
 the one thing in either that names where it is. A fixture of another shape that many tests share is built the
 same way: once, then copied, when what it builds does not depend on the test.
 
+A fixture whose every test begins with the same steps on top of `Sandbox` (a commit, a checkpoint) runs them in
+its first test alone, keeps the two folders as they then are with `kept(root, remote)`, and returns the kept
+folder from `prepared()`, which `Sandbox.setUp` copies: `Promotion` in `llm-dlc/tools/test_promotion_records.py`
+is the example. That holds only for steps that write nothing outside the repository and its remote. A step
+that writes the tools' state, an archive or a file beside the two folders stays in `setUp`.
+
 Every test of one process then starts from the same base commit, where each used to make its own. A test must
 not tell two repositories apart by that commit, and the code under test must not keep, between two tests,
 anything it looked up by a commit ID alone.
@@ -1137,9 +1143,10 @@ anything it looked up by a commit ID alone.
 **Why:** making the repository takes four jj commands, 0.25 s on a quiet machine and 0.4 s on a busy one, and
 89 tests in eight files did it. On 2026-12-20 those were 22 s of the 88 s the eight files take; copied, the
 fixture takes 3 s in all, `test_checkpoint.py` goes from 25 s to 17 s and `test_promotion.py` from 41 s to
-33 s, each passing the tests it passed, in file order and in two shuffled orders. jj and git answer nineteen questions about a copy as they do about a built
-one (log, operations, status, bookmarks, remotes, refs, `fsck`, a fetch), apart from the names of jj's own
-objects.
+33 s, each passing the tests it passed, in file order and in two shuffled orders. jj and git answer nineteen
+questions about a copy as they do about a built one (log, operations, status, bookmarks, remotes, refs, `fsck`,
+a fetch), apart from the names of jj's own objects. The promotion tests' own two steps were another 0.2 s in
+each of 35 tests: kept from the first, `test_promotion.py` takes 28 s.
 
 ## A test on a made-up checkout stands in for the job pipeline
 

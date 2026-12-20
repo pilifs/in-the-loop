@@ -15,7 +15,7 @@ from unittest import mock
 import promotion
 import promotion_records
 import sync
-from test_checkpoint import Sandbox
+from test_checkpoint import Sandbox, kept
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 import default_run  # noqa: E402
@@ -80,7 +80,13 @@ def paths(root: Path) -> dict:
             "jj": lambda *args: subprocess.run([sync.JJ, "--quiet", *args], cwd=root, capture_output=True, text=True)}
 
 
+_BOOTSTRAPPED: list[Path] = []  # the sandbox after the two steps every promotion test starts with, kept from the first
+
+
 class Promotion(Sandbox):
+    def prepared(self):
+        return _BOOTSTRAPPED[0] if _BOOTSTRAPPED else super().prepared()
+
     def setUp(self):
         super().setUp()
         base = Path(self.tmp.name)
@@ -94,8 +100,10 @@ class Promotion(Sandbox):
                       mock.patch.object(sync, "NODE", str(base / "no-external-wrangler"))):
             patch.start()
             self.addCleanup(patch.stop)
-        self.commit("Ignore the logs", {".gitignore": "llm-dlc/traces/*/logs/\n"})
-        self.assertEqual(self.run_checkpoint("--bootstrap")[0], 0)
+        if not _BOOTSTRAPPED:  # a commit and a checkpoint, 0.2 s: they change the repository and its remote alone
+            self.commit("Ignore the logs", {".gitignore": "llm-dlc/traces/*/logs/\n"})
+            self.assertEqual(self.run_checkpoint("--bootstrap")[0], 0)
+            _BOOTSTRAPPED.append(kept(self.root, self.remote))
 
     def traced(self, message, files, stored=True):
         """A commit with a session's trailer, its manifest in the tree and (unless not `stored`) its log in the
