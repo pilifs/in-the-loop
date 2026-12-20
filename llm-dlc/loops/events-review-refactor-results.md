@@ -7,10 +7,11 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 6, the twenty-one commits `e27e3e78c2a1` to `1dff24b7800a`. Twenty-six
-  findings follow, twelve of them reproduced on a build or an export of that tree. One file of the operational
-  writer was edited in cycle 5, in a way that changes nothing it does (E22); no other touch of the brief's boundary
-  was found (E10, E17, E26).
+- **Reviewed:** events-run cycles 1 to 7, the twenty-six commits `e27e3e78c2a1` to `044a1520f029`. Thirty
+  findings follow, fifteen of them reproduced on a build or an export of that tree. Cycle 7 is the first to change
+  what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
+  from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
+  (E22), and the queue, the client and the plan command host observers of the same kind (E10, E17, E26).
 - **Measured:** what every `itl` command pays as the journal grows, and where the time goes.
 - **Optimised, in landed code the events run does not touch:** `itl questions`, `itl ask` and `itl init` took 130
   to 159 ms for a listing or a help page and now take 32 to 43 for most commands (`questions list` 32 ms,
@@ -28,14 +29,14 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 6. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 7. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
 
 Line numbers are those of `059fd2a43e24`, the end of cycle 2, for E1 to E14, and of `2a82ddb98aa2`, the end of
-cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, and of
-`1dff24b7800a`, the end of cycle 6, from E23 on. *Reproduced* means the scenario was run against a
+cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, of
+`1dff24b7800a`, the end of cycle 6, for E23 to E26, and of `044a1520f029`, the end of cycle 7, from E27 on. *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
 weakness to fix when the file is next open.
@@ -68,6 +69,10 @@ weakness to fix when the file is next open.
 | E24 | low | Observed from another worktree, a plan action records nothing, its registration included | `231b49ae6310` | `llm-dlc/tools/claim_events.py:46-61`, `llm-dlc/tools/project_plan.py:338-345` |
 | E25 | low | Three Java events changed their inputs under version 1, and an import reconciles them by the text of an error | `231b49ae6310` | `llm-dlc/tools/claim_events.py:9-43`, `llm-dlc/tools/factory_events.py:161-163,219-238,288` |
 | E26 | low | The proof workflow's plan command now hosts an observer, which appends on the command's own path and reorders its host's module search | `231b49ae6310` | `llm-dlc/tools/project_plan.py:338-345,366,394,433-436`, `llm-dlc/tools/factory_events.py:11,489` |
+| E27 | medium | The operational writer's request path now hosts an observer: half as long again for each request, two seconds behind a held journal, no limit behind a stalled one | `1b7afff446bd` (and `ec342dc6382d`) | `llm-dlc/tools/commit_writer.py:313-322`, `llm-dlc/tools/writer_ledger.py:104-117`, `llm-dlc/tools/writer_events.py:39-46`, `llm-dlc/tools/writer_projections.py:306` |
+| E28 | low | `itl why --file PATH` reads PATH from the root whatever the folder, and offers the link command for the file it found | `9a485d845b33` | `engine/adapters/src/git.rs:90-94`, `engine/cli/src/main.rs:297-304`, `engine/cli/src/sessions.rs:255-266` |
+| E29 | medium | The cost tool's estimate sends every timing to the journal again on every run, 512 to a process | `ec342dc6382d`, `044a1520f029` | `lib/tools/cost_events.py:32-47,69-71`, `lib/tools/test_costs.py:594-620`, `lib/tools/cost_observations.py:173-178` |
+| E30 | low | Two more hosts with the mechanics of E15, E16 and E26, and an inherited variable that is blanked in one place and removed in two | `1b7afff446bd`, `ec342dc6382d` | `lib/tools/cost_events.py:9,24-29`, `llm-dlc/tools/factory_events.py:11,36`, `lib/tools/test_costs.py:669,741`, `engine/python/itl_events.py:51` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -409,6 +414,92 @@ demonstration drives the writer's review preparation on a disposable writer insi
 submission replaced by a function that refuses a path outside it (`event_demo.py`, by reading). E5 and E6 stand
 (`factory_events.py:291-292` for E6).
 
+### E27. The operational writer's request path hosts an observer (medium)
+
+The brief: "Keep the existing operational writer, live queue, external services and publication settings
+untouched." Cycle 7 edits the writer's authority itself. `Authority.request`, the call behind every
+`sync.py commit` and every publication of a generated output (`writer_commit.py:403,478`, `writer_outputs.py:79`,
+`sync_commands/writer.py:101`), now imports `writer_events` and runs `record_submission` after its ledger
+transaction when `ITL_EVENT_CLI` is set (`commit_writer.py:315-322`), and the ledger's `insert_event` returns the
+row it inserted where it returned nothing (`writer_ledger.py:117`). The hook is opt-in by a variable that every
+child of `itl run --events` inherits, it runs after the writer's lock and the ledger's transaction are released,
+and whatever it raises becomes one line, `ITL submission gap`; the attempt is returned either way. With the
+variable unset the request does what it did, by reading.
+
+*Reproduced*, on an export of `044a1520f029` with its release binary, a disposable repository and a writer
+initialised in it:
+
+| Request | Time |
+|---|---:|
+| no hook, three requests | 91 to 107 ms |
+| with the hook, three requests, a journal of a few records | 133 to 160 ms, of which the hook 49 to 60 ms |
+| with the hook, the journal's lock held by another process | 2,098 ms, then the gap line |
+| with the hook, the events command replaced by a program that sleeps 5 s | 5,091 ms |
+
+The hook is one `itl events append` on the request's own path, so it is E1's cost for each commit (two scans of
+the whole journal, seven `fsync` calls) and E16's shape: `subprocess.run` with no time limit
+(`itl_events.py:51`). After the first observed request the committing process's module search starts with
+`engine/python`, ahead of the tools' own folder (`factory_events.py:11`, `job_events.py:19`): 104 module names now
+come first, none of which collides with the standard library or the tools today (checked on that tree).
+
+*Failing scenario.* An agent's session runs under `itl run --events`. Each `sync.py commit` it makes now waits for
+the worktree's journal: 50 ms while the journal is small, more with every record, two seconds whenever a snapshot
+or another recorder holds the lock (E3, E20), and as long as the disk takes when a sync stalls. The writer's own
+service would pay the same in `writer_outputs.publish`, inside its preparation scope, if its environment ever
+carried the variable.
+
+*Suggested fix.* Leave `commit_writer.py` and `writer_ledger.py` as they were. The event's identity is the source
+and the ledger's event ID, so the journal already keeps the first caller and refuses a second: the ledger does not
+need to say which insert was first. Record the request from the caller that already hosts an observer
+(`sync_commands/writer.py`, E12), with the attempt `request` returns, in a child process with a time limit, or
+take it from the ledger afterwards as `import-writer` does and accept that the caller is then unknown.
+`writer_projections.py:306` was edited in `ec342dc6382d` to remove the variables from the writer's own renderer:
+needed only because the cost tool it starts gained a hook (E29).
+
+### E28 to E30, briefly
+
+- **E28.** `git::file` asks `ls-tree --full-tree` for the literal path (`git.rs:94`), so `--file` names a file
+  from the root of the repository wherever the command runs; the README says so ("relative to the repository
+  root, even from a subdirectory"). *Reproduced:* a repository with `note.txt` holding `A` and `sub/note.txt`
+  holding `B`, each written by a step recorded with `itl run --output note.txt` in its own folder (which takes the
+  name from the current folder). In `sub/`, `itl why HEAD --file note.txt` prints `Possible contributions for
+  "note.txt"`, the digest of `A`, the root's step and `To confirm → itl link --invocation` for it; `--file
+  ./note.txt` is refused. Nothing in the output says which file was read. *Fix:* resolve the name against the
+  current folder as `itl run --output` does (`git rev-parse --show-prefix`), or print the path from the root and
+  refuse a bare name when the current folder is not the root.
+- **E29.** With `ITL_EVENT_CLI` set, `test_costs.py estimate` records a request, then every timing the estimate
+  considered, 512 to an `itl events append`, then the result (`cost_events.py:32-47,69-78`). The journal answers
+  "unchanged" for a timing it holds, and the tool sends all of them again at the next estimate. *Reproduced* on
+  fixtures of N recorded timings, with the cycle 7 binary:
+
+  | Timings | Estimate, no hook | With the hook, first | With the hook, nothing new | Processes |
+  |---:|---:|---:|---:|---:|
+  | 1,000 | 0.05 s | 0.22 s | 0.15 s | 4 |
+  | 4,000 | 0.24 s | 0.79 s | 0.49 to 0.58 s | 10 |
+  | 16,000 | 1.25 to 1.56 s | 6.77 s | 3.11 to 3.18 s | 35 |
+
+  Each process verifies the whole journal twice and holds its exclusive lock while it does (E1, E20), so the time
+  in them grows with the square: 0.09, 0.23 and 1.9 s. The repository has 5,595 tests and 29 recorded timings
+  today; one measurement of everything adds a timing for each test. *Fix:* send what is new (one read of the
+  recorded timing IDs, or the list the last `CostsEstimated` names), in groups of the 4,095 the journal accepts,
+  and cite the considered timings from the result as one digest of their ordered IDs when none is new.
+- **E30.** `cost_events.py:9` puts `engine/python` first on the cost tool's module search, as `factory_events.py:11`
+  does in the writer's client (E27) and the plan command (E26). None of the three new observers has a time limit.
+  Each records to the journal of the folder the tool runs in and cites the invocation of the launcher's, so a
+  session launched in another worktree records nothing: for the estimate, the request itself fails, and with it
+  the whole history of that estimate (`test_costs.py:597-603`; E15, by reading). `tests_own` now blanks the
+  variables for the tests (`test_costs.py:741`) where `measure` and the writer's renderer remove them (`:669`,
+  `writer_projections.py:306`); a blank reads as unset everywhere but in `Group.add` and `record_submission`,
+  which keep an empty invocation as an input (`factory_events.py:36`, `writer_events.py:45`), so a test that sets
+  the command again under a blanked session records a gap. *Fix:* one helper that reads the three variables,
+  treats blank as unset and is the only place that builds the client.
+
+`aeeb79d59b27` (integers outside the signed 64-bit range refused on a direct import) was read and found correct:
+the scan runs only on bytes `serde_json` has accepted, skips strings and their escapes, and refuses an integer
+token of nineteen or more characters that does not parse as `i64`, which is the Python client's rule. The
+demonstration still drives a disposable writer inside its own fixture. Cycle 7 changed no file of the live queue,
+the external services or the publication settings.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -703,14 +794,14 @@ file is the events run's to edit.
 - **Two ways to find the root.** The catalog asks Git (`engine/cli/src/catalog.rs`, through
   `engine/adapters/src/git.rs`), and `main.rs`, `inference.rs`, `impact.rs` and `pick.rs` walk up to the first
   `.git`. Under `GIT_DIR`, or in a checkout Git refuses as unsafe, `itl questions` fails where `itl inference`
-  works. One function in the adapter, used by all five, when `main.rs` is free.
+  works. One function in the adapter, used by all five, when `main.rs` is free. The events run's `main.rs` now
+  asks Git in ten places and still walks up in one (`main.rs:240` at `044a1520f029`); `inference.rs`, `impact.rs`
+  and `pick.rs` are as they were.
 
 ## Next
 
-1. Review events-run cycle 7 and whatever follows, starting after `1dff24b7800a`. Three of its commits were on
-   the line, the cycle unfinished, when this pass ended (`aeeb79d59b27`, `9a485d845b33`, `1b7afff446bd`); they
-   edit `engine/adapters/src/git.rs` and `engine/cli/src/main.rs`, so the root-finding note
-   [above](#findings-that-need-a-file-this-run-leaves-alone) is to be read again against them.
+1. Review events-run cycle 8 and whatever follows, starting after `044a1520f029`. One of its commits was on the
+   line, the cycle unfinished, when this pass ended (`0cc4525b0f4a`).
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -739,4 +830,6 @@ The findings were reproduced with `git archive 3e9647ddf95f engine jobs llm-dlc/
 folder (`2a82ddb98aa2` for E15 and E16, `d10c53a2b6c8` for E20), `cargo build --release -p itl` there with a target folder of its own, and a
 new `git init` repository with `XDG_STATE_HOME` set to a folder made for the purpose. E23, E24 and E26 used
 `git archive 1dff24b7800a engine/python jobs llm-dlc/tools lib/python lib/tools examples/tools`, the fixture of that
-tree's `llm-dlc/tools/test_project_plan.py`, and the cycle 5 binary.
+tree's `llm-dlc/tools/test_project_plan.py`, and the cycle 5 binary. E27 to E29 used
+`git archive 044a1520f029 engine jobs llm-dlc/tools lib/python lib/tools lib/tests examples/tools
+verification/layout.py` and a release build of it.
