@@ -7,7 +7,7 @@ enables all three by default.
 
 | Feature | Interface | Runtime |
 | --- | --- | --- |
-| `git` | `git::root`, `git::resolve`, `git::log`, `git::file` | Unix and Git with `--no-lazy-fetch` |
+| `git` | `git::root`, `git::resolve`, `git::log`, `git::file`, `git::changed_files` | Unix and Git with `--no-lazy-fetch` |
 | `jj` | `jj::resolve` | Includes `git` and requires an existing colocated jj repository |
 | `harness` | `harness::kind`, `harness::run`, `harness::run_with_env`, `harness::run_with_stdout` | Single-threaded Linux process, `libc` |
 
@@ -25,6 +25,11 @@ no link to an agent.
 For an explicit content comparison, `git::file` takes the resolved commit ID,
 a literal repository-relative path and a byte limit. It checks the tree entry
 for a regular file and reads the raw blob with no checkout filters.
+`git::changed_files` takes the resolved commit and a fingerprint function.
+It compares each parent with the commit using NUL-delimited raw tree differences,
+then checks sizes and reads distinct regular blobs in one `cat-file` process.
+Each path retains its parent ID and its original bytes. Oversized files have
+no fingerprint. A missing object or exceeded aggregate limit fails the lookup.
 
 The reader calls fixed Git plumbing commands. It disables lazy fetches,
 transports, optional locks, hooks, the filesystem monitor, pagers, replacement

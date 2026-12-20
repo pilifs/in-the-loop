@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T13:24:57.101Z",
-  "duration_seconds": 50200,
+  "ended": "2026-12-20T13:43:55.889Z",
+  "duration_seconds": 51339,
   "stats": {
-    "turns": 30,
-    "api_calls": 3819,
-    "tool_calls": 6718,
+    "turns": 31,
+    "api_calls": 3896,
+    "tool_calls": 6846,
     "tool_errors": 96,
-    "compactions": 29,
+    "compactions": 30,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 7155059,
-      "output_tokens": 1452334,
-      "cache_read_input_tokens": 656232984,
+      "input_tokens": 7329837,
+      "output_tokens": 1488300,
+      "cache_read_input_tokens": 667627046,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3490,
-    "Bash": 2847,
-    "apply_patch": 264,
-    "spawn_agent": 74,
+    "exec": 3559,
+    "Bash": 2902,
+    "apply_patch": 266,
+    "spawn_agent": 76,
     "followup_task": 34,
     "wait": 7,
     "list_agents": 1,
@@ -540,24 +540,38 @@
     {
       "index": 29,
       "started": "2026-12-20T13:05:19.250Z",
-      "ended": "2026-12-20T13:24:57.101Z",
+      "ended": "2026-12-20T13:33:16.472Z",
       "turns": 1,
-      "api_calls": 128,
+      "api_calls": 142,
       "usage": {
-        "input_tokens": 242054,
-        "output_tokens": 35599,
-        "cache_read_input_tokens": 22799391,
+        "input_tokens": 245428,
+        "output_tokens": 50095,
+        "cache_read_input_tokens": 26275076,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 246774
+      "peak_context_tokens": 249985
+    },
+    {
+      "index": 30,
+      "started": "2026-12-20T13:33:16.479Z",
+      "ended": "2026-12-20T13:43:55.889Z",
+      "turns": 1,
+      "api_calls": 63,
+      "usage": {
+        "input_tokens": 171404,
+        "output_tokens": 21470,
+        "cache_read_input_tokens": 7918377,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 177861
     }
   ],
   "log": {
-    "sha256": "78d335db6f72926dd6046b3f9ed531d669e016b5312c44a4201195e0cb423cf3",
-    "bytes": 54342257,
-    "lines": 30285,
+    "sha256": "6daf471b894effbd9004e75b74d930eb11ce492c9e28063e964730fc7fae549e",
+    "bytes": 55582788,
+    "lines": 30879,
     "gzip_bytes": null,
-    "cutId": "2c2948e5ce619b6711445362e6c2eb5464793265d5641f396b8374a0caba4080",
+    "cutId": "c1eb260a4b884c88836cd9be2b3a0b9f26deff175dd207e6892a1e508f3c290c",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1210,6 +1224,14 @@
       "summary": "Share the ITL directory lock between read-only views",
       "body": "A second factory report timed out during an overlapping read of the same 3,042-event snapshot. Use shared locks for read-only stores and snapshot sources. Writers retain exclusive access for intent recovery and appends. The existing two-second acquisition limit still applies.\n\nAll 266 selected engine tests passed. Live and offline reads matched serial output with a shared lock held. A writer was excluded until the last reader closed and an exclusive lock blocked a new reader. Both overlapping report checks now pass, including all nine projections at eight earlier revisions, the full head and 105 merge lookups.",
       "log_sha256": "78d335db6f72926dd6046b3f9ed531d669e016b5312c44a4201195e0cb423cf3"
+    },
+    {
+      "change_id": "untrkzozqtltmlwpvkyqwuuqkxxrstkp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find possible contributions across the files a commit changed",
+      "body": "Add itl why --changed for a developer who remembers the commit but has forgotten the paths. Compare raw local regular blobs to observed outputs on each invocation's own parent. Group matching paths, skip existing and withdrawn links and offer one explicit confirmation per candidate. Leave assertions and the journal untouched.\n\nThe changed tests passed with 571 tests and no skips. In disposable repositories the view found both rounding sessions, excluded overlapping documentation, kept merge parents separate and reported 301 equal blobs under one suggestion. Checked SHA-1 and SHA-256 repositories, escaped non-UTF-8 paths, size limits and a missing parent.",
+      "log_sha256": "6daf471b894effbd9004e75b74d930eb11ce492c9e28063e964730fc7fae549e"
     }
   ],
   "logs": {
@@ -1939,6 +1961,15 @@
       "lines": 30285,
       "gzip_bytes": null,
       "cutId": "2c2948e5ce619b6711445362e6c2eb5464793265d5641f396b8374a0caba4080",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "6daf471b894effbd9004e75b74d930eb11ce492c9e28063e964730fc7fae549e": {
+      "url": null,
+      "bytes": 55582788,
+      "lines": 30879,
+      "gzip_bytes": null,
+      "cutId": "c1eb260a4b884c88836cd9be2b3a0b9f26deff175dd207e6892a1e508f3c290c",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

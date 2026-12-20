@@ -1457,6 +1457,45 @@ fn catalog_replays_picks_at_their_own_cutoffs_and_never_reuses_a_late_finish() {
 }
 
 #[test]
+fn changed_files_match_only_the_parent_where_the_bytes_changed() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let root = git(&repo, &["rev-parse", "HEAD"]);
+    let save = |parents: &[&str]| {
+        let tree = git(&repo, &["write-tree"]);
+        let mut cmd = command(&repo, "git");
+        cmd.args(["-c", "user.name=Demo", "-c", "user.email=demo@example.invalid",
+                  "commit-tree", tree.trim(), "-m", "test"]);
+        for parent in parents { cmd.args(["-p", parent]); }
+        let id = good(cmd.output().unwrap()).trim().to_string();
+        git(&repo, &["update-ref", "HEAD", &id]);
+        id
+    };
+    let observe = || session(&itl(&repo, &["run", "--output", "--changed", "--", "true"]).output().unwrap());
+    fs::write(repo.join("--changed"), "same bytes").unwrap();
+    git(&repo, &["add", "--", "--changed"]);
+    let left = save(&[root.trim()]);
+    let unchanged = observe();
+    git(&repo, &["update-index", "--force-remove", "--", "--changed"]);
+    let right = save(&[root.trim()]);
+    let added = observe();
+    git(&repo, &["add", "--", "--changed"]);
+    git(&repo, &["update-index", "--chmod=+x", "--", "--changed"]);
+    let merge = save(&[&left, &right]);
+    // The literal lookup accepts both parents. The tree difference
+    // excludes the parent where only the executable bit changed.
+    let literal = read(&repo, &["why", "--file", "--changed"]);
+    assert!(literal.contains(&unchanged) && literal.contains(&added));
+    let report = read(&repo, &["why", &merge, "--changed"]);
+    assert!(report.contains(&added) && report.contains(&right) && report.contains("\"--changed\""));
+    assert!(!report.contains(&unchanged) && !report.contains(&left));
+    let link = read(&repo, &["link", &added]);
+    assert!(read(&repo, &["why", "--changed"]).contains("No new matches"));
+    read(&repo, &["withdraw", link.split_whitespace().nth(1).unwrap()]);
+    assert!(read(&repo, &["why", "--changed"]).contains("No new matches"));
+}
+
+#[test]
 fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (tmp, repo) = dirty();
@@ -1501,7 +1540,7 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     git(&repo, &["add", "expected", "alias", "large", "cases"]);
     let first = save("rule");
     let unlinked = read(&repo, &["why"]);
-    assert!(unlinked.contains("no active session evidence") && unlinked.contains("--file PATH"));
+    assert!(unlinked.contains("no active session evidence") && unlinked.contains("--file PATH") && unlinked.contains("--changed"));
     fs::write(repo.join("expected"), "different now").unwrap();
     let head = read(&repo, &["impact", "--head"]);
     let possible = read(&repo, &["why", "--file", "expected"]);
@@ -1513,6 +1552,18 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
         assert!(possible.contains(&format!("itl show {id}")));
     }
     assert!(!possible.contains(&c) && !possible.contains(&fail));
+    let changed = good(itl(&repo, &["why", "--changed"]).current_dir(repo.join("cases")).output().unwrap());
+    assert!(changed.contains("4 path comparisons") && changed.contains("1 over 1 MiB skipped"));
+    assert!(changed.contains("\"expected\"") && changed.contains("\"cases/a[*]\"") && changed.contains("\"rule\""));
+    assert!(!changed.contains(&c) && !changed.contains(&fail) && !changed.contains("tracked"));
+    assert_eq!(changed.matches("itl link --invocation").count(), 2);
+    for id in [&example, &fix] {
+        assert!(changed.contains(&format!("itl link --invocation {id} {first}")));
+    }
+    for args in [vec!["why", "--changed", "--json"], vec!["why", &first, "--changed", "--at", head.trim()]] {
+        let output = itl(&repo, &args).output().unwrap();
+        assert!(!output.status.success() && output.stdout.is_empty());
+    }
     let nested = itl(&repo, &["why", &first, "--file", "cases/a[*]"])
         .current_dir(repo.join("cases")).output().unwrap();
     assert!(good(nested).contains(&example));
@@ -1572,6 +1623,8 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     assert!(dropped["withdrawn_by"].is_string());
     assert_eq!(dropped["id"], link.split_whitespace().nth(2).unwrap());
     let corrected = read(&repo, &["why", &first, "--file", "rule"]);
+    assert!(corrected.contains("No new matches") && !corrected.contains(&later));
+    let corrected = read(&repo, &["why", &first, "--changed"]);
     assert!(corrected.contains("No new matches") && !corrected.contains(&later));
     read(&repo, &["python", "--events", "."]);
     let (owner, start) = (&a, &example);

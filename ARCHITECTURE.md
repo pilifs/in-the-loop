@@ -1143,7 +1143,10 @@ scope. A session assertion covers later steps without creating new assertions.
 The projection reads standard observations and session details without
 opening application packs.
 For `itl why REV --file PATH` the [Git adapter](engine/adapters/src/git.rs) reads one bounded regular blob
-at that revision. The view suggests steps with matching output fingerprints on immediate parents.
+at that revision. For `itl why REV --changed`, the adapter compares each parent
+tree with the resolved commit, fingerprints distinct bounded blobs once and
+retains each changed path's parent for the duration of the query. The view
+suggests steps with matching output fingerprints on the corresponding immediate parent.
 Existing links and withdrawals suppress suggestions. Only the operator can confirm a contribution.
 [Private attachments](engine/local/src/payload.rs) bind an optional label, a single-step assertion or its withdrawal to an invocation by a v1 extension (topic 0x49544c09).
 With `run --file-names` the harness also records the last UTF-8 path component for

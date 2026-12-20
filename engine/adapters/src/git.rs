@@ -1,6 +1,9 @@
 //! Local objects through fixed Git plumbing commands. No shell or path patterns.
 #![forbid(unsafe_code)]
 
+mod changed;
+pub use changed::{changed_files, ChangedFile};
+
 use crate::Commit;
 use std::env;
 use std::ffi::OsString;

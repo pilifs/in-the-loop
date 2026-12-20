@@ -4,6 +4,14 @@
 
 ## Where the work stands
 
+[`itl why HEAD --changed`](../../engine/cli/README.md#find-the-sessions-behind-a-change)
+found the example and the fix in the three-session rounding exercise.
+Neither the overlapping documentation session nor the later release notes
+appeared on that commit. A merge with identical output bytes on both branches
+suggested only the invocation on the side where the file changed. In a separate
+checkout 301 names for the same bytes yielded one confirmation command.
+The lookup needs local Git objects and recorded outputs. It writes no links.
+
 [Concurrent readers](../../engine/local/README.md#storage-contract) can open
 one history at different revisions. During the 3,042-event replay, a second
 offline report used to time out behind a reader. Running both checks together

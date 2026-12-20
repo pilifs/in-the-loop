@@ -85,13 +85,23 @@ invocation in `--input` or `--uses`. Both `show` and `why` lead back through the
 selected invocation. Its session lists the steps that used the pick. Other candidates
 remain visible in their own sessions, even if they finished after the choice.
 
-After committing, try `itl why HEAD --file expected.txt` if you recorded an output.
-Use the exact file name relative to the repository root, even from a subdirectory.
-ITL compares the committed bytes with each recorded output from a step started on
-a direct parent of the commit. You can edit the working file before asking.
-The lookup needs a local regular Git file of at most 1 MiB. It skips steps already
-covered by an assertion or withdrawal. A match can be a copy or a file that
-predated the command. Even a saved file name cannot identify the original directory or who wrote it.
+### Find the sessions behind a change
+
+After committing, try `itl why HEAD --changed` if you recorded outputs.
+You can ask from a subdirectory, even after editing the files again.
+ITL compares the committed bytes with each recorded output from a step
+started on a direct parent of the commit. For a merge, the file must have
+changed relative to that step's own starting commit. Several paths can
+match one step. A match can be a copy or a file that predated the command.
+Even a saved file name cannot identify the original directory or who wrote it.
+
+The comparison shows matching paths from the repository root without storing
+them. It skips steps covered by an assertion or withdrawal, ignores mode-only
+changes and checks regular files up to 1 MiB each. A rename counts as a new
+path. Keep the report private. If the change exceeds 16 parents, 2 MiB of
+diff metadata, 4,096 distinct blobs or 32 MiB of content, choose one file
+with `itl why HEAD --file expected.txt`. That lookup also works for unchanged
+files. Give its exact path from the repository root.
 
 The `itl show` links from suggested matches and single-step assertions open
 just the relevant invocation. Only confirm the steps that contributed.
@@ -120,7 +130,7 @@ journal `head`. In an empty history the head is null.
   A dependency alone creates no contribution.
 
 Use a full commit ID with `--at HEAD` or `--offline DIRECTORY`. Keep the
-result private. File suggestions remain a separate human check with `--file`.
+result private. File suggestions remain a separate human check with `--changed` or `--file`.
 
 ### Reopen the same moment
 

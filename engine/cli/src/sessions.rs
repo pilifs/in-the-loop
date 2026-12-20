@@ -4,7 +4,7 @@ use std::io::{self, Write};
 use itl_local::{fresh, Store, DETAIL};
 use itl_standard::{workflow::{Step, Workflow}, Id, Invocation, Oid, Outcome};
 use serde::{Deserialize, Serialize};
-use std::{borrow::Cow, collections::{HashMap, HashSet}, path::Path};
+use std::{borrow::Cow, collections::{BTreeMap, HashMap, HashSet}, path::{Path, PathBuf}};
 
 #[derive(Serialize, Deserialize)]
 pub struct InputNames {
@@ -339,14 +339,53 @@ fn contributions(store: &Store, details: &Details, commit: &Oid, head: Option<&s
     Ok(())
 }
 
-pub struct FileLookup<'a> {
-    pub path: &'a str,
-    pub pin: [u8; 32],
-    pub parents: HashSet<Oid>,
+pub enum Search<'a> {
+    File(&'a str),
+    Changed,
+}
+
+type Pin = [u8; 32];
+
+pub struct FileLookup {
+    title: String,
+    // Only a changed-file lookup needs a separate group of paths per
+    // parent and digest. A literal file has one title for all parents.
+    files: HashMap<Oid, HashMap<Pin, Vec<PathBuf>>>,
+}
+
+impl Search<'_> {
+    pub fn lookup(self, root: &Path, commit: &itl_adapters::Commit) -> Result<FileLookup> {
+        use crate::capture::LIMIT;
+        use itl_adapters::git;
+        let mut files = HashMap::<_, HashMap<_, Vec<_>>>::new();
+        let title = match self {
+            Self::File(path) => {
+                let pin = itl_engine::sha256(&git::file(root, &commit.id, path, LIMIT)?);
+                for parent in &commit.parents {
+                    files.entry(Oid::try_from(parent.clone())?).or_default().insert(pin, vec![]);
+                }
+                format!("Possible contributions for {path:?} from the repository root  ·  SHA-256 {}", itl_engine::digest_hex(pin))
+            }
+            Self::Changed => {
+                let mut compared = 0;
+                let mut large = 0;
+                for file in git::changed_files(root, commit, LIMIT, itl_engine::sha256)? {
+                    if let Some(pin) = file.fingerprint {
+                        files.entry(Oid::try_from(file.parent)?).or_default().entry(pin).or_default().push(file.path);
+                        compared += 1;
+                    } else {
+                        large += 1;
+                    }
+                }
+                format!("Possible contributions from changed files  ·  {compared} path comparisons  ·  {large} over 1 MiB skipped")
+            }
+        };
+        Ok(FileLookup { title, files })
+    }
 }
 
 pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
-           lookup: Option<FileLookup<'_>>, json: bool, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
+           lookup: Option<FileLookup>, json: bool, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let view = store.view();
     let details = Details::read(store)?;
     let (steps, head) = match history {
@@ -392,22 +431,36 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
         // started on this very commit can see identical bytes by construction.
         // Suppress both existing assertions and ones the operator withdrew.
         let covered: HashSet<_> = view.claims().filter(|c| &c.commit == commit).map(|c| c.session).collect();
-        writeln!(out, "Possible contributions for {:?}  ·  SHA-256 {}", file.path, itl_engine::digest_hex(file.pin))?;
-        let mut matched = false;
+        writeln!(out, "{}", file.title)?;
+        let mut matches = BTreeMap::<_, Vec<_>>::new();
         for row in view.invocations() {
-            if covered.contains(&row.session) || links.get(&row.id).is_some_and(|ls| ls.iter().any(|(_, l)| &l.commit == commit))
-                || !row.base.as_ref().is_some_and(|base| file.parents.contains(base))
-                || steps[&row.id].output != Some(file.pin) { continue; }
-            if !matched {
-                writeln!(out, "  Output bytes match. The file may have existed before the command. Check each step before linking.")?;
-                matched = true;
+            if covered.contains(&row.session) || links.get(&row.id).is_some_and(|ls| ls.iter().any(|(_, l)| &l.commit == commit)) {
+                continue;
             }
-            writeln!(out, "  session {}  {}  → itl show {}", row.session, summary(store, &details, row), row.id)?;
-            writeln!(out, "    To confirm → itl link --invocation {} {commit}", row.id)?;
+            let (Some(base), Some(pin)) = (&row.base, steps[&row.id].output) else { continue; };
+            if let Some(paths) = file.files.get(base).and_then(|pins| pins.get(&pin)) {
+                let group = if paths.is_empty() { None } else { Some((base, pin)) };
+                matches.entry(group).or_default().push(row);
+            }
         }
-        if !matched { writeln!(out, "  No new matches among steps started on a parent of this commit")?; }
+        if matches.is_empty() {
+            writeln!(out, "  No new matches among steps started on a parent of this commit")?;
+            writeln!(out, "  To record a future output use itl run --output FILE -- PROGRAM")?;
+        } else {
+            writeln!(out, "  Output bytes match. The file may have existed before the command. Check each step before linking.")?;
+        }
+        for (key, rows) in matches {
+            if let Some((base, pin)) = key {
+                writeln!(out, "  changed since {base}  ·  SHA-256 {}", itl_engine::digest_hex(pin))?;
+                for path in &file.files[base][&pin] { writeln!(out, "    {path:?}")?; }
+            }
+            for row in rows {
+                writeln!(out, "  session {}  {}  → itl show {}", row.session, summary(store, &details, row), row.id)?;
+                writeln!(out, "    To confirm → itl link --invocation {} {commit}", row.id)?;
+            }
+        }
     } else if suffix.is_empty() && !found {
-        writeln!(out, "To look up an observed output use itl why {commit} --file PATH")?;
+        writeln!(out, "Compare recorded outputs with itl why {commit} --changed or select one file with --file PATH")?;
     }
     Ok(())
 }

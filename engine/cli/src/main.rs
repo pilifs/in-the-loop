@@ -130,6 +130,7 @@ fn help() {
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
   itl withdraw ASSERTION            Correct an operator link, retaining its history
   itl why [REV] [--json]            Show contribution assertions and covered invocations
+  itl why [REV] --changed           Look for outputs matching files changed since each parent
   itl why [REV] --file PATH         Find possible contributions by committed file bytes
   itl why COMMIT [--json] [--at HEAD] [--offline DIR]  Inspect a full commit ID in recorded history
   itl replay [DIRECTORY]            Verify and rebuild history without running commands
@@ -317,17 +318,20 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 ["--file", _] | [_, "--file", _] => (report::Selection::default(), rest.to_vec()),
                 _ => report::Selection::parse(rest)?,
             };
-            let (rev, file, json) = match args.as_slice() {
+            use sessions::Search;
+            let (rev, search, json) = match args.as_slice() {
                 [] => ("HEAD", None, false),
                 ["--json"] => ("HEAD", None, true),
+                ["--changed"] => ("HEAD", Some(Search::Changed), false),
                 [rev] => (*rev, None, false),
-                ["--file", path] => ("HEAD", Some(*path), false),
-                [rev, "--file", path] => (*rev, Some(*path), false),
+                ["--file", path] => ("HEAD", Some(Search::File(path)), false),
+                [rev, "--file", path] => (*rev, Some(Search::File(path)), false),
+                [rev, "--changed"] => (*rev, Some(Search::Changed), false),
                 [rev, "--json"] | ["--json", rev] => (*rev, None, true),
-                _ => return Err("expected why [REV] [--file PATH | --json] or why COMMIT [--json] [--at HEAD] [--offline DIR]".into()),
+                _ => return Err("expected why [REV] [--changed | --file PATH | --json] or why COMMIT [--json] [--at HEAD] [--offline DIR]".into()),
             };
             if selection.historical() {
-                if file.is_some() { return Err("file lookup requires the live checkout".into()); }
+                if search.is_some() { return Err("file lookup requires the live checkout".into()); }
                 let commit = Oid::try_from(rev.to_owned())?;
                 selection.print(|s, history, suffix, out| sessions::why(s, history, &commit, None, json, suffix, out))?;
                 return Ok(0);
@@ -335,7 +339,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             let root = git::root(&env::current_dir()?)?;
             let commit = match resolve(&root, rev) {
                 Ok((commit, _)) => commit,
-                Err(error) if file.is_none() => {
+                Err(error) if search.is_none() => {
                     // A rebase can leave a recorded commit unreachable. Only
                     // an exact observed ID can identify it without Git.
                     let Ok(id) = Oid::try_from(rev.to_ascii_lowercase()) else { return Err(error) };
@@ -347,13 +351,8 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 }
                 Err(error) => return Err(error),
             };
-            let lookup = if let Some(path) = file {
-                let bytes = git::file(&root, &commit.id, path, capture::LIMIT)?;
-                Some(sessions::FileLookup {
-                    path, pin: itl_engine::sha256(&bytes),
-                    parents: commit.parents.into_iter().map(Oid::try_from).collect::<std::result::Result<_, _>>()?,
-                })
-            } else { None };
+            // Read immutable Git objects before taking the journal lock.
+            let lookup = search.map(|query| query.lookup(&root, &commit)).transpose()?;
             let (store, history) = Store::read_with_history(&root)?;
             report::print(store, false, |s, suffix, out|
                 sessions::why(s, history, &Oid::try_from(commit.id)?, lookup, json, suffix, out))?;
