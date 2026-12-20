@@ -1,0 +1,321 @@
+"""Read reviewed local records into the private ITL journal. No queue or delivery calls."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "engine/python"))
+from itl_events import Events, event, identity
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def key(*parts):
+    return digest(json.dumps(parts, sort_keys=True, separators=(",", ":")).encode())
+
+
+def fields(row, names):
+    return {name: row[name] for name in names.split() if name in row}
+
+
+class Group:
+    """Return the future handle now, commit related records under one lock."""
+
+    def __init__(self, history):
+        self.history = history
+        self.rows = []
+
+    def add(self, source, position, kind, data, *inputs, at=None):
+        ids = list(dict.fromkeys(i for i in inputs if i is not None))
+        self.rows.append(event(source, position, kind, data, inputs=ids, occurred=at))
+        return identity(source, position)
+
+    def flush(self):
+        if not self.rows:
+            return []
+        ids = self.history.append(self.rows)
+        self.rows.clear()
+        return ids
+
+
+def merge(group, observation):
+    from writer_ledger import fact_document
+    from merge_provider import digest as merge_digest
+    e = observation
+    if (e["kind"] != "MergeObserved" or e["schema"] != "itl-writer-event/v1" or
+            merge_digest([e["supersedes"], e["facts"]]) != e["cause"] or
+            fact_document(e["repository"], e["kind"], e["aggregate"], e["cause"], {})["id"] != e["id"]):
+        raise ValueError("invalid discovery identity")
+    prior = e["supersedes"]
+    origin = "discovery/" + e["repository"]
+    facts = fields(e["facts"], "locator baseBranch head landing mergedAt upstreamUpdatedAt pin blocker")
+    return group.add(origin, e["id"], e["kind"],
+                     dict(**fields(e, "repository number read supersedes"),
+                          source=fields(e["source"], "key sha256 responseSha256 at"), **facts),
+                     identity(origin, prior) if prior else None, at=e["at"])
+
+
+def admission(group, record, text, selected, receipt):
+    """A journal reservation alone is still pending. Only accept a matched finish."""
+    import durable_brief as db
+    import queue_settings
+    doc = db.parse(text)
+    header = doc["header"]
+    meta = db.queue_metadata(doc)
+    if (record["action"] not in ("add", "set") or record["name"] != meta["queueName"]
+            or record["revision"] != header["revision"]
+            or record["definitionSha256"] != header["definitionSha256"]):
+        raise ValueError("admission needs its exact reviewed definition")
+    from commit_writer import full_sha
+    if (receipt.get("admitted") is not True or receipt["name"] != record["name"]
+            or receipt["definitionSha256"] != doc["definitionSha256"]):
+        raise ValueError("missing completed admission for the reviewed definition")
+    commit = full_sha(receipt["commit"])
+    settings, origins = queue_settings.resolved({"defaults": {}}, {"name": meta["queueName"],
+        "settingsBy": "durable", "durableBrief": meta})
+    # Flat settings also include six inline prompt bodies. Only publish
+    # individual execution settings that have no free-text content.
+    safe = fields(settings, "kind client model effort session handover handoverCompactAt "
+                  "setup setupClient setupEffort earlySetup generate generateClient generateKind "
+                  "generateEffort generateSession generateCompactAt review reviewClient reviewEffort "
+                  "reviewSession reviewCycles reviewHandover reviewCompactAt proofMode memory cycles holdAfter")
+    return group.add("intake", header["definitionSha256"], "BriefAdmitted",
+                     dict(brief=header["briefId"], commit=commit, **fields(record, "name revision definitionSha256 action mode"),
+                          settings=safe, origins={k: origins.get(k) for k in safe}),
+                     selected, at=record.get("time"))
+
+
+def context(group, invocation, admitted, *, run, phase, session, prompt):
+    """Called by the receiving adapter, only once it has the supplied bytes."""
+    return group.add("agent", invocation, "ContextSupplied",
+                     dict(run=run, phase=phase, session=session, invocation=invocation,
+                          promptSha256=digest(prompt)), invocation, admitted)
+
+
+def client_attempt(group, invocation, supplied, binding, given):
+    """Read agent_client's binding and .given.json, never the transcript."""
+    if binding["client"] != "codex" or binding["model"] != given["model"] or binding["effort"] != given["effort"]:
+        raise ValueError("client binding disagrees with selected launch")
+    return group.add("agent-client", invocation, "ClientAttempt",
+                     dict(**fields(binding, "session client thread attempts model effort"),
+                          invocation=invocation, promptSha256=given["prompt"]["sha256"],
+                          resumed=given["resumed"], outcome=fields(binding["last"], "exit result ended")),
+                     supplied, invocation, at=given["started"])
+
+
+def captured(group, attempt, cut, state):
+    from commit_writer import key as writer_key
+    if writer_key(cut) != state["cutId"] or state["sha256"] != cut["sha256"]:
+        raise ValueError("capture version changed")
+    return group.add("capture", state["cutId"], "SessionCaptured",
+                     fields(cut, "session generation scanner policySelection sha256 bytes lines sourceEnd"), attempt)
+
+
+def job_result(group, output, requests=()):
+    """Use the collector's copy, including for direct jobs without a recorded submitter."""
+    receipt = output.receipt
+    job = receipt["id"]
+    pin = digest(output.raw)
+    spec = receipt["job"]["spec"]
+    attempt = fields(receipt.get("attempt") or {}, "id number previous")
+    source = "collector/" + job
+    data = dict(job=job, attempt=attempt, sourceCommit=receipt["sourceCommit"],
+                spec=receipt["job"]["sha256"], needs=spec.get("needs", []),
+                supersedes=spec.get("supersedes"), batch=spec.get("batch"))
+    admitted = receipt.get("timing", {}).get("queue", {}).get("admittedAt")
+    parents = list(requests)
+    if admitted:
+        parents = [group.add(source, pin + "/admitted", "JobAdmitted", data, *parents, at=admitted)]
+    return group.add(source, pin, "JobCollected",
+                     dict(**data, receiptSha256=pin, status=receipt["status"],
+                          startedAt=receipt["startedAt"]), *parents, at=receipt["finishedAt"])
+
+
+class Java:
+    """Trusted, retained project assessment. Registration can precede collection."""
+
+    def __init__(self, root, directory):
+        import project_evidence as evidence
+        import project_plan
+        self.root, self.directory = Path(root), Path(directory)
+        self.path = self.directory.relative_to(self.root).as_posix()
+        self.pair = evidence.load(self.directory / "comparison.json")
+        handoff = (self.directory / "handoff.json").read_bytes()
+        self.handoff, self.handoff_pin = json.loads(handoff), digest(handoff)
+        self.force = project_plan.in_force(self.directory)
+        self.plans = project_plan.kept_plans(self.directory)
+        self.plan = evidence.registered_plan(self.directory, self.pair)
+        self.plans[self.force["planSha256"]] = dict(plan=self.plan, revision=self.force["revision"])
+        self.source = "java/" + self.path
+        self.claims = {}
+        self.jobs = {}
+
+    def register(self, group):
+        self.setup = group.add(self.source, self.handoff_pin,
+                               "SetupAvailable", fields(self.handoff, "url revisions lockSha256 setup"))
+        previous = {}
+        for pin, edition in self.plans.items():
+            for claim in edition["plan"]["claims"]:
+                name = claim["id"]
+                details = fields(claim, "role statement domain method tasks control guard")
+                handle = group.add(self.source, key(pin, name), "ClaimRegistered",
+                                   dict(**details, claim=name, revision=edition["revision"], planSha256=pin,
+                                        case=self.path, revisions=edition["plan"]["revisions"]),
+                                   self.setup, previous.get(name))
+                previous[name] = self.claims[pin, name] = handle
+        return list(previous.values())
+
+    def collect(self, group):
+        import project_evidence as evidence
+        import project_review
+        review = (self.directory / "review.json").read_bytes()
+        report, review_pin = json.loads(review), digest(review)
+        pin = self.force["planSha256"]
+        if (report["url"] != self.pair["url"] or report["revisions"] != self.plan["revisions"]
+                or report.get("planSha256", pin) != pin):
+            raise ValueError("review belongs to another plan")
+        support = {}
+        blockers = []
+        for attempt in report["attempts"]:
+            job = attempt["job"]
+            position = key(review_pin, job)
+            if not attempt.get("receiptSha256"):
+                blockers.append(group.add(self.source, position, "AttemptPending",
+                                fields(attempt, "job state blocker")))
+                continue
+            output = evidence.JobOutput(self.root, job)
+            if digest(output.raw) != attempt["receiptSha256"]:
+                raise ValueError("review names different collected bytes")
+            collected = self.jobs[job] = job_result(group, output)
+            output_name = f"{self.path}/runs/{job}/execution.json"
+            if output_name not in output.outputs:
+                blockers.append(group.add(self.source, position, "ExecutionUnavailable",
+                                fields(attempt, "job state blocker receiptSha256"), collected))
+                continue
+            execution = output.output(output_name)
+            raw, execution_pin = json.loads(execution), digest(execution)
+            if (raw["job"] != job or raw["planSha256"] not in self.plans or
+                    raw["handoffSha256"] != self.handoff_pin or
+                    raw["revisions"] != self.handoff["revisions"] or raw["url"] != self.pair["url"]):
+                raise ValueError("unbound checker output")
+            for index, row in enumerate(raw["rows"]):
+                name, side = row["claim"], row["side"]
+                if side not in ("parent", "fix"):
+                    raise ValueError("unknown comparison side")
+                registered = self.claims[raw["planSha256"], name]
+                detail = fields(row, "claim side kind task guard execution receipt")
+                kind = "WorkerOutput"
+                expected = row.get("receipt")
+                qualified = None
+                if row["kind"] == "finite":
+                    expected = f"runs/{job}/observations.json"
+                if row["kind"] == "target":
+                    plan = self.plans[raw["planSha256"]]["plan"]
+                    answer = project_review.verify_target(self.directory, row, plan, self.handoff, job)
+                    expected, qualified = answer["receipt"], answer
+                    detail.update(fields(answer, "checkedEntry bounds assume assert engine"))
+                    kind = "CheckerExecuted"
+                ref = group.add(self.source, key(job, execution_pin, index), kind,
+                                dict(**detail, job=job, planSha256=raw["planSha256"],
+                                     executionSha256=execution_pin, position=index), registered, collected)
+                if raw["planSha256"] == pin:
+                    support.setdefault((name, side, expected), []).append((ref, qualified))
+        conclusions = []
+        for claim in report["claims"]:
+            name = claim["id"]
+            for side, answer in claim["sides"].items():
+                receipt = answer.get("receipt")
+                matches = support.get((name, side, receipt), [])
+                if answer["conclusion"] != "open" and not matches:
+                    raise ValueError("missing worker evidence for reviewed claim and side")
+                if receipt and not matches:
+                    raise ValueError("review references a different receipt")
+                refs = [ref for ref, _ in matches]
+                for _, checked in matches:
+                    if checked and fields(checked, "kind conclusion checkedEntry bounds assume assert") != fields(
+                            answer, "kind conclusion checkedEntry bounds assume assert"):
+                        raise ValueError("retained review disagrees with the qualified target")
+                if not refs and blockers:
+                    refs.append(blockers[-1])
+                detail = fields(answer, "kind conclusion formalConclusion checkerBlocker blocker checkedEntry bounds assume assert receipt")
+                conclusions.append(group.add(self.source, key(review_pin, name, side), "ClaimReviewed",
+                    dict(**detail, claim=name, side=side, planSha256=pin, reviewSha256=review_pin),
+                    self.claims[pin, name], *refs))
+        return conclusions
+
+
+def describe(rows, focus=None):
+    """Follow prerequisites and dependents separately so a shared input never joins siblings."""
+    from collections import defaultdict
+    by_id = {row["id"]: row for row in rows}
+    children = defaultdict(list)
+    for row in rows:
+        for parent in row["inputs"]:
+            children[parent].append(row["id"])
+    def walk(seed, edges):
+        visited, todo = set(), [seed]
+        while todo:
+            item = todo.pop()
+            if item not in visited:
+                visited.add(item)
+                todo.extend(edges(item))
+        return visited
+    if focus:
+        if focus not in by_id and focus not in children:
+            raise ValueError("unknown event or invocation")
+        keep = walk(focus, lambda i: by_id.get(i, {}).get("inputs", [])) | walk(focus, lambda i: children[i])
+    for row in rows:
+        if focus and row["id"] not in keep:
+            continue
+        data = row["data"]
+        payload = data.get("payload") if row["source"].startswith("writer/") else data
+        if not isinstance(payload, dict):
+            payload = {}
+        visible = fields(payload, "name run phase invocation number landing case job claim side kind conclusion formalConclusion checkerBlocker state handler status after aggregate generation destination")
+        if row["source"] == "intake" and row["kind"] == "BriefAdmitted":
+            visible.update(settings=data["settings"], origins=data["origins"])
+        if row["source"] in ("jobs/batch", "jobs/direct") and row["kind"] == "JobResolved":
+            visible.update(job=data["returned"]["job"], action=data["file_action"])
+        if row["source"] == "writer-progress" and row["kind"] == "DeliveriesObserved":
+            visible["outstanding"] = [d["consumer"] for d in data["deliveries"] if d["state"] != "done"]
+        print(row["offset"], row["id"], row["kind"], json.dumps(visible, ensure_ascii=True))
+        if row["inputs"]:
+            print("   from", *row["inputs"])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--itl", default="itl")
+    sub = parser.add_subparsers(dest="action", required=True)
+    show = sub.add_parser("show")
+    show.add_argument("--from", dest="focus")
+    show.add_argument("--offline", type=Path)
+    writer = sub.add_parser("import-writer")
+    writer.add_argument("folder", type=Path)
+    java = sub.add_parser("import-java")
+    java.add_argument("case", type=Path)
+    args = parser.parse_args()
+    history = Events(executable=args.itl)
+    if args.action == "show":
+        return describe(history.read(offline=args.offline), args.focus)
+    group = Group(history)
+    if args.action == "import-writer":
+        import writer_events
+        writer_events.snapshot(group, json.loads((args.folder / "events.json").read_bytes()),
+                               json.loads((args.folder / "deliveries.json").read_bytes()))
+    else:
+        case = Java(ROOT, args.case.resolve())
+        case.register(group)
+        case.collect(group)
+    print(len(group.flush()), "new observations")
+
+
+if __name__ == "__main__":
+    main()
+

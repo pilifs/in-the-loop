@@ -6304,6 +6304,16 @@ def register_storage_needs(runner, job):
             print(f"storage waiting for {job['id']}: {exc}", file=sys.stderr)
 
 
+def observe_submission(job, disposition):
+    if os.environ.get("ITL_EVENT_CLI"):
+        try:
+            import job_events
+            work = batch.work_identity(job) if job["schema"] == JOB_SCHEMA_V2 else None
+            job_events.direct(ROOT, job, disposition, work)
+        except (ImportError, OSError, ValueError) as exc:
+            print(f"job recorded locally, ITL observation gap: {exc}", file=sys.stderr)
+
+
 def cmd_submit_manifest(args):
     """A batch: every row of the manifest as an ordinary job, and the map from rows to jobs (jobs/batch.py)."""
     try:
@@ -6584,15 +6594,18 @@ def cmd_submit(args):
             there = ROOT / readiness.FOLDER / f"{key}.json"
             if not there.exists():
                 write_json(there, operation)
-        if existing and immutable_id:
-            print(f"already submitted {job['id']}")
-            return 0
         if immutable_id:
-            batch.immutable.publish(path, (json.dumps(job, indent=2, ensure_ascii=False) + "\n").encode())
+            if not existing:
+                batch.immutable.publish(path, (json.dumps(job, indent=2, ensure_ascii=False) + "\n").encode())
         else:
             write_json(path, job)
+    if existing and immutable_id:
+        observe_submission(old, "reuse")
+        print(f"already submitted {job['id']}")
+        return 0
     register_storage_needs(config["runner"], job)
     job_moment(config["runner"]["state_dir"], job["id"], "written", by="submit")
+    observe_submission(job, "write")
     print(f"wrote {path.relative_to(ROOT)}: {len(job['steps'])} step(s), {p['cpus']:g} CPU, {fmt_bytes(p['memoryEstimate'])}, "
           f"~{fmt_seconds(p['durationEstimate'])} (limit {fmt_bytes(p['memoryLimit'])}, timeout {fmt_seconds(p['timeout'])})")
     for n, word in unfound_commands(job["steps"]):
@@ -6677,6 +6690,7 @@ def cmd_resubmit(args):
     else:
         write_json(path, job)
     job_moment(load_config()["runner"]["state_dir"], job["id"], "written", by="resubmit")
+    observe_submission(job, "resubmit")
     print(f"wrote {path.relative_to(ROOT)}, superseding {args.id}. Commit it to queue it." +
           (f" Row {old['batch']['row']} of batch {old['batch']['id']} is this job now ({batch.FOLDER}/{old['batch']['id']}.json: commit it too)."
            if followed else "")

@@ -1,0 +1,372 @@
+"""Exercise the local event path. Only run as a script in a trusted checkout."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+from types import SimpleNamespace
+import uuid
+
+TOOLS = Path(__file__).resolve().parent
+ROOT = TOOLS.parents[1]
+sys.path.insert(0, str(TOOLS))
+from factory_events import Events, Group, Java, admission, context, digest, identity, merge
+
+
+def require(condition, reason):
+    if not condition:
+        raise RuntimeError(reason)
+
+
+def call(*args, **kwargs):
+    return subprocess.check_output(args, text=True, **kwargs).strip()
+
+
+def git(*args):
+    return call("git", *args)
+
+
+def commit(message, *files):
+    if files:
+        git("add", "--", *files)
+    tree = git("write-tree")
+    parent = ["-p", "HEAD"] if files else []
+    tip = git("commit-tree", tree, *parent, "-m", message)
+    git("update-ref", "HEAD", tip)
+    return tip
+
+
+def start(folder):
+    os.umask(0o077)
+    path = os.pathsep.join([str(Path(sys.executable).parent), str(Path(shutil.which("git")).parent), os.defpath])
+    root = folder / "project"
+    root.mkdir()
+    os.environ.clear()
+    os.environ.update(HOME=str(folder), TMPDIR=str(folder), PATH=path, XDG_STATE_HOME=str(folder / "state"),
+                      ITL_ORIGINALS_OFF="1", VERIFY_MACHINE_CONFIG="", VERIFY_REPO=str(root),
+                      GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_ALLOW_PROTOCOL="",
+                      GIT_COMMITTER_NAME="Local", GIT_COMMITTER_EMAIL="local@example.invalid",
+                      GIT_AUTHOR_NAME="Local", GIT_AUTHOR_EMAIL="local@example.invalid")
+    os.chdir(root)
+    git("init", "-q", "--template=", "--initial-branch=develop")
+    base = commit("Local boundary")
+    return root, base
+
+
+def intake(history, folder, case):
+    import merge_discovery
+    import queue_settings
+    import durable_brief
+    import intake_delivery
+    from collections import defaultdict
+
+    stamp = "2026-12-01T00:00:00Z"
+    pair = case.pair
+    journal = merge_discovery.Journal(folder / "discovery.sqlite", writable=True)
+    try:
+        pr = dict(number=879, url=pair["url"], baseRefName="master", headRefOid=pair["submittedHead"],
+                  mergeCommit={"oid": pair["after"]}, mergedAt=stamp, updatedAt=stamp, title="Local replay")
+        merge_discovery.observe(journal, 70001, pr, dict(before=pair["before"], after=pair["after"]),
+                                None, {"key": "fixture"}, "read-1", defaultdict(list), stamp)
+        observation, = journal.events()
+    finally:
+        journal.close()
+    group = Group(history)
+    observed = merge(group, observation)
+    group.flush()
+    name = "local-recheck"
+    settings, origins = queue_settings.resolved({"defaults": {}}, {"name": name, "settings": {
+        "kind": "product", "setup": "none", "review": "none", "prompt": "aspirational-product"}})
+    doc = durable_brief.build(brief_id=name, body="Recheck the retained Commons IO comparison.",
+                              flat_settings=settings, origins=origins, root=ROOT)
+    api = SimpleNamespace(position=lambda args: (None, None), who=lambda: "fixture",
+                          now=lambda: stamp, workflow_name=lambda entry: "brief")
+    accepted, = intake_delivery.journal(api, SimpleNamespace(operation="preview", reason="Local decision"),
+        dict(name=name, copy="local.md", kind="product", intake={"received": stamp}),
+        dict(definitionSha256=doc["definitionSha256"], revision=1, settings=settings, mode="local"))
+    text = durable_brief.render(doc)
+    Path("local.md").write_text(text)
+    Path("intake.json").write_text(json.dumps(accepted))
+    revision = commit("Local reviewed admission", "local.md", "intake.json")
+    require(git("show", revision + ":local.md") == text.strip(), "definition differs after commit")
+    # The isolated queue supplies the same completion receipt as intake_delivery._finish.
+    receipt = dict(name=name, definitionSha256=doc["definitionSha256"], admitted=True, commit=revision)
+    admitted = admission(group, accepted, text, observed, receipt)
+    group.flush()
+    return admitted
+
+
+def provider():
+    # Runs only inside this demo's explicitly selected client stand-in.
+    import codex_standin
+    _, _, supplied = codex_standin.parse(sys.argv[2:])
+    prompt, = supplied
+    env = os.environ
+    history = Events(executable=env["ITL_EVENT_CLI"])
+    group = Group(history)
+    delivered = context(group, env["ITL_EVENT_INVOCATION"], env["DEMO_ADMISSION"], run="local-recheck",
+                        phase="domain", session=env["DEMO_SESSION"], prompt=prompt.encode())
+    group.flush()
+    for _ in range(2):
+        result = call(sys.executable, ROOT / "jobs/pipeline.py", "submit", "--manifest", "batch.json",
+                      "--json", env={**env, "ITL_EVENT_INPUT": delivered})
+        require(len(json.loads(result)["jobs"]) == 1, "expected one job")
+    return codex_standin.main()
+
+
+def agent(history, folder, admitted):
+    # The foreground wrapper and the provider session have distinct identities.
+    cli = history.executable
+    inv = call(cli, "id")
+    session = str(uuid.uuid4())
+    runner = folder / "standin"
+    runner.write_text(f"#!{sys.executable} -I\nimport runpy\nraise SystemExit(runpy.run_path({str(Path(__file__).resolve())!r})['provider']())\n")
+    runner.chmod(0o700)
+    settings = dict(isolation="none", link=[], after_collect=[], handover="off", memory_floor="0",
+                    readiness_dir=str(folder / "readiness"), workers=1, cpus=1, memory="1G", job_memory_max="512M")
+    Path("verification").mkdir()
+    Path("verification/pipeline.toml").write_text("[runner]\n" + "".join(
+        f"{k} = {json.dumps(v)}\n" for k, v in settings.items()))
+    manifest = json.loads((ROOT / "jobs/fixtures/batch-49.json").read_bytes())
+    manifest.update(batch="event-check", title="Index retained evidence", rows=manifest["rows"][:1],
+                    submitted={"by": "local client", "run": "local-recheck"})
+    manifest["template"].update(title="Index registered claims", description="Count the retained registered claims.",
+        steps=[dict(name="index", run="wc -l < claims.txt > count.txt", phase="build")], outputs=["count.txt"])
+    Path("batch.json").write_text(json.dumps(manifest))
+    prompt = "Submit the manifest for the retained claims and confirm reuse."
+    Path("instructions").write_text(prompt)
+    call(cli, "run", "--once", inv, "--instructions", "instructions", "--label", "submit and check reuse",
+         "--", sys.executable, TOOLS / "agent_client.py", "run", "--client", "codex", "--session", session,
+         "--model", "gpt-6.3-astra", "--effort", "high", prompt,
+         env={**os.environ, "AGENT_CLIENT_CODEX": str(runner), "CODEX_STANDIN_STATE": str(folder / "client"),
+              "CODEX_HOME": str(folder / "provider"),
+              "ITL_EVENT_CLI": cli, "ITL_EVENT_INVOCATION": inv, "ITL_EVENT_REQUEST": "index-claims",
+              "DEMO_ADMISSION": admitted, "DEMO_SESSION": session})
+    rows = [r for r in history.read() if r["kind"] == "JobResolved"]
+    require([r["data"]["file_action"] for r in rows] == ["write", "reuse"], "missing submission observations")
+    import agent_client
+    import factory_events
+    binding = agent_client.binding(session, history.root)
+    given = json.loads(Path(binding["attempt"]).with_suffix(".given.json").read_bytes())
+    require(given["prompt"]["sha256"] == digest(prompt.encode()), "supplied prompt differs")
+    group = Group(history)
+    attempt = factory_events.client_attempt(group, inv, identity("agent", inv), binding, given)
+    # Only the synthetic client writes here. Retain the sealed version, never the text.
+    from capture_store import CaptureStore
+    import redactor
+    os.environ.update(ITL_ORIGINALS_OFF="", ITL_ORIGINALS_HOME=str(folder / "archive"))
+    try:
+        log, = (folder / "provider").glob("sessions/*/*/*/rollout-*.jsonl")
+        cut, state, _ = CaptureStore(folder / "cuts").capture(
+            log, session, "demo/" + session, redactor.Redactor(([], "fixture"), {}), return_plain=False)
+    finally:
+        os.environ["ITL_ORIGINALS_OFF"] = "1"
+    factory_events.captured(group, attempt, cut, state)
+    group.flush()
+    return inv, rows
+
+
+def release(group, writer, base, revision, folder):
+    import finding_decisions
+    import publication_guard
+    import writer_events
+
+    source = dict(path="verification/fixture.txt", revision=revision, claim="local-rounding")
+    proposal = dict(source=source, title="Rounding at a tie", subject="Synthetic helper", summary="A tie rounds up.",
+                    date="2026-12-14", assessor="fixture", review="reviewed", interpretation="intended",
+                    surface="internal", impact="not-demonstrated", origin="unknown", upstream="unchecked",
+                    action="hold", issues=[], fixes=[], public=True, lastTested=None, obligation="Round ties up",
+                    prediction="Two", scope="One input", control="One rounds to one", reach="Fixture",
+                    limits="Synthetic only", basis="Local example", rationale="Expected result",
+                    search="No upstream", revisit="Rule changes",
+                    checks=[dict(target="Fixture", result="source-only", detail="Tie rule", evidence="verification/fixture.txt")])
+    _, decisions = finding_decisions.prepare(writer.root, [proposal], actor="local", rows={})
+    (subject, decision), = decisions.items()
+    selected = writer_events.finding(group, subject, decision["assessments"])
+    with publication_guard.rehearsal(writer, base) as guard:
+        bindings = {}
+        for name, decision in [("summary.md", "clear"), ("held.md", "pending")]:
+            unit = guard.register("fixture/" + name, producer="writer_reviews", pin=revision,
+                           inputs={"file/verification/fixture.txt": digest(Path("verification/fixture.txt").read_bytes())},
+                           outputs={name: Path(name).read_bytes()}, contributors=["fixture"],
+                           answers={"fixture": decision})
+            bindings[unit] = selected
+        view = guard.project()
+        require("held.md" not in view["paths"] and "summary.md" in view["paths"], "release selection changed")
+        released = writer.call("cat-file", "blob", view["commit"] + ":summary.md")
+        outputs = {"summary.md": released}
+        destination = "viewer/local"
+        authorization = guard.authorize(destination, outputs, generation=view["generation"], commit=view["commit"])
+        guard.egress(authorization, destination, outputs, lambda: (folder / "published.md").write_bytes(released))
+        return writer_events.disclosure(group, guard, bindings)
+
+
+def publish_review(history, folder, writer, base, case, result, local, conclusions):
+    import commit_writer
+    import project_evidence
+    import writer_attention
+    import writer_effects
+    import writer_events
+    import writer_projections
+    import writer_reviews
+    from viewer_export.ledger_reader import coalesce_ledger_events
+
+    def admit(label, tip, **extra):
+        old = writer.ref(commit_writer.LINE)
+        request = writer.request(label, old, tip, producer="fixture")
+        receipt = writer.admit(request["attempt"], lambda *_: dict(
+            bindings=[], changedPaths=writer.changes(old, tip), **extra))
+        with writer.ledger() as db:
+            writer.reconcile(db)
+        return receipt
+
+    job, = case.jobs
+    original = project_evidence.JobOutput(ROOT, job)
+    path = original.directory / "result.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(original.raw)
+    Path("verification/test-costs").mkdir()
+    Path("verification/test-costs/fixture.json").write_text("{}")
+    local_path = result.directory / "result.json"
+    tip = commit("Collect local and retained receipts", path, local_path, "verification/test-costs", "count.txt")
+    first = admit("collect", tip)
+    for consumer, handler in [("notify", writer_attention.landing), ("projections", writer_projections.schedule)]:
+        work = writer_effects.work(writer, consumer, lambda e: handler(writer, e))
+        require(work[0]["state"] == "done", f"{consumer} failed")
+    require(admit("already-present", tip)["kind"] == "SubmissionSatisfied", "expected satisfied submission")
+    review = Path(case.path) / "review.json"
+    review.parent.mkdir(parents=True)
+    review.write_bytes((case.directory / "review.json").read_bytes())
+    manifest = dict(case=case.path, files={"review.json": digest(review.read_bytes())},
+                    inputSha256=digest(original.raw), registration=case.force["planSha256"],
+                    receipts=[job], handler="local-review")
+    with writer.ledger() as db:
+        available, = [r for r in db.lookup() if r["kind"] == "ReviewEvidenceAvailable" and r["job"] == job]
+        command = db.issue(first["repository"], "local-review", "PrepareReview", "review/" + case.path,
+                           {"source": tip, "digest": manifest["inputSha256"], "receipts": [job]}, [])
+    Path("summary.md").write_text("A tie rounds up.\n")
+    Path("held.md").write_text("Private synthetic material.\n")
+    Path("verification/fixture.txt").write_text("1.5 -> 2\n")
+    revision = commit("Accept retained report and local fixture", review, "summary.md", "held.md", "verification/fixture.txt")
+    accepted = admit("review/" + command["id"], revision, preparedManifest=commit_writer.key(manifest))
+    with writer.ledger() as db:
+        writer_reviews.accepted(db, writer, available, command, accepted, manifest)
+    group = Group(history)
+    disclosures = release(group, writer, base, revision, folder)
+    with writer.ledger() as db:
+        records, deliveries = db.scan_events(), db.status()
+        expected = db.consumer_progress()
+    links = {}
+    for row in records:
+        p = row["payload"]
+        if p["kind"] == "DisclosureChanged":
+            links[p["id"]] = [disclosures[p["kind"], p["generation"]]]
+        if p["kind"] == "DisclosureDelivered":
+            links[p["id"]] = [disclosures[p["kind"], p["receipt"]]]
+        if p["kind"] == "PrepareReview":
+            links[p["id"]] = [identity("writer/" + first["repository"], available["id"]), *conclusions]
+        if p["kind"] == "JobReceiptObserved":
+            links[p["id"]] = [local if p["job"] == result.receipt["id"] else case.jobs[p["job"]]]
+        if p["kind"] == "SubmissionRecorded" and p["submission"] == "collect":
+            links[p["id"]] = [local, case.jobs[job]]
+    target = folder / "progress.json"
+    writer_events.refresh(history, target)
+    writer_events.snapshot(group, records, deliveries, links=links, live=True)
+    view = json.loads(target.read_bytes())
+    require(view["consumers"] == expected, "writer consumer progress changed")
+    require(view["invalidations"] == json.loads(json.dumps(coalesce_ledger_events(records))), "viewer changed")
+    writer_events.snapshot(group, records, deliveries, links=links)
+    require(group.flush() == [], "writer import duplicated history")
+    before = history.read()
+    require("Private synthetic material" not in json.dumps(before), "held bytes entered history")
+    target.unlink()
+    copy = folder / "copy"
+    copy.mkdir()
+    archive = call(history.executable, "snapshot", copy)
+    replay = Events(executable=history.executable).read(offline=archive)
+    from contextlib import redirect_stdout
+    from io import StringIO
+    from sync_commands import writer as commands
+    output = StringIO()
+    with redirect_stdout(output):
+        # No writer services are supplied. This command must require only the snapshot.
+        require(commands.run(None, ["status", "--history", archive, "--itl", history.executable]) == 0,
+                "offline progress unavailable")
+    rebuilt = json.loads(output.getvalue())
+    require(rebuilt["consumers"] == expected and history.read() == before == replay, "replay changed history")
+    target.write_text(json.dumps(rebuilt, sort_keys=True))
+    require(json.loads(target.read_bytes()) == view, "rebuild changed the projection")
+    print("Progress rebuilt from", archive)
+    print("Pending", [c["consumer"] for c in expected if c["outstanding"]])
+    print("Local delivery", (folder / "published.md").read_text().strip(), "Second item pending.")
+    for row in replay:
+        if row["kind"] == "ClaimReviewed":
+            d = row["data"]
+            print(d["claim"], d["side"], d["conclusion"], "·", row["id"])
+        elif row["source"] == "reaction/consumer-progress":
+            print("Automatic refresh", row["kind"], row["id"])
+    print(len(replay), "application events. Repeat import added zero.")
+
+
+def demo(folder, cli):
+    root, base = start(folder)
+    import commit_writer
+    import factory_events
+    writer = commit_writer.Authority(root)
+    writer.initialize(base, "local-factory")
+    history = Events(root, cli)
+    case = Java(ROOT, next((ROOT / "verification/projects/apache/commons-io/879").glob("*-*")))
+    admitted = intake(history, folder, case)
+    group = Group(history)
+    claims = case.register(group)
+    group.flush()
+    Path("claims.txt").write_text("".join(c + "\n" for c in claims))
+    selected = group.add("local-recheck", "selection", "ClaimsSelected",
+                         {"sha256": digest(Path("claims.txt").read_bytes())}, admitted, *claims)
+    group.flush()
+    inv, rows = agent(history, folder, selected)
+    job = rows[0]["data"]["returned"]["job"]
+    job_commit = commit("Submit index", "verification/jobs", "verification/batches", "verification/pipeline.toml",
+                        "batch.json", "claims.txt")
+    call(cli, "link", "--invocation", inv, job_commit)
+    print(call(cli, "show"))
+    pipeline = ROOT / "jobs/pipeline.py"
+    call(sys.executable, pipeline, "run", "--rev", "HEAD")
+    call(sys.executable, pipeline, "collect", "--json")
+    import project_evidence
+    result = project_evidence.JobOutput(root, job)
+    require(result.receipt["status"] == "passed" and int(result.output("count.txt")) == len(claims),
+            "index job failed or counted the wrong inputs")
+    local = factory_events.job_result(group, result, [r["id"] for r in rows])
+    conclusions = case.collect(group)
+    group.flush()
+    print("One local job, two requests.", job)
+    publish_review(history, folder, writer, base, case, result, local, conclusions)
+    return root
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--itl", type=Path, required=True)
+    parser.add_argument("--keep", type=Path)
+    args = parser.parse_args()
+    cli = args.itl.resolve(strict=True)
+    if args.keep:
+        folder = args.keep.resolve()
+        require(not folder.is_relative_to(ROOT), "choose a directory outside this checkout")
+        folder.mkdir(mode=0o700)
+        demo(folder, cli)
+    else:
+        with tempfile.TemporaryDirectory(prefix="itl-factory-") as path:
+            try:
+                demo(Path(path).resolve(), cli)
+            finally:
+                os.chdir(ROOT)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+

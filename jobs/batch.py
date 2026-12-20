@@ -39,6 +39,7 @@ import copy
 import fcntl
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -303,6 +304,14 @@ def submit(manifest: dict, p, dry_run: bool = False, *, observation: Observation
     jobs = expand(manifest, p)          # the whole batch, before anything is written
     batch = manifest["batch"]
     manifest_hash = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
+    recording = not dry_run and os.environ.get("ITL_EVENT_CLI")
+    if recording and observation is None:
+        try:
+            import job_events
+            observation = job_events.configured()
+        except (ImportError, ValueError) as exc:
+            recording = False
+            print(f"ITL observer unavailable: {exc}", file=sys.stderr)
     if observation is not None:
         observation.begin(manifest, manifest_hash, jobs)
     lock = None if dry_run else _locked(root, batch)
@@ -396,6 +405,14 @@ def submit(manifest: dict, p, dry_run: bool = False, *, observation: Observation
     finally:
         if lock:
             lock.close()
+        if recording and observation.map_action:
+            # The map is already durable. Never hold its lock across an
+            # external call or turn telemetry failure into a submission retry.
+            try:
+                import job_events
+                job_events.observe_batch(job_events.destination(root), observation, jobs)
+            except (ImportError, OSError, ValueError) as exc:
+                print(f"batch recorded locally, ITL observation gap: {exc}", file=sys.stderr)
 
 
 def check_retry(root: Path, old: dict, job: dict):

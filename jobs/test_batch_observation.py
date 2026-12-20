@@ -14,6 +14,25 @@ from batch_observation import Invocation, Observation
 
 
 class Attempts(Batches):
+    def test_configured_submit_observes_reuse_after_publication_and_skips_preview(self):
+        import job_events
+        self.manifest["rows"] = self.manifest["rows"][12:14]
+        history = mock.Mock()
+        with mock.patch.dict(os.environ, ITL_EVENT_CLI="/unused", ITL_EVENT_REQUEST="same"), \
+                mock.patch.object(job_events, "destination", return_value=history):
+            batch.submit(self.manifest, pipeline, dry_run=True)
+            history.append.assert_not_called()
+            batch.submit(self.manifest, pipeline)
+            batch.submit(self.manifest, pipeline)
+        first, second = [call.args[0] for call in history.append.call_args_list]
+        self.assertNotEqual(first[0]["key"], second[0]["key"])
+        self.assertEqual(first[0]["data"]["request"], second[0]["data"]["request"])
+        self.assertEqual(first[1]["data"]["file_action"], "write")
+        self.assertEqual(second[1]["data"]["file_action"], "reuse")
+        self.assertEqual(first[1]["data"]["returned"], second[1]["data"]["returned"])
+        self.assertEqual(first[1]["data"]["returned"]["job"], second[2]["data"]["needs"][0]["job"])
+
+
     def test_independent_invocations_leave_identical_jobs_and_maps(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(pipeline, "ROOT", Path(tmp)):
             reference = batch.submit(self.manifest, pipeline)

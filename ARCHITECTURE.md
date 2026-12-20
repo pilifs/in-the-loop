@@ -600,6 +600,23 @@ profile. `setupClient` selects the setup provider. Handoff checks are scoped to 
 inputs. The setup planner records equivalent task names as checked mappings. The original pin output
 remains available by job ID and digest. [Setup contract](jobs/README.md#one-setup-across-a-whole-brief)
 
+## Watch a factory through local ITL events
+
+The [walkthrough](llm-dlc/factory-events.md) uses one private worktree journal.
+[Factory adapters](llm-dlc/tools/factory_events.py) connect discovery, reviewed intake, supplied context,
+the agent binding and sealed capture, collector outputs, plan registrations and Java side conclusions.
+`factory_events.py import-java` checks retained case records and `import-writer` consumes a bounded writer scan and delivery snapshot.
+`show --from ID` follows explicit inputs in either direction. No reader dispatches work.
+
+With `ITL_EVENT_CLI` set, [job observations](jobs/job_events.py) record outcomes from
+`batch.submit`, direct submission and resubmission after the publication lock.
+The original job files, scheduler and delivery leases remain authoritative.
+[Writer observations](llm-dlc/tools/writer_events.py) project the outstanding deliveries, select viewer invalidations
+and bind disclosure decisions to local delivery receipts. The optional live consumer refreshes a private file.
+`sync.py writer status --history DIRECTORY` uses only the recorded cut for progress and viewer invalidations.
+It skips authority discovery and SQLite. The ordinary status command retains the live writer.
+The [disposable demonstration](llm-dlc/tools/event_demo.py) owns its fixtures, client stand-in and local destination.
+
 ## The path the project is built around
 
 ```mermaid

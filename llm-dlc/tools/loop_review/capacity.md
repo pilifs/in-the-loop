@@ -247,6 +247,8 @@ admission, timeout and clock rules. The fingerprint includes the entire new adap
 The batch retry update also has a separate fingerprint. The runner differs from `6ca65f92`
 in the copy import, `cmd_resubmit` and its help. The admission code, clocks, reservation rules
 and workload modules are unchanged. Both versions still bind the retry command.
+The optional ITL submission observer has a separate fingerprint for the same rules.
+It records direct submission and resubmission after publication, outside the admission and timeout paths.
 These exclusions apply only to recognition of the rules. The exact inventory still covers the job writer and its schemas.
 A loadable workload whose module name starts with `test_` leaves that revision unverified because the runner excludes those files from its digest.
 An unsupported combination remains unverified. A detached reader can repeat the decisions but cannot check the source tree.
