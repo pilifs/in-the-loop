@@ -7,8 +7,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 19, the fifty-nine commits `e27e3e78c2a1` to `f7124870873f`. Fifty
-  findings follow, thirty-one of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
+- **Reviewed:** events-run cycles 1 to 20, the sixty-one commits `e27e3e78c2a1` to `ea596607df0e`. Fifty-two
+  findings follow, thirty-three of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
   resumes at a journal revision, which E1 asked for and which spares that reader E2; it verifies the whole
@@ -52,7 +52,14 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   its memory peaked at 39 MiB. Once the client has exited it forwards only what the pipe already holds: a descendant
   that still has stdout loses what it writes next, and a turn that is whole in the stream is then recorded as
   unavailable (E50). Merged with this run's line, cycle 19's engine passes its 268 tests and its own commands
-  take 30 to 49% less on the journal of 64,064 events, with the same bytes out.
+  take 30 to 49% less on the journal of 64,064 events, with the same bytes out. Cycle 20 records whole merge
+  rounds: the declaration, each membership as an admission, a link, an observation request or a refusal, the
+  seal, and the runs behind a result checked against the phase records. The seven retained rounds import as its
+  commits say (27 memberships, 52 launches, two without a finish), a second import adds nothing, and the
+  journal's inventory of them equals the queue's own. The brief queue's release and settlement now host the
+  recorder, opt-in: at settlement it runs before the queue marks the round sealed, and nothing limits its time
+  (E51). A round that links an existing source review imports only while that review is still the working
+  copy's edition, though its membership pins the commit (E52).
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -94,7 +101,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 19. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 20. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -104,7 +111,7 @@ cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, 
 `1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, of
 `fd4091db165f`, the end of cycle 9, for E31 to E33, of `22294cc4030d`, the end of cycle 10, for E34 to E36, of
 `3fe8c6733784`, the end of cycle 11, for E37 and E38, of `2b4859732ddf`, the end of cycle 12, for E39, and of
-`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, of `7c955c108dfd`, the end of cycle 18, for E48 and E49, and of `f7124870873f`, the end of cycle 19, from E50 on.
+`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, of `7c955c108dfd`, the end of cycle 18, for E48 and E49, of `f7124870873f`, the end of cycle 19, for E50, and of `ea596607df0e`, the end of cycle 20, from E51 on.
 *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
@@ -162,6 +169,8 @@ weakness to fix when the file is next open.
 | E48 | low | A Claude tool result has a verdict only where the row carries `is_error`, which this client writes for commands alone: every file read, file change and agent call shows a finish with no verdict; and an agent call without the background flag, the client's default, is shown as an ordinary call | `ce9257f01658` | `engine/cli/src/events/claude.rs:19-21,82-88`, `engine/cli/README.md:199-202,216-218` |
 | E49 | low | One declared stream for each invocation is a list in each build: cycle 17's build adds a Codex stream to an invocation that holds a Claude one, after which cycle 18's refuses the same Claude bytes it accepted before | `ce9257f01658` | `engine/cli/src/events.rs:212-217`, `engine/cli/src/events/stream.rs:46` |
 | E50 | low | Once the client has exited, `itl run --tools` forwards only what its pipe already holds: a descendant that still has stdout loses what it writes next and dies of the closed pipe, and a turn that is whole in the stream, its closing row included, is recorded as unavailable | `e01fc5d70458` | `engine/adapters/src/harness.rs:190-201`, `engine/cli/src/events/stream.rs:71-91`, `engine/cli/README.md:174-178` |
+| E51 | low | The brief queue's round release and settlement now host the round recorder, opt-in: at settlement it runs between the receipt's commit and the queue's own mark that the round is sealed, in an unfinished release before the queue's note, and nothing limits its time | `53e12466da90` | `llm-dlc/tools/round_handoff.py:334-345,432,443,1059`, `engine/python/itl_events.py:106-108` |
+| E52 | low | A round that links an existing source review is imported only while that review is the working copy's edition: with a later edition on disk the declaration, the other memberships and the seal are refused with it, and the recovery the hook names fails the same way; the membership pins the commit that holds the linked edition | `53e12466da90` | `llm-dlc/tools/round_events.py:20-39,142-151,169`, `llm-dlc/tools/factory_events.py:302-304`, `llm-dlc/factory-events.md:531-532,555-556` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -1518,6 +1527,114 @@ bytes out of each command:
 | `itl events reactions` | 337 ms | 224 ms |
 | `itl replay` | 350 ms | 230 ms |
 
+### E51 and E52, briefly
+
+- **E51, the queue's round handoff hosts the recorder (low, a boundary, reproduced).** The brief: "Keep the
+  existing operational writer, live queue, external services and publication settings untouched." Cycle 20 adds
+  `observe_round` to `llm-dlc/tools/round_handoff.py`, the module that releases a brief's round to the queue and
+  seals it (`:334-345`), and calls it in three places: in a release that is not finished, after the commit of
+  the memberships so far and before the queue's own note of what holds the release (`:432`, the note at `:433`);
+  at the end of a release (`:443`); and at settlement, after the receipt's commit and before the queue takes its
+  lock to mark the round sealed (`:1059`, the transition at `:1060-1064`). It is opt-in by `ITL_EVENT_CLI`, which
+  every child of `itl run --events` inherits (E27), it records only a round whose positions are all merge
+  selections, and whatever it raises becomes one line, "ITL round history gap". With the variable unset the
+  three calls return at once. What it runs is the whole adapter (the declaration, the frozen registration and
+  provider recordings, every membership, the linked cases' files, the results) and one `itl events append`
+  through `Events._call`, which is `subprocess.run` with no time limit (`engine/python/itl_events.py:106-108`).
+
+  | The hook on the seven retained merge rounds, in a scratch repository | Time |
+  |---|---:|
+  | variable unset | 0 ms |
+  | at a release, first time, journal of 0 to 104 events | 56 to 94 ms |
+  | at a settlement already recorded | 7 to 27 ms |
+  | at a settlement, the journal's lock held by another process | 2,040 ms, then the gap line |
+  | at a settlement, the events command replaced by a program that sleeps 6 s | 6,037 ms, then the gap line |
+
+  *Failing scenario.* A queue whose environment carries the variable settles a round while a snapshot or a
+  long reader holds the worktree's journal (E3, E20): the receipt is committed, and the round stays `awaiting`
+  for two more seconds, or for as long as the events command takes when a disk stalls, before the queue marks it
+  sealed and the brief's return becomes due. A call cut off there is finished by the next one, as the module's
+  own comment says, so nothing is lost; it is the queue's settlement waiting on an observer. E10 and E27 are the
+  same shape in the job queue and the writer. *Fix:* leave `round_handoff.py` as it was. The round's records are
+  immutable and committed, so nothing is lost by recording later: the watcher runs `factory_events.py
+  import-round PARENT ROUND` after a release or a settlement lands, which is also the recovery the gap line
+  names. If the hook stays, call it after the queue's own note and transition, in a child with a time limit.
+- **E52, a linked review must still be the working copy's edition (low, reproduced with the later edition
+  simulated at the read).** For a membership that links an existing source review (`existingIntake` with a
+  `sourceReviewSha256`), `Wave.release` opens the linked case in the working copy and reads its `review.json`
+  as it is now (`llm-dlc/tools/round_events.py:142-151`, `llm-dlc/tools/factory_events.py:302-304`), and
+  `source_review` requires that file's digest to equal the membership's (`round_events.py:20-39`, called at
+  `:169`). The membership record itself pins the publication: the commit, the path and the digest. Three of the
+  27 retained memberships are of this kind, the three of round 2 of `in-the-loop-continuous-merged-pr-verific`,
+  and today each linked review is still the edition on disk. With one of them read as a later edition (one key
+  added, by a patch of the read), the import of that round records nothing: not the declaration, not the two
+  other memberships, not the seal. The adapter raises "source handoff differs from the linked publication", the
+  command says "cannot verify the merge declaration, discovery inputs, memberships or results", and `--runs`
+  fails the same way.
+
+  *Failing scenario.* A round links the published review of a case, and the case's review is published again
+  before the round is sealed, or at any time after. From then on the hook prints its gap line at the
+  settlement, and the recovery it names, `import-round PARENT ROUND`, fails with the message above. The
+  documented way out, `--root CHECKOUT` with another trusted copy (`llm-dlc/factory-events.md:555-556`), needs
+  one checkout that holds both the linked edition and the seal, and the seal was committed after the edition
+  changed. The round's own records never changed. *Fix:* read the linked review at the commit the membership
+  pins, as `import-java --history-rev` does for a case; or, when the working copy holds another edition, record
+  the member as `RoundMemberLinked` from the publication's reference alone, which needs no file, and leave the
+  source handoff's check to the Java importer.
+
+  Two cautions by reading, not findings. `verify_seal` reproduces the receipt with today's `rounds.results` and
+  compares every key it returns (`round_events.py:209-217`): a later change to the receipt's shape, as on
+  2026-12-06 (`llm-dlc/tools/rounds.py:853-855`), makes earlier rounds unimportable unless the adapter keeps the
+  old shape. And a linked source review is recorded as `RoundMemberAdmitted` with `existing` set, the identity
+  the case importer has used since cycle 3: the journal of the seven rounds holds 22 events of that kind for
+  19 admissions and three links, so a count by kind overstates admissions, and the reader's `disposition` is
+  what tells them apart.
+
+#### Read and found correct in cycle 20
+
+Two commits, `53e12466da90` and `ea596607df0e`, all of it Python under `llm-dlc/tools` and two documents: no
+engine file changes. Checked on an export of `ea596607df0e` with cycle 19's release binary, which is still the
+engine, in a scratch repository with a state folder of its own.
+
+**The seven retained merge rounds.** `factory_events.py import-round PARENT ROUND` records 29, 11, 14, 17, 17, 11
+and 5 observations for rounds 1 and 2 of `in-the-loop-continuous-merged-pr-verific` and rounds 1 to 5 of
+`in-the-loop-merge-intake-hardening-2`, 104 in all, in 117 to 182 ms each; a second import adds nothing. With
+`--runs` it adds 26, 0, 24, 35, 33, 27 and 9 more, and nothing the second time. The journal then holds 258
+events: 27 memberships (19 admitted, three linked to an existing review, three refused, two observation
+requests), seven seals with 16 reported, five blocked, three refused, two observed and one held by policy, and
+22 reports of work with 52 runs, each checked against its phase start and effort decision, two of them without a
+recorded finish. That is what the commits say. No event carries a `by`, `why`, `decision`, `prompt`, `reason`,
+`title`, `effective` or `forkOf` key; `session` appears only as the name of a setting.
+
+**The readers.** `rounds`, `cases` and `briefs` exit 0 at each of the journal's 13 heads, and the round view
+grows with them: seven rounds by the seventh head, then 9, 17, 29, 40, 49 and 52 checked runs. Live and from a
+snapshot the three views print the same bytes (73,695 for `rounds --json`). `rounds.py show --history SNAPSHOT
+--json` lists the seven rounds with the same rows `rounds.py show --json` gives them from the checkout, and
+gives the same from an empty folder as its root; the checkout's 16 other rounds, which select no merge, are not
+in the journal, as documented. `--at` without `--history` is refused. The documented example holds: Jackson Core
+#1807 is refused in round 1 and linked in round 2 under one discovery and two selections, as seven other merges
+are in more than one round. Importing `round_events` adds 16 ms to the start of `merge_discovery.py status
+--history`.
+
+**The same identities from both importers.** `import-java CASE --workflow` for the Commons Text case of round 5
+with cycle 19's tools records 86 events; cycle 20's tools then add none to that journal, and record the same 86
+rows into an empty one, record time apart. `import-round` then adds three and `--runs` three more, and cycle
+19's importer adds none after them. In the other order (cycle 20's round with `--runs`, then its case import,
+then cycle 19's) the journal ends with the same 92 events, position and record time apart. So the move of the
+selection and the membership from `workflow_events.py` into `round_events.py` changed no recorded byte.
+
+**The moved checks.** `merge_wave_view.py` gains `checked_launch` and `check_run`, cut out of `phase_launches`
+and `executions` with the same conditions, paths and messages, by reading; its nine tests pass, as do the six
+new ones of `test_round_events.py`, seven of `test_merge_discovery.py`, ten of `test_merge_intake.py`, 28 of
+`test_factory_events.py` and the 116 of `test_round_handoff.py`, which take 221 seconds.
+
+**The boundary and the merge.** `round_handoff.py` is E51. `rounds.py` gains a reading option, and
+`merge_discovery.py` a reading option and three kinds of line in a report; with neither option both do what
+they did, by reading. No file of the writer, an external service or the publication settings changes. Both
+demonstrations end with exit 0, 95 events and nothing added on a repeat. A trial merge of this run's tip with
+`ea596607df0e` conflicts only in the generated test inventory and one trace manifest; the merged engine passes
+its 268 tests, and the 201 tests of this run's four Python test files pass on the merged tree.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -2549,7 +2666,7 @@ file is the events run's to edit.
 
 ## Next
 
-1. Review events-run cycle 20 and whatever follows, starting after `f7124870873f`.
+1. Review events-run cycle 21 and whatever follows, starting after `ea596607df0e`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -2714,3 +2831,14 @@ holds `flock` on the folder `itl path` prints for four seconds. For the limit: C
 and 2,047 calls with their results. For the memory: the peak of the largest child of a small launcher. For the
 merged engine: the tree of `git merge-tree` for this run's tip and `f7124870873f`, built with `cargo build
 --release --locked -p itl`, and each command five times from each binary, twice over.
+E51, E52 and the cycle 20 checks used an export of `ea596607df0e` with the records its tools read
+(`llm-dlc/loops/rounds`, `verification/projects`, `verification/experiments`, `verification/assembly`, the
+results of the two jobs its tests name), made a git repository with one `git fast-import` commit, and cycle 19's
+release binary. For the rounds: `python3 -I llm-dlc/tools/factory_events.py --itl BINARY import-round PARENT ROUND`
+for the seven rounds, again, then both with `--runs`. For the heads: `Events.pages(groups=1)` and the three views
+with `--at` each. For the inventory: `itl snapshot DIR`, then `rounds.py show --history` on the folder it
+prints. For the two importers: a second tree with `f7124870873f`'s tools beside cycle 20's over the same
+records. For E51: `round_handoff.observe_round(ROOT, DOCUMENT)` with a round's declaration and with its results
+receipt, `ITL_EVENT_CLI` unset, set, set with a process holding `flock` on the folder `itl path` prints for six
+seconds, and set to a script that sleeps six seconds and exits 1. For E52: `Wave(ROOT, PARENT, "2").observe(Group(None))`
+with `Path.read_bytes` patched to add one key to one linked `review.json`.

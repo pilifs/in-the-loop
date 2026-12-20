@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T08:59:38.902Z",
-  "duration_seconds": 28854,
+  "ended": "2026-12-20T09:27:46.052Z",
+  "duration_seconds": 30541,
   "stats": {
     "turns": 13,
-    "api_calls": 1344,
-    "tool_calls": 1381,
-    "tool_errors": 13,
+    "api_calls": 1432,
+    "tool_calls": 1469,
+    "tool_errors": 14,
     "compactions": 11,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 2688,
-      "output_tokens": 1674555,
-      "cache_read_input_tokens": 312775059,
-      "cache_creation_input_tokens": 4139702
+      "input_tokens": 2864,
+      "output_tokens": 1791445,
+      "cache_read_input_tokens": 332359845,
+      "cache_creation_input_tokens": 4349215
     }
   },
   "tools": {
-    "Bash": 1311,
+    "Bash": 1399,
     "Read": 35,
     "Write": 23,
     "Edit": 11,
@@ -223,24 +223,24 @@
     {
       "index": 11,
       "started": "2026-12-20T08:51:46.879Z",
-      "ended": "2026-12-20T08:59:38.902Z",
+      "ended": "2026-12-20T09:27:46.052Z",
       "turns": 0,
-      "api_calls": 34,
+      "api_calls": 122,
       "usage": {
-        "input_tokens": 68,
-        "output_tokens": 26705,
-        "cache_read_input_tokens": 3021655,
-        "cache_creation_input_tokens": 100168
+        "input_tokens": 244,
+        "output_tokens": 143595,
+        "cache_read_input_tokens": 22606441,
+        "cache_creation_input_tokens": 309681
       },
-      "peak_context_tokens": 115592
+      "peak_context_tokens": 325105
     }
   ],
   "log": {
-    "sha256": "d091d25088ace61a5e9a2e080b32c28c07e78d5bd3db212f7c6cfa4f97b7781c",
-    "bytes": 10221346,
-    "lines": 6796,
+    "sha256": "9432d89f908c9fb581c892de4bede25daa15a3fcec2272178d984d6b5f704148",
+    "bytes": 10787389,
+    "lines": 7212,
     "gzip_bytes": null,
-    "cutId": "9c31f0da8919c5a0bd65dfa52a81b2f93c7c35d92d017dc72299671191c30003",
+    "cutId": "a0305707e918db9f971334bf56b371f3a6d4daaedb8655e814071f846abb2b3e",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -611,6 +611,14 @@
       "summary": "Read each evidence row of a support question once",
       "body": "A support question (itl ask of a question whose operation is support, and every form that withdraws evidence from one) selects its evidence with a requirements watch. The watch decodes each required row to judge it, and the selection in engine/python/itl_support.py then decoded every met row a second time by ID, asked the watch for its whole answer to read four lists of it (the watch decoding its question back from JSON for that), and each answer deep-copied every citation, which is a dict of two to four scalars in the catalog.\n\nRequirements.observing(visit) in engine/python/itl_inference.py names a visitor before the first observation and hands it each row that meets the question, from the watch's own decoding; Requirements.statuses() gives the four lists alone and answer() is built on it; a citation that holds scalars alone is copied with dict(), any other with deepcopy as before, and the value a case agreed on likewise. ask pelican/winner decodes 648 rows by ID where it decoded 1,134.\n\nVerified: a battery of 234 catalog commands run in process with the module before and after prints the same bytes and exits the same (4,215,457 B); five commands on the inventories repeated a hundred times print the same. Interleaved, each in its own process: ask pelican/winner 7.5 to 6.7 ms at today's inventory and 952 to 866 ms at a hundred times, --withdraw-each 1,231 to 1,151, --json 946 to 856, --without 922 to 862. No test added; two extended (a visitor and statuses() on the requirements test, a decode count and owned copies on the support test), and eight mutations in a scratch copy each fail one of them or more. python3 lib/tools/test_costs.py run --changed: clean pass, 830 tests in 75 targets; lint agrees. The results page has the section, and its Next list now records that an inventory form from the engine pays only with a client that does not build every row (a restore takes what the client's build takes).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "d091d25088ace61a5e9a2e080b32c28c07e78d5bd3db212f7c6cfa4f97b7781c"
+    },
+    {
+      "change_id": "wqyyvtokxkqztlrkzzozzznsrxlsuoss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 20",
+      "body": "Cycle 20 of the events run (53e12466da90 and ea596607df0e, read by revision and run from an export in scratch) records whole merge rounds in the event journal: the declaration, each membership as an admission, a link, an observation request or a refusal, the seal, and with --runs the runs behind a result checked against the phase records. On the seven retained merge rounds it does what its commits say: 104 observations and 154 more with --runs, nothing on a second import, 27 memberships, 52 launches of which two have no finish; the readers work at each of the journal's 13 heads and print the same live and from a snapshot; the journal's inventory of the rounds equals the queue's own; the case importer of cycle 19 and the new one record the same rows in either order; both demonstrations end with 95 events; a trial merge with this run's line conflicts only in the test inventory and one trace manifest, and the merged engine passes its 268 tests.\n\nTwo findings, both low. E51: the brief queue's round release and settlement (llm-dlc/tools/round_handoff.py) now host the recorder, opt-in by ITL_EVENT_CLI; at settlement it runs between the receipt's commit and the queue's own mark that the round is sealed, and nothing limits its time (56 to 94 ms at a release, 2 s with the journal's lock held, 6 s with an events command that sleeps 6 s). E52: a round that links an existing source review is imported only while that review is still the working copy's edition, though the membership pins the commit; with a later edition simulated at the read, the declaration, the other memberships and the seal are refused with it, and the recovery the hook names fails the same way. Each has its file and lines, a failing scenario and a suggested fix on the results page, which now covers cycles 1 to 20 (fifty-two findings, thirty-three reproduced).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "9432d89f908c9fb581c892de4bede25daa15a3fcec2272178d984d6b5f704148"
     }
   ],
   "logs": {
@@ -1034,6 +1042,15 @@
       "lines": 6796,
       "gzip_bytes": null,
       "cutId": "9c31f0da8919c5a0bd65dfa52a81b2f93c7c35d92d017dc72299671191c30003",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "9432d89f908c9fb581c892de4bede25daa15a3fcec2272178d984d6b5f704148": {
+      "url": null,
+      "bytes": 10787389,
+      "lines": 7212,
+      "gzip_bytes": null,
+      "cutId": "a0305707e918db9f971334bf56b371f3a6d4daaedb8655e814071f846abb2b3e",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }
