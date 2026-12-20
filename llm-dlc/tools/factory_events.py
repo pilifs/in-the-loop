@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT / "engine/python"), str(ROOT / "jobs")]
 from itl_events import Events, event, identity
 import job_events
+import job_input_events
 
 
 def digest(raw):
@@ -112,7 +113,15 @@ def import_capture(group, result, receipt, store):
 def job_result(group, output):
     """The same receipt adapter serves the collector and retained Java runs."""
     job = output.receipt["id"]
-    group.rows.extend(job_events.receipt_events(job, output.raw))
+    root = None if getattr(output, "commit", None) else getattr(output, "root", None)
+    for row in job_events.receipt_events(job, output.raw, root=root):
+        group.rows.append(row)
+        if row["kind"] == "ReadinessReported":
+            import project_pr
+            try:
+                group.rows.extend(job_input_events.checked_outputs(row, output))
+            except (OSError, project_pr.Problem):
+                print(f"{job}: readiness output unavailable at its recorded digest", file=sys.stderr)
     return identity("collector/" + job, digest(output.raw))
 
 
@@ -423,6 +432,12 @@ def job_activity(rows, job=None):
     return turns, groups
 
 
+def describe_pins(pins, label):
+    for pin in pins:
+        print("    ", label, pin["job"], "at", pin["canonicalCommit"])
+        print("      receipt", pin["receiptSha256"], "→", pin["result"] or "no matching receipt")
+
+
 def describe_jobs(groups):
     for group in groups:
         print(group["job"])
@@ -440,6 +455,7 @@ def describe_jobs(groups):
                 print("    requested", request["requested"]["job"], "· returned", group["job"])
             if request["inputs"]:
                 print("    inputs", *request["inputs"])
+            describe_pins(request.get("requestedResultInputs", []), "requested")
             for turn in request["turns"]:
                 print("    linked session", turn["session"], "invocation", turn["invocation"])
                 if turn.get("legBinding"):
@@ -452,6 +468,26 @@ def describe_jobs(groups):
             print(f'  {result["status"]}  execution {attempt}  result {result["event"]}')
             if result["supersedes"]:
                 print("    supersedes", result["supersedes"])
+            if retry := result.get("retryRegistration"):
+                print("    batch", retry["batch"], "row", retry["row"], "retry added source", retry["revision"])
+                print("      registered work", retry["registeredWork"])
+                print("      specified work", retry["specifiedWork"])
+            for need in result["needs"]:
+                print("    prerequisite", json.dumps(need, sort_keys=True))
+            if "inputEvent" in result:
+                print("    recorded inputs", result["inputEvent"])
+                describe_pins(result["resultInputs"], "exported" if result["resultInputsExported"] else "export unknown")
+                for bundle in result["readiness"]:
+                    print("    prepared", bundle["key"], "bundle", bundle["bundleDigest"])
+                    print("      resolver", bundle["job"] or "unknown", "→",
+                          " ".join(m["result"] for m in bundle["matches"]) or "no matching bundle")
+            for operation in result.get("resolutions", []):
+                print("    resolution", operation["key"], operation["verdict"], operation["bundleDigest"] or "")
+                if output := operation.get("output"):
+                    print("      verified output", output["bundleDigest"], "→", output["event"])
+            for consumer in result.get("consumers", []):
+                how = "prepared bundle" if "key" in consumer else "exported" if consumer["exported"] else "selected"
+                print("    ", how, "for", consumer["job"], "→", consumer["result"])
             for field in ("admittedAt", "startedAt", "finishedAt", "collectedAt"):
                 if result[field]:
                     print("   ", field, result[field])
@@ -595,7 +631,10 @@ def main():
             parser.error("cannot verify the result binding, main-stream receipt and sealed capture")
     elif args.action == "import-job":
         import project_evidence
-        job_result(group, project_evidence.JobOutput(args.root, args.job))
+        try:
+            job_result(group, project_evidence.JobOutput(args.root, args.job))
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            parser.error("cannot verify the collector receipt, specification and job input identities")
         print(len(job_events.append_collection(history, group.rows)), "new observations")
         return
     elif args.action == "import-brief":

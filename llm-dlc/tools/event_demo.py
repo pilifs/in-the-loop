@@ -321,6 +321,35 @@ def preview_costs(history, folder):
     print("Local estimate from one timing", estimate["id"])
 
 
+def check_export(history, result, tip):
+    """Ask for the original count after the accepted line has moved on."""
+    import project_evidence
+    import factory_events
+    job = result.receipt["id"]
+    pipeline = ROOT / "jobs/pipeline.py"
+    env = dict(os.environ, ITL_EVENT_CLI=history.executable, VERIFY_CGROUP_FILE=os.devnull)
+    call(sys.executable, pipeline, "submit", "--purpose", "build", "--title", "Verify claim count",
+         "--description", "Compare the count to the copy exported from the admitted receipt.",
+         "--cpus", "1", "--memory", "128M", "--memory-limit", "256M", "--duration", "2s",
+         "--run", f"cmp count.txt {result.directory}/outputs/count.txt", "--use-result", job,
+         env=dict(env, ITL_EVENT_REQUEST="verify-count"))
+    head = history.changes()["head"]
+    print("Input selection head", head)
+    pending, = [g for g in job_activity(history.read(at=head))[1]
+                if any(r["request"] == "verify-count" for r in g["requests"])]
+    pin = dict(job=job, canonicalCommit=tip, receiptSha256=digest(result.raw),
+               result=identity("collector/" + job, digest(result.raw)))
+    require(not pending["results"] and pending["requests"][0]["requestedResultInputs"] == [pin],
+            "missing upstream selection before execution")
+    commit("Check the exported result", "verification/jobs")
+    call(sys.executable, pipeline, "run", "--rev", "HEAD")
+    call(sys.executable, pipeline, "collect", "--json", env=env)
+    group = Group(history)
+    factory_events.job_result(group, project_evidence.JobOutput(history.root, pending["job"]))
+    require(group.flush() == [], "reimport changed the observed export")
+    return head, pending
+
+
 def publish_review(history, folder, writer, base, case, result, local, submitted):
     import commit_writer
     import project_evidence
@@ -431,6 +460,7 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     require(rescanned == disclosures, "reopening disclosure changed the recorded support")
     writer_events.snapshot(group, records, deliveries, links=writer_events.evidence_links(history.read(), records, deliveries))
     require(writer_events.flush_scan(group) == [], "writer import duplicated history")
+    selection_head, selected_job = check_export(history, result, tip)
     before = history.read()
     require("Private synthetic material" not in json.dumps(before), "held bytes entered history")
     releases = writer_events.releases(before)
@@ -490,6 +520,15 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     local_job, = [j for j in jobs if j["job"] == result.receipt["id"]]
     retained, = [j for j in jobs if j["job"] == job]
     receipt, = local_job["results"]
+    downstream, = [j for j in jobs if j["job"] == selected_job["job"]]
+    checked, = downstream["results"]
+    earlier_jobs = job_activity(reader.read(at=selection_head, offline=archive), downstream["job"])[1]
+    require(earlier_jobs == [selected_job] and checked["status"] == "passed"
+            and checked["resultInputsExported"] and checked["resultInputs"] == selected_job["requests"][0]["requestedResultInputs"]
+            and receipt["consumers"] == [dict(job=downstream["job"], result=checked["event"],
+                                               canonicalCommit=tip, exported=True)],
+            "the second job lost its selected result or the runner's export acknowledgment")
+    print("Verified exported count in", downstream["job"], "from", local_job["job"])
     require(len(turn["jobs"]) == 2 and legs[0]["turns"][0]["jobs"] == turn["jobs"]
             and not retained["requests"] and len(local_job["requests"]) == 2
             and all(t["job"] == local_job["job"] and [r["event"] for r in t["results"]] == [receipt["event"]]

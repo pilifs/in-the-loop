@@ -37,8 +37,11 @@ ROOT = Path(__file__).resolve().parents[2]
 def export(host, job, revision, name):
     runner = SimpleNamespace(runner={"link": []}, lay_readiness=lambda *_: True)
     destination = host.root.parent / name
+    preparation = {}
     with patch.object(pipeline, "ROOT", host.root):
-        pipeline.Runner.prepare(runner, job, revision, destination, {}, {"attempt": Mock()})
+        pipeline.Runner.prepare(runner, job, revision, destination, {"runnerRoles": {"preparation": preparation}},
+                                {"attempt": Mock()})
+    host.case.assertEqual(preparation.get("resultInputsExported"), True if job.get("resultInputs") else None)
     return destination
 
 

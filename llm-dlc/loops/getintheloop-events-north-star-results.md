@@ -162,6 +162,29 @@ The [job view](../factory-events.md#follow-a-job) now reads the ordinary collect
 
 The standalone imports added 58 observations for Jackson, three for the local receipt and eight for the companion writer example. Each second import added zero. The Jackson formal blocker remains the checker's missing support for `java.nio.file.Files.createTempFile`. Retry only when the checker models that operation faithfully or the registered scope has a justified replacement. The historical JVM counterexample remains independent.
 
+## Follow one job's inputs back to another
+
+The [second local build](../factory-events.md#follow-a-result-into-another-job)
+requests the count from its original collection commit after the writer has moved on.
+The selection view names that receipt before execution. The runner later confirmed
+export and the comparison passed. Replay showed both directions without Git.
+The demo recorded 93 application events. A repeat import added zero.
+Eight factory reports agreed with replay at six points in the extended history,
+which included 15 Java comparisons and 2,806 events.
+
+Across 1,353 retained collector records, 780 jobs reported 782 prepared bundles.
+The resolver summaries matched 757 of them. Another 25 matched only after checking
+the outputs of 12 resolvers with empty summaries. The original summaries stayed
+visible. One bundle served 28 jobs. Reimport added zero events. The same links
+appeared offline after earlier Java imports changed the order of six consumer lists.
+The [Commons Text walkthrough](../factory-events.md#follow-a-retained-merge-through-review)
+shows three jobs sharing a bundle after one resolver import.
+
+Five of these jobs initially failed the batch work check. Their retries kept the
+previous registration while adding a source revision. Import now checks both job
+files, the retry's source commit and the batch transition. The old request cannot
+match that result on registered work alone. No scheduler rule changed.
+
 ## Follow a reviewed plan
 
 The [intake reader](../factory-events.md#reopen-a-reviewed-plan) uses the same events for a
@@ -255,7 +278,7 @@ afterward. The demo ran the ordinary plan check on a local copy with no handoff 
 It counted the three recorded claims and observed six executions before importing the six judgments.
 A disposable amendment test returned to earlier plan bytes and kept all three revision positions.
 
-Commons Text 770 now adds 10 registration facts, seven more for one collected job and 64 more
+Commons Text 770 now adds 10 registration facts, eight more for one collected job and 68 more
 for the remaining workflow. Repeating the workflow adds zero. The original 199-event combined
 history kept every record unchanged when import added nine missing observations.
 All 17 admitted merge assessments still opened. The three refused memberships remained excluded.

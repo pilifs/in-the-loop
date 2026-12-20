@@ -2587,6 +2587,9 @@ class Runner:
             import result_inputs
             entry["stage"] = "prepare collected result inputs"
             result_inputs.export(ROOT, source, work, job["resultInputs"])
+            # A later preparation step can still fail. Only this point
+            # confirms that every pinned result reached the private export.
+            result["runnerRoles"]["preparation"]["resultInputsExported"] = True
         for link in self.runner["link"]:
             src, dst = ROOT / link, work / link
             if src.exists() and not dst.exists():

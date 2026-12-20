@@ -704,6 +704,21 @@ Only an explicit input referencing a turn's context or binding links a submissio
 Each resolution displays its own matches, including reuse of earlier results.
 The original job files, scheduler and delivery leases remain authoritative.
 
+The [job input adapter](jobs/job_input_events.py) records requested result pins
+at submission. After `result_inputs.export` returns, the runner marks
+`runnerRoles.preparation.resultInputsExported` in its result. Collection and import
+append `JobInputsRecorded` alongside the original receipt. The jobs view joins
+each selected job and receipt digest to its producer in either import order.
+Scheduling prerequisites alone establish no such link. For preparation bundles
+the view matches resolver job, operation key and bundle digest against
+`ReadinessReported`. Where the resolver reported no verdict, a retained
+`import-job` can separately verify the step's output through `JobOutput` and add
+`ReadinessReceiptChecked`. Both observations remain visible.
+When a historical retry added a source pin, the retained adapter requires
+both job files and their adjacent batch history entries. It keeps the two
+work identities separate and excludes the result from batch request matching.
+Live resubmission and admission still require unchanged work.
+
 With `ITL_EVENT_CLI` set, [commit requests](llm-dlc/tools/commit_writer.py) observe a new
 `SubmissionRecorded` after the ledger transaction. Only the first insert supplies a sequence
 and can bind the invocation and declared input. The same adapter reads a saved writer scan.

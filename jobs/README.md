@@ -1653,6 +1653,12 @@ Read its output at `outputs/<original path>` below that directory, including whe
 retain the bytes separately or record a patch. `verification/.state/result-inputs/<job>.json` names
 the directory and each output's origin. Conflicting bytes in the export stop preparation.
 
+The runner records `runnerRoles.preparation.resultInputsExported: true` once it has exported
+all the selected results. The acknowledgment survives a subsequent preparation or step failure.
+An older receipt or an interrupted preparation can lack it. In that case export remains unknown.
+With ITL recording enabled, the [job history](../llm-dlc/factory-events.md#follow-a-job)
+shows the selection, export and matching upstream receipt separately.
+
 For a private project comparison, commit the case and wait for its collector receipts. Run
 `python3 llm-dlc/tools/brief_queue.py project-publish URL --assessment NAME --stage` from the
 owning workspace. The response points at a verified review under `verification/.state/staged-reviews/`.

@@ -43,6 +43,8 @@ The generation check records three claims in a copy containing only the plan and
 The writer reserves one controller launch. The scripted client submits the same manifest twice. The runner counts the recorded claims once.
 Each side of the historical comparison uses the original Java job, separate from that local count.
 The writer prepares a fresh review from the collected outputs and verifies the accepted files.
+After the writer advances, a second local job compares the original count to the copy
+the runner exported from the selected receipt.
 An automatic refresh records its request and outcome.
 The example checks the resulting consumer progress and viewer invalidations against the writer,
 deletes just the derived file and rebuilds it from the saved ITL snapshot without a writer.
@@ -215,6 +217,10 @@ A direct `resubmit` of a batch job shows the superseded ID and whether the
 local map advanced. A second retry from that original job can leave the row
 unchanged. Each direct retry matches its own specification, even when the
 work digest stays the same.
+Some older retries added a source revision and kept the old batch work ID.
+For these, import needs a trusted copy with the batch map and both job files.
+The job view shows the registered and specified work separately. A batch
+submission alone cannot match such a result.
 The example records its own use of the count only after checking the output and both matches.
 The demo declares this local check when the commit writer receives the collection request.
 
@@ -224,6 +230,31 @@ This reads the named receipt without executing the job. Repeating the import add
 If the first demo already linked requests directly to admission, importing the same receipt
 preserves those inputs and adds only the previously missing collection timestamp.
 The view needs neither the job checkout nor a running scheduler after import.
+
+### Follow a result into another job
+
+Use the second job ID from **Verified exported count in** as `consumer` and
+the **Input selection head** as `selected`. Open the same history twice.
+
+```sh
+python3 -I llm-dlc/tools/factory_events.py --itl "$itl" jobs "$consumer" --offline "$copy" --at "$selected"
+python3 -I llm-dlc/tools/factory_events.py --itl "$itl" jobs "$consumer" --offline "$copy"
+```
+
+The first view shows which receipt the request selected with `--use-result`.
+The final view also shows the runner's export acknowledgment. A step can
+still fail or ignore an exported file. The example runs `cmp` on the copy.
+Open the first job to see which later results named it. For a batch request,
+the requested pins stay with the requested row even if the map returned newer work.
+The result's own specification determines what reached the runner.
+
+An ordinary `--needs` only declares a scheduling prerequisite. The scheduler
+can accept a later retry. A prepared readiness bundle has stronger evidence.
+The jobs view matches the resolver job, operation key and bundle digest together.
+Importing the resolver later fills the link without changing earlier views.
+If its summary says `none`, `import-job` can check a retained step output at
+the recorded digest. The view preserves the summary alongside the checked output.
+If those bytes are unavailable, import keeps the summary and reports the gap.
 
 ## Follow a submission
 
@@ -384,7 +415,7 @@ python3 -I "$factory" --itl "$itl" turns --offline "$latest"
 
 The helper selects the same state directory that the demo used. Changing directories alone can
 open a separate journal. Keep the helper for any further writes in this lab. With a fresh demo,
-the imports add 10, 7, 64 and then zero observations. The new snapshot includes the original agent turn.
+the imports add 10, 8, 68 and then zero observations. The new snapshot includes the original agent turn.
 The first view shows the prediction before setup. The second shows a collected caller attempt on
 each side. The final view also includes the native JVM job and the review. Follow a reviewed side
 with `"$itl" events --from ID --offline "$latest"` to see both jobs. In an older history reimport
@@ -400,6 +431,19 @@ establish admission even if its comparison remains on disk. A synchronous source
 links the existing owner's exact review and shows zero new starts. A missing launch input appears
 as a gap. Restoring that input adds a new check without changing the controller's start. A mismatched pin stops the import.
 The assessment groups the evidence in that cut and leaves previously imported facts unchanged.
+
+To see the prepared inputs shared by the Java jobs, start with the same snapshot.
+The caller names its resolver. Import that job from this checkout and open
+both directions of the link in a new snapshot.
+
+```sh
+python3 -I "$factory" --itl "$itl" jobs "$job" --offline "$latest"
+resolver=20261211-082237-resolve-62b8f72e4402-pr-770-at-each-pin
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-job "$resolver" --root "$PWD"
+with_setup=$(in_demo_worktree "$itl" snapshot "$(mktemp -d)")
+python3 -I "$factory" --itl "$itl" jobs "$job" --offline "$with_setup"
+python3 -I "$factory" --itl "$itl" jobs "$resolver" --offline "$with_setup"
+```
 
 ### Check the source coverage
 
@@ -613,7 +657,7 @@ still refers to its own handoff.
 | Merge | Discovery command or verified export → MergeObserved, MergeReadFinished, DiscoveryObserved | Historical status computes coverage and links to the same observation as intake. The demo replays fixture responses. The retained wave uses saved provider reads. |
 | Admission | Durable definition, committed decision and `intake_delivery` receipt → BriefDecisionRecorded, BriefAdmitted | Historical intake show reads ITL. The demo uses ordinary intake with a scripted reviewer and Git plumbing in place of the jj commit service. Retained starts and delegated round membership come from their own records. |
 | Agent | `writer_runs`, foreground invocation, `agent_client` and `CaptureStore` → AgentLegBound, ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured, CaptureLinked | The legs and turns views follow a writer reservation through the scripted client’s submissions. The demo stands in for the detached controller. A saved receipt supplies a verified capture version. Original archival is stubbed. |
-| Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored | Jobs, turns and legs link two requests to one receipt. A private runner executes a tiny build. |
+| Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored, JobInputsRecorded, ReadinessReported | Jobs, turns and legs link two requests to one receipt. A second build checks its exported output. The jobs view also links retained Java attempts to shared preparation bundles. |
 | Registration and checks | `project_plan` check and revise, collector outputs → ClaimRegistered, PlanRecorded, ExecutionRecorded, CheckerExecuted or WorkerOutput | The claims view follows registration before setup and individual collected attempts before review. Commons IO 879 reuses one retained job for three claims. |
 | Qualification | `project_review.verify_target`, `paired_claims`, `project_assessment` and the retained review → ClaimReviewed, CallerQualification, PairedClaimReviewed, ClaimReassessed | The claims and cases views separate sides, pairs and later judgments. Reassessments cite the selected review and any new measurements. No new prover runs. |
 | Landing and review | Git, `Authority.request`, `Authority.admit`, receipt and projection handlers, `writer_reviews.accepted` → SubmissionRecorded, CommitLanded, SubmissionSatisfied, ViewPublished | The submissions view connects a live request with imported receipts and the accepted review. Ordinary intake and preparation run against the retained inputs. Local Git plumbing and a fixture evaluator replace the jj submission service. |

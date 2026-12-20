@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import uuid
 
@@ -18,6 +19,7 @@ from batch_observation import Invocation, Observation
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'engine/python'))
 from itl_events import Events, event, identity
+import job_input_events
 
 
 def configured():
@@ -42,7 +44,8 @@ def direct(root, job, disposition, work, *, stored=None, followed=None):
     inv = configured().invocation
     source = "jobs/direct"
     data = dict(request=inv.request, attempt=inv.attempt, run=(job.get("submitted") or {}).get("run"),
-                job=job["id"], needs=job.get("needs", []), supersedes=job.get("supersedes"), work=work)
+                job=job["id"], needs=job.get("needs", []), supersedes=job.get("supersedes"), work=work,
+                **job_input_events.selected(job))
     # The current request can reuse an immutable file written by another run.
     # Only the bytes of the latter can match the collector's specification.
     actual = job if stored is None else stored
@@ -68,11 +71,12 @@ def observe_batch(history, seen, jobs):
                          manifest=seen.manifest, before=seen.before, after=seen.after, action=seen.map_action),
                     inputs=inputs(inv))
     rows = [request]
-    needs = {job["batch"]["row"]: job.get("needs", []) for job in jobs}
+    requested = {job["batch"]["row"]: job for job in jobs}
     for result in seen.outcomes:
+        spec = requested[result.row]
         rows.append(event(source, inv.attempt + "/" + result.row, "JobResolved",
                           dict(batch=seen.batch, requested=asdict(seen.requested[result.row]),
-                               needs=needs[result.row], **asdict(result)),
+                               needs=spec.get("needs", []), **job_input_events.selected(spec), **asdict(result)),
                           inputs=[identity(source, inv.attempt)]))
     history.append(rows)
 
@@ -83,18 +87,66 @@ def spec_digest(job):
     return hashlib.sha256(json.dumps(job, sort_keys=True).encode()).hexdigest()
 
 
-def receipt_events(job, raw):
+def _pinned_retry(root, spec, commit, work):
+    """Older retries could add a source pin while retaining a batch registration.
+
+    Require the two specifications and their adjacent entries in the trusted
+    copy. Never let the registered work stand in for the specified work.
+    """
+    import batch
+    from records import layout
+
+    invalid = "batch work differs from collected specification"
+    registered = spec["batch"]
+    name, row = registered["id"], registered["row"]
+    job, previous = spec["id"], spec.get("supersedes")
+    source = spec.get("source") or {}
+    revision = source.get("revision", "")
+    if (root is None or not previous or not batch.NAME.fullmatch(name)
+            or not re.fullmatch("[0-9a-f]{40}", commit) or revision not in (commit, commit[:12])
+            or source != {"revision": revision}
+            or batch.work_identity({k: v for k, v in spec.items() if k != "source"}) != registered["work"]):
+        raise ValueError(invalid)
+
+    def read(ident):
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", ident):
+            raise ValueError(invalid)
+        path = layout.find_job(root, ident)
+        if path is None:
+            raise ValueError(invalid)
+        return json.loads(path.read_bytes())
+
+    old = read(previous)
+    document = batch.read_map(root, name)
+    if (old["id"] != previous or old["batch"] != registered or "source" in old
+            or batch.work_identity(old) != registered["work"] or spec_digest(read(job)) != spec_digest(spec)
+            or not document or document["batch"] != name):
+        raise ValueError(invalid)
+    history = document["rows"][row]["history"]
+    ids = [e["job"] for e in history]
+    if ids.count(job) != 1 or ids.count(previous) != 1 or ids.index(job) != ids.index(previous) + 1:
+        raise ValueError(invalid)
+    index = ids.index(job)
+    if any(e["work"] != registered["work"] for e in history[index-1:index+1]):
+        raise ValueError(invalid)
+    return dict(batch=name, row=row, index=index, registeredWork=registered["work"], specifiedWork=work,
+                revision=revision, predecessorSpec=spec_digest(old))
+
+
+def receipt_events(job, raw, *, root=None):
     """One receipt has the same history regardless of which requests have arrived."""
     receipt = json.loads(raw)
     spec = receipt["job"]["spec"]
     if (job != receipt["id"] or job != spec["id"]
             or receipt["job"]["sha256"] != spec_digest(spec)):
         raise ValueError("receipt, job and normalized specification disagree")
+    retry = None
     if spec.get("batch"):
         import batch
         try:
-            if spec["batch"]["work"] != batch.work_identity(spec):
-                raise ValueError("batch work differs from collected specification")
+            work = batch.work_identity(spec)
+            if spec["batch"]["work"] != work:
+                retry = _pinned_retry(root, spec, receipt["sourceCommit"], work)
         except batch.Problem as exc:
             raise ValueError("invalid batch work identity") from exc
     pin = hashlib.sha256(raw).hexdigest()
@@ -103,6 +155,9 @@ def receipt_events(job, raw):
     data = dict(job=job, attempt={k: attempt[k] for k in ("id", "number", "previous") if k in attempt},
                 sourceCommit=receipt["sourceCommit"], spec=receipt["job"]["sha256"],
                 needs=spec.get("needs", []), supersedes=spec.get("supersedes"), batch=spec.get("batch"))
+    if retry:
+        # Older readers also require batch.work before matching a request.
+        data.update(batch=None, retryRegistration=retry)
     admitted = receipt.get("timing", {}).get("queue", {}).get("admittedAt")
     parents = []
     if admitted:
@@ -115,6 +170,7 @@ def receipt_events(job, raw):
     if collected := (receipt.get("collected") or {}).get("at"):
         yield event(source, pin + "/stored", "ReceiptStored", dict(job=job, receiptSha256=pin),
                     inputs=[identity(source, pin)], occurred=collected)
+    yield from job_input_events.observations(receipt, pin)
 
 
 def collection(root, report, layout):
@@ -178,6 +234,7 @@ def progress(rows, job=None):
     """
     jobs = {}
     submissions, admitted, stored = {}, {}, {}
+    evidence = []
     sources = {"jobs/batch": "BatchSubmitted", "jobs/direct": "JobSubmitted"}
     matches = {}
 
@@ -193,8 +250,6 @@ def progress(rows, job=None):
         elif source in sources and kind == "JobResolved":
             returned = data["returned"]
             name = returned["job"]
-            if job is not None and name != job:
-                continue
             parent, = row["inputs"]
             request = submissions.get(parent)
             if not request or request["source"] != source:
@@ -217,11 +272,13 @@ def progress(rows, job=None):
                     item["run"] = None
             if "mapAdvanced" in data:
                 item["mapAdvanced"] = data["mapAdvanced"]
+            if pins := (submitted if source == "jobs/direct" else data).get("resultInputs"):
+                item["requestedResultInputs"] = [dict(pin) for pin in pins]
             entry(name)["requests"].append(item)
+        elif source.startswith("collector/") and kind in job_input_events.KINDS:
+            evidence.append(row)
         elif source.startswith("collector/") and kind in ("JobAdmitted", "JobCollected", "ReceiptStored"):
             name = data["job"]
-            if job is not None and name != job:
-                continue
             if source != "collector/" + name:
                 raise ValueError("collector source and job disagree")
             if kind == "JobAdmitted":
@@ -242,6 +299,8 @@ def progress(rows, job=None):
                             finishedAt=row["occurred"],
                             admittedAt=admitted.get((source, admission)) if admission in row["inputs"] else None)
                 entry(name)["results"].append(item)
+                if "retryRegistration" in data:
+                    item["retryRegistration"] = data["retryRegistration"]
                 if item["spec"]:
                     matches.setdefault((name, "spec", item["spec"]), []).append(row["id"])
                 batch = data["batch"]
@@ -258,4 +317,5 @@ def progress(rows, job=None):
             key = ((name, request["batch"], request["row"], request["work"]) if batch_request
                    else (name, "spec", request["spec"]))
             request["results"] = matches.get(key, [])
-    return list(jobs.values())
+    job_input_events.connect(jobs.values(), evidence)
+    return [group for name, group in jobs.items() if job is None or job == name]
