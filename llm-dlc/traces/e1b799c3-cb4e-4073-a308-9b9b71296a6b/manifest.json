@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T06:20:50.809Z",
-  "duration_seconds": 19326,
+  "ended": "2026-12-20T06:33:20.938Z",
+  "duration_seconds": 20076,
   "stats": {
     "turns": 13,
-    "api_calls": 886,
-    "tool_calls": 916,
+    "api_calls": 927,
+    "tool_calls": 960,
     "tool_errors": 8,
-    "compactions": 7,
+    "compactions": 8,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 1772,
-      "output_tokens": 1103215,
-      "cache_read_input_tokens": 202168030,
-      "cache_creation_input_tokens": 2822512
+      "input_tokens": 1854,
+      "output_tokens": 1157655,
+      "cache_read_input_tokens": 209411298,
+      "cache_creation_input_tokens": 3011448
     }
   },
   "tools": {
-    "Bash": 860,
+    "Bash": 903,
     "Read": 32,
-    "Write": 12,
+    "Write": 13,
     "Edit": 11,
     "Agent": 1
   },
@@ -52,6 +52,7 @@
     "~/.cache/in-the-loop/review-refactor/scripts/verify10.py",
     "~/.cache/in-the-loop/review-refactor/scripts/verify11.py",
     "~/.cache/in-the-loop/review-refactor/scripts/verify13.py",
+    "~/.cache/in-the-loop/review-refactor/scripts/verify14.py",
     "~/.cache/in-the-loop/review-refactor/scripts/verify2.sh"
   ],
   "context_windows": [
@@ -156,24 +157,38 @@
     {
       "index": 7,
       "started": "2026-12-20T05:42:45.850Z",
-      "ended": "2026-12-20T06:20:50.809Z",
+      "ended": "2026-12-20T06:22:47.572Z",
       "turns": 3,
-      "api_calls": 113,
+      "api_calls": 120,
       "usage": {
-        "input_tokens": 226,
-        "output_tokens": 156633,
-        "cache_read_input_tokens": 27060337,
-        "cache_creation_input_tokens": 380005
+        "input_tokens": 240,
+        "output_tokens": 164650,
+        "cache_read_input_tokens": 29846552,
+        "cache_creation_input_tokens": 401367
       },
-      "peak_context_tokens": 391908
+      "peak_context_tokens": 413270
+    },
+    {
+      "index": 8,
+      "started": "2026-12-20T06:24:52.414Z",
+      "ended": "2026-12-20T06:33:20.938Z",
+      "turns": 0,
+      "api_calls": 34,
+      "usage": {
+        "input_tokens": 68,
+        "output_tokens": 46423,
+        "cache_read_input_tokens": 4457053,
+        "cache_creation_input_tokens": 167574
+      },
+      "peak_context_tokens": 182998
     }
   ],
   "log": {
-    "sha256": "5c451e7a171571b1feeccfda1fb85dff3bccffac72d739223513a36e1e18cc33",
-    "bytes": 6938263,
-    "lines": 4459,
+    "sha256": "59471853851ec07a6bf82b5d11ae6150799da073f512fb15bf3eeb668ae7555b",
+    "bytes": 7331583,
+    "lines": 4697,
     "gzip_bytes": null,
-    "cutId": "374d7ffff4fd7303ebb63af7093b6bc335ac57e48a79735b32f65dc24ad739e4",
+    "cutId": "4e53eb196e1fe67e5f16e157f62f4a049258f0c53cc64db7954cad27d474a1bf",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -432,6 +447,14 @@
       "summary": "Record the review of the events run's cycle 13",
       "body": "Cycle 13 of the events run (ba945700bd15 and 863654a6af25) was read by revision and its tree exported, built and run in a scratch folder. Two findings are added to llm-dlc/loops/events-review-refactor-results.md, which now covers cycles 1 to 13: forty-one findings, twenty-three reproduced.\n\nE40, medium, reproduced: with ITL_EVENT_LEGS set, feature-loop.sh starts each Codex text turn through itl run --events, and that command launches nothing when it cannot record the start. With the journal folder's lock held for 5 s by another process the turn's command exits 2 after 2.01 s with 'skipped launch for --events' and the client never runs; held for 1 s it runs after 1.10 s. The loop reads the empty stream as a turn that did not end well and stops the run for a person. The controller's own observer in single_run.py is isolated from failure; the one in the loop is not, and it has no test in the commit. Three fixes are suggested.\n\nE41, low, measured: the text of itl events and itl replay keeps the decoded history for the whole listing, for a link that only an event citing a pick needs (45 MB where the cycle 12 binary held 36 at 64,064 events, the same bytes printed).\n\nRead and found correct: the run adapter's checks and its read-only use of the writer's ledger, the legs view's joins, the pick links, and that both new hooks are opt-in and change nothing when the variable is unset. engine/standard/src/workflow/pick.rs, which an earlier refactor of this run changed by two lines, is now also a file of the events run: the two changes merge without a conflict, and this run leaves the file alone from here.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "5c451e7a171571b1feeccfda1fb85dff3bccffac72d739223513a36e1e18cc33"
+    },
+    {
+      "change_id": "ykpqlnyrxvlprkzosuxpzotsrztxnzwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 14",
+      "body": "Cycle 14 of the events run (a93bee969987, 7140d130bfa6) is reviewed on the results page. One finding, E42 (low, reproduced with the tools of cycles 13 and 14 on one lab journal): the factory views turns, legs and jobs now share one join, so a single row that either projection does not expect stops all three with 'inconsistent client or job observations', where it stopped one view before; the fix is E13's, a gap instead of a refusal.\n\nRead and found correct: the ten changed lines of jobs/pipeline.py stay behind ITL_EVENT_CLI; a reused job now names its requester and the run that wrote the file; a session, commit or event view at a journal revision verifies the whole file and then selects (137 ms and 16 MB at the first group of a 64,064-event journal, 360 ms and 47 MB at the head), refuses a revision the journal lacks before printing, and carries the revision in every printed command; every earlier argument form prints the same bytes.\n\nThe events run's second commit and this run's reader refactor were made in the same minute and both edit engine/src/journal.rs, engine/tests/event_engine.rs and engine/README.md. Merged in a scratch object folder, no source file conflicts (only the generated costs.json and a trace manifest), the merged engine builds and passes its 260 tests, and with it the new reads take 21 to 41% less than with cycle 14's own build. Those three files are left alone from here.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "59471853851ec07a6bf82b5d11ae6150799da073f512fb15bf3eeb668ae7555b"
     }
   ],
   "logs": {
@@ -729,6 +752,15 @@
       "lines": 4459,
       "gzip_bytes": null,
       "cutId": "374d7ffff4fd7303ebb63af7093b6bc335ac57e48a79735b32f65dc24ad739e4",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "59471853851ec07a6bf82b5d11ae6150799da073f512fb15bf3eeb668ae7555b": {
+      "url": null,
+      "bytes": 7331583,
+      "lines": 4697,
+      "gzip_bytes": null,
+      "cutId": "4e53eb196e1fe67e5f16e157f62f4a049258f0c53cc64db7954cad27d474a1bf",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

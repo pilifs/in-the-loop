@@ -7,8 +7,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 13, the forty-seven commits `e27e3e78c2a1` to `863654a6af25`. Forty-one
-  findings follow, twenty-three of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
+- **Reviewed:** events-run cycles 1 to 14, the forty-nine commits `e27e3e78c2a1` to `7140d130bfa6`. Forty-two
+  findings follow, twenty-four of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
   resumes at a journal revision, which E1 asked for and which spares that reader E2; it verifies the whole
@@ -19,7 +19,13 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   by ID, which spares one more reader E2, and an import of a Codex turn's tool calls, two events a call, which
   every later command then verifies (E39). Cycle 13 has the loop start each Codex turn through `itl run --events`
   when a controller asks for the observation, and that command starts nothing when it cannot record: a journal
-  held for two seconds ends the turn, and the loop stops the run there (E40).
+  held for two seconds ends the turn, and the loop stops the run there (E40). Cycle 14 lets the session, commit
+  and event views stop at a recorded journal revision, in one read that costs one verification, and joins a turn
+  to the jobs it asked for and their receipts; the three factory views that share the join now stop together
+  at one row that either stream does not expect (E42). Its second commit and this run's last refactor were made
+  in the same minute and both edit three engine files: the two lines merge without a conflict in any source
+  file, and the merged engine builds and passes its 260 tests
+  ([below](#read-and-found-correct-in-cycle-14-and-the-merge-with-this-runs-line)).
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -51,7 +57,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 13. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 14. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -61,7 +67,8 @@ cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, 
 `1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, of
 `fd4091db165f`, the end of cycle 9, for E31 to E33, of `22294cc4030d`, the end of cycle 10, for E34 to E36, of
 `3fe8c6733784`, the end of cycle 11, for E37 and E38, of `2b4859732ddf`, the end of cycle 12, for E39, and of
-`863654a6af25`, the end of cycle 13, from E40 on. *Reproduced* means the scenario was run against a
+`863654a6af25`, the end of cycle 13, for E40 and E41, and of `7140d130bfa6`, the end of cycle 14, from E42 on.
+*Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
 weakness to fix when the file is next open.
@@ -109,6 +116,7 @@ weakness to fix when the file is next open.
 | E39 | low | An imported Codex turn is all or nothing and final: 2,048 tool calls or 32 MiB record nothing, and a stream cut short can never be replaced by the whole one; each imported call is two events and 1.2 KB that every later command verifies | `4cb486310ae5` | `engine/cli/src/events/codex.rs:36-38,48-50,67-69,111-120`, `engine/cli/src/events.rs:198-226,317-322`, `engine/cli/README.md:136-141` |
 | E40 | medium | With `ITL_EVENT_LEGS` set, the loop starts each Codex turn through `itl run --events`, which starts nothing when it cannot record: a journal held for two seconds ends the turn with no stream, and the loop stops the run for a person | `ba945700bd15` | `llm-dlc/tools/feature-loop.sh:467,510-514,948-949,965-997`, `llm-dlc/tools/single_run.py:978-997,1023-1029`, `engine/cli/src/capture.rs:272-275`, `llm-dlc/factory-events.md:136-139` |
 | E41 | low | The text of `itl events` and `itl replay` keeps the decoded history for the whole listing, for a link that only an event citing a pick needs: 45 MB where it held 36 at 64,064 events | `863654a6af25` | `engine/cli/src/events.rs:309-334,386,454,611-615`, `engine/cli/src/main.rs:234-235,255-256` |
+| E42 | low | The `turns`, `legs` and `jobs` views now share one join, so one row that either projection does not expect stops all three, with a message that names neither the row nor the stream | `a93bee969987` | `llm-dlc/tools/factory_events.py:396-423,528-532`, `jobs/job_events.py:194-212`, `llm-dlc/tools/client_events.py:162` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -987,6 +995,90 @@ the publication settings changed. `engine/standard/src/workflow/pick.rs`, which 
 changed by two lines, is now also the events run's: the two changes are in different places and merge without a
 conflict (tried with `git merge-file` on the three versions), and this run leaves the file alone from here.
 
+### E42, briefly
+
+- **E42, three views stop at one row (low, reproduced).** `a93bee969987` has `factory_events.py turns`, `legs`
+  and `jobs` share one join (`job_activity`, `llm-dlc/tools/factory_events.py:396-423`): each of the three now runs
+  both projections, `client_events.turns` and `job_events.progress`, over every row, and one `try` around the pair
+  turns a `KeyError`, `TypeError`, `ValueError` or `AttributeError` of either into `inconsistent client or job
+  observations` (`:528-532`). E13's row therefore stops three views where it stopped one, and the message names
+  neither the row nor the stream it was in. *Reproduced* with the tools of both cycles on one journal: a turn's
+  selection, a direct submission that cites it and its resolution, then one row of kind `JobResolved` under
+  `jobs/direct` with nothing returned. With cycle 13's tools `turns` and `legs` print what they printed before it
+  and `jobs` ends in `KeyError: 'returned'`; with cycle 14's all three exit 2 with that sentence and print
+  nothing. The other way round, one `ToolStarted` under `agent-client/codex` without an `attempt`: cycle 13's
+  `jobs` prints as before and its `turns` and `legs` end in `KeyError: 'attempt'`; cycle 14's three exit 2. Both
+  projections index `data[...]` on rows that any program may append under those source names
+  (`jobs/job_events.py:194-212`, `llm-dlc/tools/client_events.py:162`), so the join made the reach of each
+  projection's strictness the other's as well. *Fix:* as for E13, a projection passes over a row it cannot read
+  and reports it as a gap with its ID, so a view prints what it can and says what it left out. Short of that,
+  `turns` and `legs` can print their turns without jobs when the job projection refuses, `jobs` its requests
+  without linked turns when the turn projection does, and the message can carry the exception's text and the row.
+
+#### Read and found correct in cycle 14, and the merge with this run's line
+
+**The queue's program.** `a93bee969987` changes ten lines of `jobs/pipeline.py`, all in the observation hook and
+its two callers. `observe_submission` still returns at once when `ITL_EVENT_CLI` is unset (`:6323-6324`); what
+the callers now pass are values they already hold (`old` inside the reuse branch, and `followed`, which is `False`
+before the batch branch); and `batch.Problem` joins the errors that end in an `observation gap` line, where it
+used to end a submission whose file was already written (`:6329`). With the variable unset a submission does
+what it did. `capacity_versions.py` adds the new program's signature to the ones its review reads as the same
+admission and clocks, which is the events run vouching for its own edit, as it did for the first observer; the
+ten lines bear it out. Nothing of the operational writer, an external service or the publication settings
+changed, and no new hook was added.
+
+**Who asked for a reused job.** `direct` now records the requester's own run in `JobSubmitted` and the stored
+file's in `storedRun`, and takes the specification digest from the file on disk, the only bytes a receipt can
+match (`jobs/job_events.py:44-53`). A reuse that the earlier observer recorded is read as "requester unknown,
+written by that run", no longer as a request by the run that wrote the file (`:213-217`). A direct retry of a
+batch row is matched by its own specification and not by the row (`:257-259`), so two retries of one row with the
+same work do not share a receipt. A turn lists a job only when the submission cites its selection, its supplied
+context or its thread binding; a shared session or wrapper ID links nothing.
+
+**A view at a revision.** `History::into_revision` (`engine/src/journal.rs:314-322`) takes a verified whole
+history, finds the group whose head is the revision, drops the groups after it and rebuilds the owner from the
+prefix. The store verifies the whole file against the physical tip first and selects afterwards
+(`engine/local/src/lib.rs:218-240`), so a read at a revision is never a read of an unverified prefix, and the
+view, the count and the attachment index all come from the selected history. Nothing is written. Run on a build of
+`7140d130bfa6`:
+
+- A revision the journal does not have is refused before anything is printed: a prefix of a head, a head in
+  capitals, 64 `f`, a commit ID in its place, and any revision asked of an empty history (`unknown journal
+  revision`, `unknown revision in empty history`). The revision echoed into the printed commands is therefore
+  always a head the journal has.
+- In ten views at the first of four heads (`sessions`, `show 1`, `show --tools`, `events`, `why COMMIT`, live and
+  from a snapshot), every printed `itl` command carries the revision, and the snapshot's folder where there is one.
+- Of 26 argument forms run with the cycle 13 and the cycle 14 build, every form the earlier build accepted prints
+  the same bytes with the later one. `--offline` is now also taken before other words (`show --offline DIR 1`), and a second one is
+  refused by name where it was a usage line.
+- On the journal of E39's last row (64,064 events), best of five:
+
+  | Command | At the head | At the head, by its revision | At the first group |
+  |---|---:|---:|---:|
+  | `itl events --json` | 360 ms, 46.8 MB | 355 ms, 46.9 MB | 137 ms, 16.2 MB |
+  | `itl events` | 342 ms, 44.5 MB | 342 ms, 44.6 MB | 135 ms, 16.4 MB |
+  | `itl sessions` | 160 ms, 31.3 MB | 159 ms, 31.3 MB | 139 ms, 16.2 MB |
+
+  A read at a revision costs one verification of the whole file, as its pages say, and holds no more than the
+  selected part once the tail is dropped. It is one read however old the revision, so nothing here grows as E34
+  does; the factory reports at a revision now make this one read where they read page by page
+  (`llm-dlc/tools/factory_events.py:513-517`), which takes E34's square away from them. `pages` is as it was, for
+  a caller that must bound its memory.
+
+**The merge with this run's line.** `7140d130bfa6` (committed 06:18:45 UTC) edits `engine/src/journal.rs` (13
+lines added), `engine/tests/event_engine.rs` (12) and `engine/README.md` (1). This run's refactor
+[above](#a-rule-reads-its-own-inputs) changed the same three files and was committed in the same minute
+(06:19:10), from a list of the events run's files taken when cycle 13 was its last. Neither workspace was touched
+to find out what that means: the two tips were merged in a scratch object folder (`git merge-tree`). All five
+source files that both lines now change (those three, `ARCHITECTURE.md` and `engine/standard/src/workflow/pick.rs`)
+merge without a conflict; the two conflicts are `lib/tests/costs.json`, which is generated, and one trace
+manifest, which the landing writes. The merged `engine` builds with `--locked` and passes its tests: 260 in 12
+suites (`event_engine` 161, `consequences` 45, `adoption` 29 with the events run's additions, `observations` 8). With
+the merged build the commands of the table above print the same bytes and take 284, 259 and 97 ms at the head
+where cycle 14's own build takes 360, 342 and 160, and 80 to 81 ms at the first group where it takes 135 to 139: the reader of
+the refactor serves the events run's new reads as it serves the old. The three files are the events run's from
+here, and this run leaves them alone.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -1673,10 +1765,17 @@ file is the events run's to edit.
   `println!` at `fd4091db165f`, which panic whatever its list says.
 - **`itl why` and `itl show` project the journal twice.** E8 says so for verification; with `at_with_view` the
   second replay of the view in `sessions.rs` could go as it did in `inference.rs`. That file is the events run's.
+  Since cycles 13 and 14 both commands take the workflow from the history the store verified, so the second
+  verification is gone; the view is still projected by the store and the workflow by the command.
+- **The journal's own file.** `engine/src/journal.rs`, `engine/tests/event_engine.rs` and `engine/README.md`
+  are the events run's since cycle 14. What is left in a verification after the rule's own reader is the hash
+  (54%), the encoding of the witness (21%) and the reader (15%); a further step there (a hardware SHA-256, which
+  needs `unsafe` or a dependency and is a person's decision, or a frame checked as it is read) is a change to
+  that file and waits for the events run's line to land.
 
 ## Next
 
-1. Review events-run cycle 14 and whatever follows, starting after `863654a6af25`.
+1. Review events-run cycle 15 and whatever follows, starting after `7140d130bfa6`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -1748,3 +1847,16 @@ E40 and E41 used a release build of `863654a6af25`. For E40: the command of `fea
 `itl path` prints for 1 and for 5 seconds, then with the last two bytes of `tip` removed, then with one `data-`
 file renamed after an `Events.emit`. For E41: `itl events` and `itl events --json` from the cycle 12 and the cycle
 13 binary on the repository of E39's last row, the largest resident size of each process.
+E42 and the cycle 14 checks used a release build and an export of `7140d130bfa6`, and an export of `863654a6af25`
+for the earlier tools. For E42: in a fresh repository, `itl run --label turn -- true`, then through `Events.append`
+a `ContextSelected` under `agent-client/codex` that cites the invocation, a `JobSubmitted` and its `JobResolved`
+under `jobs/direct` that cite the selection, and `python3 -I EXPORT/llm-dlc/tools/factory_events.py --itl ITL VIEW
+--json` for `turns`, `legs` and `jobs` from each export; then one more row (`JobResolved` under `jobs/direct` with
+no `returned`, or in a second repository `ToolStarted` under `agent-client/codex` with no `attempt`) and the six
+commands again. For the views at a revision: three steps, each committed and linked with `itl link --invocation`,
+`itl impact --head` after each, one application event, a snapshot, then the five views with `--at` the first head,
+live and with `--offline`, and the 26 forms with both builds. For the table: the head and the first `through` of
+`itl events changes --groups 1` on the cycle 12 repository, each command five times, the best time and the largest
+resident size. For the merge: `git merge-tree --write-tree --name-only` of this run's tip and `7140d130bfa6` with a
+scratch `GIT_OBJECT_DIRECTORY` and the repository's objects as an alternate, `git archive` of the merged tree's
+`engine`, `cargo build --release --locked -p itl` and `cargo test --workspace --locked` there.
