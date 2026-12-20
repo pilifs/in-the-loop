@@ -198,6 +198,13 @@ class ConductorTest(unittest.TestCase):
             call("commands", self.dir, "--leg", 1, "--ack", second, 0)
         self.assertEqual(call("commands", self.dir, "--leg", 2)[1], "")
         self.assertTrue((self.dir / f"commands.1.{second}.pending").exists())
+        with self.assertRaisesRegex(SystemExit, "no pending receipt"):
+            call("commands", self.dir, "--leg", 2, "--ack", "999", 0)
+        watch.unlink()
+        with self.assertRaisesRegex(SystemExit, "different run leg"):
+            call("commands", self.dir, "--leg", 1)
+        call("command", self.dir, "   ")
+        self.assertFalse((self.dir / "commands").exists())
 
     def test_command_lines_are_handed_to_the_loop_once(self):
         # A loop whose shell predates receipts still calls commands without --leg.

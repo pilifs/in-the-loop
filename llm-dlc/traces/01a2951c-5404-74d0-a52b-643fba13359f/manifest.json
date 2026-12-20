@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T21:44:44.542Z",
-  "duration_seconds": 5082,
+  "ended": "2026-12-20T21:45:22.273Z",
+  "duration_seconds": 5120,
   "stats": {
     "turns": 4,
-    "api_calls": 343,
-    "tool_calls": 574,
+    "api_calls": 352,
+    "tool_calls": 587,
     "tool_errors": 13,
     "compactions": 1,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 640803,
-      "output_tokens": 110265,
-      "cache_read_input_tokens": 114866791,
+      "input_tokens": 652400,
+      "output_tokens": 111553,
+      "cache_read_input_tokens": 115519492,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 288,
-    "Bash": 259,
-    "followup_task": 19,
+    "exec": 295,
+    "Bash": 264,
+    "followup_task": 20,
     "send_message": 4,
     "spawn_agent": 3,
     "list_agents": 1
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-20T21:42:20.729Z",
-      "ended": "2026-12-20T21:44:44.542Z",
+      "ended": "2026-12-20T21:45:22.273Z",
       "turns": 0,
-      "api_calls": 24,
+      "api_calls": 33,
       "usage": {
-        "input_tokens": 65326,
-        "output_tokens": 4791,
-        "cache_read_input_tokens": 1140727,
+        "input_tokens": 76923,
+        "output_tokens": 6079,
+        "cache_read_input_tokens": 1793428,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 69267
+      "peak_context_tokens": 79725
     }
   ],
   "log": {
-    "sha256": "2ba4056f89ffeaee9d741729026396646e6d8aa357cfa7309f4e628c4765b690",
-    "bytes": 4997484,
-    "lines": 2676,
+    "sha256": "7d28cb697e044ae4639a4d6759ac17d04bbe23dd06615b28243d021dcbf7b8d8",
+    "bytes": 5088981,
+    "lines": 2739,
     "gzip_bytes": null,
-    "cutId": "e41f9cdcfd2a5f666d07812f1a678e3fd2ef9abdb1d633324f995cb288b30868",
+    "cutId": "702585e88a1541e4a83d16510f6c8484d1f645027238fec3db26f1cf94c2c723",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -173,6 +173,14 @@
       "summary": "Keep later gap schemas out of legacy claim retries",
       "body": "Use only version one of a pending or unavailable attempt to recognize an old claim citation. A later schema can neither replace that candidate nor authorize a new citation.\n\nAdapted review 08f3a2fa95d1 and extended the factory event test. Mixed versions reproduced the old conflict, preserved a justified retry and rejected a later-schema citation both with and without a matching earlier gap.",
       "log_sha256": "2ba4056f89ffeaee9d741729026396646e6d8aa357cfa7309f4e628c4765b690"
+    },
+    {
+      "change_id": "vsskqptunxwuxlsqmtklnmyzoqnxpxkq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Acknowledge loop batches with the count applied under lock",
+      "body": "Read and apply a batch under one state lock, including a legacy empty batch. Ignore blank publications and diagnose missing receipts and watch files. Use the configured scratch locations or create private scratch in the home cache for a new loop.\n\nAdapted review 08f3a2fa95d1. The conductor and loop regressions passed for a newline-only file, a missing pending receipt, an absent watch record and a fresh home without runtime settings. Shell syntax checked with bash -n.",
+      "log_sha256": "7d28cb697e044ae4639a4d6759ac17d04bbe23dd06615b28243d021dcbf7b8d8"
     }
   ],
   "logs": {
@@ -281,6 +289,15 @@
       "lines": 2676,
       "gzip_bytes": null,
       "cutId": "e41f9cdcfd2a5f666d07812f1a678e3fd2ef9abdb1d633324f995cb288b30868",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "7d28cb697e044ae4639a4d6759ac17d04bbe23dd06615b28243d021dcbf7b8d8": {
+      "url": null,
+      "bytes": 5088981,
+      "lines": 2739,
+      "gzip_bytes": null,
+      "cutId": "702585e88a1541e4a83d16510f6c8484d1f645027238fec3db26f1cf94c2c723",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

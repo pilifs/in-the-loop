@@ -76,7 +76,9 @@ unset ITL_JOB_TURN  # a nested invocation must never inherit an earlier cycle
 # workspace into this checkout, which can rewrite this file under the loop.
 if [[ "${FEATURE_LOOP_COPY:-}" != "$0" ]]; then
   FEATURE_LOOP_SELF=$(realpath "${BASH_SOURCE[0]}") || exit 1
-  FEATURE_LOOP_COPY=$(mktemp "${TMPDIR:-/tmp}/feature-loop.XXXXXX") || exit 1
+  LOOP_TMP=${TMPDIR:-$HOME/.cache/in-the-loop}
+  mkdir -p -m 700 -- "$LOOP_TMP" || exit 1
+  FEATURE_LOOP_COPY=$(mktemp "$LOOP_TMP/feature-loop.XXXXXX") || exit 1
   cp -- "$FEATURE_LOOP_SELF" "$FEATURE_LOOP_COPY" || exit 1
   export FEATURE_LOOP_SELF FEATURE_LOOP_COPY
   exec "$BASH" "$FEATURE_LOOP_COPY" "$@"
@@ -356,7 +358,9 @@ HELP='while it runs, type a command and Enter:
 
 # The loop and the terminal reader share "cycle remaining" in a state file:
 # the cycle under way, and how many cycles start after it ("inf" for no limit).
-STATE=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/feature-loop.XXXXXX") || exit 1
+LOOP_RUNTIME_TMP=${XDG_RUNTIME_DIR:-${TMPDIR:-$HOME/.cache/in-the-loop}}
+mkdir -p -m 700 -- "$LOOP_RUNTIME_TMP" || exit 1
+STATE=$(mktemp "$LOOP_RUNTIME_TMP/feature-loop.XXXXXX") || exit 1
 LOCK=$STATE.lock
 echo "0 $CYCLES" >"$STATE"
 
@@ -477,7 +481,7 @@ run_claude() {
       log "ITL optional recording unavailable, continuing client"
     elif [[ "$CLIENT" != claude ]]; then
       wrapper=("$event_cli" run --events-if-available --label "${CLIENT^} ${3:-turn}" --)
-    elif [[ -r "$observer" ]] && marker=$(mktemp "${XDG_RUNTIME_DIR:-${TMPDIR:-$HOME/.cache/in-the-loop}}/feature-loop-invocation.XXXXXX"); then
+    elif [[ -r "$observer" ]] && marker=$(mktemp "$LOOP_RUNTIME_TMP/feature-loop-invocation.XXXXXX"); then
       wrapper=("$event_cli" run --events-if-available --tools claude --label "Claude ${3:-turn}" --
                python3 -I "$observer" launch "$cycle" "${3:-turn}" --notify "$marker")
     else
@@ -671,7 +675,7 @@ stop_for_sign_in() {
 # It is only a report: it changes nothing, so it can't affect what a push publishes.
 summarize() {
   local stream
-  stream=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/feature-loop-summary.XXXXXX") || return 1
+  stream=$(mktemp "$LOOP_RUNTIME_TMP/feature-loop-summary.XXXXXX") || return 1
   log "summarizing the run into $SUMMARY"
   run_claude "The feature loop is ending after $cycle cycle(s). Summarize the work this run committed, the revisions that \`jj log -r '$START..@-'\` lists, for the user, who was not watching and will read it later. For each commit say what it adds and how it was verified; then list the verification jobs still pending or failed (\`python3 verification/pipeline.py status\` and \`report\`), the warnings \`python3 llm-dlc/tools/sync.py check\` reports that they must judge before pushing, the work deferred because it needs their input, such as credentials or a decision, with what each item needs, and anything else that needs their attention. Reply with the summary in Markdown and nothing else. This turn only reports: don't edit files, commit, push or submit jobs." "$stream" summary ||
     log "summary: claude exited with status $?"
@@ -718,17 +722,24 @@ judge_run() {
 }
 
 # The conductor's command lines (conductor.py command), applied as if typed in the terminal.
+apply_batch() {
+  local line
+  while IFS= read -r line; do
+    if [[ -n "$line" ]]; then apply "$line"; fi
+  done
+}
+
 apply_commands() {
-  local batch token line leg=${FEATURE_LOOP_LEG:-0}
+  local batch token leg=${FEATURE_LOOP_LEG:-0}
   # Do not start more work after a failed read, a lost batch or an
   # uncertain acknowledgement. The saved lines belong to this leg only.
   batch=$(python3 llm-dlc/tools/conductor.py commands "$LOOP_CONDUCTOR" --leg "$leg") || exit 1
   [[ -n "$batch" ]] || return 0
   {
     read -r token || exit 1
-    while IFS= read -r line; do
-      if [[ -n "$line" ]]; then with_state apply "$line" || exit 1; fi
-    done
+    # Apply the whole ordered batch under one lock. Even an old empty
+    # batch acknowledges the count read from that same state.
+    with_state apply_batch || exit 1
   } <<<"$batch"
   python3 llm-dlc/tools/conductor.py commands "$LOOP_CONDUCTOR" --leg "$leg" --ack "$token" "$remaining" || exit 1
 }

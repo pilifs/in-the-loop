@@ -231,6 +231,28 @@ class TheLoop(unittest.TestCase):
         self.assertFalse(self.calls())
 
     @cost("tool")
+    def test_whitespace_only_command_batch_acknowledges_remaining_count_before_cycle_one(self):
+        # A whitespace-only commands file before cycle 1 must still acknowledge
+        # the initialized cycle count rather than failing --ack with empty remaining.
+        (self.run_dir / "commands").write_text("\n")
+        result = self.loop("single-agent", "1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        applied, = self.run_dir.glob("commands.0.*.applied-1")
+        self.assertEqual(applied.read_text(), "\n")
+
+    @cost("tool")
+    def test_a_fresh_home_supplies_loop_scratch_without_runtime_settings(self):
+        home = self.tmp / "fresh"
+        home.mkdir()
+        result = self.loop(without=("TMPDIR", "XDG_RUNTIME_DIR"), HOME=str(home))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.texts(), [FIRST])
+        self.assertEqual(len(self.calls()), 3)
+        scratch = home / ".cache/in-the-loop"
+        self.assertTrue(scratch.is_dir())
+        self.assertFalse(list(scratch.glob("feature-loop*")))
+
+    @cost("tool")
     def test_unwrapped_fork_cycle_compaction_and_summary_have_no_parent_observer(self):
         parent = self.tmp / "claude-config/projects/-somewhere-else" / f"{PARENT}.jsonl"
         parent.parent.mkdir(parents=True)

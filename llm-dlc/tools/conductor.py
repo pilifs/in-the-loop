@@ -292,8 +292,11 @@ def command_lock(directory: Path):
 
 def publish_locked(directory: Path, line: str):
     """Append under command_lock, including the close that flushes the line."""
+    cleaned = " ".join(line.split())
+    if not cleaned:
+        return
     with open(directory / COMMANDS, "a") as f:
-        f.write(" ".join(line.split()) + "\n")
+        f.write(cleaned + "\n")
 
 
 def cmd_command(directory: Path, line: str) -> int:
@@ -312,7 +315,10 @@ def cmd_commands(directory: Path, leg: int | None = None, ack=None) -> int:
         path = directory / COMMANDS
         watch = directory / "watch.json"
         if watch.exists() or leg:
-            current = len(json.loads(watch.read_text()).get("legs") or [])
+            try:
+                current = len(json.loads(watch.read_text()).get("legs") or [])
+            except FileNotFoundError:
+                sys.exit("commands belong to a different run leg")
             if leg is not None and current != leg:
                 sys.exit("commands belong to a different run leg")
         if leg is not None:
@@ -322,7 +328,10 @@ def cmd_commands(directory: Path, leg: int | None = None, ack=None) -> int:
                 if not token.isdecimal() or not (left == "inf" or left.isdecimal()):
                     sys.exit("invalid command acknowledgement")
                 pending = directory / f"{prefix}{token}.pending"
-                pending.rename(directory / f"{prefix}{token}.applied-{left}")
+                try:
+                    pending.rename(directory / f"{prefix}{token}.applied-{left}")
+                except FileNotFoundError:
+                    sys.exit("command batch has no pending receipt")
                 return 0
             if any(directory.glob(prefix + "*.pending")):
                 sys.exit("an earlier command batch has no acknowledgement, check the loop before continuing")
