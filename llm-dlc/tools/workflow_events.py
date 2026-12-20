@@ -218,8 +218,10 @@ def cases(rows):
                   for r in inputs if r["source"] == "assembly" and r["kind"] == "PhaseInputsChecked"]
         sides = [claim_events.reviewed(r, by_id) for r in inputs
                  if r["source"] == "java/" + row["data"]["case"] and r["kind"] == "ClaimReviewed"]
+        pairs = [dict(**r["data"], event=r["id"], inputs=r["inputs"]) for r in inputs
+                 if r["source"] == "java/" + row["data"]["case"] and r["kind"] == "PairedClaimReviewed"]
         reports.append(dict(**row["data"], event=row["id"], merge=selected["data"]["merge"],
-                            discovery=discovery["id"], admission=admitted["data"], phases=stages, sides=sides))
+                            discovery=discovery["id"], admission=admitted["data"], phases=stages, sides=sides, pairs=pairs))
     return reports
 
 
@@ -245,3 +247,5 @@ def describe(reports):
                 print("    gap", phase["gap"])
         for side in report["sides"]:
             claim_events.describe_side(side)
+        for pair in report["pairs"]:
+            claim_events.describe_pair(pair)

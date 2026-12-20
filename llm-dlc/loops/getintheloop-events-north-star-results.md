@@ -14,6 +14,11 @@ two sessions once each. Its three linked invocations appear in start order even 
 in reverse. A later release note that explicitly uses the fix leaves the earlier commit view
 unchanged. The same navigation works on a snapshot made before this display change.
 
+The session and commit views now follow a handoff through the original winner of
+`itl pick`. A late success did not change the selected session in the offline test.
+Removing a disposable branch's old tip left its recorded assertions readable by full
+ID, with a warning. File lookup still required the original Git object.
+
 Snapshot navigation now includes the directory in the suggested commands and omits advice
 to edit the live journal. A paused pipe previously held the recording lock for all three
 of `events`, `events --json` and `replay`. With the same 62-event history and a 4 KiB pipe,
@@ -25,6 +30,12 @@ output in memory until verification finishes.
 The same private journal holds standard sessions, invocation links and typed application references. Rust checks occurrence identities, retries and prior inputs. The application provides the versioned payload and execution policy. A trusted Python subscription turns a fresh event into a recorded request and outcome. Only a new live event can start a handler. Reading or importing history has no execution authority.
 
 The writer's historical status command reads a saved ITL cut without a writer database. A live refresh, a rebuild and the original writer agreed on consumer progress and viewer invalidations. A separate synthetic finding produced one local delivery and one pending decision. Reimporting the writer cut added nothing. The [word-count example](../../engine/python/word_count.py) recorded one request and one completion across two calls on identical bytes.
+
+The [batch example](../../engine/python/events.md#react-to-a-group-of-changes) uses
+`emit_many`. In a larger local check, submitting each of 257 pages twice invoked
+257 callbacks. All 772 events matched offline. A failing subscriber previously
+prevented the next one from running. The adoption test now reads both outcomes
+and checks that a subscription added during dispatch waits for the next call.
 
 ## Follow a result from the session
 
@@ -108,6 +119,24 @@ The first recorded stop on the Jackson Core 1772 fix was the missing JDK 21 impl
 `Preconditions.outOfBoundsCheckFromIndexSize`. The Guava 8921 parent stopped at the JDK 17
 three-argument `Class.forName`. Retry each only after the checker supports the corresponding
 operation faithfully or the registered scope justifies a replacement. The JVM results remain separate.
+
+## A review of two caller histories
+
+The [pair walkthrough](../factory-events.md#check-a-pair-of-caller-histories) follows
+Avro 3726 from its reviewed prediction to both original JVM observations. Import added
+41 events and then zero. Across 124 retained reviews, the reader recovered 608 judgments
+about enumerated pairs. The reviewer established 602, refuted two and left four open.
+Nineteen pairs cited a different job from the individual sides. The combined journal
+held 5,410 events. Reverse import added zero. The claims and three merge assessments
+matched offline with Git unavailable. In a separate older 134-event journal, reimport
+preserved all originals and added 12 pairs and one new assessment.
+
+These are historical results. No checker ran. The first blocker for Avro 3726 q4,
+Jackson Core 1838 q4 and Jackson Databind 6462 q2 and q3 was a parent observation
+that contradicted the registered prediction. Revisit only with evidence explaining
+the difference and a justified registration or correction to the caller environment.
+Reassessments that reuse an earlier review through a pinned commit still expose
+only the registration on this path.
 
 ## From review intake to an accepted file
 

@@ -47,7 +47,8 @@ A second import adds zero observations. A pending obligation stays pending.
 ## Connect another program
 
 [Export the Python client and try the word count](../engine/python/events.md).
-Use `append` for historical input. Only use `emit` for a new live observation in an explicitly configured application.
+Use `append` for historical input. Use `emit` or [`emit_many`](../engine/python/events.md#react-to-a-group-of-changes)
+for live observations in an explicitly configured application.
 [The progress handler](tools/writer_events.py) subscribes to one version of a delivery snapshot.
 The application chooses the destination. A consumer can be removed without losing the history.
 
@@ -299,8 +300,29 @@ recorded run, affected claims and earlier jobs. Workers identify plan bytes, so 
 cannot distinguish two revisions with identical contents. A checker's execution can have no
 review yet. Only the Java review supplies the conclusion. A previous registration missing from
 the checkout stays separate as `EarlierExecution` when the review identifies it as such.
-Filtering by claim lists only jobs with a row for that claim. A reassessment that reports only
-a pair-level outcome cannot supply individual side conclusions. Use `--plan-only` there.
+Filtering by claim lists only jobs with a row for that claim. Reassessments that reuse
+another review's outcomes under `reuse` still require `--plan-only`.
+
+### Check a pair of caller histories
+
+A review can also grade the registered prediction about the two histories together.
+Try Avro 3726 using the helper above.
+
+```sh
+case_dir=$(echo "$PWD"/verification/projects/apache/avro/3726/*-*)
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir"
+paired=$(in_demo_worktree "$itl" snapshot "$(mktemp -d)")
+python3 -I "$factory" --itl "$itl" claims q4 --offline "$paired"
+```
+
+The fix matched. The parent differed from its prediction, so the pair stayed open.
+Follow the **enumerated pair** ID with `"$itl" events --from ID --offline "$paired"`.
+Both finite observations come from the job selected for that pair. Another attempt
+may supply the individual judgments. Use `claims --json` or `cases --json` to see
+the receipt and change plan paths, digests and exact inputs under `pairs`.
+The pair applies only to the enumerated histories. The original first-operation text
+can contain readback values and stays in the review file. Imported assessments keep
+their original inputs. Reimport can add a new observation with the pairs included.
 
 ### Follow a sealed capture
 
@@ -366,7 +388,7 @@ still refers to its own handoff.
 | Agent | Foreground invocation, `agent_client` and `CaptureStore` → ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured, CaptureLinked | The turns view links a selection to the scripted client’s submissions. A saved capture receipt supplies a verified version for an explicit link. Original archival is stubbed. |
 | Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored | The jobs view matches two requests to one receipt. A private runner executes a tiny build. |
 | Registration and checks | `project_plan` check and revise, collector outputs → ClaimRegistered, PlanRecorded, ExecutionRecorded, CheckerExecuted or WorkerOutput | The claims view follows registration before setup and individual collected attempts before review. Commons IO 879 reuses one retained job for three claims. |
-| Qualification | `project_review.verify_target` and the retained review → ClaimReviewed, CallerQualification | The claims and cases views keep each side's JVM observation, later caller receipt and formal outcome distinct. No new prover runs. |
+| Qualification | `project_review.verify_target`, `paired_claims` and the retained review → ClaimReviewed, CallerQualification, PairedClaimReviewed | The claims and cases views separate side judgments, later caller receipts and the assessment of an enumerated pair. No new prover runs. |
 | Landing and review | Git, `Authority.request`, `Authority.admit`, receipt and projection handlers, `writer_reviews.accepted` → SubmissionRecorded, CommitLanded, SubmissionSatisfied, ViewPublished | The submissions view connects a live request with imported receipts and the accepted review. Ordinary intake and preparation run against the retained inputs. Local Git plumbing and a fixture evaluator replace the jj submission service. |
 | Disclosure | `finding_decisions` and the rehearsal guard → FindingAssessed, DisclosureDecision, EvidenceDelivered | The releases view matches the synthetic assessment revision and exact output manifest to a local receipt. One item stays pending. No issue filing or human approval is inferred. |
 | Projections | Writer observations, delivery state and cost tool → DeliveriesObserved, Requested, Completed, TestTimingObserved, CostEstimateRequested, CostsEstimated | Writer status, viewer invalidations and cost history rebuild without the source database. The local estimate leaves publication pending. No viewer is deployed. |

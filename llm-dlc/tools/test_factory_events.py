@@ -102,6 +102,70 @@ class Integration(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "reviewed caller scope"):
                 stage.collect(events.Group(None))
 
+    def test_paired_review_follows_its_own_attempt_and_qualifies_the_exact_pair(self):
+        import claim_events
+        from unittest.mock import patch
+        root = events.ROOT
+        directory = next((root / "verification/projects/fasterxml/jackson-core/1825").glob(
+            "*/assessments/pool-link-coverage-2"))
+        case = events.Java(root, directory)
+        group = events.Group(None)
+        case.register(group)
+        conclusions = case.collect(group)
+        rows = {events.identity(r["source"], r["key"]): r for r in group.rows}
+        records = [dict(r, id=k) for k, r in rows.items()]
+        plan, = [p for p in claim_events.claims(records, "q1") if p["planSha256"] == case.force["planSha256"]]
+        claim, = plan["claims"]
+        pair, = claim["pairs"]
+        self.assertIn(pair["event"], conclusions)
+        self.assertEqual(pair["status"], "established")
+        self.assertEqual(pair["inputs"][0], claim["event"])
+        self.assertEqual([rows[i]["data"]["side"] for i in pair["inputs"][1:]], ["parent", "fix"])
+        for ref in pair["inputs"][1:]:
+            self.assertEqual(rows[ref]["data"]["job"], pair["job"])
+            self.assertEqual(rows[ref]["data"]["kind"], "finite")
+        for side in claim["reviews"]:
+            self.assertNotEqual(rows[side["inputs"][1]]["data"]["job"], pair["job"])
+        published = dict(id="accepted", kind="ViewPublished", repository="local", aggregate="review/" + case.path,
+                         files={"review.json": case.review_pin})
+        linked = writer_events.evidence_links(records, [dict(payload=published)])
+        self.assertEqual(linked["accepted"], conclusions)
+        self.assertEqual(pair["receiptSha256"], events.digest((directory / pair["receipt"]).read_bytes()))
+        read = Path.read_bytes
+        with patch.object(Path, "read_bytes", lambda p: b"{}" if p == directory / pair["receipt"] else read(p)):
+            with self.assertRaises(ValueError):
+                case.collect(events.Group(None))
+        for change in (dict(status="open"), dict(receipt=pair["changePlan"]), dict(job="other")):
+            report = json.loads(read(directory / "review.json"))
+            next(c for c in report["claims"] if c["id"] == "q1")["paired"].update(change)
+            with patch.object(Path, "read_bytes", lambda p: json.dumps(report).encode() if p == directory / "review.json" else read(p)):
+                with self.assertRaisesRegex(ValueError, "paired review"):
+                    case.collect(events.Group(None))
+
+    def test_qualified_pairs_keep_open_predictions_distinct_from_side_outcomes(self):
+        import claim_events
+        from unittest.mock import patch
+        for path, name, status in (("apache/avro/3726", "q4", "open"), ("junit-team/junit-framework/6281", "q1", "refuted"),
+                                   ("google/guava/8919", "q1", "established")):
+            folder = events.ROOT / "verification/projects" / path
+            case = events.Java(events.ROOT, next(folder.glob("*-*")))
+            group = events.Group(None)
+            case.register(group)
+            with patch("subprocess.run", side_effect=AssertionError("external command")):
+                case.collect(group)
+            rows = [dict(r, id=events.identity(r["source"], r["key"])) for r in group.rows]
+            item, = [c for plan in claim_events.claims(rows, name) for c in plan["claims"] if c["pairs"]]
+            pair, = item["pairs"]
+            self.assertEqual(pair["status"], status)
+            if status == "open":
+                self.assertEqual(pair["stoppedAt"], "parent prediction")
+                self.assertNotIn("firstOperation", pair)
+                self.assertEqual([s["conclusion"] for s in item["reviews"]], ["unexpected difference", "matched"])
+            if path.endswith("8919"):
+                stop, = [r for r in rows if r["kind"] == "EarlierExecution"]
+                self.assertEqual(stop["data"]["count"], 0)
+                self.assertNotIn(stop["id"], pair["inputs"])
+
     def test_current_formal_stop_is_separate_from_the_earlier_checker_gap(self):
         from contextlib import redirect_stdout
         from io import StringIO

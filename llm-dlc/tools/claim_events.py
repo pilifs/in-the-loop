@@ -112,6 +112,103 @@ def qualification(group, case, name, side, answer, native, support):
     return group.add(case.source, qualification_key(data), "CallerQualification", data, *native, target)
 
 
+def paired_outputs(case, output, raw):
+    """Read the qualified change plan once for all selected questions of a job."""
+    from collections import Counter
+    import project_review
+    from project_evidence import within
+    job = raw["job"]
+    run = f"runs/{job}/"
+    prefix = f"{case.path}/{run}"
+    if raw.get("observations") != "observations.json":
+        raise ValueError("paired review needs the independent original JVM observations")
+    evidence = output.output(prefix + "observations.json")
+    observations = json.loads(evidence)
+    if digest(output.output(prefix + "runtime.json")) != observations["runtimeSha256"]:
+        raise ValueError("paired observations identify a different runtime")
+
+    asset = within(case.root, case.plan["route"]["asset"])
+    for name, pin in observations["inputs"].items():
+        if digest(within(asset, name).read_bytes()) != pin:
+            raise ValueError("paired observations identify a different public caller")
+    comparison = within(asset, "comparison.json").read_bytes()
+    registration = json.loads(comparison)
+    gate = raw.get("roleAdmission") or {}
+    if gate.get("blocked"):
+        selected = case.directory / run / "selected-comparison.json"
+        if selected.read_bytes() != output.output(prefix + selected.name):
+            raise ValueError("different collected question subset")
+        registration = project_review.admitted_public_questions(registration, gate, selected, observations)
+    elif digest(comparison) != observations["comparisonSha256"]:
+        raise ValueError("different registered public questions")
+
+    # paired_claims reads applied change-plan files, including binding
+    # witnesses. Require the collector's copies before using that reader.
+    pins = {}
+    for name, item in output.outputs.items():
+        if name.startswith(prefix + "change-plan/"):
+            if within(case.root, name).read_bytes() != output.output(name):
+                raise ValueError("applied change plan differs from the collected bundle")
+            pins[name[len(case.path) + 1:]] = item["sha256"]
+    path = run + "change-plan/result.json"
+    if path not in pins:
+        raise ValueError("missing collected change plan")
+    answers = project_review.paired_claims(case.root, case.directory / path, case.directory,
+                                           case.plan, raw, observations, registration)
+    counts = Counter((r["claim"], r["side"]) for r in raw["rows"] if r["kind"] == "finite")
+    results = {}
+    observed_pin = digest(evidence)
+    # A reused change plan can contain extra questions outside the
+    # selected assessment. Only the review decides which pairs to cite.
+    for claim in case.report["claims"]:
+        if claim.get("paired", {}).get("job") != job:
+            continue
+        name = claim["id"]
+        answer = answers[name]
+        if (answer["status"] not in ("open", "established", "refuted")
+                or answer["receipt"] not in pins or answer["changePlan"] != path
+                or any(counts.get((name, side)) != 1 for side in ("parent", "fix"))):
+            raise ValueError("paired claim needs its collected receipt and one finite run per side")
+        results[name] = (answer, dict(receiptSha256=pins[answer["receipt"]], changePlanSha256=pins[path],
+                                      observationsSha256=observed_pin))
+    return results
+
+
+def paired_review(group, case, name, pair, jobs, support):
+    """The selected pair can predate either side's latest matching attempt."""
+    job = pair["job"]
+    selected = (jobs.get(job) or {}).get(name)
+    if not selected:
+        raise ValueError("paired review lacks a matching fulfilled attempt")
+    answer, pins = selected
+    # Older reviews give the first operation without its shorter category.
+    expected = answer.copy()
+    if "stoppedAt" not in pair:
+        expected.pop("stoppedAt", None)
+    if pair != expected:
+        raise ValueError("paired review differs from its qualified change plan")
+    inputs = []
+    for side in ("parent", "fix"):
+        matches = support.get((name, side, f"runs/{job}/observations.json"), [])
+        if len(matches) != 1:
+            raise ValueError("paired review needs a unique collected attempt for each side")
+        inputs.append(matches[0][0])
+    pin = case.force["planSha256"]
+    data = dict(claim=name, planSha256=pin, reviewSha256=case.review_pin, **pins,
+                **fields(answer, "status job receipt changePlan stoppedAt"))
+    if "firstOperation" in answer:
+        # The full message may include arguments and readback values.
+        data["firstOperationSha256"] = digest(answer["firstOperation"].encode())
+    return group.add(case.source, key("pair", case.review_pin, name), "PairedClaimReviewed",
+                     data, case.claims[pin, name], *inputs)
+
+
+def describe_pair(pair):
+    print(" ", pair["claim"], "enumerated pair", pair["status"], pair["job"], pair["event"])
+    if pair["status"] == "open":
+        print("    stopped at", pair.get("stoppedAt", "see first operation in the retained review"))
+
+
 def reviewed(row, by_id):
     """Use only links present at this cut. Never substitute a later edition's outcome."""
     data = row["data"]
@@ -134,7 +231,7 @@ def claims(rows, name=None):
     for ref, row in by_id.items():
         source, kind, data = row["source"], row["kind"], row["data"]
         if kind not in ("PlanRecorded", "ClaimRegistered", "ExecutionRecorded", "WorkerOutput",
-                        "CheckerExecuted", "ClaimReviewed", "PlanChecked", "PlanRevisionApplied"):
+                        "CheckerExecuted", "ClaimReviewed", "PairedClaimReviewed", "PlanChecked", "PlanRevisionApplied"):
             continue
         pin = data["planSha256"]
         plan = groups.setdefault((source, pin), dict(case=source[5:], planSha256=pin, revisions=[],
@@ -148,7 +245,7 @@ def claims(rows, name=None):
         elif kind == "ClaimRegistered":
             if data["case"] != plan["case"]:
                 raise ValueError("claim belongs to another case")
-            item = dict(**data, event=ref, attempts=[], reviews=[])
+            item = dict(**data, event=ref, attempts=[], reviews=[], pairs=[])
             registered[ref] = item
             plan["claims"].append(item)
         else:
@@ -157,6 +254,8 @@ def claims(rows, name=None):
                 raise ValueError("missing matching registration")
             if kind == "ClaimReviewed":
                 claim["reviews"].append(reviewed(row, by_id))
+            elif kind == "PairedClaimReviewed":
+                claim["pairs"].append(dict(**data, event=ref, inputs=row["inputs"]))
             else:
                 claim["attempts"].append(dict(**data, event=ref, observation=kind))
     if name is None:
@@ -203,5 +302,7 @@ def describe(reports):
                 print("   ", attempt["side"], attempt["kind"], attempt["job"], attempt["event"])
             for side in claim["reviews"]:
                 describe_side(side)
-            if not claim["reviews"]:
+            for pair in claim["pairs"]:
+                describe_pair(pair)
+            if not claim["reviews"] and not claim["pairs"]:
                 print("    no recorded review")

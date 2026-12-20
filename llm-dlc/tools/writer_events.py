@@ -80,7 +80,7 @@ def evidence_links(rows, records, deliveries=()):
             receipts[data["job"], row["key"]] = row["id"]
         elif kind == "PlanRecorded" and source.startswith("java/") and source[5:] == data.get("case"):
             plans["review/" + data["case"], data["planSha256"]].append(row["id"])
-        elif kind == "ClaimReviewed" and source.startswith("java/"):
+        elif kind in ("ClaimReviewed", "PairedClaimReviewed") and source.startswith("java/"):
             reviews["review/" + source[5:], data["reviewSha256"]].append(row["id"])
         elif source.startswith("writer/"):
             prior[source, row["key"]] = row["inputs"]

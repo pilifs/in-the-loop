@@ -171,7 +171,7 @@ class Java:
             self.setup = self.setup_available(group, self.handoff_pin, self.handoff)
         return names
 
-    def execution(self, group, job, *, attempt=None):
+    def execution(self, group, job, *, attempt=None, pairs=None):
         """Read the collector's execution bytes even when no review exists yet."""
         import project_evidence as evidence
         import project_review
@@ -194,7 +194,12 @@ class Java:
         data = dict(job=job, planSha256=pin, handoffSha256=raw["handoffSha256"],
                     executionSha256=execution_pin, count=len(raw["rows"]))
         if pin not in self.plans or raw["handoffSha256"] != self.handoff_pin:
-            if not (attempt and attempt.get("previousRegistration")):
+            # A first stop can occupy the review's blocker field in place
+            # of a previousRegistration marker. No rows can support a claim.
+            prior_stop = (attempt and pin not in self.plans and raw["handoffSha256"] == self.handoff_pin
+                          and output.receipt["status"] == attempt.get("status") == "failed"
+                          and raw["rows"] == [] and raw.get("blocker") and raw["blocker"] == attempt.get("blocker"))
+            if not (prior_stop or (attempt and attempt.get("previousRegistration"))):
                 raise ValueError("execution needs its original registered plan and setup")
             # Some early comparisons predate kept plans. Never attach them
             # to the current claims or use them to qualify the current side.
@@ -204,6 +209,10 @@ class Java:
                      (output.receipt.get("fulfillment") or {}).get("state") == "fulfilled")
         recorded = group.add(self.source, key("execution", job, execution_pin), "ExecutionRecorded",
                              dict(**data, fulfilled=fulfilled), collected, self.setup)
+        current = pin == self.force["planSha256"] and fulfilled and not (attempt and attempt.get("previousRegistration"))
+        if current and pairs is not None and job in pairs:
+            from claim_events import paired_outputs
+            pairs[job] = paired_outputs(self, output, raw)
         support = {}
         for index, row in enumerate(raw["rows"]):
             name, side = row["claim"], row["side"]
@@ -236,12 +245,12 @@ class Java:
             ref = group.add(self.source, key(job, execution_pin, index), kind,
                             dict(**detail, job=job, planSha256=pin,
                                  executionSha256=execution_pin, position=index), registered, collected, recorded)
-            if pin == self.force["planSha256"] and fulfilled and not (attempt and attempt.get("previousRegistration")):
+            if current:
                 support.setdefault((name, side, expected), []).append((ref, qualified))
         return support, None
 
     def collect(self, group):
-        from claim_events import qualification
+        from claim_events import paired_review, qualification
         review = (self.directory / "review.json").read_bytes()
         report, review_pin = json.loads(review), digest(review)
         self.review_pin = review_pin
@@ -253,6 +262,7 @@ class Java:
                 or report.get("planSha256", pin) != pin):
             raise ValueError("review belongs to another plan")
         support = {}
+        pairs = {claim["paired"]["job"]: None for claim in report["claims"] if "paired" in claim}
         blockers = []
         for attempt in report["attempts"]:
             job = attempt["job"]
@@ -260,7 +270,7 @@ class Java:
                 blockers.append(group.add(self.source, key(review_pin, job), "AttemptPending",
                                 fields(attempt, "job state blocker")))
                 continue
-            rows, gap = self.execution(group, job, attempt=attempt)
+            rows, gap = self.execution(group, job, attempt=attempt, pairs=pairs)
             if gap:
                 blockers.append(gap)
             for match, attempts in rows.items():
@@ -294,6 +304,8 @@ class Java:
                 conclusions.append(group.add(self.source, key(review_pin, name, side), "ClaimReviewed",
                     dict(**detail, claim=name, side=side, planSha256=pin, reviewSha256=review_pin),
                     self.claims[pin, name], *refs))
+            if "paired" in claim:
+                conclusions.append(paired_review(group, self, name, claim["paired"], pairs, support))
         return conclusions
 
 
@@ -303,7 +315,7 @@ def describe(rows):
         payload = data.get("payload") if row["source"].startswith("writer/") else data
         if not isinstance(payload, dict):
             payload = {}
-        visible = fields(payload, "name run phase invocation number landing case job count claim side kind conclusion formalConclusion checkerBlocker state handler status after aggregate generation destination")
+        visible = fields(payload, "name run phase invocation number landing case job count claim side kind conclusion formalConclusion checkerBlocker stoppedAt state handler status after aggregate generation destination")
         if row["source"] == "intake" and row["kind"] == "BriefAdmitted":
             visible.update(settings=data["settings"], origins=data["origins"])
         if row["source"] in ("jobs/batch", "jobs/direct") and row["kind"] == "JobResolved":
