@@ -371,6 +371,27 @@ reimport keeps the original broad links and adds these exact references separate
 The importer currently supports one retained job per review and one direct
 measurement source. Keep the original case, collector outputs and copies together.
 
+### Inspect every input to a finite claim
+
+In the Q1 report above, open the **selectors** event. The two inputs for
+orders 0 and 1 come from Q1 and Q2. Q3 supplies the independent control.
+The parent and fix predictions differ, and each matched its observed property.
+This judgment covers the registered selector range on that deployment.
+Use `claims Q1 --json` for each selector, property and worker event ID.
+
+For a larger example, repeat with all 256 unsigned byte values.
+
+```sh
+codec=$(echo "$PWD"/verification/projects/apache/commons-codec/434/*/assessments/commission05-roundtrip)
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$codec"
+latest=$(in_demo_worktree "$itl" snapshot "$(mktemp -d)")
+python3 -I "$factory" --itl "$itl" claims RT.5 --offline "$latest"
+```
+
+Follow either **selectors** ID with `"$itl" events --from ID --offline "$latest"`.
+Reimporting an older journal adds that reference without changing the original
+judgment or its inputs.
+
 ### Follow a claim through a reassessment
 
 Two Guava 8921 assessments selected the same earlier review. Try them together

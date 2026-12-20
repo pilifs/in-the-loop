@@ -346,6 +346,9 @@ class Java:
                     if checked and fields(checked, "kind conclusion checkedEntry bounds assume assert") != fields(
                             answer, "kind conclusion checkedEntry bounds assume assert"):
                         raise ValueError("retained review disagrees with the qualified target")
+                if answer.get("kind") == "complete finite original JVM":
+                    from attempt_events import selectors
+                    refs.append(selectors(group, self, name, side, answer, support))
                 if "targetQualification" in answer:
                     refs.append(qualification(group, self, name, side, answer, refs, support))
                 elif answer.get("formalConclusion") not in (None, "open"):

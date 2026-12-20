@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 from factory_events import Events, Group, Java, digest, fields, identity, key
-from attempt_events import admission_key, measurement_key
+from attempt_events import admission_key, measurement_key, population_key, population_view
 
 
 class JavaGroup(Group):
@@ -42,7 +42,8 @@ class JavaGroup(Group):
                     # another attempt. The new decision names the exact one.
                     pass
                 elif (kind == "ClaimReviewed" and earlier == refs[:-1] and
-                      refs[-1] == identity(source, qualification_key(row["data"]))):
+                      refs[-1] in (identity(source, qualification_key(row["data"])),
+                                   identity(source, population_key(row["data"])))):
                     pass
                 else:
                     continue
@@ -217,6 +218,9 @@ def reviewed(row, by_id):
     """Use only links present at this cut. Never substitute a later edition's outcome."""
     data = row["data"]
     result = dict(**data, event=row["id"], inputs=row["inputs"])
+    if data.get("kind") == "complete finite original JVM":
+        if census := population_view(row, by_id):
+            result["population"] = census
     if data["conclusion"] == "withheld at admission":
         decision = by_id.get(identity(row["source"], admission_key(data)))
         if decision:
@@ -348,6 +352,10 @@ def claims(rows, name=None):
 def describe_side(side):
     formal = f' · formal {side["formalConclusion"]}' if "formalConclusion" in side else ""
     print(" ", side["claim"], side["side"], side["conclusion"] + formal, side["event"])
+    if census := side.get("population"):
+        print("    selectors", len(census["selectors"]), "under", json.dumps(census["guard"]),
+              "control", census["control"], "predicted", census["predicted"], "observed", census["observed"],
+              census["event"])
     if admission := side.get("admission"):
         print("    admission", admission["job"], admission["event"])
     if retained := side.get("retained"):

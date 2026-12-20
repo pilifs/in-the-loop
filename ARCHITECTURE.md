@@ -621,6 +621,9 @@ finite worker outputs from that job. The individual side judgments can cite a di
 The review file selects which pairs belong to this assessment.
 The [attempt adapter](llm-dlc/tools/attempt_events.py) checks finite judgments against
 the collector's runtime and observations using the JVM and selector readers.
+`SelectorsChecked` links each aggregate side to its worker observations in registered
+selector order and to its independent control. The claims reader follows those
+links to show the predicted and measured property under the registered guard.
 For single-job reviews of a sibling's retained evidence, it resolves the exact
 numbered registration, verifies the copied outputs and checks the original schedule
 records. `AttemptRetained` refers to the original execution. A job that reuses

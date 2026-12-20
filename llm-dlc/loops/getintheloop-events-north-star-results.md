@@ -198,8 +198,17 @@ Q7 and Q8 were withheld because setup lacked a passed `attached-test-jar` task o
 a valid mapping. A new attempt needs that readiness evidence. The four decisions
 now link to the selected job. With the two withheld Tika 3543 sides, reimporting
 an older journal preserved 111 records and added seven links, then zero.
+Tika required JDK 17.0.10+7 and had 17.0.21+9. Retry when the exact registered
+checker environment is prepared.
 The finite reader agreed with all 3,151 cited sides across 244 retained reviews.
 The paired and reassessment checks still found 608 pairs and 72 reassessments.
+
+The [finite claim example](../factory-events.md#inspect-every-input-to-a-finite-claim)
+follows both selectors for Commons Collections 701 and all 256 for Commons Codec
+434, plus each control. Previously the review trace named only the aggregate
+worker row. The four new events linked the original 1,686 records without
+replacing any. A second import added zero. A substituted control receipt
+from another job was refused even though that job reported the same outcome.
 
 ## From review intake to an accepted file
 

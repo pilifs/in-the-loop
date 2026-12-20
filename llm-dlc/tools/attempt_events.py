@@ -57,6 +57,59 @@ def check_population(case, output, observations, name, side, answer):
         raise ValueError("review differs from the registered selector population")
 
 
+def population_key(data):
+    return key("selectors", data["reviewSha256"], data["claim"], data["side"])
+
+
+def selectors(group, case, name, side, answer, support):
+    """Bind the qualified aggregate to the actual selector rows and control in order."""
+    measured = case.finite[name, side]
+    domain, = (d for d in case.plan["finiteDomains"] if d["claim"] == name)
+    checked, = (d for d in case.report["finiteDomains"] if d["claim"] == name)
+    census = checked["sides"][side]
+    inputs = []
+    for question in [*(row["question"] for row in domain["histories"]), domain["control"]]:
+        matches = support.get((question, side, answer["receipt"]), [])
+        if len(matches) != 1 or case.finite.get((question, side)) != measured:
+            raise ValueError("selector or control cites a different observation")
+        inputs.append(matches[0][0])
+    pin = case.force["planSha256"]
+    data = dict(claim=name, side=side, planSha256=pin, reviewSha256=case.review_pin,
+                job=measured["job"], observationsSha256=measured["receiptSha256"],
+                deployment=domain["deployment"], parameter=domain["parameter"], guard=domain["guard"],
+                control=domain["control"], predicted=domain["prediction"][side], observed=census["property"],
+                selectors=census["population"])
+    return group.add(case.source, population_key(data), "SelectorsChecked", data, case.claims[pin, name], *inputs)
+
+
+def population_view(row, by_id):
+    """Join each checked selector to the cited question on that side."""
+    data = row["data"]
+    population = by_id.get(identity(row["source"], population_key(data)))
+    if not population:
+        return None
+    census = population["data"]
+    inputs = population["inputs"]
+    if (population["kind"] != "SelectorsChecked" or population["source"] != row["source"]
+            or any(census[k] != data[k] for k in ("claim", "side", "planSha256", "reviewSha256"))
+            or len(inputs) != len(census["selectors"]) + 2 or inputs[0] != row["inputs"][0]):
+        raise ValueError("selector population belongs to a different review")
+    if (len(set(inputs)) != len(inputs) or data["receipt"] != f'runs/{census["job"]}/observations.json'):
+        raise ValueError("different receipt or repeated worker in selector population")
+    workers = [by_id[i] for i in inputs[1:]]
+    for worker in workers:
+        item = worker["data"]
+        if (worker["kind"] != "WorkerOutput" or worker["source"] != row["source"] or item["kind"] != "finite"
+                or any(item[k] != census[k] for k in ("planSha256", "job", "side"))):
+            raise ValueError("different job or side in selector population")
+    if workers[-1]["data"]["claim"] != census["control"]:
+        raise ValueError("different selector control")
+    result = dict(**census, event=population["id"], controlEvent=workers[-1]["id"])
+    result["selectors"] = [dict(**v, question=w["data"]["claim"], event=w["id"])
+                           for v, w in zip(census["selectors"], workers[:-1], strict=True)]
+    return result
+
+
 def retained_attempt(group, case):
     """A different assessment reviewed a single execution at its original revision."""
     from loop_review import claim_origins

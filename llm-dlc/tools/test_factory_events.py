@@ -317,6 +317,19 @@ class Integration(unittest.TestCase):
             self.assertEqual(measurement["measuredBy"], first["job"])
             self.assertIn(measurement["event"], rows[attempt["event"]]["inputs"])
             self.assertIn(case.jobs[first["job"]], rows[measurement["event"]]["inputs"])
+        aggregate, = [c for c in plan["claims"] if c["claim"] == "Q1"]
+        for side in aggregate["reviews"]:
+            census = side["population"]
+            self.assertIn(census["event"], side["inputs"])
+            self.assertEqual(census["predicted"], census["observed"])
+            self.assertEqual(census["observed"], side["side"] == "fix")
+            self.assertEqual(census["control"], "Q3")
+            self.assertEqual([(v["selector"], v["question"]) for v in census["selectors"]],
+                             [("0", "Q1"), ("1", "Q2")])
+            for ref in [census["controlEvent"], *(v["event"] for v in census["selectors"])]:
+                self.assertIn(ref, rows[census["event"]]["inputs"])
+                self.assertEqual(rows[ref]["data"]["job"], second["job"])
+                self.assertEqual(rows[ref]["data"]["side"], side["side"])
         decisions = [s for c in plan["claims"] for s in c["reviews"] if "admission" in s]
         self.assertEqual(len(decisions), 4)
         for side in decisions:
@@ -330,6 +343,8 @@ class Integration(unittest.TestCase):
             ("admission receipt", lambda r: r["claims"][-1]["sides"]["fix"].update(admissionReceipt="missing")),
             ("finite observation", lambda r: r["claims"][1]["sides"]["parent"].update(conclusion="open")),
             ("selector population", lambda r: r["finiteDomains"][0]["sides"]["fix"].update(count=0)),
+            ("control cites", lambda r: r["claims"][2]["sides"]["fix"].update(
+                receipt="runs/" + first["job"] + "/observations.json")),
         ):
             report = json.loads((directory / "review.json").read_bytes())
             change(report)
