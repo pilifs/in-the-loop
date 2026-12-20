@@ -7,8 +7,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 16, the fifty-three commits `e27e3e78c2a1` to `4dc1a24a776c`. Forty-five
-  findings follow, twenty-six of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
+- **Reviewed:** events-run cycles 1 to 17, the fifty-five commits `e27e3e78c2a1` to `fbc436ec6067`. Forty-seven
+  findings follow, twenty-eight of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
   resumes at a journal revision, which E1 asked for and which spares that reader E2; it verifies the whole
@@ -35,7 +35,12 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   saved stream. All of it sits behind the switches of earlier cycles. When the observer meets a conversation ID
   that disagrees it stops, and the tool rows it still held go with it: a turn of 60 commands then leaves no tool
   in the journal, one of 70 leaves 64, and nothing says the observation stopped (E44). The import refuses a whole
-  stream at the first of seven shapes that the adapter's own reader passes over (E45).
+  stream at the first of seven shapes that the adapter's own reader passes over (E45). Cycle 17 lists the
+  requests that handlers were given, from a session or from an event, and lets a handler's completion start a
+  follow-up. A follow-up's request is appended alone once its parent has completed, so each costs two journal
+  appends for each parent: a batch of 64 events with one follow-up takes 194 appends where it took 66, and 24
+  seconds behind 20,000 events where it took 8 (E46). The session view shows three of a session's reactions and
+  points to every reaction of the worktree, three lines each with no limit (E47).
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -72,7 +77,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 16. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 17. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -82,7 +87,7 @@ cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, 
 `1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, of
 `fd4091db165f`, the end of cycle 9, for E31 to E33, of `22294cc4030d`, the end of cycle 10, for E34 to E36, of
 `3fe8c6733784`, the end of cycle 11, for E37 and E38, of `2b4859732ddf`, the end of cycle 12, for E39, and of
-`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, and of `4dc1a24a776c`, the end of cycle 16, from E44 on.
+`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, and of `fbc436ec6067`, the end of cycle 17, from E46 on.
 *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
@@ -135,6 +140,8 @@ weakness to fix when the file is next open.
 | E43 | low | The queue's runner writes a new field into the receipt of every job with result inputs, with no switch: the first change to what the live queue does that is not opt-in | `20ccd315586c` | `jobs/pipeline.py:2587-2592`, `llm-dlc/tools/test_writer_staging.py:40-44`, `llm-dlc/tools/loop_review/capacity_versions.py:191-192` |
 | E44 | low | When the agy observer stops at a conversation ID that disagrees, the tool rows it had not yet written go with it and no row records the stop: a turn of 60 commands leaves no tool in the journal, one of 70 leaves 64 | `5ffd5976025d` | `llm-dlc/tools/client_events.py:90-97,118-123,153-154`, `llm-dlc/tools/agent_client.py:781-788`, `llm-dlc/tools/agy_client.py:357,372` |
 | E45 | low | `itl events import-agy` refuses a whole stream at the first of seven shapes the adapter's own reader passes over, a step of another conversation among them; the shared importer's refusals now name the event source where they named the provider | `4dc1a24a776c` | `engine/cli/src/events/agy.rs:48-57,60-67,79-80`, `engine/cli/src/events/stream.rs:60-70`, `engine/cli/README.md:196-197` |
+| E46 | medium | A follow-up handler costs two journal appends for each parent, its request alone and then its outcome: a batch of 64 events is 66 appends with one handler, 194 with one follow-up and 322 with a chain of two, and 8, 24 and 41 seconds behind 20,000 events | `fbc436ec6067` | `engine/python/itl_events.py:235-245,252-255,262-279`, `engine/python/events.md:135-139` |
+| E47 | low | The session view shows three of a session's reactions and points to every reaction of the worktree, three lines each with no limit (3,578 KiB at 16,000 requests); the listing focused on the session gives none, and on its invocation gives the session's own | `f3c6aea50a4c` | `engine/cli/src/events/reactions.rs:89-98,102-127`, `engine/cli/src/sessions.rs:283` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -1253,6 +1260,82 @@ same sentence. The two lines still merge without a conflict in any source file: 
 with `4dc1a24a776c` conflicts in `lib/tests/costs.json` and one trace manifest, both generated. The operational
 writer, the queue's program, external services and publication settings are not touched in this cycle.
 
+### E46. A follow-up costs two appends for each parent (medium)
+
+`fbc436ec6067`, `engine/python/itl_events.py:206-279`. `Subscription.then` installs a handler for the committed
+result of another. `emit_many` now walks the reactions depth first: it requests the batch's reactions 256 at a
+time as before (`:252-255`), runs a handler, appends its outcome (`:275`), and when that outcome is new and the
+step has follow-ups it requests them at once, for that one parent (`:245`), before the next sibling runs. So a
+follow-up's request is never shared with another parent's, and each follow-up costs two appends for each parent
+where a first-level reaction costs one and a 256th. An append is a process that verifies the whole journal twice
+and syncs (E1), which is what made E31 medium; this is the same cost with a larger factor, in new code.
+
+Reproduced with builds and clients of `4dc1a24a776c` and `fbc436ec6067`, a program in the binary's place that
+counts each `events append` before running it, handlers that return at once, and one batch of 64 events:
+
+| The subscription | Appends | Empty journal | Behind 20,000 events |
+|---|---:|---:|---:|
+| one handler, cycle 16's client | 66 | 2.0 s | 8.1 s |
+| one handler, cycle 17's client | 66 | 2.0 s | 8.0 s |
+| a handler and a follow-up | 194 | 6.4 s | 23.9 s |
+| a handler and a chain of two follow-ups | 322 | 10.7 s | 40.6 s |
+| a handler and two follow-ups side by side | 258 | 14.7 s | 44.2 s |
+
+The counts are exact and are 2 + N for one handler, 2 + 3N for one follow-up and 2 + 5N for a chain of two; the
+times vary with the disk's syncs from run to run (the fourth row made more appends than the fifth in less time).
+Nothing changed for a client that installs no follow-up: the same 66 appends and the same time.
+
+The guide states what an interruption leaves: "An interruption can leave a completed parent with no follow-up
+request" (`engine/python/events.md:138-139`), and a repeated emit adds nothing and starts nothing, so that
+follow-up is then never requested by this client. That is E31's other half, one level down, and it is documented.
+
+**Fix.** Carry a parent's completion and the requests of its follow-ups in one append. That is one append for
+each parent where there are two, and it closes the gap the guide states, since a completion is then never
+recorded without its follow-ups' requests. The rule that only this client's fresh completion starts a follow-up is
+kept by running the follow-ups only when the completion is among the rows the append reports as added. Or keep
+the two appends and request the follow-ups of a page of completed parents together, which bounds memory as the
+depth-first walk does and costs one append a page. E31's fix (outcomes recorded in groups) applies at every level.
+
+### E47, briefly
+
+- **E47, the session view points past its own selection (low, reproduced).** `f3c6aea50a4c` has `itl show` print
+  the reactions downstream of a session: a count, three of them, and for more the line `All worktree reactions  →
+  itl events reactions` (`engine/cli/src/events/reactions.rs:89-98`, from `engine/cli/src/sessions.rs:283`). That
+  command prints every request of the worktree, three lines each, with no limit and no count
+  (`reactions.rs:102-127`): 223 KiB for 1,000 requests, 894 KiB for 4,000 and 3,578 KiB for 16,000, in 16, 56 and
+  234 ms. A reader who wanted the other six of a session's nine is given all of them. The selection the
+  preview counts cannot be asked for by the session: on a session of one invocation with nine reactions, `itl
+  events reactions --from SESSION` lists none (it follows events that cite the session itself) and `--from
+  INVOCATION` lists the nine. The line above the preview already points by invocation (`application references 3
+  → itl events --from INVOCATION`). `itl show` itself grows by five lines, 385 bytes, for a session that has
+  reactions, and by nothing for one that has none. *Fix:* point to `itl events reactions --from INVOCATION` for
+  each invocation that has some, or let a session as the focus mean what the preview counts; give the listing a
+  first page and a count, as the views beside it have.
+
+#### Read and found correct in cycle 17
+
+The reader refuses a focus that is neither an event nor an observation, and reports a request's outcome by the
+same rules as `Events.reaction` in Python: for four requests made by hand it answers invalid where the Python
+reader raises (an outcome under the right identity with the wrong input, or of another kind), failed for a
+`Failed` outcome and unknown for none. A request keeps the identity it had before follow-ups existed (the source
+`reaction/NAME`, the trigger as its key), so journals recorded by earlier clients read the same, and for one
+handler cycle 16's client and cycle 17's make the same 66 appends. By reading, a follow-up starts only from a
+completion that this client's own append reported as added (`itl_events.py:275-276,242-245`); `append`, which is
+the import path, dispatches nothing, and a repeated `emit_many` returns before it looks at a handler (`:219-220`).
+The subscriptions of one emit are frozen before its first append (`:72-83,216`), so a handler that installs
+another changes later emits only.
+
+The follow-up in the writer's observer is opt-in twice: `writer_events.refresh` takes `backlog=False` by default
+(`llm-dlc/tools/writer_events.py:537,558-559`) and only the demonstration passes it. No file of the queue, the
+loop or the client adapters is changed in this cycle, and of the writer only that observer module (E27), by the
+option above. No hook is added: a handler runs only in a process that subscribed it and then emitted.
+
+On the journal of 64,064 events `itl sessions` takes 169 ms with cycle 16's build and 172 with cycle 17's, and
+`itl show` 352 and 337: the extra pass for reactions costs nothing that shows. `itl events reactions` there
+takes 337 ms, one verification and one pass over the application events, and the listing is linear in what it
+prints. The two lines still merge without a conflict in any source file (a trial merge of this run's tip with
+`fbc436ec6067` conflicts in the generated test inventory and one trace manifest).
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -2133,7 +2216,7 @@ file is the events run's to edit.
 
 ## Next
 
-1. Review events-run cycle 17 and whatever follows, starting after `4dc1a24a776c`.
+1. Review events-run cycle 18 and whatever follows, starting after `fbc436ec6067`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -2249,3 +2332,15 @@ build and then by the other in one repository, with `itl events --json` and `itl
 before and after. For the limit: 2,047 pairs in one stream for each provider, the first import and three
 repeats. For the conversation names: the count of entries of `~/.gemini/antigravity-cli/brain` and the count of
 those that match the canonical UUID pattern.
+E46, E47 and the cycle 17 checks used release builds and exports of `4dc1a24a776c` and `fbc436ec6067`. For E46:
+an `Events` whose executable is a script that writes its first two arguments to a file and then runs the binary;
+`subscribe("app", "Made", "one", handler)`, with `.then("two", handler)`, `.then("two", …).then("three", …)` or two
+`.then` on the first step; `emit_many` of 64 events `app/0` to `app/63`; the count of `events append` lines and
+the time of the call, in a fresh repository and in one where 20,000 events were appended first in groups of 4,000.
+For E47: under `itl run --events`, a program that takes `Events.launched`, subscribes one handler with a follow-up
+and one that raises, and emits three events citing the invocation; `itl show` from both builds, `itl events
+reactions` with and without `--json`, with `--from` the session, the invocation and 32 zeros; then, in another
+repository, 1,000, 4,000 and 16,000 triggers with a `Requested` and a `Completed` each, appended a thousand at a
+time, and the size and best time of three of the listing. For the reader's statuses: a trigger, then for each of
+four names a `Requested` under `reaction/NAME` with the trigger as key and input, and under the request's ID as
+key a `Completed` citing the trigger, an `Other` citing the request, a `Failed` citing the request, or nothing.

@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T07:44:55.318Z",
-  "duration_seconds": 24370,
+  "ended": "2026-12-20T07:53:37.614Z",
+  "duration_seconds": 24893,
   "stats": {
     "turns": 13,
-    "api_calls": 1141,
-    "tool_calls": 1175,
+    "api_calls": 1161,
+    "tool_calls": 1195,
     "tool_errors": 10,
     "compactions": 9,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 2282,
-      "output_tokens": 1413926,
-      "cache_read_input_tokens": 262794769,
-      "cache_creation_input_tokens": 3558257
+      "input_tokens": 2322,
+      "output_tokens": 1443621,
+      "cache_read_input_tokens": 269922096,
+      "cache_creation_input_tokens": 3604388
     }
   },
   "tools": {
-    "Bash": 1113,
+    "Bash": 1131,
     "Read": 32,
-    "Write": 18,
+    "Write": 20,
     "Edit": 11,
     "Agent": 1
   },
@@ -50,6 +50,7 @@
     "~/.cache/in-the-loop/review-refactor/scripts/page13b.py",
     "~/.cache/in-the-loop/review-refactor/scripts/page16.py",
     "~/.cache/in-the-loop/review-refactor/scripts/page16b.py",
+    "~/.cache/in-the-loop/review-refactor/scripts/page17.py",
     "~/.cache/in-the-loop/review-refactor/scripts/scale.sh",
     "~/.cache/in-the-loop/review-refactor/scripts/tamper.py",
     "~/.cache/in-the-loop/review-refactor/scripts/verify1.sh",
@@ -58,6 +59,7 @@
     "~/.cache/in-the-loop/review-refactor/scripts/verify13.py",
     "~/.cache/in-the-loop/review-refactor/scripts/verify14.py",
     "~/.cache/in-the-loop/review-refactor/scripts/verify16.py",
+    "~/.cache/in-the-loop/review-refactor/scripts/verify17.py",
     "~/.cache/in-the-loop/review-refactor/scripts/verify2.sh"
   ],
   "context_windows": [
@@ -190,24 +192,24 @@
     {
       "index": 9,
       "started": "2026-12-20T07:12:09.401Z",
-      "ended": "2026-12-20T07:44:55.318Z",
+      "ended": "2026-12-20T07:53:37.614Z",
       "turns": 0,
-      "api_calls": 116,
+      "api_calls": 136,
       "usage": {
-        "input_tokens": 232,
-        "output_tokens": 136042,
-        "cache_read_input_tokens": 23731435,
-        "cache_creation_input_tokens": 319397
+        "input_tokens": 272,
+        "output_tokens": 165737,
+        "cache_read_input_tokens": 30858762,
+        "cache_creation_input_tokens": 365528
       },
-      "peak_context_tokens": 334821
+      "peak_context_tokens": 380952
     }
   ],
   "log": {
-    "sha256": "28f8241dc2c82d7d1f616c49f55f7f2aad2fac1b2de95a55f59cbf111f584971",
-    "bytes": 8792195,
-    "lines": 5762,
+    "sha256": "05a92cf0229730694155e20abc3ee5f1ef2b794177eacba86d67516722f54dff",
+    "bytes": 8927401,
+    "lines": 5859,
     "gzip_bytes": null,
-    "cutId": "ec3bd4ff01cc34e3d2ebe5ccf7a00877c64603b201a16f333d6c59b1bdf278e4",
+    "cutId": "ad572b8ec67e6ff89295eecc7d9afd9377d68c6fd9ec15028030d06561cda0a7",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -522,6 +524,14 @@
       "summary": "Read a journal at two heads in one replay",
       "body": "A question about what was added since an earlier head (itl impact --since with --replace or --fresh, and a request's --status, --budget and --successor) reads the workflow at both heads. TrialWindow::read in engine/standard/src/workflow.rs did that by projecting the history twice from its first group, and kept the first projection's view of every record until both were done. The state one group hands to the next is now a value, Replay: advance replays the groups up to a count, snapshot copies the workflow as it stands, finish gives the workflow and the view away. One prefix is advance and finish, the code it was; two prefixes are one replay with a copy of the earlier steps on the way. No command, output or refusal changes.\n\nVerified: the workflows of both prefixes, serialised and hashed, are the same before and after at five earlier heads of three generated journals (2,000, 8,000 and 32,000 steps), with the three refusals in the same words. Through the binaries before and after, 1,318 of 1,319 compared commands print the same bytes (15 trial commands on the generated journals, the 648 request forms of the demo, 655 of 656 on a freshly recorded history) and the other is the random ID of pick --json. The existing test a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite was extended and none added: every pair of its journal's nine heads read together is each prefix read alone, and the journal gained two uninterpreted commitments so that a prefix's own count is checked. Five deliberate mistakes in the new code each fail a test. cargo test --workspace --locked: 258 passed; test_costs.py run --changed: clean pass, 258 tests in 15 targets; the cost lint agrees.\n\nMeasured: with the earlier head ten groups back, both prefixes in process take 9.9 to 4.9 ms, 58.1 to 24.9 and 285.3 to 151.7 ms at the three sizes; itl impact --replace ID --since HEAD --export takes 39.9 to 33.3, 171.4 to 141.6 and 738.3 to 619.8 ms (16 to 17% less) and its peak memory goes from 20.7 to 15.4, 70.1 to 50.8 and 268.8 to 191.3 MB; a single prefix is unchanged. The results page also records a proposal that needs a file of the events run: a frame's checksum covers its own bytes alone, so a journal's frames can be hashed on several threads in safe Rust, which a scratch program puts at two fifths off a verification with four threads.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "28f8241dc2c82d7d1f616c49f55f7f2aad2fac1b2de95a55f59cbf111f584971"
+    },
+    {
+      "change_id": "wlskkxtosmrzynzqrmnnlwwtnxryytoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 17",
+      "body": "Cycle 17 of the events run (f3c6aea50a4c, fbc436ec6067) adds a reader of the requests handlers were given (itl events reactions, and a preview in itl show) and lets a handler's completion start a follow-up (Subscription.then). The results page now covers cycles 1 to 17, fifty-five commits, forty-seven findings, twenty-eight reproduced.\n\nE46 (medium, reproduced): emit_many walks reactions depth first and requests a follow-up for one parent at a time, so each follow-up costs two journal appends for each parent where a first-level reaction costs one. Counted with a script in the binary's place, one batch of 64 events: 66 appends with one handler (the same with cycle 16's client), 194 with one follow-up, 322 with a chain of two, 258 with two side by side; 2.0, 6.4, 10.7 and 14.7 s on an empty journal and 8.0, 23.9, 40.6 and 44.2 s behind 20,000 events. Suggested: carry a parent's completion and its follow-ups' requests in one append, which also closes the gap the guide states (a completed parent with no follow-up request). E47 (low, reproduced): the session view shows three of a session's reactions and points to itl events reactions, which prints every request of the worktree, three lines each with no limit (3,578 KiB at 16,000 requests); focused on the session it lists none, on the invocation the session's nine.\n\nRead and found correct: the Rust reader and the Python reader agree on four hand-made requests (invalid, invalid, failed, unknown); a request keeps its earlier identity; only this client's fresh completion starts a follow-up and import, re-emit and offline reading start nothing; the follow-up in the writer's observer is an option only the demonstration passes; no hook is added. itl sessions and itl show cost the same as with cycle 16's build on the 64,064-event journal. A trial merge of this run's tip with the cycle's tip conflicts only in the generated test inventory and one trace manifest. No file of the events run was edited and nothing was run in its workspace.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "05a92cf0229730694155e20abc3ee5f1ef2b794177eacba86d67516722f54dff"
     }
   ],
   "logs": {
@@ -882,6 +892,15 @@
       "lines": 5762,
       "gzip_bytes": null,
       "cutId": "ec3bd4ff01cc34e3d2ebe5ccf7a00877c64603b201a16f333d6c59b1bdf278e4",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "05a92cf0229730694155e20abc3ee5f1ef2b794177eacba86d67516722f54dff": {
+      "url": null,
+      "bytes": 8927401,
+      "lines": 5859,
+      "gzip_bytes": null,
+      "cutId": "ad572b8ec67e6ff89295eecc7d9afd9377d68c6fd9ec15028030d06561cda0a7",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }
