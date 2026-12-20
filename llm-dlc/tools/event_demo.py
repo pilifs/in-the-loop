@@ -237,6 +237,39 @@ def release(group, writer, base, revision, folder):
         return writer_events.disclosure(group, guard)
 
 
+def time_registration(history, folder):
+    """Measure one real local unittest, retaining the tested tree and the native timing."""
+    from unittest.mock import patch
+    sys.path.insert(0, str(ROOT / "lib/tools"))
+    import cost_inventory
+    import cost_observations
+    tree = git("rev-parse", "HEAD^{tree}")
+    call(sys.executable, "-I", ROOT / "lib/tools/test_costs.py", "python", "test_registration.py",
+         "--out", folder / "python.jsonl")
+    with patch.dict(os.environ, {"ITL_EVENT_CLI": history.executable}):
+        for _ in range(2):
+            require(cost_observations.collect_raw(history.root, folder, "local-test", tree,
+                                                  "demo", cost_inventory) == 1, "unexpected test count")
+    shutil.copyfile(ROOT / cost_observations.BASELINE, history.root / cost_observations.BASELINE)
+
+
+def preview_costs(history, folder):
+    """The local estimate uses the outstanding request. Only the writer can settle it."""
+    from unittest.mock import patch
+    import cost_events
+    import test_costs
+    request, = [r for r in history.read() if r["kind"] == "ProjectionRequested"
+                and r["data"]["payload"]["handler"] == "test-costs"]
+    dest = folder / "estimate.json"
+    with patch.dict(os.environ, {"ITL_EVENT_CLI": history.executable, "ITL_EVENT_INPUT": request["id"]}):
+        test_costs.write_estimate(history.root, dest)
+    timing, asked, estimate = cost_events.observations(history.read())
+    require(timing["kind"] == "TestTimingObserved" and timing["data"]["outcome"] == "passed"
+            and asked["inputs"] == [request["id"]] and estimate["inputs"] == [asked["id"], timing["id"]]
+            and estimate["data"]["inventorySha256"] == digest(dest.read_bytes()), "test estimate lost its inputs")
+    print("Local estimate from one timing", estimate["id"])
+
+
 def publish_review(history, folder, writer, base, case, result, local):
     import commit_writer
     import project_evidence
@@ -277,8 +310,6 @@ def publish_review(history, folder, writer, base, case, result, local):
         require(not member.is_absolute() and ".." not in member.parts, "unexpected retained input path")
         member.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / member, member)
-    Path("verification/test-costs").mkdir()
-    Path("verification/test-costs/fixture.json").write_text("{}")
     local_path = result.directory / "result.json"
     tip = commit("Collect local and retained receipts", *members, local_path, "verification/test-costs", "count.txt")
     admit("collect", tip, used=local)
@@ -337,6 +368,7 @@ def publish_review(history, folder, writer, base, case, result, local):
     target = folder / "progress.json"
     writer_events.refresh(history, target)
     writer_events.snapshot(group, records, deliveries, links=links, live=True)
+    preview_costs(history, folder)
     view = json.loads(target.read_bytes())
     require(view["consumers"] == expected, "writer consumer progress changed")
     require(view["invalidations"] == json.loads(json.dumps(coalesce_ledger_events(records))), "viewer changed")
@@ -360,6 +392,10 @@ def publish_review(history, folder, writer, base, case, result, local):
     copy.mkdir()
     archive = call(history.executable, "snapshot", copy)
     replay = Events(executable=history.executable).read(offline=archive)
+    import cost_events
+    costs = call(sys.executable, "-I", ROOT / "lib/tools/test_costs.py", "history",
+                 "--itl", history.executable, "--offline", archive, "--json")
+    require(json.loads(costs) == cost_events.observations(before), "offline cost view changed")
     require(writer_events.releases(replay) == releases, "offline release view changed")
     review, = [r for r in replay if r["kind"] == "ViewPublished"]
     attempts = writer_events.submissions(replay)
@@ -450,8 +486,12 @@ def demo(folder, cli):
     group.flush()
     inv, rows = agent(history, folder, selected, plan, writer)
     job = rows[0]["data"]["returned"]["job"]
+    Path("test_registration.py").write_text(
+        "import unittest\nfrom pathlib import Path\nclass Registration(unittest.TestCase):\n"
+        "    def test_three_claims(self): self.assertEqual(len(Path('claims.txt').read_text().splitlines()), 3)\n")
     job_commit = commit("Submit index", "verification/jobs", "verification/batches", "verification/pipeline.toml", case.path,
-                        "batch.json", "claims.txt")
+                        "batch.json", "claims.txt", "test_registration.py")
+    time_registration(history, folder)
     call(cli, "link", "--invocation", inv, job_commit)
     print(call(cli, "show"))
     pipeline = ROOT / "jobs/pipeline.py"

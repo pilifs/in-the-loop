@@ -148,6 +148,16 @@ the word-count reaction and Jackson Core 1693 to the local demo. Repeating the i
 added zero. With Git unavailable, the earlier turn, admission, release and writer progress
 reports stayed identical. The word-count reaction completed once across two calls.
 
+## Timing evidence and an estimate
+
+The [cost walkthrough](../factory-events.md#inspect-a-test-cost-estimate) now uses a real
+unittest of the registered claim list in place of an empty cost fixture. Redelivery
+kept one measurement. Its local estimate followed the outstanding projection request
+without clearing it. The full demo recorded 71 application events and added zero on
+reimport. Two estimates of this checkout each matched the inventory byte for byte.
+The two requests and results shared 29 timing observations. The offline and live
+cost reports were byte-identical without Git on the replay path.
+
 ## Evidence and limits
 
 In the [session walkthrough](../../engine/cli/README.md#reopen-a-session), `itl why HEAD --file expected.txt`

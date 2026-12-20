@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T02:39:18.432Z",
-  "duration_seconds": 11462,
+  "ended": "2026-12-20T02:46:49.550Z",
+  "duration_seconds": 11913,
   "stats": {
     "turns": 7,
-    "api_calls": 933,
-    "tool_calls": 1689,
-    "tool_errors": 29,
+    "api_calls": 973,
+    "tool_calls": 1769,
+    "tool_errors": 30,
     "compactions": 6,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 1809456,
-      "output_tokens": 332890,
-      "cache_read_input_tokens": 153983231,
+      "input_tokens": 1841200,
+      "output_tokens": 344806,
+      "cache_read_input_tokens": 162228226,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 860,
-    "Bash": 745,
-    "apply_patch": 56,
+    "exec": 899,
+    "Bash": 778,
+    "apply_patch": 63,
     "spawn_agent": 17,
-    "followup_task": 7,
+    "followup_task": 8,
     "wait": 3,
     "list_agents": 1
   },
@@ -57,6 +57,11 @@
     "jobs/README.md",
     "jobs/job_events.py",
     "jobs/pipeline.py",
+    "lib/README.md",
+    "lib/tools/cost_events.py",
+    "lib/tools/cost_observations.py",
+    "lib/tools/test_cost_observations.py",
+    "lib/tools/test_costs.py",
     "llm-dlc/factory-events.md",
     "llm-dlc/loops/getintheloop-events-north-star-results.md",
     "llm-dlc/tools/capture_store.py",
@@ -72,6 +77,8 @@
     "llm-dlc/tools/workflow_events.py",
     "llm-dlc/tools/writer_events.py",
     "llm-dlc/tools/writer_ledger.py",
+    "llm-dlc/tools/writer_projections.py",
+    "~/.cache/in-the-loop/domain-streams-tmp/tmp.5RAfi5qJQd/lib/tools/cost_events.py",
     "~/.cache/in-the-loop/domain-streams-tmp/tmp.5RAfi5qJQd/lib/tools/cost_observations.py",
     "~/.cache/in-the-loop/domain-streams-tmp/tmp.5RAfi5qJQd/lib/tools/test_cost_observations.py",
     "~/.cache/in-the-loop/domain-streams-tmp/tmp.5RAfi5qJQd/lib/tools/test_costs.py",
@@ -165,24 +172,24 @@
     {
       "index": 6,
       "started": "2026-12-20T02:23:16.206Z",
-      "ended": "2026-12-20T02:39:18.432Z",
+      "ended": "2026-12-20T02:46:49.550Z",
       "turns": 1,
-      "api_calls": 89,
+      "api_calls": 129,
       "usage": {
-        "input_tokens": 184572,
-        "output_tokens": 33652,
-        "cache_read_input_tokens": 10990045,
+        "input_tokens": 216316,
+        "output_tokens": 45568,
+        "cache_read_input_tokens": 19235040,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 188575
+      "peak_context_tokens": 219329
     }
   ],
   "log": {
-    "sha256": "b98145f7420511dc3fcd62ed8c28d1092dc5e0529629a3264e3bf68bdbe2e3fc",
-    "bytes": 13439318,
-    "lines": 7287,
+    "sha256": "1f1d41494c200f76b3d6b48129a7d4c79610ba4c286e0e3ae026091d5e2e44ab",
+    "bytes": 13707123,
+    "lines": 7619,
     "gzip_bytes": null,
-    "cutId": "a25892cbe8d5e49e7e92755f9f0adf0e97ba521c080c0f38c3058dee58be47a6",
+    "cutId": "841997125835fa8e05bca46004ad627308a89d85237dc433a79ac270eec4510b",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -379,6 +386,14 @@
       "summary": "Observe writer requests before admission and follow landed receipts",
       "body": "The first ledger insert can record the invocation and declared input in ITL after the writer releases its locks. Match landings by their frozen attempt, receipt bytes by notify acknowledgment and accepted reviews by submission and revision. The submissions view reads these facts offline. The demonstration no longer reconstructs inputs by label.\n\nVerified 68 demo events and zero on reimport. A second isolated writer retained the first caller on redelivery and recovered another request after a recording gap with no invented caller. The older snapshot still showed both receipts. Inventory lint and all 3,147 selected checks in 94b51b4ddce741f79cae12f919a987a2 passed.",
       "log_sha256": "b98145f7420511dc3fcd62ed8c28d1092dc5e0529629a3264e3bf68bdbe2e3fc"
+    },
+    {
+      "change_id": "xzrzsqqvylnvvypttzvovtoqzmyukmvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trace test cost estimates to existing measurements",
+      "body": "The opt-in cost tool records each refresh request and the inventory digest and counts only after replacement. Measurement collection and estimation share verified timing identities. The history command reads a snapshot without executing tests. The local factory demonstration now measures a real unittest and leaves the writer's refresh pending after a private estimate.\n\nTwo estimates of the checkout reused 29 timings and reproduced the inventory byte for byte. The demo emitted 71 observations with zero new on reimport. A combined 215-event snapshot reproduced all seven factory views, cost history and writer progress. Inventory lint and all 3,272 selected checks passed in 95cead9a14f24b65802f9e1c6df4836e.",
+      "log_sha256": "1f1d41494c200f76b3d6b48129a7d4c79610ba4c286e0e3ae026091d5e2e44ab"
     }
   ],
   "logs": {
@@ -595,6 +610,15 @@
       "lines": 7287,
       "gzip_bytes": null,
       "cutId": "a25892cbe8d5e49e7e92755f9f0adf0e97ba521c080c0f38c3058dee58be47a6",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "1f1d41494c200f76b3d6b48129a7d4c79610ba4c286e0e3ae026091d5e2e44ab": {
+      "url": null,
+      "bytes": 13707123,
+      "lines": 7619,
+      "gzip_bytes": null,
+      "cutId": "841997125835fa8e05bca46004ad627308a89d85237dc433a79ac270eec4510b",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

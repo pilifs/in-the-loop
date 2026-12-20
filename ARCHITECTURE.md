@@ -659,6 +659,14 @@ submission, expected commit, candidate and tree. It follows the receipt versions
 `notify` on that landing and matches review publications by submission and revision.
 A satisfied submission can support a review without having landed new work.
 
+With `ITL_EVENT_CLI` set, the [cost adapter](lib/tools/cost_events.py) observes immutable
+test timings after collection and when the estimator considers them. Both paths use
+the native timing identity. [The cost tool](lib/tools/test_costs.py) records each
+`CostEstimateRequested` separately and emits `CostsEstimated` only after replacing
+the inventory. Its `history` command reads the local journal or an offline snapshot.
+The ordinary tier runner and the writer's separate cost renderer isolate their children
+from this option. A local estimate cannot settle a writer projection.
+
 [Writer observations](llm-dlc/tools/writer_events.py) project the outstanding deliveries, select viewer invalidations
 and bind disclosure decisions to local delivery receipts. On a guard-backed scan the adapter
 matches the finding confirmation by revision, checks the decision history against writer facts

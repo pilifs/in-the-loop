@@ -19,6 +19,7 @@ python3 llm-dlc/tools/factory_events.py --itl "$itl" submissions --offline "$cop
 python3 llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" releases --offline "$copy"
+python3 lib/tools/test_costs.py history --itl "$itl" --offline "$copy"
 python3 llm-dlc/tools/sync.py writer status --history "$copy" --itl "$itl" --consumer test-costs
 ```
 
@@ -147,6 +148,32 @@ and receipt digest to the accepted revision. If the first scan preceded notifica
 a later `JobReceiptObserved` can connect the two without changing the original landing.
 Review acceptance names its own submission and revision, including when an existing
 commit satisfied the request.
+
+## Inspect a test cost estimate
+
+Compare the last two commands in the walkthrough. The demo ran a single test of the
+registered claim list. It imported the timing twice and recorded one `TestTimingObserved`.
+It then used the writer's outstanding request as an input to a local estimate.
+The inventory at `$lab/run/estimate.json` has the digest shown by `history`.
+The writer still has work to do. Only its own handler can publish the inventory.
+
+To observe an estimate in this checkout with the same trusted binary, run
+
+```sh
+"$itl" run --events -- python3 lib/tools/test_costs.py estimate --path "$lab/costs.json"
+python3 lib/tools/test_costs.py history --itl "$itl"
+```
+
+Each refresh has its own request. The result links to the immutable timing records
+considered alongside the source analysis and historical baseline. Skips and unknown
+durations provide no input. A timing can first appear during estimation even though
+its test ran long ago. Use `--json` for the tested tree, attempt, profile and input IDs.
+Test names and repository-relative paths enter this private history. Logs, file errors,
+the producer's free text and output paths stay outside it.
+
+A request alone leaves the result unknown. Recording failures are diagnostic.
+Check the inventory before requesting another estimate. Reimporting a timing
+with the ordinary `observe` command uses the same native key.
 
 ## Follow the accepted review
 
@@ -340,7 +367,7 @@ still refers to its own handoff.
 | Qualification | `project_review.verify_target` and the retained review → ClaimReviewed, CallerQualification | The claims and cases views keep each side's JVM observation, later caller receipt and formal outcome distinct. No new prover runs. |
 | Landing and review | Git, `Authority.request`, `Authority.admit`, receipt and projection handlers, `writer_reviews.accepted` → SubmissionRecorded, CommitLanded, SubmissionSatisfied, ViewPublished | The submissions view connects a live request with imported receipts and the accepted review. Ordinary intake and preparation run against the retained inputs. Local Git plumbing and a fixture evaluator replace the jj submission service. |
 | Disclosure | `finding_decisions` and the rehearsal guard → FindingAssessed, DisclosureDecision, EvidenceDelivered | The releases view matches the synthetic assessment revision and exact output manifest to a local receipt. One item stays pending. No issue filing or human approval is inferred. |
-| Projections | Writer observations and delivery state → DeliveriesObserved, Requested, Completed | Recorded writer status and the existing viewer invalidation function rebuild without the source database. No viewer is deployed. |
+| Projections | Writer observations, delivery state and cost tool → DeliveriesObserved, Requested, Completed, TestTimingObserved, CostEstimateRequested, CostsEstimated | Writer status, viewer invalidations and cost history rebuild without the source database. The local estimate leaves publication pending. No viewer is deployed. |
 
 The opt-in path keeps scheduler policy, proof judgment, Git admission and disclosure authority with their original owners.
 The historical status command no longer needs a checkout of the writer line, delivery leases or a reconstructed SQLite database.

@@ -11,6 +11,61 @@ import test_costs as costs
 
 
 class CostPublication(unittest.TestCase):
+    def test_repeated_estimates_reuse_measurements_and_publish_only_after_replacement(self):
+        import hashlib
+        import os
+        from unittest.mock import patch
+        import cost_events
+        import cost_inventory
+        from itl_events import identity
+
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        dest = root / "inventory.json"
+        test = root / "test_sum.py"
+        test.write_text("import unittest\nclass Sample(unittest.TestCase):\n    def test_sum(self): pass\n")
+        base = root / observations.BASELINE
+        base.parent.mkdir(parents=True)
+        empty = {"rust": {}, "python": {}}
+        base.write_bytes(gzip.compress(json.dumps(dict(read={}, evidence=empty, exceptions=empty)).encode()))
+        (root / "python.jsonl").write_text(json.dumps(dict(
+            name="Sample.test_sum", file=test.name, status="passed", wall_s=.4, error="private")) + "\n")
+
+        class History:
+            rows = {}
+
+            def append(self, batch):
+                for row in batch:
+                    ident = identity(row["source"], row["key"])
+                    self.rows.setdefault(ident, row)
+                    if self.rows[ident] != row:
+                        raise ValueError("inconsistent observation")
+
+        history = History()
+        self.enterContext(patch.dict(os.environ, {"ITL_EVENT_CLI": "/unused"}, clear=True))
+        self.enterContext(patch.object(cost_events, "destination", return_value=history))
+        for _ in range(2):
+            self.assertEqual(observations.collect_raw(root, root, "one", "a"*40, "private", cost_inventory), 1)
+        timing, = history.rows
+        self.assertEqual(history.rows[timing]["kind"], "TestTimingObserved")
+        observations.observation(root, attempt="two", tree="a"*40, profile="unittest", language="python",
+                                 file=test.name, name="Sample.test_sum", scope="run alone", seconds=0,
+                                 outcome="skipped", producer="private")
+        before = costs.estimate(root)
+        self.assertEqual(len(history.rows), 1)
+        for _ in range(2):
+            self.assertEqual(costs.write_estimate(root, dest), before)
+        with patch.object(Path, "replace", side_effect=OSError):
+            with self.assertRaises(OSError):
+                costs.write_estimate(root, dest)
+        self.assertNotIn("private", json.dumps(history.rows))
+        rows = cost_events.observations(history.rows.values())
+        self.assertEqual([r["kind"] for r in rows], ["TestTimingObserved", "CostEstimateRequested", "CostsEstimated",
+                                                     "CostEstimateRequested", "CostsEstimated", "CostEstimateRequested"])
+        for request, result in [(rows[1], rows[2]), (rows[3], rows[4])]:
+            self.assertEqual(result["inputs"], [identity(request["source"], request["key"]), timing])
+            self.assertEqual(result["data"]["inventorySha256"], hashlib.sha256(dest.read_bytes()).hexdigest())
+            self.assertEqual(result["data"]["python"]["unit"], 1)
+
     def test_either_order_preserves_samples_outcomes_and_exact_exception_identities(self):
         outputs = []
         for order in (("a", "b"), ("b", "a")):
