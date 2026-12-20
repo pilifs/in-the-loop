@@ -7,10 +7,13 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 9, the thirty-four commits `e27e3e78c2a1` to `fd4091db165f`. Thirty-three
-  findings follow, sixteen of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
+- **Reviewed:** events-run cycles 1 to 10, the forty commits `e27e3e78c2a1` to `22294cc4030d`. Thirty-six
+  findings follow, eighteen of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
-  appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 7 is the first to change
+  appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
+  resumes at a journal revision, which E1 asked for and which spares that reader E2; it verifies the whole
+  journal for each page of 32 groups, so a report at a revision grows with the square of the journal (E34).
+  Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
   (E22), and the queue, the client and the plan command host observers of the same kind (E10, E17, E26).
@@ -23,7 +26,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   less; neither they nor `itl pick` and `itl demo` end in a panic any more when their reader leaves, as with
   `| head`.
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
-  its input. Nothing super-linear was found in landed code; the one quadratic cost seen is the events run's (E29).
+  its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
+  the events run's (E29, E31, E34).
 - **The `itl questions` command line:** its seventeen commands and the six overlapping withdrawal forms are mapped
   [below](#the-itl-questions-command-line). The calculation behind them was already one; the catalog now declares
   one command for each invocation, reads one declaration for `ask` and one shared inventory for `compare`, with the
@@ -36,15 +40,15 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 9. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 10. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
 
 Line numbers are those of `059fd2a43e24`, the end of cycle 2, for E1 to E14, and of `2a82ddb98aa2`, the end of
 cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, of
-`1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, and of
-`fd4091db165f`, the end of cycle 9, from E31 on. *Reproduced* means the scenario was run against a
+`1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, of
+`fd4091db165f`, the end of cycle 9, for E31 to E33, and of `22294cc4030d`, the end of cycle 10, from E34 on. *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
 weakness to fix when the file is next open.
@@ -84,6 +88,9 @@ weakness to fix when the file is next open.
 | E31 | medium | A live batch pays one journal append for each reaction and commits its requests up to 256 ahead: 54 s for 1,024 events with one subscription, and a held journal leaves requests whose handlers never started | `b3eb4b1dbd86`, `c90ccd56b1cc` | `engine/python/itl_events.py:96-155` |
 | E32 | low | The Java importers hold a retained review to what today's code derives from its evidence, and one records a derived field under the review's digest | `c07bf6b924d4`, `61f442c76cea` | `llm-dlc/tools/claim_events.py:178-203`, `llm-dlc/tools/reassessment_events.py:55-60,271-284` |
 | E33 | low | A file of the proof workflow refactored for an importer, a size estimate whose comment no longer holds, and refusals the client cannot tell from a journal failure | `fd4091db165f`, `7a1717e63c31`, `c90ccd56b1cc` | `llm-dlc/tools/project_assessment.py:76-98`, `llm-dlc/tools/writer_events.py:202-220`, `engine/cli/src/events.rs:191-193` |
+| E34 | medium | A resumed projection verifies the whole journal for every page of 32 groups: a report at a revision takes 21 times the same report at the head at 4,000 groups, and four times as long for twice the journal | `73cb79804225` | `engine/cli/src/events.rs:375-423`, `engine/python/itl_events.py:79-103`, `llm-dlc/tools/factory_events.py:455-465`, `llm-dlc/tools/event_demo.py:448-453` |
+| E35 | low | Writer progress decodes and re-hashes every scan the journal holds on every read: 16 ms for each recorded scan of 12,000 deliveries | `526ef5841cc9` | `llm-dlc/tools/writer_events.py:250-266,339-370,520-525` |
+| E36 | low | The Java import's list of tolerated older shapes went from three to six in one cycle; the writer's command file gained a flag; the history reader loads the exporter package | `be4b7998a7c6`, `22294cc4030d`, `526ef5841cc9` | `llm-dlc/tools/claim_events.py:27-50`, `llm-dlc/tools/sync_commands/writer.py:205,259-270`, `llm-dlc/tools/writer_events.py:402` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -585,6 +592,116 @@ E4 is taken: a handler that returns anything but an object is recorded as `Faile
 E2, E3 and E20 stand, and `_call` still has no time limit (`itl_events.py:63`, E16). No file of the operational
 writer, the live queue, an external service or the publication settings changed in either cycle.
 
+### E34. A resumed projection verifies the whole journal for every page of 32 groups (medium)
+
+`73cb79804225`: `engine/cli/src/events.rs:375-423`, `engine/python/itl_events.py:79-103`. `itl events changes`
+returns the application events of the groups after a cursor and up to a head, at most `--groups N` of them, 32
+unless told otherwise. It is the read from a boundary that E1's third suggestion asked for, and it opens only the
+payloads of its interval, so a projection that resumes no longer fails on an old payload that is gone (E2, for this
+reader). What it does not change is the price of asking. Each call is a process that takes the journal's exclusive
+lock (E20), verifies and decodes every frame and builds the whole view (`Store::read_with_history`,
+`engine/local/src/lib.rs:113-115`) before it selects its interval. `Events.pages` (`itl_events.py:96-103`) makes
+that call once for each 32 groups. The seven factory reports read through it whenever `--at HEAD` is given
+(`llm-dlc/tools/factory_events.py:455-465`), and the demonstration's `advance` does on every catch-up
+(`llm-dlc/tools/event_demo.py:448-453`).
+
+*Reproduced* on a build of `4a7dd17608c0`, whose engine and client are those of `22294cc4030d`. One event of about
+240 bytes to a group, as a recorder or an observer writes them; the same rows were read three ways, and one
+report was run with and without a revision:
+
+| Groups | One `read()` | `pages(at=HEAD)` | `itl` processes | One `changes` for the whole interval | `factory_events.py turns` | `turns --at HEAD` |
+|---:|---:|---:|---:|---:|---:|---:|
+| 500 | 0.014 s | 0.08 s | 16 | 0.009 s | 0.06 s | 0.12 s |
+| 1,000 | 0.023 s | 0.22 s | 32 | 0.018 s | 0.06 s | 0.26 s |
+| 2,000 | 0.036 s | 0.71 s | 63 | 0.026 s | 0.08 s | 0.72 s |
+| 4,000 | 0.067 s | 2.39 s | 125 | 0.056 s | 0.12 s | 2.54 s |
+
+Twice the groups take 3.4 times as long by pages. At 4,000 groups the paged read takes 36 times one read, and the
+report at a revision 21 times the same report at the head, for the same rows.
+
+*Failing scenario.* A worktree at E1's 200,000 records, written a few events at a time: 50,000 groups are 1,563
+pages, each a verification that E1's benchmark puts at half a second, so about 13 minutes for `claims --at HEAD`
+where the report at the head takes one read. That is an estimate from the two measurements, not a run. For those
+minutes the reader takes the exclusive lock 1,563 times, each for a whole verification, and any one of those
+requests can lose the two-second wait to another reader or to the recorder and end the traversal with `lock
+acquisition failed` (E20). A page is bounded by groups and by nothing else, so the same default is also 32 batches
+of up to 8 MiB as one JSON document, in memory in Rust and again in Python.
+
+*Suggested fix.* One verification for a traversal, not one for a page.
+1. A reader that wants the whole interval makes one call. The same rows came back from
+   `changes(at=head, groups=10**9)` in 0.056 s at 4,000 groups. Every group up to `--at` as the default, with
+   `--groups` as the bound a caller asks for, gives that without a large number in `factory_events.py`.
+2. A reader that wants bounded pages gets them from one process: a form of `changes` that verifies once, lets go
+   of the lock after the copy and writes one JSON line for each page, which `Events.pages` reads as they come. Bound a
+   page by bytes or rows as well as by groups.
+3. E1's checkpoint then makes a resumed read cost what is new, which is what a cursor is for.
+
+### E35 and E36, briefly
+
+- **E35, writer progress checks every recorded scan on every read (low, reproduced).** `526ef5841cc9`,
+  `llm-dlc/tools/writer_events.py:339-370`. So that an older scan imported later cannot hide newer work, `_scan`
+  no longer takes the last `DeliveriesObserved`: it decodes every one the journal holds (`:352-353`), and for each
+  one `_contents` derives the key of each page again from the page's content (`:250-266`) and builds the sets of
+  its deliveries. Pages are shared between scans (a scan one event later adds three rows to the journal), and each
+  is hashed again for every scan that cites it. With 4,000 events and 12,000 deliveries, each scan one event later
+  than the one before:
+
+  | Scans in the journal | `progress(rows)` | The last scan alone (`cut=`) |
+  |---:|---:|---:|
+  | 1 | 21 ms | 20 ms |
+  | 8 | 138 ms | 19 ms |
+  | 32 | 497 ms | 21 ms |
+  | 64 | 1,031 ms | 18 ms |
+
+  That is 16 ms for each recorded scan, on every `sync.py writer status --history` and, where the live consumer
+  is installed, on every new cut after a full read of the journal (`refresh`, `:520-525`), so a progress file
+  kept current through N scans costs N²/2 of them. The rule itself was read against the ledger and holds:
+  `writer_ledger.py` inserts deliveries, deletes none, and returns to `pending` only from `retry`, `blocked`,
+  `waiting` and `leased` (`:314-331`), so the scans of one writer only grow, and a history `_scan` refuses is
+  one that mixes two writers, or a filtered export, under one name. Fix: check a page once for each call, by its
+  ID, and keep its three sets; a scan's rank and its coverage then come from its page IDs. For the 64 scans above
+  that is 79 distinct pages where 1,024 are hashed now.
+- **E36, three small things (low).**
+  - *Six shapes where there were three.* E25's reconciliation in `JavaGroup.flush` tolerated three differences
+    between the inputs an event was recorded with and the inputs today's importer gives it. `be4b7998a7c6` and
+    `22294cc4030d` add three (`claim_events.py:27-50`): a `WorkerOutput` that now cites its reused measurement, a
+    `ClaimReviewed` withheld at admission that now cites one decision, and a `ClaimReviewed` that now cites its
+    selectors. Each is still reached through the words `conflicting occurrence` and a read of the whole history,
+    and each keeps the old inputs. The readers find all three new events by key, not by input
+    (`claim_events.py` `reviewed` and `claims`, `attempt_events.py` `population_view`), because in a journal
+    written before they are not inputs. So the input added to the existing event is the redundant half: it is what
+    makes the occurrence conflict, and no reader needs it. Fix: leave an existing event's inputs alone and let
+    the key join the new event to it, which removes these three shapes; where an event's inputs must change,
+    give it a new version, which the journal has a field for.
+  - *The writer's command file, again.* `--cut` is a new flag of `sync.py writer status`
+    (`llm-dlc/tools/sync_commands/writer.py:205`). It is read inside the `--history` branch, which returns before
+    the writer is opened (`:259-270`); ordinary `status` does what it did, with one new refusal, `--cut requires
+    --history`.
+  - *The history reader loads the exporter.* `progress` ends by importing one function from
+    `viewer_export.ledger_reader` (`writer_events.py:402`), and the package's `__init__` imports the rest: twelve
+    modules, `sqlite3` among them, 34 ms, and a read of `llm-dlc/site/policy.json` when it is imported.
+    ARCHITECTURE.md says this reader "skips authority discovery and SQLite". It opens no database; it does load
+    the module, and it fails in a tree that has the tools and not the site folder, which is how this was found.
+    The line is older than this cycle (`:372` at `fd4091db165f`). Fix: keep `coalesce_ledger_events` in a module
+    that imports nothing of the exporter.
+
+Read and found correct in cycle 10: the session references of `968720a627a1` (`events.rs:284-306`,
+`sessions.rs:197-199`: a reference to a session is counted and shown at the session, no invocation is credited
+with it, and `--from SESSION` follows results forward only, since a session is not an event); the cursor of
+`73cb79804225` (`events.rs:399-408`: both boundaries are looked up among the verified groups of this journal, so
+an event ID, a head of another worktree and a reversed pair are refused; a page ends on a group boundary and
+always advances by one group at least, so `pages` ends and never splits an append; the lock is let go before the
+page is written, `:420-421`; `attachments_in` cuts the view's list of extensions by offset, which the projection
+keeps in order, `engine/local/src/payload.rs:59-70`); the word count of `4a7dd17608c0`, which now hashes the bytes
+it read and finds its own outcome by identity; and, by reading only, the four new Java events of `be4b7998a7c6`
+and `22294cc4030d` (`AttemptRetained`, `MeasurementReused`, `AdmissionWithheld`, `SelectorsChecked` in
+`llm-dlc/tools/attempt_events.py`), each added beside what was recorded and each refused unless the retained
+bytes agree with the collector's. `engine/local` gained two constructors that keep the verified history and one
+bounded iterator, and nothing else: E1 and E3 stand, E2 stands for every reader but `events changes`, E20 has one
+more caller, and E31's `emit_many` is the same code 26 lines further down (`itl_events.py:122-181`). No file of
+the live queue, an external service or the publication settings changed in cycle 10; the one file of the
+operational writer that did is the command file above, in its history branch.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -1037,7 +1154,7 @@ file is the events run's to edit.
 
 ## Next
 
-1. Review events-run cycle 10 and whatever follows, starting after `fd4091db165f`.
+1. Review events-run cycle 11 and whatever follows, starting after `22294cc4030d`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -1075,4 +1192,9 @@ new `git init` repository with `XDG_STATE_HOME` set to a folder made for the pur
 tree's `llm-dlc/tools/test_project_plan.py`, and the cycle 5 binary. E27 to E29 used
 `git archive 044a1520f029 engine jobs llm-dlc/tools lib/python lib/tools lib/tests examples/tools
 verification/layout.py` and a release build of it. E31 used the same paths of `fd4091db165f`, a release build, and
-one repository for each row of its table.
+one repository for each row of its table. E34 and E35 used `git archive 4a7dd17608c0 engine jobs llm-dlc/tools
+llm-dlc/site/policy.json lib` and a release build: for E34 one repository grown by one `Events.append` of one
+event at a time, read at 500, 1,000, 2,000 and 4,000 groups by `read()`, by `pages(at=HEAD)`, by one
+`changes(at=HEAD, groups=10**9)` and by `python3 -I llm-dlc/tools/factory_events.py --itl ITL turns --json` with
+and without `--at HEAD`; for E35 no journal, the rows of `writer_events.snapshot` on a `Group(None)` as that
+tree's `test_factory_events.py` collects them, 1 to 64 scans, best of three calls of `writer_events.progress`.
