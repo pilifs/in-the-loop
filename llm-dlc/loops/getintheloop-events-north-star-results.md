@@ -4,6 +4,12 @@
 
 ## Where the work stands
 
+The [event trace](../../engine/cli/README.md#record-a-domain-event) can
+show selected sources and kinds while following all intermediate links.
+In a 3,042-event factory copy the submitting invocation led to two
+`JobResolved` records. The accepted review led back to six of the 758
+`ClaimReviewed` records. Each trace kept the original input IDs.
+
 A [waiting reader](../../engine/local/README.md#storage-contract) can now
 open a commit between imports. Two concurrent importers previously kept
 the first reaction query out until it timed out. All six reads now finished

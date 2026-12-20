@@ -387,6 +387,15 @@ An application can cite a whole session by ID when it cannot identify a particul
 Look for those references under the session heading. Each invocation lists only its own
 references. Two events that just share an input remain separate.
 
+To find only completed handlers along that route, run
+`itl events --from ID --source-prefix reaction/ --kind Completed`.
+ITL follows links through the requests even though the list hides them.
+Use `--source reaction/count` for one exact source. Repeat a source flag
+to include more sources and repeat `--kind` to include more kinds.
+An event must match both the source selection and the kind selection
+when you supply both. Omit `--from ID` to search across the journal.
+Add `--json` for the full matching events, including their private data.
+
 For an application that must run even if its journal is busy, use
 `itl run --events-if-available -- PROGRAM`. A successful start supplies the
 same environment as `--events`. If the start cannot be confirmed, ITL warns
@@ -475,6 +484,7 @@ For just the document events and the word count handler, try
 `itl events changes --stream --source docs --source reaction/word-count`.
 Use `--source-prefix reaction/` to include every handler. Repeat either
 flag to include additional sources. Matching is literal and case sensitive.
+As with `itl events`, add `--kind Completed --kind Failed` for just those outcomes.
 The CLI checks every application payload in the selected groups and
 returns matching events once, with their original offsets and input IDs.
 An empty page still carries a cursor. Keep the filters with your saved view.

@@ -17,7 +17,13 @@ impl<'a> Selection<'a> {
 
     // Shared by commands that link to each other. Keep the revision
     // and offline path together across each hop.
-    pub fn parse(mut args: &[&'a str]) -> Result<(Self, Vec<&'a str>)> {
+    pub fn parse(args: &[&'a str]) -> Result<(Self, Vec<&'a str>)> {
+        Self::parse_with_values(args, &[])
+    }
+
+    // An application label can itself be "--at" or "--offline". Keep
+    // each option and its literal value together for the calling parser.
+    pub fn parse_with_values(mut args: &[&'a str], options: &[&str]) -> Result<(Self, Vec<&'a str>)> {
         let mut selection = Self::default();
         let mut rest = Vec::new();
         while let [first, tail @ ..] = args {
@@ -26,6 +32,11 @@ impl<'a> Selection<'a> {
                     let [value, more @ ..] = tail else { return Err(format!("missing value for {first}").into()); };
                     let slot = if *first == "--at" { &mut selection.at } else { &mut selection.offline };
                     if slot.replace(*value).is_some() { return Err(format!("duplicate {first}").into()); }
+                    args = more;
+                }
+                flag if options.contains(&flag) => {
+                    let [value, more @ ..] = tail else { return Err(format!("missing value for {flag}").into()); };
+                    rest.extend([*first, *value]);
                     args = more;
                 }
                 _ => { rest.push(*first); args = tail; }
@@ -138,7 +149,7 @@ pub fn replay(store: &Store, history: History,
         writeln!(out, "{}  invocation {}  {state} Operator assertion {id}", link.commit, link.invocation)?;
     }
     issues(out, view, true, suffix)?;
-    crate::events::read(store, history, false, None, suffix, out)
+    crate::events::read(store, history, false, None, &Default::default(), suffix, out)
 }
 
 fn difference<T: Eq>(a: Option<T>, b: Option<T>) -> &'static str {

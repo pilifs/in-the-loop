@@ -2100,6 +2100,24 @@ assert all(page["head"] == after for page in rest)
 # boundaries of pages without a match intact.
 for copy in [None, path]:
     pinned = dict(offline=copy, at=after)
+    # Keep following both directions through hidden inputs and outcomes,
+    # even if the selected row itself is hidden. Never include a sibling.
+    kinds = ("Opened", "Sibling", "Indexed")
+    options = dict(sources=("docs", "docs"), source_prefixes="doc", kinds=kinds)
+    assert h.read(**pinned, **options) == [rows[0], *rows[-2:]]
+    for focus in (rows[2]["id"], rows[3]["id"], rows[4]["id"]):
+        assert h.read(focus=focus, **pinned, **options) == [rows[0], rows[-1]]
+    assert h.read(focus=join, kinds="Completed", **pinned) == [rows[4]]
+    assert h.read(focus=start, sources="docs", kinds="Completed", **pinned) == []
+    assert h.read(focus=start, source_prefixes="reaction/", kinds="Completed", **pinned) == [rows[4]]
+    assert h.changes(**pinned, **options)["events"] == [rows[0], *rows[-2:]]
+    assert list(h.pages(groups=1, **options, **pinned)) == [
+        dict(p, events=[r for r in p["events"] if r["kind"] in kinds]) for p in expected]
+    flags = ["--offline",path] if copy else []
+    text = subprocess.check_output([sys.argv[1],"events","--kind","Opened","--from",rows[3]["id"],
+        "--kind","Indexed","--source","docs","--at",after,*flags], text=True)
+    assert "Opened" in text and "Indexed" in text and "Requested" not in text and "Edition" not in text
+    assert h.read(focus=join, sources="--offline", kinds="--at", **pinned) == []
     filtered = list(h.pages(groups=1, source_prefixes=("reaction/", "reaction/c"), **pinned))
     assert filtered == [dict(p,events=[r for r in p["events"] if r["source"]=="reaction/count"])
                         for p in expected]
@@ -2166,7 +2184,7 @@ for operation in (lambda: gone.read(at=after), lambda: gone.append([tail])):
 delta = h.changes(after)
 assert [r["key"] for r in delta["events"]] == ["tail"]
 assert delta["head"] == delta["through"] and delta["head"] != after
-for kwargs in [dict(sources=[]),dict(sources=["ok",""]),dict(source_prefixes="\n"),
+for kwargs in [dict(sources=[]),dict(sources=["ok",""]),dict(source_prefixes="\n"),dict(kinds=[""]),
                dict(after=join),dict(at="f"*64),dict(after=delta["head"],at=after),
                dict(at=delta["head"],offline=path),dict(groups=0)]:
     for read in (h.changes, lambda **opts: next(h.pages(**opts))):
@@ -2303,7 +2321,8 @@ try: h.changes(at=after)
 except ValueError: pass
 else: raise AssertionError()
 assert json.loads(inspect(rows[4],"--json")) == rows[4]
-for cmd in [["replay"], ["events","--from",join], ["events","inspect",rows[63]["id"]]]:
+for cmd in [["replay"], ["events","--from",join], ["events","inspect",rows[63]["id"]],
+            ["events","--kind","Completed","--from",join], ["events","--source","absent","--json"]]:
     result = subprocess.run([sys.argv[1], *cmd], capture_output=True)
     assert result.returncode != 0 and not result.stdout
 for check in [h.read, lambda: h.read(focus=join), lambda: h.append([batch[-1]])]:

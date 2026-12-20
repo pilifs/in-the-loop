@@ -1209,6 +1209,10 @@ The [Python client](engine/python/itl_events.py) splits ordered imports with
 share the last group. The discovery and writer adapters use this to advance
 their views only after importing all inputs. Import never dispatches a reaction.
 `itl events --from ID` follows inputs backwards and results forwards independently in journal order.
+`itl events` and `events changes` share the same source and kind filters.
+The trace keeps the edges of hidden rows for traversal in both directions.
+A source or kind filter affects only the output. A matching row keeps its
+original input IDs even when the corresponding events are hidden.
 `itl events inspect ID` and Python's `Events.inspect` check the journal and open
 the one committed pack containing the named event. The CLI links direct inputs
 to other events, sessions, contribution assertions or the recorded winner of a pick.
@@ -1275,10 +1279,12 @@ the selected offsets.
 With `--stream` the command verifies the journal once, detaches the read-only index from the lock and emits one complete JSON page per line.
 The Python `pages` iterator uses that stream, pins the first page's head and waits for a clean exit before returning the final page.
 Each page checks the referenced payloads against the verified index, even if a writer has since appended more groups.
-Repeatable `--source` and `--source-prefix` filters select rows for output
-after checking them. Page boundaries, offsets and references stay unchanged.
-Python's `changes` and `pages` can apply the same selection locally when an
-older CLI rejects the options before returning any data.
+Repeatable `--source` and `--source-prefix` options select a union of sources.
+Repeatable `--kind` options restrict that selection to the named kinds.
+Page boundaries, offsets and references stay unchanged. Python's `changes`
+and `pages` apply the same selection locally when an older CLI rejects
+the options before returning any data. A filtered `Events.read` collects
+those pages unless a focus requires the CLI's dependency traversal.
 The [journal](engine/src/journal.rs) can consume a verified full history with
 `History::into_revision`, keeping the original groups and receipts through an
 exact head and rebuilding the owner there. The [local reader](engine/local/src/lib.rs)

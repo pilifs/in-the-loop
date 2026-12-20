@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T17:27:49.421Z",
-  "duration_seconds": 64773,
+  "ended": "2026-12-20T17:46:50.216Z",
+  "duration_seconds": 65914,
   "stats": {
-    "turns": 39,
-    "api_calls": 4894,
-    "tool_calls": 8580,
-    "tool_errors": 112,
-    "compactions": 38,
+    "turns": 40,
+    "api_calls": 4981,
+    "tool_calls": 8727,
+    "tool_errors": 116,
+    "compactions": 39,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 9132775,
-      "output_tokens": 1864831,
-      "cache_read_input_tokens": 839985732,
+      "input_tokens": 9349162,
+      "output_tokens": 1900766,
+      "cache_read_input_tokens": 854888382,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4482,
-    "Bash": 3591,
-    "apply_patch": 356,
-    "spawn_agent": 95,
-    "followup_task": 42,
+    "exec": 4559,
+    "Bash": 3646,
+    "apply_patch": 368,
+    "spawn_agent": 97,
+    "followup_task": 43,
     "wait": 12,
     "list_agents": 1,
     "send_message": 1
@@ -691,24 +691,38 @@
     {
       "index": 38,
       "started": "2026-12-20T17:07:24.154Z",
-      "ended": "2026-12-20T17:27:49.421Z",
+      "ended": "2026-12-20T17:35:27.617Z",
       "turns": 1,
-      "api_calls": 119,
+      "api_calls": 125,
       "usage": {
-        "input_tokens": 260537,
-        "output_tokens": 35342,
-        "cache_read_input_tokens": 23299786,
+        "input_tokens": 262344,
+        "output_tokens": 48364,
+        "cache_read_input_tokens": 24904602,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 266602
+      "peak_context_tokens": 268349
+    },
+    {
+      "index": 39,
+      "started": "2026-12-20T17:35:27.625Z",
+      "ended": "2026-12-20T17:46:50.216Z",
+      "turns": 1,
+      "api_calls": 81,
+      "usage": {
+        "input_tokens": 214580,
+        "output_tokens": 22913,
+        "cache_read_input_tokens": 13297834,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 219806
     }
   ],
   "log": {
-    "sha256": "d5487028cdfac200fe24cd3e4003f990800caf7457bbe35b33551ba4ded7fe53",
-    "bytes": 68689240,
-    "lines": 38818,
+    "sha256": "de095ecbb227c68b6db6e8cbef5380fb1cb97335c706034be3e298f611199809",
+    "bytes": 70278778,
+    "lines": 39482,
     "gzip_bytes": null,
-    "cutId": "da95d0d1229becf3177fba346bc76c3b4beccab82cee6057fa94e6834b38508a",
+    "cutId": "5b8494956afca931fc7b91097d8690c78e0fe2aacdf8dd2423cc18e101ea3bbd",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1537,6 +1551,14 @@
       "summary": "Let waiting readers open event history between imports",
       "body": "Keep the shared admission lock until the reader holds the directory. Two concurrent imports could previously reserve every opening and prevent even a single commit query. Readers can now enter together after an active writer leaves. Both modes release admission once inside and keep the original two-second wait budget.\n\nThe changed selection passed 551 tests. In a disposable checkout all six reads finished between two imports and both sequences were intact. Under four continuous readers all six appends succeeded. Separate checks covered interrupted waiters, older clients, pinned heads and private snapshots.",
       "log_sha256": "d5487028cdfac200fe24cd3e4003f990800caf7457bbe35b33551ba4ded7fe53"
+    },
+    {
+      "change_id": "xrltkknutmpnszsoxtoyuqwvoptvuwll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Filter event traces and pages by source and kind",
+      "body": "Follow inputs and results through hidden steps without listing unrelated sources or kinds. Share the selector between event listings and cursor reads. The Python client collects filtered pages at a single head and can filter locally with older page readers.\n\nAll 3,536 selected tests passed. Compared 21 filtered traces with the earlier CLI in a 3,042-event copy. Three client fixtures each showed two requests resolving to one job and six side judgments leading to the accepted review. The page selection matched both older readers.",
+      "log_sha256": "de095ecbb227c68b6db6e8cbef5380fb1cb97335c706034be3e298f611199809"
     }
   ],
   "logs": {
@@ -2464,6 +2486,15 @@
       "lines": 38818,
       "gzip_bytes": null,
       "cutId": "da95d0d1229becf3177fba346bc76c3b4beccab82cee6057fa94e6834b38508a",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "de095ecbb227c68b6db6e8cbef5380fb1cb97335c706034be3e298f611199809": {
+      "url": null,
+      "bytes": 70278778,
+      "lines": 39482,
+      "gzip_bytes": null,
+      "cutId": "5b8494956afca931fc7b91097d8690c78e0fe2aacdf8dd2423cc18e101ea3bbd",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

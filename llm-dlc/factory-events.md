@@ -60,6 +60,14 @@ head** printed by the demo to see the same step before collection. The
 commit link and reactions are still absent there. Follow **full session**
 to see other processes recorded under the same local session.
 
+To see just the two submission outcomes, set `step` to the invocation ID
+and run `"$itl" events --from "$step" --source-prefix jobs/ --kind JobResolved --offline "$copy"`.
+Each row still gives the ID of its request. Open either result with
+`"$itl" events inspect ID --offline "$copy"` to see which job it returned.
+To trace the accepted review backwards, set `review` to the **Accepted review
+in ITL** ID. Run `"$itl" events --from "$review" --kind ClaimReviewed --offline "$copy"`
+to see the six side judgments used for that review.
+
 For a script, add `--json` to that `show --tools` command. The
 [tool report](../engine/cli/README.md#read-recorded-tools-in-a-program)
 gives the command's start and finish IDs. The demo opens the linked

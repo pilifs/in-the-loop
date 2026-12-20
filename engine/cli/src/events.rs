@@ -474,8 +474,37 @@ pub fn uses(store: &Store, selected: Id, workflow: &Workflow) -> Result<Activity
     Ok(Activity { references: counts, turns, reactions })
 }
 
+#[derive(Default)]
+pub struct Filters<'a> {
+    sources: HashSet<&'a str>,
+    prefixes: Vec<&'a str>,
+    kinds: HashSet<&'a str>,
+}
+
+impl<'a> Filters<'a> {
+    const FLAGS: &'static [&'static str] = &["--source", "--source-prefix", "--kind"];
+
+    fn add(&mut self, flag: &str, value: &'a str) -> Result<()> {
+        if !valid_label(value) { return Err(format!("invalid label for {flag}").into()); }
+        match flag {
+            "--source" => { self.sources.insert(value); }
+            "--source-prefix" => self.prefixes.push(value),
+            "--kind" => { self.kinds.insert(value); }
+            _ => unreachable!(),
+        }
+        Ok(())
+    }
+
+    fn matches(&self, event: &Event) -> bool {
+        (self.kinds.is_empty() || self.kinds.contains(event.kind.as_str()))
+            && ((self.sources.is_empty() && self.prefixes.is_empty())
+                || self.sources.contains(event.source.as_str())
+                || self.prefixes.iter().any(|&prefix| event.source.starts_with(prefix)))
+    }
+}
+
 pub fn read(store: &Store, history: Option<History<Archive>>, json: bool, focus: Option<Id>,
-            suffix: &str, output: &mut Vec<u8>) -> Result<()> {
+            filters: &Filters<'_>, suffix: &str, output: &mut Vec<u8>) -> Result<()> {
     if focus.is_some_and(|id| store.view().record(id).is_none()) {
         return Err("unknown event or observation".into());
     }
@@ -500,6 +529,12 @@ pub fn read(store: &Store, history: Option<History<Archive>>, json: bool, focus:
             } else if past_focus {
                 return Ok(());
             }
+        }
+        // A hidden intermediate still connects the focus to earlier
+        // inputs. Keep its edges for the reverse pass without rendering it.
+        if !filters.matches(&row.event) {
+            if focus.is_some() { rows.push((row.id, row.event.inputs, 0..0)); }
+            return Ok(());
         }
         if json && output.len() > base { output.push(b','); }
         let start = output.len();
@@ -528,7 +563,7 @@ pub fn read(store: &Store, history: Option<History<Archive>>, json: bool, focus:
         // Each retained row already has space for its JSON separator.
         let mut end = base;
         for (id, _, range) in rows {
-            if !selected.contains(&id) { continue; }
+            if range.is_empty() || !selected.contains(&id) { continue; }
             if json && end != base { output[end] = b','; end += 1; }
             let length = range.len();
             if end != range.start { output.copy_within(range, end); }
@@ -637,8 +672,7 @@ fn lookup(args: &[&str]) -> Result<()> {
 // on two different histories or inside a batch. Neither is a cursor.
 fn changes(mut args: &[&str]) -> Result<()> {
     let (mut offline, mut after, mut at, mut groups) = (None, None, None, None);
-    let mut sources = HashSet::new();
-    let mut prefixes = Vec::new();
+    let mut filters = Filters::default();
     let mut stream = false;
     while !args.is_empty() {
         args = match args {
@@ -646,13 +680,12 @@ fn changes(mut args: &[&str]) -> Result<()> {
             ["--after", head, tail @ ..] if after.is_none() => { after = Some(*head); tail }
             ["--at", head, tail @ ..] if at.is_none() => { at = Some(*head); tail }
             ["--stream", tail @ ..] if !stream => { stream = true; tail }
-            ["--source", name, tail @ ..] if valid_label(name) => { sources.insert(*name); tail }
-            ["--source-prefix", prefix, tail @ ..] if valid_label(prefix) => { prefixes.push(*prefix); tail }
+            [flag, value, tail @ ..] if Filters::FLAGS.contains(flag) => { filters.add(flag, value)?; tail }
             ["--groups", n, tail @ ..] if groups.is_none() => {
                 groups = Some(n.parse::<std::num::NonZeroUsize>()?.get());
                 tail
             }
-            _ => return Err("expected events changes [--stream] [--source NAME] [--source-prefix TEXT] [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]".into()),
+            _ => return Err("expected events changes [--stream] [--source NAME] [--source-prefix TEXT] [--kind NAME] [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]".into()),
         };
     }
     let (store, history) = match offline {
@@ -691,7 +724,6 @@ fn changes(mut args: &[&str]) -> Result<()> {
     let mut offset = start;
     let mut output = Vec::new();
     let mut stdout = std::io::stdout().lock();
-    let all_sources = sources.is_empty() && prefixes.is_empty();
     for through in pages {
         output.clear();
         write!(output, "{{\"head\":{head},\"through\":{},\"events\":[", json!(through.sha256))?;
@@ -699,8 +731,7 @@ fn changes(mut args: &[&str]) -> Result<()> {
         visit(&store, store.attachments_in(APPLICATION, offset..through.next), |row| {
             // Selection affects output only. A skipped event still has to
             // match its committed pack before this cursor can advance.
-            let source = row.event.source.as_str();
-            if all_sources || sources.contains(source) || prefixes.iter().any(|&prefix| source.starts_with(prefix)) {
+            if filters.matches(&row.event) {
                 if output.len() != base { output.push(b','); }
                 serde_json::to_writer(&mut output, &row)?;
             }
@@ -744,13 +775,16 @@ pub fn run(mut args: &[&str]) -> Result<()> {
         target = Some(id.parse()?);
         args = tail;
     }
-    let (selection, options) = crate::report::Selection::parse(args)?;
+    let mut filters = Filters::default();
+    let flags = if reactions || target.is_some() { &[][..] } else { Filters::FLAGS };
+    let (selection, options) = crate::report::Selection::parse_with_values(args, flags)?;
     let mut args = options.as_slice();
     enum Scope<'a> { From(Id), Session(Id), Commit(&'a str) }
     let (mut json, mut scope) = (false, None);
     while !args.is_empty() {
         args = match args {
             ["--json", tail @ ..] if !json => { json = true; tail }
+            [flag, value, tail @ ..] if flags.contains(flag) => { filters.add(flag, value)?; tail }
             ["--from", id, tail @ ..] if target.is_none() && scope.is_none() => {
                 scope = Some(Scope::From(id.parse()?)); tail
             }
@@ -761,7 +795,8 @@ pub fn run(mut args: &[&str]) -> Result<()> {
                 scope = Some(Scope::Commit(rev)); tail
             }
             _ if reactions => return Err("expected events reactions [--from ID | --session ID | --commit REV] [--json] [--at HEAD] [--offline DIRECTORY]".into()),
-            _ => return Err("expected events [inspect ID | [reactions] [--from ID]] [--json] [--at HEAD] [--offline DIRECTORY]".into()),
+            _ if target.is_some() => return Err("expected events inspect ID [--json] [--at HEAD] [--offline DIRECTORY]".into()),
+            _ => return Err("expected events [--from ID] [--source NAME] [--source-prefix TEXT] [--kind NAME] [--json] [--at HEAD] [--offline DIRECTORY]".into()),
         };
     }
     if let Some(Scope::Commit(rev)) = scope {
@@ -786,7 +821,7 @@ pub fn run(mut args: &[&str]) -> Result<()> {
         let history = history.filter(|_| !json);
         match target {
             Some(id) => inspect(s, history, id, json, suffix, out),
-            None => read(s, history, json, focus, suffix, out),
+            None => read(s, history, json, focus, &filters, suffix, out),
         }
     })
 }

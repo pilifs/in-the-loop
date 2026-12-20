@@ -275,18 +275,28 @@ Use `history.changes(cursor, groups=1)` to read a single page, or
 To resume an interrupted traversal with the same endpoint, pass its last
 `through` as the cursor and its original `head` as `at`.
 
-Both methods accept `sources` for exact names and `source_prefixes` for
+All three readers, `read`, `pages` and `changes`, accept `sources` for exact names and `source_prefixes` for
 literal prefixes. Supply a string or a nonempty iterable of strings.
 For example, `history.pages(sources="docs", source_prefixes="manual/")`
 includes `docs` and `manual/build-7` but excludes `docs-old`. An event matching
 several selectors appears once. Filters leave input IDs intact. Use
 `lookup` at the page's `head` to open a referenced event from another source.
 
+Use `kinds` to select one or more exact event kinds within those sources.
+For example, `history.read(source_prefixes="reaction/", kinds=["Completed", "Failed"])`
+returns recorded outcomes in journal order. The application still checks
+the version and meaning of each event. To include only outcomes connected
+to one edit, pass `focus=edition` too. The trace follows links through
+every intermediate request, even when neither the edit nor the request
+appears in the result. Filtering a focused read requires a CLI with
+`itl events --from ID --kind NAME`.
+
 Keep the same filters when resuming a count. Even a page with no matches
 can advance the cursor. Rebuild from the beginning to include earlier
 matches when adding a source. The CLI still checks all payloads in each
-page and sends only matching rows. The Python client filters locally
-with older versions of `events changes` that lack source selection.
+page and sends only matching rows. A filtered `read` without a focus collects
+all matching pages before returning. The Python client filters pages locally
+with older versions of `events changes` that lack the requested filters.
 
 If the whole view fits in memory, use `history.read(at=revision)` to load
 it in one call. Pass the same `at` to `read(focus=ident)`, `inspect(ident)`,
@@ -297,6 +307,7 @@ inspection or tracing. Each method also accepts `offline=copy`.
 From a shell, `itl events changes` returns a JSON object. Use `--after HEAD`,
 `--at HEAD`, `--groups N` and `--offline DIRECTORY` as needed.
 Repeat `--source NAME` or `--source-prefix TEXT` to include more sources.
+Repeat `--kind NAME` to include more kinds.
 Add `--stream` to get every page as a separate line of JSON. For example,
 `itl events changes --stream --groups 1` shows each append separately.
 Check the exit status and require a final complete line with `through` equal to `head`.

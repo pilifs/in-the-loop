@@ -141,25 +141,27 @@ def _change_options(after, groups):
     return args
 
 
-class _PageSources:
-    def __init__(self, sources, prefixes):
+class _Filters:
+    def __init__(self, sources, prefixes, kinds):
         def labels(values):
             if values is None:
                 return ()
             names = (values,) if isinstance(values, str) else tuple(values)
             if not names or not all(map(_label, names)):
-                raise ValueError("expected one or more event source names or prefixes")
+                raise ValueError("expected one or more event source names, prefixes or kinds")
             return names
 
         self.names = labels(sources)
         self.prefixes = labels(prefixes)
-        self.args = [arg for flag, values in (("--source", self.names), ("--source-prefix", self.prefixes))
-                     for name in values for arg in (flag, name)]
+        self.kinds = labels(kinds)
+        options = (("--source", self.names), ("--source-prefix", self.prefixes), ("--kind", self.kinds))
+        self.args = [arg for flag, values in options for name in values for arg in (flag, name)]
 
     def select(self, page):
         """Keep identical boundaries when an older CLI has to send every row."""
-        page["events"] = [r for r in page["events"] if r["source"] in self.names
-                          or r["source"].startswith(self.prefixes)]
+        all_sources = not (self.names or self.prefixes)
+        page["events"] = [r for r in page["events"] if (not self.kinds or r["kind"] in self.kinds)
+                          and (all_sources or r["source"] in self.names or r["source"].startswith(self.prefixes))]
         return page
 
 
@@ -171,6 +173,8 @@ def _legacy_changes(status, started, message):
     return status == 2 and not started and message in (
         "itl: expected events changes [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]",
         "itl: expected events changes [--stream] [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]",
+        "itl: expected events changes [--stream] [--source NAME] [--source-prefix TEXT] "
+        "[--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]",
     )
 
 
@@ -323,10 +327,19 @@ class Events:
         args = [] if selector is None else [selector]
         return self._call(*args, "--tools", "--json", command="show", at=at, offline=offline)
 
-    def read(self, *, offline=None, focus=None, at=None):
-        """Read the journal or one record's inputs and results. Never run handlers."""
-        args = [] if focus is None else ["--from", focus]
-        return self._call("--json", *args, at=at, offline=offline)
+    def read(self, *, offline=None, focus=None, at=None, sources=None, source_prefixes=None, kinds=None):
+        """Read the journal or one record's inputs and results. Never run handlers.
+
+        Keep matching sources and kinds in journal order. A focused read
+        traces through all sources and kinds before limiting the result.
+        """
+        if focus is not None:
+            filters = _Filters(sources, source_prefixes, kinds)
+            return self._call("--json", "--from", focus, *filters.args, at=at, offline=offline)
+        if sources is None and source_prefixes is None and kinds is None:
+            return self._call("--json", at=at, offline=offline)
+        pages = self.pages(offline=offline, at=at, sources=sources, source_prefixes=source_prefixes, kinds=kinds)
+        return [row for page in pages for row in page["events"]]
 
     def inspect(self, ident, *, offline=None, at=None):
         """Read one application event by ID, checking only its pack against the journal."""
@@ -376,14 +389,14 @@ class Events:
             raise ValueError("expected a matching reaction outcome")
         return {"request": request, "outcome": outcome}
 
-    def changes(self, after=None, *, at=None, groups=32, offline=None, sources=None, source_prefixes=None):
+    def changes(self, after=None, *, at=None, groups=32, offline=None, sources=None, source_prefixes=None, kinds=None):
         """Return a page of events, its inclusive cursor (through) and the selected head.
 
         Save through together with your projection. A page can be empty even
         while through advances. Use pages() for a complete bounded traversal.
         """
         args = _change_options(after, groups)
-        selection = _PageSources(sources, source_prefixes)
+        selection = _Filters(sources, source_prefixes, kinds)
         try:
             return self._call("changes", *args, *selection.args, at=at, offline=offline)
         except _LegacyChanges:
@@ -391,16 +404,17 @@ class Events:
                 raise
         return selection.select(self._call("changes", *args, at=at, offline=offline))
 
-    def pages(self, after=None, *, at=None, groups=32, offline=None, sources=None, source_prefixes=None):
+    def pages(self, after=None, *, at=None, groups=32, offline=None, sources=None, source_prefixes=None, kinds=None):
         """Read through one verified head, excluding later appends. Never dispatch.
 
-        Select any of the exact sources or literal source prefixes. Each
-        accepts a string or several strings. Empty pages still advance.
+        Select any of the exact sources or literal source prefixes and
+        any of the exact kinds. Each accepts a string or several strings.
+        Empty pages still advance.
         """
         if at is not None:
             # A pin read from a command's stdout can still be bytes.
             at = os.fsdecode(at)
-        selection = _PageSources(sources, source_prefixes)
+        selection = _Filters(sources, source_prefixes, kinds)
         args = ("changes", "--stream", *_change_options(after, groups), *selection.args)
         argv, options = self._command("events", args, at, offline)
         with subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
