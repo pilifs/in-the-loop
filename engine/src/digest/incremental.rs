@@ -29,12 +29,11 @@ impl Sha256 {
             self.processed = self.processed.wrapping_add(64);
             bytes = &bytes[n..];
         }
-        let mut chunks = bytes.chunks_exact(64);
-        for block in &mut chunks {
+        let (blocks, tail) = bytes.as_chunks::<64>();
+        for block in blocks {
             compress(&mut self.state, block);
             self.processed = self.processed.wrapping_add(64);
         }
-        let tail = chunks.remainder();
         self.buffer[..tail.len()].copy_from_slice(tail);
         self.used = tail.len();
     }

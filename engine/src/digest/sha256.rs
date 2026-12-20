@@ -32,18 +32,17 @@ pub(crate) fn hex(bytes: [u8; 32]) -> String {
 }
 
 pub(super) fn finish(mut state: [u32; 8], processed: u64, remaining: &[u8]) -> [u8; 32] {
-    let mut blocks = remaining.chunks_exact(64);
-    for block in &mut blocks {
+    let (blocks, tail) = remaining.as_chunks::<64>();
+    for block in blocks {
         compress(&mut state, block);
     }
-    let tail = blocks.remainder();
     let mut padding = [0u8; 128];
     padding[..tail.len()].copy_from_slice(tail);
     padding[tail.len()] = 0x80;
     let end = if tail.len() < 56 { 64 } else { 128 };
     let bits = processed.wrapping_add(remaining.len() as u64).wrapping_mul(8);
     padding[end - 8..end].copy_from_slice(&bits.to_be_bytes());
-    for block in padding[..end].chunks_exact(64) {
+    for block in padding[..end].as_chunks::<64>().0 {
         compress(&mut state, block);
     }
     let mut output = [0; 32];
@@ -54,56 +53,74 @@ pub(super) fn finish(mut state: [u32; 8], processed: u64, remaining: &[u8]) -> [
 }
 
 // One round changes two of the eight working words. The caller renames
-// the words from round to round instead of moving all eight.
+// the words from round to round instead of moving all eight. The choice
+// between f and g by each bit of e is written with one AND.
 #[inline(always)]
 #[allow(clippy::too_many_arguments)]
 fn round(a: u32, b: u32, c: u32, d: &mut u32, e: u32, f: u32, g: u32, h: &mut u32, k: u32, w: u32) {
     let t1 = h.wrapping_add(e.rotate_right(6) ^ e.rotate_right(11) ^ e.rotate_right(25))
-        .wrapping_add((e & f) ^ (!e & g)).wrapping_add(k).wrapping_add(w);
+        .wrapping_add(g ^ (e & (f ^ g))).wrapping_add(k).wrapping_add(w);
     let t2 = (a.rotate_right(2) ^ a.rotate_right(13) ^ a.rotate_right(22))
         .wrapping_add((a & b) ^ (a & c) ^ (b & c));
     *d = d.wrapping_add(t1);
     *h = t1.wrapping_add(t2);
 }
 
+// Rounds `$i` to `$i + 7`, where `$word(t)` is word t of the schedule.
+// After eight rounds the working words have their own names again.
+macro_rules! eight_rounds {
+    ($a:ident $b:ident $c:ident $d:ident $e:ident $f:ident $g:ident $h:ident, $i:expr, $word:ident) => {
+        let x = $word($i);
+        round($a, $b, $c, &mut $d, $e, $f, $g, &mut $h, K[$i], x);
+        let x = $word($i + 1);
+        round($h, $a, $b, &mut $c, $d, $e, $f, &mut $g, K[$i + 1], x);
+        let x = $word($i + 2);
+        round($g, $h, $a, &mut $b, $c, $d, $e, &mut $f, K[$i + 2], x);
+        let x = $word($i + 3);
+        round($f, $g, $h, &mut $a, $b, $c, $d, &mut $e, K[$i + 3], x);
+        let x = $word($i + 4);
+        round($e, $f, $g, &mut $h, $a, $b, $c, &mut $d, K[$i + 4], x);
+        let x = $word($i + 5);
+        round($d, $e, $f, &mut $g, $h, $a, $b, &mut $c, K[$i + 5], x);
+        let x = $word($i + 6);
+        round($c, $d, $e, &mut $f, $g, $h, $a, &mut $b, K[$i + 6], x);
+        let x = $word($i + 7);
+        round($b, $c, $d, &mut $e, $f, $g, $h, &mut $a, K[$i + 7], x);
+    };
+}
+
 /// Every journal frame, payload and fingerprint passes through here, so
-/// this is written for speed: a rolling window of sixteen schedule words
-/// and eight rounds unrolled at a time. `block` is exactly 64 bytes.
-pub(super) fn compress(state: &mut [u32; 8], block: &[u8]) {
-    debug_assert_eq!(block.len(), 64);
+/// this is written for speed: a rolling window of sixteen schedule words,
+/// and all 64 rounds written out, so that each reads its word and its
+/// constant at a fixed place and no index is checked. The first sixteen
+/// rounds read the block's words as they come, with no pass before them.
+pub(super) fn compress(state: &mut [u32; 8], block: &[u8; 64]) {
     let mut w = [0u32; 16];
-    for (word, bytes) in w.iter_mut().zip(block.chunks_exact(4)) {
-        *word = u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
-    }
     let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut h] = *state;
-    for i in (0..64).step_by(8) {
+    {
+        let mut word = |t: usize| {
+            w[t] = u32::from_be_bytes([block[4 * t], block[4 * t + 1], block[4 * t + 2], block[4 * t + 3]]);
+            w[t]
+        };
+        eight_rounds!(a b c d e f g h, 0, word);
+        eight_rounds!(a b c d e f g h, 8, word);
+    }
+    {
         // Word t of the schedule, kept in place of word t - 16.
         let mut word = |t: usize| {
-            if t >= 16 {
-                let x = w[(t + 1) & 15];
-                let s0 = x.rotate_right(7) ^ x.rotate_right(18) ^ (x >> 3);
-                let x = w[(t + 14) & 15];
-                let s1 = x.rotate_right(17) ^ x.rotate_right(19) ^ (x >> 10);
-                w[t & 15] = w[t & 15].wrapping_add(s0).wrapping_add(w[(t + 9) & 15]).wrapping_add(s1);
-            }
+            let x = w[(t + 1) & 15];
+            let s0 = x.rotate_right(7) ^ x.rotate_right(18) ^ (x >> 3);
+            let x = w[(t + 14) & 15];
+            let s1 = x.rotate_right(17) ^ x.rotate_right(19) ^ (x >> 10);
+            w[t & 15] = w[t & 15].wrapping_add(s0).wrapping_add(w[(t + 9) & 15]).wrapping_add(s1);
             w[t & 15]
         };
-        let x = word(i);
-        round(a, b, c, &mut d, e, f, g, &mut h, K[i], x);
-        let x = word(i + 1);
-        round(h, a, b, &mut c, d, e, f, &mut g, K[i + 1], x);
-        let x = word(i + 2);
-        round(g, h, a, &mut b, c, d, e, &mut f, K[i + 2], x);
-        let x = word(i + 3);
-        round(f, g, h, &mut a, b, c, d, &mut e, K[i + 3], x);
-        let x = word(i + 4);
-        round(e, f, g, &mut h, a, b, c, &mut d, K[i + 4], x);
-        let x = word(i + 5);
-        round(d, e, f, &mut g, h, a, b, &mut c, K[i + 5], x);
-        let x = word(i + 6);
-        round(c, d, e, &mut f, g, h, a, &mut b, K[i + 6], x);
-        let x = word(i + 7);
-        round(b, c, d, &mut e, f, g, h, &mut a, K[i + 7], x);
+        eight_rounds!(a b c d e f g h, 16, word);
+        eight_rounds!(a b c d e f g h, 24, word);
+        eight_rounds!(a b c d e f g h, 32, word);
+        eight_rounds!(a b c d e f g h, 40, word);
+        eight_rounds!(a b c d e f g h, 48, word);
+        eight_rounds!(a b c d e f g h, 56, word);
     }
     for (x, y) in state.iter_mut().zip([a, b, c, d, e, f, g, h]) {
         *x = x.wrapping_add(y);

@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T08:20:09.649Z",
-  "duration_seconds": 26485,
+  "ended": "2026-12-20T08:35:18.533Z",
+  "duration_seconds": 27394,
   "stats": {
     "turns": 13,
-    "api_calls": 1240,
-    "tool_calls": 1275,
+    "api_calls": 1271,
+    "tool_calls": 1307,
     "tool_errors": 11,
     "compactions": 10,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 2480,
-      "output_tokens": 1543030,
-      "cache_read_input_tokens": 286784078,
-      "cache_creation_input_tokens": 3863973
+      "input_tokens": 2542,
+      "output_tokens": 1591051,
+      "cache_read_input_tokens": 295380161,
+      "cache_creation_input_tokens": 3932605
     }
   },
   "tools": {
-    "Bash": 1207,
+    "Bash": 1238,
     "Read": 35,
-    "Write": 21,
+    "Write": 22,
     "Edit": 11,
     "Agent": 1
   },
@@ -45,6 +45,7 @@
     "engine/standard/src/model.rs",
     "llm-dlc/loops/events-review-refactor-results.md",
     "~/.cache/in-the-loop/review-refactor/bench/src/bin/hashbench.rs",
+    "~/.cache/in-the-loop/review-refactor/bench/src/bin/lanebench.rs",
     "~/.cache/in-the-loop/review-refactor/bench/src/bin/phase.rs",
     "~/.cache/in-the-loop/review-refactor/scripts/page13a.py",
     "~/.cache/in-the-loop/review-refactor/scripts/page13b.py",
@@ -207,24 +208,24 @@
     {
       "index": 10,
       "started": "2026-12-20T08:02:57.014Z",
-      "ended": "2026-12-20T08:20:09.649Z",
+      "ended": "2026-12-20T08:35:18.533Z",
       "turns": 0,
-      "api_calls": 62,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 124,
-        "output_tokens": 76677,
-        "cache_read_input_tokens": 10106520,
-        "cache_creation_input_tokens": 224891
+        "input_tokens": 186,
+        "output_tokens": 124698,
+        "cache_read_input_tokens": 18702603,
+        "cache_creation_input_tokens": 293523
       },
-      "peak_context_tokens": 240315
+      "peak_context_tokens": 308947
     }
   ],
   "log": {
-    "sha256": "48af861a4c750d8a4f0143c8140a4bd448a267dec5a2c6870279228edd77ced8",
-    "bytes": 9541996,
-    "lines": 6267,
+    "sha256": "c28ae1ea333374f8ced0f6ff3b5d64a7e939215539edb16a9ad3b8ff630eb46a",
+    "bytes": 9736767,
+    "lines": 6425,
     "gzip_bytes": null,
-    "cutId": "72e05418affce60e76fc5d052c7cfb735cb987d086c0041a40249a2255325ffd",
+    "cutId": "0ea6f860644539b13a38f12013149de53c58efdedba1dc625d91dfa46ddc1aee",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -571,6 +572,14 @@
       "summary": "Restore a saved inventory with one encoding",
       "body": "History.restore in the Python client (engine/python/itl.py) takes the bytes of a saved inventory and the pin its keeper expects. It checked the digest of the bytes against the pin, built the history, and then encoded the history a second time to compare the result with the bytes. Building a history already encodes it once, for its own pin, and two encodings are equal exactly when their digests are, so the comparison is now of the history's pin with the expected one. The message for bytes that are not the canonical form is unchanged, and so is every result.\n\nVerified: that refusal had no test, because the contract only gave restore bytes under another inventory's pin, which the first check refuses. The cross-language contract (engine/python/check_queries.py) now also restores canonical bytes with a space after them under their own digest and expects the canonical refusal; with the check taken out, cargo test -p itl --test queries fails on that line. On three generated inventories (4,000, 16,000 and 64,000 nodes) the module before and after agree on eight cases each: the export under its pin and seven that are refused or change the inventory. test_costs.py run --changed: clean pass, 860 tests in 84 targets; the cost lint agrees.\n\nMeasured, best of 5: a restore takes 28 to 21 ms, 144 to 124 and 765 to 590 ms at the three sizes (14 to 23% less).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "48af861a4c750d8a4f0143c8140a4bd448a267dec5a2c6870279228edd77ced8"
+    },
+    {
+      "change_id": "vtmrmunsvurozkmvqvotmqqvvzlkyrpk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hash a journal a third faster: all 64 SHA-256 rounds written out",
+      "body": "Every journal frame, payload and fingerprint goes through the engine's own SHA-256 (engine/src/digest/sha256.rs), and since the standard rule got its own reader, hashing has been more than half of a journal verification. The compression function now writes all 64 rounds out, so that each reads its schedule word and its constant at a fixed place; reads a block's words in the rounds that use them, where a loop before the rounds filled the window; takes the block as an array of 64 bytes, so that no index is checked (both callers split their input with as_chunks, and the resumable digest in incremental.rs does the same); and computes the choice between two words with one AND. It stays safe Rust with no dependency, and no digest changes.\n\nVerified: the test of published digests (every padding boundary, a million bytes) passes unchanged; with one block skipped in the resumable digest six tests of the series fail; the engine's 258 tests pass; test_costs.py run --changed is a clean pass (410 tests in 23 targets) and the cost lint agrees. A scratch program compared each variant's digest with the function's as it was over 32 MB, the frames of four journals (84,271 frames) verify against their stored checksums, and 23 commands print the same bytes from the builds before and after.\n\nMeasured: 600 MB/s where it was 440 to 460 (the frames of a 92 MB journal in 153 ms where they took 210). A verification in process takes 98 to 80 ms at 8,000 steps and 393 to 323 at 32,000 (18 to 19% less); through the binary itl impact --export takes 8 to 10% less, itl inference --json 4 to 9% less and itl replay on a 64,064-event journal 10% less. Each step was measured alone first: words read in their rounds 484 MB/s, sixteen rounds in a loop of their own 520, every round written out 574, the shorter choice 593, a fixed array 632; a shorter majority was slower and was left out.\n\nThe results page also records two things for a person. Built with -C target-cpu=x86-64-v2 the function runs at half speed on rustc 1.99.1, before and after this change (230 and 240 MB/s); x86-64-v3 and v4 are as the default. And a measured proposal that needs the events run's engine/src/journal.rs and a decision on the build level: eight frames hashed at once in lanes, in safe Rust on one thread, takes the frames of the same journal in 81 ms in a build for x86-64-v3, and is slower than the plain digest in a default build.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "c28ae1ea333374f8ced0f6ff3b5d64a7e939215539edb16a9ad3b8ff630eb46a"
     }
   ],
   "logs": {
@@ -967,6 +976,15 @@
       "lines": 6267,
       "gzip_bytes": null,
       "cutId": "72e05418affce60e76fc5d052c7cfb735cb987d086c0041a40249a2255325ffd",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "c28ae1ea333374f8ced0f6ff3b5d64a7e939215539edb16a9ad3b8ff630eb46a": {
+      "url": null,
+      "bytes": 9736767,
+      "lines": 6425,
+      "gzip_bytes": null,
+      "cutId": "0ea6f860644539b13a38f12013149de53c58efdedba1dc625d91dfa46ddc1aee",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

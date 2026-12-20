@@ -68,7 +68,9 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   and the request forms that report progress) replays it once where it replayed it twice, and takes 16 to 17%
   less time and 26 to 29% less memory when the earlier head is recent, a trial attached to a branch in the
   Python client builds one history where it built two, 23 to 34% less, and a saved inventory is restored with
-  one encoding where it took two, 14 to 23% less; neither they nor `itl pick` and `itl demo`
+  one encoding where it took two, 14 to 23% less; the engine's SHA-256, now with all 64 rounds written out,
+  hashes 600 MB/s where it hashed 440 to 460, which takes a further 18 to 19% off a verification and 4 to 10%
+  off the commands that read a journal; neither they nor `itl pick` and `itl demo`
   end in a panic any more when their reader leaves, as with `| head`.
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
   its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
@@ -1609,12 +1611,41 @@ was 383, in safe Rust and with no dependency. The engine had no test of its dige
 themselves, and a digest that only agrees with itself would orphan every journal written before; the one test
 added checks published digests at each padding boundary and over a million bytes.
 
+A second pass took it from there, once the rule's own reader had made hashing more than half of a verification.
+The compression function now writes all 64 rounds out, so that each reads its schedule word and its constant at
+a fixed place; reads a block's words in the rounds that use them, where a loop before the rounds filled the
+window; takes the block as an array of 64 bytes (`as_chunks` in both callers), so that no index is checked; and
+computes the choice between two words with one AND. Each step was measured alone in a scratch program, on 32 MB,
+with every variant's digest compared with the function's as it was: 460 MB/s as it was, 484 with the words read
+in their rounds, 520 with the first sixteen rounds in a loop of their own, 574 with every round written out, 593
+with the shorter choice and 632 on a fixed array. A shorter majority made it slower. In the engine, the checksums
+of every frame of four journals:
+
+| Journal | Before | After |
+|---|---:|---:|
+| Workflow, dense, 2,000 steps: 4,002 frames, 5.8 MB | 12.9 ms, 445 MB/s | 9.6 ms, 597 MB/s |
+| The same at 8,000 steps: 16,002 frames, 23.1 MB | 52.7 ms, 438 MB/s | 38.6 ms, 597 MB/s |
+| The same at 32,000 steps: 64,002 frames, 92.4 MB | 210.0 ms, 440 MB/s | 153.1 ms, 603 MB/s |
+| Application events, 64,064 of them: 265 frames, 20.2 MB | 44.1 ms, 458 MB/s | 31.8 ms, 635 MB/s |
+
+A verification in process (`recover`) takes 98.2 to 79.9 ms at 8,000 steps and 393.3 to 323.2 at 32,000, 18 to
+19% less. Through the binary, old and new interleaved, the output is the same bytes on 23 commands: `itl impact
+--export` takes 36.1 to 32.8 ms, 140.5 to 129.8 and 607.0 to 544.8 at the three sizes (8 to 10% less), `itl
+inference --json` 34.6 to 31.4, 146.0 to 133.5 and 604.6 to 579.4 (4 to 9% less), and `itl replay` on the
+journal of 64,064 events 102.9 to 92.2 (10% less). The test of published digests is as it was and passes. The
+resumable digest (`engine/src/digest/incremental.rs`) takes whole blocks the same way, and with one block
+skipped there six tests of the series fail. The engine's 258 tests pass.
+
+A caution for whoever chooses build flags: built with `-C target-cpu=x86-64-v2`, the function runs at half
+speed on rustc 1.99.1, 230 MB/s before this pass and 240 after it. At `x86-64-v3` and `x86-64-v4` it runs as at
+the default level.
+
 What these do not reach is the shape of the cost. A verification is hashing (33% at that point), JSON decoding
 (35%) and canonical re-encoding (15%) of every byte ever written. The last two were taken down later
-([below](#a-rule-reads-its-own-inputs)), and hashing is now more than half. Two proposals follow from that, neither
-applied:
+([below](#a-rule-reads-its-own-inputs)), and hashing is 47% of a verification after the second pass (152 of 323 ms).
+Three proposals follow from that, none applied:
 
-- **Hardware SHA-256.** The CPU's SHA instructions would give about four times the 464 MB/s and take a quarter off
+- **Hardware SHA-256.** The CPU's SHA instructions would give about three times the 600 MB/s and take a third off
   every verification. They need `unsafe` or a dependency, and the engine forbids the first and has none of the
   second. A decision for a person.
 - **The frames' checksums on several threads.** A frame's checksum covers its own bytes and nothing else: the
@@ -1623,20 +1654,40 @@ applied:
   that finds the frames as `read_frame` does and checks every checksum, on the two shapes of journal measured
   here:
 
-  | Journal | One thread | Two | Four | Eight |
+  | Journal, with the digest of the second pass | One thread | Two | Four | Eight |
   |---|---:|---:|---:|---:|
-  | Workflow, dense, 2,000 steps: 4,002 frames, 5.8 MB | 13.0 ms | 6.9 | 4.1 | 2.5 |
-  | The same at 8,000 steps: 16,002 frames, 23.1 MB | 52.0 ms | 27.5 | 13.7 | 7.0 |
-  | The same at 32,000 steps: 64,002 frames, 92.4 MB | 208.0 ms | 104.6 | 53.0 | 35.4 |
-  | Application events, 64,064 of them: 265 frames, 20.2 MB | 43.9 ms | 23.6 | 11.9 | 6.8 |
+  | Workflow, dense, 2,000 steps: 4,002 frames, 5.8 MB | 9.3 ms | 4.9 | 3.5 | 2.0 |
+  | The same at 8,000 steps: 16,002 frames, 23.1 MB | 38.1 ms | 19.3 | 9.9 | 5.4 |
+  | The same at 32,000 steps: 64,002 frames, 92.4 MB | 153.0 ms | 77.1 | 40.8 | 22.1 |
+  | Application events, 64,064 of them: 265 frames, 20.2 MB | 31.7 ms | 16.1 | 8.7 | 4.9 |
 
-  A verification of the third journal takes 385 ms in process, so four threads would take it to about 230, two
-  fifths less, and about 30 ms would go from the 161 that `itl sessions` takes on the fourth with the events
-  run's build. Those two figures are sums of measurements and not a build: the change is to the frame loop of `engine/src/journal.rs`, which the events run
+  A verification of the third journal takes 323 ms in process, so four threads would take it to about 210, a
+  third less, and about 30 ms would go from the 161 that `itl sessions` takes on the fourth with the events
+  run's build, which has the digest of the first pass. Those two figures are sums of measurements and not a build: the change is to the frame loop of `engine/src/journal.rs`, which the events run
   edits. What it has to keep: a frame's refusal still comes before the replay of that frame and after the replay
   of the one before it, so the checks are computed ahead and read in order; the read ahead is bounded in bytes;
   a scan that stops at a pinned head leaves the frames after it unread, as the resolving reader needs. Whether a
   recorder may take more than one core is a person's to say, and a setting if not always.
+- **Eight frames at once, in lanes.** The same independence allows another form on one thread. SHA-256 over
+  eight messages at a time, each working word an array of eight, is a loop over lanes that the compiler turns
+  into vector instructions: safe Rust, no dependency, no second core. A scratch program does it for a journal's
+  frames, with a lane taking the next frame when its own ends, and is checked against the engine's digest at
+  every padding boundary and on messages of unequal length:
+
+  | Journal | The engine's digest, second pass | Eight lanes, built for `x86-64-v3` | Built for `x86-64-v4` |
+  |---|---:|---:|---:|
+  | Workflow, dense, 2,000 steps: 4,002 frames, 5.8 MB | 9.6 ms | 3.4 ms, 1,700 MB/s | 2.5 ms |
+  | The same at 8,000 steps: 16,002 frames, 23.1 MB | 38.6 ms | 17.0 ms, 1,358 MB/s | 11.9 ms |
+  | The same at 32,000 steps: 64,002 frames, 92.4 MB | 153.1 ms | 81.2 ms, 1,137 MB/s | 66.4 ms |
+  | Application events, 64,064 of them: 265 frames, 20.2 MB | 31.8 ms | 10.6 ms, 1,905 MB/s | 7.5 ms |
+
+  It pays only in a build that may use AVX2. At the default level the compiler leaves the lanes scalar and they
+  are slower than the engine's digest (347 MB/s for four lanes, 332 for eight), so the form would be chosen at
+  compile time (`cfg!(target_feature = "avx2")`, no `unsafe`) and a default build would hash as it does now. Two
+  things wait: a person's word on the level the binary is built for (`x86-64-v3` is every x86 processor since
+  about 2015 and none before), and the frame loop of `engine/src/journal.rs`, which would hand frames over in
+  eights and is the events run's. With both, half to two thirds of the hashing that is left would go, a fifth
+  to a third of a verification, on one core.
 - **The store, not the codec.** E1's fixes are worth more than any constant factor: one scan for each append is 45%
   off every recording at any size, and a checkpoint takes the cost from the size of the history to the size of what
   is new. Both are in `engine/local/src/lib.rs`, which the events run edits.
@@ -1976,7 +2027,8 @@ Checked five ways.
 
 Across the 90 pairs of that run, verification alone takes 31 to 35% less and the other commands 18 to 34% less.
 
-What is left of a verification is the hash, now 54% of it (52 of 96 ms), the encoding, 21%, and the reader, 15%.
+What is left of a verification is the hash, now 54% of it (52 of 96 ms), the encoding, 21%, and the reader, 15%
+(47% after the [second pass over the digest](#sha-256-with-its-rounds-unrolled), 38 of 80 ms).
 The hash is the hardware proposal above. The encoding could go the reader's way only if a hand-written encoder
 checked a hand-written reader, and the general encoder is what makes the reader safe to believe: not done. The
 events run's store reaches the journal through the same three functions (`journal::history`, `Journal::resume`,
@@ -2364,12 +2416,13 @@ file is the events run's to edit.
   from the first group again (`engine/cli/src/impact/request/guard.rs:53,72`). One `TrialWindow::read` in the
   recorder would give both from one replay ([above](#a-pair-of-prefixes-in-one-replay)); `capture.rs` is the
   events run's.
-- **The journal's own file.** `engine/src/journal.rs`, `engine/tests/event_engine.rs` and `engine/README.md`
-  are the events run's since cycle 14. What is left in a verification after the rule's own reader is the hash
-  (54%), the encoding of the witness (21%) and the reader (15%); a further step there (a hardware SHA-256, which
-  needs `unsafe` or a dependency and is a person's decision, or a frame checked as it is read) is a change to
-  that file and waits for the events run's line to land. So does the one step that needs neither: the frames'
-  checksums computed on several threads, which a scratch program puts at two fifths off a verification with four
+- **The journal's own file.** `engine/src/journal.rs`, `engine/tests/event_engine.rs` and `engine/README.md` are the
+  events run's since cycle 14. What is left in a verification after the rule's own reader is the hash (47% since the
+  second pass over the digest), the encoding of the witness and the reader; a further step there (a hardware
+  SHA-256, which needs `unsafe` or a dependency and is a person's decision, or a frame checked as it is read) is a
+  change to that file and waits for the events run's line to land. So does the one step that needs neither: the
+  frames' checksums computed on several threads, which a scratch program puts at a third off a verification with
+  four, or eight frames at a time in lanes on one thread, in a build for AVX2
   ([above](#sha-256-with-its-rounds-unrolled)).
 
 ## Next
@@ -2398,7 +2451,8 @@ file is the events run's to edit.
    are both free today.
 6. When the events run has ended and its line has landed: E1's two store changes, with the benchmark, as the first
    refactor that may touch `engine/local`; the frames' checksums on several threads in `engine/src/journal.rs`,
-   with a person's word on whether a recorder may take more than one core
+   with a person's word on whether a recorder may take more than one core, or eight at a time in lanes, with a
+   person's word on the level the binary is built for
    ([above](#sha-256-with-its-rounds-unrolled)); a projection fed as the store verifies, which would take a reading
    command's peak memory from the decoded history to the journal's bytes
    ([above](#the-export-without-a-tree-of-values)); then one writer and one root for every command in `main.rs`.
@@ -2421,6 +2475,9 @@ cd engine && cargo test --locked -p itl-standard --test observations a_trial
 cd engine && cargo test --locked -p itl --test adoption guard_competing
 # the client's contract: bytes that are not an inventory's canonical form are refused under their own digest
 cd engine && cargo test --locked -p itl --test queries
+# the engine's digest against published values, and the resumable digest at every block boundary
+cd engine && cargo test --locked -p itl-engine --lib published_digests
+cd engine && cargo test --locked -p itl-engine --test event_engine a_growing_series
 # a rule's own reader: every kind of record from its encoding, and the journal's check of a reader that is wrong
 cd engine && cargo test --locked -p itl-standard --test observations v1_session
 cd engine && cargo test --locked -p itl-engine --test event_engine journal_inputs
