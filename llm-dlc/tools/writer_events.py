@@ -711,10 +711,15 @@ def refresh(history, destination, *, backlog=False):
         view = read_progress(history, trigger=identity(row["source"], row["key"]))
         raw = json.dumps(view, sort_keys=True).encode()
         temporary = path.with_suffix("." + request)
-        with temporary.open("xb") as f:
-            temporary.chmod(0o600)
-            f.write(raw)
-        temporary.replace(path)
+        # Only an exclusive create gives this refresh a file it can remove.
+        fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        try:
+            with os.fdopen(fd, "wb") as f:
+                f.write(raw)
+            temporary.replace(path)
+        except OSError:
+            temporary.unlink(missing_ok=True)
+            raise
         return dict(through=view["through"], sha256=digest(raw))
 
     def summarize(row, request):

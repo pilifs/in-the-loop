@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T21:07:18.018Z",
-  "duration_seconds": 2836,
+  "ended": "2026-12-20T21:07:38.509Z",
+  "duration_seconds": 2856,
   "stats": {
     "turns": 3,
-    "api_calls": 191,
-    "tool_calls": 316,
+    "api_calls": 192,
+    "tool_calls": 319,
     "tool_errors": 6,
     "compactions": 0,
-    "peak_context_tokens": 422302,
+    "peak_context_tokens": 423540,
     "usage": {
-      "input_tokens": 433121,
-      "output_tokens": 58117,
-      "cache_read_input_tokens": 52410169,
+      "input_tokens": 434362,
+      "output_tokens": 59060,
+      "cache_read_input_tokens": 52832468,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 155,
-    "Bash": 144,
+    "exec": 156,
+    "Bash": 146,
     "followup_task": 11,
     "send_message": 3,
     "spawn_agent": 3
@@ -40,24 +40,24 @@
     {
       "index": 0,
       "started": "2026-12-20T20:20:02.422Z",
-      "ended": "2026-12-20T21:07:18.018Z",
+      "ended": "2026-12-20T21:07:38.509Z",
       "turns": 3,
-      "api_calls": 191,
+      "api_calls": 192,
       "usage": {
-        "input_tokens": 433121,
-        "output_tokens": 58117,
-        "cache_read_input_tokens": 52410169,
+        "input_tokens": 434362,
+        "output_tokens": 59060,
+        "cache_read_input_tokens": 52832468,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 422302
+      "peak_context_tokens": 423540
     }
   ],
   "log": {
-    "sha256": "eac62b28fc16250393ad035753719471e8c1fac42d71d5044acf18b8b3526a05",
-    "bytes": 3484123,
-    "lines": 1480,
+    "sha256": "69b1aa2d495a113d859bf0b62df55eea79d1e827d864c63c935f6ec9507a2eca",
+    "bytes": 3496628,
+    "lines": 1490,
     "gzip_bytes": null,
-    "cutId": "6ca41e0042ae31d88a0066dd9c627b0d1a0c96eb643641bd314ba5ca09c543f3",
+    "cutId": "be791bea7931f1d950f4fbc6312d9b574d1bbedaeb4c63e44356c1a2d570bb55",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -126,6 +126,14 @@
       "summary": "Attribute Codex and agy usage by the records added per turn",
       "body": "Capture the provider log boundary before dispatch. Check the prefix and new usage identities before pricing and use the same records for tool timing. Replaced or incomplete evidence leaves cost unknown. Apply the same rule to fork compaction.\n\nReproduced duplicate charges for adjacent synthetic calls at equal timestamps. Checked both providers with identical clocks, duplicate IDs, copied, delayed and truncated records, tool timings, fork and resume. The isolated adapter suites and dedicated accounting tests passed.",
       "log_sha256": "eac62b28fc16250393ad035753719471e8c1fac42d71d5044acf18b8b3526a05"
+    },
+    {
+      "change_id": "mtmkmuwsxkywzrmunqvusruzurrsnwsu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Create private progress files safely and clean up failed writes",
+      "body": "Create progress temporaries exclusively at mode 0600. Clean up only the current operation’s staging file after ordinary write, sync or replacement errors. Preserve existing files and payload durability.\n\nThe Python progress fixture checked permissive umask, collision, partial write and replacement failure. The local Rust store tests exercised partial writes, sync failure, failed installation and existing names.",
+      "log_sha256": "69b1aa2d495a113d859bf0b62df55eea79d1e827d864c63c935f6ec9507a2eca"
     }
   ],
   "logs": {
@@ -198,6 +206,15 @@
       "lines": 1480,
       "gzip_bytes": null,
       "cutId": "6ca41e0042ae31d88a0066dd9c627b0d1a0c96eb643641bd314ba5ca09c543f3",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "69b1aa2d495a113d859bf0b62df55eea79d1e827d864c63c935f6ec9507a2eca": {
+      "url": null,
+      "bytes": 3496628,
+      "lines": 1490,
+      "gzip_bytes": null,
+      "cutId": "be791bea7931f1d950f4fbc6312d9b574d1bbedaeb4c63e44356c1a2d570bb55",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

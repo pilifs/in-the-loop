@@ -41,12 +41,17 @@ pub(super) fn save(dir: &Path, bytes: &[u8]) -> Result<[u8; 32]> {
         load(dir, digest)?;
     } else {
         let temp = dir.join(format!("new-{}", fresh()?));
-        let mut file = File::options().write(true).create_new(true).mode(0o600).open(&temp)?;
-        file.write_all(bytes)?;
-        file.sync_all()?;
-        fs::rename(temp, path)?;
+        install(&temp, &path, |file| file.write_all(bytes))?;
     }
     Ok(digest)
+}
+
+fn install(temp: &Path, path: &Path, write: impl FnOnce(&mut File) -> std::io::Result<()>) -> std::io::Result<()> {
+    let mut file = File::options().write(true).create_new(true).mode(0o600).open(temp)?;
+    write(&mut file)
+        .and_then(|()| file.sync_all())
+        .and_then(|()| fs::rename(temp, path))
+        .inspect_err(|_| { let _ = fs::remove_file(temp); })
 }
 
 impl Store {
@@ -94,4 +99,38 @@ pub(super) fn attachments_in(view: &View, topic: u32, offsets: std::ops::Range<u
             _ => None,
         }
     })
+}
+
+#[test]
+fn failed_payload_installation_removes_only_the_new_staging_file() {
+    let dir = std::env::temp_dir().join(format!("itl-test-{}", fresh().unwrap()));
+    super::folder(&dir).unwrap();
+    let temp = dir.join("new");
+    let path = dir.join("data");
+    fs::write(&temp, b"existing").unwrap();
+    assert!(install(&temp, &path, |_| Ok(())).is_err());
+    assert_eq!(fs::read(&temp).unwrap(), b"existing");
+    fs::remove_file(&temp).unwrap();
+
+    let error = install(&temp, &path, |file| {
+        file.write_all(b"partial")?;
+        Err(std::io::Error::other("write failed"))
+    }).unwrap_err();
+    assert_eq!(error.to_string(), "write failed");
+    assert!(!temp.exists() && !path.exists());
+
+    // A socket cannot be synced. Leave the staging name in place so
+    // only the sync failure prevents publication.
+    assert!(install(&temp, &path, |file| {
+        let (socket, _peer) = std::os::unix::net::UnixStream::pair()?;
+        *file = File::from(std::os::fd::OwnedFd::from(socket));
+        Ok(())
+    }).is_err());
+    assert!(!temp.exists() && !path.exists());
+
+    // A directory refuses replacement after the file has been synced.
+    fs::create_dir(&path).unwrap();
+    assert!(install(&temp, &path, |file| file.write_all(b"whole")).is_err());
+    assert!(!temp.exists() && path.is_dir());
+    fs::remove_dir_all(dir).unwrap();
 }

@@ -185,6 +185,55 @@ class Integration(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "DeliveriesObserved"):
             writer_events.read_progress(source, trigger=history[0]["id"])
 
+    def test_refresh_keeps_private_progress_and_removes_only_its_own_failed_write(self):
+        from contextlib import contextmanager
+        from unittest.mock import Mock, patch
+        import os
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(
+                writer_events, "read_progress", return_value=dict(through=7)):
+            path = Path(directory) / "progress.json"
+            path.write_bytes(b"previous")
+            temporary = path.with_suffix(".request")
+            history = Mock()
+            writer_events.refresh(history, path)
+            update = history.subscribe.call_args.args[3]
+            row = dict(source="writer-progress", key="scan")
+
+            temporary.write_bytes(b"someone else")
+            with self.assertRaises(FileExistsError):
+                update(row, "request")
+            self.assertEqual(temporary.read_bytes(), b"someone else")
+            temporary.unlink()
+
+            fdopen = os.fdopen
+
+            @contextmanager
+            def broken(fd, mode):
+                with fdopen(fd, mode) as f:
+                    f.write(b"partial")
+                    yield Mock(write=Mock(side_effect=OSError("write failed")))
+
+            for failure in (patch.object(os, "fdopen", broken),
+                            patch.object(Path, "replace", side_effect=OSError("replace failed"))):
+                with failure, self.assertRaises(OSError):
+                    update(row, "request")
+                self.assertEqual(path.read_bytes(), b"previous")
+                self.assertFalse(temporary.exists())
+
+            previous = os.umask(0)
+            try:
+                with patch.object(os, "open", wraps=os.open) as opened:
+                    receipt = update(row, "request")
+            finally:
+                os.umask(previous)
+            opened.assert_called_once_with(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(json.loads(path.read_bytes()), dict(through=7))
+            self.assertEqual(receipt, dict(through=7, sha256=events.digest(path.read_bytes())))
+            self.assertFalse(temporary.exists())
+
     def test_writer_status_bounds_the_scan_selection_before_reading_progress(self):
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
