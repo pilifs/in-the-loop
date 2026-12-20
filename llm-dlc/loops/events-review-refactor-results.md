@@ -7,7 +7,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 37, the ninety-eight commits `e27e3e78c2a1` to `008f58a94d9f`. Sixty-one
+- **Reviewed:** events-run cycles 1 to 38, the hundred commits `e27e3e78c2a1` to `0611a7073d17`. Sixty-one
   findings follow, forty-two of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
@@ -172,6 +172,12 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   reports a failure on a branch with no commit. A paged read can be asked for chosen sources: the command checks
   every payload as before and writes the chosen rows alone, so a reader of 68 rows among 30,000 receives 24 kB
   where it received 11 MB, in 144 ms where the whole stream took 175.
+  Cycle 38 adds no finding, fixes E35 and takes the third part of E36. The writer's progress reader checks a
+  delivery page once in a read, however many scans cite it: a report over 32 scans of 12,000 deliveries takes
+  82 ms where it took 412. It reads every journal kept from cycles 16 to 37 as before, and refuses more of a
+  history changed by hand than it did, never less. The rules it shares with the viewer moved to a module of
+  their own, as E36 asked, so a saved report no longer loads the exporter; that is this run's first edit to
+  two files of the viewer, and it changes no behaviour of theirs.
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -258,7 +264,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 37. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 38. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -3271,6 +3277,95 @@ local store's four, the fourteen of `engine/python/test_events.py`, the 39 of `t
 five of `lib/tools/test_cost_observations.py`. A trial merge of this run's tip with `008f58a94d9f` conflicts
 only in the generated test inventory and one trace manifest.
 
+#### Read and found correct in cycle 38
+
+Two commits, `f3e7c4b5f673` and `0611a7073d17`, both on the reader of the writer's progress, and no new
+finding. No engine file changed, so cycle 37's binary served; cycle 37's tools were kept beside cycle 38's.
+
+**E35 is fixed.** E35 was the reader checking every delivery page of every recorded scan on every read, 16 ms
+for each scan of 12,000 deliveries, although successive scans of one ledger share all but their last page.
+The reader now goes through the writer's rows once, in journal order, keeps each checked page for the length
+of the read (`_Coverage.page`, `llm-dlc/tools/writer_events.py:444-452`), ranks each scan from its pages'
+counts and expands only the one it selects (`_scan`, `:479-514`). One journal of 4,096 writer facts and 12,288
+settled deliveries, then 32 scans one fact apart, read without a cut at four endpoints, best of three:
+
+| Scans recorded | Cycle 37, one report | Page checks | Cycle 38, one report | Page checks |
+|---:|---:|---:|---:|---:|
+| 1 | 71 ms | 16 | 72 ms | 16 |
+| 8 | 137 ms | 135 | 76 ms | 23 |
+| 16 | 214 ms | 271 | 78 ms | 31 |
+| 32 | 412 ms | 543 | 82 ms | 47 |
+
+Reading the journal alone is 55 to 66 ms of each. A scan now costs a third of a millisecond where it cost
+eleven, and the number of checks is the number of distinct pages, as the commit says (27 for 192 on its own
+example).
+
+*The same answers.* Three comparisons of cycle 37's reader with cycle 38's:
+
+- Every journal kept under this run's cache from the reviews of cycles 16 to 37, written by those cycles'
+  importers and binaries: 469 folders, of which 161 hold a writer scan (339 scans, eight of them paged, 112
+  delivery pages). Each was read without a cut, with up to ten of its scans as `--cut` and the same as a
+  refresh's trigger: 703 reads, the same view from both in 695, the same refusal in the other eight
+  ("incompatible writer snapshots, select --cut ID", from the made-up history of the cycle 37 review that
+  ends in a competing scan).
+- The two made-up histories of the cycle 37 review, 634 queries: the same 294 views and the same 340 refusals,
+  word for word.
+- One change at a time to three recorded histories, 1,518 changed histories of 20 kinds, a third of them read
+  with a `--cut`. Where a changed page had to keep a valid key it was given the key of its new contents, and
+  the scans that cite it theirs.
+
+  | | Changed histories |
+  |---|---:|
+  | the same view from both | 616 |
+  | refused by both | 470 |
+  | read by cycle 37, refused by cycle 38 | 432 |
+  | refused by cycle 37, read by cycle 38 | 0 |
+  | two different views | 0 |
+
+  The 432 are of nine kinds, and each is a rule the commit states. A scan placed before the rows it cites, or
+  all rows shuffled (143): the reader takes journal order as given, which is the order the importer writes
+  (`Group.flush_scan` appends a scan's pages and facts before its closing observation,
+  `llm-dlc/tools/factory_events.py:48-54`). A page's or an inline scan's inputs reversed, repeated, or a fact's
+  sequence changed (171, "unordered writer events in delivery page"). An input removed, or a delivery moved to
+  a page that does not hold its event (54, "missing writer events or delivery outside its page"). A scan's
+  cutoff changed (51) or its pages reversed (13). Cycle 37 read these because it checked order and ownership
+  for the scan it selected and counted the others; cycle 38 checks every scan it ranks.
+
+A read that fails after the chosen scan still fails the report under both: with one byte changed in the pack
+of the last scan, `--cut` the first scan, a refresh at the first scan and a read without a cut each end with
+the journal's refusal and no view.
+
+**The third part of E36 is fixed, as it was suggested.** The history reader ended by importing one function
+from the viewer's exporter, which loaded twelve of its modules and read `llm-dlc/site/policy.json`. The two
+pure functions, `classify_changed_paths` and `coalesce_ledger_events`, are now in
+`llm-dlc/tools/viewer_invalidations.py`, which imports nothing of the exporter, and `writer_events.py` imports
+them from there (`:11`). A saved report of the demonstration, in a new process: 28 ms where it took 41, with
+one module loaded where the exporter's package and `sqlite3` came to fifteen. From a tree that holds the
+tools and no `llm-dlc/site`, cycle 37's tools end in `FileNotFoundError` on the policy file and cycle 38's
+print the same 19 deliveries and seven invalidations, with the exporter's package removed as well.
+
+For that the commit edits two files of the viewer, the first this run has touched:
+
+- `llm-dlc/tools/viewer_export/ledger_reader.py` loses the two functions and imports them back under the same
+  names (`:20`). By their syntax trees the functions are the code they were; one docstring is reworded. The old
+  names are the same objects as the new, and the exporter's three callers reach them as before
+  (`viewer_export/disclosure.py:288`, `viewer_export/records_engine.py:263,383`).
+- `llm-dlc/tools/viewer_snapshot/snapshot_inventory.py` adds the new file to the readers' digest (`:18`).
+
+Nothing the exporter does changes, and the 52 tests of the eight viewer test files pass on the export. One
+thing follows for whoever lands it, as from any change to a reader's file: the readers' digest of a viewer
+snapshot is another (`291689826347…` before, `714a1f7c1723…` after), so an output root whose inventory was
+staged before is refused at the next stage with "inputs changed for inventory, select a new output root"
+(`viewer_snapshot/files.py:72-73`). The exporter that runs as `itl-viewer-export-dev` runs from the default
+checkout and loads its modules when it starts, so it meets the moved functions at its first start after the
+landing, with the same behaviour. The writer's command file and the queue are not in either commit.
+
+**The views, the demonstrations, the tests and the merge.** The nine factory views print the same bytes from
+the three demonstration snapshots under cycle 37's tools and cycle 38's. The three demonstrations end with
+exit 0 and 97, 97 and 98 events, and add none on a repeat. The 40 tests of `test_factory_events.py` pass. A
+trial merge of this run's tip with `0611a7073d17` conflicts only in the generated test inventory and one
+trace manifest.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -4980,7 +5075,7 @@ would be one call. `jobs/storage_copy.py` is free today, but the caller that wou
 
 ## Next
 
-1. Review events-run cycle 38 and whatever follows, starting after `008f58a94d9f`.
+1. Review events-run cycle 39 and whatever follows, starting after `0611a7073d17`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -5396,3 +5491,14 @@ copy was searched for the prepared folder's name. The table's two columns are on
 that loads either the tree's `test_checkpoint.py` or the one of the commit before from a folder placed first
 on the path, times `Sandbox.setUp`, and runs one test file; the eight files were run turn about, twice. The
 shuffled orders flatten the files' tests into one suite and shuffle it with seeds 1 and 2.
+
+The cycle 38 checks used an export of `0611a7073d17` with cycle 37's `llm-dlc/tools` beside its own and cycle
+37's binary. For E35: one repository with 4,096 made-up facts and three settled deliveries each, 32 scans by
+`writer_events.snapshot` and `flush_scan` with one fact added between two, a snapshot of it, and
+`read_progress` at the heads after 1, 8, 16 and 32 scans with `writer_events.key` counted. For the kept
+journals: every folder under this run's cache folder that holds `tip` and `events`, read through
+`--offline`; 33 of the 469 are not read by the binary at all (cut short or changed on purpose by their own
+checks) and 275 hold no scan. For the changed histories: the writer rows of three snapshots up to their
+twelfth scan, each changed once by a seeded generator (`verify38e.py`), written to a file and read by one
+process with each cycle's tools; the file was 2.4 GB and is removed, the generator makes it again. For the
+tree without the site: a copy of the export's `llm-dlc/tools`, `engine/python` and `jobs` alone.
