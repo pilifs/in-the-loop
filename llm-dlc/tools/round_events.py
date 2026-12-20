@@ -355,12 +355,12 @@ def discovery(selected, by_id):
     return row
 
 
-def reports(rows):
+def reports(rows, *, on_gap=None):
     """Only the seal can settle a member. Later assessments cannot change its chosen edition."""
     by_id = {r["id"]: r for r in rows if r["version"] == 1}
     work = round_work.index(by_id)
     plans = {}
-    for plan in round_plans.index(by_id).values():
+    for plan in round_plans.index(by_id, on_gap=on_gap).values():
         plans.setdefault(plan["origin"]["membership"], []).append(fields(plan, "planSha256 registrations claims executions"))
     members, seals, reviews = {}, {}, {}
     for r in by_id.values():
@@ -419,8 +419,8 @@ def reports(rows):
     return sorted(result, key=lambda r: (r["parent"], r["round"]))
 
 
-def on_record(rows, parent=None):
-    for r in reports(rows):
+def on_record(rows, parent=None, *, on_gap=None):
+    for r in reports(rows, on_gap=on_gap):
         if not parent or r["parent"] == parent:
             yield dict(**fields(r, "parent round planSha256 positions"), members=len(r["members"]),
                        declaration=str(rounds.folder(r["parent"], r["round"]) / "declaration.json"),

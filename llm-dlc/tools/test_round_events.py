@@ -344,9 +344,36 @@ class MergeRound(unittest.TestCase):
         changed = [dict(r, data=dict(r["data"], revision=30)) if r["kind"] == "RoundPlanLinked" else r for r in rows]
         with self.assertRaisesRegex(ValueError, "registration"):
             round_events.reports(changed)
+        gaps = []
+        report, = round_events.reports(changed, on_gap=gaps.append)
+        self.assertTrue(all("plans" not in m for m in report["members"]))
+        self.assertEqual(gaps, [r for r in changed if r["kind"] == "RoundPlanLinked"])
+        self.assertTrue(all("origin" not in p for p in claim_events.claims(changed, on_gap=gaps.append)))
         changed = [dict(r, data=dict(r["data"], url="another")) if r["kind"] == "SetupAvailable" else r for r in rows]
         with self.assertRaisesRegex(ValueError, "setup"):
             events.job_activity(changed)
+        with self.assertRaisesRegex(ValueError, "setup"):
+            events.job_activity(changed, on_gap=gaps.append)
+
+        # A second, internally consistent admission cannot displace the
+        # first or be ignored in favor of the first by journal order.
+        link = next(r for r in rows if r["kind"] == "RoundPlanLinked")
+        member, registration = link["inputs"]
+        membership = next(r for r in rows if r["id"] == member)
+        data = dict(membership["data"], slot="other")
+        extra = events.Group(None)
+        other = extra.add("rounds", events.key(data["parent"], data["round"], data["slot"]),
+                          membership["kind"], data, *membership["inputs"])
+        conflict = extra.add("round-plans", events.key(other, registration), link["kind"],
+                             link["data"], other, registration)
+        mixed = rows + history(extra)
+        with self.assertRaisesRegex(ValueError, "ambiguous admission"):
+            claim_events.claims(mixed)
+        for reader in (round_events.reports, claim_events.claims, events.job_activity):
+            gaps = []
+            partial = reader(mixed, on_gap=gaps.append)
+            self.assertCountEqual([r["id"] for r in gaps], [link["id"], conflict])
+            self.assertEqual(partial, reader([r for r in rows if r != link]))
 
         # A subsequent return to revision 2's bytes does not resolve which
         # of the two positions an execution used.

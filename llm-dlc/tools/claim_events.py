@@ -382,13 +382,15 @@ def plan_action(row, by_id):
     return result
 
 
-def _plans(by_id, only=None):
+def _plans(by_id, only=None, *, on_gap=None, evidence=None):
     """Group by exact case and bytes. Keep all reviewed editions and unreviewed attempts."""
-    import round_plans
+    import job_evidence
     import writer_events
-    plans = round_plans.index(by_id, only=only, include_unlinked=only is not None)
+    if evidence is None:
+        evidence = job_evidence.Evidence.for_plans(by_id, on_gap=on_gap, only=only, include_unlinked=only is not None)
+    by_id = evidence.rows
     accepted = {}
-    for edition in writer_events.review_editions(by_id.values()).values():
+    for edition in evidence.editions.values():
         for ref in edition["judgments"]:
             accepted.setdefault(ref, []).append(edition["event"])
     groups, registered = {}, {}
@@ -400,9 +402,11 @@ def _plans(by_id, only=None):
                         "CheckerExecuted", "ClaimReviewed", "PairedClaimReviewed", "ClaimReassessed",
                         *PLAN_ACTIONS):
             continue
-        pin = data["planSha256"]
-        if only is not None and (source, pin) not in only:
+        pin = data.get("planSha256")
+        if only is not None and (not isinstance(pin, str) or (source, pin) not in only):
             continue
+        if not isinstance(pin, str):
+            raise ValueError("missing plan identity")
         plan = groups.setdefault((source, pin), dict(case=source[5:], planSha256=pin, revisions=[],
                                                     claims=[], executions=[], actions=[]))
         if kind == "PlanRecorded":
@@ -441,7 +445,9 @@ def _plans(by_id, only=None):
                             raise ValueError("different reused measurement")
                         attempt["measurement"] = dict(**reused["data"], event=reused["id"])
                 claim["attempts"].append(attempt)
-    for ident, linked in plans.items():
+    for ident, linked in evidence.plans.items():
+        if only is not None and ident not in only:
+            continue
         plan = groups[ident]
         if [fields(c, "event claim") for c in plan["claims"]] != linked["claims"]:
             raise ValueError("claims differ from the recorded registration")
@@ -455,8 +461,8 @@ def _plans(by_id, only=None):
     return groups
 
 
-def claims(rows, name=None):
-    groups = _plans({r["id"]: r for r in rows if r["version"] == 1})
+def claims(rows, name=None, *, on_gap=None):
+    groups = _plans({r["id"]: r for r in rows if r["version"] == 1}, on_gap=on_gap)
     if name is None:
         return list(groups.values())
     selected = []
@@ -483,7 +489,7 @@ def _summary(plan):
     return dict(**fields(plan, "case planSha256"), claims=claims, executions=runs)
 
 
-def connect_turns(rows, turns):
+def connect_turns(rows, turns, *, on_gap=None, evidence=None):
     """Keep plan evidence separate from the work requested by a client."""
     selected = {t["selection"]: t for t in turns if t["selection"]}
     actions = [r for r in rows if r["version"] == 1 and r["kind"] in PLAN_ACTIONS
@@ -493,9 +499,9 @@ def connect_turns(rows, turns):
     # Compute evidence once per distinct plan, even if many attempts
     # checked it. Keep operations in journal order across plans.
     only = {(r["source"], r["data"]["planSha256"]) for r in actions}
-    by_id = {r["id"]: r for r in rows if r["version"] == 1}
+    by_id = evidence.rows if evidence else {r["id"]: r for r in rows if r["version"] == 1}
     details = {}
-    for plan in _plans(by_id, only).values():
+    for plan in _plans(by_id, only, on_gap=on_gap, evidence=evidence).values():
         summary = _summary(plan)
         links = {r["event"]: r["link"] for r in plan["revisions"] if "link" in r}
         for action in plan["actions"]:

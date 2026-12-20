@@ -406,6 +406,17 @@ def report_gap(row):
     print("ITL history gap · skipped", row["id"], row["source"], row["kind"], file=sys.stderr)
 
 
+def checked_link(row, read, *args, on_gap):
+    """Validate a whole supplemental link before attaching any part of it."""
+    try:
+        return read(row, *args)
+    except (KeyError, TypeError, ValueError, AttributeError, IndexError):
+        if on_gap is None:
+            raise
+    on_gap(row)
+    return None
+
+
 def describe(rows):
     for row in rows:
         data = row["data"]
@@ -440,8 +451,8 @@ def describe(rows):
 def job_activity(rows, job=None, *, evidence=True, plans=True, on_gap=None):
     """Follow explicit context inputs in both directions at the same journal cut.
 
-    Supply on_gap(row) for a partial display of client and request activity.
-    Collector and evidence checks always apply.
+    Supply on_gap(row) for a partial display. A link used in multiple
+    projections is still just one unreadable observation.
     """
     import client_events
     rejected = set()
@@ -455,9 +466,10 @@ def job_activity(rows, job=None, *, evidence=True, plans=True, on_gap=None):
     # A malformed submission cannot identify work performed by a client.
     visible = (r for r in rows if r["id"] not in rejected) if rejected else rows
     turns = client_events.turns(visible, on_gap=on_gap)
+    checked = None
     if evidence:
         import job_evidence
-        job_evidence.connect(rows, groups)
+        checked = job_evidence.connect(rows, groups, on_gap=on_gap)
     linked = {}
     for turn in turns:
         turn["jobs"] = []
@@ -482,7 +494,7 @@ def job_activity(rows, job=None, *, evidence=True, plans=True, on_gap=None):
                 turn["jobs"].append(detail)
     if plans and job is None and turns:
         import claim_events
-        claim_events.connect_turns(rows, turns)
+        claim_events.connect_turns(rows, turns, on_gap=on_gap, evidence=checked)
     return turns, groups
 
 
@@ -676,7 +688,7 @@ def main():
             if not reports:
                 parser.error("no matching client turn for the linked invocations")
         try:
-            claim_events.connect_turns(rows, reports)
+            claim_events.connect_turns(rows, reports, on_gap=report_gap)
         except (KeyError, TypeError, ValueError, AttributeError, IndexError):
             parser.error("inconsistent plan observations for client turn")
         return print(json.dumps(reports)) if args.json else client_events.describe(reports)
@@ -690,7 +702,7 @@ def main():
     if args.action == "submissions":
         import writer_events
         try:
-            reports = writer_events.submissions(rows)
+            reports = writer_events.submissions(rows, on_gap=report_gap)
         except (KeyError, TypeError, AttributeError, ValueError):
             parser.error("inconsistent submission or review observations")
         if args.submission:
@@ -701,7 +713,7 @@ def main():
     if args.action == "rounds":
         import round_events
         try:
-            reports = [r for r in round_events.reports(rows) if (not args.parent or r["parent"] == args.parent)
+            reports = [r for r in round_events.reports(rows, on_gap=report_gap) if (not args.parent or r["parent"] == args.parent)
                        and (not args.round or r["round"] == args.round)]
         except (KeyError, TypeError, AttributeError, IndexError, ValueError):
             parser.error("inconsistent round observations")
@@ -713,7 +725,7 @@ def main():
     if args.action == "claims":
         import claim_events
         try:
-            reports = claim_events.claims(rows, args.claim)
+            reports = claim_events.claims(rows, args.claim, on_gap=report_gap)
         except (KeyError, TypeError, AttributeError, IndexError, ValueError):
             parser.error("inconsistent claim observations")
         if args.claim and not reports:

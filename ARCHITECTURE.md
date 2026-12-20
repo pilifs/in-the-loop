@@ -788,8 +788,12 @@ Only an explicit input referencing a turn's context or binding links a submissio
 Each resolution displays its own matches, including reuse of earlier results.
 The three CLI views report unreadable v1 client and submission observations
 on stderr by ID, source and kind. A rejected resolution supplies no job link.
-The programmatic join requires an explicit `on_gap` callback to return partial
-activity. Collector, controller and Java evidence checks remain strict.
+The same convention covers supplemental merge links, worker observations,
+measurement reuse, judgments and published reviews wherever those links
+appear in the six activity, round, claim and submission reports. Conflicting
+admissions for the same plan bytes leave those bytes unlinked. Python callers
+must supply `on_gap` to request partial results. The journal, controller,
+collector, setup and plan registration checks still apply.
 The original job files, scheduler and delivery leases remain authoritative.
 
 The [job evidence reader](llm-dlc/tools/job_evidence.py) follows each Java
@@ -801,7 +805,11 @@ measurement or replacement inspection belongs to the later reassessment.
 The job reader also checks that every selector and the independent control
 used the aggregate side's collector result. It follows `MeasurementReused`
 between the consuming execution and the original receipt in both directions.
-The original job keeps its own judgments.
+The original job keeps its own judgments. The job and turn projections share
+one checked evidence index per combined read. A rejection excludes the
+whole judgment, including earlier roles in the same observation. The claims
+and submission reports use the same checks. A scoped read follows the
+selected plans' earlier inputs through prior assessments.
 The writer adapter resolves accepted review editions at the requested cutoff
 by case and digest of `review.json`. It matches selected collector inputs
 separately by job, source commit and receipt digest. The `jobs`, `claims`

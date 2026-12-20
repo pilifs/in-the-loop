@@ -280,15 +280,23 @@ through both submissions. In JSON, `thread` holds the confirmed Codex thread
 or agy conversation, or the confirmed Claude session. A requested resume
 alone leaves that field empty.
 
-If `turns`, `legs` or `jobs` prints **ITL history gap**, the report is partial.
-Each warning names a skipped client or submission event by ID, source and kind.
+If `turns`, `legs`, `jobs`, `claims`, `rounds` or `submissions` prints
+**ITL history gap**, the report is partial. Each warning names a skipped
+event by ID, source and kind.
 Use `"$itl" events inspect ID --offline "$copy"` to open the event privately.
 Warnings go to stderr, so `--json` still returns the usual array. A skipped
 resolution leaves the submission without that job link. A bad tool finish
-leaves its start open. Inconsistent collector, controller or Java evidence
-can still stop a report. The Python join `factory_events.job_activity(rows)`
-remains strict by default. Pass `on_gap=gaps.append` with an empty list to
-receive the skipped rows alongside the usable activity.
+leaves its start open.
+
+A rejected worker observation also removes judgments that rely on it from
+the report. The job receipt and independent sides remain visible. An invalid
+review publication supplies no acceptance link. If two admissions both
+match the same registered plan, the reader reports both links and leaves
+the plan unassigned. You can still follow the IDs in the original history.
+An inconsistent collector, controller, setup or plan registration can
+still stop a report. Python readers such as `factory_events.job_activity(rows)`
+remain strict by default. Pass `on_gap=gaps.append` with an empty list to
+receive skipped rows alongside the usable activity.
 
 Agy reports command, file read and file change steps. An explicit start and
 finish pair by tool name and step index in one conversation and attempt.

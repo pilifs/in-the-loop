@@ -4,6 +4,15 @@
 
 ## Where the work stands
 
+The [factory reports](../factory-events.md#follow-a-client-turn) now keep
+independent evidence visible when a supplemental link fails. Four extra
+events in a disposable 220-event history previously stopped six reports.
+With the changes, all 46 comparisons of offline text, JSON and filtered
+output matched the clean cutoff. Warnings identified rejected records on
+stderr. All six projections matched the previous reader across 70 clean
+histories. The Python readers remain strict by default. Inconsistent
+primary registrations or receipts can still stop a report.
+
 [See all reactions](../../engine/cli/README.md#find-what-ran-automatically)
 now opens just the session or invocation shown in the preview. In the
 three-session rounding exercise the fix session reached seven of eleven

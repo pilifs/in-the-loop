@@ -340,6 +340,70 @@ class Integration(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "different evidence"):
             collected([older] + changed)
 
+    def test_partial_views_drop_unreadable_links_and_their_dependent_judgments(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+        import claim_events
+        import client_events
+
+        group = events.Group(None)
+        case = events.Java(events.ROOT, next(events.ROOT.glob("verification/projects/apache/commons-io/879/*-*")))
+        case.register(group)
+        selection = group.add(client_events.SOURCE, "turn", "ContextSelected",
+                              dict(session="test", invocation="step", attempt=0), "step")
+        group.add(case.source, events.key("PlanChecked", "step", case.registration), "PlanChecked",
+                  dict(invocation="step", planSha256=case.force["planSha256"]), case.registration, "step", selection)
+        answers = case.collect(group)
+        result, = [r for r in group.rows if r["kind"] == "JobCollected"]
+        job = result["data"]["job"]
+        request = dict(attempt="a", submission="sub", before="tip", after="tip", candidate="tip", tree="t")
+        accepted = group.add("writer/r", "sub", "SubmissionSatisfied", dict(payload=dict(request, repository="r")))
+        view = dict(repository="r", aggregate="review/" + case.path, revision="tip", submission="sub",
+                    files={"review.json": case.review_pin},
+                    receipts={job: dict(receipt=result["key"], source=result["data"]["sourceCommit"])})
+        group.add("writer/r", "good", "ViewPublished", dict(payload=view), accepted)
+        rows = [dict(r, id=events.identity(r["source"], r["key"])) for r in group.rows]
+        worker = next(r for r in rows if r["kind"] == "CheckerExecuted")
+        copy = dict(worker, key="wrong", id=events.identity(case.source, "wrong"))
+        # A bad manifest on the right repository must not reappear as a
+        # legacy unpinned review, even with the exact submission as input.
+        bad = dict(rows[-1], id=events.identity("writer/r", "bad"), key="bad",
+                   data=dict(payload=dict(view, files=["private"])))
+        other = dict(rows[-1], id=events.identity("writer/other", "good"), source="writer/other")
+        extra = [copy, bad, other]
+        mixed = rows[:-1] + extra + rows[-1:]
+        for reader in (events.job_activity, writer_events.submissions, claim_events.claims):
+            with self.assertRaises((AttributeError, ValueError)):
+                reader(mixed)
+            skipped = []
+            self.assertEqual(reader(mixed, on_gap=skipped.append), reader(rows))
+            self.assertCountEqual(skipped, extra)
+        for action in ("jobs", "claims", "turns", "legs", "submissions"):
+            with patch("sys.argv", ["factory_events.py", action, "--json"]), \
+                    patch.object(events.Events, "read", return_value=mixed), \
+                    redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
+                events.main()
+            self.assertIsInstance(json.loads(out.getvalue()), list)
+            self.assertNotIn("private", out.getvalue() + err.getvalue())
+            self.assertCountEqual(err.getvalue().splitlines(),
+                                  [f'ITL history gap · skipped {r["id"]} {r["source"]} {r["kind"]}' for r in extra])
+
+        # The worker is now the only input of this side besides its claim.
+        # Keep the receipt, registration and independent sides in all views.
+        side, = [r for r in rows if r["id"] in answers and worker["id"] in r["inputs"]]
+        changed = [dict(r, inputs=[r["inputs"][0], copy["id"]]) if r == side else r for r in rows]
+        changed.insert(changed.index(worker), copy)
+        expected = [r for r in rows if r != side]
+        for reader in (events.job_activity, writer_events.submissions, claim_events.claims):
+            skipped = []
+            self.assertEqual(reader(changed, on_gap=skipped.append), reader(expected))
+            self.assertEqual([r["id"] for r in skipped], [copy["id"], side["id"]])
+            missing = [dict(r, inputs=r["inputs"][:1]) if r == side else r for r in rows]
+            skipped = []
+            self.assertEqual(reader(missing, on_gap=skipped.append), reader(expected))
+            self.assertEqual([r["id"] for r in skipped], [side["id"]])
+
     def test_collected_attempts_keep_their_ids_as_each_side_is_reviewed(self):
         import claim_events
         from unittest.mock import patch
@@ -387,6 +451,15 @@ class Integration(unittest.TestCase):
             self.assertNotEqual(native["job"], job)
             self.assertEqual(q["job"], job)
             self.assertIn(caller["execution"], q["receipt"])
+        # The native side is yielded before the caller is checked. A bad
+        # caller must leave neither a side nor a partial citation on a job.
+        parent, fix = claim["reviews"]
+        wrong = [dict(r, inputs=[r["inputs"][0], fix["qualification"]["inputs"][1]])
+                 if r["id"] == parent["qualification"]["event"] else r for r in records]
+        gaps = []
+        self.assertEqual(events.job_activity(wrong, on_gap=gaps.append),
+                         events.job_activity([r for r in records if r["id"] != parent["event"]]))
+        self.assertEqual([r["id"] for r in gaps], [parent["event"]])
         original = stage.report
         answer = next(c for c in original["claims"] if c["id"] == claim["claim"])["sides"]["parent"]
         answer["targetQualification"]["job"] = native["job"]
@@ -634,6 +707,9 @@ class Integration(unittest.TestCase):
         published = dict(id="accepted", kind="ViewPublished", repository="local", aggregate="review/" + case.path,
                          files={"review.json": case.review_pin})
         self.assertEqual(writer_events.evidence_links(records, [dict(payload=published)])["accepted"], conclusions)
+        view = events.event("writer/local", published["id"], "ViewPublished", dict(payload=published))
+        edition, = writer_events.review_editions(records + [dict(view, id="view")]).values()
+        self.assertEqual(edition["judgments"], conclusions)
         self.assertIn(last["event"], conclusions)
         self.assertNotIn(first["event"], conclusions)
         review = case.directory / "review.json"

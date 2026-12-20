@@ -1,14 +1,20 @@
 """Read checked links between a merge admission and the Java plans registered for its case."""
-from factory_events import fields, key
+from factory_events import checked_link, fields, key
 
 
-def _link(row, by_id):
+def _link(row, by_id, only):
     from merge_provider import digest
     from round_events import discovery
 
+    data = row["data"]
+    ident = "java/" + data["case"], data["planSha256"]
+    if not isinstance(ident[1], str):
+        raise ValueError("invalid plan reference")
+    if only is not None and ident not in only:
+        return None
     membership, registration = row["inputs"]
     member, plan = by_id[membership], by_id[registration]
-    data, admitted = row["data"], member["data"]
+    admitted = member["data"]
     selection, = member["inputs"]
     selected = by_id[selection]
     observed = discovery(selected, by_id)
@@ -19,27 +25,45 @@ def _link(row, by_id):
             or admitted["existing"] or admitted["case"] != data["case"]
             or member["key"] != key(admitted["parent"], admitted["round"], admitted["slot"])
             or admitted["position"] != selected["data"]["position"] or selected["data"]["comparison"] != comparison
-            or (plan["source"], plan["kind"]) != ("java/" + data["case"], "PlanRecorded")
+            or (plan["source"], plan["kind"]) != (ident[0], "PlanRecorded")
             or plan["key"] != key("plan", data["revision"], data["planSha256"])
             or any(plan["data"][k] != data[k] for k in ("case", "revision", "planSha256"))):
         raise ValueError("registration belongs to a different merge admission")
+    claims = plan["inputs"][1:] if data["revision"] else plan["inputs"]
+    if any(by_id[ref]["data"]["revisions"] != pins for ref in claims):
+        raise ValueError("merge revisions differ from the registered claims")
     origin = dict(membership=membership, selection=selection, discovery=observed["id"],
                   merge=selected["data"]["merge"], **fields(admitted, "parent round slot"))
-    return plan, origin
+    return ident, registration, origin
 
 
-def index(by_id, *, include_unlinked=False, only=None):
-    """Keep repeated revision positions, but count each execution once per set of bytes."""
-    plans, links, revisions = {}, {}, {}
+def _links(by_id, only, on_gap):
+    # A return to the same bytes can have several positions. Conflicting
+    # admissions for those bytes cannot be settled by journal order.
+    candidates = {}
     for row in by_id.values():
         if (row["source"], row["kind"]) != ("round-plans", "RoundPlanLinked"):
             continue
-        if only is not None and ("java/" + row["data"]["case"], row["data"]["planSha256"]) not in only:
-            continue
-        plan, origin = _link(row, by_id)
-        if plan["id"] in links:
+        match = checked_link(row, _link, by_id, only, on_gap=on_gap)
+        if match:
+            ident, registration, origin = match
+            candidates.setdefault(ident, []).append((registration, row, origin))
+    links = {}
+    for group in candidates.values():
+        if len({origin["membership"] for _, _, origin in group}) == 1:
+            links.update((ref, (row, origin)) for ref, row, origin in group)
+        elif on_gap is None:
             raise ValueError("ambiguous admission for a registered plan")
-        links[plan["id"]] = row, origin
+        else:
+            for _, row, _ in group:
+                on_gap(row)
+    return links
+
+
+def index(by_id, *, include_unlinked=False, only=None, on_gap=None):
+    """Keep repeated revision positions, but count each execution once per set of bytes."""
+    links = _links(by_id, only, on_gap)
+    plans, revisions = {}, {}
     for plan in by_id.values():
         if plan["kind"] != "PlanRecorded" or not plan["source"].startswith("java/"):
             continue
@@ -57,8 +81,7 @@ def index(by_id, *, include_unlinked=False, only=None):
         registration = dict(event=plan["id"], revision=data["revision"])
         if linked:
             row, origin = linked
-            if entry.setdefault("origin", origin) != origin:
-                raise ValueError("ambiguous admission for a registered plan")
+            entry["origin"] = origin
             registration["link"] = row["id"]
             if revisions.setdefault(ident, row["data"]["revisions"]) != row["data"]["revisions"]:
                 raise ValueError("different comparison for identical plan bytes")

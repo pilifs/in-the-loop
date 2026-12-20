@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 
-from factory_events import Events, Group, digest, event, fields, identity, key
+from factory_events import Events, Group, checked_link, digest, event, fields, identity, key
 
 
 # No prompts, raw evidence, reasons, delivery detail, credentials or signatures.
@@ -61,40 +61,78 @@ def _judgments(rows):
     return reviews
 
 
-def review_editions(rows):
+def _edition(view):
+    p = view["data"]["payload"]
+    if not p.get("aggregate", "").startswith("review/"):
+        return None
+    if view["source"] != "writer/" + p["repository"]:
+        raise ValueError("different review repository")
+    if not all(isinstance(p.get(k, ""), str) for k in ("revision", "submission")):
+        raise ValueError("invalid review reference")
+    case = p["aggregate"][7:]
+    pin = p.get("files", {}).get("review.json")
+    if not pin:
+        # Legacy submissions can show the review, but no matching evidence.
+        return dict(case=case, event=view["id"])
+    if not isinstance(pin, str):
+        raise ValueError("invalid review edition")
+    inputs = []
+    # Earlier demonstrations listed job names alone. They identify
+    # no particular edition of a collector receipt.
+    if isinstance(p.get("receipts"), dict):
+        for job, item in sorted(p["receipts"].items()):
+            if not isinstance(item, dict) or not item.get("receipt") or not item.get("source"):
+                continue
+            receipt, source = item["receipt"], item["source"]
+            if not isinstance(receipt, str) or not isinstance(source, str):
+                raise ValueError("invalid review receipt")
+            inputs.append(dict(job=job, receipt=receipt, sourceCommit=source))
+    return dict(event=view["id"], case=case, reviewSha256=pin,
+                **fields(p, "repository revision submission generation"), receipts=inputs)
+
+
+def review_editions(rows, *, on_gap=None, include_unpinned=False, judgments=None):
     """Read the writer's accepted output and selected input pins independently.
 
     A backfill can supply either after the writer scan. These matches at the
     selected cutoff never change the original inputs of a ViewPublished event.
     """
-    views = [r for r in rows if r["version"] == 1 and r["source"].startswith("writer/")
-             and r["kind"] == "ViewPublished" and r["data"]["payload"].get("aggregate", "").startswith("review/")]
-    if not views:
-        return {}
-    reviews = _judgments(rows)
+    editions = {}
+    for row in rows:
+        if row["version"] != 1 or not row["source"].startswith("writer/") or row["kind"] != "ViewPublished":
+            continue
+        view = checked_link(row, _edition, on_gap=on_gap)
+        if view and (include_unpinned or "reviewSha256" in view):
+            editions[row["id"]] = view
+    pinned = {("java/" + d["case"], d["reviewSha256"]) for d in editions.values() if "reviewSha256" in d}
+    if not pinned:
+        return editions
+    if judgments is None:
+        # A submission can be read without checking every other plan or
+        # loading the round index. Only count evidence for these editions.
+        from job_evidence import Evidence
+        by_id = {r["id"]: r for r in rows if r["version"] == 1}
+        only = set()
+        for r in by_id.values():
+            if r["kind"] not in JUDGMENTS or not r["source"].startswith("java/"):
+                continue
+            review, plan = r["data"].get("reviewSha256"), r["data"].get("planSha256")
+            if not isinstance(review, str) or not isinstance(plan, str):
+                if on_gap is None:
+                    raise ValueError("invalid review or plan reference")
+                on_gap(r)
+            elif (r["source"], review) in pinned:
+                only.add((r["source"], plan))
+        judgments = Evidence(by_id, only=only, on_gap=on_gap).judgments
+    reviews = _judgments(r for r in rows if r["id"] in judgments)
     results = {(r["data"]["job"], r["key"], r["data"]["sourceCommit"]): r["id"]
                for r in rows if r["version"] == 1 and _collector(r) and r["data"].get("sourceCommit")}
-    editions = {}
-    for view in views:
-        p = view["data"]["payload"]
-        if view["source"] != "writer/" + p["repository"]:
-            raise ValueError("different review repository")
-        pin = p.get("files", {}).get("review.json")
-        if not pin:
+    for edition in editions.values():
+        if "reviewSha256" not in edition:
             continue
-        inputs = []
-        # Earlier demonstrations listed job names alone. They identify
-        # no particular edition of a collector receipt.
-        if isinstance(p.get("receipts"), dict):
-            for job, item in sorted(p["receipts"].items()):
-                if not isinstance(item, dict) or not item.get("receipt") or not item.get("source"):
-                    continue
-                receipt, source = item["receipt"], item["source"]
-                inputs.append(dict(job=job, receipt=receipt, sourceCommit=source,
-                                   result=results.get((job, receipt, source))))
-        editions[view["id"]] = dict(event=view["id"], case=p["aggregate"][7:], reviewSha256=pin,
-                                    **fields(p, "repository revision submission generation"), receipts=inputs,
-                                    judgments=reviews.get((p["aggregate"], pin), []))
+        for item in edition["receipts"]:
+            item["result"] = results.get((item["job"], item["receipt"], item["sourceCommit"]))
+        edition["judgments"] = reviews.get(("review/" + edition["case"], edition["reviewSha256"]), [])
     return editions
 
 
@@ -301,10 +339,10 @@ def _contents(by_id, latest):
     return included, deliveries
 
 
-def submissions(rows):
+def submissions(rows, *, on_gap=None):
     """One entry per attempt. A request alone says nothing about admission."""
     attempts, accepted = {}, {}
-    editions = review_editions(rows)
+    editions = review_editions(rows, on_gap=on_gap, include_unpinned=True)
     receipts = {r["id"]: dict(job=r["data"]["job"], receipt=r["key"], event=r["id"])
                 for r in rows if r["version"] == 1 and _collector(r)}
     landed = {}
@@ -314,6 +352,14 @@ def submissions(rows):
         source, kind, data = row["source"], row["kind"], row["data"]
         if not source.startswith("writer/") or kind not in (
                 "SubmissionRecorded", "CommitLanded", "SubmissionSatisfied", "JobReceiptObserved", "ViewPublished"):
+            continue
+        if kind == "ViewPublished":
+            # Never fall back to an unpinned link for a rejected edition.
+            if review := editions.get(row["id"]):
+                p = data["payload"]
+                result = accepted.get((source, p.get("submission"), p.get("revision")))
+                if result and result["event"] in row["inputs"]:
+                    result["reviews"].append(review)
             continue
         p = data["payload"]
         if source != "writer/" + p["repository"]:
@@ -327,12 +373,6 @@ def submissions(rows):
                 observed = p.get("aggregate") == "job/" + p["job"] and p.get("cause") == p["receipt"]
                 if ref in receipts and (ref in row["inputs"] or observed):
                     result["receipts"][ref] = receipts[ref]
-            continue
-        if kind == "ViewPublished":
-            if p.get("aggregate", "").startswith("review/"):
-                result = accepted.get((source, p.get("submission"), p.get("revision")))
-                if result and result["event"] in row["inputs"]:
-                    result["reviews"].append(editions.get(row["id"], dict(case=p["aggregate"][7:], event=row["id"])))
             continue
         target = attempts.setdefault((source, _attempt(p)), dict(
             repository=p["repository"], **{k: p[k] for k in _ATTEMPT},

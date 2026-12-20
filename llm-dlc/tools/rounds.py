@@ -1052,10 +1052,11 @@ def main(argv=None) -> int:
         if a.at is not None and not a.history:
             ap.error("--at requires --history")
         if a.history:
+            from factory_events import report_gap
             import round_events
             try:
                 events = round_events.Events(executable=a.itl).read(offline=a.history, at=a.at)
-                observed = list(round_events.on_record(events, a.parent))
+                observed = list(round_events.on_record(events, a.parent, on_gap=report_gap))
             except (KeyError, TypeError, AttributeError, IndexError, ValueError) as exc:
                 raise Problem("cannot read the selected ITL round history") from exc
         else:
