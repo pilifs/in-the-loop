@@ -122,24 +122,22 @@ fn directory_lock(dir: &Path, write: bool, timeout: Duration) -> Result<File> {
     let path = dir.join("writer.lock");
     let exists = private(&path, false)?;
     let deadline = Instant::now() + timeout;
-    if write {
-        let gate = File::options().write(true).create(true).truncate(false).mode(0o600)
+    let acquire = |file: &File| wait_until(deadline, || {
+        if write { file.try_lock() } else { file.try_lock_shared() }
+    });
+    // A reader waiting behind an active writer keeps its shared place at
+    // the gate. Otherwise the next writer can take it between every poll.
+    // Read-only copies and older histories may have no gate.
+    let gate = if write || exists {
+        let file = File::options().read(!write).write(write).create(write).truncate(false).mode(0o600)
             .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(path)?;
-        wait_until(deadline, || gate.try_lock())?;
-        wait_until(deadline, || directory.try_lock())?;
-    } else if exists {
-        let gate = File::options().read(true).custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(path)?;
-        wait_until(deadline, || {
-            gate.try_lock_shared()?;
-            let result = directory.try_lock_shared();
-            // Never hold up a waiting writer while sleeping behind an active one.
-            gate.unlock().map_err(fs::TryLockError::Error)?;
-            result
-        })?;
+        acquire(&file)?;
+        Some(file)
     } else {
-        // Read-only copies and histories written by older binaries have no gate.
-        wait_until(deadline, || directory.try_lock_shared())?;
-    }
+        None
+    };
+    acquire(&directory)?;
+    drop(gate);
     Ok(directory)
 }
 
@@ -373,6 +371,42 @@ fn a_waiting_writer_defers_later_readers_until_it_enters_or_leaves() {
     assert!(enter(true).is_err());
     assert!(enter(false).is_err());
     assert!(!dir.join("target").exists());
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn readers_wait_together_between_two_writers() {
+    use fs::TryLockError::WouldBlock;
+    let dir = env::temp_dir().join(format!("itl-test-{}", fresh().unwrap()));
+    DirBuilder::new().mode(0o700).create(&dir).unwrap();
+    let first = directory_lock(&dir, true, Duration::ZERO).unwrap();
+    let gate = File::open(dir.join("writer.lock")).unwrap();
+    let reader = std::thread::scope(|scope| {
+        let next = scope.spawn(|| directory_lock(&dir, false, Duration::from_secs(2)).unwrap());
+        // Wait for the shared gate, keeping the directory exclusively
+        // locked. No guess about when the other thread will run is needed.
+        let deadline = Instant::now() + Duration::from_secs(1);
+        loop {
+            match gate.try_lock() {
+                Err(WouldBlock) => break,
+                Err(error) => panic!("{error}"),
+                Ok(()) => gate.unlock().unwrap(),
+            }
+            assert!(Instant::now() < deadline, "reader did not reserve its place");
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        gate.try_lock_shared().unwrap();
+        gate.unlock().unwrap();
+        assert!(matches!(gate.try_lock(), Err(WouldBlock)));
+        drop(first);
+        next.join().unwrap()
+    });
+    // A second writer can now queue, but cannot enter until the reader leaves.
+    gate.try_lock().unwrap();
+    let second = File::open(&dir).unwrap();
+    assert!(matches!(second.try_lock(), Err(WouldBlock)));
+    drop(reader);
+    second.try_lock().unwrap();
     fs::remove_dir_all(dir).unwrap();
 }
 

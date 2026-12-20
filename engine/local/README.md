@@ -36,8 +36,11 @@ different revisions. A snapshot takes a shared lock on the source. Appends
 and recovery need exclusive access. Each writer first locks a private empty
 `writer.lock` file exclusively while waiting for the directory. This lets
 current readers finish and pauses incoming readers. A reader takes the file
-lock shared for just one attempt at the directory lock. Both locks share one
-two-second wait budget. Release views promptly.
+lock shared and keeps it while waiting for an active writer to finish.
+That lets waiting readers enter together before another writer acquires
+the file lock. Both kinds of caller release the file lock as soon as they
+get the directory lock. The two locks share one two-second wait budget.
+Polling does not guarantee arrival order. Release views promptly.
 
 Only writers create `writer.lock`. Never remove it while the store is in use.
 Closing the handle or exiting releases the lock. Snapshots omit the file and

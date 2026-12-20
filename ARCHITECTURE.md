@@ -1296,8 +1296,13 @@ separate. Python event and reaction reads accept the same revision. Factory
 reports including `show --from` use one read to reconstruct their inputs at that head.
 Session detail counts direct references from applications. The same session, contribution and application
 views can read a private snapshot with `--offline DIR`. Commit lookup there requires a full object ID.
-The [report writer](engine/cli/src/report.rs) prepares these views, replay, log and comparison
-under the journal lock, then releases the lock before writing to stdout. Navigation commands
+The [local store](engine/local/README.md#storage-contract) uses a shared
+directory lock for readers and an exclusive one for writers. When waiting
+for that lock, both keep the same access mode on `writer.lock` if present.
+The [report writer](engine/cli/src/report.rs) pins one verified history and
+releases the lock before writing to stdout. Live commit reports without a
+file search release it before rendering or warning about a missing Git object.
+Navigation commands
 in an offline report carry the snapshot directory through subsequent reads.
 The exported [Python interface](engine/python/itl_events.py) owns explicit live subscriptions, request recording and outcome capture.
 `emit_many` commits one source batch, then requests reactions only for newly recorded IDs.

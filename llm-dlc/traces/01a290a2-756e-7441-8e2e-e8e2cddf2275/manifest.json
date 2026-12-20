@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T17:23:11.793Z",
-  "duration_seconds": 64495,
+  "ended": "2026-12-20T17:27:49.421Z",
+  "duration_seconds": 64773,
   "stats": {
     "turns": 39,
-    "api_calls": 4868,
-    "tool_calls": 8536,
+    "api_calls": 4894,
+    "tool_calls": 8580,
     "tool_errors": 112,
     "compactions": 38,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 9115909,
-      "output_tokens": 1859975,
-      "cache_read_input_tokens": 833255803,
+      "input_tokens": 9132775,
+      "output_tokens": 1864831,
+      "cache_read_input_tokens": 839985732,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4456,
-    "Bash": 3574,
-    "apply_patch": 355,
+    "exec": 4482,
+    "Bash": 3591,
+    "apply_patch": 356,
     "spawn_agent": 95,
     "followup_task": 42,
     "wait": 12,
@@ -691,24 +691,24 @@
     {
       "index": 38,
       "started": "2026-12-20T17:07:24.154Z",
-      "ended": "2026-12-20T17:23:11.793Z",
+      "ended": "2026-12-20T17:27:49.421Z",
       "turns": 1,
-      "api_calls": 93,
+      "api_calls": 119,
       "usage": {
-        "input_tokens": 243671,
-        "output_tokens": 30486,
-        "cache_read_input_tokens": 16569857,
+        "input_tokens": 260537,
+        "output_tokens": 35342,
+        "cache_read_input_tokens": 23299786,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 250047
+      "peak_context_tokens": 266602
     }
   ],
   "log": {
-    "sha256": "1028f6acd25f085b54597e6e4052740a16bc5e6537958f0506f53980ee80175b",
-    "bytes": 68540274,
-    "lines": 38612,
+    "sha256": "d5487028cdfac200fe24cd3e4003f990800caf7457bbe35b33551ba4ded7fe53",
+    "bytes": 68689240,
+    "lines": 38818,
     "gzip_bytes": null,
-    "cutId": "bdcb242d14c6cf8d5e4fad2420546e5116749df88c874d48a747f79003513bd6",
+    "cutId": "da95d0d1229becf3177fba346bc76c3b4beccab82cee6057fa94e6834b38508a",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1529,6 +1529,14 @@
       "summary": "Follow a commit to recorded reactions across its linked sessions",
       "body": "Add itl events reactions --commit REV and Events.reactions(commit=...). Use the same commit resolution and active scopes as why, including references to the assertions themselves. Traverse the selected inputs once so shared requests appear once. Keep later steps and picks out of bounded links. An event citing an assertion leads back to its commit even after withdrawal.\n\nThe changed selection passed 3,534 tests with none skipped. A disposable two-session change reached four reactions in one call, then a fifth through an assertion alone. The Codex, agy and Claude Code demonstrations agreed live and offline at eight saved stages. The submission commit reached both writer handlers after review and neither before. All nine factory reports matched replay through 3,042 events and 27 round memberships.",
       "log_sha256": "1028f6acd25f085b54597e6e4052740a16bc5e6537958f0506f53980ee80175b"
+    },
+    {
+      "change_id": "luwzqlpxrxswluwnlwqznnnyszkorvmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let waiting readers open event history between imports",
+      "body": "Keep the shared admission lock until the reader holds the directory. Two concurrent imports could previously reserve every opening and prevent even a single commit query. Readers can now enter together after an active writer leaves. Both modes release admission once inside and keep the original two-second wait budget.\n\nThe changed selection passed 551 tests. In a disposable checkout all six reads finished between two imports and both sequences were intact. Under four continuous readers all six appends succeeded. Separate checks covered interrupted waiters, older clients, pinned heads and private snapshots.",
+      "log_sha256": "d5487028cdfac200fe24cd3e4003f990800caf7457bbe35b33551ba4ded7fe53"
     }
   ],
   "logs": {
@@ -2447,6 +2455,15 @@
       "lines": 38612,
       "gzip_bytes": null,
       "cutId": "bdcb242d14c6cf8d5e4fad2420546e5116749df88c874d48a747f79003513bd6",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "d5487028cdfac200fe24cd3e4003f990800caf7457bbe35b33551ba4ded7fe53": {
+      "url": null,
+      "bytes": 68689240,
+      "lines": 38818,
+      "gzip_bytes": null,
+      "cutId": "da95d0d1229becf3177fba346bc76c3b4beccab82cee6057fa94e6834b38508a",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

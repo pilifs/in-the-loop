@@ -4,6 +4,13 @@
 
 ## Where the work stands
 
+A [waiting reader](../../engine/local/README.md#storage-contract) can now
+open a commit between imports. Two concurrent importers previously kept
+the first reaction query out until it timed out. All six reads now finished
+during import. Both input sequences were complete. In the other direction,
+four readers checked a 3,000-event history continuously while six appends
+completed. Stopping a waiting reader or writer released its place.
+
 Use [`itl events reactions --commit HEAD`](../../engine/cli/README.md#find-what-ran-automatically)
 or [`history.reactions(commit="HEAD")`](../../engine/python/events.md#follow-a-commit-to-automatic-work)
 to follow the work behind a commit in one read. The old example queried
