@@ -13,6 +13,8 @@ pub struct Selection<'a> {
 }
 
 impl<'a> Selection<'a> {
+    pub fn historical(&self) -> bool { self.offline.is_some() || self.at.is_some() }
+
     // Shared by commands that link to each other. Keep the revision
     // and offline path together across each hop.
     pub fn parse(mut args: &[&'a str]) -> Result<(Self, Vec<&'a str>)> {
@@ -107,7 +109,7 @@ pub fn replay(store: &Store, history: History,
             claim.source, claim.id, claim.withdrawn_by.map(|id| format!("  withdrawn by {id}")).unwrap_or_default())?;
     }
     for (id, link) in details.links {
-        let state = if link.withdrawn { "withdrawn" } else { "active" };
+        let state = if link.withdrawn_by.is_some() { "withdrawn" } else { "active" };
         writeln!(out, "{}  invocation {}  {state} Operator assertion {id}", link.commit, link.invocation)?;
     }
     issues(out, view, true, suffix)?;

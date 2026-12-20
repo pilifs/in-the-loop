@@ -88,6 +88,9 @@ fn dirty_project_adopts_compares_replays_and_removes_without_a_trace() {
     good(command(&repo, "cp").arg(env!("CARGO_BIN_EXE_itl")).arg(&binary).output().unwrap());
     let cli = |args: &[&str]| good(command(&repo, binary.to_str().unwrap()).args(args).output().unwrap());
     assert!(cli(&["log"]).contains("no session evidence"));
+    let empty: serde_json::Value = serde_json::from_str(&cli(&["why", "--json"])).unwrap();
+    assert_eq!(empty["assertions"], serde_json::json!([]));
+    assert!(empty["head"].is_null());
     assert!(!tmp.path().join("state").exists());
     let mut child = command(&repo, binary.to_str().unwrap())
         .args(["run", "--instructions", "untracked", "--", executable.to_str().unwrap(), "private argument"])
@@ -113,6 +116,13 @@ fn dirty_project_adopts_compares_replays_and_removes_without_a_trace() {
     let why = cli(&["why"]);
     assert!(why.contains(&one) && why.contains(&two) && why.contains("Operator assertion"));
     cli(&["withdraw", &assertion]);
+    let links: serde_json::Value = serde_json::from_str(&cli(&["why", "HEAD", "--json"])).unwrap();
+    let claims = links["assertions"].as_array().unwrap();
+    assert_eq!(claims.len(), 2);
+    assert!(claims.iter().all(|r| r["scope"] == "session" && r.get("invocation").is_none()));
+    assert!(claims.iter().find(|r| r["id"] == assertion).unwrap()["withdrawn_by"].is_string());
+    assert_eq!(links["invocations"].as_array().unwrap().len(), 1);
+    assert_eq!(links["invocations"][0]["session"], two);
     let report = cli(&["log"]);
     assert!(!report.contains(&one) && report.contains(&two));
     let replay = cli(&["replay"]);
@@ -1520,6 +1530,18 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     assert_eq!(log.matches(&a).count(), 1);
     assert_eq!(log.matches(&b).count(), 1);
     let linked_at = read(&repo, &["impact", "--head"]);
+    let evidence: serde_json::Value = serde_json::from_str(&read(&repo, &["why", "--json"])).unwrap();
+    let calls = evidence["invocations"].as_array().unwrap();
+    assert_eq!(evidence["commit"], first);
+    assert_eq!(evidence["head"], linked_at.trim());
+    assert_eq!(calls.len(), 3);
+    assert_eq!(calls[0]["id"], example);
+    assert_eq!(calls[1]["outcome"]["Exit"], 1);
+    assert_eq!(calls[2]["id"], fix);
+    assert_eq!(calls[2]["files"], serde_json::json!([example, example]));
+    assert_eq!(calls[2]["label"], "check rounding");
+    assert!(evidence["assertions"].as_array().unwrap().iter().all(|a|
+        a["source"] == "Operator" && a["scope"] == "invocation" && a["withdrawn_by"].is_null()));
     let why = read(&repo, &["why"]);
     assert!(why.contains("declared matching file") && why.contains(&a) && why.contains(&b));
     assert!(why.contains("check rounding") && !why.contains(&c));
@@ -1544,6 +1566,11 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     let link = read(&repo, &["link", "--invocation", &fix, &first]);
     read(&repo, &["withdraw", link.split_whitespace().nth(2).unwrap()]);
     assert!(!read(&repo, &["why", &first]).contains("check rounding"));
+    let edited: serde_json::Value = serde_json::from_str(&read(&repo, &["why", &first, "--json"])).unwrap();
+    assert!(edited["invocations"].as_array().unwrap().iter().all(|s| s["session"] != b));
+    let dropped = edited["assertions"].as_array().unwrap().iter().find(|a| a["invocation"] == fix).unwrap();
+    assert!(dropped["withdrawn_by"].is_string());
+    assert_eq!(dropped["id"], link.split_whitespace().nth(2).unwrap());
     let corrected = read(&repo, &["why", &first, "--file", "rule"]);
     assert!(corrected.contains("No new matches") && !corrected.contains(&later));
     read(&repo, &["python", "--events", "."]);
@@ -1620,6 +1647,8 @@ assert [r["kind"] for r in h.read(focus=start)] == ["Opened"]
         assert!(earlier.contains(&b) && earlier.contains(&first) && !earlier.contains(&later));
         assert!(!earlier.contains("itl link") && !earlier.contains("itl withdraw"));
         assert!(at(&["sessions"], linked_at.trim()).contains("itl show 3 --at"));
+        let original: serde_json::Value = serde_json::from_str(&at(&["why", &first, "--json"], linked_at.trim())).unwrap();
+        assert_eq!(original, evidence);
         let linked = at(&["why", &first], linked_at.trim());
         assert!(linked.contains(&fix) && !linked.contains(&later) && !linked.contains("withdrawn"));
         assert!(linked.contains(&format!("itl show {fix} --at {}", linked_at.trim())));
@@ -1644,6 +1673,8 @@ assert [r["kind"] for r in h.read(focus=start)] == ["Opened"]
     let recorded = itl(&repo, &["why", &second]).output().unwrap();
     assert!(String::from_utf8_lossy(&recorded.stderr).contains("showing recorded history"));
     assert_eq!(good(recorded), linked);
+    let pruned: serde_json::Value = serde_json::from_str(&read(&repo, &["why", &second, "--json"])).unwrap();
+    assert_eq!(pruned["invocations"][0]["id"], later);
     assert_eq!(read(&repo, &["why", "HEAD"]), live_why);
     assert!(!itl(&repo, &["why", &second, "--file", "notes"]).output().unwrap().status.success());
     assert!(!itl(&repo, &["why", &"f".repeat(second.len())]).output().unwrap().status.success());

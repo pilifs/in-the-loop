@@ -27,7 +27,7 @@ pub struct Link {
     pub session: Id,
     pub invocation: Id,
     pub commit: Oid,
-    pub withdrawn: bool,
+    pub withdrawn_by: Option<Id>,
 }
 
 #[derive(Default)]
@@ -61,12 +61,12 @@ impl Details {
                 }
                 Detail::Link(commit) => {
                     store.view().parents(&commit).ok_or("unknown contribution commit")?;
-                    result.links.insert(id, Link { session, invocation, commit, withdrawn: false });
+                    result.links.insert(id, Link { session, invocation, commit, withdrawn_by: None });
                 }
                 Detail::Withdraw(assertion) => {
                     let link = result.links.get_mut(&assertion)
                         .filter(|link| link.invocation == invocation).ok_or("unknown invocation assertion")?;
-                    link.withdrawn = true;
+                    link.withdrawn_by.get_or_insert(id);
                 }
             }
         }
@@ -91,7 +91,7 @@ pub fn link(root: &Path, invocation: Id, rev: &str) -> Result<()> {
     let mut rows = vec![];
     let commit = observed(&store, &mut rows, value, source)?;
     for (id, link) in Details::read(&store)?.links {
-        if link.invocation == invocation && link.commit == commit && !link.withdrawn {
+        if link.invocation == invocation && link.commit == commit && link.withdrawn_by.is_none() {
             println!("existing assertion {id}");
             return Ok(());
         }
@@ -278,7 +278,7 @@ pub fn show(store: &Store, history: crate::report::History,
         }
         references(out, row.id, "    ", "")?;
         uses.turns.render(out, row.id, tools, suffix)?;
-        for (id, link) in links.get(&row.id).into_iter().flatten().filter(|(_, l)| !l.withdrawn) {
+        for (id, link) in links.get(&row.id).into_iter().flatten().filter(|(_, l)| l.withdrawn_by.is_none()) {
             writeln!(out, "    assertion {id}  → itl why {}{suffix}", link.commit)?;
         }
         Ok(())
@@ -302,6 +302,43 @@ pub fn show(store: &Store, history: crate::report::History,
     Ok(())
 }
 
+// Keep the assertions independent of the invocations they currently cover.
+// A v1 whole-session link can grow. An application requiring a bounded
+// contribution can select only assertions with an invocation of their own.
+fn contributions(store: &Store, details: &Details, commit: &Oid, head: Option<&str>,
+                 steps: &HashMap<Id, &Step>, out: &mut Vec<u8>) -> Result<()> {
+    use serde_json::json;
+    let view = store.view();
+    let mut assertions = Vec::new();
+    let mut sessions = HashSet::new();
+    let mut exact = HashSet::new();
+    for claim in view.claims().filter(|c| &c.commit == commit) {
+        assertions.push(json!({"id": claim.id, "source": claim.source, "scope": "session",
+            "session": claim.session, "withdrawn_by": claim.withdrawn_by}));
+        if claim.withdrawn_by.is_none() { sessions.insert(claim.session); }
+    }
+    for (id, link) in details.links.iter().filter(|(_, link)| &link.commit == commit) {
+        assertions.push(json!({"id": id, "source": "Operator", "scope": "invocation",
+            "session": link.session, "invocation": link.invocation, "withdrawn_by": link.withdrawn_by}));
+        if link.withdrawn_by.is_none() { exact.insert(link.invocation); }
+    }
+    let invocations = view.invocations().filter(|s| sessions.contains(&s.session) || exact.contains(&s.id))
+        .map(|row| {
+            let step = steps[&row.id];
+            json!({"id": row.id, "session": row.session, "started_ms": row.at_ms, "base": row.base,
+                "client": view.session(row.session).unwrap().client, "label": details.labels.get(&row.id),
+                "outcome": row.outcome, "gap": row.gap, "instructions": row.instructions.map(itl_engine::digest_hex),
+                "context": step.context, "conversation": step.conversation, "files": step.inputs,
+                "output": step.output.map(itl_engine::digest_hex)})
+        }).collect::<Vec<_>>();
+    let mut report = json!({"schema": "itl-contributions/v1", "commit": commit, "head": head});
+    report["assertions"] = serde_json::Value::Array(assertions);
+    report["invocations"] = serde_json::Value::Array(invocations);
+    serde_json::to_writer(&mut *out, &report)?;
+    writeln!(out)?;
+    Ok(())
+}
+
 pub struct FileLookup<'a> {
     pub path: &'a str,
     pub pin: [u8; 32],
@@ -309,14 +346,18 @@ pub struct FileLookup<'a> {
 }
 
 pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
-           lookup: Option<FileLookup<'_>>, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
+           lookup: Option<FileLookup<'_>>, json: bool, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let view = store.view();
     let details = Details::read(store)?;
-    let steps = match history {
-        Some(history) => Workflow::read(&history)?.steps,
-        None => vec![],
+    let (steps, head) = match history {
+        Some(history) => {
+            let workflow = Workflow::read(&history)?;
+            (workflow.steps, Some(workflow.revision))
+        }
+        None => (vec![], None),
     };
     let steps = steps.iter().map(|s| (s.invocation, s)).collect();
+    if json { return contributions(store, &details, commit, head.as_deref(), &steps, out); }
     let links = details.by_invocation();
     writeln!(out, "commit {commit}")?;
     let mut found = false;
@@ -330,7 +371,7 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
     }
     for row in view.invocations() {
         for (id, link) in links.get(&row.id).into_iter().flatten().filter(|(_, l)| &l.commit == commit) {
-            if link.withdrawn {
+            if link.withdrawn_by.is_some() {
                 writeln!(out, "  withdrawn assertion {id}  session {}", link.session)?;
                 continue;
             }

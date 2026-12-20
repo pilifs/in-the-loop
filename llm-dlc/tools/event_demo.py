@@ -411,7 +411,7 @@ def check_export(history, result, tip):
     return head, pending
 
 
-def publish_review(history, folder, writer, base, case, result, local, submitted):
+def publish_review(history, folder, writer, base, case, result, local, submitted, job_commit):
     import commit_writer
     import project_evidence
     import writer_attention
@@ -629,14 +629,25 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     step = offline("show", turn["invocation"], "--tools")
     trace = offline("events", "--from", turn["invocation"])
     action, = turn["planActions"]
-    command = [sys.executable, "-I", TOOLS / "factory_events.py", "--itl", history.executable, "turns",
-               "--invocation", turn["invocation"], "--offline", archive, "--json"]
-    require(json.loads(call(*command, env=dict(os.environ, PATH=""))) == turns
+    def offline_turns(*args):
+        return json.loads(call(sys.executable, "-I", TOOLS / "factory_events.py", "--itl", history.executable,
+                               "turns", *args, "--offline", archive, "--json", env=dict(os.environ, PATH="")))
+
+    require(offline_turns("--invocation", turn["invocation"]) == turns
             and legs[0]["turns"][0]["planActions"] == [action] and action["registration"] == here.registration
             and [e["job"] for e in action["executions"]] == [job]
             and [j["event"] for c in action["claims"] for j in c["judgments"]
                  if j.get("acceptedReviews") == [review["id"]]] == edition["judgments"],
             "the agent's plan check lost its registration, retained job or accepted sides")
+    selection = reader.contributions(job_commit, offline=archive)
+    assertion, = selection["assertions"]
+    linked, = offline_turns("--commit", job_commit)
+    require(linked.pop("contribution") == dict(commit=job_commit, head=selection["head"],
+                                               assertion=assertion["id"], session=assertion["session"])
+            and linked == turn and assertion["invocation"] == turn["invocation"]
+            and not reader.contributions(job_commit, offline=archive, at=submitted)["assertions"],
+            "the bounded link did not lead to the submitting client")
+    print("Submission commit", job_commit)
     print("Checked plan from invocation", turn["invocation"])
     context = offline("events", "inspect", turn["selection"])
     require(f'→ itl show {turn["invocation"]} --offline' in context
@@ -796,7 +807,7 @@ def demo(folder, cli, client):
             "execution and review were not independent")
     print("Collected", original.parent.name, "before review")
     print("One local job, two requests.", job)
-    publish_review(history, folder, writer, base, case, result, local, submitted)
+    publish_review(history, folder, writer, base, case, result, local, submitted, job_commit)
     return root
 
 

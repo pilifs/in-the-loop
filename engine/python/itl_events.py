@@ -103,8 +103,8 @@ class Events:
             raise ValueError("launch with itl run --events -- PROGRAM")
         return cls(root, cli), invocation
 
-    def _call(self, *args, raw=None):
-        result = subprocess.run([self.executable, "events", *args], cwd=self.root,
+    def _call(self, *args, raw=None, command="events"):
+        result = subprocess.run([self.executable, command, *args], cwd=self.root,
                                 input=raw, capture_output=True)
         if result.returncode:
             message = result.stderr.decode(errors="replace").strip()
@@ -119,6 +119,16 @@ class Events:
         if offline is not None:
             args.extend(["--offline", str(Path(offline).resolve())])
         return args
+
+    def contributions(self, revision="HEAD", *, offline=None, at=None):
+        """Read one commit's assertions and the invocations they currently cover.
+
+        Use a full commit ID with offline or at. Pass the returned head to
+        other reads to keep them at this same revision of the journal.
+        """
+        if not isinstance(revision, str) or not revision or revision.startswith("-"):
+            raise ValueError("expected a commit revision")
+        return self._call(revision, "--json", *self._selection(at, offline), command="why")
 
     def read(self, *, offline=None, focus=None, at=None):
         """Read the journal or one record's inputs and results. Never run handlers."""

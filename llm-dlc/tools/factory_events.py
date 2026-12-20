@@ -521,6 +521,7 @@ def main():
     legs.add_argument("run", nargs="?")
     turns = sub.add_parser("turns", help="follow the recorded client attempts of a factory session")
     turns.add_argument("session", nargs="?")
+    turns.add_argument("--commit", metavar="REV", help="attempts under active invocation links to one commit")
     turns.add_argument("--invocation", metavar="ID", help="select only attempts inside this local itl run")
     capture = sub.add_parser("import-capture", help="link a verified main-stream cut to a bound client turn")
     capture.add_argument("result", help="result event ID from turns")
@@ -572,9 +573,23 @@ def main():
         report.add_argument("--json", action="store_true")
     args = parser.parse_args()
     history = Events(executable=args.itl)
+    links = None
     if hasattr(args, "at"):
+        at = args.at
         try:
-            rows = history.read(offline=args.offline, at=args.at, focus=getattr(args, "focus", None))
+            if args.action == "turns" and args.commit is not None:
+                # Resolve the revision and assertions first, then read the
+                # full projection at that exact head, even on a live store.
+                commit = history.contributions(args.commit, offline=args.offline, at=at)
+                at = commit["head"]
+                # A whole-session assertion can cover later activity.
+                # Only an explicit start identifies a bounded step.
+                links = {a["invocation"]: dict(commit=commit["commit"], head=at,
+                         assertion=a["id"], session=a["session"]) for a in commit["assertions"]
+                         if a["scope"] == "invocation" and a["withdrawn_by"] is None}
+                if not links or not at:
+                    parser.error("no active invocation links for this commit. See itl why for whole sessions")
+            rows = history.read(offline=args.offline, at=at, focus=getattr(args, "focus", None))
         except ValueError as exc:
             parser.error(str(exc))
     if args.action == "show":
@@ -608,7 +623,7 @@ def main():
         import client_events
         import claim_events
         reports = turns
-        if args.session:
+        if args.session is not None:
             reports = [r for r in reports if r["session"] == args.session]
             if not reports:
                 parser.error("no recorded client turn for session")
@@ -616,6 +631,10 @@ def main():
             reports = [r for r in reports if r["invocation"] == args.invocation]
             if not reports:
                 parser.error("no matching client turn for invocation")
+        if links is not None:
+            reports = [dict(r, contribution=links[r["invocation"]]) for r in reports if r["invocation"] in links]
+            if not reports:
+                parser.error("no matching client turn for the linked invocations")
         try:
             claim_events.connect_turns(rows, reports)
         except (KeyError, TypeError, ValueError, AttributeError, IndexError):

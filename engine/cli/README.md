@@ -103,6 +103,25 @@ in start order. Later uses of those steps stay in the session view.
 Follow a handoff with the printed `itl show` command, check its evidence and link that step too if appropriate.
 Use `itl withdraw ASSERTION` to correct a mistake. For a broader claim see [whole sessions](#connect-a-session-to-work).
 
+### Read commit links in a program
+
+Use `itl why HEAD --json` or [`Events.contributions()`](../python/events.md#follow-a-commit-to-automatic-work).
+The private `itl-contributions/v1` report gives the full `commit` and the selected
+journal `head`. In an empty history the head is null.
+
+* `assertions` lists every recorded contribution for this commit with its ID,
+  source, ITL session and scope. Only an `invocation` assertion names an individual
+  step. A `session` assertion covers the session as it grows. A non-null
+  `withdrawn_by` identifies the withdrawal. Relinking creates a new assertion.
+* `invocations` lists the steps covered by any active assertion, once each in
+  start order. It includes process outcomes, gaps, optional private labels,
+  base commits and recorded fingerprints. The `context` and `files` arrays
+  identify declared dependencies and matching file producers, including picks.
+  A dependency alone creates no contribution.
+
+Use a full commit ID with `--at HEAD` or `--offline DIRECTORY`. Keep the
+result private. File suggestions remain a separate human check with `--file`.
+
 ### Reopen the same moment
 
 Save the journal revision with the Git commit ID. For example, after linking

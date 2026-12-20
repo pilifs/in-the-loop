@@ -127,9 +127,9 @@ fn help() {
   itl link --invocation ID [REV]    Assert just this step contributed (default HEAD)
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
   itl withdraw ASSERTION            Correct an operator link, retaining its history
-  itl why [REV]                     Show evidence for one commit
+  itl why [REV] [--json]            Show contribution assertions and covered invocations
   itl why [REV] --file PATH         Find possible contributions by committed file bytes
-  itl why COMMIT [--at HEAD] [--offline DIR]  Inspect a full commit ID in recorded history
+  itl why COMMIT [--json] [--at HEAD] [--offline DIR]  Inspect a full commit ID in recorded history
   itl replay [DIRECTORY]            Verify and rebuild history without running commands
   itl snapshot DIRECTORY [--at HEAD]  Copy the full current history for private replay
   itl path                          Locate this worktree's private history");
@@ -181,7 +181,7 @@ fn withdraw(root: &Path, assertion: Id) -> Result<()> {
     let store = Store::writer(root)?;
     let details = sessions::Details::read(&store)?;
     if let Some(link) = details.links.get(&assertion) {
-        if !link.withdrawn {
+        if link.withdrawn_by.is_none() {
             let bytes = serde_json::to_vec(&sessions::Detail::Withdraw(assertion))?;
             let row = store.attachment(itl_local::DETAIL, fresh()?, link.invocation, &bytes)?;
             store.append(vec![row])?;
@@ -300,7 +300,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                     let oid = Oid::try_from(value.id)?;
                     let mut seen = std::collections::HashSet::new();
                     let sessions = store.view().contributors(&oid).map(|c| c.session)
-                        .chain(details.links.values().filter(|l| !l.withdrawn && l.commit == oid).map(|l| l.session))
+                        .chain(details.links.values().filter(|l| l.withdrawn_by.is_none() && l.commit == oid).map(|l| l.session))
                         .filter(|id| seen.insert(*id)).map(|id| id.to_string()).collect::<Vec<_>>();
                     let label = if sessions.is_empty() { "no session evidence".to_owned() } else { sessions.join(" ") };
                     writeln!(out, "{oid}  {label}")?;
@@ -309,20 +309,27 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 Ok(())
             })?;
         }
-        ["why", id, "--offline" | "--at", ..] if *id != "--file" => {
-            let (selection, extra) = report::Selection::parse(&words[2..])?;
-            if !extra.is_empty() { return Err("expected why COMMIT [--at HEAD] [--offline DIR]".into()); }
-            let commit = Oid::try_from((*id).to_string())?;
-            selection.print(|s, history, suffix, out| sessions::why(s, history, &commit, None, suffix, out))?;
-        }
         ["why", rest @ ..] => {
-            let (rev, file) = match rest {
-                [] => ("HEAD", None),
-                [rev] => (*rev, None),
-                ["--file", path] => ("HEAD", Some(*path)),
-                [rev, "--file", path] => (*rev, Some(*path)),
-                _ => return Err("expected why [REV] [--file PATH] or why COMMIT --offline DIR".into()),
+            // A literal path (even "--json" or "--at") belongs to --file.
+            let (selection, args) = match rest {
+                ["--file", _] | [_, "--file", _] => (report::Selection::default(), rest.to_vec()),
+                _ => report::Selection::parse(rest)?,
             };
+            let (rev, file, json) = match args.as_slice() {
+                [] => ("HEAD", None, false),
+                ["--json"] => ("HEAD", None, true),
+                [rev] => (*rev, None, false),
+                ["--file", path] => ("HEAD", Some(*path), false),
+                [rev, "--file", path] => (*rev, Some(*path), false),
+                [rev, "--json"] | ["--json", rev] => (*rev, None, true),
+                _ => return Err("expected why [REV] [--file PATH | --json] or why COMMIT [--json] [--at HEAD] [--offline DIR]".into()),
+            };
+            if selection.historical() {
+                if file.is_some() { return Err("file lookup requires the live checkout".into()); }
+                let commit = Oid::try_from(rev.to_owned())?;
+                selection.print(|s, history, suffix, out| sessions::why(s, history, &commit, None, json, suffix, out))?;
+                return Ok(0);
+            }
             let root = git::root(&env::current_dir()?)?;
             let commit = match resolve(&root, rev) {
                 Ok((commit, _)) => commit,
@@ -333,7 +340,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                     let (store, history) = Store::read_with_history(&root)?;
                     if store.view().parents(&id).is_none() { return Err(error); }
                     eprintln!("itl: local revision unavailable, showing recorded history for {id}");
-                    report::print(store, false, |s, suffix, out| sessions::why(s, history, &id, None, suffix, out))?;
+                    report::print(store, false, |s, suffix, out| sessions::why(s, history, &id, None, json, suffix, out))?;
                     return Ok(0);
                 }
                 Err(error) => return Err(error),
@@ -347,7 +354,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             } else { None };
             let (store, history) = Store::read_with_history(&root)?;
             report::print(store, false, |s, suffix, out|
-                sessions::why(s, history, &Oid::try_from(commit.id)?, lookup, suffix, out))?;
+                sessions::why(s, history, &Oid::try_from(commit.id)?, lookup, json, suffix, out))?;
         }
         ["link", "--invocation", id, rest @ ..] if rest.len() <= 1 => {
             sessions::link(&git::root(&env::current_dir()?)?, id.parse()?, rest.first().copied().unwrap_or("HEAD"))?;

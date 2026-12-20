@@ -893,6 +893,46 @@ class Integration(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "plan action"):
                 events.job_activity([dict(row, **change) if row["id"] == new else row for row in rows])
 
+    def test_commit_turns_select_only_active_steps_at_the_same_journal_head(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+        import client_events
+        journal = History(events.ROOT)
+        group = events.Group(journal)
+        for attempt, step in enumerate(("early", "early", "later", "withdrawn")):
+            group.add(client_events.SOURCE, str(attempt), "ContextSelected",
+                      dict(session="factory", invocation=step, attempt=attempt), step)
+        group.add("agent", "legacy", "ContextSupplied", dict(session="factory", invocation="early"), "later")
+        group.flush()
+        whole = dict(id="all", scope="session", session="local", withdrawn_by=None)
+        exact = dict(whole, id="one", scope="invocation", invocation="early")
+        dropped = dict(exact, id="two", invocation="withdrawn", withdrawn_by="correction")
+        commit = dict(commit="resolved", head="linked", assertions=[whole, dropped, exact])
+
+        def run(*args):
+            with patch("sys.argv", ["factory_events.py", "turns", "--commit", "HEAD", "--json", *args]), \
+                    patch.object(events.Events, "contributions", return_value=commit) as why, \
+                    patch.object(events.Events, "read", return_value=list(journal.rows.values())) as read, \
+                    redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()):
+                events.main()
+                why.assert_called_once_with("HEAD", offline=None, at=None)
+                read.assert_called_once_with(offline=None, at="linked", focus=None)
+                return json.loads(out.getvalue())
+
+        turns = run()
+        self.assertEqual([r["attempt"] for r in turns], [0, 1])
+        self.assertEqual(turns, run("factory", "--invocation", "early"))
+        for turn in turns:
+            self.assertEqual(turn["contribution"], dict(commit="resolved", head="linked",
+                                                        assertion="one", session="local"))
+        for args in (["wrong"], [""], ["--invocation", "later"], ["--invocation", "withdrawn"]):
+            with self.assertRaises(SystemExit):
+                run(*args)
+        commit["assertions"].remove(exact)
+        with self.assertRaises(SystemExit):
+            run()
+
     def test_jobs_follow_explicit_turn_inputs_and_the_returned_rows_in_order(self):
         import client_events
         group = events.Group(None)

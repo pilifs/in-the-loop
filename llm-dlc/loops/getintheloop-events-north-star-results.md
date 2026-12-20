@@ -14,6 +14,13 @@ opens the exact step at either end. The session link remains available.
 The reader still verifies the journal and reads the application packs to
 find downstream reactions.
 
+[`turns --commit`](../factory-events.md#follow-a-plan-check-from-a-commit)
+opens the client attempts under an explicitly linked invocation. A disposable
+session had four attempts under three wrappers. Withdrawing one step removed
+its two attempts from the commit filter even while a broad session assertion
+still covered them in `itl why`. Relinking that step and one other selected
+three attempts. Five saved cutoffs matched offline with Git unavailable.
+
 The [plan check walkthrough](../factory-events.md#follow-a-plan-check-from-a-commit)
 starts at the invocation linked to a commit. The scripted client checked
 three registered claims before submitting the count job twice. At submission

@@ -32,6 +32,34 @@ one object in the same format as an item of `history.read()`. You can supply
 journal and the pack holding that event. Other packs can remain unread.
 An unknown ID or a standard observation such as a session gives an error.
 
+## Follow a commit to automatic work
+
+After linking individual steps with `itl link --invocation ID HEAD`, use
+the same journal head for the assertion and the automatic work it leads to.
+For example, a local review script can list the recorded handlers and
+outcomes without installing any of them.
+
+```python
+from itl_events import Events
+
+history = Events()
+report = history.contributions()
+steps = {a["invocation"] for a in report["assertions"]
+         if a["scope"] == "invocation" and a["withdrawn_by"] is None}
+for call in report["invocations"]:
+    if call["id"] in steps:
+        print(report["commit"], call["id"], call["outcome"])
+        for result in history.reactions(focus=call["id"], at=report["head"]):
+            print(result["handler"], result["status"], result["request"])
+```
+
+This script requires a link to the step itself. [The commit report](../cli/README.md#read-commit-links-in-a-program)
+also supports whole-session links, which can include later activity.
+A shared reaction can appear under several steps. Its request ID identifies
+the same request across those paths. For a saved journal, pass a full commit
+ID to `history.contributions(commit, offline=copy)` and use `offline=copy` in
+the reaction lookup as well. Both methods accept `at=revision`.
+
 ## Check a reaction without running it
 
 If you don't know the handler name, run [`itl events reactions`](../cli/README.md#find-what-ran-automatically).

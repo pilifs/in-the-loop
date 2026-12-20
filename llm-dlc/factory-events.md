@@ -98,10 +98,26 @@ describe much earlier work.
 
 ### Follow a plan check from a commit
 
-Open the `itl why` command printed by the session. Use its linked invocation
-as `step`, or take the ID beside **Checked plan from invocation** in the
-demo. Set `submitted` and `execution` to the printed **Submission head**
-and **Execution head**.
+Set `commit` to the **Submission commit** printed by the demo. The
+[commit report](../engine/cli/README.md#read-commit-links-in-a-program) and
+factory report can open the same work without a checkout.
+
+```sh
+factory=llm-dlc/tools/factory_events.py
+"$itl" why "$commit" --offline "$copy"
+python3 -I "$factory" --itl "$itl" turns --commit "$commit" --offline "$copy"
+```
+
+The factory report follows active **invocation** links only. It shows all
+client attempts under each linked step. The link identifies the wrapper.
+It cannot establish which retry contributed. A whole-session assertion
+can grow later, so it stays in `itl why`. With `--json`, each selected turn
+includes the assertion, local session, commit and journal head in
+`contribution`. The factory reads all supporting records at that same head.
+
+To look back before the link existed, use the linked invocation as `step`.
+Set `submitted` and `execution` to the printed **Submission head** and
+**Execution head**.
 
 ```sh
 factory=llm-dlc/tools/factory_events.py

@@ -661,6 +661,9 @@ that invocation's explicit `ContextSelected` input. The turns and legs views
 share the claim and review projections for the selected plans. Executions
 matching the plan bytes stay separate from submissions by the client.
 Reuse of a session or plan cannot identify a requester.
+`turns --commit REV` selects client attempts under active invocation assertions.
+It reads the links first and pins the factory view to that journal head.
+The factory session, ITL session and provider binding keep their own identities.
 When a review also grades a pair of caller histories, the claim adapter checks the
 selected job's change plan, registration and independent observations through
 `project_review.paired_claims`. `PairedClaimReviewed` names the registration and both
@@ -1077,6 +1080,12 @@ tool results, direct references and their downstream reactions. The full session
 view adds later consumers, choices, other steps and whole-session assertions.
 Declared uses through a pick follow its recorded winner. A full observed commit ID
 can still open the recorded assertions when Git no longer has the object.
+`itl why REV --json` and Python's `Events.contributions` return the resolved
+commit, journal head, assertions with withdrawal IDs and the invocations
+covered by active links in start order. Each assertion retains its original
+scope. A session assertion covers later steps without creating new assertions.
+The projection reads standard observations and session details without
+opening application packs.
 For `itl why REV --file PATH` the [Git adapter](engine/adapters/src/git.rs) reads one bounded regular blob
 at that revision. The view suggests steps with matching output fingerprints on immediate parents.
 Existing links and withdrawals suppress suggestions. Only the operator can confirm a contribution.

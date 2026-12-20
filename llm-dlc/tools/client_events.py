@@ -232,6 +232,8 @@ def turns(rows):
                     **{k: cut["data"][k] for k in ("bytes", "lines", "generation", "sha256", "sourceEnd")}))
             continue
         if source == "agent" and kind == "ContextSupplied":
+            if row["inputs"][:1] != [data["invocation"]]:
+                continue
             # The original receiving adapter knew the supplied prompt but
             # did not observe a separate selection or tool stream.
             report = dict(**data, selection=None, supplied=ident, thread=None, resume=None, number=None,
@@ -349,6 +351,8 @@ def describe(reports):
     for report in reports:
         print("session", report["session"], report.get("client", "legacy"), report.get("purpose", "turn"), report["number"],
               "invocation", report["invocation"])
+        if link := report.get("contribution"):
+            print("  commit", link["commit"], "invocation assertion", link["assertion"], "ITL session", link["session"])
         if report.get("run") or report.get("phase"):
             print("  run", show(report.get("run")), "phase", show(report.get("phase")))
         if report.get("legBinding"):
