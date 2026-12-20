@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T23:12:28.638Z",
-  "duration_seconds": 10346,
+  "ended": "2026-12-20T23:15:38.001Z",
+  "duration_seconds": 10536,
   "stats": {
     "turns": 6,
-    "api_calls": 463,
-    "tool_calls": 767,
-    "tool_errors": 16,
+    "api_calls": 481,
+    "tool_calls": 797,
+    "tool_errors": 17,
     "compactions": 1,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 976656,
-      "output_tokens": 153831,
-      "cache_read_input_tokens": 133067557,
+      "input_tokens": 1007377,
+      "output_tokens": 160551,
+      "cache_read_input_tokens": 138250308,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 390,
-    "Bash": 343,
+    "exec": 406,
+    "Bash": 357,
     "followup_task": 26,
     "send_message": 4,
     "spawn_agent": 3,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-20T21:42:20.729Z",
-      "ended": "2026-12-20T23:12:28.638Z",
+      "ended": "2026-12-20T23:15:38.001Z",
       "turns": 2,
-      "api_calls": 144,
+      "api_calls": 162,
       "usage": {
-        "input_tokens": 401179,
-        "output_tokens": 48357,
-        "cache_read_input_tokens": 19341493,
+        "input_tokens": 431900,
+        "output_tokens": 55077,
+        "cache_read_input_tokens": 24524244,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 274171
+      "peak_context_tokens": 302535
     }
   ],
   "log": {
-    "sha256": "b348a7baba05f53419ac36b1d559e9a01581d05e4892ba744a85b687fba2fd86",
-    "bytes": 6680194,
-    "lines": 3594,
+    "sha256": "db81ad62ae7932e3c4b606ac761b081ae37d8b81a5290be1f6b766346639fb37",
+    "bytes": 6919905,
+    "lines": 3754,
     "gzip_bytes": null,
-    "cutId": "fb98d5fcaa197d8708aa57aeec3074818605bc6d6967a53c3cd14ffb93a47842",
+    "cutId": "66f0b83668b39003c110e3e64266842946f6d1797b3edf2e408069156125a336",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -221,6 +221,14 @@
       "summary": "Keep export acknowledgment independent of event recording",
       "body": "The approved E43 exception retains the existing receipt field even when event recording is disabled. A successful export remains acknowledged through a later failure. An absent field leaves export unknown. This decision adds no new recording or backfill.\n\nThe job-input and architecture tests passed. Repeating the four preparation scenarios with recording on and off matched the Phase 1 evidence byte for byte.",
       "log_sha256": "b348a7baba05f53419ac36b1d559e9a01581d05e4892ba744a85b687fba2fd86"
+    },
+    {
+      "change_id": "ltmzxwwtomnqnnqtlpptkzuspklnqukm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Wake the runner after a worker releases its claim",
+      "body": "Wake a scheduling pass when normal or failed workers finish. Bound the wait by the monotonic memory-check deadline so an early completion cannot postpone pressure relief. Join workers that are still releasing claims before shutdown. Keep reservation and step clock rules intact.\n\nAdapted the proposal in a6a7829ff530. Three deterministic tests, twelve runner inventory checks and four real fixture controls for drain, handover and cancellation passed. Sixteen short jobs finished without leaked claims. Four observed release-to-start waits fell from 318–454 ms to 1.00–1.37 ms with memory checks about a second apart.",
+      "log_sha256": "db81ad62ae7932e3c4b606ac761b081ae37d8b81a5290be1f6b766346639fb37"
     }
   ],
   "logs": {
@@ -383,6 +391,15 @@
       "lines": 3594,
       "gzip_bytes": null,
       "cutId": "fb98d5fcaa197d8708aa57aeec3074818605bc6d6967a53c3cd14ffb93a47842",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "db81ad62ae7932e3c4b606ac761b081ae37d8b81a5290be1f6b766346639fb37": {
+      "url": null,
+      "bytes": 6919905,
+      "lines": 3754,
+      "gzip_bytes": null,
+      "cutId": "66f0b83668b39003c110e3e64266842946f6d1797b3edf2e408069156125a336",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

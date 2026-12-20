@@ -2004,6 +2004,8 @@ class Runner:
         self.release_job = None
         self.release_passed = False
         self.threads = []      # the workers that have not ended: one outlives its job's place in `running` by its release
+        self.worker_done = threading.Event()
+        self.next_memory_check = 0.0
         self.broken = set()    # ids whose run the pipeline itself failed around: released, and not taken again by this runner
         self.stopping = False
         self.told_elsewhere = set()
@@ -2300,6 +2302,30 @@ class Runner:
 
     # The machine's memory comes first: a job goes before an agent, a watcher or a terminal.
 
+    def begin_pass(self):
+        # Clear before looking at the queue. Earlier releases are already
+        # visible, and a worker finishing during this pass wakes the next.
+        self.worker_done.clear()
+        if not self.runner["memory_floor"]:
+            return
+        current = time.monotonic()
+        if current < self.next_memory_check:
+            return
+        self.next_memory_check = current + 1
+        if self.running:
+            available = mem_available()
+            if available is not None and available < self.runner["memory_floor"]:
+                self.relieve(available)
+
+    def wait_for_worker(self):
+        # Completion can make room for the next job. Leave the floor on
+        # its own clock: a wake at 0.99 s leaves 0.01 s until the check.
+        delay = 1
+        if self.runner["memory_floor"] and self.running:
+            delay = max(0, self.next_memory_check - time.monotonic())
+        if not self.stopping:
+            self.worker_done.wait(delay)
+
     def relieve(self, available):
         """The machine has fallen under the memory floor: stop the job started last, at once. One at a time: the next
         goes only once this one is gone and the machine is still short. Returns the id stopped, or None."""
@@ -2390,6 +2416,8 @@ class Runner:
             if entry.get("diskPeak") is not None:   # its thread would sample the folders for as long as the runner lives
                 entry["diskPeak"].stop()
             self.release(job_id)
+        finally:
+            self.worker_done.set()
 
     def _execute(self, job, path, source, job_plan, entry):
         job_id = job["id"]
@@ -4001,10 +4029,7 @@ def cmd_run(args):
     landed, since, refused = None, None, None       # the code on disk when it is not this runner's, since when it is that, and one not handed over to
     wants_landed = False                            # a job in the queue needs a level the landed code reads and this runner's does not
     while not runner.stopping:
-        if r["memory_floor"] and runner.running:
-            available = mem_available()
-            if available is not None and available < r["memory_floor"]:
-                runner.relieve(available)
+        runner.begin_pass()
         if last_scan is None or nudge_time(runner.state) != nudged or time.monotonic() - last_scan > r["poll_seconds"]:
             nudged = nudge_time(runner.state)
             revs = [resolve(args.rev)] if args.rev else queue_revs()
@@ -4206,9 +4231,11 @@ def cmd_run(args):
                 break
             last_scan, last_look = None, True  # one more look: a job may have come in since the last one
             continue
-        time.sleep(1)
-    for entry in list(runner.running.values()):
-        entry["thread"].join()
+        runner.wait_for_worker()
+    # Another completion can wake us while the last worker is releasing
+    # its claim, after it has left running. Finish that release too.
+    for thread in runner.threads:
+        thread.join()
     (runner.state / "scheduling.json").unlink(missing_ok=True)   # nobody is deciding any more
     lock.truncate(0)
     lock.flush()
