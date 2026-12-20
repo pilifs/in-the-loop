@@ -326,6 +326,32 @@ review yet. Only the Java review supplies the conclusion. A previous registratio
 the checkout stays separate as `EarlierExecution` when the review identifies it as such.
 Filtering by claim lists only jobs with a row for that claim.
 
+### Find who made a measurement
+
+Use the helper from the retained merge example. The JUnit reviews reuse one job
+from revision 1 of another assessment. The original assessment later reached revision
+2. The two reviews keep their own identities and cite only the earlier execution.
+
+```sh
+folder=$(echo "$PWD"/verification/projects/junit-team/junit-framework/6261/*/assessments)
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$folder/writer03-original-review"
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$folder/writer03-checkpoint-recovery"
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$folder/schedule-cover-1"
+collections=$(echo "$PWD"/verification/projects/apache/commons-collections/701/*/assessments/commission05-first)
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$collections"
+latest=$(in_demo_worktree "$itl" snapshot "$(mktemp -d)")
+python3 -I "$factory" --itl "$itl" claims T6.8 --offline "$latest"
+python3 -I "$factory" --itl "$itl" claims Q1 --offline "$latest"
+python3 -I "$factory" --itl "$itl" claims Q7 --offline "$latest"
+```
+
+For Commons Collections a second job used JVM observations from the first.
+Follow **measured by** for Q1 and the **admission** ID for Q7. Both attempts
+withheld Q7. Only the second supplied the cited decision. In older journals
+reimport keeps the original broad links and adds these exact references separately.
+The importer currently supports one retained job per review and one direct
+measurement source. Keep the original case, collector outputs and copies together.
+
 ### Follow a claim through a reassessment
 
 Two Guava 8921 assessments selected the same earlier review. Try them together

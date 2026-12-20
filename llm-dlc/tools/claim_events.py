@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 
 from factory_events import Events, Group, Java, digest, fields, identity, key
+from attempt_events import admission_key, measurement_key
 
 
 class JavaGroup(Group):
@@ -30,6 +31,15 @@ class JavaGroup(Group):
                     if not setup or setup["source"] != source or setup["kind"] != "SetupAvailable":
                         continue
                 elif kind in ("CheckerExecuted", "WorkerOutput") and earlier == refs[:2]:
+                    pass
+                elif (kind == "WorkerOutput" and len(refs) == 4 and earlier == refs[:3]
+                      and refs[-1] == identity(source, measurement_key(row["data"]["job"], row["data"]["executionSha256"]))):
+                    pass
+                elif (kind == "ClaimReviewed" and row["data"]["conclusion"] == "withheld at admission"
+                      and len(refs) == 3 and earlier[:1] == refs[:1] and refs[1] in earlier[1:]
+                      and refs[-1] == identity(source, admission_key(row["data"]))):
+                    # Older readers linked every ungraded row, including
+                    # another attempt. The new decision names the exact one.
                     pass
                 elif (kind == "ClaimReviewed" and earlier == refs[:-1] and
                       refs[-1] == identity(source, qualification_key(row["data"]))):
@@ -113,7 +123,7 @@ def qualification(group, case, name, side, answer, native, support):
     return group.add(case.source, qualification_key(data), "CallerQualification", data, *native, target)
 
 
-def paired_outputs(case, output, raw):
+def paired_outputs(case, output, raw, measurement):
     """Read the qualified change plan once for all selected questions of a job."""
     from collections import Counter
     import project_review
@@ -121,13 +131,7 @@ def paired_outputs(case, output, raw):
     job = raw["job"]
     run = f"runs/{job}/"
     prefix = f"{case.path}/{run}"
-    if raw.get("observations") != "observations.json":
-        raise ValueError("paired review needs the independent original JVM observations")
-    evidence = output.output(prefix + "observations.json")
-    observations = json.loads(evidence)
-    if digest(output.output(prefix + "runtime.json")) != observations["runtimeSha256"]:
-        raise ValueError("paired observations identify a different runtime")
-
+    observations, _, observed_pin = measurement
     asset = within(case.root, case.plan["route"]["asset"])
     for name, pin in observations["inputs"].items():
         if digest(within(asset, name).read_bytes()) != pin:
@@ -158,7 +162,6 @@ def paired_outputs(case, output, raw):
                                            case.plan, raw, observations, registration)
     counts = Counter((r["claim"], r["side"]) for r in raw["rows"] if r["kind"] == "finite")
     results = {}
-    observed_pin = digest(evidence)
     # A reused change plan can contain extra questions outside the
     # selected assessment. Only the review decides which pairs to cite.
     for claim in case.report["claims"]:
@@ -214,6 +217,22 @@ def reviewed(row, by_id):
     """Use only links present at this cut. Never substitute a later edition's outcome."""
     data = row["data"]
     result = dict(**data, event=row["id"], inputs=row["inputs"])
+    if data["conclusion"] == "withheld at admission":
+        decision = by_id.get(identity(row["source"], admission_key(data)))
+        if decision:
+            if (decision["kind"] != "AdmissionWithheld" or len(decision["inputs"]) != 1
+                    or decision["inputs"][0] not in row["inputs"]
+                    or any(decision["data"][k] != data[k] for k in ("claim", "side", "reviewSha256", "planSha256"))):
+                raise ValueError("admission belongs to a different review")
+            result["admission"] = dict(**decision["data"], event=decision["id"], inputs=decision["inputs"])
+    for ref in row["inputs"][1:]:
+        retained = by_id.get(ref)
+        if retained and retained["kind"] == "AttemptRetained":
+            selection = retained["data"]
+            if (retained["source"] != row["source"] or
+                    any(data[k] != selection[k] for k in ("planSha256", "reviewSha256"))):
+                raise ValueError("retained attempt belongs to a different review")
+            result["retained"] = dict(**selection, event=ref)
     caller = by_id.get(identity(row["source"], qualification_key(data)))
     if caller:
         info = caller["data"]
@@ -305,7 +324,15 @@ def claims(rows, name=None):
             elif kind == "PairedClaimReviewed":
                 claim["pairs"].append(dict(**data, event=ref, inputs=row["inputs"]))
             else:
-                claim["attempts"].append(dict(**data, event=ref, observation=kind))
+                attempt = dict(**data, event=ref, observation=kind)
+                if data["kind"] == "finite":
+                    reused = by_id.get(identity(source, measurement_key(data["job"], data["executionSha256"])))
+                    if reused:
+                        if (reused["kind"] != "MeasurementReused" or
+                                any(reused["data"][k] != data[k] for k in ("job", "executionSha256", "planSha256"))):
+                            raise ValueError("different reused measurement")
+                        attempt["measurement"] = dict(**reused["data"], event=reused["id"])
+                claim["attempts"].append(attempt)
     if name is None:
         return list(groups.values())
     selected = []
@@ -321,6 +348,11 @@ def claims(rows, name=None):
 def describe_side(side):
     formal = f' · formal {side["formalConclusion"]}' if "formalConclusion" in side else ""
     print(" ", side["claim"], side["side"], side["conclusion"] + formal, side["event"])
+    if admission := side.get("admission"):
+        print("    admission", admission["job"], admission["event"])
+    if retained := side.get("retained"):
+        origin = retained["origin"]
+        print("    retained", retained["job"], "from", origin["case"], "revision", origin["revision"], retained["event"])
     if q := side.get("qualification"):
         print("    caller", q["status"], q["job"], q["event"])
         blocker = q.get("firstOperation")
@@ -348,6 +380,8 @@ def describe(reports):
             print(" ", claim["claim"], json.dumps(claim["statement"]), claim["event"])
             for attempt in claim["attempts"]:
                 print("   ", attempt["side"], attempt["kind"], attempt["job"], attempt["event"])
+                if measurement := attempt.get("measurement"):
+                    print("      measured by", measurement["measuredBy"], measurement["event"])
             for side in claim["reviews"]:
                 describe_side(side)
             for pair in claim["pairs"]:

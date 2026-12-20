@@ -171,6 +171,24 @@ lease. The remaining open parent was Guava 8921's earlier class lookup described
 above. Separate protocol models and inspections outside the recorded claim
 judgment still require opening the retained review.
 
+## Follow the original job through reuse
+
+The [reuse example](../factory-events.md#find-who-made-a-measurement) imported three
+JUnit 6261 assessments in both orders. Each journal contained two executions and
+90 reviewed sides. All 60 sides of the two retained reviews reached only the first
+job. The current review reached the second. Reverse reimport added zero. The original
+schedule checks for T6.8 and T6.15 on both sides stopped at the unmodeled native
+effect of `MethodHandle.linkToSpecial`. Revisit them with a validated model of that
+effect. The adapter only checked existing records.
+
+In Commons Collections 701, 12 worker rows used one earlier JVM measurement.
+Q7 and Q8 were withheld because setup lacked a passed `attached-test-jar` task or
+a valid mapping. A new attempt needs that readiness evidence. The four decisions
+now link to the selected job. With the two withheld Tika 3543 sides, reimporting
+an older journal preserved 111 records and added seven links, then zero.
+The finite reader agreed with all 3,151 cited sides across 244 retained reviews.
+The paired and reassessment checks still found 608 pairs and 72 reassessments.
+
 ## From review intake to an accepted file
 
 The [submissions view](../factory-events.md#follow-a-submission) follows the writer's

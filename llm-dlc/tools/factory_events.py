@@ -115,7 +115,7 @@ def job_result(group, output):
 class Java:
     """Observe a registration, individual collected attempts, or a retained review."""
 
-    def __init__(self, root, directory, *, plan_only=False):
+    def __init__(self, root, directory, *, plan_only=False, revision=None):
         import project_evidence as evidence
         import project_plan
         import project_pr
@@ -131,6 +131,13 @@ class Java:
         if digest(current) != self.force["planSha256"] or json.loads(current) != self.plan:
             raise ValueError("plan changed during observation")
         self.plans[self.force["planSha256"]] = dict(plan=self.plan, revision=self.force["revision"])
+        if revision is not None:
+            if type(revision) is not int or not 1 <= revision <= self.force["revision"]:
+                raise ValueError("missing retained plan revision")
+            revisions = self.force["revisions"][:revision]
+            pin = revisions[-1]["planSha256"]
+            self.force = dict(self.force, revision=revision, revisions=revisions, planSha256=pin)
+            self.plan = self.plans[pin]["plan"]
         self.handoff = None
         if not plan_only:
             handoff = (self.directory / "handoff.json").read_bytes()
@@ -140,6 +147,7 @@ class Java:
         self.source = "java/" + self.path
         self.claims = {}
         self.jobs = {}
+        self.finite = {}
 
     def setup_available(self, group, pin, handoff):
         return group.add(self.source, pin, "SetupAvailable", fields(handoff, "url revisions lockSha256 setup"))
@@ -218,9 +226,24 @@ class Java:
         recorded = group.add(self.source, key("execution", job, execution_pin), "ExecutionRecorded",
                              dict(**data, fulfilled=fulfilled), collected, self.setup)
         current = pin == self.force["planSha256"] and fulfilled and not (attempt and attempt.get("previousRegistration"))
-        if current and pairs is not None and job in pairs:
+        if current and pairs is not None:
+            from attempt_events import original_observations, check_finite
             from claim_events import paired_outputs
-            pairs[job] = paired_outputs(self, output, raw)
+            cited = {(c["id"], s): a for c in self.report["claims"] for s, a in c["sides"].items()
+                     if isinstance(a, dict) and a.get("receipt") == f"runs/{job}/observations.json"}
+            if cited or job in pairs:
+                observations = original_observations(output, prefix, raw)
+                check_finite(self, output, raw, observations, cited)
+                if job in pairs:
+                    pairs[job] = paired_outputs(self, output, raw, observations)
+        reuse = None
+        if fulfilled and ((raw.get("measurement") or {}).get("reused") or (attempt and attempt.get("reusedObservations"))):
+            from attempt_events import measurement
+            reuse = measurement(group, self, output, raw, recorded, attempt)
+        blocked = {}
+        if current and attempt and (raw.get("roleAdmission") or {}).get("blocked"):
+            from project_environment import execution_admission
+            blocked = execution_admission(self.root, self.pair, self.plan, self.handoff, raw)["blocked"]
         support = {}
         for index, row in enumerate(raw["rows"]):
             name, side = row["claim"], row["side"]
@@ -252,15 +275,23 @@ class Java:
                 expected, qualified = caller_receipt(output, self.path, row, raw)
             ref = group.add(self.source, key(job, execution_pin, index), kind,
                             dict(**detail, job=job, planSha256=pin,
-                                 executionSha256=execution_pin, position=index), registered, collected, recorded)
+                                 executionSha256=execution_pin, position=index),
+                            registered, collected, recorded, reuse if row["kind"] == "finite" else None)
             if current:
-                support.setdefault((name, side, expected), []).append((ref, qualified))
+                if name in blocked:
+                    path = f"runs/{job}/execution.json"
+                    withheld = dict(row, admissionReceipt=path, conclusion="withheld at admission")
+                    support.setdefault((name, side, path), []).append((ref, withheld))
+                else:
+                    support.setdefault((name, side, expected), []).append((ref, qualified))
         return support, None
 
     def collect(self, group, *, pinned_review=None):
         from claim_events import paired_review, qualification
         review = pinned_review if pinned_review is not None else (self.directory / "review.json").read_bytes()
         report, review_pin = json.loads(review), digest(review)
+        self.finite.clear()
+        self.jobs.clear()
         self.review_pin = review_pin
         self.report = report
         pin = self.force["planSha256"]
@@ -272,20 +303,27 @@ class Java:
         if self.plan.get("route", {}).get("kind") == "reviewed-evidence":
             from reassessment_events import reassess
             return reassess(group, self)
+        if len({c["id"] for c in report["claims"]}) != len(report["claims"]):
+            raise ValueError("duplicate reviewed claim")
         support = {}
         pairs = {claim["paired"]["job"]: None for claim in report["claims"] if "paired" in claim}
         blockers = []
-        for attempt in report["attempts"]:
-            job = attempt["job"]
-            if not attempt.get("receiptSha256"):
-                blockers.append(group.add(self.source, key(review_pin, job), "AttemptPending",
-                                fields(attempt, "job state blocker")))
-                continue
-            rows, gap = self.execution(group, job, attempt=attempt, pairs=pairs)
-            if gap:
-                blockers.append(gap)
-            for match, attempts in rows.items():
-                support.setdefault(match, []).extend(attempts)
+        retained = None
+        if self.plan.get("retainedAttempt") or report.get("firstReceiptPublication"):
+            from attempt_events import retained_attempt
+            support, retained = retained_attempt(group, self)
+        else:
+            for attempt in report["attempts"]:
+                job = attempt["job"]
+                if not attempt.get("receiptSha256"):
+                    blockers.append(group.add(self.source, key(review_pin, job), "AttemptPending",
+                                    fields(attempt, "job state blocker")))
+                    continue
+                rows, gap = self.execution(group, job, attempt=attempt, pairs=pairs)
+                if gap:
+                    blockers.append(gap)
+                for match, attempts in rows.items():
+                    support.setdefault(match, []).extend(attempts)
         conclusions = []
         for claim in report["claims"]:
             name = claim["id"]
@@ -296,11 +334,14 @@ class Java:
                     raise ValueError("review has no individual side conclusions. Use --plan-only for its registration")
                 receipt = answer.get("receipt")
                 matches = support.get((name, side, receipt), [])
-                if answer["conclusion"] != "open" and not matches:
+                refs = [ref for ref, _ in matches]
+                if answer.get("admissionReceipt") or answer["conclusion"] == "withheld at admission":
+                    from attempt_events import withheld
+                    refs = withheld(group, self, name, side, answer, support)
+                elif answer["conclusion"] != "open" and not matches:
                     raise ValueError("missing worker evidence for reviewed claim and side")
                 if receipt and not matches:
                     raise ValueError("review references a different receipt")
-                refs = [ref for ref, _ in matches]
                 for _, checked in matches:
                     if checked and fields(checked, "kind conclusion checkedEntry bounds assume assert") != fields(
                             answer, "kind conclusion checkedEntry bounds assume assert"):
@@ -309,6 +350,8 @@ class Java:
                     refs.append(qualification(group, self, name, side, answer, refs, support))
                 elif answer.get("formalConclusion") not in (None, "open"):
                     raise ValueError("formal caller conclusion needs its separate qualification")
+                if retained:
+                    refs.append(retained)
                 if not refs and blockers:
                     refs.append(blockers[-1])
                 detail = fields(answer, "kind conclusion formalConclusion checkerBlocker blocker checkedEntry bounds assume assert receipt")

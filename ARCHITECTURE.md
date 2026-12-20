@@ -619,6 +619,15 @@ selected job's change plan, registration and independent observations through
 `project_review.paired_claims`. `PairedClaimReviewed` names the registration and both
 finite worker outputs from that job. The individual side judgments can cite a different job.
 The review file selects which pairs belong to this assessment.
+The [attempt adapter](llm-dlc/tools/attempt_events.py) checks finite judgments against
+the collector's runtime and observations using the JVM and selector readers.
+For single-job reviews of a sibling's retained evidence, it resolves the exact
+numbered registration, verifies the copied outputs and checks the original schedule
+records. `AttemptRetained` refers to the original execution. A job that reuses
+an earlier JVM measurement instead links its finite rows to `MeasurementReused`
+through the [worker's reuse check](llm-dlc/tools/project_reuse.py).
+`AdmissionWithheld` identifies the particular admission receipt for a blocked
+side. The claims reader can also display these links after reimport of earlier history.
 For a `reviewed-evidence` plan, [the reassessment adapter](llm-dlc/tools/reassessment_events.py)
 reads the prior review at the selected local commit. Registration and import both use
 [`project_assessment.reviewed_plan`](llm-dlc/tools/project_assessment.py) to assign claims

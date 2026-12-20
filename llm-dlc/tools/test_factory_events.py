@@ -254,6 +254,88 @@ class Integration(unittest.TestCase):
                 self.assertEqual(stop["data"]["count"], 0)
                 self.assertNotIn(stop["id"], pair["inputs"])
 
+    def test_two_retained_reviews_select_one_original_execution_before_its_revision(self):
+        import claim_events
+        from unittest.mock import patch
+        root = events.ROOT
+        folder = next(root.glob("verification/projects/junit-team/junit-framework/6261/*/assessments"))
+        rows = {}
+        for name in ("writer03-original-review", "writer03-checkpoint-recovery"):
+            case = events.Java(root, folder / name)
+            group = events.Group(None)
+            with patch("subprocess.run", side_effect=AssertionError("external command")):
+                case.register(group)
+                case.collect(group)
+            for row in group.rows:
+                ident = events.identity(row["source"], row["key"])
+                entry = dict(row, id=ident)
+                self.assertEqual(entry, rows.setdefault(ident, entry))
+            report = case.report
+            report["claims"][0]["sides"]["parent"]["conclusion"] = "open"
+            with self.assertRaisesRegex(ValueError, "original observations"):
+                case.collect(events.Group(None), pinned_review=json.dumps(report).encode())
+        original, = [r for r in rows.values() if r["kind"] == "ExecutionRecorded"]
+        self.assertTrue(original["source"].endswith("/schedule-cover-1"))
+        plans = claim_events.claims(rows.values(), "T6.8")
+        copies = [p for p in plans if not p["case"].endswith("/schedule-cover-1")]
+        self.assertEqual(len(copies), 2)
+        for plan in copies:
+            self.assertFalse(plan["executions"])
+            for side in plan["claims"][0]["reviews"]:
+                retained = side["retained"]
+                self.assertEqual(retained["origin"]["revision"], 1)
+                self.assertEqual(retained["origin"]["planSha256"], original["data"]["planSha256"])
+                self.assertIn(original["id"], rows[retained["event"]]["inputs"])
+                self.assertEqual(side["conclusion"], "open")
+                self.assertIn("linkToSpecial", side["blocker"])
+        # A retained copy must agree with the original collector.
+        target = case.directory / "runs" / original["data"]["job"] / "observations.json"
+        read = Path.read_bytes
+        with patch.object(Path, "read_bytes", lambda p: b"{}" if p == target else read(p)):
+            with self.assertRaisesRegex(ValueError, "retained copy"):
+                case.collect(events.Group(None))
+
+    def test_reused_measurements_and_withheld_questions_follow_different_receipts(self):
+        import claim_events
+        from unittest.mock import patch
+        root = events.ROOT
+        directory = next(root.glob("verification/projects/apache/commons-collections/701/*/assessments/commission05-first"))
+        case = events.Java(root, directory)
+        group = events.Group(None)
+        with patch("subprocess.run", side_effect=AssertionError("external command")):
+            case.register(group)
+            case.collect(group)
+        rows = {events.identity(r["source"], r["key"]): r for r in group.rows}
+        plans = claim_events.claims([dict(r, id=k) for k, r in rows.items()])
+        plan, = [p for p in plans if p["planSha256"] == case.force["planSha256"]]
+        first, second = case.report["attempts"]
+        reused = [a for c in plan["claims"] for a in c["attempts"] if "measurement" in a]
+        self.assertEqual(len(reused), 12)
+        for attempt in reused:
+            measurement = attempt["measurement"]
+            self.assertEqual(measurement["job"], second["job"])
+            self.assertEqual(measurement["measuredBy"], first["job"])
+            self.assertIn(measurement["event"], rows[attempt["event"]]["inputs"])
+            self.assertIn(case.jobs[first["job"]], rows[measurement["event"]]["inputs"])
+        decisions = [s for c in plan["claims"] for s in c["reviews"] if "admission" in s]
+        self.assertEqual(len(decisions), 4)
+        for side in decisions:
+            registration, blocked, decision = side["inputs"]
+            self.assertEqual(side["admission"]["event"], decision)
+            self.assertEqual(rows[blocked]["data"]["job"], second["job"])
+            self.assertEqual(rows[blocked]["inputs"][0], registration)
+            self.assertEqual(rows[decision]["inputs"], [blocked])
+        for reason, change in (
+            ("measurement reuse", lambda r: r["attempts"][1].pop("reusedObservations")),
+            ("admission receipt", lambda r: r["claims"][-1]["sides"]["fix"].update(admissionReceipt="missing")),
+            ("finite observation", lambda r: r["claims"][1]["sides"]["parent"].update(conclusion="open")),
+            ("selector population", lambda r: r["finiteDomains"][0]["sides"]["fix"].update(count=0)),
+        ):
+            report = json.loads((directory / "review.json").read_bytes())
+            change(report)
+            with self.assertRaisesRegex(ValueError, reason):
+                case.collect(events.Group(None), pinned_review=json.dumps(report).encode())
+
     def test_reassessment_keeps_prior_sides_fresh_check_and_later_formal_result_distinct(self):
         import claim_events
         from unittest.mock import patch

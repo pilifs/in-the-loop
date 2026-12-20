@@ -83,44 +83,30 @@ def supplemental(group, case, attempt):
 def reused_sides(prior):
     """Check each cited JVM result against its own collector, once per job."""
     from project_evidence import JobOutput
-    from project_review import finite
-    selected = {}
+    results = {}
     for claim in prior.report["claims"]:
         for side, answer in claim["sides"].items():
-            if path := answer.get("receipt"):
-                run, job, filename = path.split("/")
-                if run != "runs" or job not in prior.jobs:
-                    raise ValueError("missing prior job for reused observation")
-                selected.setdefault(job, []).append((claim["id"], side, filename, answer))
-    results = {}
-    for job, citations in selected.items():
-        output = JobOutput(prior.root, job)
-        if identity("collector/" + job, digest(output.raw)) != prior.jobs[job]:
-            raise ValueError("prior collector changed during import")
-        prefix = f"{prior.path}/runs/{job}/"
-        execution = json.loads(output.output(prefix + "execution.json"))
-        observations = runtime = None
-        for name, side, filename, answer in citations:
-            row, = [r for r in execution["rows"] if r["claim"] == name and r["side"] == side]
-            if filename == "observations.json" and row["kind"] == "finite":
-                if observations is None:
-                    raw = output.output(prefix + filename)
-                    observations = json.loads(raw)
-                    runtime_bytes = output.output(prefix + "runtime.json")
-                    if digest(runtime_bytes) != observations["runtimeSha256"]:
-                        raise ValueError("different runtime for reused observation")
-                    runtime, pin = json.loads(runtime_bytes), digest(raw)
-                if finite(prior.directory, row, prior.plan, execution, observations, runtime) != answer:
-                    raise ValueError("prior judgment differs from the finite observation")
-                result = pin
-            elif filename == f"native-{side}.json" and row["receipt"] == answer["receipt"]:
-                raw = output.output(prefix + filename)
-                if json.loads(raw)["jvmReadbacks"] != answer["observations"]:
-                    raise ValueError("different native readback for reused observation")
-                result = digest(raw)
-            else:
+            path = answer.get("receipt")
+            if not path:
+                continue
+            run, job, filename = path.split("/")
+            if run != "runs" or job not in prior.jobs:
+                raise ValueError("missing prior job for reused observation")
+            match = claim["id"], side
+            if filename == "observations.json" and prior.finite.get(match, {}).get("job") == job:
+                results[match] = prior.finite[match]
+                continue
+            if filename != f"native-{side}.json":
                 raise ValueError("unsupported reused JVM observation")
-            results[name, side] = dict(job=job, receiptSha256=result)
+            output = JobOutput(prior.root, job)
+            if identity("collector/" + job, digest(output.raw)) != prior.jobs[job]:
+                raise ValueError("prior collector changed during import")
+            execution = json.loads(output.output(f"{prior.path}/runs/{job}/execution.json"))
+            row, = [r for r in execution["rows"] if (r["claim"], r["side"]) == match]
+            raw = output.output(f"{prior.path}/{path}")
+            if row["receipt"] != path or json.loads(raw)["jvmReadbacks"] != answer["observations"]:
+                raise ValueError("different native readback for reused observation")
+            results[match] = dict(job=job, receiptSha256=digest(raw))
     return results
 
 
