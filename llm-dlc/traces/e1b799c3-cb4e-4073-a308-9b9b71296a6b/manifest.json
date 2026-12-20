@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T14:03:09.710Z",
-  "duration_seconds": 47065,
+  "ended": "2026-12-20T14:28:38.984Z",
+  "duration_seconds": 48594,
   "stats": {
     "turns": 13,
-    "api_calls": 2141,
-    "tool_calls": 2222,
-    "tool_errors": 17,
+    "api_calls": 2187,
+    "tool_calls": 2268,
+    "tool_errors": 19,
     "compactions": 16,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 4282,
-      "output_tokens": 2582930,
-      "cache_read_input_tokens": 506727317,
-      "cache_creation_input_tokens": 6124735
+      "input_tokens": 4374,
+      "output_tokens": 2617825,
+      "cache_read_input_tokens": 512880157,
+      "cache_creation_input_tokens": 6199869
     }
   },
   "tools": {
-    "Bash": 2116,
+    "Bash": 2162,
     "Read": 47,
     "Edit": 30,
     "Write": 26,
@@ -303,24 +303,24 @@
     {
       "index": 16,
       "started": "2026-12-20T14:00:49.665Z",
-      "ended": "2026-12-20T14:03:09.710Z",
+      "ended": "2026-12-20T14:28:38.984Z",
       "turns": 0,
-      "api_calls": 17,
+      "api_calls": 63,
       "usage": {
-        "input_tokens": 34,
-        "output_tokens": 13169,
-        "cache_read_input_tokens": 1349612,
-        "cache_creation_input_tokens": 83461
+        "input_tokens": 126,
+        "output_tokens": 48064,
+        "cache_read_input_tokens": 7502452,
+        "cache_creation_input_tokens": 158595
       },
-      "peak_context_tokens": 98885
+      "peak_context_tokens": 174019
     }
   ],
   "log": {
-    "sha256": "300e123eca1ee132f98581e77af728253fd0a4c7475a93b12715b3c0168ea91b",
-    "bytes": 15407839,
-    "lines": 10658,
+    "sha256": "1d90cddad05c9ab2d869e8459e2f0466d529c5ca1b919791b66b1d6d51034aa9",
+    "bytes": 15659748,
+    "lines": 10861,
     "gzip_bytes": null,
-    "cutId": "31ed5ca0bfab4406e359653027b4727666a2998f1cbd136e910adc94ca5d97e8",
+    "cutId": "ecfbd72890d9eca3c9707eb0991ca11c9958689ee8e8b85d4857f35c4df4620f",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -851,6 +851,14 @@
       "summary": "Record the review of the events run's cycle 31",
       "body": "Cycle 31 of the events run (12a96fe70c86, 640f6385e288) was read by revision and checked on an export with a release build, cycle 30's tools beside it. It adds no finding and closes E57: a client turn that has its result is no longer changed by a second binding, a second result or a stray tool row, each of which is now named as a gap, and import-capture reads past it. On copies of the Codex demonstration's journal, cycle 30 let a second result take a completed turn over and linked a capture to it (one new observation); cycle 31 keeps the first result and refuses the second in a sentence of its own.\n\nitl why REV --changed was tried by hand in a scratch repository: one suggestion for a step whose recorded output equals a changed file, nothing after the link, the journal's bytes unchanged, refusals with exit 2 beyond 4,096 files or 32 MiB, 4,000 files of 32 MB compared in 0.3 to 0.6 s. Two remarks are recorded, neither a finding: the budget is one for all parents of a merge, and a group lists every path with the same bytes (301 paths are 308 lines). The nine reports print the same under both versions on fourteen journals, the engine's views on six, the three demonstrations end as before, and a trial merge conflicts only in the test inventory and one trace manifest. Only the results page and a change note change.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "300e123eca1ee132f98581e77af728253fd0a4c7475a93b12715b3c0168ea91b"
+    },
+    {
+      "change_id": "wvrvytwzmwkosouyqysykpwolyulsvmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record a measured proposal for the job runner's one-second look",
+      "body": "The job runner (jobs/pipeline.py run) ends each turn of its loop with a one-second sleep, so a job that ends is noticed up to a second later and a run of one stub job takes a second whatever the job takes. The tests start a runner for nearly every case: verification/test_pipeline.py takes 116 s on 46 s of CPU. A trial on two exports of this run's tip replaces the sleep with a wait that a worker ends as it finishes. Its first form failed one test, which showed that the memory floor's relief relied on the second (woken at once, the loop stopped a second job before memory was given back), so the memory look keeps its own once-a-second clock. With that, the 35 test files of jobs/ and the pipeline take 329.7 s where they took 442.3 s, each run alone, with the same outcomes in both exports.\n\nNot applied: jobs/pipeline.py is among the files the events run's commits change, which this run leaves alone. The results page holds the 13-line patch (it applies to the events run's tip 640f6385e288), the table of times, the reproduction, and an entry under Next for when that line has landed. Only the results page and a change note change.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "1d90cddad05c9ab2d869e8459e2f0466d529c5ca1b919791b66b1d6d51034aa9"
     }
   ],
   "logs": {
@@ -1454,6 +1462,15 @@
       "lines": 10658,
       "gzip_bytes": null,
       "cutId": "31ed5ca0bfab4406e359653027b4727666a2998f1cbd136e910adc94ca5d97e8",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "1d90cddad05c9ab2d869e8459e2f0466d529c5ca1b919791b66b1d6d51034aa9": {
+      "url": null,
+      "bytes": 15659748,
+      "lines": 10861,
+      "gzip_bytes": null,
+      "cutId": "ecfbd72890d9eca3c9707eb0991ca11c9958689ee8e8b85d4857f35c4df4620f",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

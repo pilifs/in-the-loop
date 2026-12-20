@@ -189,6 +189,12 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   37 processes and 544 ms in this repository, at each of 25 call sites. One call now lists the names with their
   folders, in 31 ms, and the sync's search for a log in another workspace does the same, 37 ms where it took 550
   ([below](#what-a-workspace-lookup-costs)).
+- **The runner's look (a proposal, not applied):** the job runner sleeps a second at the end of each turn of
+  its loop, so a job that ends is noticed up to a second later and a `run` of one short job takes a second
+  whatever the job takes. With the sleep made a wait that a worker ends as it finishes, the 35 test files of
+  `jobs/` and the pipeline take 330 s where they took 442, one file at a time, with the same outcomes. The
+  runner's file is one the events run changes, so the change waits, written out
+  [below](#the-runner-looks-once-a-second-and-a-finished-job-waits-for-the-look).
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
   its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
   the events run's (E29, E31, E34, E37).
@@ -3847,6 +3853,107 @@ interpreter that imports `door` and holds no `http.server`. Each fails with its 
 chosen for the change pass: 191 files, 3,142 tests, none skipped. The rule is
 in [the operating notes](../operating-notes.md#a-tests-stand-in-server-looks-often-and-a-short-command-is-waited-for-exactly).
 
+### The runner looks once a second, and a finished job waits for the look
+
+A proposal, measured and not applied: `jobs/pipeline.py` is among the files the events run's commits change (its
+opt-in observer of a submission), so this run leaves it alone.
+
+`pipeline.py run` ends each turn of its loop with `time.sleep(1)` (`jobs/pipeline.py:4174` here, `:4177` at the
+events run's `640f6385e288`). A worker thread that finishes its job tells nobody: the loop finds the job gone
+at its next turn. A run of one stub job therefore takes a second and more whatever the job takes, the next job
+of a full runner starts up to a second after the room is free, and the tests, which start a runner for nearly
+every case, wait out those seconds. `verification/test_pipeline.py` alone takes 116 s on 46 s of CPU.
+
+The trial: a `threading.Event` the worker sets as its last act, after the job is released, and the loop waits
+for it for up to a second in place of the sleep. One thing in the loop relied on the second, and the first
+form of the trial showed it: the memory floor. Under the floor the runner stops the newest job, "one at a
+time: the next goes only once this one is gone and the machine is still short" (`relieve`, `:2271`); woken the
+instant the stopped job's worker ended, the loop read the machine's memory again before anything had been
+given back, and stopped the older job too
+(`test_under_the_floor_the_newest_job_is_stopped_runs_again_and_the_second_time_is_a_result_to_regroup`:
+"cancelled" where "passed" was expected). So the memory is read once a second as before, by its own clock.
+Everything else the loop does is either by a clock already (the queue's scan, a landing seen steady) or said
+once (`told`). The whole change, which applies to the events run's tip as it is:
+
+```diff
+--- jobs/pipeline.py
++++ jobs/pipeline.py
+@@ -1974,6 +1974,7 @@
+         self.threads = []      # the workers that have not ended: one outlives its job's place in `running` by its release
+         self.broken = set()    # ids whose run the pipeline itself failed around: released, and not taken again by this runner
+         self.stopping = False
++        self.ended = threading.Event()   # set by a worker as it ends: the loop looks again at once
+         self.told_elsewhere = set()
+         # The free-disk floor (disk_look): since when admission is held for disk and by which job, what was said of
+         # each job, and how many admissions were reported or deferred, for `status`.
+@@ -2341,6 +2342,12 @@
+         released, its room is given back, and the runner says what was raised. It is not taken again by this
+         runner; the next one runs it again, which is right for a full disk and loud for a fault of the pipeline's."""
+         try:
++            self._execute_or_release(job, path, source, job_plan, entry)
++        finally:
++            self.ended.set()
++
++    def _execute_or_release(self, job, path, source, job_plan, entry):
++        try:
+             self._execute(job, path, source, job_plan, entry)
+         except Exception as e:  # noqa: BLE001
+             job_id = job["id"]
+@@ -3965,8 +3972,10 @@
+     last_scan, queue, blocked, nudged, last_look = None, [], None, nudge_time(runner.state), False
+     landed, since, refused = None, None, None       # the code on disk when it is not this runner's, since when it is that, and one not handed over to
+     wants_landed = False                            # a job in the queue needs a level the landed code reads and this runner's does not
++    measured = float("-inf")                        # when the machine's memory was last read: once a second, as before the loop woke early
+     while not runner.stopping:
+-        if r["memory_floor"] and runner.running:
++        if r["memory_floor"] and runner.running and time.monotonic() - measured >= 1:
++            measured = time.monotonic()
+             available = mem_available()
+             if available is not None and available < r["memory_floor"]:
+                 runner.relieve(available)
+@@ -4171,7 +4180,8 @@
+                 break
+             last_scan, last_look = None, True  # one more look: a job may have come in since the last one
+             continue
+-        time.sleep(1)
++        runner.ended.wait(1)
++        runner.ended.clear()
+     for entry in list(runner.running.values()):
+         entry["thread"].join()
+     (runner.state / "scheduling.json").unlink(missing_ok=True)   # nobody is deciding any more
+```
+
+Measured on two exports of this run's tip, one with the change, each test file run alone, one after the other
+(`python3 -m unittest`, wall time of the whole process):
+
+| Test file | Tests | Before | With the wait |
+|---|---:|---:|---:|
+| `verification/test_pipeline.py` | 62 | 106.6 s | 86.0 s |
+| `verification/test_capture.py` | 13 | 41.8 s | 23.4 s |
+| `jobs/test_delayed_setup.py` | 10 | 40.7 s | 24.9 s |
+| `jobs/test_formats.py` | 18 | 36.7 s | 23.9 s |
+| `jobs/test_view.py` | 27 | 58.3 s | 45.6 s |
+| `jobs/test_setup.py` | 42 | 21.0 s | 16.5 s |
+| `jobs/test_fanout.py` | 2 | 12.0 s | 7.7 s |
+| `jobs/test_disk_admission.py` | 19 | 18.6 s | 14.9 s |
+| `jobs/test_case_task.py` | 30 | 16.7 s | 13.0 s |
+| `jobs/test_job_times.py` | 11 | 9.7 s | 6.9 s |
+| the other 25 files of `jobs/` | | 80.2 s | 67.1 s |
+| **all 35** | | **442.3 s** | **329.7 s** |
+
+Each file ends the same in both exports: the same number of tests, and the same few errors where a test reads
+a part of the repository the export leaves out. A first pair of runs of `test_pipeline.py`, before the memory
+look was put back on its clock, gave 101.9 and 73.8 s, so its row varies by some ten seconds between runs. The
+tests of `llm-dlc/tools/` that start a runner (the round handoff's, the agent client's) were not measured. In
+a run of the changed tests, which takes three files at a time, 112 s of file time is some 37 s of the nine and
+a half minutes the last one took here, and every Python change of the events run chooses nearly the same 190
+files. In the factory the gain is the start of the next job up to a second sooner, which nobody would notice.
+
+What is left in `test_pipeline.py` after it is the jobs' own `sleep` (eight seconds in the slowest test, four
+jobs of two in the next, six and five in the two after: each waits for a second job to be found and started
+beside the first) and some 0.15 s a test in which the first command in each throwaway repository compiles the
+28 modules it imports.
+
 ## What the session sync costs
 
 ### The commit index asks whether a change is empty only where that is read
@@ -3975,7 +4082,9 @@ form still: a person runs them, seldom.
    every row too. The form pays only with a client that keeps the rows as bytes until a caller asks for one,
    which is the larger change of the two.
 6. When the events run has ended and its line has landed: E1's two store changes, with the benchmark, as the first
-   refactor that may touch `engine/local`; the frames' checksums on several threads in `engine/src/journal.rs`,
+   refactor that may touch `engine/local`; the runner's wait for a job's end in place of its second of sleep
+   ([above](#the-runner-looks-once-a-second-and-a-finished-job-waits-for-the-look)), with a test that a run of
+   one stub job ends in well under a second; the frames' checksums on several threads in `engine/src/journal.rs`,
    with a person's word on whether a recorder may take more than one core, or eight at a time in lanes, with a
    person's word on the level the binary is built for
    ([above](#sha-256-with-its-rounds-unrolled)); a projection fed as the store verifies, which would take a reading
@@ -4260,3 +4369,8 @@ out.txt -- sh -c 'echo … > out.txt'`, commits made with git of three files, of
 4,096 and 4,097 files of distinct bytes, of a file of 1 MiB and one a byte over, of 33 MiB in files of 1 MiB,
 of 4,000 files of 8 kB, and a merge of two branches, each followed by `itl why COMMIT --changed`, timed with
 the shell's `time`, the journal's files hashed before and after.
+For the runner's look: two folders made with `git archive HEAD jobs 'verification/*.py' verification/schema
+lib/tools llm-dlc/tools engine/python examples/tools | tar -x`, the change above applied to `jobs/pipeline.py` in
+one, and in each, for `verification/test_pipeline.py`, `verification/test_capture.py` and every
+`jobs/test_*.py`, `python3 -m unittest MODULE` from the file's folder, timed around the process, the first
+folder's files before the second's.
