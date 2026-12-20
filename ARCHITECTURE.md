@@ -816,6 +816,11 @@ Only an explicit input referencing a turn's context or binding links a submissio
 Each resolution displays its own matches, including reuse of earlier results.
 The three CLI views report unreadable v1 client and submission observations
 on stderr by ID, source and kind. A rejected resolution supplies no job link.
+The controller view checks a whole binding before attaching the session or
+its turns. A rejected binding leaves the controller receipts visible. Both
+historical intake commands apply the same gap reporting to decisions, starts
+and confirmations. A receipt citing a rejected decision cannot stand alone
+as an older admission. These readers have no effect on controller or queue state.
 The same convention covers supplemental merge links, worker observations,
 measurement reuse, judgments and published reviews wherever those links
 appear in the six activity, round, claim and submission reports. Conflicting

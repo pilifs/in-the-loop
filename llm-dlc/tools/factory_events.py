@@ -654,7 +654,7 @@ def main():
         return describe(rows)
     if args.action == "briefs":
         import intake_events
-        reports = intake_events.briefs(rows)
+        reports = intake_events.briefs(rows, on_gap=report_gap)
         if args.name:
             reports = [r for r in reports if r["name"] == args.name]
             if not reports:
@@ -669,7 +669,7 @@ def main():
     if args.action == "legs":
         import run_events
         try:
-            reports = run_events.legs(rows, turns)
+            reports = run_events.legs(rows, turns, on_gap=report_gap)
         except ValueError as exc:
             parser.error(str(exc))
         if args.run:

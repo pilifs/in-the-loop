@@ -9,7 +9,7 @@ import re
 import durable_brief
 import queue_settings
 import queue_state
-from factory_events import Events, Group, digest, fields, identity, key
+from factory_events import Events, Group, checked_link, digest, fields, identity, key
 import factory_launch
 
 SETTINGS = ("kind client model effort session handover handoverCompactAt "
@@ -143,41 +143,84 @@ def restore(group, root, name, receipt):
     observe(group, tree, name, receipt=receipt, inputs=prior["inputs"] if prior else ())
 
 
-def briefs(rows):
+DISPLAY_SETTINGS = ("client", "model", "effort", "session", "proofMode", "setup", "review")
+
+
+def _check_settings(data):
+    if any(not isinstance(data[section][name], str)
+           for section in ("settings", "origins") for name in DISPLAY_SETTINGS):
+        raise ValueError("invalid execution setting or origin")
+
+
+def briefs(rows, *, on_gap=None):
     """One view per decision. A later scan can add a launch to a known decision."""
-    reports, merges = {}, {}
-    for row in rows:
-        if row["version"] != 1:
-            continue
+    reports, merges, decisions, starts = {}, {}, set(), {}
+
+    def observe(row):
         source, kind, data, ident = row["source"], row["kind"], row["data"], row["id"]
-        if kind == "MergeObserved" and source.startswith("discovery/") and data.get("repository") == source.removeprefix("discovery/"):
+        if kind == "MergeObserved":
+            if data["repository"] != source.removeprefix("discovery/") or type(data["number"]) is not int:
+                raise ValueError("invalid merge reference")
             merges[ident] = dict(event=ident, **fields(data, "repository number"))
-        elif (source, kind) == ("queue-journal", "BriefDecisionRecorded"):
+            return
+        if kind in ("BriefDecisionRecorded", "BriefAdmitted"):
+            if not isinstance(data["name"], str) or not data["name"] or type(data["revision"]) is not int:
+                raise ValueError("invalid brief identity")
+        if kind == "BriefDecisionRecorded":
+            if not isinstance(data["definitionSha256"], str) or data["action"] not in ("add", "set"):
+                raise ValueError("invalid brief decision")
+            _check_settings(data)
             reports[ident] = dict(**data, decision=ident, journal=row["key"], time=row["occurred"],
                                   admission=None, starts=[], history=[])
-        elif (source, kind) == ("intake", "BriefAdmitted"):
+            return
+        first = row["inputs"][0] if row["inputs"] else None
+        report = reports.get(first)
+        if kind == "BriefAdmitted":
+            if not isinstance(data["commit"], str) or not data["commit"]:
+                raise ValueError("invalid confirmation commit")
             admission = dict(commit=data["commit"], event=ident, inputs=row["inputs"],
                              discoveries=[merges[i] for i in row["inputs"] if i in merges])
-            report = reports.get(row["inputs"][0]) if row["inputs"] else None
-            if report:
-                if report["definitionSha256"] != data["definitionSha256"]:
+            if first in decisions:
+                if (not report or report["admission"] or row["key"] != report["definitionSha256"]
+                        or any(report[k] != data[k] for k in ("name", "revision", "definitionSha256"))):
                     raise ValueError("admission references a different decision")
                 report["admission"] = admission
             else:
                 # The first demo carried the completed admission alone.
+                if "settings" in data or "origins" in data:
+                    _check_settings(data)
                 reports[ident] = dict(**data, decision=None, admission=admission, starts=[], history=[])
-        elif source in ("queue-journal", "brief-history") and row["inputs"]:
-            report = reports.get(row["inputs"][0])
-            if report and source == "queue-journal" and kind == "BriefPhaseStarted":
-                report["starts"].append(dict(**data, event=ident, journal=row["key"], time=row["occurred"]))
-            if report and source == "brief-history" and kind == "BriefHistoryObserved":
-                report["history"].append(dict(**data, event=ident, starts=row["inputs"][1:]))
+        elif not report or first not in decisions:
+            raise ValueError("unknown brief decision")
+        elif kind == "BriefPhaseStarted":
+            if (data["definitionSha256"] != report["definitionSha256"] or data["phase"] not in queue_settings.PHASE_KEYS
+                    or not isinstance(data["run"], str)):
+                raise ValueError("unexpected brief start")
+            report["starts"].append(dict(**data, event=ident, journal=row["key"], time=row["occurred"]))
+            starts[ident] = first
+        elif kind == "BriefHistoryObserved":
+            if not isinstance(data["commit"], str) or any(starts.get(i) != first for i in row["inputs"][1:]):
+                raise ValueError("unexpected brief history")
+            report["history"].append(dict(**data, event=ident, starts=row["inputs"][1:]))
+
+    for row in rows:
+        if row["version"] != 1:
+            continue
+        source, kind = row["source"], row["kind"]
+        if (source, kind) == ("queue-journal", "BriefDecisionRecorded"):
+            # An unreadable decision cannot turn its receipt into a legacy admission.
+            decisions.add(row["id"])
+        elif not (source.startswith("discovery/") and kind == "MergeObserved"
+                  or (source, kind) in (("intake", "BriefAdmitted"), ("queue-journal", "BriefPhaseStarted"),
+                                        ("brief-history", "BriefHistoryObserved"))):
+            continue
+        checked_link(row, observe, on_gap=on_gap)
     return list(reports.values())
 
 
 def describe(reports):
     for report in reports:
-        print(report["name"], "revision", report["revision"], report["definitionSha256"])
+        print(report["name"], "revision", report["revision"], report.get("definitionSha256", "unrecorded"))
         if report["decision"]:
             print("  decision", report["action"], report["time"], report["decision"])
         if admission := report["admission"]:
@@ -186,9 +229,9 @@ def describe(reports):
                 print("  declared merge input", merge["repository"], "PR", merge["number"], merge["event"])
         else:
             print("  no recorded confirmation receipt")
-        settings = report["settings"]
-        for field in ("client", "model", "effort", "session", "proofMode", "setup", "review"):
-            print(" ", field, json.dumps(settings[field]), "from", json.dumps(report["origins"][field]))
+        if "settings" in report:
+            for field in DISPLAY_SETTINGS:
+                print(" ", field, json.dumps(report["settings"][field]), "from", json.dumps(report["origins"][field]))
         for start in report["starts"]:
             print("  started", start["phase"], start["run"], start["time"], start["event"])
         for cut in report["history"]:

@@ -1048,6 +1048,62 @@ class Integration(unittest.TestCase):
             rows[0]["data"]["revision"] = 1
             with self.assertRaisesRegex(ValueError, "unexpected input"):
                 run_events.legs(rows, turns)
+            # The broken admission was checked after the session and launch.
+            # No part of that binding may leak onto the leg in a partial report.
+            gaps = []
+            partial = run_events.legs(rows, [], on_gap=gaps.append)
+            self.assertEqual([leg["end"] for leg in partial], [first["end"], second["end"], None])
+            self.assertTrue(all(leg["session"] is None and leg["binding"] is None for leg in partial))
+            self.assertEqual([row["id"] for row in gaps], [first["binding"], second["binding"]])
+
+    def test_brief_and_controller_gaps_preserve_independent_history(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+        import intake_events
+        import run_events
+
+        group = events.Group(None)
+        selected = dict(run="run", leg="leg")
+        group.add("writer/local", run_events.position("local", "run", "one", "ContinueRun"), "ContinueRun",
+                  dict(payload=dict(repository="local", aggregate="run/run", command="one", generation=1,
+                                    payload=selected)))
+        group.add("intake", "legacy", "BriefAdmitted", dict(name="saved", revision=1, commit="1"*40))
+        controller = [
+            group.add("writer/local", "bad", "LaunchAgentLeg", dict(detail="private")),
+            group.add("writer/local", "missing", "ContinueRun", dict(payload=None)),
+            group.add("writer-run/local", "broken", "AgentLegBound", {}),
+        ]
+        controller.append(group.add("agent-client/codex", "selection", "ContextSelected",
+                                    dict(attempt="one", invocation="step", session="work", run="run",
+                                         legBinding=controller[-1]), "step", controller[-1]))
+        intake = [
+            group.add("intake", "incomplete", "BriefAdmitted", dict(name="private", revision=1)),
+            group.add("queue-journal", "bad", "BriefDecisionRecorded",
+                      dict(name="private", revision=1, action="add", definitionSha256="pin", settings={})),
+        ]
+        intake.append(group.add("intake", "pin", "BriefAdmitted",
+                                dict(name="private", revision=1, definitionSha256="pin", commit="a"*40), intake[-1]))
+        rows = [dict(row, id=events.identity(row["source"], row["key"])) for row in group.rows]
+        with self.assertRaises(KeyError):
+            intake_events.briefs(rows)
+        with self.assertRaises(KeyError):
+            run_events.legs(rows, [])
+        for action, gaps in (("legs", controller), ("briefs", intake)):
+            for args in ([], ["--json"]):
+                def read(observations):
+                    with patch("sys.argv", ["factory_events.py", action, *args]), \
+                            patch.object(events.Events, "read", return_value=observations), \
+                            redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
+                        events.main()
+                    return out.getvalue(), err.getvalue()
+
+                expected, _ = read(rows[:2])
+                result, warnings = read(rows)
+                self.assertEqual(result, expected)
+                self.assertNotIn("private", warnings)
+                self.assertEqual(warnings.splitlines(), [
+                    f"ITL history gap · skipped {r['id']} {r['source']} {r['kind']}" for r in rows if r["id"] in gaps])
 
     def test_pending_receipt_keeps_a_registered_side_open_without_an_execution(self):
         from unittest.mock import patch

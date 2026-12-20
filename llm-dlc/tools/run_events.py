@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 from commit_writer import key
-from factory_events import Events, Group, fields, identity
+from factory_events import Events, Group, checked_link, fields, identity
 from factory_launch import destination
 from writer_ledger import Ledger, fact_document
 import writer_events
@@ -81,53 +81,55 @@ def matches(row, binding):
             and data.get("revision") == brief.get("revision"))
 
 
-def legs(rows, turns):
+def legs(rows, turns, *, on_gap=None):
     """Select one chain per repository and command. Session reuse never assigns a turn."""
-    commands, bindings, admissions = {}, {}, {}
-    for row in rows:
-        if row["version"] != 1:
-            continue
+    commands, bindings, admissions, selections = {}, {}, {}, {}
+
+    def observe(row):
         source, kind, data, ref = row["source"], row["kind"], row["data"], row["id"]
-        if source == "intake" and kind == "BriefAdmitted":
-            admissions[ref] = row
-        if source.startswith("writer-run/") and kind == "AgentLegBound":
+        if kind == "AgentLegBound":
             leg = commands.get((data["repository"], row["key"]))
             if (not leg or not leg["start"] or row["inputs"][:1] != [leg["start"]]
                     or source != "writer-run/" + data["repository"] or row["key"] != data["command"]
                     or any(data.get(k) != leg[k] for k in ("run", "entry", "phase", "leg", "parent"))):
                 raise ValueError("unmatched controller binding")
-            if not data.get("session") or leg["binding"]:
+            if not isinstance(data.get("session"), str) or not data["session"] or leg["binding"]:
                 raise ValueError("missing or duplicate controller session")
-            leg.update(binding=ref, session=data["session"], brief=data["brief"],
-                       memberGeneration=data["memberGeneration"], dependency=data.get("dependency"))
+            brief = data["brief"]
+            if not isinstance(brief, dict) or (brief.get("definitionSha256") and type(brief.get("revision")) is not int):
+                raise ValueError("invalid controller brief")
+            # Check every input before attaching anything to the started leg.
+            binding = dict(binding=ref, session=data["session"], brief=brief,
+                           memberGeneration=data["memberGeneration"], dependency=data.get("dependency"))
             for link in row["inputs"][1:]:
                 if link in admissions and matches(admissions[link], data):
-                    leg["admission"] = link
-                elif leg["dependency"] and identity("writer/" + leg["repository"], leg["dependency"]) == link:
-                    leg["predecessor"] = link
+                    binding["admission"] = link
+                elif binding["dependency"] and identity("writer/" + leg["repository"], binding["dependency"]) == link:
+                    binding["predecessor"] = link
                 else:
                     raise ValueError("unexpected input to controller binding")
+            leg.update(binding)
             bindings[ref] = leg
-        if not source.startswith("writer/") or kind not in STAGES:
-            continue
+            return
         p = data["payload"]
         repo = p["repository"]
         if kind == "ContinueRun":
             selected = p.get("payload") or {}
             if not selected.get("run") or selected.get("leg") is None:
-                continue  # older sparse imports
+                return  # older sparse imports
             command, run = p["command"], selected["run"]
-            if (p["aggregate"] != "run/" + run or source != "writer/" + repo
+            if (not isinstance(command, str) or type(p["generation"]) is not int
+                    or p["aggregate"] != "run/" + run or source != "writer/" + repo
                     or row["key"] != position(repo, run, command, kind)):
                 raise ValueError("unexpected controller command")
             commands[repo, command] = dict(repository=repo, command=command, request=ref, run=run,
                 phase=selected.get("phase"), entry=selected.get("entry"), leg=selected["leg"],
                 generation=p["generation"], reservation=None, parent=None, start=None, end=None,
                 session=None, binding=None, admission=None, predecessor=None, turns=[])
-            continue
+            return
         leg = commands.get((repo, p["cause"]))
         if not leg:
-            continue
+            return
         expected = [leg["request"]]
         if kind != "LaunchAgentLeg":
             expected.append(leg["reservation"] if kind == "AgentLegStarted" else leg["start"])
@@ -143,7 +145,21 @@ def legs(rows, turns):
                 raise ValueError("controller started on a different parent")
             leg.update(start=ref)
         else:
+            if type(p["status"]) is not int or not isinstance(p["outcome"], str):
+                raise ValueError("invalid controller outcome")
             leg.update(end=dict(event=ref, outcome=p["outcome"], status=p["status"]))
+
+    for row in rows:
+        if row["version"] != 1:
+            continue
+        source, kind = row["source"], row["kind"]
+        if source == "intake" and kind == "BriefAdmitted":
+            admissions[row["id"]] = row
+        elif on_gap is not None and kind == "ContextSelected":
+            selections[row["id"]] = row
+        elif (source.startswith("writer-run/") and kind == "AgentLegBound"
+              or source.startswith("writer/") and kind in STAGES):
+            checked_link(row, observe, on_gap=on_gap)
     for turn in turns:
         ref = turn.get("legBinding")
         if not ref:
@@ -151,6 +167,9 @@ def legs(rows, turns):
         leg = bindings.get(ref)
         if (not leg or ref not in turn["inputs"]
                 or any(leg[k] != turn.get(k) for k in ("run", "session", "phase"))):
+            if on_gap is not None and turn["selection"] in selections:
+                on_gap(selections[turn["selection"]])
+                continue
             raise ValueError("turn refers to a different controller")
         leg["turns"].append(fields(turn, "client selection invocation supplied result submissions jobs planActions"))
     return sorted(commands.values(), key=lambda leg: (leg["repository"], leg["run"], leg["generation"]))

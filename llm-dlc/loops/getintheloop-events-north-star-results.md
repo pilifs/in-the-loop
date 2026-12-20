@@ -4,6 +4,14 @@
 
 ## Where the work stands
 
+The [controller and brief reports](../factory-events.md#follow-a-client-turn)
+can now display independent records after a malformed observation. Adding
+six rows to a disposable 3,042-event journal previously stopped `legs`,
+`briefs` and `brief_queue.py intake show` with tracebacks. All three now
+reproduce the earlier output offline and name the three rejected rows
+relevant to each view. The job and turn reports stayed unchanged. Seven
+projections matched their previous readers across 86 saved histories.
+
 [A waiting writer](../../engine/local/README.md#storage-contract) now lets
 current readers finish before admitting more. With four readers reopening
 a 3,000-event journal, the previous build timed out on the first append.

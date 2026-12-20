@@ -115,7 +115,7 @@ class Intake(unittest.TestCase):
         self.assertNotIn("private details", output.getvalue())
 
     def test_historical_intake_show_needs_only_the_snapshot(self):
-        from contextlib import redirect_stdout
+        from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
         import json
         row = dict(source="intake", kind="BriefAdmitted", version=1, id="a", inputs=[],
@@ -125,8 +125,11 @@ class Intake(unittest.TestCase):
             options = ["--at", head] if head else []
             args = self.args("--history", "saved", "--itl", "/fixture/itl", *options, operation="show")
             output = StringIO()
-            with patch("intake_events.Events.read", return_value=[row]) as read, redirect_stdout(output):
+            missing = dict(row, id="broken", data=dict(name="private", revision=1))
+            with patch("intake_events.Events.read", return_value=[missing, row]) as read, \
+                    redirect_stdout(output), redirect_stderr(StringIO()) as err:
                 intake.cli(q, self.root, args)
+            self.assertEqual(err.getvalue().strip(), "ITL history gap · skipped broken intake BriefAdmitted")
             read.assert_called_once_with(offline=Path("saved"), at=head)
             report, = json.loads(output.getvalue())["revisions"]
             self.assertEqual(report["admission"]["event"], "a")

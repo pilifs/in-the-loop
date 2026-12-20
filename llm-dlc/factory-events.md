@@ -314,7 +314,7 @@ through both submissions. In JSON, `thread` holds the confirmed Codex thread
 or agy conversation, or the confirmed Claude session. A requested resume
 alone leaves that field empty.
 
-If `turns`, `legs`, `jobs`, `claims`, `rounds` or `submissions` prints
+If `turns`, `legs`, `briefs`, `jobs`, `claims`, `rounds` or `submissions` prints
 **ITL history gap**, the report is partial. Each warning names a skipped
 event by ID, source and kind.
 Use `"$itl" events inspect ID --offline "$copy"` to open the event privately.
@@ -322,12 +322,17 @@ Warnings go to stderr, so `--json` still returns the usual array. A skipped
 resolution leaves the submission without that job link. A bad tool finish
 leaves its start open.
 
+The same warnings apply to `brief_queue.py intake show NAME --history DIRECTORY`.
+If a decision is unreadable, its receipt cannot confirm admission in the report.
+A rejected session binding leaves the controller start and exit visible without
+assigning the client turns to that leg. Use `turns` to inspect them separately.
+
 A rejected worker observation also removes judgments that rely on it from
 the report. The job receipt and independent sides remain visible. An invalid
 review publication supplies no acceptance link. If two admissions both
 match the same registered plan, the reader reports both links and leaves
 the plan unassigned. You can still follow the IDs in the original history.
-An inconsistent collector, controller, setup or plan registration can
+An inconsistent collector, setup or plan registration can
 still stop a report. Python readers such as `factory_events.job_activity(rows)`
 remain strict by default. Pass `on_gap=gaps.append` with an empty list to
 receive skipped rows alongside the usable activity.
