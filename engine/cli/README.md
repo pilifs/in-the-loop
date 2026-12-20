@@ -323,6 +323,10 @@ for a confirmed binding and the adapter's own verdict.
 
 Use [application events](../python/events.md) to record a batch from a program or subscribe a local handler.
 With `itl run --events -- PROGRAM`, a cooperating child can refer to the invocation directly.
+The [Python client](../python/events.md#connect-a-command-to-its-session) returned by
+`Events.launched()` checks the start revision on each write. Even if two worktrees
+used the same `--once` ID, only the launching history contains that start.
+Pass the original worktree as `root=` if the command changes directories.
 Open `itl show` and follow the printed `itl events --from ID` command to see its recorded results.
 Use an event ID in the same command to trace its inputs and see which other events used it.
 An application can cite a whole session by ID when it cannot identify a particular turn.

@@ -23,6 +23,10 @@ class InvalidPayload(ValueError):
     """The CLI rejected the JSON or its size before committing the batch."""
 
 
+class LaunchUnavailable(ValueError):
+    """The target journal lacks this invocation's committed start group."""
+
+
 def _check_data(value):
     # An integer outside the wire contract can become a rounded float in
     # storage while the handler still receives the original Python integer.
@@ -93,6 +97,7 @@ class Events:
         self.root = Path(root).resolve()
         self.executable = os.fspath(executable)
         self._handlers = {}
+        self._launch = None
 
     @classmethod
     def launched(cls, root="."):
@@ -101,15 +106,23 @@ class Events:
         invocation = os.environ.get("ITL_EVENT_INVOCATION")
         if not cli or not Path(cli).is_absolute() or not invocation:
             raise ValueError("launch with itl run --events -- PROGRAM")
-        return cls(root, cli), invocation
+        history = cls(root, cli)
+        # Wrappers predating the launch guard supply only the invocation.
+        if start := os.environ.get("ITL_EVENT_START"):
+            history._launch = invocation, start
+        return history, invocation
 
     def _call(self, *args, raw=None, command="events"):
+        if command == "events" and args == ("append",) and self._launch:
+            args = (*args, "--launch", *self._launch)
         result = subprocess.run([self.executable, command, *args], cwd=self.root,
                                 input=raw, capture_output=True)
         if result.returncode:
             message = result.stderr.decode(errors="replace").strip()
             if result.returncode == 3 and message.startswith("itl: invalid event payload:"):
                 raise InvalidPayload(message)
+            if result.returncode == 4 and message == "itl: launch unavailable in this journal":
+                raise LaunchUnavailable(message)
             raise ValueError(message)
         return json.loads(result.stdout)
 

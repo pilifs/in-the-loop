@@ -1727,6 +1727,46 @@ fn optional_events_choose_one_launch_before_dispatch() {
 }
 
 #[test]
+fn launched_writes_require_the_original_start_even_when_an_id_repeats() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let other = repo.with_file_name("sibling");
+    git(&repo, &["worktree", "add", "--quiet", "--detach", other.to_str().unwrap(), "HEAD"]);
+    let id = read(&repo, &["id"]);
+    read(&other, &["run", "--once", id.trim(), "--", "true"]);
+    let before = read(&other, &["impact", "--head"]);
+    read(&repo, &["python", "--events", "."]);
+    let script = r#"
+import os, sys
+from itl_events import Events, LaunchUnavailable, event
+h, step = Events.launched()
+foreign, same = Events.launched(sys.argv[1])
+assert step == same and h.changes()["head"] == os.environ["ITL_EVENT_START"]
+calls = []
+foreign.subscribe("app", "Check", "refresh", lambda *_: calls.append(True) or {})
+row = event("app", "check", "Check", {}, inputs=[step])
+for write in (foreign.append, foreign.append_batches, foreign.emit_many):
+    try: write([row])
+    except LaunchUnavailable: pass
+    else: raise AssertionError("accepted a different start")
+assert not calls
+assert h.append([row])
+# A later head includes the start, but is not its own group.
+os.environ["ITL_EVENT_START"] = h.changes()["head"]
+try: Events.launched()[0].append([row])
+except LaunchUnavailable: pass
+else: raise AssertionError("accepted a later group")
+assert not h.append([row])
+h.subscribe("app", "Next", "refresh", lambda *_: {"count":1})
+trigger = h.emit(event("app", "next", "Next", {}, inputs=[step]))
+assert h.reaction(trigger, "refresh")["outcome"]["data"] == {"count":1}
+"#;
+    read(&repo, &["run", "--events", "--once", id.trim(), "--", "python3", "-c", script, other.to_str().unwrap()]);
+    assert_eq!(read(&other, &["impact", "--head"]), before);
+    assert_eq!(read(&other, &["events", "--json"]).trim(), "[]");
+}
+
+#[test]
 fn application_import_has_no_dispatch_authority() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (tmp, repo) = dirty();

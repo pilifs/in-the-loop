@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T12:59:36.548Z",
-  "duration_seconds": 48680,
+  "ended": "2026-12-20T13:15:39.198Z",
+  "duration_seconds": 49643,
   "stats": {
-    "turns": 29,
-    "api_calls": 3687,
-    "tool_calls": 6496,
-    "tool_errors": 93,
-    "compactions": 28,
+    "turns": 30,
+    "api_calls": 3751,
+    "tool_calls": 6604,
+    "tool_errors": 95,
+    "compactions": 29,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 6911275,
-      "output_tokens": 1403800,
-      "cache_read_input_tokens": 632472735,
+      "input_tokens": 7089968,
+      "output_tokens": 1437861,
+      "cache_read_input_tokens": 641235864,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3369,
-    "Bash": 2759,
-    "apply_patch": 254,
-    "spawn_agent": 71,
+    "exec": 3425,
+    "Bash": 2804,
+    "apply_patch": 259,
+    "spawn_agent": 73,
     "followup_task": 34,
     "wait": 7,
     "list_agents": 1,
@@ -49,6 +49,7 @@
     "engine/cli/src/capture.rs",
     "engine/cli/src/events.rs",
     "engine/cli/src/events/reactions.rs",
+    "engine/cli/src/events/stream.rs",
     "engine/cli/src/events/turns.rs",
     "engine/cli/src/main.rs",
     "engine/cli/src/report.rs",
@@ -524,24 +525,38 @@
     {
       "index": 28,
       "started": "2026-12-20T12:37:57.073Z",
-      "ended": "2026-12-20T12:59:36.548Z",
+      "ended": "2026-12-20T13:05:19.242Z",
       "turns": 1,
-      "api_calls": 125,
+      "api_calls": 129,
       "usage": {
-        "input_tokens": 235029,
-        "output_tokens": 38414,
-        "cache_read_input_tokens": 21255261,
+        "input_tokens": 236759,
+        "output_tokens": 51349,
+        "cache_read_input_tokens": 22216119,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 239468
+      "peak_context_tokens": 241144
+    },
+    {
+      "index": 29,
+      "started": "2026-12-20T13:05:19.250Z",
+      "ended": "2026-12-20T13:15:39.198Z",
+      "turns": 1,
+      "api_calls": 60,
+      "usage": {
+        "input_tokens": 176963,
+        "output_tokens": 21126,
+        "cache_read_input_tokens": 7802271,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 183226
     }
   ],
   "log": {
-    "sha256": "2ab5fa441627bcbaa8dc3f3f10b3cfbddb3184324af18d91cb72c4eacd1877ac",
-    "bytes": 52497469,
-    "lines": 29239,
+    "sha256": "790b08fe627af217b81a4ad4a8a2049c492b016903db42c8ccaae1a2cdd4c517",
+    "bytes": 53756226,
+    "lines": 29720,
     "gzip_bytes": null,
-    "cutId": "9b5521d6d2564bfba0c430a42cdb0e87e00965f750c75d24d2db982084172200",
+    "cutId": "8fba950c168cf34f0c790778058f6ef47a00f208bcf7d104809f010439654c27",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1170,6 +1185,14 @@
       "summary": "Reuse exact test timings and bound event batches by bytes",
       "body": "The cost estimator checks complete events in bounded lookups and keeps all considered references in order. New or differing measurements and failed lookups go through the ordinary append checks. Collection uses the shared batch client so a group of individually valid measurements can cross the request byte limit.\n\nAll 1,600 selected tests across 75 files passed and the cost inventory lint agreed. Four estimates in a disposable worktree sent 4,097, zero, one and zero timing events, down from 4,097, 4,097, 4,098 and 4,098. A conflicting duration left the fifth request unresolved. An 18-row fixture that exceeded the old byte limit replayed in groups of eight, eight and two. The CLI walkthrough and five estimate cutoffs also matched offline.",
       "log_sha256": "2ab5fa441627bcbaa8dc3f3f10b3cfbddb3184324af18d91cb72c4eacd1877ac"
+    },
+    {
+      "change_id": "rmukswtwyzoqqvzomkvwtysrwrspvprv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check application writes against the exact invocation start",
+      "body": "Two Git worktrees can use the same invocation ID. Pass the committed start revision to the child and check that group under the writer lock on each append from Events.launched. Refuse a missing launch before staging with a distinct error. Plain imports and older wrappers retain their behavior.\n\nAll 3,507 selected tests passed, including two linked worktrees using one ID. The foreign append, paged import and live emit left the second history unchanged and ran no handler. The local handler still ran after intervening writes. The rounding walkthrough and all three isolated client demos replayed at their saved cutoffs.",
+      "log_sha256": "790b08fe627af217b81a4ad4a8a2049c492b016903db42c8ccaae1a2cdd4c517"
     }
   ],
   "logs": {
@@ -1872,6 +1895,15 @@
       "lines": 29239,
       "gzip_bytes": null,
       "cutId": "9b5521d6d2564bfba0c430a42cdb0e87e00965f750c75d24d2db982084172200",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "790b08fe627af217b81a4ad4a8a2049c492b016903db42c8ccaae1a2cdd4c517": {
+      "url": null,
+      "bytes": 53756226,
+      "lines": 29720,
+      "gzip_bytes": null,
+      "cutId": "8fba950c168cf34f0c790778058f6ef47a00f208bcf7d104809f010439654c27",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

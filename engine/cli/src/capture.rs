@@ -320,8 +320,10 @@ pub fn run(args: &[OsString]) -> Result<i32> {
     }
     let id;
     let overrides = if let Some(cli) = &events {
-        id = recording.as_ref().unwrap().invocation.to_string();
-        &[("ITL_EVENT_CLI", cli.as_os_str()), ("ITL_EVENT_INVOCATION", id.as_ref())][..]
+        let capture = recording.as_ref().unwrap();
+        id = capture.invocation.to_string();
+        &[("ITL_EVENT_CLI", cli.as_os_str()), ("ITL_EVENT_INVOCATION", id.as_ref()),
+          ("ITL_EVENT_START", capture.started.sha256.as_ref())][..]
     } else { &[] };
     let mut observation = None;
     let result = if let Some(format) = tools {

@@ -90,6 +90,17 @@ impl std::fmt::Display for InvalidPayload {
 
 impl std::error::Error for InvalidPayload {}
 
+#[derive(Debug)]
+pub struct LaunchUnavailable;
+
+impl std::fmt::Display for LaunchUnavailable {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str("launch unavailable in this journal")
+    }
+}
+
+impl std::error::Error for LaunchUnavailable {}
+
 #[derive(Serialize, Deserialize)]
 struct Entry {
     recorded_ms: u64,
@@ -191,7 +202,7 @@ fn check_integers(json: &[u8]) -> Result<()> {
     Ok(())
 }
 
-fn append(root: &Path) -> Result<()> {
+fn append(root: &Path, launch: Option<(Id, &str)>) -> Result<()> {
     const MAX: u64 = 8 * 1024 * 1024;
     let mut bytes = Vec::new();
     std::io::stdin().take(MAX + 1).read_to_end(&mut bytes)?;
@@ -199,16 +210,33 @@ fn append(root: &Path) -> Result<()> {
     let events: Vec<Event> = serde_json::from_slice(&bytes).map_err(|e| InvalidPayload(e.to_string()))?;
     check_integers(&bytes).map_err(|e| InvalidPayload(e.to_string()))?;
     drop(bytes);
-    let added = commit(root, events, None)?;
+    if events.len() >= itl_local::MAX_RECORDS {
+        return Err("at most 4095 application events per group".into());
+    }
+    let store = match launch {
+        None => Store::writer(root)?,
+        Some((id, at)) => launch_writer(root, id, at)?,
+    };
+    let added = commit(root, store, events, None)?;
     writeln!(std::io::stdout().lock(), "{}", json!({"added":added}))?;
     Ok(())
 }
 
-fn commit(root: &Path, mut events: Vec<Event>, import: Option<(Id, &str)>) -> Result<Vec<Id>> {
-    if events.len() >= itl_local::MAX_RECORDS {
-        return Err("at most 4095 application events per group".into());
+fn launch_writer(root: &Path, id: Id, at: &str) -> Result<Store> {
+    // An ID supplied with --once can occur in several worktrees.
+    // Check its particular start under the same lock as the append.
+    let (store, history) = Store::writer_with_history(root)?;
+    if !history.is_some_and(|h| h.groups().any(|(rows, group)|
+        group.head().sha256 == at && rows.iter().any(|r|
+            r.input.id == id && matches!(r.input.fact, Fact::Started { .. })
+        )
+    )) {
+        return Err(LaunchUnavailable.into());
     }
-    let store = Store::writer(root)?;
+    Ok(store)
+}
+
+fn commit(root: &Path, store: Store, mut events: Vec<Event>, import: Option<(Id, &str)>) -> Result<Vec<Id>> {
     if let Some((id, source)) = import {
         stream::check(&store, id, source)?;
         // An identical later declaration can verify an observed stream,
@@ -635,8 +663,14 @@ pub fn run(mut args: &[&str]) -> Result<()> {
     if let ["import-agy", id] = args {
         return stream::Format::Agy.import(id.parse()?);
     }
-    if args == ["append"] {
-        return append(&git::root(&env::current_dir()?)?);
+    if let ["append", options @ ..] = args {
+        let launch = match options {
+            [] => None,
+            ["--launch", id, head] if head.len() == 64 && head.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+                => Some((id.parse()?, *head)),
+            _ => return Err("expected events append [--launch INVOCATION HEAD]".into()),
+        };
+        return append(&git::root(&env::current_dir()?)?, launch);
     }
     let reactions = args.first() == Some(&"reactions");
     let mut target = None;

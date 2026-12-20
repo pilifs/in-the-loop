@@ -142,7 +142,7 @@ impl Format {
         drop(bytes);
         let id = rows[0].id()?;
         let root = itl_adapters::git::root(&std::env::current_dir()?)?;
-        let added = commit(&root, rows, Some((invocation, source)))?;
+        let added = commit(&root, Store::writer(&root)?, rows, Some((invocation, source)))?;
         let action = if added.is_empty() { "matched" } else { "declared" };
         writeln!(io::stdout().lock(), "{} new events  ·  {action} {name} turn {id}  → itl show {invocation}", added.len())?;
         Ok(())

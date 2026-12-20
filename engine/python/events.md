@@ -325,13 +325,24 @@ history.append([event("docs", start, "GuideChecked", {"pages": 2}, inputs=[start
 print(history.read(focus=start))
 ```
 
-Only opt in for a trusted program. The wrapper sets `ITL_EVENT_CLI` and `ITL_EVENT_INVOCATION`
+Only opt in for a trusted program. The wrapper sets `ITL_EVENT_CLI`, `ITL_EVENT_INVOCATION`
+and `ITL_EVENT_START` (the journal revision that recorded the start)
 for the child and its descendants after recording the start. Use a trusted launcher environment.
 The identifier lets a program declare a relationship in this worktree. It grants no permissions.
 The Python client uses the current worktree by default. Supply `root=` if the program changed directories.
 Use `itl show` to find direct references. Follow inputs and results with `itl events --from ID`
 or `history.read(focus=ident, offline=copy)`. Each follows only explicit application inputs.
 Reusing an input does not make every result of that input part of this event's history.
+
+Every append from `Events.launched()`, including a handler request or result,
+checks that the target journal has the exact start group. Intervening writes are fine.
+Other languages can pass `--launch "$ITL_EVENT_INVOCATION" "$ITL_EVENT_START"`
+to `itl events append`. A missing or different launch exits 4 before the batch
+commits. Python raises `LaunchUnavailable`, a `ValueError`. A prior batch or
+handler may already have run. Never repeat an external action on this basis.
+The guard applies to writes. Reads still use the location you select.
+Plain `Events()` ignores the launch environment. With an older launcher that
+provides no start revision, `Events.launched()` retains the earlier ID-only behavior.
 
 ## Contract
 

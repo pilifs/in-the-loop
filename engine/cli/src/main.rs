@@ -61,7 +61,8 @@ fn help() {
                                    Read one declared Claude Code stream-json turn from standard input
   itl events import-agy INVOCATION
                                    Read one declared agy print-mode JSON stream from standard input
-  itl events append                Record a JSON array from standard input
+  itl events append [--launch INVOCATION HEAD]
+                                   Record a JSON array from stdin, optionally checking its launch
   itl python --events DIRECTORY    Export the application events client
   itl sessions [--at HEAD] [--offline DIR]  List sessions, most recent activity first
   itl show [NUMBER | SESSION | INVOCATION] [--tools] [--at HEAD] [--offline DIR]
@@ -70,7 +71,7 @@ fn help() {
   itl id                            Print a fresh handle for a planned invocation or pick
   itl run -- PROGRAM [ARGS...]      Record one foreground invocation
       [--tools codex|claude|agy]   Mirror one JSON turn on stdout and record tool metadata
-      [--events]                    Supply the child with this binary and the committed invocation ID
+      [--events]                    Supply the child with this binary, invocation ID and start revision
       [--events-if-available]       Allow launch without events or tool capture if recording cannot start
       [--label TEXT]                Save a short private description of this step
       [--once ID]                   Before --, launch only on a new recorded start
@@ -381,7 +382,9 @@ fn main() {
             && error.downcast_ref::<std::io::Error>().is_some_and(|e| e.kind() == std::io::ErrorKind::BrokenPipe) => {}
         Err(error) => {
             eprintln!("itl: {error}");
-            std::process::exit(if error.is::<events::InvalidPayload>() { 3 } else { 2 });
+            std::process::exit(if error.is::<events::InvalidPayload>() { 3 }
+                else if error.is::<events::LaunchUnavailable>() { 4 }
+                else { 2 });
         }
     }
 }

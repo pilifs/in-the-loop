@@ -1230,8 +1230,13 @@ An optional `--at HEAD` requires an exact current head. The store verifies the c
 The [local adapters](engine/adapters/README.md) read Git or saved jj revisions and forward explicitly launched commands.
 The [harness](engine/cli/src/capture.rs) records start and outcome separately and by default runs the foreground command even when recording fails.
 `itl id` supplies a fresh candidate handle. With `run --once ID`, the local writer checks for prior use and commits a new start under the same lock before launch.
-With `run --events`, the child receives this executable and the committed start ID in its environment.
-The Python client can read both with `Events.launched()`. The child chooses which facts cite the start.
+With `run --events`, the child receives this executable, the invocation ID and
+its start revision in the environment. The child chooses which facts cite the start.
+When the revision is present, Python's `Events.launched()` uses
+`events append --launch INVOCATION HEAD` for every batch. The writer checks that
+the named group contains that start under the append lock. A missing launch
+exits 4 before staging the batch. This keeps a reused invocation ID in another
+worktree from satisfying the check. Plain imports remain independent of the environment.
 A prior reservation or uncertain commit blocks this launch. With `run --events-if-available`
 the caller explicitly allows dispatch when the recorder cannot confirm a start.
 In that case the wrapper removes inherited `ITL_EVENT_*` variables and replaces itself with
