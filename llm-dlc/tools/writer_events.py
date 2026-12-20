@@ -714,10 +714,14 @@ def refresh(history, destination, *, backlog=False):
         # Only an exclusive create gives this refresh a file it can remove.
         fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         try:
-            with os.fdopen(fd, "wb") as f:
-                f.write(raw)
+            # Keep one owner even if stream construction or closing fails.
+            try:
+                with os.fdopen(fd, "wb", closefd=False) as f:
+                    f.write(raw)
+            finally:
+                os.close(fd)
             temporary.replace(path)
-        except OSError:
+        except BaseException:
             temporary.unlink(missing_ok=True)
             raise
         return dict(through=view["through"], sha256=digest(raw))

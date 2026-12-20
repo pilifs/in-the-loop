@@ -210,8 +210,8 @@ class Integration(unittest.TestCase):
             fdopen = os.fdopen
 
             @contextmanager
-            def broken(fd, mode):
-                with fdopen(fd, mode) as f:
+            def broken(fd, mode, **options):
+                with fdopen(fd, mode, **options) as f:
                     f.write(b"partial")
                     yield Mock(write=Mock(side_effect=OSError("write failed")))
 
@@ -221,6 +221,27 @@ class Integration(unittest.TestCase):
                     update(row, "request")
                 self.assertEqual(path.read_bytes(), b"previous")
                 self.assertFalse(temporary.exists())
+
+            # A wrapper can fail on either side of acquiring the stream.
+            # Closing the descriptor twice would mask the original failure.
+            for after_wrap in (False, True):
+                def fail(fd, mode, **options):
+                    if after_wrap:
+                        fdopen(fd, mode, **options).close()
+                    raise RuntimeError("stream unavailable")
+
+                with patch.object(os, "fdopen", side_effect=fail) as wrap, \
+                        self.assertRaisesRegex(RuntimeError, "stream unavailable"):
+                    update(row, "request")
+                with self.assertRaises(OSError):
+                    os.fstat(wrap.call_args.args[0])
+                self.assertEqual(path.read_bytes(), b"previous")
+                self.assertFalse(temporary.exists())
+
+            with patch.object(Path, "replace", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+                update(row, "request")
+            self.assertEqual(path.read_bytes(), b"previous")
+            self.assertFalse(temporary.exists())
 
             previous = os.umask(0)
             try:

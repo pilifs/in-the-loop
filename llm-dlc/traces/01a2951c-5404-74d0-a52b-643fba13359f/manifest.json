@@ -12,52 +12,67 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T21:12:36.187Z",
-  "duration_seconds": 3154,
+  "ended": "2026-12-20T21:44:40.868Z",
+  "duration_seconds": 5078,
   "stats": {
-    "turns": 3,
-    "api_calls": 230,
-    "tool_calls": 384,
-    "tool_errors": 9,
-    "compactions": 0,
-    "peak_context_tokens": 459521,
+    "turns": 4,
+    "api_calls": 342,
+    "tool_calls": 573,
+    "tool_errors": 13,
+    "compactions": 1,
+    "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 473756,
-      "output_tokens": 69012,
-      "cache_read_input_tokens": 69636708,
+      "input_tokens": 640408,
+      "output_tokens": 110138,
+      "cache_read_input_tokens": 114797919,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 188,
-    "Bash": 175,
-    "followup_task": 14,
+    "exec": 288,
+    "Bash": 259,
+    "followup_task": 18,
     "send_message": 4,
-    "spawn_agent": 3
+    "spawn_agent": 3,
+    "list_agents": 1
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-20T20:20:02.422Z",
-      "ended": "2026-12-20T21:12:36.187Z",
-      "turns": 3,
-      "api_calls": 230,
+      "ended": "2026-12-20T21:42:20.723Z",
+      "turns": 4,
+      "api_calls": 319,
       "usage": {
-        "input_tokens": 473756,
-        "output_tokens": 69012,
-        "cache_read_input_tokens": 69636708,
+        "input_tokens": 575477,
+        "output_tokens": 105474,
+        "cache_read_input_tokens": 113726064,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 459521
+      "peak_context_tokens": 550439
+    },
+    {
+      "index": 1,
+      "started": "2026-12-20T21:42:20.729Z",
+      "ended": "2026-12-20T21:44:40.868Z",
+      "turns": 0,
+      "api_calls": 23,
+      "usage": {
+        "input_tokens": 64931,
+        "output_tokens": 4664,
+        "cache_read_input_tokens": 1071855,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 68894
     }
   ],
   "log": {
-    "sha256": "2e932d82f640faaf277e18d564405e1f8407ec59c96437ae44226f727fc3e9a6",
-    "bytes": 3799264,
-    "lines": 1801,
+    "sha256": "9799bc372f60717c5ae663880556ed4ad9cb3a6ed2212eaf5585554c02b7605a",
+    "bytes": 4996120,
+    "lines": 2671,
     "gzip_bytes": null,
-    "cutId": "446addbe5a65f126039982af47cfb85ef89d27bf66b50f66aa6d12bab5c870d0",
+    "cutId": "cdd745cf987fe39addc2b6ce6587a3106f4a91336f80e70a1e099022b2fef80f",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -142,6 +157,14 @@
       "summary": "Follow only validated turns when opening a named run",
       "body": "A matching run label alone cannot attach an action to a controller. Select the requested run and its validated bindings before resolving plan summaries. Ignore unrelated execution pins in focused reads and keep full evidence checks strict.\n\nReproduced refusals caused by a different case’s malformed execution and an unbound turn with the same run label. All 45 factory event tests passed, with a further targeted check for strict named-job validation.",
       "log_sha256": "2e932d82f640faaf277e18d564405e1f8407ec59c96437ae44226f727fc3e9a6"
+    },
+    {
+      "change_id": "vrkxsoyzkmtzqyspsskwomlrtvoppmmq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close the progress descriptor on every refresh failure",
+      "body": "Give the raw descriptor one owner across stream setup and close. Remove only the temporary created by this refresh on an interrupted write or replacement, preserving the last published view.\n\nAdapted the failure cases from review f044f61a4aa8. The factory event tests exercised failures before and after wrapping, a partial write, an interrupted rename, a successful retry and an existing temporary.",
+      "log_sha256": "9799bc372f60717c5ae663880556ed4ad9cb3a6ed2212eaf5585554c02b7605a"
     }
   ],
   "logs": {
@@ -232,6 +255,15 @@
       "lines": 1801,
       "gzip_bytes": null,
       "cutId": "446addbe5a65f126039982af47cfb85ef89d27bf66b50f66aa6d12bab5c870d0",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "9799bc372f60717c5ae663880556ed4ad9cb3a6ed2212eaf5585554c02b7605a": {
+      "url": null,
+      "bytes": 4996120,
+      "lines": 2671,
+      "gzip_bytes": null,
+      "cutId": "cdd745cf987fe39addc2b6ce6587a3106f4a91336f80e70a1e099022b2fef80f",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
