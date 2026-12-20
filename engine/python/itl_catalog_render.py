@@ -1877,6 +1877,11 @@ def show_notes(item):
             print("   Field", json.dumps(kind), json.dumps(field), "·", text)
 
 
+def here(root, path):
+    """A path of the worktree as text shows it: one that opens from where the command runs."""
+    return os.path.relpath(Path(root) / path) if root else path
+
+
 def show(report, *, root=None, replayed=False):
     if "roster" in report:
         show_roster(report)
@@ -1884,7 +1889,7 @@ def show(report, *, root=None, replayed=False):
     if "example_file" in report:
         name = report["question"]
         print(name, "·", "private draft " + report["draft"] if report["draft"] else "maintained question",
-              "·", report["example_file"])
+              "·", here(root, report["example_file"]))
         print("Fixture", report["project"], report["input"], report["inventory_sha256"])
         if report["default_input"] != report["input"]:
             print("The question normally uses", report["default_input"])
@@ -1965,12 +1970,12 @@ def show(report, *, root=None, replayed=False):
         show_lookup(report)
         return
     if "verification" in report:
-        show(report["verification"])
+        show(report["verification"], root=root)
         if "readings" in report:
             show_verified_case(report)
             return
         print(report["definition"])
-        show(report["report"], replayed=True)
+        show(report["report"], root=root, replayed=True)
         if report["report"]["operation"] in ("frequency", "patterns", "support") and "legacy" not in report["verification"]:
             print("Try itl questions challenge with the same answer and --template, then --with QUESTION.json.")
             print("In a worktree, use --draft SCOPE/NAME TRIAL --save NEW to keep the alternative.")
@@ -2098,12 +2103,9 @@ def show(report, *, root=None, replayed=False):
         print("Use --json for every difference and both definitions. Source truth and interpretation unchecked.")
         return
     if "catalog" in report:
-        def here(path):
-            return os.path.relpath(Path(root) / path) if root else path
-
         print("Find your drafts and saved answers with itl questions private.")
         if report["guide"]:
-            print("Start at", here(report["guide"]))
+            print("Start at", here(root, report["guide"]))
         elif report["catalog"]:
             print("Run itl ask SCOPE/NAME. For a shared question add --project PROJECT or --local.")
         for key, value in report.get("paths", {}).items():
@@ -2111,16 +2113,16 @@ def show(report, *, root=None, replayed=False):
         for key, value in report.get("implementation", {}).items():
             print(key, value)
         for project, item in report["inputs"].items():
-            source = here(item["file"]) if "file" in item else item["source_id"]
+            source = here(root, item["file"]) if "file" in item else item["source_id"]
             print(project, "· --input", item["input"], "·", item["binding"], item.get("reason", source))
             show_notes(item)
         for q in report["catalog"]:
-            print(f"{q['id']} · {q['operation']} · input {q['input']} · {q['title']}\n  {here(q['file'])}")
+            print(f"{q['id']} · {q['operation']} · input {q['input']} · {q['title']}\n  {here(root, q['file'])}")
             for project in q.get("example_projects", ()):
                 target = " --project " + project if q["scope"] == "global" else ""
                 print("  Test examples with itl questions check", q["id"] + target)
         if not report["catalog"]:
-            print("No questions here yet.", f'Follow {here(report["guide"])} to add one.' if report["guide"]
+            print("No questions here yet.", f'Follow {here(root, report["guide"])} to add one.' if report["guide"]
                   else "Run itl init to add a guide.")
             print("For your recorded runs try itl init --history.")
         elif any(q["id"] == "global/outcomes" for q in report["catalog"]):
@@ -2161,16 +2163,16 @@ def show(report, *, root=None, replayed=False):
     earlier = report.get("input_answer")
     if earlier:
         target = saved_target(earlier, named=True)
-        show(earlier["verified"])
+        show(earlier["verified"], root=root)
         print("New question on the original input before filters · separate from the earlier result")
     if report["origin"] == "draft":
         print(report["question"], "· private draft", report["draft"], report["definition_sha256"])
         if "maintained_sha256" in report:
-            print("Maintained definition", report["file"], report["maintained_sha256"])
+            print("Maintained definition", here(root, report["file"]), report["maintained_sha256"])
         else:
-            print("Proposed path", report["file"], "· no maintained definition cited")
+            print("Proposed path", here(root, report["file"]), "· no maintained definition cited")
     else:
-        print(report["question"], "· definition", report["file"], report["definition_sha256"])
+        print(report["question"], "· definition", here(root, report["file"]), report["definition_sha256"])
     for r in report["results"]:
         if r.get("binding") == "journal":
             print("Journal head", r["source_id"], "· inventory", r["expected"])

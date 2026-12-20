@@ -18,7 +18,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 - **The `itl questions` command line:** its seventeen commands and the six overlapping withdrawal forms are mapped
   [below](#the-itl-questions-command-line). The calculation behind them was already one; the catalog now declares
   one command for each invocation, reads one declaration for `ask` and one shared inventory for `compare`, with the
-  same bytes out. What would shrink the output changes it, and waits as four proposals.
+  same bytes out. From a subfolder, text now names files by paths that open there. What would shrink the output
+  changes it, and waits as three proposals.
 - **Left as findings:** every change that needs a file the events run has edited.
 
 ## Stopping point
@@ -654,10 +655,26 @@ imports are most of it.
 3. **Text.** `questions fields --project java` is 8,197 B, of which ` · 0 gaps` 95 times and
    ` · 0 with multiple matches` 21 times are 1,517. `questions list` is 3,100 B, of which 13 definition paths that
    the ID gives and 8 hint lines are a third.
-4. **Paths away from the root.** `.itl/` is found from any subfolder. The listing prints paths relative to where
-   the command runs; the headings of `ask`, `fields` and `check` print them relative to the root, so from
-   `engine/python` the path `itl ask java/review` prints does not open. One function for every text renderer would
-   fix it; `engine/cli/README.md` then needs a sentence, and the events run edits that file.
+
+The fourth proposal of the first pass, paths away from the root, was a defect and is applied:
+[below](#text-names-a-file-by-a-path-that-opens-from-where-you-are).
+
+### Text names a file by a path that opens from where you are
+
+`.itl/` is found from any subfolder, and `engine/cli/README.md` says of the listing that its text "gives paths you
+can open from there" while JSON keeps them relative to the root. The listing did; the headings of `itl ask` and
+`itl questions check` printed the root's path, so from `engine/python` the definition `itl ask java/review` names
+did not open. The listing's rule is now one function, `here` in `itl_catalog_render.py`, used by every text line
+that names a file of the worktree.
+
+From the root nothing changes: 349 commands in process and 73 through the binary print the same bytes. From
+`engine/python`, 39 of 234 commands in process and 9 of 73 through the binary differ, each on one line and only by
+`../../` before `.itl/`, and the paths open; JSON is the same from both. Two things still name a file from the
+root, on purpose: the patch `questions diff` prints, whose paths "start at the Git root" as it says, and the
+diagnostics of unreadable declarations, which are part of the report and the same in JSON. The listing test in
+`test_catalog.py` was extended to render from a subfolder and open every file the text names; it fails on the
+renderer before. The README's sentence stays true and could now say "text" where it says "the text listing"; that
+file is the events run's to edit.
 
 ### Findings that need a file this run leaves alone
 
@@ -677,8 +694,8 @@ imports are most of it.
    once more at each lookup). No single item above 6 ms remains under a Python child process. The step after
    these is a decision for a person: answer help and the listing from the Rust binary, which starts in under a
    millisecond, or keep the child and accept about 35 ms.
-3. The proposals under [the command line](#proposals-not-applied-because-they-change-what-is-printed), in the order
-   a person chooses.
+3. The three proposals under [the command line](#proposals-not-applied-because-they-change-what-is-printed), in
+   the order a person chooses.
 4. When the events run has ended and its line has landed: E1's two store changes, with the benchmark, as the first
    refactor that may touch `engine/local`.
 

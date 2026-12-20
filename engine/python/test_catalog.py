@@ -1,5 +1,5 @@
 """Worktree declarations and private questions. All tests use disposable roots."""
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import chdir, redirect_stderr, redirect_stdout
 from io import StringIO
 import json
 import os
@@ -1971,6 +1971,16 @@ class Catalog(unittest.TestCase):
             self.assertTrue(any(f".itl/questions/{name}.json" in line for line in report["errors"]))
         with self.assertRaisesRegex(ValueError, "global/review, one/review, two/review"):
             self.ask("ask", "review")
+        # Text names a file by a path that opens from where the command runs. The report keeps the root's.
+        below = self.root / "projects/one"
+        with chdir(below), redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()):
+            cli.show(report, root=self.ws.root)
+            cli.show(self.ask("ask", "one/review"), root=self.ws.root)
+        named = [word for word in out.getvalue().split() if word.endswith((".json", ".jsonl", ".md"))]
+        self.assertIn("questions/review.json", named)
+        self.assertIn("../../questions/count.json", named)
+        self.assertEqual([word for word in named if not (below / word).is_file()], [])
+        self.assertEqual(report["catalog"][0]["file"], ".itl/questions/count.json")
 
     def test_invalid_manifest_and_redirection_are_refused_before_writes(self):
         for raw in ('[projects.global]', '[projects.Bad]', 'other = true', 'schema="again"'):
