@@ -4,6 +4,15 @@
 
 ## Where the work stands
 
+[A waiting writer](../../engine/local/README.md#storage-contract) now lets
+current readers finish before admitting more. With four readers reopening
+a 3,000-event journal, the previous build timed out on the first append.
+The new build committed all six and every reader saw complete groups.
+In a separate check, two readers that arrived after a waiting writer saw
+its new event. A third reader pinned to the earlier head saw only the
+original event. Killing a queued writer released its lock. The prior CLI
+could still append and the private snapshot omitted the lock file.
+
 [Optional observers](../factory-events.md#when-the-recorder-stops-responding)
 now limit each ITL call to five seconds. In a disposable factory a recorder
 saved a writer request, a direct job and a batch request, then withheld each

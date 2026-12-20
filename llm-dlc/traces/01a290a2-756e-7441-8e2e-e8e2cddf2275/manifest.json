@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T14:08:19.110Z",
-  "duration_seconds": 52802,
+  "ended": "2026-12-20T14:09:51.238Z",
+  "duration_seconds": 52895,
   "stats": {
     "turns": 32,
-    "api_calls": 4019,
-    "tool_calls": 7048,
+    "api_calls": 4031,
+    "tool_calls": 7070,
     "tool_errors": 99,
     "compactions": 31,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 7557041,
-      "output_tokens": 1532023,
-      "cache_read_input_tokens": 687645297,
+      "input_tokens": 7567269,
+      "output_tokens": 1534075,
+      "cache_read_input_tokens": 690082623,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3670,
-    "Bash": 2984,
-    "apply_patch": 272,
+    "exec": 3682,
+    "Bash": 2993,
+    "apply_patch": 273,
     "spawn_agent": 79,
     "followup_task": 34,
     "wait": 7,
@@ -572,24 +572,24 @@
     {
       "index": 31,
       "started": "2026-12-20T13:56:46.783Z",
-      "ended": "2026-12-20T14:08:19.110Z",
+      "ended": "2026-12-20T14:09:51.238Z",
       "turns": 1,
-      "api_calls": 78,
+      "api_calls": 90,
       "usage": {
-        "input_tokens": 194857,
-        "output_tokens": 22156,
-        "cache_read_input_tokens": 11233300,
+        "input_tokens": 205085,
+        "output_tokens": 24208,
+        "cache_read_input_tokens": 13670626,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 199538
+      "peak_context_tokens": 209560
     }
   ],
   "log": {
-    "sha256": "f3aeecf1f51eeb9f4d3718771541aa56d4f8dfc08ee3721c8681e2bdcae0f508",
-    "bytes": 57217195,
-    "lines": 31833,
+    "sha256": "51067f795a5dd4ff5dba7af5b349590cb003b6fdb52ca789a2e4e833d8b7699e",
+    "bytes": 57315735,
+    "lines": 31931,
     "gzip_bytes": null,
-    "cutId": "669eb6975a6c3b8a3548c65026b57d44fe14152a20d5602df8b2092bb9a083ec",
+    "cutId": "a1c2688c6d56466d030819361440f774a6390b59e11323c7efe2e30f2d3c2db9",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1266,6 +1266,14 @@
       "summary": "Bound optional event recording and preserve uncertain outcomes",
       "body": "Add a per-call timeout to the Python client. Give optional factory observations and the recorder capability check five seconds, leaving the client and native action in charge of their own outcome. Avoid retrying a plan write on a lost reply and stop a failed nested selection from attributing jobs to its parent.\n\nAll 3,546 selected tests passed. Disposable recorders withheld replies after real journal commits. The writer, direct job and batch job each kept one request. A lost reaction completion started no follow-up. All three client stand-ins ran once after a stalled capability check and recorded the following turn. Nine reports replayed at eight earlier stages and the full 3,042-event head.",
       "log_sha256": "f3aeecf1f51eeb9f4d3718771541aa56d4f8dfc08ee3721c8681e2bdcae0f508"
+    },
+    {
+      "change_id": "wuspxopyslsqzrssrzsmltmnluokryzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let waiting journal writers pause new readers",
+      "body": "Use a private writer.lock file for admission to the existing directory lock. A waiting appender lets active readers finish while keeping newcomers from extending that wait. Readers still work on histories without the file. No lock file enters snapshots and both locks share the original two-second budget.\n\nAll 268 selected tests passed. Four overlapping readers previously kept an append out of a 3,000-event history. The same exercise recorded six successive appends with complete histories. A pinned reader kept the earlier view. Stopping a waiting writer released the lock and the previous CLI could still append.",
+      "log_sha256": "51067f795a5dd4ff5dba7af5b349590cb003b6fdb52ca789a2e4e833d8b7699e"
     }
   ],
   "logs": {
@@ -2022,6 +2030,15 @@
       "lines": 31833,
       "gzip_bytes": null,
       "cutId": "669eb6975a6c3b8a3548c65026b57d44fe14152a20d5602df8b2092bb9a083ec",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "51067f795a5dd4ff5dba7af5b349590cb003b6fdb52ca789a2e4e833d8b7699e": {
+      "url": null,
+      "bytes": 57315735,
+      "lines": 31931,
+      "gzip_bytes": null,
+      "cutId": "a1c2688c6d56466d030819361440f774a6390b59e11323c7efe2e30f2d3c2db9",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

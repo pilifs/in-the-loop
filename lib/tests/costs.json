@@ -213,7 +213,7 @@
    "engine/cli/src/impact/request/guard.rs": {"unit": 1, "tool": 0, "proof": 0, "estimated": 1, "retier pending": 0},
    "engine/cli/tests/adoption.rs": {"unit": 0, "tool": 39, "proof": 0, "estimated": 39, "retier pending": 0},
    "engine/cli/tests/queries.rs": {"unit": 0, "tool": 2, "proof": 0, "estimated": 2, "retier pending": 0},
-   "engine/local/src/lib.rs": {"unit": 2, "tool": 0, "proof": 0, "estimated": 2, "retier pending": 0},
+   "engine/local/src/lib.rs": {"unit": 3, "tool": 0, "proof": 0, "estimated": 3, "retier pending": 0},
    "engine/standard/tests/observations.rs": {"unit": 8, "tool": 0, "proof": 0, "estimated": 8, "retier pending": 0},
    "engine/swarm/tests/swarm.rs": {"unit": 3, "tool": 0, "proof": 0, "estimated": 3, "retier pending": 0}
   },
@@ -1737,6 +1737,7 @@
   {"file": "engine/cli/tests/adoption.rs", "name": "foreground_relay_forwards_termination_with_a_full_output_pipe", "tier": "tool", "calls": ["process", "stand-in"], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "spawns process, stand-in"},
   {"file": "engine/cli/tests/queries.rs", "name": "offline_client_checks_both_causes_at_joins_and_replays_a_narrower_plan", "tier": "tool", "calls": ["process"], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "spawns process"},
   {"file": "engine/cli/tests/queries.rs", "name": "one_binary_supplies_a_matching_client_outside_the_checkout", "tier": "tool", "calls": ["process"], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "spawns process"},
+  {"file": "engine/local/src/lib.rs", "name": "a_waiting_writer_defers_later_readers_until_it_enters_or_leaves", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
   {"file": "engine/local/src/lib.rs", "name": "simultaneous_readers_exclude_writers_until_the_last_view_closes", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
   {"file": "engine/local/src/lib.rs", "name": "a_verified_archive_cannot_authorize_a_write_after_the_file_changes", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
   {"file": "engine/standard/tests/observations.rs", "name": "v1_session_bytes_and_identifier_spelling_are_stable", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},

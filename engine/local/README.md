@@ -32,8 +32,18 @@ Use a trusted local state home. The product folders and files must belong to the
 
 Live and offline readers share the directory lock, including when reading
 different revisions. A snapshot takes a shared lock on the source. Appends
-and recovery need exclusive access. Acquisition waits up to two seconds.
-Release each view promptly so overlapping reads leave time for a writer.
+and recovery need exclusive access. Each writer first locks a private empty
+`writer.lock` file exclusively while waiting for the directory. This lets
+current readers finish and pauses incoming readers. A reader takes the file
+lock shared for just one attempt at the directory lock. Both locks share one
+two-second wait budget. Release views promptly, especially during a snapshot.
+
+Only writers create `writer.lock`. Never remove it while the store is in use.
+Closing the handle or exiting releases the lock. Snapshots omit the file and
+readers can still open an older history without creating anything. The
+directory lock protects the journal across versions. Older readers ignore
+the waiting writer and may still delay an append.
+
 Each new opener replays the archive. For an existing clean journal, the writer uses
 [`LocalResume`](../src/journal.rs) to keep the verified owner and one digest per group
 while checking the proposed observations. Before saving an intent it locks the journal

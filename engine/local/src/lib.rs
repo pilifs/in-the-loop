@@ -103,6 +103,46 @@ fn location(root: &Path, create: bool) -> Result<PathBuf> {
     Ok(dir)
 }
 
+fn wait_until(deadline: Instant, attempt: impl Fn() -> std::result::Result<(), fs::TryLockError>) -> Result<()> {
+    loop {
+        match attempt() {
+            Ok(()) => return Ok(()),
+            Err(fs::TryLockError::WouldBlock) if Instant::now() < deadline =>
+                std::thread::sleep(Duration::from_millis(5)),
+            Err(e) => return Err(e.into()),
+        }
+    }
+}
+
+// The directory lock remains authoritative, including for older clients.
+// The second lock lasts only through admission. Its inode must stay stable
+// across tip replacements and must never be unlinked to signal completion.
+fn directory_lock(dir: &Path, write: bool, timeout: Duration) -> Result<File> {
+    let directory = File::open(dir)?;
+    let path = dir.join("writer.lock");
+    let exists = private(&path, false)?;
+    let deadline = Instant::now() + timeout;
+    if write {
+        let gate = File::options().write(true).create(true).truncate(false).mode(0o600)
+            .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(path)?;
+        wait_until(deadline, || gate.try_lock())?;
+        wait_until(deadline, || directory.try_lock())?;
+    } else if exists {
+        let gate = File::options().read(true).custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(path)?;
+        wait_until(deadline, || {
+            gate.try_lock_shared()?;
+            let result = directory.try_lock_shared();
+            // Never hold up a waiting writer while sleeping behind an active one.
+            gate.unlock().map_err(fs::TryLockError::Error)?;
+            result
+        })?;
+    } else {
+        // Read-only copies and histories written by older binaries have no gate.
+        wait_until(deadline, || directory.try_lock_shared())?;
+    }
+    Ok(directory)
+}
+
 impl Store {
     /// Locate a stream without opening its files, even if replay fails.
     pub fn location(root: &Path) -> Result<PathBuf> { location(root, false) }
@@ -179,18 +219,7 @@ impl Store {
         let mut store = Self { writable: write, dir, stream, lock: None, head: None, resume: None,
                                revision: None, index: Owner::new(Index, 1) };
         if !private(&store.dir, true)? { return Ok(store); }
-        let lock = File::open(&store.dir)?;
-        let start = Instant::now();
-        loop {
-            let acquired = if write { lock.try_lock() } else { lock.try_lock_shared() };
-            match acquired {
-                Ok(()) => break,
-                Err(std::fs::TryLockError::WouldBlock) if start.elapsed() < Duration::from_secs(2) =>
-                    std::thread::sleep(Duration::from_millis(5)),
-                Err(e) => return Err(e.into()),
-            }
-        }
-        store.lock = Some(lock);
+        store.lock = Some(directory_lock(&store.dir, write, Duration::from_secs(2))?);
         let path = store.dir.join("events");
         let pin = store.dir.join("tip");
         if !private(&path, false)? {
@@ -296,6 +325,42 @@ impl Store {
         self.save(&clean)?;
         Ok(clean.head)
     }
+}
+
+#[test]
+fn a_waiting_writer_defers_later_readers_until_it_enters_or_leaves() {
+    use std::os::unix::fs::symlink;
+    let dir = env::temp_dir().join(format!("itl-test-{}", fresh().unwrap()));
+    DirBuilder::new().mode(0o700).create(&dir).unwrap();
+    let path = dir.join("writer.lock");
+    let enter = |write| directory_lock(&dir, write, Duration::ZERO);
+    let early = enter(false).unwrap();
+    assert!(!path.exists());
+    assert!(enter(true).is_err());
+    // Hold the same admission lock a writer takes while the first view
+    // drains. Check both paths with a single try, independent of scheduling.
+    let gate = File::open(&path).unwrap();
+    gate.try_lock().unwrap();
+    assert!(enter(false).is_err());
+    drop(early);
+    assert!(enter(false).is_err());
+    assert!(enter(true).is_err());
+    gate.unlock().unwrap();
+
+    let writer = enter(true).unwrap();
+    assert!(enter(false).is_err());
+    gate.try_lock().unwrap(); // neither an active writer nor a refused reader keeps it
+    drop(gate);
+    drop(writer);
+    let a = enter(false).unwrap();
+    let b = enter(false).unwrap();
+    drop((a, b));
+    fs::remove_file(&path).unwrap();
+    symlink(dir.join("target"), &path).unwrap();
+    assert!(enter(true).is_err());
+    assert!(enter(false).is_err());
+    assert!(!dir.join("target").exists());
+    fs::remove_dir_all(dir).unwrap();
 }
 
 #[test]
