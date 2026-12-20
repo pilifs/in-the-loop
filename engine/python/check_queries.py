@@ -63,6 +63,14 @@ def check(binary):
     h = History(steps, claims, revision="sample", omitted=3, binary=binary)
     restored = History.restore(h.export(), expected=h.pin, binary=binary)
     refused(lambda: History.restore(h.export() + b" ", expected=h.pin))
+    # Other bytes for the same inventory, under their own digest: the canonical form alone is restored.
+    loose = h.export() + b" "
+    try:
+        History.restore(loose, expected=sha256(loose).hexdigest())
+    except ValueError as exc:
+        assert str(exc) == "expected a canonical history", exc
+    else:
+        raise AssertionError("restored a history that is not canonical")
     refused(lambda: History(steps * 2, claims, revision="sample"))
     refused(lambda: History(steps, [Claim("unbound", ["absent"])], revision="sample"))
     with h, restored:

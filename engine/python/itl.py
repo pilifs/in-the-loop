@@ -594,7 +594,8 @@ class History:
                       outputs=(Output(**o) for o in data.get("outputs", [])),
                       continuations=(Continuation(**c) for c in data.get("continuations", [])),
                       revision=data["revision"], omitted=data["omitted"], opaque=data["opaque"], binary=binary)
-        if history.export() != raw:
+        # The pin is the digest of the canonical form, and these bytes have that digest only if they are it.
+        if history.pin != expected:
             raise ValueError("expected a canonical history")
         return history
 

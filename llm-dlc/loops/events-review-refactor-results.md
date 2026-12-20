@@ -66,8 +66,9 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   memory at 8,000 steps and more, and the client's own build of that workflow 31 to 50% less, so a local read
   from Python takes 24 to 34% less in all; a command that compares the journal at two heads (`impact --since`
   and the request forms that report progress) replays it once where it replayed it twice, and takes 16 to 17%
-  less time and 26 to 29% less memory when the earlier head is recent, and a trial attached to a branch in the
-  Python client builds one history where it built two, 23 to 34% less; neither they nor `itl pick` and `itl demo`
+  less time and 26 to 29% less memory when the earlier head is recent, a trial attached to a branch in the
+  Python client builds one history where it built two, 23 to 34% less, and a saved inventory is restored with
+  one encoding where it took two, 14 to 23% less; neither they nor `itl pick` and `itl demo`
   end in a panic any more when their reader leaves, as with `| head`.
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
   its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
@@ -2170,6 +2171,29 @@ pair is still read twice in a file this run may edit and was left: `--successor`
 the predecessor and for the successor (`engine/cli/src/impact/request/recovery.rs:29,96`), in a command that runs
 once for a failed experiment.
 
+### A restored inventory is encoded once
+
+`History.restore` takes the bytes of a saved inventory and the pin its keeper expects. It checked the digest of
+the bytes against the pin, built the history, and then encoded the history again to compare the result with the
+bytes. Building a history already encodes it, for its own pin. The two encodings are equal exactly when the two
+digests are, and the first check has said that the bytes have the expected digest, so the comparison is now of
+the history's pin with the expected one. The message for bytes that are not the canonical form is the same.
+
+That refusal had no test: the contract only gave `restore` bytes under another inventory's pin, which the first
+check refuses. `check_queries.py` now also restores the canonical bytes with a space after them under their own
+digest and expects "expected a canonical history"; with the check taken out, `cargo test -p itl --test queries`
+fails on that line. On three generated inventories the module before and the module after agree on eight cases
+each: the export under its pin, and seven that are refused or change the inventory (a space after it under either
+digest, indented, keys in another order, a key more, a claim fewer, another pin). The tests chosen for the change
+pass, 860 in 84 targets.
+
+| Best of 5 | 4,000 nodes, 1.5 MB | 16,000 nodes, 5.8 MB | 64,000 nodes, 23 MB |
+|---|---:|---:|---:|
+| `History.restore` | 28 to 21 ms | 144 to 124 | 765 to 590 |
+
+The readers of a saved review are its callers (`session_review.py`, `review_order.py`, `replay_limits.py`). What
+is left of a restore at the largest size is the decoding of the bytes, the rows' own checks and the one encoding.
+
 ### What grows with the journal and with the catalog
 
 Both halves of `itl` were run at three sizes to look for a cost that grows faster than its input.
@@ -2395,6 +2419,8 @@ cd engine && cargo test --locked -p itl --bin itl a_saved_workflow
 cd engine && cargo test --locked -p itl-standard --test observations a_trial
 # the client's contract: a branch built again from its projection and its own claims has the branch's pin
 cd engine && cargo test --locked -p itl --test adoption guard_competing
+# the client's contract: bytes that are not an inventory's canonical form are refused under their own digest
+cd engine && cargo test --locked -p itl --test queries
 # a rule's own reader: every kind of record from its encoding, and the journal's check of a reader that is wrong
 cd engine && cargo test --locked -p itl-standard --test observations v1_session
 cd engine && cargo test --locked -p itl-engine --test event_engine journal_inputs

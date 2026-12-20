@@ -12,25 +12,25 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T08:13:53.520Z",
-  "duration_seconds": 26109,
+  "ended": "2026-12-20T08:20:09.649Z",
+  "duration_seconds": 26485,
   "stats": {
     "turns": 13,
-    "api_calls": 1219,
-    "tool_calls": 1254,
+    "api_calls": 1240,
+    "tool_calls": 1275,
     "tool_errors": 11,
     "compactions": 10,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 2438,
-      "output_tokens": 1524619,
-      "cache_read_input_tokens": 282113965,
-      "cache_creation_input_tokens": 3821904
+      "input_tokens": 2480,
+      "output_tokens": 1543030,
+      "cache_read_input_tokens": 286784078,
+      "cache_creation_input_tokens": 3863973
     }
   },
   "tools": {
-    "Bash": 1188,
-    "Read": 33,
+    "Bash": 1207,
+    "Read": 35,
     "Write": 21,
     "Edit": 11,
     "Agent": 1
@@ -207,24 +207,24 @@
     {
       "index": 10,
       "started": "2026-12-20T08:02:57.014Z",
-      "ended": "2026-12-20T08:13:53.520Z",
+      "ended": "2026-12-20T08:20:09.649Z",
       "turns": 0,
-      "api_calls": 41,
+      "api_calls": 62,
       "usage": {
-        "input_tokens": 82,
-        "output_tokens": 58266,
-        "cache_read_input_tokens": 5436407,
-        "cache_creation_input_tokens": 182822
+        "input_tokens": 124,
+        "output_tokens": 76677,
+        "cache_read_input_tokens": 10106520,
+        "cache_creation_input_tokens": 224891
       },
-      "peak_context_tokens": 198246
+      "peak_context_tokens": 240315
     }
   ],
   "log": {
-    "sha256": "730dc59f24fff1ca07d17b8f53eca591f9f20a8a10cc9e099406287158928bcc",
-    "bytes": 9399618,
-    "lines": 6170,
+    "sha256": "48af861a4c750d8a4f0143c8140a4bd448a267dec5a2c6870279228edd77ced8",
+    "bytes": 9541996,
+    "lines": 6267,
     "gzip_bytes": null,
-    "cutId": "07034cdd11ed50329e6085884750dd1100941941b21ace3f7b5002530d26e560",
+    "cutId": "72e05418affce60e76fc5d052c7cfb735cb987d086c0041a40249a2255325ffd",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -563,6 +563,14 @@
       "summary": "Record the review of the events run's cycle 18",
       "body": "Events-run cycle 18 (ce9257f01658 and 7c955c108dfd) adds itl events import-claude, which declares a saved Claude Code print-mode stream for a recorded invocation as cycles 12 and 16 did for Codex and agy, and lets itl show open one invocation. The results page (llm-dlc/loops/events-review-refactor-results.md) now covers cycles 1 to 18, fifty-seven commits, with forty-nine findings, thirty reproduced.\n\nTwo findings, both low and reproduced on release builds of the exported trees. E48: a Claude tool result gets a verdict only where its row carries is_error. In this run's own session, which the loop starts in the same print mode, 1,192 of 1,192 Bash results carry the key and none of the 80 results of Read, Edit, Write and Agent does (counts of keys in the transcript, nothing else read), so a turn of this client shows a finish with no verdict for every file read, file change and agent call; the README's example gives a Read result a key the client does not write. An agent call that leaves out run_in_background, which is the client's default for the background, is labelled an ordinary call. E49: the rule of one declared stream for each invocation is a list of formats in each build, so cycle 17's build adds a Codex stream to an invocation that holds a Claude one, after which cycle 18's build lists two declared turns and refuses the same Claude bytes it accepted before.\n\nRead and found correct: a Codex and an agy stream declared by cycle 17's build and then cycle 18's, in both orders, add no event the second time and give the same bytes from itl events --json and itl show --tools; a 19-line stand-in Claude stream gives 15 events with none of its private strings in the journal's export; a session ID and an invocation ID cannot be made equal in three tries; on both demonstration journals six listings are byte-identical across the two builds and the text of itl events grows by 126 B; timings are level (a 4,094-observation import 67 to 80 ms, show on 64,064 events 338 and 327 ms, one invocation 339). Both demonstrations exit 0 with 95 events. No file of the queue, the loop, the client adapters or the writer changes in the cycle.\n\nThe cycle edits engine/standard/src/view.rs and engine/standard/tests/observations.rs, which this run's commits also changed; both are left to the events run from here on. A trial merge of this run's tip with 7c955c108dfd conflicts only in the generated test inventory and one trace manifest, and the merged engine builds and passes its 265 tests.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "730dc59f24fff1ca07d17b8f53eca591f9f20a8a10cc9e099406287158928bcc"
+    },
+    {
+      "change_id": "tznplykuxotrvxmwnumvrrtwxpnnurvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Restore a saved inventory with one encoding",
+      "body": "History.restore in the Python client (engine/python/itl.py) takes the bytes of a saved inventory and the pin its keeper expects. It checked the digest of the bytes against the pin, built the history, and then encoded the history a second time to compare the result with the bytes. Building a history already encodes it once, for its own pin, and two encodings are equal exactly when their digests are, so the comparison is now of the history's pin with the expected one. The message for bytes that are not the canonical form is unchanged, and so is every result.\n\nVerified: that refusal had no test, because the contract only gave restore bytes under another inventory's pin, which the first check refuses. The cross-language contract (engine/python/check_queries.py) now also restores canonical bytes with a space after them under their own digest and expects the canonical refusal; with the check taken out, cargo test -p itl --test queries fails on that line. On three generated inventories (4,000, 16,000 and 64,000 nodes) the module before and after agree on eight cases each: the export under its pin and seven that are refused or change the inventory. test_costs.py run --changed: clean pass, 860 tests in 84 targets; the cost lint agrees.\n\nMeasured, best of 5: a restore takes 28 to 21 ms, 144 to 124 and 765 to 590 ms at the three sizes (14 to 23% less).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "48af861a4c750d8a4f0143c8140a4bd448a267dec5a2c6870279228edd77ced8"
     }
   ],
   "logs": {
@@ -950,6 +958,15 @@
       "lines": 6170,
       "gzip_bytes": null,
       "cutId": "07034cdd11ed50329e6085884750dd1100941941b21ace3f7b5002530d26e560",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "48af861a4c750d8a4f0143c8140a4bd448a267dec5a2c6870279228edd77ced8": {
+      "url": null,
+      "bytes": 9541996,
+      "lines": 6267,
+      "gzip_bytes": null,
+      "cutId": "72e05418affce60e76fc5d052c7cfb735cb987d086c0041a40249a2255325ffd",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }
