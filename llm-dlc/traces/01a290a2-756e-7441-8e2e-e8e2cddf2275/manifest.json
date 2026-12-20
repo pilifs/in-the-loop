@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T01:24:35.202Z",
-  "duration_seconds": 6979,
+  "ended": "2026-12-20T01:37:06.059Z",
+  "duration_seconds": 7729,
   "stats": {
-    "turns": 4,
-    "api_calls": 576,
-    "tool_calls": 1044,
+    "turns": 5,
+    "api_calls": 638,
+    "tool_calls": 1154,
     "tool_errors": 19,
-    "compactions": 3,
+    "compactions": 4,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 1174786,
-      "output_tokens": 200052,
-      "cache_read_input_tokens": 98193510,
+      "input_tokens": 1337602,
+      "output_tokens": 224824,
+      "cache_read_input_tokens": 105794048,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 532,
-    "Bash": 474,
-    "apply_patch": 20,
-    "spawn_agent": 9,
+    "exec": 586,
+    "Bash": 521,
+    "apply_patch": 26,
+    "spawn_agent": 12,
     "followup_task": 5,
     "wait": 3,
     "list_agents": 1
@@ -58,8 +58,11 @@
     "jobs/pipeline.py",
     "llm-dlc/factory-events.md",
     "llm-dlc/loops/getintheloop-events-north-star-results.md",
+    "llm-dlc/tools/capture_store.py",
+    "llm-dlc/tools/client_events.py",
     "llm-dlc/tools/event_demo.py",
     "llm-dlc/tools/factory_events.py",
+    "llm-dlc/tools/test_capture_store.py",
     "llm-dlc/tools/test_factory_events.py",
     "llm-dlc/tools/writer_events.py"
   ],
@@ -109,24 +112,38 @@
     {
       "index": 3,
       "started": "2026-12-20T01:09:48.828Z",
-      "ended": "2026-12-20T01:24:35.202Z",
+      "ended": "2026-12-20T01:27:49.755Z",
       "turns": 1,
-      "api_calls": 88,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 214471,
-        "output_tokens": 30545,
-        "cache_read_input_tokens": 13274363,
+        "input_tokens": 216370,
+        "output_tokens": 35500,
+        "cache_read_input_tokens": 14372781,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 218888
+      "peak_context_tokens": 220730
+    },
+    {
+      "index": 4,
+      "started": "2026-12-20T01:27:49.761Z",
+      "ended": "2026-12-20T01:37:06.059Z",
+      "turns": 1,
+      "api_calls": 57,
+      "usage": {
+        "input_tokens": 160917,
+        "output_tokens": 19817,
+        "cache_read_input_tokens": 6502120,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 167787
     }
   ],
   "log": {
-    "sha256": "d65dfb22be5aa6e5292bf8f88bd517cf7aba9aa86fee759c13686f0870030eb7",
-    "bytes": 8316114,
-    "lines": 4515,
+    "sha256": "c8194f2a3b4daae81fbefc4d3e32f28ddc19d47cd2b68f382593f60120dfeed5",
+    "bytes": 9606561,
+    "lines": 4978,
     "gzip_bytes": null,
-    "cutId": "386e2d676c3abe6c4b66336e31634f28de67541b1115a2649a646711abeeb085",
+    "cutId": "b3e9cd58395b7e54733e596e58f4b28284c4d0d26ffe87070dd23141e92a0284",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -259,6 +276,14 @@
       "summary": "Follow declared handoffs in both directions from a session",
       "body": "Show the next declared use, outcome and receiving session from the producer. Include UTC start times, distinguish candidates from selected results, and keep later uses out of scoped commit reports. Index assertions by invocation so a commit lists linked steps in recorded order. Summarize extensions and show each contributing session once in the Git log.\n\nAll 282 selected checks passed, including the three-session adoption test. A pre-change snapshot and the live history agreed on both handoff directions and the scoped commit after a later use. The 61-event isolated factory walkthrough rebuilt both historical status views with this binary.",
       "log_sha256": "d65dfb22be5aa6e5292bf8f88bd517cf7aba9aa86fee759c13686f0870030eb7"
+    },
+    {
+      "change_id": "ssqymqnyrzroltlxuxustvwwkuzowwkp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link sealed captures to confirmed provider turns",
+      "body": "Match a saved writer capture receipt to a Codex result through its confirmed thread. Verify the exact redacted segments without assembling the log, and keep the version independent of each declared link. The demo uses the ordinary capture session with local provider lookup and a stand-in for original archival.\n\nThe 62-event demo replayed offline and receipt reimport added zero. Four older snapshots retained their capture links. The new synthetic check rejected unbound and mismatched attempts and a damaged segment. Cost lint and all 3,142 selected tests in 189 suites passed.",
+      "log_sha256": "c8194f2a3b4daae81fbefc4d3e32f28ddc19d47cd2b68f382593f60120dfeed5"
     }
   ],
   "logs": {
@@ -403,6 +428,15 @@
       "lines": 4515,
       "gzip_bytes": null,
       "cutId": "386e2d676c3abe6c4b66336e31634f28de67541b1115a2649a646711abeeb085",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "c8194f2a3b4daae81fbefc4d3e32f28ddc19d47cd2b68f382593f60120dfeed5": {
+      "url": null,
+      "bytes": 9606561,
+      "lines": 4978,
+      "gzip_bytes": null,
+      "cutId": "b3e9cd58395b7e54733e596e58f4b28284c4d0d26ffe87070dd23141e92a0284",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

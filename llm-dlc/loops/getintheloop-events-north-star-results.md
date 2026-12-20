@@ -54,6 +54,13 @@ Four scripted attempts under one invocation produced two successes on one thread
 mismatched resume and an incomplete turn despite exit zero. No prompt or reply text entered
 the observations. The provider is still a local stand-in. Other clients retain their existing paths.
 
+The [capture importer](../factory-events.md#follow-a-sealed-capture) now uses the provider
+thread from the ordinary writer capture receipt. The earlier example used the factory UUID.
+The new demo recorded 62 observations, including a verified three-line cut and its declared
+link. Reimport added zero. Four older demo histories still display their original captures.
+A synthetic test associated the same version with two resumed attempts independently and
+rejected an unbound attempt, a different thread and a damaged segment.
+
 ## A retained merge and its assessment
 
 [Reopen Commons Text 770](../factory-events.md#follow-a-retained-merge-through-review) to see the selected merge,

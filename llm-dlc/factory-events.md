@@ -167,6 +167,28 @@ links the existing owner's exact review and shows zero new starts. A missing lau
 as a gap. Restoring that input adds a new check without changing the controller's start. A mismatched pin stops the import.
 The assessment groups the evidence in that cut and leaves previously imported facts unchanged.
 
+### Follow a sealed capture
+
+Use the helper above and the result event ID from `turns`. This example reads only the
+demo's saved writer capture receipt and private copy of its redacted segments.
+
+```sh
+result=$(python3 -I "$factory" --itl "$itl" turns --json --offline "$copy" |
+  python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["result"]["event"])')
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-capture "$result" \
+  --receipt "$lab/run/capture.json" --store "$lab/run/archive/trace-cuts"
+python3 -I "$factory" --itl "$itl" turns --offline "$copy"
+```
+
+The demo already linked this version, so reimport adds zero. Follow the link ID with
+`"$itl" events --from ID --offline "$copy"` to see both the attempt and the exact capture.
+For another trusted copy, supply the saved JSON output of `sync.py writer capture` and
+its matching private `trace-cuts` directory. The adapter verifies the main stream against
+the provider thread and checks the whole sealed version. It saves metadata only.
+Subagent streams stay separate. A link declares which version you chose to associate.
+The cut can cover more than one turn or stop before the last incomplete record.
+Resuming the thread never automatically adds the link to a later turn.
+
 ### Reopen the same decision at different times
 
 Use the helper above. The first command reimports the saved demo receipt and should add zero.
@@ -206,7 +228,7 @@ still refers to its own handoff.
 |---|---|---|
 | Merge | `merge_discovery.observe` → MergeObserved | Intake follows the observation ID. The demo uses fixture metadata. The retained wave replays the original provider references and supersession chain. |
 | Admission | Durable definition, committed decision and `intake_delivery` receipt → BriefDecisionRecorded, BriefAdmitted | Historical intake show reads ITL. The demo uses ordinary intake with a scripted reviewer and Git plumbing in place of the jj commit service. Retained starts and delegated round membership come from their own records. |
-| Agent | Foreground invocation, `agent_client` and `CaptureStore` → ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured | The turns view links a selection to the scripted client’s submissions and the sealed capture. A sealed log ID stays private. |
+| Agent | Foreground invocation, `agent_client` and `CaptureStore` → ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured, CaptureLinked | The turns view links a selection to the scripted client’s submissions. A saved capture receipt supplies a verified version for an explicit link. Original archival is stubbed. |
 | Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored | The jobs view matches two requests to one receipt. A private runner executes a tiny build. |
 | Registration and checks | `project_evidence`, plan revisions and worker outputs → ClaimRegistered, CheckerExecuted or WorkerOutput | The side view follows the registered claim and collector pins. Commons IO 879 reuses one retained job for three claims. |
 | Qualification | `project_review.verify_target` and the retained review → ClaimReviewed | Follow a parent or fix independently. The adapter preserves separate JVM and formal results. No new prover runs. |

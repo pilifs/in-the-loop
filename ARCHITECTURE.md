@@ -629,6 +629,11 @@ Under `itl run --events`, the [Codex observer](llm-dlc/tools/client_events.py) o
 `agent_client.py run` records the selected prompt digest, successful argument delivery or failed launch,
 confirmed thread binding, tool observations and adapter result. The child can reference the selection
 from its submissions. `factory_events.py turns` follows these references without a binding file or transcript.
+For `import-capture RESULT --receipt FILE --store DIRECTORY`, the adapter matches a saved writer capture
+receipt to the result's confirmed provider thread. [CaptureStore](llm-dlc/tools/capture_store.py)
+verifies the exact redacted cut without joining its segments into a log. A `SessionCaptured`
+observation identifies the version. A separate `CaptureLinked` assertion names the result that
+the caller chose. Neither the asynchronous capture hook nor a resumed thread attributes turns.
 The agent client still owns dispatch and resumption.
 
 With `ITL_EVENT_CLI` set, [job observations](jobs/job_events.py) record outcomes from

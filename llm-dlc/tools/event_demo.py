@@ -132,7 +132,7 @@ def provider():
     return codex_standin.main()
 
 
-def agent(history, folder, selected, plan):
+def agent(history, folder, selected, plan, writer):
     # The foreground wrapper and the provider session have distinct identities.
     cli = history.executable
     require(plan["client"] == "codex" and plan["session"] == "new", "unexpected client plan")
@@ -157,7 +157,7 @@ def agent(history, folder, selected, plan):
          "--", sys.executable, TOOLS / "agent_client.py", "run", "--client", "codex", "--session", session,
          "--model", plan["model"], "--effort", plan["effort"], prompt,
          env={**os.environ, "AGENT_CLIENT_CODEX": str(runner), "CODEX_STANDIN_STATE": str(folder / "client"),
-              "CODEX_HOME": str(folder / "provider"),
+              "CODEX_HOME": str(folder / "provider"), "CODEX_STANDIN_USAGE": "10,2",
               "ITL_EVENT_REQUEST": "index-claims",
               "ITL_EVENT_INPUT": selected, "ITL_EVENT_RUN": "local-recheck", "ITL_EVENT_PHASE": "domain"})
     import client_events
@@ -175,20 +175,30 @@ def agent(history, folder, selected, plan):
     import factory_events
     binding = agent_client.binding(session, history.root)
     require(binding["thread"] == turn["thread"], "recorded client binding differs")
-    group = Group(history)
-    attempt = turn["result"]["event"]
-    # Only the synthetic client writes here. Retain the sealed version, never the text.
-    from capture_store import CaptureStore
+    # Only the synthetic client writes here. Use the ordinary capture receipt.
+    # Provider lookup and original transcript archival stop at the local fixture.
+    from capture_store import CaptureStore, capture_session
     import redactor
+    import sync
     os.environ.update(ITL_ORIGINALS_OFF="", ITL_ORIGINALS_HOME=str(folder / "archive"))
     try:
         log, = (folder / "provider").glob("sessions/*/*/*/rollout-*.jsonl")
-        cut, state, _ = CaptureStore(folder / "cuts").capture(
-            log, session, "demo/" + session, redactor.Redactor(([], "fixture"), {}), return_plain=False)
+        services = SimpleNamespace(
+            traces=SimpleNamespace(transcript_of=lambda sid: log, sid_of=sync.sid_of, transcripts_of=sync.transcripts_of,
+                                   seal_transcripts=lambda paths: None),
+            state=SimpleNamespace(Redactor=lambda at: redactor.Redactor(([], "fixture"), {}), full_audit=lambda _: False))
+        receipt = capture_session(services, writer, turn["thread"])
+        store = CaptureStore()
     finally:
         os.environ["ITL_ORIGINALS_OFF"] = "1"
-    factory_events.captured(group, attempt, cut, state)
-    group.flush()
+    (folder / "capture.json").write_text(json.dumps(receipt))
+    for expected in (2, 0):
+        group = Group(history)
+        link = factory_events.import_capture(group, turn["result"]["event"], receipt, store)
+        require(len(group.flush()) == expected, "unexpected capture import")
+    captured, = client_events.turns(history.read())[0]["captureDetails"]
+    require(captured["link"] == link and captured["cutId"] == receipt["cuts"][0]["cutId"]
+            and captured["lines"] > 0, "missing sealed provider capture")
     return inv, rows
 
 
@@ -358,7 +368,7 @@ def demo(folder, cli):
     selected = group.add("local-recheck", "selection", "ClaimsSelected",
                          {"sha256": digest(Path("claims.txt").read_bytes())}, admitted, *claims)
     group.flush()
-    inv, rows = agent(history, folder, selected, plan)
+    inv, rows = agent(history, folder, selected, plan, writer)
     job = rows[0]["data"]["returned"]["job"]
     job_commit = commit("Submit index", "verification/jobs", "verification/batches", "verification/pipeline.toml",
                         "batch.json", "claims.txt")

@@ -75,12 +75,34 @@ def admission(group, record, text, selected, receipt):
                                    receipt, selected, at=record.get("time"))
 
 
-def captured(group, attempt, cut, state):
-    from commit_writer import key as writer_key
-    if writer_key(cut) != state["cutId"] or state["sha256"] != cut["sha256"]:
-        raise ValueError("capture version changed")
-    return group.add("capture", state["cutId"], "SessionCaptured",
-                     fields(cut, "session generation scanner policySelection sha256 bytes lines sourceEnd"), attempt)
+def import_capture(group, result, receipt, store):
+    """Declare a turn's reference to one verified main-stream version.
+
+    The provider can resume a thread across many attempts. A matching thread
+    alone says nothing about which turn the caller wanted to associate.
+    """
+    import capture_store
+    import client_events
+    session = receipt["session"]
+    rows = group.history.read()
+    turn = next((r for r in client_events.turns(rows) if (r["result"] or {}).get("event") == result), None)
+    if not session or not turn or not turn.get("binding") or turn["thread"] != session:
+        raise ValueError("capture requires a result with a matching confirmed provider thread")
+    main, = (c for c in receipt["cuts"] if c["stream"] == session)
+    pin = main["cutId"]
+    if not pin:
+        raise ValueError("expected an exact capture ID")
+    restored = store.restore(session, main["sha256"], pin, return_plain=False)
+    if not restored:
+        raise ValueError("sealed capture unavailable")
+    cut, _ = restored
+    if (cut["schema"] != capture_store.FORMAT or cut["stream"] != session
+            or type(main["bytes"]) is not int or cut["bytes"] != main["bytes"] or not cut["segments"]):
+        raise ValueError("expected a matching, nonempty main-stream capture")
+    # Neither timing nor amount of work at re-seal identifies a version.
+    ref = group.add("capture", pin, "SessionCaptured",
+                    fields(cut, "session generation scanner policySelection sha256 bytes lines sourceEnd"))
+    return group.add("capture", key(result, ref), "CaptureLinked", dict(basis="declared"), result, ref)
 
 
 def job_result(group, output):
@@ -259,6 +281,10 @@ def main():
     turns.add_argument("session", nargs="?")
     turns.add_argument("--offline", type=Path)
     turns.add_argument("--json", action="store_true")
+    capture = sub.add_parser("import-capture", help="link a verified main-stream cut to a bound Codex turn")
+    capture.add_argument("result", help="result event ID from turns")
+    capture.add_argument("--receipt", type=Path, required=True, help="saved writer capture JSON")
+    capture.add_argument("--store", type=Path, required=True, help="matching private copy of trace-cuts")
     jobs = sub.add_parser("jobs", help="match requests to observed executions and receipts")
     jobs.add_argument("job", nargs="?")
     jobs.add_argument("--offline", type=Path)
@@ -315,7 +341,13 @@ def main():
             parser.error("no recorded request or result for job")
         return print(json.dumps(groups)) if args.json else describe_jobs(groups)
     group = Group(history)
-    if args.action == "import-job":
+    if args.action == "import-capture":
+        from capture_store import CaptureStore
+        try:
+            import_capture(group, args.result, json.loads(args.receipt.read_bytes()), CaptureStore(args.store))
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            parser.error("cannot verify the result binding, main-stream receipt and sealed capture")
+    elif args.action == "import-job":
         import project_evidence
         job_result(group, project_evidence.JobOutput(args.root, args.job))
         print(len(job_events.append_collection(history, group.rows)), "new observations")

@@ -93,7 +93,7 @@ class Recording:
 def turns(rows):
     """Match only explicit attempt inputs. No binding file or transcript reconstruction."""
     reports = []
-    owners, tools, results = {}, {}, {}
+    owners, tools, results, cuts = {}, {}, {}, {}
     for row in rows:
         if row["version"] != 1:
             continue
@@ -104,10 +104,24 @@ def turns(rows):
                     owners[ref]["submissions"].append(ident)
             continue
         if source == "capture" and kind == "SessionCaptured":
+            cuts[ident] = row
+            # The first demo recorded the factory session and linked directly.
             for ref in row["inputs"]:
                 report = results.get(ref)
                 if report and report["session"] == data.get("session"):
                     report["captures"].append(ident)
+            continue
+        if source == "capture" and kind == "CaptureLinked":
+            if len(row["inputs"]) != 2 or data.get("basis") != "declared":
+                continue
+            result, ref = row["inputs"]
+            report, cut = results.get(result), cuts.get(ref)
+            if (report and cut and report.get("binding") and report["thread"]
+                    and report["thread"] == cut["data"]["session"]):
+                report["captures"].append(ref)
+                report["captureDetails"].append(dict(
+                    event=ref, link=ident, basis="declared", cutId=cut["key"],
+                    **{k: cut["data"][k] for k in ("bytes", "lines", "generation", "sha256", "sourceEnd")}))
             continue
         if source == "agent" and kind == "ContextSupplied":
             # The original receiving adapter knew the supplied prompt but
@@ -132,7 +146,7 @@ def turns(rows):
         attempt = data["attempt"]
         if kind == "ContextSelected":
             report = dict(**data, selection=ident, inputs=row["inputs"][1:], supplied=None, thread=None, result=None,
-                          tools=[], submissions=[], captures=[])
+                          binding=None, tools=[], submissions=[], captures=[], captureDetails=[])
             reports.append(report)
             owners[ident] = report
             continue
@@ -144,6 +158,7 @@ def turns(rows):
             owners[ident] = report
         elif kind == "ThreadBound":
             report["thread"] = data["thread"]
+            report["binding"] = ident
             owners[ident] = report
         elif kind == "ToolStarted":
             tool = dict(tool=data["tool"], start=ident, finish=None)
@@ -156,6 +171,8 @@ def turns(rows):
                 report["tools"].append(tool)
             tool.update(finish=ident, status=data.get("status"), exit=data.get("exit"))
         elif kind in ("LaunchFailed", "ClientAttempt"):
+            if kind != "ClientAttempt" or row["inputs"][0] != report["binding"]:
+                report["binding"] = None
             report["result"] = dict(event=ident, outcome=data.get("outcome", kind))
             if "exit" in data:
                 report["result"]["exit"] = data["exit"]
@@ -196,5 +213,10 @@ def describe(reports):
             print("  result", result["outcome"] + status, result["event"])
         else:
             print("  no recorded result")
+        details = {c["event"]: c for c in report.get("captureDetails", ())}
         for ref in report["captures"]:
-            print("  sealed capture", ref)
+            if cut := details.get(ref):
+                print("  declared capture", ref, "generation", cut["generation"],
+                      cut["lines"], "lines", cut["bytes"], "bytes", "link", cut["link"])
+            else:
+                print("  sealed capture", ref)
