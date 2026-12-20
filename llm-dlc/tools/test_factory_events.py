@@ -1422,8 +1422,23 @@ class Integration(unittest.TestCase):
                        id=events.identity("java/other", "other"))
         damaged = [dict(r, data=dict(case=case.path)) if r["id"] == case.registration else r for r in rows]
 
-        def read(observations, command, name):
-            with patch("sys.argv", ["factory_events.py", command, name, "--json"]), \
+        # A turn naming the run without its binding cannot supply a plan
+        # to this leg, even if the invocation also matches.
+        history.append([foreign])
+        outsider = group.add(client_events.SOURCE, "other-turn", "ContextSelected",
+                             dict(session="other", invocation="step", attempt="b", run="work"), "step")
+        group.add("java/other", events.key("PlanChecked", "step", foreign["id"]), "PlanChecked",
+                  dict(invocation="step", planSha256="different"), foreign["id"], "step", outsider)
+        additions = list(group.rows)
+        group.flush()
+        self.assertEqual(history.append(additions), [])
+        with self.assertRaises(OccurrenceConflict):
+            history.append([dict(additions[-1], inputs=[foreign["id"], "step", selection])])
+        unrelated = list(history.rows.values())
+        execution = dict(foreign, kind="ExecutionRecorded", data=dict(planSha256=[]))
+
+        def read(observations, command, *names):
+            with patch("sys.argv", ["factory_events.py", command, *names, "--json"]), \
                     patch.object(events.Events, "read", return_value=observations), \
                     redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
                 events.main()
@@ -1439,12 +1454,20 @@ class Integration(unittest.TestCase):
                                   data=dict(case=case.path))], command, name)
             if command == "jobs":
                 # The job reader still validates registrations across cases.
-                with self.assertRaises(SystemExit):
-                    read(rows + [foreign], command, name)
+                for broken in (foreign, execution):
+                    with self.assertRaises(SystemExit):
+                        read(rows + [broken], command, name)
             else:
                 turn, = expected if command == "turns" else expected[0]["turns"]
                 self.assertEqual(turn["planActions"][0]["event"], action)
                 self.assertEqual(read(rows + [foreign], command, name), expected)
+                self.assertEqual(read(unrelated, command, name), expected)
+                self.assertEqual(read(rows + [execution], command, name), expected)
+                with self.assertRaises(SystemExit):
+                    read(unrelated, command)
+                with self.assertRaises(SystemExit):
+                    read(rows + [dict(execution, source=case.source, id=events.identity(case.source, "other"))],
+                         command, name)
         with self.assertRaises((KeyError, ValueError)):
             events.job_activity(rows + [foreign])
 

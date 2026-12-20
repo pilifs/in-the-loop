@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T21:07:38.509Z",
-  "duration_seconds": 2856,
+  "ended": "2026-12-20T21:12:36.187Z",
+  "duration_seconds": 3154,
   "stats": {
     "turns": 3,
-    "api_calls": 192,
-    "tool_calls": 319,
-    "tool_errors": 6,
+    "api_calls": 230,
+    "tool_calls": 384,
+    "tool_errors": 9,
     "compactions": 0,
-    "peak_context_tokens": 423540,
+    "peak_context_tokens": 459521,
     "usage": {
-      "input_tokens": 434362,
-      "output_tokens": 59060,
-      "cache_read_input_tokens": 52832468,
+      "input_tokens": 473756,
+      "output_tokens": 69012,
+      "cache_read_input_tokens": 69636708,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 156,
-    "Bash": 146,
-    "followup_task": 11,
-    "send_message": 3,
+    "exec": 188,
+    "Bash": 175,
+    "followup_task": 14,
+    "send_message": 4,
     "spawn_agent": 3
   },
   "files_touched": [],
@@ -40,24 +40,24 @@
     {
       "index": 0,
       "started": "2026-12-20T20:20:02.422Z",
-      "ended": "2026-12-20T21:07:38.509Z",
+      "ended": "2026-12-20T21:12:36.187Z",
       "turns": 3,
-      "api_calls": 192,
+      "api_calls": 230,
       "usage": {
-        "input_tokens": 434362,
-        "output_tokens": 59060,
-        "cache_read_input_tokens": 52832468,
+        "input_tokens": 473756,
+        "output_tokens": 69012,
+        "cache_read_input_tokens": 69636708,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 423540
+      "peak_context_tokens": 459521
     }
   ],
   "log": {
-    "sha256": "69b1aa2d495a113d859bf0b62df55eea79d1e827d864c63c935f6ec9507a2eca",
-    "bytes": 3496628,
-    "lines": 1490,
+    "sha256": "2e932d82f640faaf277e18d564405e1f8407ec59c96437ae44226f727fc3e9a6",
+    "bytes": 3799264,
+    "lines": 1801,
     "gzip_bytes": null,
-    "cutId": "be791bea7931f1d950f4fbc6312d9b574d1bbedaeb4c63e44356c1a2d570bb55",
+    "cutId": "446addbe5a65f126039982af47cfb85ef89d27bf66b50f66aa6d12bab5c870d0",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -134,6 +134,14 @@
       "summary": "Create private progress files safely and clean up failed writes",
       "body": "Create progress temporaries exclusively at mode 0600. Clean up only the current operation’s staging file after ordinary write, sync or replacement errors. Preserve existing files and payload durability.\n\nThe Python progress fixture checked permissive umask, collision, partial write and replacement failure. The local Rust store tests exercised partial writes, sync failure, failed installation and existing names.",
       "log_sha256": "69b1aa2d495a113d859bf0b62df55eea79d1e827d864c63c935f6ec9507a2eca"
+    },
+    {
+      "change_id": "syqrlnznpkkqnvuwnmuuwyturwmrqqyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow only validated turns when opening a named run",
+      "body": "A matching run label alone cannot attach an action to a controller. Select the requested run and its validated bindings before resolving plan summaries. Ignore unrelated execution pins in focused reads and keep full evidence checks strict.\n\nReproduced refusals caused by a different case’s malformed execution and an unbound turn with the same run label. All 45 factory event tests passed, with a further targeted check for strict named-job validation.",
+      "log_sha256": "2e932d82f640faaf277e18d564405e1f8407ec59c96437ae44226f727fc3e9a6"
     }
   ],
   "logs": {
@@ -215,6 +223,15 @@
       "lines": 1490,
       "gzip_bytes": null,
       "cutId": "be791bea7931f1d950f4fbc6312d9b574d1bbedaeb4c63e44356c1a2d570bb55",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "2e932d82f640faaf277e18d564405e1f8407ec59c96437ae44226f727fc3e9a6": {
+      "url": null,
+      "bytes": 3799264,
+      "lines": 1801,
+      "gzip_bytes": null,
+      "cutId": "446addbe5a65f126039982af47cfb85ef89d27bf66b50f66aa6d12bab5c870d0",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

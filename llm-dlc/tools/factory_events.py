@@ -676,7 +676,7 @@ def main():
     if args.action in ("turns", "legs", "jobs"):
         try:
             turns, groups = job_activity(rows, getattr(args, "job", None), evidence=args.action == "jobs",
-                                         plans=args.action == "legs", on_gap=report_gap)
+                                         plans=args.action == "legs" and not args.run, on_gap=report_gap)
         except (KeyError, TypeError, ValueError, AttributeError, IndexError):
             parser.error("inconsistent client, plan or job observations")
     if args.action == "legs":
@@ -689,6 +689,13 @@ def main():
             reports = [r for r in reports if r["run"] == args.run]
             if not reports:
                 parser.error("no recorded controller request for run")
+            # Resolve plans only after the controller has verified each
+            # turn's binding. A run name on a selection is insufficient.
+            import claim_events
+            try:
+                claim_events.connect_turns(rows, [t for leg in reports for t in leg["turns"]], on_gap=report_gap)
+            except (KeyError, TypeError, ValueError, AttributeError, IndexError):
+                parser.error("inconsistent plan observations for controller leg")
         return print(json.dumps(reports)) if args.json else run_events.describe(reports)
     if args.action == "turns":
         import client_events

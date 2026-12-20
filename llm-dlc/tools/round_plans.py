@@ -119,6 +119,8 @@ def index(by_id, *, include_unlinked=False, only=None, on_gap=None):
     for row in by_id.values():
         if row["kind"] != "ExecutionRecorded" or not row["source"].startswith("java/"):
             continue
+        if sources is not None and row["source"] not in sources:
+            continue
         data = row["data"]
         ident = row["source"], data.get("planSha256")
         entry = plans.get(ident)
