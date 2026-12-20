@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T18:18:25.117Z",
-  "duration_seconds": 67808,
+  "ended": "2026-12-20T18:23:00.258Z",
+  "duration_seconds": 68084,
   "stats": {
     "turns": 41,
-    "api_calls": 5144,
-    "tool_calls": 8997,
+    "api_calls": 5172,
+    "tool_calls": 9042,
     "tool_errors": 120,
     "compactions": 40,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 9862267,
-      "output_tokens": 1949806,
-      "cache_read_input_tokens": 886996622,
+      "input_tokens": 9874910,
+      "output_tokens": 1953476,
+      "cache_read_input_tokens": 893328567,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4708,
-    "Bash": 3749,
-    "apply_patch": 382,
+    "exec": 4736,
+    "Bash": 3764,
+    "apply_patch": 384,
     "spawn_agent": 99,
     "followup_task": 45,
     "wait": 12,
@@ -719,24 +719,24 @@
     {
       "index": 40,
       "started": "2026-12-20T18:06:14.140Z",
-      "ended": "2026-12-20T18:18:25.117Z",
+      "ended": "2026-12-20T18:23:00.258Z",
       "turns": 1,
-      "api_calls": 86,
+      "api_calls": 114,
       "usage": {
-        "input_tokens": 213923,
-        "output_tokens": 22502,
-        "cache_read_input_tokens": 13706681,
+        "input_tokens": 226566,
+        "output_tokens": 26172,
+        "cache_read_input_tokens": 20038626,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 219934
+      "peak_context_tokens": 232204
     }
   ],
   "log": {
-    "sha256": "ba62689431c21987b26230200089dda4d5e152a45453a98240efe2ac8bffba28",
-    "bytes": 72209961,
-    "lines": 40766,
+    "sha256": "72a72b8a05ea4b24b5c6212a56db6b720972a87b005813ea7bcdb66da1284dc9",
+    "bytes": 72338611,
+    "lines": 40987,
     "gzip_bytes": null,
-    "cutId": "19a4531ee7a9471e0edc1fdd5b1e5835f6ee798497a328b23ac6c6e06ceb84c9",
+    "cutId": "f1eb2e875cc8a31c07feb2afb9f40f80852b76bf7e32947c520d41e0a34fc5ef",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1589,6 +1589,14 @@
       "summary": "Follow application events from a commit or session",
       "body": "Use the same active assertions and recorded picks for event traces and reaction summaries. Follow application references forward once, retaining shared results and their input IDs through source and kind filters. Session numbers resolve at the selected journal head. The CLI and Python walkthroughs open a submission before its commit link and follow the linked work through the review.\n\nAll 3,536 selected tests passed. Commit traces matched independent ID queries on 68 snapshots. A rounding fix reached 19 events across two sessions and kept later notes separate. Three isolated client demos kept both submissions, the count check and the accepted review. A 3,042-event journal reproduced all nine reports live and offline.",
       "log_sha256": "ba62689431c21987b26230200089dda4d5e152a45453a98240efe2ac8bffba28"
+    },
+    {
+      "change_id": "ppnrnumoqywkmyzlttnxxqqqsknllrot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release the journal lock before rendering local reports",
+      "body": "A paused session trace could prevent a new recorded command from starting. Detach the verified index before reading the selected attachments. Each report checks their digests at the original revision and still buffers output through the last check.\n\nAll 552 selected tests passed, including a new lock check in the renderer. During five paused reads, each new command and reaction finished before the reader resumed with unchanged output. Checked 234 live and saved reports across three client fixtures. A missing or changed pack prevented partial output while an earlier intact revision remained readable.",
+      "log_sha256": "72a72b8a05ea4b24b5c6212a56db6b720972a87b005813ea7bcdb66da1284dc9"
     }
   ],
   "logs": {
@@ -2543,6 +2551,15 @@
       "lines": 40766,
       "gzip_bytes": null,
       "cutId": "19a4531ee7a9471e0edc1fdd5b1e5835f6ee798497a328b23ac6c6e06ceb84c9",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "72a72b8a05ea4b24b5c6212a56db6b720972a87b005813ea7bcdb66da1284dc9": {
+      "url": null,
+      "bytes": 72338611,
+      "lines": 40987,
+      "gzip_bytes": null,
+      "cutId": "f1eb2e875cc8a31c07feb2afb9f40f80852b76bf7e32947c520d41e0a34fc5ef",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

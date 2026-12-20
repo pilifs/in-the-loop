@@ -4,6 +4,14 @@
 
 ## Where the work stands
 
+A paused event trace could keep `itl run --once` from starting another
+command. [Report readers](../../engine/local/README.md#storage-contract)
+now release the directory lock before opening private attachments.
+I paused a session trace, `show`, the reaction list, `replay` and a
+historical commit trace during those reads. A fresh command and reaction
+finished during each pause. All five reports resumed with their original
+results. Journal verification still takes the shared lock.
+
 [`itl events --session 1` and `itl events --commit HEAD`](../../engine/cli/README.md#record-a-domain-event)
 follow application events from the most recent session or from all
 active links on a commit. In the rounding example the fix commit led

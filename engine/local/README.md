@@ -42,6 +42,12 @@ the file lock. Both kinds of caller release the file lock as soon as they
 get the directory lock. The two locks share one two-second wait budget.
 Polling does not guarantee arrival order. Release views promptly.
 
+The CLI releases the directory lock once it has verified the journal
+and built the index for a session, commit or event report. A new recording
+can proceed while the reader checks private attachments and renders the
+report at the original revision. Keep the directory and its attachments
+in place until the command finishes.
+
 Only writers create `writer.lock`. Never remove it while the store is in use.
 Closing the handle or exiting releases the lock. Snapshots omit the file and
 readers can still open an older history without creating anything. The

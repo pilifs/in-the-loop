@@ -1328,9 +1328,12 @@ views can read a private snapshot with `--offline DIR`. Commit lookup there requ
 The [local store](engine/local/README.md#storage-contract) uses a shared
 directory lock for readers and an exclusive one for writers. When waiting
 for that lock, both keep the same access mode on `writer.lock` if present.
-The [report writer](engine/cli/src/report.rs) pins one verified history and
-releases the lock before writing to stdout. Live commit reports without a
-file search release it before rendering or warning about a missing Git object.
+The [report writer](engine/cli/src/report.rs) releases the lock after
+verifying the journal and building the selected index. It renders from
+that index and checks each private attachment against its recorded digest.
+An append during rendering leaves the report at its original revision.
+The writer buffers the report until rendering succeeds. A warning about
+a missing live Git object also runs outside the lock.
 Navigation commands
 in an offline report carry the snapshot directory through subsequent reads.
 The exported [Python interface](engine/python/itl_events.py) owns explicit live subscriptions, request recording and outcome capture.

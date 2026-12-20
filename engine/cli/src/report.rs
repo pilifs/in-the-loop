@@ -82,10 +82,12 @@ impl<'a> Selection<'a> {
     }
 }
 
-/// Finish the checked report while the journal is pinned. A blocked
-/// terminal, pager or pipe must never keep the recorder's lock.
+/// The verified index pins the report. Writers leave its payloads in
+/// place, so a long scan need not prevent recording the next invocation.
+/// Buffer the report until all selected payload checks have succeeded.
 pub fn print(store: Store, offline: bool,
              render: impl FnOnce(&Store, &str, &mut Vec<u8>) -> Result<()>) -> Result<()> {
+    let store = store.detach()?;
     let suffix = if offline {
         match store.path().to_str() {
             Some(path) if !path.contains(char::is_control) =>
@@ -180,4 +182,29 @@ pub fn compare(view: &View, ids: &[&str], out: &mut Vec<u8>) -> Result<()> {
     writeln!(out, "A fingerprint measures the selected bytes. Whether the agent read or followed them is unknown.")?;
     issues(out, view, true, "")?;
     Ok(())
+}
+
+#[test]
+fn a_report_releases_the_directory_before_rendering() {
+    use itl_engine::{journal::{simulation::Memory, Journal}, Event};
+    use itl_standard::{Agent, Archive, Fact, Record, Source};
+    use std::fs::{File, TryLockError};
+
+    let tmp = tempfile::tempdir().unwrap();
+    let path = tmp.path().join("trace");
+    let log = Journal::create(Memory::default(), Archive::identity("trace"), Archive).unwrap();
+    let session = Record::new(Id(2), Source::Harness, Fact::Session {
+        agent: Agent { id: Id(1), client: Client::Other },
+    });
+    let (log, _) = log.commit(0, &[Event { run: 0, input: session }]).unwrap();
+    Store::save_simulation(&path, &log).unwrap();
+
+    let writer = File::open(&path).unwrap();
+    let reader = Store::offline(path).unwrap();
+    assert!(matches!(writer.try_lock(), Err(TryLockError::WouldBlock)));
+    print(reader, true, |store, _, _| {
+        writer.try_lock().unwrap();
+        assert!(store.view().session(Id(2)).is_some());
+        Ok(())
+    }).unwrap();
 }
