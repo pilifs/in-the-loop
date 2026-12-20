@@ -12,25 +12,25 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T11:56:59.178Z",
-  "duration_seconds": 39494,
+  "ended": "2026-12-20T12:03:23.399Z",
+  "duration_seconds": 39878,
   "stats": {
     "turns": 13,
-    "api_calls": 1784,
-    "tool_calls": 1837,
+    "api_calls": 1809,
+    "tool_calls": 1863,
     "tool_errors": 16,
     "compactions": 13,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 3568,
-      "output_tokens": 2186515,
-      "cache_read_input_tokens": 418906435,
-      "cache_creation_input_tokens": 5191256
+      "input_tokens": 3618,
+      "output_tokens": 2210365,
+      "cache_read_input_tokens": 428486884,
+      "cache_creation_input_tokens": 5232233
     }
   },
   "tools": {
-    "Bash": 1754,
-    "Read": 42,
+    "Bash": 1779,
+    "Read": 43,
     "Write": 23,
     "Edit": 15,
     "Agent": 1,
@@ -254,24 +254,24 @@
     {
       "index": 13,
       "started": "2026-12-20T11:08:11.442Z",
-      "ended": "2026-12-20T11:56:59.178Z",
+      "ended": "2026-12-20T12:03:23.399Z",
       "turns": 0,
-      "api_calls": 160,
+      "api_calls": 185,
       "usage": {
-        "input_tokens": 320,
-        "output_tokens": 170570,
-        "cache_read_input_tokens": 34380141,
-        "cache_creation_input_tokens": 350701
+        "input_tokens": 370,
+        "output_tokens": 194420,
+        "cache_read_input_tokens": 43960590,
+        "cache_creation_input_tokens": 391678
       },
-      "peak_context_tokens": 366125
+      "peak_context_tokens": 407102
     }
   ],
   "log": {
-    "sha256": "1cfc5b57119be12e49fc9080928d1db9c70eb98d911e717c13c9307a9202fbcf",
-    "bytes": 13022655,
-    "lines": 9020,
+    "sha256": "f0a7fed615bf285841b992d3822e4c285e8822526c1967a1c5d78af5404cdb1b",
+    "bytes": 13157849,
+    "lines": 9141,
     "gzip_bytes": null,
-    "cutId": "f0fe89c7c650087c449ddb1266c9d07b9e6daeea4b21b8e10c28c58b4aa00c7a",
+    "cutId": "eeadcac376c0364136e9928c70d3f19b898240475c85441d28a49191a29e70ed",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -738,6 +738,14 @@
       "summary": "Record the review of the events run's cycle 26",
       "body": "Cycle 26 of the events run (80ddb12eff79 and dbc370e453c3) fixes findings E40 and E55 of this review: the loop starts a turn through itl run --events-if-available, which replaces itself with the client when it cannot record, and takes a Claude Code turn's invocation from a file the turn's own helper writes, so itl id and --once are gone from the path. It also records a plan check that stops at the plan's blocker as PlanCheckBlocked, beside a PlanBlockerRecorded row that an import adds to an older registration. No new finding. A blocker row that is not the plan's would stop three reports as the rows of E53 to E56 do, by reading.\n\nChecked on an export of dbc370e453c3 and a release build, in scratch folders: the loop's wrapped turn by hand around a stand-in client, with the journal's lock held one and five seconds, a binary path that names no file and cycle 25's binary (the client runs once each time, its stream whole and its status passed on); the recorder alone under a held lock with the new flag, with --events and with neither; the document's blocked check on Spring Boot 51173 with the real binary, alone and on a journal cycle 25's tools began, read by both versions; nine reports against cycle 25's bytes on the retained journals; the three demonstrations (96, 96 and 97 events, none on a repeat); the 33, 30, 9 and 16 Python tests and the 37 of the engine's adoption test; a trial merge, which conflicts only in the generated test inventory and one trace manifest.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "1cfc5b57119be12e49fc9080928d1db9c70eb98d911e717c13c9307a9202fbcf"
+    },
+    {
+      "change_id": "tmnvpvxptlwsvvkpyxwrplovvzuyxtku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record where a warm sync.py check spends its time",
+      "body": "A warm sync.py check of this checkout's 1,301 sessions takes 10.3 s, 7.7 of them processor time, and it runs after every commit. Profiled and then timed without the profiler: 3.5 s restore each of the 59 captured logs that are not yet in ordinary custody from its stream's index (237,190 segments, each read by a query of its own, 364 MB joined though only the length is read), and 2.1 s decode every receipt of the machine's readiness store to list the sources nobody has answered (620 files, 701 MB, one of 196.5 MB; the process's memory rises from 31 to 483 MB).\n\nNeither was changed. The second is in jobs/pipeline.py, a file of the events run. The first is in the commit writer's custody checks (writer_checks.py, capture_store.py, capture_index.py), which this run leaves alone, and its largest step, verifying a cut once for each state of its index file, changes what a check proves and is a person's decision. The results page gives each with its lines, its numbers and its fix.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "f0a7fed615bf285841b992d3822e4c285e8822526c1967a1c5d78af5404cdb1b"
     }
   ],
   "logs": {
@@ -1269,6 +1277,15 @@
       "lines": 9020,
       "gzip_bytes": null,
       "cutId": "f0fe89c7c650087c449ddb1266c9d07b9e6daeea4b21b8e10c28c58b4aa00c7a",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "f0a7fed615bf285841b992d3822e4c285e8822526c1967a1c5d78af5404cdb1b": {
+      "url": null,
+      "bytes": 13157849,
+      "lines": 9141,
+      "gzip_bytes": null,
+      "cutId": "eeadcac376c0364136e9928c70d3f19b898240475c85441d28a49191a29e70ed",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

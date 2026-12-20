@@ -133,7 +133,10 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 - **The session sync's commit index:** `sync.py` builds it in one `jj` call, which took 8.1 s for 8,720 changes,
   7.9 of them to say whether each change is empty. It now asks that only of a change with no description, the
   one case in which the answer is read, and takes 0.5 s; every sync, push and promotion makes the call at
-  least once ([below](#the-commit-index-asks-whether-a-change-is-empty-only-where-that-is-read)).
+  least once ([below](#the-commit-index-asks-whether-a-change-is-empty-only-where-that-is-read)). Seven tenths
+  of a warm `sync.py check` are two things this run did not change, measured and written up for whoever may:
+  restoring every captured log (3.5 s) and decoding every readiness receipt (2.1 s, 701 MB)
+  ([below](#where-a-warm-check-spends-its-time)).
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
   its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
   the events run's (E29, E31, E34, E37).
@@ -3306,6 +3309,44 @@ goes through the writer, as in every workspace of a run, does not build it.
 The test that compares the index with jj on this checkout's history
 ([above](#one-test-asked-jj-twice-for-every-session)) now also checks that the rows the index calls empty are
 the changes `mutable() & ::@ & description(exact:"") & empty()` names, at the same operation.
+
+### Where a warm check spends its time
+
+`sync.py check` with every cache warm takes 10.3 s here, 7.7 s of them processor time of its own process, and
+it is run after every commit. Two things are seven tenths of that, and neither was changed: one is in a file
+of the events run, the other in the commit writer's custody checks, which this run leaves alone.
+
+| In a warm check of 1,301 sessions | processor time | what it does |
+|---|---:|---|
+| the captured logs' custody | 3.5 s | restores each of 59 captured logs from its stream's index: 237,190 segments, 364 MB |
+| the sources outside the list | 2.1 s | decodes every receipt of the readiness store: 620 files, 701 MB |
+| everything else | about 2 s | 1,301 manifests, the trailers, the global files |
+
+- **Every check decodes every readiness receipt (low; cost).** `proposed_sources`
+  (`jobs/pipeline.py:3541-3566`) reads and decodes each receipt in the machine's readiness store and each
+  `pins.json` of the checkout, to list the sources fetched from outside the allow list that nobody has
+  answered. On 2026-12-20 that is 550 receipts and 70 pin files, 701 MB: 246 receipts are over 1 MB, the median
+  is 0.9 MB, and one is 196.5 MB, of which 176.6 MB is its `offline` part. The call takes 2.1 s and the
+  process's memory rises from 31 MB to 483 MB while the largest is decoded. 42 of the files name a source and
+  one row is printed. `sync.py check` makes the call each time (`llm-dlc/tools/sync_commands/check.py:108-112`,
+  `sync.py:1615-1625`), and so do the pipeline's `status` and `sources`. Looking for the word first does not
+  help: 537 of the files hold the key, nearly all with an empty list. *Fix:* keep what each receipt names under
+  `unlisted`, by the file's name, size and time, in a small file beside the store, and decide what is allowed
+  from that at each call as now; a receipt is written once. `jobs/pipeline.py` is the events run's file.
+- **Every check restores every captured log that is not yet in ordinary custody (low; cost, and a decision).**
+  For a log bound to a capture cut, the check asks the capture store to restore it
+  (`llm-dlc/tools/writer_checks.py:138-150`), which rebuilds the cut's chain and recomputes each observation's
+  identity (`capture_index.py:114-158`), reads each segment with a query of its own and hashes it
+  (`capture_index.py:65-73`, `capture_store.py:96-103`), hashes the whole and joins it
+  (`capture_store.py:453-484`), though the check then reads only its length and two fields. Timed inside a
+  real check: 59 restores, 237,190 segments, 364 MB, 3.5 s, of which 1.7 s for the chains and 1.0 s for the
+  segment queries. It grows with every captured log until its upload. Three steps, in the order of what they
+  ask: the segments of a chain read by the query that already walks it, in place of one query a segment; the
+  bytes hashed and counted without being joined, which `verify` can do when told (`return_plain=False`); and,
+  for a person to decide since it changes what a check proves, a cut verified once for each state of its
+  index file, by the file's size and time, as the same check already takes a snapshot it finds by `stat`
+  ("snapshots found by stat, not hashed"). `capture_store.py` is the events run's file, and the three files
+  are the commit writer's.
 
 ## Next
 
