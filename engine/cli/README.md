@@ -450,6 +450,14 @@ The command checks the journal once and pins the same `head` on every page.
 Use `--groups 1` for one append at a time, including groups with no application events.
 Check for a successful exit and a final `through` equal to `head`.
 
+For just the document events and the word count handler, try
+`itl events changes --stream --source docs --source reaction/word-count`.
+Use `--source-prefix reaction/` to include every handler. Repeat either
+flag to include additional sources. Matching is literal and case sensitive.
+The CLI checks every application payload in the selected groups and
+returns matching events once, with their original offsets and input IDs.
+An empty page still carries a cursor. Keep the filters with your saved view.
+
 After `itl snapshot DIRECTORY`, try `itl sessions --offline COPY` with the printed snapshot path.
 The suggested `show`, `events` and `why` commands carry that path through each step.
 Use the same working directory for a relative path. Offline `why` takes a full commit ID.

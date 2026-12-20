@@ -170,6 +170,18 @@ class Integration(unittest.TestCase):
         self.assertEqual(writer_events.progress(conflict, cut=other)["consumers"][0]["outstanding"], 1)
         self.assertEqual(writer_events.progress(conflict, cut=done), writer_events.progress(history))
 
+        # A live backfill must consider earlier settlements but stop before
+        # a conflicting scan, even in the same page. A manual cut is exact.
+        from unittest.mock import Mock
+        source = Mock()
+        source.pages.return_value = [dict(events=conflict[:-2]), dict(events=conflict[-2:])]
+        self.assertEqual(writer_events.read_progress(source, trigger=waiting), writer_events.progress(history))
+        self.assertEqual(writer_events.read_progress(source, cut=waiting), writer_events.progress(history, cut=waiting))
+        with self.assertRaisesRegex(ValueError, "missing writer refresh trigger"):
+            writer_events.read_progress(source, trigger="absent")
+        with self.assertRaisesRegex(ValueError, "DeliveriesObserved"):
+            writer_events.read_progress(source, trigger=history[0]["id"])
+
     def test_writer_status_bounds_the_scan_selection_before_reading_progress(self):
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
@@ -184,15 +196,27 @@ class Integration(unittest.TestCase):
         head = "a" * 64
         args = ["status", "--history", "saved", "--at", head]
         out, err = StringIO(), StringIO()
-        with patch.object(events.Events, "read", return_value=rows) as read, redirect_stdout(out), redirect_stderr(err):
+        pages = [dict(events=rows[:-1]), dict(events=[]), dict(events=rows[-1:])]
+        def interrupted(**options):
+            yield from pages
+            raise ValueError("incomplete stream")
+
+        with patch.object(events.Events, "pages", return_value=pages) as read, redirect_stdout(out), redirect_stderr(err):
             self.assertEqual(writer.run(None, [*args, "--cut", cut]), 0)
-            read.assert_called_once_with(offline=Path("saved"), at=head, focus=cut)
-            read.return_value = rows[:-1]
+            read.assert_called_once_with(offline=Path("saved"), at=head, sources="writer-progress",
+                                         source_prefixes="writer/")
+            read.return_value = pages[:-1]
             self.assertEqual(writer.run(None, args), 1)
+            read.return_value = [*pages, dict(events=[dict(rows[-1], id="broken", data={})])]
+            self.assertEqual(writer.run(None, args), 1)
+            read.side_effect = interrupted
+            self.assertEqual(writer.run(None, [*args, "--cut", cut]), 1)
             self.assertEqual(writer.run(None, ["status", "--at", ""]), 1)
-            self.assertEqual(read.call_count, 2)
+            self.assertEqual(read.call_count, 4)
         self.assertEqual(json.loads(out.getvalue())["through"], 1)
         self.assertIn("no recorded writer delivery snapshot", err.getvalue())
+        self.assertIn("malformed writer scan", err.getvalue())
+        self.assertIn("incomplete stream", err.getvalue())
         self.assertIn("--at requires --history", err.getvalue())
 
     def test_large_scan_advances_only_on_its_final_observation(self):

@@ -412,10 +412,13 @@ def describe_submissions(attempts):
                 print("     ", len(review["judgments"]), "recorded judgments for", review["reviewSha256"][:12])
 
 
+def _is_cut(row):
+    return row["source"] == "writer-progress" and row["kind"] == "DeliveriesObserved"
+
+
 def _scan(rows, selected):
     """Select a whole scan. A later import can be an earlier writer snapshot."""
-    cuts = [r for r in rows if r["source"] == "writer-progress" and r["kind"] == "DeliveriesObserved"
-            and (selected is None or r["id"] == selected)]
+    cuts = [r for r in rows if _is_cut(r) and (selected is None or r["id"] == selected)]
     if selected is not None and not cuts:
         raise ValueError("expected a recorded DeliveriesObserved event ID")
     if not cuts:
@@ -446,6 +449,39 @@ def _scan(rows, selected):
     if included != events or tasks != known or done != settled:
         raise ValueError("incompatible writer snapshots, select --cut ID")
     return cut, included, deliveries
+
+
+def read_progress(history, consumer=None, *, offline=None, at=None, cut=None, trigger=None):
+    """Rebuild from writer records alone. Publish nothing on a partial read."""
+    if cut is not None and trigger is not None:
+        raise ValueError("choose a writer scan or a live trigger")
+    rows = []
+    stop = trigger if trigger is not None else cut
+    reached = False
+    for page in history.pages(offline=offline, at=at, sources="writer-progress", source_prefixes="writer/"):
+        # A live trigger bounds the available scans. An older backfill
+        # must not reopen work, so still consider all earlier observations.
+        # Drain the rest of the stream for the integrity and exit checks.
+        if reached:
+            continue
+        for row in page["events"]:
+            # An explicit cut references writer facts and DeliveryPage
+            # records directly. Other complete scans need no retention.
+            if cut is not None and _is_cut(row) and row["id"] != cut:
+                continue
+            rows.append(row)
+            if row["id"] == stop:
+                reached = True
+                break
+    if reached and not _is_cut(rows[-1]):
+        raise ValueError("expected a recorded DeliveriesObserved event ID")
+    if stop is not None and not reached:
+        raise ValueError("missing writer refresh trigger" if trigger is not None
+                         else "unknown event or observation, expected a recorded DeliveriesObserved event ID")
+    try:
+        return progress(rows, consumer, cut=cut)
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise ValueError("malformed writer scan") from exc
 
 
 def progress(rows, consumer=None, *, cut=None):
@@ -611,9 +647,7 @@ def refresh(history, destination, *, backlog=False):
     path = Path(destination)
 
     def update(row, request):
-        rows = history.read()
-        stop = next(i for i, r in enumerate(rows) if r["id"] == identity(row["source"], row["key"]))
-        view = progress(rows[:stop + 1])
+        view = read_progress(history, trigger=identity(row["source"], row["key"]))
         raw = json.dumps(view, sort_keys=True).encode()
         temporary = path.with_suffix("." + request)
         with temporary.open("xb") as f:

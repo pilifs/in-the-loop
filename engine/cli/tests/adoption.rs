@@ -2062,6 +2062,22 @@ assert [first, *rest] == expected
 assert [r for page in rest for r in page["events"]] == rows
 assert rest[-1]["head"] == rest[-1]["through"] == after
 assert all(page["head"] == after for page in rest)
+# Filters select a union, leaving offsets, input IDs and even the
+# boundaries of pages without a match intact.
+for copy in [None, path]:
+    pinned = dict(offline=copy, at=after)
+    filtered = list(h.pages(groups=1, source_prefixes=("reaction/", "reaction/c"), **pinned))
+    assert filtered == [dict(p,events=[r for r in p["events"] if r["source"]=="reaction/count"])
+                        for p in expected]
+    assert [r for p in filtered for r in p["events"]] == rows[3:5]
+    assert not h.changes(sources="reaction/", **pinned)["events"]
+    assert h.changes(sources=("docs", "docs"), source_prefixes="reaction/", **pinned) == dict(
+        head=after, through=after, events=[r for r in rows if r["source"] in ("docs","reaction/count")])
+    assert list(h.pages(first["through"],groups=1,sources="docs",**pinned)) == [
+        dict(p,events=[r for r in p["events"] if r["source"]=="docs"]) for p in rest]
+for bad in ["", "   ", "name\n", "ø"*513]:
+    result = subprocess.run([sys.argv[1],"events","changes","--source",bad], capture_output=True)
+    assert result.returncode and not result.stdout
 # Cross from a turn to a reaction and back without seeing later results.
 assert h.read(at=first["through"]) == []
 assert h.read(focus=start,at=first["through"]) == []
@@ -2116,7 +2132,8 @@ for operation in (lambda: gone.read(at=after), lambda: gone.append([tail])):
 delta = h.changes(after)
 assert [r["key"] for r in delta["events"]] == ["tail"]
 assert delta["head"] == delta["through"] and delta["head"] != after
-for kwargs in [dict(after=join),dict(at="f"*64),dict(after=delta["head"],at=after),
+for kwargs in [dict(sources=[]),dict(sources=["ok",""]),dict(source_prefixes="\n"),
+               dict(after=join),dict(at="f"*64),dict(after=delta["head"],at=after),
                dict(at=delta["head"],offline=path),dict(groups=0)]:
     for read in (h.changes, lambda **opts: next(h.pages(**opts))):
         try: read(**kwargs)
@@ -2242,6 +2259,12 @@ except ValueError as error: assert "does not match journal" in str(error)
 else: raise AssertionError()
 assert [r for p in prefix for r in p["events"]] == rows[:5]
 assert prefix == expected[:len(prefix)] and prefix[-1]["through"] != after
+# A skipped source is still checked before advancing through its group.
+skipped = []
+try: skipped.extend(h.pages(groups=1, sources="absent", at=after))
+except ValueError as error: assert "does not match journal" in str(error)
+else: raise AssertionError()
+assert skipped == [dict(p,events=[]) for p in prefix]
 try: h.changes(at=after)
 except ValueError: pass
 else: raise AssertionError()

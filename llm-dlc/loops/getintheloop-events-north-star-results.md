@@ -4,6 +4,19 @@
 
 ## Where the work stands
 
+[Source filters](../../engine/python/events.md#resume-a-projection) let a
+projection keep its cursor while receiving just its own rows. With one group
+per page in a 3,042-event factory copy, the writer received 30 rows and the
+cost reader received three. The JSON streams took 112,000 and 12,836 bytes
+respectively, compared with 3,146,573 for all sources. All 70 boundaries
+matched. The CLI still checks each pack. The live progress handler and
+offline status now share the same reader. The [walkthrough](../factory-events.md)
+reproduced the two pending review deliveries and their later settlement.
+
+For an [unfinished append](../../engine/python/events.md#limit-how-long-an-observer-waits),
+the reader now shows the recovery command. On an unborn branch, it recovered
+an absent or already written group exactly once and refused a torn frame.
+
 [`itl events changes --stream`](../../engine/python/events.md#resume-a-projection)
 and Python's `Events.pages` now serve a traversal from one verified journal.
 A saved factory history with 3,042 events took one process to return all

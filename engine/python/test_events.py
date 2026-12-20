@@ -50,7 +50,7 @@ class PageStream(unittest.TestCase):
     first = b'{"head":"b","through":"a","events":[]}\n'
     last = b'{"head":"b","through":"b","events":[]}\n'
 
-    def reader(self, output, *, finished=True, status=0):
+    def reader(self, output, *, finished=True, status=0, stderr=b"", **options):
         def pipe(data):
             read, write = os.pipe()
             os.write(write, data)
@@ -60,10 +60,31 @@ class PageStream(unittest.TestCase):
                 self.addCleanup(os.close, write)
             return self.enterContext(os.fdopen(read, "rb"))
 
-        process = Mock(stdout=pipe(output), stderr=pipe(b""), returncode=None)
+        process = Mock(stdout=pipe(output), stderr=pipe(stderr), returncode=None)
         process.wait.return_value = status
         self.enterContext(patch("subprocess.Popen", return_value=nullcontext(process)))
-        return Events(timeout=1).pages(), process
+        return Events(timeout=1).pages(**options), process
+
+    def test_source_selection_on_an_older_cli_can_only_fall_back_before_output(self):
+        usage = b"itl: expected events changes [--stream] [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]"
+        rejected = subprocess.CompletedProcess([], 2, stderr=usage, stdout=b"")
+        rows = [{"source": s} for s in ("docs", "docs-old", "test/c", "other")]
+        original = dict(head="b", through="b", events=rows)
+        selected = dict(original, events=[rows[0], rows[2]])
+        options = dict(sources="docs", source_prefixes=["test/", "test/c"])
+        ok = subprocess.CompletedProcess([], 0, stdout=json.dumps(original).encode())
+        with patch("subprocess.run", side_effect=[rejected, ok]) as run:
+            self.assertEqual(Events().changes("a", at="b", **options), selected)
+            self.assertEqual(run.call_args.args[0], ["itl", "events", "changes", "--groups", "32",
+                                                     "--after", "a", "--at", "b"])
+        pages, _ = self.reader(b"", status=2, stderr=usage, **options)
+        with patch.object(Events, "pages", return_value=(p for p in [original])) as fallback:
+            self.assertEqual(list(pages), [selected])
+            fallback.assert_called_once()
+        for partial in [self.first, b"{"]:
+            pages, _ = self.reader(partial, status=2, stderr=usage, **options)
+            with patch.object(Events, "pages", side_effect=AssertionError("retried")), self.assertRaises(ValueError):
+                list(pages)
 
     def test_only_a_complete_last_page_and_clean_exit_finish_the_read(self):
         for suffix, status in [(b"", 0), (self.last[:-1], 0), (self.last, 2),

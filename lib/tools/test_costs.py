@@ -1749,7 +1749,8 @@ def main(argv=None):
     if a.command == "history":
         import cost_events
         try:
-            pages = cost_events.Events(ROOT, a.itl).pages(offline=a.offline, at=a.at)
+            pages = cost_events.Events(ROOT, a.itl).pages(
+                offline=a.offline, at=a.at, sources=(cost_events.SOURCE, cost_events.TIMING))
             rows = cost_events.observations(row for page in pages for row in page["events"])
         except (OSError, ValueError) as exc:
             print(f"test_costs.py history: {exc}", file=sys.stderr)

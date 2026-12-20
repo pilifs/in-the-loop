@@ -55,6 +55,7 @@ fn help() {
                                    Read a JSON array of IDs from stdin and return recorded events
   itl events changes [--stream] [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]
                                    Read a JSON page or stream one page per line to a fixed head
+      [--source NAME] [--source-prefix TEXT]  Keep matching sources, repeat either to include more
   itl events import-codex INVOCATION
                                    Read one declared Codex exec JSON stream from standard input
   itl events import-claude INVOCATION

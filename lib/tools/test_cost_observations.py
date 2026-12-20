@@ -31,10 +31,11 @@ class CostPublication(unittest.TestCase):
               patch.object(cost_events.Events, "pages", return_value=iter(pages)) as read,
               redirect_stdout(out), redirect_stderr(err)):
             self.assertEqual(costs.main(["history", "--json", "--at", head, "--offline", "saved"]), 0)
-            read.assert_called_once_with(offline=Path("saved"), at=head)
+            sources = ("test-costs", "test-costs/timing")
+            read.assert_called_once_with(offline=Path("saved"), at=head, sources=sources)
             read.side_effect = interrupted
             self.assertEqual(costs.main(["history", "--at", head]), 1)
-            read.assert_called_with(offline=None, at=head)
+            read.assert_called_with(offline=None, at=head, sources=sources)
         self.assertEqual(json.loads(out.getvalue()), [timing, row])
         self.assertIn("incomplete stream", err.getvalue())
 

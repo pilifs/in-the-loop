@@ -632,6 +632,14 @@ view keeps its previous complete scan until the final observation arrives. Repea
 `import-writer` on the same files to finish. Reading progress and importing a scan
 never run the pending deliveries.
 
+To inspect the inputs to the progress view without opening the other
+application records in Python, run
+`"$itl" events changes --stream --offline "$copy" --source writer-progress --source-prefix writer/`.
+The [progress reader](tools/writer_events.py) uses this selection for both
+the automatic refresh and offline status. Both wait for a complete read.
+The refresh considers observations up to its trigger, even if more work
+arrived before the handler started.
+
 The importer prints the ID of each completed scan, including on retry. You can import
 an older scan after a newer one. Progress uses the highest writer sequence and requires
 a single scan that covers every observed delivery and completion. It refuses incompatible

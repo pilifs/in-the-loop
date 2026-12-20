@@ -888,7 +888,8 @@ timings and uncertain matches use the Python client's byte and count limits
 for appends. The journal still checks for conflicting measurements.
 For more than 4,096 timings, `TimingInputs` groups the ordered references
 in bounded events. The result gives the original count.
-The `history` command filters test cost records from successive pages of a local or saved journal and prints its report only after the last page.
+The `history` command requests just the `test-costs` and `test-costs/timing` sources
+from a local or saved journal, checks application kinds and versions, and prints its report only after the last page.
 The ordinary tier runner and the writer's separate cost renderer isolate their children
 from this option. A local estimate cannot settle a writer projection.
 
@@ -911,6 +912,10 @@ attaches a second handler to the completion. That handler checks the digest
 and cutoff of the file it reads back and records outstanding delivery counts.
 Neither handler can settle a writer delivery.
 `sync.py writer status --history DIRECTORY` uses only the recorded cut for progress and viewer invalidations.
+The live refresh and the saved view share `writer_events.read_progress`. They
+request the `writer-progress` source and the `writer/` prefix in one traversal.
+A live refresh considers scans through its trigger, including earlier settlements.
+Both readers require a complete stream before returning a view.
 It selects the highest writer sequence with all previously observed events, deliveries
 and settlements. When these agree, arrival order breaks ties for transient states.
 If no whole scan covers that evidence, select a specific `DeliveriesObserved` event with
@@ -1255,6 +1260,10 @@ the selected offsets.
 With `--stream` the command verifies the journal once, detaches the read-only index from the lock and emits one complete JSON page per line.
 The Python `pages` iterator uses that stream, pins the first page's head and waits for a clean exit before returning the final page.
 Each page checks the referenced payloads against the verified index, even if a writer has since appended more groups.
+Repeatable `--source` and `--source-prefix` filters select rows for output
+after checking them. Page boundaries, offsets and references stay unchanged.
+Python's `changes` and `pages` can apply the same selection locally when an
+older CLI rejects the options before returning any data.
 The [journal](engine/src/journal.rs) can consume a verified full history with
 `History::into_revision`, keeping the original groups and receipts through an
 exact head and rebuilding the owner there. The [local reader](engine/local/src/lib.rs)

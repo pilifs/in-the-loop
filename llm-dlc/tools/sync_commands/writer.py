@@ -267,10 +267,11 @@ def run(services: Services, argv: list[str]) -> int:
             if args.itl and not Path(args.itl).is_absolute():
                 raise ValueError("use an absolute path to itl")
             from factory_events import Events
-            from writer_events import progress
+            from writer_events import read_progress
 
-            rows = Events(executable=args.itl or "itl").read(offline=args.history, at=args.at, focus=args.cut)
-            print(json.dumps(progress(rows, args.consumer, cut=args.cut), sort_keys=True))
+            history = Events(executable=args.itl or "itl")
+            view = read_progress(history, args.consumer, offline=args.history, at=args.at, cut=args.cut)
+            print(json.dumps(view, sort_keys=True))
             return 0
         writer = Authority(services.repo.REPO)
         if args.action == "upcoming":

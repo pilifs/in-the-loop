@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T16:22:22.108Z",
-  "duration_seconds": 60845,
+  "ended": "2026-12-20T16:34:17.156Z",
+  "duration_seconds": 61561,
   "stats": {
     "turns": 37,
-    "api_calls": 4598,
-    "tool_calls": 8054,
-    "tool_errors": 105,
+    "api_calls": 4670,
+    "tool_calls": 8188,
+    "tool_errors": 107,
     "compactions": 36,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 8618067,
-      "output_tokens": 1756217,
-      "cache_read_input_tokens": 787458446,
+      "input_tokens": 8694999,
+      "output_tokens": 1776103,
+      "cache_read_input_tokens": 800957898,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4204,
-    "Bash": 3386,
-    "apply_patch": 321,
+    "exec": 4275,
+    "Bash": 3436,
+    "apply_patch": 333,
     "spawn_agent": 90,
-    "followup_task": 39,
+    "followup_task": 40,
     "wait": 12,
     "list_agents": 1,
     "send_message": 1
@@ -663,24 +663,24 @@
     {
       "index": 36,
       "started": "2026-12-20T16:19:01.392Z",
-      "ended": "2026-12-20T16:22:22.108Z",
+      "ended": "2026-12-20T16:34:17.156Z",
       "turns": 1,
-      "api_calls": 30,
+      "api_calls": 102,
       "usage": {
-        "input_tokens": 134880,
-        "output_tokens": 6236,
-        "cache_read_input_tokens": 3167648,
+        "input_tokens": 211812,
+        "output_tokens": 26122,
+        "cache_read_input_tokens": 16667100,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 141677
+      "peak_context_tokens": 217486
     }
   ],
   "log": {
-    "sha256": "f54ded2f7c9e94cb17600c45780f2f1e4dd7877bcf12581419455157aceb1127",
-    "bytes": 64873585,
-    "lines": 36431,
+    "sha256": "606512f1e2f8ac1fba5855cb1746f42633dc3aa315a6e24d9066d3d808941325",
+    "bytes": 65554937,
+    "lines": 37017,
     "gzip_bytes": null,
-    "cutId": "031a4df275116547553a06de9ff5f73d26ecaa293b05628fa68c576f967dffda",
+    "cutId": "c4e2c33b0ed36d19bd0a00d60a0a929ec68143f232002520307a3e99e0b29fb3",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1461,6 +1461,14 @@
       "summary": "Reconcile pending observations without requiring a Git commit",
       "body": "A reader blocked by an unfinished append now shows how to reconcile it in the original worktree. An empty event batch opens the normal writer and checks any launch guard, then skips the Git anchor because it proposes no new observations.\n\nAll 300 selected tests passed. In a disposable checkout the previous command reported failure after recovering on an unborn branch. The corrected command restored identical journal bytes for both an absent and a complete pending group, refused a torn frame, retained the launch check and ran no handler.",
       "log_sha256": "f54ded2f7c9e94cb17600c45780f2f1e4dd7877bcf12581419455157aceb1127"
+    },
+    {
+      "change_id": "mmwtnqqovkkrovtqxxlvqsyosnmrzsql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Select event sources without changing replay cursors",
+      "body": "Add repeatable exact source and literal prefix filters to events changes, Events.changes and Events.pages. Check every payload in the interval before returning a complete page. The Python client can select locally with either earlier page reader.\n\nWriter status from a snapshot and the automatic progress refresh now share a reader. A live trigger includes earlier settlements through that event. An explicit scan selects that exact delivery state. Test cost history requests only its two sources. Each report waits for a complete stream.\n\nAll 3,533 selected tests passed. On a 3,042-event factory copy, the writer received 30 rows and test costs received three with all 70 group boundaries unchanged. Replayed eight stages for three client stand-ins. A 14,576-delivery example matched the native writer after backfill and an interrupted refresh preserved the previous file.",
+      "log_sha256": "606512f1e2f8ac1fba5855cb1746f42633dc3aa315a6e24d9066d3d808941325"
     }
   ],
   "logs": {
@@ -2334,6 +2342,15 @@
       "lines": 36431,
       "gzip_bytes": null,
       "cutId": "031a4df275116547553a06de9ff5f73d26ecaa293b05628fa68c576f967dffda",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "606512f1e2f8ac1fba5855cb1746f42633dc3aa315a6e24d9066d3d808941325": {
+      "url": null,
+      "bytes": 65554937,
+      "lines": 37017,
+      "gzip_bytes": null,
+      "cutId": "c4e2c33b0ed36d19bd0a00d60a0a929ec68143f232002520307a3e99e0b29fb3",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

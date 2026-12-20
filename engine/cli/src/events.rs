@@ -108,10 +108,13 @@ struct Entry {
     event: Event,
 }
 
+fn valid_label(s: &str) -> bool {
+    !s.trim().is_empty() && s.len() <= 1024 && !s.contains(char::is_control)
+}
+
 impl Event {
     fn id(&self) -> Result<Id> {
-        if self.version == 0 || [&self.source, &self.key, &self.kind].iter()
-            .any(|s| s.trim().is_empty() || s.len() > 1024 || s.contains(char::is_control)) {
+        if self.version == 0 || !valid_label(&self.source) || !valid_label(&self.key) || !valid_label(&self.kind) {
             return Err("expected an event source, key, kind and positive version".into());
         }
         Ok(identity(&self.source, &self.key))
@@ -608,6 +611,8 @@ fn lookup(args: &[&str]) -> Result<()> {
 // on two different histories or inside a batch. Neither is a cursor.
 fn changes(mut args: &[&str]) -> Result<()> {
     let (mut offline, mut after, mut at, mut groups) = (None, None, None, None);
+    let mut sources = HashSet::new();
+    let mut prefixes = Vec::new();
     let mut stream = false;
     while !args.is_empty() {
         args = match args {
@@ -615,11 +620,13 @@ fn changes(mut args: &[&str]) -> Result<()> {
             ["--after", head, tail @ ..] if after.is_none() => { after = Some(*head); tail }
             ["--at", head, tail @ ..] if at.is_none() => { at = Some(*head); tail }
             ["--stream", tail @ ..] if !stream => { stream = true; tail }
+            ["--source", name, tail @ ..] if valid_label(name) => { sources.insert(*name); tail }
+            ["--source-prefix", prefix, tail @ ..] if valid_label(prefix) => { prefixes.push(*prefix); tail }
             ["--groups", n, tail @ ..] if groups.is_none() => {
                 groups = Some(n.parse::<std::num::NonZeroUsize>()?.get());
                 tail
             }
-            _ => return Err("expected events changes [--stream] [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]".into()),
+            _ => return Err("expected events changes [--stream] [--source NAME] [--source-prefix TEXT] [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]".into()),
         };
     }
     let (store, history) = match offline {
@@ -658,13 +665,19 @@ fn changes(mut args: &[&str]) -> Result<()> {
     let mut offset = start;
     let mut output = Vec::new();
     let mut stdout = std::io::stdout().lock();
+    let all_sources = sources.is_empty() && prefixes.is_empty();
     for through in pages {
         output.clear();
         write!(output, "{{\"head\":{head},\"through\":{},\"events\":[", json!(through.sha256))?;
         let base = output.len();
         visit(&store, store.attachments_in(APPLICATION, offset..through.next), |row| {
-            if output.len() != base { output.push(b','); }
-            serde_json::to_writer(&mut output, &row)?;
+            // Selection affects output only. A skipped event still has to
+            // match its committed pack before this cursor can advance.
+            let source = row.event.source.as_str();
+            if all_sources || sources.contains(source) || prefixes.iter().any(|&prefix| source.starts_with(prefix)) {
+                if output.len() != base { output.push(b','); }
+                serde_json::to_writer(&mut output, &row)?;
+            }
             Ok(())
         })?;
         // Publish only complete pages. A failed pack leaves the previous

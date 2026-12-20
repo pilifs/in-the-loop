@@ -1,5 +1,6 @@
 """Local application events for itl. Only explicit live writes can dispatch."""
 import hashlib
+from contextlib import closing
 from itertools import islice
 import json
 import math
@@ -134,6 +135,39 @@ def _change_options(after, groups):
     return args
 
 
+class _PageSources:
+    def __init__(self, sources, prefixes):
+        def labels(values):
+            if values is None:
+                return ()
+            names = (values,) if isinstance(values, str) else tuple(values)
+            if not names or not all(map(_label, names)):
+                raise ValueError("expected one or more event source names or prefixes")
+            return names
+
+        self.names = labels(sources)
+        self.prefixes = labels(prefixes)
+        self.args = [arg for flag, values in (("--source", self.names), ("--source-prefix", self.prefixes))
+                     for name in values for arg in (flag, name)]
+
+    def select(self, page):
+        """Keep identical boundaries when an older CLI has to send every row."""
+        page["events"] = [r for r in page["events"] if r["source"] in self.names
+                          or r["source"].startswith(self.prefixes)]
+        return page
+
+
+class _LegacyChanges(ValueError):
+    """An earlier CLI rejected the options before opening a journal."""
+
+
+def _legacy_changes(status, started, message):
+    return status == 2 and not started and message in (
+        "itl: expected events changes [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]",
+        "itl: expected events changes [--stream] [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]",
+    )
+
+
 def _stream_pages(process, at, timeout):
     """Yield complete intermediate pages. Return the final page only after a clean exit."""
     def deadline():
@@ -184,9 +218,7 @@ def _stream_pages(process, at, timeout):
         raise TimeoutError("ITL page timed out") from None
     if status:
         message = errors.decode(errors="replace").strip()
-        # Older binaries reject this option before opening a journal.
-        if not started and status == 2 and message == (
-                "itl: expected events changes [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]"):
+        if _legacy_changes(status, started, message):
             return None
         raise ValueError(message)
     if pending or final is None:
@@ -255,6 +287,8 @@ class Events:
             raise TimeoutError("ITL command timed out, outcome unknown") from None
         if result.returncode:
             message = result.stderr.decode(errors="replace").strip()
+            if args[:1] == ("changes",) and _legacy_changes(result.returncode, result.stdout, message):
+                raise _LegacyChanges(message)
             if result.returncode == 3 and message.startswith("itl: invalid event payload:"):
                 raise InvalidPayload(message)
             if result.returncode == 4 and message == "itl: launch unavailable in this journal":
@@ -332,20 +366,32 @@ class Events:
             raise ValueError("expected a matching reaction outcome")
         return {"request": request, "outcome": outcome}
 
-    def changes(self, after=None, *, at=None, groups=32, offline=None):
+    def changes(self, after=None, *, at=None, groups=32, offline=None, sources=None, source_prefixes=None):
         """Return a page of events, its inclusive cursor (through) and the selected head.
 
         Save through together with your projection. A page can be empty even
         while through advances. Use pages() for a complete bounded traversal.
         """
-        return self._call("changes", *_change_options(after, groups), at=at, offline=offline)
+        args = _change_options(after, groups)
+        selection = _PageSources(sources, source_prefixes)
+        try:
+            return self._call("changes", *args, *selection.args, at=at, offline=offline)
+        except _LegacyChanges:
+            if not selection.args:
+                raise
+        return selection.select(self._call("changes", *args, at=at, offline=offline))
 
-    def pages(self, after=None, *, at=None, groups=32, offline=None):
-        """Read through one verified head, excluding later appends. Never dispatch."""
+    def pages(self, after=None, *, at=None, groups=32, offline=None, sources=None, source_prefixes=None):
+        """Read through one verified head, excluding later appends. Never dispatch.
+
+        Select any of the exact sources or literal source prefixes. Each
+        accepts a string or several strings. Empty pages still advance.
+        """
         if at is not None:
             # A pin read from a command's stdout can still be bytes.
             at = os.fsdecode(at)
-        args = ("changes", "--stream", *_change_options(after, groups))
+        selection = _PageSources(sources, source_prefixes)
+        args = ("changes", "--stream", *_change_options(after, groups), *selection.args)
         argv, options = self._command("events", args, at, offline)
         with subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, **options) as process:
@@ -356,6 +402,11 @@ class Events:
                     process.kill()
         if final is not None:
             yield final
+            return
+        if selection.args:
+            with closing(self.pages(after, at=at, groups=groups, offline=offline)) as pages:
+                for page in pages:
+                    yield selection.select(page)
             return
         # Compatibility with the original single-page command.
         while True:
