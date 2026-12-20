@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T04:44:27.007Z",
-  "duration_seconds": 13542,
+  "ended": "2026-12-20T04:56:54.811Z",
+  "duration_seconds": 14290,
   "stats": {
     "turns": 10,
-    "api_calls": 629,
-    "tool_calls": 650,
+    "api_calls": 649,
+    "tool_calls": 670,
     "tool_errors": 8,
     "compactions": 5,
     "peak_context_tokens": 416315,
     "usage": {
-      "input_tokens": 1258,
-      "output_tokens": 773971,
-      "cache_read_input_tokens": 143576341,
-      "cache_creation_input_tokens": 2047564
+      "input_tokens": 1298,
+      "output_tokens": 807425,
+      "cache_read_input_tokens": 150438101,
+      "cache_creation_input_tokens": 2096902
     }
   },
   "tools": {
-    "Bash": 619,
+    "Bash": 639,
     "Read": 23,
     "Write": 6,
     "Agent": 1,
@@ -117,24 +117,24 @@
     {
       "index": 5,
       "started": "2026-12-20T04:14:14.870Z",
-      "ended": "2026-12-20T04:44:27.007Z",
+      "ended": "2026-12-20T04:56:54.811Z",
       "turns": 3,
-      "api_calls": 93,
+      "api_calls": 113,
       "usage": {
-        "input_tokens": 186,
-        "output_tokens": 102106,
-        "cache_read_input_tokens": 18220840,
-        "cache_creation_input_tokens": 305968
+        "input_tokens": 226,
+        "output_tokens": 135560,
+        "cache_read_input_tokens": 25082600,
+        "cache_creation_input_tokens": 355306
       },
-      "peak_context_tokens": 317871
+      "peak_context_tokens": 367209
     }
   ],
   "log": {
-    "sha256": "bd634525afbffaf28f6b6b97c7cfc03bf26915e57f09638c03b5d60ebe415d08",
-    "bytes": 5045164,
-    "lines": 3158,
+    "sha256": "bf55b02acbdaec91e1d3c619dfd25756427b451a4a9bc4cd2a554c0be4622656",
+    "bytes": 5178626,
+    "lines": 3258,
     "gzip_bytes": null,
-    "cutId": "dace178d50e853d2f80587bddbbff9fd6c18e20a428d46d51e81994279341f43",
+    "cutId": "dfb1fa28db2f545616fc7163e1ac8d2b24bebdfc776c2577c84f8ed3ca1430f3",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -345,6 +345,14 @@
       "summary": "Write the itl inference export from typed rows, without a tree of JSON values",
       "body": "itl inference --json is what the catalog's Python reads for every question about the local journal (Ledger.local). It made a JSON value for every field of every step, kept them all and printed the tree at the end. The row was already listed by hand in engine/cli/src/inference.rs; it is now a structure there whose fields are declared in the order of their names, which is the order a tree prints, and each row goes to the buffered writer as it is made. A pick and the alternative selection of --questions, rare and nested, still pass through a small tree. The text comparison reads its two rows from the same structure. Nothing a reader receives changes.\n\nChecked against the binary before, byte for byte and exit code for exit code: 111 runs on generated journals of 2,000, 8,000 and 32,000 steps, 656 commands on each of two journals the binaries recorded themselves (655 the same, and pick --json with its fresh random ID), 600 on the demo, and the text for one attempt and for three by hand. One unit test is added and registered in lib/tests/costs.json: it prints a bare row as a literal, and a full row, a started row and the document both directly and through a tree; with two fields swapped it fails. test_costs.py run --changed: clean pass, 257 tests; lint agrees.\n\nMeasured, old and new interleaved, best of 7 to 9: inference --json 67 to 55 ms at 2,000 steps, 268 to 210 at 8,000, 1,278 to 985 at 32,000; with --questions 70 to 53, 278 to 211, 1,237 to 967; peak memory 121 to 61 MB at 8,000 steps and 473 to 235 MB at 32,000. impact --export was looked at and left as it is: its tree is derived from the engine's Workflow type, so a new field reaches it unlisted, and it costs about 20 ms of 230 with no extra memory. The results page has the section, the table, and what the measurement shows beside it: a reading command holds the whole decoded history, which a projection fed as the store verifies would not, in a file the events run edits.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "bd634525afbffaf28f6b6b97c7cfc03bf26915e57f09638c03b5d60ebe415d08"
+    },
+    {
+      "change_id": "qzwovwrqwvuqxxmkmmomnzmzpzqptyrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the standard view's records in a list and their positions in the table",
+      "body": "A scratch program with a counting allocator showed where a reading command's memory went on a journal of 32,000 steps (97 MB, 287,954 records): 76 MB for the verified history, 102 MB for the standard view, 16 MB for the workflow, and 42 MB more while the view's table doubled. The view kept every first delivery in one hash table whose bucket was the record itself beside its ID, 176 bytes.\n\nengine/standard/src/view.rs now keeps the records in a list in the order they arrived, and in the table a record's position, 32 bytes to a bucket. View::record, the check for an earlier delivery and the check of an extension's cause read through the position; marking a record applied no longer probes the table a second time. Two views are equal as before, when they hold the same deliveries in whatever order, which is now written out since a list compares in order. Nothing a caller can see changes.\n\nChecked: 7,300 random streams of 186,000 records through the view before and the view now give the same decisions, issues, invocations, claims, records, sessions and parents, and 21,900 pairs of views from reordered or shortened streams compare equal exactly when the views before did. The three batteries print the same bytes as the binary before (111 runs on generated journals, 656 commands on each of two recorded ones, 600 on the demo). One existing test in engine/standard/tests/observations.rs is extended: it reads every delivery back by ID whatever was decided about it, and compares the views of two unrelated records in either order and of one alone. test_costs.py run --changed: clean pass, 257 tests; lint agrees.\n\nMeasured: peak memory of itl inference 61 to 48 MB at 8,000 steps and 235 to 180 MB at 32,000; the view's replay in a new process, best of 21, 3.8 to 3.1 ms, 19.6 to 15.9 and 107.6 to 79.6 at 2,000, 8,000 and 32,000 steps; a whole command 1 to 5% less. Replayed nine times in one process the layout before was faster at 18,000 records and slower above; a command replays once. The results page has the section, and says what is left: the history itself, which a projection fed as the store verifies would not hold, in a file the events run edits.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "bf55b02acbdaec91e1d3c619dfd25756427b451a4a9bc4cd2a554c0be4622656"
     }
   ],
   "logs": {
@@ -588,6 +596,15 @@
       "lines": 3158,
       "gzip_bytes": null,
       "cutId": "dace178d50e853d2f80587bddbbff9fd6c18e20a428d46d51e81994279341f43",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "bf55b02acbdaec91e1d3c619dfd25756427b451a4a9bc4cd2a554c0be4622656": {
+      "url": null,
+      "bytes": 5178626,
+      "lines": 3258,
+      "gzip_bytes": null,
+      "cutId": "dfb1fa28db2f545616fc7163e1ac8d2b24bebdfc776c2577c84f8ed3ca1430f3",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

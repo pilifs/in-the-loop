@@ -24,8 +24,9 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   Python takes about 40% less; reading a journal of 200,000 records takes 17% less and appending to it 14% less;
   `itl inference` takes 21 to 26% less on a workflow journal of 2,000 to 32,000 steps and `itl impact` 10 to 17%
   less; `itl inference --json`, which the catalog reads for every question about the local journal, then takes a
-  further 19 to 25% less and half the memory; neither they nor `itl pick` and `itl demo` end in a panic any more
-  when their reader leaves, as with `| head`.
+  further 19 to 25% less and half the memory; a command that projects the journal then holds up to a quarter
+  less memory at its peak; neither they nor `itl pick` and `itl demo` end in a panic any more when their reader
+  leaves, as with `| head`.
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
   its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
   the events run's (E29, E31, E34).
@@ -738,6 +739,8 @@ restricted after it is made (`:290`), and the four report files of the CLI, as E
 | `itl inference --json`, the same journal | 344 ms | 287 ms | the same |
 | The same export, then, on a quieter machine | 268 ms | 210 ms | [The export without a tree of values](#the-export-without-a-tree-of-values) |
 | Peak memory of that export | 121 MB | 61 MB | the same |
+| Peak memory of `itl inference`, 8,000 and 32,000 steps | 61 and 235 MB | 48 and 180 MB | [What a reading command holds](#what-a-reading-command-holds) |
+| The standard view's replay, 287,954 records, one process | 108 ms | 80 ms | the same |
 | `itl impact ID`, `impact --protect ID`, `impact --export`, the same journal | 255, 281, 291 ms | 243, 248, 272 ms | the same |
 | The same three forms of `impact`, then | 243, 249, 286 ms | 228, 232, 262 ms | [One writer for `impact`, `pick` and the demo](#one-writer-for-impact-pick-and-the-demo) |
 | Verification alone, the same journal (`impact --head`) | 179 ms | 177 ms | unchanged: what the others are measured against |
@@ -1026,13 +1029,60 @@ order (tried with two fields swapped). It runs in microseconds. The 257 tests th
 The export now costs 2 ms over the report at 8,000 steps. `impact --export` was looked at and left: its tree is
 derived from the engine's own `Workflow`, not written by hand, so a new field of a step reaches the export without
 anyone listing it, and a structure in the CLI that repeated the step's ten fields in sorted order would lose that.
-It costs about 20 ms of 230 at 8,000 steps and does not raise the command's peak memory.
+It costs about 20 ms of 230 at 8,000 steps, and 34 MB of the command's peak at 32,000, which showed only once
+the view below it had shrunk.
 
-What the measurement shows beside it: every command that projects the journal holds the whole decoded history,
-235 MB for a journal of 97 MB at 32,000 steps, where verification alone peaks at 79. A projection fed group by
-group as the store verifies would not hold it. The engine feeds its own history that way, through a trait it
-keeps private (`Projection` in `engine/src/journal.rs`); the entry point that would offer it to a command is
-`Store::offline_history` in `engine/local/src/lib.rs`, the events run's.
+What the measurement shows beside it: a command that projects the journal peaked at 235 MB for a journal of 97 MB
+at 32,000 steps, where `impact --head`, which reads and verifies the same history, peaks at 79. The next section
+says where that was.
+
+### What a reading command holds
+
+A scratch program with a counting allocator, on the journal of 32,000 steps and 287,954 records:
+
+| After | Live heap | Peak |
+|---|---:|---:|
+| The history read and verified | 76 MB | 76 MB |
+| The view and the workflow projected from it | 194 MB | 236 MB |
+
+Of the 118 MB the projection adds, the view was 102 and the workflow 16, and 42 more were live only while the
+view's table doubled. The view kept every first delivery in one hash table whose bucket was the record itself
+beside its ID, 176 bytes: 524,288 buckets, every one of them touched, and the old table and the new one both
+alive each time it grew.
+
+`engine/standard/src/view.rs` now keeps the records in a list, in the order they arrived, and in the table a
+record's position: 32 bytes to a bucket. A list grows in place and never touches its unused end. `View::record`,
+the check for an earlier delivery and the check of an extension's cause read through the position, and marking a
+record applied no longer probes the table a second time. Two views are equal as before, when they hold the same
+deliveries in whatever order; that is now written out, since a list compares in order.
+
+Checked: 7,300 random streams of 186,000 records through the view before and the view now give the same
+decisions, issues, invocations, claims, records, sessions and parents, and 21,900 pairs of views made from
+reordered or shortened streams compare equal exactly when the views before did (430 do, 100 of them
+reordered). The three batteries print the same bytes as the binary before: 111 runs on the generated journals,
+656 commands on each of two recorded ones, 600 on the demo. One existing test is extended, none added:
+`invalid_provenance_and_missing_causes_do_not_create_dependencies` now reads every delivery back by its ID
+whatever was decided about it, and compares the views of two unrelated records in either order and of one of
+them alone. The 257 tests the change selects pass.
+
+| Measure | 2,000 steps | 8,000 steps | 32,000 steps |
+|---|---:|---:|---:|
+| The view's replay, one process each, best of 21 | 3.8 to 3.1 ms | 19.6 to 15.9 | 107.6 to 79.6 |
+| Peak memory, `inference` | | 61 to 48 MB | 235 to 180 MB |
+| Peak memory, `impact --export` | | 61 to 56 MB | 235 to 214 MB |
+| `inference`, the whole command, best of 7 | | 216 to 213 ms | 876 to 847 |
+| `replay DIRECTORY` | | 212 to 205 ms | 880 to 838 |
+
+A fifth to a quarter less memory, and 1 to 5% of a whole command, of which the view is a tenth. Every command
+that opens the store builds this view (`Store::read` and `Store::writer` in `engine/local`), so the events run's
+commands have the same gain once the two lines meet. One caution on the first row: replayed nine times over in
+one process, where the allocator hands the old table's pages back warm, the layout before was the faster one at
+18,000 records (1.3 ms against 2.2) and the slower one above that. A command replays once, in a new process.
+
+What is left is the history itself, 76 MB that a projection fed group by group as the store verifies would not
+hold. The engine feeds its own history that way, through a trait it keeps private (`Projection` in
+`engine/src/journal.rs`); the entry point that would offer it to a command is `Store::offline_history` in
+`engine/local/src/lib.rs`, the events run's.
 
 ### What grows with the journal and with the catalog
 

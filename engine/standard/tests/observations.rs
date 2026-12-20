@@ -119,7 +119,17 @@ fn invalid_provenance_and_missing_causes_do_not_create_dependencies() {
     assert_eq!(view.session(Id(1)), None);
     assert_eq!(view.parents(&oid("a")), Some([].as_slice()));
     assert_eq!(view.issues().last(), Some(&(10, Id(11), Opaque)));
-    assert_eq!(view.record(Id(11)), Some(&events[10].input));
+    // Every first delivery is kept and found by its ID, whatever was decided about it.
+    for (n, event) in events.iter().enumerate() {
+        assert_eq!(view.record(Id(n as u128 + 1)), Some(&event.input));
+    }
+    assert_eq!(view.record(Id(12)), None);
+    // Two unrelated records make the same view in either order of arrival, and one of them alone another.
+    let pair = [row(1, Git, Observed { commit: oid("a"), parents: vec![] }),
+                row(2, Git, Observed { commit: oid("b"), parents: vec![] })];
+    let both = replay(&pair, &[Applied, Applied]);
+    assert_eq!(both, replay(&[pair[1].clone(), pair[0].clone()], &[Applied, Applied]));
+    assert_ne!(both, replay(&pair[..1], &[Applied]));
 }
 
 struct Memory<'a>(&'a mut Vec<u8>);

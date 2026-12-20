@@ -26,12 +26,37 @@ pub struct Claim {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Decision { Applied, Duplicate, Conflict, MissingCause, Invalid, Opaque }
 
+/// Every first delivery, and whether it was applied: only an applied record can cause an extension.
+/// The table holds a record's position and not the record. A record is 144 bytes and a position
+/// with its ID is 32, so the table is a fifth of the size to probe and to move when it grows, and
+/// the records sit in arrival order in a list that grows in place.
+#[derive(Clone, Debug, Default)]
+struct Seen {
+    rows: Vec<Record>,
+    applied: Vec<bool>,
+    at: HashMap<Id, usize>,
+}
+
+impl Seen {
+    fn position(&self, id: Id) -> Option<usize> { self.at.get(&id).copied() }
+}
+
+/// As for the table of records this replaces: the same deliveries, in whatever order they arrived.
+impl PartialEq for Seen {
+    fn eq(&self, other: &Self) -> bool {
+        self.rows.len() == other.rows.len() && self.rows.iter().zip(&self.applied).all(|(row, applied)| {
+            other.position(row.id).is_some_and(|i| other.rows[i] == *row && other.applied[i] == *applied)
+        })
+    }
+}
+
+impl Eq for Seen {}
+
 /// First delivery wins. Conflicting and incomplete evidence stays visible.
 /// All maps are private so callers can only change a view by replaying events.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct View {
-    /// Every first delivery, and whether it was applied: only an applied record can cause an extension.
-    seen: HashMap<Id, (Record, bool)>,
+    seen: Seen,
     commits: BTreeMap<Oid, Vec<Oid>>,
     sessions: BTreeMap<Id, Agent>,
     agents: BTreeMap<Id, Agent>,
@@ -52,16 +77,19 @@ impl View {
         self.claims().filter(move |c| &c.commit == commit && c.withdrawn_by.is_none())
     }
     pub fn issues(&self) -> &[(u64, Id, Decision)] { &self.issues }
-    pub fn record(&self, id: Id) -> Option<&Record> { self.seen.get(&id).map(|(row, _)| row) }
+    pub fn record(&self, id: Id) -> Option<&Record> { self.seen.position(id).map(|i| &self.seen.rows[i]) }
 
     fn apply(&mut self, row: &Record) -> Decision {
         use Decision::*;
         let id = row.id;
         // One probe both finds an earlier delivery and keeps this one.
-        match self.seen.entry(id) {
-            Entry::Occupied(first) => return if first.get().0 == *row { Duplicate } else { Conflict },
-            Entry::Vacant(slot) => { slot.insert((row.clone(), false)); }
+        let position = self.seen.rows.len();
+        match self.seen.at.entry(id) {
+            Entry::Occupied(first) => return if self.seen.rows[*first.get()] == *row { Duplicate } else { Conflict },
+            Entry::Vacant(slot) => { slot.insert(position); }
         }
+        self.seen.rows.push(row.clone());
+        self.seen.applied.push(false);
         if !row.valid() { return Invalid; }
         match &row.fact {
             Fact::Observed { commit, parents } => {
@@ -116,10 +144,10 @@ impl View {
                 claim.withdrawn_by = Some(id);
             }
             Fact::Extension { cause, .. } => {
-                return if self.seen.get(cause).is_some_and(|(_, applied)| *applied) { Opaque } else { MissingCause };
+                return if self.seen.position(*cause).is_some_and(|i| self.seen.applied[i]) { Opaque } else { MissingCause };
             }
         }
-        self.seen.get_mut(&id).unwrap().1 = true;
+        self.seen.applied[position] = true;
         Applied
     }
 }
