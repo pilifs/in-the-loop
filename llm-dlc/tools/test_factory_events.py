@@ -116,11 +116,18 @@ class Integration(unittest.TestCase):
                 self.rows = {}
 
             def append(self, rows):
+                added = []
                 for row in rows:
                     ident = events.identity(row["source"], row["key"])
                     entry = dict(row, id=ident)
+                    if ident not in self.rows:
+                        added.append(ident)
                     if self.rows.setdefault(ident, entry) != entry:
-                        raise ValueError("changed retry")
+                        raise ValueError("conflicting occurrence")
+                return added
+
+            def read(self):
+                return list(self.rows.values())
 
             def view(self, job):
                 group, = job_events.progress(self.rows.values(), job)
@@ -166,6 +173,18 @@ class Integration(unittest.TestCase):
         matched = [result["event"]]
         self.assertEqual([r["results"] for r in group["requests"]], [matched, [], matched, []])
         self.assertEqual(group["requests"][2]["requested"]["job"], "original")
+        # The earliest demo supplied resolution IDs directly on admission.
+        legacy = Journal()
+        legacy.append([row for row in history.read() if row["source"] == "jobs/batch"])
+        admission, finished, stored = job_events.receipt_events("used", raw)
+        original = dict(admission, inputs=[group["requests"][2]["event"]])
+        legacy.append([original, finished])
+        before = legacy.read()
+        self.assertEqual(len(job_events.append_collection(legacy, [admission, finished, stored])), 1)
+        self.assertEqual(legacy.read()[:len(before)], before)
+        self.assertEqual(job_events.append_collection(legacy, [admission, finished, stored]), [])
+        with self.assertRaises(ValueError):
+            job_events.append_collection(legacy, [dict(admission, occurred="different")])
 
     def test_writer_matches_exact_receipt_and_accepted_review_bytes_only(self):
         group = events.Group(None)

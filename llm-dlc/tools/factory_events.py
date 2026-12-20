@@ -308,6 +308,8 @@ def main():
     if args.action == "import-job":
         import project_evidence
         job_result(group, project_evidence.JobOutput(args.root, args.job))
+        print(len(job_events.append_collection(history, group.rows)), "new observations")
+        return
     elif args.action == "import-writer":
         import writer_events
         records = json.loads((args.folder / "events.json").read_bytes())

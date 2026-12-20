@@ -66,6 +66,8 @@ The example records its own use of the count only after checking the output and 
 To import a collected result from another trusted checkout into the current worktree, run
 `factory_events.py import-job JOB --root CHECKOUT` with the script's absolute path and `--itl` as above.
 This reads the named receipt without executing the job. Repeating the import adds nothing.
+If the first demo already linked requests directly to admission, importing the same receipt
+preserves those inputs and adds only the previously missing collection timestamp.
 The view needs neither the job checkout nor a running scheduler after import.
 
 ## Import other sources
