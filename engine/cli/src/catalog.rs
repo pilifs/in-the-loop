@@ -9,30 +9,44 @@ import sys
 if sys.version_info < (3, 11):
     sys.exit("itl questions needs Python 3.11 or newer")
 import hashlib, json, types
-sources, built = json.load(sys.stdin)
+# Two lines say what follows them: the sources, then the code the build made of them.
+raw = sys.stdin.buffer.read()
+data = memoryview(raw)
+def line(start):
+    end = raw.index(b'\n', start)
+    return json.loads(raw[start:end]), end + 1
+sizes, at = line(0)
+sources = []
+for name, size in sizes:
+    sources.append((name, raw[at:at + size]))
+    at += size
+built, at = line(at)
 # Compiling these sources took most of a short command's time. The build
 # did it once. Take that code only under the interpreter that made it.
 magic = getattr(sys.modules.get('_frozen_importlib_external'), 'MAGIC_NUMBER', b'')
 ready = {}
 if magic and built['python'] == sys.version + ' ' + magic.hex():
-    import binascii, marshal
-    ready = built['code']
+    import marshal
+    for name, (made, size) in built['code'].items():
+        ready[name] = made, data[at:at + size]
+        at += size
 modules = {}
 for name, source in sources:
     module = sys.modules[name] = types.ModuleType(name)
     module.__file__ = 'embedded/' + name + '.py'
-    pin = modules[module.__file__] = hashlib.sha256(source.encode()).hexdigest()
+    pin = modules[module.__file__] = hashlib.sha256(source).hexdigest()
     made, code = ready.get(name, (None, None))
-    code = marshal.loads(binascii.a2b_base64(code)) if made == pin else compile(source, module.__file__, 'exec')
+    code = marshal.loads(code) if made == pin else compile(source.decode(), module.__file__, 'exec')
     exec(code, vars(module))
 sys.exit(sys.modules['itl_catalog'].main(sys.argv[1], sys.argv[2], modules, sys.argv[4:], binary=sys.argv[3]))
 "#;
 
-// Written by build.rs from the sources below: each module's code with the
-// digest of its source, and the one interpreter build that can load it.
-const COMPILED: &str = include_str!(concat!(env!("OUT_DIR"), "/catalog-code.json"));
+// Written by build.rs from the sources below: a line naming the one interpreter
+// build that can load the code, and each module's source digest and code size,
+// then the code itself.
+const COMPILED: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/catalog-code.bin"));
 
-const SOURCES: [(&str, &str); 6] = [
+static SOURCES: [(&str, &str); 6] = [
     ("itl_inference", include_str!("../../python/itl_inference.py")),
     ("itl_support", include_str!("../../python/itl_support.py")),
     ("itl_questions", include_str!("../../python/itl_questions.py")),
@@ -82,15 +96,17 @@ fn launcher(root: &Path, state: &Path) -> Result<Command> {
     Ok(command)
 }
 
-fn start(command: &mut Command, compiled: &str) -> Result<(Child, std::io::Result<()>)> {
+fn start(command: &mut Command, compiled: &[u8]) -> Result<(Child, std::io::Result<()>)> {
     let mut child = command.spawn()
         .map_err(|e| format!("cannot start Python 3.11+ for project questions ({e})"))?;
     // Only the above constants cross this pipe. Questions and evidence are data.
-    let mut input = serde_json::to_vec(&SOURCES)?;
-    input.insert(0, b'[');
-    input.push(b',');
-    input.extend_from_slice(compiled.as_bytes());
-    input.push(b']');
+    // As bytes: a start pays for no escaping here and no parsing there.
+    let mut input = serde_json::to_vec(&SOURCES.map(|(name, source)| (name, source.len())))?;
+    input.push(b'\n');
+    for (_, source) in SOURCES {
+        input.extend_from_slice(source.as_bytes());
+    }
+    input.extend_from_slice(compiled);
     let written = child.stdin.take().unwrap().write_all(&input);
     Ok((child, written))
 }
@@ -100,9 +116,9 @@ mod tests {
     use super::*;
     use std::time::Instant;
 
-    const NONE: &str = r#"{"python":"","code":{}}"#;
+    const NONE: &[u8] = b"{\"python\":\"\",\"code\":{}}\n";
 
-    fn help(compiled: &str) -> (Vec<u8>, u128) {
+    fn help(compiled: &[u8]) -> (Vec<u8>, u128) {
         let cwd = env::current_dir().unwrap();
         let mut command = launcher(&cwd, Path::new("")).unwrap();
         let begin = Instant::now();
@@ -118,7 +134,8 @@ mod tests {
     #[test]
     fn the_build_compiled_each_embedded_module_for_this_interpreter() {
         if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
-        let built: serde_json::Value = serde_json::from_str(COMPILED).unwrap();
+        let first = COMPILED.split(|byte| *byte == b'\n').next().unwrap();
+        let built: serde_json::Value = serde_json::from_slice(first).unwrap();
         let python = Command::new("python3").args(["-I", "-S", "-B", "-c",
             "import sys; print(sys.version + ' ' + sys.modules['_frozen_importlib_external'].MAGIC_NUMBER.hex(), end='')"])
             .output().unwrap();

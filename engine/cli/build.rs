@@ -12,23 +12,24 @@ const COMPILER: &str = r#"
 import sys
 if sys.version_info < (3, 11):
     sys.exit(1)
-import binascii, hashlib, json, marshal
+import hashlib, json, marshal
 from os.path import basename
-code = {}
+code, blobs = {}, []
 for path in sys.argv[2:]:
     name = basename(path)[:-3]
     with open(path, encoding='utf-8', newline='') as file:
         source = file.read()
-    compiled = compile(source, 'embedded/' + name + '.py', 'exec')
-    code[name] = [hashlib.sha256(source.encode()).hexdigest(),
-                  binascii.b2a_base64(marshal.dumps(compiled), newline=False).decode()]
+    blobs.append(marshal.dumps(compile(source, 'embedded/' + name + '.py', 'exec')))
+    code[name] = [hashlib.sha256(source.encode()).hexdigest(), len(blobs[-1])]
 magic = sys.modules['_frozen_importlib_external'].MAGIC_NUMBER.hex()
-with open(sys.argv[1], 'w', encoding='utf-8') as out:
-    json.dump({'python': sys.version + ' ' + magic, 'code': code}, out)
+# One line that says what follows, then each module's code as marshal wrote it.
+with open(sys.argv[1], 'wb') as out:
+    out.write(json.dumps({'python': sys.version + ' ' + magic, 'code': code}).encode() + b'\n')
+    out.writelines(blobs)
 "#;
 
 fn main() {
-    let out = Path::new(&env::var_os("OUT_DIR").unwrap()).join("catalog-code.json");
+    let out = Path::new(&env::var_os("OUT_DIR").unwrap()).join("catalog-code.bin");
     println!("cargo:rerun-if-changed=build.rs");
     let mut command = Command::new("python3");
     command.args(["-I", "-S", "-B", "-c", COMPILER]).arg(&out);
@@ -41,6 +42,6 @@ fn main() {
     // the sources as it starts, which is also what another interpreter does.
     if !command.status().is_ok_and(|status| status.success()) {
         println!("cargo:warning=no python3 (3.11+) at build time, itl questions will compile its catalog at each start");
-        fs::write(&out, r#"{"python":"","code":{}}"#).unwrap();
+        fs::write(&out, "{\"python\":\"\",\"code\":{}}\n").unwrap();
     }
 }

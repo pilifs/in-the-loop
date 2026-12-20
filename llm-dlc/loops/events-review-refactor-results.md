@@ -13,8 +13,9 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   was found (E10, E17, E26).
 - **Measured:** what every `itl` command pays as the journal grows, and where the time goes.
 - **Optimised, in landed code the events run does not touch:** `itl questions`, `itl ask` and `itl init` took 130
-  to 159 ms a command and take 37 to 47; reading a journal of 200,000 records takes 17% less and appending to it
-  14% less.
+  to 159 ms for a listing or a help page and now take 32 to 43 for most commands (`questions list` 32 ms,
+  `ask java/review` 34, `ask pelican/winner` 36, best of 40); reading and checking an inventory in the catalog's Python takes about 40% less; reading a journal
+  of 200,000 records takes 17% less and appending to it 14% less.
 - **The `itl questions` command line:** its seventeen commands and the six overlapping withdrawal forms are mapped
   [below](#the-itl-questions-command-line). The calculation behind them was already one; the catalog now declares
   one command for each invocation, reads one declaration for `ask` and one shared inventory for `compare`, with the
@@ -426,6 +427,7 @@ restricted after it is made (`:290`), and the four report files of the CLI, as E
 |---|---:|---:|---|
 | `itl questions list`, `inspect`, `--help`; `itl ask --help` | 130 to 159 ms | 50 to 55 ms | [The build compiles the embedded catalog](#the-build-compiles-the-embedded-catalog) |
 | The same commands, then | 56 ms, median of 41 | 44 ms | [One command declared](#what-was-changed), [rare modules loaded when used](#rare-modules-load-when-they-are-used) |
+| Eleven catalog commands through the binary, sum of the best of 40 | 471 ms | 430 ms | [Sources and code cross the pipe as bytes](#sources-and-code-cross-the-pipe-as-bytes) |
 | Read and check an inventory (`votes.jsonl`, 648 rows, 172 KB), in process | 5.6 ms | 3.3 ms | [Rows decoded once, as canonical](#an-inventorys-rows-are-decoded-as-canonical) |
 | 211 read-only catalog commands in one process, sum of the best of five | 2,079 ms | 1,596 ms | the same |
 | Project a 200,000-record history into the standard view | 85 to 96 ms | 43 to 52 ms | [Lookup tables hashed, IDs without allocation](#lookup-tables-hashed-ids-without-allocation) |
@@ -453,6 +455,26 @@ The test `catalog::tests::the_build_compiled_each_embedded_module_for_this_inter
 behaviour: it fails when the build's code would not be taken (wrong interpreter tag, a missing module, a digest that
 differs), which is the way this optimisation would silently stop working, and checks that both paths print the same
 bytes. It asserts no timing; it prints both (46 ms and 109 ms in the debug build).
+
+### Sources and code cross the pipe as bytes
+
+The launcher handed the interpreter one JSON document of 1.7 MB at every start: the six sources as JSON strings,
+and the build's code as base64 inside JSON. The Rust side escaped 558 KB of source to make it; the Python side
+parsed all of it (1.4 ms) and decoded the base64 before it could load a module. Both now move bytes: a line that
+names the sources and their sizes, the sources, the build's line (the interpreter it was made for, each module's
+source digest and code size), and the code as `marshal` wrote it, 1.4 MB in all. Nothing is escaped and only the
+two lines are parsed. The checks are the ones before: a module's code is taken only under the interpreter build
+that made it and when the digest of the source that crossed the pipe equals the one the build recorded; anything
+else compiles that source at start.
+
+Through the binary, 146 runs print the same bytes as the build before, the recorded `implementation` digests
+included. Interleaved with that build, eleven commands take a best-of-40 sum of 430 ms where they took 471
+(`questions list` 36.3 to 31.8 ms, `ask java/review` 37.7 to 33.9), and the battery's 41 commands that exit 0 a
+sum of minima of 1,533 ms where they took 1,701. The guard test loads both ways as before (44 ms with the build's
+code, 129 ms compiling, in the debug build). The binary is the same size, 5.76 MB: the code is 282 KB smaller
+without base64, and three sources that `engine/cli/src/main.rs` embeds a second time for its export command, which
+the linker used to fold into the catalog's copies, are 290 KB again. One table of sources for both would take that
+back; `main.rs` is the events run's to edit.
 
 ### Rare modules load when they are used
 
@@ -686,14 +708,15 @@ file is the events run's to edit.
 ## Next
 
 1. Review events-run cycle 7 and whatever follows, starting after `1dff24b7800a`.
-2. What is left of a command's 37 to 47 ms, measured, so that the next pass starts from it: the interpreter's own
-   start, 6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and
-   `copy` 0.9 each), about 10; the six embedded modules, 1.4 ms to read 1.7 MB from the pipe, 2.3 to decode and
-   load their code and about 3 to run their bodies; the work itself, 3 to 7 (of which `Ledger.read` in
-   `itl_inference.py` is about half: it decodes each line, encodes it again for the canonical check, and decodes it
-   once more at each lookup). No single item above 6 ms remains under a Python child process. The step after
-   these is a decision for a person: answer help and the listing from the Rust binary, which starts in under a
-   millisecond, or keep the child and accept about 35 ms.
+2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
+   6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
+   0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
+   their bodies; the work itself, 3 ms for a listing and 7 to 20 for a question on the largest fixtures. In that
+   work the inventory read is now 3.3 ms of `ask pelican/winner`'s 7, of which the row checks in `Ledger._append`
+   are 0.9, and a support question decodes each evidence row twice (`_Selection.__init__` in `itl_support.py`,
+   once in the watch and once by ID). No single item above 6 ms remains under a Python child process. The step
+   after these is a decision for a person: answer help and the listing from the Rust binary, which starts in
+   under a millisecond, or keep the child and accept about 30 ms.
 3. The three proposals under [the command line](#proposals-not-applied-because-they-change-what-is-printed), in
    the order a person chooses.
 4. When the events run has ended and its line has landed: E1's two store changes, with the benchmark, as the first
