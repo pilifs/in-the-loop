@@ -47,6 +47,11 @@ found the matching bytes at `46c5f4c68ce99cc65ae7ad93b8d60dc949d22f16` and verif
 setup receipts. The earlier cut continues to show the gap.
 A controller launch provides no evidence of model use.
 
+The demonstration uses a private state directory. The walkthrough sets it for each follow-up
+command in the kept worktree. A fresh demo plus Commons Text produced 136 events. Adding Jackson
+Core 1825 with its launch handoff yielded 230. Both retained imports added zero on repeat, and
+the offline turn and writer views stayed byte-for-byte identical to the original ones.
+
 ## Evidence and limits
 
 The first integration test run caught an unrecognized runner fingerprint. The new fingerprint covers the optional observer in the submission commands. The admission and timeout code and the workload implementations stayed unchanged. The rerun passed all 3,212 tests in 192 selected suites. Tests also exercise unconfirmed intake, inline prompt exclusion, outstanding deliveries before later completions and an open side awaiting evidence.

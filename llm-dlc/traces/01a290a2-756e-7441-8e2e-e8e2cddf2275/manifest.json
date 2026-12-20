@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T01:06:55.063Z",
-  "duration_seconds": 5918,
+  "ended": "2026-12-20T01:07:26.163Z",
+  "duration_seconds": 5950,
   "stats": {
     "turns": 3,
-    "api_calls": 481,
-    "tool_calls": 890,
+    "api_calls": 485,
+    "tool_calls": 897,
     "tool_errors": 18,
     "compactions": 2,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 957182,
-      "output_tokens": 165040,
-      "cache_read_input_tokens": 83281861,
+      "input_tokens": 959123,
+      "output_tokens": 165641,
+      "cache_read_input_tokens": 84214997,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 451,
-    "Bash": 407,
+    "exec": 455,
+    "Bash": 410,
     "apply_patch": 20,
     "spawn_agent": 7,
     "followup_task": 4,
@@ -94,24 +94,24 @@
     {
       "index": 2,
       "started": "2026-12-20T00:39:22.968Z",
-      "ended": "2026-12-20T01:06:55.063Z",
+      "ended": "2026-12-20T01:07:26.163Z",
       "turns": 1,
-      "api_calls": 141,
+      "api_calls": 145,
       "usage": {
-        "input_tokens": 226705,
-        "output_tokens": 46213,
-        "cache_read_input_tokens": 23460129,
+        "input_tokens": 228646,
+        "output_tokens": 46814,
+        "cache_read_input_tokens": 24393265,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 232347
+      "peak_context_tokens": 234247
     }
   ],
   "log": {
-    "sha256": "7e7af6d489bcd45f288afe4899744f2a9c4cc57984ed37078b9e106af3006943",
-    "bytes": 6544302,
-    "lines": 3765,
+    "sha256": "96b9c9d72348cead43de48ab27ff2cd2f2358360f91797da639b51003e2925ca",
+    "bytes": 6565955,
+    "lines": 3798,
     "gzip_bytes": null,
-    "cutId": "34449a7310bbb3edbeea79d42d58a52e55f9421e6e369a2554b9ffc253d3ac82",
+    "cutId": "8ab96d5888c5faebbef4cc55c02e2359c635a8c326e213f6e933a71fbb1c36a4",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -220,6 +220,14 @@
       "summary": "Record Codex turns and their submissions at the client boundary",
       "body": "An opted-in agent_client launch records prompt selection, argument delivery, confirmed thread binding, tool outcomes and the actual adapter result. The child can link its job requests to the durable selection. The turns view uses the private journal alone and still reads earlier binding snapshots. The demo now relies on these events instead of reconstructing delivery and attempts.\n\nThe 60-event local demonstration rebuilt its turn, job and writer views. Four attempts under one invocation kept two successful turns, a refused mismatched resume and a missing result at exit zero distinct. Both earlier demo snapshots remained readable. All 3,136 checks in 189 selected suites passed and the cost inventory lint passed.",
       "log_sha256": "7e7af6d489bcd45f288afe4899744f2a9c4cc57984ed37078b9e106af3006943"
+    },
+    {
+      "change_id": "trkuypvsykmtvvswsrlzxkmmuvzqlvrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reopen the kept demo journal for follow-up imports",
+      "body": "Select the demo's isolated state directory for writes and show how to save a second snapshot. The tested shell example retained the original 60 observations and added 76 once. With the second historical comparison, the 230-event snapshot preserved identical turn and writer views. The changed-test selector found no automated tests for these two pages.",
+      "log_sha256": "96b9c9d72348cead43de48ab27ff2cd2f2358360f91797da639b51003e2925ca"
     }
   ],
   "logs": {
@@ -337,6 +345,15 @@
       "lines": 3765,
       "gzip_bytes": null,
       "cutId": "34449a7310bbb3edbeea79d42d58a52e55f9421e6e369a2554b9ffc253d3ac82",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "96b9c9d72348cead43de48ab27ff2cd2f2358360f91797da639b51003e2925ca": {
+      "url": null,
+      "bytes": 6565955,
+      "lines": 3798,
+      "gzip_bytes": null,
+      "cutId": "8ab96d5888c5faebbef4cc55c02e2359c635a8c326e213f6e933a71fbb1c36a4",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

@@ -119,17 +119,23 @@ They work without the original queue, a provider account or the agent's text.
 ```sh
 factory="$PWD/llm-dlc/tools/factory_events.py"
 case_dir=$(echo "$PWD"/verification/projects/apache/commons-text/770/*/assessments/packaged-caller-qualification)
-(
-  cd "$lab/run/project"
-  python3 -I "$factory" --itl "$itl" import-java "$case_dir" --workflow
-  python3 -I "$factory" --itl "$itl" import-java "$case_dir" --workflow
-  python3 -I "$factory" --itl "$itl" cases
+in_demo_worktree() (
+  cd "$lab/run/project" || exit 1
+  export XDG_STATE_HOME="$lab/run/state"
+  "$@"
 )
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir" --workflow
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir" --workflow
+latest=$(in_demo_worktree "$itl" snapshot "$(mktemp -d)")
+python3 -I "$factory" --itl "$itl" cases --offline "$latest"
+python3 -I "$factory" --itl "$itl" turns --offline "$latest"
 ```
 
-The first line of the view gives an assessment ID. Inside that worktree, follow it with
-`itl events --from ID`. To save the new cut, create a private directory with `mkdir -m 700`,
-run `itl snapshot DIRECTORY` in the worktree, and pass the printed path to `cases --offline PATH`.
+The helper selects the same state directory that the demo used. Changing directories alone can
+open a separate journal. Keep the helper for any further writes in this lab. With a fresh demo,
+the imports add 76 observations and then zero. The new snapshot includes the original agent turn.
+The first line from `cases` gives an assessment ID. Follow it with
+`"$itl" events --from ID --offline "$latest"`.
 Use `cases --json` for the requested and admitted settings, launch choices and individual sides.
 The domain request for a fresh conversation resolved to a new session. The controller selected
 Codex with high effort. A controller start alone says nothing about the provider receiving a prompt.
