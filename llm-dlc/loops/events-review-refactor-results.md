@@ -129,6 +129,11 @@ emitted cut. The first north star's targets were a local start under one second 
 3. Let `Events.emit` record the request and the outcome of a reaction in one append when the handler is quick, and
    give `itl events` a way to read from an offset so that a projection reads what is new.
 
+*Where it stands after cycle 10.* The second half of item 3 exists: `itl events changes` reads the groups after a
+cursor (`73cb79804225`). Each call still verifies the whole journal, and a traversal makes one call for each 32
+groups, which is E34. The first half of item 3 is E31. Items 1 and 2 are open: `engine/local/src/lib.rs` still
+opens a writer with two scans, and nothing is kept between two commands.
+
 ### E2. One missing or undecodable payload fails every reader (medium)
 
 Labels, step links and application events live in side files named by their digest. `load`
