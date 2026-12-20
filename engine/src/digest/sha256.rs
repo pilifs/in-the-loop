@@ -53,34 +53,80 @@ pub(super) fn finish(mut state: [u32; 8], processed: u64, remaining: &[u8]) -> [
     output
 }
 
-pub(super) fn compress(h: &mut [u32; 8], block: &[u8]) {
-    let mut w = [0u32; 64];
-    for (i, word) in block.chunks(4).enumerate() {
-        w[i] = u32::from_be_bytes([word[0], word[1], word[2], word[3]]);
+// One round changes two of the eight working words. The caller renames
+// the words from round to round instead of moving all eight.
+#[inline(always)]
+#[allow(clippy::too_many_arguments)]
+fn round(a: u32, b: u32, c: u32, d: &mut u32, e: u32, f: u32, g: u32, h: &mut u32, k: u32, w: u32) {
+    let t1 = h.wrapping_add(e.rotate_right(6) ^ e.rotate_right(11) ^ e.rotate_right(25))
+        .wrapping_add((e & f) ^ (!e & g)).wrapping_add(k).wrapping_add(w);
+    let t2 = (a.rotate_right(2) ^ a.rotate_right(13) ^ a.rotate_right(22))
+        .wrapping_add((a & b) ^ (a & c) ^ (b & c));
+    *d = d.wrapping_add(t1);
+    *h = t1.wrapping_add(t2);
+}
+
+/// Every journal frame, payload and fingerprint passes through here, so
+/// this is written for speed: a rolling window of sixteen schedule words
+/// and eight rounds unrolled at a time. `block` is exactly 64 bytes.
+pub(super) fn compress(state: &mut [u32; 8], block: &[u8]) {
+    debug_assert_eq!(block.len(), 64);
+    let mut w = [0u32; 16];
+    for (word, bytes) in w.iter_mut().zip(block.chunks_exact(4)) {
+        *word = u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
     }
-    for i in 16..64 {
-        let s0 = w[i - 15].rotate_right(7) ^ w[i - 15].rotate_right(18) ^ (w[i - 15] >> 3);
-        let s1 = w[i - 2].rotate_right(17) ^ w[i - 2].rotate_right(19) ^ (w[i - 2] >> 10);
-        w[i] = w[i - 16].wrapping_add(s0).wrapping_add(w[i - 7]).wrapping_add(s1);
+    let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut h] = *state;
+    for i in (0..64).step_by(8) {
+        // Word t of the schedule, kept in place of word t - 16.
+        let mut word = |t: usize| {
+            if t >= 16 {
+                let x = w[(t + 1) & 15];
+                let s0 = x.rotate_right(7) ^ x.rotate_right(18) ^ (x >> 3);
+                let x = w[(t + 14) & 15];
+                let s1 = x.rotate_right(17) ^ x.rotate_right(19) ^ (x >> 10);
+                w[t & 15] = w[t & 15].wrapping_add(s0).wrapping_add(w[(t + 9) & 15]).wrapping_add(s1);
+            }
+            w[t & 15]
+        };
+        let x = word(i);
+        round(a, b, c, &mut d, e, f, g, &mut h, K[i], x);
+        let x = word(i + 1);
+        round(h, a, b, &mut c, d, e, f, &mut g, K[i + 1], x);
+        let x = word(i + 2);
+        round(g, h, a, &mut b, c, d, e, &mut f, K[i + 2], x);
+        let x = word(i + 3);
+        round(f, g, h, &mut a, b, c, d, &mut e, K[i + 3], x);
+        let x = word(i + 4);
+        round(e, f, g, &mut h, a, b, c, &mut d, K[i + 4], x);
+        let x = word(i + 5);
+        round(d, e, f, &mut g, h, a, b, &mut c, K[i + 5], x);
+        let x = word(i + 6);
+        round(c, d, e, &mut f, g, h, a, &mut b, K[i + 6], x);
+        let x = word(i + 7);
+        round(b, c, d, &mut e, f, g, h, &mut a, K[i + 7], x);
     }
-    let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut hh] = *h;
-    for i in 0..64 {
-        let s1 = e.rotate_right(6) ^ e.rotate_right(11) ^ e.rotate_right(25);
-        let ch = (e & f) ^ (!e & g);
-        let t1 = hh.wrapping_add(s1).wrapping_add(ch).wrapping_add(K[i]).wrapping_add(w[i]);
-        let s0 = a.rotate_right(2) ^ a.rotate_right(13) ^ a.rotate_right(22);
-        let maj = (a & b) ^ (a & c) ^ (b & c);
-        let t2 = s0.wrapping_add(maj);
-        hh = g;
-        g = f;
-        f = e;
-        e = d.wrapping_add(t1);
-        d = c;
-        c = b;
-        b = a;
-        a = t1.wrapping_add(t2);
-    }
-    for (x, y) in h.iter_mut().zip([a, b, c, d, e, f, g, hh]) {
+    for (x, y) in state.iter_mut().zip([a, b, c, d, e, f, g, h]) {
         *x = x.wrapping_add(y);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // The unrolled rounds are checked against published digests, at every
+    // padding boundary and over many blocks. A digest that only agreed with
+    // itself would still verify, and would orphan every journal written before.
+    #[test]
+    fn published_digests_hold_at_every_padding_boundary() {
+        let a = |n: usize| sha256_hex(&vec![b'a'; n]);
+        assert_eq!(sha256_hex(b""), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+        assert_eq!(sha256_hex(b"abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+        assert_eq!(sha256_hex(b"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"),
+                   "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1");
+        assert_eq!(a(55), "9f4390f8d30c2dd92ec9f095b65e2b9ae9b0a925a5258e241c9f1e910f734318");
+        assert_eq!(a(56), "b35439a4ac6f0948b6d6f9e3c6af0f5f590ce20f1bde7090ef7970686ec6738a");
+        assert_eq!(a(64), "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb");
+        assert_eq!(a(1_000_000), "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0");
     }
 }

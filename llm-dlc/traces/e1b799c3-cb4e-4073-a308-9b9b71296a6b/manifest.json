@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T01:25:18.500Z",
-  "duration_seconds": 1594,
+  "ended": "2026-12-20T01:28:41.173Z",
+  "duration_seconds": 1796,
   "stats": {
     "turns": 1,
-    "api_calls": 83,
-    "tool_calls": 98,
+    "api_calls": 89,
+    "tool_calls": 104,
     "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 387826,
+    "peak_context_tokens": 401792,
     "usage": {
-      "input_tokens": 166,
-      "output_tokens": 121434,
-      "cache_read_input_tokens": 21268946,
-      "cache_creation_input_tokens": 375923
+      "input_tokens": 178,
+      "output_tokens": 134746,
+      "cache_read_input_tokens": 23631784,
+      "cache_creation_input_tokens": 389889
     }
   },
   "tools": {
-    "Bash": 88,
+    "Bash": 94,
     "Write": 5,
     "Read": 4,
     "Agent": 1
@@ -45,24 +45,24 @@
     {
       "index": 0,
       "started": "2026-12-20T00:58:44.993Z",
-      "ended": "2026-12-20T01:25:18.500Z",
+      "ended": "2026-12-20T01:28:41.173Z",
       "turns": 1,
-      "api_calls": 83,
+      "api_calls": 89,
       "usage": {
-        "input_tokens": 166,
-        "output_tokens": 121434,
-        "cache_read_input_tokens": 21268946,
-        "cache_creation_input_tokens": 375923
+        "input_tokens": 178,
+        "output_tokens": 134746,
+        "cache_read_input_tokens": 23631784,
+        "cache_creation_input_tokens": 389889
       },
-      "peak_context_tokens": 387826
+      "peak_context_tokens": 401792
     }
   ],
   "log": {
-    "sha256": "992a337dfeda51788c22508a94b0d946c2f634382192f2cad1094d6e52a98cb0",
-    "bytes": 925432,
-    "lines": 453,
+    "sha256": "db0dbbd3eaf9c28b7784ab7050c1565cb9d221446054aee9bca514ba99472901",
+    "bytes": 967974,
+    "lines": 484,
     "gzip_bytes": null,
-    "cutId": "16ff6250df2179e025f615fa12661c9a4d3c313bf1cecd175ce19f0c1f0048f7",
+    "cutId": "73925006bec0eb764537fa837ca73db263fc0259709994e551f2763f6f169c0d",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -74,24 +74,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 75,
-        "tool_calls": 79,
+        "api_calls": 91,
+        "tool_calls": 95,
         "tool_errors": 1,
         "compactions": 1,
         "peak_context_tokens": 415525,
         "usage": {
-          "input_tokens": 152,
-          "output_tokens": 90822,
-          "cache_read_input_tokens": 14884909,
-          "cache_creation_input_tokens": 290508
+          "input_tokens": 184,
+          "output_tokens": 106449,
+          "cache_read_input_tokens": 17858028,
+          "cache_creation_input_tokens": 325725
         }
       },
       "log": {
-        "sha256": "7fa24717c0df0a5355094d757aa703aaa4c4c120bccfa9c6883ab25e405f5348",
-        "bytes": 724890,
-        "lines": 246,
+        "sha256": "fab8bd8a24cb7cb2f744af430630272474ba708315fa0b1653c62fc2893332f4",
+        "bytes": 824036,
+        "lines": 293,
         "gzip_bytes": null,
-        "cutId": "7e6abf55da80e9760a6f78b02f34188dd77915c3aba55621499e1e3d54d014ff",
+        "cutId": "b3a4a53c5336a60109eaf5c41db92709e1f60a6b267bb2848cd0b56b3b292650",
         "generation": 1,
         "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b/agent-a742ee43592f605d7"
       }
@@ -121,6 +121,14 @@
       "summary": "Record the review of the events run's first two cycles",
       "body": "The results page of the events-review-refactor run: fourteen findings on the nine commits e27e3e78c2a1 to 059fd2a43e24 of the events north star run, each with its commit, file and line, a failing scenario, a suggested fix and a severity. Six were reproduced on a release build of that tree exported to a scratch folder, in a disposable repository with its own state folder: an append replays the whole journal twice (a one-event append goes from 68 ms on an empty store to 150 ms at 20,005 records); one missing payload file makes log, sessions, show, replay and why exit 2, and a snapshot from the earlier binary cannot be opened; a snapshot of a store with 1,800 labels holds the live lock for 8.4 s and a concurrent itl run --events skips its launch; a reaction handler that returns None leaves its request without an outcome; a 9,000-event writer scan fails at the 4,095-event batch limit; itl replay prints 20,017 lines on a 20,005-event journal. No breach of the brief's boundary was found: the observer in the live queue's submit and collect code is opt-in by environment and the other paths read as unchanged.\n\nThe page also has the measured cost of itl as the journal grows, where a verification spends its time (hashing 36%, decoding 33%, canonical re-encoding 17%), the two optimisations committed beside it, two proposals left for a person (hardware SHA-256, which needs unsafe code or a dependency; the store's second scan and a checkpoint, which are in a file the events run edits), and what the next cycle takes. The events run's workspace was never used.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "992a337dfeda51788c22508a94b0d946c2f634382192f2cad1094d6e52a98cb0"
+    },
+    {
+      "change_id": "zrwpyoolpuwnzsrxmnqnlrrsnxttopzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Unroll the engine's SHA-256 rounds over a rolling schedule",
+      "body": "Every journal frame, payload and fingerprint passes through the engine's own SHA-256, which was 36% of a journal verification. The compression function in engine/src/digest/sha256.rs now keeps a rolling window of sixteen schedule words in place of the 64-word table and runs eight rounds at a time with the working words renamed instead of moved. Safe Rust, no dependency, the same signature for the incremental digest and the bridge's build script. Measured on 59 MB, release build: 383 MB/s before, 464 MB/s after. With the two earlier commits a 200,000-record journal verifies in 375-383 ms where it took 424-431, is read in 421-434 ms where it took 515-518, and an append costs 796-817 ms where it cost 939-950.\n\nThe engine had no test of its digests against anything but themselves, and a digest that only agrees with itself would still verify while orphaning every journal written before. The one test added, digest::sha256::tests::published_digests_hold_at_every_padding_boundary, checks published digests (empty, abc, the 448-bit message, 55, 56 and 64 bytes, a million bytes), each cross-checked against Python's hashlib. Verified with cargo test --workspace --locked on a clean export of the base commit plus this run's Rust files: 254 tests pass. The results page gains the measurement and the cost inventory the test's row.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "db0dbbd3eaf9c28b7784ab7050c1565cb9d221446054aee9bca514ba99472901"
     }
   ],
   "logs": {
@@ -175,6 +183,24 @@
       "lines": 246,
       "gzip_bytes": null,
       "cutId": "7e6abf55da80e9760a6f78b02f34188dd77915c3aba55621499e1e3d54d014ff",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b/agent-a742ee43592f605d7",
+      "generation": 1
+    },
+    "db0dbbd3eaf9c28b7784ab7050c1565cb9d221446054aee9bca514ba99472901": {
+      "url": null,
+      "bytes": 967974,
+      "lines": 484,
+      "gzip_bytes": null,
+      "cutId": "73925006bec0eb764537fa837ca73db263fc0259709994e551f2763f6f169c0d",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "fab8bd8a24cb7cb2f744af430630272474ba708315fa0b1653c62fc2893332f4": {
+      "url": null,
+      "bytes": 824036,
+      "lines": 293,
+      "gzip_bytes": null,
+      "cutId": "b3a4a53c5336a60109eaf5c41db92709e1f60a6b267bb2848cd0b56b3b292650",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b/agent-a742ee43592f605d7",
       "generation": 1
     }

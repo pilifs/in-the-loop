@@ -12,7 +12,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   (`3e9647ddf95f`) was read only where it touches the same files.
 - **Measured:** what every `itl` command pays as the journal grows, and where the time goes.
 - **Optimised, in landed code the events run does not touch:** `itl questions`, `itl ask` and `itl init` start in
-  about a third of the time; replaying a journal into the standard view takes about 12% less.
+  about a third of the time; reading a journal of 200,000 records takes 17% less and appending to it 14% less.
 - **Left as findings:** every change that needs a file the events run has edited.
 
 ## Stopping point
@@ -211,14 +211,15 @@ side with no input and say in its data that the reason is not recorded.
 | Path | Before | After | How |
 |---|---:|---:|---|
 | `itl questions list`, `inspect`, `--help`; `itl ask --help` | 130 to 159 ms | 50 to 55 ms | [The build compiles the embedded catalog](#the-build-compiles-the-embedded-catalog) |
-| Project a 200,000-record history into the standard view | 85 to 96 ms | 44 to 51 ms | [Lookup tables hashed, IDs without allocation](#lookup-tables-hashed-ids-without-allocation) |
-| Verify a 200,000-record journal (`recover`) | 424 to 431 ms | 410 ms | the same |
-| One read at 200,000 records (verify, decode, project) | 515 to 518 ms | 447 to 460 ms | the same |
-| One append at 200,000 records (two scans and a projection) | 939 to 950 ms | 857 to 869 ms | the same; the second scan is E1 |
+| Project a 200,000-record history into the standard view | 85 to 96 ms | 43 to 52 ms | [Lookup tables hashed, IDs without allocation](#lookup-tables-hashed-ids-without-allocation) |
+| SHA-256 of the journal's 59 MB | 153 ms, 383 MB/s | 127 ms, 464 MB/s | [Rounds unrolled](#sha-256-with-its-rounds-unrolled) |
+| Verify a 200,000-record journal (`recover`) | 424 to 431 ms | 375 to 383 ms | both |
+| One read at 200,000 records (verify, decode, project) | 515 to 518 ms | 421 to 434 ms | both |
+| One append at 200,000 records (two scans and a projection) | 939 to 950 ms | 796 to 817 ms | both; the second scan is E1 |
 
 Machine: AMD EPYC 9V74, release builds, best of five in memory for the journal rows, three runs each for the
-commands. The journal benchmark is a scratch crate outside the checkout; the test added to the repository is the
-one under the first heading below.
+commands. The journal benchmark is a scratch crate outside the checkout; the two tests added to the repository
+are named under the headings below.
 
 ### The build compiles the embedded catalog
 
@@ -244,13 +245,22 @@ and encoded through `format!`; both directions now work on a 32-byte stack buffe
 (`engine/standard/src/model.rs`), with the same text, the same errors and the same `Display`. Iteration order was
 never observable for either table.
 
-What these do not reach is the shape of the cost. A verification is hashing (36%), JSON decoding (33%) and canonical
-re-encoding (17%) of every byte ever written, and the journal's format fixes the last two. Two proposals follow
-from that, neither applied:
+### SHA-256 with its rounds unrolled
 
-- **Hardware SHA-256.** The engine's own SHA-256 runs at 383 MB/s; the CPU's SHA instructions would give about five
-  times that and take a quarter off every verification. They need `unsafe` or a dependency, and the engine forbids
-  the first and has none of the second. A decision for a person.
+Every frame, payload and fingerprint goes through the engine's own SHA-256 (`engine/src/digest/sha256.rs`), which
+was 36% of a verification. Its compression function now keeps a rolling window of sixteen schedule words in place of
+the table of 64 and runs eight rounds at a time with the working words renamed instead of moved: 464 MB/s where it
+was 383, in safe Rust and with no dependency. The engine had no test of its digests against anything but
+themselves, and a digest that only agrees with itself would orphan every journal written before; the one test
+added checks published digests at each padding boundary and over a million bytes.
+
+What these do not reach is the shape of the cost. A verification is hashing (now 33%), JSON decoding (35%) and
+canonical re-encoding (15%) of every byte ever written, and the journal's format fixes the last two. Two proposals
+follow from that, neither applied:
+
+- **Hardware SHA-256.** The CPU's SHA instructions would give about four times the 464 MB/s and take a quarter off
+  every verification. They need `unsafe` or a dependency, and the engine forbids the first and has none of the
+  second. A decision for a person.
 - **The store, not the codec.** E1's fixes are worth more than any constant factor: one scan for each append is 45%
   off every recording at any size, and a checkpoint takes the cost from the size of the history to the size of what
   is new. Both are in `engine/local/src/lib.rs`, which the events run edits.
