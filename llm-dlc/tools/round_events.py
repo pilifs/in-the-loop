@@ -6,6 +6,7 @@ from factory_events import Events, Group, Java, digest, fields, key, merge
 import merge_intake
 import project_pr
 import rounds
+import round_work
 
 PAIR_FIELDS = "url kind before after method submittedHead targetTip"
 
@@ -174,7 +175,7 @@ class Wave:
         return group.add("rounds", key(record["parent"], record["round"], record["slot"]), kind, data,
                          selected, at=admitted["at"])
 
-    def observe(self, group):
+    def observe(self, group, *, runs=False):
         selections = {p["position"]: self.select(group, p) for p in self.plan["positions"]}
         data = fields(self.plan, "parent round planSha256")
         slots = [fields(m, "position slot operation assessment attempt of") for m in self.members]
@@ -195,10 +196,14 @@ class Wave:
             raw = merge_intake.local(self.root, self.folder / "results" / path.name).read_bytes()
             seal = json.loads(raw)
             outcomes = self.verify_seal(records, seal, path.stem)
+            receipt = digest(raw)
             group.add("round-results", self.plan["planSha256"], "RoundSealed",
-                      dict(data, resultsSha256=digest(raw), sealSha256=path.stem, outcomes=outcomes,
-                           **fields(seal, "family line")),
-                      declared, *refs, at=seal["sealedAt"])
+                      dict(data, resultsSha256=receipt, sealSha256=path.stem, outcomes=outcomes,
+                           **fields(seal, "family line")), declared, *refs, at=seal["sealedAt"])
+            for member, ref, result in zip(self.members, refs, seal["members"], strict=True):
+                round_work.observe(group, self.root, member, ref, receipt, result, seal["sealedAt"], check=runs)
+        elif runs:
+            raise ValueError("the round has no sealed run list")
         return declared
 
     def verify_seal(self, records, seal, pin):
@@ -288,6 +293,7 @@ def discovery(selected, by_id):
 def reports(rows):
     """Only the seal can settle a member. Later assessments cannot change its chosen edition."""
     by_id = {r["id"]: r for r in rows if r["version"] == 1}
+    work = round_work.index(by_id)
     members, seals, reviews = {}, {}, {}
     for r in by_id.values():
         data = r["data"]
@@ -329,6 +335,7 @@ def reports(rows):
                 if not member or outcome["slot"] != slot["slot"]:
                     raise ValueError("unexpected sealed membership")
                 row["outcome"] = outcome
+                row["work"] = work.get((seal["data"]["resultsSha256"], member["id"]))
                 if evidence := outcome.get("evidence"):
                     row["assessments"] = reviews.get((member["id"], row["case"], evidence["reviewSha256"]), [])
             report["members"].append(row)
@@ -362,7 +369,11 @@ def describe(reports):
             if row["membership"]:
                 print("    membership", row["membership"], row.get("entry") or "")
             if outcome := row["outcome"]:
-                print("    sealed", outcome["state"], (outcome.get("evidence") or {}).get("reviewSha256", ""))
+                print("    sealed", outcome["state"])
+                if evidence := outcome.get("evidence"):
+                    print("    review", evidence["reviewSha256"], "at", evidence["commit"])
+                if row["work"]:
+                    round_work.describe(row["work"])
                 for ref in row.get("assessments", []):
                     print("    assessment", ref)
         print("  seal", report["seal"]["event"] if report["seal"] else "not recorded")

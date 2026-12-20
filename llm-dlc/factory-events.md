@@ -561,6 +561,31 @@ For an independently authorized queue in a trusted worktree, an absolute
 for rounds made entirely from merge selections. If recording fails, import
 the saved round. Repeating a release or settlement is unnecessary.
 
+### Check the runs behind a result
+
+The membership line names the original entry. The result can name a generated
+brief that took over the work. The ordinary round import shows the queue's
+account of each run, including how many legs it took. To check this against
+the factory's phase records, use the same worktree and a sealed round.
+
+```sh
+parent=in-the-loop-merge-intake-hardening-2
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-round "$parent" 2
+in_demo_worktree python3 -I "$factory" --itl "$itl" rounds "$parent" 2
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-round "$parent" 2 --runs
+checked=$(in_demo_worktree "$itl" snapshot "$(mktemp -d)")
+python3 -I "$factory" --itl "$itl" rounds "$parent" 2 --offline "$checked"
+```
+
+For Jackson Core #1769, setup took three legs. The check adds links to
+generation, setup and domain starts. Only generation and setup have a
+recorded finish. A policy hold ended the case for that round. No phase
+is restarted. The full results file identifies the work, and each
+checked launch uses the exact generation, run, client, model and effort
+decision. The command leaves out session IDs, prompt text, stop messages
+and fork details. Missing assembly inputs prevent this additional check.
+The ordinary round import still works without them.
+
 ### Record plans as you work
 
 In a trusted checkout use `itl run --events` with the ordinary plan check or revision command.

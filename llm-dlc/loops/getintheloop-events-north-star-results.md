@@ -211,6 +211,20 @@ Importing the rounds again in reverse order added zero events. A changed review
 digest prevented a match to the earlier assessment. The importer reads trusted
 copies and leaves Git ancestry checks to the project view. No cases were run.
 
+The [run check](../factory-events.md#check-the-runs-behind-a-result) found a
+different result entry from the original admission for 18 members. It matched
+52 reported runs to their launches, with 50 recorded finishes. Jackson Core
+1769 stopped under policy. Jackson Core 1775 had a blocked landing in the
+seal. Its separate Java review left the original disposition intact. Adding
+the run checks to the mixed snapshot preserved the earlier 2,872 events.
+All 176 work, check, start and finish links opened offline.
+
+An earlier JSON-java 1083 assessment (`fragment-spelling`) illustrates why
+checking a launch is useful on its own. Its generation ran, but the plan
+reader rejected the independent control references for `root`. Revisit
+qualification only with a registration that names valid control or
+preservation claims. The later assessment has its own membership.
+
 ## Return to a recorded stage
 
 [Reopen a session and its commit at the same revision](../../engine/cli/README.md#reopen-the-same-moment).

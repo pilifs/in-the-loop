@@ -144,3 +144,71 @@ class MergeRound(unittest.TestCase):
 
     def reported(self, entry):
         return None
+
+    def test_reported_runs_can_be_checked_without_a_review_or_session_text(self):
+        wave = round_events.Wave(events.ROOT, SECOND, "2")
+        before, after = events.Group(None), events.Group(None)
+        read = Path.read_bytes
+
+        def without_reviews(path):
+            if path.name in ("review.json", "handoff.json", "brief.md", "plan.json"):
+                self.fail("a launch check read a question or review")
+            return read(path)
+
+        with patch.object(Path, "read_bytes", without_reviews), patch("subprocess.run", side_effect=AssertionError):
+            wave.observe(before)
+            wave.observe(after, runs=True)
+        prior, = round_events.reports(history(before))
+        observed, = round_events.reports(history(before, after))
+        self.assertEqual(prior["seal"], observed["seal"])
+        self.assertIsNone(prior["members"][0]["work"]["runs"]["domain"]["check"])
+        held = observed["members"][0]
+        self.assertEqual(held["outcome"]["state"], "held-by-policy")
+        self.assertEqual(held["entry"], "pr-jackson-core-1769-eeec870d9d0e")
+        work = held["work"]
+        self.assertEqual(work["entry"], "pr-jackson-core-1769-eeec870d9d0e-brief")
+        self.assertEqual((work["stage"], work["policy"]), ("domain", "provider-filter-stop"))
+        self.assertEqual(work["runs"]["setup"]["legs"], 3)
+        self.assertIsNotNone(work["runs"]["setup"]["check"]["finish"])
+        self.assertIsNone(work["runs"]["domain"]["check"]["finish"])
+        self.assertEqual(work["event"], prior["members"][0]["work"]["event"])
+        for row in after.rows:
+            if row["kind"] in ("RoundWorkReported", "RoundRunChecked"):
+                for field in ("session", "forkOf", "why", "reason", "prompt"):
+                    self.assertNotIn('"' + field + '":', json.dumps(row))
+
+    def test_a_seal_cannot_replace_the_assembly_choice_or_skip_a_predecessor(self):
+        wave = round_events.Wave(events.ROOT, SECOND, "5")
+        read = Path.read_bytes
+        # Only the file digest covers the execution details. Check them
+        # against the assembly even when the native seal still matches.
+        def changed(path):
+            raw = read(path)
+            if path.parent.name == "results":
+                receipt = json.loads(raw)
+                runs = receipt["members"][0]["outcome"]["effective"]["runs"]
+                if omit:
+                    del runs["setup"]
+                else:
+                    runs["domain"]["run"] = runs["generate"]["run"]
+                return json.dumps(receipt).encode()
+            return raw
+
+        for omit, expected in ((False, "effective invocation"), (True, "recorded starts")):
+            with patch.object(Path, "read_bytes", changed), self.assertRaisesRegex(ValueError, expected):
+                wave.observe(events.Group(None), runs=True)
+        group = events.Group(None)
+        wave.observe(group, runs=True)
+        directory = events.ROOT / "verification/projects/apache/commons-text/770"
+        case = next(directory.glob("*/assessments/packaged-caller-qualification"))
+        review = events.Group(None)
+        workflow_events.observe(review, events.Java(events.ROOT, case))
+        for rows in (history(group, review), history(review, group)):
+            report, = round_events.reports(rows)
+            assessment, = workflow_events.cases(rows)
+            work = report["members"][0]["work"]
+            for phase in assessment["phases"]:
+                check = work["runs"][phase["stage"]]["check"]
+                self.assertEqual(check["start"], phase["started"])
+                self.assertEqual(check["effort"], phase["invocation"]["effort"])
+                self.assertEqual(bool(check["finish"]), phase["finished"])

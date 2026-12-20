@@ -540,6 +540,7 @@ def main():
     wave.add_argument("parent")
     wave.add_argument("round")
     wave.add_argument("--root", type=Path, default=ROOT)
+    wave.add_argument("--runs", action="store_true", help="check the sealed runs against retained assembly records")
     rounds = sub.add_parser("rounds", help="follow selected merges to their admissions and sealed outcomes")
     rounds.add_argument("parent", nargs="?")
     rounds.add_argument("round", nargs="?")
@@ -641,9 +642,10 @@ def main():
         from merge_provider import Unavailable
         try:
             wave = round_events.Wave(args.root.resolve(), args.parent, args.round)
-            declared = wave.observe(group)
+            declared = wave.observe(group, runs=args.runs)
         except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, Unavailable):
-            parser.error("cannot verify the merge declaration, discovery inputs, memberships or results")
+            parser.error("cannot verify the merge declaration, discovery inputs, memberships or results"
+                         + (". For --runs include the seal and matching assembly receipts" if args.runs else ""))
         print(len(group.flush()), "new observations, round", declared)
         return
     if args.action == "import-discovery":

@@ -3,6 +3,7 @@ import json
 
 from factory_events import digest, fields, job_result, key
 from round_events import Wave, discovery, source_review
+from round_work import phase_start, phase_finish
 
 
 def membership(case):
@@ -95,13 +96,10 @@ def launches(group, case, admitted, tree):
                 sources = []
             # Restore missing evidence by appending another check. The
             # controller's start and finish never depend on the local copy.
-            prior = group.add("assembly", row["start"], "PhaseStarted",
-                              dict(**fields(row, "case generation run stage start toolRevision"),
-                                   startSha256=phases.event_key(start)), prior)
+            prior = phase_start(group, row, start, prior)
             refs.append(group.add("assembly", key(prior, data, sources), "PhaseInputsChecked", data, prior, *sources))
             if row["finish"]:
-                refs.append(group.add("assembly", row["finish"], "PhaseFinished",
-                                      fields(row, "case generation run stage finish"), prior))
+                refs.append(phase_finish(group, row, prior))
     return refs
 
 

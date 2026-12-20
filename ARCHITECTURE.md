@@ -634,6 +634,16 @@ matches its membership, case and review digest. `rounds.py show --history DIRECT
 rebuilds the merge round inventory without consulting the checkout or queue.
 The queue still owns release, settlement and resumption.
 
+The [run list](llm-dlc/tools/round_work.py) in `RoundWorkReported` names the
+result entry separately from the admission. It can name a generated brief.
+The full results file digest pins this metadata, which lies outside the
+round seal calculation. `import-round --runs` checks the reported runs using
+the [project view's launch checks](llm-dlc/tools/merge_wave_view.py), the phase
+journal and the original effort receipts. `RoundRunChecked` references the
+report and the same `PhaseStarted` that a case import records. A matching
+`PhaseFinished` can appear independently. These checks require neither a
+Java verdict nor a session log.
+
 With `ITL_EVENT_CLI` configured, a successful `project_plan.py check` with questions and
 the durable revision writer use the [claim adapter](llm-dlc/tools/claim_events.py).
 `import-java CASE --plan-only` reopens those registrations before setup. A revision records the
