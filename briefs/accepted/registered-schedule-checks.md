@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: registered-schedule-checks
-revision: 1
-definitionSha256: caeb7e091623f38154ca436952ebe915b2115b93b5b3a722d42b5a52bbac4ce3
-predecessor: null
+revision: 2
+definitionSha256: a833055eb0f729ed0ea969f338bf32c2a0fe3fd6e6f03a1503489f99185f89bb
+predecessor: caeb7e091623f38154ca436952ebe915b2115b93b5b3a722d42b5a52bbac4ce3
 recordKind: runnable
 ---
 
@@ -11,46 +11,20 @@ recordKind: runnable
 
 Give proof authors reusable support for work they currently repeat in case directories. Start in `lib/`. Demonstrate each change on a recorded failure or a measured cost, then use a second case or an independent control that could show the change is wrong. The evidence baseline is [develop at `700fee8a4912`][base], 15 December 2026.
 
+Items 1 and 2 of this brief's first revision, Boolean predicates with direct JVM replay and shared Lean word lemmas, moved to [`boolean-predicates-and-word-lemmas`][split], which runs first. Reuse what it lands and leave its work items to it. This brief keeps items 3–6 under their original numbers.
+
 ## Work order
 
 | Priority | Product change | First evidence of success |
 |---|---|---|
-| 1 | Boolean predicates, direct JVM replay and checked batch results | Spring Data D01 and D07 qualify in their ordinary jobs without handwritten replay launchers or a second control runner |
-| 2 | Shared Lean word lemmas | Murmur and Lucene clear 14 blocked declarations under the existing trust policy |
 | 3 | Portable finite word diagrams | ThreeTen’s fixed clock proof finishes inside the original budget without a Bitwuzla installation |
 | 4 | JVM schedule execution and cheaper independent checking | Pool and JUnit need no case-specific Python runner and preserve the evidence below |
 | 5 | Exact JDK calls in the Rust checker | Commons CLI advances through the real append target and both lz4 releases through the factory lookup |
 | 6 | A checked adapter for a live checksum view | One receiver relation explains the high bits preserved or lost across five archives |
 
-Treat these as separately verifiable changes. Start with the first three library improvements. While jobs are pending, advance independent work. Keep the schedule deliverable intact. For the last two, bound the work to the named operations and fixtures. Record the next unsupported operation if a complete proof still needs a broader model.
+Treat these as separately verifiable changes. Start with the library improvement in item 3. While jobs are pending, advance independent work. Keep the schedule deliverable intact. For the last two, bound the work to the named operations and fixtures. Record the next unsupported operation if a complete proof still needs a broader model.
 
 Read `ARCHITECTURE.md` and the library’s [proof output and ownership rules][libdocs]. Check the starting revision and reuse later fixes. In particular [Brief 20][b20] already advanced the initializer, charset, atomic array and JDK 8 models. The accepted [proof backlog stages 2–3][backlog] own the unchanged Jackson #1698 and example 341 replays and their own quantified cases. Keep those baselines independent and use new assessment identities for this work.
-
-## 1. Prove and replay Boolean predicates without handwritten launchers
-
-Of 29 [project plans][projects] with `route.formalAttempt`, 27 use a single `(int)` argument and assert `result`. In 21 plans across 15 PRs the route’s caller directory contains a matching public static Boolean declaration. **All 21 replay mains parse the first argument, call the predicate and print the Boolean.** Count `plan.json` files, including reassessments, and follow `route.asset/caller` and `replay.main`. The count measures repeated work. Some guards are too large to enumerate.
-
-[Spring Data D01 and D07][data] had useful raw native results in the first jobs. Qualifying them took a [custom runner][selector] and [two follow-up jobs][ctrl] totaling 210.7 step seconds across [D01][d01job] and [D07][d07job]. Those jobs also performed independent checks, so measure the net cost after integration.
-
-1. **Typed replay.** Reuse `DirectCall` and the direct original-JVM launch in [`lib/src/jvm_witness.rs`][direct]. Support an exact public static `(I)Z` member and signed selectors. Invoke the predicate itself in a fresh JVM per input. Record descriptor, argument, return or exception, loaded class origin, JDK, caller class digests and ordered archives. Keep the [Rust proof output][rustwire] and [Python reader][wire] in agreement. A stale `main` printing `true`, noise on stdout, a thrown exception or a classpath substitution cannot supply a successful readback.
-2. **Typed specialization.** [`batch.rs`][nativebatch] currently emits `()I` methods for `(I)I` and requires `result == 1`. Add `(I)Z` with `()Z` calls and `result`, including the correct interface method reference. Keep integer admission methods and the existing integer path compatible. Extend [live and archived checking][selectors] to verify each constant, descriptor, target, signed range, original guard and admitted set independently. A sample remains a sample. Claim full coverage only with exact membership and all required controls.
-3. **One registration.** For the original guarded property and its deliberately false postcondition, use the existing claims batch where eligible. Keep independent solvers and deadlines. Factor the common envelope checks used by selectors and [intervals][intervals] into [`lib/python/jvmcontract_io.py`][wire]. Check schema, item IDs and order, expected count, each versioned outcome and exit, and the aggregate exit. Leave the claim-specific grade with its qualifier. Reject a missing, duplicated or substituted item, wrong guard, or mismatched exit. Keep existing readers for historical records.
-4. **Integrate with the project worker and publisher.** Give fresh plans a supported way to preregister the [independent controls][regdata] alongside `formalAttempt`. Reuse [selector census and grading][first] and ordinary artifact checks. The new path must work without an experiment-specific `execute.py` or a handwritten grades file. Preserve independent controls such as D01’s real map lookup. Never count agreement between the generated wrapper and its own predicate as independent confirmation.
-
-| Original predicate | Admitted choices | Parent JVM | Fix JVM |
-|---|---|---|---|
-| `FieldLaw.reciprocal`, #2859 | 0, 1 | false, true | true, true |
-| `StoredAction.named`, #3206 | 0, 1, 2 | true, false, false | true, true, true |
-
-Develop on D01. Freeze shared code for D07. Require two bounded fix proofs, two parent violations reproduced at the exact reported choices, and four admitted false-control witnesses. Keep unwind 32, array bound 96 and the registered JDK and provider order. Compare whole-guard and specialized costs on the same inputs. Keep the cheaper sufficient path available. Test a sparse guard `q == 1 || q == 5`, negative selectors and a missing member. Retain the [312 integer-selector results on example 345][b18] as a compatibility check.
-
-## 2. Replace native reductions with reusable Lean word lemmas
-
-[Briefs 10][b10] and [11][b11] reached only 5 of 17 declarations for the Murmur stream. Lucene wire records reached 3 of 5. The missing declarations depend on native evaluation outside [`foundational-v1`][trust]. A later [XXH32 proof][stripe] checked 61 propositions under the same policy. Its [word generator][wordgen] contains usable proofs of byte masking, widening, rotation and unit laws.
-
-- Add a small module under `lib/lean/` for masking a sign-extended byte, little-endian packing of one through four bytes, splitting and rejoining 32-bit words, rotations by 13 and 15, and XOR with zero. Use kernel-checked reasoning. Preserve the trust policy, inspector and exported propositions. Separate shared bit-vector facts from each algorithm’s transition equations.
-- Build a successor to the [Murmur recipe][murmur]. Keep `StreamHash.lean` byte-identical in its original slot. Replace the native reductions behind `rot13`, `rot15`, `pack1`–`pack4` and `end0` in a successor to [the bridge generator][bridge]. Recheck the dependencies of every export, the rejection of the false theorem and the exact source digests. Target **17/17**. Reopen the [Java binding][binding] on Codec 1.14 and 1.15. Target both `Incremental.chunks` applications for every 32-bit seed and the registered arrays of at most eight bytes under the original startup premises.
-- Freeze the lemmas and reuse them for [Lucene’s `compatible` and `palindromeBijection`][lucene]. Target **5/5 mathematical declarations**. The existing archive binds the original source digest. A new Java binding requires new matching evidence. Keep the single-record suffix and arbitrary-sequence Java correspondence open. Reject reversed byte order, a high-bit sign error, a stale archive, a broken import and the H5 attempt to apply Murmur to XXH32. Distinguish a failed import from rejection of a false theorem.
 
 ## 3. Make exact finite word solving available without an external solver
 
@@ -150,11 +124,11 @@ With seed zero and first byte `00` the old view reads `0f65b03e` for stream `cf6
 
 ## Verification and delivery
 
-Reopen the linked registrations, pins, toolchains and readiness receipts before use. The [Data controls][ctrl], [Lean jobs][b11], [ThreeTen setup][setup310], [schedule jobs][manifest], [CLI harness][cliRun] and [checksum matrix][matrix] identify the prepared inputs. Request missing material through `/run-setup`. Use ordinary changed-test and cost checks, including the cheapest failing and passing controls per change. Submit heavy runs and proof-tier checks through `jobs/pipeline.py`, grouping like jobs in a manifest. Keep old results, frozen recipes and sealed evaluations immutable. Use fresh jobs for changed claims or bindings.
+Reopen the linked registrations, pins, toolchains and readiness receipts before use. The [ThreeTen setup][setup310], [schedule jobs][manifest], [CLI harness][cliRun] and [checksum matrix][matrix] identify the prepared inputs. Request missing material through `/run-setup`. Use ordinary changed-test and cost checks, including the cheapest failing and passing controls per change. Submit heavy runs and proof-tier checks through `jobs/pipeline.py`, grouping like jobs in a manifest. Keep old results, frozen recipes and sealed evaluations immutable. Use fresh jobs for changed claims or bindings.
 
 ## Other opportunities considered
 
-Keep these independent of the six deliverables.
+Keep these independent of the four deliverables.
 
 - **Shared review audit.** The original [Core][core], [Web][web], [Boot][boot], [Batch][batch] and [Data][data] submissions cover 50 comparisons and 216 finite histories. Each campaign repeated evidence checks. A read-only sweep could reuse `review_preparation`, `project_review.finite` and `project_assessment.live_summary`. Use Boot B06.5 and Data D10.5 to distinguish a mixed return/throw pair from an already refuted prediction.
 - **Verifier builds.** In [December receipts through this snapshot][dec], 17 of 46 `jvmcontract.built` builds repeated a previous `libTree` after excluding only `tests/costs.json` from recursive Git tree listings. Their build steps totaled 4,045 wall seconds. [Cache reuse][cache] needs independent build provenance before claiming savings.
@@ -248,6 +222,7 @@ Stop once every work item has its comparison or a reproducible first blocker wit
 [setup310]: https://github.com/pilifs/in-the-loop/blob/700fee8a491240afe8bd20cc9a92f72f14fe7ca8/verification/setups/jvmcontract-18-threeten/setup-record.md
 [foot]: https://github.com/pilifs/in-the-loop/blob/700fee8a491240afe8bd20cc9a92f72f14fe7ca8/lib/python/schedule_cover.py#L77-L115
 [controller]: https://github.com/pilifs/in-the-loop/blob/700fee8a491240afe8bd20cc9a92f72f14fe7ca8/examples/tools/targets/java/schedules/ScheduleController.java#L876-L950
+[split]: boolean-predicates-and-word-lemmas.md
 
 <!-- durable-brief:definition:start -->
 <details>
@@ -261,11 +236,11 @@ Stop once every work item has its comparison or a reproducible first blocker wit
     "family": null,
     "intent": "product",
     "lineage": {
-      "kind": "commissioned"
+      "kind": "amendment"
     },
-    "predecessor": null,
+    "predecessor": "caeb7e091623f38154ca436952ebe915b2115b93b5b3a722d42b5a52bbac4ce3",
     "queueName": "registered-schedule-checks",
-    "revision": 1
+    "revision": 2
   },
   "members": {},
   "prompts": {
@@ -498,8 +473,8 @@ Stop once every work item has its comparison or a reproducible first blocker wit
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `registered-schedule-checks` · **Revision:** `1` · **Record kind:** `runnable`
-- **Definition SHA-256:** `caeb7e091623f38154ca436952ebe915b2115b93b5b3a722d42b5a52bbac4ce3`
+- **Brief ID:** `registered-schedule-checks` · **Revision:** `2` · **Record kind:** `runnable`
+- **Definition SHA-256:** `a833055eb0f729ed0ea969f338bf32c2a0fe3fd6e6f03a1503489f99185f89bb` · **Predecessor:** `caeb7e091623f38154ca436952ebe915b2115b93b5b3a722d42b5a52bbac4ce3`
 
 ### Runs and Results
 
@@ -521,6 +496,7 @@ Not yet executed.
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
 | 2026-12-15T09:12:02Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | The user chose Carbon for the domain work and Astra 6.3 xhigh for two review cycles, placed before the organic Boot brief. |
+| 2026-12-20T22:22:52Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | body, identity.lineage.kind | Items 1-2 moved to boolean-predicates-and-word-lemmas, which runs first; this brief keeps items 3-6 under their original numbers. Settings a… |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -532,6 +508,10 @@ Not yet executed.
     "ev-619ca329a589b346": {
       "at": "2026-12-15T09:12:02Z",
       "kind": "created"
+    },
+    "ev-fcfc79ef152cd34a": {
+      "at": "2026-12-20T22:22:52Z",
+      "kind": "settings-change"
     }
   },
   "briefId": "registered-schedule-checks",
@@ -552,9 +532,106 @@ Not yet executed.
       "priorDefinitionSha256": null,
       "priorRevision": null,
       "reason": "The user chose Carbon for the domain work and Astra 6.3 xhigh for two review cycles, placed before the organic Boot brief."
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "body",
+        "identity.lineage.kind"
+      ],
+      "at": "2026-12-20T22:22:52Z",
+      "bodyDiff": [
+        "--- rev-1",
+        "+++ rev-2",
+        "@@ -1,47 +1,21 @@",
+        " # Expand the JVM proof libraries and run schedule checks through the ordinary PR worker",
+        " ",
+        " Give proof authors reusable support for work they currently repeat in case directories. Start in `lib/`. Demonstrate each change on a recorded failure or a measured cost, then use a second case or an independent control that could show the change is wrong. The evidence baseline is [develop at `700fee8a4912`][base], 15 December 2026.",
+        "+",
+        "+Items 1 and 2 of this brief's first revision, Boolean predicates with direct JVM replay and shared Lean word lemmas, moved to [`boolean-predicates-and-word-lemmas`][split], which runs first. Reuse what it lands and leave its work items to it. This brief keeps items 3–6 under their original numbers.",
+        " ",
+        " ## Work order",
+        " ",
+        " | Priority | Product change | First evidence of success |",
+        " |---|---|---|",
+        "-| 1 | Boolean predicates, direct JVM replay and checked batch results | Spring Data D01 and D07 qualify in their ordinary jobs without handwritten replay launchers or a second control runner |",
+        "-| 2 | Shared Lean word lemmas | Murmur and Lucene clear 14 blocked declarations under the existing trust policy |",
+        " | 3 | Portable finite word diagrams | ThreeTen’s fixed clock proof finishes inside the original budget without a Bitwuzla installation |",
+        " | 4 | JVM schedule execution and cheaper independent checking | Pool and JUnit need no case-specific Python runner and preserve the evidence below |",
+        " | 5 | Exact JDK calls in the Rust checker | Commons CLI advances through the real append target and both lz4 releases through the factory lookup |",
+        " | 6 | A checked adapter for a live checksum view | One receiver relation explains the high bits preserved or lost across five archives |",
+        " ",
+        "-Treat these as separately verifiable changes. Start with the first three library improvements. While jobs are pending, advance independent work. Keep the schedule deliverable intact. For the last two, bound the work to the named operations and fixtures. Record the next unsupported operation if a complete proof still needs a broader model.",
+        "+Treat these as separately verifiable changes. Start with the library improvement in item 3. While jobs are pending, advance independent work. Keep the schedule deliverable intact. For the last two, bound the work to the named operations and fixtures. Record the next unsupported operation if a complete proof still needs a broader model.",
+        " ",
+        " Read `ARCHITECTURE.md` and the library’s [proof output and ownership rules][libdocs]. Check the starting revision and reuse later fixes. In particular [Brief 20][b20] already advanced the initializer, charset, atomic array and JDK 8 models. The accepted [proof backlog stages 2–3][backlog] own the unchanged Jackson #1698 and example 341 replays and their own quantified cases. Keep those baselines independent and use new assessment identities for this work.",
+        "-",
+        "-## 1. Prove and replay Boolean predicates without handwritten launchers",
+        "-",
+        "-Of 29 [project plans][projects] with `route.formalAttempt`, 27 use a single `(int)` argument and assert `result`. In 21 plans across 15 PRs the route’s caller directory contains a matching public static Boolean declaration. **All 21 replay mains parse the first argument, call the predicate and print the Boolean.** Count `plan.json` files, including reassessments, and follow `route.asset/caller` and `replay.main`. The count measures repeated work. Some guards are too large to enumerate.",
+        "-",
+        "-[Spring Data D01 and D07][data] had useful raw native results in the first jobs. Qualifying them took a [custom runner][selector] and [two follow-up jobs][ctrl] totaling 210.7 step seconds across [D01][d01job] and [D07][d07job]. Those jobs also performed independent checks, so measure the net cost after integration.",
+        "-",
+        "-1. **Typed replay.** Reuse `DirectCall` and the direct original-JVM launch in [`lib/src/jvm_witness.rs`][direct]. Support an exact public static `(I)Z` member and signed selectors. Invoke the predicate itself in a fresh JVM per input. Record descriptor, argument, return or exception, loaded class origin, JDK, caller class digests and ordered archives. Keep the [Rust proof output][rustwire] and [Python reader][wire] in agreement. A stale `main` printing `true`, noise on stdout, a thrown exception or a classpath substitution cannot supply a successful readback.",
+        "-2. **Typed specialization.** [`batch.rs`][nativebatch] currently emits `()I` methods for `(I)I` and requires `result == 1`. Add `(I)Z` with `()Z` calls and `result`, including the correct interface method reference. Keep integer admission methods and the existing integer path compatible. Extend [live and archived checking][selectors] to verify each constant, descriptor, target, signed range, original guard and admitted set independently. A sample remains a sample. Claim full coverage only with exact membership and all required controls.",
+        "-3. **One registration.** For the original guarded property and its deliberately false postcondition, use the existing claims batch where eligible. Keep independent solvers and deadlines. Factor the common envelope checks used by selectors and [intervals][intervals] into [`lib/python/jvmcontract_io.py`][wire]. Check schema, item IDs and order, expected count, each versioned outcome and exit, and the aggregate exit. Leave the claim-specific grade with its qualifier. Reject a missing, duplicated or substituted item, wrong guard, or mismatched exit. Keep existing readers for historical records.",
+        "-4. **Integrate with the project worker and publisher.** Give fresh plans a supported way to preregister the [independent controls][regdata] alongside `formalAttempt`. Reuse [selector census and grading][first] and ordinary artifact checks. The new path must work without an experiment-specific `execute.py` or a handwritten grades file. Preserve independent controls such as D01’s real map lookup. Never count agreement between the generated wrapper and its own predicate as independent confirmation.",
+        "-",
+        "-| Original predicate | Admitted choices | Parent JVM | Fix JVM |",
+        "-|---|---|---|---|",
+        "-| `FieldLaw.reciprocal`, #2859 | 0, 1 | false, true | true, true |",
+        "-| `StoredAction.named`, #3206 | 0, 1, 2 | true, false, false | true, true, true |",
+        "-",
+        "-Develop on D01. Freeze shared code for D07. Require two bounded fix proofs, two parent violations reproduced at the exact reported choices, and four admitted false-control witnesses. Keep unwind 32, array bound 96 and the registered JDK and provider order. Compare whole-guard and specialized costs on the same inputs. Keep the cheaper sufficient path available. Test a sparse guard `q == 1 || q == 5`, negative selectors and a missing member. Retain the [312 integer-selector results on example 345][b18] as a compatibility check.",
+        "-",
+        "-## 2. Replace native reductions with reusable Lean word lemmas",
+        "-",
+        "-[Briefs 10][b10] and [11][b11] reached only 5 of 17 declarations for the Murmur stream. Lucene wire records reached 3 of 5. The missing declarations depend on native evaluation outside [`foundational-v1`][trust]. A later [XXH32 proof][stripe] checked 61 propositions under the same policy. Its [word generator][wordgen] contains usable proofs of byte masking, widening, rotation and unit laws.",
+        "-",
+        "-- Add a small module under `lib/lean/` for masking a sign-extended byte, little-endian packing of one through four bytes, splitting and rejoining 32-bit words, rotations by 13 and 15, and XOR with zero. Use kernel-checked reasoning. Preserve the trust policy, inspector and exported propositions. Separate shared bit-vector facts from each algorithm’s transition equations.",
+        "-- Build a successor to the [Murmur recipe][murmur]. Keep `StreamHash.lean` byte-identical in its original slot. Replace the native reductions behind `rot13`, `rot15`, `pack1`–`pack4` and `end0` in a successor to [the bridge generator][bridge]. Recheck the dependencies of every export, the rejection of the false theorem and the exact source digests. Target **17/17**. Reopen the [Java binding][binding] on Codec 1.14 and 1.15. Target both `Incremental.chunks` applications for every 32-bit seed and the registered arrays of at most eight bytes under the original startup premises.",
+        "-- Freeze the lemmas and reuse them for [Lucene’s `compatible` and `palindromeBijection`][lucene]. Target **5/5 mathematical declarations**. The existing archive binds the original source digest. A new Java binding requires new matching evidence. Keep the single-record suffix and arbitrary-sequence Java correspondence open. Reject reversed byte order, a high-bit sign error, a stale archive, a broken import and the H5 attempt to apply Murmur to XXH32. Distinguish a failed import from rejection of a false theorem.",
+        " ",
+        " ## 3. Make exact finite word solving available without an external solver",
+        " ",
+        "@@ -141,11 +115,11 @@",
+        " ",
+        " ## Verification and delivery",
+        " ",
+        "-Reopen the linked registrations, pins, toolchains and readiness receipts before use. The [Data controls][ctrl], [Lean jobs][b11], [ThreeTen setup][setup310], [schedule jobs][manifest], [CLI harness][cliRun] and [checksum matrix][matrix] identify the prepared inputs. Request missing material through `/run-setup`. Use ordinary changed-test and cost checks, including the cheapest failing and passing controls per change. Submit heavy runs and proof-tier checks through `jobs/pipeline.py`, grouping like jobs in a manifest. Keep old results, frozen recipes and sealed evaluations immutable. Use fresh jobs for changed claims or bindings.",
+        "+Reopen the linked registrations, pins, toolchains and readiness receipts before use. The [ThreeTen setup][setup310], [schedule jobs][manifest], [CLI harness][cliRun] and [checksum matrix][matrix] identify the prepared inputs. Request missing material through `/run-setup`. Use ordinary changed-test and cost checks, including the cheapest failing and passing controls per change. Submit heavy runs and proof-tier checks through `jobs/pipeline.py`, grouping like jobs in a manifest. Keep old results, frozen recipes and sealed evaluations immutable. Use fresh jobs for changed claims or bindings.",
+        " ",
+        " ## Other opportunities considered",
+        " ",
+        "-Keep these independent of the six deliverables.",
+        "+Keep these independent of the four deliverables.",
+        " ",
+        " - **Shared review audit.** The original [Core][core], [Web][web], [Boot][boot], [Batch][batch] and [Data][data] submissions cover 50 comparisons and 216 finite histories. Each campaign repeated evidence checks. A read-only sweep could reuse `review_preparation`, `project_review.finite` and `project_assessment.live_summary`. Use Boot B06.5 and Data D10.5 to distinguish a mixed return/throw pair from an already refuted prediction.",
+        " - **Verifier builds.** In [December receipts through this snapshot][dec], 17 of 46 `jvmcontract.built` builds repeated a previous `libTree` after excluding only `tests/costs.json` from recursive Git tree listings. Their build steps totaled 4,045 wall seconds. [Cache reuse][cache] needs independent build provenance before claiming savings.",
+        "@@ -239,3 +213,4 @@",
+        " [setup310]: https://github.com/pilifs/in-the-loop/blob/700fee8a491240afe8bd20cc9a92f72f14fe7ca8/verification/setups/jvmcontract-18-threeten/setup-record.md",
+        " [foot]: https://github.com/pilifs/in-the-loop/blob/700fee8a491240afe8bd20cc9a92f72f14fe7ca8/lib/python/schedule_cover.py#L77-L115",
+        " [controller]: https://github.com/pilifs/in-the-loop/blob/700fee8a491240afe8bd20cc9a92f72f14fe7ca8/examples/tools/targets/java/schedules/ScheduleController.java#L876-L950",
+        "+[split]: boolean-predicates-and-word-lemmas.md"
+      ],
+      "changes": [
+        {
+          "after": "amendment",
+          "before": "commissioned",
+          "field": "identity.lineage.kind"
+        }
+      ],
+      "eventId": "ev-fcfc79ef152cd34a",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "a833055eb0f729ed0ea969f338bf32c2a0fe3fd6e6f03a1503489f99185f89bb",
+      "newRevision": 2,
+      "priorDefinitionSha256": "caeb7e091623f38154ca436952ebe915b2115b93b5b3a722d42b5a52bbac4ce3",
+      "priorRevision": 1,
+      "reason": "Items 1-2 moved to boolean-predicates-and-word-lemmas, which runs first; this brief keeps items 3-6 under their original numbers. Settings and position unchanged."
     }
   ],
-  "definitionSha256": "caeb7e091623f38154ca436952ebe915b2115b93b5b3a722d42b5a52bbac4ce3",
+  "definitionSha256": "a833055eb0f729ed0ea969f338bf32c2a0fe3fd6e6f03a1503489f99185f89bb",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
