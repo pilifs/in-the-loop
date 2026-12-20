@@ -6,7 +6,7 @@ mod codex;
 mod reactions;
 pub(crate) mod stream;
 mod turns;
-pub use turns::tools;
+pub use turns::{tools, ToolDetails, Turns};
 
 use crate::Result;
 use itl_adapters::git;
@@ -102,6 +102,18 @@ impl std::fmt::Display for LaunchUnavailable {
 
 impl std::error::Error for LaunchUnavailable {}
 
+// This batch was refused during staging, before the journal append.
+#[derive(Debug)]
+pub struct OccurrenceConflict(Id);
+
+impl std::fmt::Display for OccurrenceConflict {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "conflicting occurrence {}", self.0)
+    }
+}
+
+impl std::error::Error for OccurrenceConflict {}
+
 #[derive(Serialize, Deserialize)]
 struct Entry {
     recorded_ms: u64,
@@ -166,8 +178,8 @@ fn unpack(store: &Store, pin: [u8; 32]) -> Result<HashMap<Id, Entry>> {
 
 fn pack(store: &Store, scope: Id, rows: &mut Vec<Record>, ids: &[Id], bytes: &mut Vec<u8>) -> Result<()> {
     bytes.push(b']');
-    let first = store.attachment(APPLICATION, ids[0], scope, bytes)?;
-    rows.extend(ids.iter().map(|&id| Record { id, ..first.clone() }));
+    let record = store.stage_attachment(APPLICATION, bytes)?;
+    rows.extend(ids.iter().map(|&id| record(id, scope)));
     bytes.clear();
     Ok(())
 }
@@ -280,10 +292,10 @@ fn stage(store: &Store, scope: Id, events: Vec<Event>, rows: &mut Vec<Record>) -
                     continue;
                 }
             }
-            return Err(format!("conflicting occurrence {id}").into());
+            return Err(OccurrenceConflict(id).into());
         }
         if let Some(first) = pending.get(&id) {
-            if first != &event { return Err(format!("conflicting occurrence {id}").into()); }
+            if first != &event { return Err(OccurrenceConflict(id).into()); }
             continue;
         }
         for input in &event.inputs {
@@ -297,8 +309,9 @@ fn stage(store: &Store, scope: Id, events: Vec<Event>, rows: &mut Vec<Record>) -
     for (pin, attempts) in retries {
         let prior = unpack(store, pin)?;
         for (id, event) in attempts {
-            if prior.get(&id).is_none_or(|previous| previous.event != event) {
-                return Err(format!("conflicting occurrence {id}").into());
+            let previous = prior.get(&id).ok_or("application identity differs from journal")?;
+            if previous.event != event {
+                return Err(OccurrenceConflict(id).into());
             }
         }
     }
@@ -352,43 +365,83 @@ fn visit(store: &Store, attachments: impl Iterator<Item = (u64, Id, Id, [u8; 32]
     Ok(())
 }
 
-// Keep references at the declared scope in both directions. A reference
-// to a conversation cannot identify which of its turns an event used.
-fn session_input(store: &Store, id: Id) -> Option<(&'static str, Id)> {
-    let view = store.view();
-    if let Some(row) = view.invocation(id) { return Some(("invocation", row.session)); }
-    view.session(id).map(|_| ("session", id))
+// A reference keeps its declared scope. Citing a session cannot
+// identify one of its invocations, and a pick may have no winner.
+#[derive(Serialize)]
+#[serde(tag = "type", rename_all = "lowercase")]
+enum Input {
+    Event { id: Id },
+    Invocation { id: Id, session: Id },
+    Session { id: Id },
+    Pick { id: Id, invocation: Option<Id>, session: Option<Id> },
+    Assertion { id: Id, scope: &'static str, commit: Oid },
+    Observation { id: Id },
 }
 
-// Replay the pinned workflow only on the first human-readable link to
-// a pick. The extension's cause is the first candidate, never a verdict.
+// Share one pinned workflow between scope selection and printed pick
+// links. The extension's cause is the first candidate, never a verdict.
 #[derive(Default)]
 struct Links {
     history: Option<History<Archive>>,
     picks: HashMap<Id, Option<Id>>,
+    citations: crate::sessions::Citations,
 }
 
 impl Links {
-    fn write(&mut self, store: &Store, id: Id, prefix: &str, suffix: &str, out: &mut Vec<u8>) -> Result<bool> {
-        if let Some((scope, session)) = session_input(store, id) {
-            write!(out, "{prefix}{scope} {id}")?;
-            if session != id { write!(out, "  session {session}")?; }
-            writeln!(out, "  → itl show {id}{suffix}")?;
-            return Ok(true);
+    fn workflow(&mut self) -> Result<Workflow> {
+        let workflow = Workflow::read(&self.history.take().ok_or("no recorded history")?)?;
+        self.picks = workflow.steps.iter()
+            .filter_map(|step| Some((step.invocation, step.pick.as_ref()?.winner()))).collect();
+        Ok(workflow)
+    }
+
+    fn input(&mut self, store: &Store, id: Id) -> Result<Input> {
+        let view = store.view();
+        let record = view.record(id).ok_or("unknown event input")?;
+        match record.fact {
+            Fact::Extension { topic: APPLICATION, .. } => return Ok(Input::Event { id }),
+            Fact::Started { session, .. } if view.invocation(id).is_some() =>
+                return Ok(Input::Invocation { id, session }),
+            Fact::Session { .. } if view.session(id).is_some() => return Ok(Input::Session { id }),
+            _ => {}
         }
-        if !store.view().record(id).is_some_and(Pick::is_decision) { return Ok(false); }
-        if let Some(history) = self.history.take() {
-            self.picks = Workflow::read(&history)?.steps.into_iter()
-                .filter_map(|step| Some((step.invocation, step.pick?.winner()))).collect();
+        if Pick::is_decision(record) {
+            if self.history.is_some() { self.workflow()?; }
+            let invocation = *self.picks.get(&id).ok_or("missing pick decision")?;
+            let session = invocation.map(|winner|
+                view.invocation(winner).map(|r| r.session).ok_or("missing selected invocation")
+            ).transpose()?;
+            return Ok(Input::Pick { id, invocation, session });
         }
-        write!(out, "{prefix}pick {id}")?;
-        if let Some(winner) = self.picks.get(&id).ok_or("missing pick decision")? {
-            let (_, session) = session_input(store, *winner).ok_or("missing selected invocation")?;
-            writeln!(out, "  selected {winner}  → itl show {session}{suffix}")?;
-        } else {
-            writeln!(out, "  no selection")?;
+        if matches!(record.fact, Fact::Linked { .. } | Fact::Extension { topic: itl_local::DETAIL, .. }) {
+            if let Some((scope, commit)) = self.citations.get(store, id)? {
+                return Ok(Input::Assertion { id, scope, commit: commit.clone() });
+            }
         }
-        Ok(true)
+        Ok(Input::Observation { id })
+    }
+
+    fn write(&mut self, store: &Store, id: Id, detail: bool, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
+        let prefix = if detail { "  input " } else { "    " };
+        let input = match self.input(store, id) {
+            Err(e) if e.is::<itl_local::MissingPayload>() => Input::Observation { id },
+            other => other?,
+        };
+        match input {
+            Input::Session { .. } => writeln!(out, "{prefix}session {id}  → itl show {id}{suffix}")?,
+            Input::Invocation { session, .. } =>
+                writeln!(out, "{prefix}invocation {id}  session {session}  → itl show {id}{suffix}")?,
+            Input::Assertion { scope, commit, .. } =>
+                writeln!(out, "{prefix}{scope} assertion {id}  → itl why {commit}{suffix}")?,
+            Input::Pick { invocation: Some(winner), session: Some(session), .. } =>
+                writeln!(out, "{prefix}pick {id}  selected {winner}  → itl show {session}{suffix}")?,
+            Input::Pick { .. } => writeln!(out, "{prefix}pick {id}  no selection")?,
+            Input::Event { .. } if detail =>
+                writeln!(out, "{prefix}event  → itl events inspect {id}{suffix}")?,
+            Input::Observation { .. } if detail => writeln!(out, "{prefix}observation {id}")?,
+            _ => {}
+        }
+        Ok(())
     }
 }
 
@@ -407,10 +460,9 @@ pub struct Activity {
 
 // Picks can only select prior invocations. Keep the decision itself as
 // a distinct input and never infer a winner from the first candidate.
-fn session_inputs(session: Id, workflow: &Workflow) -> HashSet<Id> {
-    let mut inputs = HashSet::from([session]);
+fn session_inputs(mut inputs: HashSet<Id>, workflow: &Workflow) -> HashSet<Id> {
     for step in &workflow.steps {
-        if step.session == Some(session)
+        if step.session.is_some_and(|session| inputs.contains(&session))
             || step.pick.as_ref().and_then(Pick::winner).is_some_and(|id| inputs.contains(&id)) {
             inputs.insert(step.invocation);
         }
@@ -418,9 +470,28 @@ fn session_inputs(session: Id, workflow: &Workflow) -> HashSet<Id> {
     inputs
 }
 
+fn commit_inputs(store: &Store, links: &mut Links, commit: &Oid) -> Result<HashSet<Id>> {
+    let view = store.view();
+    let mut roots: HashSet<_> = view.contributors(commit).map(|c| c.session).collect();
+    // Expand only whole-session assertions. A linked step cannot bring
+    // a later pick or another step in that session into this selection.
+    if !roots.is_empty() {
+        roots = session_inputs(roots, &links.workflow()?);
+        roots.extend(view.contributors(commit).map(|c| c.id));
+    }
+    let details = crate::sessions::Details::read(store)?;
+    for (assertion, invocation) in details.active(commit) {
+        roots.extend([assertion, invocation]);
+    }
+    if roots.is_empty() {
+        return Err(format!("no active contribution assertions for {commit}").into());
+    }
+    Ok(roots)
+}
+
 pub fn uses(store: &Store, selected: Id, workflow: &Workflow) -> Result<Activity> {
     let inputs = if store.view().session(selected).is_some() {
-        session_inputs(selected, workflow)
+        session_inputs(HashSet::from([selected]), workflow)
     } else {
         HashSet::from([selected])
     };
@@ -429,7 +500,7 @@ pub fn uses(store: &Store, selected: Id, workflow: &Workflow) -> Result<Activity
     let mut counts = HashMap::<Id, References>::new();
     let mut seen = HashSet::new();
     visit(store, store.attachments(APPLICATION), |row| {
-        turns.observe(store, selected, &row);
+        turns.observe(store, |r| r.id == selected || r.session == selected, &row);
         seen.clear();
         for &input in &row.event.inputs {
             // Count the decision separately. An event naming both the pick
@@ -448,22 +519,71 @@ pub fn uses(store: &Store, selected: Id, workflow: &Workflow) -> Result<Activity
     Ok(Activity { references: counts, turns, reactions })
 }
 
-pub fn read(store: &Store, history: Option<History<Archive>>, json: bool, focus: Option<Id>,
-            suffix: &str, output: &mut Vec<u8>) -> Result<()> {
-    if focus.is_some_and(|id| store.view().record(id).is_none()) {
-        return Err("unknown event or observation".into());
+#[derive(Default)]
+struct Filters<'a> {
+    sources: HashSet<&'a str>,
+    prefixes: Vec<&'a str>,
+    kinds: HashSet<&'a str>,
+}
+
+impl<'a> Filters<'a> {
+    const FLAGS: &'static [&'static str] = &["--source", "--source-prefix", "--kind"];
+
+    fn add(&mut self, flag: &str, value: &'a str) -> Result<()> {
+        if !valid_label(value) { return Err(format!("invalid label for {flag}").into()); }
+        match flag {
+            "--source" => { self.sources.insert(value); }
+            "--source-prefix" => self.prefixes.push(value),
+            "--kind" => { self.kinds.insert(value); }
+            _ => unreachable!(),
+        }
+        Ok(())
     }
+
+    fn matches(&self, event: &Event) -> bool {
+        (self.kinds.is_empty() || self.kinds.contains(event.kind.as_str()))
+            && ((self.sources.is_empty() && self.prefixes.is_empty())
+                || self.sources.contains(event.source.as_str())
+                || self.prefixes.iter().any(|&prefix| event.source.starts_with(prefix)))
+    }
+}
+
+// Only a single application event can have application ancestors.
+// Session and commit selections start at standard observations.
+enum Roots {
+    All,
+    Event(Id),
+    Observations(HashSet<Id>),
+}
+
+impl Roots {
+    fn ids(self) -> Option<HashSet<Id>> {
+        match self {
+            Self::All => None,
+            Self::Event(id) => Some(HashSet::from([id])),
+            Self::Observations(ids) => Some(ids),
+        }
+    }
+}
+
+pub fn replay(store: &Store, history: crate::report::History, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
+    read(store, Links { history, ..Links::default() }, false, Roots::All, &Filters::default(), suffix, out)
+}
+
+fn read(store: &Store, mut links: Links, json: bool, roots: Roots,
+        filters: &Filters<'_>, suffix: &str, output: &mut Vec<u8>) -> Result<()> {
     // Inputs can only point backwards. A forward pass finds descendants,
     // a separate reverse pass finds ancestors. Never descend again from a
     // shared prerequisite, or ascend through a shared result.
-    let mut selected: HashSet<_> = focus.into_iter().collect();
+    let focus = if let Roots::Event(id) = roots { Some(id) } else { None };
+    let scoped = !matches!(roots, Roots::All);
+    let mut selected = roots.ids().unwrap_or_default();
     if json { output.push(b'['); }
     let base = output.len();
     let mut rows = Vec::new();
-    let mut past_focus = false;
-    let mut links = Links { history, ..Links::default() };
+    let mut past_focus = focus.is_none();
     visit(store, store.attachments(APPLICATION), |row| {
-        if focus.is_some() {
+        if scoped {
             if row.event.inputs.iter().any(|i| selected.contains(i)) {
                 selected.insert(row.id);
             }
@@ -475,6 +595,12 @@ pub fn read(store: &Store, history: Option<History<Archive>>, json: bool, focus:
                 return Ok(());
             }
         }
+        // A hidden intermediate still connects the focus to earlier
+        // inputs. Keep its edges for the reverse pass without rendering it.
+        if !filters.matches(&row.event) {
+            if focus.is_some() { rows.push((row.id, row.event.inputs, 0..0)); }
+            return Ok(());
+        }
         if json && output.len() > base { output.push(b','); }
         let start = output.len();
         if json {
@@ -484,7 +610,7 @@ pub fn read(store: &Store, history: Option<History<Archive>>, json: bool, focus:
             writeln!(output, "{}  {}  {}  {} v{}  {}  inputs {}",
                 row.offset, row.id, event.source, event.kind, event.version, event.key, json!(event.inputs))?;
             for &input in &event.inputs {
-                links.write(store, input, "    ", suffix, output)?;
+                links.write(store, input, false, suffix, output)?;
             }
         }
         if focus.is_some() {
@@ -502,7 +628,7 @@ pub fn read(store: &Store, history: Option<History<Archive>>, json: bool, focus:
         // Each retained row already has space for its JSON separator.
         let mut end = base;
         for (id, _, range) in rows {
-            if !selected.contains(&id) { continue; }
+            if range.is_empty() || !selected.contains(&id) { continue; }
             if json && end != base { output[end] = b','; end += 1; }
             let length = range.len();
             if end != range.start { output.copy_within(range, end); }
@@ -514,13 +640,17 @@ pub fn read(store: &Store, history: Option<History<Archive>>, json: bool, focus:
         output.extend_from_slice(b"]\n");
     } else if output.len() > base {
         writeln!(output, "Open one event with itl events inspect ID{suffix}")?;
+    } else if scoped {
+        writeln!(output, "No matching application events in this selection")?;
     }
     Ok(())
 }
 
-// The journal identifies the committed occurrence. Only open its pack,
-// even when the inputs or results are stored in other payloads.
-fn inspect(store: &Store, history: Option<History<Archive>>, target: Id, json: bool,
+enum Inspection { Text, Json, Inputs }
+
+// Open only this application pack. Resolving a cited step assertion
+// also checks the private detail identified by that input.
+fn inspect(store: &Store, history: Option<History<Archive>>, target: Id, format: Inspection,
            suffix: &str, output: &mut Vec<u8>) -> Result<()> {
     let missing = || format!("expected an application event ID, see itl events{suffix}");
     if !matches!(store.view().record(target).map(|r| &r.fact), Some(Fact::Extension { topic: APPLICATION, .. })) {
@@ -531,7 +661,26 @@ fn inspect(store: &Store, history: Option<History<Archive>>, target: Id, json: b
         .ok_or_else(missing)?;
     let mut links = Links { history, ..Links::default() };
     visit(store, store.attachments_in(APPLICATION, offset..offset + 1), |row| {
-        if json {
+        if matches!(format, Inspection::Inputs) {
+            #[derive(Serialize)]
+            struct Report {
+                schema: &'static str,
+                head: String,
+                event: Id,
+                inputs: Vec<Input>,
+            }
+            let report = Report {
+                schema: "itl-inputs/v1",
+                // Save the head before the first pick consumes the history.
+                head: links.history.as_ref().ok_or("no recorded history")?.head().sha256.clone(),
+                event: target,
+                inputs: row.event.inputs.iter().map(|&id| links.input(store, id)).collect::<Result<_>>()?,
+            };
+            serde_json::to_writer(&mut *output, &report)?;
+            output.push(b'\n');
+            return Ok(());
+        }
+        if matches!(format, Inspection::Json) {
             serde_json::to_writer(&mut *output, &row)?;
             output.push(b'\n');
             return Ok(());
@@ -558,13 +707,7 @@ fn inspect(store: &Store, history: Option<History<Archive>>, target: Id, json: b
         }
         writeln!(output, "{rest}")?;
         for input in event.inputs {
-            if links.write(store, input, "  input ", suffix, output)? { continue; }
-            if matches!(store.view().record(input).map(|r| &r.fact),
-                        Some(Fact::Extension { topic: APPLICATION, .. })) {
-                writeln!(output, "  input event  → itl events inspect {input}{suffix}")?;
-            } else {
-                writeln!(output, "  input observation {input}")?;
-            }
+            links.write(store, input, true, suffix, output)?;
         }
         writeln!(output, "Trace inputs and results  → itl events --from {target}{suffix}")?;
         Ok(())
@@ -611,8 +754,7 @@ fn lookup(args: &[&str]) -> Result<()> {
 // on two different histories or inside a batch. Neither is a cursor.
 fn changes(mut args: &[&str]) -> Result<()> {
     let (mut offline, mut after, mut at, mut groups) = (None, None, None, None);
-    let mut sources = HashSet::new();
-    let mut prefixes = Vec::new();
+    let mut filters = Filters::default();
     let mut stream = false;
     while !args.is_empty() {
         args = match args {
@@ -620,13 +762,12 @@ fn changes(mut args: &[&str]) -> Result<()> {
             ["--after", head, tail @ ..] if after.is_none() => { after = Some(*head); tail }
             ["--at", head, tail @ ..] if at.is_none() => { at = Some(*head); tail }
             ["--stream", tail @ ..] if !stream => { stream = true; tail }
-            ["--source", name, tail @ ..] if valid_label(name) => { sources.insert(*name); tail }
-            ["--source-prefix", prefix, tail @ ..] if valid_label(prefix) => { prefixes.push(*prefix); tail }
+            [flag, value, tail @ ..] if Filters::FLAGS.contains(flag) => { filters.add(flag, value)?; tail }
             ["--groups", n, tail @ ..] if groups.is_none() => {
                 groups = Some(n.parse::<std::num::NonZeroUsize>()?.get());
                 tail
             }
-            _ => return Err("expected events changes [--stream] [--source NAME] [--source-prefix TEXT] [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]".into()),
+            _ => return Err("expected events changes [--stream] [--source NAME] [--source-prefix TEXT] [--kind NAME] [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]".into()),
         };
     }
     let (store, history) = match offline {
@@ -665,7 +806,6 @@ fn changes(mut args: &[&str]) -> Result<()> {
     let mut offset = start;
     let mut output = Vec::new();
     let mut stdout = std::io::stdout().lock();
-    let all_sources = sources.is_empty() && prefixes.is_empty();
     for through in pages {
         output.clear();
         write!(output, "{{\"head\":{head},\"through\":{},\"events\":[", json!(through.sha256))?;
@@ -673,8 +813,7 @@ fn changes(mut args: &[&str]) -> Result<()> {
         visit(&store, store.attachments_in(APPLICATION, offset..through.next), |row| {
             // Selection affects output only. A skipped event still has to
             // match its committed pack before this cursor can advance.
-            let source = row.event.source.as_str();
-            if all_sources || sources.contains(source) || prefixes.iter().any(|&prefix| source.starts_with(prefix)) {
+            if filters.matches(&row.event) {
                 if output.len() != base { output.push(b','); }
                 serde_json::to_writer(&mut output, &row)?;
             }
@@ -690,6 +829,15 @@ fn changes(mut args: &[&str]) -> Result<()> {
 }
 
 pub fn run(mut args: &[&str]) -> Result<()> {
+    if let ["inputs", tail @ ..] = args {
+        let usage = "expected events inputs ID [--at HEAD] [--offline DIRECTORY]";
+        let [id, tail @ ..] = tail else { return Err(usage.into()) };
+        let target = id.parse()?;
+        let (selection, extra) = crate::report::Selection::parse(tail)?;
+        if !extra.is_empty() { return Err(usage.into()); }
+        return selection.print(|s, history, suffix, out|
+            inspect(s, history, target, Inspection::Inputs, suffix, out));
+    }
     if let ["lookup", tail @ ..] = args { return lookup(tail); }
     if let ["changes", tail @ ..] = args { return changes(tail); }
     if let ["import-codex", id] = args {
@@ -718,38 +866,67 @@ pub fn run(mut args: &[&str]) -> Result<()> {
         target = Some(id.parse()?);
         args = tail;
     }
-    let (selection, options) = crate::report::Selection::parse(args)?;
+    let mut filters = Filters::default();
+    let flags = if reactions || target.is_some() { &[][..] } else { Filters::FLAGS };
+    let (selection, options) = crate::report::Selection::parse_with_values(args, flags)?;
     let mut args = options.as_slice();
-    let (mut json, mut focus, mut session) = (false, None, None);
+    enum Scope<'a> { From(Id), Session(&'a str), Commit(&'a str) }
+    let (mut json, mut scope) = (false, None);
     while !args.is_empty() {
         args = match args {
             ["--json", tail @ ..] if !json => { json = true; tail }
-            ["--from", id, tail @ ..] if target.is_none() && focus.is_none() && session.is_none() => {
-                focus = Some(id.parse()?); tail
+            [flag, value, tail @ ..] if flags.contains(flag) => { filters.add(flag, value)?; tail }
+            ["--from", id, tail @ ..] if target.is_none() && scope.is_none() => {
+                scope = Some(Scope::From(id.parse()?)); tail
             }
-            ["--session", id, tail @ ..] if reactions && focus.is_none() && session.is_none() => {
-                session = Some(id.parse()?); tail
+            ["--session", selector, tail @ ..] if target.is_none() && scope.is_none() => {
+                scope = Some(Scope::Session(selector)); tail
             }
-            _ if reactions => return Err("expected events reactions [--from ID | --session ID] [--json] [--at HEAD] [--offline DIRECTORY]".into()),
-            _ => return Err("expected events [inspect ID | [reactions] [--from ID]] [--json] [--at HEAD] [--offline DIRECTORY]".into()),
+            ["--commit", rev, tail @ ..] if target.is_none() && scope.is_none() && !rev.starts_with('-') => {
+                scope = Some(Scope::Commit(rev)); tail
+            }
+            _ if reactions => return Err("expected events reactions [--from ID | --session NUMBER_OR_ID | --commit REV] [--json] [--at HEAD] [--offline DIRECTORY]".into()),
+            _ if target.is_some() => return Err("expected events inspect ID [--json] [--at HEAD] [--offline DIRECTORY]".into()),
+            _ => return Err("expected events [--from ID | --session NUMBER_OR_ID | --commit REV] [--source NAME] [--source-prefix TEXT] [--kind NAME] [--json] [--at HEAD] [--offline DIRECTORY]".into()),
         };
     }
-    selection.print(|s, history, suffix, out| {
+    let render = |store: &Store, mut links: Links, roots: Roots, suffix: &str, out: &mut Vec<u8>| {
         if reactions {
-            let roots = if let Some(id) = session {
+            drop(links);
+            reactions::read(store, roots.ids(), json, suffix, out)
+        } else {
+            if json { links.history = None; }
+            read(store, links, json, roots, &filters, suffix, out)
+        }
+    };
+    if let Some(Scope::Commit(rev)) = scope {
+        return selection.commit(rev, |store, history, commit, suffix, out| {
+            let mut links = Links { history, ..Links::default() };
+            let roots = commit_inputs(store, &mut links, commit)?;
+            render(store, links, Roots::Observations(roots), suffix, out)
+        });
+    }
+    selection.print(|s, history, suffix, out| {
+        if let Some(id) = target {
+            let format = if json { Inspection::Json } else { Inspection::Text };
+            return inspect(s, history.filter(|_| !json), id, format, suffix, out);
+        }
+        let mut links = Links { history, ..Links::default() };
+        let roots = match scope {
+            Some(Scope::Session(selector)) => {
+                let id = crate::sessions::select(s.view(), selector, suffix)?;
                 s.view().session(id).ok_or("unknown session")?;
-                let workflow = Workflow::read(&history.ok_or("no recorded history")?)?;
-                Some(session_inputs(id, &workflow))
-            } else if let Some(id) = focus {
-                s.view().record(id).ok_or("unknown event or observation")?;
-                Some(HashSet::from([id]))
-            } else { None };
-            return reactions::read(s, roots, json, suffix, out);
-        }
-        let history = history.filter(|_| !json);
-        match target {
-            Some(id) => inspect(s, history, id, json, suffix, out),
-            None => read(s, history, json, focus, suffix, out),
-        }
+                Roots::Observations(session_inputs(HashSet::from([id]), &links.workflow()?))
+            }
+            Some(Scope::From(id)) => {
+                match s.view().record(id).ok_or("unknown event or observation")?.fact {
+                    Fact::Extension { topic: APPLICATION, .. } => Roots::Event(id),
+                    _ => Roots::Observations(HashSet::from([id])),
+                }
+            }
+            Some(Scope::Commit(_)) => unreachable!(),
+            None => Roots::All,
+        };
+        render(s, links, roots, suffix, out)
     })
 }

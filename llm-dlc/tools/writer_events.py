@@ -136,6 +136,11 @@ def review_editions(rows, *, on_gap=None, include_unpinned=False, judgments=None
     return editions
 
 
+def read_evidence_links(history, records, deliveries):
+    rows = history.read(source_prefixes=("collector/", "java/", "writer/"))
+    return evidence_links(rows, records, deliveries)
+
+
 def evidence_links(rows, records, deliveries=()):
     """Choose earlier evidence by the exact version the writer observed.
 
@@ -582,7 +587,7 @@ def disclosure(group, guard, selected_input=None):
     # A finding subject can have several editions. Only the confirmation
     # revision selected at assessment identifies the right proposal.
     findings, prior = {}, {}
-    for row in chain(group.history.read(), group.rows):
+    for row in chain(group.history.read(sources=("findings", "disclosure")), group.rows):
         if row["version"] != 1:
             continue
         if row["source"] == "findings" and row["kind"] == "FindingAssessed":
@@ -719,6 +724,11 @@ def refresh(history, destination, *, backlog=False):
         step = history.subscribe("writer-progress", "DeliveriesObserved", "consumer-progress", update, version=version)
         if backlog:
             step.then("consumer-backlog", summarize)
+
+
+# Keep all kinds in these sources. A referenced ID occupied by the
+# wrong decision or receipt must still fail the release checks.
+RELEASE_EVENTS = dict(sources=("disclosure", "findings", "destination"), source_prefixes="writer/")
 
 
 def releases(rows):

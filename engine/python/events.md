@@ -41,33 +41,113 @@ When the worktree path contains a colon, a relative `PATH` search still
 needs the original directory. An absolute executable avoids that lookup.
 Live reads and writes always use that worktree, even after an offline read.
 
-## Follow a commit to automatic work
+## Find a recorded session
 
-After linking individual steps with `itl link --invocation ID HEAD`, use
-the same journal head for the assertion and the automatic work it leads to.
-For example, a local review script can list the recorded handlers and
-outcomes without installing any of them.
+Use the [session index](../cli/README.md#find-a-session-in-a-program)
+to open the latest session with a linked commit. Keep the same journal
+head when checking which steps contributed. Later work in the same
+session may belong to a different commit.
 
 ```python
 from itl_events import Events
 
 history = Events()
-report = history.contributions()
-steps = {a["invocation"] for a in report["assertions"]
-         if a["scope"] == "invocation" and a["withdrawn_by"] is None}
-for call in report["invocations"]:
-    if call["id"] in steps:
-        print(report["commit"], call["id"], call["outcome"])
-        for result in history.reactions(focus=call["id"], at=report["head"]):
-            print(result["handler"], result["status"], result["request"])
+index = history.sessions()
+for session in index["sessions"]:
+    if session["commits"]:
+        for commit in session["commits"]:
+            links = history.contributions(commit, at=index["head"])
+            for step in links["invocations"]:
+                if step["session"] == session["id"]:
+                    print(commit, step["id"], repr(step["label"]), step["outcome"])
+        break
 ```
 
-This script requires a link to the step itself. [The commit report](../cli/README.md#read-commit-links-in-a-program)
-also supports whole-session links, which can include later activity.
-A shared reaction can appear under several steps. Its request ID identifies
-the same request across those paths. For a saved journal, pass a full commit
+For a saved copy, pass `offline=copy` to both reads. To open a particular
+step's tools at the same point use `history.tools(step["id"], at=index["head"])`.
+
+## Follow a commit to automatic work
+
+After [linking the contributing steps](../cli/README.md#find-the-sessions-behind-a-change),
+check for failed tools even when a process succeeded. The example also
+lists automatic work at the same journal revision.
+
+```python
+from itl_events import Events
+
+history = Events()
+report = history.contributions(tools=True)
+for call in report["invocations"]:
+    print(report["commit"], call["id"], call["outcome"])
+    for turn in call["turns"]:
+        for tool in turn["tools"]:
+            if tool["status"] == "failed":
+                print(turn["basis"], tool["tool"], "failed", tool["finish"])
+for result in history.reactions(commit=report["commit"], at=report["head"]):
+    print(result["handler"], result["status"], result["request"])
+```
+
+With `tools=True`, one pass over the application events supplies each
+step's `turns` and `capture_failure`. The [commit report](../cli/README.md#read-commit-links-in-a-program)
+keeps private labels and fingerprints. Use the default `history.contributions()`
+when you only need links and process details.
+
+The reaction query includes events citing an active assertion itself. A step link
+also includes events citing its invocation. A whole-session link includes
+the [full session scope](../cli/README.md#find-what-ran-automatically),
+which can grow later. A shared request appears once. Without an active
+assertion the commit query raises `ValueError`. Use `focus=call["id"]` to
+follow one process independently of its links.
+
+Use `read` with the same selection to see the application events behind
+the summaries. For example, to open the recorded tool results, use
+`history.read(commit=report["commit"], at=report["head"], kinds="ToolFinished")`.
+To follow your most recent session, use `history.read(session=1)`.
+Both `read` and `reactions` accept a session number from `itl sessions`
+at the selected head or a stable session ID. Choose one of `session`,
+`commit` or `focus` per call.
+
+Session and commit traces follow references forward in journal order.
+A shared result keeps its other input IDs. Use `history.read(focus=result_id)`
+to trace back through those inputs as well.
+
+For a saved journal, pass a full commit
 ID to `history.contributions(commit, offline=copy)` and use `offline=copy` in
 the reaction lookup as well. Both methods accept `at=revision`.
+
+## Follow mixed event inputs
+
+An event can cite a command and another event together. Use
+[`history.inputs(ident)`](../cli/README.md#follow-mixed-event-inputs)
+to tell them apart. Pass just the application IDs to `lookup`.
+For example, given the ID of a plan check from the
+[local factory](../../llm-dlc/factory-events.md#follow-a-plan-check-from-a-commit),
+open its registration, the checking process and the selected context.
+
+```python
+from itl_events import Events
+
+def show_inputs(history, ident, *, offline=None):
+    report = history.inputs(ident, offline=offline)
+    saved = dict(at=report["head"], offline=offline)
+    ids = [ref["id"] for ref in report["inputs"] if ref["type"] == "event"]
+    events = history.lookup(ids, **saved) if ids else {}
+    for ref in report["inputs"]:
+        key = ref["id"]
+        if ref["type"] == "event":
+            print(key, events[key]["kind"])
+        elif ref["type"] == "invocation":
+            step, = history.tools(key, **saved)["invocations"]
+            print(key, ref["session"], step["outcome"])
+        else:
+            print(key, ref["type"])
+
+# show_inputs(Events(), plan_check_id, offline=copy)
+```
+
+The example uses one bounded lookup. For large input lists, pass smaller
+groups with the same head. The report keeps a repeated input in each of
+its original positions. Reading it never starts a handler.
 
 ## Check a reaction without running it
 
@@ -77,7 +157,7 @@ In Python, `history.reactions(focus=ident)` returns those summaries in request o
 Use `history.reactions(session=session_id)` for the same scope as `itl show`,
 including invocations in that session and picks they won. With
 `focus=session_id`, only events citing the session itself and their descendants qualify.
-Omit both selectors to see all recorded requests. Each summary includes the handler name
+Omit all selectors to see all recorded requests. Each summary includes the handler name
 and the IDs you need to open the underlying events. Use a trigger as the starting
 point. Starting at its request would skip the trigger itself.
 
@@ -275,18 +355,28 @@ Use `history.changes(cursor, groups=1)` to read a single page, or
 To resume an interrupted traversal with the same endpoint, pass its last
 `through` as the cursor and its original `head` as `at`.
 
-Both methods accept `sources` for exact names and `source_prefixes` for
+All three readers, `read`, `pages` and `changes`, accept `sources` for exact names and `source_prefixes` for
 literal prefixes. Supply a string or a nonempty iterable of strings.
 For example, `history.pages(sources="docs", source_prefixes="manual/")`
 includes `docs` and `manual/build-7` but excludes `docs-old`. An event matching
 several selectors appears once. Filters leave input IDs intact. Use
 `lookup` at the page's `head` to open a referenced event from another source.
 
+Use `kinds` to select one or more exact event kinds within those sources.
+For example, `history.read(source_prefixes="reaction/", kinds=["Completed", "Failed"])`
+returns recorded outcomes in journal order. The application still checks
+the version and meaning of each event. To include only outcomes connected
+to one edit, pass `focus=edition` too. The trace follows links through
+every intermediate request, even when neither the edit nor the request
+appears in the result. Filtering a focused read requires a CLI with
+`itl events --from ID --kind NAME`.
+
 Keep the same filters when resuming a count. Even a page with no matches
 can advance the cursor. Rebuild from the beginning to include earlier
 matches when adding a source. The CLI still checks all payloads in each
-page and sends only matching rows. The Python client filters locally
-with older versions of `events changes` that lack source selection.
+page and sends only matching rows. A filtered `read` without a scope collects
+all matching pages before returning. The Python client filters pages locally
+with older versions of `events changes` that lack the requested filters.
 
 If the whole view fits in memory, use `history.read(at=revision)` to load
 it in one call. Pass the same `at` to `read(focus=ident)`, `inspect(ident)`,
@@ -297,6 +387,7 @@ inspection or tracing. Each method also accepts `offline=copy`.
 From a shell, `itl events changes` returns a JSON object. Use `--after HEAD`,
 `--at HEAD`, `--groups N` and `--offline DIRECTORY` as needed.
 Repeat `--source NAME` or `--source-prefix TEXT` to include more sources.
+Repeat `--kind NAME` to include more kinds.
 Add `--stream` to get every page as a separate line of JSON. For example,
 `itl events changes --stream --groups 1` shows each append separately.
 Check the exit status and require a final complete line with `through` equal to `head`.
@@ -417,6 +508,32 @@ handler may already have run. Never repeat an external action on this basis.
 The guard applies to writes. Reads still use the location you select.
 Plain `Events()` ignores the launch environment. With an older launcher that
 provides no start revision, `Events.launched()` retains the earlier ID-only behavior.
+
+## Check a conflicting import
+
+An unchanged retry adds nothing. Reusing a source and key with different
+content, inputs or version refuses the entire append. Catch
+`OccurrenceConflict` (a `ValueError`) to identify one conflicting ID.
+
+```python
+from itl_events import OccurrenceConflict
+
+try:
+    history.append(rows)
+except OccurrenceConflict as error:
+    print("Check occurrence", error.ident)
+    raise
+```
+
+Check the proposed rows for duplicate keys. Use `itl events inspect ID`
+to open a prior application event if one exists. A conflict within the
+new group can leave no stored event at that ID. A standard observation
+can also occupy the ID. Give a genuinely new attempt its own key.
+Keep the original key and content when retrying the same occurrence.
+
+The refusal covers one append. Earlier batches or a handler that produced
+a conflicting outcome may already have run. Check those separately before
+repeating work. A timeout leaves the write itself uncertain.
 
 ## Limit how long an observer waits
 

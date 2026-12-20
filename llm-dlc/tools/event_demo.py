@@ -287,7 +287,7 @@ def agent(history, folder, selected, plan, writer):
             and turn["tools"][0]["exit"] == (0 if client == "codex" else None)
             and turn["tools"][0]["start"] and turn["tools"][0]["finish"], "incomplete turn activity")
     inv = turn["invocation"]
-    rows = [r for r in history.read(focus=inv) if r["kind"] == "JobResolved"]
+    rows = history.read(focus=inv, source_prefixes="jobs/", kinds="JobResolved")
     require([r["data"]["file_action"] for r in rows] == ["write", "reuse"], "missing submission observations")
     import agent_client
     import factory_events
@@ -474,7 +474,7 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     target = folder / "progress.json"
     writer_events.refresh(history, target, backlog=True)
     group = Group(history)
-    links = writer_events.evidence_links(history.read(), records, deliveries)
+    links = writer_events.read_evidence_links(history, records, deliveries)
     pending_cut = writer_events.snapshot(group, records, deliveries, links=links)
     writer_events.flush_scan(group)
     require(not target.exists(), "import ran the progress handler")
@@ -524,7 +524,7 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     intake = [d for d in deliveries if d["consumer"] == "review-intake"]
     require(len(intake) == 2 and all(d["state"] == "done" for d in intake)
             and sum(d["detail"].get("state") == "covered" for d in intake) == 1, "incomplete review intake")
-    links = {**disclosures, **writer_events.evidence_links(history.read(), records, deliveries)}
+    links = {**disclosures, **writer_events.read_evidence_links(history, records, deliveries)}
     trigger = writer_events.snapshot(group, records, deliveries, links=links, live=True)
     preview_costs(history, folder)
     rendered = target.read_bytes()
@@ -543,7 +543,7 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     import publication_guard
     rescanned = writer_events.disclosure(group, publication_guard.Guard(writer))
     require(rescanned == disclosures, "reopening disclosure changed the recorded support")
-    writer_events.snapshot(group, records, deliveries, links=writer_events.evidence_links(history.read(), records, deliveries))
+    writer_events.snapshot(group, records, deliveries, links=writer_events.read_evidence_links(history, records, deliveries))
     require(writer_events.flush_scan(group) == [], "writer import duplicated history")
     selection_head, selected_job = check_export(history, folder, result, tip)
     before = history.read()
@@ -573,7 +573,8 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     timings = cost_events.observations(before)
     require(json.loads(call(*costs)) == timings and json.loads(call(*costs, "--at", pending_head)) == timings[:1],
             "offline cost view changed or included the later estimate")
-    require(writer_events.releases(replay) == releases, "offline release view changed")
+    require(writer_events.releases(reader.read(offline=archive, **writer_events.RELEASE_EVENTS)) == releases,
+            "offline release view changed")
     review, = [r for r in replay if r["kind"] == "ViewPublished"]
     attempts = writer_events.submissions(replay)
     require(attempts == writer_events.submissions(before), "offline submission view changed")
@@ -663,28 +664,56 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
             and [j["event"] for c in action["claims"] for j in c["judgments"]
                  if j.get("acceptedReviews") == [review["id"]]] == edition["judgments"],
             "the agent's plan check lost its registration, retained job or accepted sides")
-    selection = reader.contributions(job_commit, offline=archive)
+    index = reader.sessions(offline=archive)
+    recorded, = index["sessions"]
+    linked_commit, = recorded["commits"]
+    selection = reader.contributions(linked_commit, tools=True, offline=archive, at=index["head"])
     assertion, = selection["assertions"]
+    require(linked_commit == job_commit and recorded["id"] == assertion["session"]
+            and [i["id"] for i in recorded["invocations"]] == [turn["invocation"]]
+            and not reader.sessions(offline=archive, at=submitted)["sessions"][0]["commits"],
+            "session list lost the client or attributed a later commit before collection")
     linked, = offline_turns("--commit", job_commit)
     require(linked.pop("contribution") == dict(commit=job_commit, head=selection["head"],
                                                assertion=assertion["id"], session=assertion["session"])
             and linked == turn and assertion["invocation"] == turn["invocation"]
             and not reader.contributions(job_commit, offline=archive, at=submitted)["assertions"],
             "the bounded link did not lead to the submitting client")
+    # The count check cites the independent collector receipt alongside
+    # both resolutions. Following the client forward reaches the check
+    # without attributing collection or the later export job to the client.
+    kinds = ["PlanChecked", "JobResolved", "JobCollected", "ClaimCountChecked", "ViewPublished"]
+    actions = [action["event"], *(r["event"] for r in local_job["requests"])]
+    session_trace = reader.read(session=assertion["session"], offline=archive, at=submitted, kinds=kinds)
+    commit_trace = reader.read(commit=job_commit, offline=archive, at=selection["head"], kinds=kinds)
+    require([r["id"] for r in session_trace] == actions
+            and [r["id"] for r in commit_trace] == [*actions, local, review["id"]]
+            and receipt["event"] in commit_trace[-2]["inputs"], "lost the session path to the accepted review")
     print("Submission commit", job_commit)
     print("Checked plan from invocation", turn["invocation"])
+    # A plan check cites application events and a process. Open each
+    # reference at the submission head before following the later review.
+    inputs = reader.inputs(action["event"], offline=archive, at=submitted)
+    registration, caller, selected = inputs["inputs"]
+    prior = reader.lookup([r["id"] for r in inputs["inputs"] if r["type"] == "event"],
+                          offline=archive, at=inputs["head"])
+    require(inputs["head"] == submitted and registration["id"] == here.registration
+            and selected["id"] == turn["selection"]
+            and caller == dict(id=turn["invocation"], type="invocation", session=recorded["id"])
+            and prior[registration["id"]]["kind"] == "PlanRecorded"
+            and prior[selected["id"]]["kind"] == "ContextSelected",
+            "lost the registration, process or selection behind the plan check")
     context = offline("events", "inspect", turn["selection"])
     require(f'→ itl show {turn["invocation"]} --offline' in context
             and "full session → itl show " in step and turn["selection"] in step
             and action["event"] in step and all(r["submission"] in trace for r in local_job["requests"]),
             "cannot follow context selection to the submitting invocation")
-    # Follow the commit's exact invocation through the same tool reader
-    # available to an application with no factory or provider adapters.
-    activity = reader.tools(assertion["invocation"], offline=archive, at=selection["head"])
-    process, = activity["invocations"]
+    # The commit report includes the tool calls of its contributing
+    # invocations. No per-step queries or provider access are needed.
+    process, = selection["invocations"]
     reported, = process["turns"]
     call_record, = reported["tools"]
-    require(activity["session"] == assertion["session"] and process["id"] == turn["invocation"]
+    require(process["session"] == assertion["session"] and process["id"] == turn["invocation"]
             and process["outcome"] == {"Exit": 0}
             and all(call_record[k] == tool[k] for k in ("tool", "start", "finish", "status", "exit"))
             and tool["finish"] in session, "session lost the client tool outcome")
@@ -696,8 +725,10 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
                 and all(reported[k] == turn[k] for k in ("selection", "supplied", "binding")),
                 "session lost the client observations")
     earlier = offline("show", turn["invocation"], "--tools", "--at", submitted)
-    automatic = reader.reactions(focus=turn["invocation"], offline=archive)
+    automatic = reader.reactions(commit=job_commit, at=selection["head"], offline=archive)
     require([r["outcome"] for r in automatic] == [completion, summary["outcome"]["id"]]
+            and reader.reactions(focus=turn["invocation"], offline=archive) == automatic
+            and not reader.reactions(commit=job_commit, at=pending_head, offline=archive)
             and all(r["outcome"] in session and r["outcome"] in step and r["outcome"] not in earlier for r in automatic)
             and not reader.reactions(focus=turn["invocation"], at=submitted, offline=archive),
             "session lost the refresh or its follow-up")

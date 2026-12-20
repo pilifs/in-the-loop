@@ -6,7 +6,7 @@ import unittest
 from contextlib import nullcontext
 from unittest.mock import Mock, patch
 
-from itl_events import Events, event, identity
+from itl_events import Events, OccurrenceConflict, event, identity
 
 
 class Deadlines(unittest.TestCase):
@@ -94,6 +94,24 @@ class PageStream(unittest.TestCase):
             with self.assertRaises(ValueError):
                 next(pages)
 
+    def test_kind_filters_rebuild_one_complete_selection_with_older_readers(self):
+        usage = (b"itl: expected events changes [--stream] [--source NAME] [--source-prefix TEXT] "
+                 b"[--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]")
+        rows = [{"source": source, "kind": kind} for source, kind in
+                (("docs", "Edited"), ("docs", "Read"), ("manual/a", "Built"), ("other", "Edited"))]
+        page = dict(head="b", through="b", events=rows)
+        options = dict(sources="docs", source_prefixes="manual/", kinds=iter(["Edited", "Built"]))
+        rejected = subprocess.CompletedProcess([], 2, stderr=usage, stdout=b"")
+        ok = subprocess.CompletedProcess([], 0, stdout=json.dumps(page).encode())
+        with patch("subprocess.run", side_effect=[rejected, ok]):
+            self.assertEqual(Events().changes(**options)["events"], [rows[0], rows[2]])
+        pages, _ = self.reader(b"", status=2, stderr=usage, kinds="Edited")
+        with patch.object(Events, "pages", return_value=(p for p in [page])):
+            self.assertEqual(next(pages)["events"], [rows[0], rows[3]])
+        self.reader(json.dumps(dict(page, through="a")).encode() + b"\n")
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            Events().read(kinds="Edited")
+
     def test_closing_or_timing_out_on_a_partial_page_stops_the_producer(self):
         for close in (True, False):
             pages, process = self.reader(self.first + b'{"private"', finished=False)
@@ -141,6 +159,23 @@ class Batches(unittest.TestCase):
         rows = json.loads(raw)
         self.groups.append([r["key"] for r in rows])
         return {"added": self.groups[-1]}
+
+    def test_only_a_definite_append_refusal_identifies_a_conflict(self):
+        history = Events()
+        row = event("docs", "one", "Edited", {})
+        ref = identity("docs", "one")
+        legacy = b"itl: conflicting occurrence " + ref.encode() + b"\n"
+        for status, msg in [(5, b"itl: duplicate " + ref.encode()), (2, legacy)]:
+            refusal = subprocess.CompletedProcess([], status, stdout=b"", stderr=msg)
+            with patch("subprocess.run", return_value=refusal), self.assertRaises(OccurrenceConflict) as e:
+                history.append([row])
+            self.assertEqual(e.exception.ident, ref)
+        for status, out, msg in [(2, b"", b"nested: " + legacy), (2, b"", legacy + b"storage failure"),
+                                 (5, b"{", legacy), (5, b"", legacy[:-2]), (1, b"", legacy)]:
+            refusal = subprocess.CompletedProcess([], status, stdout=out, stderr=msg)
+            with patch("subprocess.run", return_value=refusal), self.assertRaises(ValueError) as e:
+                history.append([row])
+            self.assertNotIsInstance(e.exception, OccurrenceConflict)
 
     def test_closing_records_stay_together_after_a_full_group(self):
         rows = (event("docs", str(i), "Page", {}) for i in range(4094))

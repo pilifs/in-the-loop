@@ -152,6 +152,11 @@ def _check_settings(data):
         raise ValueError("invalid execution setting or origin")
 
 
+BRIEF_EVENTS = dict(sources=("queue-journal", "intake", "brief-history"), source_prefixes="discovery/",
+                    kinds=("BriefDecisionRecorded", "BriefAdmitted", "BriefPhaseStarted",
+                           "BriefHistoryObserved", "MergeObserved"))
+
+
 def briefs(rows, *, on_gap=None):
     """One view per decision. A later scan can add a launch to a known decision."""
     reports, merges, decisions, starts = {}, {}, set(), {}

@@ -2,7 +2,7 @@
 use crate::Result;
 use std::io::{self, Write};
 use itl_local::Store;
-use itl_standard::{Client, Id, Invocation, View};
+use itl_standard::{Client, Id, Invocation, Oid, View};
 
 pub type History = Option<itl_engine::journal::History<itl_standard::Archive>>;
 
@@ -17,7 +17,13 @@ impl<'a> Selection<'a> {
 
     // Shared by commands that link to each other. Keep the revision
     // and offline path together across each hop.
-    pub fn parse(mut args: &[&'a str]) -> Result<(Self, Vec<&'a str>)> {
+    pub fn parse(args: &[&'a str]) -> Result<(Self, Vec<&'a str>)> {
+        Self::parse_with_values(args, &[])
+    }
+
+    // An application label can itself be "--at" or "--offline". Keep
+    // each option and its literal value together for the calling parser.
+    pub fn parse_with_values(mut args: &[&'a str], options: &[&str]) -> Result<(Self, Vec<&'a str>)> {
         let mut selection = Self::default();
         let mut rest = Vec::new();
         while let [first, tail @ ..] = args {
@@ -26,6 +32,11 @@ impl<'a> Selection<'a> {
                     let [value, more @ ..] = tail else { return Err(format!("missing value for {first}").into()); };
                     let slot = if *first == "--at" { &mut selection.at } else { &mut selection.offline };
                     if slot.replace(*value).is_some() { return Err(format!("duplicate {first}").into()); }
+                    args = more;
+                }
+                flag if options.contains(&flag) => {
+                    let [value, more @ ..] = tail else { return Err(format!("missing value for {flag}").into()); };
+                    rest.extend([*first, *value]);
                     args = more;
                 }
                 _ => { rest.push(*first); args = tail; }
@@ -44,12 +55,39 @@ impl<'a> Selection<'a> {
             render(store, history, pinned.as_deref().unwrap_or(suffix), out)
         })
     }
+
+    /// Resolve a live revision before locking. A saved view needs only
+    /// the exact commit ID, even if the Git object has since disappeared.
+    pub fn commit(self, rev: &str, render: impl FnOnce(&Store, History, &Oid, &str, &mut Vec<u8>) -> Result<()>) -> Result<()> {
+        if self.historical() {
+            let id = Oid::try_from(rev.to_owned())?;
+            return self.print(|store, history, suffix, out| render(store, history, &id, suffix, out));
+        }
+        let root = itl_adapters::git::root(&std::env::current_dir()?)?;
+        let (id, missing) = match crate::resolve(&root, rev) {
+            Ok((commit, _)) => (Oid::try_from(commit.id)?, None),
+            Err(error) => {
+                let Ok(id) = Oid::try_from(rev.to_ascii_lowercase()) else { return Err(error) };
+                (id, Some(error))
+            }
+        };
+        let (store, history) = Store::read_with_history(&root)?;
+        // Even the diagnostic below can block on a pipe.
+        let store = store.detach()?;
+        if let Some(error) = missing {
+            if store.view().parents(&id).is_none() { return Err(error); }
+            eprintln!("itl: local revision unavailable, showing recorded history for {id}");
+        }
+        print(store, false, |s, suffix, out| render(s, history, &id, suffix, out))
+    }
 }
 
-/// Finish the checked report while the journal is pinned. A blocked
-/// terminal, pager or pipe must never keep the recorder's lock.
+/// The verified index pins the report. Writers leave its payloads in
+/// place, so a long scan need not prevent recording the next invocation.
+/// Buffer the report until all selected payload checks have succeeded.
 pub fn print(store: Store, offline: bool,
              render: impl FnOnce(&Store, &str, &mut Vec<u8>) -> Result<()>) -> Result<()> {
+    let store = store.detach()?;
     let suffix = if offline {
         match store.path().to_str() {
             Some(path) if !path.contains(char::is_control) =>
@@ -113,7 +151,7 @@ pub fn replay(store: &Store, history: History,
         writeln!(out, "{}  invocation {}  {state} Operator assertion {id}", link.commit, link.invocation)?;
     }
     issues(out, view, true, suffix)?;
-    crate::events::read(store, history, false, None, suffix, out)
+    crate::events::replay(store, history, suffix, out)
 }
 
 fn difference<T: Eq>(a: Option<T>, b: Option<T>) -> &'static str {
@@ -144,4 +182,29 @@ pub fn compare(view: &View, ids: &[&str], out: &mut Vec<u8>) -> Result<()> {
     writeln!(out, "A fingerprint measures the selected bytes. Whether the agent read or followed them is unknown.")?;
     issues(out, view, true, "")?;
     Ok(())
+}
+
+#[test]
+fn a_report_releases_the_directory_before_rendering() {
+    use itl_engine::{journal::{simulation::Memory, Journal}, Event};
+    use itl_standard::{Agent, Archive, Fact, Record, Source};
+    use std::fs::{File, TryLockError};
+
+    let tmp = tempfile::tempdir().unwrap();
+    let path = tmp.path().join("trace");
+    let log = Journal::create(Memory::default(), Archive::identity("trace"), Archive).unwrap();
+    let session = Record::new(Id(2), Source::Harness, Fact::Session {
+        agent: Agent { id: Id(1), client: Client::Other },
+    });
+    let (log, _) = log.commit(0, &[Event { run: 0, input: session }]).unwrap();
+    Store::save_simulation(&path, &log).unwrap();
+
+    let writer = File::open(&path).unwrap();
+    let reader = Store::offline(path).unwrap();
+    assert!(matches!(writer.try_lock(), Err(TryLockError::WouldBlock)));
+    print(reader, true, |store, _, _| {
+        writer.try_lock().unwrap();
+        assert!(store.view().session(Id(2)).is_some());
+        Ok(())
+    }).unwrap();
 }

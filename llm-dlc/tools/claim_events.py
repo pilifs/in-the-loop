@@ -6,6 +6,8 @@ import sys
 
 from factory_events import Events, Group, Java, digest, fields, identity, key
 import factory_launch
+import job_events
+from itl_events import OccurrenceConflict
 from attempt_events import admission_key, measurement_key, population_key, population_view
 
 PLAN_ACTIONS = ("PlanChecked", "PlanCheckBlocked", "PlanRevisionApplied")
@@ -17,45 +19,65 @@ class JavaGroup(Group):
     def flush(self):
         try:
             return super().flush()
-        except ValueError as error:
-            if "conflicting occurrence" not in str(error):
+        except OccurrenceConflict:
+            rows = job_events.keep_request_inputs(self.history, self.rows)
+            revised = _keep_claim_inputs(self.history, rows)
+            if revised == self.rows:
                 raise
-            # Only an older layout needs a scan. The journal still compares
-            # every other field, including the job and review digests.
-            prior = {r["id"]: r for r in self.history.read() if r["version"] == 1}
-            changed = False
-            for row in self.rows:
-                source, kind, refs = row["source"], row["kind"], row["inputs"]
-                old = prior.get(identity(source, row["key"]))
-                if not source.startswith("java/") or not old or refs == old["inputs"]:
-                    continue
-                earlier = old["inputs"]
-                if kind == "ClaimRegistered" and earlier and earlier[1:] == refs:
-                    setup = prior.get(earlier[0])
-                    if not setup or setup["source"] != source or setup["kind"] != "SetupAvailable":
-                        continue
-                elif kind in ("CheckerExecuted", "WorkerOutput") and earlier == refs[:2]:
-                    pass
-                elif (kind == "WorkerOutput" and len(refs) == 4 and earlier == refs[:3]
-                      and refs[-1] == identity(source, measurement_key(row["data"]["job"], row["data"]["executionSha256"]))):
-                    pass
-                elif (kind == "ClaimReviewed" and row["data"]["conclusion"] == "withheld at admission"
-                      and len(refs) == 3 and earlier[:1] == refs[:1] and refs[1] in earlier[1:]
-                      and refs[-1] == identity(source, admission_key(row["data"]))):
-                    # Older readers linked every ungraded row, including
-                    # another attempt. The new decision names the exact one.
-                    pass
-                elif (kind == "ClaimReviewed" and earlier == refs[:-1] and
-                      refs[-1] in (identity(source, qualification_key(row["data"])),
-                                   identity(source, population_key(row["data"])))):
-                    pass
-                else:
-                    continue
-                row["inputs"] = earlier
-                changed = True
-            if not changed:
-                raise
-        return super().flush()
+            # The writer still checks the complete batch, including every
+            # job and review digest. Leave our proposal intact on failure.
+            added = self.history.append(revised)
+            self.rows.clear()
+            return added
+
+
+def _keep_claim_inputs(history, rows):
+    candidates = {identity(row["source"], row["key"]): row for row in rows
+                  if row["source"].startswith("java/") and row["version"] == 1
+                  and row["kind"] in ("ClaimRegistered", "CheckerExecuted", "WorkerOutput", "ClaimReviewed")}
+    if not candidates:
+        return rows
+    prior = history.lookup(candidates)
+    # Even a plan-only retry can refer to a handoff no longer in this import.
+    setups = {old["inputs"][0] for ref, old in prior.items()
+              if old["kind"] == "ClaimRegistered" and old["inputs"]
+              and old["inputs"][1:] == candidates[ref]["inputs"]}
+    available = history.lookup(setups) if setups else {}
+    revised = list(rows)
+    for index, row in enumerate(rows):
+        old = prior.get(identity(row["source"], row["key"]))
+        if (old and old["version"] == 1 and old["kind"] == row["kind"] and old["inputs"] != row["inputs"]
+                and _compatible_inputs(row, old["inputs"], available)):
+            revised[index] = dict(row, inputs=old["inputs"])
+    return revised
+
+
+def _compatible_inputs(row, earlier, available):
+    source, kind, refs, data = row["source"], row["kind"], row["inputs"], row["data"]
+    if kind == "ClaimRegistered":
+        setup = available.get(earlier[0]) if earlier else None
+        return (setup is not None and setup["source"] == source and setup["kind"] == "SetupAvailable"
+                and setup["version"] == 1 and earlier[1:] == refs)
+    if kind in ("CheckerExecuted", "WorkerOutput"):
+        # Originally the worker cited only its claim and collector. Later
+        # editions added the execution, then the reused measurement.
+        if len(refs) not in (3, 4):
+            return False
+        job, pin = data["job"], data["executionSha256"]
+        if refs[2] != identity(source, key("execution", job, pin)):
+            return False
+        if len(refs) == 4 and (kind != "WorkerOutput" or refs[3] != identity(source, measurement_key(job, pin))):
+            return False
+        return earlier == refs[:2] or earlier == refs[:3]
+    if kind == "ClaimReviewed" and refs:
+        if data["conclusion"] == "withheld at admission":
+            # Older readers linked every ungraded row, including another
+            # attempt. The new decision names the exact one.
+            return (len(refs) == 3 and earlier[:1] == refs[:1] and refs[1] in earlier[1:]
+                    and refs[-1] == identity(source, admission_key(data)))
+        return (earlier == refs[:-1] and refs[-1] in
+                (identity(source, qualification_key(data)), identity(source, population_key(data))))
+    return False
 
 
 def _unbound_selection(row):

@@ -30,8 +30,14 @@ def _link(row, by_id, only):
             or any(plan["data"][k] != data[k] for k in ("case", "revision", "planSha256"))):
         raise ValueError("registration belongs to a different merge admission")
     claims = plan["inputs"][1:] if data["revision"] else plan["inputs"]
-    if any(by_id[ref]["data"]["revisions"] != pins for ref in claims):
-        raise ValueError("merge revisions differ from the registered claims")
+    # A mismatched merge pin invalidates the supplemental link. Missing
+    # or mistyped claims invalidate the registration itself in index(),
+    # even if the reader filtered out the unexpected source or kind.
+    for ref in claims:
+        claim = by_id.get(ref)
+        if (claim and claim["source"] == ident[0] and claim["kind"] == "ClaimRegistered"
+                and claim["data"]["revisions"] != pins):
+            raise ValueError("merge revisions differ from the registered claims")
     origin = dict(membership=membership, selection=selection, discovery=observed["id"],
                   merge=selected["data"]["merge"], **fields(admitted, "parent round slot"))
     return ident, registration, origin
@@ -95,8 +101,8 @@ def index(by_id, *, include_unlinked=False, only=None, on_gap=None):
                 raise ValueError("missing earlier registration")
         claims = []
         for ref in refs:
-            claim = by_id[ref]
-            if (claim["source"] != plan["source"] or claim["kind"] != "ClaimRegistered"
+            claim = by_id.get(ref)
+            if (not claim or claim["source"] != plan["source"] or claim["kind"] != "ClaimRegistered"
                     or any(claim["data"][k] != data[k] for k in ("case", "planSha256"))
                     or revisions.setdefault(ident, claim["data"]["revisions"]) != claim["data"]["revisions"]):
                 raise ValueError("claim differs from the registered plan")

@@ -6,6 +6,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import selectors
 import subprocess
 import time
@@ -29,6 +30,17 @@ class InvalidPayload(ValueError):
 
 class LaunchUnavailable(ValueError):
     """The target journal lacks this invocation's committed start group."""
+
+
+class OccurrenceConflict(ValueError):
+    """The journal refused this group because one ID has incompatible uses."""
+
+    def __init__(self, ident):
+        super().__init__(ident)
+        self.ident = ident
+
+    def __str__(self):
+        return f"itl: conflicting occurrence {self.ident}"
 
 
 def _check_data(value):
@@ -84,6 +96,32 @@ def _label(value, limit=1024):
             and not any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in value))
 
 
+def _revision(value):
+    if not isinstance(value, str) or not value or value.startswith("-"):
+        raise ValueError("expected a commit revision")
+    return value
+
+
+def _selector(value):
+    if type(value) is int and value > 0:
+        return str(value)
+    if not isinstance(value, str) or not value or value.startswith("-"):
+        raise ValueError("expected a session number or ID")
+    return value
+
+
+def _scope(focus, session, commit):
+    if sum(v is not None for v in (focus, session, commit)) > 1:
+        raise ValueError("choose one of focus, session or commit")
+    if focus is not None:
+        return ["--from", focus]
+    if session is not None:
+        return ["--session", _selector(session)]
+    if commit is not None:
+        return ["--commit", _revision(commit)]
+    return []
+
+
 def _reaction_source(name):
     if not _label(name, 1024 - len("reaction/")):
         raise ValueError("expected a short handler name")
@@ -135,25 +173,27 @@ def _change_options(after, groups):
     return args
 
 
-class _PageSources:
-    def __init__(self, sources, prefixes):
+class _Filters:
+    def __init__(self, sources, prefixes, kinds):
         def labels(values):
             if values is None:
                 return ()
             names = (values,) if isinstance(values, str) else tuple(values)
             if not names or not all(map(_label, names)):
-                raise ValueError("expected one or more event source names or prefixes")
+                raise ValueError("expected one or more event source names, prefixes or kinds")
             return names
 
         self.names = labels(sources)
         self.prefixes = labels(prefixes)
-        self.args = [arg for flag, values in (("--source", self.names), ("--source-prefix", self.prefixes))
-                     for name in values for arg in (flag, name)]
+        self.kinds = labels(kinds)
+        options = (("--source", self.names), ("--source-prefix", self.prefixes), ("--kind", self.kinds))
+        self.args = [arg for flag, values in options for name in values for arg in (flag, name)]
 
     def select(self, page):
         """Keep identical boundaries when an older CLI has to send every row."""
-        page["events"] = [r for r in page["events"] if r["source"] in self.names
-                          or r["source"].startswith(self.prefixes)]
+        all_sources = not (self.names or self.prefixes)
+        page["events"] = [r for r in page["events"] if (not self.kinds or r["kind"] in self.kinds)
+                          and (all_sources or r["source"] in self.names or r["source"].startswith(self.prefixes))]
         return page
 
 
@@ -165,6 +205,8 @@ def _legacy_changes(status, started, message):
     return status == 2 and not started and message in (
         "itl: expected events changes [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]",
         "itl: expected events changes [--stream] [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]",
+        "itl: expected events changes [--stream] [--source NAME] [--source-prefix TEXT] "
+        "[--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]",
     )
 
 
@@ -293,18 +335,34 @@ class Events:
                 raise InvalidPayload(message)
             if result.returncode == 4 and message == "itl: launch unavailable in this journal":
                 raise LaunchUnavailable(message)
+            if command == "events" and args == ("append",) and not result.stdout:
+                # Exit 5 identifies a conflict. Older binaries used exit 2
+                # for all journal errors, so accept only their exact diagnostic.
+                prefix, _, ident = message.rpartition(" ")
+                legacy = result.returncode == 2 and prefix == "itl: conflicting occurrence"
+                if (result.returncode == 5 or legacy) and re.fullmatch("[0-9a-f]{32}", ident):
+                    raise OccurrenceConflict(ident)
             raise ValueError(message)
         return json.loads(result.stdout)
 
-    def contributions(self, revision="HEAD", *, offline=None, at=None):
+    def sessions(self, *, offline=None, at=None):
+        """List sessions by most recent start, with steps and active commit IDs.
+
+        Keep the returned head for follow-up reads. Session numbers are
+        one-based positions at that head and can change after a new start.
+        """
+        return self._call("--json", command="sessions", at=at, offline=offline)
+
+    def contributions(self, revision="HEAD", *, offline=None, at=None, tools=False):
         """Read one commit's assertions and the invocations they currently cover.
 
         Use a full commit ID with offline or at. Pass the returned head to
         other reads to keep them at this same revision of the journal.
+        Set tools=True to include turns and capture failures for every
+        covered invocation in one pass over the application events.
         """
-        if not isinstance(revision, str) or not revision or revision.startswith("-"):
-            raise ValueError("expected a commit revision")
-        return self._call(revision, "--json", command="why", at=at, offline=offline)
+        args = ("--tools", "--json") if tools else ("--json",)
+        return self._call(_revision(revision), *args, command="why", at=at, offline=offline)
 
     def tools(self, selector=None, *, offline=None, at=None):
         """Read recorded tool calls for a session number, session ID or invocation ID.
@@ -312,36 +370,50 @@ class Events:
         The default selects the most recent session. Pass the returned head
         to inspect or lookup to follow tool links at the same revision.
         """
-        if type(selector) is int and selector > 0:
-            selector = str(selector)
-        if selector is not None and (not isinstance(selector, str) or not selector or selector.startswith("-")):
-            raise ValueError("expected a session number, session ID or invocation ID")
-        args = [] if selector is None else [selector]
+        args = [] if selector is None else [_selector(selector)]
         return self._call(*args, "--tools", "--json", command="show", at=at, offline=offline)
 
-    def read(self, *, offline=None, focus=None, at=None):
-        """Read the journal or one record's inputs and results. Never run handlers."""
-        args = [] if focus is None else ["--from", focus]
-        return self._call("--json", *args, at=at, offline=offline)
+    def read(self, *, offline=None, focus=None, session=None, commit=None, at=None,
+             sources=None, source_prefixes=None, kinds=None):
+        """Read events in journal order. Never run handlers.
+
+        Follow a session (number or ID) or a commit's active links forward.
+        Use focus for one record's inputs and results. All three trace
+        through all sources and kinds before limiting the result.
+        """
+        scope = _scope(focus, session, commit)
+        if scope:
+            filters = _Filters(sources, source_prefixes, kinds)
+            return self._call("--json", *scope, *filters.args, at=at, offline=offline)
+        if sources is None and source_prefixes is None and kinds is None:
+            return self._call("--json", at=at, offline=offline)
+        pages = self.pages(offline=offline, at=at, sources=sources, source_prefixes=source_prefixes, kinds=kinds)
+        return [row for page in pages for row in page["events"]]
 
     def inspect(self, ident, *, offline=None, at=None):
         """Read one application event by ID, checking only its pack against the journal."""
         return self._call("inspect", ident, "--json", at=at, offline=offline)
+
+    def inputs(self, ident, *, offline=None, at=None):
+        """List one event's direct input references in declaration order.
+
+        Pass event references to lookup and the returned head to at.
+        Other references name standard observations, such as invocations.
+        """
+        return self._call("inputs", ident, at=at, offline=offline)
 
     def lookup(self, ids, *, offline=None, at=None):
         """Read a set of application events at one head. Absent IDs have no entry."""
         rows = self._call("lookup", raw=_encode(list(ids)), at=at, offline=offline)
         return {row["id"]: row for row in rows}
 
-    def reactions(self, *, focus=None, session=None, offline=None, at=None):
-        """List requests downstream of one ID, a session and its steps, or the whole journal."""
-        if focus is not None and session is not None:
-            raise ValueError("choose either focus or session")
-        args = []
-        if focus is not None:
-            args.extend(["--from", focus])
-        if session is not None:
-            args.extend(["--session", session])
+    def reactions(self, *, focus=None, session=None, commit=None, offline=None, at=None):
+        """List requests downstream of one ID, a session, a commit or the whole journal.
+
+        A commit selects its active assertions and the work they cover.
+        Use a full commit ID with offline or at.
+        """
+        args = _scope(focus, session, commit)
         return self._call("reactions", "--json", *args, at=at, offline=offline)
 
     def reaction(self, trigger, name, *, offline=None, at=None):
@@ -366,14 +438,14 @@ class Events:
             raise ValueError("expected a matching reaction outcome")
         return {"request": request, "outcome": outcome}
 
-    def changes(self, after=None, *, at=None, groups=32, offline=None, sources=None, source_prefixes=None):
+    def changes(self, after=None, *, at=None, groups=32, offline=None, sources=None, source_prefixes=None, kinds=None):
         """Return a page of events, its inclusive cursor (through) and the selected head.
 
         Save through together with your projection. A page can be empty even
         while through advances. Use pages() for a complete bounded traversal.
         """
         args = _change_options(after, groups)
-        selection = _PageSources(sources, source_prefixes)
+        selection = _Filters(sources, source_prefixes, kinds)
         try:
             return self._call("changes", *args, *selection.args, at=at, offline=offline)
         except _LegacyChanges:
@@ -381,16 +453,17 @@ class Events:
                 raise
         return selection.select(self._call("changes", *args, at=at, offline=offline))
 
-    def pages(self, after=None, *, at=None, groups=32, offline=None, sources=None, source_prefixes=None):
+    def pages(self, after=None, *, at=None, groups=32, offline=None, sources=None, source_prefixes=None, kinds=None):
         """Read through one verified head, excluding later appends. Never dispatch.
 
-        Select any of the exact sources or literal source prefixes. Each
-        accepts a string or several strings. Empty pages still advance.
+        Select any of the exact sources or literal source prefixes and
+        any of the exact kinds. Each accepts a string or several strings.
+        Empty pages still advance.
         """
         if at is not None:
             # A pin read from a command's stdout can still be bytes.
             at = os.fsdecode(at)
-        selection = _PageSources(sources, source_prefixes)
+        selection = _Filters(sources, source_prefixes, kinds)
         args = ("changes", "--stream", *_change_options(after, groups), *selection.args)
         argv, options = self._command("events", args, at, offline)
         with subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,

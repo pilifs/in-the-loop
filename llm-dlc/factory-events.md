@@ -12,6 +12,7 @@ cargo build --locked --manifest-path engine/Cargo.toml -p itl
 itl="$PWD/engine/target/debug/itl"
 python3 -I llm-dlc/tools/event_demo.py --itl "$itl" --keep "$lab/run"
 copy=$(find "$lab/run/copy" -mindepth 1 -maxdepth 1 -type d)
+"$itl" sessions --offline "$copy"
 "$itl" show --offline "$copy"
 python3 -I llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$copy"
 python3 -I llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "$copy"
@@ -60,11 +61,21 @@ head** printed by the demo to see the same step before collection. The
 commit link and reactions are still absent there. Follow **full session**
 to see other processes recorded under the same local session.
 
-For a script, add `--json` to that `show --tools` command. The
-[tool report](../engine/cli/README.md#read-recorded-tools-in-a-program)
-gives the command's start and finish IDs. The demo opens the linked
-invocation at the commit report's journal head and checks those IDs
-against the factory turn. Codex and agy use the client adapter. Claude
+To see just the two submission outcomes, set `step` to the invocation ID
+and run `"$itl" events --from "$step" --source-prefix jobs/ --kind JobResolved --offline "$copy"`.
+Each row still gives the ID of its request. Open either result with
+`"$itl" events inspect ID --offline "$copy"` to see which job it returned.
+To trace the accepted review backwards, set `review` to the **Accepted review
+in ITL** ID. Run `"$itl" events --from "$review" --kind ClaimReviewed --offline "$copy"`
+to see the six side judgments used for that review.
+
+For a script, start with [`history.sessions(offline=copy)`](../engine/python/events.md#find-a-recorded-session).
+The demo uses the session's linked commit to open the submitting step.
+At the submission head the session is present with no links yet.
+The demo calls `history.contributions(commit, tools=True, offline=copy, at=index["head"])`
+and checks the tool's start and finish IDs against the factory turn.
+The [commit report](../engine/cli/README.md#check-the-tools-behind-a-commit)
+reads all contributing steps together. Codex and agy use the client adapter. Claude
 Code uses the stdout stream confirmed by the loop.
 
 The ordinary discovery command replays fixture responses for an enrollment, a poll
@@ -134,17 +145,38 @@ describe much earlier work.
 
 ### Follow a plan check from a commit
 
-Set `commit` to the **Submission commit** printed by the demo. The
+Set `commit` to the **Submission commit** printed by the demo and
+`pending` to the [pending review head](#reopen-a-pending-review). The
 [commit report](../engine/cli/README.md#read-commit-links-in-a-program) and
 factory report can open the same work without a checkout.
 
 ```sh
 factory=llm-dlc/tools/factory_events.py
-"$itl" why "$commit" --offline "$copy"
+"$itl" why "$commit" --tools --offline "$copy"
+"$itl" events --commit "$commit" --offline "$copy" \
+    --kind PlanChecked --kind JobResolved --kind ClaimCountChecked --kind ViewPublished
+"$itl" events reactions --commit "$commit" --offline "$copy" --at "$pending"
+"$itl" events reactions --commit "$commit" --offline "$copy"
 python3 -I "$factory" --itl "$itl" turns --commit "$commit" --offline "$copy"
 ```
 
-The factory report follows active **invocation** links only. It shows all
+The event list shows one plan check, two resolutions for the same job,
+the count check and the accepted review. The count check cites the collector
+receipt as another input. Open that check with `events --from ID` to include
+the receipt. The separate export job stays outside the client's trace.
+
+To go back from **PlanChecked**, use its event ID in
+`"$itl" events inputs ID --offline "$copy" --at "$(cat "$lab/run/heads/submission")"`.
+The first and third references open the registration and the context
+selection. The middle one names the invocation and its local session.
+The [Python example](../engine/python/events.md#follow-mixed-event-inputs)
+uses those types to open the application records together.
+
+At the pending head the client has submitted work and the writer has two open
+review deliveries. The commit reaches no reaction yet. At the final head
+it reaches both the progress refresh and its backlog summary.
+
+The factory turn report follows active **invocation** links only. It shows all
 client attempts under each linked step. The link identifies the wrapper.
 It cannot establish which retry contributed. A whole-session assertion
 can grow later, so it stays in `itl why`. With `--json`, each selected turn
@@ -157,6 +189,7 @@ Set `submitted` and `execution` to the printed **Submission head** and
 
 ```sh
 factory=llm-dlc/tools/factory_events.py
+"$itl" events --session 1 --offline "$copy" --at "$submitted" --kind PlanChecked --kind JobResolved
 python3 -I "$factory" --itl "$itl" turns --invocation "$step" --offline "$copy" --at "$submitted"
 python3 -I "$factory" --itl "$itl" turns --invocation "$step" --offline "$copy" --at "$execution"
 python3 -I "$factory" --itl "$itl" turns --invocation "$step" --offline "$copy"
@@ -706,6 +739,17 @@ The first view shows the prediction, selected PR and admission before setup. The
 each side. The final view also includes the native JVM job and the review. Follow a reviewed side
 with `"$itl" events --from ID --offline "$latest"` to see both jobs. In an older history reimport
 adds the missing links as separate observations. Follow the **caller** ID there.
+
+For histories from earlier imports, `import-java` and `import-job` preserve
+the requests a collector cited at the time. A Java import also preserves
+earlier setup, execution and review citations. These checks use
+`events lookup` only after a [conflict](../engine/python/events.md#check-a-conflicting-import).
+Use a current CLI. A different result under the same key still stops the
+import. On exit 5, compare the incoming keys and use the printed
+`itl events inspect ID` command in the same worktree to check for a prior
+event. Two incoming rows can disagree even when neither was stored.
+Earlier groups in a long import may already be present.
+
 The first line from `cases` gives an assessment ID. Follow it with
 `"$itl" events --from ID --offline "$latest"`.
 Use `cases --json` for the requested and admitted settings, launch choices and individual sides.

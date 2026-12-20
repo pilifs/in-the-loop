@@ -4,6 +4,122 @@
 
 ## Where the work stands
 
+[`itl why HEAD --tools`](../../engine/cli/README.md#check-the-tools-behind-a-commit)
+shows calls from all contributing invocations in one pass over the
+application events. In the rounding exercise the two processes succeeded
+and one recorded command failed. The combined report matched opening
+the steps separately at both saved revisions. The three client demos
+now use [`history.contributions(tools=True)`](../../engine/python/events.md#follow-a-commit-to-automatic-work)
+to check the start and finish IDs against the factory turn. The default
+commit view still opens without the application files.
+
+[Confirm several steps](../../engine/cli/README.md#find-the-sessions-behind-a-change)
+by repeating `--invocation` in one `itl link` command. In the rounding
+example I linked the failing example and its fix across two sessions
+at one journal revision. Reversing the order on retry returned both
+original assertions. The previous CLI read the saved links and the same
+19 events from the fix. An overlapping documentation session stayed
+separate, as did the three events on the later release notes commit.
+Each assertion can still be withdrawn independently.
+
+[`itl events inputs ID`](../../engine/cli/README.md#follow-mixed-event-inputs)
+and [`history.inputs(ident)`](../../engine/python/events.md#follow-mixed-event-inputs)
+let a program distinguish application events from standard observations
+before opening them. In each of the three client fixtures, four events
+mixed both kinds of input. The demo opens the two application inputs of
+the plan check together and identifies its invocation separately at the
+same submission head. The CLI test follows a check citing both a step
+and a session, two pick decisions and two later withdrawn assertions.
+The original input order survives, including a repeated reference.
+
+[The session list](../../engine/cli/README.md#find-a-session-in-a-program)
+now shows earlier labels and process issues after a return. Use
+`itl sessions --json` or `history.sessions()` to find the original step
+and its session's linked commits without opening application payloads.
+The factory demo starts from that index to find the submitting commit.
+The Codex, agy and Claude fixtures each showed a session with no links
+at submission and the exact commit later. The index counts overlapping
+links once. Use `why` to check which steps a link actually covers.
+
+An [append conflict](../../engine/python/events.md#check-a-conflicting-import)
+now identifies the disputed occurrence. Both the job and Java importers
+can preserve the original request citations on a collector receipt.
+Previously the same receipt could pass `import-job` and block `import-java`.
+I replayed earlier adapters for Commons IO 879, Commons Text 770 and
+Commons Collections 701 with two simulated request citations per case.
+The imports kept all 147 original observations and added 2, 5 and 17
+respectively. Each checked 19 to 69 IDs with 550 unrelated events in
+the journal. Repeating the imports added zero. A changed receipt time
+still refused the whole group. The journal still verifies its index on
+each lookup. Only the selected packs need decoding.
+For a changed receipt or discovery record, the
+[factory CLI](../tools/factory_events.py) now gives the inspection command
+without printing either payload. In a disposable worktree all three
+commands (`import-job`, `import-java`, `import-discovery`) exited 5 and
+left the journal head unchanged.
+
+A paused event trace could keep `itl run --once` from starting another
+command. [Report readers](../../engine/local/README.md#storage-contract)
+now release the directory lock before opening private attachments.
+I paused a session trace, `show`, the reaction list, `replay` and a
+historical commit trace during those reads. A fresh command and reaction
+finished during each pause. All five reports resumed with their original
+results. Journal verification still takes the shared lock.
+
+[`itl events --session 1` and `itl events --commit HEAD`](../../engine/cli/README.md#record-a-domain-event)
+follow application events from the most recent session or from all
+active links on a commit. In the rounding example the fix commit led
+to 19 events across two sessions, including the original failed check.
+The later release notes had three events on their own commit. The
+[factory walkthrough](../factory-events.md#follow-a-plan-check-from-a-commit)
+follows the submitting session before the commit link exists. From the
+linked commit, each of the three client fixtures showed one plan check,
+two resolutions of the same job, one count check and an accepted review.
+The collector receipt remains a separate input to the count check.
+Use `itl events --from` on that check to see the receipt.
+
+[Factory readers](../tools/factory_events.py) now request the sources
+and kinds they use. On a saved 3,042-event journal, Python received
+151 rows for intake, 32 for releases, 14 for the Codex capture check
+and 1,214 for rounds. Five discovery exports used 76 to 170 rows each
+and kept all 105 PRs and 27 membership links. These views matched full
+replay. A changed claim kind now stops both round readers. A selection
+from another repository cannot interrupt the roster by naming its enrollment.
+The CLI still verifies every application pack through the
+selected revision. Job, turn, leg, case, submission and claim reports
+still read the full history to check cross-domain references.
+
+The [event trace](../../engine/cli/README.md#record-a-domain-event) can
+show selected sources and kinds while following all intermediate links.
+In a 3,042-event factory copy the submitting invocation led to two
+`JobResolved` records. The accepted review led back to six of the 758
+`ClaimReviewed` records. Each trace kept the original input IDs.
+
+A [waiting reader](../../engine/local/README.md#storage-contract) can now
+open a commit between imports. Two concurrent importers previously kept
+the first reaction query out until it timed out. All six reads now finished
+during import. Both input sequences were complete. In the other direction,
+four readers checked a 3,000-event history continuously while six appends
+completed. Stopping a waiting reader or writer released its place.
+
+Use [`itl events reactions --commit HEAD`](../../engine/cli/README.md#find-what-ran-automatically)
+or [`history.reactions(commit="HEAD")`](../../engine/python/events.md#follow-a-commit-to-automatic-work)
+to follow the work behind a commit in one read. The old example queried
+each invocation separately. It could repeat a shared request and miss a
+check that cited the assertion itself. The new reader found both kinds
+once. Withdrawing a step link removed its own citation while an overlapping
+whole-session link kept the step visible. The original event still linked
+back to the commit. In the [factory demo](../factory-events.md#follow-a-plan-check-from-a-commit),
+all three client fixtures showed no reaction at the pending review head,
+then the completed progress refresh and backlog summary.
+
+[`itl why`](../../engine/cli/README.md#find-the-sessions-behind-a-change)
+now shows each process once when the same commit has a whole-session
+assertion and a separate link to one of its steps. Three interleaved steps
+used to appear as `start, return, start, middle`. They now appear as
+`start, middle, return`. Across eight saved revisions the displayed steps
+matched the original JSON, including after withdrawals in either order.
+
 The [progress reader](../tools/writer_events.py) now checks a shared delivery
 page once per replay. In 12 scans of 4,096 writer events and 12,288 deliveries,
 that reduced 192 page checks to 27. Each saved scan matched SQLite. Importing

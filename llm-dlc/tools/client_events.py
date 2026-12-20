@@ -263,6 +263,9 @@ def _readable(row):
     return True
 
 
+TURN_SOURCES = (*CLIENTS, STREAM, "agent", "agent-client", "jobs/batch", "jobs/direct", "capture")
+
+
 def turns(rows, *, on_gap=None):
     """Match only explicit attempt inputs. No binding file or transcript reconstruction."""
     def gap(row):

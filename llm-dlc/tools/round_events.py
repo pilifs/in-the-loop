@@ -355,6 +355,18 @@ def discovery(selected, by_id):
     return row
 
 
+# Both readers validate phase starts and collector receipts, even when
+# the compact inventory only prints membership counts and the seal.
+ROUND_EVENTS = dict(
+    sources=("merge-rounds", "merge-intake", "rounds", "round-results", "round-work", "round-checks",
+             "round-plans", "assembly", "assessments"),
+    source_prefixes=("discovery/", "java/", "collector/"),
+    kinds=("MergeObserved", "MergeSelected", "RoundDeclared", *MEMBERS, "RoundSealed",
+           "RoundWorkReported", "RoundRunChecked", "PhaseStarted", "PhaseFinished", "AssessmentObserved",
+           "RoundPlanLinked", "PlanRecorded", "ClaimRegistered", "ExecutionRecorded", "SetupAvailable", "JobCollected"),
+)
+
+
 def reports(rows, *, on_gap=None):
     """Only the seal can settle a member. Later assessments cannot change its chosen edition."""
     by_id = {r["id"]: r for r in rows if r["version"] == 1}

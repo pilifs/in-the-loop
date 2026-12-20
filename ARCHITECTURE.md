@@ -612,6 +612,20 @@ selects the verified journal prefix before applying its own filters. A discovery
 writer `--cut ID` must identify a source observation in that prefix. The demo saves
 its journal heads under `heads/` alongside one final snapshot.
 
+The intake and round adapters specify the event sources and kinds shared
+by the factory reports and their respective `--history` views. The round
+selection includes phase checks, Java registrations and collector receipts.
+A missing or mistyped claim in a linked registration still stops a round
+report. A separate merge link with mismatched pins can be reported as a gap.
+The discovery reader includes all enrollment controls for its repository
+and follows subsequent intake and round handoffs through the selected head.
+It checks the subscription and enrollment before opening a selected merge.
+Release history keeps every kind from its sources so a wrong receipt at a
+known ID still fails validation. Capture import reads the client, stream,
+submission and capture records. Writer import selects collector, Java and
+writer sources when matching prior evidence. All these reads finish the
+selected stream before using the results.
+
 The [factory launch adapter](engine/python/factory_launch.py) keeps observations in
 the target worktree. On a refusal of the exact start revision it drops the inherited
 invocation and context together. A `LaunchUnconfirmed` observation links to the
@@ -812,7 +826,15 @@ The agent client still owns dispatch and resumption.
 With `ITL_EVENT_CLI` set, [job observations](jobs/job_events.py) record outcomes from
 `batch.submit`, direct submission, resubmission and collection. The collector reads receipt
 identities under lock and appends after releasing both locks. `factory_events.py import-job` and
-retained Java comparisons use the same receipt adapter. The `jobs` view matches returned batch work
+retained Java comparisons use the same receipt adapter. On an occurrence conflict
+both importers check the original collector citations against the returned job IDs.
+The [claim adapter](llm-dlc/tools/claim_events.py) also recognizes earlier Java
+input lists. They look up the affected kinds in the batch and their cited
+resolutions or setup. Only known older inputs can be carried forward. The
+writer checks the whole revised group again before adding anything.
+An unresolved conflict stops the factory import with exit 5 and a command
+to inspect the ID locally. Earlier groups may already have committed.
+The `jobs` view matches returned batch work
 or a normalized direct specification to the job and receipt. On direct reuse the request keeps
 the current run and the resolution names the existing file's run. Older direct reuse records
 identify only the stored run. A direct batch retry also records whether the map advanced.
@@ -1165,6 +1187,15 @@ The run controller, worker view and admission workflow read the same [run record
 The [standalone product](engine/cli/README.md) composes replaceable [Rust packages](engine/guide.md).
 The [CLI](engine/cli/src/main.rs) owns demo, log, id, run, pick, link, withdraw, why, compare, impact, path, snapshot, replay and the optional swarm simulation.
 [Session views](engine/cli/src/sessions.rs) own `itl sessions`, `show` and the invocation scope of `link --invocation`, `why` and `withdraw`.
+Repeating `--invocation` selects steps across sessions for one commit.
+The command resolves the revision once, checks the selected steps under
+one writer lock and records new assertions together with any new commit
+observation in one journal group. Each step retains its own assertion ID
+and withdrawal history. Later steps require a separate assertion.
+`itl sessions --json` and Python's `Events.sessions` return the journal
+head, sessions ordered by their latest start, the steps within each and
+the distinct commits with active links. The index reads session details
+without opening application packs. The commit view owns link scope.
 `itl show INVOCATION` selects an applied start from the [standard view](engine/standard/src/view.rs).
 A standalone turn import, a single-step contribution and an application input
 that cites a start all lead to this view. It includes the step's input handoffs,
@@ -1176,8 +1207,13 @@ can still open the recorded assertions when Git no longer has the object.
 commit, journal head, assertions with withdrawal IDs and the invocations
 covered by active links in start order. Each assertion retains its original
 scope. A session assertion covers later steps without creating new assertions.
-The projection reads standard observations and session details without
-opening application packs.
+The default projection reads standard observations and session details
+without opening application packs. With `itl why REV --tools` or
+`Events.contributions(tools=True)`, the same set of covered invocations
+selects turns in one pass over the application packs. The
+[turn reader](engine/cli/src/events/turns.rs) supplies the same capture
+failures and tool calls as `show --tools`. Missing application data
+withholds the entire tool list in text and stops the combined JSON report.
 For `itl why REV --file PATH` the [Git adapter](engine/adapters/src/git.rs) reads one bounded regular blob
 at that revision. For `itl why REV --changed`, the adapter compares each parent
 tree with the resolved commit, fingerprints distinct bounded blobs once and
@@ -1204,14 +1240,39 @@ The event decoder treats object keys literally and rejects duplicates at every d
 The CLI distinguishes JSON and byte limit refusals on append (exit 3) from journal
 errors. A refused handler result lets the Python client record failure and continue
 with the next subscription. An ambiguous write still stops dispatch.
+An ID already used incompatibly in the journal or in the same group causes
+`events append` to exit 5 before writing that group. The Python client exposes
+the ID through `OccurrenceConflict.ident`. A conflict while recording a
+reaction request or outcome stops dispatch.
 The [Python client](engine/python/itl_events.py) splits ordered imports with
 `Events.append_batches`. Each group commits independently. Closing records
 share the last group. The discovery and writer adapters use this to advance
 their views only after importing all inputs. Import never dispatches a reaction.
 `itl events --from ID` follows inputs backwards and results forwards independently in journal order.
+`itl events --session NUMBER_OR_ID` and `itl events --commit REV` share
+their starting observations with the reaction reader below. Python exposes
+these selections through `Events.read(session=...)` and `Events.read(commit=...)`.
+Session numbers use the order of `itl sessions` at the selected revision.
+The reader follows application inputs forward in one pass. A result reached
+from several steps appears once and retains every input ID. An independent
+input to that result stays outside the trace unless reached separately.
+The same workflow replay supplies both session membership and printed
+links to the recorded winners of picks.
+`itl events` and `events changes` share the same source and kind filters.
+The trace keeps the edges of hidden rows for traversal in both directions.
+A source or kind filter affects only the output. A matching row keeps its
+original input IDs even when the corresponding events are hidden.
 `itl events inspect ID` and Python's `Events.inspect` check the journal and open
 the one committed pack containing the named event. The CLI links direct inputs
-to other events, sessions or the recorded winner of a pick. `itl show` lists up to
+to other events, sessions, contribution assertions or the recorded winner of a pick.
+For an assertion the text reader checks the standard claim or opens the cited
+detail attachment. The link leads to `why`, where withdrawals remain visible.
+`itl events inputs ID` and Python's `Events.inputs` use the same link
+resolution as text inspection. The typed references keep their declared
+order and multiplicity at one journal head. The reader checks the selected
+event and any cited detail attachments. Classifying an application input
+uses its journal record alone. Looking up its data checks the pack.
+`itl show` lists up to
 three direct references per session, invocation or selected pick and keeps each
 count and trace link separate. These views reuse the journal verified at open.
 Only the workflow projection interprets the choice at its original cutoff.
@@ -1223,11 +1284,15 @@ together. The word-count example and the factory progress demonstration use
 this read without installing a handler.
 The [reaction reader](engine/cli/src/events/reactions.rs) discovers v1 requests
 in journal order. `itl events reactions --from ID` restricts the triggering
-events to that ID and its application descendants. `itl events reactions --session ID`
+events to that ID and its application descendants. `itl events reactions --session NUMBER_OR_ID`
 and Python `Events.reactions(session=...)` use the same selection as the
 `itl show` preview. They include the session, its invocations and picks won
-by those invocations at the recorded decision. A shared request appears once.
-Both views check the source, keys, versions and exact
+by those invocations at the recorded decision.
+`itl events reactions --commit REV` and Python `Events.reactions(commit=...)`
+resolve the revision through the same reader as `why`. At one verified head,
+each active assertion selects its own ID and either a whole session as above
+or the exact invocation. Without an active assertion the query fails.
+A shared request appears once. All views check the source, keys, versions and exact
 inputs. An occupied but mismatched outcome stays distinct from an absent one.
 The [Codex](engine/cli/src/events/codex.rs), [Claude Code](engine/cli/src/events/claude.rs)
 and [agy](engine/cli/src/events/agy.rs) adapters each consume one authorized JSON stream
@@ -1268,10 +1333,12 @@ the selected offsets.
 With `--stream` the command verifies the journal once, detaches the read-only index from the lock and emits one complete JSON page per line.
 The Python `pages` iterator uses that stream, pins the first page's head and waits for a clean exit before returning the final page.
 Each page checks the referenced payloads against the verified index, even if a writer has since appended more groups.
-Repeatable `--source` and `--source-prefix` filters select rows for output
-after checking them. Page boundaries, offsets and references stay unchanged.
-Python's `changes` and `pages` can apply the same selection locally when an
-older CLI rejects the options before returning any data.
+Repeatable `--source` and `--source-prefix` options select a union of sources.
+Repeatable `--kind` options restrict that selection to the named kinds.
+Page boundaries, offsets and references stay unchanged. Python's `changes`
+and `pages` apply the same selection locally when an older CLI rejects
+the options before returning any data. A filtered `Events.read` collects
+those pages unless a focus requires the CLI's dependency traversal.
 The [journal](engine/src/journal.rs) can consume a verified full history with
 `History::into_revision`, keeping the original groups and receipts through an
 exact head and rebuilding the owner there. The [local reader](engine/local/src/lib.rs)
@@ -1289,8 +1356,16 @@ separate. Python event and reaction reads accept the same revision. Factory
 reports including `show --from` use one read to reconstruct their inputs at that head.
 Session detail counts direct references from applications. The same session, contribution and application
 views can read a private snapshot with `--offline DIR`. Commit lookup there requires a full object ID.
-The [report writer](engine/cli/src/report.rs) prepares these views, replay, log and comparison
-under the journal lock, then releases the lock before writing to stdout. Navigation commands
+The [local store](engine/local/README.md#storage-contract) uses a shared
+directory lock for readers and an exclusive one for writers. When waiting
+for that lock, both keep the same access mode on `writer.lock` if present.
+The [report writer](engine/cli/src/report.rs) releases the lock after
+verifying the journal and building the selected index. It renders from
+that index and checks each private attachment against its recorded digest.
+An append during rendering leaves the report at its original revision.
+The writer buffers the report until rendering succeeds. A warning about
+a missing live Git object also runs outside the lock.
+Navigation commands
 in an offline report carry the snapshot directory through subsequent reads.
 The exported [Python interface](engine/python/itl_events.py) owns explicit live subscriptions, request recording and outcome capture.
 `emit_many` commits one source batch, then requests reactions only for newly recorded IDs.

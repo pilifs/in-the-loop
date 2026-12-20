@@ -130,7 +130,10 @@ class Intake(unittest.TestCase):
                     redirect_stdout(output), redirect_stderr(StringIO()) as err:
                 intake.cli(q, self.root, args)
             self.assertEqual(err.getvalue().strip(), "ITL history gap · skipped broken intake BriefAdmitted")
-            read.assert_called_once_with(offline=Path("saved"), at=head)
+            read.assert_called_once_with(offline=Path("saved"), at=head,
+                sources=("queue-journal", "intake", "brief-history"), source_prefixes="discovery/",
+                kinds=("BriefDecisionRecorded", "BriefAdmitted", "BriefPhaseStarted",
+                       "BriefHistoryObserved", "MergeObserved"))
             report, = json.loads(output.getvalue())["revisions"]
             self.assertEqual(report["admission"]["event"], "a")
             self.assertIsNone(report["decision"])

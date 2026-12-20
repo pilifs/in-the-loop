@@ -1516,6 +1516,42 @@ fn changed_files_match_only_the_parent_where_the_bytes_changed() {
 }
 
 #[test]
+fn overlapping_commit_assertions_keep_each_start_once_in_order() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let cli = |args: &[&str]| read(&repo, args);
+    let first = cli(&["id"]);
+    let middle = cli(&["id"]);
+    let owner = session(&itl(&repo, &["run", "--once", first.trim(), "--label", "start", "--", "true"]).output().unwrap());
+    cli(&["run", "--once", middle.trim(), "--label", "middle", "--", "true"]);
+    cli(&["run", "--session", &owner, "--label", "return", "--", "true"]);
+    let link = |args: &[&str]| cli(args).split_whitespace().nth(1).unwrap().to_owned();
+    let whole = link(&["link", &owner]);
+    let middle_id = link(&["link", "--invocation", middle.trim()]);
+    let single = link(&["link", "--invocation", first.trim()]);
+    let check = |expected: &[&str]| {
+        let text = cli(&["why"]);
+        let report: serde_json::Value = serde_json::from_str(&cli(&["why", "--json"])).unwrap();
+        let labels = text.lines().filter_map(|line| line.split_once("label \"")?.1.split('"').next());
+        assert_eq!(labels.collect::<Vec<_>>(), expected);
+        let calls = report["invocations"].as_array().unwrap();
+        assert_eq!(calls.iter().map(|row| row["label"].as_str().unwrap()).collect::<Vec<_>>(), expected);
+        for assertion in report["assertions"].as_array().unwrap() {
+            assert_eq!(text.matches(assertion["id"].as_str().unwrap()).count(), 1);
+        }
+    };
+    check(&["start", "middle", "return"]);
+    cli(&["withdraw", &single]);
+    check(&["start", "middle", "return"]);
+    let mixed = cli(&["link", "--invocation", middle.trim(), "--invocation", first.trim()]);
+    assert!(mixed.starts_with(&format!("existing assertion {middle_id} ")));
+    assert!(mixed.lines().nth(1).unwrap().starts_with("assertion "));
+    assert!(!mixed.contains(&single));
+    cli(&["withdraw", &whole]);
+    check(&["start", "middle"]);
+}
+
+#[test]
 fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (tmp, repo) = dirty();
@@ -1577,10 +1613,12 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     assert!(changed.contains("\"expected\"") && changed.contains("\"cases/a[*]\"") && changed.contains("\"rule\""));
     assert!(!changed.contains(&c) && !changed.contains(&fail) && !changed.contains("tracked"));
     assert_eq!(changed.matches("itl link --invocation").count(), 2);
+    assert!(changed.contains("repeat --invocation ID"));
     for id in [&example, &fix] {
         assert!(changed.contains(&format!("itl link --invocation {id} {first}")));
     }
-    for args in [vec!["why", "--changed", "--json"], vec!["why", &first, "--changed", "--at", head.trim()]] {
+    for args in [vec!["why", "--changed", "--json"], vec!["why", &first, "--changed", "--at", head.trim()],
+                 vec!["why", "--tools", "--changed"], vec!["why", &first, "--tools", "--tools"]] {
         let output = itl(&repo, &args).output().unwrap();
         assert!(!output.status.success() && output.stdout.is_empty());
     }
@@ -1594,15 +1632,38 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     }
     assert_eq!(head, read(&repo, &["impact", "--head"]));
     assert_eq!(unlinked, read(&repo, &["why"]));
-    for id in [&fix, &fail, &example] { read(&repo, &["link", "--invocation", id]); }
+    // A session ID cannot substitute for a selected invocation. Neither a
+    // bad last step nor a missing argument may confirm the earlier ones.
+    for args in [vec!["link", "--invocation", &fix, "--invocation", &a, &first],
+                 vec!["link", "--invocation", &example, "--invocation"],
+                 vec!["link", "--invocation", &example, "HEAD", "--invocation", &fix]] {
+        let result = itl(&repo, &args).output().unwrap();
+        assert!(!result.status.success() && result.stdout.is_empty());
+        assert_eq!(head, read(&repo, &["impact", "--head"]));
+    }
+    let reply = read(&repo, &["link", "--invocation", &fix, "--invocation", &fail,
+                              "--invocation", &example, "--invocation", &fix, &first]);
+    let ids = reply.lines().map(|s| s.split_whitespace().nth(3).unwrap()).collect::<Vec<_>>();
+    assert_eq!(ids, [fix.as_str(), fail.as_str(), example.as_str()]);
     let log = read(&repo, &["log"]);
     assert!(!log.contains("extension at") && log.contains("itl replay"));
     assert!(read(&repo, &["replay"]).contains("extension at"));
     assert_eq!(log.matches(&a).count(), 1);
     assert_eq!(log.matches(&b).count(), 1);
     let linked_at = read(&repo, &["impact", "--head"]);
+    let page: serde_json::Value = serde_json::from_str(&read(&repo,
+        &["events", "changes", "--after", head.trim(), "--groups", "1"])).unwrap();
+    assert_eq!(page["through"], linked_at.trim());
+    assert_ne!(linked_at, head);
+    let retry = read(&repo, &["link", "--invocation", &example, "--invocation", &fail, "--invocation", &fix]);
+    for (old, new) in reply.lines().rev().zip(retry.lines()) {
+        assert_eq!(new, format!("existing {old}"));
+    }
+    assert_eq!(retry.lines().count(), 3);
+    assert_eq!(read(&repo, &["impact", "--head"]), linked_at);
     let evidence: serde_json::Value = serde_json::from_str(&read(&repo, &["why", "--json"])).unwrap();
     let calls = evidence["invocations"].as_array().unwrap();
+    assert_eq!(evidence["assertions"].as_array().unwrap().len(), 3);
     assert_eq!(evidence["commit"], first);
     assert_eq!(evidence["head"], linked_at.trim());
     assert_eq!(calls.len(), 3);
@@ -1748,6 +1809,7 @@ assert [r["kind"] for r in h.read(focus=start)] == ["Opened"]
     assert_eq!(good(recorded), linked);
     let pruned: serde_json::Value = serde_json::from_str(&read(&repo, &["why", &second, "--json"])).unwrap();
     assert_eq!(pruned["invocations"][0]["id"], later);
+    assert_eq!(read(&repo, &["events", "reactions", "--commit", &second, "--json"]).trim(), "[]");
     assert_eq!(read(&repo, &["why", "HEAD"]), live_why);
     assert!(!itl(&repo, &["why", &second, "--file", "notes"]).output().unwrap().status.success());
     assert!(!itl(&repo, &["why", &"f".repeat(second.len())]).output().unwrap().status.success());
@@ -1867,8 +1929,8 @@ print(start)
     let copy = tmp.path().join("guide's copy");
     fs::DirBuilder::new().mode(0o700).create(&copy).unwrap();
     let script = r#"
-from itl_events import Events, event, identity
-import sys, subprocess
+from itl_events import Events, OccurrenceConflict, event, identity
+import sys, subprocess, json
 h = Events(executable=sys.argv[1])
 calls = []
 def count(e, token):
@@ -1886,11 +1948,21 @@ assert len(calls) == 1
 rows = h.read()
 assert len(rows) == 5 and rows[-1]["inputs"] == calls and rows[-1]["data"]["words"] == 2
 assert h.append([a,b]) == []
-for bad in [dict(a,data={"changed":True}), dict(b,key="3",inputs=["9"*32])]:
-    try: h.append([event("docs","4","Edition",{}),bad])
-    except ValueError: pass
+fresh = event("docs","4","Edition",{})
+for original, extra in [(a,[fresh]), (fresh,[fresh])]:
+    bad = [*extra,dict(original,data={"changed":True})]
+    ident = identity("docs",original["key"])
+    refused = subprocess.run([sys.argv[1],"events","append"],input=json.dumps(bad),capture_output=True,text=True)
+    assert refused.returncode == 5 and not refused.stdout and refused.stderr.strip().endswith(ident)
+    try: h.emit_many(bad)
+    except OccurrenceConflict as error:
+        assert error.ident == ident
+        assert h.lookup([error.ident]) == ({ident: rows[1]} if original is a else {})
     else: raise AssertionError()
-assert rows == h.read()
+try: h.append([fresh,dict(b,key="3",inputs=["9"*32])])
+except ValueError as error: assert not isinstance(error, OccurrenceConflict)
+else: raise AssertionError()
+assert rows == h.read() and len(calls) == 1
 # Stable identities do not depend on pack size, order or a retry's boundary.
 from pathlib import Path
 store = Path(subprocess.check_output([sys.argv[1],"path"], text=True).strip())
@@ -1910,7 +1982,6 @@ deep = event("docs", "deep", "Edition", {"value": value})
 assert h.append([deep]) and not h.append([deep])
 rows = h.read()
 assert rows[-1]["data"] == deep["data"]
-import json
 for wide in [-(1 << 63) - 1, 1 << 63, 1 << 64, (1 << 64) + 1]:
     try: h.emit(event("docs", "wide", "Edition", {"nested":[wide]}))
     except ValueError: pass
@@ -2066,6 +2137,24 @@ assert all(page["head"] == after for page in rest)
 # boundaries of pages without a match intact.
 for copy in [None, path]:
     pinned = dict(offline=copy, at=after)
+    # Keep following both directions through hidden inputs and outcomes,
+    # even if the selected row itself is hidden. Never include a sibling.
+    kinds = ("Opened", "Sibling", "Indexed")
+    options = dict(sources=("docs", "docs"), source_prefixes="doc", kinds=kinds)
+    assert h.read(**pinned, **options) == [rows[0], *rows[-2:]]
+    for focus in (rows[2]["id"], rows[3]["id"], rows[4]["id"]):
+        assert h.read(focus=focus, **pinned, **options) == [rows[0], rows[-1]]
+    assert h.read(focus=join, kinds="Completed", **pinned) == [rows[4]]
+    assert h.read(focus=start, sources="docs", kinds="Completed", **pinned) == []
+    assert h.read(focus=start, source_prefixes="reaction/", kinds="Completed", **pinned) == [rows[4]]
+    assert h.changes(**pinned, **options)["events"] == [rows[0], *rows[-2:]]
+    assert list(h.pages(groups=1, **options, **pinned)) == [
+        dict(p, events=[r for r in p["events"] if r["kind"] in kinds]) for p in expected]
+    flags = ["--offline",path] if copy else []
+    text = subprocess.check_output([sys.argv[1],"events","--kind","Opened","--from",rows[3]["id"],
+        "--kind","Indexed","--source","docs","--at",after,*flags], text=True)
+    assert "Opened" in text and "Indexed" in text and "Requested" not in text and "Edition" not in text
+    assert h.read(focus=join, sources="--offline", kinds="--at", **pinned) == []
     filtered = list(h.pages(groups=1, source_prefixes=("reaction/", "reaction/c"), **pinned))
     assert filtered == [dict(p,events=[r for r in p["events"] if r["source"]=="reaction/count"])
                         for p in expected]
@@ -2132,7 +2221,7 @@ for operation in (lambda: gone.read(at=after), lambda: gone.append([tail])):
 delta = h.changes(after)
 assert [r["key"] for r in delta["events"]] == ["tail"]
 assert delta["head"] == delta["through"] and delta["head"] != after
-for kwargs in [dict(sources=[]),dict(sources=["ok",""]),dict(source_prefixes="\n"),
+for kwargs in [dict(sources=[]),dict(sources=["ok",""]),dict(source_prefixes="\n"),dict(kinds=[""]),
                dict(after=join),dict(at="f"*64),dict(after=delta["head"],at=after),
                dict(at=delta["head"],offline=path),dict(groups=0)]:
     for read in (h.changes, lambda **opts: next(h.pages(**opts))):
@@ -2204,7 +2293,7 @@ def conflict(row, token):
     return {"changed":True}
 h.subscribe("pages","Saved","publish",conflict)
 try: h.emit(page("conflict"))
-except ValueError as error: assert "conflicting occurrence" in str(error)
+except OccurrenceConflict as error: assert h.inspect(error.ident)["kind"] == "Completed"
 else: raise AssertionError()
 assert [r["kind"] for r in h.read(focus=identity("pages","conflict"))] == ["Saved","Requested","Requested","Requested","Completed"]
 incomplete = h.reaction(identity("pages","conflict"),"render")
@@ -2269,7 +2358,8 @@ try: h.changes(at=after)
 except ValueError: pass
 else: raise AssertionError()
 assert json.loads(inspect(rows[4],"--json")) == rows[4]
-for cmd in [["replay"], ["events","--from",join], ["events","inspect",rows[63]["id"]]]:
+for cmd in [["replay"], ["events","--from",join], ["events","inspect",rows[63]["id"]],
+            ["events","--kind","Completed","--from",join], ["events","--source","absent","--json"]]:
     result = subprocess.run([sys.argv[1], *cmd], capture_output=True)
     assert result.returncode != 0 and not result.stdout
 for check in [h.read, lambda: h.read(focus=join), lambda: h.append([batch[-1]])]:
@@ -2600,6 +2690,156 @@ fn agy_checks_late_identity_and_isolates_foreign_tool_updates() {
 }
 
 #[test]
+fn commit_reactions_follow_assertions_at_their_declared_scopes() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    read(&repo, &["python", "--events", "."]);
+    let script = r#"
+import os, shlex, subprocess, sys
+from itl_events import Events, event
+cli, folder = sys.argv[1:]
+def run(*args):
+    return subprocess.check_output([cli,*args], text=True).strip()
+def rejected(**args):
+    for query in (h.reactions, h.read):
+        try: query(**args)
+        except ValueError: continue
+        raise AssertionError(args)
+def completed(**args):
+    return [r["id"] for r in h.read(source_prefixes="reaction/", kinds="Completed", **args)]
+h = Events(executable=cli)
+assert h.sessions() == {"schema":"itl-sessions/v1", "head":None, "sessions":[]}
+a, b, later = [run("id") for _ in range(3)]
+run("run", "--once", a, "--label", "rounding", "--", "true")
+owner = h.tools(a)["session"]
+failed = run("id")
+assert subprocess.run([cli,"run","--once",failed,"--session",owner,"--","false"]).returncode == 1
+run("run", "--once", b, "--", "true")
+before = h.sessions()
+assert before["sessions"][1]["id"] == owner
+run("run", "--once", later, "--session", owner, "--", "true")
+pick = run("pick", a, later, "--order", "listed")
+rejected(commit="HEAD")
+link = run("link", "--invocation", a).split()[1]
+second = run("link", "--invocation", b).split()[1]
+assert h.reactions(commit="HEAD") == h.read(commit="HEAD") == []
+seen = []
+h.subscribe("docs", "Updated", "build", lambda row, request: seen.append(request) or {})
+h.emit_many(event("docs", str(i), "Updated", {}, inputs=refs) for i, refs in enumerate(
+    [[a,b], [link], [second], [later], [owner], [pick], []]))
+early = h.contributions()
+commit = early["commit"]
+shared, first_link, second_link, resumed, session, choice, unrelated = h.reactions()
+small = [shared, first_link, second_link]
+assert h.reactions(commit="HEAD") == small
+assert completed(commit="HEAD") == [r["outcome"] for r in small]
+assert h.read(session=1) == h.read(session=owner)
+assert h.read(session=2, sources="docs") == h.read(focus=b, sources="docs")
+assert h.reactions(session=1) == [shared, resumed, session, choice]
+assert h.read(focus=owner, sources="docs") == [h.inspect(session["trigger"])]
+# The check cites an unrelated build too. Its input remains readable
+# without expanding the selection to that build or its other consumers.
+inputs = [shared["outcome"], unrelated["outcome"]]
+check = h.emit(event("checks", "shared", "Checked", {}, inputs=inputs))
+rows = h.read(commit=commit)
+assert rows[-1]["id"] == check and rows[-1]["inputs"] == inputs
+assert {r["id"] for r in rows[:-1]} == {r[k] for r in small for k in ("trigger","request","outcome")}
+assert h.read(session=owner, sources="checks") == rows[-1:]
+assert h.reactions(focus=a) == [shared]
+whole = run("link", owner).split()[1]
+trigger = h.emit(event("docs", "session", "Updated", {}, inputs=[whole]))
+whole_link, = h.reactions(focus=whole)
+all_links = small + [resumed, session, choice, whole_link]
+empty = run("id")
+assert subprocess.run([cli,"pick",failed,"--id",empty]).returncode == 1
+refs = [check, owner, a, pick, empty, link, whole, check]
+bundle = h.emit(event("checks","combined","Checked",{"private":"data"},inputs=refs))
+declared = h.inputs(bundle)
+assert declared == dict(schema="itl-inputs/v1", head=h.sessions()["head"], event=bundle, inputs=[
+    dict(id=check, type="event"), dict(id=owner, type="session"),
+    dict(id=a, type="invocation", session=owner),
+    dict(id=pick, type="pick", invocation=a, session=owner),
+    dict(id=empty, type="pick", invocation=None, session=None),
+    dict(id=link, type="assertion", scope="invocation", commit=commit),
+    dict(id=whole, type="assertion", scope="session", commit=commit),
+    dict(id=check, type="event")])
+assert h.inspect(bundle)["inputs"] == refs
+events = [r["id"] for r in declared["inputs"] if r["type"] == "event"]
+assert h.lookup(events, at=declared["head"]) == {check: rows[-1]}
+assert h.inputs(unrelated["trigger"])["inputs"] == []
+for query in (lambda: h.lookup(refs), lambda: h.inputs(a), lambda: h.inputs(bundle, at=early["head"])):
+    try: query()
+    except ValueError: continue
+    raise AssertionError("unexpected input resolution")
+head = h.contributions()["head"]
+index = h.sessions()
+recent, other = index["sessions"]
+assert index["head"] == head and recent["id"] == owner
+assert recent["commits"] == other["commits"] == [commit]
+assert [i["id"] for i in recent["invocations"]] == [a,failed,later]
+assert recent["invocations"][0]["label"] == "rounding"
+assert recent["invocations"][1]["outcome"] == {"Exit":1}
+assert recent["invocations"][2]["label"] is None
+line = run("sessions").splitlines()[0]
+assert '3 steps  · step 1 label "rounding"  · step 2 Exit(1)  · linked commits 1' in line
+assert h.reactions(commit=commit) == all_links
+assert completed(commit=commit) == [r["outcome"] for r in all_links]
+run("withdraw", link)
+assert h.sessions()["sessions"] == index["sessions"]
+assert h.reactions(commit=commit) == [r for r in all_links if r != first_link]
+assert completed(commit=commit) == [r["outcome"] for r in all_links if r != first_link]
+run("withdraw", whole)
+assert [s["commits"] for s in h.sessions()["sessions"]] == [[], [commit]]
+assert h.reactions(commit=commit) == [shared, second_link]
+assert completed(commit=commit) == [shared["outcome"], second_link["outcome"]]
+run("withdraw", second)
+rejected(commit=commit)
+withdrawal, = [r["withdrawn_by"] for r in h.contributions()["assertions"] if r["id"] == whole]
+correction = h.emit(event("checks","correction","Noted",{},inputs=[withdrawal]))
+assert h.inputs(correction)["inputs"] == [dict(id=withdrawal, type="observation")]
+for opts in [dict(session=owner), dict(focus=a), dict(at=head)]:
+    rejected(commit="HEAD", **opts)
+for args in [["--commit","HEAD","--from",a], ["--session",owner,"--commit","HEAD"], ["--commit","HEAD"]*2]:
+    for command in ([], ["reactions"], ["inspect", check]):
+        bad = subprocess.run([cli,"events",*command,*args], capture_output=True)
+        assert bad.returncode == 2 and not bad.stdout
+for invalid in (a, 0, True, 3):
+    rejected(session=invalid)
+copy = run("snapshot", folder)
+os.environ["PATH"] = ""
+assert h.sessions(offline=copy, at=head) == index
+assert h.inputs(bundle, offline=copy, at=head) == declared
+assert h.inputs(bundle, offline=copy)["inputs"] == declared["inputs"]
+assert h.sessions(offline=copy, at=before["head"]) == before
+assert not any(s["commits"] for s in h.sessions(offline=copy)["sessions"])
+assert h.reactions(commit=commit, offline=copy, at=early["head"]) == small
+assert h.reactions(commit=commit, offline=copy, at=head) == all_links
+assert completed(commit=commit, offline=copy, at=early["head"]) == [r["outcome"] for r in small]
+assert completed(commit=commit, offline=copy, at=head) == [r["outcome"] for r in all_links]
+args = ["--at", head, "--offline", copy]
+for command, flag, ident in [(["show", "1"], "--session", owner), (["why", commit], "--commit", commit)]:
+    hint, = [s for s in run(*command,*args).splitlines() if "itl events "+flag in s]
+    follow = shlex.split(hint.split("→ ")[1])
+    assert follow == ["itl", "events", flag, ident, *args]
+    trace = run(*follow[1:], "--kind", "Updated")
+    assert f"pick {pick}  selected {a}  → itl show {owner} --at {head} --offline" in trace
+    assert unrelated["trigger"] not in trace and trace.count(shared["trigger"]) == 1
+for scope, assertion, ref in [("invocation",link,first_link["trigger"]), ("session",whole,trigger)]:
+    inspection = run("events", "inspect", ref, *args)
+    line, = [s for s in inspection.splitlines() if f"{scope} assertion {assertion}" in s]
+    why = shlex.split(line.split("→ ")[1])
+    assert why == ["itl", "why", commit, *args]
+    hint, = [s for s in run(*why[1:]).splitlines() if "events reactions" in s]
+    assert shlex.split(hint.split("→ ")[1]) == ["itl", "events", "reactions", "--commit", commit, *args]
+    assert "withdrawn assertion "+assertion in run("why", commit, "--offline", copy)
+assert len(seen) == 8
+"#;
+    let copy = tmp.path().join("today's copy");
+    fs::DirBuilder::new().mode(0o700).create(&copy).unwrap();
+    good(command(&repo, "python3").args(["-c", script, env!("CARGO_BIN_EXE_itl")]).arg(copy).output().unwrap());
+}
+
+#[test]
 fn only_fresh_handler_completions_start_their_configured_followups() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (_tmp, repo) = dirty();
@@ -2724,6 +2964,10 @@ assert h.reactions(session=owner) == original + [shared,chosen,discussion]
 assert h.reactions(focus=owner) == [shared,discussion]
 assert h.reactions(focus=step) == original + [shared]
 assert h.reactions(session=second) == [shared,separate]
+assert h.read(session=1) == h.read(session=second)
+assert h.read(session=2) == h.read(session=owner)
+assert h.read(session=1, at=at) == h.read(session=owner, at=at)
+assert [r["id"] for r in h.read(session=2,sources="work")] == [x["trigger"] for x in (shared,chosen,discussion)]
 for args in [dict(focus=step,session=owner),dict(session=step),dict(session=second,at=at)]:
     try: h.reactions(**args)
     except ValueError: pass
@@ -2910,6 +3154,10 @@ fn failed_stdout_observation_preserves_a_usable_output_and_the_import_slot() {
     assert_eq!(process["capture_failure"], rows[0]["id"]);
     assert_eq!(process["turns"][0]["basis"], "declared");
     assert!(process["turns"][0]["outcome"].is_null());
+    cli(&["link", "--invocation", step]);
+    let linked: serde_json::Value = serde_json::from_str(&cli(&["why", "--tools", "--json"])).unwrap();
+    assert_eq!(linked["invocations"][0]["capture_failure"], rows[0]["id"]);
+    assert_eq!(linked["invocations"][0]["turns"], process["turns"]);
 }
 
 #[test]
@@ -2963,10 +3211,32 @@ both = h.tools()
 assert [p["id"] for p in both["invocations"]] == [step, next_step]
 assert both["invocations"][1]["turns"][0]["basis"] == "declared"
 assert h.tools(step) == dict(first, head=both["head"])
+
+other = run("id")
+run("run", "--once", other, "--", "true")
+run("link", "--invocation", other, "--invocation", step)
+linked = h.contributions(tools=True)
+commit = linked["commit"]
+plain = h.contributions()
+assert [i["id"] for i in linked["invocations"]] == [step, other]
+for row, original in zip(linked["invocations"], plain["invocations"]):
+    assert "turns" not in original and "capture_failure" not in original
+    detail, = h.tools(row["id"], at=linked["head"])["invocations"]
+    assert row == dict(original, **detail)
+assert "private-a" not in json.dumps(linked) and "private-b" not in json.dumps(linked)
+assert "declared import" not in run("why", "--tools")
+whole = run("link", first["session"]).split()[1]
+broad = h.contributions(tools=True)
+assert [i["id"] for i in broad["invocations"]] == [step, next_step, other]
+assert [t["basis"] for row in broad["invocations"] for t in row["turns"]] == ["stdout", "declared"]
+run("withdraw", whole)
+corrected = h.contributions(tools=True)
+assert corrected["invocations"] == linked["invocations"]
+assert any(a["id"] == whole and a["withdrawn_by"] for a in corrected["assertions"])
 Path(dest).mkdir(mode=0o700)
 copy = run("snapshot", dest)
 os.environ["PATH"] = ""
-assert h.tools(offline=copy) == both
+assert h.tools(offline=copy, at=both["head"]) == both
 assert h.tools(offline=copy, at=first["head"]) == first
 for bad in (next_step, "--offline", 0, 2):
     try:
@@ -2974,6 +3244,22 @@ for bad in (next_step, "--offline", 0, 2):
     except ValueError:
         continue
     raise AssertionError(bad)
+for report in (linked, broad, corrected):
+    assert h.contributions(commit, tools=True, offline=copy, at=report["head"]) == report
+    text = run("why", commit, "--tools", "--at", report["head"], "--offline", copy)
+    assert text.count("Codex turn (observed stdout)") == 1
+    assert text.count("declared import") == int(report == broad)
+    assert "command_execution  failed  exit 9" in text
+    assert "itl events inspect " + b["finish"] + " --at " + report["head"] + " --offline" in text
+assert h.contributions(commit, tools=True, at=both["head"], offline=copy)["invocations"] == []
+for pack in Path(copy).glob("data-*"):
+    if pack.read_bytes().startswith(b"["):
+        pack.unlink()
+assert h.contributions(commit, offline=copy, at=linked["head"]) == plain
+text = run("why", commit, "--tools", "--offline", copy)
+assert "Tools omitted" in text and step in text and "Codex turn" not in text
+result = subprocess.run([exe,"why",commit,"--json","--tools","--offline",copy],capture_output=True)
+assert result.returncode and not result.stdout
 "#;
     good(command(&repo, "python3").args(["-c", script, itl_path]).arg(tmp.path().join("copy")).output().unwrap());
 }
@@ -3034,11 +3320,14 @@ fn missing_private_files_keep_process_history_without_reviving_a_withdrawn_link(
     let why = cli(&["why"]);
     assert!(why.contains("Incomplete session details") && why.contains(&fixed) && why.contains(&whole));
     assert!(!why.contains(&withdrawn));
+    assert!(!why.contains("events reactions --commit"));
     assert!(cli(&["why", commit.trim(), "--at", head.trim()]).contains(&withdrawn));
     assert!(cli(&["show", b]).contains("matching file"));
     assert!(!cli(&["show", b]).contains("itl why"));
-    for args in [vec!["withdraw", &withdrawn], vec!["link", "--invocation", b],
-                 vec!["why", "--json"], vec!["replay"]] {
+    assert!(cli(&["sessions"]).lines().any(|s| s.contains("incomplete links") && !s.contains("linked commits")));
+    for args in [vec!["sessions", "--json"], vec!["withdraw", &withdrawn], vec!["link", "--invocation", b],
+                 vec!["link", "--invocation", a, "--invocation", b],
+                 vec!["why", "--json"], vec!["events", "reactions", "--commit", "HEAD"], vec!["replay"]] {
         let result = itl(&repo, &args).output().unwrap();
         assert!(!result.status.success() && result.stdout.is_empty());
     }

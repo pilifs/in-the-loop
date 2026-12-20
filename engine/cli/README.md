@@ -40,6 +40,13 @@ itl show
 Use `itl show SESSION` for a stable reference. Reuse a session with `run --session SESSION` on the same client.
 This groups processes locally. Resume the provider conversation separately using that client's own command.
 
+After a return, `itl sessions` still shows the most recent earlier label
+if it differs from the current one. It also flags the latest earlier step
+with a gap, unknown completion, signal, launch failure or nonzero exit.
+Step numbers count starts within that session. The linked commit count
+includes each commit with an active assertion once. Open the session to
+check which steps contributed.
+
 To open one step, use the invocation ID printed by `itl run` or choose it in advance.
 
 ```sh
@@ -67,8 +74,9 @@ want to see them. Try this in a disposable checkout with one commit.
 
 ```sh
 example=$(itl id)
+check=$(itl id)
 itl run --once "$example" --file-names --label "write example" --output expected.txt -- sh -c 'echo 2 > expected.txt'
-itl run --file-names --label "check rule" --input "$example" expected.txt -- grep -qx 2 expected.txt
+itl run --once "$check" --file-names --label "check rule" --input "$example" expected.txt -- grep -qx 2 expected.txt
 itl show
 itl show 2
 ```
@@ -84,6 +92,22 @@ If you chose between attempts with `itl pick`, use the printed pick ID in place 
 invocation in `--input` or `--uses`. Both `show` and `why` lead back through the pick to the
 selected invocation. Its session lists the steps that used the pick. Other candidates
 remain visible in their own sessions, even if they finished after the choice.
+
+### Find a session in a program
+
+`itl sessions --json` returns a private `itl-sessions/v1` index. The
+`sessions` list follows the same order as the numbered view, newest
+start first. Pass its journal `head` to `--at` to keep the same order
+and observations when following links. An empty journal gives a null
+head and an empty list. Use `--offline DIRECTORY` to read a saved copy.
+
+Each session has its `id`, `client`, `invocations` in start order and
+sorted, distinct `commits` with active links. Each invocation has its
+`id`, `started_ms`, private `label`, process `outcome` and capture `gap`.
+A missing label or unknown outcome is null. Use `itl why COMMIT --json`
+to check the links' scope before attributing a step. The index opens
+session details and skips application payloads.
+[Python example](../python/events.md#find-a-recorded-session)
 
 ### Read recorded tools in a program
 
@@ -140,10 +164,47 @@ just the relevant invocation. Only confirm the steps that contributed.
 The printed link commands pin the full
 commit ID, so they still refer to this commit after the branch advances.
 You can also use `itl link --invocation ID HEAD` directly for any contributing step.
-`itl log` lists each contributing session once per commit. `itl why HEAD` shows the linked steps
-in start order. Later uses of those steps stay in the session view.
+
+To confirm several steps at once, repeat `--invocation` before the commit.
+For example, after committing `expected.txt` from the handoff above, review
+both steps. If the example and the check both contributed, run
+
+```sh
+commit=$(git rev-parse HEAD)
+itl link --invocation "$example" --invocation "$check" "$commit"
+itl why "$commit"
+```
+
+One journal update records all new links, even across sessions. Each distinct
+step gets one reply in the order you named it. Retrying against the same commit
+returns the active assertion IDs. Correct a single link with `itl withdraw ASSERTION`.
+Linking that step again creates a fresh assertion. You can select up to 4,095
+distinct invocations. An unknown step or missing detail for any selected step
+stops the entire request.
+
+`itl log` lists each contributing session once per commit. `itl why HEAD` shows each
+linked step once in start order, even if you linked both the step and its whole
+session. Each assertion has its own ID. Withdrawing one leaves the other in
+effect. Later uses of those steps stay in the session view.
+Follow **Check for automatic work** to see the [reactions](#find-what-ran-automatically)
+connected to all active links in one report.
 Follow a handoff with the printed `itl show` command, check its evidence and link that step too if appropriate.
-Use `itl withdraw ASSERTION` to correct a mistake. For a broader claim see [whole sessions](#connect-a-session-to-work).
+For a broader claim see [whole sessions](#connect-a-session-to-work).
+
+### Check the tools behind a commit
+
+Run `itl why HEAD --tools` to see recorded calls alongside each contributing
+step. A process can exit successfully after a failed test. Look for the
+tool's own status and follow its `itl events inspect` link. The heading
+on each turn distinguishes observed stdout, a declared import and the
+factory's client adapter. A step with no recorded turn still shows its
+process outcome. A missing attachment can hide tool activity. The text
+report flags the gap and omits the tool list in that case.
+
+For a saved copy, run `itl why COMMIT --tools --at HEAD --offline DIRECTORY`
+with the full commit ID and journal head. Each invocation appears once,
+even when two active assertions cover it. Confirming an invocation links
+the process. It leaves the significance of each call for you to judge.
 
 ### Read commit links in a program
 
@@ -160,6 +221,11 @@ journal `head`. In an empty history the head is null.
   base commits and recorded fingerprints. The `context` and `files` arrays
   identify declared dependencies and matching file producers, including picks.
   A dependency alone creates no contribution.
+* With `--tools --json`, each invocation also includes `turns` and
+  `capture_failure` from the [tool report](#read-recorded-tools-in-a-program).
+  This still includes private labels and file fingerprints. A missing
+  application pack stops the combined JSON report. Omit `--tools` to
+  check the commit links independently of application data.
 
 Use a full commit ID with `--at HEAD` or `--offline DIRECTORY`. Keep the
 result private. File suggestions remain a separate human check with `--changed` or `--file`.
@@ -383,6 +449,34 @@ An application can cite a whole session by ID when it cannot identify a particul
 Look for those references under the session heading. Each invocation lists only its own
 references. Two events that just share an input remain separate.
 
+To follow a whole session or a change across sessions, try these commands.
+
+```sh
+itl events --session 1
+itl events --commit HEAD --kind ToolFinished
+```
+
+The first follows the latest session in `itl sessions`, including its steps
+and picks they won. Use a session ID to keep following the same session
+as the list changes. The second finds tool results reached from active
+links on the commit. A single-step link leaves later steps in that session
+out. A whole-session link includes them. Both include events citing the
+assertion itself. Use a full commit ID with `--offline` or `--at`.
+
+Both commands follow recorded references forward. A shared result appears
+once and keeps all its input IDs. Open it with `itl events --from ID` to
+see the other inputs. A trace can include later checks of an earlier
+change. Use `itl why` to see exactly which work someone linked to the commit.
+
+To find only completed handlers along that route, run
+`itl events --from ID --source-prefix reaction/ --kind Completed`.
+ITL follows links through the requests even though the list hides them.
+Use `--source reaction/count` for one exact source. Repeat a source flag
+to include more sources and repeat `--kind` to include more kinds.
+An event must match both the source selection and the kind selection
+when you supply both. Omit all three scope options to search across the journal.
+Add `--json` for the full matching events, including their private data.
+
 For an application that must run even if its journal is busy, use
 `itl run --events-if-available -- PROGRAM`. A successful start supplies the
 same environment as `--events`. If the start cannot be confirmed, ITL warns
@@ -403,6 +497,13 @@ the event under **application references to the pick**. Use `itl events --from P
 to follow those references. The invocation's own trace still covers its direct uses.
 A pick with no winner shows **no selection** and assigns the event to no session.
 
+For a check on a particular contribution, put the assertion ID from
+[`itl why HEAD --json`](#read-commit-links-in-a-program) in the event's inputs.
+`itl events inspect EVENT_ID` links that citation back to the commit.
+Follow the link to check whether the assertion still stands. Withdrawing it
+keeps the original event and its references. `itl events --from ASSERTION`
+still shows the work that cited it.
+
 `itl show` also gives direct links to the first three events referencing the session
 and the first three referencing each invocation. Payloads can contain private data.
 To see a result such as a word count, copy its event ID from `itl events --from ID`
@@ -411,11 +512,38 @@ the recording time and links to direct inputs. Add `--json` to return exactly on
 object. With `--offline DIRECTORY` the links stay in that snapshot. Inspection checks
 the journal and the pack containing this event. Use `itl replay` to check every payload.
 
+`itl events append` exits 5 for a [conflicting occurrence](../python/events.md#check-a-conflicting-import).
+It writes no events from that group and ends its diagnostic on stderr with
+one conflicting ID. Check the incoming group as well as the journal. Two
+entries in the same group can disagree before either reaches storage.
+
 For several known IDs, pipe a JSON array into `itl events lookup`.
 In Python, use [`history.lookup(ids)` or `history.reaction(trigger, name)`](../python/events.md#check-a-reaction-without-running-it)
 to check the recorded results in one read. These commands also work offline.
 Use [`--at HEAD`](#reopen-the-same-moment) on `events`, `events --from ID`,
 `events inspect ID` or `events lookup` to stop at a saved journal revision.
+
+### Follow mixed event inputs
+
+Run `itl events inputs EVENT_ID` to get the direct references as JSON.
+Use this when the same event cites both a command and application data.
+The private `itl-inputs/v1` report gives the selected journal `head`, the
+`event` ID and its `inputs` in declaration order, including repeats.
+Each entry gives an `id` and a `type`.
+
+| Type | How to follow it |
+|---|---|
+| `event` | Pass its ID to `events inspect` or group these IDs for `events lookup`. |
+| `invocation` | Use `show ID` for the step or open its `session`. |
+| `session` | Use `show ID`. The reference covers no particular step. |
+| `pick` | Open the selected `invocation` or its `session`. Both are null without a winner. |
+| `assertion` | Check `scope` and open `why` on the full `commit` to see any withdrawal. |
+| `observation` | Keep the original ID. No more specific link is available. |
+
+Use `--at HEAD` and `--offline DIRECTORY` on each hop into a saved history.
+The reader opens the requested event's pack and any cited session details.
+It identifies other application events by their journal records. Opening
+those events checks their own packs. [Python example](../python/events.md#follow-mixed-event-inputs)
 
 ### Find what ran automatically
 
@@ -424,12 +552,22 @@ to stay within that session or invocation. You can also choose the scope directl
 
 | Command | Which reactions appear |
 |---|---|
-| `itl events reactions --session SESSION` | Those reached through the session ID, its invocations and the picks they won |
+| `itl events reactions --commit HEAD` | Those reached through active assertions on this commit and the work they cover |
+| `itl events reactions --session NUMBER_OR_ID` | Those reached through the session ID, its invocations and the picks they won |
 | `itl events reactions --from ID` | Those reached through one ID, such as an invocation, pick or application event. A session ID here selects only references to the session itself. |
 | `itl events reactions` | All recorded requests in this worktree |
 
 Each selection follows application inputs forward. A shared result can
 appear in several sessions. Each request appears once in a given list.
+
+With `--commit REV`, a step link selects the assertion and that invocation.
+It leaves out the rest of the session and any later picks. A whole-session
+link selects the assertion and everything `--session` would include.
+The report follows references even if the work ran before the link was
+recorded. It makes no claim that the commit triggered that work.
+With no active links the command reports an error. With a linked step
+and no recorded reactions it returns an empty list. Use a full commit ID
+with `--at` or `--offline`.
 
 Follow the printed commands to open the trigger, request or outcome.
 Use `--at HEAD` or `--offline DIRECTORY` to stay at a saved point.
@@ -454,6 +592,7 @@ For just the document events and the word count handler, try
 `itl events changes --stream --source docs --source reaction/word-count`.
 Use `--source-prefix reaction/` to include every handler. Repeat either
 flag to include additional sources. Matching is literal and case sensitive.
+As with `itl events`, add `--kind Completed --kind Failed` for just those outcomes.
 The CLI checks every application payload in the selected groups and
 returns matching events once, with their original offsets and input IDs.
 An empty page still carries a cursor. Keep the filters with your saved view.
