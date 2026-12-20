@@ -1,7 +1,6 @@
 """One catalog per Git worktree. Project files are declarations, never imports."""
 import argparse
 from contextlib import redirect_stdout
-import difflib
 from itertools import islice
 import json
 import os
@@ -10,7 +9,6 @@ import re
 import shlex
 import subprocess
 import sys
-import tomllib
 
 # Keep existing Python imports of the presentation helpers working.
 from itl_catalog_render import (
@@ -175,6 +173,7 @@ def diagnostic(exc):
 
 
 def manifest(raw):
+    import tomllib  # only a command that reads the manifest loads it
     data = tomllib.loads(raw.decode("utf-8"))
     require(data.get("schema") == "itl-project/v1" and set(data) <= {"schema", "projects", "defaults"},
             "expected itl-project/v1 with optional projects and defaults")
@@ -301,10 +300,13 @@ def declaration(raw):
     return spec
 
 
-def discover(ws, projects, selected=None):
+def discover(ws, projects, selected=None, only=None):
+    """Read the declarations of a scope, or just the one whose ID is `only`."""
     entries, errors = {}, []
     for scope in ["global", *projects]:
         if selected and scope not in ("global", selected):
+            continue
+        if only and not only.startswith(scope + "/"):
             continue
         base = ws.itl if scope == "global" else ws.itl / "projects" / scope
         folder = base / "questions"
@@ -317,7 +319,7 @@ def discover(ws, projects, selected=None):
             errors.append(f"{folder.relative_to(ws.root)} · {diagnostic(exc)}")
             continue
         for name in names:
-            if not name.endswith(".json"):
+            if not name.endswith(".json") or (only and only != scope + "/" + name[:-5]):
                 continue
             path = folder / name
             file = str(path.relative_to(ws.root))
@@ -372,15 +374,10 @@ def resolve(spec, args, defaults, config, origin):
     else:
         require("id" not in values, "only trace and references accept --id")
     require(op == "patterns" or "measure" not in values, "only patterns accepts --measure")
-    if args.without:
-        require(op == "support", "only support questions accept --without")
-        values["without"] = args.without
-    if args.without_origin:
-        require(op == "support", "only support questions accept --without-origin")
-        values["without_origin"] = args.without_origin
-    if args.withdraw_each:
-        require(op == "support", "only support questions accept --withdraw-each")
-        values["withdraw_each"] = True
+    for key in ("without", "without_origin", "withdraw_each"):
+        if getattr(args, key):
+            require(op == "support", "only support questions accept --" + key.replace("_", "-"))
+            values[key] = getattr(args, key)
     origins = {key: "invocation" for key in values}
     if "group_by" in spec:
         origins.setdefault("group_by", origin)
@@ -951,7 +948,12 @@ def slot_sources(history, slots):
     return {r["id"]: history[r["id"]]["source"] for records in slots.values() for r in records}
 
 
-def replay(ws, args, modules, *, observations=None, export=None):
+def replay(ws, args, modules, *, observations=None, export=None, loaded=None):
+    """Check one saved answer against its inventory.
+
+    A command that replays two answers passes one `loaded` dict. An inventory is
+    then read and checked once for each file and pin, and never by pin alone.
+    """
     if export is not None:
         require(args.name and not args.file, "use --export with a private saved answer name only")
         export = export.absolute()
@@ -1018,12 +1020,13 @@ def replay(ws, args, modules, *, observations=None, export=None):
                 and slot == spec.get("input", "default") == "default",
                 "invalid journal target")
     reproject = getattr(args, "local", False)
+    source = None
     if reproject:
         require(journal and args.name and not args.inventory, "use --local with a named local journal answer only")
         history = local_inventory(ws, digest(row["source_id"]))
         require(history.revision == row["expected"], "journal projection pin mismatch")
     elif args.inventory:
-        history = inventory(args.inventory.absolute(), row["expected"])
+        source = args.inventory.absolute()
     elif journal:
         history = ws.projected(row["expected"])
     else:
@@ -1031,7 +1034,12 @@ def replay(ws, args, modules, *, observations=None, export=None):
         config = source_settings(project, projects[project], slot)
         check_source(config)
         require(config.get("sha256") == row["expected"], "project pin changed · supply --inventory FILE")
-        history = inventory(ws.source(project, config, slot), row["expected"])
+        source = ws.source(project, config, slot)
+    if source is not None:
+        cache, key = {} if loaded is None else loaded, (source, row["expected"])
+        if key not in cache:
+            cache[key] = inventory(*key)
+        history = cache[key]
     if journal:
         require(all(row[k] == value for k, value in journal_source(history).items()), "journal identity differs")
     legacy = spec["operation"] == "support" and "support_version" not in row
@@ -1359,6 +1367,7 @@ def comparison(ws, args, modules):
     require(args.values_for is None or (args.upstream and args.case is not None),
             "use --values-for RECORD with --upstream and --case ID")
     observations = {} if args.cross or sweep else None
+    loaded = {}
 
     def checked(side):
         path = getattr(args, side + "_file")
@@ -1370,7 +1379,7 @@ def comparison(ws, args, modules):
         else:
             require("/" not in name and "." not in name, f"for a received answer use --{side}-file ANSWER "
                     f"with --{side}-pin SHA256 and --{side}-inventory FILE")
-        packet, verification, history = replay(ws, a, modules, observations=observations)
+        packet, verification, history = replay(ws, a, modules, observations=observations, loaded=loaded)
         row, info = saved_study(packet, verification, a)
         if sweep:
             require(info["definition"]["operation"] == "support" and "legacy" not in verification,
@@ -1801,6 +1810,7 @@ def edit(ws, projects, defaults, entries, errors, args):
         print('Patch paths start at the Git root. After review, check with '
               'git -C "$(git rev-parse --show-toplevel)" apply --check /absolute/path/to/question.patch',
               file=sys.stderr)
+    import difflib  # only diff loads it
     for target, raw, new in patches:
         before = "a/" + str(target) if raw is not None else "/dev/null"
         for line in difflib.unified_diff((raw or b"").decode().splitlines(True), new.decode().splitlines(True),
@@ -1808,7 +1818,27 @@ def edit(ws, projects, defaults, entries, errors, args):
             print(line, end="" if line.endswith("\n") else "\n\\ No newline at end of file\n")
 
 
-def parser():
+class _Unbuilt:
+    """A command this invocation cannot reach. Take its declarations and keep none."""
+    def __getattr__(self, name):
+        return lambda *args, **settings: self
+
+
+def parser(argv=None):
+    """Declare every command, or with argv only the one a plain invocation names.
+
+    A command reports a mistake with its own usage or the top-level one, and
+    prints its own help. Both read the same whichever way the tree was built.
+    Any other invocation, including help for a group of commands and a command
+    nobody declares, builds it all.
+    """
+    only = None
+    if argv and argv[0] in ("init", "ask"):
+        only = argv[0]
+    elif argv and argv[0] == "questions" and len(argv) > 1:
+        only = "questions " + argv[1]
+    built = []
+    unbuilt = _Unbuilt()
     cli = argparse.ArgumentParser(prog="itl", allow_abbrev=False)
     commands = cli.add_subparsers(dest="action", required=True)
     init = commands.add_parser("init", help="create the guide and manifest", allow_abbrev=False)
@@ -1819,33 +1849,38 @@ def parser():
                                               "--pin SHA256 --inventory FILE --show. Use the same files with "
                                               "itl questions fields to draft a question, then itl ask to run it.")
     actions = catalog.add_subparsers(dest="command", required=True)
+
+    def verb(key, **settings):
+        if only in (None, "questions " + key):
+            built.append(key)
+            return actions.add_parser(key, allow_abbrev=False, **settings)
+        return unbuilt
+
     for key, help_text in (("list", "list inert declarations"),
                            ("inspect", "show field and group notes, private locations and loaded modules")):
-        action = actions.add_parser(key, help=help_text, allow_abbrev=False)
+        action = verb(key, help=help_text)
         action.add_argument("--project")
         action.add_argument("--json", action="store_true")
-    private = actions.add_parser("private", help="find private drafts and saved answers in this worktree",
-                                 description="Read local drafts and answer labels. No inventory or journal is read. "
-                                             "Use verify to check an answer.", allow_abbrev=False)
+    private = verb("private", help="find private drafts and saved answers in this worktree",
+                   description="Read local drafts and answer labels. No inventory or journal is read. "
+                               "Use verify to check an answer.")
     private.add_argument("--json", action="store_true")
     private.add_argument("--recent", type=int, metavar="N",
                          help="read only the N most recently modified answer files, still list all drafts")
-    lookup = actions.add_parser("where", help="find references in maintained questions or a saved answer",
-                                description="Look up one observation or planned evidence ID in a single inventory. "
-                                            "Check maintained studies or replay one saved study, keeping its settings.",
-                                epilog="Try itl questions where ID --answer NAME or, outside Git, "
-                                       "itl questions where ID --file ANSWER --pin SHA256 --inventory FILE.",
-                                allow_abbrev=False)
+    lookup = verb("where", help="find references in maintained questions or a saved answer",
+                  description="Look up one observation or planned evidence ID in a single inventory. "
+                              "Check maintained studies or replay one saved study, keeping its settings.",
+                  epilog="Try itl questions where ID --answer NAME or, outside Git, "
+                         "itl questions where ID --file ANSWER --pin SHA256 --inventory FILE.")
     lookup.add_argument("id", metavar="ID")
-    names = actions.add_parser("fields", help="inspect recorded fields, links and support groups or print a first question",
-                               description="Read one checked inventory explicitly. No project code runs. "
-                                           "Private field names and labels may appear in the output. With --answer "
-                                           "or --file, replay first and use the original input before question filters. "
-                                           "A view with withdrawals offers only support groups and visible values.",
-                               epilog="For grouped evidence inspect --support GROUP, then add a rule and "
-                                      "--draft NAME TRIAL. Example · --support votes --threshold 2 yes no "
-                                      "--draft majority trial. Count the first label. Gaps may be either label.",
-                               allow_abbrev=False)
+    names = verb("fields", help="inspect recorded fields, links and support groups or print a first question",
+                 description="Read one checked inventory explicitly. No project code runs. "
+                             "Private field names and labels may appear in the output. With --answer "
+                             "or --file, replay first and use the original input before question filters. "
+                             "A view with withdrawals offers only support groups and visible values.",
+                 epilog="For grouped evidence inspect --support GROUP, then add a rule and "
+                        "--draft NAME TRIAL. Example · --support votes --threshold 2 yes no "
+                        "--draft majority trial. Count the first label. Gaps may be either label.")
     for action in (lookup, names):
         target = action.add_mutually_exclusive_group(required=True)
         target.add_argument("--project", help="project whose inventory to read")
@@ -1904,13 +1939,13 @@ def parser():
                             "or global. To edit an existing question use questions copy")
     lookup.add_argument("--question", action="append", metavar="SCOPE/NAME",
                         help="run only these studies on the selected inventory, even if normally on another input")
-    bind = actions.add_parser("bind", help="bind a checked private inventory", allow_abbrev=False)
+    bind = verb("bind", help="bind a checked private inventory")
     bind.add_argument("project")
     bind.add_argument("file", type=Path)
     bind.add_argument("--input", default="default", help="named input from the project's inputs table")
     bind.add_argument("--replace", action="store_true", help="switch an existing binding after verification")
     for key, help_text in (("copy", "copy a question privately"), ("diff", "show a proposed change without writing")):
-        action = actions.add_parser(key, help=help_text, allow_abbrev=False)
+        action = verb(key, help=help_text)
         action.add_argument("name", metavar="SCOPE/NAME")
         action.add_argument("experiment")
         if key == "diff":
@@ -1925,18 +1960,17 @@ def parser():
             view.add_argument("--without", action="append", metavar="ID", help="withhold in the example only, repeatable")
             view.add_argument("--without-origin", action="append", metavar="NAME",
                               help="withhold an origin in the example only, repeatable")
-    check = actions.add_parser("check", help="test one question against its reviewed fixture examples",
-                               description="Recalculate the named cases on the pinned sample. No project code runs.",
-                               epilog="Propose examples with itl questions diff SCOPE/NAME TRIAL --check CASE.",
-                               allow_abbrev=False)
+    check = verb("check", help="test one question against its reviewed fixture examples",
+                 description="Recalculate the named cases on the pinned sample. No project code runs.",
+                 epilog="Propose examples with itl questions diff SCOPE/NAME TRIAL --check CASE.")
     check.add_argument("name", metavar="SCOPE/NAME")
     check.add_argument("--project", help="required for shared questions")
     check.add_argument("--draft", help="check a private draft against the same expectations")
     check.add_argument("--json", action="store_true")
-    diff = actions.add_parser("compare", help="replay two answers and inspect changes to readings and their inputs",
-                              description="Compare LEFT RIGHT. Replace either name with its file, pin and inventory.",
-                              epilog="Try itl questions compare --left-file prior.json --left-pin SHA256 "
-                                     "--left-inventory history.jsonl current", allow_abbrev=False)
+    diff = verb("compare", help="replay two answers and inspect changes to readings and their inputs",
+                description="Compare LEFT RIGHT. Replace either name with its file, pin and inventory.",
+                epilog="Try itl questions compare --left-file prior.json --left-pin SHA256 "
+                       "--left-inventory history.jsonl current")
     # Keep local names separate so --left-inventory FILE can appear between them.
     diff.add_argument("first", metavar="FIRST", nargs="?", help="first local name, omitting received sides")
     diff.add_argument("second", metavar="SECOND", nargs="?", help="second local name when both sides are local")
@@ -1957,22 +1991,20 @@ def parser():
                       help="run each question on both checked evidence views. For frequency, see which cases "
                            "meet each expectation on both inputs")
     diff.add_argument("--json", action="store_true")
-    trial = actions.add_parser("challenge", help="try a new rule on one saved or received answer",
-                               description="Replay one answer using the entire checked inventory. Any withheld "
-                                           "records stay hidden from both support rules. This is not redaction.",
-                               epilog="Try itl questions challenge baseline --draft SCOPE/NAME TRIAL --save alternative. "
-                                      "Find names with itl questions private. Outside Git use --file, --pin and "
-                                      "--inventory with --template or --with QUESTION.json.", allow_abbrev=False)
-    replay = actions.add_parser("verify", help="recompute a saved answer or export a copy for review",
-                                description="Replay a named or received answer. Only --export FILE writes a copy. "
-                                            "The recipient needs the original intact inventory separately.",
-                                allow_abbrev=False)
-    losses = actions.add_parser("impact", help="test losing a record or a whole origin in a saved support answer",
-                                description="Replay a support answer. Keep any withdrawals in place and test "
-                                            "each remaining usable input separately or group losses by origin.",
-                                epilog="Try itl questions impact NAME --id ID or, outside Git, "
-                                       "itl questions impact --file ANSWER --pin SHA256 --inventory FILE.",
-                                allow_abbrev=False)
+    trial = verb("challenge", help="try a new rule on one saved or received answer",
+                 description="Replay one answer using the entire checked inventory. Any withheld "
+                             "records stay hidden from both support rules. This is not redaction.",
+                 epilog="Try itl questions challenge baseline --draft SCOPE/NAME TRIAL --save alternative. "
+                        "Find names with itl questions private. Outside Git use --file, --pin and "
+                        "--inventory with --template or --with QUESTION.json.")
+    replay = verb("verify", help="recompute a saved answer or export a copy for review",
+                  description="Replay a named or received answer. Only --export FILE writes a copy. "
+                              "The recipient needs the original intact inventory separately.")
+    losses = verb("impact", help="test losing a record or a whole origin in a saved support answer",
+                  description="Replay a support answer. Keep any withdrawals in place and test "
+                              "each remaining usable input separately or group losses by origin.",
+                  epilog="Try itl questions impact NAME --id ID or, outside Git, "
+                         "itl questions impact --file ANSWER --pin SHA256 --inventory FILE.")
     unit = losses.add_mutually_exclusive_group()
     unit.add_argument("--id", help="inspect one record and all cases requiring it, including gaps")
     unit.add_argument("--by-origin", action="store_true",
@@ -1984,23 +2016,22 @@ def parser():
                              "Combines with --group-by on intact evidence")
     losses.add_argument("--case", metavar="ID", help="test individual records or whole origins for one case only")
     losses.add_argument("--inventory", type=Path, help="original intact evidence file")
-    recover = actions.add_parser("recovery", help="find minimum sets per case or test returning one withheld record",
-                                 description="Replay a saved support withdrawal and inspect the intact values, "
-                                             "including those withheld. This calculation never changes the inventory.",
-                                 epilog="Save a support reading with --without ID or --without-origin NAME and --save "
-                                        "limited. Then try itl questions recovery limited --case ID.", allow_abbrev=False)
+    recover = verb("recovery", help="find minimum sets per case or test returning one withheld record",
+                   description="Replay a saved support withdrawal and inspect the intact values, "
+                               "including those withheld. This calculation never changes the inventory.",
+                   epilog="Save a support reading with --without ID or --without-origin NAME and --save "
+                          "limited. Then try itl questions recovery limited --case ID.")
     mode = recover.add_mutually_exclusive_group()
     mode.add_argument("--case", help="focus text and JSON on one case with sources")
     mode.add_argument("--restore-each", action="store_true", help="test each withheld record alone across cases")
     mode.add_argument("--id", help="show the effect of returning one withheld record, with sources")
     recover.add_argument("--inventory", type=Path, help="original intact evidence file")
-    resume = actions.add_parser("resume", help="recover a support, frequency or patterns study as a private draft",
-                                description="Resume a saved support, frequency or patterns study. Reuse the effective "
-                                            "calculation. Leave input overrides and withdrawals with the old answer.",
-                                epilog="Run itl questions private to find your answer name. For example, "
-                                       "itl questions resume baseline --draft revisit creates a new draft called "
-                                       "revisit. You do not need the old draft.",
-                                allow_abbrev=False)
+    resume = verb("resume", help="recover a support, frequency or patterns study as a private draft",
+                  description="Resume a saved support, frequency or patterns study. Reuse the effective "
+                              "calculation. Leave input overrides and withdrawals with the old answer.",
+                  epilog="Run itl questions private to find your answer name. For example, "
+                         "itl questions resume baseline --draft revisit creates a new draft called "
+                         "revisit. You do not need the old draft.")
     resume.add_argument("--draft", required=True, metavar="TRIAL", help="new private draft name")
     resume.add_argument("--as", dest="target", metavar="SCOPE/NAME",
                         help="destination question in this checkout, required with --file")
@@ -2039,6 +2070,8 @@ def parser():
         group.add_argument("--members", type=int, metavar="N",
                            help="list all case IDs in group N from --roster on this same reading")
     query = commands.add_parser("ask", help="answer a qualified question", allow_abbrev=False)
+    if only not in (None, "ask"):
+        query = unbuilt
     query.add_argument("question", metavar="SCOPE/NAME")
     targets = query.add_mutually_exclusive_group()
     targets.add_argument("--project")
@@ -2070,49 +2103,52 @@ def parser():
     query.add_argument("--draft", help="load an explicitly named private copy")
     query.add_argument("--save", help="save a new private answer by name")
     query.add_argument("--json", action="store_true")
+    if only and only.startswith("questions ") and not built:
+        return parser()
     return cli
+
+
+def verify(ws, args, modules):
+    observations = {} if args.case is not None else None
+    packet, verification, history = replay(ws, args, modules, observations=observations, export=args.export)
+    if wants_roster(args):
+        return roster_report(args, saved_study(packet, verification, args))
+    if not args.json:
+        # Tailor text hints without adding display metadata to verification JSON.
+        verification["operation"] = packet["report"]["operation"]
+        if verification["operation"] == "support":
+            row, = packet["report"]["results"]
+            ids = (row["cases"].get(args.case, {}).get("visible", ()) if args.case is not None
+                   else row["citations"])
+            verification["attributed"] = any(origin_label(row["citations"][key]) for key in ids)
+    if args.case is not None:
+        row, info = saved_study(packet, verification, args)
+        check_case_id(args.case, "case outside the saved roster · for a record ID try "
+                      + lookup_hint(args, args.case), row)
+        detail = _case_readings(history, info["definition"], row["arguments"], [args.case], row, observations)
+        if "journal_head" in info:
+            detail["journal_head"] = info["journal_head"]
+        return dict(verification=verification, input=info["input"], question_sha256=row["question_sha256"], **detail)
+    if args.show:
+        return dict(verification=verification, **packet)
+    return verification
+
+
+# Commands that replay saved answers and read no declaration or project setting first.
+REPLAYS = dict(verify=verify, challenge=challenge, recovery=recovery, impact=impact, compare=comparison)
 
 
 def run(ws, args, modules):
     if args.action == "init":
         return initialize(ws, args.history)
-    if args.action == "questions" and args.command == "private":
+    command = getattr(args, "command", None)  # ask has none
+    if command == "private":
         return private_listing(ws, args.recent)
-    if args.action == "questions" and args.command == "verify":
-        observations = {} if args.case is not None else None
-        packet, verification, history = replay(ws, args, modules, observations=observations, export=args.export)
-        if wants_roster(args):
-            return roster_report(args, saved_study(packet, verification, args))
-        if not args.json:
-            # Tailor text hints without adding display metadata to verification JSON.
-            verification["operation"] = packet["report"]["operation"]
-            if verification["operation"] == "support":
-                row, = packet["report"]["results"]
-                ids = (row["cases"].get(args.case, {}).get("visible", ()) if args.case is not None
-                       else row["citations"])
-                verification["attributed"] = any(origin_label(row["citations"][key]) for key in ids)
-        if args.case is not None:
-            row, info = saved_study(packet, verification, args)
-            check_case_id(args.case, "case outside the saved roster · for a record ID try "
-                          + lookup_hint(args, args.case), row)
-            detail = _case_readings(history, info["definition"], row["arguments"], [args.case], row, observations)
-            if "journal_head" in info:
-                detail["journal_head"] = info["journal_head"]
-            return dict(verification=verification, input=info["input"], question_sha256=row["question_sha256"], **detail)
-        if args.show:
-            return dict(verification=verification, **packet)
-        return verification
-    if args.action == "questions" and args.command == "challenge":
-        return challenge(ws, args, modules)
-    if args.action == "questions" and args.command == "recovery":
-        return recovery(ws, args, modules)
-    if args.action == "questions" and args.command == "impact":
-        return impact(ws, args, modules)
-    if args.action == "questions" and args.command == "compare":
-        return comparison(ws, args, modules)
-    if args.action == "questions" and args.command in ("where", "fields"):
+    if command in REPLAYS:
+        return REPLAYS[command](ws, args, modules)
+    if command in ("where", "fields"):
         if args.name is not None or args.file is not None:
-            if args.command == "fields":
+            if command == "fields":
                 return explore(ws, None, args, modules)
             return saved_lookup(ws, args, modules)
         require(args.pin is None and args.inventory is None, "use --pin or --inventory with --answer or --file")
@@ -2120,33 +2156,34 @@ def run(ws, args, modules):
     project = getattr(args, "project", None)
     if project is not None:
         require(project in projects, "unknown project · choose " + ", ".join(projects))
-    if args.action == "questions" and args.command == "fields":
+    if command == "fields":
         return explore(ws, projects, args, modules)
-    if args.action == "questions" and args.command == "bind":
+    if command == "bind":
         config = source_settings(project, projects[project], args.input)
         check_source(config)
         ws.bind(project, config, args.file, slot=args.input, replace=args.replace)
         print("Bound", project, args.input, config["sha256"])
         return
-    selected = project if args.action == "questions" else None
-    if args.action == "questions" and args.command == "where" and args.local:
-        selected = "global"
-    entries, errors = discover(ws, projects, selected)
     if args.action == "ask":
+        entries, errors = discover(ws, projects, only=args.question)
+        if args.question not in entries and args.draft is None:
+            # A wrong name is answered with every choice and unreadable declaration.
+            entries, errors = discover(ws, projects)
         return ask(ws, entries, errors, projects, defaults, args, modules)
-    if args.command == "resume":
+    entries, errors = discover(ws, projects, "global" if command == "where" and args.local else project)
+    if command == "resume":
         return resume(ws, projects, entries, args, modules)
-    if args.command in ("list", "inspect"):
+    if command in ("list", "inspect"):
         return listing(ws, projects, entries, errors, args, modules)
-    if args.command == "where":
+    if command == "where":
         return where(ws, entries, errors, projects, defaults, args, modules)
-    if args.command == "check":
+    if command == "check":
         return check_question(ws, projects, defaults, entries, errors, args, modules)
     return edit(ws, projects, defaults, entries, errors, args)
 
 
 def main(root, journal, modules, argv, *, binary=None):
-    args = parser().parse_args(argv)
+    args = parser(argv).parse_args(argv)
     try:
         report = run(Workspace(root, journal, binary=binary), args, modules)
         if report is None:

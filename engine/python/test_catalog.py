@@ -147,7 +147,9 @@ class Catalog(unittest.TestCase):
         self.manifest.unlink()
         target = self.ws.root.parent / "review shelf/answer.json"
         verify = ("questions", "verify", "early", "--inventory", str(source), "--pin", saved["saved"]["sha256"])
-        args = cli.parser().parse_args((*verify, "--export", str(target)))
+        argv = (*verify, "--export", str(target))
+        args = cli.parser(argv).parse_args(argv)  # as main does: the one command, not the whole tree
+        self.assertEqual(vars(args), vars(self.parser.parse_args(argv)))
         # A replacement at the old path during replay must never enter the copy.
         calculate = cli.calculate
 
@@ -220,7 +222,7 @@ class Catalog(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "record ID"):
             self.ask(*verify, *flags, "--case", "item")
         with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
-            cli.parser().parse_args([*verify, "early", "--case", "B", "--export", str(packet)])
+            cli.parser(verify).parse_args([*verify, "early", "--case", "B", "--export", str(packet)])
         result = self.ask(*verify, *flags, "--case", "B", "--show")
         self.assertEqual(result["verification"]["result_sha256"], checked["result_sha256"])
         self.assertTrue(result["verification"]["pinned"])
@@ -2333,11 +2335,14 @@ class Catalog(unittest.TestCase):
             self.ask("questions", "verify", "before")
         opened = self.ask("questions", "verify", "before", "--inventory", str(old), "--show")
         self.assertEqual(opened["resolved"], spec)
-        delta = self.ask("questions", "compare", "before", "after", "--left-inventory", str(old))["comparison"]
+        with patch.object(cli, "inventory", wraps=cli.inventory) as read:
+            delta = self.ask("questions", "compare", "before", "after", "--left-inventory", str(old))["comparison"]
+            self.assertEqual(read.call_count, 2)
+            lost = self.ask("questions", "compare", "after", "restricted")["comparison"]
+            self.assertEqual(read.call_count, 3)  # one inventory behind both answers is read and checked once
         self.assertEqual(delta["gained"], ["first"])
         self.assertFalse(delta["same"]["inventory"])
         self.assertTrue(delta["same"]["question"])
-        lost = self.ask("questions", "compare", "after", "restricted")["comparison"]
         self.assertEqual(lost["lost"], ["first"])
         self.assertTrue(lost["same"]["inventory"])
         self.assertFalse(lost["same"]["withdrawal"])

@@ -13,6 +13,10 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 - **Measured:** what every `itl` command pays as the journal grows, and where the time goes.
 - **Optimised, in landed code the events run does not touch:** `itl questions`, `itl ask` and `itl init` start in
   about a third of the time; reading a journal of 200,000 records takes 17% less and appending to it 14% less.
+- **The `itl questions` command line:** its seventeen commands and the six overlapping withdrawal forms are mapped
+  [below](#the-itl-questions-command-line). The calculation behind them was already one; the catalog now declares
+  one command for each invocation, reads one declaration for `ask` and one shared inventory for `compare`, with the
+  same bytes out. What would shrink the output changes it, and waits as four proposals.
 - **Left as findings:** every change that needs a file the events run has edited.
 
 ## Stopping point
@@ -363,15 +367,127 @@ follow from that, neither applied:
 
 ## The `itl questions` command line
 
-A first pass over the verbs and flags is under way and is not in this commit. This section is written when it is
-committed.
+### What is there
+
+Seventeen commands, read from the parser in `engine/python/itl_catalog.py`: `itl init`, `itl ask`, and fifteen under
+`itl questions`.
+
+| Command | Flags |
+|---|---|
+| `init` | `--history` |
+| `ask SCOPE/NAME` | one of `--project`, `--all`, `--local`, `--answer`, `--file`; `--pin --inventory --at --input --id --source --via --group-by --against --measure`; one of `--without`, `--without-origin`; `--withdraw-each --case --draft --save --json` |
+| `questions list`, `inspect` | `--project --json` |
+| `questions private` | `--json --recent N` |
+| `questions where ID` | one of `--project`, `--local`, `--answer`, `--file`; `--pin --inventory --at --input --json --question` |
+| `questions fields` | the same target group; `--pin --inventory --at --input --json`; one of `--id`, `--values`, `--template`, `--support`; one of `--complete`, `--agreement`, `--threshold`; `--outcomes --by --pair --also --expect --same-as --repeats --matches --where --when --group-by --draft` |
+| `questions bind PROJECT FILE` | `--input --replace` |
+| `questions copy`, `diff SCOPE/NAME TRIAL` | `diff` only: `--as --check --project --input`; one of `--without`, `--without-origin` |
+| `questions check SCOPE/NAME` | `--project --draft --json` |
+| `questions compare [FIRST] [SECOND]` | `--left-file --left-pin --left-inventory` and the same for the right; one of `--id`, `--case`, `--roster`, `--members`; `--withdraw-each --upstream --values-for --cross --json` |
+| `questions challenge [NAME]` | `--file --pin --json --inventory`; one of `--template`, `--with`, `--draft`; `--save`; one of `--case`, `--id`, `--roster`, `--members` |
+| `questions verify [NAME]` | `--file --pin --json`; one of `--inventory`, `--local`; `--show`; one of `--case`, `--export`, `--roster`, `--members` |
+| `questions impact [NAME]` | one of `--id`, `--by-origin`; `--group-by --by-link --case --inventory --file --pin --json` |
+| `questions recovery [NAME]` | one of `--case`, `--restore-each`, `--id`; `--inventory --file --pin --json` |
+| `questions resume [NAME]` | `--draft --as --inventory --file --pin --json` |
+
+### "What if this evidence were missing?"
+
+Besides `questions impact`, six forms ask it: `ask --without ID`, `ask --without-origin NAME`,
+`ask --withdraw-each`, `compare --withdraw-each` (and `compare --id`), `challenge --id`, and
+`diff --check CASE --without ID`. `where ID --answer`, `fields --answer --support` and `recovery` are neighbours.
+
+The calculation is already one: every form reaches `Study.answer`, `_impact`, `_uses` or `_origin_impact` in
+`engine/python/itl_support.py`, and the text of each goes through one `show_impact`. A search for repeated blocks
+across the four catalog modules found none. What differs is what a form reads (a declaration, one saved answer, two)
+and the report it prints. On the repository's own example (`pelican/winner`, 162 cases, 486 votes):
+
+| Form | Reads | Text | `--json` |
+|---|---|---:|---:|
+| `ask pelican/winner --without 1325` | the declaration and the bound inventory | 1,899 B | 163,771 B |
+| `ask pelican/winner --withdraw-each` | the same | 2,461 B | 401,808 B |
+| `questions impact openings` | a saved answer | 1,696 B | 348,210 B |
+| `questions impact openings --id 1325` | a saved answer | 1,208 B | 4,486 B |
+| `questions impact openings --by-origin` | a saved answer | 1,082 B | 139,332 B |
+| `questions compare openings limited --id 1325` | two saved answers | 508 B | 19,618 B |
+| `questions compare openings limited --withdraw-each` | two saved answers | 1,183 B | 17,700 B |
+| `questions recovery limited` | a saved withdrawal | 2,457 B | 298,765 B |
+
+`ask --withdraw-each` and `impact` print the same sweep (`Single hypothetical withdrawals 486 · case and record
+pairs 486`) under two different headings, and `ask --without ID` and `impact --id ID` the same case from two
+directions. None can become an alias of another without changing what it prints, so none was made one. The
+proposal, for a person: `impact` is the one form for a withdrawal (`impact NAME` on a saved answer, and
+`impact SCOPE/NAME --project P` on a declaration, which would be new); `ask --withdraw-each` stays as an alias
+of it; `ask --without` and `--without-origin` stay, because they are also how a withdrawal is saved;
+`compare --withdraw-each` and `compare --id` stay, because they compare two answers; the help of `ask` names
+`impact` instead of describing the sweep a second time.
+
+### What was changed
+
+Nothing a command prints, and nothing it accepts. In `itl_catalog.py`:
+
+- **One command is declared, not seventeen.** `parser(argv)` declares only the command the invocation names; the
+  others' declarations go to an object that keeps none. Help for a group, an unknown command and `parser()` with no
+  argument build everything, as before. The parser took 3.3 ms to build and takes 0.5 to 0.7.
+- **`ask` reads one declaration.** `discover(only=)` reads the file the question's name leads to and falls back
+  to the whole scan when it is not there, so the message that lists every choice is the same.
+- **`compare` reads a shared inventory once.** Two answers over one file and pin share one checked read
+  (`replay(loaded=)`), keyed by path and pin together.
+- **One table for the replaying commands.** Twelve repeated tests of `args.action` and `args.command` in `run`
+  became the table `REPLAYS` and a function `verify`; three copies of the withdrawal check in `resolve` became one
+  loop with the same messages in the same order.
+- `tomllib`, `difflib` and `secrets` (in `itl_workspace.py`) are imported where they are used.
+
+Checked three ways. In process, against the files before: 349 commands (234 on the repository's `.itl/` with each
+also as `--json`, 115 edge cases) and 1,056 parses (every verb with help, a bad flag, a missing argument, each
+exclusion) give the same bytes, exit codes and usage text. Through the two binaries: 46 commands from the root and
+from `engine/python`, 92 runs and 492 KB of output, differ only in the digests of the two edited modules that an
+answer records under `implementation`. And the tests: 200 pass in 1.1 s. Two existing tests were extended, none
+added: the export test now parses as `main` does and compares the result with the full parser's, and the compare
+test counts inventory reads (3 where the code before made 4).
+
+| Measure | Before | After |
+|---|---:|---:|
+| 211 read-only commands in one process, best of 7 | 2,509 ms | 1,966 ms |
+| `ask`, mean of 42, in process | 10.0 ms | 6.5 ms |
+| `compare`, mean of 42, in process | 18.7 ms | 13.1 ms |
+| 30 commands through the binary, sum of the best of five each | 1,622 ms | 1,515 ms |
+| `itl ask java/review`, through the binary | 58 ms | 51 ms |
+
+Through the binary a command is now 43 to 63 ms, and the interpreter's own start and the standard library's
+imports are most of it.
+
+### Proposals not applied, because they change what is printed
+
+1. **JSON for a focused question.** `ask … --withdraw-each --case ID --json` prints 401,840 B where its text is
+   2,257 B, and `impact NAME --json` 348,210 B against 1,696 B: `--json` prints the whole report whatever the
+   focus, and only two shapes have a focused form (`focused_challenge`, `focused_upstream`). An agent that asks for
+   JSON gets a hundred times what the text reader gets. A focused form for `--case` and `--id` would be the largest
+   saving, and it removes keys a consumer may read today.
+2. **Compact JSON.** `indent=2` is 40% of the bytes of the 87 JSON outputs of the battery (3,994,455 B, 2,385,735
+   without it). Every consumer in the repository parses it.
+3. **Text.** `questions fields --project java` is 8,197 B, of which ` · 0 gaps` 95 times and
+   ` · 0 with multiple matches` 21 times are 1,517. `questions list` is 3,100 B, of which 13 definition paths that
+   the ID gives and 8 hint lines are a third.
+4. **Paths away from the root.** `.itl/` is found from any subfolder. The listing prints paths relative to where
+   the command runs; the headings of `ask`, `fields` and `check` print them relative to the root, so from
+   `engine/python` the path `itl ask java/review` prints does not open. One function for every text renderer would
+   fix it; `engine/cli/README.md` then needs a sentence, and the events run edits that file.
+
+### Findings that need a file this run leaves alone
+
+- **Two ways to find the root.** The catalog asks Git (`engine/cli/src/catalog.rs`, through
+  `engine/adapters/src/git.rs`), and `main.rs`, `inference.rs`, `impact.rs` and `pick.rs` walk up to the first
+  `.git`. Under `GIT_DIR`, or in a checkout Git refuses as unsafe, `itl questions` fails where `itl inference`
+  works. One function in the adapter, used by all five, when `main.rs` is free.
 
 ## Next
 
 1. Review events-run cycle 5 and whatever follows, starting after `2a82ddb98aa2`.
-2. Continue with the `itl questions` command line, then the remaining stdlib imports at the catalog's start (about
-   29 ms of the 50 that are left: `json`, `tempfile`, `subprocess`, `argparse`'s colour support).
-3. When the events run has ended and its line has landed: E1's two store changes, with the benchmark, as the first
+2. The catalog's start: `itl_inference.py` imports `subprocess` and `tempfile` for four rare uses (5 to 6 ms of
+   every command), and `Ledger.read` decodes each line twice and again at each lookup (half of a replay).
+3. The proposals under [the command line](#proposals-not-applied-because-they-change-what-is-printed), in the order
+   a person chooses.
+4. When the events run has ended and its line has landed: E1's two store changes, with the benchmark, as the first
    refactor that may touch `engine/local`.
 
 ## Reproduce
