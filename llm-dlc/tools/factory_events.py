@@ -101,7 +101,7 @@ def import_capture(group, result, receipt, store, *, on_gap=None):
     import capture_store
     import client_events
     session = receipt["session"]
-    rows = group.history.read()
+    rows = group.history.read(sources=client_events.TURN_SOURCES)
     turns = client_events.turns(rows, on_gap=on_gap)
     turn = next((r for r in turns if (r["result"] or {}).get("event") == result), None)
     if not session or not turn or not turn.get("binding") or turn["thread"] != session:
@@ -567,6 +567,20 @@ def describe_jobs(groups, *, detailed=False):
                     print("   ", field, result[field])
 
 
+def report_filters(action):
+    """Keep selection with the projector. Open-ended traces and joined evidence need all sources."""
+    if action == "briefs":
+        import intake_events
+        return intake_events.BRIEF_EVENTS
+    if action == "rounds":
+        import round_events
+        return round_events.ROUND_EVENTS
+    if action == "releases":
+        import writer_events
+        return writer_events.RELEASE_EVENTS
+    return {}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--itl", default="itl")
@@ -647,7 +661,8 @@ def main():
                          if a["scope"] == "invocation" and a["withdrawn_by"] is None}
                 if not links or not at:
                     parser.error("no active invocation links for this commit. See itl why for whole sessions")
-            rows = history.read(offline=args.offline, at=at, focus=getattr(args, "focus", None))
+            rows = history.read(offline=args.offline, at=at, focus=getattr(args, "focus", None),
+                                **report_filters(args.action))
         except ValueError as exc:
             parser.error(str(exc))
     if args.action == "show":
@@ -802,7 +817,7 @@ def main():
         records = json.loads((args.folder / "events.json").read_bytes())
         deliveries = json.loads((args.folder / "deliveries.json").read_bytes())
         cut = writer_events.snapshot(group, records, deliveries,
-                                     links=writer_events.evidence_links(history.read(), records, deliveries))
+                                     links=writer_events.read_evidence_links(history, records, deliveries))
         print(len(writer_events.flush_scan(group)), "new observations, writer cut", cut)
         return
     else:

@@ -4,6 +4,17 @@
 
 ## Where the work stands
 
+[Factory readers](../tools/factory_events.py) now request the sources
+and kinds they use. On a saved 3,042-event journal, Python received
+151 rows for intake, 32 for releases, 14 for the Codex capture check
+and 1,214 for rounds. Five discovery exports used 76 to 170 rows each
+and kept all 105 PRs and 27 membership links. These views matched full
+replay. A changed claim kind now stops both round readers. A selection
+from another repository cannot interrupt the roster by naming its enrollment.
+The CLI still verifies every application pack through the
+selected revision. Job, turn, leg, case, submission and claim reports
+still read the full history to check cross-domain references.
+
 The [event trace](../../engine/cli/README.md#record-a-domain-event) can
 show selected sources and kinds while following all intermediate links.
 In a 3,042-event factory copy the submitting invocation led to two

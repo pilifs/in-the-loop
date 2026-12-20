@@ -612,6 +612,20 @@ selects the verified journal prefix before applying its own filters. A discovery
 writer `--cut ID` must identify a source observation in that prefix. The demo saves
 its journal heads under `heads/` alongside one final snapshot.
 
+The intake and round adapters specify the event sources and kinds shared
+by the factory reports and their respective `--history` views. The round
+selection includes phase checks, Java registrations and collector receipts.
+A missing or mistyped claim in a linked registration still stops a round
+report. A separate merge link with mismatched pins can be reported as a gap.
+The discovery reader includes all enrollment controls for its repository
+and follows subsequent intake and round handoffs through the selected head.
+It checks the subscription and enrollment before opening a selected merge.
+Release history keeps every kind from its sources so a wrong receipt at a
+known ID still fails validation. Capture import reads the client, stream,
+submission and capture records. Writer import selects collector, Java and
+writer sources when matching prior evidence. All these reads finish the
+selected stream before using the results.
+
 The [factory launch adapter](engine/python/factory_launch.py) keeps observations in
 the target worktree. On a refusal of the exact start revision it drops the inherited
 invocation and context together. A `LaunchUnconfirmed` observation links to the

@@ -27,6 +27,11 @@ def history(*groups):
     return list(rows.values())
 
 
+def select(rows, *, sources, source_prefixes, kinds=()):
+    return [row for row in rows if (row["source"] in sources or row["source"].startswith(source_prefixes))
+            and (not kinds or row["kind"] in kinds)]
+
+
 class MergeRound(unittest.TestCase):
     def test_declaration_partial_memberships_and_seal_do_not_imply_execution(self):
         wave = round_events.Wave(events.ROOT, FIRST, "1")
@@ -78,6 +83,7 @@ class MergeRound(unittest.TestCase):
         ref = workflow_events.observe(review, events.Java(events.ROOT, case))
         for rows in (history(discovery, release, review), history(review, release, discovery)):
             report, = round_events.reports(rows)
+            self.assertEqual(round_events.reports(select(rows, **events.report_filters("rounds"))), [report])
             member, = report["members"]
             self.assertEqual(member["assessments"], [ref])
             self.assertEqual(member["requestedSettings"]["domain"]["session"], "fresh")
@@ -85,6 +91,20 @@ class MergeRound(unittest.TestCase):
             observed, = workflow_events.cases(rows)
             self.assertEqual(observed["membership"], member["membership"])
             doc = discovery_events.status(rows, 26426726, *roster["interval"], roster["asOf"])
+            selected = select(rows, **discovery_events.roster_events(26426726))
+            self.assertLess(len(selected), len(rows))
+            self.assertEqual(discovery_events.status(selected, 26426726, *roster["interval"], roster["asOf"],
+                                                     doc["history"]["cut"]), doc)
+            # A selection for another subscription cannot use this
+            # enrollment to make us open a foreign observation.
+            foreign = events.Group(None)
+            observed = foreign.add("discovery/github:42", "foreign", "MergeObserved", dict(number=5))
+            foreign.add("merge-intake", "foreign", "MergeSelected",
+                        dict(subscription="github:42", enrollment=doc["enrollmentReceipt"],
+                             observation="foreign", merge="github:42:5"), observed)
+            mixed = rows + history(foreign)
+            for view in (mixed, select(mixed, **discovery_events.roster_events(26426726))):
+                self.assertEqual(discovery_events.status(view, 26426726, *roster["interval"], roster["asOf"]), doc)
             target = next(r for r in doc["rows"] if r["number"] == 770)
             selection, = target["selections"]
             self.assertEqual((selection["event"], selection["members"][0]["event"]),
@@ -249,6 +269,7 @@ class MergeRound(unittest.TestCase):
         for rows in (history(group, review), history(review, group)):
             report, = round_events.reports(rows)
             assessment, = workflow_events.cases(rows)
+            self.assertEqual(round_events.reports(select(rows, **round_events.ROUND_EVENTS)), [report])
             work = report["members"][0]["work"]
             for phase in assessment["phases"]:
                 check = work["runs"][phase["stage"]]["check"]
@@ -318,6 +339,9 @@ class MergeRound(unittest.TestCase):
         for rows in (history(admitted, linked, collected), history(collected, linked, admitted)):
             self.assertEqual(workflow_events.cases(rows), [])
             report, = round_events.reports(rows)
+            selected = select(rows, **events.report_filters("rounds"))
+            self.assertFalse(any(r["kind"] == "WorkerOutput" for r in selected))
+            self.assertEqual(round_events.reports(selected), [report])
             self.assertIsNone(report["seal"])
             member, = [r for r in report["members"] if "plans" in r]
             self.assertIsNone(member["outcome"])
@@ -341,6 +365,14 @@ class MergeRound(unittest.TestCase):
                     self.assertEqual(matched["origin"], from_claim["origin"])
                     self.assertEqual(matched["registrations"], [reg])
                     self.assertEqual(matched["execution"], run["event"])
+        # The plan still names a claim. A different kind occupying that
+        # ID must fail even when the reader cannot see its payload.
+        claim = member["plans"][0]["claims"][0]["event"]
+        wrong = [dict(r, kind="Other") if r["id"] == claim else r for r in rows]
+        for view in (wrong, select(wrong, **round_events.ROUND_EVENTS)):
+            with self.assertRaisesRegex(ValueError, "claim differs"):
+                round_events.reports(view, on_gap=self.fail)
+
         changed = [dict(r, data=dict(r["data"], revision=30)) if r["kind"] == "RoundPlanLinked" else r for r in rows]
         with self.assertRaisesRegex(ValueError, "registration"):
             round_events.reports(changed)

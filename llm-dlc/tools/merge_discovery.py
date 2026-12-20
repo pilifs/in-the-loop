@@ -559,7 +559,8 @@ def main(argv=None):
                 if a.catalog:
                     parser.error("historical discovery does not consult a review catalog")
                 import discovery_events
-                rows = discovery_events.Events(executable=a.itl).read(offline=a.history, at=a.at)
+                history = discovery_events.Events(executable=a.itl)
+                rows = history.read(offline=a.history, at=a.at, **discovery_events.roster_events(a.repo))
                 doc = discovery_events.status(rows, a.repo, a.start, a.end, a.as_of or utc(), a.cut)
                 print(markdown(doc) if a.format == "md" else json.dumps(doc, indent=2))
                 return 0

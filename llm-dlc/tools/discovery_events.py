@@ -243,6 +243,14 @@ def _ordered(cuts, by_id):
     return selected, order
 
 
+def roster_events(ident):
+    # Keep every native control kind for each enrollment of this repository.
+    # A cut selects a source order. Handoffs can arrive after that cut.
+    source = "discovery/" + discovery.key(ident)
+    return dict(sources=(source, "discovery-cuts", "discovery-pages", "intake", "merge-intake", "rounds"),
+                source_prefixes=source + "/")
+
+
 def status(rows, ident, start, end, at, cut=None):
     """Only comparable prefixes have a latest status. Backfills cannot rewind the cursor."""
     repo = discovery.key(ident)
@@ -280,6 +288,7 @@ def status(rows, ident, start, end, at, cut=None):
 def handoffs(doc, rows, by_id):
     """Enrich the roster only after computing coverage. A declared input grants no admission."""
     import round_events
+    repository = discovery.key(doc["enrollment"]["numericId"])
     targets = {r["event"]: r for r in doc["rows"]}
     for r in targets.values():
         r.update(briefs=[], selections=[])
@@ -293,7 +302,7 @@ def handoffs(doc, rows, by_id):
                 if ref in targets:
                     targets[ref]["briefs"].append(dict(event=row["id"], **fields(data, "name revision")))
         elif (row["source"], row["kind"]) == ("merge-intake", "MergeSelected"):
-            if data["enrollment"] != doc["enrollmentReceipt"]:
+            if data["enrollment"] != doc["enrollmentReceipt"] or data["subscription"] != repository:
                 continue
             observed = round_events.discovery(row, by_id)
             if observed["id"] in targets:

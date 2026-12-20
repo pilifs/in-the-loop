@@ -453,7 +453,8 @@ def _cli(api, root, args):
     if op == "show" and args.history is not None:
         import intake_events
         from factory_events import report_gap
-        rows = intake_events.Events(executable=args.itl or "itl").read(offline=args.history, at=args.at)
+        history = intake_events.Events(executable=args.itl or "itl")
+        rows = history.read(offline=args.history, at=args.at, **intake_events.BRIEF_EVENTS)
         revisions = [r for r in intake_events.briefs(rows, on_gap=report_gap) if r["name"] == args.target]
         if not revisions:
             raise Problem("no recorded decision for this brief at the selected revision")

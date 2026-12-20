@@ -73,7 +73,9 @@ class Cuts(unittest.TestCase):
                 self.assertEqual(stored, rows.setdefault(ident, stored))
             return added
         history.append.side_effect = append
-        history.read.side_effect = lambda: list(rows.values())
+        def read(*, sources=None):
+            return [row for row in rows.values() if sources is None or row["source"] in sources]
+        history.read.side_effect = read
         with mock.patch.object(client_events.Events, "launched", return_value=(history, "1" * 32)):
             for n, thread in enumerate(("provider", "provider", None, "other")):
                 recording = client_events.Recording({}, self.source.parent, "factory", n, dict(

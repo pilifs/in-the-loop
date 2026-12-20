@@ -287,7 +287,7 @@ def agent(history, folder, selected, plan, writer):
             and turn["tools"][0]["exit"] == (0 if client == "codex" else None)
             and turn["tools"][0]["start"] and turn["tools"][0]["finish"], "incomplete turn activity")
     inv = turn["invocation"]
-    rows = [r for r in history.read(focus=inv) if r["kind"] == "JobResolved"]
+    rows = history.read(focus=inv, source_prefixes="jobs/", kinds="JobResolved")
     require([r["data"]["file_action"] for r in rows] == ["write", "reuse"], "missing submission observations")
     import agent_client
     import factory_events
@@ -474,7 +474,7 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     target = folder / "progress.json"
     writer_events.refresh(history, target, backlog=True)
     group = Group(history)
-    links = writer_events.evidence_links(history.read(), records, deliveries)
+    links = writer_events.read_evidence_links(history, records, deliveries)
     pending_cut = writer_events.snapshot(group, records, deliveries, links=links)
     writer_events.flush_scan(group)
     require(not target.exists(), "import ran the progress handler")
@@ -524,7 +524,7 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     intake = [d for d in deliveries if d["consumer"] == "review-intake"]
     require(len(intake) == 2 and all(d["state"] == "done" for d in intake)
             and sum(d["detail"].get("state") == "covered" for d in intake) == 1, "incomplete review intake")
-    links = {**disclosures, **writer_events.evidence_links(history.read(), records, deliveries)}
+    links = {**disclosures, **writer_events.read_evidence_links(history, records, deliveries)}
     trigger = writer_events.snapshot(group, records, deliveries, links=links, live=True)
     preview_costs(history, folder)
     rendered = target.read_bytes()
@@ -543,7 +543,7 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     import publication_guard
     rescanned = writer_events.disclosure(group, publication_guard.Guard(writer))
     require(rescanned == disclosures, "reopening disclosure changed the recorded support")
-    writer_events.snapshot(group, records, deliveries, links=writer_events.evidence_links(history.read(), records, deliveries))
+    writer_events.snapshot(group, records, deliveries, links=writer_events.read_evidence_links(history, records, deliveries))
     require(writer_events.flush_scan(group) == [], "writer import duplicated history")
     selection_head, selected_job = check_export(history, folder, result, tip)
     before = history.read()
@@ -573,7 +573,8 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     timings = cost_events.observations(before)
     require(json.loads(call(*costs)) == timings and json.loads(call(*costs, "--at", pending_head)) == timings[:1],
             "offline cost view changed or included the later estimate")
-    require(writer_events.releases(replay) == releases, "offline release view changed")
+    require(writer_events.releases(reader.read(offline=archive, **writer_events.RELEASE_EVENTS)) == releases,
+            "offline release view changed")
     review, = [r for r in replay if r["kind"] == "ViewPublished"]
     attempts = writer_events.submissions(replay)
     require(attempts == writer_events.submissions(before), "offline submission view changed")

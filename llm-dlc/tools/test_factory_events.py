@@ -1496,6 +1496,7 @@ class Integration(unittest.TestCase):
             job_events.append_collection(legacy, [dict(admission, occurred="different")])
 
     def test_writer_matches_exact_receipt_and_accepted_review_bytes_only(self):
+        from unittest.mock import Mock
         group = events.Group(None)
         receipt = group.add("collector/job", "pin", "JobCollected", dict(job="job", receiptSha256="pin"))
         answer = group.add("java/path", "side", "ClaimReviewed", dict(reviewSha256="edition"))
@@ -1512,6 +1513,9 @@ class Integration(unittest.TestCase):
                          {"ok": [receipt], "case": [receipt], "view": [answer]})
         rows.append(dict(events.event("writer/r", "ok", "JobReceiptObserved", {}), id="prior"))
         self.assertEqual(writer_events.evidence_links(rows, records)["ok"], [])
+        source = Mock()
+        source.read.side_effect = lambda *, source_prefixes: [r for r in rows if r["source"].startswith(source_prefixes)]
+        self.assertEqual(writer_events.read_evidence_links(source, records, []), writer_events.evidence_links(rows, records))
 
         plan = group.add("java/path", "revision", "PlanRecorded", dict(case="path", planSha256="plan"))
         rows = [dict(row, id=events.identity(row["source"], row["key"])) for row in group.rows]
@@ -1801,7 +1805,7 @@ class Integration(unittest.TestCase):
             deliver(complete, generation=4)
             change(5, "u", "held", complete)
             records = db.scan_events()
-        source = SimpleNamespace(read=lambda: [])
+        source = SimpleNamespace(read=lambda *, sources: [])
         group = events.Group(source)
         group.add("findings", "rev1", "FindingAssessed", {"action": "hold"})
         chosen = group.add("findings", "rev2", "FindingAssessed", {"action": "hold"})
@@ -1813,6 +1817,14 @@ class Integration(unittest.TestCase):
         rows = [dict(r, id=events.identity(r["source"], r["key"])) for r in group.rows]
         with patch.object(Ledger, "__init__", side_effect=AssertionError("opened ledger")):
             report = writer_events.releases(rows)
+        filters = events.report_filters("releases")
+        self.assertNotIn("kinds", filters)
+        selected = [r for r in rows if r["source"] in filters["sources"]
+                    or r["source"].startswith(filters["source_prefixes"])]
+        self.assertEqual(writer_events.releases(selected), report)
+        wrong = [dict(r, kind="Unconfirmed") if r["kind"] == "EvidenceDelivered" else r for r in selected]
+        with self.assertRaisesRegex(ValueError, "destination generation"):
+            writer_events.releases(wrong)
         initial, clear, pending, selection, partial, full, saved, carried, held = report
         self.assertEqual(initial["basis"], "baseline")
         self.assertIsNone(initial["selection"])
