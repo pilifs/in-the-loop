@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T21:06:41.497Z",
-  "duration_seconds": 2799,
+  "ended": "2026-12-20T21:07:02.562Z",
+  "duration_seconds": 2820,
   "stats": {
     "turns": 3,
-    "api_calls": 185,
-    "tool_calls": 303,
-    "tool_errors": 5,
+    "api_calls": 189,
+    "tool_calls": 312,
+    "tool_errors": 6,
     "compactions": 0,
-    "peak_context_tokens": 412319,
+    "peak_context_tokens": 418742,
     "usage": {
-      "input_tokens": 423032,
-      "output_tokens": 56923,
-      "cache_read_input_tokens": 49915388,
+      "input_tokens": 429536,
+      "output_tokens": 57706,
+      "cache_read_input_tokens": 51570635,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 149,
-    "Bash": 137,
+    "exec": 153,
+    "Bash": 142,
     "followup_task": 11,
     "send_message": 3,
     "spawn_agent": 3
@@ -40,24 +40,24 @@
     {
       "index": 0,
       "started": "2026-12-20T20:20:02.422Z",
-      "ended": "2026-12-20T21:06:41.497Z",
+      "ended": "2026-12-20T21:07:02.562Z",
       "turns": 3,
-      "api_calls": 185,
+      "api_calls": 189,
       "usage": {
-        "input_tokens": 423032,
-        "output_tokens": 56923,
-        "cache_read_input_tokens": 49915388,
+        "input_tokens": 429536,
+        "output_tokens": 57706,
+        "cache_read_input_tokens": 51570635,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 412319
+      "peak_context_tokens": 418742
     }
   ],
   "log": {
-    "sha256": "af5408ac28c464fc0720d9e7660ecbfd2ac4bf579b6762601f3b86949a668ff7",
-    "bytes": 3381545,
-    "lines": 1433,
+    "sha256": "1bf859476fab6796174808ece4c3deb7a68e203b2805a7950fd99ad260875437",
+    "bytes": 3457852,
+    "lines": 1465,
     "gzip_bytes": null,
-    "cutId": "a3a69b9f6dce318340eea60ad2c926a5f209e4387b56eeecf542b279fad85843",
+    "cutId": "32099bc6cb112d77145a70ea2750b99116154c354c611676a380665bbcf70178",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -110,6 +110,14 @@
       "summary": "Track command batches through application by the intended leg",
       "body": "Keep the ordered lines with their run leg until the shell acknowledges the updated cycle count. A lost acknowledgement stops further work without replaying a relative increment. Preserve the stop request for dispatch and serialize watcher and controller updates.\n\nForced the original publication race, interrupted a batch after applying stop and +1 and checked that no further turn ran. Exercised a replacement leg, an unanswered verdict, cycle zero, a normal stop and concurrent state updates in isolated tests.",
       "log_sha256": "af5408ac28c464fc0720d9e7660ecbfd2ac4bf579b6762601f3b86949a668ff7"
+    },
+    {
+      "change_id": "znotoptkksztsuwumkoywlyxtqyrrktk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Start each agent loop with its own event context",
+      "body": "Remove ambient event settings at both launcher boundaries, including forks, summaries and compactions. Only explicitly selected wrappers receive the new leg binding. Keep the invocation marker in runtime or private scratch storage.\n\nChecked disabled, failed and selected observations in the controller. Exercised the unwrapped Claude fork, its cycle, compaction and summary, and the unavailable recorder fallback with stand-ins.",
+      "log_sha256": "1bf859476fab6796174808ece4c3deb7a68e203b2805a7950fd99ad260875437"
     }
   ],
   "logs": {
@@ -164,6 +172,15 @@
       "lines": 1433,
       "gzip_bytes": null,
       "cutId": "a3a69b9f6dce318340eea60ad2c926a5f209e4387b56eeecf542b279fad85843",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "1bf859476fab6796174808ece4c3deb7a68e203b2805a7950fd99ad260875437": {
+      "url": null,
+      "bytes": 3457852,
+      "lines": 1465,
+      "gzip_bytes": null,
+      "cutId": "32099bc6cb112d77145a70ea2750b99116154c354c611676a380665bbcf70178",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

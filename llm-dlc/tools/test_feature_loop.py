@@ -42,6 +42,8 @@ import json, os, re, subprocess, sys, time
 from pathlib import Path
 
 args = sys.argv[1:]
+if os.environ.get("STANDIN_CHECK_EVENTS"):
+    assert not any(k.startswith("ITL_EVENT_") for k in os.environ)
 prompt, mode = args[args.index("-p") + 1], os.environ.get("STANDIN_MODE", "commit")
 emit = lambda event: print(json.dumps(event), flush=True)
 if "--fork-session" in args:  # a fork makes the new session, which the loop then looks for
@@ -227,6 +229,17 @@ class TheLoop(unittest.TestCase):
         self.assertEqual(again.returncode, 1)
         self.assertIn("no acknowledgement", again.stderr)
         self.assertFalse(self.calls())
+
+    @cost("tool")
+    def test_unwrapped_fork_cycle_compaction_and_summary_have_no_parent_observer(self):
+        parent = self.tmp / "claude-config/projects/-somewhere-else" / f"{PARENT}.jsonl"
+        parent.parent.mkdir(parents=True)
+        parent.write_text("{}\n")
+        result = self.loop(FEATURE_LOOP_FORK=PARENT, ITL_EVENT_CLI="/ignored", ITL_EVENT_LEGS="",
+                           ITL_EVENT_LEG="old", ITL_EVENT_INVOCATION="old", STANDIN_CHECK_EVENTS="1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.texts(), [FIRST])
+        self.assertEqual(len(self.calls()), 4)
 
     @cost("tool")
     def test_optional_recording_can_drop_out_before_a_turn_or_its_summary(self):

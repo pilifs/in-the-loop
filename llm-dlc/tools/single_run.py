@@ -1020,16 +1020,12 @@ def _locked_loop(run: Run, observation=None) -> int:
     data = run.read()
     folder = Path(data["folder"])
     env = {k: v for k, v in os.environ.items()
-           if not k.startswith(("FEATURE_LOOP_", "RUN_STREAMS_", "LOOP_WATCH_")) and k not in ("TMUX", "TMUX_PANE")}
+           if not k.startswith(("FEATURE_LOOP_", "RUN_STREAMS_", "LOOP_WATCH_", "ITL_EVENT_")) and k not in ("TMUX", "TMUX_PANE")}
     for key in ("FEATURE_LOOP_UNCAPPED", "FEATURE_LOOP_AUTOCOMPACT", "FEATURE_LOOP_UNWATCHED", "FEATURE_LOOP_CONDUCTOR_WAIT",
                 "FEATURE_LOOP_TURN_RECEIPTS"):
         if key in os.environ:  # the caller's own word on these stands
             env[key] = os.environ[key]
-    if env.pop("ITL_EVENT_LEGS", None):
-        # A watcher invocation and its worktree are not the agent's.
-        for name in tuple(env):
-            if name.startswith("ITL_EVENT_"):
-                del env[name]
+    # Keep the watcher's invocation and journal out of the agent's worktree.
     if observation:
         env["FEATURE_LOOP_EVENT_CLI"], env["FEATURE_LOOP_EVENT_BINDING"] = observation
     env.pop("ITL_SETUP_ROUTING_INDEX",None)

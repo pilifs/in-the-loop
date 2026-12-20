@@ -107,6 +107,10 @@ case "$1" in
 esac
 ROOT=$(cd "$(dirname "$FEATURE_LOOP_SELF")/../.." && pwd) || exit 1
 
+# A direct start, fork and compaction also need a clean event context.
+# Only the wrapper selected for this turn can supply a new invocation.
+unset "${!ITL_EVENT_@}"
+
 # The run is the caller's: single_run.py names it and keeps its texts, and the session is new unless it names one.
 for v in FEATURE_LOOP_RECORD_AS FEATURE_LOOP_FIRST FEATURE_LOOP_CONTINUE LOOP_CONDUCTOR; do
   [[ -n "${!v:-}" ]] || {
@@ -473,7 +477,7 @@ run_claude() {
       log "ITL optional recording unavailable, continuing client"
     elif [[ "$CLIENT" != claude ]]; then
       wrapper=("$event_cli" run --events-if-available --label "${CLIENT^} ${3:-turn}" --)
-    elif [[ -r "$observer" ]] && marker=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/feature-loop-invocation.XXXXXX"); then
+    elif [[ -r "$observer" ]] && marker=$(mktemp "${XDG_RUNTIME_DIR:-${TMPDIR:-$HOME/.cache/in-the-loop}}/feature-loop-invocation.XXXXXX"); then
       wrapper=("$event_cli" run --events-if-available --tools claude --label "Claude ${3:-turn}" --
                python3 -I "$observer" launch "$cycle" "${3:-turn}" --notify "$marker")
     else
@@ -501,10 +505,7 @@ run_claude() {
     # (2026-11-17). The first and the last prefix are those of two retired workflows, whose variables an old
     # shell may still hold.
     unset "${!RUN_STREAMS_@}" "${!FEATURE_LOOP_@}" "${!LOOP_WATCH_@}" "${!PROVE_LOOP_@}" "${!ITL_VIEWER_LIVE_@}" LOOP_CONDUCTOR
-    if [[ -n "$binding" ]]; then
-      unset "${!ITL_EVENT_@}"
-      if (( ${#wrapper[@]} )); then export ITL_EVENT_LEG="$binding"; fi
-    fi
+    if (( ${#wrapper[@]} )); then export ITL_EVENT_LEG="$binding"; fi
     # Passive attribution only. The job writer requires the same systemd
     # scope and checkout. No watcher address, setting or session is passed.
     if [[ ${3:-turn} == cycle && $leg =~ ^[1-9][0-9]{0,8}$ && $cycle =~ ^[1-9][0-9]{0,8}$ ]]; then

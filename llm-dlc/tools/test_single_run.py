@@ -123,6 +123,26 @@ emit({"type": "result", "subtype": "success", "result": "the stand-in's report o
 '''
 
 
+class LoopEnvironment(unittest.TestCase):
+    def test_only_the_selected_observation_is_given_to_the_loop(self):
+        import signal
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(signal, "signal"), \
+                mock.patch.object(single_run.subprocess, "Popen") as launch:
+            run = single_run.Run(Path(tmp), "fixture")
+            launch.return_value.wait.return_value = 0
+            for setting, selected in (("", None), ("/failed", None), ("/chosen", ("/chosen", "new"))):
+                run.update(folder=tmp, session="test", model="model", effort="medium", memory="none",
+                           verdictWait=1, legs=[{}])
+                with mock.patch.dict(os.environ, ITL_EVENT_CLI="/parent", ITL_EVENT_LEGS=setting,
+                                     ITL_EVENT_LEG="previous", ITL_EVENT_INPUT="old", ITL_EVENT_INVOCATION="old"):
+                    self.assertEqual(single_run._locked_loop(run, selected), 0)
+                env = launch.call_args.kwargs["env"]
+                self.assertFalse(any(k.startswith("ITL_EVENT_") for k in env))
+                self.assertEqual((env.get("FEATURE_LOOP_EVENT_CLI"), env.get("FEATURE_LOOP_EVENT_BINDING")),
+                                 selected or (None, None))
+            self.assertEqual(launch.call_count, 3)
+
+
 class ControllerEnd(unittest.TestCase):
     def test_wait_rechecks_the_same_leg_before_reporting_a_missing_end(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(single_run, "state", return_value={}):
@@ -279,7 +299,8 @@ class SingleRunTest(unittest.TestCase):
 
     @cost("tool")
     def test_the_first_cycle_takes_the_prompt_every_later_one_the_continue_message_and_the_watcher_ends_the_run(self):
-        started = self.start("--prompt", PROMPT, "--continue", CONTINUE)
+        started = self.start("--prompt", PROMPT, "--continue", CONTINUE,
+                             ITL_EVENT_LEGS="", ITL_EVENT_INVOCATION="stale", ITL_EVENT_INPUT="parent")
         self.assertEqual((started["firstCycleTakes"], started["continueMessage"], started["newSession"]), ("the prompt", CONTINUE, True))
         first = self.wait()
         self.assertEqual((first["kind"], first["event"]["type"], first["cycle"]["cycle"]), ("question", "run", 1))
