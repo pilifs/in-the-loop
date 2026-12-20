@@ -11,11 +11,26 @@ def membership(case):
     return wave.membership(member, case)
 
 
-def intake(group, case):
+def intake(group, case, *, reviewed=False):
+    """Bind each retained registration separately, without changing its original inputs."""
     wave, member = Wave.for_case(case)
     record, pin = wave.membership(member, case)
+    if record.get("existingIntake") and not reviewed:
+        raise ValueError("an existing owner requires the full --workflow review")
     selected = wave.select(group, member)
-    return wave.release(group, selected, record, pin, case)
+    admitted = wave.release(group, selected, record, pin, case)
+    if not record.get("existingIntake"):
+        for number, plan_pin, registration in case.registrations:
+            plan = case.plans[plan_pin]["plan"]
+            if (not case.pair.get("routingSha256") or plan.get("routingSha256") != case.pair["routingSha256"]
+                    or plan.get("assessment") != member["assessment"] or plan["url"] != member["url"]
+                    or plan["revisions"] != member["revisions"]):
+                raise ValueError("registered plan differs from the routed merge comparison")
+            group.add("round-plans", key(admitted, registration), "RoundPlanLinked",
+                      dict(case=case.path, planSha256=plan_pin, revision=number,
+                           routingSha256=plan["routingSha256"], revisions=plan["revisions"]),
+                      admitted, registration)
+    return admitted
 
 
 def setup_receipts(group, case, handoff, setup):
@@ -107,7 +122,7 @@ def observe(group, case, *, tree=None):
     """Add a join at this cut. A prior import of Java evidence stays byte-for-byte valid."""
     claims = case.register(group)
     reviewed = case.collect(group)
-    admitted = intake(group, case)
+    admitted = intake(group, case, reviewed=True)
     phases = launches(group, case, admitted, tree)
     inputs = [admitted, case.setup, *phases, *claims, *reviewed]
     return group.add("assessments", key(case.path, case.review_pin, inputs), "AssessmentObserved",

@@ -171,6 +171,7 @@ class Java:
         # claim or evidence that a worker chose one of those revisions.
         first = dict(planSha256=self.force["frozenSha256"], revision=0)
         self.claims.clear()
+        self.registrations = []
         prior, previous = None, {}
         for revision in [first, *self.force["revisions"]]:
             pin = revision["planSha256"]
@@ -187,6 +188,7 @@ class Java:
             info = fields(revision, "revision planSha256 by kinds registers afterEvidence evidenceSeen")
             prior = group.add(self.source, key("plan", revision["revision"], pin), "PlanRecorded",
                               dict(**info, url=self.pair["url"], case=self.path), prior, *names, at=revision.get("at"))
+            self.registrations.append((revision["revision"], pin, prior))
         self.registration = prior
         if self.handoff is not None:
             self.setup = self.setup_available(group, self.handoff_pin, self.handoff)
@@ -411,8 +413,16 @@ def describe(rows):
 def job_activity(rows, job=None):
     """Follow explicit context inputs in both directions at the same journal cut."""
     import client_events
+    import round_plans
     turns = client_events.turns(rows)
     groups = job_events.progress(rows, job)
+    results = {r["event"]: r for g in groups for r in g["results"]}
+    if results and any(r["source"] == "round-plans" for r in rows):
+        for (source, pin), plan in round_plans.index({r["id"]: r for r in rows if r["version"] == 1}).items():
+            for run in plan["executions"]:
+                if result := results.get(run["result"]):
+                    result.setdefault("plans", []).append(dict(case=source[5:], planSha256=pin, execution=run["event"],
+                                                               **fields(plan, "origin registrations")))
     linked = {}
     for turn in turns:
         turn["jobs"] = []
@@ -472,6 +482,12 @@ def describe_jobs(groups):
         for result in group["results"]:
             attempt = result["attempt"].get("id", "unknown")
             print(f'  {result["status"]}  execution {attempt}  result {result["event"]}')
+            for plan in result.get("plans", []):
+                origin = plan["origin"]
+                print("    Java execution", plan["execution"], "plan", plan["planSha256"][:12], plan["case"])
+                print("      merge", origin["merge"], "membership", origin["membership"])
+                for revision in plan["registrations"]:
+                    print("      matching revision", revision["revision"], "link", revision["link"])
             if result["supersedes"]:
                 print("    supersedes", result["supersedes"])
             if retry := result.get("retryRegistration"):
@@ -549,7 +565,8 @@ def main():
     stage = java.add_mutually_exclusive_group()
     stage.add_argument("--plan-only", action="store_true", help="read registrations without setup, jobs or review")
     stage.add_argument("--job", action="append", help="add the named collected execution without a review (repeatable)")
-    stage.add_argument("--workflow", action="store_true", help="include the recorded merge wave and phase decisions")
+    java.add_argument("--workflow", action="store_true",
+                      help="link the admitted merge to the plan, including phase decisions on a full review")
     java.add_argument("--history-rev", help="search this local commit and ancestors for an earlier launch handoff")
     claims = sub.add_parser("claims", help="follow registrations, attempts and reviewed sides by plan")
     claims.add_argument("claim", nargs="?")
@@ -578,7 +595,7 @@ def main():
     if args.action in ("turns", "legs", "jobs"):
         try:
             turns, groups = job_activity(rows, getattr(args, "job", None))
-        except (KeyError, TypeError, ValueError, AttributeError):
+        except (KeyError, TypeError, ValueError, AttributeError, IndexError):
             parser.error("inconsistent client or job observations")
     if args.action == "legs":
         import run_events
@@ -628,7 +645,10 @@ def main():
         return print(json.dumps(reports)) if args.json else workflow_events.describe(reports)
     if args.action == "claims":
         import claim_events
-        reports = claim_events.claims(rows, args.claim)
+        try:
+            reports = claim_events.claims(rows, args.claim)
+        except (KeyError, TypeError, AttributeError, IndexError, ValueError):
+            parser.error("inconsistent claim observations")
         if args.claim and not reports:
             parser.error("no recorded registration for this claim")
         return print(json.dumps(reports)) if args.json else claim_events.describe(reports)
@@ -695,26 +715,32 @@ def main():
             import re
             import subprocess
             from loop_review.pinned import LocalTree
-            if not args.workflow or not re.fullmatch("[0-9a-f]{40}", args.history_rev):
-                parser.error("--history-rev requires --workflow and a full Git commit ID")
+            if not args.workflow or args.job or args.plan_only or not re.fullmatch("[0-9a-f]{40}", args.history_rev):
+                parser.error("--history-rev requires a full --workflow review and a full Git commit ID")
             try:
                 tree = LocalTree(ROOT, args.history_rev)
             except subprocess.CalledProcessError:
                 parser.error("local history revision unavailable")
         import claim_events
+        from merge_provider import Unavailable
         group = claim_events.JavaGroup(history)
         try:
             case = Java(ROOT, args.case.resolve(), plan_only=args.plan_only)
-            if args.workflow:
+            if args.workflow and not (args.job or args.plan_only):
                 import workflow_events
                 workflow_events.observe(group, case, tree=tree)
             else:
                 case.register(group)
+                if args.workflow:
+                    import workflow_events
+                    workflow_events.intake(group, case)
                 if args.job:
                     for job in dict.fromkeys(args.job):
                         case.execution(group, job)
                 elif not args.plan_only:
                     case.collect(group)
+        except Unavailable:
+            parser.error("cannot verify the recorded merge inputs")
         except (KeyError, TypeError, AttributeError):
             parser.error("unsupported project record. Use --plan-only for a registered Java plan")
         except FileNotFoundError as exc:

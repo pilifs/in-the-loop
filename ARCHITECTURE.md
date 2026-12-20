@@ -687,6 +687,17 @@ the adapter uses the local pinned Git reader to find the exact handoff selected 
 A new input check leaves earlier checks and the controller start intact.
 `show --from ID` uses the same input traversal as `itl events`. No reader dispatches work.
 
+For a newly delegated comparison, `--workflow` also combines with `--plan-only`
+or `--job JOB` before review. The assessment adapter checks the routed comparison,
+frozen selection and admission, then links each retained `PlanRecorded` to its
+membership through `RoundPlanLinked`. A live plan check or revision with event
+recording enabled saves the registration first so a missing discovery export
+only prevents the link. The [plan reader](llm-dlc/tools/round_plans.py) connects
+`claims`, `rounds` and `jobs` by case and Java plan digest. An execution names
+the bytes it ran. A return to those bytes gives another registration position
+and keeps the same execution count. Only a seal supplies a round outcome.
+An existing source handoff still needs its full review.
+
 With `ITL_EVENT_CLI` configured, [intake delivery](llm-dlc/tools/intake_delivery.py) observes a new
 confirmation after saving the queue and releasing both locks. The [intake adapter](llm-dlc/tools/intake_events.py)
 reads the selected Git commit and only the journal files reserved for the decision.

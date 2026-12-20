@@ -442,23 +442,27 @@ in_demo_worktree() (
   export XDG_STATE_HOME="$lab/run/state"
   "$@"
 )
-in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir" --plan-only
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir" --workflow --plan-only
+registered=$(in_demo_worktree "$itl" impact --head)
 in_demo_worktree python3 -I "$factory" --itl "$itl" claims accent-score-is-zero
 job=20261212-002413-pr-commons-text-770-review-219cf136
-in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir" --job "$job"
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir" --workflow --job "$job"
+collected=$(in_demo_worktree "$itl" impact --head)
 in_demo_worktree python3 -I "$factory" --itl "$itl" claims accent-score-is-zero
 in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir" --workflow
 in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir" --workflow
 latest=$(in_demo_worktree "$itl" snapshot "$(mktemp -d)")
 python3 -I "$factory" --itl "$itl" cases --offline "$latest"
 python3 -I "$factory" --itl "$itl" claims accent-score-is-zero --offline "$latest"
+python3 -I "$factory" --itl "$itl" claims accent-score-is-zero --offline "$latest" --at "$registered"
+python3 -I "$factory" --itl "$itl" jobs "$job" --offline "$latest" --at "$collected"
 python3 -I "$factory" --itl "$itl" turns --offline "$latest"
 ```
 
 The helper selects the same state directory that the demo used. Changing directories alone can
 open a separate journal. Keep the helper for any further writes in this lab. With a fresh demo,
-the imports add 10, 8, 68 and then zero observations. The new snapshot includes the original agent turn.
-The first view shows the prediction before setup. The second shows a collected caller attempt on
+the imports add 14, 8, 65 and then zero observations. The new snapshot includes the original agent turn.
+The first view shows the prediction, selected PR and admission before setup. The second shows a collected caller attempt on
 each side. The final view also includes the native JVM job and the review. Follow a reviewed side
 with `"$itl" events --from ID --offline "$latest"` to see both jobs. In an older history reimport
 adds the missing links as separate observations. Follow the **caller** ID there.
@@ -468,7 +472,18 @@ Use `cases --json` for the requested and admitted settings, launch choices and i
 The domain request for a fresh conversation resolved to a new session. The controller selected
 Codex with high effort. A controller start alone says nothing about the provider receiving a prompt.
 
-Use `--workflow` for a completed comparison with an admitted merge wave. A refused member cannot
+Follow the **merge link** ID with `"$itl" events --from ID --offline "$latest"`.
+Its inputs include the original selection and the exact plan registration.
+The last two `--at` commands revisit registration and collection. The job's
+**matching revision** points back to that same link. A job identifies plan
+bytes and can match several revision positions. Use the [round view](#follow-a-whole-merge-round)
+to see all the recorded plans and executions for each member, including jobs
+that returned no claim rows. A plan or execution alone gives no review verdict.
+
+Use `--workflow` for an admitted merge comparison. Combine it with `--plan-only`
+or `--job JOB` to inspect a new delegation without reading its review or launch
+files. Omit `--workflow` if the merge inputs are unavailable. Repeating the import
+with those inputs adds the missing links. A refused member cannot
 establish admission even if its comparison remains on disk. A synchronous source handoff
 links the existing owner's exact review and shows zero new starts. A missing launch input appears
 as a gap. Restoring that input adds a new check without changing the controller's start. A mismatched pin stops the import.
@@ -599,6 +614,11 @@ This check reads a local registration. It needs no provider or checker. Setting 
 `ITL_EVENT_CLI` alone records the plan without a wrapper invocation. A preview, an unsuccessful
 check and a plain read have no effect. Reimport with `--plan-only` after a recording error.
 The imported plan cannot recover an unobserved invocation.
+
+For a merge case, the observer then checks the frozen selection and membership.
+If those files are missing, the plan and caller stay recorded. Use
+`import-java CASE --plan-only --workflow` in a complete checkout to restore
+the link in that worktree's journal. The historical import never runs the check command.
 
 Each plan digest groups its own claims, attempts and review editions. A later revision can return
 to the same bytes. The output lists both revision numbers and keeps a single set of claims for
@@ -768,7 +788,7 @@ still refers to its own handoff.
 | Admission | Durable definition, committed decision and `intake_delivery` receipt → BriefDecisionRecorded, BriefAdmitted. Merge round records → RoundDeclared, membership decisions, RoundSealed | Historical intake and round views read ITL. The demo uses ordinary intake with a scripted reviewer and Git plumbing in place of the jj commit service. The retained rounds include refusals and existing reviews. |
 | Agent | `writer_runs`, foreground invocation, `agent_client` and `CaptureStore` → AgentLegBound, ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured, CaptureLinked | The legs and turns views follow a writer reservation through the scripted Codex or agy client’s submissions. The demo stands in for the detached controller. A saved receipt supplies a verified capture version. Original archival is stubbed. |
 | Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored, JobInputsRecorded, ReadinessReported | Jobs, turns and legs link two requests to one receipt. A second build checks its exported output. The jobs view also links retained Java attempts to shared preparation bundles. |
-| Registration and checks | `project_plan` check and revise, collector outputs → ClaimRegistered, PlanRecorded, ExecutionRecorded, CheckerExecuted or WorkerOutput | The claims view follows registration before setup and individual collected attempts before review. Commons IO 879 reuses one retained job for three claims. |
+| Registration and checks | `project_plan` check and revise, merge membership and collector outputs → ClaimRegistered, PlanRecorded, RoundPlanLinked, ExecutionRecorded, CheckerExecuted or WorkerOutput | The claims, rounds and jobs views connect a merge to registrations before setup and collected attempts before review. Commons IO 879 reuses one retained job for three claims. |
 | Qualification | `project_review.verify_target`, `paired_claims`, `project_assessment` and the retained review → ClaimReviewed, CallerQualification, PairedClaimReviewed, ClaimReassessed | The claims and cases views separate sides, pairs and later judgments. Reassessments cite the selected review and any new measurements. No new prover runs. |
 | Landing and review | Git, `Authority.request`, `Authority.admit`, receipt and projection handlers, `writer_reviews.accepted` → SubmissionRecorded, CommitLanded, SubmissionSatisfied, ViewPublished | The submissions view connects a live request with imported receipts and the accepted review. Ordinary intake and preparation run against the retained inputs. Local Git plumbing and a fixture evaluator replace the jj submission service. |
 | Disclosure | `finding_decisions` and the rehearsal guard → FindingAssessed, DisclosureDecision, EvidenceDelivered | The releases view matches the synthetic assessment revision and exact output manifest to a local receipt. One item stays pending. No issue filing or human approval is inferred. |

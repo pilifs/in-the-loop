@@ -5,6 +5,7 @@ from pathlib import Path
 from factory_events import Events, Group, Java, digest, fields, key, merge
 import merge_intake
 import project_pr
+import round_plans
 import rounds
 import round_work
 
@@ -65,7 +66,9 @@ class Wave:
         pins = dict(parent=case.pair["before"], fix=case.pair["after"])
         if (not member or member.get("mergeIntake") != link or member["operation"] != "delegate"
                 or member["url"] != case.pair["url"] or member["assessment"] != case.pair.get("assessment")
-                or member["revisions"] != pins or case.handoff["revisions"] != pins or case.handoff["url"] != member["url"]):
+                or member["revisions"] != pins or case.plan["revisions"] != pins
+                or (case.handoff is not None and
+                    (case.handoff["revisions"] != pins or case.handoff["url"] != member["url"]))):
             raise ValueError("case does not match a delegated comparison")
         return self, member
 
@@ -294,6 +297,9 @@ def reports(rows):
     """Only the seal can settle a member. Later assessments cannot change its chosen edition."""
     by_id = {r["id"]: r for r in rows if r["version"] == 1}
     work = round_work.index(by_id)
+    plans = {}
+    for plan in round_plans.index(by_id).values():
+        plans.setdefault(plan["origin"]["membership"], []).append(fields(plan, "planSha256 registrations claims executions"))
     members, seals, reviews = {}, {}, {}
     for r in by_id.values():
         data = r["data"]
@@ -330,6 +336,8 @@ def reports(rows):
                 refs.append(member["id"])
                 row.update(membership=member["id"], disposition=disposition(member),
                            **fields(release, "case entry settings requestedSettings existing"))
+                if member["id"] in plans:
+                    row["plans"] = plans[member["id"]]
             if seal:
                 outcome = seal["data"]["outcomes"][index]
                 if not member or outcome["slot"] != slot["slot"]:
@@ -368,6 +376,13 @@ def describe(reports):
             print("    discovery", row["discovery"], "selection", row["selection"])
             if row["membership"]:
                 print("    membership", row["membership"], row.get("entry") or "")
+            for plan in row.get("plans", []):
+                print("    Java plan", plan["planSha256"][:12], len(plan["claims"]), "claims")
+                for reg in plan["registrations"]:
+                    print("      revision", reg["revision"], reg["event"], "link", reg["link"])
+                for execution in plan["executions"]:
+                    print("      job", execution["job"], execution["count"], "rows",
+                          "fulfilled" if execution["fulfilled"] else "unfulfilled", execution["event"])
             if outcome := row["outcome"]:
                 print("    sealed", outcome["state"])
                 if evidence := outcome.get("evidence"):

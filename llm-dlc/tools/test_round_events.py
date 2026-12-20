@@ -212,3 +212,125 @@ class MergeRound(unittest.TestCase):
                 self.assertEqual(check["start"], phase["started"])
                 self.assertEqual(check["effort"], phase["invocation"]["effort"])
                 self.assertEqual(bool(check["finish"]), phase["finished"])
+
+    def test_early_registration_keeps_the_caller_when_discovery_is_unavailable(self):
+        import claim_events
+        folder = events.ROOT / "verification/projects/stleary/json-java/1078"
+        case = events.Java(events.ROOT, next(folder.glob("*-*")), plan_only=True)
+        self.assertFalse((case.directory / "handoff.json").exists())
+        saved = events.Group(None)
+
+        def append(rows):
+            saved.rows.extend(rows)
+            return [events.identity(r["source"], r["key"]) for r in rows]
+
+        with patch.dict("os.environ", ITL_EVENT_CLI="/unused", ITL_EVENT_INVOCATION="step"), \
+                patch.object(events.Events, "append", side_effect=append), \
+                patch("subprocess.run", side_effect=AssertionError("external command")):
+            args = events.ROOT, case.directory, case.force["planSha256"], "PlanChecked"
+            with patch.object(merge_intake, "frozen_snapshot", side_effect=OSError("private path")), \
+                    patch("sys.stderr.write") as diagnostic:
+                claim_events.record(*args)
+            self.assertIn("--plan-only --workflow", str(diagnostic.call_args_list))
+            self.assertNotIn("private path", str(diagnostic.call_args_list))
+            early, = claim_events.claims(history(saved))
+            self.assertEqual(early["actions"][0]["invocation"], "step")
+            self.assertNotIn("origin", early)
+            claim_events.record(*args)
+        linked, = claim_events.claims(history(saved))
+        self.assertEqual(linked["claims"], early["claims"])
+        self.assertEqual(linked["actions"], early["actions"])
+        self.assertEqual(linked["origin"]["slot"], "json-1078--original")
+        self.assertEqual(len(linked["claims"]), 6)
+        self.assertFalse(linked["executions"])
+        self.assertFalse(any(r["kind"] in ("SetupAvailable", "ClaimReviewed", "RoundSealed") for r in saved.rows))
+
+    def test_same_merge_separate_assessments_and_execution_pins_before_review(self):
+        import claim_events
+        folder = events.ROOT / "verification/projects/stleary/json-java/1078"
+        original = next(folder.glob("*-*"))
+        recovered = original / "assessments/recovered-handoff"
+        admitted, linked, collected = (events.Group(None) for _ in range(3))
+        wave = round_events.Wave(events.ROOT, SECOND, "2")
+        with patch.object(Path, "glob", return_value=[]):
+            wave.observe(admitted)
+        read = Path.read_bytes
+
+        def before_review(path):
+            if path.name in ("review.json", "brief.md"):
+                self.fail("early history read a review or a launch")
+            return read(path)
+
+        with patch.object(Path, "read_bytes", before_review), patch("subprocess.run", side_effect=AssertionError):
+            for directory in (original, recovered):
+                case = events.Java(events.ROOT, directory, plan_only=True)
+                case.register(linked)
+                workflow_events.intake(linked, case)
+            case = events.Java(events.ROOT, recovered)
+            case.register(collected)
+            for execution in sorted(recovered.glob("runs/*/execution.json")):
+                case.execution(collected, execution.parent.name)
+        self.assertFalse(any("origin" in p for p in claim_events.claims(history(collected))))
+        for rows in (history(admitted, linked, collected), history(collected, linked, admitted)):
+            self.assertEqual(workflow_events.cases(rows), [])
+            report, = round_events.reports(rows)
+            self.assertIsNone(report["seal"])
+            member, = [r for r in report["members"] if "plans" in r]
+            self.assertIsNone(member["outcome"])
+            self.assertEqual(member["slot"], "json-1078--recovered-handoff")
+            first, second, earlier, latest = member["plans"]
+            self.assertEqual(first["executions"] + second["executions"], [])
+            self.assertEqual([(e["count"], e["fulfilled"]) for e in earlier["executions"]], [(14, True), (0, False)])
+            self.assertEqual(len(latest["executions"]), 1)
+            plans = {p["planSha256"]: p for p in claim_events.claims(rows)}
+            results = {g["job"]: g["results"][0] for g in events.job_activity(rows)[1]}
+            for number, plan in enumerate(member["plans"]):
+                from_claim = plans[plan["planSha256"]]
+                self.assertEqual(from_claim["origin"]["membership"], member["membership"])
+                reg, = plan["registrations"]
+                self.assertEqual(reg["revision"], number)
+                self.assertEqual(reg["link"], from_claim["revisions"][0]["link"])
+                for run in plan["executions"]:
+                    result = results[run["job"]]
+                    self.assertEqual(result["event"], run["result"])
+                    matched, = result["plans"]
+                    self.assertEqual(matched["origin"], from_claim["origin"])
+                    self.assertEqual(matched["registrations"], [reg])
+                    self.assertEqual(matched["execution"], run["event"])
+        changed = [dict(r, data=dict(r["data"], revision=30)) if r["kind"] == "RoundPlanLinked" else r for r in rows]
+        with self.assertRaisesRegex(ValueError, "registration"):
+            round_events.reports(changed)
+        changed = [dict(r, data=dict(r["data"], url="another")) if r["kind"] == "SetupAvailable" else r for r in rows]
+        with self.assertRaisesRegex(ValueError, "setup"):
+            events.job_activity(changed)
+
+        # A subsequent return to revision 2's bytes does not resolve which
+        # of the two positions an execution used.
+        restored = events.Group(None)
+        case.force["revisions"].append(dict(revision=4, planSha256=earlier["planSha256"]))
+        case.register(restored)
+        workflow_events.intake(restored, case)
+        rows = history(admitted, collected, restored)
+        member, = [m for m in round_events.reports(rows)[0]["members"] if "plans" in m]
+        plan = member["plans"][2]
+        self.assertEqual([r["revision"] for r in plan["registrations"]], [2, 4])
+        self.assertEqual(plan["executions"], earlier["executions"])
+        self.assertEqual(plan["claims"], earlier["claims"])
+
+    def test_early_import_requires_routed_plans_and_a_new_delegation(self):
+        folder = events.ROOT / "verification/projects/fasterxml/jackson-core/1807"
+        linked = next(folder.glob("*/assessments/intake-07-source-handoff"))
+        case = events.Java(events.ROOT, linked, plan_only=True)
+        with self.assertRaisesRegex(ValueError, "full --workflow review"):
+            workflow_events.intake(events.Group(None), case)
+        directory = next((events.ROOT / "verification/projects/apache/commons-text/770").glob("*-*"))
+        case = events.Java(events.ROOT, directory, plan_only=True)
+        group = events.Group(None)
+        case.register(group)
+        case.plans[case.force["frozenSha256"]]["plan"]["assessment"] = "another"
+        with self.assertRaisesRegex(ValueError, "routed merge"):
+            workflow_events.intake(group, case)
+        del case.plans[case.force["frozenSha256"]]["plan"]["assessment"]
+        del case.pair["routingSha256"]
+        with self.assertRaisesRegex(ValueError, "routed merge"):
+            workflow_events.intake(group, case)

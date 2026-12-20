@@ -225,6 +225,22 @@ reader rejected the independent control references for `root`. Revisit
 qualification only with a registration that names valid control or
 preservation claims. The later assessment has its own membership.
 
+The [registration walkthrough](../factory-events.md#follow-a-retained-merge-through-review)
+now follows a claim back to the merge before setup and follows the collected
+job to the same admission before review. In seven retained rounds, 18 new
+delegations supplied 42 plan revisions and 314 claim registrations. Three
+cases had no setup handoff. The 30 execution records included three with
+zero rows. JSON-java 1078 used two plan revisions across three jobs in the
+recovered assessment. Its original assessment kept its own six claims.
+
+Replaying all four stages from the final 1,616-event snapshot reproduced
+the earlier observations. Reimporting the plans, jobs and rounds in reverse
+added zero. The 17 complete assessments included three existing source
+handoffs. Those still require the original review. In the separate mixed
+demo, all nine factory reports matched live and offline at 3,039 events.
+The application can recover a missing merge link from retained inputs.
+It cannot reconstruct a caller whose action was never recorded.
+
 ## Return to a recorded stage
 
 [Reopen a session and its commit at the same revision](../../engine/cli/README.md#reopen-the-same-moment).

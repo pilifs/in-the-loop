@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import sys
 
 from factory_events import Events, Group, Java, digest, fields, identity, key
 from attempt_events import admission_key, measurement_key, population_key, population_view
@@ -69,7 +70,18 @@ def record(root, directory, pin, action):
         group.add(case.source, key(action, invocation, case.registration), action,
                   dict(invocation=invocation, planSha256=pin), case.registration,
                   invocation, os.environ.get("ITL_EVENT_INPUT"))
-    return group.flush()
+    added = group.flush()
+    # A narrowed checkout may lack the frozen discovery inputs. Keep the
+    # registration and its caller even when the separate link cannot be made.
+    if case.pair.get("mergeIntake") and case.plan["claims"]:
+        try:
+            import workflow_events
+            workflow_events.intake(group, case)
+            added.extend(group.flush())
+        except Exception as exc:
+            print(f"ITL merge link gap ({type(exc).__name__}). Recover with import-java CASE --plan-only --workflow.",
+                  file=sys.stderr)
+    return added
 
 
 def caller_receipt(output, case, row, raw, *, run=None):
@@ -294,10 +306,14 @@ def describe_reassessment(item):
 
 def claims(rows, name=None):
     """Group by exact case and plan bytes. Keep all reviewed editions and unreviewed attempts."""
-    by_id = {r["id"]: r for r in rows if r["version"] == 1 and r["source"].startswith("java/")}
+    import round_plans
+    by_id = {r["id"]: r for r in rows if r["version"] == 1}
+    plans = round_plans.index(by_id)
     groups, registered = {}, {}
     for ref, row in by_id.items():
         source, kind, data = row["source"], row["kind"], row["data"]
+        if not source.startswith("java/"):
+            continue
         if kind not in ("PlanRecorded", "ClaimRegistered", "ExecutionRecorded", "WorkerOutput",
                         "CheckerExecuted", "ClaimReviewed", "PairedClaimReviewed", "ClaimReassessed",
                         "PlanChecked", "PlanRevisionApplied"):
@@ -337,6 +353,13 @@ def claims(rows, name=None):
                             raise ValueError("different reused measurement")
                         attempt["measurement"] = dict(**reused["data"], event=reused["id"])
                 claim["attempts"].append(attempt)
+    for ident, linked in plans.items():
+        plan = groups[ident]
+        plan["origin"] = linked["origin"]
+        links = {r["event"]: r["link"] for r in linked["registrations"]}
+        for revision in plan["revisions"]:
+            if revision["event"] in links:
+                revision["link"] = links[revision["event"]]
     if name is None:
         return list(groups.values())
     selected = []
@@ -376,9 +399,14 @@ def describe_side(side):
 def describe(reports):
     for report in reports:
         print(report["case"], report["planSha256"][:12])
+        if origin := report.get("origin"):
+            print("  merge", origin["merge"], "discovery", origin["discovery"], "selection", origin["selection"])
+            print("  admission", origin["parent"], "round", origin["round"], origin["slot"], origin["membership"])
         for revision in report["revisions"]:
             label = ["after evidence"] if revision.get("afterEvidence") else []
             print("  revision", revision["revision"], *revision.get("kinds", []), *label, revision["event"])
+            if "link" in revision:
+                print("    merge link", revision["link"])
         for action in report["actions"]:
             print(" ", action["kind"], action["invocation"], action["event"])
         for run in report["executions"]:
