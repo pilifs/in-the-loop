@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T02:52:17.227Z",
-  "duration_seconds": 12241,
+  "ended": "2026-12-20T03:00:22.251Z",
+  "duration_seconds": 12726,
   "stats": {
-    "turns": 7,
-    "api_calls": 988,
-    "tool_calls": 1798,
+    "turns": 8,
+    "api_calls": 1022,
+    "tool_calls": 1850,
     "tool_errors": 30,
-    "compactions": 6,
+    "compactions": 7,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 1848152,
-      "output_tokens": 347583,
-      "cache_read_input_tokens": 165571894,
+      "input_tokens": 1956660,
+      "output_tokens": 358465,
+      "cache_read_input_tokens": 169222205,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 914,
-    "Bash": 790,
-    "apply_patch": 65,
-    "spawn_agent": 17,
+    "exec": 939,
+    "Bash": 811,
+    "apply_patch": 68,
+    "spawn_agent": 20,
     "followup_task": 8,
     "wait": 3,
     "list_agents": 1
@@ -172,24 +172,38 @@
     {
       "index": 6,
       "started": "2026-12-20T02:23:16.206Z",
-      "ended": "2026-12-20T02:52:17.227Z",
+      "ended": "2026-12-20T02:57:52.662Z",
       "turns": 1,
-      "api_calls": 144,
+      "api_calls": 152,
       "usage": {
-        "input_tokens": 223268,
-        "output_tokens": 48345,
-        "cache_read_input_tokens": 22578708,
+        "input_tokens": 225540,
+        "output_tokens": 54842,
+        "cache_read_input_tokens": 24395009,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 226125
+      "peak_context_tokens": 228331
+    },
+    {
+      "index": 7,
+      "started": "2026-12-20T02:57:52.669Z",
+      "ended": "2026-12-20T03:00:22.251Z",
+      "turns": 1,
+      "api_calls": 26,
+      "usage": {
+        "input_tokens": 106236,
+        "output_tokens": 4385,
+        "cache_read_input_tokens": 1834010,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 113382
     }
   ],
   "log": {
-    "sha256": "51f5d6315a0f39edde66636867b0c5dfb534fc4223db9d366cc281eee4b6c6b0",
-    "bytes": 13778340,
-    "lines": 7743,
+    "sha256": "e3f0cb54d7a0a934130b324137b27c1315c2881f3ee2ac7f10b1d5f3622b5b1b",
+    "bytes": 14578467,
+    "lines": 8002,
     "gzip_bytes": null,
-    "cutId": "114a44a1674d3ce74f19ce44600f4a4ba816a13940b2629ddacf1a6256524e09",
+    "cutId": "4c20f6fe2f44889bf478ed29c573f4e9c3af671a05dcc4f86c9496b42acac869",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -402,6 +416,14 @@
       "summary": "Keep large test cost histories within the event payload limit",
       "body": "Group long input lists by their ordered identities so that estimates over successive measurement runs can still point to every timing. Up to 4,096 timings retain the original direct references.\n\nA unit check traced 30,000 references through eight groups. The CLI stored 4,097 timing fixtures, kept the same journal head on repeat and recovered all 4,101 observations from the saved estimate. Inventory lint and all 1,584 selected checks passed in 2f4bdea5c5bb44f8be54f4610e98c6b3.",
       "log_sha256": "51f5d6315a0f39edde66636867b0c5dfb534fc4223db9d366cc281eee4b6c6b0"
+    },
+    {
+      "change_id": "nzymvlqyzwqtvkunwvwxtvsktsyqzvnu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow session handoffs through the recorded pick",
+      "body": "Trace a declared file or context use through the decision sealed at selection time. Show onward uses only in the winner's session. Keep later consumers out of the earlier commit report.\n\nBoth focused adoption tests and all 254 selected checks passed. Offline navigation after a pending candidate succeeded still led to the original winner and both consumers.",
+      "log_sha256": "e3f0cb54d7a0a934130b324137b27c1315c2881f3ee2ac7f10b1d5f3622b5b1b"
     }
   ],
   "logs": {
@@ -636,6 +658,15 @@
       "lines": 7743,
       "gzip_bytes": null,
       "cutId": "114a44a1674d3ce74f19ce44600f4a4ba816a13940b2629ddacf1a6256524e09",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "e3f0cb54d7a0a934130b324137b27c1315c2881f3ee2ac7f10b1d5f3622b5b1b": {
+      "url": null,
+      "bytes": 14578467,
+      "lines": 8002,
+      "gzip_bytes": null,
+      "cutId": "4c20f6fe2f44889bf478ed29c573f4e9c3af671a05dcc4f86c9496b42acac869",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

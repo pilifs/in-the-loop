@@ -124,7 +124,16 @@ fn render(out: &mut impl Write, store: &Store, details: &Details, steps: &HashMa
     for (id, role) in dependencies(step) {
         match steps[&id].session {
             Some(session) => writeln!(out, "    declared {role} from {id}  → itl show {session}{suffix}")?,
-            None => writeln!(out, "    declared {role} from pick {id}")?,
+            None => {
+                let pick = steps[&id].pick.as_ref().unwrap();
+                write!(out, "    declared {role} from pick {id}")?;
+                if let Some(winner) = pick.winner() {
+                    let session = steps[&winner].session.unwrap();
+                    writeln!(out, "  selected {winner}  → itl show {session}{suffix}")?;
+                } else {
+                    writeln!(out, "  no selection")?;
+                }
+            }
         }
     }
     Ok(())
@@ -138,12 +147,24 @@ fn successors<'a>(workflow: &'a Workflow, steps: &HashMap<Id, &Step>, session: I
     let mut next = HashMap::<_, Vec<_>>::new();
     for step in &workflow.steps {
         for (parent, role) in dependencies(step) {
-            if steps[&parent].session == Some(session) {
+            // Pick candidates are always invocations. Only the saved winner
+            // can lead on to a consumer of the pick's value.
+            let from = steps[&parent];
+            let origin = from.pick.as_ref().and_then(|p| p.winner()).unwrap_or(parent);
+            if steps[&origin].session == Some(session) {
                 next.entry(parent).or_default().push((step, role));
             }
         }
     }
     next
+}
+
+fn consumer(out: &mut Vec<u8>, details: &Details, step: &Step, role: &str, suffix: &str) -> io::Result<()> {
+    let id = step.invocation;
+    let session = step.session.unwrap();
+    let label = details.labels.get(&id).map(|text| format!(" {text:?}")).unwrap_or_default();
+    let outcome = status(step.outcome, step.gap);
+    writeln!(out, "    {role} declared by {id}{label}  {outcome}  → itl show {session}{suffix}")
 }
 
 pub fn show(store: &Store, list: bool, selector: Option<&str>, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
@@ -181,14 +202,18 @@ pub fn show(store: &Store, list: bool, selector: Option<&str>, suffix: &str, out
         render(out, store, &details, &steps, row, suffix)?;
         for (step, role) in next.get(&row.id).into_iter().flatten() {
             let id = step.invocation;
-            if let Some(session) = step.session {
-                let label = details.labels.get(&id).map(|text| format!(" {text:?}")).unwrap_or_default();
-                let outcome = status(step.outcome, step.gap);
-                writeln!(out, "    {role} declared by {id}{label}  {outcome}  → itl show {session}{suffix}")?;
-            } else {
-                let selected = step.pick.as_ref().and_then(|pick| pick.winner()) == Some(row.id);
+            if let Some(pick) = &step.pick {
+                let selected = pick.winner() == Some(row.id);
                 let status = if selected { "selected" } else { "candidate" };
                 writeln!(out, "    {status} for pick {id}")?;
+                if selected {
+                    for (child, via) in next.get(&id).into_iter().flatten() {
+                        write!(out, "  ")?;
+                        consumer(out, &details, child, via, suffix)?;
+                    }
+                }
+            } else {
+                consumer(out, &details, step, role, suffix)?;
             }
         }
         if let Some(count) = uses.get(&row.id) {

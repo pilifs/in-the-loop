@@ -44,6 +44,11 @@ Open the producer with `itl show` to follow a handoff to the session that declar
 outcome. Open that session to follow the same link back. Times are UTC. Start order follows
 the journal even when a clock changes.
 
+If you chose between attempts with `itl pick`, use the printed pick ID in place of the
+invocation in `--input` or `--uses`. Both `show` and `why` lead back through the pick to the
+selected invocation. Its session lists the steps that used the pick. Other candidates
+remain visible in their own sessions, even if they finished after the choice.
+
 After committing, try `itl why HEAD --file expected.txt` if you recorded an output.
 Use the exact file name relative to the repository root, even from a subdirectory.
 ITL compares the committed bytes with each recorded output from a step started on

@@ -435,6 +435,24 @@ fn choose_from_a_committed_prefix_and_follow_both_consumers_offline() {
     assert_eq!(read(&repo, &["impact", "--head"]), end);
     let dir = PathBuf::from(read(&repo, &["path"]).trim());
     let frozen = snapshot(&dir);
+    // The late candidate has now succeeded. The handoff still goes through
+    // the winner at the pick, in both directions, with no Git on replay.
+    let show = |number| good(command(tmp.path(), env!("CARGO_BIN_EXE_itl")).env("PATH", "")
+        .args(["show", number, "--offline"]).arg(&dir).output().unwrap());
+    let winner = show("4");
+    let session = winner.split_whitespace().nth(1).unwrap();
+    assert!(winner.contains(&format!("selected for pick {stable}")));
+    assert!(winner.contains(&format!("matching file declared by {check}")));
+    assert!(winner.contains(&format!("context declared by {review}")));
+    for (number, role) in [("1", "context"), ("2", "matching file")] {
+        let downstream = show(number);
+        assert!(downstream.contains(&format!("{role} from pick {stable}  selected {first}  → itl show {session} --offline")));
+        assert!(winner.contains(&format!("itl show {} --offline", downstream.split_whitespace().nth(1).unwrap())));
+    }
+    for other in [show("3"), show("5")] {
+        assert!(other.contains(&format!("candidate for pick {stable}")));
+        assert!(!other.contains(&check) && !other.contains(&review));
+    }
     let query = |at: &str, args: &[&str]| {
         let out = command(tmp.path(), env!("CARGO_BIN_EXE_itl")).env("PATH", "")
             .args(["impact", "--offline"]).arg(&dir).args(["--at", at.trim(), "--json"])
@@ -1462,10 +1480,11 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     assert!(why.contains("check rounding") && !why.contains(&c));
     assert!(why.find("write expected").unwrap() < why.find("check before").unwrap());
     assert!(why.find("check before").unwrap() < why.find("check rounding").unwrap());
-    let (_, later) = run(&["run", "--session", &b, "--label", "notes", "--uses", &fix, "--output", "rule",
+    let (_, later) = run(&["run", "--session", &b, "--label", "notes", "--uses", &fix, "--input", picked.trim(), "rule", "--output", "rule",
                            "--", "sh", "-c", "echo done > notes"], 0);
     let second = save("notes");
     read(&repo, &["link", "--invocation", &later]);
+    assert!(read(&repo, &["why", &second]).contains(&format!("from pick {}  selected {fix}  → itl show {b}", picked.trim())));
     assert_eq!(read(&repo, &["why", &first]), why);
     let show = read(&repo, &["show"]);
     assert!(show.contains(&first) && show.contains(&second) && show.contains("notes"));
