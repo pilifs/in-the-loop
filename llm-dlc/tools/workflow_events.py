@@ -97,10 +97,37 @@ def intake(group, case):
                           **fields(admitted, "line epoch")), selected, at=admitted["at"])
 
 
-def launches(group, case, admitted):
+def setup_receipts(group, case, handoff, setup):
+    import project_evidence
+    receipts, sources = {}, [setup]
+    for task in handoff["tasks"]:
+        job = task["job"]
+        output = project_evidence.JobOutput(case.root, job)
+        if digest(output.raw) != task["jobReceiptSha256"] or output.receipt["status"] != "passed":
+            raise ValueError("setup job differs from the launch handoff")
+        receipts[job] = {task["jobReceiptSha256"]}
+        sources.append(job_result(group, output))
+    return receipts, sources
+
+
+def launch_inputs(group, case, generation, expected, tree, current):
+    """Consult only the literal handoff path at the launch digest. Never use a nearby revision."""
+    if expected == case.handoff_pin:
+        return {generation: (None, case.handoff)}, *current
+    version = tree.version(case.path + "/handoff.json", expected) if tree and expected else None
+    if not version:
+        return {}, {}, []
+    revision, raw = version
+    if digest(raw) != expected:
+        raise ValueError("historical handoff digest differs from the launch")
+    handoff = json.loads(raw)
+    setup = case.setup_available(group, expected, handoff)
+    return {generation: (revision, handoff)}, *setup_receipts(group, case, handoff, setup)
+
+
+def launches(group, case, admitted, tree):
     """Use the ordinary phase reader on one case and the receipts present in this copy."""
     from loop_review import phases
-    import project_evidence
     path = case.path
     assembly = case.directory / "assembly"
     blobs = {str(p.relative_to(case.root)): p.read_bytes() for p in assembly.glob("*/*")
@@ -122,14 +149,7 @@ def launches(group, case, admitted):
         name = str(p.relative_to(case.root))
         blobs[name] = raw
         plans[path, digest(raw)] = name
-    receipts, tasks = {}, {}
-    for task in case.handoff["tasks"]:
-        job = task["job"]
-        output = project_evidence.JobOutput(case.root, job)
-        if digest(output.raw) != task["jobReceiptSha256"] or output.receipt["status"] != "passed":
-            raise ValueError("setup job differs from the launch handoff")
-        receipts[job] = {task["jobReceiptSha256"]}
-        tasks[job] = job_result(group, output)
+    current = setup_receipts(group, case, case.handoff, case.setup)
     refs = []
     for (_, generation), records in sorted(groups.items()):
         prior = admitted
@@ -137,7 +157,9 @@ def launches(group, case, admitted):
             if (stage, "start") not in records:
                 continue
             start = records[stage, "start"][1]
-            handoffs = {generation: (None, case.handoff)} if start.get("handoffSha256") == case.handoff_pin else {}
+            handoffs, receipts, sources = {}, {}, []
+            if stage == "domain":
+                handoffs, receipts, sources = launch_inputs(group, case, generation, start.get("handoffSha256"), tree, current)
             row = phases.baseline(path, generation, records, stage, blobs, plans, handoffs, receipts)
             data = fields(row, "case generation run stage start toolRevision briefSha256 planSha256 handoffSha256 "
                                "contextSha256 effortReceipt launchChoice invocation reusedSetup gap")
@@ -147,7 +169,10 @@ def launches(group, case, admitted):
                 decision = json.loads(blobs[row["effortReceipt"]])
                 data.update(effortSha256=start["intakeEffortSha256"],
                             **fields(decision, "automaticIncrease policy operatorOverride at"))
-            sources = [case.setup, *(tasks[t["job"]] for t in row["tasks"])] if row.get("tasks") else []
+            if row.get("handoffRevision"):
+                data["handoffRevision"] = row["handoffRevision"]
+            if not row.get("tasks"):
+                sources = []
             # Restore missing evidence by appending another check. The
             # controller's start and finish never depend on the local copy.
             prior = group.add("assembly", row["start"], "PhaseStarted",
@@ -160,12 +185,12 @@ def launches(group, case, admitted):
     return refs
 
 
-def observe(group, case):
+def observe(group, case, *, tree=None):
     """Add a join at this cut. A prior import of Java evidence stays byte-for-byte valid."""
     claims = case.register(group)
     reviewed = case.collect(group)
     admitted = intake(group, case)
-    phases = launches(group, case, admitted)
+    phases = launches(group, case, admitted, tree)
     inputs = [admitted, case.setup, *phases, *claims, *reviewed]
     return group.add("assessments", key(case.path, case.review_pin, inputs), "AssessmentObserved",
                      dict(case=case.path, url=case.pair["url"], reviewSha256=case.review_pin,
@@ -212,6 +237,8 @@ def describe(reports):
             selected = phase.get("invocation") or {}
             print(" ", phase["stage"], phase["run"], *(selected.get(k, "?") for k in ("client", "model", "effort")),
                   "finished" if phase["finished"] else "no recorded finish", phase["event"])
+            if phase.get("handoffRevision"):
+                print("    launch handoff from", phase["handoffRevision"])
             if phase.get("gap"):
                 print("    gap", phase["gap"])
         for side in report["sides"]:

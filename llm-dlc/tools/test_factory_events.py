@@ -289,3 +289,25 @@ class Integration(unittest.TestCase):
             self.assertEqual(first[ident], second[ident])
         self.assertTrue(any(r["data"].get("gap") == "missing frozen brief" for r in first.values()))
         self.assertFalse(any(r["data"].get("gap") for r in second.values()))
+
+    def test_historical_handoff_is_selected_by_exact_path_and_launch_digest(self):
+        from unittest.mock import Mock
+        import workflow_events
+        folder = events.ROOT / "verification/projects/apache/commons-text/770"
+        case = events.Java(events.ROOT, next(folder.glob("*/assessments/packaged-caller-qualification")))
+        raw = (case.directory / "handoff.json").read_bytes()
+        original = events.digest(raw)
+        case.handoff_pin = events.digest(raw + b"\n")
+        tree = Mock()
+        tree.version.return_value = ("1" * 40, raw)
+        group = events.Group(None)
+        case.register(group)
+        workflow_events.launches(group, case, "membership", tree)
+        tree.version.assert_called_once_with(case.path + "/handoff.json", original)
+        phase, = [r for r in group.rows if r["kind"] == "PhaseInputsChecked" and r["data"]["stage"] == "domain"]
+        self.assertEqual(phase["data"]["handoffRevision"], "1" * 40)
+        self.assertIn(events.identity(case.source, original), phase["inputs"])
+        self.assertNotIn(case.setup, phase["inputs"])
+        tree.version.return_value = ("1" * 40, raw + b"\n")
+        with self.assertRaisesRegex(ValueError, "digest differs"):
+            workflow_events.launches(events.Group(None), case, "membership", tree)

@@ -148,9 +148,11 @@ class Java:
         self.claims = {}
         self.jobs = {}
 
+    def setup_available(self, group, pin, handoff):
+        return group.add(self.source, pin, "SetupAvailable", fields(handoff, "url revisions lockSha256 setup"))
+
     def register(self, group):
-        self.setup = group.add(self.source, self.handoff_pin,
-                               "SetupAvailable", fields(self.handoff, "url revisions lockSha256 setup"))
+        self.setup = self.setup_available(group, self.handoff_pin, self.handoff)
         previous = {}
         for pin, edition in self.plans.items():
             for claim in edition["plan"]["claims"]:
@@ -304,6 +306,7 @@ def main():
     java = sub.add_parser("import-java")
     java.add_argument("case", type=Path)
     java.add_argument("--workflow", action="store_true", help="include the recorded merge wave and phase decisions")
+    java.add_argument("--history-rev", help="search this local commit and ancestors for an earlier launch handoff")
     cases = sub.add_parser("cases", help="show retained assessments with their discovery and launch evidence")
     cases.add_argument("--offline", type=Path)
     cases.add_argument("--json", action="store_true")
@@ -332,11 +335,22 @@ def main():
         writer_events.snapshot(group, records, json.loads((args.folder / "deliveries.json").read_bytes()),
                                links=writer_events.evidence_links(history.read(), records))
     else:
+        tree = None
+        if args.history_rev is not None:
+            import re
+            import subprocess
+            from loop_review.pinned import LocalTree
+            if not args.workflow or not re.fullmatch("[0-9a-f]{40}", args.history_rev):
+                parser.error("--history-rev requires --workflow and a full Git commit ID")
+            try:
+                tree = LocalTree(ROOT, args.history_rev)
+            except subprocess.CalledProcessError:
+                parser.error("local history revision unavailable")
         case = Java(ROOT, args.case.resolve())
         if args.workflow:
             import workflow_events
             try:
-                workflow_events.observe(group, case)
+                workflow_events.observe(group, case, tree=tree)
             except ValueError as exc:
                 parser.error(str(exc))
         else:

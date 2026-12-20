@@ -31,7 +31,9 @@ report matched the live journal byte for byte. Three refused Jackson memberships
 separate check of retained comparisons. The corresponding source handoffs linked their existing reviews with zero new starts.
 In one disposable journal, 17 admitted assessments yielded 1,263 observations and 232 sides.
 Reimport in reverse case order added zero. Jackson Core 1825 lacked the original launch handoff in
-the current case files. The view leaves the gap open until the matching bytes are available.
+the current case files. [Local history lookup](../factory-events.md#recover-an-earlier-launch-input)
+found the matching bytes at `46c5f4c68ce99cc65ae7ad93b8d60dc949d22f16` and verified the three
+setup receipts. The earlier cut continues to show the gap.
 A controller launch provides no evidence of model use.
 
 ## Evidence and limits

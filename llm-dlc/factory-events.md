@@ -112,6 +112,20 @@ links the existing owner's exact review and shows zero new starts. A missing lau
 as a gap. Restoring that input adds a new check without changing the controller's start. A mismatched pin stops the import.
 The assessment groups the evidence in that cut and leaves previously imported facts unchanged.
 
+### Recover an earlier launch input
+
+Where a case's handoff changed after launch, append `--history-rev FULL_COMMIT` to the
+`import-java CASE --workflow` command. Choose a commit of the checkout containing this script.
+The reader searches that commit and its local ancestors at the literal case path for the exact
+handoff digest in the phase start. Fetching is disabled. The setup job receipts still need to be
+present in the checkout. Without a match the recorded gap remains.
+
+For example, try `verification/projects/fasterxml/jackson-core/1825/*/assessments/intake-07-serial-lifecycle`
+with and without `--history-rev 46c5f4c68ce99cc65ae7ad93b8d60dc949d22f16` in a checkout
+that has this commit. `cases` lists each observed cut separately. The start ID stays the same.
+The new check points to the historical handoff and its three setup jobs. The later Java review
+still refers to its own handoff.
+
 ## Which part did the work?
 
 | Family | Authoritative input and ITL fact | Consumer and demonstrated boundary |

@@ -611,7 +611,9 @@ reopens the registered merge using only the pinned export and provider tapes. It
 delegated membership against the round declaration, uses the phase reader on the case's assembly
 records and links setup receipts and reviewed sides in an `AssessmentObserved` event.
 The `cases` view reads these observations offline. It describes the recorded launch choices and
-gaps without inferring context delivery or a provider binding.
+gaps without inferring context delivery or a provider binding. With `--history-rev COMMIT`,
+the adapter uses the local pinned Git reader to find the exact handoff selected at launch.
+A new input check leaves earlier checks and the controller start intact.
 `show --from ID` uses the same input traversal as `itl events`. No reader dispatches work.
 
 With `ITL_EVENT_CLI` set, [job observations](jobs/job_events.py) record outcomes from
