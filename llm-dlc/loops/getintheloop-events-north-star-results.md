@@ -4,6 +4,14 @@
 
 ## Where the work stands
 
+[Concurrent readers](../../engine/local/README.md#storage-contract) can open
+one history at different revisions. During the 3,042-event replay, a second
+offline report used to time out behind a reader. Running both checks together
+now reproduced all nine reports at the eight saved stages and the full head,
+alongside inspection of 105 merge observations. The same six CLI reads
+matched sequential output on both the live journal and its copy. An append
+or recovery still needs exclusive access within the two-second wait.
+
 [Launches across worktrees](../factory-events.md#when-the-command-works-in-a-different-checkout)
 now preserve local observations. In two linked Git worktrees the previous
 adapters showed zero turns and zero jobs after successful Codex and agy

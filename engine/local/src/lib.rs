@@ -32,8 +32,9 @@ struct Tip {
     pending: Vec<Event<Record>>,
 }
 
-/// A consistent snapshot. A writable handle serializes cooperating writers
-/// until drop or append. Release it before doing any external work.
+/// A consistent snapshot. Readers share the directory lock. A writable
+/// handle holds it exclusively until drop or append. Release either kind
+/// before doing any external work.
 pub struct Store {
     writable: bool,
     dir: PathBuf,
@@ -181,7 +182,8 @@ impl Store {
         let lock = File::open(&store.dir)?;
         let start = Instant::now();
         loop {
-            match lock.try_lock() {
+            let acquired = if write { lock.try_lock() } else { lock.try_lock_shared() };
+            match acquired {
                 Ok(()) => break,
                 Err(std::fs::TryLockError::WouldBlock) if start.elapsed() < Duration::from_secs(2) =>
                     std::thread::sleep(Duration::from_millis(5)),
@@ -294,6 +296,38 @@ impl Store {
         self.save(&clean)?;
         Ok(clean.head)
     }
+}
+
+#[test]
+fn simultaneous_readers_exclude_writers_until_the_last_view_closes() {
+    use itl_standard::{Agent, Client, Fact, Source};
+    use std::fs::TryLockError::WouldBlock;
+
+    let dir = env::temp_dir().join(format!("itl-test-{}", fresh().unwrap()));
+    DirBuilder::new().mode(0o700).create(&dir).unwrap();
+    let open = || Store::lock(dir.clone(), true).unwrap().indexed().unwrap().0;
+    let writer = open();
+    let probe = File::open(&dir).unwrap();
+    assert!(matches!(probe.try_lock_shared(), Err(WouldBlock)));
+    let session = |id| Record::new(Id(id), Source::Harness, Fact::Session {
+        agent: Agent { id: Id(1), client: Client::Other },
+    });
+    let head = writer.append_with_head(vec![session(2)]).unwrap();
+    open().append(vec![session(3)]).unwrap();
+    let latest = Store::offline(dir.clone()).unwrap();
+    // Check nonblocking first so a regression doesn't wait for the timeout.
+    probe.try_lock_shared().unwrap();
+    probe.unlock().unwrap();
+    let (earlier, _) = Store::offline_at(dir.clone(), Some(&head.sha256)).unwrap();
+    assert!(earlier.view().session(Id(3)).is_none());
+    assert!(latest.view().session(Id(3)).is_some());
+    assert!(matches!(probe.try_lock(), Err(WouldBlock)));
+    drop(latest);
+    assert!(matches!(probe.try_lock(), Err(WouldBlock)));
+    drop(earlier);
+    probe.try_lock().unwrap();
+    drop(probe);
+    fs::remove_dir_all(dir).unwrap();
 }
 
 #[test]

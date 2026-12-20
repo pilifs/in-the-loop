@@ -30,7 +30,10 @@ Moving the worktree, recreating it or using a linked worktree can give it a diff
 The path check rejects relative paths, symlinks and placement in the observed project.
 Use a trusted local state home. The product folders and files must belong to the caller with owner-only permissions.
 
-One directory lock covers the view and append. Acquisition waits up to two seconds.
+Live and offline readers share the directory lock, including when reading
+different revisions. A snapshot takes a shared lock on the source. Appends
+and recovery need exclusive access. Acquisition waits up to two seconds.
+Release each view promptly so overlapping reads leave time for a writer.
 Each new opener replays the archive. For an existing clean journal, the writer uses
 [`LocalResume`](../src/journal.rs) to keep the verified owner and one digest per group
 while checking the proposed observations. Before saving an intent it locks the journal

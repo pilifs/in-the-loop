@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T13:22:58.094Z",
-  "duration_seconds": 50081,
+  "ended": "2026-12-20T13:24:57.101Z",
+  "duration_seconds": 50200,
   "stats": {
     "turns": 30,
-    "api_calls": 3804,
-    "tool_calls": 6690,
+    "api_calls": 3819,
+    "tool_calls": 6718,
     "tool_errors": 96,
     "compactions": 29,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 7147345,
-      "output_tokens": 1449592,
-      "cache_read_input_tokens": 652595376,
+      "input_tokens": 7155059,
+      "output_tokens": 1452334,
+      "cache_read_input_tokens": 656232984,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3475,
-    "Bash": 2837,
-    "apply_patch": 261,
+    "exec": 3490,
+    "Bash": 2847,
+    "apply_patch": 264,
     "spawn_agent": 74,
     "followup_task": 34,
     "wait": 7,
@@ -540,24 +540,24 @@
     {
       "index": 29,
       "started": "2026-12-20T13:05:19.250Z",
-      "ended": "2026-12-20T13:22:58.094Z",
+      "ended": "2026-12-20T13:24:57.101Z",
       "turns": 1,
-      "api_calls": 113,
+      "api_calls": 128,
       "usage": {
-        "input_tokens": 234340,
-        "output_tokens": 32857,
-        "cache_read_input_tokens": 19161783,
+        "input_tokens": 242054,
+        "output_tokens": 35599,
+        "cache_read_input_tokens": 22799391,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 239297
+      "peak_context_tokens": 246774
     }
   ],
   "log": {
-    "sha256": "762ce05457b0b4a6425021328fb88e5f8652e2e05540caefe17bc3d57a0aaca4",
-    "bytes": 54265341,
-    "lines": 30156,
+    "sha256": "78d335db6f72926dd6046b3f9ed531d669e016b5312c44a4201195e0cb423cf3",
+    "bytes": 54342257,
+    "lines": 30285,
     "gzip_bytes": null,
-    "cutId": "932b5b1951e08ce95cea86b568220311c0d2b9dcd682dc7dea9d8401251224e0",
+    "cutId": "2c2948e5ce619b6711445362e6c2eb5464793265d5641f396b8374a0caba4080",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1202,6 +1202,14 @@
       "summary": "Preserve local factory work when the launcher used another checkout",
       "body": "Guard inherited attribution with the wrapper’s exact start revision. On a confirmed mismatch, record local source facts and an attribution gap. A Codex or agy turn can pass its own durable selection on to plan checks and submissions without claiming a local invocation. Claude stdout and controller bindings still require their original history.\n\nAll 3,506 selected tests passed. With two linked Git worktrees the previous adapter showed zero turns and zero jobs. The new one showed both client attempts, their checks and four requests for one job, all excluded from the unrelated local commit. The isolated factory demos reimported without additions and six reports matched the previous reader across 74 saved histories. All nine reports replayed at eight cuts and the final 3,042-event snapshot when read serially. Overlapping snapshot readers can still hit the directory lock timeout.",
       "log_sha256": "762ce05457b0b4a6425021328fb88e5f8652e2e05540caefe17bc3d57a0aaca4"
+    },
+    {
+      "change_id": "qnorvuptuvkxorsvknumsuwkwwqkmxqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share the ITL directory lock between read-only views",
+      "body": "A second factory report timed out during an overlapping read of the same 3,042-event snapshot. Use shared locks for read-only stores and snapshot sources. Writers retain exclusive access for intent recovery and appends. The existing two-second acquisition limit still applies.\n\nAll 266 selected engine tests passed. Live and offline reads matched serial output with a shared lock held. A writer was excluded until the last reader closed and an exclusive lock blocked a new reader. Both overlapping report checks now pass, including all nine projections at eight earlier revisions, the full head and 105 merge lookups.",
+      "log_sha256": "78d335db6f72926dd6046b3f9ed531d669e016b5312c44a4201195e0cb423cf3"
     }
   ],
   "logs": {
@@ -1922,6 +1930,15 @@
       "lines": 30156,
       "gzip_bytes": null,
       "cutId": "932b5b1951e08ce95cea86b568220311c0d2b9dcd682dc7dea9d8401251224e0",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "78d335db6f72926dd6046b3f9ed531d669e016b5312c44a4201195e0cb423cf3": {
+      "url": null,
+      "bytes": 54342257,
+      "lines": 30285,
+      "gzip_bytes": null,
+      "cutId": "2c2948e5ce619b6711445362e6c2eb5464793265d5641f396b8374a0caba4080",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }
