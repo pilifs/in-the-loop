@@ -12,27 +12,27 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T16:56:54.987Z",
-  "duration_seconds": 57490,
+  "ended": "2026-12-20T17:19:42.652Z",
+  "duration_seconds": 58858,
   "stats": {
     "turns": 13,
-    "api_calls": 2486,
-    "tool_calls": 2581,
+    "api_calls": 2513,
+    "tool_calls": 2610,
     "tool_errors": 21,
     "compactions": 18,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 4972,
-      "output_tokens": 2992706,
-      "cache_read_input_tokens": 585493405,
-      "cache_creation_input_tokens": 7028433
+      "input_tokens": 5026,
+      "output_tokens": 3028135,
+      "cache_read_input_tokens": 591678870,
+      "cache_creation_input_tokens": 7082317
     }
   },
   "tools": {
-    "Bash": 2466,
+    "Bash": 2493,
     "Read": 48,
-    "Write": 32,
-    "Edit": 30,
+    "Write": 33,
+    "Edit": 31,
     "TaskStop": 2,
     "ToolSearch": 2,
     "Agent": 1
@@ -62,6 +62,7 @@
     "~/.cache/in-the-loop/review-refactor/scripts/page16b.py",
     "~/.cache/in-the-loop/review-refactor/scripts/page17.py",
     "~/.cache/in-the-loop/review-refactor/scripts/page27.py",
+    "~/.cache/in-the-loop/review-refactor/scripts/sandbox_copy_trial.py",
     "~/.cache/in-the-loop/review-refactor/scripts/scale.sh",
     "~/.cache/in-the-loop/review-refactor/scripts/tamper.py",
     "~/.cache/in-the-loop/review-refactor/scripts/verify1.sh",
@@ -337,24 +338,24 @@
     {
       "index": 18,
       "started": "2026-12-20T16:39:39.448Z",
-      "ended": "2026-12-20T16:56:54.987Z",
+      "ended": "2026-12-20T17:19:42.652Z",
       "turns": 0,
-      "api_calls": 47,
+      "api_calls": 74,
       "usage": {
-        "input_tokens": 94,
-        "output_tokens": 67532,
-        "cache_read_input_tokens": 6505264,
-        "cache_creation_input_tokens": 185434
+        "input_tokens": 148,
+        "output_tokens": 102961,
+        "cache_read_input_tokens": 12690729,
+        "cache_creation_input_tokens": 239318
       },
-      "peak_context_tokens": 200858
+      "peak_context_tokens": 254742
     }
   ],
   "log": {
-    "sha256": "e1ada972c1c099383dc7aa490dc9d454b714261212a6acac9476c2e973a9ad6e",
-    "bytes": 17772989,
-    "lines": 12348,
+    "sha256": "78dd19078a8cb4c5e3a8905439bd070e2308e3615248eda4781f43f3f328e18b",
+    "bytes": 17930833,
+    "lines": 12485,
     "gzip_bytes": null,
-    "cutId": "bb4b16bedd29c8444e718654c4802cc8ad95f80b5c9c2d7256cd8eb0f7ca2a2b",
+    "cutId": "31eef91a323792d3acc2d3836b7f5033cb7047e856e37bc3202bb1914890076d",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -957,6 +958,14 @@
       "summary": "Record the review of the events run's cycle 37",
       "body": "Cycle 37 of the events run (a76a5dd8672a and 008f58a94d9f) is reviewed in llm-dlc/loops/events-review-refactor-results.md, with no new finding. Part of E60 is taken: a reader refused by an unfinished append now names the command that completes it, and that command, an empty append, no longer needs a commit on the branch. Left of E60: the five-second kill, the tip- file an ended writer leaves, and a frame cut short, which still answers 'failed to fill whole buffer'.\n\nVerified on an export of 008f58a94d9f with a release build, beside cycle 36's binary, client and tools. Unfinished appends were made by ending real writers at two points of the write with a preloaded library: twelve journals recover to the same bytes under both builds, and only cycle 36's reports a failure on a branch with no commit. Source selection: 672 traversals equal a filter of the unfiltered pages under the binaries of cycles 35, 36 and 37, every kept binary from cycle 10 falls back correctly, and a changed pack of a source left out still stops the read. The writer's shared progress reader gives the same view on 634 queries as the two readers it replaces. The run's own tests pass (adoption 42, local 4, client 14, factory 39, cost 5), the demonstrations end with 97, 97 and 98 events, and a trial merge conflicts only in the test inventory and one trace manifest.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "e1ada972c1c099383dc7aa490dc9d454b714261212a6acac9476c2e973a9ad6e"
+    },
+    {
+      "change_id": "unlmqtuktxxtzworvmkyqwltkrusxzuw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Copy one prepared repository for each checkpoint test instead of building it",
+      "body": "Sandbox.setUp in llm-dlc/tools/test_checkpoint.py built the same jj repository and bare remote for every test, with four jj commands and two of git, and 89 tests in eight files start from it. The repository is now made once a process (prepared_sandbox) and each test copies the two folders and sets origin to its copy. Only the test file changed; the practice and its one consequence (every test of a process starts from the same base commit) are in llm-dlc/operating-notes.md, and the measurements in the run's results page.\n\nVerified: no file under .jj or .git names its own folder, and jj and git give the same answers to nineteen questions about a built fixture and a copied one, apart from the names of jj's own objects. Each of the eight files passes the tests it passed, alone and in file order; 60 tests of four files and the 37 promotion tests pass in two shuffled orders each. Back to back on a quiet machine the eight files take 69 s where they took 88 and the fixture 2.6 s where it took 22.5 (test_promotion.py 40.6 to 33.1 s, test_checkpoint.py 24.7 to 16.7 s). python3 lib/tools/test_costs.py run --changed: clean pass, 55 files, 1,070 tests, none skipped.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "78dd19078a8cb4c5e3a8905439bd070e2308e3615248eda4781f43f3f328e18b"
     }
   ],
   "logs": {
@@ -1641,6 +1650,15 @@
       "lines": 12348,
       "gzip_bytes": null,
       "cutId": "bb4b16bedd29c8444e718654c4802cc8ad95f80b5c9c2d7256cd8eb0f7ca2a2b",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "78dd19078a8cb4c5e3a8905439bd070e2308e3615248eda4781f43f3f328e18b": {
+      "url": null,
+      "bytes": 17930833,
+      "lines": 12485,
+      "gzip_bytes": null,
+      "cutId": "31eef91a323792d3acc2d3836b7f5033cb7047e856e37bc3202bb1914890076d",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

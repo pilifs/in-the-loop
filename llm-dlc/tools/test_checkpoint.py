@@ -4,11 +4,13 @@ directory. Values that look like credentials are split in the source, so this fi
 Run: python3 llm-dlc/tools/test_checkpoint.py"""
 from __future__ import annotations
 
+import atexit
 import contextlib
 import hashlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -28,6 +30,46 @@ SESSION = "11111111-2222-4333-8444-555555555555"
 LOG = "ab" * 32
 
 
+_PREPARED: list[Path] = []  # the folder every Sandbox starts from, made once a process
+
+
+def _discard(folder: Path, owner: int) -> None:
+    if os.getpid() == owner:  # a forked child that ends leaves its parent's folder where it is
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+def prepared_sandbox() -> Path:
+    """A folder with `root`, a jj repository whose one commit is pushed as `main`, and `remote.git`, its bare remote.
+
+    It is made once a process and copied for each test: making it takes four jj commands, 0.25 s, and a copy 0.01 s.
+    A copy is the same repository to jj and to git once `origin` is set to the copy of the remote: nothing else in
+    either folder names where it is."""
+    if not _PREPARED:
+        base = Path(tempfile.mkdtemp(prefix="sandbox-"))
+        atexit.register(_discard, base, os.getpid())
+        root, remote = base / "root", base / "remote.git"
+        root.mkdir()
+        (base / "jj-config.toml").write_text("")
+        env = dict(os.environ, JJ_USER="Made Up", JJ_EMAIL="made-up@example.com",
+                   JJ_CONFIG=str(base / "jj-config.toml"), GIT_CONFIG_GLOBAL=str(base / "gitconfig"))
+
+        def run(*argv):
+            r = subprocess.run(argv, cwd=root, env=env, capture_output=True, text=True)
+            if r.returncode:
+                raise AssertionError(f"{' '.join(argv)}: {r.stderr}")
+
+        run("git", "init", "-q", "--bare", str(remote))
+        run("jj", "--quiet", "git", "init", "--colocate")
+        run("git", "remote", "add", "origin", str(remote))
+        (root / "lib").mkdir()
+        (root / "lib/a.txt").write_bytes(b"one\n")
+        run("jj", "--quiet", "commit", "-m", "base")
+        run("jj", "--quiet", "bookmark", "set", "main", "-r", "@-")
+        run("jj", "--quiet", "git", "push", "--bookmark", "main", "--remote", "origin")
+        _PREPARED.append(base)
+    return _PREPARED[0]
+
+
 class Sandbox(unittest.TestCase):
     """A jj repository with a bare remote that has `main`, and sync.py pointed at it."""
 
@@ -36,7 +78,10 @@ class Sandbox(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         base = Path(self.tmp.name)
         self.root, self.remote = base / "root", base / "remote.git"
-        self.root.mkdir()
+        made = prepared_sandbox()
+        for folder in (self.root, self.remote):
+            shutil.copytree(made / folder.name, folder, symlinks=True)
+        subprocess.run(["git", "-C", str(self.root), "remote", "set-url", "origin", str(self.remote)], check=True)
         (base / "jj-config.toml").write_text("")
         self.env = mock.patch.dict(os.environ, {"JJ_USER": "Made Up", "JJ_EMAIL": "made-up@example.com",
                                                 "JJ_CONFIG": str(base / "jj-config.toml"), "ITL_ORIGINALS_HOME": str(base / "originals"),
@@ -55,12 +100,6 @@ class Sandbox(unittest.TestCase):
         }.items()]
         for p in self.patches:
             p.start()
-        subprocess.run(["git", "init", "-q", "--bare", str(self.remote)], check=True)
-        self.jj("git", "init", "--colocate")
-        subprocess.run(["git", "-C", str(self.root), "remote", "add", "origin", str(self.remote)], check=True)
-        self.commit("base", {"lib/a.txt": "one\n"})
-        self.jj("bookmark", "set", "main", "-r", "@-")
-        self.jj("git", "push", "--bookmark", "main", "--remote", "origin")
 
     def tearDown(self):
         for p in self.patches:

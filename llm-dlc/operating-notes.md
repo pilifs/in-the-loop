@@ -1121,6 +1121,26 @@ so each of its commits is a sync that no patch of `os.fsync` reaches: in `test_p
 passed. What is left of such a file's wait is jj's own: a `jj commit` there takes 76 to 170 ms, a third of it
 CPU, and git's `core.fsync` does not change it.
 
+## A test's repository is made once a process and copied
+
+A test that needs a jj repository with a remote starts from `Sandbox` in `llm-dlc/tools/test_checkpoint.py`, or
+copies `prepared_sandbox()` as `Sandbox.setUp` does: `root`, a colocated repository whose one commit is pushed
+as `main`, and `remote.git` beside it. The folder is made by the first test of a process that asks and removed
+when the process ends. A fixture copies the two folders and sets `origin` to its copy of the remote, which is
+the one thing in either that names where it is. A fixture of another shape that many tests share is built the
+same way: once, then copied, when what it builds does not depend on the test.
+
+Every test of one process then starts from the same base commit, where each used to make its own. A test must
+not tell two repositories apart by that commit, and the code under test must not keep, between two tests,
+anything it looked up by a commit ID alone.
+
+**Why:** making the repository takes four jj commands, 0.25 s on a quiet machine and 0.4 s on a busy one, and
+89 tests in eight files did it. On 2026-12-20 those were 22 s of the 88 s the eight files take; copied, the
+fixture takes 3 s in all, `test_checkpoint.py` goes from 25 s to 17 s and `test_promotion.py` from 41 s to
+33 s, each passing the tests it passed, in file order and in two shuffled orders. jj and git answer nineteen questions about a copy as they do about a built
+one (log, operations, status, bookmarks, remotes, refs, `fsck`, a fetch), apart from the names of jj's own
+objects.
+
 ## A test on a made-up checkout stands in for the job pipeline
 
 `jobs/setup.py` runs the job pipeline of the checkout its own file is in (`pipeline()`, and `queue_view()` on top
