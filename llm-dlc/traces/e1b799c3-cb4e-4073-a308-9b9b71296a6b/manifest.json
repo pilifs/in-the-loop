@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T15:14:34.805Z",
-  "duration_seconds": 51350,
+  "ended": "2026-12-20T15:20:02.163Z",
+  "duration_seconds": 51677,
   "stats": {
     "turns": 13,
-    "api_calls": 2286,
-    "tool_calls": 2367,
+    "api_calls": 2301,
+    "tool_calls": 2382,
     "tool_errors": 20,
     "compactions": 16,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 4572,
-      "output_tokens": 2731077,
-      "cache_read_input_tokens": 540540003,
-      "cache_creation_input_tokens": 6409305
+      "input_tokens": 4602,
+      "output_tokens": 2748958,
+      "cache_read_input_tokens": 546524133,
+      "cache_creation_input_tokens": 6442228
     }
   },
   "tools": {
-    "Bash": 2261,
+    "Bash": 2276,
     "Read": 47,
     "Edit": 30,
     "Write": 26,
@@ -303,24 +303,24 @@
     {
       "index": 16,
       "started": "2026-12-20T14:00:49.665Z",
-      "ended": "2026-12-20T15:14:34.805Z",
+      "ended": "2026-12-20T15:20:02.163Z",
       "turns": 0,
-      "api_calls": 162,
+      "api_calls": 177,
       "usage": {
-        "input_tokens": 324,
-        "output_tokens": 161316,
-        "cache_read_input_tokens": 35162298,
-        "cache_creation_input_tokens": 368031
+        "input_tokens": 354,
+        "output_tokens": 179197,
+        "cache_read_input_tokens": 41146428,
+        "cache_creation_input_tokens": 400954
       },
-      "peak_context_tokens": 383455
+      "peak_context_tokens": 416378
     }
   ],
   "log": {
-    "sha256": "ff049a1f29e3d970d825b286eb9f0620641c7243ed4b2d8483c61e959cdcfa3b",
-    "bytes": 16260552,
-    "lines": 11300,
+    "sha256": "a38c6f893802e9eb71b80715838e93bf21774ed34d17bca88bf43136e75f08c8",
+    "bytes": 16363866,
+    "lines": 11359,
     "gzip_bytes": null,
-    "cutId": "7142726f3f3e21bc901d9124388917b5c7f979a9f9b0a39a9c2566582bd42e0e",
+    "cutId": "2eb7a779a71bb6520302d341d3ebecd70e1a03acf372342e4a1abf8f9137c6f3",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -875,6 +875,14 @@
       "summary": "Give the queue tests a job queue of their own, and record what the real one's view costs",
       "body": "jobs/setup.py runs the job pipeline of the checkout its own file is in, whatever root its caller works on, so two tests of llm-dlc/tools/test_round_handoff.py, built on a made-up checkout, ran the real repository's 'pipeline.py view' three times: 7.6 to 7.9 s and 2.7 GB of memory a call, for an answer handed to a function that fails before it reads it, and with the real cache file written again from a test. World.setUp in test_queue_kinds.py now stands in for both functions: queue_view answers with an empty view and pipeline raises, naming its arguments. The two tests do what they did, and the file takes 21.9 s where it took 58.2 (CPU 19.6 s for 58.8), with the same 116 tests. One new test pins it in a millisecond and fails, after 8.8 s on the real view, with the stand-ins removed. No other test of the five files on that world reaches either function. The rule is in the operating notes.\n\nThe results page also records why that view is slow, as a proposal that is not applied because jobs/pipeline.py is a file the events run changes: recorded-heads-cache.json is 934 MB, every job id once for each of 4,096 heads that record only 157 different sets; every view, status and runner scan decodes it (2.7 s, 2,674 MB peak) and writes it whole when a head is new. A trial keyed by the tree of the results folder returns the same job for the same head on the repository's 211 heads from a file of 14.7 MB, in 0.15 s and about 100 MB, and passes jobs/test_view.py in an export. Its patch, which applies to the events run's tip, is on the page with the measurements.\n\nVerified with the tests chosen for the change: 38 files, 884 tests, none skipped, all passing.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "ff049a1f29e3d970d825b286eb9f0620641c7243ed4b2d8483c61e959cdcfa3b"
+    },
+    {
+      "change_id": "nuywslkpkqutwopwuzqmrvwtvowvtzyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 33",
+      "body": "Cycle 33 of the events run (43e84809ea81, 0a1b10fcde5e, 0446ab6e96ab) was read by revision and checked on an export with a release build, cycle 32's tools and Python client beside it. It adds no finding. The client now encodes each row as its producer yields it: with a producer that reuses one dictionary for three rows, cycle 32's client recorded one row (the last state) and its handler saw one page, and cycle 33's records and dispatches all three. A read with offline= works after the client's root is deleted and from another repository's folder, where the earlier client raised FileNotFoundError; the recorder is still found relative to the root. A Codex or agy turn whose provider identity can no longer be confirmed keeps the tool rows seen so far under a TurnObservationInterrupted row; that part was read and is covered by its tests, not run by hand.\n\nThe nine reports print the same under both versions on twenty journals, the engine's views on six, the three demonstrations end as before, the export's tests pass, and a trial merge conflicts only in the test inventory and one trace manifest. Only the results page and a change note change.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "a38c6f893802e9eb71b80715838e93bf21774ed34d17bca88bf43136e75f08c8"
     }
   ],
   "logs": {
@@ -1505,6 +1513,15 @@
       "lines": 11300,
       "gzip_bytes": null,
       "cutId": "7142726f3f3e21bc901d9124388917b5c7f979a9f9b0a39a9c2566582bd42e0e",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "a38c6f893802e9eb71b80715838e93bf21774ed34d17bca88bf43136e75f08c8": {
+      "url": null,
+      "bytes": 16363866,
+      "lines": 11359,
+      "gzip_bytes": null,
+      "cutId": "2eb7a779a71bb6520302d341d3ebecd70e1a03acf372342e4a1abf8f9137c6f3",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

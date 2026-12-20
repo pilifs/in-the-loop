@@ -7,7 +7,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 32, the eighty-six commits `e27e3e78c2a1` to `3b081fc0a62c`. Sixty-one
+- **Reviewed:** events-run cycles 1 to 33, the eighty-nine commits `e27e3e78c2a1` to `0446ab6e96ab`. Sixty-one
   findings follow, forty-two of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
@@ -147,6 +147,11 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   five seconds and then kills it. That keeps a stalled recorder from holding a client or a job, as it says;
   it also makes a kill in the middle of an append an ordinary event, and one such kill in ten leaves the
   journal refusing every reader until some later append completes the batch (E60).
+  Cycle 33 adds no finding. The Python client encodes each row as its producer yields it, so a producer that
+  reuses one object no longer records its last state alone: of three rows from one reused dictionary the
+  earlier client recorded one, and its handler saw one. A saved journal is read after its worktree is gone.
+  And a Codex or agy turn whose provider identity stops checking keeps the tools seen so far, under a row
+  that says where the observation stopped.
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -228,7 +233,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 32. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 33. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -2822,6 +2827,60 @@ and ten of `jobs/test_batch_observation.py` pass, and the store's three tests an
 tests. A trial merge of this run's tip with `3b081fc0a62c` conflicts only in the generated test inventory and
 one trace manifest.
 
+#### Read and found correct in cycle 33
+
+Three commits, and no finding. `43e84809ea81` and `0446ab6e96ab` are the Python client. `0a1b10fcde5e` is the
+client adapter, the agy launcher's calls of it, and the engine's and the factory's views of a turn. Checked on
+an export of `0446ab6e96ab` with a release build of it, and with cycle 32's tools and client beside its own.
+
+**Rows are frozen as they are yielded.** `append` and `emit_many` now encode each row before they ask the
+producer for the next, as `append_batches` did, and count the group's rows and bytes themselves
+(`engine/python/itl_events.py:53-75,264-267,311-320`). With a producer that yields one dictionary three
+times, changing its key and a nested value between yields:
+
+| | Cycle 32's client | Cycle 33's |
+|---|---|---|
+| `append` | 1 row added, the last state | 3 rows added, each as it was yielded |
+| `emit_many` with a handler | 1 row recorded, the handler sees one page | 3 recorded, the handler sees the three pages |
+| `append` of 4,096 rows | refused by the recorder, nothing added | refused by the client before any call, nothing added |
+| `append` of 9 rows of 1 MiB | `InvalidPayload` from the recorder | `InvalidPayload` from the client |
+
+The first two rows are a loss the earlier client made without a word, now gone. 4,095 rows are taken and an
+empty group still answers `[]`. The refusals keep their exception classes; their words are the client's now
+("event batch exceeds 4095 application events per group" for the recorder's "at most 4095 application events
+per group").
+
+**A saved journal without its worktree.** A read with `offline=` no longer runs in the client's root
+(`itl_events.py:145-168`). With the root deleted, and from another repository's folder, `read`, `inspect`,
+`lookup`, `reactions` and `changes` on a kept copy answer as before the deletion, where cycle 32's client
+raises `FileNotFoundError` for each. A live read with the root gone still fails, as it should. The recorder
+is still found from the root: named relative to it (`bin/itl-copy`), or by a bare name through a relative
+`PATH` entry, live and offline. `contributions("HEAD", offline=…)` is refused by the recorder in both
+versions ("expected a full lowercase Git object ID"), so no revision is resolved in the caller's folder.
+
+**An observation that stops.** When the adapter can no longer confirm the provider's identity (a second
+conversation ID for an agy turn, a second thread after a binding), it now writes the tool rows it holds with
+one `TurnObservationInterrupted` row that names the stage, and stops
+(`llm-dlc/tools/client_events.py:118-143`); before, the buffered rows were dropped with the error. A turn
+with that row is closed for the readers as a turn with a result is (`:377-381,401-405`,
+`engine/cli/src/events/turns.rs:154-163`), and since it has no result no capture can be linked to it. The launcher
+catches whatever an observer raises and goes on without it (`llm-dlc/tools/agent_client.py:784-790`), so the
+client's turn is not touched. Read, and covered by the new cases among the 45 tests of `test_agent_client.py`,
+the 21 of `test_agy.py` and the engine's `adoption` tests; not run by hand.
+
+**The boundary.** `agy_client.py` changes in what it passes to the opt-in observer. No file of the queue,
+the operational writer, an external service or the publication settings changes.
+
+**The reports, the engine's views, the demonstrations, the tests and the merge.** On twenty journals (the
+12,771 events of every retained review, the seven retained rounds and eighteen demonstration journals of
+cycles 28 to 33) each of the nine reports, as text and as JSON, prints under cycle 33's tools the bytes, exit
+code and standard error it prints under cycle 32's, both with cycle 33's binary. The engine's eight views
+print the same under the two binaries on six demonstration journals, 48 commands of 48. The three
+demonstrations end with exit 0 and 97, 97 and 98 events, and add none on a repeat. The 39 tests of
+`test_factory_events.py`, 45 of `test_agent_client.py`, 21 of `test_agy.py`, 26 of `test_capture_store.py`
+and eight of `engine/python/test_events.py` pass, and the engine's 39 `adoption` tests. A trial merge of this
+run's tip with `0446ab6e96ab` conflicts only in the generated test inventory and one trace manifest.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -4421,7 +4480,7 @@ would be one call. `jobs/storage_copy.py` is free today, but the caller that wou
 
 ## Next
 
-1. Review events-run cycle 33 and whatever follows, starting after `3b081fc0a62c`.
+1. Review events-run cycle 34 and whatever follows, starting after `0446ab6e96ab`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -4763,3 +4822,10 @@ answers compared as sorted pairs. For the two tests: `brief_queue.refresh_handof
 real `queue_view` and with one that answers `{}`; then every test of `test_queue_kinds.py`,
 `test_queue_agents.py`, `test_round_handoff.py`, `test_worker_view.py` and `test_forked_proving.py` with
 `job_setup.pipeline` replaced by a function that records the test that called it and raises.
+The cycle 33 checks used an export of `0446ab6e96ab` and a release build of it, with cycle 32's tools and its
+`itl_events.py` beside its own. For the frozen rows: a generator that yields one dictionary three times, its
+key and a nested value changed between yields, given to `append` and to `emit_many` with a subscribed handler,
+under each client; generators of 4,095 and 4,096 small rows and of nine rows of 1 MiB. For the saved journal:
+`Events(ROOT, ITL)` with `ROOT` deleted and the process in another repository's folder, each reading call with
+`offline=` a kept copy of a demonstration's journal; then an executable copied to `ROOT/bin` and named
+`bin/itl-copy`, and by its bare name with `bin` put first in `PATH`.
