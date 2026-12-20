@@ -4,7 +4,7 @@
 use crate::{Archive, Decision, Fact, Id, Index, Outcome, Record, Source};
 use itl_engine::{journal::History, selection::Arrival, sha256, Owner};
 use serde::Serialize;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 mod fresh;
 pub use fresh::{FreshInputs, FreshStart};
@@ -18,10 +18,25 @@ const CONTINUATION: u32 = 0x49544c07;
 const REQUEST: u32 = 0x49544c08;
 
 fn key(parent: Id, pin: Option<[u8; 32]>) -> [u8; 32] {
-    let mut data = b"itl-consumes/v1\0".to_vec();
-    data.extend_from_slice(&parent.0.to_be_bytes());
-    if let Some(bytes) = pin { data.extend_from_slice(&bytes); }
-    sha256(&data)
+    // 16 bytes of domain, the 16 of the ID, and the 32 of a pin when there is one.
+    let mut data = [0; 64];
+    data[..16].copy_from_slice(b"itl-consumes/v1\0");
+    data[16..32].copy_from_slice(&parent.0.to_be_bytes());
+    match pin {
+        Some(bytes) => { data[32..].copy_from_slice(&bytes); sha256(&data) }
+        None => sha256(&data[..32]),
+    }
+}
+
+/// The keys an edge names a completed step by, for every completion no edge has asked about yet.
+/// They are two digests a step, so a journal whose steps declare no inputs computes none.
+fn publish(prior: &mut HashMap<(u32, [u8; 32]), Id>, completed: &mut Vec<(Id, Option<[u8; 32]>)>) {
+    for (id, output) in completed.drain(..) {
+        prior.insert((CONTEXT, key(id, None)), id);
+        if let Some(pin) = output {
+            prior.insert((BYTES, key(id, Some(pin))), id);
+        }
+    }
 }
 
 fn extension(id: Id, topic: u32, cause: Id, sha256: [u8; 32]) -> Record {
@@ -66,7 +81,7 @@ pub fn request(id: Id, invocation: Id, digest: [u8; 32]) -> Record {
     extension(id, REQUEST, invocation, digest)
 }
 
-#[derive(Debug, Eq, PartialEq, Serialize)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct Step {
     /// Handle of the start or pick. Only invocations have a session.
     pub invocation: Id,
@@ -127,21 +142,79 @@ impl Workflow {
     /// Reconstruct a committed prefix. A late completion must never be
     /// visible in a projection of the prefix that predates it.
     pub fn at(history: &History<Archive>, revision: &str) -> Result<Self, &'static str> {
+        Ok(Self::at_with_view(history, revision)?.0)
+    }
+
+    /// The same prefix with the standard view of it, which the projection replays to tell a first
+    /// delivery from a repeated one. A caller that needs both reads the history once.
+    pub fn at_with_view(history: &History<Archive>, revision: &str) -> Result<(Self, Owner<Index>), &'static str> {
         let count = boundary(history, revision)?;
         Self::through(history, count, revision)
     }
 
-    fn through(history: &History<Archive>, count: usize, revision: &str) -> Result<Self, &'static str> {
-        let mut index = Owner::new(Index, 1);
-        let mut steps = Vec::new();
-        let mut ids = BTreeMap::new();
-        let mut prior = BTreeMap::new();
-        let mut opaque = 0;
-        let mut before = "";
-        for (group, (events, commit)) in history.groups().take(count).enumerate() {
+    fn through(history: &History<Archive>, count: usize, revision: &str)
+        -> Result<(Self, Owner<Index>), &'static str>
+    {
+        Ok(Replay::default().advance(history, count)?.finish(revision))
+    }
+}
+
+/// A projection between two committed groups: what one group hands to the next. A reader of two
+/// prefixes of one history copies the earlier workflow on the way to the later, and replays once.
+struct Replay<'a> {
+    index: Owner<Index>,
+    steps: Vec<Step>,
+    // Looked up for every declared input and never listed, so neither needs an order.
+    ids: HashMap<Id, usize>,
+    prior: HashMap<(u32, [u8; 32]), Id>,
+    // Completions in the order they were committed, with the output each had then.
+    completed: Vec<(Id, Option<[u8; 32]>)>,
+    opaque: usize,
+    before: &'a str,
+    groups: usize,
+}
+
+impl Default for Replay<'_> {
+    fn default() -> Self {
+        Self { index: Owner::new(Index, 1), steps: Vec::new(), ids: HashMap::new(), prior: HashMap::new(),
+               completed: Vec::new(), opaque: 0, before: "", groups: 0 }
+    }
+}
+
+impl<'a> Replay<'a> {
+    fn arrivals(&self) -> BTreeMap<Id, Arrival> {
+        let mut arrivals = BTreeMap::new();
+        for pick in self.steps.iter().filter_map(|s| s.pick.as_ref()) {
+            for c in pick.candidates.iter().filter(|c| c.outcome.is_none()) {
+                let s = &self.steps[self.ids[&c.invocation]];
+                if let Some(at) = s.finished {
+                    arrivals.insert(c.invocation, Arrival { at, eligible: s.outcome == Some(Outcome::Exit(0)) });
+                }
+            }
+        }
+        arrivals
+    }
+
+    /// The workflow of the groups replayed so far, for a reader that goes on to a later prefix.
+    fn snapshot(&self, revision: &str) -> Workflow {
+        Workflow { revision: revision.to_owned(), steps: self.steps.clone(), opaque: self.opaque,
+                   arrivals: self.arrivals() }
+    }
+
+    fn finish(self, revision: &str) -> (Workflow, Owner<Index>) {
+        let arrivals = self.arrivals();
+        (Workflow { revision: revision.to_owned(), steps: self.steps, opaque: self.opaque, arrivals }, self.index)
+    }
+
+    /// Replay the committed groups from where this stands to the first `count` of the history.
+    fn advance(self, history: &'a History<Archive>, count: usize) -> Result<Self, &'static str> {
+        let Self { mut index, mut steps, mut ids, mut prior, mut completed, mut opaque, mut before, groups } = self;
+        let mut finished = Vec::new();
+        let mut decisions = Vec::new();
+        for (group, (events, commit)) in history.groups().enumerate().take(count).skip(groups) {
             let parent = before;
             before = &commit.head().sha256;
-            let mut decisions = Vec::with_capacity(events.len());
+            decisions.clear();
             index.replay(index.next_offset(), events, |_, decision, _| decisions.push(decision))
                 .map_err(|_| "invalid observation stream")?;
             if events.iter().any(|e| matches!(e.input.fact,
@@ -154,18 +227,18 @@ impl Workflow {
                 let rows = events.iter().map(|e| &e.input).collect::<Vec<_>>();
                 let step = pick::replay(&rows, parent, &steps, &ids)?;
                 let id = step.invocation;
-                prior.insert((CONTEXT, key(id, None)), id);
-                if let Some(pin) = step.output {
-                    prior.insert((BYTES, key(id, Some(pin))), id);
-                }
+                completed.push((id, step.output));
                 ids.insert(id, steps.len());
                 steps.push(step);
                 continue;
             }
-            let mut started = BTreeSet::new();
-            let mut finished = BTreeSet::new();
+            // This group's starts are the steps from here on, and its completions carry its number.
+            let first = steps.len();
+            let group = group as u64;
+            let started = |ids: &HashMap<Id, usize>, id| ids.get(&id).copied().filter(|&at| at >= first);
+            finished.clear();
             let mut context_edge = None;
-            for (event, decision) in events.iter().zip(decisions) {
+            for (event, &decision) in events.iter().zip(&decisions) {
                 let preceding = context_edge.take();
                 let row = &event.input;
                 match decision {
@@ -175,7 +248,6 @@ impl Workflow {
                 }
                 match row.fact {
                     Fact::Started { session, instructions, .. } => {
-                        started.insert(row.id);
                         ids.insert(row.id, steps.len());
                         steps.push(Step { invocation: row.id, session: Some(session), instructions, request: None,
                                           pick: None, finished: None,
@@ -183,34 +255,30 @@ impl Workflow {
                                           output: None, outcome: None, gap: false });
                     }
                     Fact::Finished { invocation, outcome } => {
-                        finished.insert(invocation);
-                        let step = &mut steps[ids[&invocation]];
+                        let at = ids[&invocation];
+                        let step = &mut steps[at];
+                        if step.finished != Some(group) { finished.push(at); }
                         step.outcome = Some(outcome);
-                        step.finished = Some(group as u64);
+                        step.finished = Some(group);
                     }
                     Fact::Gap { invocation } => steps[ids[&invocation]].gap = true,
                     Fact::Extension { topic: REQUEST, cause, sha256 } => {
-                        if !started.contains(&cause) {
-                            return Err("experiment request must accompany a start");
-                        }
-                        let step = &mut steps[ids[&cause]];
+                        let at = started(&ids, cause).ok_or("experiment request must accompany a start")?;
+                        let step = &mut steps[at];
                         if step.request.is_some() { return Err("expected one request per start"); }
                         step.request = Some(sha256.iter().map(|b| format!("{b:02x}")).collect());
                     }
                     Fact::Extension { topic: OUTPUT, cause, sha256 } => {
-                        if !finished.contains(&cause) {
-                            return Err("output must accompany a completion");
-                        }
-                        let step = &mut steps[ids[&cause]];
+                        let step = ids.get(&cause).map(|&at| &mut steps[at]).filter(|s| s.finished == Some(group))
+                            .ok_or("output must accompany a completion")?;
                         if step.outcome != Some(Outcome::Exit(0)) || step.output.replace(sha256).is_some() {
                             return Err("expected one output from a successful invocation");
                         }
                     }
                     Fact::Extension { topic: topic @ (CONTEXT | BYTES), cause, sha256 } => {
-                        if !started.contains(&cause) {
-                            return Err("inputs must accompany a start");
-                        }
-                        let step = &mut steps[ids[&cause]];
+                        let at = started(&ids, cause).ok_or("inputs must accompany a start")?;
+                        let step = &mut steps[at];
+                        publish(&mut prior, &mut completed);
                         match prior.get(&(topic, sha256)) {
                             Some(&parent) if topic == BYTES => step.inputs.push(parent),
                             Some(&parent) => {
@@ -221,13 +289,11 @@ impl Workflow {
                         }
                     }
                     Fact::Extension { topic: CONTINUATION, cause, sha256 } => {
-                        if !started.contains(&cause) {
-                            return Err("a conversation must accompany a start");
-                        }
+                        let at = started(&ids, cause).ok_or("a conversation must accompany a start")?;
                         let (_, _, previous) = preceding.filter(|&(edge, start, id)|
                             start == cause && marker(edge, id) == sha256 && steps[ids[&id]].can_continue())
                             .ok_or("expected a matching edge to a completed earlier turn")?;
-                        let step = &mut steps[ids[&cause]];
+                        let step = &mut steps[at];
                         if step.conversation.is_some() {
                             return Err("expected one conversation marker after its context dependency");
                         }
@@ -237,8 +303,7 @@ impl Workflow {
                     _ => {}
                 }
             }
-            for id in started {
-                let step = &mut steps[ids[&id]];
+            for step in &mut steps[first..] {
                 if let Some(c) = &mut step.conversation {
                     // Preserve one graph edge with both roles, irrespective
                     // of the order of independent declarations.
@@ -251,23 +316,9 @@ impl Workflow {
                     });
                 }
             }
-            for id in finished {
-                prior.insert((CONTEXT, key(id, None)), id);
-                if let Some(pin) = steps[ids[&id]].output {
-                    prior.insert((BYTES, key(id, Some(pin))), id);
-                }
-            }
+            completed.extend(finished.iter().map(|&at| (steps[at].invocation, steps[at].output)));
         }
-        let mut arrivals = BTreeMap::new();
-        for pick in steps.iter().filter_map(|s| s.pick.as_ref()) {
-            for c in pick.candidates.iter().filter(|c| c.outcome.is_none()) {
-                let s = &steps[ids[&c.invocation]];
-                if let Some(at) = s.finished {
-                    arrivals.insert(c.invocation, Arrival { at, eligible: s.outcome == Some(Outcome::Exit(0)) });
-                }
-            }
-        }
-        Ok(Self { revision: revision.to_owned(), steps, opaque, arrivals })
+        Ok(Self { index, steps, ids, prior, completed, opaque, before, groups: groups.max(count) })
     }
 }
 
@@ -324,8 +375,9 @@ impl TrialWindow {
         let start = boundary(history, parent)?;
         let end = boundary(history, revision)?;
         if start > end { return Err("status head precedes the parent"); }
-        Ok(Self { parent: Workflow::through(history, start, parent)?,
-                  later: Workflow::through(history, end, revision)? })
+        let replay = Replay::default().advance(history, start)?;
+        let earlier = replay.snapshot(parent);
+        Ok(Self { parent: earlier, later: replay.advance(history, end)?.finish(revision).0 })
     }
 
     pub fn parent(&self) -> &Workflow { &self.parent }

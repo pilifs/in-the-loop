@@ -47,6 +47,45 @@ fn v1_session_bytes_and_identifier_spelling_are_stable() {
     for bad in ["a".repeat(39), "z".repeat(40), "B".repeat(64)] {
         assert!(Oid::try_from(bad).is_err());
     }
+
+    // The journal's faster reader takes every kind of record from its own encoding, or a history
+    // is read at the general decoder's speed again. Whatever it takes from other bytes, one of
+    // them changed, dropped or doubled, the general decoder reads back from that record's
+    // encoding: the journal compares that encoding with the bytes, and the reader owes the rest.
+    let long = |digit: &str| Oid::try_from(digit.repeat(64)).unwrap();
+    let digest: [u8; 32] = std::array::from_fn(|i| [0, 7, 10, 99, 100, 255][i % 6]);
+    let kinds = [
+        record,
+        Record { version: u16::MAX, ..session(u128::MAX, 0, Client::Claude).input },
+        session(12, 13, Client::Other).input,
+        row(1, Git, Observed { commit: oid("a"), parents: vec![] }).input,
+        row(2, Jj, Observed { commit: long("b"), parents: vec![long("c"), long("d")] }).input,
+        row(3, Harness, Started { session: Id(1), at_ms: u64::MAX, base: None, instructions: None }).input,
+        row(4, Harness, Started { session: Id(1), at_ms: 0, base: Some(oid("e")), instructions: Some(digest) }).input,
+        row(5, Harness, Finished { invocation: Id(3), outcome: Outcome::Exit(i32::MIN) }).input,
+        row(6, Harness, Finished { invocation: Id(3), outcome: Outcome::Signal(i32::MAX) }).input,
+        row(7, Harness, Finished { invocation: Id(3), outcome: Outcome::LaunchFailed }).input,
+        row(8, Operator, Linked { session: Id(1), commit: oid("f") }).input,
+        row(9, Operator, Withdrawn { assertion: Id(8) }).input,
+        row(10, Harness, Gap { invocation: Id(3) }).input,
+        row(11, Extension, itl_standard::Fact::Extension { topic: u32::MAX, cause: Id(3), sha256: digest }).input,
+    ];
+    let (mut taken, mut respelled) = (0, 0);
+    for kind in kinds {
+        let bytes = serde_json::to_vec(&kind).unwrap();
+        assert_eq!(Record::read(&bytes), Some((kind, bytes.len())));
+        for at in 0..bytes.len() {
+            let with = |put: &[u8], skip| [&bytes[..at], put, &bytes[at + skip..]].concat();
+            for other in [with(b"0", 1), with(b"9", 1), with(b"g", 1), with(b"-", 1), with(b"\"", 1),
+                          with(b"", 1), with(&bytes[at..at + 1], 0), with(b"0", 0)] {
+                let Some((read, length)) = Record::read(&other) else { continue };
+                let encoded = serde_json::to_vec(&read).unwrap();
+                assert_eq!(serde_json::from_slice::<Record>(&encoded).ok().as_ref(), Some(&read));
+                if encoded == other[..length] { taken += 1 } else { respelled += 1 }
+            }
+        }
+    }
+    assert!(taken > 1000 && respelled > 100, "{taken} {respelled}");
 }
 
 #[test]
@@ -121,7 +160,17 @@ fn invalid_provenance_and_missing_causes_do_not_create_dependencies() {
     assert_eq!(view.session(Id(1)), None);
     assert_eq!(view.parents(&oid("a")), Some([].as_slice()));
     assert_eq!(view.issues().last(), Some(&(10, Id(11), Opaque)));
-    assert_eq!(view.record(Id(11)), Some(&events[10].input));
+    // Every first delivery is kept and found by its ID, whatever was decided about it.
+    for (n, event) in events.iter().enumerate() {
+        assert_eq!(view.record(Id(n as u128 + 1)), Some(&event.input));
+    }
+    assert_eq!(view.record(Id(12)), None);
+    // Two unrelated records make the same view in either order of arrival, and one of them alone another.
+    let pair = [row(1, Git, Observed { commit: oid("a"), parents: vec![] }),
+                row(2, Git, Observed { commit: oid("b"), parents: vec![] })];
+    let both = replay(&pair, &[Applied, Applied]);
+    assert_eq!(both, replay(&[pair[1].clone(), pair[0].clone()], &[Applied, Applied]));
+    assert_ne!(both, replay(&pair[..1], &[Applied]));
 }
 
 struct Memory<'a>(&'a mut Vec<u8>);
@@ -167,7 +216,7 @@ fn a_pinned_archive_supports_independent_views_and_detects_an_edit() {
 
 #[test]
 fn a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite() {
-    use itl_standard::workflow::{consumes, Trial, Workflow};
+    use itl_standard::workflow::{consumes, output, Trial, TrialWindow, Workflow};
     let start = |id| row(id, Harness, Started {
         session: Id(1), at_ms: 1, base: None, instructions: None,
     });
@@ -177,17 +226,28 @@ fn a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite() {
     let uses = |id, invocation, parent| Event {
         run: 0, input: consumes(Id(id), Id(invocation), Id(parent), None),
     };
+    let reads = |id, invocation, parent| Event {
+        run: 0, input: consumes(Id(id), Id(invocation), Id(parent), Some([7; 32])),
+    };
+    // A commitment this projection does not interpret: it is counted, and a prefix counts its own.
+    let other = |id, cause| row(id, Extension, itl_standard::Fact::Extension { topic: 5, cause: Id(cause), sha256: [7; 32] });
     let mut bytes = Vec::new();
     let id = Archive::identity("overlap");
     let mut writer = Journal::create(Memory(&mut bytes), id, Archive).unwrap();
     let mut heads = vec![];
     for group in [
         vec![session(1, 1, Client::Other), start(2), start(3), finish(4, 3)],
-        vec![finish(5, 2)],
+        vec![finish(5, 2), other(40, 2)],
         vec![start(6), uses(7, 6, 2), finish(8, 6)],
         vec![start(9), uses(10, 9, 3), finish(11, 9)],
         vec![start(12), uses(13, 12, 9), finish(14, 12)],
-        vec![row(15, Harness, Gap { invocation: Id(3) })],
+        vec![row(15, Harness, Gap { invocation: Id(3) }), other(41, 3)],
+        // A step is named by what was committed before the group that names it: its completion,
+        // and the bytes it bound then. The same edges one group early name nothing.
+        vec![start(16), finish(17, 16), Event { run: 0, input: output(Id(18), Id(16), [7; 32]) },
+             start(19), uses(20, 19, 16), reads(21, 19, 16)],
+        vec![start(22), uses(23, 22, 16), reads(24, 22, 16), uses(25, 22, 2)],
+        vec![start(26), reads(27, 26, 12)],
     ] {
         let offset = writer.head().next;
         let (next, batch) = writer.commit(offset, &group).unwrap();
@@ -203,8 +263,39 @@ fn a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite() {
     assert_eq!(trial.excluded_starts, 1);
     assert!(trial.parent.steps[0].outcome.is_none());
     assert!(!trial.parent.steps[1].gap);
-    assert!(Workflow::read(&saved).unwrap().steps[1].gap);
+    let whole = Workflow::read(&saved).unwrap();
+    assert!(whole.steps[1].gap);
+    assert_eq!((trial.parent.opaque, trial.extra_opaque, whole.opaque), (0, 1, 2));
+    let edges = |id| whole.steps.iter().find(|s| s.invocation == Id(id))
+        .map(|s| (s.context.clone(), s.inputs.clone(), s.gap)).unwrap();
+    assert_eq!(edges(19), (vec![], vec![], true));
+    assert_eq!(edges(22), (vec![Id(16), Id(2)], vec![Id(16)], false));
+    assert_eq!(edges(26), (vec![], vec![], true));
     assert!(Workflow::at(&saved, "absent").is_err());
+    // The view handed back with a prefix is the view of exactly that prefix: a reader of both replays once.
+    for (count, head) in heads.iter().enumerate() {
+        let (workflow, index) = Workflow::at_with_view(&saved, &head.sha256).unwrap();
+        assert_eq!(workflow.steps, Workflow::at(&saved, &head.sha256).unwrap().steps);
+        let mut alone = Owner::new(Index, 1);
+        for (events, _) in saved.groups().take(count + 1) {
+            alone.replay(alone.next_offset(), events, |_, _, _| {}).unwrap();
+        }
+        assert_eq!(index.state(0), alone.state(0));
+        assert_eq!(index.next_offset(), alone.next_offset());
+    }
+    // A pair of prefixes is read in one replay, the earlier copied on the way: each is the prefix read alone.
+    for (i, j) in (0..heads.len()).flat_map(|i| (0..heads.len()).map(move |j| (i, j))) {
+        let Ok(window) = TrialWindow::read(&saved, pin(i), pin(j)) else {
+            assert!(i > j);
+            continue;
+        };
+        assert!(i <= j);
+        for (prefix, head) in [(window.parent(), pin(i)), (window.later(), pin(j))] {
+            let alone = Workflow::at(&saved, head).unwrap();
+            assert_eq!((&prefix.revision, &prefix.steps, prefix.opaque, &prefix.arrivals),
+                       (&alone.revision, &alone.steps, alone.opaque, &alone.arrivals));
+        }
+    }
     let many = Trial::read_many(&saved, pin(0), pin(4), &[Id(9), Id(12)]).unwrap();
     assert_eq!(many.additional, [Id(12)]);
     assert_eq!(many.evidence, trial.evidence);
@@ -222,7 +313,7 @@ fn a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite() {
 #[test]
 fn a_pick_binds_the_visible_prefix_and_exposes_a_tied_group() {
     use itl_engine::selection::{Decision, Order};
-    use itl_standard::workflow::Workflow;
+    use itl_standard::workflow::{TrialWindow, Workflow};
     let start = |id| row(id, Harness, Started {
         session: Id(1), at_ms: 100 - id as u64, base: None, instructions: None,
     });
@@ -241,6 +332,11 @@ fn a_pick_binds_the_visible_prefix_and_exposes_a_tied_group() {
         drop(writer);
         history(&bytes[..], id, Archive, &head).unwrap()
     };
+    let empty = make(&[]);
+    let head = &empty.head().sha256;
+    let same = TrialWindow::read(&empty, head, head).unwrap();
+    assert!(same.parent().steps.is_empty() && same.later().steps.is_empty());
+
     let mut groups = vec![
         vec![session(1, 2, Client::Other), start(2), start(3), start(4), start(5), start(6)],
         vec![finish(7, 3, 1)], vec![finish(8, 4, 0), finish(9, 5, 0)],
@@ -294,6 +390,15 @@ fn a_pick_binds_the_visible_prefix_and_exposes_a_tied_group() {
     let selected = make(&suffix[..6]);
     let pick = |h: &itl_engine::journal::History<Archive>|
         itl_standard::workflow::Trial::read(h, parent, &h.head().sha256, Id(20)).unwrap();
+    // The candidate was still pending at the pick. Only the later
+    // prefix sees the arrival, including when we revisit the same head.
+    for first in [&selected.head().sha256, &full.head().sha256] {
+        let window = TrialWindow::read(&full, first, &full.head().sha256).unwrap();
+        assert_eq!(window.parent().arrivals, Workflow::at(&full, first).unwrap().arrivals);
+        assert_eq!(window.later().arrivals, Workflow::read(&full).unwrap().arrivals);
+        assert_eq!(window.later().arrivals[&Id(6)].at, 6);
+        assert_eq!(window.parent().arrivals.is_empty(), *first == selected.head().sha256);
+    }
     let at_pick = pick(&selected);
     let later = pick(&full);
     assert_eq!(at_pick.evidence, later.evidence);

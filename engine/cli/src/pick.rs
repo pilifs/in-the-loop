@@ -3,8 +3,8 @@
 use crate::Result;
 use itl_engine::selection::{Decision, Order};
 use itl_local::{fresh, Store};
-use itl_standard::{workflow::Workflow, Id};
-use std::env;
+use itl_standard::{workflow::{Pick, Workflow}, Id};
+use std::{env, io::Write};
 
 pub fn order(arg: &str) -> Result<Order> {
     match arg {
@@ -50,8 +50,14 @@ pub fn run(args: &[&str]) -> Result<i32> {
         store.append(pick.records(&ids)?)?;
         pick
     };
+    // The pick is recorded by now, and its exit code says whether it selected, whoever still reads.
+    crate::inference::to_reader(|out| report(out, id, &pick, json))?;
+    Ok(i32::from(pick.winner().is_none()))
+}
+
+fn report(out: &mut dyn Write, id: Id, pick: &Pick, json: bool) -> Result<()> {
     if json {
-        println!("{}", serde_json::json!({"pick":pick, "winner":pick.winner()}));
+        writeln!(out, "{}", serde_json::json!({"pick":pick, "winner":pick.winner()}))?;
     } else {
         eprintln!("itl: pick {id}  {:?}  before {}", pick.order, pick.before);
         if pick.candidates.iter().any(|c| c.gap) {
@@ -62,7 +68,7 @@ pub fn run(args: &[&str]) -> Result<i32> {
             Decision::Tie(_) => eprintln!("itl: multiple successes in the first committed group"),
             _ => eprintln!("itl: no selected completion"),
         }
-        if pick.winner().is_some() { println!("{id}"); }
+        if pick.winner().is_some() { writeln!(out, "{id}")?; }
     }
-    Ok(i32::from(pick.winner().is_none()))
+    Ok(())
 }

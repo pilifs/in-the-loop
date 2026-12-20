@@ -8,6 +8,7 @@ use itl_standard::{workflow::{Trial, TrialWindow, Workflow}, Id};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, env, io::{self, BufRead, Read, Write}, path::PathBuf};
 
+mod export;
 mod files;
 mod fresh;
 mod protect;
@@ -515,6 +516,11 @@ pub fn run(args: &[&str]) -> Result<()> {
     if args == ["--stdio"] {
         return stream(io::stdin().lock(), io::stdout().lock());
     }
+    // Whatever a form saves, it saves before its first line: a reader that leaves loses only text.
+    crate::inference::to_reader(|out| report(args, out))
+}
+
+fn report(args: &[&str], out: &mut dyn Write) -> Result<()> {
     let mut policy = Policy::default();
     let mut budget = None;
     let mut file_budget = None;
@@ -665,20 +671,20 @@ pub fn run(args: &[&str]) -> Result<()> {
         }
     };
     if pin {
-        println!("{}", history.head().sha256);
+        writeln!(out, "{}", history.head().sha256)?;
         return Ok(());
     }
     let head = at.unwrap_or(&history.head().sha256);
     if let Some(file) = successor {
         let Some((request::Experiment::Fresh(spec), pin)) = requested else { unreachable!() };
-        return spec.successor(&history, head, pin, &file, json);
+        return spec.successor(out, &history, head, pin, &file, json);
     }
     if status || budget.is_some() {
         let (spec, pin) = requested.unwrap();
-        return spec.status(&history, head, pin, request::Display { json, budget, show_starts: status, html, labels, choice });
+        return spec.status(out, &history, head, pin, request::Display { json, budget, show_starts: status, html, labels, choice });
     }
     if let Some(file) = prepare {
-        return request::prepare(&Workflow::at(&history, head)?, edits, protected, handoffs, &file, json);
+        return request::prepare(out, &Workflow::at(&history, head)?, edits, protected, handoffs, &file, json);
     }
     let (mut workflow, trial, evidence) = if let Some(parent) = since {
         let window = TrialWindow::read(&history, parent, head)?;
@@ -690,8 +696,7 @@ pub fn run(args: &[&str]) -> Result<()> {
         if export && !checks.is_empty() {
             let schema = if t.parent.steps.iter().chain(&t.evidence).any(|s| s.request.is_some()) { "itl-fresh/v3" }
                 else if handoffs.is_empty() { "itl-fresh/v1" } else { "itl-fresh/v2" };
-            println!("{}", serde_json::json!({"schema":schema, "trial":t, "starts":checks}));
-            return Ok(());
+            return export::trial(out, schema, &t, Some(&checks));
         }
         if export {
             let schema = if t.parent.steps.iter().chain(&t.evidence).any(|s| s.request.is_some()) { "itl-trial/v6" }
@@ -702,8 +707,7 @@ pub fn run(args: &[&str]) -> Result<()> {
             else if t.parent.has_picks() || t.evidence.iter().any(|s| s.pick.is_some()) {
                 "itl-trial/v2"
             } else { "itl-trial/v1" };
-            println!("{}", serde_json::json!({"schema":schema, "trial":t}));
-            return Ok(());
+            return export::trial(out, schema, &t, None);
         }
         attach(t, checks)
     } else {
@@ -713,8 +717,7 @@ pub fn run(args: &[&str]) -> Result<()> {
                 else if workflow.steps.iter().any(|s| s.conversation.is_some()) { "itl-workflow/v4" }
                 else if !workflow.arrivals.is_empty() { "itl-workflow/v3" }
                 else if workflow.has_picks() { "itl-workflow/v2" } else { "itl-workflow/v1" };
-            println!("{}", serde_json::json!({"schema":schema, "workflow":workflow}));
-            return Ok(());
+            return export::workflow(out, schema, &workflow);
         }
         (workflow, None, Vec::new())
     };
@@ -729,68 +732,68 @@ pub fn run(args: &[&str]) -> Result<()> {
     let mut a = compare(&workflow, changes, &matches, trial, &policy, &protected, file_budget)?;
     a.instructions = selected;
     if json {
-        println!("{}", serde_json::to_string(&a)?);
+        writeln!(out, "{}", serde_json::to_string(&a)?)?;
     } else {
-        if let Some(plan) = &a.file_plan { plan.print(); }
+        if let Some(plan) = &a.file_plan { plan.print(out)?; }
         if let Some(t) = a.trial.as_ref().filter(|t| !t.fresh.is_empty()) {
-            for row in &t.fresh { row.print(); }
-            println!("Includes adoption of these starts. Commands, actual reads and provider context remain unverified.");
+            for row in &t.fresh { row.print(out)?; }
+            writeln!(out, "Includes adoption of these starts. Commands, actual reads and provider context remain unverified.")?;
         }
-        if let Some(focus) = &a.protection { focus.print(&a.revision); }
+        if let Some(focus) = &a.protection { focus.print(out, &a.revision)?; }
         if let Some(s) = a.instructions {
-            println!("Instruction bytes matched {} of {} starts · {} different · {} without a fingerprint · {} picks",
-                     s.matched.len(), a.total - s.picks, s.other, s.unobserved, s.picks);
+            writeln!(out, "Instruction bytes matched {} of {} starts · {} different · {} without a fingerprint · {} picks",
+                     s.matched.len(), a.total - s.picks, s.other, s.unobserved, s.picks)?;
             if s.matched.is_empty() {
-                println!("No matching edit to review. Use itl run --instructions FILE -- PROGRAM to record one.");
-                println!("For an older file version, find its invocation in itl replay and try itl impact --instructions-of ID.");
-                println!("{} incomplete outcomes · {} other extensions outside scope · history {}",
-                         a.incomplete.len(), a.opaque, a.revision);
+                writeln!(out, "No matching edit to review. Use itl run --instructions FILE -- PROGRAM to record one.")?;
+                writeln!(out, "For an older file version, find its invocation in itl replay and try itl impact --instructions-of ID.")?;
+                writeln!(out, "{} incomplete outcomes · {} other extensions outside scope · history {}",
+                         a.incomplete.len(), a.opaque, a.revision)?;
                 return Ok(());
             }
-            println!("Assuming every matching start changes. The path and what the agent read are unknown.");
+            writeln!(out, "Assuming every matching start changes. The path and what the agent read are unknown.")?;
         }
         if let Some(trial) = a.trial {
-            println!("{} of {} reopened outcomes regained support", trial.restored.len(), trial.before.len());
-            for id in trial.restored { println!("  restored  {id}"); }
-            println!("  New observations {} · other starts excluded {} · earlier updates held aside {} · other new extensions {}",
-                trial.evidence.len(), trial.excluded_starts, trial.updated.len(), trial.extra_opaque);
-            println!("  parent  {}", trial.parent);
+            writeln!(out, "{} of {} reopened outcomes regained support", trial.restored.len(), trial.before.len())?;
+            for id in trial.restored { writeln!(out, "  restored  {id}")?; }
+            writeln!(out, "  New observations {} · other starts excluded {} · earlier updates held aside {} · other new extensions {}",
+                trial.evidence.len(), trial.excluded_starts, trial.updated.len(), trial.extra_opaque)?;
+            writeln!(out, "  parent  {}", trial.parent)?;
         }
         if a.picks.iter().any(|p| p.wait.is_some()) {
-            println!("Holding observed completions fixed. Timing of later work remains open.");
+            writeln!(out, "Holding observed completions fixed. Timing of later work remains open.")?;
         }
         for p in a.picks {
             let display = |id: Option<Id>| id.map_or("none".to_owned(), |id| id.to_string());
             let next = if p.status == "unknown" { "unresolved".to_owned() } else { display(p.proposed) };
-            println!("  {}  pick {}  {} → {}  ({:?})", p.status, p.id, display(p.winner), next, p.order);
+            writeln!(out, "  {}  pick {}  {} → {}  ({:?})", p.status, p.id, display(p.winner), next, p.order)?;
             if let Some(wait) = p.wait {
                 let target = wait.until.map_or("all candidates".to_string(), |id| id.to_string());
                 let cut = wait.through.map_or("still pending".to_string(), |n| format!("through group {n}"));
-                println!("    wait for {target} · {cut} · {} pending", wait.remaining.len());
+                writeln!(out, "    wait for {target} · {cut} · {} pending", wait.remaining.len())?;
                 for (id, receipt) in wait.observed {
                     let state = if receipt.eligible { "success" } else { "rejected" };
-                    println!("    {id}  group {}  {state}", receipt.at);
+                    writeln!(out, "    {id}  group {}  {state}", receipt.at)?;
                 }
             }
         }
-        println!("{} of {} outcomes need fresh support · {} incomplete (may overlap)",
-                 a.affected.len(), a.total, a.incomplete.len());
+        writeln!(out, "{} of {} outcomes need fresh support · {} incomplete (may overlap)",
+                 a.affected.len(), a.total, a.incomplete.len())?;
         for (id, source) in a.transferred {
-            println!("  matching output bytes  {id} from {source}  ·  context still changes");
+            writeln!(out, "  matching output bytes  {id} from {source}  ·  context still changes")?;
         }
         for (id, source) in a.different {
-            println!("  different output bytes  {id} from {source}  ·  no transfer");
+            writeln!(out, "  different output bytes  {id} from {source}  ·  no transfer")?;
         }
         if a.protection.is_none() && a.file_plan.is_none() {
-            for id in a.first { println!("  first change  {id}"); }
+            for id in a.first { writeln!(out, "  first change  {id}")?; }
             for d in a.dependencies {
-                println!("  reopen  {}  via {} of {}", d.consumer, d.via, d.producer);
+                writeln!(out, "  reopen  {}  via {} of {}", d.consumer, d.via, d.producer)?;
             }
-            for id in a.retained { println!("  keep  {id}  matched bytes"); }
-            for id in a.incomplete { println!("  incomplete  {id}"); }
+            for id in a.retained { writeln!(out, "  keep  {id}  matched bytes")?; }
+            for id in a.incomplete { writeln!(out, "  incomplete  {id}")?; }
         }
-        println!("Declared inputs only · {} other extensions outside scope · history {}", a.opaque, a.revision);
-        println!("No commands ran. A session label alone does not establish shared context.");
+        writeln!(out, "Declared inputs only · {} other extensions outside scope · history {}", a.opaque, a.revision)?;
+        writeln!(out, "No commands ran. A session label alone does not establish shared context.")?;
     }
     Ok(())
 }

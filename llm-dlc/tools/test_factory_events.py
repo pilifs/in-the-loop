@@ -255,6 +255,70 @@ class Integration(unittest.TestCase):
             self.assertEqual(receipt, dict(through=7, sha256=events.digest(path.read_bytes())))
             self.assertFalse(temporary.exists())
 
+    def test_history_reader_options_do_not_leak_into_live_commands(self):
+        import argparse
+        from contextlib import redirect_stderr
+        from io import StringIO
+        from unittest.mock import patch
+        import brief_intake
+        import merge_discovery
+        import rounds
+        from sync_commands import writer
+
+        intake = argparse.ArgumentParser()
+        brief_intake.parser(intake.add_subparsers())
+
+        def show_brief(options):
+            args = intake.parse_args(["intake", "show", "sample", *options])
+            return brief_intake.cli(None, events.ROOT, args)
+
+        def factory(options):
+            with patch("sys.argv", ["factory_events.py", *options, "show", "--offline", "copy"]):
+                events.main()
+
+        # Stop at the reader boundary. No executable is started and no live state consulted.
+        class Read(Exception):
+            pass
+
+        def read(history, **kwargs):
+            raise Read(history.executable, kwargs["offline"])
+
+        self.enterContext(patch.object(events.Events, "read", read))
+        self.enterContext(patch.object(events.Events, "pages", read))
+        self.enterContext(patch.object(merge_discovery, "Journal", side_effect=AssertionError("live discovery")))
+        self.enterContext(patch.object(rounds, "on_record", side_effect=AssertionError("live rounds")))
+        for value in (None, "", "itl", "./my-itl", "/fixture/itl"):
+            options = [] if value is None else ["--itl", value]
+            saved = ["--history", "copy", *options]
+            with self.subTest(value=value), redirect_stderr(StringIO()) as err:
+                for run, args in ((merge_discovery.main, ["status", "1"]), (rounds.main, ["show"])):
+                    if options:
+                        with self.assertRaises(SystemExit) as refused, redirect_stderr(StringIO()) as reason:
+                            run([*args, *options])
+                        self.assertEqual(refused.exception.code, 2)
+                        self.assertIn("--itl requires --history", reason.getvalue())
+                    with self.assertRaises(Read) as seen:
+                        run([*args, *saved])
+                    self.assertEqual(seen.exception.args, ("itl" if value is None else value, Path("copy")))
+                with self.assertRaises(Read) as seen:
+                    factory(options)
+                self.assertEqual(seen.exception.args, ("itl" if value is None else value, Path("copy")))
+                with self.assertRaises(Read) as seen:
+                    show_brief(saved)
+                self.assertEqual(seen.exception.args, (value or "itl", Path("copy")))
+                if options:
+                    with self.assertRaisesRegex(brief_intake.Problem, "--itl requires --history"):
+                        show_brief(options)
+                    self.assertEqual(writer.run(None, ["status", *options]), 1)
+                    self.assertIn("--itl requires --history", err.getvalue())
+                if value and not Path(value).is_absolute():
+                    self.assertEqual(writer.run(None, ["status", *saved]), 1)
+                    self.assertIn("absolute path", err.getvalue())
+                else:
+                    with self.assertRaises(Read) as seen:
+                        writer.run(None, ["status", *saved])
+                    self.assertEqual(seen.exception.args, (value or "itl", Path("copy")))
+
     def test_writer_status_bounds_the_scan_selection_before_reading_progress(self):
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
@@ -977,6 +1041,86 @@ class Integration(unittest.TestCase):
         self.assertEqual(group.rows[0]["data"]["commit"], receipt["commit"])
         self.assertNotIn("private", json.dumps(group.rows))
 
+    def test_brief_receipt_recovery_respects_the_first_admission_and_its_original_citations(self):
+        import os
+        from unittest.mock import Mock, patch
+        import durable_brief
+        import intake_events
+        import queue_settings
+        import queue_state
+
+        name = "local-demo"
+        settings = dict(queue_settings.DEFAULTS, kind="product", setup="none", prompt="aspirational-product")
+        doc = durable_brief.build(brief_id=name, body="fixture", flat_settings=settings,
+                                  origins={k: "entry" for k in settings}, root=events.ROOT)
+        text = durable_brief.render(doc)
+        pin = doc["definitionSha256"]
+        decision = dict(action="add", name=name, revision=1, definitionSha256=pin, time="2026-12-20T00:00:00Z")
+        raw = queue_state.row_bytes(decision)
+        path = queue_state.journal_name(1800000000000000, raw)
+        receipt = dict(name=name, definitionSha256=pin, admitted=True, commit="1"*40, copy=f"briefs/accepted/{name}.md")
+        files = {receipt["copy"]: text.encode(), path: raw}
+
+        def tree(root, revision):
+            t = Mock(sha=revision)
+            t.regular_paths.side_effect = lambda paths: set(paths) <= files.keys()
+            t.list_paths.return_value = [path]
+            t.read_many.side_effect = lambda paths: {p: files[p] for p in paths}
+            return t
+
+        def restore(history, saved=receipt):
+            group = events.Group(history)
+            intake_events.restore(group, events.ROOT, name, saved)
+            return group.flush()
+
+        self.enterContext(patch.object(intake_events, "local_tree", tree))
+        admission = events.identity("intake", pin)
+        reference = events.identity("queue-journal", path)
+        for first in ("record", "restore"):
+            for invocation in ("", "invocation"):
+                history = History(None)
+                env = dict(ITL_EVENT_CLI="/fixture/itl", ITL_EVENT_INVOCATION=invocation,
+                           ITL_EVENT_INPUT="", ITL_EVENT_START="")
+                with (self.subTest(first=first, invocation=invocation), patch.dict(os.environ, env),
+                      patch.object(intake_events.factory_launch, "destination", return_value=history)):
+                    if first == "record":
+                        intake_events.record(events.ROOT, receipt, [path])
+                    else:
+                        self.assertEqual(restore(history), [reference, admission])
+                    before = json.dumps(history.rows)
+                    self.assertEqual(restore(history), [])
+                    # A later live observation cannot attach its invocation to a
+                    # receipt that was already imported without caller evidence.
+                    if invocation and first == "restore":
+                        with self.assertRaises(OccurrenceConflict):
+                            intake_events.record(events.ROOT, receipt, [path])
+                    else:
+                        intake_events.record(events.ROOT, receipt, [path])
+                    self.assertEqual(restore(history), [])
+                    report, = intake_events.briefs(history.rows.values())
+                    refs = [reference, invocation] if first == "record" and invocation else [reference]
+                    self.assertEqual(report["admission"], dict(commit=receipt["commit"], event=admission,
+                                                               inputs=refs, discoveries=[]))
+                    with self.assertRaises(OccurrenceConflict):
+                        restore(history, dict(receipt, commit="2"*40))
+                    with self.assertRaises(ValueError):
+                        restore(history, dict(receipt, admitted=False))
+                    self.assertEqual(json.dumps(history.rows), before)
+
+        # The original adapter recorded the decision's time on the admission
+        # itself. Preserve those bytes and the old reader's interpretation.
+        old = History(None)
+        group = events.Group(old)
+        events.admission(group, decision, text, None, receipt)
+        self.assertEqual(group.flush(), [admission])
+        with self.assertRaises(OccurrenceConflict):
+            restore(old)
+        self.assertEqual(list(old.rows), [admission])
+        self.assertEqual(old.rows[admission]["occurred"], decision["time"])
+        report, = intake_events.briefs(old.rows.values())
+        self.assertIsNone(report["decision"])
+        self.assertEqual(report["admission"]["event"], admission)
+
     def test_launch_follows_the_reservation_and_keeps_controller_identity(self):
         records = []
         for seq, kind in enumerate(("ContinueRun", "LaunchAgentLeg", "AgentLegStarted", "AgentLegEnded"), 1):
@@ -1508,6 +1652,67 @@ class Integration(unittest.TestCase):
                          command, name)
         with self.assertRaises((KeyError, ValueError)):
             events.job_activity(rows + [foreign])
+
+    def test_legacy_result_conflicts_withhold_the_binding_and_dependent_captures_in_both_orders(self):
+        import client_events
+
+        history = History(None)
+        group = events.Group(history)
+        context = dict(invocation="step", session="work", promptSha256="pin")
+        supplied = group.add("agent", "prompt", "ContextSupplied", context, "step")
+        answers = [group.add("agent-client", thread, "ClientAttempt",
+                             dict(context, attempts=n, thread=thread, resumed=bool(n), outcome={"exit": n}), supplied)
+                   for n, thread in enumerate(("first", "second", "third"))]
+        detail = dict(session="work", bytes=10, lines=1, generation=1, sha256="cut", sourceEnd=10)
+        cuts = [group.add("capture", str(i), "SessionCaptured", detail, ref) for i, ref in enumerate(answers)]
+        recent = client_events.SOURCE
+        selection = group.add(recent, "selected", "ContextSelected", dict(context, attempt="new"), "step")
+        delivery = group.add(recent, "supplied", "ContextSupplied", dict(attempt="new"), selection)
+        binding = group.add(recent, "bound", "ThreadBound", dict(attempt="new", thread="new"), delivery)
+        result = group.add(recent, "done", "ClientAttempt", dict(attempt="new", outcome="success"), binding)
+        cut = group.add("capture", "verified", "SessionCaptured", dict(detail, session="new"))
+        link = group.add("capture", "link", "CaptureLinked", dict(basis="declared"), result, cut)
+        group.flush()
+        rows = history.rows
+        modern = [rows[i] for i in (selection, delivery, binding, result, cut, link)]
+        expected, = client_events.turns(modern)
+        self.assertEqual(expected["captures"], [cut])
+        for a, b in ((0, 1), (1, 0)):
+            first = rows[answers[a]]
+            before = [rows[supplied], first, dict(first), rows[cuts[a]]]
+            single, = client_events.turns(before)
+            self.assertEqual(single["result"]["event"], answers[a])
+            self.assertEqual(single["captures"], [cuts[a]])
+            # One capture is visible before the second result arrives. A later
+            # capture for either result and another result cannot end the ambiguity.
+            after = before + modern + [rows[answers[b]], rows[cuts[b]], rows[answers[2]], rows[cuts[2]]]
+            with self.assertRaisesRegex(ValueError, "invalid client observation"):
+                client_events.turns(after)
+            gaps = []
+            old, other = client_events.turns(iter(after), on_gap=gaps.append)
+            self.assertCountEqual([row["id"] for row in gaps], answers)
+            self.assertEqual(old["supplied"], supplied)
+            for key in ("result", "thread", "number", "resume"):
+                self.assertIsNone(old[key])
+            self.assertEqual(old["captures"], [])
+            self.assertEqual(other, expected)
+
+    def test_historical_client_attempts_keep_their_types_and_reject_ambiguous_labels(self):
+        import client_events
+        group = events.Group(History(None))
+        source = client_events.SOURCE
+        context = dict(invocation="step", session="work")
+        selections = [group.add(source, str(i), "ContextSelected", dict(context, attempt=a), "step")
+                      for i, a in enumerate((0, "0", False, ""))]
+        group.add(source, "wrong", "ContextSupplied", dict(attempt="0"), selections[0])
+        delivered = [group.add(source, f"correct-{i}", "ContextSupplied", dict(attempt=a), selections[i])
+                     for i, a in enumerate((0, "0"))]
+        group.flush()
+        gaps = []
+        reports = client_events.turns(group.history.rows.values(), on_gap=gaps.append)
+        self.assertEqual([(type(r["attempt"]), r["attempt"], r["supplied"]) for r in reports],
+                         [(int, 0, delivered[0]), (str, "0", delivered[1])])
+        self.assertEqual([r["id"] for r in gaps], selections[2:])
 
     def test_commit_turns_select_only_active_steps_at_the_same_journal_head(self):
         from contextlib import redirect_stderr, redirect_stdout

@@ -190,6 +190,10 @@ _CLOCK_SCOPES = {
     "1fc28bf2fb556387e85b5d362ff42a048d35986516e9663b08ba427508d24ef8",
     # Runner.prepare records successful export of pinned results. No admission or clock changes.
     "c5cc7bdfb8ae87d27f5a9e82cc5b3382e491c5f82fd4eaeac8c17c767b2190af",
+    # Share identical result listings across heads. The same jobs are done and the same admission rules apply.
+    "9e19be8a60d0259051c3060a5247dffa970ece6f4b1c7b5fd4fc20c24d76272e",
+    # Wake after worker release. Reservations, step deadlines and memory pressure checks retain their clocks.
+    "b004493be156f16d12bdfad970da6b54b536d66de7969adafca1ef92f46cc425",
 }
 
 

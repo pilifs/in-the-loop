@@ -553,6 +553,11 @@ user had already settled the matter (VF-036, "nothing to change now").
 
 ## A fresh jj workspace
 
+Use `run_common.workspaces(root)` or the sync tool's `workspace_roots()` for workspace paths.
+They read all recorded roots in one call and fall back to a lookup per name on older jj versions.
+On a repository with 36 workspaces, separate calls took about half a second per lookup.
+A recorded path may no longer exist on disk.
+
 A worker inherits trace references from its parent. The trace payload work starts when a check or a rendering needs an input. Inspect the run's workspace timing, the queue's handover timing and `sync.py perf` together. A cold host can spend time recovering a required historical input at the first check.
 
 On 2026-12-08 an isolated replay used the Python tools from 16cdfa0d and the scoped reader on equivalent synthetic histories. Each cohort started ten real jj workspaces at one fixed parent. The historical session had 86,000 uncompressed bytes and the worker added 32. The handover lock covered workspace lookup and creation. The first worker operation was a trace check. The commit and fast-forward landing used the normal commands. No prover or model ran.

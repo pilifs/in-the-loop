@@ -440,12 +440,25 @@ impl<const PREFIX: usize> Default for Payload<PREFIX> {
 }
 
 impl<const PREFIX: usize> Write for Payload<PREFIX> {
+    #[inline]
     fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        self.write_all(bytes).map(|()| bytes.len())
+    }
+
+    // The encoder hands over a few bytes at a time, a hundred times for one
+    // record, and every recovery encodes every record again. Keep what it
+    // calls small enough to be compiled into the encoder itself.
+    #[inline]
+    fn write_all(&mut self, bytes: &[u8]) -> io::Result<()> {
+        #[cold]
+        fn too_long() -> io::Error {
+            invalid("journal frame exceeds 16 MiB")
+        }
         if bytes.len() > MAX_BYTES + PREFIX - self.0.len() {
-            return Err(invalid("journal frame exceeds 16 MiB"));
+            return Err(too_long());
         }
         self.0.extend_from_slice(bytes);
-        Ok(bytes.len())
+        Ok(())
     }
 
     fn flush(&mut self) -> io::Result<()> {
@@ -805,19 +818,32 @@ impl Batch {
         payload: &[u8],
         retain: bool,
     ) -> io::Result<(Vec<Event<R::Input>>, Vec<Receipt<R>>)> {
-        let line = payload.split(|b| *b == b'\n').next().unwrap();
-        let (previous, first, events): (&str, u64, Vec<Event<R::Input>>) = serde_json::from_slice(line)?;
-        if previous != parent {
-            return Err(invalid("broken parent link"));
-        }
-        // The existing bytes are the round-trip witness. Require exact
-        // canonical re-encoding before applying any input to the owner.
-        self.inputs(parent, first, &events)?;
-        if self.frame.body() != line {
-            return Err(invalid(format!("input encoding differs at offset {first}")));
-        }
+        // A rule that reads its own inputs is asked first, and believed only
+        // when the encoder writes the bytes on record from what it read. The
+        // line is then exactly those bytes: an encoded line holds no line
+        // break, and the template ends at one or at the end of the payload.
+        let quick = template::<R>(parent, payload).filter(|(first, events, end)| {
+            self.inputs(parent, *first, events).is_ok() && self.frame.body() == &payload[..*end]
+        });
+        let (first, events, start) = match quick {
+            Some(read) => read,
+            // The general decoder reads everything else and words every refusal.
+            None => {
+                let line = payload.split(|b| *b == b'\n').next().unwrap();
+                let (previous, first, events): (&str, u64, Vec<Event<R::Input>>) = serde_json::from_slice(line)?;
+                if previous != parent {
+                    return Err(invalid("broken parent link"));
+                }
+                // The existing bytes are the round-trip witness. Require exact
+                // canonical re-encoding before applying any input to the owner.
+                self.inputs(parent, first, &events)?;
+                if self.frame.body() != line {
+                    return Err(invalid(format!("input encoding differs at offset {first}")));
+                }
+                (first, events, line.len())
+            }
+        };
         let receipts = self.outcomes(owner, first, &events, retain)?;
-        let start = line.len();
         let expected = &self.frame.body()[start..];
         let recorded = &payload[start..];
         if expected != recorded {
@@ -832,6 +858,48 @@ impl Batch {
         }
         Ok((events, receipts))
     }
+}
+
+// The input line as [Batch::inputs] writes it, read by its shape and not by
+// the general decoder: `["PARENT",FIRST,[{"run":RUN,"input":INPUT},...]]`,
+// each input by [Rule::read_input]. Returns the first offset, the events and
+// the line's length, or None for a rule that reads no inputs and for a byte
+// that is not where the encoder puts it. The caller checks the encoding.
+fn template<R: Rule>(parent: &str, payload: &[u8]) -> Option<(u64, Vec<Event<R::Input>>, usize)> {
+    fn literal(payload: &[u8], at: &mut usize, expected: &[u8]) -> Option<()> {
+        payload.get(*at..)?.starts_with(expected).then(|| *at += expected.len())
+    }
+    fn unsigned(payload: &[u8], at: &mut usize) -> Option<u64> {
+        let start = *at;
+        let mut n = 0u64;
+        while let Some(digit) = payload.get(*at).map(|b| b.wrapping_sub(b'0')).filter(|d| *d < 10) {
+            n = n.checked_mul(10)?.checked_add(digit.into())?;
+            *at += 1;
+        }
+        (*at > start).then_some(n)
+    }
+
+    let at = &mut 0;
+    literal(payload, at, b"[\"")?;
+    literal(payload, at, parent.as_bytes())?;
+    literal(payload, at, b"\",")?;
+    let first = unsigned(payload, at)?;
+    literal(payload, at, b",[")?;
+    let mut events = Vec::new();
+    loop {
+        literal(payload, at, b"{\"run\":")?;
+        let run = u32::try_from(unsigned(payload, at)?).ok()?;
+        literal(payload, at, b",\"input\":")?;
+        let (input, read) = R::read_input(&payload[*at..])?;
+        *at = at.checked_add(read)?;
+        literal(payload, at, b"}")?;
+        events.push(Event { run, input });
+        if literal(payload, at, b",").is_none() {
+            break;
+        }
+    }
+    literal(payload, at, b"]]")?;
+    matches!(payload.get(*at), None | Some(b'\n')).then_some((first, events, *at))
 }
 
 impl<R: JournalRule> Journal<R, Local> {

@@ -39,6 +39,25 @@ class CostPublication(unittest.TestCase):
         self.assertEqual(json.loads(out.getvalue()), [timing, row])
         self.assertIn("incomplete stream", err.getvalue())
 
+    def test_cost_history_selects_the_executable_for_local_and_offline_reads(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+        import cost_events
+
+        for value in (None, "", "itl", "./my-itl", "/fixture/itl"):
+            for offline in (None, Path("copy")):
+                args = ["history", "--json"]
+                if offline:
+                    args += ["--offline", str(offline)]
+                if value is not None:
+                    args += ["--itl", value]
+                with (self.subTest(value=value, offline=offline), redirect_stdout(StringIO()),
+                      patch.object(cost_events.Events, "pages", autospec=True, return_value=[]) as pages):
+                    self.assertEqual(costs.main(args), 0)
+                    self.assertEqual(pages.call_args.args[0].executable, "itl" if value is None else value)
+                    self.assertEqual(pages.call_args.kwargs["offline"], offline)
+
     def test_repeated_estimates_reuse_measurements_and_publish_only_after_replacement(self):
         import hashlib
         import os

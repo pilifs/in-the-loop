@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T21:47:16.500Z",
-  "duration_seconds": 5234,
+  "ended": "2026-12-20T23:32:38.705Z",
+  "duration_seconds": 11556,
   "stats": {
-    "turns": 4,
-    "api_calls": 365,
-    "tool_calls": 608,
-    "tool_errors": 13,
+    "turns": 6,
+    "api_calls": 583,
+    "tool_calls": 992,
+    "tool_errors": 23,
     "compactions": 1,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 664569,
-      "output_tokens": 115374,
-      "cache_read_input_tokens": 116627731,
+      "input_tokens": 1133571,
+      "output_tokens": 196625,
+      "cache_read_input_tokens": 175295667,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 307,
-    "Bash": 273,
-    "followup_task": 20,
+    "exec": 505,
+    "Bash": 452,
+    "followup_task": 27,
     "send_message": 4,
     "spawn_agent": 3,
     "list_agents": 1
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-20T21:42:20.729Z",
-      "ended": "2026-12-20T21:47:16.500Z",
-      "turns": 0,
-      "api_calls": 46,
+      "ended": "2026-12-20T23:32:38.705Z",
+      "turns": 2,
+      "api_calls": 264,
       "usage": {
-        "input_tokens": 89092,
-        "output_tokens": 9900,
-        "cache_read_input_tokens": 2901667,
+        "input_tokens": 558094,
+        "output_tokens": 91151,
+        "cache_read_input_tokens": 61569603,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 91460
+      "peak_context_tokens": 426559
     }
   ],
   "log": {
-    "sha256": "db6dd5f014e8a6146d9919c16205e14648a746c399e155dade82b1dc38d2e84d",
-    "bytes": 5210051,
-    "lines": 2841,
+    "sha256": "a47a5760b8342cb91aa4c230b9fb09e15868af4756da14890b3e39a333ea9848",
+    "bytes": 8052899,
+    "lines": 4578,
     "gzip_bytes": null,
-    "cutId": "b08f9435d9a91ba839c409071a9f5a714ca115d0806c3ea9129c0b570f02a68a",
+    "cutId": "72a2600b0d8014cb21e6eb8ceb2b2763d525390a55e9084cb1cba8142ad7224b",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -205,6 +205,134 @@
       "summary": "Document pipeline isolation for simulated queues",
       "body": "Explain why an isolated queue root can still read the host pipeline and how tests provide both an empty view and a guard. Keep a populated fixture when the result actually depends on jobs.\n\nFollowed the review of 24db3a66541b and checked the operating note against the World fixture. The queue kinds tests passed with the host guard in place.",
       "log_sha256": "db6dd5f014e8a6146d9919c16205e14648a746c399e155dade82b1dc38d2e84d"
+    },
+    {
+      "change_id": "zksstmknxtzkymtmoqrlnmzlmqnqyzqs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share recorded job membership across identical results trees",
+      "body": "Resolve results folders with a batched Git query and retain up to 256 trees in a separate cache. Choose the owning commit afresh with canonical precedence, protect current trees from eviction and retain only visible heads in the runner. Failed lookups fall back to a direct listing. Admission, reservation and step clocks are unchanged.\n\nAdapted P914 from the events expert review. Three new controls failed before the change. All 30 view tests and 12 runner inventory checks passed, including flat and sharded results, canonical ownership, duplicate suppression, cache corruption and eviction. A wider isolated test selection and the full-size comparison run separately.",
+      "log_sha256": "9689bc976528f580521dfa8cd4ae1a9c6e8d2269fff44c53cff87f50020726c4"
+    },
+    {
+      "change_id": "zowpkknuqurmyulyxostutmzvxlqqyon",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep export acknowledgment independent of event recording",
+      "body": "The approved E43 exception retains the existing receipt field even when event recording is disabled. A successful export remains acknowledged through a later failure. An absent field leaves export unknown. This decision adds no new recording or backfill.\n\nThe job-input and architecture tests passed. Repeating the four preparation scenarios with recording on and off matched the Phase 1 evidence byte for byte.",
+      "log_sha256": "b348a7baba05f53419ac36b1d559e9a01581d05e4892ba744a85b687fba2fd86"
+    },
+    {
+      "change_id": "ltmzxwwtomnqnnqtlpptkzuspklnqukm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Wake the runner after a worker releases its claim",
+      "body": "Wake a scheduling pass when normal or failed workers finish. Bound the wait by the monotonic memory-check deadline so an early completion cannot postpone pressure relief. Join workers that are still releasing claims before shutdown. Keep reservation and step clock rules intact.\n\nAdapted the proposal in a6a7829ff530. Three deterministic tests, twelve runner inventory checks and four real fixture controls for drain, handover and cancellation passed. Sixteen short jobs finished without leaked claims. Four observed release-to-start waits fell from 318–454 ms to 1.00–1.37 ms with memory checks about a second apart.",
+      "log_sha256": "db81ad62ae7932e3c4b606ac761b081ae37d8b81a5290be1f6b766346639fb37"
+    },
+    {
+      "change_id": "unowltkvzoqwnywrzlptwtknrnoqstzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compile the embedded catalog and load only the requested command",
+      "body": "Embed optional Python bytecode with interpreter and source checks. Compile the sources on a mismatch. Parse the selected command and defer rarely used imports. Keep the standard help formatter.\n\nAdapted f0e3c2747406, 86e401f72c05, 559208b5b116 and 2df389b42795. The changed tests passed, including fallback and mismatched build interpreters, help, diagnostics and declaration selection.",
+      "log_sha256": "ba40e3ee6b04872bf9bbe2c6aea68ea5a5d8a4bdf0741585773d9762f4114ad6"
+    },
+    {
+      "change_id": "otkvopqxzskzrmsovssurrnrnyvrzmkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reuse workflow projections across journal prefixes",
+      "body": "Share standard view positions and ordered records, decode canonical inventory rows once, compute edge keys when needed and capture both requested prefixes during a single workflow replay.\n\nAdapted 57b1a8389d63, bdb57baa7908, the standard part of aa4d4f1e901e, de6eecb6d4d9, 1008c26b7dad and 1a183db4d13f. The changed tests checked each prefix against independent replay, late prerequisites, pick arrivals, empty groups and invalid inventories.",
+      "log_sha256": "c8544ffc47f875a1ac05c2924794864098c2003b774e14ac0dd3fc72c3962e4f"
+    },
+    {
+      "change_id": "ksmnrrvyrkxkoqwyxqoxxpzturnwqsum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Buffer display output without masking command or file failures",
+      "body": "Reuse the workflow projection in inference. Quiet only a broken pipe reported by stdout itself. Continue verification and requested writes after a reader leaves and preserve the command status.\n\nAdapted aa4d4f1e901e and 51b0ee7dce1b. The changed tests passed for text and JSON, a closed reader, failed flushes, rejected overwrites, HTML, prepare, successor, invalid revisions and pick exit status.",
+      "log_sha256": "5c38a8dc873dfe8d7dcac0d0cabee4b413178aaff7436e0e50401ebd08ad7c33"
+    },
+    {
+      "change_id": "vrnsotrtlwmlnstqzuxuxwtyxoqyrqpl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stream typed inference and workflow exports in canonical order",
+      "body": "Serialize export rows directly instead of allocating full intermediate JSON trees. Preserve the saved workflow, trial and fresh request encodings, including absent values and field order.\n\nAdapted 0c16cb754e56 and 3d3accb4584b. The changed tests passed, including byte comparisons with the prior tree encodings.",
+      "log_sha256": "445f7104a59f6cfb8a4613605c3858a88459010a426faf99c0b366d8dd54a405"
+    },
+    {
+      "change_id": "rqytyymxxxtrwwovksmlkpmyzlwwpxxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check rule-specific journal inputs against the canonical encoding",
+      "body": "Allow a rule to read its inputs from a frame. Keep exact re-encoding as the acceptance check and use the general decoder on any mismatch, including an invalid consumed length. Add the standard Archive reader.\n\nAdapted c21346980e17. Changed tests passed for canonical inputs, refused variants, incorrect readers, fallback and journal recovery.",
+      "log_sha256": "0e54b3af1bcdb5afb7edb04de0197c4a54698a43d6cc593b7f7e0481aab336a8"
+    },
+    {
+      "change_id": "wvnrstwuymxolmuwruzzpxmypqnrkmsq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reduce overhead in the existing portable journal digest",
+      "body": "Use the reviewed portable SHA-256 implementation in the existing engine and its incremental reader. Preserve the algorithm, on-disk format, supported processors and single-threaded behavior.\n\nAdapted 916fdb018f41 and a97d52c6209f. The changed tests passed for published known answers, padding boundaries, chunked input, intermediate prefixes and journal histories.",
+      "log_sha256": "3c3187ef839fa570c601403b8f1afae7cb9af62f3d58241fa1a61439cd8c11e5"
+    },
+    {
+      "change_id": "molqxytqmxytooxvxlowwxronrmyvsup",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show catalog file paths relative to the caller",
+      "body": "Render worktree paths from the directory that invoked the CLI while preserving Git-root-relative references in saved answers and JSON.\n\nAdapted 9e7244abef54. Changed tests passed for root and nested displays, paths with spaces, replays and unchanged JSON.",
+      "log_sha256": "4b3955eb11898539f257b7c3a66611d5a3f02805325c3776869cb99722f9799c"
+    },
+    {
+      "change_id": "omowuzxopxoolqyuwtyzytoqolntyymx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read workspace names and folders together",
+      "body": "Use one jj query for workspace locations in run_common and sync. Fall back to individual root lookups on older versions. Keep working-copy snapshots off.\n\nAdapted f8a43bbef90f. The isolated workspace and sync controls passed for spaces, deleted and forgotten roots, the fallback and the number of queries.",
+      "log_sha256": "7f203b6f0e39fc5eff5db96e5cfc6a9eef1dead7e5df35fad86b7fc06638b078"
+    },
+    {
+      "change_id": "xupnknpunomvzvxuzsoosrnsluqmsqzs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Limit commit index tree comparisons to undescribed changes",
+      "body": "Ask jj for emptiness only where that property can exclude a change from session linking. A described change is always eligible on that criterion. Preserve producer evidence, visible history and the other index fields.\n\nAdapted 88abc84ad918. A nonempty synthetic repository at a pinned operation kept the same linked commits and rendered manifests after the one affected cache entry was recomputed. A repeated sync skipped both unchanged sessions.",
+      "log_sha256": "5f3f755181715b8556d3211752f09a97ac7108a1dbfef4b5ed9db7b157257ce6"
+    },
+    {
+      "change_id": "lpsyzupkpkywuroorqlqvtsroymlnrnv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reject ignored history reader options in live commands",
+      "body": "Reject an explicit --itl without --history for discovery status and rounds show. Keep existing reader selection for historical commands, standalone factory operations and local test-cost history.\n\nChecked omitted, empty, bare, relative and absolute reader arguments at the six command boundaries. Architecture tests passed.",
+      "log_sha256": "7028b0616983030157e3b2f85d76b6a61132b1c5a39570e0a71a05c545e00858"
+    },
+    {
+      "change_id": "ylwntxlukmwyvsytnlpyzkpvuvsqtunn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Withhold conflicting legacy results and dependent captures",
+      "body": "An older supplied prompt may have multiple incompatible binding snapshots. Preserve the supplied prompt and report the conflicting rows as gaps, without selecting whichever came last. Strict reads refuse the ambiguity. Preserve modern results and typed historical attempts.\n\nTests passed in both input orders with a third conflicting result, an identical retry, captures on either side and a neighboring modern observation. Separate controls distinguish integer and string attempts and reject empty and Boolean labels.",
+      "log_sha256": "cbff663d6eaca54974a9657cf412c5a428a8f58ddd8d70d1ab5fa7f5fc25464c"
+    },
+    {
+      "change_id": "vurtzmqzrpupmrrvpxwwvplvwvpquxxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check both orders of brief confirmation and receipt recovery",
+      "body": "Exercise the record and restore entry points against the same pinned brief. Preserve the admission bytes and original inputs. A later caller cannot add provenance to an already imported receipt.\n\nThe factory event suite passed for live and imported admissions, with and without invocation context, repeated imports, differing commitments, rejected receipts and the original single-event history.",
+      "log_sha256": "3edacab5be822c3c12f1b73f0981109723fa0af84a1ca4bf2d9b2315da3d13cd"
+    },
+    {
+      "change_id": "rnzkqruntuoutwxwslyswqoquwknysks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refresh the private Wave A candidate against rendered metrics",
+      "body": "The checkpoint at 8131f4199873 included an experiment manifest before its generated summary and metrics. Use the already checked local line through dfea0f244555 as the first parent and retain the fifteen Wave A changes through 5445cd58d1d3 as the second.\n\nThe merge had no conflicts. The repository renderer regenerated the aggregate pages. All application code, tests, inventories, change records and architecture files matched the Wave A candidate byte for byte.",
+      "log_sha256": "a47a5760b8342cb91aa4c230b9fb09e15868af4756da14890b3e39a333ea9848"
     }
   ],
   "logs": {
@@ -349,6 +477,150 @@
       "lines": 2841,
       "gzip_bytes": null,
       "cutId": "b08f9435d9a91ba839c409071a9f5a714ca115d0806c3ea9129c0b570f02a68a",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "9689bc976528f580521dfa8cd4ae1a9c6e8d2269fff44c53cff87f50020726c4": {
+      "url": null,
+      "bytes": 6660897,
+      "lines": 3583,
+      "gzip_bytes": null,
+      "cutId": "b95b2aeb3fabb4c5f032698ef56f32ce963a30cdd4db3f25bdf02c5e07b29457",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "b348a7baba05f53419ac36b1d559e9a01581d05e4892ba744a85b687fba2fd86": {
+      "url": null,
+      "bytes": 6680194,
+      "lines": 3594,
+      "gzip_bytes": null,
+      "cutId": "fb98d5fcaa197d8708aa57aeec3074818605bc6d6967a53c3cd14ffb93a47842",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "db81ad62ae7932e3c4b606ac761b081ae37d8b81a5290be1f6b766346639fb37": {
+      "url": null,
+      "bytes": 6919905,
+      "lines": 3754,
+      "gzip_bytes": null,
+      "cutId": "66f0b83668b39003c110e3e64266842946f6d1797b3edf2e408069156125a336",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "ba40e3ee6b04872bf9bbe2c6aea68ea5a5d8a4bdf0741585773d9762f4114ad6": {
+      "url": null,
+      "bytes": 7458755,
+      "lines": 4125,
+      "gzip_bytes": null,
+      "cutId": "ed45eff117809a46da9911e3f636d0c033f89cc7dec7f785dd87f634144d2c9b",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "c8544ffc47f875a1ac05c2924794864098c2003b774e14ac0dd3fc72c3962e4f": {
+      "url": null,
+      "bytes": 7495145,
+      "lines": 4166,
+      "gzip_bytes": null,
+      "cutId": "ff921e30ce94bc4d9caf3d58ac0c8ec0b80d9d092d51d6f653f19c1153dbcb48",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "5c38a8dc873dfe8d7dcac0d0cabee4b413178aaff7436e0e50401ebd08ad7c33": {
+      "url": null,
+      "bytes": 7538987,
+      "lines": 4215,
+      "gzip_bytes": null,
+      "cutId": "ae464725c1859a5a6fb8ffa1550a3b9439d9aaa28e3624e973d37363ba5f6596",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "445f7104a59f6cfb8a4613605c3858a88459010a426faf99c0b366d8dd54a405": {
+      "url": null,
+      "bytes": 7572988,
+      "lines": 4248,
+      "gzip_bytes": null,
+      "cutId": "24492df05267bef92220b875f9cde46eeb45eaa7934b3c392f687d6706a69c1d",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "0e54b3af1bcdb5afb7edb04de0197c4a54698a43d6cc593b7f7e0481aab336a8": {
+      "url": null,
+      "bytes": 7604928,
+      "lines": 4281,
+      "gzip_bytes": null,
+      "cutId": "0aadc27f30182d8737325469c34c74387a047d29ab888716d225ce9f9be10509",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "3c3187ef839fa570c601403b8f1afae7cb9af62f3d58241fa1a61439cd8c11e5": {
+      "url": null,
+      "bytes": 7666880,
+      "lines": 4335,
+      "gzip_bytes": null,
+      "cutId": "f1f39d6360225b07326795fd574f8445e8225935da3c68f39a85b4004c32d65b",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "4b3955eb11898539f257b7c3a66611d5a3f02805325c3776869cb99722f9799c": {
+      "url": null,
+      "bytes": 7683990,
+      "lines": 4342,
+      "gzip_bytes": null,
+      "cutId": "70e4fed79880eab27cd473d9b81d30121e75d3377f27441e2a4f7d26437b3e20",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "7f203b6f0e39fc5eff5db96e5cfc6a9eef1dead7e5df35fad86b7fc06638b078": {
+      "url": null,
+      "bytes": 7706448,
+      "lines": 4366,
+      "gzip_bytes": null,
+      "cutId": "62727ec9edb4e61e3553ce6f2d1bd46ec85c93518db4bfe3d94320e250875c92",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "5f3f755181715b8556d3211752f09a97ac7108a1dbfef4b5ed9db7b157257ce6": {
+      "url": null,
+      "bytes": 7719497,
+      "lines": 4382,
+      "gzip_bytes": null,
+      "cutId": "edd1c57e0fbc5b9d2eeb59ca010e434a5aa41f10e4e2da6d41abda8d8b64f46b",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "7028b0616983030157e3b2f85d76b6a61132b1c5a39570e0a71a05c545e00858": {
+      "url": null,
+      "bytes": 7742750,
+      "lines": 4406,
+      "gzip_bytes": null,
+      "cutId": "ed3b2db9475ceacb9b26f31cfd5e3eb93a4745b11424d8e798a6ba759b3eac78",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "cbff663d6eaca54974a9657cf412c5a428a8f58ddd8d70d1ab5fa7f5fc25464c": {
+      "url": null,
+      "bytes": 7742845,
+      "lines": 4407,
+      "gzip_bytes": null,
+      "cutId": "3cdd27f9529b601dc4658c91204bfb9f9ba34865248e59acbe85589395c9aa5d",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "3edacab5be822c3c12f1b73f0981109723fa0af84a1ca4bf2d9b2315da3d13cd": {
+      "url": null,
+      "bytes": 7766538,
+      "lines": 4424,
+      "gzip_bytes": null,
+      "cutId": "bc53529df3e0eee403662f04bd020ba998b8d2a0bd45c9f94b4ebabd7fab2388",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "a47a5760b8342cb91aa4c230b9fb09e15868af4756da14890b3e39a333ea9848": {
+      "url": null,
+      "bytes": 8052899,
+      "lines": 4578,
+      "gzip_bytes": null,
+      "cutId": "72a2600b0d8014cb21e6eb8ceb2b2763d525390a55e9084cb1cba8142ad7224b",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

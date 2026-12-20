@@ -1654,7 +1654,8 @@ retain the bytes separately or record a patch. `verification/.state/result-input
 the directory and each output's origin. Conflicting bytes in the export stop preparation.
 
 The runner records `runnerRoles.preparation.resultInputsExported: true` once it has exported
-all the selected results. The acknowledgment survives a subsequent preparation or step failure.
+all the selected results, even when ITL event recording is disabled. The acknowledgment
+survives a subsequent preparation or step failure and says nothing about which files a step used.
 An older receipt or an interrupted preparation can lack it. In that case export remains unknown.
 With ITL recording enabled, the [job history](../llm-dlc/factory-events.md#follow-a-job)
 shows the selection, export and matching upstream receipt separately.

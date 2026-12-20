@@ -50,12 +50,13 @@ pub(crate) struct Launch {
 }
 
 impl Launch {
-    fn print(&self) {
-        println!("Turn {} · attempt {}", self.turn, self.attempt);
-        for id in &self.required.uses { println!("  --uses {id}"); }
-        for id in &self.required.inputs { println!("  --input {id} FILE"); }
-        if self.instructions { println!("  --instructions FILE"); }
-        if self.output { println!("  --output NEW_FILE"); }
+    fn print(&self, out: &mut dyn Write) -> std::io::Result<()> {
+        writeln!(out, "Turn {} · attempt {}", self.turn, self.attempt)?;
+        for id in &self.required.uses { writeln!(out, "  --uses {id}")?; }
+        for id in &self.required.inputs { writeln!(out, "  --input {id} FILE")?; }
+        if self.instructions { writeln!(out, "  --instructions FILE")?; }
+        if self.output { writeln!(out, "  --output NEW_FILE")?; }
+        Ok(())
     }
 }
 
@@ -255,7 +256,7 @@ impl Request {
     }
 
     pub(super) fn status(
-        mut self, history: &History<Archive>, head: &str, pin: &str, display: Display,
+        mut self, out: &mut dyn Write, history: &History<Archive>, head: &str, pin: &str, display: Display,
     ) -> Result<()> {
         let Display { json, budget, show_starts, html, labels, choice } = display;
         let Review { starts, interim, proposal } = self.review(history, head, pin, budget)?;
@@ -269,34 +270,34 @@ impl Request {
                 return Err("conflicting attempt, inspect --status before saving a review".into());
             };
             plan.save(&self, &starts, review, head, pin, &path, labels.as_deref(), None)?;
-            if !json { println!("Private review saved to {}", path.display()); }
+            if !json { writeln!(out, "Private review saved to {}", path.display())?; }
         }
         if json {
             let mut data = serde_json::json!({"schema":"itl-fresh-status/v1", "request":pin,
                 "parent":self.parent, "revision":head, "starts":starts, "interim":interim});
             if budget.is_some() { data["proposal"] = serde_json::to_value(proposal)?; }
             if let Some(other) = alternative { data["choice"] = serde_json::to_value(other)?; }
-            println!("{data}");
+            writeln!(out, "{data}")?;
         } else {
-            println!("Experiment {pin} · observed at {head}");
+            writeln!(out, "Experiment {pin} · observed at {head}")?;
             if let Some(review) = interim {
                 let reopened: BTreeSet<_> = review.reopened.iter().copied().collect();
                 let incomplete: BTreeSet<_> = review.incomplete.iter().copied().collect();
                 let kept = self.preserve.iter().filter(|k| !reopened.contains(k) && !incomplete.contains(k)).count();
-                println!("So far · {kept} of {} protected outcomes supported · {} of {} outcomes reopened · {} incomplete",
-                         self.preserve.len(), reopened.len(), review.total, incomplete.len());
-                for id in review.restored { println!("  restored  {id}"); }
+                writeln!(out, "So far · {kept} of {} protected outcomes supported · {} of {} outcomes reopened · {} incomplete",
+                         self.preserve.len(), reopened.len(), review.total, incomplete.len())?;
+                for id in review.restored { writeln!(out, "  restored  {id}")?; }
             } else {
-                println!("Conflicting attempt · interim comparison unavailable");
+                writeln!(out, "Conflicting attempt · interim comparison unavailable")?;
             }
             if let Some(plan) = proposal {
                 if let Some(other) = alternative {
-                    other.print(&starts, plan.best_gain());
+                    other.print(out, &starts, plan.best_gain())?;
                 } else {
-                    plan.print(&starts, &self.costs);
+                    plan.print(out, &starts, &self.costs)?;
                 }
                 if !show_starts {
-                    println!("No commands ran. Add --status to inspect every attempt and its inputs.");
+                    writeln!(out, "No commands ran. Add --status to inspect every attempt and its inputs.")?;
                     return Ok(());
                 }
             }
@@ -307,12 +308,12 @@ impl Request {
                     _ => String::new(),
                 };
                 let gap = if s.gap { " · capture gap" } else { "" };
-                println!("{}{outcome}{gap}", s.state);
-                s.launch.print();
-                for id in s.blocked_by { println!("  blocked by failed prerequisite  {id}"); }
-                for id in s.waiting_for { println!("  requires a completed attempt  {id}"); }
+                writeln!(out, "{}{outcome}{gap}", s.state)?;
+                s.launch.print(out)?;
+                for id in s.blocked_by { writeln!(out, "  blocked by failed prerequisite  {id}")?; }
+                for id in s.waiting_for { writeln!(out, "  requires a completed attempt  {id}")?; }
             }
-            println!("No commands ran. Never repeat a recorded attempt. A conflict blocks further launches.");
+            writeln!(out, "No commands ran. Never repeat a recorded attempt. A conflict blocks further launches.")?;
         }
         Ok(())
     }
@@ -351,15 +352,15 @@ fn save(spec: &Request, file: &Path) -> Result<String> {
     Ok(pin)
 }
 
-pub(super) fn prepare(w: &Workflow, changed: Vec<Id>, preserve: Vec<Id>, inputs: Vec<(Id, Id)>,
+pub(super) fn prepare(out: &mut dyn Write, w: &Workflow, changed: Vec<Id>, preserve: Vec<Id>, inputs: Vec<(Id, Id)>,
                       file: &Path, json: bool) -> Result<()> {
     let (pin, starts) = save_request(w, changed, preserve, inputs, file)?;
     if json {
-        println!("{}", serde_json::json!({"request":pin, "parent":w.revision, "starts":starts}));
+        writeln!(out, "{}", serde_json::json!({"request":pin, "parent":w.revision, "starts":starts}))?;
     } else {
-        println!("Prepared {} fresh start(s) · no commands ran\nRequest SHA-256  {pin}", starts.len());
-        for start in starts { start.print(); }
-        println!("Review before running. Use itl run --request FILE {pin} --once ATTEMPT ... -- PROGRAM");
+        writeln!(out, "Prepared {} fresh start(s) · no commands ran\nRequest SHA-256  {pin}", starts.len())?;
+        for start in starts { start.print(out)?; }
+        writeln!(out, "Review before running. Use itl run --request FILE {pin} --once ATTEMPT ... -- PROGRAM")?;
     }
     Ok(())
 }

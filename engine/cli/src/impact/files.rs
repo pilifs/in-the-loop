@@ -2,7 +2,7 @@
 //! denominator and evidence as the main impact answer.
 use super::{AllocationRequest, Edit, Forks, Id, Impact, Result, View};
 use serde::Serialize;
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, io::{self, Write}};
 
 #[derive(Serialize)]
 pub(super) struct Plan {
@@ -74,21 +74,22 @@ pub(super) fn plan(
 }
 
 impl Plan {
-    pub(super) fn print(&self) {
-        println!("Support now · {} of {} selected outcomes · {} incomplete", self.supported, self.total, self.incomplete);
+    pub(super) fn print(&self, out: &mut dyn Write) -> io::Result<()> {
+        writeln!(out, "Support now · {} of {} selected outcomes · {} incomplete", self.supported, self.total, self.incomplete)?;
         if self.supported == self.total {
-            println!("Every selected outcome already has support.");
+            writeln!(out, "Every selected outcome already has support.")?;
         } else if self.potential.is_empty() {
-            println!("No further outcome can recover within this file budget of {}.", self.budget);
+            writeln!(out, "No further outcome can recover within this file budget of {}.", self.budget)?;
         } else {
-            println!("Up to {} more could recover · files required {} · budget {} · {} offered",
-                     self.potential.len(), self.outputs.len(), self.budget, self.offered);
-            for id in self.outputs.iter().take(8) { println!("  match output of  {id}"); }
-            for id in self.potential.iter().take(8) { println!("  could recover    {id}"); }
+            writeln!(out, "Up to {} more could recover · files required {} · budget {} · {} offered",
+                     self.potential.len(), self.outputs.len(), self.budget, self.offered)?;
+            for id in self.outputs.iter().take(8) { writeln!(out, "  match output of  {id}")?; }
+            for id in self.potential.iter().take(8) { writeln!(out, "  could recover    {id}")?; }
             if self.outputs.len() > 8 || self.potential.len() > 8 {
-                println!("  Showing up to eight IDs per list. Use --json for every ID.");
+                writeln!(out, "  Showing up to eight IDs per list. Use --json for every ID.")?;
             }
         }
-        println!("Assumes independent matches at one unit each. No new evidence has been supplied by this plan.");
+        writeln!(out, "Assumes independent matches at one unit each. No new evidence has been supplied by this plan.")?;
+        Ok(())
     }
 }

@@ -1083,14 +1083,18 @@ def literals_note(redact: Redactor, states: LocalCache) -> str | None:
             "this command syncs and checks every session again: minutes, once in each workspace")
 
 
-INDEX_TEMPLATE = ('change_id ++ "\\t" ++ commit_id ++ "\\t" ++ immutable ++ "\\t" ++ empty ++ "\\t" ++ '
+# `empty` is asked only of a change with no description, the one case in which link_commits reads it
+# (`~(empty() & description(exact:""))`). To say it jj compares a change's tree with its parents', and asked of every
+# row of the index (8,720 on 2026-12-20, three of them empty, all three described) that was 7.9 of the call's 8.1 s.
+INDEX_TEMPLATE = ('change_id ++ "\\t" ++ commit_id ++ "\\t" ++ immutable ++ "\\t" ++ if(description, false, empty) ++ "\\t" ++ '
                   'current_working_copy ++ "\\t" ++ author.timestamp().utc().format("%s") ++ "\\t" ++ '
                   'json(description) ++ "\\n"')
 
 
 def commit_index() -> list[dict] | None:
     """In one jj call, every change link_commits could stamp or list for any session: those that
-    carry a session trailer and the mutable ancestors of @. None without jj, or if the call fails."""
+    carry a session trailer and the mutable ancestors of @. A row's `empty` says the change is empty and has no
+    description; a described change is never said to be empty. None without jj, or if the call fails."""
     if not has_jj():
         return None
     r = jj("log", "--no-graph", "-r", f'description(substring:"{TRAILER}: ") | (mutable() & ::@)', "-T", INDEX_TEMPLATE)
@@ -4384,14 +4388,23 @@ def workspace_roots() -> list[Path]:
     """The folders of this repository's other jj workspaces. Read without a snapshot: a snapshot writes the
     repository's shared store, which a Codex worker's sandbox in a side workspace cannot, so `jj workspace list`
     failed there and adopt-logs found no workspace to take a log from (2026-11-20: the worker then asked to leave
-    the sandbox, and the automatic reviewer refused)."""
-    listed = jj("--ignore-working-copy", "workspace", "list", "-T", 'name ++ "\\n"')
-    out = []
-    for name in (listed.stdout.split() if listed.returncode == 0 else []):
-        r = jj("--ignore-working-copy", "workspace", "root", "--name", name)
-        if r.returncode == 0 and r.stdout.strip() and Path(r.stdout.strip()).resolve() != REPO.resolve():
-            out.append(Path(r.stdout.strip()))
-    return out
+    the sandbox, and the automatic reviewer refused).
+
+    One call lists the names with their folders (`root`, empty when jj has none recorded). Asking for each folder in
+    a call of its own, as this did, took half a second for this repository's three dozen workspaces where the one
+    call takes 30 ms. A jj whose listing cannot name the folder refuses the template, and only then is each asked."""
+    listed = jj("--ignore-working-copy", "workspace", "list", "-T", 'name ++ "\\0" ++ root ++ "\\0"')
+    if listed.returncode == 0:
+        fields = listed.stdout.split("\0")
+        folders = [folder.strip() for name, folder in zip(fields[::2], fields[1::2]) if name and not re.search(r"\s", name)]
+    else:
+        named = jj("--ignore-working-copy", "workspace", "list", "-T", 'name ++ "\\n"')
+        folders = []
+        for name in (named.stdout.split() if named.returncode == 0 else []):
+            r = jj("--ignore-working-copy", "workspace", "root", "--name", name)
+            folders.append(r.stdout.strip() if r.returncode == 0 else "")
+    here = REPO.resolve()
+    return [Path(folder) for folder in folders if folder and Path(folder).resolve() != here]
 
 
 ADOPTION_SCHEMA = "itl-log-adoption/v1"

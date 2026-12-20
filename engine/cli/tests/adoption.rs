@@ -546,6 +546,13 @@ fn choose_from_a_committed_prefix_and_follow_both_consumers_offline() {
     assert_eq!(itl(&repo, &["run", "--once", failed.trim(), "--", "false"]).output().unwrap().status.code(), Some(1));
     let empty = read(&repo, &["id"]);
     assert_eq!(itl(&repo, &["pick", failed.trim(), "--id", empty.trim()]).output().unwrap().status.code(), Some(1));
+    // Reprinting the same decision to a closed reader must preserve
+    // its no-winner status as well as the recorded occurrence.
+    let (reader, writer) = std::io::pipe().unwrap();
+    drop(reader);
+    let no_winner = itl(&repo, &["pick", failed.trim(), "--id", empty.trim(), "--json"])
+        .stdout(writer).output().unwrap();
+    assert_eq!(no_winner.status.code(), Some(1));
     let mut append = itl(&repo, &["events", "append"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
     let records = serde_json::json!([
         {"source":"checks","kind":"Chosen","key":"one","version":1,"data":{},"inputs":[stable,stable]},

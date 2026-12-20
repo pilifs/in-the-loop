@@ -794,6 +794,14 @@ class Inference(unittest.TestCase):
         self.assertEqual([r["interpretation"] for r in result["reviews"]], ["Remove the variant.", "Keep the variant."])
         self.assertEqual(result["reviews"][0]["sources"], {"B": "synthetic"})
         self.assertEqual(h.export(), original)
+        # The read decodes a row as canonical first. One that is not is refused for its first defect.
+        row = original.splitlines(True)[1]
+        for broken, defect in ((row.replace(b'{"facts":', b'{"facts":{},"facts":', 1), "duplicate JSON key"),
+                               (b" " + row, "expected canonical observation"),
+                               (row[:-1] + b" {}\n", "Extra data"),
+                               (row.replace(b'"id":"', b'"id":"\xc3\xa9', 1), "expected canonical observation")):
+            with self.assertRaisesRegex(ValueError, defect):
+                Ledger.read(BytesIO(HEADER + broken), expected=pin(HEADER + broken))
         with self.assertRaises(ValueError):
             h.advice(second, expected=pin(second))
 

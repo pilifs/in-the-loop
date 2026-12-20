@@ -472,6 +472,30 @@ class Sync(unittest.TestCase):
             self.assertEqual(sync.cmd_langfuse(["s1", "s2:live"]), 1)
         export.assert_called_once()
 
+    def test_the_other_workspaces_folders_are_one_jj_call_whatever_their_number(self):
+        """`workspace_roots` is asked once by every command that looks for a log in another workspace. A call for
+        each workspace's folder was 37 processes and half a second here. A jj whose listing cannot name a folder
+        is still asked for each, and gives the same list."""
+        here, asked = Path("/made-up/checkout"), []
+        folders = {"default": str(here), "side": "/made-up/checkout-side", "old": "", "more": "/made-up/checkout more"}
+
+        def jj(*args):
+            asked.append(args)
+            if args[1:3] == ("workspace", "root"):
+                return subprocess.CompletedProcess(args, 0 if folders[args[-1]] else 1, folders[args[-1]] + "\n", "")
+            if "root" in args[-1]:
+                listed = "".join(f"{name}\0{folder}\0" for name, folder in folders.items())
+                return subprocess.CompletedProcess(args, 1 if refuses else 0, "" if refuses else listed, "")
+            return subprocess.CompletedProcess(args, 0, "".join(f"{name}\n" for name in folders), "")
+
+        want = [Path("/made-up/checkout-side"), Path("/made-up/checkout more")]
+        with mock.patch.object(sync, "jj", jj), mock.patch.object(sync, "REPO", here):
+            for refuses, calls in ((False, 1), (True, 2 + len(folders))):
+                asked.clear()
+                self.assertEqual(sync.workspace_roots(), want)
+                self.assertEqual(len(asked), calls, asked)
+                self.assertTrue(all(a[0] == "--ignore-working-copy" for a in asked), asked)   # no snapshot, as before
+
     def test_the_stop_hook_reads_nothing_without_langfuse(self):
         with mock.patch.object(sync, "langfuse_config", return_value=None), \
                 mock.patch.object(sync, "Redactor", side_effect=AssertionError("redacted")), \
@@ -1825,6 +1849,55 @@ class Incremental(SyncFixture):
         for i, change in ((0, {"commit_id": "c" * 40}), (2, {"description": "Edited"}), (3, {"description": "x"}),
                           (4, {"description": "y"})):
             self.assertEqual(state([{**x, **change} if j == i else x for j, x in enumerate(index)]), base, (i, change))
+
+    @cost("tool")
+    def test_described_empty_changes_keep_their_links_and_repeat_sync_can_skip_them(self):
+        # Give this comparison real mutable rows regardless of the history of the checkout running it.
+        self.enterContext(mock.patch.dict(os.environ, {"JJ_CONFIG": os.devnull, "JJ_USER": "Fixture",
+                                                       "JJ_EMAIL": "fixture@example.invalid"}))
+        sync.REPO.mkdir()
+
+        def jj(*args):
+            result = subprocess.run(["jj", *args], cwd=sync.REPO, capture_output=True, text=True)
+            result.check_returncode()
+            return result.stdout.strip()
+
+        jj("git", "init", "--colocate", ".")
+        (sync.REPO / ".git/info/exclude").write_text("/traces/\n")
+        jj("describe", "-m", "Decision")
+        jj("new")
+        (sync.REPO / "a").write_text("work")
+        jj("new")
+        blank, work, decision = jj("log", "--no-graph", "-r", "ancestors(@, 3)", "-T", 'change_id ++ "\\n"').splitlines()
+        # Only s1 produced the decision. The empty working copy must stay unlinked,
+        # even with producer evidence. The unrelated nonempty change stays undescribed.
+        with mock.patch.object(sync, "commits_made_by", side_effect=lambda sid: {decision, blank} if sid == "s1" else set()):
+            self.synced()
+        self.assertEqual([r["change_id"] for r in sync.load_manifest("s1")["commits"]], [decision])
+        self.assertEqual(sync.load_manifest("s2")["commits"], [])
+        operation = jj("op", "log", "--ignore-working-copy", "-n", "1", "--no-graph", "-T", "id")
+        real = sync.jj
+
+        def fixed(*args):
+            return real("--at-operation", operation, *args)
+
+        old = sync.INDEX_TEMPLATE.replace("if(description, false, empty)", "empty")
+        with mock.patch.object(sync, "jj", fixed):
+            with mock.patch.object(sync, "INDEX_TEMPLATE", old):
+                previous = sync.commit_index()
+                processed, files = self.synced("--all")
+                self.assertEqual(processed, ["s1", "s2"])
+                self.assertEqual(self.synced(), ([], files))
+            now = sync.commit_index()
+            self.assertEqual({r["change_id"] for r in previous if r["empty"]}, {decision, blank})
+            self.assertEqual({r["change_id"] for r in now if r["empty"]}, {blank})
+            self.assertEqual({r["change_id"] for r in now}, {decision, work, blank})
+            self.assertEqual(now, [dict(r, empty=False) if r["description"] else r for r in previous])
+            # Re-evaluate the one affected cache entry. Rendered output, including
+            # both manifests, must agree on a retry and on a fresh sync.
+            self.assertEqual(self.synced(), (["s1"], files))
+            self.assertEqual(self.synced(), ([], files))
+            self.assertEqual(self.synced("--all"), (["s1", "s2"], files))
 
     def test_the_span_covers_what_jj_counts_as_made(self):
         with mock.patch.object(sync, "REPO", Path(sync.__file__).resolve().parents[2]), \
