@@ -122,7 +122,7 @@ fn difference<T: Eq>(a: Option<T>, b: Option<T>) -> &'static str {
 }
 
 pub fn compare(view: &View, ids: &[&str], out: &mut Vec<u8>) -> Result<()> {
-    let find = |id: Id| view.invocations().find(|row| row.id == id).ok_or("unknown invocation");
+    let find = |id: Id| view.invocation(id).ok_or("unknown invocation");
     let (a, b) = match ids {
         [] => {
             let mut rev = view.invocations().rev();

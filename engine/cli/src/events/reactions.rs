@@ -86,14 +86,19 @@ impl Reactions {
         });
     }
 
-    pub fn preview(&self, out: &mut impl Write, suffix: &str) -> io::Result<()> {
+    pub fn preview(&self, out: &mut impl Write, invocation: Option<Id>, suffix: &str) -> io::Result<()> {
         if self.items.is_empty() { return Ok(()); }
-        writeln!(out, "  Reactions downstream of this session  ·  {}", self.items.len())?;
+        let scope = if invocation.is_some() { "invocation" } else { "session" };
+        writeln!(out, "  Reactions downstream of this {scope}  ·  {}", self.items.len())?;
         for item in self.items.iter().take(3) {
             item.render(out, "    ", suffix)?;
         }
         if self.items.len() > 3 {
-            writeln!(out, "    All worktree reactions  → itl events reactions{suffix}")?;
+            if let Some(id) = invocation {
+                writeln!(out, "    See all reactions  → itl events reactions --from {id}{suffix}")?;
+            } else {
+                writeln!(out, "    All worktree reactions  → itl events reactions{suffix}")?;
+            }
         }
         Ok(())
     }

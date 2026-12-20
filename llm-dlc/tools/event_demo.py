@@ -556,17 +556,26 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
                     for r in local_job["requests"]),
             "lost the client link to the shared result")
     tool, = turn["tools"]
-    session = call(history.executable, "show", "--tools", "--offline", archive, env=dict(os.environ, PATH=""))
+
+    def offline(*args):
+        return call(history.executable, *args, "--offline", archive, env=dict(os.environ, PATH=""))
+
+    session = offline("show", "--tools")
+    step = offline("show", turn["invocation"], "--tools")
+    context = offline("events", "inspect", turn["selection"])
+    require(f'→ itl show {turn["invocation"]} --offline' in context
+            and "full session → itl show " in step and turn["selection"] in step
+            and all(r["submission"] in step for r in local_job["requests"]),
+            "cannot follow context selection to the submitting invocation")
     name, status = ("Codex", "completed  exit 0") if turn["client"] == "codex" else ("agy", "completed")
     require(turn["invocation"] in session and f"{name} turn (client adapter)  success" in session
             and f'child exit 0  → itl events inspect {turn["result"]["event"]}' in session
             and f'command_execution  {status}  → itl events inspect {tool["finish"]}' in session,
             "session lost the client tool outcome")
-    earlier = call(history.executable, "show", "--tools", "--at", submitted, "--offline", archive,
-                   env=dict(os.environ, PATH=""))
+    earlier = offline("show", turn["invocation"], "--tools", "--at", submitted)
     automatic = reader.reactions(focus=turn["invocation"], offline=archive)
     require([r["outcome"] for r in automatic] == [completion, summary["outcome"]["id"]]
-            and all(r["outcome"] in session and r["outcome"] not in earlier for r in automatic)
+            and all(r["outcome"] in session and r["outcome"] in step and r["outcome"] not in earlier for r in automatic)
             and not reader.reactions(focus=turn["invocation"], at=submitted, offline=archive),
             "session lost the refresh or its follow-up")
     require(f'itl events inspect {tool["finish"]} --at {submitted}' in earlier
@@ -668,7 +677,7 @@ def demo(folder, cli, client):
                         "batch.json", "claims.txt", "test_registration.py")
     time_registration(history, folder)
     call(cli, "link", "--invocation", inv, job_commit)
-    print(call(cli, "show"))
+    print(call(cli, "show", inv))
     pipeline = ROOT / "jobs/pipeline.py"
     call(sys.executable, pipeline, "run", "--rev", "HEAD")
     call(sys.executable, pipeline, "collect", "--json", env={**os.environ, "ITL_EVENT_CLI": cli})

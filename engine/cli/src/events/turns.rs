@@ -1,5 +1,5 @@
 //! Tool activity declared by an import or observed by a factory client adapter.
-use super::{agy, claude, codex, session_input, stream::status, Export};
+use super::{agy, claude, codex, stream::status, Export};
 use itl_local::Store;
 use itl_standard::Id;
 use serde_json::Value;
@@ -78,7 +78,7 @@ pub struct Turns {
 impl Turns {
     // Use the same pass over the application packs as direct session references.
     // Resolve the factory's physical attempts by first input, never by proximity.
-    pub(super) fn observe(&mut self, store: &Store, session: Id, row: &Export) {
+    pub(super) fn observe(&mut self, store: &Store, selected: Id, row: &Export) {
         let event = &row.event;
         if event.version != 1 { return; }
         let source = match event.source.as_str() {
@@ -90,7 +90,7 @@ impl Turns {
         let data = &event.data;
         let attempt = data.get("attempt").and_then(Value::as_str).filter(|s| !s.is_empty());
         if matches!((source, kind), (codex::IMPORT | agy::IMPORT | claude::IMPORT, "TurnImported") | (CODEX | AGY, "ContextSelected")) {
-            if session_input(store, parent) != Some(("invocation", session)) { return; }
+            if store.view().invocation(parent).is_none_or(|r| r.id != selected && r.session != selected) { return; }
             let mut turn = Turn { source, ..Turn::default() };
             let stage = if kind == "TurnImported" {
                 if event.key != parent.to_string() || data.get("basis").and_then(Value::as_str) != Some("declared") { return; }
@@ -134,7 +134,7 @@ impl Turns {
         }
     }
 
-    pub fn render(&self, out: &mut impl Write, invocation: Id, session: Id, all: bool, suffix: &str) -> io::Result<()> {
+    pub fn render(&self, out: &mut impl Write, invocation: Id, all: bool, suffix: &str) -> io::Result<()> {
         for turn in self.turns.get(&invocation).into_iter().flatten() {
             let client = match turn.source {
                 AGY | agy::IMPORT => "agy", claude::IMPORT => "Claude", _ => "Codex",
@@ -155,7 +155,7 @@ impl Turns {
                 writeln!(out, "  → itl events inspect {id}{suffix}")?;
             }
             if turn.calls.len() > limit {
-                writeln!(out, "      See all tools  → itl show {session} --tools{suffix}")?;
+                writeln!(out, "      See all tools  → itl show {invocation} --tools{suffix}")?;
             }
         }
         Ok(())

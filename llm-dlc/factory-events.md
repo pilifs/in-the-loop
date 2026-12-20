@@ -33,8 +33,15 @@ To revisit the local agent and its commit, run
 ```sh
 "$itl" show --offline "$copy"
 "$itl" events reactions --offline "$copy"
-# Follow the printed invocation and commit IDs with the same --offline "$copy" option.
 ```
+
+To focus on the submitting process, take the invocation ID from `turns` and
+run `"$itl" show INVOCATION --tools --offline "$copy"`. This opens its
+selected context, both job requests, tool result and commit link. The two
+automatic reactions are visible at the end. Add `--at` with the **Submission
+head** printed by the demo to see the same step before collection. The
+commit link and reactions are still absent there. Follow **full session**
+to see other processes recorded under the same local session.
 
 The ordinary discovery command replays fixture responses for an enrollment, a poll
 and an independent check. The enrollment stays in shadow mode. A scripted reviewer

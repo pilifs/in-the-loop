@@ -64,8 +64,8 @@ fn help() {
   itl events append                Record a JSON array from standard input
   itl python --events DIRECTORY    Export the application events client
   itl sessions [--at HEAD] [--offline DIR]  List sessions, most recent activity first
-  itl show [NUMBER | SESSION] [--tools] [--at HEAD] [--offline DIR]
-                                   Reopen a session (default latest), --tools lists all tool calls
+  itl show [NUMBER | SESSION | INVOCATION] [--tools] [--at HEAD] [--offline DIR]
+                                   Reopen a session (default latest) or one invocation with optional tools
   itl log                           Look for sessions linked to recent Git commits
   itl id                            Print a fresh handle for a planned invocation or pick
   itl run -- PROGRAM [ARGS...]      Record one foreground invocation
@@ -283,7 +283,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 ("show", ["--tools"]) => (None, true),
                 ("show", [id]) => (Some(*id), false),
                 ("show", [id, "--tools"]) => (Some(*id), true),
-                _ => return Err("expected sessions or show [SESSION] [--tools] [--at HEAD] [--offline DIR]".into()),
+                _ => return Err("expected sessions or show [NUMBER | SESSION | INVOCATION] [--tools] [--at HEAD] [--offline DIR]".into()),
             };
             selection.print(|s, history, suffix, out|
                 sessions::show(s, history, *cmd == "sessions", selector, tools, suffix, out))?;

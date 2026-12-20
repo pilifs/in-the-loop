@@ -447,7 +447,9 @@ fn choose_from_a_committed_prefix_and_follow_both_consumers_offline() {
     for (number, role) in [("1", "context"), ("2", "matching file")] {
         let downstream = show(number);
         assert!(downstream.contains(&format!("{role} from pick {stable}  selected {first}  → itl show {session} --offline")));
-        assert!(winner.contains(&format!("itl show {} --offline", downstream.split_whitespace().nth(1).unwrap())));
+        let child = if role == "context" { &review } else { &check };
+        assert!(winner.contains(&format!("session {}  → itl show {child} --offline", downstream.split_whitespace().nth(1).unwrap())));
+        assert!(show(child).contains(&format!("from pick {stable}  selected {first}")));
     }
     let others = [show("3"), show("5")];
     for other in &others {
@@ -1476,7 +1478,7 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     assert!(read(&repo, &["show", "2"]).contains("unrelated"));
     let producer = read(&repo, &["show", &a]);
     assert!(producer.contains("Exit(1)") && producer.contains(" UTC"));
-    assert!(producer.contains(&format!(r#"matching file "copied example" declared by {fix} "check rounding"  Exit(0)  → itl show {b}"#)));
+    assert!(producer.contains(&format!(r#"matching file "copied example" declared by {fix} "check rounding"  Exit(0)  session {b}  → itl show {fix}"#)));
     assert!(!producer.contains(&c));
     assert!(producer.contains(r#"observed output "expected""#));
     let picked = read(&repo, &["pick", &fix, &fail]);
@@ -1497,7 +1499,8 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     assert_eq!(possible.matches("itl link --invocation").count(), 2);
     for (id, session) in [(&example, &a), (&fix, &b)] {
         assert!(possible.contains(&format!("itl link --invocation {id} {first}")));
-        assert!(possible.contains(&format!("itl show {session}")));
+        assert!(possible.contains(&format!("session {session}")));
+        assert!(possible.contains(&format!("itl show {id}")));
     }
     assert!(!possible.contains(&c) && !possible.contains(&fail));
     let nested = itl(&repo, &["why", &first, "--file", "cases/a[*]"])
@@ -1535,6 +1538,9 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     let show = read(&repo, &["show"]);
     assert!(show.contains(&first) && show.contains(&second) && show.contains("notes"));
     assert!(show.contains(&format!("context declared by {later}")));
+    let step = read(&repo, &["show", &fix]);
+    assert!(step.contains(&first) && !step.contains(&second) && !step.contains(&later));
+    assert!(!step.contains(picked.trim()));
     let link = read(&repo, &["link", "--invocation", &fix, &first]);
     read(&repo, &["withdraw", link.split_whitespace().nth(2).unwrap()]);
     assert!(!read(&repo, &["why", &first]).contains("check rounding"));
@@ -1564,6 +1570,8 @@ assert [r["kind"] for r in h.read(focus=start)] == ["Opened"]
         assert!(show.contains(&format!("application references 1  → itl events --from {start}")));
         assert!(show.contains(r#""Discussed"  → itl events inspect "#));
         assert!(show.contains(r#""Opened"  → itl events inspect "#));
+        let step = good(itl(&repo, &["show", start]).args(&suffix).output().unwrap());
+        assert!(step.contains("Opened") && !step.contains("Discussed") && !step.contains(&fail));
         let back = good(itl(&repo, &["events", "--from", owner]).args(&suffix).output().unwrap());
         assert!(back.contains(&format!("session {owner}  → itl show {owner}")));
     }
@@ -1614,7 +1622,12 @@ assert [r["kind"] for r in h.read(focus=start)] == ["Opened"]
         assert!(at(&["sessions"], linked_at.trim()).contains("itl show 3 --at"));
         let linked = at(&["why", &first], linked_at.trim());
         assert!(linked.contains(&fix) && !linked.contains(&later) && !linked.contains("withdrawn"));
-        assert!(linked.contains(&format!("itl show {b} --at {}", linked_at.trim())));
+        assert!(linked.contains(&format!("itl show {fix} --at {}", linked_at.trim())));
+        let step = at(&["show", &fix], linked_at.trim());
+        assert!(step.contains(&format!("full session → itl show {b} --at {}", linked_at.trim())));
+        assert!(step.contains(&format!("itl show {example} --at {}", linked_at.trim())));
+        assert!(step.contains(&first) && !step.contains(&later));
+        assert!(!itl(&repo, &["show", &later, "--at", linked_at.trim()]).args(&options).output().unwrap().status.success());
         assert!(!at(&["why", &first], head.trim()).contains(&fix));
         assert!(!at(&["show", &a], linked_at.trim()).contains("Discussed"));
     }
@@ -1659,7 +1672,8 @@ print(start)
     let owner = session(&output);
     let start = good(output);
     assert!(read(&repo, &["show"]).contains(&format!("itl events --from {}", start.trim())));
-    assert!(read(&repo, &["events", "--from", start.trim()]).contains(&format!("itl show {owner}")));
+    assert!(read(&repo, &["events", "--from", start.trim()]).contains(
+        &format!("session {owner}  → itl show {}", start.trim())));
     assert!(!itl(tmp.path(), &["run","--events","--","touch","launched"]).output().unwrap().status.success());
     assert!(!tmp.path().join("launched").exists());
     let copy = tmp.path().join("guide's copy");
@@ -1762,7 +1776,7 @@ def follow(*args):
 opened = follow("show","--offline",path)
 assert opened[:3] == ["events","--from",start]
 back = follow(*opened)
-assert back[0] == "show" and follow(*back) == opened
+assert back[:2] == ["show",start] and follow(*back) == opened
 assert follow("replay",path) == back
 # Open only the selected result. Follow its exact inputs from a saved
 # snapshot while keeping unrelated payloads out of the display.
@@ -2072,7 +2086,8 @@ fn declared_codex_turns_keep_only_metadata_and_pair_explicit_tool_calls() {
     assert!(!send(&["events","import-codex",&owner],&child.stdout).status.success());
     assert!(!send(&["events","import-codex",absent.trim()],&child.stdout).status.success());
     assert_eq!(cli(&["impact","--head"]), head);
-    assert!(good(send(&args, &child.stdout)).contains("7 new events"));
+    let added = good(send(&args, &child.stdout));
+    assert!(added.contains("7 new events") && added.contains(&format!("itl show {step}")));
     let head = cli(&["impact","--head"]);
     assert!(good(send(&args, &child.stdout)).contains("0 new events"));
     assert!(!send(&args, turn.replace("private-reply", "another reply").as_bytes()).status.success());
@@ -2087,7 +2102,7 @@ fn declared_codex_turns_keep_only_metadata_and_pair_explicit_tool_calls() {
     let short = cli(&["show",&owner]);
     assert!(short.contains("Exit(17)") && short.contains("Codex turn (declared import)  completed"));
     assert!(short.contains("command_execution  failed  exit 1") && short.contains("file_change  completed  no recorded start"));
-    assert!(short.contains(&format!("itl show {owner} --tools")));
+    assert!(short.contains(&format!("itl show {step} --tools")));
     let full = cli(&["show",&owner,"--tools"]);
     assert_eq!(full.matches("web_search  no recorded finish").count(), 2);
     assert!(full.contains("web_search  finished  no recorded start"));
@@ -2109,6 +2124,13 @@ fn declared_codex_turns_keep_only_metadata_and_pair_explicit_tool_calls() {
     assert!(offline.contains("Codex turn (declared import)  outcome unknown"));
     assert_eq!(offline.matches("Codex turn").count(), 2);
     assert_eq!(offline.matches("web_search").count(), 3);
+    let first = good(itl(tmp.path(), &["show",step,"--tools","--offline",copy.trim()]).env("PATH","").output().unwrap());
+    assert!(first.contains(&format!("full session → itl show {owner} --offline")));
+    assert_eq!(first.matches("web_search").count(), 3);
+    assert_eq!(first.matches("Codex turn").count(), 1);
+    assert!(!first.contains(next) && !first.contains("outcome unknown"));
+    let second = cli(&["show",next]);
+    assert!(second.contains("outcome unknown") && !second.contains(step) && !second.contains("web_search"));
     assert!(offline.lines().filter(|l| l.contains("itl ")).all(|l| l.contains(" --offline '")));
 }
 
@@ -2283,7 +2305,17 @@ h.subscribe("docs","Other","race",race).then("skip",forbidden)
 ident = h.emit(event("docs","race","Other",{}))
 assert [r["kind"] for r in h.read(focus=ident)] == ["Other","Requested","Completed"]
 "#;
-    read(&repo, &["run","--events","--","python3","-c",script]);
+    let step = read(&repo, &["id"]);
+    let step = step.trim();
+    let output = itl(&repo, &["run","--once",step,"--events","--","python3","-c",script]).output().unwrap();
+    let owner = session(&output);
+    good(output);
+    let next = read(&repo, &["id"]);
+    read(&repo, &["run","--session",&owner,"--once",next.trim(),"--","true"]);
+    let first = read(&repo, &["show",step]);
+    assert!(first.contains(&format!("itl events reactions --from {step}")));
+    assert!(!first.contains(next.trim()));
+    assert!(!read(&repo, &["show",next.trim()]).contains("Reactions downstream"));
     let preview = read(&repo, &["show"]);
     assert!(preview.contains("All worktree reactions") && !preview.contains("private reason"));
 }

@@ -147,7 +147,7 @@ impl Stream {
         let id = rows[0].id()?;
         let root = itl_adapters::git::root(&std::env::current_dir()?)?;
         let added = commit(&root, rows, Some((invocation, source)))?;
-        writeln!(io::stdout().lock(), "{} new events  ·  declared {name} turn {id}  → itl events --from {id}", added.len())?;
+        writeln!(io::stdout().lock(), "{} new events  ·  declared {name} turn {id}  → itl show {invocation}", added.len())?;
         Ok(())
     }
 }

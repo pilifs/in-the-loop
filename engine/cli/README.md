@@ -34,18 +34,33 @@ and [agy](#follow-the-tools-in-an-agy-turn) examples below.
 itl run --label "check rounding" -- python3 -m unittest
 itl sessions
 itl show
-itl show 2
 ```
 
 `show` defaults to the most recently started session or resumed session. Numbers change as you work.
 Use `itl show SESSION` for a stable reference. Reuse a session with `run --session SESSION` on the same client.
 This groups processes locally. Resume the provider conversation separately using that client's own command.
+
+To open one step, use the invocation ID printed by `itl run` or choose it in advance.
+
+```sh
+step=$(itl id)
+itl run --once "$step" --label "first check" -- true
+itl show "$step"
+```
+
+`itl show INVOCATION` opens the process, declared inputs, observed output,
+tool calls, step-specific commit links and events that name this invocation.
+It also previews reactions reachable through those events. Follow **full session**
+to see other invocations, later consumers, picks and whole-session assertions.
+Pass `--tools` to expand the tool list, or `--at HEAD` to inspect an earlier
+journal revision. These commands also work with `--offline DIRECTORY`.
+
 To declare a handoff, record the first step with `--output expected.txt` and the next with
 `--input INVOCATION expected.txt`. ITL checks that the selected bytes match a successful output.
 The declaration comes from you. What the program did with the file remains unknown.
-Open the producer with `itl show` to follow a handoff to the session that declared it and see its
-outcome. Open that session to follow the same link back. Times are UTC. Start order follows
-the journal even when a clock changes.
+Open the producer's full session to see which steps declared the handoff and
+how they finished. Each link opens the receiving step, which links back to the
+producer. Times are UTC. Start order follows the journal even when a clock changes.
 
 If names are safe to keep privately, add `--file-names` to each step where you
 want to see them. Try this in a disposable checkout with one commit.
@@ -78,8 +93,9 @@ The lookup needs a local regular Git file of at most 1 MiB. It skips steps alrea
 covered by an assertion or withdrawal. A match can be a copy or a file that
 predated the command. Even a saved file name cannot identify the original directory or who wrote it.
 
-Inspect each possible contribution with the suggested `itl show` command.
-Only confirm the steps that contributed. The printed link commands pin the full
+The `itl show` links from suggested matches and single-step assertions open
+just the relevant invocation. Only confirm the steps that contributed.
+The printed link commands pin the full
 commit ID, so they still refer to this commit after the branch advances.
 You can also use `itl link --invocation ID HEAD` directly for any contributing step.
 `itl log` lists each contributing session once per commit. `itl why HEAD` shows the linked steps
@@ -131,7 +147,7 @@ itl run --once "$step" --label "check rounding" -- cat <<'END' | itl events impo
 {"type":"item.completed","item":{"type":"command_execution","id":"check","status":"failed","exit_code":1}}
 {"type":"turn.completed"}
 END
-itl show
+itl show "$step"
 ```
 
 The wrapper saw `cat` exit successfully. The supplied turn reported a failed
@@ -149,7 +165,7 @@ set -o pipefail
 step=$(itl id)
 itl run --once "$step" --label "review rounding" -- codex exec --json "Review the rounding example" |
   itl events import-codex "$step"
-itl show
+itl show "$step"
 ```
 
 For a previously recorded invocation, use
@@ -185,7 +201,7 @@ itl run --once "$step" --label "check the fix" -- cat <<'END' | itl events impor
 {"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"b","is_error":true},{"type":"tool_result","tool_use_id":"a","is_error":false}]}}
 {"type":"result","session_id":"local-example","subtype":"success"}
 END
-itl show --tools
+itl show "$step" --tools
 ```
 
 The command failed and the read succeeded. Both results point back to the
@@ -223,7 +239,7 @@ itl run --once "$step" --label "review the example" -- cat <<'END' | itl events 
 {"event":"step_update","step_update":{"step_type":"tool","step_index":0,"tool_name":"run_command","state":"ERROR"}}
 {"event":"result","result":{"conversation_id":"local-example","status":"SUCCESS"}}
 END
-itl show --tools
+itl show "$step" --tools
 ```
 
 Here the provider reported a completed turn and a failed tool. A terminal

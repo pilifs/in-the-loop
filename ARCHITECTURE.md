@@ -999,6 +999,11 @@ The run controller, worker view and admission workflow read the same [run record
 The [standalone product](engine/cli/README.md) composes replaceable [Rust packages](engine/guide.md).
 The [CLI](engine/cli/src/main.rs) owns demo, log, id, run, pick, link, withdraw, why, compare, impact, path, snapshot, replay and the optional swarm simulation.
 [Session views](engine/cli/src/sessions.rs) own `itl sessions`, `show` and the invocation scope of `link --invocation`, `why` and `withdraw`.
+`itl show INVOCATION` selects an applied start from the [standard view](engine/standard/src/view.rs).
+A standalone turn import, a single-step contribution and an application input
+that cites a start all lead to this view. It includes the step's input handoffs,
+tool results, direct references and their downstream reactions. The full session
+view adds later consumers, choices, other steps and whole-session assertions.
 Declared uses through a pick follow its recorded winner. A full observed commit ID
 can still open the recorded assertions when Git no longer has the object.
 For `itl why REV --file PATH` the [Git adapter](engine/adapters/src/git.rs) reads one bounded regular blob

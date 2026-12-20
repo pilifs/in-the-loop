@@ -74,11 +74,11 @@ impl Capture {
         // Never replay a prior exit as the result of a newly supplied command.
         let invocation = options.once.map(Ok).unwrap_or_else(fresh)?;
         if store.view().record(invocation).is_some() {
-            let previous = store.view().invocations().find(|row| row.id == invocation)
+            let previous = store.view().invocation(invocation)
                 .ok_or("ID already used by a different kind of observation")?;
             let outcome = previous.outcome.map_or_else(|| "launch and completion unknown".to_string(), |x| format!("{x:?}"));
             let gap = if previous.gap { " with a capture gap" } else { "" };
-            return Err(format!("invocation {invocation} already recorded ({outcome}{gap}), see itl replay").into());
+            return Err(format!("invocation {invocation} already recorded ({outcome}{gap}), see itl show {invocation}").into());
         }
         let mut gap = false;
         let instructions = match options.instructions.as_deref() {

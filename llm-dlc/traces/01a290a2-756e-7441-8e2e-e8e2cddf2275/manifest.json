@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T07:53:40.212Z",
-  "duration_seconds": 30324,
+  "ended": "2026-12-20T08:00:51.251Z",
+  "duration_seconds": 30755,
   "stats": {
     "turns": 18,
-    "api_calls": 2297,
-    "tool_calls": 4081,
-    "tool_errors": 62,
+    "api_calls": 2343,
+    "tool_calls": 4159,
+    "tool_errors": 63,
     "compactions": 17,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 4324471,
-      "output_tokens": 856094,
-      "cache_read_input_tokens": 387750703,
+      "input_tokens": 4375748,
+      "output_tokens": 866022,
+      "cache_read_input_tokens": 396060860,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2108,
-    "Bash": 1768,
+    "exec": 2152,
+    "Bash": 1801,
     "apply_patch": 135,
-    "spawn_agent": 45,
+    "spawn_agent": 46,
     "followup_task": 18,
     "wait": 5,
     "list_agents": 1,
@@ -343,24 +343,24 @@
     {
       "index": 17,
       "started": "2026-12-20T07:44:37.183Z",
-      "ended": "2026-12-20T07:53:40.212Z",
+      "ended": "2026-12-20T08:00:51.251Z",
       "turns": 1,
-      "api_calls": 48,
+      "api_calls": 94,
       "usage": {
-        "input_tokens": 142653,
-        "output_tokens": 19461,
-        "cache_read_input_tokens": 4972524,
+        "input_tokens": 193930,
+        "output_tokens": 29389,
+        "cache_read_input_tokens": 13282681,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 150174
+      "peak_context_tokens": 200333
     }
   ],
   "log": {
-    "sha256": "6f038874ce3e207824141c83b2f687006ee0d87d72f0ceac6b7da27e625aa50b",
-    "bytes": 33025050,
-    "lines": 18135,
+    "sha256": "f0b6356a55541f6b0153846635addfb22a1d6baa952e336d4e3dedc78aa4be1b",
+    "bytes": 33473568,
+    "lines": 18513,
     "gzip_bytes": null,
-    "cutId": "c0cbc279b350965c657733047bc43115b886d2915201b674aa63968f6d72af9d",
+    "cutId": "5bbeb9ccb63527f50bbd5d49086488b20e2576ef1f39b87e4d4957cdd3a2311c",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -813,6 +813,14 @@
       "summary": "Follow top-level Claude Code tool results in a local session",
       "body": "Add itl events import-claude for one explicitly supplied print-mode stream. Keep the original line and content block for parallel calls, pair only unambiguous top-level IDs, distinguish background dispatch and suppress private text. Reserve one edition across Claude, Codex and agy while keeping the older event keys intact.\n\nAll 553 selected checks passed across 24 targets with no skips. The isolated rounding exercise kept two contributing sessions, a failed check and one successful automatic check. A separate test paired 2,047 results in reverse order and added zero on retry. In 12 concurrent three-format trials each invocation accepted one edition. All providers were stand-ins.",
       "log_sha256": "6f038874ce3e207824141c83b2f687006ee0d87d72f0ceac6b7da27e625aa50b"
+    },
+    {
+      "change_id": "xolukrttppplrqnmxsktrlrtkttrummu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Open one recorded invocation from a commit, handoff or event",
+      "body": "Use the standard view's index of applied starts to open one step with itl show INVOCATION. Display its inputs, output, tool results, references, reactions and individual commit links. Keep later consumers, winning picks and whole-session assertions in the full session view. Carry the chosen head and snapshot through navigation. The local factory walkthrough now follows the selected context back to the exact step that submitted both requests.\n\nAll 553 selected checks passed with no skips. Cost lint and the minimal CLI check passed. Two overlapping invocations with reversed completions stayed distinct. Both factory stand-ins recorded 95 events and added zero on reimport. Eight reports agreed across six stages of the extended 2,808-event history. Following 105 printed links from three snapshots with Git unavailable preserved the selected revisions.",
+      "log_sha256": "f0b6356a55541f6b0153846635addfb22a1d6baa952e336d4e3dedc78aa4be1b"
     }
   ],
   "logs": {
@@ -1317,6 +1325,15 @@
       "lines": 18135,
       "gzip_bytes": null,
       "cutId": "c0cbc279b350965c657733047bc43115b886d2915201b674aa63968f6d72af9d",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "f0b6356a55541f6b0153846635addfb22a1d6baa952e336d4e3dedc78aa4be1b": {
+      "url": null,
+      "bytes": 33473568,
+      "lines": 18513,
+      "gzip_bytes": null,
+      "cutId": "5bbeb9ccb63527f50bbd5d49086488b20e2576ef1f39b87e4d4957cdd3a2311c",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

@@ -215,7 +215,7 @@ fn commit(root: &Path, events: Vec<Event>, import: Option<(Id, &str)>) -> Result
         if stream::IMPORTS.iter().any(|&other| other != source && store.view().record(identity(other, &key)).is_some()) {
             return Err("another provider stream is already associated with this invocation".into());
         }
-        let step = store.view().invocations().find(|row| row.id == id)
+        let step = store.view().invocation(id)
             .ok_or("expected a recorded invocation in this worktree, see itl show")?;
         // EOF can arrive before the harness records the child's exit.
         if step.outcome == Some(itl_standard::Outcome::LaunchFailed) {
@@ -310,11 +310,9 @@ fn visit(store: &Store, attachments: impl Iterator<Item = (u64, Id, Id, [u8; 32]
 // Keep references at the declared scope in both directions. A reference
 // to a conversation cannot identify which of its turns an event used.
 fn session_input(store: &Store, id: Id) -> Option<(&'static str, Id)> {
-    match store.view().record(id)?.fact {
-        Fact::Started { session, .. } => Some(("invocation", session)),
-        Fact::Session { .. } => Some(("session", id)),
-        _ => None,
-    }
+    let view = store.view();
+    if let Some(row) = view.invocation(id) { return Some(("invocation", row.session)); }
+    view.session(id).map(|_| ("session", id))
 }
 
 // Replay the pinned workflow only on the first human-readable link to
@@ -328,7 +326,9 @@ struct Links {
 impl Links {
     fn write(&mut self, store: &Store, id: Id, prefix: &str, suffix: &str, out: &mut Vec<u8>) -> Result<bool> {
         if let Some((scope, session)) = session_input(store, id) {
-            writeln!(out, "{prefix}{scope} {id}  → itl show {session}{suffix}")?;
+            write!(out, "{prefix}{scope} {id}")?;
+            if session != id { write!(out, "  session {session}")?; }
+            writeln!(out, "  → itl show {id}{suffix}")?;
             return Ok(true);
         }
         if !store.view().record(id).is_some_and(Pick::is_decision) { return Ok(false); }
@@ -359,13 +359,15 @@ pub struct Activity {
     pub reactions: reactions::Reactions,
 }
 
-pub fn uses(store: &Store, session: Id, steps: &HashMap<Id, &Step>) -> Result<Activity> {
+// The selected ID names a session or one applied invocation. Only a
+// session aggregates uses of its steps and the decisions they won.
+pub fn uses(store: &Store, selected: Id, steps: &HashMap<Id, &Step>) -> Result<Activity> {
     let mut turns = turns::Turns::default();
     let mut reactions = reactions::Reactions::default();
     let mut counts = HashMap::<Id, References>::new();
     let mut seen = HashSet::new();
     visit(store, store.attachments(APPLICATION), |row| {
-        turns.observe(store, session, &row);
+        turns.observe(store, selected, &row);
         seen.clear();
         for &input in &row.event.inputs {
             // Count the decision separately. An event naming both the pick
@@ -373,7 +375,7 @@ pub fn uses(store: &Store, session: Id, steps: &HashMap<Id, &Step>) -> Result<Ac
             let owner = steps.get(&input).and_then(|step| {
                 step.session.or_else(|| steps.get(&step.pick.as_ref()?.winner()?)?.session)
             });
-            if (input == session || owner == Some(session)) && seen.insert(input) {
+            if (input == selected || owner == Some(selected)) && seen.insert(input) {
                 let refs = counts.entry(input).or_default();
                 refs.count += 1;
                 if refs.examples.len() < 3 {

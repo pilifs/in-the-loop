@@ -2,7 +2,7 @@
 use crate::{observed, resolve, Result};
 use std::io::{self, Write};
 use itl_local::{fresh, Store, DETAIL};
-use itl_standard::{workflow::{Step, Workflow}, Fact, Id, Invocation, Oid, Outcome};
+use itl_standard::{workflow::{Step, Workflow}, Id, Invocation, Oid, Outcome};
 use serde::{Deserialize, Serialize};
 use std::{borrow::Cow, collections::{HashMap, HashSet}, path::Path};
 
@@ -42,8 +42,7 @@ impl Details {
     pub fn read(store: &Store) -> Result<Self> {
         let mut result = Self::default();
         for (_, id, invocation, digest) in store.attachments(DETAIL) {
-            let Some(Fact::Started { session, .. }) = store.view().record(invocation).map(|r| &r.fact)
-                else { return Err("detail requires an invocation".into()); };
+            let session = store.view().invocation(invocation).ok_or("detail requires an invocation")?.session;
             match serde_json::from_slice(&store.payload(digest)?)? {
                 Detail::Label(text) => {
                     if result.labels.insert(invocation, text).is_some() {
@@ -62,7 +61,7 @@ impl Details {
                 }
                 Detail::Link(commit) => {
                     store.view().parents(&commit).ok_or("unknown contribution commit")?;
-                    result.links.insert(id, Link { session: *session, invocation, commit, withdrawn: false });
+                    result.links.insert(id, Link { session, invocation, commit, withdrawn: false });
                 }
                 Detail::Withdraw(assertion) => {
                     let link = result.links.get_mut(&assertion)
@@ -86,7 +85,7 @@ impl Details {
 pub fn link(root: &Path, invocation: Id, rev: &str) -> Result<()> {
     let (value, source) = resolve(root, rev)?;
     let store = Store::writer(root)?;
-    if !matches!(store.view().record(invocation).map(|r| &r.fact), Some(Fact::Started { .. })) {
+    if store.view().invocation(invocation).is_none() {
         return Err("unknown invocation, see itl show".into());
     }
     let mut rows = vec![];
@@ -166,7 +165,7 @@ fn render(out: &mut impl Write, store: &Store, details: &Details, steps: &HashMa
     }
     for (id, role) in dependencies(step, details) {
         match steps[&id].session {
-            Some(session) => writeln!(out, "    declared {role} from {id}  → itl show {session}{suffix}")?,
+            Some(session) => writeln!(out, "    declared {role} from {id}  session {session}  → itl show {id}{suffix}")?,
             None => {
                 let pick = steps[&id].pick.as_ref().unwrap();
                 write!(out, "    declared {role} from pick {id}")?;
@@ -207,7 +206,7 @@ fn consumer(out: &mut Vec<u8>, details: &Details, step: &Step, role: &str, suffi
     let session = step.session.unwrap();
     let label = name(details.labels.get(&id));
     let outcome = status(step.outcome, step.gap);
-    writeln!(out, "    {role} declared by {id}{label}  {outcome}  → itl show {session}{suffix}")
+    writeln!(out, "    {role} declared by {id}{label}  {outcome}  session {session}  → itl show {id}{suffix}")
 }
 
 pub fn show(store: &Store, history: crate::report::History,
@@ -215,8 +214,8 @@ pub fn show(store: &Store, history: crate::report::History,
     let view = store.view();
     let details = Details::read(store)?;
     let mut seen = HashSet::new();
-    let recent: Vec<_> = view.invocations().rev().filter(|r| seen.insert(r.session)).collect();
-    if recent.is_empty() && selector.is_none() {
+    let mut recent = view.invocations().rev().filter(|r| seen.insert(r.session)).peekable();
+    if selector.is_none() && recent.peek().is_none() {
         if suffix.is_empty() {
             writeln!(out, "Record your first session with itl run -- PROGRAM [ARGS...]")?;
         } else {
@@ -225,21 +224,25 @@ pub fn show(store: &Store, history: crate::report::History,
         return Ok(());
     }
     if list {
-        for (i, row) in recent.iter().enumerate() {
+        for (i, row) in recent.enumerate() {
             writeln!(out, "itl show {}{suffix}  {}  {}  {}", i+1, row.session, timestamp(row.at_ms),
                      summary(store, &details, row))?;
         }
         return Ok(());
     }
-    let session = match selector.unwrap_or("1") {
+    let selected = match selector.unwrap_or("1") {
         id if id.len() == 32 => id.parse()?,
-        n => recent.get(n.parse::<usize>()?.wrapping_sub(1)).ok_or_else(|| format!("unknown session number, see itl sessions{suffix}"))?.session,
+        n => n.parse::<usize>()?.checked_sub(1).and_then(|i| recent.nth(i))
+            .ok_or_else(|| format!("unknown session number, see itl sessions{suffix}"))?.session,
     };
-    view.session(session).ok_or_else(|| format!("unknown session, see itl sessions{suffix}"))?;
+    let one = view.invocation(selected);
+    let session = one.map_or(selected, |row| row.session);
+    view.session(session).ok_or_else(|| format!("unknown session or invocation, see itl sessions{suffix}"))?;
     let workflow = Workflow::read(&history.ok_or("no recorded history")?)?;
     let steps = workflow.steps.iter().map(|s| (s.invocation, s)).collect();
-    let uses = crate::events::uses(store, session, &steps)?;
-    writeln!(out, "session {session}  ·  observed processes in start order")?;
+    let uses = crate::events::uses(store, selected, &steps)?;
+    let scope = if one.is_some() { "one invocation" } else { "observed processes in start order" };
+    writeln!(out, "session {session}  ·  {scope}")?;
     let references = |out: &mut Vec<u8>, id, indent: &str, scope: &str| -> io::Result<()> {
         if let Some(refs) = uses.references.get(&id) {
             writeln!(out, "{indent}application references{scope} {}  → itl events --from {id}{suffix}", refs.count)?;
@@ -250,9 +253,11 @@ pub fn show(store: &Store, history: crate::report::History,
         Ok(())
     };
     references(out, session, "  ", " to the session")?;
-    let next = successors(&workflow, &steps, session, &details);
+    // Later consumers and picks belong to the session view. Keep a single
+    // step focused on its declared inputs and direct application activity.
+    let next = if one.is_some() { HashMap::new() } else { successors(&workflow, &steps, session, &details) };
     let links = details.by_invocation();
-    for row in view.invocations().filter(|r| r.session == session) {
+    let mut write_step = |row: &Invocation| -> io::Result<()> {
         render(out, store, &details, &steps, row, suffix)?;
         for (step, role) in next.get(&row.id).into_iter().flatten() {
             let id = step.invocation;
@@ -272,17 +277,27 @@ pub fn show(store: &Store, history: crate::report::History,
             }
         }
         references(out, row.id, "    ", "")?;
-        uses.turns.render(out, row.id, session, tools, suffix)?;
+        uses.turns.render(out, row.id, tools, suffix)?;
         for (id, link) in links.get(&row.id).into_iter().flatten().filter(|(_, l)| !l.withdrawn) {
             writeln!(out, "    assertion {id}  → itl why {}{suffix}", link.commit)?;
         }
+        Ok(())
+    };
+    if let Some(row) = one {
+        write_step(row)?;
+    } else {
+        for row in view.invocations().filter(|r| r.session == session) { write_step(row)?; }
+        for claim in view.claims().filter(|c| c.session == session && c.withdrawn_by.is_none()) {
+            writeln!(out, "  whole session assertion {}  → itl why {}{suffix}", claim.id, claim.commit)?;
+        }
     }
-    for claim in view.claims().filter(|c| c.session == session && c.withdrawn_by.is_none()) {
-        writeln!(out, "  whole session assertion {}  → itl why {}{suffix}", claim.id, claim.commit)?;
+    uses.reactions.preview(out, one.map(|row| row.id), suffix)?;
+    if one.is_some() {
+        writeln!(out, "  full session → itl show {session}{suffix}")?;
     }
-    uses.reactions.preview(out, suffix)?;
     if suffix.is_empty() {
-        writeln!(out, "To confirm one contribution use itl link --invocation ID REV")?;
+        let id = one.map_or_else(|| "ID".to_owned(), |row| row.id.to_string());
+        writeln!(out, "To confirm one contribution use itl link --invocation {id} REV")?;
     }
     Ok(())
 }
@@ -320,7 +335,7 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
                 continue;
             }
             found = true;
-            writeln!(out, "  Operator assertion {id}  one invocation  → itl show {}{suffix}", link.session)?;
+            writeln!(out, "  Operator assertion {id}  one invocation  session {}  → itl show {}{suffix}", link.session, row.id)?;
             render(out, store, &details, &steps, row, suffix)?;
         }
     }
@@ -346,7 +361,7 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
                 writeln!(out, "  Output bytes match. The file may have existed before the command. Check each step before linking.")?;
                 matched = true;
             }
-            writeln!(out, "  {}  {}  → itl show {}", row.id, summary(store, &details, row), row.session)?;
+            writeln!(out, "  session {}  {}  → itl show {}", row.session, summary(store, &details, row), row.id)?;
             writeln!(out, "    To confirm → itl link --invocation {} {commit}", row.id)?;
         }
         if !matched { writeln!(out, "  No new matches among steps started on a parent of this commit")?; }
