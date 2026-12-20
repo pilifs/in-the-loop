@@ -7,7 +7,6 @@ from os import fsync
 from pathlib import Path
 import re
 import stat
-import secrets
 
 from itl_inference import Ledger, decode, encode, require
 
@@ -60,7 +59,10 @@ def directory(path, *, create=False, private_from=None):
 @contextmanager
 def _private_output(parent, name, *, replace=False):
     """Stage replacements and keep exclusive creation for new private names."""
-    entry = ".pending-" + secrets.token_hex(12) if replace else name
+    entry = name
+    if replace:
+        from secrets import token_hex  # only a replacing write loads it
+        entry = ".pending-" + token_hex(12)
     fd = os.open(entry, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600, dir_fd=parent)
     try:
         with os.fdopen(fd, "wb") as stream:

@@ -14,8 +14,6 @@ from itertools import islice
 import os
 import json
 from pathlib import Path
-import subprocess
-from tempfile import TemporaryFile
 import warnings
 
 HEADER = b'{"schema":"itl-inference/v1"}\n'
@@ -257,6 +255,7 @@ class Ledger:
     @contextmanager
     def spool(cls, stream, *, expected, directory=None):
         """Verify as for read(), retaining the rows in a private file for this scope."""
+        from tempfile import TemporaryFile  # only a spooled read loads it
         with TemporaryFile(dir=directory, buffering=0) as file:
             result = cls()
             result._lines = _Spool(file)
@@ -272,6 +271,7 @@ class Ledger:
             args.extend(["--offline", directory])
         if at is not None:
             args.extend(["--at", at])
+        import subprocess  # only a read of the local journal starts a process
         data = decode(subprocess.check_output(args, cwd=cwd))
         schema = "itl-inference-questions/v1" if for_questions else "itl-inference-local/v1"
         require(data["schema"] == schema and (at is None or data["revision"] == at),
@@ -2398,6 +2398,7 @@ class Native:
         self._evidence = []
 
     def __enter__(self):
+        import subprocess
         self.worker = subprocess.Popen([self.binary, "inference", "--stdio"],
                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         self.through = 0
@@ -3096,6 +3097,7 @@ def _inspect(args, ledger):
 
 
 if __name__ == "__main__":
+    import subprocess
     try:
         main()
     except (KeyError, ValueError, OSError, TypeError, RecursionError, subprocess.CalledProcessError) as exc:

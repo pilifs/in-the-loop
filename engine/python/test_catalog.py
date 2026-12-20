@@ -57,6 +57,25 @@ class Catalog(unittest.TestCase):
     def ask(self, *args):
         return cli.run(self.ws, self.parser.parse_args(args), {"reader": "installed"})
 
+    def test_selective_parsing_keeps_help_and_diagnostics_and_defers_rare_imports(self):
+        import itl_inference
+        import itl_workspace
+        rare = {"subprocess", "tempfile", "TemporaryFile", "tomllib", "difflib", "secrets"}
+        for module in (cli, itl_inference, itl_workspace):
+            self.assertFalse(rare & set(vars(module)), module.__name__)
+
+        def output(tree, argv):
+            with redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err, self.assertRaises(SystemExit) as exit:
+                tree.parse_args(argv)
+            return exit.exception.code, out.getvalue(), err.getvalue()
+
+        for width, color in (("30", ""), ("100", "1")):
+            with patch.dict(os.environ, COLUMNS=width, FORCE_COLOR=color, NO_COLOR=""):
+                full = cli.parser()
+                for argv in (("questions", "list", "--help"), ("ask", "--help"), ("init", "--help"),
+                             ("questions", "check"), ("questions", "unknown"), ("ask", "--unknown")):
+                    self.assertEqual(output(cli.parser(argv), argv), output(full, argv))
+
     def test_roster_replays_every_case_before_showing_a_group_even_outside_the_checkout(self):
         old = self.h.revision
         for key in ("crew/5", "crew/3", "crew/1", "crew/2", "crew/4", "unrelated"):
@@ -147,7 +166,9 @@ class Catalog(unittest.TestCase):
         self.manifest.unlink()
         target = self.ws.root.parent / "review shelf/answer.json"
         verify = ("questions", "verify", "early", "--inventory", str(source), "--pin", saved["saved"]["sha256"])
-        args = cli.parser().parse_args((*verify, "--export", str(target)))
+        argv = (*verify, "--export", str(target))
+        args = cli.parser(argv).parse_args(argv)  # as main does: the one command, not the whole tree
+        self.assertEqual(vars(args), vars(self.parser.parse_args(argv)))
         # A replacement at the old path during replay must never enter the copy.
         calculate = cli.calculate
 
@@ -220,7 +241,7 @@ class Catalog(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "record ID"):
             self.ask(*verify, *flags, "--case", "item")
         with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
-            cli.parser().parse_args([*verify, "early", "--case", "B", "--export", str(packet)])
+            cli.parser(verify).parse_args([*verify, "early", "--case", "B", "--export", str(packet)])
         result = self.ask(*verify, *flags, "--case", "B", "--show")
         self.assertEqual(result["verification"]["result_sha256"], checked["result_sha256"])
         self.assertTrue(result["verification"]["pinned"])
@@ -2333,11 +2354,14 @@ class Catalog(unittest.TestCase):
             self.ask("questions", "verify", "before")
         opened = self.ask("questions", "verify", "before", "--inventory", str(old), "--show")
         self.assertEqual(opened["resolved"], spec)
-        delta = self.ask("questions", "compare", "before", "after", "--left-inventory", str(old))["comparison"]
+        with patch.object(cli, "inventory", wraps=cli.inventory) as read:
+            delta = self.ask("questions", "compare", "before", "after", "--left-inventory", str(old))["comparison"]
+            self.assertEqual(read.call_count, 2)
+            lost = self.ask("questions", "compare", "after", "restricted")["comparison"]
+            self.assertEqual(read.call_count, 3)  # one inventory behind both answers is read and checked once
         self.assertEqual(delta["gained"], ["first"])
         self.assertFalse(delta["same"]["inventory"])
         self.assertTrue(delta["same"]["question"])
-        lost = self.ask("questions", "compare", "after", "restricted")["comparison"]
         self.assertEqual(lost["lost"], ["first"])
         self.assertTrue(lost["same"]["inventory"])
         self.assertFalse(lost["same"]["withdrawal"])

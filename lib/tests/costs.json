@@ -210,6 +210,7 @@
    "engine/tests/core.rs": {"unit": 1, "tool": 0, "proof": 0, "estimated": 1, "retier pending": 0},
    "engine/tests/event_engine.rs": {"unit": 162, "tool": 0, "proof": 0, "estimated": 162, "retier pending": 0},
    "engine/bridge/src/lib.rs": {"unit": 2, "tool": 0, "proof": 0, "estimated": 2, "retier pending": 0},
+   "engine/cli/src/catalog.rs": {"unit": 0, "tool": 1, "proof": 0, "estimated": 1, "retier pending": 0},
    "engine/cli/src/impact/request/guard.rs": {"unit": 1, "tool": 0, "proof": 0, "estimated": 1, "retier pending": 0},
    "engine/cli/src/report.rs": {"unit": 1, "tool": 0, "proof": 0, "estimated": 1, "retier pending": 0},
    "engine/cli/tests/adoption.rs": {"unit": 0, "tool": 44, "proof": 0, "estimated": 44, "retier pending": 0},
@@ -221,7 +222,7 @@
    "engine/swarm/tests/swarm.rs": {"unit": 3, "tool": 0, "proof": 0, "estimated": 3, "retier pending": 0}
   },
   "python": {
-   "engine/python/test_catalog.py": {"unit": 58, "tool": 0, "proof": 0, "estimated": 58, "retier pending": 0},
+   "engine/python/test_catalog.py": {"unit": 59, "tool": 0, "proof": 0, "estimated": 59, "retier pending": 0},
    "engine/python/test_citation_handoff.py": {"unit": 3, "tool": 0, "proof": 0, "estimated": 3, "retier pending": 0},
    "engine/python/test_events.py": {"unit": 16, "tool": 0, "proof": 0, "estimated": 16, "retier pending": 0},
    "engine/python/test_factory_page.py": {"unit": 1, "tool": 0, "proof": 0, "estimated": 1, "retier pending": 0},
@@ -1698,6 +1699,7 @@
   {"file": "engine/tests/event_engine.rs", "name": "a_repeated_computation_requires_every_response_under_the_same_context", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
   {"file": "engine/bridge/src/lib.rs", "name": "multiline_fragments_cannot_obtain_a_snapshot_pin_or_input_receipt", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
   {"file": "engine/bridge/src/lib.rs", "name": "adapter_rejects_missing_or_unrepresentable_transfers_before_borrowing", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
+  {"file": "engine/cli/src/catalog.rs", "name": "catalog::tests::catalog_help_works_with_compiled_sources_and_another_or_missing_build_interpreter", "tier": "tool", "calls": ["process"], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "spawns process"},
   {"file": "engine/cli/src/impact/request/guard.rs", "name": "impact::request::guard::tests::the_request_marker_alone_cannot_establish_a_fresh_session_or_input_roles", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
   {"file": "engine/cli/src/report.rs", "name": "report::a_report_releases_the_directory_before_rendering", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
   {"file": "engine/cli/tests/adoption.rs", "name": "dirty_project_adopts_compares_replays_and_removes_without_a_trace", "tier": "tool", "calls": ["process", "stand-in"], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "spawns process, stand-in"},
@@ -1765,6 +1767,7 @@
   {"file": "engine/swarm/tests/swarm.rs", "name": "reject_empty_or_oversized_simulations_before_allocation", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"}
  ],
  "python": [
+  {"file": "engine/python/test_catalog.py", "name": "Catalog.test_selective_parsing_keeps_help_and_diagnostics_and_defers_rare_imports", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
   {"file": "engine/python/test_catalog.py", "name": "Catalog.test_roster_replays_every_case_before_showing_a_group_even_outside_the_checkout", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
   {"file": "engine/python/test_catalog.py", "name": "Catalog.test_grouped_challenge_keeps_withdrawal_and_saves_every_case_including_conflicts", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
   {"file": "engine/python/test_catalog.py", "name": "Catalog.test_export_copies_the_checked_bytes_once_after_replay", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
