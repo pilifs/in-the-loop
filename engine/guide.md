@@ -2,6 +2,9 @@
 
 | Goal | Start here | What you can leave out |
 |---|---|---|
+| Follow a change across two sessions | [Record a handoff and confirm a contribution](cli/README.md#reopen-a-session) | A transcript or factory setup |
+| Build a local pipeline | [Record a document edit](python/events.md) and [run a second step](python/events.md#run-a-step-after-a-successful-handler) | A scheduler, provider and Java project |
+| Follow a PR from discovery to review | [Watch the local factory](../llm-dlc/factory-events.md) or [reopen a retained merge](../llm-dlc/factory-events.md#follow-a-retained-merge-through-review) | Live queues, provider accounts and new proofs |
 | Find a project question | [Start at the worktree guide](../.itl/README.md) and [list or ask questions](cli/README.md#ask-a-project-question) | Project imports, live agents and providers |
 | Compare the last two attempts | [Run `itl inference`](cli/README.md#why-did-todays-run-differ) | Transcript access and a model account |
 | Check input order and repeated observations | [Align the two direct input lists](python/inference.md#did-the-input-order-change) | Deciding whether an input was influential |

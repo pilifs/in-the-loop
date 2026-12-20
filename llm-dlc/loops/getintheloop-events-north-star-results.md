@@ -424,9 +424,10 @@ afterward. The demo ran the ordinary plan check on a local copy with no handoff 
 It counted the three recorded claims and observed six executions before importing the six judgments.
 A disposable amendment test returned to earlier plan bytes and kept all three revision positions.
 
-Commons Text 770 now adds 10 registration facts, eight more for one collected job and 68 more
-for the remaining workflow. Repeating the workflow adds zero. The original 199-event combined
-history kept every record unchanged when import added nine missing observations.
+With early merge links enabled, Commons Text 770 adds 14 registration and admission facts,
+eight more for one collected job and 65 more for the remaining workflow. Repeating it adds zero.
+The original 199-event combined history kept every record unchanged when import added nine
+missing observations.
 All 17 admitted merge assessments still opened. The three refused memberships remained excluded.
 
 Six retained reviews include a later caller target. Previously each formal result pointed only

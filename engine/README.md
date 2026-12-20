@@ -4,6 +4,8 @@
 
 The [standard library](standard/README.md) describes agents, sessions, invocation outcomes, commits and contribution evidence.
 The [local store](local/README.md) and [adapters](adapters/README.md) compose them into a private foreground tool.
+To record your own events, [try a local reaction](python/events.md).
+To follow an agent from a job request to a review, [run the factory demo](../llm-dlc/factory-events.md).
 The rest of this page covers execution, the existing factory application, persistence and performance.
 
 How quickly can we tell an agent which decisions its change would affect?

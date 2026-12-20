@@ -10,6 +10,9 @@ It also holds how the work is run: [`/orchestrate-run`](#a-single-agents-run), o
 watcher outside it, and the tools under it. The workflows this folder had before that one are in
 [`retired.md`](retired.md).
 
+[Watch a local factory](factory-events.md) to follow an agent request, an automatic refresh and a Java review.
+The demonstration uses a disposable checkout and a scripted client. Reopen its saved history without starting work.
+
 ## Layout
 
 ```

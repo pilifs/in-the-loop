@@ -12,12 +12,30 @@ cargo build --locked --manifest-path engine/Cargo.toml -p itl
 itl="$PWD/engine/target/debug/itl"
 python3 -I llm-dlc/tools/event_demo.py --itl "$itl" --keep "$lab/run"
 copy=$(find "$lab/run/copy" -mindepth 1 -maxdepth 1 -type d)
+"$itl" show --offline "$copy"
+python3 -I llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "$copy"
+"$itl" events reactions --offline "$copy"
+```
+
+In the session, look for two **BatchSubmitted** entries. The scripted client
+asked twice and the runner did the work once. In the claim report, look for
+the refuted parent and the established fix. These judgments come from a
+retained Java job. The reactions list shows what ran automatically after the
+writer scan. Open the outcome of `consumer-backlog` with
+`"$itl" events inspect ID --offline "$copy"` to see what still needs work.
+
+[Follow a retained merge before review](#follow-a-retained-merge-through-review) ·
+[Add a reaction](#connect-another-program) · [Find the owner of each event](#which-part-did-the-work)
+
+<details>
+<summary>Open the individual reports and rebuild writer progress</summary>
+
+```sh
 python3 llm-dlc/tools/merge_discovery.py status 70001 --history "$copy" --itl "$itl" --format md
 python3 llm-dlc/tools/factory_events.py --itl "$itl" show --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" briefs --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" jobs --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" submissions --offline "$copy"
-python3 llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" legs local-recheck --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" releases --offline "$copy"
@@ -26,14 +44,10 @@ python3 llm-dlc/tools/sync.py writer status --history "$copy" --itl "$itl" --con
 ```
 
 Pick the invocation printed by the demonstration or the ID beside `ViewPublished`.
-Repeat `show --offline "$copy"` with `--from ID`. Each line lists the observations it used.
+Repeat the `factory_events.py` command for `show` with `--from ID`. Each line lists the observations it used.
 A number orders arrivals in this journal. Source positions and times belong to the original records.
-To revisit the local agent and its commit, run
 
-```sh
-"$itl" show --offline "$copy"
-"$itl" events reactions --offline "$copy"
-```
+</details>
 
 To focus on the submitting process, take the invocation ID from `turns` and
 run `"$itl" show INVOCATION --tools --offline "$copy"`. This opens its
@@ -74,7 +88,7 @@ python3 -I llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "
 First the claim stands alone. Then the attempts appear. Finally the reader can
 show the parent and fix judgments. The demo [resumes its view](../engine/python/events.md#resume-a-projection)
 after registration and again after the local count job. You can use the same
-`--at` option on `briefs`, `legs`, `turns`, `jobs`, `submissions`, `cases` and `releases`.
+`--at` option on `briefs`, `legs`, `turns`, `jobs`, `submissions`, `rounds`, `cases` and `releases`.
 The revision pins when this journal learned the facts. An imported result can
 describe much earlier work.
 
