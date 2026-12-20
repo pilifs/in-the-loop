@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T13:50:13.986Z",
-  "duration_seconds": 46289,
+  "ended": "2026-12-20T13:54:18.208Z",
+  "duration_seconds": 46533,
   "stats": {
     "turns": 13,
-    "api_calls": 2098,
-    "tool_calls": 2177,
+    "api_calls": 2111,
+    "tool_calls": 2190,
     "tool_errors": 17,
     "compactions": 15,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 4196,
-      "output_tokens": 2535310,
-      "cache_read_input_tokens": 495593441,
-      "cache_creation_input_tokens": 5975017
+      "input_tokens": 4222,
+      "output_tokens": 2552068,
+      "cache_read_input_tokens": 500268255,
+      "cache_creation_input_tokens": 6002135
     }
   },
   "tools": {
-    "Bash": 2071,
+    "Bash": 2084,
     "Read": 47,
     "Edit": 30,
     "Write": 26,
@@ -289,24 +289,24 @@
     {
       "index": 15,
       "started": "2026-12-20T13:07:51.173Z",
-      "ended": "2026-12-20T13:50:13.986Z",
+      "ended": "2026-12-20T13:54:18.208Z",
       "turns": 0,
-      "api_calls": 116,
+      "api_calls": 129,
       "usage": {
-        "input_tokens": 232,
-        "output_tokens": 134498,
-        "cache_read_input_tokens": 24583627,
-        "cache_creation_input_tokens": 334168
+        "input_tokens": 258,
+        "output_tokens": 151256,
+        "cache_read_input_tokens": 29258441,
+        "cache_creation_input_tokens": 361286
       },
-      "peak_context_tokens": 349592
+      "peak_context_tokens": 376710
     }
   ],
   "log": {
-    "sha256": "cdc92cfad7462c30b790e4896d6632539a2108bc35cb5e99e7f4fd42b5d012ae",
-    "bytes": 15094216,
-    "lines": 10461,
+    "sha256": "f64c707bab2170f43690425bf5c20f55671e47743242eb3f171d5d16364526fb",
+    "bytes": 15177332,
+    "lines": 10508,
     "gzip_bytes": null,
-    "cutId": "8c56eb8904a148655a5e96a5ad51f9c5658186a7178b0b105cdec6f3062d692a",
+    "cutId": "df98bb801bbf3dfe7a5b12798fad655f5552548675663f5380bc8b534171a0e2",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -821,6 +821,14 @@
       "summary": "Find the folders of the workspaces in one jj call",
       "body": "run_common.workspaces is how the queue, a run's tools, the landing and the writer's run commands find a jj workspace's folder, at 25 call sites. It listed the workspaces and then asked jj for each one's folder in a process of its own: 37 processes and 544 ms, best of five, in this repository of 36 workspaces. sync.workspace_roots, which a sync, a check or a promotion calls when it looks for a session's log in another workspace, did the same in 550 ms.\n\nBoth now make one call, jj workspace list with a template that prints each name and its folder (root, empty when none is recorded), and take 31 and 37 ms. A jj whose listing cannot name the folder refuses the template, and only then is each workspace asked for as before. No behaviour changes: both forms were run, the earlier one through a stand-in jj that refuses the template, on this repository and on a scratch repository in five states (three workspaces, a folder with a space, a folder moved away, a forgotten workspace, no recorded folders), and gave the same answers in the same order.\n\nThe existing test of the listing now also counts the calls and compares the fallback's answer, and test_performance.py has one new unit test of sync.workspace_roots against a stand-in jj. Each fails with its change taken out. python3 lib/tools/test_costs.py run --changed passed: 190 test files, 3,137 tests, none skipped. test_review_phase.py makes 1,957 jj and git calls where it made 2,324; its wall time is set by disk waits in jj's commits and did not move measurably. The operating notes say to use these functions and not to ask jj for each workspace, and the results page of this run has the measurement.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "cdc92cfad7462c30b790e4896d6632539a2108bc35cb5e99e7f4fd42b5d012ae"
+    },
+    {
+      "change_id": "ozorlvpplwvnwyvxmopyuztrvzkvllvz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 30",
+      "body": "Cycle 30 of the events run (886a4dd5eda3, 35a96213316f and 1d6979e6e0dd) was read by revision and checked on a scratch export with a release build of it and cycle 29's tools beside its own. Nothing was run in that run's workspace and none of its files was edited.\n\nOne new finding, E59 (medium, reproduced). The third commit lets readers share the journal's directory lock. A writer then gets in only at a look, every 5 ms for two seconds, that finds no reader at all, and a reader arriving meanwhile goes ahead of it. With loops that read back to back, on a journal of 3,000 events four loops refuse 17 of 30 appends and eight refuse all 30; on 30,000 events two loops refuse 6 of 12 and three refuse 11 of 12. Cycle 28's build made every one of those appends. The commit's gain is measured too: of 32 readers started at once cycle 28 refuses 18 and cycle 30 none, and behind loops of the factory's own job report, which leave the lock free between reads, cycle 30 makes every append where cycle 28 refused up to half. The suggested fix is a second lock that a waiting writer holds and each reader passes through, so that new readers queue behind the writer.\n\nThe other two commits hold as documented. An append made through Events.launched() names the journal revision of its start: in a repository with two linked worktrees that share one --once ID, a child of one worktree writing into the other is refused with exit 4 and nothing is written, for a plain append, an emit with a handler and nine thousand rows in batches, while the same calls in its own journal go through; the check costs 3 ms of a 150 ms append on 30,000 events. The factory's observers then record what they saw without the attribution, beside a LaunchUnconfirmed row and a line on standard error.\n\nThe nine reports print the same bytes, exit code and standard error under cycle 29's and cycle 30's tools on eleven journals, the three demonstrations end with 97, 97 and 98 events, the changed test files pass in the export (38, 10, 5, 10 and 18 tests, and the engine's 2 store and 38 adoption tests), and a trial merge with this run's tip conflicts only in the generated test inventory and one trace manifest. The page now covers cycles 1 to 30, eighty-one commits and fifty-nine findings.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "f64c707bab2170f43690425bf5c20f55671e47743242eb3f171d5d16364526fb"
     }
   ],
   "logs": {
@@ -1406,6 +1414,15 @@
       "lines": 10461,
       "gzip_bytes": null,
       "cutId": "8c56eb8904a148655a5e96a5ad51f9c5658186a7178b0b105cdec6f3062d692a",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "f64c707bab2170f43690425bf5c20f55671e47743242eb3f171d5d16364526fb": {
+      "url": null,
+      "bytes": 15177332,
+      "lines": 10508,
+      "gzip_bytes": null,
+      "cutId": "df98bb801bbf3dfe7a5b12798fad655f5552548675663f5380bc8b534171a0e2",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }
