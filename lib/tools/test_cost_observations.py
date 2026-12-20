@@ -52,9 +52,17 @@ class CostPublication(unittest.TestCase):
 
         class History:
             rows = {}
+            written = []
+
+            def lookup(self, ids):
+                return {i: dict(self.rows[i], id=i, offset=1, recorded_ms=3) for i in ids if i in self.rows}
+
+            def append_batches(self, rows):
+                self.append(rows)
 
             def append(self, batch):
                 for row in batch:
+                    self.written.append(row["kind"])
                     ident = identity(row["source"], row["key"])
                     self.rows.setdefault(ident, row)
                     if self.rows[ident] != row:
@@ -74,6 +82,7 @@ class CostPublication(unittest.TestCase):
         self.assertEqual(len(history.rows), 1)
         for _ in range(2):
             self.assertEqual(costs.write_estimate(root, dest), before)
+        self.assertEqual(history.written.count("TestTimingObserved"), 2)  # the two collections
         with patch.object(Path, "replace", side_effect=OSError):
             with self.assertRaises(OSError):
                 costs.write_estimate(root, dest)
@@ -96,6 +105,47 @@ class CostPublication(unittest.TestCase):
         self.assertEqual([i for part in parts for i in part["inputs"]], refs)
         self.assertEqual(len(parts), 8)
         self.assertTrue(all(len(json.dumps(r)) < 1024 * 1024 for r in [*parts, summary]))
+
+    def test_large_estimate_compares_complete_timings_before_reusing_ids(self):
+        from unittest.mock import Mock
+        import cost_events
+        from itl_events import Events, identity
+
+        stored, sent = {}, []
+        def call(command, *, raw):
+            self.assertEqual(command, "append")
+            batch = json.loads(raw)
+            self.assertLessEqual(len(batch), 4095)
+            sent.append(len(batch))
+            for row in batch:
+                ref = identity(row["source"], row["key"])
+                if json.dumps(stored.setdefault(ref, row), sort_keys=True) != json.dumps(row, sort_keys=True):
+                    raise ValueError("conflicting occurrence")
+            return {"added": []}
+
+        history = Events()
+        history._call = call
+        history.lookup = Mock(side_effect=lambda ids: {i: stored[i] for i in ids if i in stored})
+        def samples(n):
+            for i in range(n):
+                test = dict(attempt=str(i), tree="tree", language="rust", profile="test", file="t", name="sample")
+                yield dict(identity=test, value=1.0, scope="run alone", outcome="passed"), str(i)
+
+        first = cost_events.timings(history, samples(4097), reuse=True)
+        self.assertEqual(sent, [4095, 2])
+        self.assertEqual([len(args[0]) for args, _ in history.lookup.call_args_list], [4096, 1])
+        sent.clear()
+        second = cost_events.timings(history, samples(4098), reuse=True)
+        self.assertEqual(first, second[:-1])
+        self.assertEqual(sent, [1])
+        self.assertEqual(cost_events.timings(history, samples(2), reuse=True), first[:2])
+        self.assertEqual(sent, [1])
+        stored[first[0]]["data"]["seconds"] = 1
+        with self.assertRaisesRegex(ValueError, "conflicting occurrence"):
+            cost_events.timings(history, samples(1), reuse=True)
+        history.lookup.side_effect = ValueError("read limit")
+        with self.assertRaisesRegex(ValueError, "conflicting occurrence"):
+            cost_events.timings(history, samples(1), reuse=True)
 
     def test_either_order_preserves_samples_outcomes_and_exact_exception_identities(self):
         outputs = []

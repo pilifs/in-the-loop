@@ -498,6 +498,11 @@ Each refresh has its own request. The result links to the immutable timing recor
 considered alongside the source analysis and historical baseline. Skips and unknown
 durations provide no input. A timing can first appear during estimation even though
 its test ran long ago. Use `--json` for the tested tree, attempt, profile and input IDs.
+Repeat an estimate and its result still lists every timing it used. The
+adapter reads existing timings in groups and sends only missing or differing
+measurements for append. If a lookup fails, the journal checks the whole
+group on append. A changed duration under an existing ID leaves the new
+request without a result in history. The local inventory has already been written.
 For more than 4,096 measurements, follow the result through `TimingInputs` groups
 with `itl events --from ID`. The count still describes individual measurements.
 Use `history --at HEAD` in the local checkout or with `--offline` to

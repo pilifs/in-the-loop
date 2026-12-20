@@ -4,6 +4,14 @@
 
 ## Where the work stands
 
+[Cost estimates](../factory-events.md#inspect-a-test-cost-estimate) reuse
+exact timing events. In a disposable checkout with 4,097 fixture measurements,
+four estimates previously sent 4,097, 4,097, 4,098 and 4,098 timing rows.
+They now send 4,097, zero, one and zero. Each result kept its ordered inputs.
+A conflicting duration left the fifth request without a result. A separate
+18-row fixture exceeded the old batch byte limit. The adapter recorded it in
+groups of eight, eight and two, and a repeat left the journal head unchanged.
+
 The [factory reports](../factory-events.md#follow-a-client-turn) now keep
 independent evidence visible when a supplemental link fails. Four extra
 events in a disposable 220-event history previously stopped six reports.

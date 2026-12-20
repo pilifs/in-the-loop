@@ -1,5 +1,6 @@
 """Opt-in test cost history. A request, an inventory and a timing have different identities."""
 import hashlib
+from itertools import islice
 import json
 import os
 from pathlib import Path
@@ -29,20 +30,41 @@ def request(history):
     return token
 
 
-def timings(history, samples):
+def _missing(history, candidates):
+    """Only an exact replay may skip the writer's occurrence check."""
+    while group := list(islice(candidates, FANOUT)):
+        try:
+            saved = history.lookup([ref for ref, _ in group])
+        except ValueError:
+            # A large lookup can exceed the read limit. The regular append
+            # also handles interrupted writes and diagnoses any conflict.
+            saved = {}
+        for ref, row in group:
+            prior = saved.get(ref)
+            if prior is not None and "stdout" not in prior:
+                # Identity omits duration, scope and outcome. Also, plain
+                # Python equality treats True, 1 and 1.0 as the same value.
+                stored = {key: prior[key] for key in row}
+                if json.dumps(stored, sort_keys=True) == json.dumps(row, sort_keys=True):
+                    continue
+            yield row
+
+
+def timings(history, samples, *, reuse=False):
     """The same verified immutable attempts can arrive by collection or estimation."""
-    batch, refs = [], []
-    for record, source in samples:
-        native = record["identity"]
-        data = {k: native[k] for k in ("attempt", "tree", "language", "profile", "file", "name")}
-        data.update(seconds=record["value"], scope=record["scope"], outcome=record["outcome"])
-        batch.append(event(TIMING, source, "TestTimingObserved", data))
-        refs.append(identity(TIMING, source))
-        if len(batch) == 512:
-            history.append(batch)
-            batch.clear()
-    if batch:
-        history.append(batch)
+    refs = []
+
+    def candidates():
+        for record, source in samples:
+            native = record["identity"]
+            data = {k: native[k] for k in ("attempt", "tree", "language", "profile", "file", "name")}
+            data.update(seconds=record["value"], scope=record["scope"], outcome=record["outcome"])
+            ref = identity(TIMING, source)
+            refs.append(ref)
+            yield ref, event(TIMING, source, "TestTimingObserved", data)
+
+    rows = candidates()
+    history.append_batches(_missing(history, rows) if reuse else (row for _, row in rows))
     return refs
 
 
@@ -68,7 +90,7 @@ def _inputs(history, refs):
 
 def completed(history, token, samples, doc, content):
     """Record the exact output and the immutable samples considered during this calculation."""
-    refs = timings(history, samples)
+    refs = timings(history, samples, reuse=True)
     data = dict(inventorySha256=hashlib.sha256(content).hexdigest())
     if len(refs) > FANOUT:
         data["timingCount"] = len(refs)
