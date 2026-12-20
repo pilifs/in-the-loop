@@ -126,7 +126,14 @@ print(history.emit_many([build, *pages]))
 `emit_many` returns the newly added IDs in order. It checks and commits the entire
 source batch before requesting any reactions. A conflicting retry rejects the batch.
 Repeated occurrences within it and IDs already in history cause no extra calls.
-Subscriptions are fixed for the call. A callback can install one for the next call.
+Both `append` and `emit_many` accept a generator. They copy each event as
+it arrives, so the producer can reuse a dictionary after each `yield`.
+The client stops at the first row that exceeds the group's count or byte
+limit and submits nothing. Use [`append_batches`](#import-a-long-history)
+for imports that can span several groups.
+
+Subscriptions are fixed before iteration begins. A generator or callback
+can install one for the next call.
 Use separate subscriptions for independent work.
 
 ## Run a step after a successful handler

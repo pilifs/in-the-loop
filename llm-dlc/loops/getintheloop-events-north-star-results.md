@@ -4,6 +4,14 @@
 
 ## Where the work stands
 
+The [Python client](../../engine/python/events.md#react-to-a-group-of-changes)
+now copies each event as a producer yields it. In a disposable worktree,
+reusing a row previously collapsed three imports into one. Reusing just
+the payload sent the final value to every handler. The exported client
+kept all three rows and delivered each page's value to both handlers in
+sequence. A retry added nothing. The saved history showed six completed
+requests at that point and nine after a fourth page used the new subscriptions.
+
 The [controller and brief reports](../factory-events.md#follow-a-client-turn)
 can now display independent records after a malformed observation. Adding
 six rows to a disposable 3,042-event journal previously stopped `legs`,

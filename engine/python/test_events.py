@@ -75,7 +75,59 @@ class Batches(unittest.TestCase):
             for i in range(5):
                 row["key"] = str(i)
                 yield row
-        self.assertEqual(self.history.append_batches(stream()), list("01234"))
+        for write in (self.history.append_batches, self.history.append, self.history.emit_many):
+            self.assertEqual(write(stream()), list("01234"))
+
+    def test_handlers_and_followups_see_the_payload_at_yield_and_subscriptions_at_entry(self):
+        stored = {}
+        def record(command, *, raw):
+            fresh = {}
+            for row in json.loads(raw):
+                ident = identity(row["source"], row["key"])
+                if ident not in stored:
+                    fresh[ident] = row
+            stored.update(fresh)
+            return {"added": list(fresh)}
+        self.history._call = record
+        seen = []
+        late = Mock(return_value={})
+        def render(row, token):
+            seen.append((row["kind"], row["data"]["page"][0]))
+            return row["data"]
+        step = self.history.subscribe("docs", "Page", "render", render)
+        step.then("index", render)
+
+        def pages():
+            data = {"page": [0]}
+            for number in (1, 2):
+                data["page"][0] = number
+                yield event("docs", str(number), "Page", data)
+                step.then("index", late)
+                self.history.subscribe("docs", "Page", "extra", late)
+            data.clear()
+
+        ids = self.history.emit_many(pages())
+        self.assertEqual([stored[i]["data"] for i in ids], [{"page": [1]}, {"page": [2]}])
+        self.assertEqual(seen, [("Page", 1), ("Completed", 1), ("Page", 2), ("Completed", 2)])
+        self.assertEqual(self.history.emit_many(pages()), [])
+        late.assert_not_called()
+        self.history.emit(event("docs", "3", "Page", {"page": [3]}))
+        self.assertEqual(late.call_count, 2)
+
+    def test_atomic_writes_stop_at_the_group_limit_before_contacting_the_recorder(self):
+        def overflow(count, text):
+            for i in range(count):
+                yield event("docs", str(i), "Page", {"text": text})
+            self.fail("read past the first oversized row")
+        for write in (self.history.append, self.history.emit_many):
+            with self.assertRaisesRegex(ValueError, "4095"):
+                write(overflow(4096, ""))
+            with self.assertRaisesRegex(ValueError, "8 MiB"):
+                write(overflow(9, "🌲" * 240000))
+        self.assertEqual(self.groups, [])
+        self.history.emit_many([])
+        self.history.append([])  # An explicit empty append still reconciles a pending write.
+        self.assertEqual(self.groups, [[]])
 
     def test_import_counts_utf8_bytes_including_the_last_append(self):
         text = "🌲" * 240000

@@ -21,7 +21,7 @@ def event(source, key, kind, data, *, inputs=(), occurred=None, version=1):
 
 
 class InvalidPayload(ValueError):
-    """The CLI rejected the JSON or its size before committing the batch."""
+    """The client or CLI rejected the JSON or its size before committing the batch."""
 
 
 class LaunchUnavailable(ValueError):
@@ -48,6 +48,31 @@ def _check_data(value):
 def _encode(batch):
     _check_data(batch)
     return json.dumps(batch, allow_nan=False, ensure_ascii=False, separators=(",", ":")).encode()
+
+
+_MAX_ROWS = 4095
+_MAX_BYTES = 8 * 1024 * 1024
+
+
+def _group(rows, label="event batch"):
+    # A producer can reuse the row or any nested object on its next yield.
+    # Freeze the exact bytes now, counting a separator or closing bracket
+    # per row. Return the size without the opening bracket for composition.
+    batch = []
+    size = 0
+    for row in rows:
+        if len(batch) == _MAX_ROWS:
+            raise ValueError(f"{label} exceeds {_MAX_ROWS} application events per group")
+        raw = _encode(row)
+        size += len(raw) + 1
+        if size + 1 > _MAX_BYTES:
+            raise InvalidPayload(f"{label} exceeds 8 MiB")
+        batch.append(raw)
+    return batch, size
+
+
+def _pack(batch):
+    return b"[" + b",".join(batch) + b"]"
 
 
 def _reaction_source(name):
@@ -226,7 +251,8 @@ class Events:
 
     def append(self, rows):
         """Import a bounded group. Unchanged observations return no new IDs."""
-        return self._call("append", raw=_encode(list(rows)))["added"]
+        batch, _ = _group(rows)
+        return self._call("append", raw=_pack(batch))["added"]
 
     def append_batches(self, rows, *, final=()):
         """Import an ordered stream and append its closing records together.
@@ -234,36 +260,24 @@ class Events:
         Each append commits independently. Failure can leave a prefix
         visible. Retry with the same keys and content. Never dispatch.
         """
-        # Freeze each row as yielded, including when an iterator reuses
-        # an object. Measure and send exactly the same compact UTF-8 bytes.
-        limit = 8 * 1024 * 1024
-        closing = []
-        closing_size = 0
-        for row in final:
-            raw = _encode(row)
-            closing_size += len(raw) + 1
-            if len(closing) == 4095 or closing_size + 1 > limit:
-                raise ValueError("closing events must fit one append")
-            closing.append(raw)
-
+        closing, closing_size = _group(final, "closing events")
         added = []
         def send(batch):
-            raw = b"[" + b",".join(batch) + b"]"
-            added.extend(self._call("append", raw=raw)["added"])
+            added.extend(self._call("append", raw=_pack(batch))["added"])
 
         batch = []
         size = 1  # one bracket plus a separator or closing bracket per row
         for row in rows:
             raw = _encode(row)
             cost = len(raw) + 1
-            if cost + 1 > limit:
+            if cost + 1 > _MAX_BYTES:
                 raise ValueError("single event exceeds the journal batch limit")
-            if len(batch) == 4095 or size + cost > limit:
+            if len(batch) == _MAX_ROWS or size + cost > _MAX_BYTES:
                 send(batch)
                 batch, size = [], 1
             batch.append(raw)
             size += cost
-        if len(batch) + len(closing) > 4095 or size + closing_size > limit:
+        if len(batch) + len(closing) > _MAX_ROWS or size + closing_size > _MAX_BYTES:
             send(batch)
             batch = []
         if batch or closing:
@@ -289,11 +303,12 @@ class Events:
         are recorded and raised after independent handlers have run. A journal
         failure stops dispatch. Reconcile missing outcomes at the destination.
         """
-        batch = list(rows)
+        handlers = _freeze(self._handlers)
+        batch, _ = _group(rows)
         if not batch:
             return []
-        handlers = _freeze(self._handlers)
-        raw = _encode(batch)
+        raw = _pack(batch)
+        del batch
         added = self._call("append", raw=raw)["added"]
         if not handlers or not added:
             return added

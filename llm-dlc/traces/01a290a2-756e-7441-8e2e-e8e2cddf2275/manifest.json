@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T14:19:25.239Z",
-  "duration_seconds": 53469,
+  "ended": "2026-12-20T14:36:52.136Z",
+  "duration_seconds": 54515,
   "stats": {
-    "turns": 32,
-    "api_calls": 4081,
-    "tool_calls": 7158,
+    "turns": 33,
+    "api_calls": 4148,
+    "tool_calls": 7277,
     "tool_errors": 99,
-    "compactions": 31,
+    "compactions": 32,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 7610047,
-      "output_tokens": 1548978,
-      "cache_read_input_tokens": 701847439,
+      "input_tokens": 7770580,
+      "output_tokens": 1581787,
+      "cache_read_input_tokens": 711241864,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3732,
-    "Bash": 3027,
-    "apply_patch": 277,
-    "spawn_agent": 79,
+    "exec": 3795,
+    "Bash": 3074,
+    "apply_patch": 284,
+    "spawn_agent": 81,
     "followup_task": 34,
     "wait": 7,
     "list_agents": 1,
@@ -128,6 +128,17 @@
     "~/.cache/in-the-loop/domain-streams-tmp/session28/second/engine/cli/tests/adoption.rs",
     "~/.cache/in-the-loop/domain-streams-tmp/session28/second/engine/python/events.md",
     "~/.cache/in-the-loop/domain-streams-tmp/session28/second/engine/python/itl_events.py",
+    "~/.cache/in-the-loop/domain-streams-tmp/session33/draft/ARCHITECTURE.md",
+    "~/.cache/in-the-loop/domain-streams-tmp/session33/draft/engine/cli/README.md",
+    "~/.cache/in-the-loop/domain-streams-tmp/session33/draft/engine/cli/src/events/turns.rs",
+    "~/.cache/in-the-loop/domain-streams-tmp/session33/draft/engine/cli/tests/adoption.rs",
+    "~/.cache/in-the-loop/domain-streams-tmp/session33/draft/llm-dlc/factory-events.md",
+    "~/.cache/in-the-loop/domain-streams-tmp/session33/draft/llm-dlc/loops/getintheloop-events-north-star-results.md",
+    "~/.cache/in-the-loop/domain-streams-tmp/session33/draft/llm-dlc/tools/agy_client.py",
+    "~/.cache/in-the-loop/domain-streams-tmp/session33/draft/llm-dlc/tools/client_events.py",
+    "~/.cache/in-the-loop/domain-streams-tmp/session33/draft/llm-dlc/tools/run_events.py",
+    "~/.cache/in-the-loop/domain-streams-tmp/session33/draft/llm-dlc/tools/test_agent_client.py",
+    "~/.cache/in-the-loop/domain-streams-tmp/session33/draft/llm-dlc/tools/test_agy.py",
     "~/.cache/in-the-loop/domain-streams-tmp/tmp.5RAfi5qJQd/lib/tools/cost_events.py",
     "~/.cache/in-the-loop/domain-streams-tmp/tmp.5RAfi5qJQd/lib/tools/cost_observations.py",
     "~/.cache/in-the-loop/domain-streams-tmp/tmp.5RAfi5qJQd/lib/tools/test_cost_observations.py",
@@ -572,24 +583,38 @@
     {
       "index": 31,
       "started": "2026-12-20T13:56:46.783Z",
-      "ended": "2026-12-20T14:19:25.239Z",
+      "ended": "2026-12-20T14:27:59.281Z",
       "turns": 1,
-      "api_calls": 140,
+      "api_calls": 150,
       "usage": {
-        "input_tokens": 247863,
-        "output_tokens": 39111,
-        "cache_read_input_tokens": 25435442,
+        "input_tokens": 250558,
+        "output_tokens": 54017,
+        "cache_read_input_tokens": 27966073,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 251770
+      "peak_context_tokens": 254364
+    },
+    {
+      "index": 32,
+      "started": "2026-12-20T14:27:59.290Z",
+      "ended": "2026-12-20T14:36:52.136Z",
+      "turns": 1,
+      "api_calls": 57,
+      "usage": {
+        "input_tokens": 157838,
+        "output_tokens": 17903,
+        "cache_read_input_tokens": 6863794,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 165992
     }
   ],
   "log": {
-    "sha256": "154a48035347431b648bb5e0894d1e35b09c0eace6906662613eda03b61c6153",
-    "bytes": 57703409,
-    "lines": 32327,
+    "sha256": "7e306e6df586009514a7fd9a17b40c888b1807d378bb9161af26470b27898247",
+    "bytes": 58779492,
+    "lines": 32850,
     "gzip_bytes": null,
-    "cutId": "5c4be791f5b901f8ffafd73d64d18e8c918ef6097780e5d53f4734d2a985a7a9",
+    "cutId": "c46569495bd0f5958d65c2a95b92e7f5680ea409d57af0ec46bc6ed0883b1be1",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1282,6 +1307,14 @@
       "summary": "Keep independent brief and controller history readable",
       "body": "Report a malformed controller or intake observation by ID, source and kind. Validate bindings before attaching a session or turns, and keep receipts from standing in for rejected decisions. Read-only intake and factory commands share the gap handling. Python projections stay strict unless given a callback.\n\nAll 3,195 selected tests passed. Six extra observations in a disposable 3,042-event journal previously caused three tracebacks. Each affected command now reproduces the clean output and identifies its three gaps on stderr. Seven projections matched the previous reader in 86 saved histories. Replayed all nine reports at eight stages and the combined head, and verified two controller reservations with each of three client stand-ins.",
       "log_sha256": "154a48035347431b648bb5e0894d1e35b09c0eace6906662613eda03b61c6153"
+    },
+    {
+      "change_id": "pyurxmywxoouqqxpqvpzstuprkkqplkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Freeze Python events as producers yield each row",
+      "body": "Encode each row before advancing the iterator, enforce the group limits before writing and take the handler tree before iteration. Reusing a row or payload now keeps each occurrence intact in history and in its reactions.\n\nAll 3,519 selected tests passed. An exported client kept three distinct imports and sent three different page values through two handlers. Repeating the input ran none. Oversized batches left the head unchanged and the 4,101-event import tutorial added zero events on repeat.",
+      "log_sha256": "7e306e6df586009514a7fd9a17b40c888b1807d378bb9161af26470b27898247"
     }
   ],
   "logs": {
@@ -2056,6 +2089,15 @@
       "lines": 32327,
       "gzip_bytes": null,
       "cutId": "5c4be791f5b901f8ffafd73d64d18e8c918ef6097780e5d53f4734d2a985a7a9",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "7e306e6df586009514a7fd9a17b40c888b1807d378bb9161af26470b27898247": {
+      "url": null,
+      "bytes": 58779492,
+      "lines": 32850,
+      "gzip_bytes": null,
+      "cutId": "c46569495bd0f5958d65c2a95b92e7f5680ea409d57af0ec46bc6ed0883b1be1",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }
