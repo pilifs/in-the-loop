@@ -353,6 +353,8 @@ def _read_agy_stream(ac, child, attempt: Path, session: str, cwd: Path, model: s
                     if mismatch:
                         child.terminate()
                         break
+                    if isinstance(ev.get("init"), dict) and ev["init"].get("conversation_id"):
+                        observe("check_conversation", ev["init"]["conversation_id"])
                     observe("binding", turn.thread)
                     ac.emit({"type": "system", "subtype": "init", "session_id": session, "client": "agy",
                              "thread_id": turn.thread, "model": model, "cwd": str(cwd)})
@@ -364,6 +366,10 @@ def _read_agy_stream(ac, child, attempt: Path, session: str, cwd: Path, model: s
                 _handle_step_update(ac, step, session, turn, text_buf, started_tools, committed, denied)
             elif kind == "result":
                 res = ev.get("result") or {}
+                if turn.thread and res.get("conversation_id"):
+                    # The client has already bound the init. A conflicting result
+                    # must not become evidence for that conversation.
+                    observe("check_conversation", res["conversation_id"])
                 if not turn.thread and res.get("conversation_id"):
                     mismatch = _bind_conv(ac, res["conversation_id"], session, cwd, model, effort, n, attempt, before, parent, turn)
                     if mismatch:

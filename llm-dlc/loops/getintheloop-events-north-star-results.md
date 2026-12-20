@@ -252,6 +252,12 @@ The session showed the tool status without extracting an exit from command
 output. One test recovered from a tool denial. Another ended in a client
 error despite a zero process exit.
 
+Five scripted streams left 533 observations. A result that first identified
+the conversation and one that agreed with initialization each retained
+65 paired tools. A different conversation's tools were ignored after binding.
+Two conflicting streams left the 64 pairs already flushed without a linked
+result. The original client returned success in all five cases.
+
 In a separate disposable loop, two agy reservations continued one conversation.
 Four text turns submitted eight requests for two jobs. The snapshot at the
 first exit showed four requests. On the extended 2,806-event journal, eight

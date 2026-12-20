@@ -32,8 +32,11 @@ class Recording:
         self.source = "agent-client/" + given.get("client", "codex")
         if self.source not in CLIENTS:
             raise ValueError("unknown client")
+        # A step can name the conversation before the first binding.
+        # Only the launcher's own successful bind establishes ThreadBound.
+        self.conversation = None
         if self.source == AGY and given["resumed"]:
-            self._check_conversation(given["resumed"])
+            self.check_conversation(given["resumed"])
         self.thread = None
         self.attempt = uuid.uuid4().hex
         self.rows = []
@@ -84,14 +87,18 @@ class Recording:
         self.add("result", "LaunchFailed", {}, self.selection)
         self.flush()
 
-    @staticmethod
-    def _check_conversation(thread):
+    def check_conversation(self, thread):
+        if self.conversation:
+            if self.conversation != thread:
+                raise ValueError("inconsistent agy conversation")
+            return
         if not isinstance(thread, str) or str(uuid.UUID(thread)) != thread:
             raise ValueError("expected an agy conversation UUID")
+        self.conversation = thread
 
     def binding(self, thread):
         if self.source == AGY:
-            self._check_conversation(thread)
+            self.check_conversation(thread)
         if thread == self.thread:
             return
         self.thread = thread
@@ -108,11 +115,12 @@ class Recording:
         if (not isinstance(name, str) or name not in AGY_TOOLS or info.get("name", name) != name
                 or state not in ("ACTIVE", "DONE", "ERROR", "CANCELED")):
             return
-        conversation = step.get("conversation_id") or self.thread
-        if (conversation and not isinstance(conversation, str)) or (self.thread and conversation != self.thread):
-            return
+        if conversation := step.get("conversation_id"):
+            if self.thread and conversation != self.thread:
+                return  # A different conversation's tool cannot belong to this binding.
+            self.check_conversation(conversation)
         index = step.get("step_index")
-        handle = (conversation, name, index) if type(index) is int and index >= 0 else None
+        handle = (self.conversation, name, index) if type(index) is int and index >= 0 else None
         status = "cancelled" if state == "CANCELED" else (
             "failed" if state == "ERROR" or info.get("error") else "completed")
         self._tool(AGY_TOOLS[name], handle, state == "ACTIVE", status)

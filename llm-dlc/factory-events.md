@@ -172,7 +172,7 @@ agy_copy=$(find "$lab/agy/copy" -mindepth 1 -maxdepth 1 -type d)
 python3 -I llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$agy_copy"
 ```
 
-The wrapper reports the process it started. The next line identifies the
+The wrapper reports the process it started. The turn line identifies the
 client, its result and the child exit. Follow the result ID to inspect the
 exact attempt. The `turns`, `legs` and `jobs` views carry that client identity
 through both submissions. In JSON, `thread` holds the confirmed Codex thread
@@ -182,8 +182,10 @@ Agy reports command, file read and file change steps. An explicit start and
 finish pair by tool name and step index in one conversation and attempt.
 A finish alone stays visible. A completed command has no separate exit code
 in this stream. A failed tool can precede a successful turn, and a child
-can exit zero even when the adapter reports failure.
-
+can exit zero even when the adapter reports failure. When a result names a
+different conversation from the binding, observation stops. The client
+continues and the turn has no linked result or capture. A conversation
+ID in an earlier step alone never establishes a binding.
 
 For an existing trusted launch, prefix the command with `itl run --events --` in the same
 worktree. The recording option keeps the command's ordinary behavior and permissions.
