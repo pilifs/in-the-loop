@@ -976,6 +976,10 @@ The CLI distinguishes JSON and byte limit refusals on append (exit 3) from journ
 errors. A refused handler result lets the Python client record failure and continue
 with the next subscription. An ambiguous write still stops dispatch.
 `itl events --from ID` follows inputs backwards and results forwards independently in journal order.
+`itl events inspect ID` and Python's `Events.inspect` check the journal and open
+the one committed pack containing the named event. The CLI links direct inputs
+to other events or sessions. `itl show` lists up to three direct references per
+session or invocation and keeps the full count and trace link.
 `itl events changes` selects complete groups after an optional cursor and up to
 an optional journal head. The local store exposes the group boundaries verified
 while opening the view. Its ordered extension index restricts payload reads to

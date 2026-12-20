@@ -25,6 +25,14 @@ of `events`, `events --json` and `replay`. With the same 62-event history and a 
 the lock was free after the first byte in all three cases. Reports buffer the rendered
 output in memory until verification finishes.
 
+A session now links directly to the first three application events that reference
+each step. The demonstration shows one context choice and two submissions.
+[`itl events inspect ID`](../../engine/cli/README.md#record-a-domain-event) opens the
+chosen data and its direct inputs. Samples from snapshots with 370 and 2,553 events
+matched the corresponding full replay rows. In the adoption test, damage to a
+different pack stopped full replay while the selected result remained readable.
+Inspection of the damaged event failed.
+
 ## Check discovery before admission
 
 The [discovery walkthrough](../factory-events.md#check-the-source-coverage) uses

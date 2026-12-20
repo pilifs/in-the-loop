@@ -24,6 +24,14 @@ only the result of the word-count request. A second consumer can reference that
 request without its response being mistaken for a count.
 Omit the subscription to record without automation. The previous request and outcome remain readable.
 
+To read just the result, take its ID from the `Completed` line.
+Run `itl events inspect ID` to see the count and a link back to the request.
+Use `history.inspect(ident)` in Python or add `--json` at the command line for
+one object in the same format as an item of `history.read()`. You can supply
+`offline=copy` or `--offline DIRECTORY` respectively. The reader checks the
+journal and the pack holding that event. Other packs can remain unread.
+An unknown ID or a standard observation such as a session gives an error.
+
 ## React to a group of changes
 
 For example, record a documentation build and two pages together. The application

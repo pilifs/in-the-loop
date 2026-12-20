@@ -1516,6 +1516,8 @@ assert [r["kind"] for r in h.read(focus=start)] == ["Opened"]
         let show = good(itl(&repo, &["show", owner]).args(&suffix).output().unwrap());
         assert!(show.contains(&format!("references to the session 1  → itl events --from {owner}")));
         assert!(show.contains(&format!("application references 1  → itl events --from {start}")));
+        assert!(show.contains(r#""Discussed"  → itl events inspect "#));
+        assert!(show.contains(r#""Opened"  → itl events inspect "#));
         let back = good(itl(&repo, &["events", "--from", owner]).args(&suffix).output().unwrap());
         assert!(back.contains(&format!("session {owner}  → itl show {owner}")));
     }
@@ -1593,7 +1595,7 @@ h.subscribe("docs", "Edition", "count", count)
 opened, = h.read()
 start, = opened["inputs"]
 a = event("docs", "1", "Edition", {}, inputs=[opened["id"]])
-b = event("docs", "2", "Edition", {}, inputs=[identity("docs","1")])
+b = event("docs", "2", "Edition", {"value":"\u009b31m"}, inputs=[identity("docs","1")], occurred="local\nclock")
 assert h.append([a,a]) == [identity("docs","1")]
 assert h.emit(a) == identity("docs","1") and not calls
 assert h.emit(b) == h.emit(b)
@@ -1681,6 +1683,30 @@ assert opened[:3] == ["events","--from",start]
 back = follow(*opened)
 assert back[0] == "show" and follow(*back) == opened
 assert follow("replay",path) == back
+# Open only the selected result. Follow its exact inputs from a saved
+# snapshot while keeping unrelated payloads out of the display.
+def inspect(row, *args):
+    return subprocess.check_output([sys.argv[1],"events","inspect",row["id"],*args], text=True)
+assert h.inspect(rows[63]["id"]) == rows[63]
+assert h.inspect(rows[63]["id"],offline=path) == rows[63]
+assert json.loads(inspect(rows[4],"--offline",path,"--json")) == rows[4]
+result = inspect(rows[4])
+assert 'data {"words":2}' in result and join not in result
+edition = inspect(rows[2])
+assert r'occurred "local\nclock" (source)' in edition and " UTC" in edition
+assert r'\u009b31m' in edition and "\u009b" not in edition and h.inspect(rows[2]["id"]) == rows[2]
+assert "Open one event with itl events inspect ID" in subprocess.check_output(
+    [sys.argv[1],"events","--from",rows[4]["id"]], text=True)
+joined = inspect(rows[-1])
+assert joined.index(branch) < joined.index(rows[4]["id"]) and "words" not in joined
+assert follow("events","inspect",rows[0]["id"],"--offline",path) == back
+request = follow("events","inspect",rows[4]["id"],"--offline",path)
+assert request == ["events","inspect",rows[3]["id"],"--offline",path]
+assert follow(*request) == ["events","inspect",rows[2]["id"],"--offline",path]
+for invalid in [[start], ["f"*32], [join,"--from",start]]:
+    result = subprocess.run([sys.argv[1],"events","inspect",*invalid], capture_output=True)
+    assert result.returncode and not result.stdout
+assert h.read() == rows and len(calls) == 1
 # A stopped reader cannot block the recorder, even with an undrained pipe.
 fd = os.open(store, os.O_DIRECTORY)
 try:
@@ -1820,7 +1846,8 @@ assert h.changes(after,at=delta["head"]) == delta
 try: h.changes(at=after)
 except ValueError: pass
 else: raise AssertionError()
-for cmd in [["replay"], ["events","--from",join]]:
+assert json.loads(inspect(rows[4],"--json")) == rows[4]
+for cmd in [["replay"], ["events","--from",join], ["events","inspect",rows[63]["id"]]]:
     result = subprocess.run([sys.argv[1], *cmd], capture_output=True)
     assert result.returncode != 0 and not result.stdout
 for check in [h.read, lambda: h.read(focus=join), lambda: h.append([batch[-1]])]:

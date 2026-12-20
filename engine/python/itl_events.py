@@ -76,6 +76,11 @@ class Events:
             args.extend(["--from", focus])
         return self._call("--json", *args)
 
+    def inspect(self, ident, *, offline=None):
+        """Read one application event by ID, checking only its pack against the journal."""
+        args = [] if offline is None else ["--offline", str(Path(offline).resolve())]
+        return self._call("inspect", ident, "--json", *args)
+
     def changes(self, after=None, *, at=None, groups=32, offline=None):
         """Return a page of events, its inclusive cursor (through) and the selected head.
 

@@ -84,7 +84,7 @@ pub fn link(root: &Path, invocation: Id, rev: &str) -> Result<()> {
 }
 
 // The journal orders observations. UTC is only a display hint, stable across machines.
-fn timestamp(ms: u64) -> String {
+pub(crate) fn timestamp(ms: u64) -> String {
     let fallback = || format!("{ms} ms since epoch");
     let Ok(seconds) = libc::time_t::try_from(ms / 1000) else { return fallback() };
     let mut tm = std::mem::MaybeUninit::uninit();
@@ -192,11 +192,18 @@ pub fn show(store: &Store, list: bool, selector: Option<&str>, suffix: &str, out
         n => recent.get(n.parse::<usize>()?.wrapping_sub(1)).ok_or_else(|| format!("unknown session number, see itl sessions{suffix}"))?.session,
     };
     view.session(session).ok_or_else(|| format!("unknown session, see itl sessions{suffix}"))?;
-    let uses = crate::events::uses(store)?;
+    let uses = crate::events::uses(store, session)?;
     writeln!(out, "session {session}  ·  observed processes in start order")?;
-    if let Some(count) = uses.get(&session) {
-        writeln!(out, "  application references to the session {count}  → itl events --from {session}{suffix}")?;
-    }
+    let references = |out: &mut Vec<u8>, id, indent: &str, scope: &str| -> io::Result<()> {
+        if let Some(refs) = uses.get(&id) {
+            writeln!(out, "{indent}application references{scope} {}  → itl events --from {id}{suffix}", refs.count)?;
+            for (event, kind) in &refs.examples {
+                writeln!(out, "{indent}  {kind:?}  → itl events inspect {event}{suffix}")?;
+            }
+        }
+        Ok(())
+    };
+    references(out, session, "  ", " to the session")?;
     let workflow = Workflow::read(&store.history()?)?;
     let steps = workflow.steps.iter().map(|s| (s.invocation, s)).collect();
     let next = successors(&workflow, &steps, session);
@@ -219,9 +226,7 @@ pub fn show(store: &Store, list: bool, selector: Option<&str>, suffix: &str, out
                 consumer(out, &details, step, role, suffix)?;
             }
         }
-        if let Some(count) = uses.get(&row.id) {
-            writeln!(out, "    application references {count}  → itl events --from {}{suffix}", row.id)?;
-        }
+        references(out, row.id, "    ", "")?;
         for (id, link) in links.get(&row.id).into_iter().flatten().filter(|(_, l)| !l.withdrawn) {
             writeln!(out, "    assertion {id}  → itl why {}{suffix}", link.commit)?;
         }

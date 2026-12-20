@@ -289,14 +289,24 @@ fn session_input(store: &Store, id: Id) -> Option<(&'static str, Id)> {
     }
 }
 
-pub fn uses(store: &Store) -> Result<HashMap<Id, usize>> {
-    let mut counts = HashMap::new();
+#[derive(Default)]
+pub struct References {
+    pub count: usize,
+    pub examples: Vec<(Id, String)>,
+}
+
+pub fn uses(store: &Store, session: Id) -> Result<HashMap<Id, References>> {
+    let mut counts = HashMap::<Id, References>::new();
     let mut seen = HashSet::new();
     visit(store, 0..store.count(), |row| {
         seen.clear();
         for input in row.event.inputs {
-            if session_input(store, input).is_some() && seen.insert(input) {
-                *counts.entry(input).or_default() += 1;
+            if session_input(store, input).is_some_and(|(_, owner)| owner == session) && seen.insert(input) {
+                let refs = counts.entry(input).or_default();
+                refs.count += 1;
+                if refs.examples.len() < 3 {
+                    refs.examples.push((row.id, row.event.kind.clone()));
+                }
             }
         }
         Ok(())
@@ -366,8 +376,61 @@ pub fn read(store: &Store, json: bool, focus: Option<Id>, suffix: &str, output: 
         }
         output.truncate(end);
     }
-    if json { output.extend_from_slice(b"]\n"); }
+    if json {
+        output.extend_from_slice(b"]\n");
+    } else if output.len() > base {
+        writeln!(output, "Open one event with itl events inspect ID{suffix}")?;
+    }
     Ok(())
+}
+
+// The journal identifies the committed occurrence. Only open its pack,
+// even when the inputs or results are stored in other payloads.
+fn inspect(store: &Store, target: Id, json: bool, suffix: &str, output: &mut Vec<u8>) -> Result<()> {
+    let missing = || format!("expected an application event ID, see itl events{suffix}");
+    if !matches!(store.view().record(target).map(|r| &r.fact), Some(Fact::Extension { topic: APPLICATION, .. })) {
+        return Err(missing().into());
+    }
+    let &(offset, ..) = store.view().issues().iter()
+        .find(|&&(_, id, decision)| id == target && decision == itl_standard::Decision::Opaque)
+        .ok_or_else(missing)?;
+    visit(store, offset..offset + 1, |row| {
+        if json {
+            serde_json::to_writer(&mut *output, &row)?;
+            output.push(b'\n');
+            return Ok(());
+        }
+        let event = row.event;
+        writeln!(output, "{:?} v{}  {target}  offset {offset}", event.kind, event.version)?;
+        writeln!(output, "  source {:?}  key {:?}", event.source, event.key)?;
+        if let Some(time) = event.occurred {
+            writeln!(output, "  occurred {time:?} (source)")?;
+        }
+        writeln!(output, "  recorded {}", crate::sessions::timestamp(row.recorded_ms))?;
+        // JSON escapes ASCII controls. Keep other terminal control bytes
+        // out of the human-readable report as well.
+        let data = serde_json::to_string(&event.data)?;
+        write!(output, "  data ")?;
+        let mut rest = data.as_str();
+        while let Some(i) = rest.find(char::is_control) {
+            let control = rest[i..].chars().next().unwrap();
+            write!(output, "{}\\u{:04x}", &rest[..i], control as u32)?;
+            rest = &rest[i + control.len_utf8()..];
+        }
+        writeln!(output, "{rest}")?;
+        for input in event.inputs {
+            if let Some((scope, session)) = session_input(store, input) {
+                writeln!(output, "  input {scope} {input}  → itl show {session}{suffix}")?;
+            } else if matches!(store.view().record(input).map(|r| &r.fact),
+                               Some(Fact::Extension { topic: APPLICATION, .. })) {
+                writeln!(output, "  input event  → itl events inspect {input}{suffix}")?;
+            } else {
+                writeln!(output, "  input observation {input}")?;
+            }
+        }
+        writeln!(output, "Trace inputs and results  → itl events --from {target}{suffix}")?;
+        Ok(())
+    })
 }
 
 // Resume only from a verified group boundary. An event ID can occur
@@ -427,18 +490,26 @@ pub fn run(mut args: &[&str]) -> Result<()> {
     if args == ["append"] {
         return append(&git::root(&env::current_dir()?)?);
     }
+    let mut target = None;
+    if let ["inspect", id, tail @ ..] = args {
+        target = Some(id.parse()?);
+        args = tail;
+    }
     let (mut json, mut focus, mut offline) = (false, None, None);
     while !args.is_empty() {
         args = match args {
             ["--json", tail @ ..] if !json => { json = true; tail }
-            ["--from", id, tail @ ..] if focus.is_none() => { focus = Some(id.parse()?); tail }
+            ["--from", id, tail @ ..] if target.is_none() && focus.is_none() => { focus = Some(id.parse()?); tail }
             ["--offline", path, tail @ ..] if offline.is_none() => { offline = Some(*path); tail }
-            _ => return Err("expected events [append | [--json] [--from ID] [--offline DIRECTORY]]".into()),
+            _ => return Err("expected events [inspect ID | --from ID] [--json] [--offline DIRECTORY]".into()),
         };
     }
     let store = match offline {
         Some(path) => Store::offline(path.into())?,
         None => Store::read(&git::root(&env::current_dir()?)?)?,
     };
-    crate::report::print(store, offline.is_some(), |s, suffix, out| read(s, json, focus, suffix, out))
+    crate::report::print(store, offline.is_some(), |s, suffix, out| match target {
+        Some(id) => inspect(s, id, json, suffix, out),
+        None => read(s, json, focus, suffix, out),
+    })
 }

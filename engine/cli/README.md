@@ -76,6 +76,14 @@ An application can cite a whole session by ID when it cannot identify a particul
 Look for those references under the session heading. Each invocation lists only its own
 references. Two events that just share an input remain separate.
 
+`itl show` also gives direct links to the first three events referencing the session
+and the first three referencing each invocation. Payloads can contain private data.
+To see a result such as a word count, copy its event ID from `itl events --from ID`
+and run `itl events inspect EVENT_ID`. It shows the data, the source's time when supplied,
+the recording time and links to direct inputs. Add `--json` to return exactly one event
+object. With `--offline DIRECTORY` the links stay in that snapshot. Inspection checks
+the journal and the pack containing this event. Use `itl replay` to check every payload.
+
 To [resume a projection](../python/events.md#resume-a-projection), start with
 `itl events changes`. Save the returned `through` revision with your view.
 Use `itl events changes --after REVISION` to read the next complete groups.

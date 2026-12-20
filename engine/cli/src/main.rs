@@ -46,6 +46,8 @@ fn help() {
   itl questions recovery NAME      Find the fewest withheld records needed per conclusion
   itl questions --help             Copy, compare and verify private questions
   itl events [--json] [--from ID]  Follow application inputs and results, optionally --offline DIRECTORY
+  itl events inspect ID [--json] [--offline DIRECTORY]
+                                   Open one event's recorded data and direct inputs
   itl events changes [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]
                                    Read a JSON page through a verified journal revision
   itl events append                Record a JSON array from standard input
