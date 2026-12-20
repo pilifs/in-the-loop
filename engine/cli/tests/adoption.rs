@@ -449,7 +449,8 @@ fn choose_from_a_committed_prefix_and_follow_both_consumers_offline() {
         assert!(downstream.contains(&format!("{role} from pick {stable}  selected {first}  → itl show {session} --offline")));
         assert!(winner.contains(&format!("itl show {} --offline", downstream.split_whitespace().nth(1).unwrap())));
     }
-    for other in [show("3"), show("5")] {
+    let others = [show("3"), show("5")];
+    for other in &others {
         assert!(other.contains(&format!("candidate for pick {stable}")));
         assert!(!other.contains(&check) && !other.contains(&review));
     }
@@ -506,6 +507,41 @@ fn choose_from_a_committed_prefix_and_follow_both_consumers_offline() {
     assert_eq!(chained["retained"], serde_json::json!([check, a, b, consumer]));
     assert_eq!(chained["transferred"].as_array().unwrap().len(), 2);
     assert_eq!(chained["picks"][1]["proposed"], b);
+
+    // A domain event can consume the choice itself. The first listed
+    // candidate finished later. Its session must not inherit the consumer.
+    let failed = read(&repo, &["id"]);
+    assert_eq!(itl(&repo, &["run", "--once", failed.trim(), "--", "false"]).output().unwrap().status.code(), Some(1));
+    let empty = read(&repo, &["id"]);
+    assert_eq!(itl(&repo, &["pick", failed.trim(), "--id", empty.trim()]).output().unwrap().status.code(), Some(1));
+    let mut append = itl(&repo, &["events", "append"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    let records = serde_json::json!([
+        {"source":"checks","kind":"Chosen","key":"one","version":1,"data":{},"inputs":[stable,stable]},
+        {"source":"checks","kind":"Skipped","key":"two","version":1,"data":{},"inputs":[empty.trim()]}
+    ]);
+    append.stdin.take().unwrap().write_all(records.to_string().as_bytes()).unwrap();
+    let ids: serde_json::Value = serde_json::from_str(&good(append.wait_with_output().unwrap())).unwrap();
+    let chosen = ids["added"][0].as_str().unwrap();
+    let skipped = ids["added"][1].as_str().unwrap();
+    let frozen = snapshot(&dir);
+    let winner = show(session);
+    assert!(winner.contains(&format!("application references to the pick 1  → itl events --from {stable} --offline")));
+    assert!(winner.contains(&format!("itl events inspect {chosen} --offline")));
+    let rejected = show("1");
+    assert!(rejected.contains(&format!("candidate for pick {}", empty.trim())));
+    assert!(!rejected.contains(skipped));
+    for previous in &others {
+        let other = show(previous.split_whitespace().nth(1).unwrap());
+        assert!(!other.contains(chosen));
+    }
+    let offline = |args: &[&str]| good(command(tmp.path(), env!("CARGO_BIN_EXE_itl")).env("PATH", "")
+        .args(["events"]).args(args).arg("--offline").arg(&dir).output().unwrap());
+    let link = format!("pick {stable}  selected {first}  → itl show {session} --offline");
+    assert!(offline(&["inspect", chosen]).contains(&link));
+    assert!(offline(&["--from", stable]).contains(&link));
+    assert!(offline(&["inspect", skipped]).contains(&format!("pick {}  no selection", empty.trim())));
+    assert_eq!(offline(&["--json", "--from", &first]).trim(), "[]");
+    assert_eq!(snapshot(&dir), frozen);
 }
 
 #[test]

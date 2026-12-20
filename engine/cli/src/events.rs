@@ -4,9 +4,9 @@ mod codex;
 
 use crate::Result;
 use itl_adapters::git;
-use itl_engine::sha256;
+use itl_engine::{journal::History, sha256};
 use itl_local::{Store, APPLICATION, PAYLOAD_LIMIT};
-use itl_standard::{Fact, Id, Oid, Record, Source};
+use itl_standard::{workflow::{Pick, Step, Workflow}, Archive, Fact, Id, Oid, Record, Source};
 use serde::{Deserialize, Serialize};
 use serde::de::{self, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde_json::{json, Map, Value};
@@ -303,6 +303,36 @@ fn session_input(store: &Store, id: Id) -> Option<(&'static str, Id)> {
     }
 }
 
+// Replay the pinned workflow only on the first human-readable link to
+// a pick. The extension's cause is the first candidate, never a verdict.
+#[derive(Default)]
+struct Links {
+    history: Option<History<Archive>>,
+    picks: HashMap<Id, Option<Id>>,
+}
+
+impl Links {
+    fn write(&mut self, store: &Store, id: Id, prefix: &str, suffix: &str, out: &mut Vec<u8>) -> Result<bool> {
+        if let Some((scope, session)) = session_input(store, id) {
+            writeln!(out, "{prefix}{scope} {id}  → itl show {session}{suffix}")?;
+            return Ok(true);
+        }
+        if !store.view().record(id).is_some_and(Pick::is_decision) { return Ok(false); }
+        if let Some(history) = self.history.take() {
+            self.picks = Workflow::read(&history)?.steps.into_iter()
+                .filter_map(|step| Some((step.invocation, step.pick?.winner()))).collect();
+        }
+        write!(out, "{prefix}pick {id}")?;
+        if let Some(winner) = self.picks.get(&id).ok_or("missing pick decision")? {
+            let (_, session) = session_input(store, *winner).ok_or("missing selected invocation")?;
+            writeln!(out, "  selected {winner}  → itl show {session}{suffix}")?;
+        } else {
+            writeln!(out, "  no selection")?;
+        }
+        Ok(true)
+    }
+}
+
 #[derive(Default)]
 pub struct References {
     pub count: usize,
@@ -314,7 +344,7 @@ pub struct Activity {
     pub turns: codex::Turns,
 }
 
-pub fn uses(store: &Store, session: Id) -> Result<Activity> {
+pub fn uses(store: &Store, session: Id, steps: &HashMap<Id, &Step>) -> Result<Activity> {
     let mut turns = codex::Turns::default();
     let mut counts = HashMap::<Id, References>::new();
     let mut seen = HashSet::new();
@@ -322,7 +352,12 @@ pub fn uses(store: &Store, session: Id) -> Result<Activity> {
         turns.observe(store, session, &row);
         seen.clear();
         for input in row.event.inputs {
-            if session_input(store, input).is_some_and(|(_, owner)| owner == session) && seen.insert(input) {
+            // Count the decision separately. An event naming both the pick
+            // and a candidate made two distinct declarations.
+            let owner = steps.get(&input).and_then(|step| {
+                step.session.or_else(|| steps.get(&step.pick.as_ref()?.winner()?)?.session)
+            });
+            if (input == session || owner == Some(session)) && seen.insert(input) {
                 let refs = counts.entry(input).or_default();
                 refs.count += 1;
                 if refs.examples.len() < 3 {
@@ -335,7 +370,8 @@ pub fn uses(store: &Store, session: Id) -> Result<Activity> {
     Ok(Activity { references: counts, turns })
 }
 
-pub fn read(store: &Store, json: bool, focus: Option<Id>, suffix: &str, output: &mut Vec<u8>) -> Result<()> {
+pub fn read(store: &Store, history: Option<History<Archive>>, json: bool, focus: Option<Id>,
+            suffix: &str, output: &mut Vec<u8>) -> Result<()> {
     if focus.is_some_and(|id| store.view().record(id).is_none()) {
         return Err("unknown event or observation".into());
     }
@@ -347,6 +383,7 @@ pub fn read(store: &Store, json: bool, focus: Option<Id>, suffix: &str, output: 
     let base = output.len();
     let mut rows = Vec::new();
     let mut past_focus = false;
+    let mut links = Links { history, ..Links::default() };
     visit(store, store.attachments(APPLICATION), |row| {
         if focus.is_some() {
             if row.event.inputs.iter().any(|i| selected.contains(i)) {
@@ -369,9 +406,7 @@ pub fn read(store: &Store, json: bool, focus: Option<Id>, suffix: &str, output: 
             writeln!(output, "{}  {}  {}  {} v{}  {}  inputs {}",
                 row.offset, row.id, event.source, event.kind, event.version, event.key, json!(event.inputs))?;
             for &input in &event.inputs {
-                if let Some((scope, session)) = session_input(store, input) {
-                    writeln!(output, "    {scope} {input}  → itl show {session}{suffix}")?;
-                }
+                links.write(store, input, "    ", suffix, output)?;
             }
         }
         if focus.is_some() {
@@ -407,7 +442,8 @@ pub fn read(store: &Store, json: bool, focus: Option<Id>, suffix: &str, output: 
 
 // The journal identifies the committed occurrence. Only open its pack,
 // even when the inputs or results are stored in other payloads.
-fn inspect(store: &Store, target: Id, json: bool, suffix: &str, output: &mut Vec<u8>) -> Result<()> {
+fn inspect(store: &Store, history: Option<History<Archive>>, target: Id, json: bool,
+           suffix: &str, output: &mut Vec<u8>) -> Result<()> {
     let missing = || format!("expected an application event ID, see itl events{suffix}");
     if !matches!(store.view().record(target).map(|r| &r.fact), Some(Fact::Extension { topic: APPLICATION, .. })) {
         return Err(missing().into());
@@ -415,6 +451,7 @@ fn inspect(store: &Store, target: Id, json: bool, suffix: &str, output: &mut Vec
     let &(offset, ..) = store.view().issues().iter()
         .find(|&&(_, id, decision)| id == target && decision == itl_standard::Decision::Opaque)
         .ok_or_else(missing)?;
+    let mut links = Links { history, ..Links::default() };
     visit(store, store.attachments_in(APPLICATION, offset..offset + 1), |row| {
         if json {
             serde_json::to_writer(&mut *output, &row)?;
@@ -440,10 +477,9 @@ fn inspect(store: &Store, target: Id, json: bool, suffix: &str, output: &mut Vec
         }
         writeln!(output, "{rest}")?;
         for input in event.inputs {
-            if let Some((scope, session)) = session_input(store, input) {
-                writeln!(output, "  input {scope} {input}  → itl show {session}{suffix}")?;
-            } else if matches!(store.view().record(input).map(|r| &r.fact),
-                               Some(Fact::Extension { topic: APPLICATION, .. })) {
+            if links.write(store, input, "  input ", suffix, output)? { continue; }
+            if matches!(store.view().record(input).map(|r| &r.fact),
+                        Some(Fact::Extension { topic: APPLICATION, .. })) {
                 writeln!(output, "  input event  → itl events inspect {input}{suffix}")?;
             } else {
                 writeln!(output, "  input observation {input}")?;
@@ -572,12 +608,13 @@ pub fn run(mut args: &[&str]) -> Result<()> {
             _ => return Err("expected events [inspect ID | --from ID] [--json] [--offline DIRECTORY]".into()),
         };
     }
-    let store = match offline {
-        Some(path) => Store::offline(path.into())?,
-        None => Store::read(&git::root(&env::current_dir()?)?)?,
+    let (store, history) = match offline {
+        Some(path) => Store::offline_with_history(path.into())?,
+        None => Store::read_with_history(&git::root(&env::current_dir()?)?)?,
     };
+    let history = history.filter(|_| !json);
     crate::report::print(store, offline.is_some(), |s, suffix, out| match target {
-        Some(id) => inspect(s, id, json, suffix, out),
-        None => read(s, json, focus, suffix, out),
+        Some(id) => inspect(s, history, id, json, suffix, out),
+        None => read(s, history, json, focus, suffix, out),
     })
 }

@@ -231,7 +231,8 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             return Ok(0);
         }
         if cmd == "replay" {
-            report::print(Store::offline(PathBuf::from(directory))?, true, report::replay)?;
+            let (store, history) = Store::offline_with_history(PathBuf::from(directory))?;
+            report::print(store, true, |s, suffix, out| report::replay(s, history, suffix, out))?;
             return Ok(0);
         }
     }
@@ -250,7 +251,10 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             let root = cwd.ancestors().find(|p| p.join(".git").exists()).ok_or("no Git worktree")?;
             match words.as_slice() {
                 ["compare", ids @ ..] => report::print(Store::read(root)?, false, |s, _, out| report::compare(s.view(), ids, out))?,
-                ["replay"] => report::print(Store::read(root)?, false, report::replay)?,
+                ["replay"] => {
+                    let (store, history) = Store::read_with_history(root)?;
+                    report::print(store, false, |s, suffix, out| report::replay(s, history, suffix, out))?;
+                }
                 ["path"] => println!("{}", Store::location(root)?.display()),
                 ["snapshot", directory] | ["snapshot", directory, "--at", _] => {
                     let (path, head) = Store::snapshot(root, Path::new(directory), words.get(3).copied())?;
@@ -277,12 +281,12 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 ("show", [id, "--tools"]) => (Some(*id), true),
                 _ => return Err("expected sessions or show [SESSION] [--tools], optionally --offline DIR".into()),
             };
-            let store = match offline {
-                Some(dir) => Store::offline(dir.into())?,
-                None => Store::read(&git::root(&env::current_dir()?)?)?,
+            let (store, history) = match offline {
+                Some(dir) => Store::offline_with_history(dir.into())?,
+                None => Store::read_with_history(&git::root(&env::current_dir()?)?)?,
             };
             report::print(store, offline.is_some(), |s, suffix, out|
-                sessions::show(s, *cmd == "sessions", selector, tools, suffix, out))?;
+                sessions::show(s, history, *cmd == "sessions", selector, tools, suffix, out))?;
         }
         ["log"] => {
             let root = git::root(&env::current_dir()?)?;

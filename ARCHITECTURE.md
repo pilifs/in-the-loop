@@ -993,8 +993,10 @@ with the next subscription. An ambiguous write still stops dispatch.
 `itl events --from ID` follows inputs backwards and results forwards independently in journal order.
 `itl events inspect ID` and Python's `Events.inspect` check the journal and open
 the one committed pack containing the named event. The CLI links direct inputs
-to other events or sessions. `itl show` lists up to three direct references per
-session or invocation and keeps the full count and trace link.
+to other events, sessions or the recorded winner of a pick. `itl show` lists up to
+three direct references per session, invocation or selected pick and keeps each
+count and trace link separate. These views reuse the journal verified at open.
+Only the workflow projection interprets the choice at its original cutoff.
 `itl events lookup` reads a set of application IDs at one head. It selects
 attachments before decoding and returns existing occurrences in journal order.
 Intake uses this path to preserve the original caller when a receipt is imported.

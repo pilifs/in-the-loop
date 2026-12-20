@@ -56,7 +56,8 @@ fn invocation(out: &mut impl Write, view: &View, row: &Invocation) -> io::Result
     Ok(())
 }
 
-pub fn replay(store: &Store, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
+pub fn replay(store: &Store, history: Option<itl_engine::journal::History<itl_standard::Archive>>,
+              suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let details = crate::sessions::Details::read(store)?;
     let view = store.view();
     writeln!(out, "{} verified events", store.count())?;
@@ -70,7 +71,7 @@ pub fn replay(store: &Store, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
         writeln!(out, "{}  invocation {}  {state} Operator assertion {id}", link.commit, link.invocation)?;
     }
     issues(out, view, true, suffix)?;
-    crate::events::read(store, false, None, suffix, out)
+    crate::events::read(store, history, false, None, suffix, out)
 }
 
 fn difference<T: Eq>(a: Option<T>, b: Option<T>) -> &'static str {

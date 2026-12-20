@@ -150,6 +150,12 @@ An application can cite a whole session by ID when it cannot identify a particul
 Look for those references under the session heading. Each invocation lists only its own
 references. Two events that just share an input remain separate.
 
+An event can also cite an `itl pick` decision. `itl events inspect EVENT_ID` shows the
+invocation selected at that decision and a link to its session. That session shows
+the event under **application references to the pick**. Use `itl events --from PICK_ID`
+to follow those references. The invocation's own trace still covers its direct uses.
+A pick with no winner shows **no selection** and assigns the event to no session.
+
 `itl show` also gives direct links to the first three events referencing the session
 and the first three referencing each invocation. Payloads can contain private data.
 To see a result such as a word count, copy its event ID from `itl events --from ID`

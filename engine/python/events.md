@@ -172,6 +172,9 @@ Reusing an input does not make every result of that input part of this event's h
 * The ID is the first 16 SHA-256 bytes of UTF-8 `itl-event/v1`, NUL, source, NUL and key.
   Use `identity(source, key)` to reference an earlier event, even within a batch.
   An input can also be an existing standard observation such as an invocation ID.
+  To record which decision a pipeline used, put the ID returned by `itl pick` in
+  `inputs`. Use that same ID in `history.read(focus=...)`. The [session view](../cli/README.md#record-a-domain-event)
+  follows the decision to its original winner. The event retains the pick ID.
   The worktree writer checks prior inputs, rejects conflicting retries and returns only newly added IDs.
   A group permits up to 4,095 events, 8 MiB of input and 1 MiB per encoded payload.
 * Version 1 of the local envelope stores the event with its first recording time in milliseconds.

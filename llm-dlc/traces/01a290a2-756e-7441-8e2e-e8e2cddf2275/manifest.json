@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T05:41:53.551Z",
-  "duration_seconds": 22417,
+  "ended": "2026-12-20T05:49:05.581Z",
+  "duration_seconds": 22849,
   "stats": {
     "turns": 13,
-    "api_calls": 1727,
-    "tool_calls": 3093,
-    "tool_errors": 49,
+    "api_calls": 1759,
+    "tool_calls": 3152,
+    "tool_errors": 50,
     "compactions": 12,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 3250665,
-      "output_tokens": 631047,
-      "cache_read_input_tokens": 291130047,
+      "input_tokens": 3280290,
+      "output_tokens": 641496,
+      "cache_read_input_tokens": 298923365,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1587,
-    "Bash": 1352,
+    "exec": 1619,
+    "Bash": 1379,
     "apply_patch": 102,
     "spawn_agent": 33,
     "followup_task": 14,
@@ -262,24 +262,24 @@
     {
       "index": 12,
       "started": "2026-12-20T05:27:48.332Z",
-      "ended": "2026-12-20T05:41:53.551Z",
+      "ended": "2026-12-20T05:49:05.581Z",
       "turns": 1,
-      "api_calls": 83,
+      "api_calls": 115,
       "usage": {
-        "input_tokens": 220604,
-        "output_tokens": 29092,
-        "cache_read_input_tokens": 12339951,
+        "input_tokens": 250229,
+        "output_tokens": 39541,
+        "cache_read_input_tokens": 20133269,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 224898
+      "peak_context_tokens": 254188
     }
   ],
   "log": {
-    "sha256": "ddfa396ca5b73c962c824759ae8e7adca57e3eda46a3f06b7dbb4c13e255bcb5",
-    "bytes": 24896526,
-    "lines": 13567,
+    "sha256": "2e0285343644832883c9c6f06555c107a787b80c07742b4e063ffe949d88ebb7",
+    "bytes": 25154810,
+    "lines": 13826,
     "gzip_bytes": null,
-    "cutId": "1c3a112d17903ab10a5a21af218fcab3ab352358280c554e36b74639337c1e1a",
+    "cutId": "3721109536775443a98dd977057c8b02fb5d834d8a3f614d7fcf87a709b4dffd",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -652,6 +652,14 @@
       "summary": "Connect writer launch receipts to individual Codex turns",
       "body": "Record the controller selection against the exact start and factory session in the agent worktree. The optional ITL_EVENT_LEGS path wraps Codex text turns, including summaries. The legs view separates launch reservations, client outcomes and controller exits. Targeted observations and full writer imports share IDs without advancing delivery progress from a partial read.\n\nAll 3,188 selected tests across 191 suites passed and inventory lint agreed. The 87-event demo added zero on reimport. Two disposable controller launches on a single thread recorded four invocations. A missing exit was recoverable from a writer scan. Eight offline views agreed with live history across 2,778 events.",
       "log_sha256": "ddfa396ca5b73c962c824759ae8e7adca57e3eda46a3f06b7dbb4c13e255bcb5"
+    },
+    {
+      "change_id": "kmnorqvpvyxwkqpwtrwnmqvzyqyvwvsk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow application events through the recorded winner of a pick",
+      "body": "Open a pick input from event inspection and follow it to the selected invocation. Show the consumer beside the decision in that session only. Keep direct invocation traces separate and reuse the verified journal for workflow replay.\n\nAll 546 selected tests across 24 targets passed, as did cargo check without default features. Two policies on the same candidates selected different steps, each triggered one handler on repeated input and both led to one shared result. Two earlier histories produced byte-identical reports, and a fresh factory demo recorded 87 observations with zero on reimport.",
+      "log_sha256": "2e0285343644832883c9c6f06555c107a787b80c07742b4e063ffe949d88ebb7"
     }
   ],
   "logs": {
@@ -1066,6 +1074,15 @@
       "lines": 13567,
       "gzip_bytes": null,
       "cutId": "1c3a112d17903ab10a5a21af218fcab3ab352358280c554e36b74639337c1e1a",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "2e0285343644832883c9c6f06555c107a787b80c07742b4e063ffe949d88ebb7": {
+      "url": null,
+      "bytes": 25154810,
+      "lines": 13826,
+      "gzip_bytes": null,
+      "cutId": "3721109536775443a98dd977057c8b02fb5d834d8a3f614d7fcf87a709b4dffd",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

@@ -16,6 +16,16 @@ unchanged. The same navigation works on a snapshot made before this display chan
 
 The session and commit views now follow a handoff through the original winner of
 `itl pick`. A late success did not change the selected session in the offline test.
+
+An application can cite the pick as a pipeline input. In a disposable checkout,
+earliest and listed order chose different invocations from the same two candidates.
+Both choices triggered one handler each across two deliveries. Each selected
+session showed its own choice and a shared result. The two direct invocation
+traces stayed empty. An unresolved pick assigned nothing to any session.
+The session view reuses the verified journal for choice replay. With Git
+unavailable, the 2,770 and 2,778 event snapshots without pick inputs produced
+byte-identical session, event and replay reports before and after this change.
+
 Removing a disposable branch's old tip left its recorded assertions readable by full
 ID, with a warning. File lookup still required the original Git object.
 

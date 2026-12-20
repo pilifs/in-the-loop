@@ -210,7 +210,8 @@ fn consumer(out: &mut Vec<u8>, details: &Details, step: &Step, role: &str, suffi
     writeln!(out, "    {role} declared by {id}{label}  {outcome}  → itl show {session}{suffix}")
 }
 
-pub fn show(store: &Store, list: bool, selector: Option<&str>, tools: bool, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
+pub fn show(store: &Store, history: Option<itl_engine::journal::History<itl_standard::Archive>>,
+            list: bool, selector: Option<&str>, tools: bool, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let view = store.view();
     let details = Details::read(store)?;
     let mut seen = HashSet::new();
@@ -235,7 +236,9 @@ pub fn show(store: &Store, list: bool, selector: Option<&str>, tools: bool, suff
         n => recent.get(n.parse::<usize>()?.wrapping_sub(1)).ok_or_else(|| format!("unknown session number, see itl sessions{suffix}"))?.session,
     };
     view.session(session).ok_or_else(|| format!("unknown session, see itl sessions{suffix}"))?;
-    let uses = crate::events::uses(store, session)?;
+    let workflow = Workflow::read(&history.ok_or("no recorded history")?)?;
+    let steps = workflow.steps.iter().map(|s| (s.invocation, s)).collect();
+    let uses = crate::events::uses(store, session, &steps)?;
     writeln!(out, "session {session}  ·  observed processes in start order")?;
     let references = |out: &mut Vec<u8>, id, indent: &str, scope: &str| -> io::Result<()> {
         if let Some(refs) = uses.references.get(&id) {
@@ -247,8 +250,6 @@ pub fn show(store: &Store, list: bool, selector: Option<&str>, tools: bool, suff
         Ok(())
     };
     references(out, session, "  ", " to the session")?;
-    let workflow = Workflow::read(&store.history()?)?;
-    let steps = workflow.steps.iter().map(|s| (s.invocation, s)).collect();
     let next = successors(&workflow, &steps, session, &details);
     let links = details.by_invocation();
     for row in view.invocations().filter(|r| r.session == session) {
@@ -260,6 +261,7 @@ pub fn show(store: &Store, list: bool, selector: Option<&str>, tools: bool, suff
                 let status = if selected { "selected" } else { "candidate" };
                 writeln!(out, "    {status} for pick {id}")?;
                 if selected {
+                    references(out, id, "      ", " to the pick")?;
                     for (child, via) in next.get(&id).into_iter().flatten() {
                         write!(out, "  ")?;
                         consumer(out, &details, child, via, suffix)?;
