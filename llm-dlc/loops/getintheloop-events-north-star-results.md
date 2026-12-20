@@ -18,9 +18,20 @@ The writer's historical status command reads a saved ITL cut without a writer da
 
 `itl run --events` supplies the child with a recorded invocation ID. `itl show` links to `itl events --from ID` and the events link back to the session. The factory uses the same traversal. A snapshot also supports `sessions`, `show` and `why` without the checkout.
 
-The [job view](../factory-events.md#follow-a-job) now reads the ordinary collector's events. In the demonstration, both submission attempts match the same execution and the application checks the count before using it. A separate disposable direct submission and its resubmission each matched their own result. The writer links accepted conclusions by case and exact review bytes. The demonstration recorded 56 events and rebuilt the same job and writer views offline.
+The [job view](../factory-events.md#follow-a-job) now reads the ordinary collector's events. In the demonstration, both submission attempts match the same execution and the application checks the count before using it. A separate disposable direct submission and its resubmission each matched their own result. The writer links accepted conclusions by case and exact review bytes. The first collector demonstration recorded 56 events and rebuilt the same job and writer views offline.
 
 The standalone imports added 58 observations for Jackson, three for the local receipt and eight for the companion writer example. Each second import added zero. The Jackson formal blocker remains the checker's missing support for `java.nio.file.Files.createTempFile`. Retry only when the checker models that operation faithfully or the registered scope has a justified replacement. The historical JVM counterexample remains independent.
+
+## Watch the client dispatch a turn
+
+The [turn view](../factory-events.md#follow-a-client-turn) replaces the demonstration's prompt
+and binding reconstruction with observations from the ordinary Codex adapter. The updated demo
+recorded 60 application events. The offline turn view shows two submissions, a completed command
+and one sealed capture. The two earlier demo snapshots still show their original bindings.
+
+Four scripted attempts under one invocation produced two successes on one thread, a refused
+mismatched resume and an incomplete turn despite exit zero. No prompt or reply text entered
+the observations. The provider is still a local stand-in. Other clients retain their existing paths.
 
 ## A retained merge and its assessment
 

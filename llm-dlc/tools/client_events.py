@@ -1,0 +1,200 @@
+"""Opt-in observation of the factory's Codex adapter. No log file or reply text needed."""
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import sys
+import uuid
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "engine/python"))
+from itl_events import Events, event, identity
+
+SOURCE = "agent-client/codex"
+TOOLS = ("command_execution", "mcp_tool_call", "collab_tool_call", "web_search", "file_change")
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+class Recording:
+    """One physical attempt, even when the launcher or unbound attempt number repeats."""
+
+    def __init__(self, env, cwd, session, number, given):
+        self.history, invocation = Events.launched(cwd)
+        self.attempt = uuid.uuid4().hex
+        self.rows = []
+        self.pending = {}
+        self.index = 0
+        self.bound = None
+        self.prompt = given["prompt"]["sha256"]
+        selected = dict(invocation=invocation, session=session, number=number,
+                        model=given["model"], effort=given["effort"], resume=given["resumed"],
+                        promptSha256=self.prompt, run=env.get("ITL_EVENT_RUN"), phase=env.get("ITL_EVENT_PHASE"))
+        self.selection = self.add("selection", "ContextSelected", selected,
+                                  invocation, env.get("ITL_EVENT_INPUT"), at=given["started"])
+        self.flush()
+        # Only a durable reference goes to the child. It may submit jobs
+        # before we observe the new process or hear a thread ID.
+        env["ITL_EVENT_INPUT"] = self.selection
+
+    def add(self, suffix, kind, data, *inputs, at=None):
+        key = self.attempt + "/" + suffix
+        self.rows.append(event(SOURCE, key, kind, dict(attempt=self.attempt, **data),
+                               inputs=dict.fromkeys(i for i in inputs if i), occurred=at or now()))
+        return identity(SOURCE, key)
+
+    def flush(self):
+        self.history.append(self.rows)
+        self.rows.clear()
+
+    def supplied(self):
+        self.delivery = self.add("argv", "ContextSupplied", dict(promptSha256=self.prompt, via="argv"), self.selection)
+        self.flush()
+
+    def failed(self):
+        self.add("result", "LaunchFailed", {}, self.selection)
+        self.flush()
+
+    def binding(self, thread):
+        self.bound = self.add("binding", "ThreadBound", dict(thread=thread), self.delivery)
+        self.flush()
+
+    def item(self, kind, item):
+        tool = item.get("type")
+        if tool not in TOOLS:
+            return
+        self.index += 1
+        data = dict(tool=tool, position=self.index)
+        # Provider item IDs are local to the attempt. Never store commands,
+        # tool arguments, file names, arbitrary status text or output.
+        handle = (tool, item["id"]) if isinstance(item.get("id"), str) and item["id"] else None
+        if kind == "item.started":
+            ref = self.add(str(self.index), "ToolStarted", data, self.bound or self.delivery)
+            if handle:
+                # Repeated open IDs have no unambiguous partner.
+                self.pending[handle] = None if handle in self.pending else ref
+        else:
+            if type(item.get("exit_code")) is int:
+                data["exit"] = item["exit_code"]
+            if item.get("status") in ("completed", "failed", "cancelled"):
+                data["status"] = item["status"]
+            # Once ambiguous, an ID stays ambiguous for this attempt.
+            start = self.pending.pop(handle) if self.pending.get(handle) else None
+            self.add(str(self.index), "ToolFinished", data, self.bound or self.delivery, start)
+        if len(self.rows) >= 128:
+            self.flush()
+
+    def finished(self, code, subtype):
+        self.add("result", "ClientAttempt", dict(exit=code, outcome=subtype),
+                 self.bound or self.delivery)
+        self.flush()
+
+
+def turns(rows):
+    """Match only explicit attempt inputs. No binding file or transcript reconstruction."""
+    reports = []
+    owners, tools, results = {}, {}, {}
+    for row in rows:
+        if row["version"] != 1:
+            continue
+        source, kind, data, ident = row["source"], row["kind"], row["data"], row["id"]
+        if source in ("jobs/direct", "jobs/batch") and kind in ("JobSubmitted", "BatchSubmitted"):
+            for ref in row["inputs"]:
+                if ref in owners:
+                    owners[ref]["submissions"].append(ident)
+            continue
+        if source == "capture" and kind == "SessionCaptured":
+            for ref in row["inputs"]:
+                report = results.get(ref)
+                if report and report["session"] == data.get("session"):
+                    report["captures"].append(ident)
+            continue
+        if source == "agent" and kind == "ContextSupplied":
+            # The original receiving adapter knew the supplied prompt but
+            # did not observe a separate selection or tool stream.
+            report = dict(**data, selection=None, supplied=ident, thread=None, resume=None, number=None,
+                          result=None, tools=[], submissions=[], captures=[])
+            reports.append(report)
+            owners[ident] = report
+            continue
+        if source == "agent-client" and kind == "ClientAttempt" and row["inputs"]:
+            report = owners.get(row["inputs"][0])
+            if (report and report["session"] == data["session"] and report["invocation"] == data["invocation"]
+                    and report["promptSha256"] == data["promptSha256"]):
+                report.update(number=data["attempts"], thread=data["thread"], resume=data["resumed"])
+                report["result"] = dict(event=ident, outcome="binding snapshot", **data["outcome"])
+                results[ident] = report
+            continue
+        if (source != SOURCE or not row["inputs"] or kind not in (
+                "ContextSelected", "ContextSupplied", "ThreadBound", "ToolStarted", "ToolFinished",
+                "LaunchFailed", "ClientAttempt")):
+            continue
+        attempt = data["attempt"]
+        if kind == "ContextSelected":
+            report = dict(**data, selection=ident, inputs=row["inputs"][1:], supplied=None, thread=None, result=None,
+                          tools=[], submissions=[], captures=[])
+            reports.append(report)
+            owners[ident] = report
+            continue
+        report = owners.get(row["inputs"][0])
+        if not report or report.get("attempt") != attempt:
+            continue
+        if kind == "ContextSupplied":
+            report["supplied"] = ident
+            owners[ident] = report
+        elif kind == "ThreadBound":
+            report["thread"] = data["thread"]
+            owners[ident] = report
+        elif kind == "ToolStarted":
+            tool = dict(tool=data["tool"], start=ident, finish=None)
+            tools[attempt, ident] = tool
+            report["tools"].append(tool)
+        elif kind == "ToolFinished":
+            tool = next((tools[attempt, ref] for ref in row["inputs"] if (attempt, ref) in tools), None)
+            if tool is None:
+                tool = dict(tool=data["tool"], start=None)
+                report["tools"].append(tool)
+            tool.update(finish=ident, status=data.get("status"), exit=data.get("exit"))
+        elif kind in ("LaunchFailed", "ClientAttempt"):
+            report["result"] = dict(event=ident, outcome=data.get("outcome", kind))
+            if "exit" in data:
+                report["result"]["exit"] = data["exit"]
+            results[ident] = report
+    return reports
+
+
+def describe(reports):
+    def show(value):
+        return json.dumps(value, ensure_ascii=True) if isinstance(value, str) else value
+
+    if not reports:
+        print("No recorded Codex turns. Launch agent_client.py with itl run --events.")
+    for report in reports:
+        print("session", report["session"], "turn", report["number"], "invocation", report["invocation"])
+        if report.get("run") or report.get("phase"):
+            print("  run", show(report.get("run")), "phase", show(report.get("phase")))
+        if report["selection"]:
+            print("  selected", show(report["model"]), show(report["effort"]), report["selection"])
+        if report.get("inputs"):
+            print("  declared inputs", *report["inputs"])
+        if report["resume"]:
+            print("  requested resume", show(report["resume"]))
+        if report["supplied"]:
+            print("  prompt supplied to process", report["supplied"])
+        if report["thread"]:
+            print("  bound thread", show(report["thread"]))
+        for tool in report["tools"]:
+            state = tool.get("status") or ("finished" if tool["finish"] else "no recorded finish")
+            if tool.get("exit") is not None:
+                state += f' exit {tool["exit"]}'
+            print(" ", tool["tool"], state, tool["start"] or "no recorded start", tool["finish"] or "")
+        for ref in report["submissions"]:
+            print("  submission", ref)
+        result = report["result"]
+        if result:
+            status = f' · child exit {result["exit"]}' if "exit" in result else ""
+            print("  result", result["outcome"] + status, result["event"])
+        else:
+            print("  no recorded result")
+        for ref in report["captures"]:
+            print("  sealed capture", ref)

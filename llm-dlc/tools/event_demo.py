@@ -13,7 +13,7 @@ import uuid
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parents[1]
 sys.path.insert(0, str(TOOLS))
-from factory_events import Events, Group, Java, admission, context, digest, identity, merge
+from factory_events import Events, Group, Java, admission, digest, identity, merge
 
 
 def require(condition, reason):
@@ -102,17 +102,9 @@ def intake(history, folder, case):
 def provider():
     # Runs only inside this demo's explicitly selected client stand-in.
     import codex_standin
-    _, _, supplied = codex_standin.parse(sys.argv[2:])
-    prompt, = supplied
-    env = os.environ
-    history, invocation = Events.launched()
-    group = Group(history)
-    delivered = context(group, invocation, env["DEMO_ADMISSION"], run="local-recheck",
-                        phase="domain", session=env["DEMO_SESSION"], prompt=prompt.encode())
-    group.flush()
     for _ in range(2):
         result = call(sys.executable, ROOT / "jobs/pipeline.py", "submit", "--manifest", "batch.json",
-                      "--json", env={**env, "ITL_EVENT_INPUT": delivered})
+                      "--json")
         require(len(json.loads(result)["jobs"]) == 1, "expected one job")
     return codex_standin.main()
 
@@ -143,18 +135,24 @@ def agent(history, folder, admitted):
          env={**os.environ, "AGENT_CLIENT_CODEX": str(runner), "CODEX_STANDIN_STATE": str(folder / "client"),
               "CODEX_HOME": str(folder / "provider"),
               "ITL_EVENT_REQUEST": "index-claims",
-              "DEMO_ADMISSION": admitted, "DEMO_SESSION": session})
-    events = history.read()
-    inv, = [r["data"]["invocation"] for r in events if r["kind"] == "ContextSupplied" and r["data"]["session"] == session]
+              "ITL_EVENT_INPUT": admitted, "ITL_EVENT_RUN": "local-recheck", "ITL_EVENT_PHASE": "domain"})
+    import client_events
+    observed = history.read()
+    require(prompt not in json.dumps(observed), "prompt text entered the journal")
+    turn, = client_events.turns(observed)
+    require(turn["session"] == session and turn["supplied"] and turn["result"]["outcome"] == "success"
+            and turn["promptSha256"] == digest(prompt.encode()) and turn["thread"], "missing client observations")
+    require(turn["inputs"] == [admitted] and len(turn["submissions"]) == 2
+            and turn["tools"][0]["exit"] == 0, "incomplete turn activity")
+    inv = turn["invocation"]
     rows = [r for r in history.read(focus=inv) if r["kind"] == "JobResolved"]
     require([r["data"]["file_action"] for r in rows] == ["write", "reuse"], "missing submission observations")
     import agent_client
     import factory_events
     binding = agent_client.binding(session, history.root)
-    given = json.loads(Path(binding["attempt"]).with_suffix(".given.json").read_bytes())
-    require(given["prompt"]["sha256"] == digest(prompt.encode()), "supplied prompt differs")
+    require(binding["thread"] == turn["thread"], "recorded client binding differs")
     group = Group(history)
-    attempt = factory_events.client_attempt(group, inv, identity("agent", inv), binding, given)
+    attempt = turn["result"]["event"]
     # Only the synthetic client writes here. Retain the sealed version, never the text.
     from capture_store import CaptureStore
     import redactor
@@ -291,6 +289,8 @@ def publish_review(history, folder, writer, base, case, result, local):
     selected = history.read(offline=archive, focus=review["id"])
     require(sum(r["kind"] == "ClaimReviewed" for r in selected) == 6, "accepted review lost its evidence")
     require(job_events.progress(before) == job_events.progress(replay), "offline job projection changed")
+    import client_events
+    require(client_events.turns(before) == client_events.turns(replay), "offline client projection changed")
     from contextlib import redirect_stdout
     from io import StringIO
     from sync_commands import writer as commands

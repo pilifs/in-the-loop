@@ -14,6 +14,7 @@ python3 -I llm-dlc/tools/event_demo.py --itl "$itl" --keep "$lab/run"
 copy=$(find "$lab/run/copy" -mindepth 1 -maxdepth 1 -type d)
 python3 llm-dlc/tools/factory_events.py --itl "$itl" show --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" jobs --offline "$copy"
+python3 llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$copy"
 python3 llm-dlc/tools/sync.py writer status --history "$copy" --itl "$itl" --consumer test-costs
 ```
 
@@ -48,6 +49,33 @@ Optionally set `ITL_EVENT_REQUEST` to a logical request and `ITL_EVENT_INVOCATIO
 Every actual submit call gets its own attempt. Previews do nothing.
 An interrupted observer can lose attribution after the job file is durable. A diagnostic reports recording errors.
 Do not resubmit solely to repair history. A receipt can recover the work and outcome, never an unobserved submitter.
+
+## Follow a client turn
+
+The demo uses the normal `agent_client.py run --client codex` path with a local stand-in.
+For an existing trusted launch, prefix the command with `itl run --events --` in the same
+worktree. The recording option keeps the command's ordinary behavior and permissions.
+A real client can contact its provider. Use the demo above to stay offline.
+Plain `itl run -- codex` continues to record process metadata alone.
+
+Open `factory_events.py turns` with the same `--itl` option, optionally adding the factory session UUID
+or `--json`. The ITL invocation printed by `itl show`, factory session and provider thread can all
+have different lifetimes. Each client attempt has its own ID, including a failed start followed
+by another attempt under one wrapper. A requested resume shows separately from a confirmed binding.
+
+Set `ITL_EVENT_RUN` and `ITL_EVENT_PHASE` for optional labels and `ITL_EVENT_INPUT` for a declared
+prior event, such as a phase input check in this journal. Only use identifiers safe for local history.
+The adapter records the selected prompt digest before starting the process. After a successful start,
+it records that the argument was supplied to the process. Model use remains unknown.
+A submission in the child inherits the selection ID. This lets the job refer to the exact attempt
+even when it arrives before the parent records the binding.
+
+The [client observer](tools/client_events.py) reads tool types and outcomes from the stream
+the adapter already processes. It saves no command text, arguments, file names, prompts or replies.
+Follow a tool start with `itl events --from ID` to find its matching finish. Ambiguous IDs stay
+unmatched. A client can exit zero without reporting a result. Tool records flush in groups of 128
+and at the end. Interruption can leave a partial turn. A recording error goes to stderr and the
+client continues. The older demo's binding snapshots remain readable.
 
 ## Follow a job
 
@@ -132,7 +160,7 @@ still refers to its own handoff.
 |---|---|---|
 | Merge | `merge_discovery.observe` → MergeObserved | Intake follows the observation ID. The demo uses fixture metadata. The retained wave replays the original provider references and supersession chain. |
 | Admission | Durable definition and `intake_delivery.journal` → BriefAdmitted | The claim selection references the reviewed definition and settings. The demo simulates admission. The cases view checks a real delegated RoundMemberAdmitted and distinguishes its settings from the later launch. |
-| Agent | Foreground invocation, receiving client, `agent_client` binding and `CaptureStore` → ContextSupplied, ClientAttempt, SessionCaptured | The job references the supplied context. The real adapter uses a scripted client. A sealed log ID stays private. |
+| Agent | Foreground invocation, `agent_client` and `CaptureStore` → ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured | The turns view links a selection to the scripted client’s submissions and the sealed capture. A sealed log ID stays private. |
 | Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored | The jobs view matches two requests to one receipt. A private runner executes a tiny build. |
 | Registration and checks | `project_evidence`, plan revisions and worker outputs → ClaimRegistered, CheckerExecuted or WorkerOutput | The side view follows the registered claim and collector pins. Commons IO 879 reuses one retained job for three claims. |
 | Qualification | `project_review.verify_target` and the retained review → ClaimReviewed | Follow a parent or fix independently. The adapter preserves separate JVM and formal results. No new prover runs. |

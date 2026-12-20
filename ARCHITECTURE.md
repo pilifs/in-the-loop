@@ -616,6 +616,12 @@ the adapter uses the local pinned Git reader to find the exact handoff selected 
 A new input check leaves earlier checks and the controller start intact.
 `show --from ID` uses the same input traversal as `itl events`. No reader dispatches work.
 
+Under `itl run --events`, the [Codex observer](llm-dlc/tools/client_events.py) on
+`agent_client.py run` records the selected prompt digest, successful argument delivery or failed launch,
+confirmed thread binding, tool observations and adapter result. The child can reference the selection
+from its submissions. `factory_events.py turns` follows these references without a binding file or transcript.
+The agent client still owns dispatch and resumption.
+
 With `ITL_EVENT_CLI` set, [job observations](jobs/job_events.py) record outcomes from
 `batch.submit`, direct submission, resubmission and collection. The collector reads receipt
 identities under lock and appends after releasing both locks. `factory_events.py import-job` and

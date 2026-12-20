@@ -96,24 +96,6 @@ def admission(group, record, text, selected, receipt):
                      selected, at=record.get("time"))
 
 
-def context(group, invocation, admitted, *, run, phase, session, prompt):
-    """Called by the receiving adapter, only once it has the supplied bytes."""
-    return group.add("agent", invocation, "ContextSupplied",
-                     dict(run=run, phase=phase, session=session, invocation=invocation,
-                          promptSha256=digest(prompt)), invocation, admitted)
-
-
-def client_attempt(group, invocation, supplied, binding, given):
-    """Read agent_client's binding and .given.json, never the transcript."""
-    if binding["client"] != "codex" or binding["model"] != given["model"] or binding["effort"] != given["effort"]:
-        raise ValueError("client binding disagrees with selected launch")
-    return group.add("agent-client", invocation, "ClientAttempt",
-                     dict(**fields(binding, "session client thread attempts model effort"),
-                          invocation=invocation, promptSha256=given["prompt"]["sha256"],
-                          resumed=given["resumed"], outcome=fields(binding["last"], "exit result ended")),
-                     supplied, invocation, at=given["started"])
-
-
 def captured(group, attempt, cut, state):
     from commit_writer import key as writer_key
     if writer_key(cut) != state["cutId"] or state["sha256"] != cut["sha256"]:
@@ -294,6 +276,10 @@ def main():
     show = sub.add_parser("show")
     show.add_argument("--from", dest="focus")
     show.add_argument("--offline", type=Path)
+    turns = sub.add_parser("turns", help="follow the recorded client attempts of a factory session")
+    turns.add_argument("session", nargs="?")
+    turns.add_argument("--offline", type=Path)
+    turns.add_argument("--json", action="store_true")
     jobs = sub.add_parser("jobs", help="match requests to observed executions and receipts")
     jobs.add_argument("job", nargs="?")
     jobs.add_argument("--offline", type=Path)
@@ -314,6 +300,14 @@ def main():
     history = Events(executable=args.itl)
     if args.action == "show":
         return describe(history.read(offline=args.offline, focus=args.focus))
+    if args.action == "turns":
+        import client_events
+        reports = client_events.turns(history.read(offline=args.offline))
+        if args.session:
+            reports = [r for r in reports if r["session"] == args.session]
+            if not reports:
+                parser.error("no recorded Codex turn for session")
+        return print(json.dumps(reports)) if args.json else client_events.describe(reports)
     if args.action == "cases":
         import workflow_events
         reports = workflow_events.cases(history.read(offline=args.offline))
