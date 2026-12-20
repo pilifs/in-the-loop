@@ -1592,7 +1592,7 @@ def next_thing(run: Run, interval: float) -> dict | None:
             return None
         data, loop = latest, current
         alive = loop.get("pid") and run_common.alive(loop["pid"])
-        ended = next((e for e in conductor.read_events(run.dir) if e.get("type") == "ended"), None)
+        ended = next((e for e in reversed(conductor.read_events(run.dir)) if e.get("type") == "ended"), None)
         if ended and not (run.dir / "ended.seen").exists():
             return ended_reply(ended)
         if not ended and alive:
@@ -1804,9 +1804,17 @@ def queue_command(run, data, line, *, stop=None):
     with conductor.command_lock(run.dir):
         current = run.read()
         leg = len(data.get("legs") or [])
-        if (len(current.get("legs") or []) != leg or current.get("loop") != data.get("loop")
+        # Reconciliation can add metadata while a stop waits for the
+        # writer. The caller still addresses the original controller.
+        before, loop = data.get("loop") or {}, current.get("loop") or {}
+        if (len(current.get("legs") or []) != leg or current.get("launchIntent") != data.get("launchIntent")
+                or any(loop.get(k) != before.get(k) for k in ("started", "pid", "processIdentity", "launchIntent"))
                 or not run.running()):
             raise Problem("the run leg changed or ended before the command could be sent")
+        if loop.get("processIdentity"):
+            import writer_runs
+            if writer_runs.process_identity(loop.get("pid")) != loop["processIdentity"]:
+                raise Problem("the controller process changed before the command could be sent")
         if stop is not None:
             run.update(stopAsked={"at": conductor.now(), "leg": leg, **stop})
         if line is not None:
@@ -1832,15 +1840,20 @@ def cmd_cycles(run: Run, line: str) -> int:
 def cmd_stop(run: Run, now: bool) -> int:
     from writer_workspace import configured
     data = run.read()
+    loop = data.get("loop") or {}
     reconciled = None
     if authority := configured(run.root):
         import writer_runs
+        # A reservation may precede its watch record. Pin the writer only
+        # when this stop already addresses a specific controller.
+        target = None
+        if loop.get("pid") and not loop.get("ended") and run_common.alive(loop["pid"]):
+            target = loop.get("launchIntent") or data.get("launchIntent")
         try:
-            reconciled = writer_runs.stop(authority, run)
+            reconciled = writer_runs.stop(authority, run, expected_launch=target)
         except writer_runs.WriterError as exc:
             raise Problem(str(exc)) from exc
-    loop = data.get("loop") or {}
-    if not run.running():
+    if reconciled in ("completed", "cancelled") or not run.running():
         if reconciled == "cancelled":
             print(f"the run {run.name} is not under way (cancelled its unconfirmed launch reservation)")
         elif reconciled == "completed":

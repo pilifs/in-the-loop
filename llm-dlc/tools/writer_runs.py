@@ -944,12 +944,10 @@ def _live_controller_pid(run, cmd):
     observation = run.read()
     loop = observation.get("loop") or {}
     pid = loop.get("pid")
-    if (
-        loop.get("launchIntent") == cmd["id"]
-        and loop.get("processIdentity")
-        and loop["processIdentity"] == process_identity(pid)
-    ):
-        return pid
+    if loop.get("processIdentity"):
+        if loop.get("launchIntent") == cmd["id"] and loop["processIdentity"] == process_identity(pid):
+            return pid
+        return None  # Never confirm a reused PID through the legacy fallback.
     if run.running() and observation.get("launchIntent") == cmd["id"]:
         return pid
     return None
@@ -1038,7 +1036,7 @@ def _recover_final_exit(authority, run, cmd, loop):
     run.update(loop={**loop, "ended": ended, "status": 137, "finalHead": choice["head"]}, legs=legs)
 
 
-def stop(authority, run, *, expected_dead=None):
+def stop(authority, run, *, expected_dead=None, expected_launch=None):
     aggregate = "run/" + identifier(run.name)
     folder = authority.directory / "run-locks"
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -1048,6 +1046,8 @@ def stop(authority, run, *, expected_dead=None):
         fcntl.flock(lock, fcntl.LOCK_EX)
         with authority.lock(), authority.ledger() as ledger:
             current = ledger.selected(aggregate)
+            if expected_launch is not None and current["command"] != expected_launch:
+                raise WriterError("the launch changed before the stop could be sent")
             if not current["command"]:
                 return None
             cmd = ledger.command(current["command"])

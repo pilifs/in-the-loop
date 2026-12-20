@@ -195,6 +195,70 @@ class ControllerEnd(unittest.TestCase):
             self.assertIsNone(run.read()["stopAsked"])
             self.assertFalse((run.dir / "commands").exists())
 
+    def test_stop_accepts_new_metadata_only_for_the_same_controller(self):
+        import writer_runs
+        import writer_workspace
+        with tempfile.TemporaryDirectory() as tmp:
+            run = single_run.Run(Path(tmp), "fixture")
+            run.update(loop=dict(started="one", pid=os.getpid()), legs=[{}])
+
+            def reconcile(_authority, target, *, expected_launch):
+                self.assertIsNone(expected_launch)
+                target.update(loop=dict(started="one", pid=os.getpid(), reconciled=True))
+                return "started"
+
+            with mock.patch.object(writer_workspace, "configured", return_value="authority"), \
+                    mock.patch.object(writer_runs, "stop", side_effect=reconcile), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(single_run.cmd_stop(run, False), 0)
+            self.assertEqual((run.dir / "commands").read_text(), "stop\n")
+            self.assertEqual(run.read()["stopAsked"]["leg"], 1)
+
+    def test_writer_reconciliation_must_not_redirect_a_stop_to_a_successor(self):
+        import writer_runs
+        import writer_workspace
+        for now in (False, True):
+            for change in ("new leg", "new launch", "reused pid", "completed"):
+                with self.subTest(now=now, change=change), tempfile.TemporaryDirectory() as tmp:
+                    run = single_run.Run(Path(tmp), "fixture")
+                    loop = dict(started="one", pid=os.getpid(), launchIntent="first", processIdentity={"boot": "one"})
+                    run.update(loop=loop, legs=[{}], launchIntent="first")
+
+                    def reconcile(_authority, target, *, expected_launch):
+                        self.assertEqual(expected_launch, "first")
+                        if change == "new leg":
+                            target.update(legs=[{}, {}], loop=dict(loop, started="two"))
+                        if change == "new launch":
+                            target.update(launchIntent="next")
+                        return "completed" if change == "completed" else "started"
+
+                    live = {"boot": "other"} if change == "reused pid" else loop["processIdentity"]
+                    with mock.patch.object(writer_workspace, "configured", return_value="authority"), \
+                            mock.patch.object(writer_runs, "stop", side_effect=reconcile), \
+                            mock.patch.object(writer_runs, "process_identity", return_value=live), \
+                            mock.patch.object(os, "killpg") as signal_group, contextlib.redirect_stdout(io.StringIO()):
+                        if change == "completed":
+                            self.assertEqual(single_run.cmd_stop(run, now), 0)
+                        else:
+                            with self.assertRaises(single_run.Problem):
+                                single_run.cmd_stop(run, now)
+                        signal_group.assert_not_called()
+                    self.assertIsNone(run.read().get("stopAsked"))
+                    self.assertFalse((run.dir / "commands").exists())
+
+    def test_wait_uses_the_latest_end_even_when_it_arrives_after_the_first_poll(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(single_run, "state", return_value={}):
+            run = single_run.Run(Path(tmp), "fixture")
+            run.update(loop=dict(started="one", pid=os.getpid()))
+
+            def finish():
+                conductor.append_event(run.dir, type="ended", status=1)
+                conductor.append_event(run.dir, type="ended", status=0)
+                return False
+
+            with mock.patch.object(run, "running", finish):
+                self.assertEqual(single_run.next_thing(run, 60)["event"]["status"], 0)
+
 
 @cost("tool")
 class SingleRunTest(unittest.TestCase):

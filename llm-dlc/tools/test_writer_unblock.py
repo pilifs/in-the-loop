@@ -195,7 +195,30 @@ class WriterUnblock(unittest.TestCase):
         single_run.reconcile_capacity(run)  # the old watch record cannot release the new reservation
         self.assertEqual(writer_runs.ended(host.authority, run, cmd["id"], 0), receipt)
         self.assertIn("brief-a-setup", assembly_capacity.read(state)["controllers"])
-        self.assertEqual(writer_runs.stop(host.authority, run), "cancelled")
+        # A delayed stop for the first controller cannot cancel its replacement.
+        with self.assertRaisesRegex(WriterError, "launch changed"):
+            writer_runs.stop(host.authority, run, expected_launch=cmd["id"])
+        with host.authority.ledger() as ledger:
+            self.assertEqual(ledger.command(cmd2["id"])["state"], "launching")
+        self.assertIn(run.name, assembly_capacity.read(state)["controllers"])
+        # A PID alone cannot confirm a launch when it has been reused.
+        run.update(launchIntent=cmd2["id"], loop=dict(pid=999999, launchIntent=cmd2["id"],
+                                                       processIdentity={"boot": "old"}))
+        with mock.patch.object(run_common, "alive", return_value=True), \
+                mock.patch.object(writer_runs, "process_identity", return_value={"boot": "new"}):
+            self.assertIsNone(writer_runs.stop(host.authority, run, expected_launch=cmd2["id"]))
+        with host.authority.ledger() as ledger:
+            self.assertEqual(ledger.command(cmd2["id"])["state"], "launching")
+
+        # A dead predecessor can leave a watch record before the next
+        # reservation has written its own. Stop can still cancel that slot.
+        run.update(launchIntent=cmd["id"], loop=dict(pid=999999, launchIntent=cmd["id"]))
+        with mock.patch.object(run_common, "alive", return_value=False), \
+                mock.patch.object(writer_workspace, "configured", return_value=host.authority), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(single_run.cmd_stop(run, False), 0)
+        with host.authority.ledger() as ledger:
+            self.assertEqual(ledger.command(cmd2["id"])["state"], "cancelled")
         self.assertNotIn("brief-a-setup", assembly_capacity.read(state)["controllers"])
 
         # brief_queue.give_back also releases non-project Brief Workflow runs.

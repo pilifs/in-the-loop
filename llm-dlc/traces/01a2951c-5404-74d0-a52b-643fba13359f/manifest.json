@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T21:46:10.400Z",
-  "duration_seconds": 5168,
+  "ended": "2026-12-20T21:47:02.999Z",
+  "duration_seconds": 5221,
   "stats": {
     "turns": 4,
-    "api_calls": 358,
-    "tool_calls": 595,
+    "api_calls": 363,
+    "tool_calls": 604,
     "tool_errors": 13,
     "compactions": 1,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 659266,
-      "output_tokens": 113132,
-      "cache_read_input_tokens": 116006879,
+      "input_tokens": 663698,
+      "output_tokens": 115132,
+      "cache_read_input_tokens": 116445757,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 300,
-    "Bash": 267,
+    "exec": 305,
+    "Bash": 271,
     "followup_task": 20,
     "send_message": 4,
     "spawn_agent": 3,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-20T21:42:20.729Z",
-      "ended": "2026-12-20T21:46:10.400Z",
+      "ended": "2026-12-20T21:47:02.999Z",
       "turns": 0,
-      "api_calls": 39,
+      "api_calls": 44,
       "usage": {
-        "input_tokens": 83789,
-        "output_tokens": 7658,
-        "cache_read_input_tokens": 2280815,
+        "input_tokens": 88221,
+        "output_tokens": 9658,
+        "cache_read_input_tokens": 2719693,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 86229
+      "peak_context_tokens": 90611
     }
   ],
   "log": {
-    "sha256": "f26581d3d79c9471e3332efacd77e89f1a148f61cb0cd408cc4f7e2d79844732",
-    "bytes": 5146491,
-    "lines": 2783,
+    "sha256": "5f1105fa0f97af17e2074c49292400bd82d0a0555d0abcfec96f4d4b99c9551b",
+    "bytes": 5189546,
+    "lines": 2823,
     "gzip_bytes": null,
-    "cutId": "cc27c1f408148cfae314c248fe5df4645ebccc558ca589f829a3766aed1a5c1b",
+    "cutId": "0842281e21f72c4a3d8bf8d4519ea5eda9c8aa510044780e40bdfc0fb4202682",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -189,6 +189,14 @@
       "summary": "Check turn charges against separate fresh and cached counts",
       "body": "Allow a null event and optional null cache counters when the client evidence permits it. Check Codex fresh input, hits, writes and output separately. Check agy fresh input, reads and output under its separate accounting convention. Leave missing counts with unexplained cache use unpriced and retain full validation of the preceding log.\n\nAdapted review 7abb2d5f124e. All eight TurnAccounting tests passed, including nonzero cache writes, extra compaction tokens, null usage, misleading cache splits and a malformed earlier line. Prefix filtering priced that damaged fixture and was left out.",
       "log_sha256": "f26581d3d79c9471e3332efacd77e89f1a148f61cb0cd408cc4f7e2d79844732"
+    },
+    {
+      "change_id": "lyqwrvursnmswpmwylwtlkwklvlqupkv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a stop bound to its original live controller",
+      "body": "Check the active launch under the writer lock before cancellation and recheck the leg and process identity under the command lock before delivery. Accept extra metadata on the same controller. A reused PID cannot confirm a reservation. A dead predecessor still permits recovery. Use the newest end event after a delayed poll.\n\nAdapted review 08f3a2fa95d1 after reproducing redirected stops on a simulated restart. The controller and writer reservation checks passed for orderly and immediate stops, a new leg or launch, PID reuse, completion, stale records, delayed polls and preserved capacity.",
+      "log_sha256": "5f1105fa0f97af17e2074c49292400bd82d0a0555d0abcfec96f4d4b99c9551b"
     }
   ],
   "logs": {
@@ -315,6 +323,15 @@
       "lines": 2783,
       "gzip_bytes": null,
       "cutId": "cc27c1f408148cfae314c248fe5df4645ebccc558ca589f829a3766aed1a5c1b",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "5f1105fa0f97af17e2074c49292400bd82d0a0555d0abcfec96f4d4b99c9551b": {
+      "url": null,
+      "bytes": 5189546,
+      "lines": 2823,
+      "gzip_bytes": null,
+      "cutId": "0842281e21f72c4a3d8bf8d4519ea5eda9c8aa510044780e40bdfc0fb4202682",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
