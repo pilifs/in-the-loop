@@ -63,6 +63,7 @@ fn help() {
                                    Read one declared agy print-mode JSON stream from standard input
   itl events append [--launch INVOCATION HEAD]
                                    Record a JSON array from stdin, optionally checking its launch
+                                   Use [] to reconcile an interrupted write without adding work
   itl python --events DIRECTORY    Export the application events client
   itl sessions [--at HEAD] [--offline DIR]  List sessions, most recent activity first
   itl show [NUMBER | SESSION | INVOCATION] [--tools [--json]] [--at HEAD] [--offline DIR]

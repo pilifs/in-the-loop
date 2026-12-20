@@ -56,6 +56,8 @@ A group is limited to 4,096 records and 8 MiB of encoded events.
 The writer validates it against the view, syncs an intent with the prior head, appends a complete journal frame and atomically replaces the tip.
 Only the next writer resolves a pending intent. It checks the exact prior head and batch, accepting the matching frame once or writing it if absent.
 A committed observation cannot launch a child on recovery.
+Run `echo '[]' | itl events append` in the original worktree to open that
+writer without proposing any new observations. This works on an unborn branch.
 Readers refuse pending intents. A torn frame, missing head (including an interrupted first initialization) or divergent tail stops automatic recording. Preserve both files for inspection.
 A tip beside the journal detects mismatches between them. Rolling back both together requires an independently retained head to detect.
 

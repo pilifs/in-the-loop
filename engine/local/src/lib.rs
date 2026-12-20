@@ -240,7 +240,9 @@ impl Store {
         let mut tip: Tip = serde_json::from_reader(File::open(pin)?)?;
         let identity = Archive::identity(&store.stream);
         if !tip.pending.is_empty() {
-            if !write { return Err("unfinished append, next recording will reconcile it".into()); }
+            if !write {
+                return Err("unfinished append, run this in the original worktree to reconcile it\n  echo '[]' | itl events append".into());
+            }
             let (writer, committed) = Journal::resolve(&path, identity, Archive, &tip.head, &tip.pending)?;
             let writer = match committed {
                 Some(_) => writer,

@@ -251,6 +251,9 @@ fn commit(root: &Path, store: Store, mut events: Vec<Event>, import: Option<(Id,
             return Ok(added);
         }
     }
+    // Opening the writer reconciles an interrupted group. An empty
+    // request has nothing new to anchor to the current Git HEAD.
+    if events.is_empty() { return Ok(Vec::new()); }
     let mut rows = Vec::new();
     let scope = anchor(&store, root, &mut rows)?;
     let added = stage(&store, scope, events, &mut rows)?;

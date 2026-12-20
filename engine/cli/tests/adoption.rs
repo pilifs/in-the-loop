@@ -212,7 +212,10 @@ fn recording_reconciles_an_identical_lost_reply_before_accepting_more_work() {
     let dir = PathBuf::from(read(&repo, &["path"]).trim());
     let tip = dir.join("tip");
     let before: serde_json::Value = serde_json::from_slice(&fs::read(&tip).unwrap()).unwrap();
+    let journal = dir.join("events");
+    let prefix = fs::read(&journal).unwrap();
     read(&repo, &["link", &session_id]);
+    let committed = fs::read(&journal).unwrap();
     let after: serde_json::Value = serde_json::from_slice(&fs::read(&tip).unwrap()).unwrap();
     let pin: Head = serde_json::from_value(after["head"].clone()).unwrap();
     let identity = Archive::identity(dir.file_name().unwrap().to_str().unwrap());
@@ -220,13 +223,30 @@ fn recording_reconciles_an_identical_lost_reply_before_accepting_more_work() {
     let pending = saved.groups().last().unwrap().0;
     let intent = serde_json::json!({"head": before["head"], "pending": pending});
     fs::write(&tip, serde_json::to_vec(&intent).unwrap()).unwrap();
-    assert!(!itl(&repo, &["replay"]).output().unwrap().status.success());
+    let blocked = itl(&repo, &["replay"]).output().unwrap();
+    assert!(!blocked.status.success());
+    assert!(String::from_utf8(blocked.stderr).unwrap().contains("itl events append"));
     assert!(!itl(&repo, &["impact", "--head"]).output().unwrap().status.success());
     let destination = repo.parent().unwrap().join("private copy");
     fs::DirBuilder::new().mode(0o700).create(&destination).unwrap();
     assert!(!itl(&repo, &["snapshot"]).arg(&destination).output().unwrap().status.success());
     assert_eq!(fs::read_dir(&destination).unwrap().count(), 0);
     assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&tip).unwrap()).unwrap(), intent);
+    // Reconcile both an already written group and an intent that never
+    // reached the journal. Neither needs an application anchor or Git HEAD.
+    git(&repo, &["symbolic-ref", "HEAD", "refs/heads/unborn"]);
+    for bytes in [&committed, &prefix] {
+        fs::write(&journal, bytes).unwrap();
+        fs::write(&tip, serde_json::to_vec(&intent).unwrap()).unwrap();
+        let mut child = itl(&repo, &["events", "append"]).stdin(Stdio::piped())
+            .stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(b"[]").unwrap();
+        assert_eq!(good(child.wait_with_output().unwrap()).trim(), r#"{"added":[]}"#);
+        assert_eq!(fs::read(&journal).unwrap(), committed);
+        assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&tip).unwrap()).unwrap(), after);
+    }
+    git(&repo, &["symbolic-ref", "HEAD", "refs/heads/main"]);
+    fs::write(&tip, serde_json::to_vec(&intent).unwrap()).unwrap();
     assert!(read(&repo, &["link", &session_id]).contains("existing assertion"));
     assert_eq!(read(&repo, &["impact", "--head"]).trim(), pin.sha256);
     assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&tip).unwrap()).unwrap(), after);

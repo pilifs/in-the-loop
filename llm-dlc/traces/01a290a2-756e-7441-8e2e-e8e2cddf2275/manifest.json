@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T16:05:12.603Z",
-  "duration_seconds": 59816,
+  "ended": "2026-12-20T16:22:22.108Z",
+  "duration_seconds": 60845,
   "stats": {
-    "turns": 36,
-    "api_calls": 4563,
-    "tool_calls": 7999,
+    "turns": 37,
+    "api_calls": 4598,
+    "tool_calls": 8054,
     "tool_errors": 105,
-    "compactions": 35,
+    "compactions": 36,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 8481411,
-      "output_tokens": 1734987,
-      "cache_read_input_tokens": 783233671,
+      "input_tokens": 8618067,
+      "output_tokens": 1756217,
+      "cache_read_input_tokens": 787458446,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4176,
-    "Bash": 3364,
-    "apply_patch": 318,
-    "spawn_agent": 88,
+    "exec": 4204,
+    "Bash": 3386,
+    "apply_patch": 321,
+    "spawn_agent": 90,
     "followup_task": 39,
     "wait": 12,
     "list_agents": 1,
@@ -649,24 +649,38 @@
     {
       "index": 35,
       "started": "2026-12-20T15:52:24.556Z",
-      "ended": "2026-12-20T16:05:12.603Z",
+      "ended": "2026-12-20T16:19:01.385Z",
       "turns": 1,
-      "api_calls": 93,
+      "api_calls": 98,
       "usage": {
-        "input_tokens": 204886,
-        "output_tokens": 25822,
-        "cache_read_input_tokens": 14802861,
+        "input_tokens": 206662,
+        "output_tokens": 40816,
+        "cache_read_input_tokens": 15859988,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 210455
+      "peak_context_tokens": 212187
+    },
+    {
+      "index": 36,
+      "started": "2026-12-20T16:19:01.392Z",
+      "ended": "2026-12-20T16:22:22.108Z",
+      "turns": 1,
+      "api_calls": 30,
+      "usage": {
+        "input_tokens": 134880,
+        "output_tokens": 6236,
+        "cache_read_input_tokens": 3167648,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 141677
     }
   ],
   "log": {
-    "sha256": "24cb18dfcd8717da20bdf7eed6631f7242aa2497622ad7ef54ba44d008d5d43c",
-    "bytes": 63971416,
-    "lines": 36167,
+    "sha256": "f54ded2f7c9e94cb17600c45780f2f1e4dd7877bcf12581419455157aceb1127",
+    "bytes": 64873585,
+    "lines": 36431,
     "gzip_bytes": null,
-    "cutId": "a3de3073bebeda0cbacc4444d926c644f6d1a41b3adb9c420bbe9880fc70fe1f",
+    "cutId": "031a4df275116547553a06de9ff5f73d26ecaa293b05628fa68c576f967dffda",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1439,6 +1453,14 @@
       "summary": "Stream event pages from one verified journal revision",
       "body": "The CLI can now send a complete page per line. It checks the journal once, releases the read lock and checks each attachment before sending its page. Python uses that stream for resumable projections, waits for a successful exit before returning the last page and can still read through an older CLI. Test cost history keeps only relevant rows and prints only a complete report.\n\nThe changed tests and inventory lint passed. A disposable history with 3,042 application events replayed 70 groups through one process. Live and saved pages agreed at eight factory milestones and five resume points. An interrupted reader released the producer, a stalled reader allowed recording and a missing final pack left only complete earlier pages. The local Codex, agy and Claude Code demonstrations used stand-ins and repeated imports added zero events.",
       "log_sha256": "24cb18dfcd8717da20bdf7eed6631f7242aa2497622ad7ef54ba44d008d5d43c"
+    },
+    {
+      "change_id": "tlpksonzysowqyrxvkxvulnyvkoqlvru",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile pending observations without requiring a Git commit",
+      "body": "A reader blocked by an unfinished append now shows how to reconcile it in the original worktree. An empty event batch opens the normal writer and checks any launch guard, then skips the Git anchor because it proposes no new observations.\n\nAll 300 selected tests passed. In a disposable checkout the previous command reported failure after recovering on an unborn branch. The corrected command restored identical journal bytes for both an absent and a complete pending group, refused a torn frame, retained the launch check and ran no handler.",
+      "log_sha256": "f54ded2f7c9e94cb17600c45780f2f1e4dd7877bcf12581419455157aceb1127"
     }
   ],
   "logs": {
@@ -2303,6 +2325,15 @@
       "lines": 36167,
       "gzip_bytes": null,
       "cutId": "a3de3073bebeda0cbacc4444d926c644f6d1a41b3adb9c420bbe9880fc70fe1f",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "f54ded2f7c9e94cb17600c45780f2f1e4dd7877bcf12581419455157aceb1127": {
+      "url": null,
+      "bytes": 64873585,
+      "lines": 36431,
+      "gzip_bytes": null,
+      "cutId": "031a4df275116547553a06de9ff5f73d26ecaa293b05628fa68c576f967dffda",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }
