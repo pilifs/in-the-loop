@@ -7,7 +7,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 33, the eighty-nine commits `e27e3e78c2a1` to `0446ab6e96ab`. Sixty-one
+- **Reviewed:** events-run cycles 1 to 34, the ninety-two commits `e27e3e78c2a1` to `2aed08bb4188`. Sixty-one
   findings follow, forty-two of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
@@ -152,6 +152,11 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   earlier client recorded one, and its handler saw one. A saved journal is read after its worktree is gone.
   And a Codex or agy turn whose provider identity stops checking keeps the tools seen so far, under a row
   that says where the observation stopped.
+  Cycle 34 adds no finding and takes most of E45. The engine's agy reader now follows a turn whose conversation
+  is named only by its result, and after a named init passes over another conversation's tool steps and counts
+  them; that conversation's answer text still refuses the whole turn, which the factory's observer reads past.
+  `itl show --tools --json` and the client's `tools()` give a program the tool calls of a session, and agree
+  with the factory's turn reader on 3,100 hand-made attempts.
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -233,7 +238,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 33. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 34. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -2881,6 +2886,95 @@ demonstrations end with exit 0 and 97, 97 and 98 events, and add none on a repea
 and eight of `engine/python/test_events.py` pass, and the engine's 39 `adoption` tests. A trial merge of this
 run's tip with `0446ab6e96ab` conflicts only in the generated test inventory and one trace manifest.
 
+#### Read and found correct in cycle 34
+
+Three commits, and no new finding. `306748d592c0` is the engine's reader of an agy stream, `44dfd1558c6c` a
+report of a session's tool calls for programs, `2aed08bb4188` one rule of that report and the demonstration's
+use of it. Checked on an export of `2aed08bb4188` with a release build of it, and cycle 33's binary beside it.
+
+**E45, taken for the most part.** E45 listed seven shapes of an agy stream that `itl events import-agy` refused
+whole and the factory's adapter read past. The reader now keeps a conversation as provisional until a named
+init or the result's own `conversation_id` confirms it, and after a named init passes over a tool step that
+names another conversation, counting it in the turn's first row (`engine/cli/src/events/agy.rs:37-64`,
+`engine/cli/src/events/stream.rs:221-224`). The seven shapes, the third split by the kind of step, each given to
+the import of both builds:
+
+| The stream has | Cycle 33 | Cycle 34 |
+|---|---|---|
+| an init that names no conversation, a result that does | refused at line 1 | taken |
+| no init | refused at line 1 | taken |
+| a tool step of another conversation | refused at that line | taken, the step counted |
+| a step of another conversation that is not a tool step | refused at that line | refused at that line |
+| a tool step without a name | refused at that line | refused at that line |
+| a line that is not JSON | refused at that line | refused at that line |
+| a line after the result | refused at that line | refused at that line |
+| a result without a status | refused at that line | refused at that line |
+
+The foreground reader (`itl run --tools agy`) does the same on each: where the import refuses, it records
+`ToolCaptureFailed` and relays the stream whole. Two tool steps of another conversation on the turn's own step
+index leave its pair linked and a count of two, which `itl show` prints. A first step that names one
+conversation and a result that names another are refused, as is a stream with no ID that confirms. An edition
+imported by one build is matched by the other ("0 new events" both ways), and cycle 33's binary prints a
+journal that holds the new count without it. No conversation ID reaches the journal, a message or the report.
+
+**What is left of E45's third row.** A step of another conversation is passed over only when it is a tool
+step: `agy.rs:55` refuses the stream when `step_type` is anything else. A conversation that calls a tool also
+answers, and its answer arrives as `agent_response` steps. The stream "named init, the turn's tool start,
+another conversation's tool step, that conversation's answer text, the turn's tool finish, the result" is
+refused at line 4 by the import and leaves `ToolCaptureFailed` in the foreground. The factory observer's step
+rule returns at a step that is not a tool step before it looks at any ID
+(`llm-dlc/tools/client_events.py:145-148`): given the step rows of the six streams of the check that begin
+with a named init, it records the turn's pair in each, the three with another conversation's text included.
+So the isolation works for a second conversation that only calls tools. The README says as much in one
+sentence ("Other ID conflicts stop the import"), and nothing wrong is recorded: the turn has a visible gap.
+*Fix:* in `agy.rs:55` pass over any `step_update` that names another conversation once the init has named
+this one, and count it; keep the refusal for an init or a result that disagrees. Whether the provider prints
+another conversation's steps in print mode is still unchecked, as under E45.
+
+**A program reads a session's tool calls.** `itl show [SELECTOR] --tools --json` prints one `itl-tools/v1`
+object: the journal's head, the session, and for each invocation its process outcome, the gap flag, a failed
+capture's event, and its turns with their basis (`stdout`, `declared` or `client`), event IDs and tool calls
+(`engine/cli/src/events/turns.rs:254-294`, `engine/cli/src/sessions.rs:221,247`). The client's
+`tools(selector, offline=, at=)` calls it (`engine/python/itl_events.py:195-206`). Read and run:
+
+- The report is built by the turn reader that `itl show` prints from, and the text view did not move: 130 of
+  134 session views print the same bytes under the two binaries, on six demonstration journals and two
+  journals made for this review, and the other four differ by the new count alone ("other conversation tool
+  updates skipped 2").
+- A finish that closes a start replaces the open call whole, so a closed call always has its
+  `finish_offset` (`turns.rs:77-83`), which the documented checklist sorts by.
+- With no session the default selection answers a null session and an empty list. An unknown selector is
+  refused by the engine, and the client refuses `True`, `0`, a negative number, a float, an empty string and
+  a selector that begins with `-` before any call. `tools()`, `tools(1)` and `tools(SESSION)` give one answer.
+- The process outcome is written as the journal's other JSON writes it (`{"Exit": 0}`).
+- The cost is `itl show`'s: a pass over every application event for one session's turns. On a journal grown
+  to 30,000 events: `show --tools --json` 134 ms, `show` 145 ms, `sessions` 75 ms, `events --from ID --json`
+  139 ms, each for under 1 kB of answer (16, 16 and 9 ms for the first three at 3,000 events). The report
+  saves the session details and the reaction index, 8% of the view. It is E8's cost, not a new one: a program
+  that polls the report decodes every application event each time.
+
+**A result and the binding it cites.** A client result that cites the supplied context directly, though a
+binding row was observed, now reports no binding, as the factory's reader has it
+(`turns.rs:189-194`, `client_events.py:407-408`); the factory's own adapter always cites the binding when it
+has one, so the rule is for rows another producer makes. To see whether the two readers agree beyond the
+four cases the commit names, 3,100 made-up attempts were appended under one invocation of a new journal,
+each a random sequence of up to nine rows of the eight kinds (selection, supply, binding, tool start, tool
+finish, interruption, result, failed launch) whose inputs already exist, for Codex and for agy. The engine's
+report and `factory_events.py turns --json` agree on all 3,100, in the supply, the binding, the result, the
+interruption and every tool's five fields; 214 of the 1,011 attempts with a result saw a binding row and
+report none. The factory's reader prints 2,415 gap lines on the way, where the engine's passes over those
+rows in silence, which is each reader's documented manner.
+
+**The boundary.** The commits change the engine's CLI, the exported client, their documents, the demonstration
+and the architecture page. No file of the queue, the operational writer, an external service or the
+publication settings changes, and nothing new runs unless it is asked for.
+
+**The demonstrations, the tests and the merge.** The three demonstrations end with exit 0 and 97, 97 and 98
+events, and add none on a repeat; each now reads its commit's invocation through `tools()` at the commit
+report's journal head (`llm-dlc/tools/event_demo.py:683-697`), and stops if they disagree. The engine's 41 `adoption` tests pass, the
+eight of `engine/python/test_events.py` and the 39 of `test_factory_events.py`. A trial merge of this run's
+tip with `2aed08bb4188` conflicts only in the generated test inventory and one trace manifest.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -4480,7 +4574,7 @@ would be one call. `jobs/storage_copy.py` is free today, but the caller that wou
 
 ## Next
 
-1. Review events-run cycle 34 and whatever follows, starting after `0446ab6e96ab`.
+1. Review events-run cycle 35 and whatever follows, starting after `2aed08bb4188`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -4829,3 +4923,14 @@ under each client; generators of 4,095 and 4,096 small rows and of nine rows of 
 `Events(ROOT, ITL)` with `ROOT` deleted and the process in another repository's folder, each reading call with
 `offline=` a kept copy of a demonstration's journal; then an executable copied to `ROOT/bin` and named
 `bin/itl-copy`, and by its bare name with `bin` put first in `PATH`.
+
+The cycle 34 checks used an export of `2aed08bb4188` and a release build of it, with cycle 33's binary beside
+it. For the agy reader: nine made-up streams with two made-up conversation IDs (a named init, none, one with
+no ID; another conversation's tool steps on the turn's step index, its answer text with the ID in the step and
+on the line, both; a first step and a result that disagree), each given to `itl run --once ID --tools agy --
+cat` and, under a second invocation, to `itl events import-agy ID`, with each binary; then E45's seven shapes
+through both imports, one stream imported by one build and again by the other, and the step rows of the six
+streams with a named init given to `client_events.Recording.step` on an object made without a journal. For
+the report: the views timed (best of five) on that journal grown to 3,000 and 30,000 events with made-up
+application rows; `show`, `show --tools`, `sessions` and the event reads for every session and invocation
+under both binaries. For the two readers: 600 and 2,500 attempts from two seeds, compared attempt by attempt.
