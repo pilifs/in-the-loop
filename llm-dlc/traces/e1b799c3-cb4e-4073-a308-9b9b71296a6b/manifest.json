@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T06:45:56.149Z",
-  "duration_seconds": 20831,
+  "ended": "2026-12-20T06:50:41.635Z",
+  "duration_seconds": 21117,
   "stats": {
     "turns": 13,
-    "api_calls": 969,
-    "tool_calls": 1003,
+    "api_calls": 986,
+    "tool_calls": 1020,
     "tool_errors": 8,
     "compactions": 8,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 1938,
-      "output_tokens": 1205069,
-      "cache_read_input_tokens": 219333225,
-      "cache_creation_input_tokens": 3111737
+      "input_tokens": 1972,
+      "output_tokens": 1231785,
+      "cache_read_input_tokens": 224555966,
+      "cache_creation_input_tokens": 3162060
     }
   },
   "tools": {
-    "Bash": 945,
+    "Bash": 962,
     "Read": 32,
     "Write": 14,
     "Edit": 11,
@@ -172,24 +172,24 @@
     {
       "index": 8,
       "started": "2026-12-20T06:24:52.414Z",
-      "ended": "2026-12-20T06:45:56.149Z",
+      "ended": "2026-12-20T06:50:41.635Z",
       "turns": 0,
-      "api_calls": 76,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 152,
-        "output_tokens": 93837,
-        "cache_read_input_tokens": 14378980,
-        "cache_creation_input_tokens": 267863
+        "input_tokens": 186,
+        "output_tokens": 120553,
+        "cache_read_input_tokens": 19601721,
+        "cache_creation_input_tokens": 318186
       },
-      "peak_context_tokens": 283287
+      "peak_context_tokens": 333610
     }
   ],
   "log": {
-    "sha256": "1e414f19a19161951faf63d65ab12f0c5731523cf9e6d80bf713daee8bb7ed85",
-    "bytes": 7622459,
-    "lines": 4901,
+    "sha256": "30e8e41d1c489d391567489021f8fbf02d2a2afde1a3fcb1c412be7c5ab98990",
+    "bytes": 7760807,
+    "lines": 4983,
     "gzip_bytes": null,
-    "cutId": "839b8b421f853f41fda74b6d188aa8cec912fa089a38f2cb77c1ff7ffb46646d",
+    "cutId": "de2fed715584b9fc2d26182a622954fe0cf79c594d2ed06837506b3b3bb90e06",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -464,6 +464,14 @@
       "summary": "Write a saved workflow, trial or fresh attempt without a tree of values",
       "body": "itl impact --export, which the Python client reads for every local workflow (itl.py, _local), and the two forms it saves with --since were each built as a serde_json tree of values and printed from it. They now go to the writer a step at a time, from types in a new engine/cli/src/impact/export.rs that borrow from the projection and declare their names in the order the tree printed them; a pick and the starts of a fresh attempt, whose own types declare another order, still pass through a small tree each. Nothing printed changes.\n\nVerified: a new in-process test builds a journal with every name a saved step can have and holds each of the three forms to the tree's bytes; four deliberate mistakes (two names out of order, a missing pick printed, empty arrivals printed) each make it fail. Against the binary before, byte for byte and exit code for exit code: 333 runs on generated journals of 2,000 to 32,000 steps, 656 commands on a recorded workflow with picks (655 the same, and pick --json with its fresh ID as before), 648 on the demo's history including fresh and trial exports. Best of 9, interleaved: 793 to 640 ms and 215 to 181 MB at 32,000 dense steps, 341 to 241 ms and 148 to 97 MB without edges; 16 to 29% less time and 16 to 34% less memory at 8,000 steps and more. test_costs.py run --changed: clean pass, 258 tests in 15 targets; lint agrees.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "1e414f19a19161951faf63d65ab12f0c5731523cf9e6d80bf713daee8bb7ed85"
+    },
+    {
+      "change_id": "kwsykumulrxzrqmslvtpulwrrvrkkruk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 15",
+      "body": "Cycle 15 of the events run (20ccd315586c) is reviewed on the results page. E43 (low, a boundary for a person to accept or have gated): Runner.prepare in jobs/pipeline.py now sets runnerRoles.preparation.resultInputsExported in the receipt of every job that names result inputs, with no variable guarding it. It is the first change to what the live queue does that is not opt-in, against the brief's sentence that the queue stays untouched. By reading nothing fails: the role record exists before prepare runs, the receipt schema leaves it open, and a receipt without the field reads as export unknown. The field is not redundant, and the page says which two cases only it distinguishes.\n\nE42 is widened and reproduced with the tools of cycles 14 and 15: the job view no longer passes over other jobs' rows, so one inconsistent receipt row of a second job makes 'jobs one' exit 2 where it printed the first job. Read and found correct: pins are copied without their staged review, the new facts sit beside the original JobCollected under their own keys, a resolver that reported no verdict is matched only through a separately checked output, and a retry that added a source pin is accepted only by the explicit import.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "30e8e41d1c489d391567489021f8fbf02d2a2afde1a3fcb1c412be7c5ab98990"
     }
   ],
   "logs": {
@@ -779,6 +787,15 @@
       "lines": 4901,
       "gzip_bytes": null,
       "cutId": "839b8b421f853f41fda74b6d188aa8cec912fa089a38f2cb77c1ff7ffb46646d",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "30e8e41d1c489d391567489021f8fbf02d2a2afde1a3fcb1c412be7c5ab98990": {
+      "url": null,
+      "bytes": 7760807,
+      "lines": 4983,
+      "gzip_bytes": null,
+      "cutId": "de2fed715584b9fc2d26182a622954fe0cf79c594d2ed06837506b3b3bb90e06",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

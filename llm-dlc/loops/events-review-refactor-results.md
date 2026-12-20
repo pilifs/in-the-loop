@@ -7,7 +7,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 14, the forty-nine commits `e27e3e78c2a1` to `7140d130bfa6`. Forty-two
+- **Reviewed:** events-run cycles 1 to 15, the fifty commits `e27e3e78c2a1` to `20ccd315586c`. Forty-three
   findings follow, twenty-four of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
@@ -25,7 +25,11 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   at one row that either stream does not expect (E42). Its second commit and this run's last refactor were made
   in the same minute and both edit three engine files: the two lines merge without a conflict in any source
   file, and the merged engine builds and passes its 260 tests
-  ([below](#read-and-found-correct-in-cycle-14-and-the-merge-with-this-runs-line)).
+  ([below](#read-and-found-correct-in-cycle-14-and-the-merge-with-this-runs-line)). Cycle 15 follows a job's
+  pinned results and prepared bundles to the receipts that produced them. For that the queue's runner now writes
+  a field into the receipt of every job with result inputs, with no switch: the first change to what the live
+  queue does that is not opt-in, harmless by reading and a person's to accept (E43). The job view of one job
+  now also stops at an unexpected row of any other (E42).
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -59,7 +63,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 14. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 15. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -69,7 +73,7 @@ cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, 
 `1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, of
 `fd4091db165f`, the end of cycle 9, for E31 to E33, of `22294cc4030d`, the end of cycle 10, for E34 to E36, of
 `3fe8c6733784`, the end of cycle 11, for E37 and E38, of `2b4859732ddf`, the end of cycle 12, for E39, and of
-`863654a6af25`, the end of cycle 13, for E40 and E41, and of `7140d130bfa6`, the end of cycle 14, from E42 on.
+`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, and of `20ccd315586c`, the end of cycle 15, from E43 on.
 *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
@@ -119,6 +123,7 @@ weakness to fix when the file is next open.
 | E40 | medium | With `ITL_EVENT_LEGS` set, the loop starts each Codex turn through `itl run --events`, which starts nothing when it cannot record: a journal held for two seconds ends the turn with no stream, and the loop stops the run for a person | `ba945700bd15` | `llm-dlc/tools/feature-loop.sh:467,510-514,948-949,965-997`, `llm-dlc/tools/single_run.py:978-997,1023-1029`, `engine/cli/src/capture.rs:272-275`, `llm-dlc/factory-events.md:136-139` |
 | E41 | low | The text of `itl events` and `itl replay` keeps the decoded history for the whole listing, for a link that only an event citing a pick needs: 45 MB where it held 36 at 64,064 events | `863654a6af25` | `engine/cli/src/events.rs:309-334,386,454,611-615`, `engine/cli/src/main.rs:234-235,255-256` |
 | E42 | low | The `turns`, `legs` and `jobs` views now share one join, so one row that either projection does not expect stops all three, with a message that names neither the row nor the stream | `a93bee969987` | `llm-dlc/tools/factory_events.py:396-423,528-532`, `jobs/job_events.py:194-212`, `llm-dlc/tools/client_events.py:162` |
+| E43 | low | The queue's runner writes a new field into the receipt of every job with result inputs, with no switch: the first change to what the live queue does that is not opt-in | `20ccd315586c` | `jobs/pipeline.py:2587-2592`, `llm-dlc/tools/test_writer_staging.py:40-44`, `llm-dlc/tools/loop_review/capacity_versions.py:191-192` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -1016,6 +1021,12 @@ conflict (tried with `git merge-file` on the three versions), and this run leave
   and reports it as a gap with its ID, so a view prints what it can and says what it left out. Short of that,
   `turns` and `legs` can print their turns without jobs when the job projection refuses, `jobs` its requests
   without linked turns when the turn projection does, and the message can carry the exception's text and the row.
+  *Cycle 15 widens it.* To follow a pinned result to its producer, `progress` no longer passes over the rows of
+  other jobs when one job is asked for (`jobs/job_events.py:251-258,279-321` at `20ccd315586c`), and the new
+  join indexes by job and receipt with no allowance for a row it cannot place (`jobs/job_input_events.py:127,
+  136,149`). *Reproduced* with the tools of cycles 14 and 15: two jobs, each submitted once, then one receipt row
+  of the second whose key is not its receipt's digest. `jobs one` prints the first job with cycle 14's tools and
+  exits 2 with cycle 15's, with the same sentence.
 
 #### Read and found correct in cycle 14, and the merge with this run's line
 
@@ -1080,6 +1091,63 @@ the merged build the commands of the table above print the same bytes and take 2
 where cycle 14's own build takes 360, 342 and 160, and 80 to 81 ms at the first group where it takes 135 to 139: the reader of
 the refactor serves the events run's new reads as it serves the old. The three files are the events run's from
 here, and this run leaves them alone.
+
+### E43. The runner writes a field into every such receipt, with no switch (low, a boundary)
+
+The brief: "Keep the existing operational writer, live queue, external services and publication settings
+untouched." Every earlier change to the queue's program sits in `observe_submission`, which returns at once unless
+`ITL_EVENT_CLI` is set (E10, and cycle 14's ten lines). `20ccd315586c` adds one statement to `Runner.prepare`, the
+step every job passes before its first command: once `result_inputs.export` has returned,
+`result["runnerRoles"]["preparation"]["resultInputsExported"] = True` (`jobs/pipeline.py:2587-2592`). No variable
+guards it. From the first runner started on this line, the receipt of every job that names `resultInputs` carries
+the field, in the immutable `result.json` the collector publishes and in the attempt's own record, whether or not
+anything records events.
+
+Read, not run (it needs a runner at work), and by reading nothing fails:
+
+- The role record is made before `prepare` is called and is the same object the result holds (`:2375-2380`,
+  `:2414`), so the statement cannot raise in the runner.
+- The receipt schema leaves `runnerRoles` open (`jobs/schema/result.schema.json`), so collection accepts the
+  receipt, and so does a checkout whose tools are older.
+- A receipt without the field is read as "export unknown", never as "not exported"
+  (`jobs/job_input_events.py:48-50`), which is right for every receipt made before and for a runner that was not
+  restarted.
+
+What does change: `Runner.prepare` now needs its caller's result to hold `runnerRoles.preparation`, and the one
+other caller, the writer-staging test, passed `{}` and was edited to pass one (`test_writer_staging.py:40-44`); the
+queue's durable record gains a field whose reader is an observer; and the capacity review's list of programs it
+reads as "the same admission and clocks" gains this program's signature in the same commit
+(`capacity_versions.py:191-192`), for the third time on the word of the run that made the edit. Its comment, no
+admission or clock changes, is true of the diff.
+
+The field is not redundant. A preparation that completed, or a first step that started, implies the export
+returned; but a preparation that stops for a missing requirement, or fails while linking, ends between the export
+and the next stage the runner names (`:2593-2604`), and there the receipt says the same with and without the
+export having happened. *Fix, and it is a person's choice:* accept the statement as a deliberate exception to the
+brief's sentence, in the events run's own results where ARCHITECTURE.md already calls the field the runner's; or
+keep the runner as it was and have the observer report the export as known only where the receipt already proves
+it, leaving those two cases unknown.
+
+#### Read and found correct in cycle 15
+
+`job_input_events.selected` copies a pin's job, canonical commit and receipt digest and leaves out the staged
+review a pin may carry, at submission and at collection alike (`jobs/job_input_events.py:21-30`); the job schema
+already holds a pin to those three patterns. `observations` adds its facts beside the original `JobCollected`,
+under keys of their own that cite it, so a journal recorded before this cycle gains them on the next import and
+changes nothing it had (`:40-62`); the bundles it records are the runner's own rows, one for each readiness need in
+the order the job names them, which is how `lay_readiness` lays them (`jobs/pipeline.py:2656-2706`). A resolver
+that reported no verdict for an operation is matched to a consumer only through `ReadinessReceiptChecked`, which
+an explicit `import-job` writes after hashing the step's output against the digest the collector pinned and
+reading in it the same key, a ready state and no other resolver (`:96-113`); the view prints the resolver's own
+verdict and the checked output as two lines, so the bundles of the retained history that rest on a checked
+output (25 of 782 by the events run's count) are told apart from those the resolver reported. A retry that added a source pin under an unchanged
+batch registration is accepted only by the explicit import, from both job files and their adjacent entries in the
+batch's history, and its receipt is then kept out of matching by batch row (`jobs/job_events.py:90-134,158-160`);
+the live collector passes no root and refuses it as before (`:184`). A link from a consumer to a producer is made
+from the pin or from resolver job, operation and bundle digest together, never from a scheduling prerequisite
+alone. No hook was added: the submission and collection observers are the opt-in ones of earlier cycles, and the
+import is a command a person runs. The operational writer, external services and publication settings are not
+touched; the queue's program is, by the one statement of E43.
 
 ### Where E1 to E14 stand at the end of cycle 4
 
@@ -1819,7 +1887,7 @@ file is the events run's to edit.
 
 ## Next
 
-1. Review events-run cycle 15 and whatever follows, starting after `7140d130bfa6`.
+1. Review events-run cycle 16 and whatever follows, starting after `20ccd315586c`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -1905,3 +1973,8 @@ live and with `--offline`, and the 26 forms with both builds. For the table: the
 resident size. For the merge: `git merge-tree --write-tree --name-only` of this run's tip and `7140d130bfa6` with a
 scratch `GIT_OBJECT_DIRECTORY` and the repository's objects as an alternate, `git archive` of the merged tree's
 `engine`, `cargo build --release --locked -p itl` and `cargo test --workspace --locked` there.
+E43 was read at `20ccd315586c` and not run. For the widening of E42: with a build of `7140d130bfa6` (cycle 15
+changes no engine file) and exports of both cycles' tools, two `JobSubmitted` with their `JobResolved` under
+`jobs/direct` for jobs `one` and `two`, `factory_events.py --itl ITL jobs one --json` and `jobs --json` from each
+export, then a `JobCollected` under `collector/two` whose `receiptSha256` is not its key, and the four commands
+again.
