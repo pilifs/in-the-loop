@@ -282,6 +282,28 @@ print(json.dumps(dict(added=[])))
         self.assertEqual(events[-1]["subtype"], "success")
         self.assertIn("ITL selection unavailable", err)
 
+    def test_stalled_selection_cannot_pass_the_parent_turn_to_the_child(self):
+        import hashlib
+        import client_events
+        from types import SimpleNamespace
+        env = dict(ITL_EVENT_CLI="/unused", ITL_EVENT_INVOCATION="step", ITL_EVENT_START="pin",
+                   ITL_EVENT_INPUT="parent")
+        given = dict(model="local", effort="high", resumed=None, started="now",
+                     prompt={"sha256": hashlib.sha256(b"test").hexdigest()})
+        turn = SimpleNamespace(client="codex", cwd=self.cwd, session=self.session)
+        with mock.patch.dict(os.environ, env), mock.patch("sys.stderr.write") as warning, \
+                mock.patch("subprocess.run", side_effect=subprocess.TimeoutExpired("private", 5)) as cli:
+            observe = agent_client.event_observer(env, turn, 1, given, ["codex", "test"])
+            observe("supplied")
+            observe("finished", 0, "success")
+        cli.assert_called_once()
+        self.assertEqual(cli.call_args.kwargs["timeout"], client_events.factory_launch.OBSERVER_TIMEOUT)
+        self.assertEqual(json.loads(cli.call_args.kwargs["input"])[0]["inputs"], ["step", "parent"])
+        self.assertNotIn("ITL_EVENT_INPUT", env)
+        self.assertEqual(env["ITL_EVENT_START"], "pin")
+        self.assertIn("ITL selection unavailable", str(warning.call_args_list))
+        self.assertNotIn("private", str(warning.call_args_list))
+
     def test_ambiguous_tool_ids_are_never_linked_to_the_next_command(self):
         import client_events
         rows = []

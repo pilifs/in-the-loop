@@ -31,7 +31,7 @@ class Recording:
     """One physical attempt, even when the launcher or unbound attempt number repeats."""
 
     def __init__(self, env, cwd, session, number, given):
-        self.history, invocation = Events.launched(cwd)
+        self.history, invocation = Events.launched(cwd, timeout=factory_launch.OBSERVER_TIMEOUT)
         self.source = "agent-client/" + given.get("client", "codex")
         if self.source not in CLIENTS:
             raise ValueError("unknown client")
@@ -78,7 +78,7 @@ class Recording:
             # Never relax a controller binding or transfer it across journals.
             if binding or self.source == CLAUDE:
                 raise
-            self.history = Events(cwd, self.history.executable)
+            self.history = Events(cwd, self.history.executable, timeout=factory_launch.OBSERVER_TIMEOUT)
             selection, = self.rows
             selection["data"].update(invocation=None, launch="unconfirmed")
             selection["inputs"] = []

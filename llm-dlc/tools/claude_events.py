@@ -25,6 +25,7 @@ def launch(number, purpose, argv, notify=None):
         if os.environ.get("ITL_EVENT_INVOCATION"):
             recording = Recording(os.environ, Path.cwd(), session, int(number), given)
     except Exception:
+        os.environ.pop("ITL_EVENT_INPUT", None)
         print("Claude selection unavailable, continuing client", file=sys.stderr)
     finally:
         os.environ.pop("ITL_EVENT_LEG", None)
@@ -106,11 +107,11 @@ if __name__ == "__main__":
             sys.exit(launch(sys.argv[2], sys.argv[3], sys.argv[6:], Path(sys.argv[5])))
         sys.exit(launch(sys.argv[2], sys.argv[3], sys.argv[4:]))
     try:
-        from client_events import Events
+        from client_events import factory_launch
         _, mode, cli, step, status, path = sys.argv
         if mode != "confirm":
             sys.exit(1)
-        confirm(Events(".", cli), step, int(status), Path(path))
+        confirm(factory_launch.destination(".", cli), step, int(status), Path(path))
     except Exception:
         # No provider text, paths or parser diagnostics on the loop's console.
         sys.exit(1)

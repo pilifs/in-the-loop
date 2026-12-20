@@ -344,6 +344,21 @@ The guard applies to writes. Reads still use the location you select.
 Plain `Events()` ignores the launch environment. With an older launcher that
 provides no start revision, `Events.launched()` retains the earlier ID-only behavior.
 
+## Limit how long an observer waits
+
+Use `Events(timeout=5)` or `Events.launched(timeout=5)` to limit each CLI
+call to five seconds. The default is no timeout. The limit applies separately
+to each read or append. Handlers and the program you are observing run on
+their own schedules.
+
+Catch `TimeoutError` if the application can continue with a gap in history.
+An append may already have committed before its reply was lost. Check the
+occurrence with `lookup` and any request with `reaction` after the journal
+is available again. A timeout stops dispatch on that write. If a handler
+ran, its external effect may be complete even when the outcome is missing.
+Check the destination before taking further action. Reading history and
+reimporting the same observations leave handlers idle.
+
 ## Contract
 
 * `itl events append` reads a JSON array on standard input. Each item has a source namespace, occurrence key,

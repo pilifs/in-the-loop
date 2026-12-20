@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T13:50:19.816Z",
-  "duration_seconds": 51723,
+  "ended": "2026-12-20T14:08:19.110Z",
+  "duration_seconds": 52802,
   "stats": {
-    "turns": 31,
-    "api_calls": 3937,
-    "tool_calls": 6918,
-    "tool_errors": 96,
-    "compactions": 30,
+    "turns": 32,
+    "api_calls": 4019,
+    "tool_calls": 7048,
+    "tool_errors": 99,
+    "compactions": 31,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 7360552,
-      "output_tokens": 1495982,
-      "cache_read_input_tokens": 675576694,
+      "input_tokens": 7557041,
+      "output_tokens": 1532023,
+      "cache_read_input_tokens": 687645297,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3600,
-    "Bash": 2931,
-    "apply_patch": 268,
-    "spawn_agent": 76,
+    "exec": 3670,
+    "Bash": 2984,
+    "apply_patch": 272,
+    "spawn_agent": 79,
     "followup_task": 34,
     "wait": 7,
     "list_agents": 1,
@@ -60,6 +60,7 @@
     "engine/python/events.md",
     "engine/python/factory_launch.py",
     "engine/python/itl_events.py",
+    "engine/python/test_events.py",
     "engine/src/journal.rs",
     "engine/tests/event_engine.rs",
     "itl/changes/2026/12/session-application-events-49b14e02561d3524.md",
@@ -76,6 +77,7 @@
     "lib/tools/test_costs.py",
     "llm-dlc/factory-events.md",
     "llm-dlc/loops/getintheloop-events-north-star-results.md",
+    "llm-dlc/tools/agent_client.py",
     "llm-dlc/tools/brief_intake.py",
     "llm-dlc/tools/capture_store.py",
     "llm-dlc/tools/claim_events.py",
@@ -96,7 +98,9 @@
     "llm-dlc/tools/round_plans.py",
     "llm-dlc/tools/rounds.py",
     "llm-dlc/tools/run_events.py",
+    "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync_commands/writer.py",
+    "llm-dlc/tools/test_agent_client.py",
     "llm-dlc/tools/test_brief_intake.py",
     "llm-dlc/tools/test_capture_store.py",
     "llm-dlc/tools/test_commit_writer.py",
@@ -554,24 +558,38 @@
     {
       "index": 30,
       "started": "2026-12-20T13:33:16.479Z",
-      "ended": "2026-12-20T13:50:19.816Z",
+      "ended": "2026-12-20T13:56:46.775Z",
       "turns": 1,
-      "api_calls": 104,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 202119,
-        "output_tokens": 29152,
-        "cache_read_input_tokens": 15868025,
+        "input_tokens": 203751,
+        "output_tokens": 43037,
+        "cache_read_input_tokens": 16703328,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 208085
+      "peak_context_tokens": 209663
+    },
+    {
+      "index": 31,
+      "started": "2026-12-20T13:56:46.783Z",
+      "ended": "2026-12-20T14:08:19.110Z",
+      "turns": 1,
+      "api_calls": 78,
+      "usage": {
+        "input_tokens": 194857,
+        "output_tokens": 22156,
+        "cache_read_input_tokens": 11233300,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 199538
     }
   ],
   "log": {
-    "sha256": "a620594d71582c04a923ed2a0f8d7a9d86b861e4a63fb8cdd9045f451b1593af",
-    "bytes": 55860047,
-    "lines": 31204,
+    "sha256": "f3aeecf1f51eeb9f4d3718771541aa56d4f8dfc08ee3721c8681e2bdcae0f508",
+    "bytes": 57217195,
+    "lines": 31833,
     "gzip_bytes": null,
-    "cutId": "14a7bf61248a269be1c4586ec09c8e6088c80a0f535018602d36db26178521f0",
+    "cutId": "669eb6975a6c3b8a3548c65026b57d44fe14152a20d5602df8b2092bb9a083ec",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1240,6 +1258,14 @@
       "summary": "Keep capture links tied to the completed client attempt",
       "body": "Require the result to cite its own provider binding. A later binding or duplicate result used to change a completed turn. Keep its outcome fixed in the session and factory views. Let import-capture name skipped observations on stderr while checking the selected result, receipt and sealed cut. Programmatic reads remain strict by default.\n\nAll 3,459 selected tests passed. Reproduced both the incorrect link and the refusal of a valid link in a disposable checkout. The unbound import now writes nothing, the independent import adds two observations then zero, and each of the three client demos kept the original turn through a late binding, tool gap and duplicate result. Replayed all nine reports through eight stages and a 3,042-event snapshot without Git.",
       "log_sha256": "a620594d71582c04a923ed2a0f8d7a9d86b861e4a63fb8cdd9045f451b1593af"
+    },
+    {
+      "change_id": "ltokvqlropqmzwnwlmtuxxxxssztmoqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bound optional event recording and preserve uncertain outcomes",
+      "body": "Add a per-call timeout to the Python client. Give optional factory observations and the recorder capability check five seconds, leaving the client and native action in charge of their own outcome. Avoid retrying a plan write on a lost reply and stop a failed nested selection from attributing jobs to its parent.\n\nAll 3,546 selected tests passed. Disposable recorders withheld replies after real journal commits. The writer, direct job and batch job each kept one request. A lost reaction completion started no follow-up. All three client stand-ins ran once after a stalled capability check and recorded the following turn. Nine reports replayed at eight earlier stages and the full 3,042-event head.",
+      "log_sha256": "f3aeecf1f51eeb9f4d3718771541aa56d4f8dfc08ee3721c8681e2bdcae0f508"
     }
   ],
   "logs": {
@@ -1987,6 +2013,15 @@
       "lines": 31204,
       "gzip_bytes": null,
       "cutId": "14a7bf61248a269be1c4586ec09c8e6088c80a0f535018602d36db26178521f0",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "f3aeecf1f51eeb9f4d3718771541aa56d4f8dfc08ee3721c8681e2bdcae0f508": {
+      "url": null,
+      "bytes": 57217195,
+      "lines": 31833,
+      "gzip_bytes": null,
+      "cutId": "669eb6975a6c3b8a3548c65026b57d44fe14152a20d5602df8b2092bb9a083ec",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

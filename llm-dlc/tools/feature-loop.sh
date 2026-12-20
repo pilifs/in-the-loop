@@ -469,7 +469,7 @@ run_claude() {
   if [[ "$1" != /compact && "$event_cli" == /* && -n "$binding" ]]; then
     # An older recorder would reject the flag before dispatch. Decide once,
     # before starting anything. A client exit can never authorize a retry.
-    if ! options=$("$event_cli" help 2>/dev/null) || [[ "$options" != *"--events-if-available"* ]]; then
+    if ! options=$(timeout --kill-after=1s 5s "$event_cli" help 2>/dev/null) || [[ "$options" != *"--events-if-available"* ]]; then
       log "ITL optional recording unavailable, continuing client"
     elif [[ "$CLIENT" != claude ]]; then
       wrapper=("$event_cli" run --events-if-available --label "${CLIENT^} ${3:-turn}" --)

@@ -102,7 +102,7 @@ def record(root, directory, pin, action):
     case = Java(root, directory, plan_only=True)
     if case.force["planSha256"] != pin:
         raise ValueError("plan changed before recording")
-    group = JavaGroup(Events(root, cli))
+    group = JavaGroup(Events(root, cli, timeout=factory_launch.OBSERVER_TIMEOUT))
     case.register(group)
     invocation = os.environ.get("ITL_EVENT_INVOCATION") or None
     if invocation or os.environ.get("ITL_EVENT_INPUT"):
@@ -114,6 +114,9 @@ def record(root, directory, pin, action):
             group.history = factory_launch.guarded(local, invocation)
             _action(group, case, invocation, action)
             added = group.flush()
+        except TimeoutError:
+            # A lost reply may follow a committed action. Do not try a second write.
+            raise
         except (OSError, ValueError) as exc:
             del group.rows[count:]
             group.history = local

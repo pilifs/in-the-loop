@@ -2,6 +2,7 @@
 import hashlib
 from itertools import islice
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -93,20 +94,24 @@ def _matches(steps, trigger, row):
 
 
 class Events:
-    def __init__(self, root=".", executable="itl"):
+    def __init__(self, root=".", executable="itl", *, timeout=None):
+        """Optionally limit each CLI call in seconds. A timed out write may have committed."""
+        if timeout is not None and (type(timeout) not in (int, float) or timeout <= 0 or not math.isfinite(timeout)):
+            raise ValueError("expected a finite positive timeout in seconds")
         self.root = Path(root).resolve()
         self.executable = os.fspath(executable)
+        self.timeout = timeout
         self._handlers = {}
         self._launch = None
 
     @classmethod
-    def launched(cls, root="."):
+    def launched(cls, root=".", *, timeout=None):
         """Return the client and start ID explicitly supplied by itl run --events."""
         cli = os.environ.get("ITL_EVENT_CLI")
         invocation = os.environ.get("ITL_EVENT_INVOCATION")
         if not cli or not Path(cli).is_absolute() or not invocation:
             raise ValueError("launch with itl run --events -- PROGRAM")
-        history = cls(root, cli)
+        history = cls(root, cli, timeout=timeout)
         # Wrappers predating the launch guard supply only the invocation.
         if start := os.environ.get("ITL_EVENT_START"):
             history._launch = invocation, start
@@ -115,8 +120,13 @@ class Events:
     def _call(self, *args, raw=None, command="events"):
         if command == "events" and args == ("append",) and self._launch:
             args = (*args, "--launch", *self._launch)
-        result = subprocess.run([self.executable, command, *args], cwd=self.root,
-                                input=raw, capture_output=True)
+        try:
+            result = subprocess.run([self.executable, command, *args], cwd=self.root,
+                                    input=raw, capture_output=True, timeout=self.timeout)
+        except subprocess.TimeoutExpired:
+            # A lost reply leaves the outcome unknown. Keep private arguments
+            # and partial CLI output out of the caller's diagnostic.
+            raise TimeoutError("ITL command timed out, outcome unknown") from None
         if result.returncode:
             message = result.stderr.decode(errors="replace").strip()
             if result.returncode == 3 and message.startswith("itl: invalid event payload:"):

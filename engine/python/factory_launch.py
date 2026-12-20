@@ -5,19 +5,24 @@ import sys
 
 from itl_events import Events, LaunchUnavailable, event, identity
 
+# Allow the journal's two-second lock wait plus time for verification.
+# This applies to each optional observation, never to the observed command.
+OBSERVER_TIMEOUT = 5
 
-def destination(root):
-    cli = Path(os.environ["ITL_EVENT_CLI"])
+
+def destination(root, cli=None):
+    cli = Path(os.environ["ITL_EVENT_CLI"] if cli is None else cli)
     if not cli.is_absolute():
         raise ValueError("ITL_EVENT_CLI must be absolute")
-    return Events(root, cli)
+    return Events(root, cli, timeout=OBSERVER_TIMEOUT)
 
 
 def guarded(history, invocation):
     """Use the launch guard only for this wrapper's own reference."""
     if not invocation or not os.environ.get("ITL_EVENT_START") or invocation != os.environ.get("ITL_EVENT_INVOCATION"):
         return history
-    bound, _ = Events.launched(history.root)
+    # Programmatic callers can supply a history with their own limit.
+    bound, _ = Events.launched(history.root, timeout=getattr(history, "timeout", OBSERVER_TIMEOUT))
     if bound.executable != history.executable:
         raise ValueError("different event recorder for launch")
     return bound

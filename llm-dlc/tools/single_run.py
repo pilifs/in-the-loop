@@ -979,9 +979,7 @@ def cmd_loop(run: Run, launch_intent=None) -> int:
         if cli := os.environ.get("ITL_EVENT_LEGS"):
             try:
                 import run_events
-                if not Path(cli).is_absolute():
-                    raise ValueError("expected an absolute ITL path")
-                history = run_events.Events(run.folder, cli)
+                history = run_events.destination(run.folder, cli)
                 binding = run_events.record(authority, run, identity, history)
                 observation = (cli, binding)
             except Exception:

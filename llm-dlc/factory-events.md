@@ -182,6 +182,19 @@ Every actual submit call gets its own attempt. Previews do nothing.
 An interrupted observer can lose attribution after the job file is durable. A diagnostic reports recording errors.
 Do not resubmit solely to repair history. A receipt can recover the work and outcome, never an unobserved submitter.
 
+### When the recorder stops responding
+
+Each optional Python observation gives the ITL command five seconds to
+respond. The loop gives the same time to the recorder's help check before
+launching a turn. The client and its work keep their usual time limits.
+The check runs again on the next turn. If selection fails, a nested client
+drops the inherited context so its jobs cannot be assigned to the parent turn.
+
+A warning can mean an event was saved and the reply was lost. Check the
+history before trying to fill a gap. Recover durable records with the relevant
+import command. Never repeat a client turn, job or commit to recover a missed
+observation. See [how to set a timeout for your own observer](../engine/python/events.md#limit-how-long-an-observer-waits).
+
 ### When the command works in a different checkout
 
 Start `itl run --events` in the worktree that owns the work. For example, when

@@ -4,6 +4,16 @@
 
 ## Where the work stands
 
+[Optional observers](../factory-events.md#when-the-recorder-stops-responding)
+now limit each ITL call to five seconds. In a disposable factory a recorder
+saved a writer request, a direct job and a batch request, then withheld each
+reply. Each command returned successfully with a warning and one request in
+history. Reimporting the writer records preserved that count. With replies
+lost after a document edit, reaction request or completion, no follow-up
+handler ran. A stalled help check let each of the three client stand-ins
+start once without observation. The next turn recorded normally.
+The limit covers the observation subprocess. A turn can make several calls.
+
 [Capture imports](../factory-events.md#follow-a-sealed-capture) now require
 the selected result's own binding. In a disposable factory a later binding
 previously let an unbound result claim a capture. That import now stops

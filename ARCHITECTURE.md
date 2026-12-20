@@ -620,6 +620,14 @@ or discovery cut. This recovery submits only event data. It cannot repeat a
 command, redirect records to the launcher or activate a reaction. Unrelated
 append errors do not authorize this fallback.
 
+The factory gives each optional Python call to the ITL executable five
+seconds. An expired call reports a gap. The write may have committed, so a
+timeout cannot authorize a second append without launch checks or a repeat
+of the observed action. A failed client selection drops the inherited input
+before dispatch. The loop also limits the recorder's help check before a
+turn. This limit leaves the foreground command and its client untouched.
+Explicit imports and reports use the Python client's default of no timeout.
+
 With `ITL_EVENT_CLI` configured, the discovery command takes an ordered copy of each
 affected repository's journal under its source lock. After release the
 [discovery adapter](llm-dlc/tools/discovery_events.py) records the enrollment, poll and

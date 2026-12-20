@@ -225,6 +225,26 @@ class Revisions(Checkout):
         self.assertEqual(report["actions"], [])
         self.assertEqual([c["claim"] for c in report["claims"]], ["q1", "c1"])
 
+    def test_timed_out_plan_action_does_not_attempt_an_unguarded_registration(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        import os
+        import subprocess
+        import claim_events
+
+        project_evidence.write(self.directory / "comparison.json", dict(PAIR, submittedAt="2026-12-10T00:00:00Z"))
+        with unittest.mock.patch.dict(os.environ, ITL_EVENT_CLI="/unused", ITL_EVENT_INVOCATION="step",
+                                      ITL_EVENT_START="pin", ITL_EVENT_INPUT=""), \
+                unittest.mock.patch.object(claim_events.Events, "lookup", return_value={}), \
+                unittest.mock.patch("subprocess.run", side_effect=subprocess.TimeoutExpired("private", 5)) as cli, \
+                redirect_stderr(StringIO()) as err, redirect_stdout(StringIO()):
+            self.assertEqual(project_plan.main(["check", URL], self.root), 0)
+        cli.assert_called_once()
+        self.assertGreater(cli.call_args.kwargs["timeout"], 0)
+        self.assertEqual(cli.call_args.args[0][-3:], ["--launch", "step", "pin"])
+        self.assertIn("plan history gap (TimeoutError)", err.getvalue())
+        self.assertNotIn("private", err.getvalue())
+
     def test_plan_blocker_survives_import_but_only_a_check_records_the_stop(self):
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO

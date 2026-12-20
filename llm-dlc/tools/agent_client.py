@@ -774,6 +774,9 @@ def event_observer(env, turn, n, given, argv):
                 raise ValueError("selected prompt differs from the argument supplied to the client")
             recording = Recording(env, turn.cwd, turn.session, n, given)
     except Exception:
+        # Without a confirmed selection a nested client's jobs must not
+        # inherit the enclosing turn's selection as their submitter.
+        env.pop("ITL_EVENT_INPUT", None)
         print("agent_client.py: ITL selection unavailable, continuing client", file=sys.stderr)
     finally:
         env.pop("ITL_EVENT_LEG", None)

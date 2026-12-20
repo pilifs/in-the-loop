@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 
 from factory_events import Events, Group, Java, digest, fields, key, merge
+import factory_launch
 import merge_intake
 import project_pr
 import round_plans
@@ -326,12 +327,11 @@ def outcome(record, result):
 
 
 def record(root, plan, cli):
-    if not Path(cli).is_absolute():
-        raise ValueError("use an absolute ITL_EVENT_CLI")
+    history = factory_launch.destination(root, cli)
     wave = Wave(root, plan["parent"], plan["round"])
     if wave.plan["planSha256"] != plan["planSha256"]:
         raise ValueError("different local declaration")
-    group = Group(Events(root, cli))
+    group = Group(history)
     wave.observe(group)
     return group.flush()
 

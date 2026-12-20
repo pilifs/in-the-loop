@@ -1,8 +1,48 @@
 """Ordered history imports, independent of any domain or external tool."""
 import json
+import os
+import subprocess
 import unittest
+from unittest.mock import Mock, patch
 
-from itl_events import Events, event
+from itl_events import Events, event, identity
+
+
+class Deadlines(unittest.TestCase):
+    def test_a_lost_completion_reply_cannot_start_the_next_handler(self):
+        row = event("guide", "one", "Edited", {})
+        effect, follow = Mock(return_value={}), Mock()
+        writes = []
+
+        def run(args, *, input, timeout, **kwargs):
+            self.assertEqual(timeout, 0.75)
+            self.assertEqual(args[3:], ["--launch", "step", "head"])
+            item, = json.loads(input)
+            writes.append(item["kind"])
+            if item["kind"] == "Completed":
+                raise subprocess.TimeoutExpired(args, timeout, stderr=b"private")
+            fresh = [identity(item["source"], item["key"])]
+            return subprocess.CompletedProcess(args, 0, stdout=json.dumps({"added": fresh}))
+
+        env = dict(ITL_EVENT_CLI="/private/itl", ITL_EVENT_INVOCATION="step", ITL_EVENT_START="head")
+        with patch.dict(os.environ, env):
+            history, _ = Events.launched(timeout=0.75)
+        history.subscribe("guide", "Edited", "count", effect).then("index", follow)
+        with patch("subprocess.run", side_effect=run), self.assertRaises(TimeoutError) as caught:
+            history.emit(row)
+        self.assertNotIn("private", str(caught.exception))
+        self.assertEqual(writes, ["Edited", "Requested", "Completed"])
+        effect.assert_called_once()
+        follow.assert_not_called()
+
+    def test_only_an_explicit_positive_limit_bounds_a_cli_read(self):
+        for bad in (0, -1, False, float("inf"), float("nan"), "5"):
+            with self.assertRaises(ValueError):
+                Events(timeout=bad)
+        with patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0, stdout=b"[]")) as run:
+            Events().read()
+            Events(timeout=2).lookup(["one"])
+        self.assertEqual([call.kwargs["timeout"] for call in run.call_args_list], [None, 2])
 
 
 class Batches(unittest.TestCase):
