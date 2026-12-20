@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T09:27:46.052Z",
-  "duration_seconds": 30541,
+  "ended": "2026-12-20T09:34:27.387Z",
+  "duration_seconds": 30942,
   "stats": {
     "turns": 13,
-    "api_calls": 1432,
-    "tool_calls": 1469,
+    "api_calls": 1453,
+    "tool_calls": 1490,
     "tool_errors": 14,
     "compactions": 11,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 2864,
-      "output_tokens": 1791445,
-      "cache_read_input_tokens": 332359845,
-      "cache_creation_input_tokens": 4349215
+      "input_tokens": 2906,
+      "output_tokens": 1823305,
+      "cache_read_input_tokens": 339741377,
+      "cache_creation_input_tokens": 4404165
     }
   },
   "tools": {
-    "Bash": 1399,
+    "Bash": 1420,
     "Read": 35,
     "Write": 23,
     "Edit": 11,
@@ -223,24 +223,24 @@
     {
       "index": 11,
       "started": "2026-12-20T08:51:46.879Z",
-      "ended": "2026-12-20T09:27:46.052Z",
+      "ended": "2026-12-20T09:34:27.387Z",
       "turns": 0,
-      "api_calls": 122,
+      "api_calls": 143,
       "usage": {
-        "input_tokens": 244,
-        "output_tokens": 143595,
-        "cache_read_input_tokens": 22606441,
-        "cache_creation_input_tokens": 309681
+        "input_tokens": 286,
+        "output_tokens": 175455,
+        "cache_read_input_tokens": 29987973,
+        "cache_creation_input_tokens": 364631
       },
-      "peak_context_tokens": 325105
+      "peak_context_tokens": 380055
     }
   ],
   "log": {
-    "sha256": "9432d89f908c9fb581c892de4bede25daa15a3fcec2272178d984d6b5f704148",
-    "bytes": 10787389,
-    "lines": 7212,
+    "sha256": "a20b63fb31928128d03e964b820a3ab6254785adfc4d3ced1703fdece1ddc9ce",
+    "bytes": 10945230,
+    "lines": 7315,
     "gzip_bytes": null,
-    "cutId": "a0305707e918db9f971334bf56b371f3a6d4daaedb8655e814071f846abb2b3e",
+    "cutId": "045e987cdb4924366185ed366ed84f660eaa3ab814e815266dae1419f8f3b33e",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -619,6 +619,14 @@
       "summary": "Record the review of the events run's cycle 20",
       "body": "Cycle 20 of the events run (53e12466da90 and ea596607df0e, read by revision and run from an export in scratch) records whole merge rounds in the event journal: the declaration, each membership as an admission, a link, an observation request or a refusal, the seal, and with --runs the runs behind a result checked against the phase records. On the seven retained merge rounds it does what its commits say: 104 observations and 154 more with --runs, nothing on a second import, 27 memberships, 52 launches of which two have no finish; the readers work at each of the journal's 13 heads and print the same live and from a snapshot; the journal's inventory of the rounds equals the queue's own; the case importer of cycle 19 and the new one record the same rows in either order; both demonstrations end with 95 events; a trial merge with this run's line conflicts only in the test inventory and one trace manifest, and the merged engine passes its 268 tests.\n\nTwo findings, both low. E51: the brief queue's round release and settlement (llm-dlc/tools/round_handoff.py) now host the recorder, opt-in by ITL_EVENT_CLI; at settlement it runs between the receipt's commit and the queue's own mark that the round is sealed, and nothing limits its time (56 to 94 ms at a release, 2 s with the journal's lock held, 6 s with an events command that sleeps 6 s). E52: a round that links an existing source review is imported only while that review is still the working copy's edition, though the membership pins the commit; with a later edition simulated at the read, the declaration, the other memberships and the seal are refused with it, and the recovery the hook names fails the same way. Each has its file and lines, a failing scenario and a suggested fix on the results page, which now covers cycles 1 to 20 (fifty-two findings, thirty-three reproduced).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "9432d89f908c9fb581c892de4bede25daa15a3fcec2272178d984d6b5f704148"
+    },
+    {
+      "change_id": "wozwkxrwuysmynpkvqxnkwxmqqnynzny",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 21",
+      "body": "Cycle 21 of the events run (2cd4c596bdac and cc74e8b91850, read by revision and run from an export in scratch) links each registered Java plan of a merge case to its round membership before setup and before review, and shows the link from the claims, rounds and jobs views. On the seven retained merge rounds it does what its commit says: 18 delegations link 42 plan revisions, 314 claims and 30 executions, three of them with no claim rows; a second import adds nothing. The documented walkthrough, run as printed on an empty journal, adds 14, 8, 65 and zero observations. On a journal that cycle 20's tools filled, the new importer adds only the 38 links with no conflict, and cycle 20's readers print the same bytes before and after. Both demonstrations end with 95 events, the 14 added links in five documents resolve, and a trial merge with this run's line conflicts only in the test inventory and one trace manifest.\n\nOne finding, low. E53: the claims and rounds views join the three that already stopped together (E42). Each checks every link between a plan and a membership before it prints, so one link row that does not check (appended through the documented Python client in the reproduction) makes claims, rounds, jobs, turns and legs exit 2 for every case and job, with a message that names neither the row nor the plan. The suggested fix is to check a link where it is shown and print the rest. Also measured, not a finding: the plan observer of E26 now makes a second journal append for a merge case, 128 ms where it took 77 for a first record. The results page now covers cycles 1 to 21 (fifty-three findings, thirty-four reproduced).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "a20b63fb31928128d03e964b820a3ab6254785adfc4d3ced1703fdece1ddc9ce"
     }
   ],
   "logs": {
@@ -1051,6 +1059,15 @@
       "lines": 7212,
       "gzip_bytes": null,
       "cutId": "a0305707e918db9f971334bf56b371f3a6d4daaedb8655e814071f846abb2b3e",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "a20b63fb31928128d03e964b820a3ab6254785adfc4d3ced1703fdece1ddc9ce": {
+      "url": null,
+      "bytes": 10945230,
+      "lines": 7315,
+      "gzip_bytes": null,
+      "cutId": "045e987cdb4924366185ed366ed84f660eaa3ab814e815266dae1419f8f3b33e",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

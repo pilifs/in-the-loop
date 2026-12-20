@@ -7,8 +7,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 20, the sixty-one commits `e27e3e78c2a1` to `ea596607df0e`. Fifty-two
-  findings follow, thirty-three of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
+- **Reviewed:** events-run cycles 1 to 21, the sixty-three commits `e27e3e78c2a1` to `cc74e8b91850`. Fifty-three
+  findings follow, thirty-four of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
   resumes at a journal revision, which E1 asked for and which spares that reader E2; it verifies the whole
@@ -59,7 +59,12 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   journal's inventory of them equals the queue's own. The brief queue's release and settlement now host the
   recorder, opt-in: at settlement it runs before the queue marks the round sealed, and nothing limits its time
   (E51). A round that links an existing source review imports only while that review is still the working
-  copy's edition, though its membership pins the commit (E52).
+  copy's edition, though its membership pins the commit (E52). Cycle 21 links each registered Java plan of a
+  merge case to its membership, before setup and before review, and shows the link from the claims, rounds and
+  jobs views: on the retained rounds 18 delegations link 42 plan revisions, 314 claims and 30 executions, as its
+  commit says, and its documented walkthrough adds the 14, 8, 65 and zero observations it promises. Those
+  three views and the two that share the job join now read every link first, so one link that does not check
+  stops five views for every case (E53).
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -101,7 +106,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 20. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 21. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -111,7 +116,7 @@ cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, 
 `1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, of
 `fd4091db165f`, the end of cycle 9, for E31 to E33, of `22294cc4030d`, the end of cycle 10, for E34 to E36, of
 `3fe8c6733784`, the end of cycle 11, for E37 and E38, of `2b4859732ddf`, the end of cycle 12, for E39, and of
-`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, of `7c955c108dfd`, the end of cycle 18, for E48 and E49, of `f7124870873f`, the end of cycle 19, for E50, and of `ea596607df0e`, the end of cycle 20, from E51 on.
+`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, of `7c955c108dfd`, the end of cycle 18, for E48 and E49, of `f7124870873f`, the end of cycle 19, for E50, of `ea596607df0e`, the end of cycle 20, for E51 and E52, and of `cc74e8b91850`, the end of cycle 21, from E53 on.
 *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
@@ -171,6 +176,7 @@ weakness to fix when the file is next open.
 | E50 | low | Once the client has exited, `itl run --tools` forwards only what its pipe already holds: a descendant that still has stdout loses what it writes next and dies of the closed pipe, and a turn that is whole in the stream, its closing row included, is recorded as unavailable | `e01fc5d70458` | `engine/adapters/src/harness.rs:190-201`, `engine/cli/src/events/stream.rs:71-91`, `engine/cli/README.md:174-178` |
 | E51 | low | The brief queue's round release and settlement now host the round recorder, opt-in: at settlement it runs between the receipt's commit and the queue's own mark that the round is sealed, in an unfinished release before the queue's note, and nothing limits its time | `53e12466da90` | `llm-dlc/tools/round_handoff.py:334-345,432,443,1059`, `engine/python/itl_events.py:106-108` |
 | E52 | low | A round that links an existing source review is imported only while that review is the working copy's edition: with a later edition on disk the declaration, the other memberships and the seal are refused with it, and the recovery the hook names fails the same way; the membership pins the commit that holds the linked edition | `53e12466da90` | `llm-dlc/tools/round_events.py:20-39,142-151,169`, `llm-dlc/tools/factory_events.py:302-304`, `llm-dlc/factory-events.md:531-532,555-556` |
+| E53 | low | The `claims` and `rounds` views join the three that stop together (E42): each now checks every link between a plan and a membership before it prints anything, so one link that does not check stops `claims`, `rounds`, `jobs`, `turns` and `legs` for every case and job | `2cd4c596bdac` | `llm-dlc/tools/round_plans.py:25,43,51,57,60,81`, `llm-dlc/tools/claim_events.py:311`, `llm-dlc/tools/round_events.py:301`, `llm-dlc/tools/factory_events.py:416-425,599,640,651` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -1635,6 +1641,74 @@ demonstrations end with exit 0, 95 events and nothing added on a repeat. A trial
 `ea596607df0e` conflicts only in the generated test inventory and one trace manifest; the merged engine passes
 its 268 tests, and the 201 tests of this run's four Python test files pass on the merged tree.
 
+### E53, briefly
+
+- **E53, five views behind one check (low, reproduced).** Cycle 21 records a `RoundPlanLinked` row for each
+  retained revision of a merge case's plan, and `round_plans.index` checks every such row in the journal against
+  its membership, selection, discovery, plan registration, claims and executions, raising at the first that
+  differs (`llm-dlc/tools/round_plans.py:25,43,51,57,60,81`). Three readers call it before they print:
+  `claims` for every plan (`claim_events.py:311`), `rounds` for every round (`round_events.py:301`), and the job
+  join behind `jobs`, `turns` and `legs` whenever the journal holds one link (`factory_events.py:416-425`). Each
+  turns the error into one line that names neither the row nor the plan (`:599,640,651`). On the journal of the
+  seven retained rounds (1,616 events, 42 links) all nine factory views exit 0. After one more row of that kind,
+  appended through the Python client with a real link's data and another membership as its first input,
+  `claims`, `rounds`, `jobs`, `turns` and `legs` exit 2 ("inconsistent claim observations", "inconsistent round
+  observations", "inconsistent client or job observations") for every case and every job; `cases`, `briefs`,
+  `submissions` and `releases` still answer. Before this cycle `claims` read only a case's own rows, and
+  `rounds` only the rounds'.
+
+  *Failing scenario.* Any writer of the worktree's journal records one link the reader does not accept: a
+  later build that shapes the row differently, an import from a checkout whose records moved on, or a program
+  using the documented `Events.append`. The journal is append-only, so the row stays, and from then on no
+  claim, round, job, turn or leg of that worktree can be listed at any head that includes it; `--at` an earlier
+  head is the one way back. *Fix:* check a link where it is shown. `index` returns, for a link that does not
+  check, an entry that says so (the link's ID and the reason), the plan it names is shown as unlinked, and the
+  rest of the view prints; the same for E42's join. A view that must refuse names the row.
+
+#### Read and found correct in cycle 21
+
+Two commits: `2cd4c596bdac`, Python under `llm-dlc/tools`, and `cc74e8b91850`, five documents. The engine's
+code does not change; three of its documents gain links (`engine/README.md`, `engine/guide.md`,
+`engine/python/README.md`). Checked on an export of `cc74e8b91850` over the same records, with cycle 19's
+release binary and cycle 20's tools beside the new ones.
+
+**The retained rounds.** After the seven rounds, `import-java CASE --plan-only --workflow` for the 19 admitted
+cases records 398 observations for 18 of them and 42 links; the round view then shows 18 memberships with 42
+plans, 42 revisions and 314 claims, before any setup or review is read. The nineteenth, a blocked case of round
+3, is refused for its own plan (its controls name a claim that is not one), by cycle 20's importer as well. The
+three linked source reviews are refused in this form with "an existing owner requires the full --workflow
+review", as documented. The full `--workflow` import then succeeds for 17 of the 22 cases, the five others
+having no handoff, no review or the plan above, exactly as under cycle 20's tools, and adds 1,043 observations;
+the views show 30 executions, three of them with no claim rows. A second pass of each form adds nothing. Those
+are the counts of the commit message.
+
+**The walkthrough.** The commands of *Follow a retained merge through review* in `llm-dlc/factory-events.md`,
+run as printed on an empty journal, add 14, 8, 65 and zero observations; `claims accent-score-is-zero --at
+REGISTERED` shows the merge, the admission and the link before setup, and `jobs JOB --at COLLECTED` shows the
+execution with its plan, membership and matching revision. The 14 links that the two commits add to five
+documents resolve, anchors included.
+
+**Two builds, one journal.** On a journal that cycle 20's tools filled (the seven rounds with `--runs`, then
+every case with `--workflow`, 1,542 events), cycle 21's importer adds 38 observations, all of them links, with
+no conflict, and cycle 20's importer adds none after it. Cycle 20's readers print the same bytes before and
+after the new rows (`rounds` 74,239, `claims` 555,199, `jobs` 68,841, `cases` 249,182), so an older build is
+not disturbed by a kind it does not know. Against the journal cycle 21 built alone, the two differ by the 36
+events of the four cases that have a plan and no review, which only the plan-only form reaches, and otherwise
+in position and record time.
+
+**The plan observer.** `claim_events.record`, the hook of E26, now makes the link after its own append, in a
+second one, so that a checkout without the discovery inputs still records the plan and its caller. For the
+Commons Text case that is 128 ms where it was 77 for a first record, with appends of 47 and 33 ms, and 12
+where it was 10 once recorded (19 and 13 behind 1,580 events). A failure is one line that names the recovery
+command. The link could share the first append, with the rows it added dropped when it fails; at these sizes
+that is 33 ms for each plan revision of a merge case, and not a finding.
+
+**The boundary and the merge.** No file of the queue, the writer, an external service or the publication
+settings changes; the hook sits where E26 found one. Both demonstrations end with exit 0, 95 events and nothing
+added on a repeat. The nine tests of `test_round_events.py`, 28 of `test_factory_events.py` and seven of
+`test_merge_discovery.py` pass. A trial merge of this run's tip with `cc74e8b91850` conflicts only in the
+generated test inventory and one trace manifest.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -2666,7 +2740,7 @@ file is the events run's to edit.
 
 ## Next
 
-1. Review events-run cycle 21 and whatever follows, starting after `ea596607df0e`.
+1. Review events-run cycle 22 and whatever follows, starting after `cc74e8b91850`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -2842,3 +2916,11 @@ records. For E51: `round_handoff.observe_round(ROOT, DOCUMENT)` with a round's d
 receipt, `ITL_EVENT_CLI` unset, set, set with a process holding `flock` on the folder `itl path` prints for six
 seconds, and set to a script that sleeps six seconds and exits 1. For E52: `Wave(ROOT, PARENT, "2").observe(Group(None))`
 with `Path.read_bytes` patched to add one key to one linked `review.json`.
+E53 and the cycle 21 checks used the same tree with `cc74e8b91850`'s `llm-dlc/tools` and cycle 20's beside
+them. For the rounds: the seven `import-round`, then `import-java CASE --plan-only --workflow` and `import-java
+CASE --workflow` for each membership that has a case, each twice. For the two builds: the same with cycle 20's
+tools first and cycle 21's after, and each build's `rounds`, `claims`, `jobs` and `cases` with `--json` before
+and after. For the walkthrough: the block of commands as printed, with `XDG_STATE_HOME` set to an empty folder.
+For the plan observer: `claim_events.record(ROOT, CASE, PIN, "PlanChecked")` three times from each build, with
+`Events.append` counted. For E53: `Events.append([event("round-plans", ANY_KEY, "RoundPlanLinked", DATA,
+inputs=[OTHER_MEMBERSHIP, REGISTRATION])])` on a copy of that journal, then the nine views with `--json`.
