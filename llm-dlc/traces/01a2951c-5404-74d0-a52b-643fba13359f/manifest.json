@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T21:45:22.273Z",
-  "duration_seconds": 5120,
+  "ended": "2026-12-20T21:46:10.400Z",
+  "duration_seconds": 5168,
   "stats": {
     "turns": 4,
-    "api_calls": 352,
-    "tool_calls": 587,
+    "api_calls": 358,
+    "tool_calls": 595,
     "tool_errors": 13,
     "compactions": 1,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 652400,
-      "output_tokens": 111553,
-      "cache_read_input_tokens": 115519492,
+      "input_tokens": 659266,
+      "output_tokens": 113132,
+      "cache_read_input_tokens": 116006879,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 295,
-    "Bash": 264,
+    "exec": 300,
+    "Bash": 267,
     "followup_task": 20,
     "send_message": 4,
     "spawn_agent": 3,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-20T21:42:20.729Z",
-      "ended": "2026-12-20T21:45:22.273Z",
+      "ended": "2026-12-20T21:46:10.400Z",
       "turns": 0,
-      "api_calls": 33,
+      "api_calls": 39,
       "usage": {
-        "input_tokens": 76923,
-        "output_tokens": 6079,
-        "cache_read_input_tokens": 1793428,
+        "input_tokens": 83789,
+        "output_tokens": 7658,
+        "cache_read_input_tokens": 2280815,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 79725
+      "peak_context_tokens": 86229
     }
   ],
   "log": {
-    "sha256": "7d28cb697e044ae4639a4d6759ac17d04bbe23dd06615b28243d021dcbf7b8d8",
-    "bytes": 5088981,
-    "lines": 2739,
+    "sha256": "f26581d3d79c9471e3332efacd77e89f1a148f61cb0cd408cc4f7e2d79844732",
+    "bytes": 5146491,
+    "lines": 2783,
     "gzip_bytes": null,
-    "cutId": "702585e88a1541e4a83d16510f6c8484d1f645027238fec3db26f1cf94c2c723",
+    "cutId": "cc27c1f408148cfae314c248fe5df4645ebccc558ca589f829a3766aed1a5c1b",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -181,6 +181,14 @@
       "summary": "Acknowledge loop batches with the count applied under lock",
       "body": "Read and apply a batch under one state lock, including a legacy empty batch. Ignore blank publications and diagnose missing receipts and watch files. Use the configured scratch locations or create private scratch in the home cache for a new loop.\n\nAdapted review 08f3a2fa95d1. The conductor and loop regressions passed for a newline-only file, a missing pending receipt, an absent watch record and a fresh home without runtime settings. Shell syntax checked with bash -n.",
       "log_sha256": "7d28cb697e044ae4639a4d6759ac17d04bbe23dd06615b28243d021dcbf7b8d8"
+    },
+    {
+      "change_id": "vyzuoxlruyyrxwqmxttkkxlsxrqwonyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check turn charges against separate fresh and cached counts",
+      "body": "Allow a null event and optional null cache counters when the client evidence permits it. Check Codex fresh input, hits, writes and output separately. Check agy fresh input, reads and output under its separate accounting convention. Leave missing counts with unexplained cache use unpriced and retain full validation of the preceding log.\n\nAdapted review 7abb2d5f124e. All eight TurnAccounting tests passed, including nonzero cache writes, extra compaction tokens, null usage, misleading cache splits and a malformed earlier line. Prefix filtering priced that damaged fixture and was left out.",
+      "log_sha256": "f26581d3d79c9471e3332efacd77e89f1a148f61cb0cd408cc4f7e2d79844732"
     }
   ],
   "logs": {
@@ -298,6 +306,15 @@
       "lines": 2739,
       "gzip_bytes": null,
       "cutId": "702585e88a1541e4a83d16510f6c8484d1f645027238fec3db26f1cf94c2c723",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "f26581d3d79c9471e3332efacd77e89f1a148f61cb0cd408cc4f7e2d79844732": {
+      "url": null,
+      "bytes": 5146491,
+      "lines": 2783,
+      "gzip_bytes": null,
+      "cutId": "cc27c1f408148cfae314c248fe5df4645ebccc558ca589f829a3766aed1a5c1b",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

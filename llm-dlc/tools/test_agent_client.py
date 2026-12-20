@@ -250,7 +250,7 @@ class TurnAccounting(unittest.TestCase):
         self.end("codex", 3)
         for tokens, expected in ((1000, None), (2000, .002), (3000, .002)):
             # A manual compaction can also have raised the thread totals since the last turn.
-            usage = dict(input_tokens=tokens - 500, cache_read_input_tokens=500, output_tokens=200)
+            usage = dict(input_tokens=tokens, cache_read_input_tokens=0, output_tokens=200)
             self.assertEqual(turn.measure("fixture", self.prices, usage=usage)[0], expected)
 
         for client in ("codex", "agy"):
@@ -281,6 +281,96 @@ class TurnAccounting(unittest.TestCase):
                 self.begin("agy", prompt + 1)
                 self.add(*(self.call("agy", i) for i in replies))
                 self.assertEqual(turn.measure("fixture", self.prices)[0], .002 if replies == [4, 6] else None)
+
+    def test_optional_null_counts_follow_the_adapter_without_hiding_missing_usage(self):
+        for client in ("codex", "agy"):
+            for missing in (None, "input_tokens", "output_tokens", "usage"):
+                with self.subTest(client=client, missing=missing):
+                    self.path.unlink(missing_ok=True)
+                    turn = agent_client.TurnLog(client, None)
+                    self.begin(client, 1)
+                    call = self.call(client, 1)
+                    counts = call if client == "agy" else call["payload"]["usage"]
+                    if client == "agy":
+                        counts.update(cache_read_tokens=None, cache_write_tokens=None)
+                    else:
+                        counts.update(cached_input_tokens=None, cache_write_input_tokens=None)
+                    if missing == "usage":
+                        if client == "codex":
+                            call["payload"]["usage"] = None
+                        else:
+                            del counts["input_tokens"]
+                    elif missing:
+                        counts[missing] = None
+                    self.add(call)
+                    self.end(client, 1)
+                    self.assertEqual(turn.measure("fixture", self.prices)[0], None if missing else .001)
+
+    def test_nullable_events_and_cache_splits_must_agree_with_the_turn(self):
+        for hits in (None, 0, 800):
+            with self.subTest(hits=hits):
+                self.path.unlink(missing_ok=True)
+                turn = agent_client.TurnLog("codex", None)
+                self.add(dict(type="session_meta", payload=dict(id="fixture")),
+                         dict(type="event_msg", payload=None))
+                self.begin("codex", 1)
+                call = self.call("codex", 1)
+                call["payload"]["usage"]["cached_input_tokens"] = hits
+                self.add(call)
+                self.end("codex", 1)
+                for reported in (0, 800):
+                    usage = dict(input_tokens=1000 - reported, cache_read_input_tokens=reported, output_tokens=100)
+                    expected = (.0002 if hits else .001) if (hits or 0) == reported else None
+                    self.assertEqual(turn.measure("fixture", self.prices, usage=usage)[0], expected)
+
+                # A compaction can add tokens. Explicit counts still
+                # suffice, but a missing count could hide the extra hits.
+                larger = dict(input_tokens=1000, cache_read_input_tokens=800, output_tokens=100)
+                expected = None if hits is None else .0002 if hits else .001
+                self.assertEqual(turn.measure("fixture", self.prices, usage=larger)[0], expected)
+
+        for writes in (None, 0, 5):
+            self.path.unlink(missing_ok=True)
+            turn = agent_client.TurnLog("codex", None)
+            self.begin("codex", 1)
+            call = self.call("codex", 1)
+            counts = call["payload"]["usage"]
+            counts.update(cached_input_tokens=600, cache_write_input_tokens=writes)
+            self.add(call)
+            self.end("codex", 1)
+            exact = agent_client.usage_of(counts)
+            self.assertEqual(turn.measure("fixture", self.prices, usage=exact)[0], .000395 if writes else .0004)
+            mismatch = agent_client.usage_of(dict(counts, cache_write_input_tokens=0 if writes else 5))
+            self.assertIsNone(turn.measure("fixture", self.prices, usage=mismatch)[0])
+            larger = agent_client.usage_of(dict(counts, cache_write_input_tokens=5, input_tokens=1100))
+            expected = None if writes is None else .000395 if writes else .0004
+            self.assertEqual(turn.measure("fixture", self.prices, usage=larger)[0], expected)
+
+    def test_agy_cached_tokens_are_separate_from_fresh_input(self):
+        for hits in (None, 800):
+            self.path.unlink(missing_ok=True)
+            turn = agent_client.TurnLog("agy", None)
+            self.begin("agy", 1)
+            self.add(dict(self.call("agy", 1), cache_read_tokens=hits))
+            usage = dict(input_tokens=1000, cache_read_input_tokens=hits or 0, output_tokens=100)
+            self.assertEqual(turn.measure("fixture", self.prices, usage=usage)[0], .001)
+            for mismatch in (dict(input_tokens=200), dict(cache_read_input_tokens=0 if hits else 800),
+                             dict(output_tokens=99)):
+                self.assertIsNone(turn.measure("fixture", self.prices, usage=dict(usage, **mismatch))[0])
+
+    def test_a_malformed_prior_line_prevents_attribution_even_without_a_record_marker(self):
+        for client in ("agy", "codex"):
+            self.path.unlink(missing_ok=True)
+            self.begin(client, 1)
+            self.add(self.call(client, 1))
+            self.end(client, 1)
+            with self.path.open("a") as f:
+                f.write('{"type":"unknown"\n')
+            turn = agent_client.TurnLog(client, "fixture")
+            self.begin(client, 3)
+            self.add(self.call(client, 3))
+            self.end(client, 3)
+            self.assertIsNone(turn.measure("fixture", self.prices)[0])
 
 
 class TheBriefAuthorsSettings(unittest.TestCase):

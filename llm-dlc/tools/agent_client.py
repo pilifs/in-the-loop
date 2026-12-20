@@ -627,14 +627,16 @@ class TurnLog:
         # A delayed response, a copied call or two dispatches in the same suffix
         # must not be charged to the current turn. The model may precede the cut.
         if self.client == "agy":
-            return self._agy_view(rows, prior)
+            return self._agy_view(rows, prior, usage)
         return self._codex_view(thread, rows, prior, turns, context, usage)
 
-    def _agy_view(self, rows, prior):
+    def _agy_view(self, rows, prior, usage):
         # Prompt and model positions belong to this conversation. Checkpoints
         # and tool results can have separate numbering in older recordings.
         last = max(prior, default=-1)
         prompted = False
+        fresh = hits = output = 0
+        missing_hits = False
         for row in rows:
             prompt = row["type"] == "USER_INPUT" and row.get("source") == "USER_EXPLICIT"
             if not prompt and row["type"] != "PLANNER_RESPONSE":
@@ -647,8 +649,19 @@ class TurnLog:
                 if self.compact or prompted:
                     return None
                 prompted = True
-            elif (not self.compact and not prompted) or not _known_usage(row, "agy"):
+                continue
+            if (not self.compact and not prompted) or not _known_usage(row, "agy"):
                 return None
+            fresh += row["input_tokens"]
+            hits += row.get("cache_read_tokens") or 0
+            missing_hits |= row.get("cache_read_tokens") is None
+            output += row["output_tokens"]
+        # agy reports fresh input separately. A missing cache count can
+        # stand for zero only if the known calls account for the hits.
+        if usage and (fresh > usage["input_tokens"] or output > usage["output_tokens"]
+                      or hits > usage["cache_read_input_tokens"]
+                      or (missing_hits and hits != usage["cache_read_input_tokens"])):
+            return None
         if self.compact and not any(row["type"] == "CHECKPOINT" for row in rows):
             return None
         return agy_transcript.claude_view(rows)
@@ -656,9 +669,11 @@ class TurnLog:
     def _codex_view(self, thread, rows, prior, turns, context, usage):
         import codex_rollout
         current, started, ended = None, self.compact, False
-        has_task = any(row["type"] == "event_msg" and row["payload"].get("type") == "task_started" for row in rows)
+        has_task = any(row["type"] == "event_msg" and isinstance(row.get("payload"), dict)
+                       and row["payload"].get("type") == "task_started" for row in rows)
         opened = False
-        read = written = 0
+        fresh = hits = writes = output = 0
+        missing_hits = missing_writes = False
         for i, row in enumerate(rows):
             kind, data = row["type"], row.get("payload") or {}
             if kind == "session_meta" and (i or self.thread or data.get("id") != thread or data.get("forked_from_id")):
@@ -677,12 +692,19 @@ class TurnLog:
                 ended = True
             if kind == "token_usage_record":
                 response = data.get("response_id")
+                counts = data.get("usage")
                 if (not started or ended or not isinstance(response, str) or not response
-                        or response in prior or not _known_usage(data["usage"], "codex")):
+                        or response in prior or not _known_usage(counts, "codex")):
                     return None
                 prior.add(response)
-                read += data["usage"]["input_tokens"]
-                written += data["usage"]["output_tokens"]
+                missing_hits |= counts.get("cached_input_tokens") is None
+                missing_writes |= counts.get("cache_write_input_tokens") is None
+                hit = counts.get("cached_input_tokens") or 0
+                write = counts.get("cache_write_input_tokens") or 0
+                hits += hit
+                writes += write
+                fresh += counts["input_tokens"] - hit - write
+                output += counts["output_tokens"]
         # A final complete JSON line need not end the task. A manual compaction
         # can instead have only its compacted marker, without a task envelope.
         if opened and not ended and not self.compact:
@@ -690,9 +712,15 @@ class TurnLog:
         # Ordinary usage records need not carry a turn ID. An extra late call
         # can push them beyond the client's token delta. This bound can include
         # a compaction since the last dispatch, so equality is not guaranteed.
-        if usage and (read > usage["input_tokens"] + usage["cache_read_input_tokens"]
-                      or written > usage["output_tokens"]):
-            return None
+        if usage:
+            # usage_of subtracts cache hits but keeps writes in input_tokens.
+            # A missing cache count cannot justify billing hits at the fresh rate.
+            created = usage.get("cache_creation_input_tokens", 0)
+            if (fresh > usage["input_tokens"] - created or hits > usage["cache_read_input_tokens"]
+                    or writes > created or output > usage["output_tokens"]
+                    or (missing_hits and hits != usage["cache_read_input_tokens"])
+                    or (missing_writes and writes != created)):
+                return None
         if self.compact and not any(row["type"] == "compacted" for row in rows):
             return None
         if not self.thread and not codex_rollout.looks_like_rollout(rows):
@@ -727,13 +755,17 @@ class TurnLog:
 
 
 def _known_usage(row, client):
+    if not isinstance(row, dict):
+        return False
     # Codex counts cache hits and writes within its input total. agy counts them separately.
     cache = ("cached_input_tokens", "cache_write_input_tokens") if client == "codex" else ("cache_read_tokens", "cache_write_tokens")
     for name in ("input_tokens", "output_tokens", *cache):
-        count = row.get(name, 0 if name in cache else None)
+        count = row.get(name)
+        if count is None and name in cache:
+            continue  # Both provider adapters read absent and null cache counters as zero.
         if type(count) is not int or count < 0:
             return False
-    return client == "agy" or sum(row.get(k, 0) for k in cache) <= row["input_tokens"]
+    return client == "agy" or sum(row.get(k) or 0 for k in cache) <= row["input_tokens"]
 
 
 def _price(view, pricing_file=None):
