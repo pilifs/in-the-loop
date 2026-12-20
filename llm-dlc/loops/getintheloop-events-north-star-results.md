@@ -8,6 +8,12 @@ This works for local use. Start with an ordinary checkout, reopen a session by i
 
 The [factory demonstration](../tools/event_demo.py) covers all nine families in one temporary checkout. The local agent adapter uses a scripted client. It makes two submissions for one job. The existing runner counts the three registered claims once. The original Java checker and controls are represented by retained Commons IO 879 receipts. One parent claim is refuted and its fix is established within the registered scope. The other two claims are established on both sides. An extra Jackson Core 1693 import shows a parent JVM counterexample and an open formal result on both sides. There was no new proof attempt.
 
+In the rounding example, reopening the producer now shows the receiving session, the declared
+file match and the outcome. Opening the receiver shows the way back. The commit log lists the
+two sessions once each. Its three linked invocations appear in start order even when linked
+in reverse. A later release note that explicitly uses the fix leaves the earlier commit view
+unchanged. The same navigation works on a snapshot made before this display change.
+
 ## What changed
 
 The same private journal holds standard sessions, invocation links and typed application references. Rust checks occurrence identities, retries and prior inputs. The application provides the versioned payload and execution policy. A trusted Python subscription turns a fresh event into a recorded request and outcome. Only a new live event can start a handler. Reading or importing history has no execution authority.

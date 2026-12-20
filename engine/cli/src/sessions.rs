@@ -2,7 +2,7 @@
 use crate::{observed, resolve, Result};
 use std::io::{self, Write};
 use itl_local::{fresh, Store, DETAIL};
-use itl_standard::{workflow::{Step, Workflow}, Fact, Id, Invocation, Oid};
+use itl_standard::{workflow::{Step, Workflow}, Fact, Id, Invocation, Oid, Outcome};
 use serde::{Deserialize, Serialize};
 use std::{collections::{HashMap, HashSet}, path::Path};
 
@@ -51,6 +51,14 @@ impl Details {
         }
         Ok(result)
     }
+
+    fn by_invocation(&self) -> HashMap<Id, Vec<(Id, &Link)>> {
+        let mut index = HashMap::<_, Vec<_>>::new();
+        for (&assertion, link) in &self.links {
+            index.entry(link.invocation).or_default().push((assertion, link));
+        }
+        index
+    }
 }
 
 pub fn link(root: &Path, invocation: Id, rev: &str) -> Result<()> {
@@ -75,23 +83,45 @@ pub fn link(root: &Path, invocation: Id, rev: &str) -> Result<()> {
     Ok(())
 }
 
+// The journal orders observations. UTC is only a display hint, stable across machines.
+fn timestamp(ms: u64) -> String {
+    let fallback = || format!("{ms} ms since epoch");
+    let Ok(seconds) = libc::time_t::try_from(ms / 1000) else { return fallback() };
+    let mut tm = std::mem::MaybeUninit::uninit();
+    // SAFETY: gmtime_r reads one time_t and initializes the caller's tm on success.
+    let tm = unsafe {
+        if libc::gmtime_r(&seconds, tm.as_mut_ptr()).is_null() { return fallback(); }
+        tm.assume_init()
+    };
+    format!("{:04}-{:02}-{:02} {:02}:{:02}:{:02}.{:03} UTC", i64::from(tm.tm_year) + 1900,
+            tm.tm_mon + 1, tm.tm_mday, tm.tm_hour, tm.tm_min, tm.tm_sec, ms % 1000)
+}
+
+fn dependencies(step: &Step) -> impl Iterator<Item = (Id, &'static str)> + '_ {
+    step.context.iter().map(|&id| (id, step.context_role(id)))
+        .chain(step.inputs.iter().map(|&id| (id, "matching file")))
+}
+
+fn status(outcome: Option<Outcome>, gap: bool) -> String {
+    let mut text = outcome.map_or_else(|| "completion unknown".into(), |v| format!("{v:?}"));
+    if gap { text.push_str("  capture gap"); }
+    text
+}
+
 fn summary(store: &Store, details: &Details, row: &Invocation) -> String {
     let client = store.view().session(row.session).unwrap().client;
     let label = details.labels.get(&row.id).map(|s| format!("  label {s:?}")).unwrap_or_default();
-    let status = row.outcome.map_or_else(|| "completion unknown".into(), |v| format!("{v:?}"));
-    let gap = if row.gap { "  capture gap" } else { "" };
-    format!("{client:?}{label}  {status}{gap}")
+    format!("{client:?}{label}  {}", status(row.outcome, row.gap))
 }
 
-fn render(out: &mut impl Write, store: &Store, details: &Details, steps: &HashMap<Id, Step>, row: &Invocation) -> io::Result<()> {
+fn render(out: &mut impl Write, store: &Store, details: &Details, steps: &HashMap<Id, &Step>, row: &Invocation) -> io::Result<()> {
     writeln!(out, "  {}  {}", row.id, summary(store, details, row))?;
-    writeln!(out, "    started {} ms since epoch  base {}", row.at_ms,
+    writeln!(out, "    started {}  base {}", timestamp(row.at_ms),
              row.base.as_ref().map_or_else(|| "unknown".to_owned(), ToString::to_string))?;
     if let Some(pin) = row.instructions { writeln!(out, "    selected instructions {}", itl_engine::digest_hex(pin))?; }
-    let step = &steps[&row.id];
+    let step = steps[&row.id];
     if let Some(pin) = step.output { writeln!(out, "    observed output {}", itl_engine::digest_hex(pin))?; }
-    for (id, role) in step.context.iter().map(|&id| (id, step.context_role(id)))
-        .chain(step.inputs.iter().map(|&id| (id, "matching file"))) {
+    for (id, role) in dependencies(step) {
         match steps[&id].session {
             Some(session) => writeln!(out, "    declared {role} from {id}  → itl show {session}")?,
             None => writeln!(out, "    declared {role} from pick {id}")?,
@@ -100,8 +130,20 @@ fn render(out: &mut impl Write, store: &Store, details: &Details, steps: &HashMa
     Ok(())
 }
 
-fn steps(store: &Store) -> Result<HashMap<Id, Step>> {
-    Ok(Workflow::read(&store.history()?)?.steps.into_iter().map(|s| (s.invocation, s)).collect())
+// Reverse only recorded dependencies. Keep consumers in journal order and out of
+// commit reports, where a later handoff would change a bounded assertion.
+fn successors<'a>(workflow: &'a Workflow, steps: &HashMap<Id, &Step>, session: Id)
+    -> HashMap<Id, Vec<(&'a Step, &'static str)>>
+{
+    let mut next = HashMap::<_, Vec<_>>::new();
+    for step in &workflow.steps {
+        for (parent, role) in dependencies(step) {
+            if steps[&parent].session == Some(session) {
+                next.entry(parent).or_default().push((step, role));
+            }
+        }
+    }
+    next
 }
 
 pub fn show(store: &Store, list: bool, selector: Option<&str>) -> Result<()> {
@@ -116,7 +158,8 @@ pub fn show(store: &Store, list: bool, selector: Option<&str>) -> Result<()> {
     }
     if list {
         for (i, row) in recent.iter().enumerate() {
-            writeln!(out, "itl show {}  {}  {}", i+1, row.session, summary(store, &details, row))?;
+            writeln!(out, "itl show {}  {}  {}  {}", i+1, row.session, timestamp(row.at_ms),
+                     summary(store, &details, row))?;
         }
         return Ok(());
     }
@@ -127,13 +170,28 @@ pub fn show(store: &Store, list: bool, selector: Option<&str>) -> Result<()> {
     view.session(session).ok_or("unknown session, see itl sessions")?;
     let uses = crate::events::uses(store)?;
     writeln!(out, "session {session}  ·  observed processes in start order")?;
-    let steps = steps(store)?;
+    let workflow = Workflow::read(&store.history()?)?;
+    let steps = workflow.steps.iter().map(|s| (s.invocation, s)).collect();
+    let next = successors(&workflow, &steps, session);
+    let links = details.by_invocation();
     for row in view.invocations().filter(|r| r.session == session) {
         render(&mut out, store, &details, &steps, row)?;
+        for (step, role) in next.get(&row.id).into_iter().flatten() {
+            let id = step.invocation;
+            if let Some(session) = step.session {
+                let label = details.labels.get(&id).map(|text| format!(" {text:?}")).unwrap_or_default();
+                let outcome = status(step.outcome, step.gap);
+                writeln!(out, "    {role} declared by {id}{label}  {outcome}  → itl show {session}")?;
+            } else {
+                let selected = step.pick.as_ref().and_then(|pick| pick.winner()) == Some(row.id);
+                let status = if selected { "selected" } else { "candidate" };
+                writeln!(out, "    {status} for pick {id}")?;
+            }
+        }
         if let Some(count) = uses.get(&row.id) {
             writeln!(out, "    application references {count}  → itl events --from {}", row.id)?;
         }
-        for (id, link) in details.links.iter().filter(|(_, l)| l.invocation == row.id && !l.withdrawn) {
+        for (id, link) in links.get(&row.id).into_iter().flatten().filter(|(_, l)| !l.withdrawn) {
             writeln!(out, "    assertion {id}  → itl why {}", link.commit)?;
         }
     }
@@ -148,7 +206,9 @@ pub fn why(store: &Store, commit: &Oid) -> Result<()> {
     let mut out = io::stdout().lock();
     let view = store.view();
     let details = Details::read(store)?;
-    let steps = if store.count() == 0 { HashMap::new() } else { steps(store)? };
+    let steps = if store.count() == 0 { vec![] } else { Workflow::read(&store.history()?)?.steps };
+    let steps = steps.iter().map(|s| (s.invocation, s)).collect();
+    let links = details.by_invocation();
     writeln!(out, "commit {commit}")?;
     let mut found = false;
     for claim in view.contributors(commit) {
@@ -158,15 +218,16 @@ pub fn why(store: &Store, commit: &Oid) -> Result<()> {
             render(&mut out, store, &details, &steps, row)?;
         }
     }
-    for (id, link) in details.links.iter().filter(|(_, l)| &l.commit == commit) {
-        if link.withdrawn {
-            writeln!(out, "  withdrawn assertion {id}  session {}", link.session)?;
-            continue;
+    for row in view.invocations() {
+        for (id, link) in links.get(&row.id).into_iter().flatten().filter(|(_, l)| &l.commit == commit) {
+            if link.withdrawn {
+                writeln!(out, "  withdrawn assertion {id}  session {}", link.session)?;
+                continue;
+            }
+            found = true;
+            writeln!(out, "  Operator assertion {id}  one invocation  → itl show {}", link.session)?;
+            render(&mut out, store, &details, &steps, row)?;
         }
-        found = true;
-        writeln!(out, "  Operator assertion {id}  one invocation  → itl show {}", link.session)?;
-        let row = view.invocations().find(|r| r.id == link.invocation).ok_or("missing invocation")?;
-        render(&mut out, store, &details, &steps, row)?;
     }
     if !found { writeln!(out, "no active session evidence  ·  inspect itl sessions before linking a step")?; }
     else { writeln!(out, "Correct an operator assertion with itl withdraw ASSERTION")?; }

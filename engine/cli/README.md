@@ -40,9 +40,13 @@ This groups processes locally. Resume the provider conversation separately using
 To declare a handoff, record the first step with `--output expected.txt` and the next with
 `--input INVOCATION expected.txt`. ITL checks that the selected bytes match a successful output.
 The declaration comes from you. What the program did with the file remains unknown.
+Open the producer with `itl show` to follow a handoff to the session that declared it and see its
+outcome. Open that session to follow the same link back. Times are UTC. Start order follows
+the journal even when a clock changes.
 
 After committing, use `itl link --invocation ID HEAD` once per contributing step.
-`itl why HEAD` keeps those precise links even after the session continues.
+`itl log` lists each contributing session once per commit. `itl why HEAD` shows the linked steps
+in start order. Later uses of those steps stay in the session view.
 Follow a handoff with the printed `itl show` command, check its evidence and link that step too if appropriate.
 Use `itl withdraw ASSERTION` to correct a mistake. For a broader claim see [whole sessions](#connect-a-session-to-work).
 

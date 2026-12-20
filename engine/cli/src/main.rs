@@ -272,13 +272,14 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             let mut out = std::io::stdout().lock();
             for value in commits {
                 let oid = Oid::try_from(value.id)?;
+                let mut seen = std::collections::HashSet::new();
                 let sessions = store.view().contributors(&oid).map(|c| c.session)
                     .chain(details.links.values().filter(|l| !l.withdrawn && l.commit == oid).map(|l| l.session))
-                    .map(|id| id.to_string()).collect::<Vec<_>>();
+                    .filter(|id| seen.insert(*id)).map(|id| id.to_string()).collect::<Vec<_>>();
                 let label = if sessions.is_empty() { "no session evidence".to_owned() } else { sessions.join(" ") };
                 writeln!(out, "{oid}  {label}")?;
             }
-            report::issues(&mut out, store.view())?;
+            report::issues(&mut out, store.view(), false)?;
         }
         ["why", id, "--offline", dir] => {
             sessions::why(&Store::offline(dir.into())?, &Oid::try_from((*id).to_string())?)?;

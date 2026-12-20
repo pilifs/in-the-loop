@@ -660,6 +660,7 @@ fn a_reserved_launch_survives_races_lost_receipts_and_recording_failure() {
     fs::write(&tip, serde_json::to_vec(&intent).unwrap()).unwrap();
     assert!(retry(uncertain.trim()).contains("completion unknown"));
     assert!(retry(uncertain.trim()).contains("completion unknown"));
+    assert!(read(&repo, &["show"]).contains("1970-01-01 00:00:00.001 UTC"));
     let failed = read(&repo, &["id"]);
     let launch = itl(&repo, &["run", "--once", failed.trim(), "--", "/missing-itl-command"]).output().unwrap();
     assert_eq!(launch.status.code(), Some(127));
@@ -1415,20 +1416,35 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
         "sh", "-c", "echo 2 > rule && cmp expected rule"], 0);
     assert!(read(&repo, &["sessions"]).contains("itl show 3"));
     assert!(read(&repo, &["show", "2"]).contains("unrelated"));
-    assert!(read(&repo, &["show", &a]).contains("Exit(1)"));
+    let producer = read(&repo, &["show", &a]);
+    assert!(producer.contains("Exit(1)") && producer.contains(" UTC"));
+    assert!(producer.contains(&format!(r#"matching file declared by {fix} "check rounding"  Exit(0)  → itl show {b}"#)));
+    assert!(!producer.contains(&c));
+    let picked = read(&repo, &["pick", &fix, &fail]);
+    assert!(read(&repo, &["show", &b]).contains(&format!("selected for pick {}", picked.trim())));
+    assert!(read(&repo, &["show", &a]).contains(&format!("candidate for pick {}", picked.trim())));
     git(&repo, &["add", "expected"]);
     let first = save("rule");
     assert!(read(&repo, &["why"]).contains("no active session evidence"));
-    for id in [&example, &fail, &fix] { read(&repo, &["link", "--invocation", id]); }
+    for id in [&fix, &fail, &example] { read(&repo, &["link", "--invocation", id]); }
+    let log = read(&repo, &["log"]);
+    assert!(!log.contains("extension at") && log.contains("itl replay"));
+    assert!(read(&repo, &["replay"]).contains("extension at"));
+    assert_eq!(log.matches(&a).count(), 1);
+    assert_eq!(log.matches(&b).count(), 1);
     let why = read(&repo, &["why"]);
     assert!(why.contains("declared matching file") && why.contains(&a) && why.contains(&b));
     assert!(why.contains("check rounding") && !why.contains(&c));
-    let (_, later) = run(&["run", "--session", &b, "--label", "notes", "--", "sh", "-c", "echo done > notes"], 0);
+    assert!(why.find("write expected").unwrap() < why.find("check before").unwrap());
+    assert!(why.find("check before").unwrap() < why.find("check rounding").unwrap());
+    let (_, later) = run(&["run", "--session", &b, "--label", "notes", "--uses", &fix,
+                           "--", "sh", "-c", "echo done > notes"], 0);
     let second = save("notes");
     read(&repo, &["link", "--invocation", &later]);
     assert_eq!(read(&repo, &["why", &first]), why);
     let show = read(&repo, &["show"]);
     assert!(show.contains(&first) && show.contains(&second) && show.contains("notes"));
+    assert!(show.contains(&format!("context declared by {later}")));
     let link = read(&repo, &["link", "--invocation", &fix, &first]);
     read(&repo, &["withdraw", link.split_whitespace().nth(2).unwrap()]);
     assert!(!read(&repo, &["why", &first]).contains("check rounding"));

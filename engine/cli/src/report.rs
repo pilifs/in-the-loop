@@ -4,18 +4,23 @@ use std::io::{self, Write};
 use itl_local::Store;
 use itl_standard::{Client, Id, Invocation, View};
 
-pub fn issues(out: &mut impl Write, view: &View) -> io::Result<()> {
+pub fn issues(out: &mut impl Write, view: &View, detailed: bool) -> io::Result<()> {
+    let mut extensions = 0;
     for (offset, id, issue) in view.issues() {
         if *issue == itl_standard::Decision::Opaque {
             if let Some(itl_standard::Fact::Extension { topic, .. }) = view.record(*id).map(|r| &r.fact) {
                 match *topic {
                     itl_local::DETAIL | itl_local::APPLICATION => continue,
-                    _ => writeln!(out, "extension at {offset}  {id}  see itl impact for declared inputs")?,
+                    _ if detailed => writeln!(out, "extension at {offset}  {id}  see itl impact for declared inputs")?,
+                    _ => extensions += 1,
                 }
             }
         } else {
             writeln!(out, "incomplete evidence at {offset}  {id}  {issue:?}")?;
         }
+    }
+    if extensions != 0 {
+        writeln!(out, "extensions recorded  {extensions}  ·  itl replay lists IDs, itl impact follows declared inputs")?;
     }
     Ok(())
 }
@@ -45,7 +50,7 @@ pub fn replay(store: &Store) -> Result<()> {
         let state = if link.withdrawn { "withdrawn" } else { "active" };
         writeln!(out, "{}  invocation {}  {state} Operator assertion {id}", link.commit, link.invocation)?;
     }
-    issues(&mut out, view)?;
+    issues(&mut out, view, true)?;
     drop(out);
     crate::events::read(store, false, None)
 }
@@ -77,6 +82,6 @@ pub fn compare(view: &View, ids: &[&str]) -> Result<()> {
         difference(a.instructions, b.instructions), difference(a.base.as_ref(), b.base.as_ref()),
         difference(client(a), client(b)), difference(a.outcome, b.outcome))?;
     writeln!(out, "A fingerprint measures the selected bytes. Whether the agent read or followed them is unknown.")?;
-    issues(&mut out, view)?;
+    issues(&mut out, view, true)?;
     Ok(())
 }
