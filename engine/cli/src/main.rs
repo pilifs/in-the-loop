@@ -49,7 +49,7 @@ fn help() {
       [--at HEAD] [--offline DIR]   Keep event, session and commit links at this revision
   itl events inspect ID [--json] [--at HEAD] [--offline DIRECTORY]
                                    Open one event's recorded data and direct inputs
-  itl events reactions [--from ID | --session ID] [--json] [--at HEAD] [--offline DIR]
+  itl events reactions [--from ID | --session ID | --commit REV] [--json] [--at HEAD] [--offline DIR]
                                    Find handler requests and their recorded outcomes
   itl events lookup [--at HEAD] [--offline DIRECTORY]
                                    Read a JSON array of IDs from stdin and return recorded events
@@ -343,32 +343,19 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 [rev, "--json"] | ["--json", rev] => (*rev, None, true),
                 _ => return Err("expected why [REV] [--changed | --file PATH | --json] or why COMMIT [--json] [--at HEAD] [--offline DIR]".into()),
             };
-            if selection.historical() {
-                if search.is_some() { return Err("file lookup requires the live checkout".into()); }
-                let commit = Oid::try_from(rev.to_owned())?;
-                selection.print(|s, history, suffix, out| sessions::why(s, history, &commit, None, json, suffix, out))?;
+            let Some(search) = search else {
+                selection.commit(rev, |s, history, commit, suffix, out|
+                    sessions::why(s, history, commit, None, json, suffix, out))?;
                 return Ok(0);
-            }
-            let root = git::root(&env::current_dir()?)?;
-            let commit = match resolve(&root, rev) {
-                Ok((commit, _)) => commit,
-                Err(error) if search.is_none() => {
-                    // A rebase can leave a recorded commit unreachable. Only
-                    // an exact observed ID can identify it without Git.
-                    let Ok(id) = Oid::try_from(rev.to_ascii_lowercase()) else { return Err(error) };
-                    let (store, history) = Store::read_with_history(&root)?;
-                    if store.view().parents(&id).is_none() { return Err(error); }
-                    eprintln!("itl: local revision unavailable, showing recorded history for {id}");
-                    report::print(store, false, |s, suffix, out| sessions::why(s, history, &id, None, json, suffix, out))?;
-                    return Ok(0);
-                }
-                Err(error) => return Err(error),
             };
+            if selection.historical() { return Err("file lookup requires the live checkout".into()); }
             // Read immutable Git objects before taking the journal lock.
-            let lookup = search.map(|query| query.lookup(&root, &commit)).transpose()?;
+            let root = git::root(&env::current_dir()?)?;
+            let (commit, _) = resolve(&root, rev)?;
+            let lookup = search.lookup(&root, &commit)?;
             let (store, history) = Store::read_with_history(&root)?;
             report::print(store, false, |s, suffix, out|
-                sessions::why(s, history, &Oid::try_from(commit.id)?, lookup, json, suffix, out))?;
+                sessions::why(s, history, &Oid::try_from(commit.id)?, Some(lookup), false, suffix, out))?;
         }
         ["link", "--invocation", id, rest @ ..] if rest.len() <= 1 => {
             sessions::link(&git::root(&env::current_dir()?)?, id.parse()?, rest.first().copied().unwrap_or("HEAD"))?;

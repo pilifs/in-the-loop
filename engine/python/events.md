@@ -43,29 +43,29 @@ Live reads and writes always use that worktree, even after an offline read.
 
 ## Follow a commit to automatic work
 
-After linking individual steps with `itl link --invocation ID HEAD`, use
-the same journal head for the assertion and the automatic work it leads to.
-For example, a local review script can list the recorded handlers and
-outcomes without installing any of them.
+After linking steps with `itl link --invocation ID HEAD`, use
+`history.reactions(commit="HEAD")` to list their automatic work in one read.
+To include process outcomes, pin both reports to the same journal revision.
 
 ```python
 from itl_events import Events
 
 history = Events()
 report = history.contributions()
-steps = {a["invocation"] for a in report["assertions"]
-         if a["scope"] == "invocation" and a["withdrawn_by"] is None}
 for call in report["invocations"]:
-    if call["id"] in steps:
-        print(report["commit"], call["id"], call["outcome"])
-        for result in history.reactions(focus=call["id"], at=report["head"]):
-            print(result["handler"], result["status"], result["request"])
+    print(report["commit"], call["id"], call["outcome"])
+for result in history.reactions(commit=report["commit"], at=report["head"]):
+    print(result["handler"], result["status"], result["request"])
 ```
 
-This script requires a link to the step itself. [The commit report](../cli/README.md#read-commit-links-in-a-program)
-also supports whole-session links, which can include later activity.
-A shared reaction can appear under several steps. Its request ID identifies
-the same request across those paths. For a saved journal, pass a full commit
+The query includes events citing an active assertion itself. A step link
+also includes events citing its invocation. A whole-session link includes
+the [full session scope](../cli/README.md#find-what-ran-automatically),
+which can grow later. A shared request appears once. Without an active
+assertion the commit query raises `ValueError`. Use `focus=call["id"]` to
+follow one process independently of its links.
+
+For a saved journal, pass a full commit
 ID to `history.contributions(commit, offline=copy)` and use `offline=copy` in
 the reaction lookup as well. Both methods accept `at=revision`.
 
@@ -77,7 +77,7 @@ In Python, `history.reactions(focus=ident)` returns those summaries in request o
 Use `history.reactions(session=session_id)` for the same scope as `itl show`,
 including invocations in that session and picks they won. With
 `focus=session_id`, only events citing the session itself and their descendants qualify.
-Omit both selectors to see all recorded requests. Each summary includes the handler name
+Omit all selectors to see all recorded requests. Each summary includes the handler name
 and the IDs you need to open the underlying events. Use a trigger as the starting
 point. Starting at its request would skip the trigger itself.
 

@@ -30,6 +30,47 @@ pub struct Link {
     pub withdrawn_by: Option<Id>,
 }
 
+// A citation identifies the original assertion even after a withdrawal.
+// Only `why` decides which assertions still cover work. Index commitments
+// once and open just the details actually cited by application events.
+enum Citation {
+    Session(Oid),
+    Detail([u8; 32]),
+    Invocation(Oid),
+    Other,
+}
+
+#[derive(Default)]
+pub struct Citations(Option<HashMap<Id, Citation>>);
+
+impl Citations {
+    pub fn get(&mut self, store: &Store, id: Id) -> Result<Option<(&'static str, &Oid)>> {
+        let index = self.0.get_or_insert_with(|| {
+            let view = store.view();
+            let claims = view.claims().map(|c| (c.id, Citation::Session(c.commit.clone())));
+            let details = store.attachments(DETAIL).filter(|(_, _, cause, _)| view.invocation(*cause).is_some())
+                .map(|(_, id, _, pin)| (id, Citation::Detail(pin)));
+            claims.chain(details).collect()
+        });
+        let Some(citation) = index.get_mut(&id) else { return Ok(None) };
+        if let Citation::Detail(pin) = citation {
+            *citation = match store.payload(*pin) {
+                Err(e) if e.is::<MissingPayload>() => Citation::Other,
+                Err(e) => return Err(e),
+                Ok(bytes) => match serde_json::from_slice(&bytes)? {
+                    Detail::Link(commit) if store.view().parents(&commit).is_some() => Citation::Invocation(commit),
+                    _ => Citation::Other,
+                },
+            };
+        }
+        Ok(match citation {
+            Citation::Session(commit) => Some(("session", commit)),
+            Citation::Invocation(commit) => Some(("invocation", commit)),
+            _ => None,
+        })
+    }
+}
+
 #[derive(Default)]
 pub struct Details {
     labels: HashMap<Id, String>,
@@ -55,6 +96,11 @@ impl Details {
     }
 
     pub fn complete(&self) -> bool { self.incomplete.is_empty() }
+
+    pub fn active<'a>(&'a self, commit: &'a Oid) -> impl Iterator<Item = (Id, Id)> + 'a {
+        self.links.iter().filter(move |(_, l)| &l.commit == commit && l.withdrawn_by.is_none())
+            .map(|(&id, link)| (id, link.invocation))
+    }
 
     pub fn display(store: &Store, out: &mut Vec<u8>) -> Result<Self> {
         let details = Self::load(store, Coverage::Available)?;
@@ -371,10 +417,8 @@ fn covered<'a>(store: &'a Store, details: &Details, commit: &Oid)
     let view = store.view();
     let sessions: HashSet<_> = view.contributors(commit).map(|c| c.session).collect();
     let mut scoped = HashMap::<_, Vec<_>>::new();
-    for (&id, link) in &details.links {
-        if &link.commit == commit && link.withdrawn_by.is_none() {
-            scoped.entry(link.invocation).or_default().push(id);
-        }
+    for (id, invocation) in details.active(commit) {
+        scoped.entry(invocation).or_default().push(id);
     }
     view.invocations().filter_map(move |row| {
         let assertions = scoped.remove(&row.id).unwrap_or_default();
@@ -499,6 +543,9 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
     else { writeln!(out, "Correct an operator assertion with itl withdraw ASSERTION")?; }
     for claim in view.claims().filter(|claim| &claim.commit == commit && claim.withdrawn_by.is_some()) {
         writeln!(out, "  withdrawn assertion {}  whole session {}", claim.id, claim.session)?;
+    }
+    if found && details.complete() {
+        writeln!(out, "Check for automatic work  → itl events reactions --commit {commit}{suffix}")?;
     }
     if let Some(file) = lookup {
         // Compare only against outputs observed on a parent. A later step

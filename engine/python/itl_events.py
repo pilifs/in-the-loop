@@ -84,6 +84,12 @@ def _label(value, limit=1024):
             and not any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in value))
 
 
+def _revision(value):
+    if not isinstance(value, str) or not value or value.startswith("-"):
+        raise ValueError("expected a commit revision")
+    return value
+
+
 def _reaction_source(name):
     if not _label(name, 1024 - len("reaction/")):
         raise ValueError("expected a short handler name")
@@ -302,9 +308,7 @@ class Events:
         Use a full commit ID with offline or at. Pass the returned head to
         other reads to keep them at this same revision of the journal.
         """
-        if not isinstance(revision, str) or not revision or revision.startswith("-"):
-            raise ValueError("expected a commit revision")
-        return self._call(revision, "--json", command="why", at=at, offline=offline)
+        return self._call(_revision(revision), "--json", command="why", at=at, offline=offline)
 
     def tools(self, selector=None, *, offline=None, at=None):
         """Read recorded tool calls for a session number, session ID or invocation ID.
@@ -333,15 +337,21 @@ class Events:
         rows = self._call("lookup", raw=_encode(list(ids)), at=at, offline=offline)
         return {row["id"]: row for row in rows}
 
-    def reactions(self, *, focus=None, session=None, offline=None, at=None):
-        """List requests downstream of one ID, a session and its steps, or the whole journal."""
-        if focus is not None and session is not None:
-            raise ValueError("choose either focus or session")
+    def reactions(self, *, focus=None, session=None, commit=None, offline=None, at=None):
+        """List requests downstream of one ID, a session, a commit or the whole journal.
+
+        A commit selects its active assertions and the work they cover.
+        Use a full commit ID with offline or at.
+        """
+        if sum(v is not None for v in (focus, session, commit)) > 1:
+            raise ValueError("choose one of focus, session or commit")
         args = []
         if focus is not None:
             args.extend(["--from", focus])
         if session is not None:
             args.extend(["--session", session])
+        if commit is not None:
+            args.extend(["--commit", _revision(commit)])
         return self._call("reactions", "--json", *args, at=at, offline=offline)
 
     def reaction(self, trigger, name, *, offline=None, at=None):

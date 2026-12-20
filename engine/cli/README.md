@@ -144,6 +144,8 @@ You can also use `itl link --invocation ID HEAD` directly for any contributing s
 linked step once in start order, even if you linked both the step and its whole
 session. Each assertion has its own ID. Withdrawing one leaves the other in
 effect. Later uses of those steps stay in the session view.
+Follow **Check for automatic work** to see the [reactions](#find-what-ran-automatically)
+connected to all active links in one report.
 Follow a handoff with the printed `itl show` command, check its evidence and link that step too if appropriate.
 Use `itl withdraw ASSERTION` to correct a mistake. For a broader claim see [whole sessions](#connect-a-session-to-work).
 
@@ -405,6 +407,13 @@ the event under **application references to the pick**. Use `itl events --from P
 to follow those references. The invocation's own trace still covers its direct uses.
 A pick with no winner shows **no selection** and assigns the event to no session.
 
+For a check on a particular contribution, put the assertion ID from
+[`itl why HEAD --json`](#read-commit-links-in-a-program) in the event's inputs.
+`itl events inspect EVENT_ID` links that citation back to the commit.
+Follow the link to check whether the assertion still stands. Withdrawing it
+keeps the original event and its references. `itl events --from ASSERTION`
+still shows the work that cited it.
+
 `itl show` also gives direct links to the first three events referencing the session
 and the first three referencing each invocation. Payloads can contain private data.
 To see a result such as a word count, copy its event ID from `itl events --from ID`
@@ -426,12 +435,22 @@ to stay within that session or invocation. You can also choose the scope directl
 
 | Command | Which reactions appear |
 |---|---|
+| `itl events reactions --commit HEAD` | Those reached through active assertions on this commit and the work they cover |
 | `itl events reactions --session SESSION` | Those reached through the session ID, its invocations and the picks they won |
 | `itl events reactions --from ID` | Those reached through one ID, such as an invocation, pick or application event. A session ID here selects only references to the session itself. |
 | `itl events reactions` | All recorded requests in this worktree |
 
 Each selection follows application inputs forward. A shared result can
 appear in several sessions. Each request appears once in a given list.
+
+With `--commit REV`, a step link selects the assertion and that invocation.
+It leaves out the rest of the session and any later picks. A whole-session
+link selects the assertion and everything `--session` would include.
+The report follows references even if the work ran before the link was
+recorded. It makes no claim that the commit triggered that work.
+With no active links the command reports an error. With a linked step
+and no recorded reactions it returns an empty list. Use a full commit ID
+with `--at` or `--offline`.
 
 Follow the printed commands to open the trigger, request or outcome.
 Use `--at HEAD` or `--offline DIRECTORY` to stay at a saved point.

@@ -1781,6 +1781,7 @@ assert [r["kind"] for r in h.read(focus=start)] == ["Opened"]
     assert_eq!(good(recorded), linked);
     let pruned: serde_json::Value = serde_json::from_str(&read(&repo, &["why", &second, "--json"])).unwrap();
     assert_eq!(pruned["invocations"][0]["id"], later);
+    assert_eq!(read(&repo, &["events", "reactions", "--commit", &second, "--json"]).trim(), "[]");
     assert_eq!(read(&repo, &["why", "HEAD"]), live_why);
     assert!(!itl(&repo, &["why", &second, "--file", "notes"]).output().unwrap().status.success());
     assert!(!itl(&repo, &["why", &"f".repeat(second.len())]).output().unwrap().status.success());
@@ -2633,6 +2634,79 @@ fn agy_checks_late_identity_and_isolates_foreign_tool_updates() {
 }
 
 #[test]
+fn commit_reactions_follow_assertions_at_their_declared_scopes() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    read(&repo, &["python", "--events", "."]);
+    let script = r#"
+import os, shlex, subprocess, sys
+from itl_events import Events, event
+cli, folder = sys.argv[1:]
+def run(*args):
+    return subprocess.check_output([cli,*args], text=True).strip()
+def rejected(**args):
+    try: h.reactions(**args)
+    except ValueError: return
+    raise AssertionError(args)
+h = Events(executable=cli)
+a, b, later = [run("id") for _ in range(3)]
+for step in (a, b):
+    run("run", "--once", step, "--", "true")
+owner = h.tools(a)["session"]
+run("run", "--once", later, "--session", owner, "--", "true")
+pick = run("pick", a, later, "--order", "listed")
+rejected(commit="HEAD")
+link = run("link", "--invocation", a).split()[1]
+second = run("link", "--invocation", b).split()[1]
+assert h.reactions(commit="HEAD") == []
+seen = []
+h.subscribe("docs", "Updated", "build", lambda row, request: seen.append(request) or {})
+h.emit_many(event("docs", str(i), "Updated", {}, inputs=refs) for i, refs in enumerate(
+    [[a,b], [link], [second], [later], [owner], [pick], []]))
+early = h.contributions()
+commit = early["commit"]
+shared, first_link, second_link, resumed, session, choice, unrelated = h.reactions()
+small = [shared, first_link, second_link]
+assert h.reactions(commit="HEAD") == small
+assert h.reactions(focus=a) == [shared]
+whole = run("link", owner).split()[1]
+trigger = h.emit(event("docs", "session", "Updated", {}, inputs=[whole]))
+whole_link, = h.reactions(focus=whole)
+all_links = small + [resumed, session, choice, whole_link]
+head = h.contributions()["head"]
+assert h.reactions(commit=commit) == all_links
+run("withdraw", link)
+assert h.reactions(commit=commit) == [r for r in all_links if r != first_link]
+run("withdraw", whole)
+assert h.reactions(commit=commit) == [shared, second_link]
+run("withdraw", second)
+rejected(commit=commit)
+for opts in [dict(session=owner), dict(focus=a), dict(at=head)]:
+    rejected(commit="HEAD", **opts)
+for args in [["--commit","HEAD","--from",a], ["--session",owner,"--commit","HEAD"], ["--commit","HEAD"]*2]:
+    bad = subprocess.run([cli,"events","reactions",*args], capture_output=True)
+    assert bad.returncode == 2 and not bad.stdout
+copy = run("snapshot", folder)
+os.environ["PATH"] = ""
+assert h.reactions(commit=commit, offline=copy, at=early["head"]) == small
+assert h.reactions(commit=commit, offline=copy, at=head) == all_links
+args = ["--at", head, "--offline", copy]
+for scope, assertion, ref in [("invocation",link,first_link["trigger"]), ("session",whole,trigger)]:
+    inspection = run("events", "inspect", ref, *args)
+    line, = [s for s in inspection.splitlines() if f"{scope} assertion {assertion}" in s]
+    why = shlex.split(line.split("→ ")[1])
+    assert why == ["itl", "why", commit, *args]
+    hint, = [s for s in run(*why[1:]).splitlines() if "events reactions" in s]
+    assert shlex.split(hint.split("→ ")[1]) == ["itl", "events", "reactions", "--commit", commit, *args]
+    assert "withdrawn assertion "+assertion in run("why", commit, "--offline", copy)
+assert len(seen) == 8
+"#;
+    let copy = tmp.path().join("today's copy");
+    fs::DirBuilder::new().mode(0o700).create(&copy).unwrap();
+    good(command(&repo, "python3").args(["-c", script, env!("CARGO_BIN_EXE_itl")]).arg(copy).output().unwrap());
+}
+
+#[test]
 fn only_fresh_handler_completions_start_their_configured_followups() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (_tmp, repo) = dirty();
@@ -3067,11 +3141,12 @@ fn missing_private_files_keep_process_history_without_reviving_a_withdrawn_link(
     let why = cli(&["why"]);
     assert!(why.contains("Incomplete session details") && why.contains(&fixed) && why.contains(&whole));
     assert!(!why.contains(&withdrawn));
+    assert!(!why.contains("events reactions --commit"));
     assert!(cli(&["why", commit.trim(), "--at", head.trim()]).contains(&withdrawn));
     assert!(cli(&["show", b]).contains("matching file"));
     assert!(!cli(&["show", b]).contains("itl why"));
     for args in [vec!["withdraw", &withdrawn], vec!["link", "--invocation", b],
-                 vec!["why", "--json"], vec!["replay"]] {
+                 vec!["why", "--json"], vec!["events", "reactions", "--commit", "HEAD"], vec!["replay"]] {
         let result = itl(&repo, &args).output().unwrap();
         assert!(!result.status.success() && result.stdout.is_empty());
     }

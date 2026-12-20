@@ -1211,7 +1211,10 @@ their views only after importing all inputs. Import never dispatches a reaction.
 `itl events --from ID` follows inputs backwards and results forwards independently in journal order.
 `itl events inspect ID` and Python's `Events.inspect` check the journal and open
 the one committed pack containing the named event. The CLI links direct inputs
-to other events, sessions or the recorded winner of a pick. `itl show` lists up to
+to other events, sessions, contribution assertions or the recorded winner of a pick.
+For an assertion the text reader checks the standard claim or opens the cited
+detail attachment. The link leads to `why`, where withdrawals remain visible.
+`itl show` lists up to
 three direct references per session, invocation or selected pick and keeps each
 count and trace link separate. These views reuse the journal verified at open.
 Only the workflow projection interprets the choice at its original cutoff.
@@ -1226,8 +1229,12 @@ in journal order. `itl events reactions --from ID` restricts the triggering
 events to that ID and its application descendants. `itl events reactions --session ID`
 and Python `Events.reactions(session=...)` use the same selection as the
 `itl show` preview. They include the session, its invocations and picks won
-by those invocations at the recorded decision. A shared request appears once.
-Both views check the source, keys, versions and exact
+by those invocations at the recorded decision.
+`itl events reactions --commit REV` and Python `Events.reactions(commit=...)`
+resolve the revision through the same reader as `why`. At one verified head,
+each active assertion selects its own ID and either a whole session as above
+or the exact invocation. Without an active assertion the query fails.
+A shared request appears once. All views check the source, keys, versions and exact
 inputs. An occupied but mismatched outcome stays distinct from an absent one.
 The [Codex](engine/cli/src/events/codex.rs), [Claude Code](engine/cli/src/events/claude.rs)
 and [agy](engine/cli/src/events/agy.rs) adapters each consume one authorized JSON stream

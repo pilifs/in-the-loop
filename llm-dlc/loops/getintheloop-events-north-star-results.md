@@ -4,6 +4,17 @@
 
 ## Where the work stands
 
+Use [`itl events reactions --commit HEAD`](../../engine/cli/README.md#find-what-ran-automatically)
+or [`history.reactions(commit="HEAD")`](../../engine/python/events.md#follow-a-commit-to-automatic-work)
+to follow the work behind a commit in one read. The old example queried
+each invocation separately. It could repeat a shared request and miss a
+check that cited the assertion itself. The new reader found both kinds
+once. Withdrawing a step link removed its own citation while an overlapping
+whole-session link kept the step visible. The original event still linked
+back to the commit. In the [factory demo](../factory-events.md#follow-a-plan-check-from-a-commit),
+all three client fixtures showed no reaction at the pending review head,
+then the completed progress refresh and backlog summary.
+
 [`itl why`](../../engine/cli/README.md#find-the-sessions-behind-a-change)
 now shows each process once when the same commit has a whole-session
 assertion and a separate link to one of its steps. Three interleaved steps

@@ -366,6 +366,7 @@ fn session_input(store: &Store, id: Id) -> Option<(&'static str, Id)> {
 struct Links {
     history: Option<History<Archive>>,
     picks: HashMap<Id, Option<Id>>,
+    citations: crate::sessions::Citations,
 }
 
 impl Links {
@@ -376,7 +377,14 @@ impl Links {
             writeln!(out, "  → itl show {id}{suffix}")?;
             return Ok(true);
         }
-        if !store.view().record(id).is_some_and(Pick::is_decision) { return Ok(false); }
+        let Some(record) = store.view().record(id) else { return Ok(false) };
+        if matches!(record.fact, Fact::Linked { .. } | Fact::Extension { topic: itl_local::DETAIL, .. }) {
+            if let Some((scope, commit)) = self.citations.get(store, id)? {
+                writeln!(out, "{prefix}{scope} assertion {id}  → itl why {commit}{suffix}")?;
+                return Ok(true);
+            }
+        }
+        if !Pick::is_decision(record) { return Ok(false); }
         if let Some(history) = self.history.take() {
             self.picks = Workflow::read(&history)?.steps.into_iter()
                 .filter_map(|step| Some((step.invocation, step.pick?.winner()))).collect();
@@ -407,10 +415,9 @@ pub struct Activity {
 
 // Picks can only select prior invocations. Keep the decision itself as
 // a distinct input and never infer a winner from the first candidate.
-fn session_inputs(session: Id, workflow: &Workflow) -> HashSet<Id> {
-    let mut inputs = HashSet::from([session]);
+fn session_inputs(mut inputs: HashSet<Id>, workflow: &Workflow) -> HashSet<Id> {
     for step in &workflow.steps {
-        if step.session == Some(session)
+        if step.session.is_some_and(|session| inputs.contains(&session))
             || step.pick.as_ref().and_then(Pick::winner).is_some_and(|id| inputs.contains(&id)) {
             inputs.insert(step.invocation);
         }
@@ -418,9 +425,28 @@ fn session_inputs(session: Id, workflow: &Workflow) -> HashSet<Id> {
     inputs
 }
 
+fn commit_inputs(store: &Store, history: crate::report::History, commit: &Oid) -> Result<HashSet<Id>> {
+    let view = store.view();
+    let mut roots: HashSet<_> = view.contributors(commit).map(|c| c.session).collect();
+    // Expand only whole-session assertions. A linked step cannot bring
+    // a later pick or another step in that session into this selection.
+    if !roots.is_empty() {
+        roots = session_inputs(roots, &Workflow::read(&history.ok_or("no recorded history")?)?);
+        roots.extend(view.contributors(commit).map(|c| c.id));
+    }
+    let details = crate::sessions::Details::read(store)?;
+    for (assertion, invocation) in details.active(commit) {
+        roots.extend([assertion, invocation]);
+    }
+    if roots.is_empty() {
+        return Err(format!("no active contribution assertions for {commit}").into());
+    }
+    Ok(roots)
+}
+
 pub fn uses(store: &Store, selected: Id, workflow: &Workflow) -> Result<Activity> {
     let inputs = if store.view().session(selected).is_some() {
-        session_inputs(selected, workflow)
+        session_inputs(HashSet::from([selected]), workflow)
     } else {
         HashSet::from([selected])
     };
@@ -720,26 +746,37 @@ pub fn run(mut args: &[&str]) -> Result<()> {
     }
     let (selection, options) = crate::report::Selection::parse(args)?;
     let mut args = options.as_slice();
-    let (mut json, mut focus, mut session) = (false, None, None);
+    enum Scope<'a> { From(Id), Session(Id), Commit(&'a str) }
+    let (mut json, mut scope) = (false, None);
     while !args.is_empty() {
         args = match args {
             ["--json", tail @ ..] if !json => { json = true; tail }
-            ["--from", id, tail @ ..] if target.is_none() && focus.is_none() && session.is_none() => {
-                focus = Some(id.parse()?); tail
+            ["--from", id, tail @ ..] if target.is_none() && scope.is_none() => {
+                scope = Some(Scope::From(id.parse()?)); tail
             }
-            ["--session", id, tail @ ..] if reactions && focus.is_none() && session.is_none() => {
-                session = Some(id.parse()?); tail
+            ["--session", id, tail @ ..] if reactions && scope.is_none() => {
+                scope = Some(Scope::Session(id.parse()?)); tail
             }
-            _ if reactions => return Err("expected events reactions [--from ID | --session ID] [--json] [--at HEAD] [--offline DIRECTORY]".into()),
+            ["--commit", rev, tail @ ..] if reactions && scope.is_none() && !rev.starts_with('-') => {
+                scope = Some(Scope::Commit(rev)); tail
+            }
+            _ if reactions => return Err("expected events reactions [--from ID | --session ID | --commit REV] [--json] [--at HEAD] [--offline DIRECTORY]".into()),
             _ => return Err("expected events [inspect ID | [reactions] [--from ID]] [--json] [--at HEAD] [--offline DIRECTORY]".into()),
         };
     }
+    if let Some(Scope::Commit(rev)) = scope {
+        return selection.commit(rev, |store, history, commit, suffix, out| {
+            let roots = commit_inputs(store, history, commit)?;
+            reactions::read(store, Some(roots), json, suffix, out)
+        });
+    }
     selection.print(|s, history, suffix, out| {
+        let focus = if let Some(Scope::From(id)) = scope { Some(id) } else { None };
         if reactions {
-            let roots = if let Some(id) = session {
+            let roots = if let Some(Scope::Session(id)) = scope {
                 s.view().session(id).ok_or("unknown session")?;
                 let workflow = Workflow::read(&history.ok_or("no recorded history")?)?;
-                Some(session_inputs(id, &workflow))
+                Some(session_inputs(HashSet::from([id]), &workflow))
             } else if let Some(id) = focus {
                 s.view().record(id).ok_or("unknown event or observation")?;
                 Some(HashSet::from([id]))

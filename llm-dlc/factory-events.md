@@ -134,17 +134,24 @@ describe much earlier work.
 
 ### Follow a plan check from a commit
 
-Set `commit` to the **Submission commit** printed by the demo. The
+Set `commit` to the **Submission commit** printed by the demo and
+`pending` to the [pending review head](#reopen-a-pending-review). The
 [commit report](../engine/cli/README.md#read-commit-links-in-a-program) and
 factory report can open the same work without a checkout.
 
 ```sh
 factory=llm-dlc/tools/factory_events.py
 "$itl" why "$commit" --offline "$copy"
+"$itl" events reactions --commit "$commit" --offline "$copy" --at "$pending"
+"$itl" events reactions --commit "$commit" --offline "$copy"
 python3 -I "$factory" --itl "$itl" turns --commit "$commit" --offline "$copy"
 ```
 
-The factory report follows active **invocation** links only. It shows all
+At the pending head the client has submitted work and the writer has two open
+review deliveries. The commit reaches no reaction yet. At the final head
+it reaches both the progress refresh and its backlog summary.
+
+The factory turn report follows active **invocation** links only. It shows all
 client attempts under each linked step. The link identifies the wrapper.
 It cannot establish which retry contributed. A whole-session assertion
 can grow later, so it stays in `itl why`. With `--json`, each selected turn

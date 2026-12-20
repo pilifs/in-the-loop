@@ -2,7 +2,7 @@
 use crate::Result;
 use std::io::{self, Write};
 use itl_local::Store;
-use itl_standard::{Client, Id, Invocation, View};
+use itl_standard::{Client, Id, Invocation, Oid, View};
 
 pub type History = Option<itl_engine::journal::History<itl_standard::Archive>>;
 
@@ -43,6 +43,31 @@ impl<'a> Selection<'a> {
             let pinned = self.at.map(|pin| format!(" --at {pin}{suffix}"));
             render(store, history, pinned.as_deref().unwrap_or(suffix), out)
         })
+    }
+
+    /// Resolve a live revision before locking. A saved view needs only
+    /// the exact commit ID, even if the Git object has since disappeared.
+    pub fn commit(self, rev: &str, render: impl FnOnce(&Store, History, &Oid, &str, &mut Vec<u8>) -> Result<()>) -> Result<()> {
+        if self.historical() {
+            let id = Oid::try_from(rev.to_owned())?;
+            return self.print(|store, history, suffix, out| render(store, history, &id, suffix, out));
+        }
+        let root = itl_adapters::git::root(&std::env::current_dir()?)?;
+        let (id, missing) = match crate::resolve(&root, rev) {
+            Ok((commit, _)) => (Oid::try_from(commit.id)?, None),
+            Err(error) => {
+                let Ok(id) = Oid::try_from(rev.to_ascii_lowercase()) else { return Err(error) };
+                (id, Some(error))
+            }
+        };
+        let (store, history) = Store::read_with_history(&root)?;
+        // Even the diagnostic below can block on a pipe.
+        let store = store.detach()?;
+        if let Some(error) = missing {
+            if store.view().parents(&id).is_none() { return Err(error); }
+            eprintln!("itl: local revision unavailable, showing recorded history for {id}");
+        }
+        print(store, false, |s, suffix, out| render(s, history, &id, suffix, out))
     }
 }
 

@@ -696,8 +696,10 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
                 and all(reported[k] == turn[k] for k in ("selection", "supplied", "binding")),
                 "session lost the client observations")
     earlier = offline("show", turn["invocation"], "--tools", "--at", submitted)
-    automatic = reader.reactions(focus=turn["invocation"], offline=archive)
+    automatic = reader.reactions(commit=job_commit, at=selection["head"], offline=archive)
     require([r["outcome"] for r in automatic] == [completion, summary["outcome"]["id"]]
+            and reader.reactions(focus=turn["invocation"], offline=archive) == automatic
+            and not reader.reactions(commit=job_commit, at=pending_head, offline=archive)
             and all(r["outcome"] in session and r["outcome"] in step and r["outcome"] not in earlier for r in automatic)
             and not reader.reactions(focus=turn["invocation"], at=submitted, offline=archive),
             "session lost the refresh or its follow-up")
