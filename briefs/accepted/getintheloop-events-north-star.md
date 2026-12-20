@@ -327,13 +327,13 @@ Start at README.md. Build the ordinary path from one session to a commit, then m
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `8131f419987355f34ee81c3e61d65505ce963949`
 
-Not yet executed.
+Domain run getintheloop-events-north-star landed at 8131f419987355f34ee81c3e61d65505ce963949.
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
-| domain | 1 | original | running | codex / gpt-6.3-astra (ultra) | `065dec3b-f10` | unknown | `oyvqpwsrqwlq` |
+| domain | 1 | original | established | codex / gpt-6.3-astra (ultra) | `065dec3b-f10` | $570.43 | `8131f4199873` |
 
 ### Runtime Bindings
 
@@ -341,7 +341,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | running | new | phase-start | `065dec3b-f100-47c4-a0fa-e17dba441517` | — |
+| domain | completed | new | phase-start | `065dec3b-f100-47c4-a0fa-e17dba441517` | — |
 | review | inactive | disabled | admission | `—` | — |
 
 ### Durable Changelog
@@ -350,6 +350,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | 2026-12-19T22:02:07Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Next product north star after the questions run, with the same settings as that run (Codex Astra 6.3 ultra, new session, no review, 30G, hol… |
 | 2026-12-19T22:59:11Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, prompts.domain.continue, prompts.domain.continueInline, prompts.domain.first, prompts.domain.firstInline, prompts.dom… | The user's first and continue texts for the events north star, given before launch. |
+| 2026-12-20T22:19:33Z | 2 → 2 | result-recorded | brief_queue.py | result-recorded | Landed getintheloop-events-north-star at 8131f419987355f34ee81c3e61d65505ce963949 |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -365,6 +366,32 @@ Not yet executed.
     "ev-8e99934f37cb1d79": {
       "at": "2026-12-19T22:02:07Z",
       "kind": "created"
+    },
+    "land-bind-6835d5958d9921": {
+      "at": "2026-12-20T22:19:33Z",
+      "causalOrder": [
+        "2026-12-20T22:19:33Z",
+        "1-land",
+        "6835d5958d9921"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-res-6835d5958d9921": {
+      "at": "2026-12-20T22:19:33Z",
+      "causalOrder": [
+        "2026-12-20T22:19:33Z",
+        "land-res-6835d5958d9921"
+      ],
+      "kind": "result-recorded"
+    },
+    "land-run-6835d5958d9921": {
+      "at": "2026-12-20T22:19:33Z",
+      "causalOrder": [
+        "2026-12-20T22:19:33Z",
+        "1-land",
+        "6835d5958d9921"
+      ],
+      "kind": "run-recorded"
     },
     "launch-bind-9db5c17b540512": {
       "at": "2026-12-19T23:28:13Z",
@@ -473,44 +500,97 @@ Not yet executed.
       "priorDefinitionSha256": "edf56d373338b18c3ed14fdacfe212436725de4e03521edf18cefe6ec3e041dd",
       "priorRevision": 1,
       "reason": "The user's first and continue texts for the events north star, given before launch."
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-20T22:19:33Z",
+      "causalOrder": [
+        "2026-12-20T22:19:33Z",
+        "land-res-6835d5958d9921"
+      ],
+      "changes": [],
+      "eventId": "land-res-6835d5958d9921",
+      "eventRef": "land-res-6835d5958d9921",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "762466caba26b59d297a9b0681d2de636e4bab04c9118c3ce916cf295e013e13",
+      "newRevision": 2,
+      "priorDefinitionSha256": "762466caba26b59d297a9b0681d2de636e4bab04c9118c3ce916cf295e013e13",
+      "priorRevision": 2,
+      "reason": "Landed getintheloop-events-north-star at 8131f419987355f34ee81c3e61d65505ce963949"
     }
   ],
   "definitionSha256": "762466caba26b59d297a9b0681d2de636e4bab04c9118c3ce916cf295e013e13",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-20T22:19:33Z",
+        "land-res-6835d5958d9921"
+      ],
+      "consumedRevision": [
+        "2026-12-20T22:19:33Z",
+        "land-res-6835d5958d9921"
+      ],
+      "publicationState": [
+        "2026-12-20T22:19:33Z",
+        "land-res-6835d5958d9921"
+      ],
+      "resultRevision": [
+        "2026-12-20T22:19:33Z",
+        "land-res-6835d5958d9921"
+      ],
+      "status": [
+        "2026-12-20T22:19:33Z",
+        "land-res-6835d5958d9921"
+      ],
+      "summary": [
+        "2026-12-20T22:19:33Z",
+        "land-res-6835d5958d9921"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "762466caba26b59d297a9b0681d2de636e4bab04c9118c3ce916cf295e013e13",
+    "consumedRevision": 2,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "8131f419987355f34ee81c3e61d65505ce963949",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run getintheloop-events-north-star landed at 8131f419987355f34ee81c3e61d65505ce963949."
   },
   "runs": [
     {
-      "at": "2026-12-19T23:28:13Z",
+      "at": "2026-12-20T22:19:33Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "oyvqpwsrqwlqrptutmwzsolmzwoqyvuv",
       "briefRevision": 2,
       "causalOrder": [
-        "2026-12-19T23:28:13Z",
-        "0-launch",
-        "9db5c17b540512"
+        "2026-12-20T22:19:33Z",
+        "1-land",
+        "6835d5958d9921"
       ],
       "client": "codex",
       "definitionSha256": "762466caba26b59d297a9b0681d2de636e4bab04c9118c3ce916cf295e013e13",
       "effort": "ultra",
-      "eventId": "launch-run-9db5c17b540512",
+      "endedAt": "2026-12-20T19:52:04Z",
+      "eventId": "land-run-6835d5958d9921",
+      "landedRevision": "8131f419987355f34ee81c3e61d65505ce963949",
       "model": "gpt-6.3-astra",
       "phase": "domain",
       "runId": "getintheloop-events-north-star",
       "session": "065dec3b-f100-47c4-a0fa-e17dba441517",
       "startedAt": "2026-12-19T23:28:13Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-getintheloop-events-north-star/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 570.428
+      },
       "workspace": "foundation-domain-streams"
     }
   ],
@@ -528,19 +608,19 @@ Not yet executed.
       "state": "inactive"
     },
     {
-      "at": "2026-12-19T23:28:13Z",
+      "at": "2026-12-20T22:19:33Z",
       "attempt": 1,
       "baseRevision": "oyvqpwsrqwlqrptutmwzsolmzwoqyvuv",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-19T23:28:13Z",
-        "0-launch",
-        "9db5c17b540512"
+        "2026-12-20T22:19:33Z",
+        "1-land",
+        "6835d5958d9921"
       ],
       "client": "codex",
       "definitionSha256": "762466caba26b59d297a9b0681d2de636e4bab04c9118c3ce916cf295e013e13",
       "effort": "ultra",
-      "eventId": "launch-bind-9db5c17b540512",
+      "eventId": "land-bind-6835d5958d9921",
       "hostAdmission": {
         "admitted": {
           "cycles": null,
@@ -552,6 +632,7 @@ Not yet executed.
           "memory": "30G"
         }
       },
+      "landedRevision": "8131f419987355f34ee81c3e61d65505ce963949",
       "model": "gpt-6.3-astra",
       "phase": "domain",
       "requestedSession": "new",
@@ -563,7 +644,7 @@ Not yet executed.
       "revision": 2,
       "run": "getintheloop-events-north-star",
       "selectionRule": "new",
-      "state": "running",
+      "state": "completed",
       "workspace": "foundation-domain-streams"
     },
     {
