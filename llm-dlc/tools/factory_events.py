@@ -88,7 +88,11 @@ def admission(group, record, text, selected, receipt):
                                    receipt, selected, at=record.get("time"))
 
 
-def import_capture(group, result, receipt, store):
+class UnconfirmedResult(ValueError):
+    """The selected client result cannot identify the receipt's stream."""
+
+
+def import_capture(group, result, receipt, store, *, on_gap=None):
     """Declare a turn's reference to one verified main-stream version.
 
     The provider can resume a thread across many attempts. A matching thread
@@ -98,9 +102,11 @@ def import_capture(group, result, receipt, store):
     import client_events
     session = receipt["session"]
     rows = group.history.read()
-    turn = next((r for r in client_events.turns(rows) if (r["result"] or {}).get("event") == result), None)
+    turns = client_events.turns(rows, on_gap=on_gap)
+    turn = next((r for r in turns if (r["result"] or {}).get("event") == result), None)
     if not session or not turn or not turn.get("binding") or turn["thread"] != session:
-        raise ValueError("capture requires a result with a matching confirmed provider thread")
+        raise UnconfirmedResult("capture requires a result with a matching confirmed provider thread."
+                                " Check the result event and binding in turns --json")
     main, = (c for c in receipt["cuts"] if c["stream"] == session)
     pin = main["cutId"]
     if not pin:
@@ -766,7 +772,10 @@ def main():
     if args.action == "import-capture":
         from capture_store import CaptureStore
         try:
-            import_capture(group, args.result, json.loads(args.receipt.read_bytes()), CaptureStore(args.store))
+            import_capture(group, args.result, json.loads(args.receipt.read_bytes()), CaptureStore(args.store),
+                           on_gap=report_gap)
+        except UnconfirmedResult as exc:
+            parser.error(str(exc))
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             parser.error("cannot verify the result binding, main-stream receipt and sealed capture")
     elif args.action == "import-job":

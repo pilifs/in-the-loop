@@ -785,7 +785,11 @@ the referenced stream's tool events. The loop retains its own process status and
 turn handling. A declared import cannot confirm this binding.
 The child can reference the selection from its submissions. `factory_events.py turns` follows these references without a binding file or transcript.
 For `import-capture RESULT --receipt FILE --store DIRECTORY`, the adapter matches a saved writer capture
-receipt to the result's confirmed provider ID. [CaptureStore](llm-dlc/tools/capture_store.py)
+receipt to the result's confirmed provider ID. A client result closes the
+attempt. Only a result referencing its own binding can support this link.
+The CLI reports skipped observations, including any second result or late
+binding for that attempt, and can still import an independently verified cut.
+[CaptureStore](llm-dlc/tools/capture_store.py)
 verifies the exact redacted cut without joining its segments into a log. A `SessionCaptured`
 observation identifies the version. A separate `CaptureLinked` assertion names the result that
 the caller chose. Neither the asynchronous capture hook nor a resumed thread attributes turns.

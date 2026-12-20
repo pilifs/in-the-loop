@@ -985,6 +985,15 @@ Subagent streams stay separate. A link declares which version you chose to assoc
 The cut can cover more than one turn or stop before the last incomplete record.
 Resuming the thread never automatically adds the link to a later turn.
 
+If `import-capture` reports an **ITL history gap**, check the event ID on
+stderr. An unrelated unreadable tool event leaves the selected result usable.
+The result must itself cite the confirmed binding. A later binding or a
+second outcome cannot change the completed attempt. If this check fails,
+open `turns --json` and compare `result.event`, `binding` and `thread` with
+the intended attempt and receipt. Leave an unbound result unlinked.
+The Python function `factory_events.import_capture` remains strict unless
+the caller supplies `on_gap`.
+
 ### Reopen the same decision at different times
 
 Use the helper above. The first command reimports the saved demo receipt and should add zero.

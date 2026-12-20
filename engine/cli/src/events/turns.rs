@@ -23,6 +23,8 @@ struct Turn {
     stdout: Option<Id>,
     outcome: Option<&'static str>,
     result: Option<Id>,
+    supplied: bool,
+    bound: bool,
     exit: Option<i64>,
     calls: Vec<Call>,
     open: HashMap<Id, usize>,
@@ -126,10 +128,25 @@ impl Turns {
         let Some(&(start, i, stage)) = self.owners.get(&parent) else { return };
         let turn = &mut self.turns.get_mut(&start).unwrap()[i];
         if source != turn.source || row.stdout != turn.stdout || attempt != turn.attempt.as_deref() { return; }
+        // A factory result closes this attempt. Standalone stream roots
+        // declare the outcome before listing the tools.
+        if !provider && turn.result.is_some() { return; }
+        if matches!(kind, "ContextSupplied" | "ThreadBound" | "LaunchFailed" | "ClientAttempt")
+            && event.inputs.len() != 1 { return; }
+        if matches!(kind, "ClientAttempt" | "LaunchFailed") && data.get("outcome").is_some_and(|v| !v.is_string()) {
+            return;
+        }
         match (stage, kind) {
-            (Stage::Selection, "ContextSupplied") => { self.owners.insert(row.id, (start, i, Stage::Supplied)); }
-            (Stage::Supplied, "ThreadBound") => { self.owners.insert(row.id, (start, i, Stage::Bound)); }
-            (Stage::Selection, "LaunchFailed") => {
+            (Stage::Selection, "ContextSupplied") if !turn.supplied => {
+                turn.supplied = true;
+                self.owners.insert(row.id, (start, i, Stage::Supplied));
+            }
+            (Stage::Supplied, "ThreadBound") if !turn.bound
+                && data.get("thread").and_then(Value::as_str).is_some_and(|s| !s.is_empty()) => {
+                turn.bound = true;
+                self.owners.insert(row.id, (start, i, Stage::Bound));
+            }
+            (Stage::Selection, "LaunchFailed") if !turn.supplied => {
                 turn.outcome = Some("launch failed");
                 turn.result = Some(row.id);
             }

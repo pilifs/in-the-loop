@@ -4,6 +4,15 @@
 
 ## Where the work stands
 
+[Capture imports](../factory-events.md#follow-a-sealed-capture) now require
+the selected result's own binding. In a disposable factory a later binding
+previously let an unbound result claim a capture. That import now stops
+without writing. A separate confirmed result imported two observations
+despite a malformed tool event and added zero on repeat. With the Codex,
+agy and Claude Code stand-ins, a late binding, a bad tool event and a
+duplicate outcome each produced a warning. The session kept its original
+result and the turns, jobs and legs reports matched offline at both cutoffs.
+
 [`itl why HEAD --changed`](../../engine/cli/README.md#find-the-sessions-behind-a-change)
 found the example and the fix in the three-session rounding exercise.
 Neither the overlapping documentation session nor the later release notes

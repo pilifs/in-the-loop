@@ -226,6 +226,10 @@ def _readable(row):
         return valid_selection(row)
     if not row["inputs"] or not _valid_attempt(data):
         return False
+    if kind in ("ThreadBound", "ClientAttempt", "LaunchFailed", "ContextSupplied"):
+        expected = 2 if row["source"] == CLAUDE and kind == "ContextSupplied" else 1
+        if len(row["inputs"]) != expected:
+            return False
     if kind == "ThreadBound":
         return isinstance(data.get("thread"), str) and bool(data["thread"])
     if kind in ("ToolStarted", "ToolFinished"):
@@ -344,9 +348,17 @@ def turns(rows, *, on_gap=None):
                 continue
         elif parent != report["supplied"] and parent != report["binding"]:
             continue
+        # Capture links resolve the exact result through this report. Once
+        # complete, a sibling binding must never change what it confirmed.
+        # Job submissions and captures can still arrive independently.
+        if (report["result"] is not None
+                or (kind in ("ContextSupplied", "LaunchFailed") and report["supplied"] is not None)
+                or (kind == "ThreadBound" and report["binding"] is not None)):
+            gap(row)
+            continue
         if kind == "ContextSupplied":
             if source == CLAUDE:
-                stream = streams.get(row["inputs"][1]) if len(row["inputs"]) == 2 else None
+                stream = streams.get(row["inputs"][1])
                 if (not stream or stream[0] != report["invocation"] or attempt != stream[0]
                         or not data.get("promptSha256") or data["promptSha256"] != report.get("promptSha256")):
                     continue
