@@ -2,6 +2,7 @@
 
 [Project questions](engine/cli/README.md#ask-a-project-question) start at [one worktree guide](.itl/README.md).
 The [CLI](engine/cli/src/catalog.rs) resolves the current Git root and runs its embedded modules under isolated Python 3.11+.
+The [build](engine/cli/build.rs) compiles those modules once. The launcher takes a module's code only under the interpreter build that made it and for the same source digest, and compiles the source at start otherwise.
 The [catalog](engine/python/itl_catalog.py) owns opt-in initialization, manifest and declaration discovery, argument resolution and saved-answer replay.
 It reads only shared questions and those of registered projects, with a qualified ID for each.
 The embedded [renderer](engine/python/itl_catalog_render.py) formats text and follow-up commands.

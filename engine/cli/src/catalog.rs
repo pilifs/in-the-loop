@@ -2,21 +2,44 @@
 use crate::Result;
 use itl_adapters::git;
 use itl_local::Store;
-use std::{env, ffi::OsString, io::Write, process::{Command, Stdio}};
+use std::{env, ffi::OsString, io::Write, path::Path, process::{Child, Command, Stdio}};
 
 const LAUNCHER: &str = r#"
 import sys
 if sys.version_info < (3, 11):
     sys.exit("itl questions needs Python 3.11 or newer")
 import hashlib, json, types
+sources, built = json.load(sys.stdin)
+# Compiling these sources took most of a short command's time. The build
+# did it once. Take that code only under the interpreter that made it.
+magic = getattr(sys.modules.get('_frozen_importlib_external'), 'MAGIC_NUMBER', b'')
+ready = {}
+if magic and built['python'] == sys.version + ' ' + magic.hex():
+    import binascii, marshal
+    ready = built['code']
 modules = {}
-for name, source in json.load(sys.stdin):
+for name, source in sources:
     module = sys.modules[name] = types.ModuleType(name)
     module.__file__ = 'embedded/' + name + '.py'
-    modules[module.__file__] = hashlib.sha256(source.encode()).hexdigest()
-    exec(compile(source, module.__file__, 'exec'), vars(module))
+    pin = modules[module.__file__] = hashlib.sha256(source.encode()).hexdigest()
+    made, code = ready.get(name, (None, None))
+    code = marshal.loads(binascii.a2b_base64(code)) if made == pin else compile(source, module.__file__, 'exec')
+    exec(code, vars(module))
 sys.exit(sys.modules['itl_catalog'].main(sys.argv[1], sys.argv[2], modules, sys.argv[4:], binary=sys.argv[3]))
 "#;
+
+// Written by build.rs from the sources below: each module's code with the
+// digest of its source, and the one interpreter build that can load it.
+const COMPILED: &str = include_str!(concat!(env!("OUT_DIR"), "/catalog-code.json"));
+
+const SOURCES: [(&str, &str); 6] = [
+    ("itl_inference", include_str!("../../python/itl_inference.py")),
+    ("itl_support", include_str!("../../python/itl_support.py")),
+    ("itl_questions", include_str!("../../python/itl_questions.py")),
+    ("itl_workspace", include_str!("../../python/itl_workspace.py")),
+    ("itl_catalog_render", include_str!("../../python/itl_catalog_render.py")),
+    ("itl_catalog", include_str!("../../python/itl_catalog.py")),
+];
 
 pub(crate) fn run(args: &[OsString]) -> Result<i32> {
     // A received answer and a separately supplied inventory travel without Git.
@@ -39,26 +62,75 @@ pub(crate) fn run(args: &[OsString]) -> Result<i32> {
         let state = Store::location(&root).unwrap_or_default();
         (root, state)
     };
+    let mut command = launcher(&root, &state)?;
+    let (mut child, written) = start(command.args(args), COMPILED)?;
+    let status = child.wait()?;
+    // An interpreter that is too old exits before it reads. Its message stands.
+    if status.success() { written?; }
+    Ok(status.code().unwrap_or(2))
+}
+
+fn launcher(root: &Path, state: &Path) -> Result<Command> {
     let path = env::var_os("PATH").unwrap_or_default();
     let path = env::join_paths(env::split_paths(&path).filter(|p| p.is_absolute()))?;
-    let mut child = Command::new("python3")
-        .env("PATH", if path.is_empty() { "/usr/bin:/bin".into() } else { path })
+    let mut command = Command::new("python3");
+    command.env("PATH", if path.is_empty() { "/usr/bin:/bin".into() } else { path })
         .args(["-I", "-S", "-B", "-c", LAUNCHER])
         // A journal query can call this binary's verified inference reader.
         // Never search the checkout or PATH for a second copy of itl.
-        .arg(root).arg(state).arg(env::current_exe()?).args(args).stdin(Stdio::piped())
-        .spawn().map_err(|e| format!("cannot start Python 3.11+ for project questions ({e})"))?;
-    let sources = [
-        ("itl_inference", include_str!("../../python/itl_inference.py")),
-        ("itl_support", include_str!("../../python/itl_support.py")),
-        ("itl_questions", include_str!("../../python/itl_questions.py")),
-        ("itl_workspace", include_str!("../../python/itl_workspace.py")),
-        ("itl_catalog_render", include_str!("../../python/itl_catalog_render.py")),
-        ("itl_catalog", include_str!("../../python/itl_catalog.py")),
-    ];
+        .arg(root).arg(state).arg(env::current_exe()?).stdin(Stdio::piped());
+    Ok(command)
+}
+
+fn start(command: &mut Command, compiled: &str) -> Result<(Child, std::io::Result<()>)> {
+    let mut child = command.spawn()
+        .map_err(|e| format!("cannot start Python 3.11+ for project questions ({e})"))?;
     // Only the above constants cross this pipe. Questions and evidence are data.
-    let written = child.stdin.take().unwrap().write_all(&serde_json::to_vec(&sources)?);
-    let status = child.wait()?;
-    if status.success() { written?; }
-    Ok(status.code().unwrap_or(2))
+    let mut input = serde_json::to_vec(&SOURCES)?;
+    input.insert(0, b'[');
+    input.push(b',');
+    input.extend_from_slice(compiled.as_bytes());
+    input.push(b']');
+    let written = child.stdin.take().unwrap().write_all(&input);
+    Ok((child, written))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::Instant;
+
+    const NONE: &str = r#"{"python":"","code":{}}"#;
+
+    fn help(compiled: &str) -> (Vec<u8>, u128) {
+        let cwd = env::current_dir().unwrap();
+        let mut command = launcher(&cwd, Path::new("")).unwrap();
+        let begin = Instant::now();
+        let (child, written) = start(command.args(["questions", "--help"]).stdout(Stdio::piped()), compiled).unwrap();
+        written.unwrap();
+        let output = child.wait_with_output().unwrap();
+        assert!(output.status.success());
+        (output.stdout, begin.elapsed().as_millis())
+    }
+
+    // The cost this guards is a start that silently compiles every module
+    // again. No timing is asserted: the two conditions decide which path runs.
+    #[test]
+    fn the_build_compiled_each_embedded_module_for_this_interpreter() {
+        if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+        let built: serde_json::Value = serde_json::from_str(COMPILED).unwrap();
+        let python = Command::new("python3").args(["-I", "-S", "-B", "-c",
+            "import sys; print(sys.version + ' ' + sys.modules['_frozen_importlib_external'].MAGIC_NUMBER.hex(), end='')"])
+            .output().unwrap();
+        assert_eq!(built["python"], String::from_utf8(python.stdout).unwrap());
+        for (name, source) in SOURCES {
+            assert_eq!(built["code"][name][0], itl_engine::journal::sha256_hex(source.as_bytes()), "{name}");
+        }
+        assert_eq!(built["code"].as_object().unwrap().len(), SOURCES.len());
+        let (fast, fast_ms) = help(COMPILED);
+        let (slow, slow_ms) = help(NONE);
+        assert_eq!(fast, slow);
+        assert!(!fast.is_empty());
+        println!("questions --help: {fast_ms} ms with the build's code, {slow_ms} ms compiling at start");
+    }
 }
