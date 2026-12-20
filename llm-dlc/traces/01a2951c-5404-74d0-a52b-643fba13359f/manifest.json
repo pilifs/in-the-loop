@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T23:28:37.211Z",
-  "duration_seconds": 11315,
+  "ended": "2026-12-20T23:29:19.621Z",
+  "duration_seconds": 11357,
   "stats": {
     "turns": 6,
-    "api_calls": 561,
-    "tool_calls": 952,
+    "api_calls": 564,
+    "tool_calls": 957,
     "tool_errors": 22,
     "compactions": 1,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 1099463,
-      "output_tokens": 189019,
-      "cache_read_input_tokens": 166343398,
+      "input_tokens": 1102646,
+      "output_tokens": 190992,
+      "cache_read_input_tokens": 167524709,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 483,
-    "Bash": 434,
+    "exec": 486,
+    "Bash": 436,
     "followup_task": 27,
     "send_message": 4,
     "spawn_agent": 3,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-20T21:42:20.729Z",
-      "ended": "2026-12-20T23:28:37.211Z",
+      "ended": "2026-12-20T23:29:19.621Z",
       "turns": 2,
-      "api_calls": 242,
+      "api_calls": 245,
       "usage": {
-        "input_tokens": 523986,
-        "output_tokens": 83545,
-        "cache_read_input_tokens": 52617334,
+        "input_tokens": 527169,
+        "output_tokens": 85518,
+        "cache_read_input_tokens": 53798645,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 392628
+      "peak_context_tokens": 395802
     }
   ],
   "log": {
-    "sha256": "cbff663d6eaca54974a9657cf412c5a428a8f58ddd8d70d1ab5fa7f5fc25464c",
-    "bytes": 7742845,
-    "lines": 4407,
+    "sha256": "3edacab5be822c3c12f1b73f0981109723fa0af84a1ca4bf2d9b2315da3d13cd",
+    "bytes": 7766538,
+    "lines": 4424,
     "gzip_bytes": null,
-    "cutId": "3cdd27f9529b601dc4658c91204bfb9f9ba34865248e59acbe85589395c9aa5d",
+    "cutId": "bc53529df3e0eee403662f04bd020ba998b8d2a0bd45c9f94b4ebabd7fab2388",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -317,6 +317,14 @@
       "summary": "Withhold conflicting legacy results and dependent captures",
       "body": "An older supplied prompt may have multiple incompatible binding snapshots. Preserve the supplied prompt and report the conflicting rows as gaps, without selecting whichever came last. Strict reads refuse the ambiguity. Preserve modern results and typed historical attempts.\n\nTests passed in both input orders with a third conflicting result, an identical retry, captures on either side and a neighboring modern observation. Separate controls distinguish integer and string attempts and reject empty and Boolean labels.",
       "log_sha256": "cbff663d6eaca54974a9657cf412c5a428a8f58ddd8d70d1ab5fa7f5fc25464c"
+    },
+    {
+      "change_id": "vurtzmqzrpupmrrvpxwwvplvwvpquxxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check both orders of brief confirmation and receipt recovery",
+      "body": "Exercise the record and restore entry points against the same pinned brief. Preserve the admission bytes and original inputs. A later caller cannot add provenance to an already imported receipt.\n\nThe factory event suite passed for live and imported admissions, with and without invocation context, repeated imports, differing commitments, rejected receipts and the original single-event history.",
+      "log_sha256": "3edacab5be822c3c12f1b73f0981109723fa0af84a1ca4bf2d9b2315da3d13cd"
     }
   ],
   "logs": {
@@ -587,6 +595,15 @@
       "lines": 4407,
       "gzip_bytes": null,
       "cutId": "3cdd27f9529b601dc4658c91204bfb9f9ba34865248e59acbe85589395c9aa5d",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "3edacab5be822c3c12f1b73f0981109723fa0af84a1ca4bf2d9b2315da3d13cd": {
+      "url": null,
+      "bytes": 7766538,
+      "lines": 4424,
+      "gzip_bytes": null,
+      "cutId": "bc53529df3e0eee403662f04bd020ba998b8d2a0bd45c9f94b4ebabd7fab2388",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

@@ -1041,6 +1041,86 @@ class Integration(unittest.TestCase):
         self.assertEqual(group.rows[0]["data"]["commit"], receipt["commit"])
         self.assertNotIn("private", json.dumps(group.rows))
 
+    def test_brief_receipt_recovery_respects_the_first_admission_and_its_original_citations(self):
+        import os
+        from unittest.mock import Mock, patch
+        import durable_brief
+        import intake_events
+        import queue_settings
+        import queue_state
+
+        name = "local-demo"
+        settings = dict(queue_settings.DEFAULTS, kind="product", setup="none", prompt="aspirational-product")
+        doc = durable_brief.build(brief_id=name, body="fixture", flat_settings=settings,
+                                  origins={k: "entry" for k in settings}, root=events.ROOT)
+        text = durable_brief.render(doc)
+        pin = doc["definitionSha256"]
+        decision = dict(action="add", name=name, revision=1, definitionSha256=pin, time="2026-12-20T00:00:00Z")
+        raw = queue_state.row_bytes(decision)
+        path = queue_state.journal_name(1800000000000000, raw)
+        receipt = dict(name=name, definitionSha256=pin, admitted=True, commit="1"*40, copy=f"briefs/accepted/{name}.md")
+        files = {receipt["copy"]: text.encode(), path: raw}
+
+        def tree(root, revision):
+            t = Mock(sha=revision)
+            t.regular_paths.side_effect = lambda paths: set(paths) <= files.keys()
+            t.list_paths.return_value = [path]
+            t.read_many.side_effect = lambda paths: {p: files[p] for p in paths}
+            return t
+
+        def restore(history, saved=receipt):
+            group = events.Group(history)
+            intake_events.restore(group, events.ROOT, name, saved)
+            return group.flush()
+
+        self.enterContext(patch.object(intake_events, "local_tree", tree))
+        admission = events.identity("intake", pin)
+        reference = events.identity("queue-journal", path)
+        for first in ("record", "restore"):
+            for invocation in ("", "invocation"):
+                history = History(None)
+                env = dict(ITL_EVENT_CLI="/fixture/itl", ITL_EVENT_INVOCATION=invocation,
+                           ITL_EVENT_INPUT="", ITL_EVENT_START="")
+                with (self.subTest(first=first, invocation=invocation), patch.dict(os.environ, env),
+                      patch.object(intake_events.factory_launch, "destination", return_value=history)):
+                    if first == "record":
+                        intake_events.record(events.ROOT, receipt, [path])
+                    else:
+                        self.assertEqual(restore(history), [reference, admission])
+                    before = json.dumps(history.rows)
+                    self.assertEqual(restore(history), [])
+                    # A later live observation cannot attach its invocation to a
+                    # receipt that was already imported without caller evidence.
+                    if invocation and first == "restore":
+                        with self.assertRaises(OccurrenceConflict):
+                            intake_events.record(events.ROOT, receipt, [path])
+                    else:
+                        intake_events.record(events.ROOT, receipt, [path])
+                    self.assertEqual(restore(history), [])
+                    report, = intake_events.briefs(history.rows.values())
+                    refs = [reference, invocation] if first == "record" and invocation else [reference]
+                    self.assertEqual(report["admission"], dict(commit=receipt["commit"], event=admission,
+                                                               inputs=refs, discoveries=[]))
+                    with self.assertRaises(OccurrenceConflict):
+                        restore(history, dict(receipt, commit="2"*40))
+                    with self.assertRaises(ValueError):
+                        restore(history, dict(receipt, admitted=False))
+                    self.assertEqual(json.dumps(history.rows), before)
+
+        # The original adapter recorded the decision's time on the admission
+        # itself. Preserve those bytes and the old reader's interpretation.
+        old = History(None)
+        group = events.Group(old)
+        events.admission(group, decision, text, None, receipt)
+        self.assertEqual(group.flush(), [admission])
+        with self.assertRaises(OccurrenceConflict):
+            restore(old)
+        self.assertEqual(list(old.rows), [admission])
+        self.assertEqual(old.rows[admission]["occurred"], decision["time"])
+        report, = intake_events.briefs(old.rows.values())
+        self.assertIsNone(report["decision"])
+        self.assertEqual(report["admission"]["event"], admission)
+
     def test_launch_follows_the_reservation_and_keeps_controller_identity(self):
         records = []
         for seq, kind in enumerate(("ContinueRun", "LaunchAgentLeg", "AgentLegStarted", "AgentLegEnded"), 1):
