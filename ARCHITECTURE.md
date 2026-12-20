@@ -1152,6 +1152,11 @@ The [journal](engine/src/journal.rs) can consume a verified full history with
 exact head and rebuilding the owner there. The [local reader](engine/local/src/lib.rs)
 uses this in `read_at` and `offline_at`. It checks the whole file against the physical
 tip first. The selected history, standard view and attachment index stop together.
+The local writer uses `LocalResume` for a clean existing journal. One replay
+provides the history for the view and the verified owner for a possible append.
+Before writing an intent, the writer locks the journal file and checks the header,
+each frame digest and the end of the file again. Pending intents still use
+`Journal::resolve`.
 `sessions`, `show`, `why COMMIT`, the event trace, inspection and lookup accept
 `--at HEAD`. Printed links keep that revision and any snapshot directory.
 Historical commit views take a full Git object ID. Live file suggestions remain

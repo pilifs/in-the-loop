@@ -82,6 +82,52 @@ pub trait Store {
 /// Local, single-file implementation for cooperating writers on Unix.
 pub struct Local(File);
 
+/// A single use of the state verified while reading a local history.
+/// Keep the expected head independently, as for [Journal::resume].
+/// This holds no lock. Opening a writer still checks every frame on disk.
+pub struct LocalResume<R: Rule> {
+    checked: Checked<R>,
+    hashes: Vec<String>,
+}
+
+impl<R: JournalRule> LocalResume<R> {
+    /// Verify and decode once for a caller that needs both the original
+    /// groups and a possible later append. The returned history gets an
+    /// independent fork. Only the original owner can become the writer.
+    pub fn prepare(
+        path: impl AsRef<Path>, id: Identity, rule: R, pin: &Head,
+    ) -> io::Result<(History<R>, Self)>
+    where
+        R: Clone,
+        R::State: Clone,
+    {
+        let mut groups = Vec::new();
+        let reader = io::BufReader::new(File::open(path)?);
+        let (checked, _) = Checked::read(reader, id, rule, pin, Reopen::Project(&mut groups, None))?;
+        let hashes = groups.iter().map(|(_, group)| group.head.sha256.clone()).collect();
+        let history = History {
+            start: (), head: checked.head.clone(), owner: checked.owner.fork(), groups,
+        };
+        Ok((history, Self { checked, hashes }))
+    }
+
+    /// Lock the file and match the complete sequence of verified frames.
+    /// Recompute each checksum, including the header. Comparing just the
+    /// last frame would overlook a change earlier in the file.
+    pub fn resume(self, path: impl AsRef<Path>) -> io::Result<Journal<R>> {
+        let mut file = Local::lock(path)?;
+        let mut reader = io::BufReader::new(&mut file.0);
+        let mut payload = Vec::new();
+        for expected in std::iter::once(&self.checked.header_sha256).chain(&self.hashes) {
+            if read_frame(&mut reader, &mut payload)?.as_ref() != Some(expected) {
+                return Err(invalid("journal changed after verification"));
+            }
+        }
+        require_end(&mut reader)?;
+        file.resume(self.checked)
+    }
+}
+
 impl Local {
     fn lock(path: impl AsRef<Path>) -> io::Result<Self> {
         let file = File::options().read(true).append(true).open(path)?;

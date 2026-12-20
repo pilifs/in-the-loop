@@ -30,7 +30,13 @@ Moving the worktree, recreating it or using a linked worktree can give it a diff
 The path check rejects relative paths, symlinks and placement in the observed project.
 Use a trusted local state home. The product folders and files must belong to the caller with owner-only permissions.
 
-One directory lock covers the view and append. Acquisition waits up to two seconds. Each new opener replays the archive and a writer rechecks it before appending.
+One directory lock covers the view and append. Acquisition waits up to two seconds.
+Each new opener replays the archive. For an existing clean journal, the writer uses
+[`LocalResume`](../src/journal.rs) to keep the verified owner and one digest per group
+while checking the proposed observations. Before saving an intent it locks the journal
+file, recomputes the header and frame checksums in order, checks them against the
+original scan and requires the exact end of file. This second read needs no JSON
+decoding or rule execution. The saved state lasts for this one append.
 The local CLI optimizes for independent short commands. Keep a long-lived owner per partition for high rates.
 A group is limited to 4,096 records and 8 MiB of encoded events.
 The writer validates it against the view, syncs an intent with the prior head, appends a complete journal frame and atomically replaces the tip.

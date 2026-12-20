@@ -4,6 +4,14 @@
 
 ## Where the work stands
 
+The [local writer](../../engine/local/README.md#storage-contract) replays a clean
+journal once per append. It still reads it a second time to verify every frame
+under the file lock. A same-length substitution with a valid checksum on the
+changed frame stopped the append. In a disposable worktree with 40,000 events,
+alternating release builds for 11 single-event appends each gave median times
+of 219 ms before and 169 ms after. Both readers agreed on all 40,022 events.
+The timing includes process startup and disk sync on this machine.
+
 This works for local use. Start with an ordinary checkout, reopen a session by its position, follow a declared handoff and link only the steps that contributed to a commit. The [adoption test](../../engine/cli/tests/adoption.rs) uses three sessions, an observed file transfer, a failed check, a passing check and two commits. Continuing the second session leaves the first commit's answer unchanged. Whole-session assertions retain their original meaning.
 
 [`itl show INVOCATION`](../../engine/cli/README.md#reopen-a-session) opens

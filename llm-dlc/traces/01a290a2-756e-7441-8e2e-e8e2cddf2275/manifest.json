@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T10:44:17.003Z",
-  "duration_seconds": 40560,
+  "ended": "2026-12-20T11:00:56.546Z",
+  "duration_seconds": 41560,
   "stats": {
-    "turns": 24,
-    "api_calls": 3068,
-    "tool_calls": 5412,
-    "tool_errors": 73,
-    "compactions": 23,
+    "turns": 25,
+    "api_calls": 3130,
+    "tool_calls": 5511,
+    "tool_errors": 74,
+    "compactions": 24,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 5763566,
-      "output_tokens": 1170366,
-      "cache_read_input_tokens": 525205562,
+      "input_tokens": 5929335,
+      "output_tokens": 1201797,
+      "cache_read_input_tokens": 534058703,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2807,
-    "Bash": 2319,
-    "apply_patch": 192,
-    "spawn_agent": 58,
-    "followup_task": 29,
+    "exec": 2858,
+    "Bash": 2361,
+    "apply_patch": 195,
+    "spawn_agent": 60,
+    "followup_task": 30,
     "wait": 5,
     "list_agents": 1,
     "send_message": 1
@@ -57,6 +57,8 @@
     "engine/local/src/lib.rs",
     "engine/python/events.md",
     "engine/python/itl_events.py",
+    "engine/src/journal.rs",
+    "engine/tests/event_engine.rs",
     "itl/changes/2026/12/session-application-events-49b14e02561d3524.md",
     "itl/changes/2026/12/session-application-events-7c017bbf4f01bc7b.md",
     "jobs/README.md",
@@ -434,24 +436,38 @@
     {
       "index": 23,
       "started": "2026-12-20T10:18:52.756Z",
-      "ended": "2026-12-20T10:44:17.003Z",
+      "ended": "2026-12-20T10:53:03.243Z",
       "turns": 1,
-      "api_calls": 147,
+      "api_calls": 156,
       "usage": {
-        "input_tokens": 276387,
-        "output_tokens": 45854,
-        "cache_read_input_tokens": 30792649,
+        "input_tokens": 278908,
+        "output_tokens": 62687,
+        "cache_read_input_tokens": 33324709,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 280167
+      "peak_context_tokens": 282590
+    },
+    {
+      "index": 24,
+      "started": "2026-12-20T10:53:03.249Z",
+      "ended": "2026-12-20T11:00:56.546Z",
+      "turns": 1,
+      "api_calls": 53,
+      "usage": {
+        "input_tokens": 163248,
+        "output_tokens": 14598,
+        "cache_read_input_tokens": 6321081,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 168417
     }
   ],
   "log": {
-    "sha256": "ed37e3f67326c83231acd9732cf22a05d9ca612593e702f39fb414df8ab72af9",
-    "bytes": 43991567,
-    "lines": 24271,
+    "sha256": "c917531bfadfb02cd63a336e2ad06dd7c5d0556a06225adb9ad70c6abfa5cff7",
+    "bytes": 45088244,
+    "lines": 24752,
     "gzip_bytes": null,
-    "cutId": "f914bd0ed7a896a9b895a317872db9fce1b7cad36c698df1b6357de5fff40807",
+    "cutId": "81f58d88e2af92cf9f61e5982d4f89ad9c16f0c7b319881e815d0f273ad39680",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1000,6 +1016,14 @@
       "summary": "Read contribution assertions and trace factory turns from a commit",
       "body": "Expose itl why --json and Events.contributions with the selected journal revision, the original scope of each assertion, its withdrawal and the invocations covered by active links. The factory turns --commit filter follows only explicit invocation links and reads client, claim and job evidence at the same revision.\n\nAll 3,490 changed tests passed across 211 targets with no skips. Cost lint and the minimal CLI build passed. Three disposable client demos matched offline. In a separate four-attempt session the commit filter followed corrections at five cutoffs. Two withdrawals and a relink between the two reads left the first report intact and changed the next one. Six existing reports on each earlier client snapshot stayed byte-identical.",
       "log_sha256": "ed37e3f67326c83231acd9732cf22a05d9ca612593e702f39fb414df8ab72af9"
+    },
+    {
+      "change_id": "pwwzspovmznroowzupptykutpxpswzwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reuse verified local journal state when appending events",
+      "body": "The local recorder decodes and replays a clean journal once. To resume, it locks the file, checks the header and every frame against the original scan and requires the exact end before saving an intent. This keeps recovery and the on-disk format unchanged.\n\nAll 718 selected checks passed, including substitution of an earlier checksummed frame, lock contention and stale tails. Cost lint passed. Alternating two release builds on a 40,000-event worktree gave median append times of 219 and 169 ms over 11 appends each. Both readers agreed on all 40,022 rows.",
+      "log_sha256": "c917531bfadfb02cd63a336e2ad06dd7c5d0556a06225adb9ad70c6abfa5cff7"
     }
   ],
   "logs": {
@@ -1612,6 +1636,15 @@
       "lines": 24271,
       "gzip_bytes": null,
       "cutId": "f914bd0ed7a896a9b895a317872db9fce1b7cad36c698df1b6357de5fff40807",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "c917531bfadfb02cd63a336e2ad06dd7c5d0556a06225adb9ad70c6abfa5cff7": {
+      "url": null,
+      "bytes": 45088244,
+      "lines": 24752,
+      "gzip_bytes": null,
+      "cutId": "81f58d88e2af92cf9f61e5982d4f89ad9c16f0c7b319881e815d0f273ad39680",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

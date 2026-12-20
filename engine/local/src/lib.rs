@@ -1,6 +1,6 @@
 //! Cooperating local processes take a directory lock for one read or append.
 //! The child command never inherits the lock. An intent survives a lost reply.
-use itl_engine::{journal::{self, Head, History, Journal, Local}, Event, Owner};
+use itl_engine::{journal::{self, Head, History, Journal, Local, LocalResume}, Event, Owner};
 use itl_standard::{project, Archive, Decision, Id, Index, Record, View};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -40,6 +40,7 @@ pub struct Store {
     stream: String,
     lock: Option<File>,
     head: Option<Head>,
+    resume: Option<LocalResume<Archive>>,
     revision: Option<String>,
     index: Owner<Index>,
 }
@@ -174,7 +175,8 @@ impl Store {
     // expose this handle until history() has verified every frame.
     fn lock(dir: PathBuf, write: bool) -> Result<Self> {
         let stream = dir.file_name().and_then(|p| p.to_str()).ok_or("missing stream ID")?.to_owned();
-        let mut store = Self { writable: write, dir, stream, lock: None, head: None, revision: None, index: Owner::new(Index, 1) };
+        let mut store = Self { writable: write, dir, stream, lock: None, head: None, resume: None,
+                               revision: None, index: Owner::new(Index, 1) };
         if !private(&store.dir, true)? { return Ok(store); }
         let lock = File::open(&store.dir)?;
         let start = Instant::now();
@@ -216,12 +218,21 @@ impl Store {
     }
 
     fn indexed_at(mut self, revision: Option<&str>) -> Result<(Self, Option<History<Archive>>)> {
-        if self.head.is_none() {
+        let Some(head) = &self.head else {
             if revision.is_some() { return Err("unknown revision in empty history".into()); }
             return Ok((self, None));
-        }
+        };
         self.revision = revision.map(str::to_owned);
-        let history = self.history()?;
+        let history = if self.writable {
+            if revision.is_some() { return Err("cannot write at an earlier revision".into()); }
+            let (history, resume) = LocalResume::prepare(
+                self.dir.join("events"), Archive::identity(&self.stream), Archive, head,
+            )?;
+            self.resume = Some(resume);
+            history
+        } else {
+            self.history()?
+        };
         self.index = project(&history, Index)?;
         Ok((self, Some(history)))
     }
@@ -272,10 +283,9 @@ impl Store {
         })?;
         if !valid { return Err("conflicting or unsupported observation".into()); }
         let path = self.dir.join("events");
-        let id = Archive::identity(&self.stream);
-        let writer = match &self.head {
-            None => Journal::create(Local::create(&path)?, id, Archive)?,
-            Some(head) => Journal::resume(&path, id, Archive, head)?,
+        let writer = match self.head {
+            None => Journal::create(Local::create(&path)?, Archive::identity(&self.stream), Archive)?,
+            Some(_) => self.resume.take().ok_or("missing verified writer")?.resume(&path)?,
         };
         let intent = Tip { head: writer.head().clone(), pending: events };
         self.save(&intent)?;
