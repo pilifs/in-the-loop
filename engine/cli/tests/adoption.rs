@@ -1435,6 +1435,15 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     let dest = tmp.path().join("snapshot");
     fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
     let copy = read(&repo, &["snapshot", dest.to_str().unwrap()]);
+    let outside = tmp.path();
+    let after_withdrawal = read(&repo, &["show", &b]);
+    // The first commit is still the base of the later invocation.
+    assert!(!after_withdrawal.contains(&format!("itl why {first}")));
+    assert!(after_withdrawal.contains(&format!("itl why {second}")));
+    assert_eq!(read(outside, &["show", &b, "--offline", copy.trim()]), after_withdrawal);
+    assert_eq!(read(outside, &["sessions", "--offline", copy.trim()]), read(&repo, &["sessions"]));
+    assert_eq!(read(outside, &["why", &first, "--offline", copy.trim()]), read(&repo, &["why", &first]));
+    assert!(!itl(outside, &["why", "HEAD", "--offline", copy.trim()]).output().unwrap().status.success());
     let data = fs::read_dir(copy.trim()).unwrap().flatten().find(|f| f.file_name().to_string_lossy().starts_with("data-")).unwrap();
     fs::write(Path::new(read(&repo, &["path"]).trim()).join(data.file_name()), "changed").unwrap();
     assert!(!itl(&repo, &["show"]).output().unwrap().status.success());
@@ -1445,6 +1454,20 @@ fn application_import_has_no_dispatch_authority() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (tmp, repo) = dirty();
     read(&repo, &["python", "--events", "."]);
+    let child = r#"
+from itl_events import Events, event
+h, start = Events.launched()
+h.append([event("docs","start","Opened",{},inputs=[start])])
+print(start)
+"#;
+    let output = itl(&repo, &["run", "--events", "--label", "open guide", "--", "python3", "-c", child])
+        .env("ITL_EVENT_INVOCATION", "inherited").env("ITL_EVENT_CLI", "unset").output().unwrap();
+    let owner = session(&output);
+    let start = good(output);
+    assert!(read(&repo, &["show"]).contains(&format!("itl events --from {}", start.trim())));
+    assert!(read(&repo, &["events", "--from", start.trim()]).contains(&format!("itl show {owner}")));
+    assert!(!itl(tmp.path(), &["run","--events","--","touch","launched"]).output().unwrap().status.success());
+    assert!(!tmp.path().join("launched").exists());
     let copy = tmp.path().join("copy");
     fs::DirBuilder::new().mode(0o700).create(&copy).unwrap();
     let script = r#"
@@ -1456,14 +1479,16 @@ def count(e, token):
     calls.append(token)
     return {"words":2}
 h.subscribe("docs", "Edition", "count", count)
-a = event("docs", "1", "Edition", {})
+opened, = h.read()
+start, = opened["inputs"]
+a = event("docs", "1", "Edition", {}, inputs=[opened["id"]])
 b = event("docs", "2", "Edition", {}, inputs=[identity("docs","1")])
 assert h.append([a,a]) == [identity("docs","1")]
 assert h.emit(a) == identity("docs","1") and not calls
 assert h.emit(b) == h.emit(b)
 assert len(calls) == 1
 rows = h.read()
-assert len(rows) == 4 and rows[-1]["inputs"] == calls and rows[-1]["data"]["words"] == 2
+assert len(rows) == 5 and rows[-1]["inputs"] == calls and rows[-1]["data"]["words"] == 2
 assert h.append([a,b]) == []
 for bad in [dict(a,data={"changed":True}), dict(b,key="3",inputs=["9"*32])]:
     try: h.append([event("docs","4","Edition",{}),bad])
@@ -1480,7 +1505,7 @@ packed, = set(store.glob("data-*")) - before
 assert not h.append(reversed(batch[3:30]))
 assert len(h.append([batch[0], event("docs","110","Edition",{})])) == 1
 rows = h.read()
-assert [r["data"]["i"] for r in rows[4:-1]] == list(range(10,110))
+assert [r["data"]["i"] for r in rows[5:-1]] == list(range(10,110))
 # An accepted event still fits when the reader unwraps the pack and entry.
 value = [-(1 << 63), (1 << 63) - 1]
 for _ in range(123):
@@ -1494,8 +1519,20 @@ for wide in [-(1 << 63) - 1, (1 << 64) + 1]:
     except ValueError: pass
     else: raise AssertionError()
 assert rows == h.read() and len(calls) == 1
+# Neither a shared prerequisite nor a multi-input result makes a sibling causal.
+branch, = h.append([event("docs","other","Sibling",{}, inputs=[rows[1]["id"]])])
+join, = h.append([event("docs","join","Indexed",{}, inputs=[branch, rows[4]["id"]])])
+rows = h.read()
+focused = rows[:5] + rows[-1:]
+assert h.read(focus=rows[2]["id"]) == focused
+assert h.read(focus=start) == rows[:5] + rows[-2:]
+assert h.read(focus=join) == rows[:5] + rows[-2:]
+try: h.read(focus="f"*32)
+except ValueError: pass
+else: raise AssertionError()
 path = subprocess.check_output([sys.argv[1],"snapshot",sys.argv[2]], text=True).strip()
 assert rows == Events(executable=sys.argv[1]).read(offline=path) and len(calls) == 1
+assert h.read(focus=rows[2]["id"],offline=path) == focused
 assert (Path(path)/packed.name).read_bytes() == packed.read_bytes()
 # A pipeline consumer can stop before the producer writes its first line.
 import os
@@ -1508,7 +1545,7 @@ try:
 finally:
     os.close(writer)
 packed.write_bytes(b"[]")
-for check in [h.read, lambda: h.append([batch[-1]])]:
+for check in [h.read, lambda: h.read(focus=join), lambda: h.append([batch[-1]])]:
     try: check()
     except ValueError: pass
     else: raise AssertionError()

@@ -176,11 +176,17 @@ impl Capture {
 
 pub fn run(args: &[OsString]) -> Result<i32> {
     let mut options = Options::default();
+    let mut events = None;
     let mut iter = args.iter();
     let usage = "expected itl run [OPTIONS] -- PROGRAM [ARGS...], see itl help";
     loop {
         let key = iter.next().ok_or(usage)?;
         if key == "--" { break; }
+        if key == "--events" {
+            if events.is_some() { return Err(usage.into()); }
+            events = Some(env::current_exe()?);
+            continue;
+        }
         let value = iter.next().ok_or(usage)?;
         match key.to_str() {
             Some("--request") if options.request.is_none() => {
@@ -230,9 +236,19 @@ pub fn run(args: &[OsString]) -> Result<i32> {
         if let Some(id) = context_from {
             return Err(format!("skipped launch for --context-from {id} ({e})").into());
         }
+        if events.is_some() {
+            return Err(format!("skipped launch for --events ({e})").into());
+        }
         let _ = writeln!(std::io::stderr(), "itl: capture gap ({e}), continuing without recording");
     }
-    let result = harness::run(program, iter.as_slice());
+    let result = if let Some(cli) = events {
+        let id = recording.as_ref().unwrap().invocation.to_string();
+        harness::run_with_env(program, iter.as_slice(), &[
+            ("ITL_EVENT_CLI", cli.as_os_str()), ("ITL_EVENT_INVOCATION", id.as_ref()),
+        ])
+    } else {
+        harness::run(program, iter.as_slice())
+    };
     let outcome = match &result {
         Ok(status) => match status.signal() {
             Some(signal) => Outcome::Signal(signal),

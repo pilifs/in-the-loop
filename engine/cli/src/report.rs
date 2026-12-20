@@ -47,7 +47,7 @@ pub fn replay(store: &Store) -> Result<()> {
     }
     issues(&mut out, view)?;
     drop(out);
-    crate::events::read(store, false)
+    crate::events::read(store, false, None)
 }
 
 fn difference<T: Eq>(a: Option<T>, b: Option<T>) -> &'static str {

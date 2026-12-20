@@ -125,10 +125,14 @@ pub fn show(store: &Store, list: bool, selector: Option<&str>) -> Result<()> {
         n => recent.get(n.parse::<usize>()?.wrapping_sub(1)).ok_or("unknown session number, see itl sessions")?.session,
     };
     view.session(session).ok_or("unknown session, see itl sessions")?;
+    let uses = crate::events::uses(store)?;
     writeln!(out, "session {session}  ·  observed processes in start order")?;
     let steps = steps(store)?;
     for row in view.invocations().filter(|r| r.session == session) {
         render(&mut out, store, &details, &steps, row)?;
+        if let Some(count) = uses.get(&row.id) {
+            writeln!(out, "    application references {count}  → itl events --from {}", row.id)?;
+        }
         for (id, link) in details.links.iter().filter(|(_, l)| l.invocation == row.id && !l.withdrawn) {
             writeln!(out, "    assertion {id}  → itl why {}", link.commit)?;
         }

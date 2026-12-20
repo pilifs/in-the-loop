@@ -48,7 +48,15 @@ Use `itl withdraw ASSERTION` to correct a mistake. For a broader claim see [whol
 
 ## Record a domain event
 
-Use [application events](../python/events.md) to record a batch from a program, subscribe a local handler and inspect results with `itl events`.
+Use [application events](../python/events.md) to record a batch from a program or subscribe a local handler.
+With `itl run --events -- PROGRAM`, a cooperating child can refer to the invocation directly.
+Open `itl show` and follow the printed `itl events --from ID` command to see its recorded results.
+Use an event ID in the same command to trace its inputs and see which other events used it.
+Two events that just share an input remain separate.
+
+After `itl snapshot DIRECTORY`, add `--offline COPY` to `sessions`, `show`, `events` or `why`,
+using the printed snapshot path for COPY on each command. Offline `why` takes a full commit ID.
+These views work outside Git and never launch a handler.
 
 ## Ask a project question
 
@@ -2514,7 +2522,7 @@ An optional `--label` is saved verbatim in private storage and snapshots. Keep s
 The harness passes arguments and standard streams through. It stores no command text, arguments, environment, paths, file contents, prompts or transcripts.
 Every optional file fingerprint is a plain SHA-256. Someone with candidate files can test for a match. Use it only for shareable inputs and outputs.
 A missing or unreadable selected file, symlink, non-regular file or file over 1 MiB leaves a gap.
-By default a recorder outage prints a warning and lets the child proceed. With `--once`, a new start is required before launch. A missing completion stays unknown.
+By default a recorder outage prints a warning and lets the child proceed. With `--once` or `--events`, a new start is required before launch. A missing completion stays unknown.
 The [adapter contract](../adapters/README.md) describes supported Git versions, jj registration and signal delivery.
 
 Remove the installed command with `cargo uninstall itl` or remove a separately copied binary.

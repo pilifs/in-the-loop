@@ -1,5 +1,5 @@
 //! Foreground execution for a single-threaded Linux CLI. No shell, output
-//! capture, persistent command metadata, or changes to the child's environment.
+//! capture or persistent command metadata. Environment changes are opt-in.
 
 use std::ffi::{OsStr, OsString};
 use std::io;
@@ -32,6 +32,11 @@ impl Drop for Mask {
 /// addressed to the wrapper are forwarded to the direct child. The caller
 /// decides how to report the exact exit status, including signal deaths.
 pub fn run(program: &OsStr, args: &[OsString]) -> io::Result<ExitStatus> {
+    run_with_env(program, args, &[])
+}
+
+/// Same foreground execution, with explicit overrides only on the child.
+pub fn run_with_env(program: &OsStr, args: &[OsString], overrides: &[(&str, &OsStr)]) -> io::Result<ExitStatus> {
     // Wait synchronously rather than installing a signal handler with a global
     // PID. A signal arriving during spawn stays pending until we know the PID.
     // SAFETY: Linux sigset_t is an integer bitset. Initialize the entire
@@ -51,7 +56,7 @@ pub fn run(program: &OsStr, args: &[OsString]) -> io::Result<ExitStatus> {
     };
 
     let mut cmd = Command::new(program);
-    cmd.args(args);
+    cmd.args(args).envs(overrides.iter().copied());
     let original = prior.0;
     // SAFETY: Only async-signal-safe mask restoration between fork and exec.
     unsafe {

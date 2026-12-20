@@ -105,9 +105,9 @@ def provider():
     _, _, supplied = codex_standin.parse(sys.argv[2:])
     prompt, = supplied
     env = os.environ
-    history = Events(executable=env["ITL_EVENT_CLI"])
+    history, invocation = Events.launched()
     group = Group(history)
-    delivered = context(group, env["ITL_EVENT_INVOCATION"], env["DEMO_ADMISSION"], run="local-recheck",
+    delivered = context(group, invocation, env["DEMO_ADMISSION"], run="local-recheck",
                         phase="domain", session=env["DEMO_SESSION"], prompt=prompt.encode())
     group.flush()
     for _ in range(2):
@@ -120,7 +120,6 @@ def provider():
 def agent(history, folder, admitted):
     # The foreground wrapper and the provider session have distinct identities.
     cli = history.executable
-    inv = call(cli, "id")
     session = str(uuid.uuid4())
     runner = folder / "standin"
     runner.write_text(f"#!{sys.executable} -I\nimport runpy\nraise SystemExit(runpy.run_path({str(Path(__file__).resolve())!r})['provider']())\n")
@@ -138,14 +137,16 @@ def agent(history, folder, admitted):
     Path("batch.json").write_text(json.dumps(manifest))
     prompt = "Submit the manifest for the retained claims and confirm reuse."
     Path("instructions").write_text(prompt)
-    call(cli, "run", "--once", inv, "--instructions", "instructions", "--label", "submit and check reuse",
+    call(cli, "run", "--events", "--instructions", "instructions", "--label", "submit and check reuse",
          "--", sys.executable, TOOLS / "agent_client.py", "run", "--client", "codex", "--session", session,
          "--model", "gpt-6.3-astra", "--effort", "high", prompt,
          env={**os.environ, "AGENT_CLIENT_CODEX": str(runner), "CODEX_STANDIN_STATE": str(folder / "client"),
               "CODEX_HOME": str(folder / "provider"),
-              "ITL_EVENT_CLI": cli, "ITL_EVENT_INVOCATION": inv, "ITL_EVENT_REQUEST": "index-claims",
+              "ITL_EVENT_REQUEST": "index-claims",
               "DEMO_ADMISSION": admitted, "DEMO_SESSION": session})
-    rows = [r for r in history.read() if r["kind"] == "JobResolved"]
+    events = history.read()
+    inv, = [r["data"]["invocation"] for r in events if r["kind"] == "ContextSupplied" and r["data"]["session"] == session]
+    rows = [r for r in history.read(focus=inv) if r["kind"] == "JobResolved"]
     require([r["data"]["file_action"] for r in rows] == ["write", "reuse"], "missing submission observations")
     import agent_client
     import factory_events

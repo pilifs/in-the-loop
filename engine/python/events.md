@@ -21,6 +21,26 @@ Try [word_count.py](word_count.py) against an actual document. From this reposit
 Only the first delivery counts words. Change the document for another edition.
 Omit the subscription to record without automation. The previous request and outcome remain readable.
 
+## Connect a command to its session
+
+Save this beside the exported client as `guide.py` and run `itl run --events -- python3 guide.py`.
+
+```python
+from itl_events import Events, event
+
+history, start = Events.launched()
+history.append([event("docs", start, "GuideChecked", {"pages": 2}, inputs=[start])])
+print(history.read(focus=start))
+```
+
+Only opt in for a trusted program. The wrapper sets `ITL_EVENT_CLI` and `ITL_EVENT_INVOCATION`
+for the child and its descendants after recording the start. Use a trusted launcher environment.
+The identifier lets a program declare a relationship in this worktree. It grants no permissions.
+The Python client uses the current worktree by default. Supply `root=` if the program changed directories.
+Use `itl show` to find direct references. Follow inputs and results with `itl events --from ID`
+or `history.read(focus=ident, offline=copy)`. Each follows only explicit application inputs.
+Reusing an input does not make every result of that input part of this event's history.
+
 ## Contract
 
 * `itl events append` reads a JSON array on standard input. Each item has a source namespace, occurrence key,

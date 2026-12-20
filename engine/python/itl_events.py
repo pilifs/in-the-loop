@@ -37,6 +37,15 @@ class Events:
         self.executable = os.fspath(executable)
         self._handlers = {}
 
+    @classmethod
+    def launched(cls, root="."):
+        """Return the client and start ID explicitly supplied by itl run --events."""
+        cli = os.environ.get("ITL_EVENT_CLI")
+        invocation = os.environ.get("ITL_EVENT_INVOCATION")
+        if not cli or not Path(cli).is_absolute() or not invocation:
+            raise ValueError("launch with itl run --events -- PROGRAM")
+        return cls(root, cli), invocation
+
     def _call(self, *args, batch=None):
         raw = None if batch is None else json.dumps(batch, allow_nan=False).encode()
         result = subprocess.run([self.executable, "events", *args], cwd=self.root,
@@ -45,9 +54,11 @@ class Events:
             raise ValueError(result.stderr.decode(errors="replace").strip())
         return json.loads(result.stdout)
 
-    def read(self, *, offline=None):
-        """Return a checked prefix in journal order. Never run handlers."""
+    def read(self, *, offline=None, focus=None):
+        """Read the journal or one record's inputs and results. Never run handlers."""
         args = [] if offline is None else ["--offline", str(Path(offline).resolve())]
+        if focus is not None:
+            args.extend(["--from", focus])
         return self._call("--json", *args)
 
     def append(self, rows):

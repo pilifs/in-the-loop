@@ -12,35 +12,48 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T00:16:50.536Z",
-  "duration_seconds": 2914,
+  "ended": "2026-12-20T00:24:08.298Z",
+  "duration_seconds": 3352,
   "stats": {
     "turns": 2,
-    "api_calls": 245,
-    "tool_calls": 454,
-    "tool_errors": 9,
+    "api_calls": 284,
+    "tool_calls": 532,
+    "tool_errors": 12,
     "compactions": 1,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 460728,
-      "output_tokens": 90992,
-      "cache_read_input_tokens": 43011598,
+      "input_tokens": 492279,
+      "output_tokens": 103134,
+      "cache_read_input_tokens": 49100556,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 230,
-    "Bash": 216,
+    "exec": 269,
+    "Bash": 247,
+    "apply_patch": 9,
     "spawn_agent": 5,
-    "apply_patch": 1,
     "followup_task": 1,
     "list_agents": 1
   },
   "files_touched": [
+    "ARCHITECTURE.md",
+    "engine/adapters/README.md",
+    "engine/adapters/src/harness.rs",
     "engine/cli/Cargo.toml",
+    "engine/cli/README.md",
+    "engine/cli/src/capture.rs",
     "engine/cli/src/events.rs",
+    "engine/cli/src/main.rs",
+    "engine/cli/src/report.rs",
+    "engine/cli/src/sessions.rs",
     "engine/cli/tests/adoption.rs",
-    "engine/python/itl_events.py"
+    "engine/python/events.md",
+    "engine/python/itl_events.py",
+    "itl/changes/2026/12/session-application-events-49b14e02561d3524.md",
+    "itl/changes/2026/12/session-application-events-7c017bbf4f01bc7b.md",
+    "llm-dlc/tools/event_demo.py",
+    "llm-dlc/tools/factory_events.py"
   ],
   "context_windows": [
     {
@@ -60,24 +73,24 @@
     {
       "index": 1,
       "started": "2026-12-20T00:08:32.236Z",
-      "ended": "2026-12-20T00:16:50.536Z",
+      "ended": "2026-12-20T00:24:08.298Z",
       "turns": 1,
-      "api_calls": 62,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 133880,
-        "output_tokens": 17694,
-        "cache_read_input_tokens": 5651093,
+        "input_tokens": 165431,
+        "output_tokens": 29836,
+        "cache_read_input_tokens": 11740051,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 140477
+      "peak_context_tokens": 171721
     }
   ],
   "log": {
-    "sha256": "205caebbf4be3369265fe0fe052099136e1c4582bf0199bf7d073dc7292e225f",
-    "bytes": 4035729,
-    "lines": 1942,
+    "sha256": "29ec2c8f2b400754bd465e74c72fd7e4cf58c5fbe8b7839143d962fddab9e4a6",
+    "bytes": 4302888,
+    "lines": 2253,
     "gzip_bytes": null,
-    "cutId": "1a8174bb04b9ea51626b56c4115a404fafd2b0ddf71fbe3b2d537d1099be7e60",
+    "cutId": "07adc14f972309d367840d155053ed3f7269e672a72ab770eba5517641185c27",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -138,6 +151,14 @@
       "summary": "Read nested application events at their original depth",
       "body": "The additional array around packed entries made a valid deeply nested event unreadable after append. Decode each entry at its own root so existing packs also recover. Reject wide Python integers before a handler can act on a value different from the journal.\n\nReopened the original failing journal without rewriting it. The selected suite passed 3,639 checks with two skips, including retry and snapshot coverage.",
       "log_sha256": "205caebbf4be3369265fe0fe052099136e1c4582bf0199bf7d073dc7292e225f"
+    },
+    {
+      "change_id": "vqwvvryxqmqxkpvplskwnyyunowtypsx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow application events from a foreground session or snapshot",
+      "body": "Let a cooperating child cite its committed invocation with itl run --events and Events.launched(). Follow declared inputs and outcomes with itl events --from, including the way back to the session. The factory now uses this traversal. Offline session and commit views use the snapshot alone.\n\nThe disposable factory ran end to end. All 189 selected Python suites passed. The first offline comparison used a view before withdrawal and then confused a later Git base with an assertion. Checking the link itself at the same cutoff passed all 254 selected Rust tests. The cost inventory lint passed.",
+      "log_sha256": "29ec2c8f2b400754bd465e74c72fd7e4cf58c5fbe8b7839143d962fddab9e4a6"
     }
   ],
   "logs": {
@@ -201,6 +222,15 @@
       "lines": 1942,
       "gzip_bytes": null,
       "cutId": "1a8174bb04b9ea51626b56c4115a404fafd2b0ddf71fbe3b2d537d1099be7e60",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "29ec2c8f2b400754bd465e74c72fd7e4cf58c5fbe8b7839143d962fddab9e4a6": {
+      "url": null,
+      "bytes": 4302888,
+      "lines": 2253,
+      "gzip_bytes": null,
+      "cutId": "07adc14f972309d367840d155053ed3f7269e672a72ab770eba5517641185c27",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

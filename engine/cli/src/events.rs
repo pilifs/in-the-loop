@@ -5,9 +5,9 @@ use itl_adapters::git;
 use itl_engine::sha256;
 use itl_local::{Store, APPLICATION, PAYLOAD_LIMIT};
 use itl_standard::{Fact, Id, Oid, Record, Source};
-use serde::{Deserialize, Serialize, ser::{SerializeSeq, Serializer}};
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
-use std::{collections::HashMap, env, io::{Read, Write}, path::Path, time::{SystemTime, UNIX_EPOCH}};
+use std::{collections::{HashMap, HashSet}, env, io::{Read, Write}, path::Path, time::{SystemTime, UNIX_EPOCH}};
 
 #[derive(Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -165,13 +165,8 @@ struct Export {
     event: Event,
 }
 
-pub fn read(store: &Store, json: bool) -> Result<()> {
-    // Keep at most one decoded pack. Publish the JSON only after the
-    // complete projection has been checked, including its last payload.
-    let mut out = std::io::stdout().lock();
-    let mut output = Vec::new();
-    let mut serializer = serde_json::Serializer::new(&mut output);
-    let mut entries = serializer.serialize_seq(None)?;
+// Keep at most one decoded pack. All readers check occurrence identity.
+fn visit(store: &Store, mut accept: impl FnMut(Export) -> Result<()>) -> Result<()> {
     let mut previous = None;
     let mut index = HashMap::new();
     for (offset, id, _, pin) in store.attachments(APPLICATION) {
@@ -180,30 +175,108 @@ pub fn read(store: &Store, json: bool) -> Result<()> {
             previous = Some(pin);
         }
         let entry = index.remove(&id).ok_or("application identity differs from journal")?;
-        let event = entry.event;
-        if json {
-            entries.serialize_element(&Export { offset, id, recorded_ms: entry.recorded_ms, event })?;
-        } else {
-            writeln!(out, "{offset}  {id}  {}  {} v{}  {}  inputs {}",
-                event.source, event.kind, event.version, event.key, json!(event.inputs))?;
-        }
-    }
-    if json {
-        entries.end()?;
-        output.push(b'\n');
-        out.write_all(&output)?;
+        accept(Export { offset, id, recorded_ms: entry.recorded_ms, event: entry.event })?;
     }
     Ok(())
 }
 
-pub fn run(args: &[&str]) -> Result<()> {
-    let root = || git::root(&env::current_dir()?);
-    match args {
-        ["append"] => append(&root()?),
-        [] | ["--json"] => read(&Store::read(&root()?)?, !args.is_empty()),
-        ["--offline", path] | ["--json", "--offline", path] =>
-            read(&Store::offline(path.into())?, args.len() == 3),
-        _ => Err("expected events [append | [--json] [--offline DIRECTORY]]".into()),
-    }
+pub fn uses(store: &Store) -> Result<HashMap<Id, usize>> {
+    let mut counts = HashMap::new();
+    let mut seen = HashSet::new();
+    visit(store, |row| {
+        seen.clear();
+        for input in row.event.inputs {
+            if matches!(store.view().record(input).map(|r| &r.fact), Some(Fact::Started { .. })) && seen.insert(input) {
+                *counts.entry(input).or_default() += 1;
+            }
+        }
+        Ok(())
+    })?;
+    Ok(counts)
 }
 
+pub fn read(store: &Store, json: bool, focus: Option<Id>) -> Result<()> {
+    if focus.is_some_and(|id| store.view().record(id).is_none()) {
+        return Err("unknown event or observation".into());
+    }
+    // Inputs can only point backwards. A forward pass finds descendants,
+    // a separate reverse pass finds ancestors. Never descend again from a
+    // shared prerequisite, or ascend through a shared result.
+    let mut selected: HashSet<_> = focus.into_iter().collect();
+    let mut output = Vec::new();
+    let mut rows = Vec::new();
+    let mut past_focus = false;
+    visit(store, |row| {
+        if focus.is_some() {
+            if row.event.inputs.iter().any(|i| selected.contains(i)) {
+                selected.insert(row.id);
+            }
+            // Later rows cannot be ancestors. Verify them in visit, but
+            // skip rendering and retaining unrelated branches.
+            if selected.contains(&row.id) {
+                past_focus = true;
+            } else if past_focus {
+                return Ok(());
+            }
+        }
+        let start = output.len();
+        if json {
+            if focus.is_none() && start != 0 { output.push(b','); }
+            serde_json::to_writer(&mut output, &row)?;
+        } else {
+            let event = &row.event;
+            writeln!(output, "{}  {}  {}  {} v{}  {}  inputs {}",
+                row.offset, row.id, event.source, event.kind, event.version, event.key, json!(event.inputs))?;
+            for &input in &event.inputs {
+                if let Some(Fact::Started { session, .. }) = store.view().record(input).map(|r| &r.fact) {
+                    writeln!(output, "    invocation {input}  → itl show {session}")?;
+                }
+            }
+        }
+        if focus.is_some() {
+            rows.push((row.id, row.event.inputs, start..output.len()));
+        }
+        Ok(())
+    })?;
+    if let Some(id) = focus {
+        let mut ancestors = HashSet::from([id]);
+        for (id, inputs, _) in rows.iter().rev() {
+            if ancestors.contains(id) { ancestors.extend(inputs); }
+        }
+        selected.extend(ancestors);
+    }
+    // Publish only after checking every payload, including unselected rows.
+    let mut out = std::io::BufWriter::new(std::io::stdout().lock());
+    if json { out.write_all(b"[")?; }
+    if focus.is_none() { out.write_all(&output)?; }
+    let mut first = true;
+    for (id, _, range) in rows {
+        if !selected.contains(&id) { continue; }
+        if json && !first { out.write_all(b",")?; }
+        out.write_all(&output[range])?;
+        first = false;
+    }
+    if json { out.write_all(b"]\n")?; }
+    out.flush()?;
+    Ok(())
+}
+
+pub fn run(mut args: &[&str]) -> Result<()> {
+    if args == ["append"] {
+        return append(&git::root(&env::current_dir()?)?);
+    }
+    let (mut json, mut focus, mut offline) = (false, None, None);
+    while !args.is_empty() {
+        args = match args {
+            ["--json", tail @ ..] if !json => { json = true; tail }
+            ["--from", id, tail @ ..] if focus.is_none() => { focus = Some(id.parse()?); tail }
+            ["--offline", path, tail @ ..] if offline.is_none() => { offline = Some(*path); tail }
+            _ => return Err("expected events [append | [--json] [--from ID] [--offline DIRECTORY]]".into()),
+        };
+    }
+    let store = match offline {
+        Some(path) => Store::offline(path.into())?,
+        None => Store::read(&git::root(&env::current_dir()?)?)?,
+    };
+    read(&store, json, focus)
+}

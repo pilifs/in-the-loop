@@ -9,7 +9,7 @@ enables all three by default.
 | --- | --- | --- |
 | `git` | `git::root`, `git::resolve`, `git::log` | Unix and Git with `--no-lazy-fetch` |
 | `jj` | `jj::resolve` | Includes `git` and requires an existing colocated jj repository |
-| `harness` | `harness::kind`, `harness::run` | Single-threaded Linux process, `libc` |
+| `harness` | `harness::kind`, `harness::run`, `harness::run_with_env` | Single-threaded Linux process, `libc` |
 
 ## Local history
 
@@ -39,6 +39,7 @@ settings and may maintain internal caches.
 
 Call `run` from the main thread before starting other threads. The child
 inherits the terminal, standard streams, environment and working directory.
+Use `run_with_env` to override specific environment entries for the child and its descendants.
 The program and arguments are passed as native OS strings. The adapter
 records nothing. The optional label from `kind` is `codex`, `claude` or
 `other`, based on the executable basename alone.

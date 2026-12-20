@@ -606,7 +606,7 @@ The [walkthrough](llm-dlc/factory-events.md) uses one private worktree journal.
 [Factory adapters](llm-dlc/tools/factory_events.py) connect discovery, reviewed intake, supplied context,
 the agent binding and sealed capture, collector outputs, plan registrations and Java side conclusions.
 `factory_events.py import-java` checks retained case records and `import-writer` consumes a bounded writer scan and delivery snapshot.
-`show --from ID` follows explicit inputs in either direction. No reader dispatches work.
+`show --from ID` uses the same input traversal as `itl events`. No reader dispatches work.
 
 With `ITL_EVENT_CLI` set, [job observations](jobs/job_events.py) record outcomes from
 `batch.submit`, direct submission and resubmission after the publication lock.
@@ -856,6 +856,9 @@ The [CLI](engine/cli/src/main.rs) owns demo, log, id, run, pick, link, withdraw,
 Earlier readers see opaque references. A v1 Linked assertion continues to cover the whole session.
 [Application events](engine/cli/src/events.rs) own `itl events`, checked batch append and occurrence deduplication on that same journal.
 Topic 0x49544c0a commits to the retained JSON. An initial Git observation anchors the stream. Application inputs name earlier records.
+`itl events --from ID` follows inputs backwards and results forwards independently in journal order.
+Session detail counts direct references from applications. The same session, contribution and application
+views can read a private snapshot with `--offline DIR`. Commit lookup there requires a full object ID.
 The exported [Python interface](engine/python/itl_events.py) owns explicit live subscriptions, request recording and outcome capture.
 Import, offline replay and projection have no dispatch step. The application supplies all executable handlers.
 For `itl demo DIRECTORY` the [example](engine/cli/src/impact/request/demo.rs) builds a synthetic standard journal in memory.
@@ -866,6 +869,8 @@ An optional `--at HEAD` requires an exact current head. The store verifies the c
 The [local adapters](engine/adapters/README.md) read Git or saved jj revisions and forward explicitly launched commands.
 The [harness](engine/cli/src/capture.rs) records start and outcome separately and by default runs the foreground command even when recording fails.
 `itl id` supplies a fresh candidate handle. With `run --once ID`, the local writer checks for prior use and commits a new start under the same lock before launch.
+With `run --events`, the child receives this executable and the committed start ID in its environment.
+The Python client can read both with `Events.launched()`. The child chooses which facts cite the start.
 A prior reservation or uncertain commit blocks this launch. Recovery never dispatches the child. The completion must find the full committed start group on the original stream, including every dependency.
 This applies to one intact local history. Reconciliation of external effects remains the destination's responsibility.
 The [standard library](engine/standard/README.md) owns v1 observations, duplicate and conflict handling, and causal references.

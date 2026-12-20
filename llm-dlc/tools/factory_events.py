@@ -250,29 +250,8 @@ class Java:
         return conclusions
 
 
-def describe(rows, focus=None):
-    """Follow prerequisites and dependents separately so a shared input never joins siblings."""
-    from collections import defaultdict
-    by_id = {row["id"]: row for row in rows}
-    children = defaultdict(list)
+def describe(rows):
     for row in rows:
-        for parent in row["inputs"]:
-            children[parent].append(row["id"])
-    def walk(seed, edges):
-        visited, todo = set(), [seed]
-        while todo:
-            item = todo.pop()
-            if item not in visited:
-                visited.add(item)
-                todo.extend(edges(item))
-        return visited
-    if focus:
-        if focus not in by_id and focus not in children:
-            raise ValueError("unknown event or invocation")
-        keep = walk(focus, lambda i: by_id.get(i, {}).get("inputs", [])) | walk(focus, lambda i: children[i])
-    for row in rows:
-        if focus and row["id"] not in keep:
-            continue
         data = row["data"]
         payload = data.get("payload") if row["source"].startswith("writer/") else data
         if not isinstance(payload, dict):
@@ -303,7 +282,7 @@ def main():
     args = parser.parse_args()
     history = Events(executable=args.itl)
     if args.action == "show":
-        return describe(history.read(offline=args.offline), args.focus)
+        return describe(history.read(offline=args.offline, focus=args.focus))
     group = Group(history)
     if args.action == "import-writer":
         import writer_events

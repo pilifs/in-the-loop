@@ -45,14 +45,15 @@ fn help() {
   itl questions impact NAME        Test one further loss at a time on a saved support view
   itl questions recovery NAME      Find the fewest withheld records needed per conclusion
   itl questions --help             Copy, compare and verify private questions
-  itl events [--json]              Inspect application events, optionally --offline DIRECTORY
+  itl events [--json] [--from ID]  Follow application inputs and results, optionally --offline DIRECTORY
   itl events append                Record a JSON array from standard input
   itl python --events DIRECTORY    Export the application events client
-  itl sessions                      List sessions, most recent activity first
-  itl show [NUMBER | SESSION]       Reopen a session (default latest)
+  itl sessions [--offline DIR]      List sessions, most recent activity first
+  itl show [NUMBER | SESSION]       Reopen a session (default latest), optionally --offline DIR
   itl log                           Look for sessions linked to recent Git commits
   itl id                            Print a fresh handle for a planned invocation or pick
   itl run -- PROGRAM [ARGS...]      Record one foreground invocation
+      [--events]                    Supply the child with this binary and the committed invocation ID
       [--label TEXT]                Save a short private description of this step
       [--once ID]                   Before --, launch only on a new recorded start
       [--request FILE SHA256]       Check a planned experiment and its inputs before launch
@@ -109,6 +110,7 @@ fn help() {
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
   itl withdraw ASSERTION            Correct an operator link, retaining its history
   itl why [REV]                     Show evidence for one commit
+  itl why COMMIT --offline DIR      Inspect a full commit ID in a snapshot
   itl replay [DIRECTORY]            Verify and rebuild history without running commands
   itl snapshot DIRECTORY [--at HEAD]  Copy the full current history for private replay
   itl path                          Locate this worktree's private history");
@@ -252,6 +254,11 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         ["pick", rest @ ..] => return pick::run(rest),
         ["impact", rest @ ..] => impact::run(rest)?,
         ["inference", rest @ ..] => inference::run(rest)?,
+        ["sessions" | "show", "--offline", dir] | ["show", _, "--offline", dir] => {
+            let store = Store::offline(dir.into())?;
+            let selector = (words.len() == 4).then_some(words[1]);
+            sessions::show(&store, words[0] == "sessions", selector)?;
+        }
         ["sessions"] | ["show"] | ["show", _] => {
             let store = Store::read(&git::root(&env::current_dir()?)?)?;
             sessions::show(&store, words[0] == "sessions", words.get(1).copied())?;
@@ -272,6 +279,9 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 writeln!(out, "{oid}  {label}")?;
             }
             report::issues(&mut out, store.view())?;
+        }
+        ["why", id, "--offline", dir] => {
+            sessions::why(&Store::offline(dir.into())?, &Oid::try_from((*id).to_string())?)?;
         }
         ["why", rest @ ..] if rest.len() <= 1 => {
             let root = git::root(&env::current_dir()?)?;
