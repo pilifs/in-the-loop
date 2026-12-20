@@ -30,8 +30,23 @@ class Recording:
         selected = dict(invocation=invocation, session=session, number=number,
                         model=given["model"], effort=given["effort"], resume=given["resumed"],
                         promptSha256=self.prompt, run=env.get("ITL_EVENT_RUN"), phase=env.get("ITL_EVENT_PHASE"))
+        binding = env.pop("ITL_EVENT_LEG", None)
+        if binding:
+            from writer_ledger import fact_document
+            link = self.history.inspect(binding)
+            data = link["data"]
+            if (link["kind"] != "AgentLegBound" or link["version"] != 1
+                    or link["source"] != "writer-run/" + data["repository"]
+                    or link["key"] != data["command"] or session != data["session"]
+                    or any(selected[k] and selected[k] != data.get(k) for k in ("run", "phase"))):
+                raise ValueError("expected this factory session's controller binding")
+            # The factory can continue the same session under another reservation.
+            end = fact_document(data["repository"], "AgentLegEnded", "run/" + data["run"], data["command"], {})
+            if self.history.lookup([identity("writer/" + data["repository"], end["id"])]):
+                raise ValueError("controller exit already observed")
+            selected.update(run=data["run"], phase=data.get("phase"), legBinding=binding)
         self.selection = self.add("selection", "ContextSelected", selected,
-                                  invocation, env.get("ITL_EVENT_INPUT"), at=given["started"])
+                                  invocation, env.get("ITL_EVENT_INPUT"), binding, at=given["started"])
         self.flush()
         # Only a durable reference goes to the child. It may submit jobs
         # before we observe the new process or hear a thread ID.
@@ -190,6 +205,8 @@ def describe(reports):
         print("session", report["session"], "turn", report["number"], "invocation", report["invocation"])
         if report.get("run") or report.get("phase"):
             print("  run", show(report.get("run")), "phase", show(report.get("phase")))
+        if report.get("legBinding"):
+            print("  controller binding", report["legBinding"])
         if report["selection"]:
             print("  selected", show(report["model"]), show(report["effort"]), report["selection"])
         if report.get("inputs"):

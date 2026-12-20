@@ -178,20 +178,46 @@ def agent(history, folder, selected, plan, writer):
     Path("batch.json").write_text(json.dumps(manifest))
     prompt = "Submit the manifest for the retained claims and confirm reuse."
     Path("instructions").write_text(prompt)
+    import run_events
+    import writer_runs
+    from unittest.mock import patch
+    # The demo process stands in for the detached controller. Its writer
+    # registers, reserves and acknowledges the leg before the client starts.
+    run = writer_runs.Run(history.root, "local-recheck")
+    queue = dict(entry=run.name, phase="domain")
+    args = SimpleNamespace(queue_record=json.dumps(queue), prompt=prompt)
+    command = writer_runs.register(writer, None, run, args)
+    intent = command["id"]
+    require(writer_runs.reserve(writer, run, command), "missing launch reservation")
+    run.update(session=session, folder=str(history.root), launchIntent=intent, queue=queue,
+               memberGeneration=command["payload"]["memberGeneration"])
+    writer_runs.started(writer, run, intent, os.getpid())
+    leg = run_events.record(writer, run, intent, history)
+    require(run_events.record(writer, run, intent, history) == leg, "repeated start changed the binding")
+    launch = history.changes()["head"]
+    print("Launch head", launch)
     call(cli, "run", "--events", "--instructions", "instructions", "--label", "submit and check reuse",
          "--", sys.executable, TOOLS / "agent_client.py", "run", "--client", "codex", "--session", session,
          "--model", plan["model"], "--effort", plan["effort"], prompt,
          env={**os.environ, "AGENT_CLIENT_CODEX": str(runner), "CODEX_STANDIN_STATE": str(folder / "client"),
               "CODEX_HOME": str(folder / "provider"), "CODEX_STANDIN_USAGE": "10,2",
               "ITL_EVENT_REQUEST": "index-claims",
-              "ITL_EVENT_INPUT": selected, "ITL_EVENT_RUN": "local-recheck", "ITL_EVENT_PHASE": "domain"})
+              "ITL_EVENT_INPUT": selected, "ITL_EVENT_LEG": leg})
+    with patch.object(writer_runs, "release_host_budget"):
+        writer_runs.ended(writer, run, intent, 0)
+    run_events.record(writer, run, intent, history, ended=True)
     import client_events
     observed = history.read()
     require(prompt not in json.dumps(observed), "prompt text entered the journal")
     turn, = client_events.turns(observed)
     require(turn["session"] == session and turn["supplied"] and turn["result"]["outcome"] == "success"
             and turn["promptSha256"] == digest(prompt.encode()) and turn["thread"], "missing client observations")
-    require(turn["inputs"] == [selected] and len(turn["submissions"]) == 2
+    started, = run_events.legs([r for page in history.pages(at=launch) for r in page["events"]], [])
+    ended, = run_events.legs(observed, [turn])
+    require(started["binding"] == leg and started["admission"] and not started["end"]
+            and ended["end"]["outcome"] == "clean" and ended["command"] == intent
+            and ended["turns"][0]["selection"] == turn["selection"], "controller and client disagree")
+    require(turn["inputs"] == [selected, leg] and len(turn["submissions"]) == 2
             and turn["tools"][0]["exit"] == 0, "incomplete turn activity")
     inv = turn["invocation"]
     rows = [r for r in history.read(focus=inv) if r["kind"] == "JobResolved"]
@@ -458,6 +484,10 @@ def publish_review(history, folder, writer, base, case, result, local):
     import client_events
     turns = client_events.turns(replay)
     require(client_events.turns(before) == turns, "offline client projection changed")
+    import run_events
+    legs = run_events.legs(replay, turns)
+    require(legs == run_events.legs(before, client_events.turns(before)), "offline controller projection changed")
+    run_events.describe(legs)
     turn, = turns
     tool, = turn["tools"]
     session = call(history.executable, "show", "--tools", "--offline", archive, env=dict(os.environ, PATH=""))

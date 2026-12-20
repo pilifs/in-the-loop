@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T05:20:43.103Z",
-  "duration_seconds": 21146,
+  "ended": "2026-12-20T05:41:53.551Z",
+  "duration_seconds": 22417,
   "stats": {
-    "turns": 12,
-    "api_calls": 1638,
-    "tool_calls": 2941,
-    "tool_errors": 44,
-    "compactions": 11,
+    "turns": 13,
+    "api_calls": 1727,
+    "tool_calls": 3093,
+    "tool_errors": 49,
+    "compactions": 12,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 3027950,
-      "output_tokens": 591341,
-      "cache_read_input_tokens": 277465516,
+      "input_tokens": 3250665,
+      "output_tokens": 631047,
+      "cache_read_input_tokens": 291130047,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1508,
-    "Bash": 1282,
+    "exec": 1587,
+    "Bash": 1352,
     "apply_patch": 102,
-    "spawn_agent": 31,
-    "followup_task": 13,
+    "spawn_agent": 33,
+    "followup_task": 14,
     "wait": 4,
     "list_agents": 1
   },
@@ -248,24 +248,38 @@
     {
       "index": 11,
       "started": "2026-12-20T04:57:22.242Z",
-      "ended": "2026-12-20T05:20:43.103Z",
+      "ended": "2026-12-20T05:27:48.326Z",
       "turns": 1,
-      "api_calls": 124,
+      "api_calls": 130,
       "usage": {
-        "input_tokens": 214596,
-        "output_tokens": 34083,
-        "cache_read_input_tokens": 19659497,
+        "input_tokens": 216707,
+        "output_tokens": 44697,
+        "cache_read_input_tokens": 20984077,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 219590
+      "peak_context_tokens": 221641
+    },
+    {
+      "index": 12,
+      "started": "2026-12-20T05:27:48.332Z",
+      "ended": "2026-12-20T05:41:53.551Z",
+      "turns": 1,
+      "api_calls": 83,
+      "usage": {
+        "input_tokens": 220604,
+        "output_tokens": 29092,
+        "cache_read_input_tokens": 12339951,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 224898
     }
   ],
   "log": {
-    "sha256": "b3a50125dfff4165676e026cbe0e00dde68bb9011b3b04f19a38e87852196e62",
-    "bytes": 23198468,
-    "lines": 12870,
+    "sha256": "ddfa396ca5b73c962c824759ae8e7adca57e3eda46a3f06b7dbb4c13e255bcb5",
+    "bytes": 24896526,
+    "lines": 13567,
     "gzip_bytes": null,
-    "cutId": "830ea09a882fc49d9191e96c85a0a6099727b1c6dc53f15c363f562207a712c0",
+    "cutId": "1c3a112d17903ab10a5a21af218fcab3ab352358280c554e36b74639337c1e1a",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -630,6 +644,14 @@
       "summary": "Check reaction requests and outcomes at one journal head",
       "body": "Add itl events lookup and Python Events.lookup for bounded reads of selected application records. Events.reaction checks the trigger, handler, exact request and optional outcome together. The word-count example previously accepted a result under an unrelated request. Intake can now preserve a caller on reimport without opening unrelated packs.\n\nThe first changed-test selection found an intake mock that only supplied a full history. It now requires a lookup of the exact admission ID. The corrected selection passed 3,458 checks across 209 targets with no skips. Inventory lint and the minimal CLI build check passed. The 79-event demo checked the progress file against the reaction and reopened the outcome offline while the file was absent. A 2,770-event lookup matched the complete offline replay.",
       "log_sha256": "b3a50125dfff4165676e026cbe0e00dde68bb9011b3b04f19a38e87852196e62"
+    },
+    {
+      "change_id": "ukrltktzytytxtvxumlqqxutnkmvzwzs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Connect writer launch receipts to individual Codex turns",
+      "body": "Record the controller selection against the exact start and factory session in the agent worktree. The optional ITL_EVENT_LEGS path wraps Codex text turns, including summaries. The legs view separates launch reservations, client outcomes and controller exits. Targeted observations and full writer imports share IDs without advancing delivery progress from a partial read.\n\nAll 3,188 selected tests across 191 suites passed and inventory lint agreed. The 87-event demo added zero on reimport. Two disposable controller launches on a single thread recorded four invocations. A missing exit was recoverable from a writer scan. Eight offline views agreed with live history across 2,778 events.",
+      "log_sha256": "ddfa396ca5b73c962c824759ae8e7adca57e3eda46a3f06b7dbb4c13e255bcb5"
     }
   ],
   "logs": {
@@ -1035,6 +1057,15 @@
       "lines": 12870,
       "gzip_bytes": null,
       "cutId": "830ea09a882fc49d9191e96c85a0a6099727b1c6dc53f15c363f562207a712c0",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "ddfa396ca5b73c962c824759ae8e7adca57e3eda46a3f06b7dbb4c13e255bcb5": {
+      "url": null,
+      "bytes": 24896526,
+      "lines": 13567,
+      "gzip_bytes": null,
+      "cutId": "1c3a112d17903ab10a5a21af218fcab3ab352358280c554e36b74639337c1e1a",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

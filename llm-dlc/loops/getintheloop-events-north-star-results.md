@@ -158,6 +158,25 @@ added zero. The live and offline reports matched byte for byte. No completion re
 supplied for these historical decisions. The [two-cut example](../factory-events.md#reopen-the-same-decision-at-different-times)
 shows how to distinguish a reviewed setting from the choice at launch.
 
+## Follow the writer reservation to a client attempt
+
+[Open the launch twice](../factory-events.md#follow-a-controller-launch) to see
+the same reservation before context selection and after the controller ended.
+The demo now records 87 events and reimports the writer scan without additions.
+The agent turn retains both its claim selection and the writer’s controller
+binding. The binding reaches the exact brief admission. The demo process
+supplies the controller and never takes a host capacity slot.
+
+A separate disposable checkout exercised the controller and loop script with
+the repository's Codex stand-in. Two reservations continued one factory session
+and one provider thread. Each recorded a cycle and a summary under distinct
+local invocations. The second binding referenced the first exit. The first
+snapshot still showed only two turns. The final snapshot showed four, with Git
+unavailable. Importing the full writer scan preserved the controller view,
+matched native delivery progress and added zero on repeat. An incompatible
+session or an already recorded exit prevents reusing a binding for a new turn.
+A reservation alone cannot recover the missing client observations.
+
 ## Watch the client dispatch a turn
 
 The [turn view](../factory-events.md#follow-a-client-turn) replaces the demonstration's prompt

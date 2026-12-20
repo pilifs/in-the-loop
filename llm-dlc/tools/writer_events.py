@@ -137,6 +137,22 @@ def snapshot(group, records, deliveries, *, links=None, live=False):
     Finish a historical import with flush_scan(group). Only live=True
     commits immediately and can dispatch on a new delivery observation.
     """
+    seen = observe_records(group, records, links)
+    rows = [fields(d, "event kind consumer state tries") for d in deliveries]
+    if len({(d["consumer"], d["event"]) for d in rows}) != len(rows):
+        raise ValueError("duplicate delivery")
+    if any(d["event"] not in seen for d in rows):
+        raise ValueError("delivery outside supplied scan")
+    cut = _cut(group, records[0]["payload"]["repository"], records[-1]["seq"], records[-1]["id"], rows, seen)
+    if live:
+        flush_scan(group)
+        return group.history.emit(cut)
+    group.rows.append(cut)
+    return identity(cut["source"], cut["key"])
+
+
+def observe_records(group, records, links=None):
+    """A source-ordered scan or one complete launch chain. Only snapshot records progress."""
     if not records:
         raise ValueError("expected an ordered writer scan")
     repository = records[0]["payload"]["repository"]
@@ -186,17 +202,7 @@ def snapshot(group, records, deliveries, *, links=None, live=False):
             projections[p["generation"]] = handle
         if p.get("command"):
             commands[p["command"]] = handle
-    rows = [fields(d, "event kind consumer state tries") for d in deliveries]
-    if len({(d["consumer"], d["event"]) for d in rows}) != len(rows):
-        raise ValueError("duplicate delivery")
-    if any(d["event"] not in seen for d in rows):
-        raise ValueError("delivery outside supplied scan")
-    cut = _cut(group, repository, last, ident, rows, seen)
-    if live:
-        flush_scan(group)
-        return group.history.emit(cut)
-    group.rows.append(cut)
-    return identity(cut["source"], cut["key"])
+    return seen
 
 
 def flush_scan(group):

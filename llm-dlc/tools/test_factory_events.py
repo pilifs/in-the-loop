@@ -552,6 +552,105 @@ class Integration(unittest.TestCase):
         self.assertEqual(group.rows[2]["inputs"], ids[:2])
         self.assertEqual(group.rows[3]["inputs"], [ids[0], ids[2]])
 
+    def test_controller_receipts_and_client_results_have_separate_owners(self):
+        import tempfile
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import client_events
+        import run_events
+        from writer_ledger import Ledger
+
+        class History:
+            def __init__(self, root):
+                self.root = root
+                self.rows = {}
+
+            def inspect(self, ref):
+                return self.rows[ref]
+
+            def lookup(self, ids):
+                return {ref: self.rows[ref] for ref in ids if ref in self.rows}
+
+            def append(self, rows):
+                added = []
+                for row in rows:
+                    ref = events.identity(row["source"], row["key"])
+                    if ref not in self.rows:
+                        self.rows[ref] = dict(row, id=ref)
+                        added.append(ref)
+                    elif self.rows[ref] != dict(row, id=ref):
+                        raise ValueError("retried with different content")
+                return added
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            history = History(root)
+            authority = SimpleNamespace(directory=root, baseline=lambda: {"repository": "r"})
+            brief = dict(briefId="case", revision=2, definitionSha256="pin", digest="copy", prompt="private")
+            state = dict(folder=str(root), memberGeneration=3, session="same",
+                         queue=dict(phase="domain", entry="case", definitionSha256="pin"))
+            run = SimpleNamespace(name="work", read=lambda: state)
+            admitted, = history.append([events.event("intake", "pin", "BriefAdmitted",
+                dict(brief="case", revision=2, definitionSha256="pin", name="case"))])
+            dependency = None
+            turns = []
+            for command in ("one", "two", "pending"):
+                state["launchIntent"] = command
+                payload = dict(run="work", leg="retry", phase="domain", parent="base", entry="case",
+                               memberGeneration=3, dependency=dependency, brief=brief, envelope="private")
+                reservation = dict(run="work", leg="retry", parent="base", reservation=command)
+                with Ledger(root / "events.sqlite") as ledger:
+                    ledger.issue("r", command, "ContinueRun", "run/work", payload, ["launch"])
+                    ledger.fact("r", "LaunchAgentLeg", "run/work", command, reservation)
+                    if command == "pending":
+                        with self.assertRaisesRegex(ValueError, "launch receipts"):
+                            run_events.record(authority, run, command, history)
+                        break
+                    ledger.fact("r", "AgentLegStarted", "run/work", command, dict(reservation, pid=47111))
+                state["queue"]["briefRevision"] = 1
+                with self.assertRaisesRegex(ValueError, "selection changed"):
+                    run_events.record(authority, run, command, history)
+                state["queue"]["briefRevision"] = 2
+                binding = run_events.record(authority, run, command, history)
+                self.assertEqual(binding, run_events.record(authority, run, command, history))
+                turns.append(dict(run="work", phase="domain", session="same", selection=command,
+                                  inputs=[binding], legBinding=binding, result=dict(outcome="success")))
+                with Ledger(root / "events.sqlite") as ledger:
+                    dependency = ledger.fact("r", "AgentLegEnded", "run/work", command,
+                        dict(run="work", leg="retry", status=1, outcome="failed"))["id"]
+                run_events.record(authority, run, command, history, ended=True)
+            with patch.object(client_events.Events, "launched", return_value=(history, "step")):
+                given = dict(prompt=dict(sha256="pin"), model="model", effort="high", resumed=None)
+                with self.assertRaisesRegex(ValueError, "exit already observed"):
+                    client_events.Recording({"ITL_EVENT_LEG": binding}, root, "same", 3, given)
+            with Ledger(root / "events.sqlite") as ledger:
+                records, deliveries = ledger.scan_events(), ledger.status()
+            for expected in (3, 0):
+                group = events.Group(history)
+                writer_events.snapshot(group, records, deliveries)
+                self.assertEqual(len(group.flush()), expected)
+            rows = list(history.rows.values())
+            self.assertNotIn("private", json.dumps(rows))
+            self.assertNotIn('"pid"', json.dumps(rows))
+            labels = dict(run="work", phase="domain", session="same", selection="unlinked")
+            first, second, pending = run_events.legs(rows, [*turns, labels])
+            self.assertEqual([t["selection"] for t in first["turns"]], ["one"])
+            self.assertEqual([t["selection"] for t in second["turns"]], ["two"])
+            self.assertEqual(first["admission"], admitted)
+            self.assertEqual(first["end"]["outcome"], "failed")
+            self.assertEqual(first["turns"][0]["result"]["outcome"], "success")
+            self.assertEqual(second["predecessor"], first["end"]["event"])
+            self.assertTrue(pending["reservation"])
+            self.assertIsNone(pending["start"])
+            self.assertIsNone(pending["session"])
+            with self.assertRaisesRegex(ValueError, "different controller"):
+                run_events.legs(rows, [dict(turns[0], inputs=[second["binding"]])])
+            with self.assertRaisesRegex(ValueError, "different controller"):
+                run_events.legs(rows, [dict(turns[0], session="other")])
+            rows[0]["data"]["revision"] = 1
+            with self.assertRaisesRegex(ValueError, "unexpected input"):
+                run_events.legs(rows, turns)
+
     def test_pending_receipt_keeps_a_registered_side_open_without_an_execution(self):
         from unittest.mock import patch
         root = Path(__file__).resolve().parents[2]

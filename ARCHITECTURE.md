@@ -669,6 +669,17 @@ Only a receipt supplies the confirmation commit. `factory_events.py briefs` and
 `brief_queue.py intake show NAME --history DIRECTORY` read these events without opening queue state.
 The ordinary live inspection still reads the queue, lifecycle and preparation records.
 
+With `ITL_EVENT_LEGS` set to an absolute ITL executable, [single_run](llm-dlc/tools/single_run.py)
+observes the writer controller in the agent worktree. The [run adapter](llm-dlc/tools/run_events.py)
+reads the exact `ContinueRun`, reservation and start by native ID. It verifies the launch intent,
+parent, generation and queue selection before recording `AgentLegBound` with the factory session.
+The binding links an earlier matching admission and prerequisite when available.
+The loop wraps each Codex text turn in `itl run --events`. The selected context names the binding.
+After the writer commits the controller exit, the adapter records `AgentLegEnded` separately.
+These targeted reads share the writer scan encoding and never advance the delivery snapshot.
+`factory_events.py legs [RUN]` joins only explicit bindings to client attempts.
+The writer still owns controller state and any subsequent wake.
+
 Under `itl run --events`, the [Codex observer](llm-dlc/tools/client_events.py) on
 `agent_client.py run` records the selected prompt digest, successful argument delivery or failed launch,
 confirmed thread binding, tool observations and adapter result. The child can reference the selection

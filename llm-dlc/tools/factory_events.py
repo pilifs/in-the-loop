@@ -421,6 +421,8 @@ def main():
     show = sub.add_parser("show")
     show.add_argument("--from", dest="focus")
     show.add_argument("--offline", type=Path)
+    legs = sub.add_parser("legs", help="follow writer requests to controller receipts and linked client attempts")
+    legs.add_argument("run", nargs="?")
     turns = sub.add_parser("turns", help="follow the recorded client attempts of a factory session")
     turns.add_argument("session", nargs="?")
     capture = sub.add_parser("import-capture", help="link a verified main-stream cut to a bound Codex turn")
@@ -458,7 +460,7 @@ def main():
     claims = sub.add_parser("claims", help="follow registrations, attempts and reviewed sides by plan")
     claims.add_argument("claim", nargs="?")
     cases = sub.add_parser("cases", help="show retained assessments with their discovery and launch evidence")
-    for report in (briefs, turns, releases, submissions, cases, claims, jobs):
+    for report in (briefs, turns, legs, releases, submissions, cases, claims, jobs):
         report.add_argument("--at", metavar="HEAD", help="rebuild through this exact journal revision")
         report.add_argument("--offline", type=Path)
         report.add_argument("--json", action="store_true")
@@ -480,6 +482,18 @@ def main():
             if not reports:
                 parser.error("no recorded decision for this brief")
         return print(json.dumps(reports)) if args.json else intake_events.describe(reports)
+    if args.action == "legs":
+        import client_events
+        import run_events
+        try:
+            reports = run_events.legs(rows, client_events.turns(rows))
+        except ValueError as exc:
+            parser.error(str(exc))
+        if args.run:
+            reports = [r for r in reports if r["run"] == args.run]
+            if not reports:
+                parser.error("no recorded controller request for run")
+        return print(json.dumps(reports)) if args.json else run_events.describe(reports)
     if args.action == "turns":
         import client_events
         reports = client_events.turns(rows)

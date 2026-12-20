@@ -18,6 +18,7 @@ python3 llm-dlc/tools/factory_events.py --itl "$itl" briefs --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" jobs --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" submissions --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "$copy"
+python3 llm-dlc/tools/factory_events.py --itl "$itl" legs local-recheck --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" releases --offline "$copy"
 python3 lib/tools/test_costs.py history --itl "$itl" --offline "$copy"
@@ -39,7 +40,7 @@ and an independent check. The enrollment stays in shadow mode. A scripted review
 selects the recorded comparison and confirms a preview in the disposable queue. Intake verifies the committed
 decision and definition. The demo reads the resulting plan from ITL to configure its Codex stand-in.
 The generation check records three claims in a copy containing only the plan and comparison.
-The scripted client submits the same manifest twice. The runner counts the recorded claims once.
+The writer reserves one controller launch. The scripted client submits the same manifest twice. The runner counts the recorded claims once.
 Each side of the historical comparison uses the original Java job, separate from that local count.
 The writer prepares a fresh review from the collected outputs and verifies the accepted files.
 An automatic refresh records its request and outcome.
@@ -62,7 +63,7 @@ python3 -I llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "
 First the claim stands alone. Then the attempts appear. Finally the reader can
 show the parent and fix judgments. The demo [resumes its view](../engine/python/events.md#resume-a-projection)
 after registration and again after the local count job. You can use the same
-`--at` option on `briefs`, `turns`, `jobs`, `submissions`, `cases` and `releases`.
+`--at` option on `briefs`, `legs`, `turns`, `jobs`, `submissions`, `cases` and `releases`.
 The revision pins when this journal learned the facts. An imported result can
 describe much earlier work.
 
@@ -103,6 +104,43 @@ The normal preview writes nothing. After confirmation or successful recovery, in
 locks and records the decision and receipt. Repeating confirmation adds nothing. Save the original
 successful JSON output privately. A diagnostic after acceptance means recording failed.
 Reimport the receipt to recover the facts. The receipt alone cannot identify the original caller.
+
+## Follow a controller launch
+
+A leg is one reservation to start or continue a run. A leg can carry several
+client attempts. Use the **Launch head** printed by the demo as `launch`.
+
+```sh
+factory=llm-dlc/tools/factory_events.py
+python3 -I "$factory" --itl "$itl" legs local-recheck --offline "$copy" --at "$launch"
+python3 -I "$factory" --itl "$itl" legs local-recheck --offline "$copy"
+```
+
+The first view shows the writer command, reservation, controller start and
+factory session. At that point the client has received no recorded prompt.
+The second view shows the client invocation, selection, supply, result and
+submissions. The controller has its own exit. Use the session with `turns`
+or follow the selection with `itl events --from ID --offline "$copy"`.
+A saved writer scan by itself can show a reservation with no recorded start,
+or a completed controller with no observed client.
+
+The demo process acts as controller in a disposable Git checkout. It calls
+the ordinary registration, reservation, start and end functions with host
+capacity release stubbed. For an independently authorized writer controller
+in a trusted Git worktree, setting `ITL_EVENT_LEGS` to the absolute path of
+the trusted ITL binary enables observation in the agent worktree. Leave it
+unset for ordinary operation. The controller copies just the selected writer
+rows. Only a matching admission and predecessor already in that journal
+become direct inputs. The writer still owns scheduling and delivery.
+
+If that initial observation fails, the controller reports a gap and continues
+without wrapping the client. Once enabled, the loop uses `itl run --events`
+for each Codex text turn, including the summary. This requires a durable
+invocation start before dispatch. A later recording error leaves the client
+running. Do not repeat a launch to recover missing history. A writer scan can
+restore the controller receipts. A lost client binding cannot be reconstructed
+from a reused session, run label or thread. Compaction and fork operations and
+other clients retain their existing paths.
 
 ## Follow a client turn
 
@@ -546,7 +584,7 @@ still refers to its own handoff.
 |---|---|---|
 | Merge | Discovery command or verified export → MergeObserved, MergeReadFinished, DiscoveryObserved | Historical status computes coverage and links to the same observation as intake. The demo replays fixture responses. The retained wave uses saved provider reads. |
 | Admission | Durable definition, committed decision and `intake_delivery` receipt → BriefDecisionRecorded, BriefAdmitted | Historical intake show reads ITL. The demo uses ordinary intake with a scripted reviewer and Git plumbing in place of the jj commit service. Retained starts and delegated round membership come from their own records. |
-| Agent | Foreground invocation, `agent_client` and `CaptureStore` → ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured, CaptureLinked | The turns view links a selection to the scripted client’s submissions. A saved capture receipt supplies a verified version for an explicit link. Original archival is stubbed. |
+| Agent | `writer_runs`, foreground invocation, `agent_client` and `CaptureStore` → AgentLegBound, ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured, CaptureLinked | The legs and turns views follow a writer reservation through the scripted client’s submissions. The demo stands in for the detached controller. A saved receipt supplies a verified capture version. Original archival is stubbed. |
 | Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored | The jobs view matches two requests to one receipt. A private runner executes a tiny build. |
 | Registration and checks | `project_plan` check and revise, collector outputs → ClaimRegistered, PlanRecorded, ExecutionRecorded, CheckerExecuted or WorkerOutput | The claims view follows registration before setup and individual collected attempts before review. Commons IO 879 reuses one retained job for three claims. |
 | Qualification | `project_review.verify_target`, `paired_claims`, `project_assessment` and the retained review → ClaimReviewed, CallerQualification, PairedClaimReviewed, ClaimReassessed | The claims and cases views separate sides, pairs and later judgments. Reassessments cite the selected review and any new measurements. No new prover runs. |
