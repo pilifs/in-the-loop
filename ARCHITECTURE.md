@@ -1215,6 +1215,10 @@ on standard input with `itl events import-codex INVOCATION`, `import-claude` or 
 The Claude adapter records top-level tool blocks by line and block position, skipping
 subagent messages. An unambiguous result inherits its category from the matching
 start. A background dispatch result covers only the dispatch.
+For agy a named init fixes the conversation. Both the declared and foreground
+readers then count foreign tool updates in `skippedForeignSteps` when present,
+excluding them from tool matching. With no named init, the result must name
+the conversation and every explicit ID must agree. Neither reader stores those IDs.
 The [shared stream reader](engine/cli/src/events/stream.rs) pairs explicit tool IDs and records
 a declared association with bounded metadata. A full input digest pins one edition.
 With `itl run --tools codex|claude|agy` the [foreground harness](engine/adapters/src/harness.rs)

@@ -325,9 +325,14 @@ the category, line, status and links. It drops conversation and step IDs,
 paths, arguments, output and messages. It never infers an exit code from text.
 
 For a saved stream, use `itl events import-agy INVOCATION < authorized-turn.jsonl`.
-The first record must be an `init` with a conversation ID. A clean prefix without
-a result has an unknown outcome. Conflicting IDs stop the import. Keep the
-original bytes for retries. The same size limits and single edition rule apply
+Start with `init` or the first `step_update`. If the init is absent or lacks
+an ID, the stream must end with a `result` whose nested `conversation_id`
+agrees with every earlier ID. A named init also allows a clean prefix
+without a result. Its outcome is unknown. After a named init, the reader
+skips tool updates that name another conversation, even if they use the
+same step index. `itl show` reports how many updates it skipped. Other ID
+conflicts stop the import. Keep the original bytes for retries, including
+skipped lines. The same size limits and single edition rule apply
 across providers. The declaration cannot prove who ran a command or which
 conversation the client resumed. Use the [factory observer](../../llm-dlc/factory-events.md#follow-a-client-turn)
 for a confirmed binding and the adapter's own verdict.

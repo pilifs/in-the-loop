@@ -27,37 +27,48 @@ fn error(row: &Value) -> bool {
 
 #[derive(Default)]
 pub(super) struct Parser {
-    pub(super) started: bool,
+    seen: bool,
     conversation: Option<String>,
+    pub(super) confirmed: bool,
+    pub(super) skipped_foreign: u32,
 }
 
 impl Parser {
-    fn check_id(&mut self, row: &Value) -> Option<()> {
-        if let Some(value) = row.get("conversation_id") {
+    pub(super) fn read(&mut self, row: &Value) -> Option<Update> {
+        let kind = row["event"].as_str()?;
+        if (!self.seen && !matches!(kind, "init" | "step_update")) || (self.seen && kind == "init") {
+            return None;
+        }
+        self.seen = true;
+        let inner = match kind {
+            "init" | "step_update" | "result" => &row[kind],
+            _ => &Value::Null,
+        };
+        // Until a named init or a named result, step IDs are provisional.
+        // A different tool can be isolated only after the init fixed the
+        // conversation. Never let its index consume or mask a pending call.
+        let mut foreign = false;
+        for value in [&row["conversation_id"], &inner["conversation_id"]] {
+            if value.is_null() { continue; }
             let id = value.as_str().filter(|s| !s.is_empty())?;
-            if let Some(old) = &self.conversation {
-                if id != old { return None; }
-            } else {
-                self.conversation = Some(id.to_owned());
+            if self.conversation.get_or_insert_with(|| id.to_owned()) != id {
+                if !self.confirmed || kind != "step_update" || inner["step_type"] != "tool" {
+                    return None;
+                }
+                foreign = true;
             }
         }
-        Some(())
-    }
-
-    pub(super) fn read(&mut self, row: &Value) -> Option<Update> {
-        self.check_id(row)?;
-        match row["event"].as_str()? {
-            "init" if !self.started => {
-                self.check_id(&row["init"])?;
-                self.conversation.as_ref()?;
-                self.started = true;
+        if foreign {
+            self.skipped_foreign += 1;
+            return Some(Update::Other);
+        }
+        match kind {
+            "init" => {
+                self.confirmed = self.conversation.is_some();
                 Some(Update::Other)
             }
-            "init" => None,
-            _ if !self.started => None,
             "step_update" => {
-                let step = &row["step_update"];
-                self.check_id(step)?;
+                let step = inner;
                 if step["step_type"].as_str()? != "tool" { return Some(Update::Other); }
                 let info = &step["tool_info"];
                 let raw = step["tool_name"].as_str().or_else(|| info["name"].as_str())?;
@@ -75,8 +86,8 @@ impl Parser {
                 Some(Update::Tool { name, handle, opening: status.is_none(), status, exit: None })
             }
             "result" => {
-                let result = &row["result"];
-                self.check_id(result)?;
+                let result = inner;
+                self.confirmed |= result["conversation_id"].is_string();
                 let outcome = match result["status"].as_str()? {
                     _ if error(result) => "failed",
                     "SUCCESS" => "completed",

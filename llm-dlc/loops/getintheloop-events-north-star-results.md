@@ -4,6 +4,15 @@
 
 ## Where the work stands
 
+The [agy reader](../../engine/cli/README.md#follow-the-tools-in-an-agy-turn)
+can now follow a turn whose result supplies its conversation ID. In three
+disposable streams, live capture and import each kept the correct tool
+pair when the init had no ID, the stream started with a step, or a second
+conversation reused the same step index after a named init. The last case
+reported two skipped updates. Changing only a skipped line still prevented
+a retry from replacing the original. Twelve inconsistent or incomplete
+inputs left no declared turn and a visible gap on live capture.
+
 The [exported Python reader](../../engine/python/events.md#record-an-application-event)
 can keep using a snapshot after removal of the original checkout. One
 client reproduced all eight reads at a saved revision after its disposable

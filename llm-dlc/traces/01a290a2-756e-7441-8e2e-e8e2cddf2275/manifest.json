@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T14:49:53.004Z",
-  "duration_seconds": 55296,
+  "ended": "2026-12-20T15:05:59.058Z",
+  "duration_seconds": 56262,
   "stats": {
-    "turns": 33,
-    "api_calls": 4225,
-    "tool_calls": 7413,
-    "tool_errors": 100,
-    "compactions": 32,
+    "turns": 34,
+    "api_calls": 4272,
+    "tool_calls": 7492,
+    "tool_errors": 101,
+    "compactions": 33,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 7839282,
-      "output_tokens": 1599287,
-      "cache_read_input_tokens": 726811383,
+      "input_tokens": 7979886,
+      "output_tokens": 1629745,
+      "cache_read_input_tokens": 732365521,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3869,
-    "Bash": 3128,
-    "apply_patch": 291,
-    "spawn_agent": 82,
+    "exec": 3910,
+    "Bash": 3162,
+    "apply_patch": 293,
+    "spawn_agent": 84,
     "followup_task": 34,
     "wait": 7,
     "list_agents": 1,
@@ -48,6 +48,7 @@
     "engine/cli/README.md",
     "engine/cli/src/capture.rs",
     "engine/cli/src/events.rs",
+    "engine/cli/src/events/agy.rs",
     "engine/cli/src/events/reactions.rs",
     "engine/cli/src/events/stream.rs",
     "engine/cli/src/events/turns.rs",
@@ -604,24 +605,38 @@
     {
       "index": 32,
       "started": "2026-12-20T14:27:59.290Z",
-      "ended": "2026-12-20T14:49:53.004Z",
+      "ended": "2026-12-20T14:58:55.891Z",
       "turns": 1,
-      "api_calls": 134,
+      "api_calls": 140,
       "usage": {
-        "input_tokens": 226540,
-        "output_tokens": 35403,
-        "cache_read_input_tokens": 22433313,
+        "input_tokens": 228001,
+        "output_tokens": 50717,
+        "cache_read_input_tokens": 23833001,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 232668
+      "peak_context_tokens": 234082
+    },
+    {
+      "index": 33,
+      "started": "2026-12-20T14:58:55.896Z",
+      "ended": "2026-12-20T15:05:59.058Z",
+      "turns": 1,
+      "api_calls": 41,
+      "usage": {
+        "input_tokens": 139143,
+        "output_tokens": 15144,
+        "cache_read_input_tokens": 4154450,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 146969
     }
   ],
   "log": {
-    "sha256": "372e70ba01b31730fd4d6dea478cb057977fffeadea5e69a2be9239a3a071e5f",
-    "bytes": 59380844,
-    "lines": 33480,
+    "sha256": "bc9b06e29223e01ffd13a12d267e728ee64d0161f3ea501c8aa4776382e60c62",
+    "bytes": 60265128,
+    "lines": 33833,
     "gzip_bytes": null,
-    "cutId": "632aa1662a5c94372d492384986742ee321d9e8ca27d08f60dd1346e62461377",
+    "cutId": "7dc6627df653ae20b1845afd92a6d1033f85c4a93cb6b5bec06bef97e0c35b77",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1338,6 +1353,14 @@
       "summary": "Read saved events after the original worktree is gone",
       "body": "Run explicit offline reads independently of the checkout and preserve executable lookup relative to the configured root. Live reads and writes stay there. The same exported Python client reproduced all eight reads after deleting the disposable checkout and live state. Seven projections matched the previous readers on 86 histories.\n\nAll 3,521 selected tests passed. Ten CLI cases hit Text file busy while the walkthrough built the same binary and passed on verified retry. A separate Rust run passed all 268 with retries disabled. All three scripted clients replayed eight factory stages without Git.",
       "log_sha256": "372e70ba01b31730fd4d6dea478cb057977fffeadea5e69a2be9239a3a071e5f"
+    },
+    {
+      "change_id": "lzlympxxxoxxtlvultvvzvskloxwvxox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep agy tool calls when the result confirms a late identity",
+      "body": "Both foreground capture and declared import accept a first step or an unnamed init when the final result names a consistent conversation. After a named init, other conversations' tool updates cannot match a local call. Show their count, preserve the original line positions and keep every byte in the edition digest.\n\nThe change selection passed all 545 tests. Disposable streams covered both entry points, three newly readable turns, 12 rejected shapes, unchanged retries, altered skipped bytes and replay without Git. The prior and new session views matched across 90 older snapshots. Nine agy stand-in modes, seven comparisons with the factory observer and a 4,094-observation import also passed.",
+      "log_sha256": "bc9b06e29223e01ffd13a12d267e728ee64d0161f3ea501c8aa4776382e60c62"
     }
   ],
   "logs": {
@@ -2139,6 +2162,15 @@
       "lines": 33480,
       "gzip_bytes": null,
       "cutId": "632aa1662a5c94372d492384986742ee321d9e8ca27d08f60dd1346e62461377",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "bc9b06e29223e01ffd13a12d267e728ee64d0161f3ea501c8aa4776382e60c62": {
+      "url": null,
+      "bytes": 60265128,
+      "lines": 33833,
+      "gzip_bytes": null,
+      "cutId": "7dc6627df653ae20b1845afd92a6d1033f85c4a93cb6b5bec06bef97e0c35b77",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

@@ -28,6 +28,7 @@ struct Turn {
     bound: bool,
     exit: Option<i64>,
     calls: Vec<Call>,
+    skipped_foreign: u64,
     open: HashMap<Id, usize>,
 }
 
@@ -114,6 +115,9 @@ impl Turns {
                 };
                 if event.key != parent.to_string() || data.get("basis").and_then(Value::as_str) != Some(basis) { return; }
                 turn.outcome = status(data.get("outcome"));
+                if source == agy::IMPORT {
+                    turn.skipped_foreign = data.get("skippedForeignSteps").and_then(Value::as_u64).unwrap_or(0);
+                }
                 turn.result = Some(row.id);
                 Stage::Stream
             } else {
@@ -190,6 +194,9 @@ impl Turns {
                 else if turn.stdout.is_some() { "observed stdout" } else { "declared import" };
             let outcome = turn.outcome.unwrap_or("outcome unknown");
             write!(out, "    {client} turn ({source})  {outcome}  ·  tool entries {}", turn.calls.len())?;
+            if turn.skipped_foreign != 0 {
+                write!(out, "  ·  other conversation tool updates skipped {}", turn.skipped_foreign)?;
+            }
             if let Some(code) = turn.exit { write!(out, "  ·  child exit {code}")?; }
             if let Some(result) = turn.result { write!(out, "  → itl events inspect {result}{suffix}")?; }
             writeln!(out)?;

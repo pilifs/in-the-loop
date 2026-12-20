@@ -218,7 +218,10 @@ impl Stream {
         match self {
             Self::Claude(p) if !p.started => return Err("missing Claude system init".into()),
             Self::Codex(p) if !p.started => return Err("missing Codex turn.started".into()),
-            Self::Agy(p) if !p.started => return Err("missing agy init".into()),
+            Self::Agy(p) if !p.confirmed => return Err("missing agy conversation ID from init or result".into()),
+            Self::Agy(p) if p.skipped_foreign != 0 => {
+                root.data.insert("skippedForeignSteps".into(), p.skipped_foreign.into());
+            }
             _ => {}
         }
         root.data.insert("sha256".into(), itl_engine::digest_hex(itl_engine::sha256(bytes)).into());

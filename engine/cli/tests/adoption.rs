@@ -2443,6 +2443,66 @@ fn declared_agy_stream_drops_private_fields_and_cannot_replace_a_codex_turn() {
 }
 
 #[test]
+fn agy_checks_late_identity_and_isolates_foreign_tool_updates() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let send = |args: &[&str], bytes: &str| {
+        let mut child = itl(&repo, args).stdin(Stdio::piped())
+            .stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(bytes.as_bytes()).unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let init = r#"{"event":"init","conversation_id":"private-main"}"#;
+    let start = r#"{"event":"step_update","step_update":{"step_type":"tool","tool_name":"read_file","step_index":1,"state":"ACTIVE"}}"#;
+    let finish = r#"{"event":"step_update","step_update":{"conversation_id":"private-main","step_type":"tool","tool_name":"read_file","step_index":1,"state":"DONE"}}"#;
+    let other = finish.replace("private-main", "private-other").replace("DONE", "ERROR");
+    let outer_foreign = start.replace("\"event\"", "\"conversation_id\":\"private-other\",\"event\"");
+    let result = r#"{"event":"result","result":{"conversation_id":"private-main","status":"SUCCESS"}}"#;
+    let id = read(&repo, &["id"]);
+    let id = id.trim();
+    read(&repo, &["run", "--once", id, "--", "true"]);
+    let declare = |turn: &str| send(&["events", "import-agy", id], turn);
+    let before = read(&repo, &["impact", "--head"]);
+    for bad in [format!("{start}\n{finish}"), format!("{start}\n{init}\n{result}"),
+                format!("{start}\n{other}\n{result}"), format!("{finish}\n{other}\n{result}"),
+                format!("{start}\n{{\"event\":\"result\",\"conversation_id\":\"private-main\",\"result\":{{\"status\":\"SUCCESS\"}}}}")] {
+        let reply = declare(&bad);
+        assert!(!reply.status.success() && !String::from_utf8_lossy(&reply.stderr).contains("private-"));
+    }
+    assert_eq!(before, read(&repo, &["impact", "--head"]));
+    let late = format!("{start}\n{finish}\n{result}");
+    assert!(good(declare(&late)).contains("3 new events"));
+    assert!(good(declare(&late)).contains("0 new events"));
+    assert!(read(&repo, &["show", id]).contains("file_read  completed  →"));
+
+    for (turn, count) in [
+        (format!("{{\"event\":\"init\"}}\n{late}"), 0),
+        (format!("{init}\n{start}\n{other}\n{outer_foreign}\n{finish}\n{result}"), 2),
+    ] {
+        let step = read(&repo, &["id"]);
+        let step = step.trim();
+        assert_eq!(good(send(&["run", "--once", step, "--tools", "agy", "--", "cat"], &turn)), turn);
+        let bytes = read(&repo, &["events", "--from", step, "--json"]);
+        assert!(!bytes.contains("private-"));
+        let rows: Vec<serde_json::Value> = serde_json::from_str(&bytes).unwrap();
+        assert_eq!(rows.len(), 3);
+        assert_eq!(rows[0]["kind"], "TurnObserved");
+        assert_eq!(rows[2]["inputs"][1], rows[1]["id"]);
+        assert_eq!(rows[2]["data"]["line"], 3 + count);
+        assert_eq!(rows[2]["data"]["status"], "completed");
+        let args = ["events", "import-agy", step];
+        assert!(good(send(&args, &turn)).contains("0 new events"));
+        if count == 0 {
+            assert!(rows[0]["data"].get("skippedForeignSteps").is_none());
+        } else {
+            assert_eq!(rows[0]["data"]["skippedForeignSteps"], count);
+            assert!(read(&repo, &["show", step]).contains("other conversation tool updates skipped 2"));
+            assert!(!send(&args, &turn.replace("private-other", "private-edited")).status.success());
+        }
+    }
+}
+
+#[test]
 fn only_fresh_handler_completions_start_their_configured_followups() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (_tmp, repo) = dirty();
