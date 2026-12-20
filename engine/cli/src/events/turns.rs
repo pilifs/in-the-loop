@@ -1,5 +1,5 @@
 //! Tool activity declared by an import or observed by a factory client adapter.
-use super::{agy, codex, session_input, stream::status, Export};
+use super::{agy, claude, codex, session_input, stream::status, Export};
 use itl_local::Store;
 use itl_standard::Id;
 use serde_json::Value;
@@ -31,7 +31,10 @@ impl Turn {
     fn item(&mut self, row: &Export, opening: bool) {
         let e = &row.event;
         let name = e.data.get("tool");
-        let name = if matches!(self.source, AGY | agy::IMPORT) {
+        let name = if self.source == claude::IMPORT {
+            let Some(name) = claude::tool(name) else { return };
+            name
+        } else if matches!(self.source, AGY | agy::IMPORT) {
             let Some(raw) = name.and_then(Value::as_str) else { return };
             let Some(name) = ["command_execution", "file_read", "file_change"].into_iter().find(|&t| t == raw)
                 else { return };
@@ -47,7 +50,7 @@ impl Turn {
         } else {
             call.finish = Some(row.id);
             call.status = status(e.data.get("status"));
-            if !matches!(self.source, AGY | agy::IMPORT) { call.exit = e.data.get("exit").and_then(Value::as_i64); }
+            if matches!(self.source, CODEX | codex::IMPORT) { call.exit = e.data.get("exit").and_then(Value::as_i64); }
             if let [_, start] = e.inputs.as_slice() {
                 if let Some(&i) = self.open.get(start) {
                     if self.calls[i].name == name {
@@ -79,14 +82,14 @@ impl Turns {
         let event = &row.event;
         if event.version != 1 { return; }
         let source = match event.source.as_str() {
-            codex::IMPORT => codex::IMPORT, agy::IMPORT => agy::IMPORT,
+            codex::IMPORT => codex::IMPORT, agy::IMPORT => agy::IMPORT, claude::IMPORT => claude::IMPORT,
             CODEX => CODEX, AGY => AGY, _ => return,
         };
         let Some(&parent) = event.inputs.first() else { return };
         let kind = event.kind.as_str();
         let data = &event.data;
         let attempt = data.get("attempt").and_then(Value::as_str).filter(|s| !s.is_empty());
-        if matches!((source, kind), (codex::IMPORT | agy::IMPORT, "TurnImported") | (CODEX | AGY, "ContextSelected")) {
+        if matches!((source, kind), (codex::IMPORT | agy::IMPORT | claude::IMPORT, "TurnImported") | (CODEX | AGY, "ContextSelected")) {
             if session_input(store, parent) != Some(("invocation", session)) { return; }
             let mut turn = Turn { source, ..Turn::default() };
             let stage = if kind == "TurnImported" {
@@ -133,7 +136,9 @@ impl Turns {
 
     pub fn render(&self, out: &mut impl Write, invocation: Id, session: Id, all: bool, suffix: &str) -> io::Result<()> {
         for turn in self.turns.get(&invocation).into_iter().flatten() {
-            let client = if matches!(turn.source, AGY | agy::IMPORT) { "agy" } else { "Codex" };
+            let client = match turn.source {
+                AGY | agy::IMPORT => "agy", claude::IMPORT => "Claude", _ => "Codex",
+            };
             let source = if turn.attempt.is_some() { "client adapter" } else { "declared import" };
             let outcome = turn.outcome.unwrap_or("outcome unknown");
             write!(out, "    {client} turn ({source})  {outcome}  ·  tool entries {}", turn.calls.len())?;

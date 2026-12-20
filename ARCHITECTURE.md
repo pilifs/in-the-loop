@@ -1035,9 +1035,12 @@ events to that ID and its application descendants. `itl show` previews
 reactions reachable from session, invocation and winning pick references
 during the existing scan. Both check the source, keys, versions and exact
 inputs. An occupied but mismatched outcome stays distinct from an absent one.
-The [Codex adapter](engine/cli/src/events/codex.rs) and [agy adapter](engine/cli/src/events/agy.rs)
-consume a single authorized JSON stream on standard input for `itl events import-codex INVOCATION`
-and `itl events import-agy INVOCATION`. Each recognizes its own tool operations and outcomes.
+The [Codex](engine/cli/src/events/codex.rs), [Claude Code](engine/cli/src/events/claude.rs)
+and [agy](engine/cli/src/events/agy.rs) adapters each consume one authorized JSON stream
+on standard input with `itl events import-codex INVOCATION`, `import-claude` or `import-agy`.
+The Claude adapter records top-level tool blocks by line and block position, skipping
+subagent messages. An unambiguous result inherits its category from the matching
+start. A background dispatch result covers only the dispatch.
 The [shared importer](engine/cli/src/events/stream.rs) pairs explicit tool IDs and records
 a declared association with bounded metadata. A full input digest pins one edition.
 The append checks for a competing provider under the writer lock. The

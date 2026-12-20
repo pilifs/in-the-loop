@@ -26,7 +26,8 @@ In an ordinary Git checkout, prefix the command you already use with `itl run --
 The foreground adapter observes the process and its outcome. It does not inspect a conversation or save the command line.
 Try `itl run -- true` or start your agent with `itl run -- codex`.
 Give a step a short private label if you want to recognize it later.
-To include tool outcomes, see the [Codex](#follow-the-tools-in-a-codex-turn)
+To include tool outcomes, start from a checkout with at least one commit. See the
+[Codex](#follow-the-tools-in-a-codex-turn), [Claude Code](#follow-the-tools-in-a-claude-code-turn)
 and [agy](#follow-the-tools-in-an-agy-turn) examples below.
 
 ```sh
@@ -167,6 +168,45 @@ JSON, multiple turns, streams above 32 MiB, lines above 2 MiB or more than
 4,094 tool observations before writing anything. A start and a finish count
 as two observations. Import never runs a handler.
 
+## Follow the tools in a Claude Code turn
+
+For Claude Code, pipe one authorized `claude -p ... --output-format stream-json --verbose`
+recording into `itl events import-claude INVOCATION`. This reads the whole stream,
+including private content, in memory. The pipe consumes the client's output.
+Try the following Bash example in a repository with a commit. It uses a fixture
+and needs no agent.
+
+```sh
+set -o pipefail
+step=$(itl id)
+itl run --once "$step" --label "check the fix" -- cat <<'END' | itl events import-claude "$step"
+{"type":"system","subtype":"init","session_id":"local-example"}
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Read","id":"a"},{"type":"tool_use","name":"Bash","id":"b"}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"b","is_error":true},{"type":"tool_result","tool_use_id":"a","is_error":false}]}}
+{"type":"result","session_id":"local-example","subtype":"success"}
+END
+itl show --tools
+```
+
+The command failed and the read succeeded. Both results point back to the
+correct call even though they arrived in reverse order. Inspect a result
+to see its original line and content block, both numbered from one.
+The turn and the wrapper each succeeded independently.
+
+For an existing recording, use `itl events import-claude INVOCATION < authorized-turn.jsonl`.
+Supply one top-level `system` init with a session ID. A missing final result
+leaves the turn outcome unknown. The importer checks for conflicting session
+IDs and ignores subagent rows marked with `parent_tool_use_id`. It pairs
+top-level tool calls using unambiguous IDs. A result without `is_error`
+shows a finish with no verdict. A background dispatch result covers only
+the request to start the work.
+
+The snapshot keeps tool categories, positions, links, reported statuses and
+the stream digest. It drops provider IDs, custom tool names, arguments,
+messages and output. No command exit code is inferred. Keep the snapshot
+private. The same bounds and one declared edition per invocation apply to
+all three formats. This import leaves the factory's Claude launch path unchanged.
+
 ## Follow the tools in an agy turn
 
 For Antigravity CLI, use `itl events import-agy INVOCATION`. It reads
@@ -196,7 +236,7 @@ For a saved stream, use `itl events import-agy INVOCATION < authorized-turn.json
 The first record must be an `init` with a conversation ID. A clean prefix without
 a result has an unknown outcome. Conflicting IDs stop the import. Keep the
 original bytes for retries. The same size limits and single edition rule apply
-across both providers. The declaration cannot prove who ran a command or which
+across providers. The declaration cannot prove who ran a command or which
 conversation the client resumed. Use the [factory observer](../../llm-dlc/factory-events.md#follow-a-client-turn)
 for a confirmed binding and the adapter's own verdict.
 

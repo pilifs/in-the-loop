@@ -1,6 +1,6 @@
 //! A user can declare one immutable provider stream for a recorded invocation.
-//! The commitment, bounds, matching and append rules are common to both formats.
-use super::{agy, codex, commit, Event, Literal};
+//! The commitment, bounds, matching and append rules are common to all formats.
+use super::{agy, claude, codex, commit, Event, Literal};
 use crate::Result;
 use itl_standard::Id;
 use serde_json::{Map, Value};
@@ -9,6 +9,7 @@ use std::{collections::HashMap, io::{self, Read, Write}};
 #[derive(PartialEq, Eq, Hash)]
 pub(super) enum Handle {
     Codex(&'static str, String),
+    Claude(String),
     Agy(&'static str, u64),
 }
 
@@ -42,7 +43,10 @@ fn event(source: &str, key: String, kind: &str, parent: Id) -> Event {
     }
 }
 
+pub(super) const IMPORTS: [&str; 3] = [codex::IMPORT, agy::IMPORT, claude::IMPORT];
+
 pub(super) enum Stream {
+    Claude(claude::Parser),
     Codex(codex::Parser),
     Agy(agy::Parser),
 }
@@ -51,6 +55,7 @@ impl Stream {
     fn parse(&mut self, mut root: Event, invocation: Id, bytes: &[u8]) -> Result<Vec<Event>> {
         let parent = root.id()?;
         let mut pending = HashMap::new();
+        let mut updates = Vec::new();
         let mut rows = vec![];
         let mut lines = 0;
         let mut outcome = None;
@@ -63,41 +68,51 @@ impl Stream {
             let invalid = || format!("expected one {} JSON turn, check line {lines}", root.source);
             if outcome.is_some() { return Err(invalid().into()); }
             let Literal(row) = serde_json::from_slice(raw).map_err(|_| invalid())?;
-            let update = match self {
-                Self::Codex(p) => p.read(&row),
-                Self::Agy(p) => p.read(&row),
-            }.ok_or_else(invalid)?;
-            match update {
-                Update::Other => {}
-                Update::Outcome(state) => outcome = Some(state),
-                Update::Tool { name, handle, opening, status, exit } => {
-                    if rows.len() >= itl_local::MAX_RECORDS - 2 {
-                        return Err("at most 4094 tool observations per turn".into());
-                    }
-                    let mut obs = event(&root.source, format!("{invocation}/{lines}"),
-                                        if opening { "ToolStarted" } else { "ToolFinished" }, parent);
-                    obs.data.insert("tool".into(), name.into());
-                    obs.data.insert("line".into(), lines.into());
-                    if opening {
-                        if let Some(key) = handle {
-                            // Overlapping IDs are ambiguous for the rest of the turn.
-                            pending.entry(key).and_modify(|v| *v = None).or_insert(Some(obs.id()?));
+            match self {
+                Self::Codex(p) => updates.push((None, p.read(&row).ok_or_else(invalid)?)),
+                Self::Agy(p) => updates.push((None, p.read(&row).ok_or_else(invalid)?)),
+                Self::Claude(p) => p.read(&row, &mut updates).ok_or_else(invalid)?,
+            }
+            for (block, update) in updates.drain(..) {
+                match update {
+                    Update::Other => {}
+                    Update::Outcome(state) => outcome = Some(state),
+                    Update::Tool { mut name, handle, opening, status, exit } => {
+                        if rows.len() >= itl_local::MAX_RECORDS - 2 {
+                            return Err("at most 4094 tool observations per turn".into());
                         }
-                    } else {
-                        if let Some(key) = handle {
-                            if let Some(Some(start)) = pending.get(&key) {
-                                obs.inputs.push(*start);
-                                pending.remove(&key);
+                        let key = match block {
+                            Some(i) => format!("{invocation}/{lines}/{i}"),
+                            None => format!("{invocation}/{lines}"),
+                        };
+                        let mut obs = event(&root.source, key,
+                                            if opening { "ToolStarted" } else { "ToolFinished" }, parent);
+                        if let Some(i) = block { obs.data.insert("block".into(), i.into()); }
+                        obs.data.insert("line".into(), lines.into());
+                        if opening {
+                            if let Some(key) = handle {
+                                // Overlapping IDs are ambiguous for the rest of the turn.
+                                pending.entry(key).and_modify(|v| *v = None).or_insert(Some((obs.id()?, name)));
                             }
+                        } else {
+                            if let Some(key) = handle {
+                                if let Some(Some((start, operation))) = pending.get(&key) {
+                                    obs.inputs.push(*start);
+                                    name = *operation;
+                                    pending.remove(&key);
+                                }
+                            }
+                            if let Some(value) = status { obs.data.insert("status".into(), value.into()); }
+                            if let Some(code) = exit { obs.data.insert("exit".into(), code.into()); }
                         }
-                        if let Some(value) = status { obs.data.insert("status".into(), value.into()); }
-                        if let Some(code) = exit { obs.data.insert("exit".into(), code.into()); }
+                        obs.data.insert("tool".into(), name.into());
+                        rows.push(obs);
                     }
-                    rows.push(obs);
                 }
             }
         }
         match self {
+            Self::Claude(p) if !p.started => return Err("missing Claude system init".into()),
             Self::Codex(p) if !p.started => return Err("missing Codex turn.started".into()),
             Self::Agy(p) if !p.started => return Err("missing agy init".into()),
             _ => {}
@@ -112,9 +127,10 @@ impl Stream {
 
     pub(super) fn import(mut self, invocation: Id) -> Result<()> {
         const MAX: u64 = 32 * 1024 * 1024;
-        let (name, source, other) = match self {
-            Self::Codex(_) => ("Codex", codex::IMPORT, agy::IMPORT),
-            Self::Agy(_) => ("agy", agy::IMPORT, codex::IMPORT),
+        let (name, source) = match self {
+            Self::Codex(_) => ("Codex", codex::IMPORT),
+            Self::Agy(_) => ("agy", agy::IMPORT),
+            Self::Claude(_) => ("Claude", claude::IMPORT),
         };
         // Drain the producer before taking the writer lock. A pipe from itl run
         // may still need to record its start or completion in the same worktree.
@@ -126,12 +142,11 @@ impl Stream {
             return Err(format!("{name} stream exceeds 32 MiB").into());
         }
         let root = event(source, invocation.to_string(), "TurnImported", invocation);
-        let other = event(other, invocation.to_string(), "TurnImported", invocation).id()?;
         let rows = self.parse(root, invocation, &bytes)?;
         drop(bytes);
         let id = rows[0].id()?;
         let root = itl_adapters::git::root(&std::env::current_dir()?)?;
-        let added = commit(&root, rows, Some((invocation, other)))?;
+        let added = commit(&root, rows, Some((invocation, source)))?;
         writeln!(io::stdout().lock(), "{} new events  ·  declared {name} turn {id}  → itl events --from {id}", added.len())?;
         Ok(())
     }

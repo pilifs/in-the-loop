@@ -1,6 +1,7 @@
 //! A source occurrence has one identity across retries, independent of
 //! arrival time and batch boundaries. Only producers interpret the data.
 mod agy;
+mod claude;
 mod codex;
 mod reactions;
 mod stream;
@@ -203,14 +204,15 @@ fn append(root: &Path) -> Result<()> {
     Ok(())
 }
 
-fn commit(root: &Path, events: Vec<Event>, import: Option<(Id, Id)>) -> Result<Vec<Id>> {
+fn commit(root: &Path, events: Vec<Event>, import: Option<(Id, &str)>) -> Result<Vec<Id>> {
     if events.len() >= itl_local::MAX_RECORDS {
         return Err("at most 4095 application events per group".into());
     }
     let store = Store::writer(root)?;
-    if let Some((id, other_stream)) = import {
+    if let Some((id, source)) = import {
         // An invocation has a single declared recording, even across formats.
-        if store.view().record(other_stream).is_some() {
+        let key = id.to_string();
+        if stream::IMPORTS.iter().any(|&other| other != source && store.view().record(identity(other, &key)).is_some()) {
             return Err("another provider stream is already associated with this invocation".into());
         }
         let step = store.view().invocations().find(|row| row.id == id)
@@ -598,6 +600,9 @@ pub fn run(mut args: &[&str]) -> Result<()> {
     if let ["changes", tail @ ..] = args { return changes(tail); }
     if let ["import-codex", id] = args {
         return stream::Stream::Codex(Default::default()).import(id.parse()?);
+    }
+    if let ["import-claude", id] = args {
+        return stream::Stream::Claude(Default::default()).import(id.parse()?);
     }
     if let ["import-agy", id] = args {
         return stream::Stream::Agy(Default::default()).import(id.parse()?);

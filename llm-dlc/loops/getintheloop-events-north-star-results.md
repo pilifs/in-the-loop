@@ -107,6 +107,18 @@ packs need to be decoded.
 
 ## Reopen a tool call
 
+The [Claude Code example](../../engine/cli/README.md#follow-the-tools-in-a-claude-code-turn)
+uses an explicit import of one print-mode stream. In a disposable checkout
+a scripted client wrote a failing rounding example. A second session fixed
+it and a subscribed check passed once. Offline replay still showed the
+first failure and excluded a later release note from the first commit.
+
+In a separate test, one message with 2,047 tool calls and one with the
+results in reverse order preserved every pair. Reimport added zero.
+Twelve concurrent three-format trials each kept one declared edition per
+invocation. Subagent activity stays outside the top-level tool list.
+The factory continues to launch Claude directly. No live client was used.
+
 [The standalone example](../../engine/cli/README.md#follow-the-tools-in-a-codex-turn)
 pipes a single turn into the importer. A completed turn showed a failed command
 separately from its wrapper's exit. Reimporting the same bytes added nothing.

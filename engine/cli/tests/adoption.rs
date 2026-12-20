@@ -2287,3 +2287,71 @@ assert [r["kind"] for r in h.read(focus=ident)] == ["Other","Requested","Complet
     let preview = read(&repo, &["show"]);
     assert!(preview.contains("All worktree reactions") && !preview.contains("private reason"));
 }
+
+#[test]
+fn declared_claude_turn_pairs_parallel_blocks_only_with_top_level_results() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let step = read(&repo, &["id"]);
+    let step = step.trim();
+    let owner = session(&itl(&repo, &["run", "--once", step, "--", "true"]).output().unwrap());
+    let send = |format: &str, text: &str| {
+        let mut child = itl(&repo, &["events", format, step]).stdin(Stdio::piped())
+            .stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(text.as_bytes()).unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let turn = r#"{"type":"system","subtype":"hook_started"}
+{"type":"system","subtype":"init","session_id":"private-main","cwd":"private-dir"}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"private-text"},{"type":"tool_use","name":"Read","id":"private-a","input":{"file_path":"private-file"}},{"type":"tool_use","name":"Bash","id":"private-b","input":{"command":"private-command"}}]}}
+{"type":"user","parent_tool_use_id":"private-parent","session_id":"private-child","message":{"content":[{"type":"tool_result","tool_use_id":"private-a","is_error":true}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"private-b","content":"private-output exit 0","is_error":true},{"type":"tool_result","tool_use_id":"private-a","is_error":false}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Write","id":"private-reused"},{"type":"tool_use","name":"private-custom","id":"private-reused"}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"private-reused"}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","id":"private-dispatch","input":{"run_in_background":true}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"private-dispatch","is_error":false}]}}
+{"type":"result","session_id":"private-main","subtype":"success","is_error":true,"result":"private-reply"}
+"#;
+    let claude = |text: &str| send("import-claude", text);
+    let earlier = read(&repo, &["impact", "--head"]);
+    for bad in [format!("{turn}{turn}"), turn.replacen("private-main","private-other",1),
+                turn.replace("\"init\"", "\"init\",\"client\":\"codex\""),
+                turn.replace("\"init\"", "\"init\",\"client\":\"agy\""),
+                turn.replace("\"role\":\"assistant\"", "\"role\":\"user\""),
+                turn.replace("\"is_error\":true", "\"is_error\":1"),
+                turn.replace("\"init\"", "\"other\""), turn.replace("private-reply\"", "private-reply")] {
+        let out = claude(&bad);
+        assert!(!out.status.success());
+        assert!(!String::from_utf8_lossy(&out.stderr).contains("private-"));
+    }
+    assert_eq!(read(&repo, &["impact", "--head"]), earlier);
+    assert!(good(claude(turn)).contains("10 new events"));
+    let head = read(&repo, &["impact", "--head"]);
+    assert!(good(claude(turn)).contains("0 new events"));
+    assert!(!claude(&turn.replace("private-text","changed")).status.success());
+    assert!(!send("import-codex", r#"{"type":"turn.started"}"#).status.success());
+    assert!(!send("import-agy", r#"{"event":"init","conversation_id":"private"}"#).status.success());
+    assert_eq!(read(&repo, &["impact", "--head"]), head);
+    let rows: Vec<serde_json::Value> = serde_json::from_str(&read(&repo, &["events", "--json"])).unwrap();
+    assert_eq!(rows[0]["data"]["sha256"], itl_engine::digest_hex(itl_engine::sha256(turn.as_bytes())));
+    assert_eq!(rows[1]["data"], serde_json::json!({"tool":"file_read","line":3,"block":2}));
+    assert_eq!(rows[2]["key"], format!("{step}/3/3"));
+    assert_eq!(rows[3]["inputs"][1], rows[2]["id"]);
+    assert_eq!(rows[4]["inputs"][1], rows[1]["id"]);
+    assert_eq!(rows[7]["inputs"], serde_json::json!([rows[0]["id"]]));
+    let dest = tmp.path().join("copy");
+    fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
+    let copy = read(&repo, &["snapshot", dest.to_str().unwrap()]);
+    for (_, (_, bytes)) in snapshot(Path::new(copy.trim())) {
+        assert!(!bytes.windows(8).any(|w| w == b"private-"));
+    }
+    let show = |at: &str| good(itl(tmp.path(), &["show", &owner, "--tools", "--at", at.trim(),
+        "--offline", copy.trim()]).env("PATH", "").output().unwrap());
+    assert!(!show(&earlier).contains("Claude turn"));
+    let full = show(&head);
+    assert!(full.contains("Claude turn (declared import)  failed  ·  tool entries 6"));
+    assert!(full.contains("file_read  completed") && full.contains("command_execution  failed  →"));
+    assert!(full.contains("background_dispatch  completed"));
+    assert!(full.contains("file_change  no recorded finish") && full.contains("tool  no recorded finish"));
+    assert!(full.contains("tool  finished  no recorded start") && !full.contains("exit 0"));
+}
