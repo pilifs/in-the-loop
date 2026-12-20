@@ -1527,7 +1527,7 @@ fn overlapping_commit_assertions_keep_each_start_once_in_order() {
     cli(&["run", "--session", &owner, "--label", "return", "--", "true"]);
     let link = |args: &[&str]| cli(args).split_whitespace().nth(1).unwrap().to_owned();
     let whole = link(&["link", &owner]);
-    cli(&["link", "--invocation", middle.trim()]);
+    let middle_id = link(&["link", "--invocation", middle.trim()]);
     let single = link(&["link", "--invocation", first.trim()]);
     let check = |expected: &[&str]| {
         let text = cli(&["why"]);
@@ -1543,7 +1543,10 @@ fn overlapping_commit_assertions_keep_each_start_once_in_order() {
     check(&["start", "middle", "return"]);
     cli(&["withdraw", &single]);
     check(&["start", "middle", "return"]);
-    cli(&["link", "--invocation", first.trim()]);
+    let mixed = cli(&["link", "--invocation", middle.trim(), "--invocation", first.trim()]);
+    assert!(mixed.starts_with(&format!("existing assertion {middle_id} ")));
+    assert!(mixed.lines().nth(1).unwrap().starts_with("assertion "));
+    assert!(!mixed.contains(&single));
     cli(&["withdraw", &whole]);
     check(&["start", "middle"]);
 }
@@ -1610,6 +1613,7 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     assert!(changed.contains("\"expected\"") && changed.contains("\"cases/a[*]\"") && changed.contains("\"rule\""));
     assert!(!changed.contains(&c) && !changed.contains(&fail) && !changed.contains("tracked"));
     assert_eq!(changed.matches("itl link --invocation").count(), 2);
+    assert!(changed.contains("repeat --invocation ID"));
     for id in [&example, &fix] {
         assert!(changed.contains(&format!("itl link --invocation {id} {first}")));
     }
@@ -1627,15 +1631,38 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     }
     assert_eq!(head, read(&repo, &["impact", "--head"]));
     assert_eq!(unlinked, read(&repo, &["why"]));
-    for id in [&fix, &fail, &example] { read(&repo, &["link", "--invocation", id]); }
+    // A session ID cannot substitute for a selected invocation. Neither a
+    // bad last step nor a missing argument may confirm the earlier ones.
+    for args in [vec!["link", "--invocation", &fix, "--invocation", &a, &first],
+                 vec!["link", "--invocation", &example, "--invocation"],
+                 vec!["link", "--invocation", &example, "HEAD", "--invocation", &fix]] {
+        let result = itl(&repo, &args).output().unwrap();
+        assert!(!result.status.success() && result.stdout.is_empty());
+        assert_eq!(head, read(&repo, &["impact", "--head"]));
+    }
+    let reply = read(&repo, &["link", "--invocation", &fix, "--invocation", &fail,
+                              "--invocation", &example, "--invocation", &fix, &first]);
+    let ids = reply.lines().map(|s| s.split_whitespace().nth(3).unwrap()).collect::<Vec<_>>();
+    assert_eq!(ids, [fix.as_str(), fail.as_str(), example.as_str()]);
     let log = read(&repo, &["log"]);
     assert!(!log.contains("extension at") && log.contains("itl replay"));
     assert!(read(&repo, &["replay"]).contains("extension at"));
     assert_eq!(log.matches(&a).count(), 1);
     assert_eq!(log.matches(&b).count(), 1);
     let linked_at = read(&repo, &["impact", "--head"]);
+    let page: serde_json::Value = serde_json::from_str(&read(&repo,
+        &["events", "changes", "--after", head.trim(), "--groups", "1"])).unwrap();
+    assert_eq!(page["through"], linked_at.trim());
+    assert_ne!(linked_at, head);
+    let retry = read(&repo, &["link", "--invocation", &example, "--invocation", &fail, "--invocation", &fix]);
+    for (old, new) in reply.lines().rev().zip(retry.lines()) {
+        assert_eq!(new, format!("existing {old}"));
+    }
+    assert_eq!(retry.lines().count(), 3);
+    assert_eq!(read(&repo, &["impact", "--head"]), linked_at);
     let evidence: serde_json::Value = serde_json::from_str(&read(&repo, &["why", "--json"])).unwrap();
     let calls = evidence["invocations"].as_array().unwrap();
+    assert_eq!(evidence["assertions"].as_array().unwrap().len(), 3);
     assert_eq!(evidence["commit"], first);
     assert_eq!(evidence["head"], linked_at.trim());
     assert_eq!(calls.len(), 3);
@@ -3256,6 +3283,7 @@ fn missing_private_files_keep_process_history_without_reviving_a_withdrawn_link(
     assert!(!cli(&["show", b]).contains("itl why"));
     assert!(cli(&["sessions"]).lines().any(|s| s.contains("incomplete links") && !s.contains("linked commits")));
     for args in [vec!["sessions", "--json"], vec!["withdraw", &withdrawn], vec!["link", "--invocation", b],
+                 vec!["link", "--invocation", a, "--invocation", b],
                  vec!["why", "--json"], vec!["events", "reactions", "--commit", "HEAD"], vec!["replay"]] {
         let result = itl(&repo, &args).output().unwrap();
         assert!(!result.status.success() && result.stdout.is_empty());

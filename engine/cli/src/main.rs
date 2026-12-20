@@ -133,7 +133,8 @@ fn help() {
       [--json]                      Export all visible observations for review
       [--json --questions]          Include the journal origin and alternate pick decisions
   itl compare [FROM TO]             Compare two invocation IDs or the latest two
-  itl link --invocation ID [REV]    Assert just this step contributed (default HEAD)
+  itl link --invocation ID [--invocation ID ...] [REV]
+                                   Confirm selected steps together (default HEAD)
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
   itl withdraw ASSERTION            Correct an operator link, retaining its history
   itl why [REV] [--json]            Show contribution assertions and covered invocations
@@ -362,8 +363,8 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             report::print(store, false, |s, suffix, out|
                 sessions::why(s, history, &Oid::try_from(commit.id)?, Some(lookup), false, suffix, out))?;
         }
-        ["link", "--invocation", id, rest @ ..] if rest.len() <= 1 => {
-            sessions::link(&git::root(&env::current_dir()?)?, id.parse()?, rest.first().copied().unwrap_or("HEAD"))?;
+        ["link", "--invocation", ..] => {
+            sessions::link(&git::root(&env::current_dir()?)?, &words[1..])?;
         }
         ["link", session, rest @ ..] if rest.len() <= 1 => {
             link(&git::root(&env::current_dir()?)?, session.parse()?, rest.first().copied().unwrap_or("HEAD"))?;

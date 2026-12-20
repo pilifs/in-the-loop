@@ -53,10 +53,16 @@ impl Store {
     /// Stage a payload under the writer lock. Include the returned commitment
     /// in the next append. The intent sync also syncs staged directory entries.
     pub fn attachment(&self, topic: u32, id: Id, cause: Id, bytes: &[u8]) -> Result<Record> {
+        Ok(self.stage_attachment(topic, bytes)?(id, cause))
+    }
+
+    /// Stage shared bytes once. Each record in this group has its own ID
+    /// and cause, even when it shares the payload with another record.
+    pub fn stage_attachment(&self, topic: u32, bytes: &[u8]) -> Result<impl Fn(Id, Id) -> Record + '_> {
         if !self.writable || self.lock.is_none() { return Err("read-only store".into()); }
         if !matches!(topic, DETAIL | APPLICATION) { return Err("unknown payload topic".into()); }
         let digest = save(self.path(), bytes)?;
-        Ok(Record::new(id, Source::Extension, Fact::Extension { topic, cause, sha256: digest }))
+        Ok(move |id, cause| Record::new(id, Source::Extension, Fact::Extension { topic, cause, sha256: digest }))
     }
 
     pub fn payload(&self, digest: [u8; 32]) -> Result<Vec<u8>> {

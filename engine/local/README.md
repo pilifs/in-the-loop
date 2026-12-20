@@ -81,8 +81,11 @@ An unfinished append blocks copying. A committed start without a completion stay
 The copy includes the event file, a clean tip and the verified private payloads referenced by local extension topics.
 `Store::attachment` stages up to 1 MiB per payload as an owner-only file named by SHA-256.
 A writer syncs the file before publishing the journal intent. Readers check the digest on access.
-Writers leave committed payloads in place. Several application events may commit
-to the same payload. The verified copy's index selects the payloads to read.
+Writers leave committed payloads in place. Use `let record = store.stage_attachment(topic, bytes)?;`
+to stage one payload and `record(id, cause)` for each record that shares it.
+Application packs share the bytes across events. A set of invocation links
+shares the same commit detail with a separate cause per step.
+The verified copy's index selects the payloads to read.
 Each referenced digest is checked and copied once. Keep the live store in
 place until the command returns.
 Unreferenced files from interrupted appends stay private and are skipped when copying. The destination must be an existing, trusted owner-only directory outside the project and the local product folders.

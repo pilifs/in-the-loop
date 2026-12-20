@@ -178,8 +178,8 @@ fn unpack(store: &Store, pin: [u8; 32]) -> Result<HashMap<Id, Entry>> {
 
 fn pack(store: &Store, scope: Id, rows: &mut Vec<Record>, ids: &[Id], bytes: &mut Vec<u8>) -> Result<()> {
     bytes.push(b']');
-    let first = store.attachment(APPLICATION, ids[0], scope, bytes)?;
-    rows.extend(ids.iter().map(|&id| Record { id, ..first.clone() }));
+    let record = store.stage_attachment(APPLICATION, bytes)?;
+    rows.extend(ids.iter().map(|&id| record(id, scope)));
     bytes.clear();
     Ok(())
 }

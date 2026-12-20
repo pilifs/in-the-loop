@@ -4,6 +4,15 @@
 
 ## Where the work stands
 
+[Confirm several steps](../../engine/cli/README.md#find-the-sessions-behind-a-change)
+by repeating `--invocation` in one `itl link` command. In the rounding
+example I linked the failing example and its fix across two sessions
+at one journal revision. Reversing the order on retry returned both
+original assertions. The previous CLI read the saved links and the same
+19 events from the fix. An overlapping documentation session stayed
+separate, as did the three events on the later release notes commit.
+Each assertion can still be withdrawn independently.
+
 [`itl events inputs ID`](../../engine/cli/README.md#follow-mixed-event-inputs)
 and [`history.inputs(ident)`](../../engine/python/events.md#follow-mixed-event-inputs)
 let a program distinguish application events from standard observations

@@ -76,9 +76,9 @@ pub struct Details {
     incomplete: HashSet<Id>,
 }
 
-enum Coverage {
+enum Coverage<'a> {
     All,
-    Invocation(Id),
+    Invocations(&'a HashSet<Id>),
     Available,
 }
 
@@ -88,7 +88,7 @@ impl Details {
     }
 
     pub fn invocation(store: &Store, invocation: Id) -> Result<Self> {
-        Self::load(store, Coverage::Invocation(invocation))
+        Self::load(store, Coverage::Invocations(&HashSet::from([invocation])))
     }
 
     pub fn complete(&self) -> bool { self.incomplete.is_empty() }
@@ -107,18 +107,24 @@ impl Details {
         Ok(details)
     }
 
-    fn load(store: &Store, coverage: Coverage) -> Result<Self> {
+    fn load(store: &Store, coverage: Coverage<'_>) -> Result<Self> {
         let mut result = Self::default();
+        // Consecutive assertions for one commit share a single payload.
+        let mut previous = None;
+        let mut bytes = Vec::new();
         for (_, id, invocation, digest) in store.attachments(DETAIL) {
-            if matches!(coverage, Coverage::Invocation(target) if target != invocation) { continue; }
+            if matches!(coverage, Coverage::Invocations(ids) if !ids.contains(&invocation)) { continue; }
             let session = store.view().invocation(invocation).ok_or("detail requires an invocation")?.session;
-            let bytes = match store.payload(digest) {
-                Err(e) if matches!(coverage, Coverage::Available) && e.is::<MissingPayload>() => {
-                    result.incomplete.insert(invocation);
-                    continue;
-                }
-                other => other?,
-            };
+            if previous != Some(digest) {
+                bytes = match store.payload(digest) {
+                    Err(e) if matches!(coverage, Coverage::Available) && e.is::<MissingPayload>() => {
+                        result.incomplete.insert(invocation);
+                        continue;
+                    }
+                    other => other?,
+                };
+                previous = Some(digest);
+            }
             match serde_json::from_slice(&bytes)? {
                 Detail::Label(text) => {
                     if result.labels.insert(invocation, text).is_some() {
@@ -165,25 +171,63 @@ impl Details {
     }
 }
 
-pub fn link(root: &Path, invocation: Id, rev: &str) -> Result<()> {
+pub fn link(root: &Path, mut args: &[&str]) -> Result<()> {
+    let usage = "expected link --invocation ID [--invocation ID ...] [REV]";
+    let mut selected = HashSet::<Id>::new();
+    let mut order = Vec::new();
+    while let ["--invocation", id, rest @ ..] = args {
+        let invocation = id.parse()?;
+        if selected.insert(invocation) { order.push(invocation); }
+        args = rest;
+    }
+    let rev = match args {
+        [] => "HEAD",
+        [rev] if !rev.starts_with('-') => *rev,
+        _ => return Err(usage.into()),
+    };
+    // Reserve one observation for a commit the journal hasn't seen.
+    if order.is_empty() { return Err(usage.into()); }
+    if order.len() >= itl_local::MAX_RECORDS { return Err("expected at most 4095 distinct invocations".into()); }
     let (value, source) = resolve(root, rev)?;
     let store = Store::writer(root)?;
-    if store.view().invocation(invocation).is_none() {
-        return Err("unknown invocation, see itl show".into());
+    for &invocation in &order {
+        if store.view().invocation(invocation).is_none() {
+            return Err(format!("unknown invocation {invocation}, see itl show").into());
+        }
     }
     let mut rows = vec![];
     let commit = observed(&store, &mut rows, value, source)?;
-    for (id, link) in Details::invocation(&store, invocation)?.links {
-        if link.commit == commit && link.withdrawn_by.is_none() {
-            println!("existing assertion {id}");
-            return Ok(());
+    let details = Details::load(&store, Coverage::Invocations(&selected))?;
+    let mut existing = HashMap::new();
+    for (id, invocation) in details.active(&commit) {
+        existing.entry(invocation).or_insert(id);
+    }
+    let mut reply = Vec::new();
+    let mut new = Vec::new();
+    for invocation in order {
+        if let Some(id) = existing.get(&invocation) {
+            if selected.len() == 1 {
+                writeln!(reply, "existing assertion {id}")?;
+            } else {
+                writeln!(reply, "existing assertion {id}  invocation {invocation}  commit {commit}")?;
+            }
+        } else {
+            let id = fresh()?;
+            new.push((id, invocation));
+            writeln!(reply, "assertion {id}  invocation {invocation}  commit {commit}")?;
         }
     }
-    let id = fresh()?;
-    let data = serde_json::to_vec(&Detail::Link(commit.clone()))?;
-    rows.push(store.attachment(DETAIL, id, invocation, &data)?);
-    store.append(rows)?;
-    println!("assertion {id}  invocation {invocation}  commit {commit}");
+    if new.is_empty() {
+        drop(store);
+    } else {
+        let data = serde_json::to_vec(&Detail::Link(commit))?;
+        {
+            let record = store.stage_attachment(DETAIL, &data)?;
+            rows.extend(new.into_iter().map(|(id, invocation)| record(id, invocation)));
+        }
+        store.append(rows)?;
+    }
+    io::stdout().write_all(&reply)?;
     Ok(())
 }
 
@@ -652,6 +696,9 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
             writeln!(out, "  To record a future output use itl run --output FILE -- PROGRAM")?;
         } else {
             writeln!(out, "  Output bytes match. The file may have existed before the command. Check each step before linking.")?;
+            if matches.len() > 1 || matches.values().any(|rows| rows.len() > 1) {
+                writeln!(out, "  To confirm several reviewed steps together, repeat --invocation ID before the commit.")?;
+            }
         }
         for (key, rows) in matches {
             if let Some((base, pin)) = key {

@@ -74,8 +74,9 @@ want to see them. Try this in a disposable checkout with one commit.
 
 ```sh
 example=$(itl id)
+check=$(itl id)
 itl run --once "$example" --file-names --label "write example" --output expected.txt -- sh -c 'echo 2 > expected.txt'
-itl run --file-names --label "check rule" --input "$example" expected.txt -- grep -qx 2 expected.txt
+itl run --once "$check" --file-names --label "check rule" --input "$example" expected.txt -- grep -qx 2 expected.txt
 itl show
 itl show 2
 ```
@@ -163,6 +164,24 @@ just the relevant invocation. Only confirm the steps that contributed.
 The printed link commands pin the full
 commit ID, so they still refer to this commit after the branch advances.
 You can also use `itl link --invocation ID HEAD` directly for any contributing step.
+
+To confirm several steps at once, repeat `--invocation` before the commit.
+For example, after committing `expected.txt` from the handoff above, review
+both steps. If the example and the check both contributed, run
+
+```sh
+commit=$(git rev-parse HEAD)
+itl link --invocation "$example" --invocation "$check" "$commit"
+itl why "$commit"
+```
+
+One journal update records all new links, even across sessions. Each distinct
+step gets one reply in the order you named it. Retrying against the same commit
+returns the active assertion IDs. Correct a single link with `itl withdraw ASSERTION`.
+Linking that step again creates a fresh assertion. You can select up to 4,095
+distinct invocations. An unknown step or missing detail for any selected step
+stops the entire request.
+
 `itl log` lists each contributing session once per commit. `itl why HEAD` shows each
 linked step once in start order, even if you linked both the step and its whole
 session. Each assertion has its own ID. Withdrawing one leaves the other in
@@ -170,7 +189,7 @@ effect. Later uses of those steps stay in the session view.
 Follow **Check for automatic work** to see the [reactions](#find-what-ran-automatically)
 connected to all active links in one report.
 Follow a handoff with the printed `itl show` command, check its evidence and link that step too if appropriate.
-Use `itl withdraw ASSERTION` to correct a mistake. For a broader claim see [whole sessions](#connect-a-session-to-work).
+For a broader claim see [whole sessions](#connect-a-session-to-work).
 
 ### Read commit links in a program
 

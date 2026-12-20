@@ -1187,6 +1187,11 @@ The run controller, worker view and admission workflow read the same [run record
 The [standalone product](engine/cli/README.md) composes replaceable [Rust packages](engine/guide.md).
 The [CLI](engine/cli/src/main.rs) owns demo, log, id, run, pick, link, withdraw, why, compare, impact, path, snapshot, replay and the optional swarm simulation.
 [Session views](engine/cli/src/sessions.rs) own `itl sessions`, `show` and the invocation scope of `link --invocation`, `why` and `withdraw`.
+Repeating `--invocation` selects steps across sessions for one commit.
+The command resolves the revision once, checks the selected steps under
+one writer lock and records new assertions together with any new commit
+observation in one journal group. Each step retains its own assertion ID
+and withdrawal history. Later steps require a separate assertion.
 `itl sessions --json` and Python's `Events.sessions` return the journal
 head, sessions ordered by their latest start, the steps within each and
 the distinct commits with active links. The index reads session details
