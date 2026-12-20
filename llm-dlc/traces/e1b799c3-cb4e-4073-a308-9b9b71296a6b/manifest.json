@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T01:45:52.065Z",
-  "duration_seconds": 2827,
+  "ended": "2026-12-20T02:02:04.845Z",
+  "duration_seconds": 3800,
   "stats": {
     "turns": 1,
-    "api_calls": 147,
-    "tool_calls": 163,
-    "tool_errors": 4,
+    "api_calls": 183,
+    "tool_calls": 199,
+    "tool_errors": 5,
     "compactions": 1,
     "peak_context_tokens": 414867,
     "usage": {
-      "input_tokens": 294,
-      "output_tokens": 208606,
-      "cache_read_input_tokens": 34139821,
-      "cache_creation_input_tokens": 628771
+      "input_tokens": 366,
+      "output_tokens": 252301,
+      "cache_read_input_tokens": 44145211,
+      "cache_creation_input_tokens": 692162
     }
   },
   "tools": {
-    "Bash": 151,
+    "Bash": 187,
     "Read": 6,
     "Write": 5,
     "Agent": 1
@@ -59,24 +59,24 @@
     {
       "index": 1,
       "started": "2026-12-20T01:31:20.296Z",
-      "ended": "2026-12-20T01:45:52.065Z",
+      "ended": "2026-12-20T02:02:04.845Z",
       "turns": 0,
-      "api_calls": 54,
+      "api_calls": 90,
       "usage": {
-        "input_tokens": 108,
-        "output_tokens": 69919,
-        "cache_read_input_tokens": 8886890,
-        "cache_creation_input_tokens": 225807
+        "input_tokens": 180,
+        "output_tokens": 113614,
+        "cache_read_input_tokens": 18892280,
+        "cache_creation_input_tokens": 289198
       },
-      "peak_context_tokens": 241231
+      "peak_context_tokens": 304622
     }
   ],
   "log": {
-    "sha256": "8f0fd55e11a0135b9669ab293baee0a8470d79001e7df9b537970ed55760fabf",
-    "bytes": 1499975,
-    "lines": 789,
+    "sha256": "f82638458d67a5bbf237b827c6480cb9d541a8e336ce2df9c4348f5450b2e36e",
+    "bytes": 1694709,
+    "lines": 957,
     "gzip_bytes": null,
-    "cutId": "945e88c8479a01c0ea27625a63e85d51cd2afa870efb7af93b4563400688441a",
+    "cutId": "f139dfff566c1f98401421dfd14a99e66582cd57f54829fe34af52a6af7623a2",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -159,6 +159,14 @@
       "summary": "Declare one command and read one declaration for each itl questions invocation",
       "body": "itl questions, itl ask and itl init print and accept exactly what they did. In engine/python/itl_catalog.py, parser(argv) declares only the command the invocation names (the others' declarations go to an object that keeps none; group help, an unknown command and parser() build everything), itl ask reads the one declaration its name leads to and falls back to the whole scan when it is absent, itl questions compare reads an inventory behind both answers once, the twelve repeated action and command tests in run became one table and a verify function, and three copies of the withdrawal check became one loop. tomllib, difflib and secrets are imported where they are used.\n\nVerified three ways. In process against the files before: 349 commands and 1,056 parses give the same bytes, exit codes and usage text. Through the binaries before and after: 46 commands from the root and from engine/python, 92 runs and 492 KB, differ only in the digests of the two edited modules that an answer records. Tests: test_catalog, test_questions, test_support and test_inference, 200 pass in 1.1 s; test_costs.py run --changed passes (312 Rust tests in 15 binaries, 2 Python files); the cost lint agrees. No test was added: the export test now parses as main does and the compare test counts inventory reads, 3 where the code before made 4. Measured: 211 read-only commands in one process 2,509 to 1,966 ms; 30 commands through the binary 1,622 to 1,515 ms.\n\nThe results page gains the map the brief asked for: the seventeen commands with their flags, and the six forms besides impact that ask what a withdrawal would change. Their calculation was already one (itl_support.py); they differ in what they read and print, so none was made an alias, and the page proposes impact as the one form for a person to decide. Four more proposals that change what is printed (focused JSON, compact JSON, shorter text, paths away from the root) and one finding (two ways to find the root) are recorded there, not applied.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "8f0fd55e11a0135b9669ab293baee0a8470d79001e7df9b537970ed55760fabf"
+    },
+    {
+      "change_id": "zulmnpyvkvupkpyuuunxvvlyqqoqttrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Load the catalog's rarely used modules when they are used",
+      "body": "Every itl questions, itl ask and itl init command loaded four standard-library modules that almost none use: colour support and shutil, which argparse loads since Python 3.14 as soon as one argument is declared (10 ms), and subprocess and tempfile (3.5 ms). The catalog's parsers now name a help formatter (_Help in engine/python/itl_catalog.py) that keeps its set-up calls and makes them in order when it first formats, each group of commands is given its prefix so that argparse formats no usage line to work it out, and subprocess and tempfile are imported at their four uses in itl_inference.py and itl_catalog.py. Help, usage and errors are still printed by the standard formatter after its standard set-up.\n\nVerified: 73 commands through the binary from the root and from engine/python (146 runs, 525 KB, with the help of every command and eighteen usage errors) print the same bytes as the build before, apart from the digests of the edited modules that an answer records. Declaring one command takes 1.0 to 1.3 ms where it took 8.7 to 9.0; a plain command loads 91 modules where it loaded 131; the 41 commands that exit 0 took a median of 56 ms and take 44 on a busy machine. Tests: the four engine Python test files, 201 pass; test_costs.py run --changed with TMPDIR under the cache, 61 of 61 Python files and the Rust binaries pass (826 executed). One unit test is added, 7 ms in process, which guards the cost: it fails when declaring commands sets a formatter up or a rare module is imported at the top of a file again, as on the code before; its row is in lib/tests/costs.json and the cost lint agrees.\n\nThe same run without TMPDIR failed llm-dlc/tools/test_viewer_snapshot.py, which refuses a private folder under /tmp because an empty /tmp/.git folder dated 2026-12-11 is there: not this change, and left for the user.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "f82638458d67a5bbf237b827c6480cb9d541a8e336ce2df9c4348f5450b2e36e"
     }
   ],
   "logs": {
@@ -258,6 +266,15 @@
       "lines": 789,
       "gzip_bytes": null,
       "cutId": "945e88c8479a01c0ea27625a63e85d51cd2afa870efb7af93b4563400688441a",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "f82638458d67a5bbf237b827c6480cb9d541a8e336ce2df9c4348f5450b2e36e": {
+      "url": null,
+      "bytes": 1694709,
+      "lines": 957,
+      "gzip_bytes": null,
+      "cutId": "f139dfff566c1f98401421dfd14a99e66582cd57f54829fe34af52a6af7623a2",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

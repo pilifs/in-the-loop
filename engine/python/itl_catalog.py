@@ -7,7 +7,6 @@ import os
 from pathlib import Path
 import re
 import shlex
-import subprocess
 import sys
 
 # Keep existing Python imports of the presentation helpers working.
@@ -432,6 +431,7 @@ def local_inventory(ws, at):
     require(ws.binary and os.path.isabs(ws.binary), "use the installed itl to read the local journal")
     if at is not None:
         digest(at)
+    import subprocess  # as Ledger.local does: only a read of the local journal starts a process
     try:
         return Ledger.local(binary=ws.binary, cwd=ws.root, at=at, for_questions=True)
     except subprocess.CalledProcessError:
@@ -1818,6 +1818,33 @@ def edit(ws, projects, defaults, entries, errors, args):
             print(line, end="" if line.endswith("\n") else "\n\\ No newline at end of file\n")
 
 
+class _Help(argparse.HelpFormatter):
+    """The standard formatter, set up when it first formats and not when it is made.
+
+    Since Python 3.14 argparse makes one for each parser as soon as an argument
+    is declared, to check the declaration, and setting it up loads colour
+    support and the terminal's size: 10 ms of every command. The calls are
+    kept and made in order at the first attribute they would have set, so what
+    is printed is the same.
+    """
+    def __init__(self, *args, **settings):
+        self._pending = [(super().__init__, args, settings)]
+
+    def _set_color(self, *args, **settings):
+        pending = self.__dict__.get("_pending")
+        if pending is None:
+            return super()._set_color(*args, **settings)
+        pending.append((super()._set_color, args, settings))
+
+    def __getattr__(self, name):
+        pending = self.__dict__.pop("_pending", None)
+        if pending is None:
+            raise AttributeError(name)
+        for call, args, settings in pending:
+            call(*args, **settings)
+        return getattr(self, name)
+
+
 class _Unbuilt:
     """A command this invocation cannot reach. Take its declarations and keep none."""
     def __getattr__(self, name):
@@ -1839,21 +1866,25 @@ def parser(argv=None):
         only = "questions " + argv[1]
     built = []
     unbuilt = _Unbuilt()
-    cli = argparse.ArgumentParser(prog="itl", allow_abbrev=False)
-    commands = cli.add_subparsers(dest="action", required=True)
-    init = commands.add_parser("init", help="create the guide and manifest", allow_abbrev=False)
+    # Each parser names the formatter, and each group of commands its prefix: argparse
+    # would otherwise format a usage line, and load colour support, to work the prefix out.
+    cli = argparse.ArgumentParser(prog="itl", allow_abbrev=False, formatter_class=_Help)
+    commands = cli.add_subparsers(dest="action", required=True, prog="itl")
+    init = commands.add_parser("init", help="create the guide and manifest", allow_abbrev=False,
+                               formatter_class=_Help)
     init.add_argument("--history", action="store_true",
                       help="also add shared outcomes, picks, trace and references questions for itl run")
     catalog = commands.add_parser("questions", help="discover and customize project questions",
+                                  formatter_class=_Help,
                                   description="Received an answer? Start with itl questions verify --file ANSWER "
                                               "--pin SHA256 --inventory FILE --show. Use the same files with "
                                               "itl questions fields to draft a question, then itl ask to run it.")
-    actions = catalog.add_subparsers(dest="command", required=True)
+    actions = catalog.add_subparsers(dest="command", required=True, prog="itl questions")
 
     def verb(key, **settings):
         if only in (None, "questions " + key):
             built.append(key)
-            return actions.add_parser(key, allow_abbrev=False, **settings)
+            return actions.add_parser(key, allow_abbrev=False, formatter_class=_Help, **settings)
         return unbuilt
 
     for key, help_text in (("list", "list inert declarations"),
@@ -2069,7 +2100,8 @@ def parser(argv=None):
                            help="group cases by result or reason after replay. Add --json for every ID")
         group.add_argument("--members", type=int, metavar="N",
                            help="list all case IDs in group N from --roster on this same reading")
-    query = commands.add_parser("ask", help="answer a qualified question", allow_abbrev=False)
+    query = commands.add_parser("ask", help="answer a qualified question", allow_abbrev=False,
+                                formatter_class=_Help)
     if only not in (None, "ask"):
         query = unbuilt
     query.add_argument("question", metavar="SCOPE/NAME")

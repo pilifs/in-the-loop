@@ -11,8 +11,9 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   follow, eight of them reproduced on a build of that tree. No breach of the brief's boundary was found in either
   pass (E10, E17).
 - **Measured:** what every `itl` command pays as the journal grows, and where the time goes.
-- **Optimised, in landed code the events run does not touch:** `itl questions`, `itl ask` and `itl init` start in
-  about a third of the time; reading a journal of 200,000 records takes 17% less and appending to it 14% less.
+- **Optimised, in landed code the events run does not touch:** `itl questions`, `itl ask` and `itl init` took 130
+  to 159 ms a command and take 37 to 47; reading a journal of 200,000 records takes 17% less and appending to it
+  14% less.
 - **The `itl questions` command line:** its seventeen commands and the six overlapping withdrawal forms are mapped
   [below](#the-itl-questions-command-line). The calculation behind them was already one; the catalog now declares
   one command for each invocation, reads one declaration for `ask` and one shared inventory for `compare`, with the
@@ -311,6 +312,7 @@ used this one (`sessions.rs:135-147,175`). E12 has two more places (`brief_intak
 | Path | Before | After | How |
 |---|---:|---:|---|
 | `itl questions list`, `inspect`, `--help`; `itl ask --help` | 130 to 159 ms | 50 to 55 ms | [The build compiles the embedded catalog](#the-build-compiles-the-embedded-catalog) |
+| The same commands, then | 56 ms, median of 41 | 44 ms | [One command declared](#what-was-changed), [rare modules loaded when used](#rare-modules-load-when-they-are-used) |
 | Project a 200,000-record history into the standard view | 85 to 96 ms | 43 to 52 ms | [Lookup tables hashed, IDs without allocation](#lookup-tables-hashed-ids-without-allocation) |
 | SHA-256 of the journal's 59 MB | 153 ms, 383 MB/s | 127 ms, 464 MB/s | [Rounds unrolled](#sha-256-with-its-rounds-unrolled) |
 | Verify a 200,000-record journal (`recover`) | 424 to 431 ms | 375 to 383 ms | both |
@@ -336,6 +338,35 @@ The test `catalog::tests::the_build_compiled_each_embedded_module_for_this_inter
 behaviour: it fails when the build's code would not be taken (wrong interpreter tag, a missing module, a digest that
 differs), which is the way this optimisation would silently stop working, and checks that both paths print the same
 bytes. It asserts no timing; it prints both (46 ms and 109 ms in the debug build).
+
+### Rare modules load when they are used
+
+After the build-time compile, most of a command's 50 ms was the standard library. Four modules were loaded by every
+command and used by almost none:
+
+| Module | Cost at start | Loaded by | Needed for |
+|---|---:|---|---|
+| `_colorize` (with `dataclasses`, `inspect`) | 7.3 ms | `argparse`, since Python 3.14, at the first declared argument | help, usage and error text |
+| `shutil` | 3.0 ms | `argparse`, for the terminal's width | the same |
+| `subprocess` | 2.6 ms | `itl_inference.py`, `itl_catalog.py` | reading the local journal, the native index |
+| `tempfile` | 0.9 ms more | `itl_inference.py` | a spooled read |
+
+`subprocess` and `tempfile` are now imported at their four uses. For the other two, `argparse` makes a help
+formatter for each parser as soon as an argument is declared, to check the declaration, and setting the formatter up
+is what loads them. The catalog's parsers now name a formatter (`_Help` in `itl_catalog.py`) that keeps the set-up
+calls and makes them, in order, at the first attribute they would have set; each group of commands is also given its
+prefix (`prog`), which `argparse` otherwise works out by formatting a usage line. Help, usage and errors are printed
+by the standard formatter after its standard set-up, so they read the same: the 146 runs below include the help of
+every command and eighteen usage errors.
+
+Declaring one command took 8.7 to 9.0 ms and takes 1.0 to 1.3; a plain command loads 91 modules where it loaded
+131. Through the binary, 73 commands run from the root and from `engine/python` (146 runs, 525 KB) print the same
+bytes as the build before this section and the last, apart from the digests of the three edited modules that an
+answer records; the 41 of them that exit 0 took a median of 56 ms and take 44 on a busy machine (`questions list`
+54 to 36, `ask java/review` 62 to 43). The test added,
+`Catalog.test_declaring_a_command_sets_up_no_formatter_and_names_no_rarely_used_module`, runs in process in 7 ms
+and guards the cost: it fails when declaring commands sets a formatter up or when one of the modules is imported at
+the top of a file again, as it does on the code before, and it checks that formatting still gives the standard text.
 
 ### Lookup tables hashed, IDs without allocation
 
@@ -483,8 +514,10 @@ imports are most of it.
 ## Next
 
 1. Review events-run cycle 5 and whatever follows, starting after `2a82ddb98aa2`.
-2. The catalog's start: `itl_inference.py` imports `subprocess` and `tempfile` for four rare uses (5 to 6 ms of
-   every command), and `Ledger.read` decodes each line twice and again at each lookup (half of a replay).
+2. `Ledger.read` in `itl_inference.py` decodes each line, encodes it again for the canonical check, and decodes it
+   once more at each lookup: about half of a replay. What is left of a command's 37 to 47 ms after that is the
+   interpreter (6 ms), the modules every command needs (`argparse`, `json`, `hashlib`, `pathlib`, `re`) and
+   loading the six embedded modules.
 3. The proposals under [the command line](#proposals-not-applied-because-they-change-what-is-printed), in the order
    a person chooses.
 4. When the events run has ended and its line has landed: E1's two store changes, with the benchmark, as the first

@@ -57,6 +57,22 @@ class Catalog(unittest.TestCase):
     def ask(self, *args):
         return cli.run(self.ws, self.parser.parse_args(args), {"reader": "installed"})
 
+    def test_declaring_a_command_sets_up_no_formatter_and_names_no_rarely_used_module(self):
+        # The cost of every start, not a behaviour: argparse would set a formatter up for each parser
+        # (colour support, the terminal's size), and three modules are imported only where they are used.
+        import argparse
+        import itl_inference
+        import itl_workspace
+        with patch.object(argparse.HelpFormatter, "__init__", side_effect=AssertionError("a formatter was set up")):
+            for argv in (None, ("questions", "list"), ("ask", "one/review"), ("init",)):
+                tree = cli.parser(argv)
+            self.assertEqual(tree.parse_args(("init",)).action, "init")
+        rare = {"subprocess", "tempfile", "TemporaryFile", "tomllib", "difflib", "secrets"}
+        for module in (cli, itl_inference, itl_workspace):
+            self.assertFalse(rare & set(vars(module)), module.__name__)
+        # Formatting makes the kept calls first, so the text is the standard formatter's.
+        self.assertEqual(tree.format_usage(), "usage: itl [-h] {init,questions,ask} ...\n")
+
     def test_roster_replays_every_case_before_showing_a_group_even_outside_the_checkout(self):
         old = self.h.revision
         for key in ("crew/5", "crew/3", "crew/1", "crew/2", "crew/4", "unrelated"):
