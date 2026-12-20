@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -149,10 +150,30 @@ class ARepository(unittest.TestCase):
         self.jj("git", "init", "--colocate", str(self.root))
         (self.root / "a.txt").write_text("one\n")
         self.jj("describe", "-m", "base")
-        side = self.root.parent / "side"
+        side = self.root.parent / "side with space"
+        gone = self.root.parent / "gone"
         self.jj("workspace", "add", "--name", "side", str(side))
-        found = run_common.workspaces(self.root)
-        self.assertEqual((sorted(found), found["side"]), (["default", "side"], side))
+        self.jj("workspace", "add", "--name", "gone", str(gone))
+        self.jj("workspace", "add", "--name", "forgotten", str(self.root.parent / "forgotten"))
+        self.jj("workspace", "forget", "forgotten")
+        shutil.rmtree(gone)  # its recorded root is still listed
+        found = {"default": self.root, "side": side, "gone": gone}
+        real, asked = run_common.jj, []
+
+        def jj(where, *args, **more):
+            self.assertIs(more.get("snapshot"), False)
+            asked.append(args)
+            if refuses and args[:3] == ("workspace", "list", "-T") and "root" in args[3]:
+                return subprocess.CompletedProcess(args, 1, "", "Error: Failed to parse template")
+            return real(where, *args, **more)
+
+        with mock.patch.object(run_common, "jj", jj):
+            for refuses in (False, True):
+                asked.clear()
+                self.assertEqual(run_common.workspaces(self.root), found)
+                self.assertEqual(len(asked), 2 + len(found) if refuses else 1, asked)
+                if refuses:
+                    self.assertEqual({a[-1] for a in asked if a[:2] == ("workspace", "root")}, set(found))
         self.assertEqual(run_common.store(side), run_common.store(self.root))
         self.assertIsNone(run_common.store(self.root.parent / "nowhere"))
         (side / "new.txt").write_text("not yet seen by jj\n")

@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T23:27:27.562Z",
-  "duration_seconds": 11245,
+  "ended": "2026-12-20T23:27:51.722Z",
+  "duration_seconds": 11269,
   "stats": {
     "turns": 6,
-    "api_calls": 553,
-    "tool_calls": 937,
+    "api_calls": 556,
+    "tool_calls": 943,
     "tool_errors": 22,
     "compactions": 1,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 1092172,
-      "output_tokens": 186688,
-      "cache_read_input_tokens": 163231107,
+      "input_tokens": 1095995,
+      "output_tokens": 187696,
+      "cache_read_input_tokens": 164392078,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 475,
-    "Bash": 427,
+    "exec": 478,
+    "Bash": 430,
     "followup_task": 27,
     "send_message": 4,
     "spawn_agent": 3,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-20T21:42:20.729Z",
-      "ended": "2026-12-20T23:27:27.562Z",
+      "ended": "2026-12-20T23:27:51.722Z",
       "turns": 2,
-      "api_calls": 234,
+      "api_calls": 237,
       "usage": {
-        "input_tokens": 516695,
-        "output_tokens": 81214,
-        "cache_read_input_tokens": 49505043,
+        "input_tokens": 520518,
+        "output_tokens": 82222,
+        "cache_read_input_tokens": 50666014,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 385421
+      "peak_context_tokens": 389235
     }
   ],
   "log": {
-    "sha256": "4b3955eb11898539f257b7c3a66611d5a3f02805325c3776869cb99722f9799c",
-    "bytes": 7683990,
-    "lines": 4342,
+    "sha256": "7f203b6f0e39fc5eff5db96e5cfc6a9eef1dead7e5df35fad86b7fc06638b078",
+    "bytes": 7706448,
+    "lines": 4366,
     "gzip_bytes": null,
-    "cutId": "70e4fed79880eab27cd473d9b81d30121e75d3377f27441e2a4f7d26437b3e20",
+    "cutId": "62727ec9edb4e61e3553ce6f2d1bd46ec85c93518db4bfe3d94320e250875c92",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -285,6 +285,14 @@
       "summary": "Show catalog file paths relative to the caller",
       "body": "Render worktree paths from the directory that invoked the CLI while preserving Git-root-relative references in saved answers and JSON.\n\nAdapted 9e7244abef54. Changed tests passed for root and nested displays, paths with spaces, replays and unchanged JSON.",
       "log_sha256": "4b3955eb11898539f257b7c3a66611d5a3f02805325c3776869cb99722f9799c"
+    },
+    {
+      "change_id": "omowuzxopxoolqyuwtyzytoqolntyymx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read workspace names and folders together",
+      "body": "Use one jj query for workspace locations in run_common and sync. Fall back to individual root lookups on older versions. Keep working-copy snapshots off.\n\nAdapted f8a43bbef90f. The isolated workspace and sync controls passed for spaces, deleted and forgotten roots, the fallback and the number of queries.",
+      "log_sha256": "7f203b6f0e39fc5eff5db96e5cfc6a9eef1dead7e5df35fad86b7fc06638b078"
     }
   ],
   "logs": {
@@ -519,6 +527,15 @@
       "lines": 4342,
       "gzip_bytes": null,
       "cutId": "70e4fed79880eab27cd473d9b81d30121e75d3377f27441e2a4f7d26437b3e20",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "7f203b6f0e39fc5eff5db96e5cfc6a9eef1dead7e5df35fad86b7fc06638b078": {
+      "url": null,
+      "bytes": 7706448,
+      "lines": 4366,
+      "gzip_bytes": null,
+      "cutId": "62727ec9edb4e61e3553ce6f2d1bd46ec85c93518db4bfe3d94320e250875c92",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

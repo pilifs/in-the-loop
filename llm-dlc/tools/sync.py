@@ -4384,14 +4384,23 @@ def workspace_roots() -> list[Path]:
     """The folders of this repository's other jj workspaces. Read without a snapshot: a snapshot writes the
     repository's shared store, which a Codex worker's sandbox in a side workspace cannot, so `jj workspace list`
     failed there and adopt-logs found no workspace to take a log from (2026-11-20: the worker then asked to leave
-    the sandbox, and the automatic reviewer refused)."""
-    listed = jj("--ignore-working-copy", "workspace", "list", "-T", 'name ++ "\\n"')
-    out = []
-    for name in (listed.stdout.split() if listed.returncode == 0 else []):
-        r = jj("--ignore-working-copy", "workspace", "root", "--name", name)
-        if r.returncode == 0 and r.stdout.strip() and Path(r.stdout.strip()).resolve() != REPO.resolve():
-            out.append(Path(r.stdout.strip()))
-    return out
+    the sandbox, and the automatic reviewer refused).
+
+    One call lists the names with their folders (`root`, empty when jj has none recorded). Asking for each folder in
+    a call of its own, as this did, took half a second for this repository's three dozen workspaces where the one
+    call takes 30 ms. A jj whose listing cannot name the folder refuses the template, and only then is each asked."""
+    listed = jj("--ignore-working-copy", "workspace", "list", "-T", 'name ++ "\\0" ++ root ++ "\\0"')
+    if listed.returncode == 0:
+        fields = listed.stdout.split("\0")
+        folders = [folder.strip() for name, folder in zip(fields[::2], fields[1::2]) if name and not re.search(r"\s", name)]
+    else:
+        named = jj("--ignore-working-copy", "workspace", "list", "-T", 'name ++ "\\n"')
+        folders = []
+        for name in (named.stdout.split() if named.returncode == 0 else []):
+            r = jj("--ignore-working-copy", "workspace", "root", "--name", name)
+            folders.append(r.stdout.strip() if r.returncode == 0 else "")
+    here = REPO.resolve()
+    return [Path(folder) for folder in folders if folder and Path(folder).resolve() != here]
 
 
 ADOPTION_SCHEMA = "itl-log-adoption/v1"
