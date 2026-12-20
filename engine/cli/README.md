@@ -58,9 +58,11 @@ Open `itl show` and follow the printed `itl events --from ID` command to see its
 Use an event ID in the same command to trace its inputs and see which other events used it.
 Two events that just share an input remain separate.
 
-After `itl snapshot DIRECTORY`, add `--offline COPY` to `sessions`, `show`, `events` or `why`,
-using the printed snapshot path for COPY on each command. Offline `why` takes a full commit ID.
-These views work outside Git and never launch a handler.
+After `itl snapshot DIRECTORY`, try `itl sessions --offline COPY` with the printed snapshot path.
+The suggested `show`, `events` and `why` commands carry that path through each step.
+Use the same working directory for a relative path. Offline `why` takes a full commit ID.
+These views work outside Git and never launch a handler. A slow pager can stay open
+while another program records new events.
 
 ## Ask a project question
 

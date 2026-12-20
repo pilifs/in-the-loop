@@ -114,7 +114,7 @@ fn summary(store: &Store, details: &Details, row: &Invocation) -> String {
     format!("{client:?}{label}  {}", status(row.outcome, row.gap))
 }
 
-fn render(out: &mut impl Write, store: &Store, details: &Details, steps: &HashMap<Id, &Step>, row: &Invocation) -> io::Result<()> {
+fn render(out: &mut impl Write, store: &Store, details: &Details, steps: &HashMap<Id, &Step>, row: &Invocation, suffix: &str) -> io::Result<()> {
     writeln!(out, "  {}  {}", row.id, summary(store, details, row))?;
     writeln!(out, "    started {}  base {}", timestamp(row.at_ms),
              row.base.as_ref().map_or_else(|| "unknown".to_owned(), ToString::to_string))?;
@@ -123,7 +123,7 @@ fn render(out: &mut impl Write, store: &Store, details: &Details, steps: &HashMa
     if let Some(pin) = step.output { writeln!(out, "    observed output {}", itl_engine::digest_hex(pin))?; }
     for (id, role) in dependencies(step) {
         match steps[&id].session {
-            Some(session) => writeln!(out, "    declared {role} from {id}  → itl show {session}")?,
+            Some(session) => writeln!(out, "    declared {role} from {id}  → itl show {session}{suffix}")?,
             None => writeln!(out, "    declared {role} from pick {id}")?,
         }
     }
@@ -146,28 +146,31 @@ fn successors<'a>(workflow: &'a Workflow, steps: &HashMap<Id, &Step>, session: I
     next
 }
 
-pub fn show(store: &Store, list: bool, selector: Option<&str>) -> Result<()> {
-    let mut out = io::stdout().lock();
+pub fn show(store: &Store, list: bool, selector: Option<&str>, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let view = store.view();
     let details = Details::read(store)?;
     let mut seen = HashSet::new();
     let recent: Vec<_> = view.invocations().rev().filter(|r| seen.insert(r.session)).collect();
     if recent.is_empty() && selector.is_none() {
-        writeln!(out, "Record your first session with itl run -- PROGRAM [ARGS...]")?;
+        if suffix.is_empty() {
+            writeln!(out, "Record your first session with itl run -- PROGRAM [ARGS...]")?;
+        } else {
+            writeln!(out, "No sessions recorded in this snapshot")?;
+        }
         return Ok(());
     }
     if list {
         for (i, row) in recent.iter().enumerate() {
-            writeln!(out, "itl show {}  {}  {}  {}", i+1, row.session, timestamp(row.at_ms),
+            writeln!(out, "itl show {}{suffix}  {}  {}  {}", i+1, row.session, timestamp(row.at_ms),
                      summary(store, &details, row))?;
         }
         return Ok(());
     }
     let session = match selector.unwrap_or("1") {
         id if id.len() == 32 => id.parse()?,
-        n => recent.get(n.parse::<usize>()?.wrapping_sub(1)).ok_or("unknown session number, see itl sessions")?.session,
+        n => recent.get(n.parse::<usize>()?.wrapping_sub(1)).ok_or_else(|| format!("unknown session number, see itl sessions{suffix}"))?.session,
     };
-    view.session(session).ok_or("unknown session, see itl sessions")?;
+    view.session(session).ok_or_else(|| format!("unknown session, see itl sessions{suffix}"))?;
     let uses = crate::events::uses(store)?;
     writeln!(out, "session {session}  ·  observed processes in start order")?;
     let workflow = Workflow::read(&store.history()?)?;
@@ -175,13 +178,13 @@ pub fn show(store: &Store, list: bool, selector: Option<&str>) -> Result<()> {
     let next = successors(&workflow, &steps, session);
     let links = details.by_invocation();
     for row in view.invocations().filter(|r| r.session == session) {
-        render(&mut out, store, &details, &steps, row)?;
+        render(out, store, &details, &steps, row, suffix)?;
         for (step, role) in next.get(&row.id).into_iter().flatten() {
             let id = step.invocation;
             if let Some(session) = step.session {
                 let label = details.labels.get(&id).map(|text| format!(" {text:?}")).unwrap_or_default();
                 let outcome = status(step.outcome, step.gap);
-                writeln!(out, "    {role} declared by {id}{label}  {outcome}  → itl show {session}")?;
+                writeln!(out, "    {role} declared by {id}{label}  {outcome}  → itl show {session}{suffix}")?;
             } else {
                 let selected = step.pick.as_ref().and_then(|pick| pick.winner()) == Some(row.id);
                 let status = if selected { "selected" } else { "candidate" };
@@ -189,21 +192,22 @@ pub fn show(store: &Store, list: bool, selector: Option<&str>) -> Result<()> {
             }
         }
         if let Some(count) = uses.get(&row.id) {
-            writeln!(out, "    application references {count}  → itl events --from {}", row.id)?;
+            writeln!(out, "    application references {count}  → itl events --from {}{suffix}", row.id)?;
         }
         for (id, link) in links.get(&row.id).into_iter().flatten().filter(|(_, l)| !l.withdrawn) {
-            writeln!(out, "    assertion {id}  → itl why {}", link.commit)?;
+            writeln!(out, "    assertion {id}  → itl why {}{suffix}", link.commit)?;
         }
     }
     for claim in view.claims().filter(|c| c.session == session && c.withdrawn_by.is_none()) {
-        writeln!(out, "  whole session assertion {}  → itl why {}", claim.id, claim.commit)?;
+        writeln!(out, "  whole session assertion {}  → itl why {}{suffix}", claim.id, claim.commit)?;
     }
-    writeln!(out, "To confirm one contribution use itl link --invocation ID REV")?;
+    if suffix.is_empty() {
+        writeln!(out, "To confirm one contribution use itl link --invocation ID REV")?;
+    }
     Ok(())
 }
 
-pub fn why(store: &Store, commit: &Oid) -> Result<()> {
-    let mut out = io::stdout().lock();
+pub fn why(store: &Store, commit: &Oid, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let view = store.view();
     let details = Details::read(store)?;
     let steps = if store.count() == 0 { vec![] } else { Workflow::read(&store.history()?)?.steps };
@@ -214,8 +218,9 @@ pub fn why(store: &Store, commit: &Oid) -> Result<()> {
     for claim in view.contributors(commit) {
         found = true;
         writeln!(out, "  {:?} assertion {}  session {}  including later work", claim.source, claim.id, claim.session)?;
+        writeln!(out, "    → itl show {}{suffix}", claim.session)?;
         for row in view.invocations().filter(|row| row.session == claim.session) {
-            render(&mut out, store, &details, &steps, row)?;
+            render(out, store, &details, &steps, row, suffix)?;
         }
     }
     for row in view.invocations() {
@@ -225,11 +230,13 @@ pub fn why(store: &Store, commit: &Oid) -> Result<()> {
                 continue;
             }
             found = true;
-            writeln!(out, "  Operator assertion {id}  one invocation  → itl show {}", link.session)?;
-            render(&mut out, store, &details, &steps, row)?;
+            writeln!(out, "  Operator assertion {id}  one invocation  → itl show {}{suffix}", link.session)?;
+            render(out, store, &details, &steps, row, suffix)?;
         }
     }
-    if !found { writeln!(out, "no active session evidence  ·  inspect itl sessions before linking a step")?; }
+    if !suffix.is_empty() {
+        if !found { writeln!(out, "no active session evidence  ·  inspect itl sessions{suffix}")?; }
+    } else if !found { writeln!(out, "no active session evidence  ·  inspect itl sessions before linking a step")?; }
     else { writeln!(out, "Correct an operator assertion with itl withdraw ASSERTION")?; }
     for claim in view.claims().filter(|claim| &claim.commit == commit && claim.withdrawn_by.is_some()) {
         writeln!(out, "  withdrawn assertion {}  session {}", claim.id, claim.session)?;

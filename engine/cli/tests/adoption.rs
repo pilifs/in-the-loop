@@ -1448,7 +1448,7 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     let link = read(&repo, &["link", "--invocation", &fix, &first]);
     read(&repo, &["withdraw", link.split_whitespace().nth(2).unwrap()]);
     assert!(!read(&repo, &["why", &first]).contains("check rounding"));
-    let dest = tmp.path().join("snapshot");
+    let dest = tmp.path().join("today's snapshot");
     fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
     let copy = read(&repo, &["snapshot", dest.to_str().unwrap()]);
     let outside = tmp.path();
@@ -1456,9 +1456,18 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     // The first commit is still the base of the later invocation.
     assert!(!after_withdrawal.contains(&format!("itl why {first}")));
     assert!(after_withdrawal.contains(&format!("itl why {second}")));
-    assert_eq!(read(outside, &["show", &b, "--offline", copy.trim()]), after_withdrawal);
-    assert_eq!(read(outside, &["sessions", "--offline", copy.trim()]), read(&repo, &["sessions"]));
-    assert_eq!(read(outside, &["why", &first, "--offline", copy.trim()]), read(&repo, &["why", &first]));
+    let live_sessions = read(&repo, &["sessions"]);
+    let live_why = read(&repo, &["why", &first]);
+    run(&["run", "--session", &b, "--label", "after snapshot", "--", "true"], 0);
+    let suffix = format!(" --offline '{}'", copy.trim().replace('\'', "'\\''"));
+    for (cmd, live) in [(vec!["show", &b], after_withdrawal), (vec!["sessions"], live_sessions),
+                        (vec!["why", &first], live_why)] {
+        let frozen = good(itl(outside, &cmd).args(["--offline", copy.trim()]).env("PATH", "").output().unwrap());
+        assert!(!frozen.contains("itl link") && !frozen.contains("itl withdraw"));
+        assert!(frozen.lines().filter(|l| l.contains("itl ")).all(|l| l.contains(&suffix)));
+        assert_eq!(frozen.replace(&suffix, "").lines().collect::<Vec<_>>(),
+                   live.lines().filter(|l| !l.contains("itl link") && !l.contains("itl withdraw")).collect::<Vec<_>>());
+    }
     assert!(!itl(outside, &["why", "HEAD", "--offline", copy.trim()]).output().unwrap().status.success());
     let data = fs::read_dir(copy.trim()).unwrap().flatten().find(|f| f.file_name().to_string_lossy().starts_with("data-")).unwrap();
     fs::write(Path::new(read(&repo, &["path"]).trim()).join(data.file_name()), "changed").unwrap();
@@ -1484,7 +1493,7 @@ print(start)
     assert!(read(&repo, &["events", "--from", start.trim()]).contains(&format!("itl show {owner}")));
     assert!(!itl(tmp.path(), &["run","--events","--","touch","launched"]).output().unwrap().status.success());
     assert!(!tmp.path().join("launched").exists());
-    let copy = tmp.path().join("copy");
+    let copy = tmp.path().join("guide's copy");
     fs::DirBuilder::new().mode(0o700).create(&copy).unwrap();
     let script = r#"
 from itl_events import Events, event, identity
@@ -1515,7 +1524,7 @@ assert rows == h.read()
 from pathlib import Path
 store = Path(subprocess.check_output([sys.argv[1],"path"], text=True).strip())
 before = set(store.glob("data-*"))
-batch = [event("docs", str(i), "Edition", {"i": i}) for i in range(10, 110)]
+batch = [event("docs", "x"*700 + str(i), "Edition", {"i": i}) for i in range(10, 110)]
 assert len(h.append(batch)) == len(batch)
 packed, = set(store.glob("data-*")) - before
 assert not h.append(reversed(batch[3:30]))
@@ -1543,6 +1552,8 @@ focused = rows[:5] + rows[-1:]
 assert h.read(focus=rows[2]["id"]) == focused
 assert h.read(focus=start) == rows[:5] + rows[-2:]
 assert h.read(focus=join) == rows[:5] + rows[-2:]
+assert h.read(focus=rows[63]["id"]) == [rows[63]]
+assert h.read(focus=branch) == rows[:2] + rows[-2:]
 try: h.read(focus="f"*32)
 except ValueError: pass
 else: raise AssertionError()
@@ -1550,8 +1561,39 @@ path = subprocess.check_output([sys.argv[1],"snapshot",sys.argv[2]], text=True).
 assert rows == Events(executable=sys.argv[1]).read(offline=path) and len(calls) == 1
 assert h.read(focus=rows[2]["id"],offline=path) == focused
 assert (Path(path)/packed.name).read_bytes() == packed.read_bytes()
+# Follow printed commands from the snapshot, without Git or the checkout.
+import fcntl, os, shlex, json
+def follow(*args):
+    report = subprocess.check_output([sys.argv[1],*args], cwd=sys.argv[2], env={"PATH":""}, text=True)
+    line = next(line for line in report.splitlines() if "→ itl " in line)
+    cmd = shlex.split(line.split("→ ",1)[1])
+    assert cmd[0] == "itl" and cmd[-2:] == ["--offline",path], cmd
+    return cmd[1:]
+opened = follow("show","--offline",path)
+assert opened[:3] == ["events","--from",start]
+back = follow(*opened)
+assert back[0] == "show" and follow(*back) == opened
+assert follow("replay",path) == back
+# A stopped reader cannot block the recorder, even with an undrained pipe.
+fd = os.open(store, os.O_DIRECTORY)
+try:
+    for args in [["events","--json"],["events"],["replay"]]:
+        reader,writer = os.pipe()
+        size = fcntl.fcntl(writer, fcntl.F_SETPIPE_SZ, 4096)
+        with os.fdopen(reader,"rb") as stream, subprocess.Popen([sys.argv[1],*args],stdout=writer) as proc:
+            os.close(writer)
+            first = os.read(reader, 1)
+            try:
+                assert first and proc.poll() is None
+                fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                fcntl.flock(fd,fcntl.LOCK_UN)
+            finally:
+                data = first + stream.read()
+            assert len(data) > size and proc.wait() == 0
+            if "--json" in args: assert json.loads(data) == rows
+finally:
+    os.close(fd)
 # A pipeline consumer can stop before the producer writes its first line.
-import os
 reader, writer = os.pipe()
 os.close(reader)
 try:
@@ -1561,6 +1603,9 @@ try:
 finally:
     os.close(writer)
 packed.write_bytes(b"[]")
+for cmd in [["replay"], ["events","--from",join]]:
+    result = subprocess.run([sys.argv[1], *cmd], capture_output=True)
+    assert result.returncode != 0 and not result.stdout
 for check in [h.read, lambda: h.read(focus=join), lambda: h.append([batch[-1]])]:
     try: check()
     except ValueError: pass

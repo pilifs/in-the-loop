@@ -14,6 +14,12 @@ two sessions once each. Its three linked invocations appear in start order even 
 in reverse. A later release note that explicitly uses the fix leaves the earlier commit view
 unchanged. The same navigation works on a snapshot made before this display change.
 
+Snapshot navigation now includes the directory in the suggested commands and omits advice
+to edit the live journal. A paused pipe previously held the recording lock for all three
+of `events`, `events --json` and `replay`. With the same 62-event history and a 4 KiB pipe,
+the lock was free after the first byte in all three cases. Reports buffer the rendered
+output in memory until verification finishes.
+
 ## What changed
 
 The same private journal holds standard sessions, invocation links and typed application references. Rust checks occurrence identities, retries and prior inputs. The application provides the versioned payload and execution policy. A trusted Python subscription turns a fresh event into a recorded request and outcome. Only a new live event can start a handler. Reading or importing history has no execution authority.

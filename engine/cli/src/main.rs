@@ -220,7 +220,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             return Ok(0);
         }
         if cmd == "replay" {
-            report::replay(&Store::offline(PathBuf::from(directory))?)?;
+            report::print(Store::offline(PathBuf::from(directory))?, true, report::replay)?;
             return Ok(0);
         }
     }
@@ -238,8 +238,8 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             let cwd = env::current_dir()?;
             let root = cwd.ancestors().find(|p| p.join(".git").exists()).ok_or("no Git worktree")?;
             match words.as_slice() {
-                ["compare", ids @ ..] => report::compare(Store::read(root)?.view(), ids)?,
-                ["replay"] => report::replay(&Store::read(root)?)?,
+                ["compare", ids @ ..] => report::print(Store::read(root)?, false, |s, _, out| report::compare(s.view(), ids, out))?,
+                ["replay"] => report::print(Store::read(root)?, false, report::replay)?,
                 ["path"] => println!("{}", Store::location(root)?.display()),
                 ["snapshot", directory] | ["snapshot", directory, "--at", _] => {
                     let (path, head) = Store::snapshot(root, Path::new(directory), words.get(3).copied())?;
@@ -257,37 +257,43 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         ["sessions" | "show", "--offline", dir] | ["show", _, "--offline", dir] => {
             let store = Store::offline(dir.into())?;
             let selector = (words.len() == 4).then_some(words[1]);
-            sessions::show(&store, words[0] == "sessions", selector)?;
+            report::print(store, true, |s, suffix, out|
+                sessions::show(s, words[0] == "sessions", selector, suffix, out))?;
         }
         ["sessions"] | ["show"] | ["show", _] => {
             let store = Store::read(&git::root(&env::current_dir()?)?)?;
-            sessions::show(&store, words[0] == "sessions", words.get(1).copied())?;
+            report::print(store, false, |s, suffix, out|
+                sessions::show(s, words[0] == "sessions", words.get(1).copied(), suffix, out))?;
         }
         ["log"] => {
             let root = git::root(&env::current_dir()?)?;
             let commits = git::log(&root, "HEAD", 10)?;
             let store = Store::read(&root)?;
-            let details = sessions::Details::read(&store)?;
-            use std::io::Write;
-            let mut out = std::io::stdout().lock();
-            for value in commits {
-                let oid = Oid::try_from(value.id)?;
-                let mut seen = std::collections::HashSet::new();
-                let sessions = store.view().contributors(&oid).map(|c| c.session)
-                    .chain(details.links.values().filter(|l| !l.withdrawn && l.commit == oid).map(|l| l.session))
-                    .filter(|id| seen.insert(*id)).map(|id| id.to_string()).collect::<Vec<_>>();
-                let label = if sessions.is_empty() { "no session evidence".to_owned() } else { sessions.join(" ") };
-                writeln!(out, "{oid}  {label}")?;
-            }
-            report::issues(&mut out, store.view(), false)?;
+            report::print(store, false, |store, _, out| {
+                let details = sessions::Details::read(store)?;
+                use std::io::Write;
+                for value in commits {
+                    let oid = Oid::try_from(value.id)?;
+                    let mut seen = std::collections::HashSet::new();
+                    let sessions = store.view().contributors(&oid).map(|c| c.session)
+                        .chain(details.links.values().filter(|l| !l.withdrawn && l.commit == oid).map(|l| l.session))
+                        .filter(|id| seen.insert(*id)).map(|id| id.to_string()).collect::<Vec<_>>();
+                    let label = if sessions.is_empty() { "no session evidence".to_owned() } else { sessions.join(" ") };
+                    writeln!(out, "{oid}  {label}")?;
+                }
+                report::issues(out, store.view(), false, "")?;
+                Ok(())
+            })?;
         }
         ["why", id, "--offline", dir] => {
-            sessions::why(&Store::offline(dir.into())?, &Oid::try_from((*id).to_string())?)?;
+            report::print(Store::offline(dir.into())?, true, |s, suffix, out|
+                sessions::why(s, &Oid::try_from((*id).to_string())?, suffix, out))?;
         }
         ["why", rest @ ..] if rest.len() <= 1 => {
             let root = git::root(&env::current_dir()?)?;
             let (commit, _) = resolve(&root, rest.first().copied().unwrap_or("HEAD"))?;
-            sessions::why(&Store::read(&root)?, &Oid::try_from(commit.id)?)?;
+            report::print(Store::read(&root)?, false, |s, suffix, out|
+                sessions::why(s, &Oid::try_from(commit.id)?, suffix, out))?;
         }
         ["link", "--invocation", id, rest @ ..] if rest.len() <= 1 => {
             sessions::link(&git::root(&env::current_dir()?)?, id.parse()?, rest.first().copied().unwrap_or("HEAD"))?;

@@ -151,8 +151,10 @@ fn append(root: &Path) -> Result<()> {
     if !added.is_empty() {
         pack(&store, scope, &mut rows, &added[start..], &mut bytes)?;
         store.append(rows)?;
+    } else {
+        drop(store);
     }
-    println!("{}", json!({"added":added}));
+    writeln!(std::io::stdout().lock(), "{}", json!({"added":added}))?;
     Ok(())
 }
 
@@ -195,7 +197,7 @@ pub fn uses(store: &Store) -> Result<HashMap<Id, usize>> {
     Ok(counts)
 }
 
-pub fn read(store: &Store, json: bool, focus: Option<Id>) -> Result<()> {
+pub fn read(store: &Store, json: bool, focus: Option<Id>, suffix: &str, output: &mut Vec<u8>) -> Result<()> {
     if focus.is_some_and(|id| store.view().record(id).is_none()) {
         return Err("unknown event or observation".into());
     }
@@ -203,7 +205,8 @@ pub fn read(store: &Store, json: bool, focus: Option<Id>) -> Result<()> {
     // a separate reverse pass finds ancestors. Never descend again from a
     // shared prerequisite, or ascend through a shared result.
     let mut selected: HashSet<_> = focus.into_iter().collect();
-    let mut output = Vec::new();
+    if json { output.push(b'['); }
+    let base = output.len();
     let mut rows = Vec::new();
     let mut past_focus = false;
     visit(store, |row| {
@@ -219,17 +222,17 @@ pub fn read(store: &Store, json: bool, focus: Option<Id>) -> Result<()> {
                 return Ok(());
             }
         }
+        if json && output.len() > base { output.push(b','); }
         let start = output.len();
         if json {
-            if focus.is_none() && start != 0 { output.push(b','); }
-            serde_json::to_writer(&mut output, &row)?;
+            serde_json::to_writer(&mut *output, &row)?;
         } else {
             let event = &row.event;
             writeln!(output, "{}  {}  {}  {} v{}  {}  inputs {}",
                 row.offset, row.id, event.source, event.kind, event.version, event.key, json!(event.inputs))?;
             for &input in &event.inputs {
                 if let Some(Fact::Started { session, .. }) = store.view().record(input).map(|r| &r.fact) {
-                    writeln!(output, "    invocation {input}  → itl show {session}")?;
+                    writeln!(output, "    invocation {input}  → itl show {session}{suffix}")?;
                 }
             }
         }
@@ -244,20 +247,19 @@ pub fn read(store: &Store, json: bool, focus: Option<Id>) -> Result<()> {
             if ancestors.contains(id) { ancestors.extend(inputs); }
         }
         selected.extend(ancestors);
+        // Compact selected ranges in place, preserving the replay prefix.
+        // Each retained row already has space for its JSON separator.
+        let mut end = base;
+        for (id, _, range) in rows {
+            if !selected.contains(&id) { continue; }
+            if json && end != base { output[end] = b','; end += 1; }
+            let length = range.len();
+            if end != range.start { output.copy_within(range, end); }
+            end += length;
+        }
+        output.truncate(end);
     }
-    // Publish only after checking every payload, including unselected rows.
-    let mut out = std::io::BufWriter::new(std::io::stdout().lock());
-    if json { out.write_all(b"[")?; }
-    if focus.is_none() { out.write_all(&output)?; }
-    let mut first = true;
-    for (id, _, range) in rows {
-        if !selected.contains(&id) { continue; }
-        if json && !first { out.write_all(b",")?; }
-        out.write_all(&output[range])?;
-        first = false;
-    }
-    if json { out.write_all(b"]\n")?; }
-    out.flush()?;
+    if json { output.extend_from_slice(b"]\n"); }
     Ok(())
 }
 
@@ -278,5 +280,5 @@ pub fn run(mut args: &[&str]) -> Result<()> {
         Some(path) => Store::offline(path.into())?,
         None => Store::read(&git::root(&env::current_dir()?)?)?,
     };
-    read(&store, json, focus)
+    crate::report::print(store, offline.is_some(), |s, suffix, out| read(s, json, focus, suffix, out))
 }

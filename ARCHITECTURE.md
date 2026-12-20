@@ -890,6 +890,9 @@ Topic 0x49544c0a commits to the retained JSON. An initial Git observation anchor
 `itl events --from ID` follows inputs backwards and results forwards independently in journal order.
 Session detail counts direct references from applications. The same session, contribution and application
 views can read a private snapshot with `--offline DIR`. Commit lookup there requires a full object ID.
+The [report writer](engine/cli/src/report.rs) prepares these views, replay, log and comparison
+under the journal lock, then releases the lock before writing to stdout. Navigation commands
+in an offline report carry the snapshot directory through subsequent reads.
 The exported [Python interface](engine/python/itl_events.py) owns explicit live subscriptions, request recording and outcome capture.
 Import, offline replay and projection have no dispatch step. The application supplies all executable handlers.
 For `itl demo DIRECTORY` the [example](engine/cli/src/impact/request/demo.rs) builds a synthetic standard journal in memory.

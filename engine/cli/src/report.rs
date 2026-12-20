@@ -4,14 +4,34 @@ use std::io::{self, Write};
 use itl_local::Store;
 use itl_standard::{Client, Id, Invocation, View};
 
-pub fn issues(out: &mut impl Write, view: &View, detailed: bool) -> io::Result<()> {
+/// Finish the checked report while the journal is pinned. A blocked
+/// terminal, pager or pipe must never keep the recorder's lock.
+pub fn print(store: Store, offline: bool,
+             render: impl FnOnce(&Store, &str, &mut Vec<u8>) -> Result<()>) -> Result<()> {
+    let suffix = if offline {
+        match store.path().to_str() {
+            Some(path) if !path.contains(char::is_control) =>
+                format!(" --offline '{}'", path.replace('\'', "'\\''")),
+            _ => " --offline SNAPSHOT_DIRECTORY".into(),
+        }
+    } else {
+        String::new()
+    };
+    let mut output = Vec::new();
+    render(&store, &suffix, &mut output)?;
+    drop(store);
+    io::stdout().lock().write_all(&output)?;
+    Ok(())
+}
+
+pub fn issues(out: &mut impl Write, view: &View, detailed: bool, suffix: &str) -> io::Result<()> {
     let mut extensions = 0;
     for (offset, id, issue) in view.issues() {
         if *issue == itl_standard::Decision::Opaque {
             if let Some(itl_standard::Fact::Extension { topic, .. }) = view.record(*id).map(|r| &r.fact) {
                 match *topic {
                     itl_local::DETAIL | itl_local::APPLICATION => continue,
-                    _ if detailed => writeln!(out, "extension at {offset}  {id}  see itl impact for declared inputs")?,
+                    _ if detailed => writeln!(out, "extension at {offset}  {id}  see itl impact{suffix} for declared inputs")?,
                     _ => extensions += 1,
                 }
             }
@@ -36,12 +56,11 @@ fn invocation(out: &mut impl Write, view: &View, row: &Invocation) -> io::Result
     Ok(())
 }
 
-pub fn replay(store: &Store) -> Result<()> {
-    let mut out = io::stdout().lock();
+pub fn replay(store: &Store, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let details = crate::sessions::Details::read(store)?;
     let view = store.view();
     writeln!(out, "{} verified events", store.count())?;
-    for row in view.invocations() { invocation(&mut out, view, row)?; }
+    for row in view.invocations() { invocation(out, view, row)?; }
     for claim in view.claims() {
         writeln!(out, "{}  session {}  {:?} assertion {}{}", claim.commit, claim.session,
             claim.source, claim.id, claim.withdrawn_by.map(|id| format!("  withdrawn by {id}")).unwrap_or_default())?;
@@ -50,9 +69,8 @@ pub fn replay(store: &Store) -> Result<()> {
         let state = if link.withdrawn { "withdrawn" } else { "active" };
         writeln!(out, "{}  invocation {}  {state} Operator assertion {id}", link.commit, link.invocation)?;
     }
-    issues(&mut out, view, true)?;
-    drop(out);
-    crate::events::read(store, false, None)
+    issues(out, view, true, suffix)?;
+    crate::events::read(store, false, None, suffix, out)
 }
 
 fn difference<T: Eq>(a: Option<T>, b: Option<T>) -> &'static str {
@@ -62,8 +80,7 @@ fn difference<T: Eq>(a: Option<T>, b: Option<T>) -> &'static str {
     }
 }
 
-pub fn compare(view: &View, ids: &[&str]) -> Result<()> {
-    let mut out = io::stdout().lock();
+pub fn compare(view: &View, ids: &[&str], out: &mut Vec<u8>) -> Result<()> {
     let find = |id: Id| view.invocations().find(|row| row.id == id).ok_or("unknown invocation");
     let (a, b) = match ids {
         [] => {
@@ -74,14 +91,14 @@ pub fn compare(view: &View, ids: &[&str]) -> Result<()> {
         [left, right] => (find(left.parse()?)?, find(right.parse()?)?),
         _ => return Err("expected itl compare [FROM_INVOCATION TO_INVOCATION]".into()),
     };
-    invocation(&mut out, view, a)?;
-    invocation(&mut out, view, b)?;
+    invocation(out, view, a)?;
+    invocation(out, view, b)?;
     let client = |row: &Invocation| view.session(row.session).map(|agent| agent.client)
         .filter(|kind| *kind != Client::Other);
     writeln!(out, "instruction file {}  starting commit {}  client {}  outcome {}",
         difference(a.instructions, b.instructions), difference(a.base.as_ref(), b.base.as_ref()),
         difference(client(a), client(b)), difference(a.outcome, b.outcome))?;
     writeln!(out, "A fingerprint measures the selected bytes. Whether the agent read or followed them is unknown.")?;
-    issues(&mut out, view, true)?;
+    issues(out, view, true, "")?;
     Ok(())
 }
