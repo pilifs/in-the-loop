@@ -832,6 +832,8 @@ The [claim adapter](llm-dlc/tools/claim_events.py) also recognizes earlier Java
 input lists. They look up the affected kinds in the batch and their cited
 resolutions or setup. Only known older inputs can be carried forward. The
 writer checks the whole revised group again before adding anything.
+An unresolved conflict stops the factory import with exit 5 and a command
+to inspect the ID locally. Earlier groups may already have committed.
 The `jobs` view matches returned batch work
 or a normalized direct specification to the job and receipt. On direct reuse the request keeps
 the current run and the resolution names the existing file's run. Older direct reuse records
@@ -1226,7 +1228,8 @@ errors. A refused handler result lets the Python client record failure and conti
 with the next subscription. An ambiguous write still stops dispatch.
 An ID already used incompatibly in the journal or in the same group causes
 `events append` to exit 5 before writing that group. The Python client exposes
-the ID through `OccurrenceConflict.ident`. A conflict during dispatch stops it.
+the ID through `OccurrenceConflict.ident`. A conflict while recording a
+reaction request or outcome stops dispatch.
 The [Python client](engine/python/itl_events.py) splits ordered imports with
 `Events.append_batches`. Each group commits independently. Closing records
 share the last group. The discovery and writer adapters use this to advance

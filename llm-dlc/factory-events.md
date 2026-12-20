@@ -735,7 +735,10 @@ the requests a collector cited at the time. A Java import also preserves
 earlier setup, execution and review citations. These checks use
 `events lookup` only after a [conflict](../engine/python/events.md#check-a-conflicting-import).
 Use a current CLI. A different result under the same key still stops the
-import. Inspect the reported ID and compare it with the source record.
+import. On exit 5, compare the incoming keys and use the printed
+`itl events inspect ID` command in the same worktree to check for a prior
+event. Two incoming rows can disagree even when neither was stored.
+Earlier groups in a long import may already be present.
 
 The first line from `cases` gives an assessment ID. Follow it with
 `"$itl" events --from ID --offline "$latest"`.

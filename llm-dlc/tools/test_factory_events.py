@@ -1544,6 +1544,31 @@ class Integration(unittest.TestCase):
             append.assert_called_once()
             lookup.assert_not_called()
 
+    def test_conflicting_factory_import_points_to_the_private_event(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+
+        from project_evidence import JobOutput
+        job = "20261130-001416-pr-commons-io-879-0f-review-d861f463"
+        group = events.Group(None)
+        events.job_result(group, JobOutput(events.ROOT, job))
+        receipt = next(row for row in group.rows if row["kind"] == "JobCollected")
+        history = History(None)
+        ref, = history.append([dict(receipt, occurred="private clock")])
+        case = next(events.ROOT.glob("verification/projects/apache/commons-io/879/*-*"))
+        for args in (["import-job", job, "--root", str(events.ROOT)],
+                     ["import-java", str(case), "--job", job]):
+            with patch("sys.argv", ["factory_events.py", *args]), patch.object(events, "Events", return_value=history), \
+                    redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err, self.assertRaises(SystemExit) as stop:
+                events.main()
+            self.assertEqual(stop.exception.code, 5)
+            self.assertEqual(out.getvalue(), "")
+            self.assertIn(args[0], err.getvalue())
+            self.assertIn("itl events inspect " + ref, err.getvalue())
+            self.assertNotIn("private clock", err.getvalue())
+            self.assertEqual(list(history.rows), [ref])
+
     def test_writer_matches_exact_receipt_and_accepted_review_bytes_only(self):
         from unittest.mock import Mock
         group = events.Group(None)

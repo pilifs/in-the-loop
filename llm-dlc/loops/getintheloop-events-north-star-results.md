@@ -15,6 +15,11 @@ respectively. Each checked 19 to 69 IDs with 550 unrelated events in
 the journal. Repeating the imports added zero. A changed receipt time
 still refused the whole group. The journal still verifies its index on
 each lookup. Only the selected packs need decoding.
+For a changed receipt or discovery record, the
+[factory CLI](../tools/factory_events.py) now gives the inspection command
+without printing either payload. In a disposable worktree all three
+commands (`import-job`, `import-java`, `import-discovery`) exited 5 and
+left the journal head unchanged.
 
 A paused event trace could keep `itl run --once` from starting another
 command. [Report readers](../../engine/local/README.md#storage-contract)

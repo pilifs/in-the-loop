@@ -9,7 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT / "engine/python"), str(ROOT / "jobs")]
-from itl_events import Events, event, identity
+from itl_events import Events, OccurrenceConflict, event, identity
 import job_events
 import job_input_events
 
@@ -603,7 +603,8 @@ def main():
     jobs.add_argument("job", nargs="?")
     collect = sub.add_parser("import-job", help="record an existing collected receipt in this worktree")
     collect.add_argument("job")
-    collect.add_argument("--root", type=Path, default=Path.cwd())
+    collect.add_argument("--root", type=Path, default=Path.cwd(), metavar="CHECKOUT",
+                         help="read the receipt from this checkout and record in the current worktree")
     intake = sub.add_parser("import-brief", help="read one accepted definition and its committed decisions")
     intake.add_argument("name")
     intake.add_argument("--root", type=Path, default=ROOT)
@@ -756,6 +757,15 @@ def main():
         if args.job and not groups:
             parser.error("no recorded request or result for job")
         return print(json.dumps(groups)) if args.json else describe_jobs(groups, detailed=bool(args.job))
+    try:
+        return _record(parser, args, history)
+    except OccurrenceConflict as exc:
+        parser.exit(5, f"{args.action} stopped at conflicting occurrence {exc.ident}. "
+                       "This group was refused. Check the incoming keys.\n"
+                       f"To check for a stored event, run itl events inspect {exc.ident}\n")
+
+
+def _record(parser, args, history):
     group = Group(history)
     if args.action == "import-round":
         import round_events
@@ -780,6 +790,8 @@ def main():
             parser.error("cannot verify the discovery export, digest and ordered receipts")
         try:
             added = group.flush_scan(closing=2)
+        except OccurrenceConflict:
+            raise
         except (OSError, ValueError) as exc:
             parser.error(f"cannot record discovery export: {exc}")
         print(len(added), "new observations, discovery cut", cut)
@@ -798,7 +810,8 @@ def main():
         try:
             job_result(group, project_evidence.JobOutput(args.root, args.job))
         except (OSError, ValueError, TypeError, KeyError, AttributeError):
-            parser.error("cannot verify the collector receipt, specification and job input identities")
+            parser.error("cannot verify the collector receipt, specification and job input identities. "
+                         "Use --root CHECKOUT if the receipt is in another checkout")
         print(len(job_events.append_collection(history, group.rows)), "new observations")
         return
     elif args.action == "import-brief":
