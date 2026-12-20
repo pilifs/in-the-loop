@@ -458,6 +458,10 @@ Follow a tool start with `itl events --from ID` to find its matching finish. Amb
 unmatched. A client can exit zero without reporting a result. Tool records flush in groups of 128
 and at the end. Interruption can leave a partial turn. A recording error goes to stderr and the
 client continues. The older demo's binding snapshots remain readable.
+If distinct results claim the same supplied prompt in that older format, the report
+keeps the prompt and identifies the conflicting events as gaps on stderr. It omits
+their thread, result and captures. Use `itl events inspect ID` on each event to
+inspect the original observations.
 
 ## Follow a job
 

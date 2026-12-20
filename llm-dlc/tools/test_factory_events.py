@@ -1573,6 +1573,67 @@ class Integration(unittest.TestCase):
         with self.assertRaises((KeyError, ValueError)):
             events.job_activity(rows + [foreign])
 
+    def test_legacy_result_conflicts_withhold_the_binding_and_dependent_captures_in_both_orders(self):
+        import client_events
+
+        history = History(None)
+        group = events.Group(history)
+        context = dict(invocation="step", session="work", promptSha256="pin")
+        supplied = group.add("agent", "prompt", "ContextSupplied", context, "step")
+        answers = [group.add("agent-client", thread, "ClientAttempt",
+                             dict(context, attempts=n, thread=thread, resumed=bool(n), outcome={"exit": n}), supplied)
+                   for n, thread in enumerate(("first", "second", "third"))]
+        detail = dict(session="work", bytes=10, lines=1, generation=1, sha256="cut", sourceEnd=10)
+        cuts = [group.add("capture", str(i), "SessionCaptured", detail, ref) for i, ref in enumerate(answers)]
+        recent = client_events.SOURCE
+        selection = group.add(recent, "selected", "ContextSelected", dict(context, attempt="new"), "step")
+        delivery = group.add(recent, "supplied", "ContextSupplied", dict(attempt="new"), selection)
+        binding = group.add(recent, "bound", "ThreadBound", dict(attempt="new", thread="new"), delivery)
+        result = group.add(recent, "done", "ClientAttempt", dict(attempt="new", outcome="success"), binding)
+        cut = group.add("capture", "verified", "SessionCaptured", dict(detail, session="new"))
+        link = group.add("capture", "link", "CaptureLinked", dict(basis="declared"), result, cut)
+        group.flush()
+        rows = history.rows
+        modern = [rows[i] for i in (selection, delivery, binding, result, cut, link)]
+        expected, = client_events.turns(modern)
+        self.assertEqual(expected["captures"], [cut])
+        for a, b in ((0, 1), (1, 0)):
+            first = rows[answers[a]]
+            before = [rows[supplied], first, dict(first), rows[cuts[a]]]
+            single, = client_events.turns(before)
+            self.assertEqual(single["result"]["event"], answers[a])
+            self.assertEqual(single["captures"], [cuts[a]])
+            # One capture is visible before the second result arrives. A later
+            # capture for either result and another result cannot end the ambiguity.
+            after = before + modern + [rows[answers[b]], rows[cuts[b]], rows[answers[2]], rows[cuts[2]]]
+            with self.assertRaisesRegex(ValueError, "invalid client observation"):
+                client_events.turns(after)
+            gaps = []
+            old, other = client_events.turns(iter(after), on_gap=gaps.append)
+            self.assertCountEqual([row["id"] for row in gaps], answers)
+            self.assertEqual(old["supplied"], supplied)
+            for key in ("result", "thread", "number", "resume"):
+                self.assertIsNone(old[key])
+            self.assertEqual(old["captures"], [])
+            self.assertEqual(other, expected)
+
+    def test_historical_client_attempts_keep_their_types_and_reject_ambiguous_labels(self):
+        import client_events
+        group = events.Group(History(None))
+        source = client_events.SOURCE
+        context = dict(invocation="step", session="work")
+        selections = [group.add(source, str(i), "ContextSelected", dict(context, attempt=a), "step")
+                      for i, a in enumerate((0, "0", False, ""))]
+        group.add(source, "wrong", "ContextSupplied", dict(attempt="0"), selections[0])
+        delivered = [group.add(source, f"correct-{i}", "ContextSupplied", dict(attempt=a), selections[i])
+                     for i, a in enumerate((0, "0"))]
+        group.flush()
+        gaps = []
+        reports = client_events.turns(group.history.rows.values(), on_gap=gaps.append)
+        self.assertEqual([(type(r["attempt"]), r["attempt"], r["supplied"]) for r in reports],
+                         [(int, 0, delivered[0]), (str, "0", delivered[1])])
+        self.assertEqual([r["id"] for r in gaps], selections[2:])
+
     def test_commit_turns_select_only_active_steps_at_the_same_journal_head(self):
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO

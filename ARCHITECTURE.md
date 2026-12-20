@@ -826,6 +826,9 @@ does it confirm argument delivery, binding and result together. The reader follo
 the referenced stream's tool events. The loop retains its own process status and
 turn handling. A declared import cannot confirm this binding.
 The child can reference the selection from its submissions. `factory_events.py turns` follows these references without a binding file or transcript.
+For the original `agent` adapter, conflicting `agent-client` results for one supplied prompt
+leave its binding, result and dependent captures unknown. The CLI reports those results as
+gaps. Strict readers refuse the conflict.
 For `import-capture RESULT --receipt FILE --store DIRECTORY`, the adapter matches a saved writer capture
 receipt to the result's confirmed provider ID. A client result closes the
 attempt. Only a result referencing its own binding can support this link.

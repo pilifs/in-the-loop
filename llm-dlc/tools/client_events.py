@@ -276,6 +276,7 @@ def turns(rows, *, on_gap=None):
     reports = []
     owners, tools, results, cuts = {}, {}, {}, {}
     streams = {}
+    legacy = {}  # supplied prompt -> first result, or None after a conflict
     for row in rows:
         if row["version"] != 1:
             continue
@@ -342,6 +343,21 @@ def turns(rows, *, on_gap=None):
             if (report and report["selection"] is None and report["session"] == data["session"]
                     and report["invocation"] == data["invocation"]
                     and report.get("promptSha256") == data["promptSha256"]):
+                supplied = report["supplied"]
+                if supplied in legacy:
+                    first = legacy[supplied]
+                    if first is not None:
+                        if first["id"] == ident and json.dumps(first, sort_keys=True) == json.dumps(row, sort_keys=True):
+                            continue
+                        # The old adapter had no separate binding to decide
+                        # between results. Drop both earlier and future links.
+                        legacy[supplied] = None
+                        results.pop(first["id"])
+                        report.update(number=None, thread=None, resume=None, result=None, captures=[])
+                        gap(first)
+                    gap(row)
+                    continue
+                legacy[supplied] = row
                 report.update(number=data["attempts"], thread=data["thread"], resume=data["resumed"])
                 outcome = {k: v for k, v in data["outcome"].items() if k in ("ended", "exit", "result")}
                 report["result"] = dict(event=ident, outcome="binding snapshot", **outcome)

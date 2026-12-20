@@ -12,8 +12,8 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T23:28:34.162Z",
-  "duration_seconds": 11312,
+  "ended": "2026-12-20T23:28:37.211Z",
+  "duration_seconds": 11315,
   "stats": {
     "turns": 6,
     "api_calls": 561,
@@ -55,7 +55,7 @@
     {
       "index": 1,
       "started": "2026-12-20T21:42:20.729Z",
-      "ended": "2026-12-20T23:28:34.162Z",
+      "ended": "2026-12-20T23:28:37.211Z",
       "turns": 2,
       "api_calls": 242,
       "usage": {
@@ -68,11 +68,11 @@
     }
   ],
   "log": {
-    "sha256": "7028b0616983030157e3b2f85d76b6a61132b1c5a39570e0a71a05c545e00858",
-    "bytes": 7742750,
-    "lines": 4406,
+    "sha256": "cbff663d6eaca54974a9657cf412c5a428a8f58ddd8d70d1ab5fa7f5fc25464c",
+    "bytes": 7742845,
+    "lines": 4407,
     "gzip_bytes": null,
-    "cutId": "ed3b2db9475ceacb9b26f31cfd5e3eb93a4745b11424d8e798a6ba759b3eac78",
+    "cutId": "3cdd27f9529b601dc4658c91204bfb9f9ba34865248e59acbe85589395c9aa5d",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -309,6 +309,14 @@
       "summary": "Reject ignored history reader options in live commands",
       "body": "Reject an explicit --itl without --history for discovery status and rounds show. Keep existing reader selection for historical commands, standalone factory operations and local test-cost history.\n\nChecked omitted, empty, bare, relative and absolute reader arguments at the six command boundaries. Architecture tests passed.",
       "log_sha256": "7028b0616983030157e3b2f85d76b6a61132b1c5a39570e0a71a05c545e00858"
+    },
+    {
+      "change_id": "ylwntxlukmwyvsytnlpyzkpvuvsqtunn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Withhold conflicting legacy results and dependent captures",
+      "body": "An older supplied prompt may have multiple incompatible binding snapshots. Preserve the supplied prompt and report the conflicting rows as gaps, without selecting whichever came last. Strict reads refuse the ambiguity. Preserve modern results and typed historical attempts.\n\nTests passed in both input orders with a third conflicting result, an identical retry, captures on either side and a neighboring modern observation. Separate controls distinguish integer and string attempts and reject empty and Boolean labels.",
+      "log_sha256": "cbff663d6eaca54974a9657cf412c5a428a8f58ddd8d70d1ab5fa7f5fc25464c"
     }
   ],
   "logs": {
@@ -570,6 +578,15 @@
       "lines": 4406,
       "gzip_bytes": null,
       "cutId": "ed3b2db9475ceacb9b26f31cfd5e3eb93a4745b11424d8e798a6ba759b3eac78",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "cbff663d6eaca54974a9657cf412c5a428a8f58ddd8d70d1ab5fa7f5fc25464c": {
+      "url": null,
+      "bytes": 7742845,
+      "lines": 4407,
+      "gzip_bytes": null,
+      "cutId": "3cdd27f9529b601dc4658c91204bfb9f9ba34865248e59acbe85589395c9aa5d",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
