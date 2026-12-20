@@ -220,8 +220,12 @@ def cases(rows):
                  if r["source"] == "java/" + row["data"]["case"] and r["kind"] == "ClaimReviewed"]
         pairs = [dict(**r["data"], event=r["id"], inputs=r["inputs"]) for r in inputs
                  if r["source"] == "java/" + row["data"]["case"] and r["kind"] == "PairedClaimReviewed"]
+        reassessed = [claim_events.reassessment(r, by_id) for r in inputs
+                      if r["source"] == "java/" + row["data"]["case"] and r["kind"] == "ClaimReassessed"]
         reports.append(dict(**row["data"], event=row["id"], merge=selected["data"]["merge"],
                             discovery=discovery["id"], admission=admitted["data"], phases=stages, sides=sides, pairs=pairs))
+        if reassessed:
+            reports[-1]["reassessments"] = reassessed
     return reports
 
 
@@ -249,3 +253,5 @@ def describe(reports):
             claim_events.describe_side(side)
         for pair in report["pairs"]:
             claim_events.describe_pair(pair)
+        for item in report.get("reassessments", []):
+            claim_events.describe_reassessment(item)

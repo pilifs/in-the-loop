@@ -200,7 +200,15 @@ class Java:
                           and output.receipt["status"] == attempt.get("status") == "failed"
                           and raw["rows"] == [] and raw.get("blocker") and raw["blocker"] == attempt.get("blocker"))
             if not (prior_stop or (attempt and attempt.get("previousRegistration"))):
-                raise ValueError("execution needs its original registered plan and setup")
+                # An operational blocker can also occupy the earlier-plan
+                # marker on a fulfilled job. Require the exact plan at its
+                # collector revision before recording it as a separate attempt.
+                from reassessment_events import pinned
+                path = self.path + "/plan.json"
+                if not (attempt and attempt.get("operationalStops") and pin not in self.plans
+                        and raw["handoffSha256"] == self.handoff_pin
+                        and digest(pinned(self.root, output.receipt["sourceCommit"], [path])[path]) == pin):
+                    raise ValueError("execution needs its original registered plan and setup")
             # Some early comparisons predate kept plans. Never attach them
             # to the current claims or use them to qualify the current side.
             group.add(self.source, key("earlier", job, execution_pin), "EarlierExecution", data, collected)
@@ -249,9 +257,9 @@ class Java:
                 support.setdefault((name, side, expected), []).append((ref, qualified))
         return support, None
 
-    def collect(self, group):
+    def collect(self, group, *, pinned_review=None):
         from claim_events import paired_review, qualification
-        review = (self.directory / "review.json").read_bytes()
+        review = pinned_review if pinned_review is not None else (self.directory / "review.json").read_bytes()
         report, review_pin = json.loads(review), digest(review)
         self.review_pin = review_pin
         self.report = report
@@ -261,6 +269,9 @@ class Java:
                 or (self.pair.get("mergeIntake") and not report.get("planSha256"))
                 or report.get("planSha256", pin) != pin):
             raise ValueError("review belongs to another plan")
+        if self.plan.get("route", {}).get("kind") == "reviewed-evidence":
+            from reassessment_events import reassess
+            return reassess(group, self)
         support = {}
         pairs = {claim["paired"]["job"]: None for claim in report["claims"] if "paired" in claim}
         blockers = []
@@ -316,6 +327,8 @@ def describe(rows):
         if not isinstance(payload, dict):
             payload = {}
         visible = fields(payload, "name run phase invocation number landing case job count claim side kind conclusion formalConclusion checkerBlocker stoppedAt state handler status after aggregate generation destination")
+        if row["kind"] == "ClaimReassessed" and row["source"].startswith("java/"):
+            visible.update(fields(payload, "verdict subject formal"))
         if row["source"] == "intake" and row["kind"] == "BriefAdmitted":
             visible.update(settings=data["settings"], origins=data["origins"])
         if row["source"] in ("jobs/batch", "jobs/direct") and row["kind"] == "JobResolved":

@@ -141,8 +141,29 @@ These are historical results. No checker ran. The first blocker for Avro 3726 q4
 Jackson Core 1838 q4 and Jackson Databind 6462 q2 and q3 was a parent observation
 that contradicted the registered prediction. Revisit only with evidence explaining
 the difference and a justified registration or correction to the caller environment.
-Reassessments that reuse an earlier review through a pinned commit still expose
-only the registration on this path.
+
+## Follow a reassessment to its original work
+
+The [reassessment walkthrough](../factory-events.md#follow-a-claim-through-a-reassessment)
+uses two Guava 8921 reviews. Both selected the same earlier JVM and caller jobs.
+Only the later cold-start review also cited the new target and independent lookup.
+Its established result left the earlier unresolved parent intact. The Tika 3543
+assessment used the review at its selected commit even though the file had changed.
+
+All 11 retained behavioral reassessments imported into a 569-event journal. The
+72 judgments included 53 established and 19 open. Of 144 original side references,
+104 cited finite observations, four cited native readbacks and 36 had no receipt.
+Seven fresh jobs supplied 36 additional measurements. Every judgment traced to
+both original sides offline. The claims and jobs reports matched their live views
+without Git. Reverse import added zero. No proof ran.
+
+Ten general questions lacked coverage beyond finite histories. Revisit them with
+evidence covering the registered domains. Both Kafka 24425 assessments lacked
+callback evidence for four questions. A new attempt needs notification ownership,
+partition changes, exceptional retry state and the session generation of each
+lease. The remaining open parent was Guava 8921's earlier class lookup described
+above. Separate protocol models and inspections outside the recorded claim
+judgment still require opening the retained review.
 
 ## From review intake to an accepted file
 

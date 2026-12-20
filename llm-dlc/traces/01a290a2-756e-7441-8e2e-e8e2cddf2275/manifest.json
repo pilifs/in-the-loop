@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T03:34:45.377Z",
-  "duration_seconds": 14789,
+  "ended": "2026-12-20T03:42:01.687Z",
+  "duration_seconds": 15225,
   "stats": {
     "turns": 9,
-    "api_calls": 1174,
-    "tool_calls": 2141,
+    "api_calls": 1208,
+    "tool_calls": 2206,
     "tool_errors": 36,
     "compactions": 8,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 2229963,
-      "output_tokens": 423138,
-      "cache_read_input_tokens": 193173962,
+      "input_tokens": 2273777,
+      "output_tokens": 436273,
+      "cache_read_input_tokens": 199478849,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1079,
-    "Bash": 938,
-    "apply_patch": 87,
+    "exec": 1112,
+    "Bash": 966,
+    "apply_patch": 90,
     "spawn_agent": 23,
-    "followup_task": 9,
+    "followup_task": 10,
     "wait": 4,
     "list_agents": 1
   },
@@ -71,6 +71,7 @@
     "llm-dlc/tools/event_demo.py",
     "llm-dlc/tools/factory_events.py",
     "llm-dlc/tools/project_plan.py",
+    "llm-dlc/tools/reassessment_events.py",
     "llm-dlc/tools/test_capture_store.py",
     "llm-dlc/tools/test_commit_writer.py",
     "llm-dlc/tools/test_factory_events.py",
@@ -200,24 +201,24 @@
     {
       "index": 8,
       "started": "2026-12-20T03:25:28.495Z",
-      "ended": "2026-12-20T03:34:45.377Z",
+      "ended": "2026-12-20T03:42:01.687Z",
       "turns": 1,
-      "api_calls": 50,
+      "api_calls": 84,
       "usage": {
-        "input_tokens": 158069,
-        "output_tokens": 21108,
-        "cache_read_input_tokens": 5447097,
+        "input_tokens": 201883,
+        "output_tokens": 34243,
+        "cache_read_input_tokens": 11751984,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 163595
+      "peak_context_tokens": 206698
     }
   ],
   "log": {
-    "sha256": "08473bd92cd31b09f1a25b05a940bbe98b9bc8888ff83c9d582c3d24a9c6573d",
-    "bytes": 16786290,
-    "lines": 9219,
+    "sha256": "d80ae86a222304b57db24cc78553034263ea08ee7ea221b18fda68bd934cb328",
+    "bytes": 17140595,
+    "lines": 9498,
     "gzip_bytes": null,
-    "cutId": "54ea2cd9ff3f7ab87b7abf8f8189e19f14e3b5ddb054e68da2006647db125b25",
+    "cutId": "da703646373553e0ab226b5cb516b4a7e5cb575b3bc3b1063c73f1ee87f04d2d",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -478,6 +479,14 @@
       "summary": "Preserve event object fields through dispatch and replay",
       "body": "Require unique string keys at every level. Decode application JSON literally even when a field name has special meaning to the JSON library. Encode the checked live batch once and use its bytes for subscriber inputs.\n\nReport definite JSON or size refusals separately so an invalid callback result records a failure and independent reactions continue. A conflicting write or uncertain commit still stops dispatch. The adoption test reproduced both outcomes. All 3,451 selected tests passed across 209 targets, and the CLI checked without default features.",
       "log_sha256": "08473bd92cd31b09f1a25b05a940bbe98b9bc8888ff83c9d582c3d24a9c6573d"
+    },
+    {
+      "change_id": "xvprzosxpwnpvlxtslnzluqkvtslwqzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow reassessed Java claims to the pinned review and new checks",
+      "body": "Import the original case at the exact selected review, verify the cited collector outputs and keep its parent, fix and paired judgments intact. Link each reassessment to those inputs and separately to its own finite measurement or later cold-start inspection. Project the results from history and bind accepted reviews by their own digest.\n\nAll 11 behavioral reassessments produced 569 events. Each of the 72 judgments led to both original sides without Git. Reverse import added zero. Reopening both Tika editions selected only the earlier one. The nine-family demo rebuilt progress and a combined 588-event history preserved all seven factory views offline. All 3,152 tests across 189 selected suites and the cost inventory lint passed. These are retained results. No proof ran.",
+      "log_sha256": "d80ae86a222304b57db24cc78553034263ea08ee7ea221b18fda68bd934cb328"
     }
   ],
   "logs": {
@@ -766,6 +775,15 @@
       "lines": 9219,
       "gzip_bytes": null,
       "cutId": "54ea2cd9ff3f7ab87b7abf8f8189e19f14e3b5ddb054e68da2006647db125b25",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "d80ae86a222304b57db24cc78553034263ea08ee7ea221b18fda68bd934cb328": {
+      "url": null,
+      "bytes": 17140595,
+      "lines": 9498,
+      "gzip_bytes": null,
+      "cutId": "da703646373553e0ab226b5cb516b4a7e5cb575b3bc3b1063c73f1ee87f04d2d",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

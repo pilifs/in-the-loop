@@ -619,6 +619,13 @@ selected job's change plan, registration and independent observations through
 `project_review.paired_claims`. `PairedClaimReviewed` names the registration and both
 finite worker outputs from that job. The individual side judgments can cite a different job.
 The review file selects which pairs belong to this assessment.
+For a `reviewed-evidence` plan, [the reassessment adapter](llm-dlc/tools/reassessment_events.py)
+reads the prior review at the selected local commit. It verifies the registration and
+handoff, reuses the normal case importer for the original claims and checks cited
+collector readbacks. `ClaimReassessed` links the new registration to those exact
+earlier sides and any enumerated pair. A fresh measurement and a replacement
+cold-start check have separate inputs. The Java assessment, measurement and
+cold-start readers own the judgments. The claims view keeps every edition.
 With `import-java CASE --workflow`, [the assessment adapter](llm-dlc/tools/workflow_events.py)
 reopens the registered merge using only the pinned export and provider tapes. It checks the
 delegated membership against the round declaration, uses the phase reader on the case's assembly
@@ -683,7 +690,7 @@ selection carried through a checkpoint. Its exact match requires equality of the
 For `PrepareReview` the adapter matches a unique recorded plan by case and plan digest.
 It takes an earlier evidence link from a completed review intake delivery only when the command,
 source, case, generation and selected job agree. Later coverage confers no such link.
-The accepted `ViewPublished` selects reviewed sides and paired judgments by case and exact review bytes.
+The accepted `ViewPublished` selects reviewed sides, paired judgments and reassessments by case and exact review bytes.
 The adapter's `flush_scan` writes a large scan in bounded groups. If the delivery snapshot
 exceeds one payload, `DeliveriesObserved` v2 references a checked list of `DeliveryPage`
 events. Each page binds its own delivery rows to the corresponding writer events.

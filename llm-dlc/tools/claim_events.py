@@ -61,11 +61,12 @@ def record(root, directory, pin, action):
     return group.flush()
 
 
-def caller_receipt(output, case, row, raw):
+def caller_receipt(output, case, row, raw, *, run=None):
     """Bind the caller execution and scope to the collector. Only review can qualify it."""
     job, side = raw["job"], row["side"]
     task, attempt = row["task"], row["execution"]
-    path = f"runs/{job}/receipts/{task}/{attempt}/"
+    run = run or f"runs/{job}"
+    path = f"{run}/receipts/{task}/{attempt}/"
     if row["receipt"] != f"receipts/{task}/{attempt}/result.json":
         raise ValueError("caller receipt differs from its task and execution")
     result = output.output(f"{case}/{path}result.json")
@@ -224,6 +225,50 @@ def reviewed(row, by_id):
     return result
 
 
+def reassessment(row, by_id):
+    data = row["data"]
+    origin = data["reuse"]
+    if set(data["sides"]) != {"parent", "fix"}:
+        raise ValueError("reassessment needs the original parent and fix")
+    for side, result in data["sides"].items():
+        ref = result["event"]
+        prior = by_id[ref]
+        answer = prior["data"]
+        if (ref not in row["inputs"] or prior["kind"] != "ClaimReviewed" or prior["source"] != "java/" + origin["case"]
+                or answer["claim"] != data["claim"] or answer["side"] != side or answer["conclusion"] != result["outcome"]
+                or any(answer[k] != origin[k] for k in ("planSha256", "reviewSha256"))):
+            raise ValueError("reassessment refers to a different side or prior review")
+    if fresh := data.get("freshObservation"):
+        measurement = by_id[fresh["event"]]
+        if (fresh["event"] not in row["inputs"] or measurement["source"] != row["source"]
+                or measurement["kind"] != "MeasurementRecorded" or measurement["data"]["job"] != fresh["job"]):
+            raise ValueError("reassessment refers to a different measurement")
+    if target := data.get("replacement"):
+        inspection = by_id[target]
+        if (target not in row["inputs"] or inspection["source"] != row["source"]
+                or inspection["kind"] != "ColdStartReviewed"
+                or any(inspection["data"][k] != data[k] for k in ("reviewSha256", "claim"))
+                or {s: t["status"] for s, t in inspection["data"]["targets"].items()} != data["formal"]):
+            raise ValueError("reassessment refers to a different cold-start inspection")
+    return dict(**data, event=row["id"], inputs=row["inputs"])
+
+
+def describe_reassessment(item):
+    print(" ", item["claim"], "reassessed", item["verdict"], item["subject"], item["event"])
+    print("    prior review", item["reuse"]["reviewSha256"][:12], "at", item["reuse"]["commit"])
+    for side in ("parent", "fix"):
+        result = item["sides"][side]
+        print("    reused", side, result["outcome"], result.get("job", "no receipt"), result["event"])
+    if measured := item.get("freshObservation"):
+        print("    fresh observation", measured["status"], measured["job"], measured["event"])
+    if item["formal"]:
+        print("    formal", *[s + " " + status for s, status in item["formal"].items()])
+    if target := item.get("replacement"):
+        print("    later cold-start check", target)
+    if "firstOperationSha256" in item:
+        print("    open question, follow the original side or see the first operation in the assessment")
+
+
 def claims(rows, name=None):
     """Group by exact case and plan bytes. Keep all reviewed editions and unreviewed attempts."""
     by_id = {r["id"]: r for r in rows if r["version"] == 1 and r["source"].startswith("java/")}
@@ -231,7 +276,8 @@ def claims(rows, name=None):
     for ref, row in by_id.items():
         source, kind, data = row["source"], row["kind"], row["data"]
         if kind not in ("PlanRecorded", "ClaimRegistered", "ExecutionRecorded", "WorkerOutput",
-                        "CheckerExecuted", "ClaimReviewed", "PairedClaimReviewed", "PlanChecked", "PlanRevisionApplied"):
+                        "CheckerExecuted", "ClaimReviewed", "PairedClaimReviewed", "ClaimReassessed",
+                        "PlanChecked", "PlanRevisionApplied"):
             continue
         pin = data["planSha256"]
         plan = groups.setdefault((source, pin), dict(case=source[5:], planSha256=pin, revisions=[],
@@ -254,6 +300,8 @@ def claims(rows, name=None):
                 raise ValueError("missing matching registration")
             if kind == "ClaimReviewed":
                 claim["reviews"].append(reviewed(row, by_id))
+            elif kind == "ClaimReassessed":
+                claim.setdefault("reassessments", []).append(reassessment(row, by_id))
             elif kind == "PairedClaimReviewed":
                 claim["pairs"].append(dict(**data, event=ref, inputs=row["inputs"]))
             else:
@@ -304,5 +352,7 @@ def describe(reports):
                 describe_side(side)
             for pair in claim["pairs"]:
                 describe_pair(pair)
-            if not claim["reviews"] and not claim["pairs"]:
+            for item in claim.get("reassessments", []):
+                describe_reassessment(item)
+            if not claim["reviews"] and not claim["pairs"] and not claim.get("reassessments"):
                 print("    no recorded review")

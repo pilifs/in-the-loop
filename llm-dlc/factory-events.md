@@ -310,8 +310,33 @@ recorded run, affected claims and earlier jobs. Workers identify plan bytes, so 
 cannot distinguish two revisions with identical contents. A checker's execution can have no
 review yet. Only the Java review supplies the conclusion. A previous registration missing from
 the checkout stays separate as `EarlierExecution` when the review identifies it as such.
-Filtering by claim lists only jobs with a row for that claim. Reassessments that reuse
-another review's outcomes under `reuse` still require `--plan-only`.
+Filtering by claim lists only jobs with a row for that claim.
+
+### Follow a claim through a reassessment
+
+Two Guava 8921 assessments selected the same earlier review. Try them together
+using the helper above. The first import needs the selected commit in local Git,
+the original plan and handoff and the collected evidence. No checker runs.
+
+```sh
+base=$(echo "$PWD"/verification/projects/google/guava/8921/*-*)
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$base/assessments/routing-1"
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$base/assessments/cold-start-1"
+reused=$(in_demo_worktree "$itl" snapshot "$(mktemp -d)")
+python3 -I "$factory" --itl "$itl" claims bounded-chains --offline "$reused"
+python3 -I "$factory" --itl "$itl" claims q1 --offline "$reused"
+```
+
+Follow each **reassessed** ID with `"$itl" events --from ID --offline "$reused"`.
+The original JVM observations matched on both sides. The first assessment still
+shows an unresolved formal parent. Only the second cites the later cold-start job
+and its independent class lookup. Inspect **q1** for a fresh measurement with a
+control. The JSON view lists `reassessments` separately from the original `reviews`.
+Each side identifies its prior event and, when available, its job and receipt digest.
+The adapter uses the review at the pinned commit even if a newer report is on disk.
+Without that local history, `--plan-only` can still show the new registration.
+Source-only dispositions, separate protocol models and additional inspections
+outside the claim's judgment remain in the original review.
 
 ### Check a pair of caller histories
 
@@ -398,7 +423,7 @@ still refers to its own handoff.
 | Agent | Foreground invocation, `agent_client` and `CaptureStore` → ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured, CaptureLinked | The turns view links a selection to the scripted client’s submissions. A saved capture receipt supplies a verified version for an explicit link. Original archival is stubbed. |
 | Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored | The jobs view matches two requests to one receipt. A private runner executes a tiny build. |
 | Registration and checks | `project_plan` check and revise, collector outputs → ClaimRegistered, PlanRecorded, ExecutionRecorded, CheckerExecuted or WorkerOutput | The claims view follows registration before setup and individual collected attempts before review. Commons IO 879 reuses one retained job for three claims. |
-| Qualification | `project_review.verify_target`, `paired_claims` and the retained review → ClaimReviewed, CallerQualification, PairedClaimReviewed | The claims and cases views separate side judgments, later caller receipts and the assessment of an enumerated pair. No new prover runs. |
+| Qualification | `project_review.verify_target`, `paired_claims`, `project_assessment` and the retained review → ClaimReviewed, CallerQualification, PairedClaimReviewed, ClaimReassessed | The claims and cases views separate sides, pairs and later judgments. Reassessments cite the selected review and any new measurements. No new prover runs. |
 | Landing and review | Git, `Authority.request`, `Authority.admit`, receipt and projection handlers, `writer_reviews.accepted` → SubmissionRecorded, CommitLanded, SubmissionSatisfied, ViewPublished | The submissions view connects a live request with imported receipts and the accepted review. Ordinary intake and preparation run against the retained inputs. Local Git plumbing and a fixture evaluator replace the jj submission service. |
 | Disclosure | `finding_decisions` and the rehearsal guard → FindingAssessed, DisclosureDecision, EvidenceDelivered | The releases view matches the synthetic assessment revision and exact output manifest to a local receipt. One item stays pending. No issue filing or human approval is inferred. |
 | Projections | Writer observations, delivery state and cost tool → DeliveriesObserved, Requested, Completed, TestTimingObserved, CostEstimateRequested, CostsEstimated | Writer status, viewer invalidations and cost history rebuild without the source database. The local estimate leaves publication pending. No viewer is deployed. |

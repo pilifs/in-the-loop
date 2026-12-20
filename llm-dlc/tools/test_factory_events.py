@@ -219,6 +219,100 @@ class Integration(unittest.TestCase):
                 self.assertEqual(stop["data"]["count"], 0)
                 self.assertNotIn(stop["id"], pair["inputs"])
 
+    def test_reassessment_keeps_prior_sides_fresh_check_and_later_formal_result_distinct(self):
+        import claim_events
+        from unittest.mock import patch
+        root = events.ROOT
+        base = next((root / "verification/projects/google/guava/8921").glob("*-*"))
+        group = events.Group(None)
+        read = Path.read_bytes
+        # This fixture has the same historical bytes. Keep the unit check independent
+        # of Git and require the importer to use the selected edition for review.
+        def pinned(repo, commit, paths):
+            self.assertEqual(repo, root)
+            self.assertEqual(commit, ref["commit"])
+            return {path: read(root / path) for path in paths}
+
+        def checkout(path):
+            if path == base / "review.json":
+                self.fail("opened the current review instead of the selected edition")
+            return read(path)
+
+        ref = json.loads(read(base / "assessments/routing-1/plan.json"))["reuse"]
+        with patch("reassessment_events.pinned", pinned), patch.object(Path, "read_bytes", checkout):
+            for name in ("routing-1", "cold-start-1"):
+                case = events.Java(root, base / "assessments" / name)
+                case.register(group)
+                conclusions = case.collect(group)
+        rows = {events.identity(r["source"], r["key"]): r for r in group.rows}
+        records = [dict(r, id=k) for k, r in rows.items()]
+        routed, old, later = claim_events.claims(records, "bounded-chains")
+        self.assertEqual([s["formalConclusion"] for s in old["claims"][0]["reviews"]], ["open", "established"])
+        first, last = [p["claims"][0]["reassessments"][0] for p in (routed, later)]
+        self.assertEqual(first["sides"], last["sides"])
+        for side in first["sides"].values():
+            path = base / "assessments/routing-1" / side["receipt"]
+            self.assertEqual(events.digest(path.read_bytes()), side["receiptSha256"])
+        self.assertEqual(first["reuse"], ref)
+        self.assertEqual((first["verdict"], last["verdict"]), ("open", "established"))
+        self.assertNotIn("replacement", first)
+        self.assertEqual(last["formal"], dict(parent="established", fix="established"))
+        self.assertEqual(rows[last["replacement"]]["kind"], "ColdStartReviewed")
+        self.assertEqual(len(rows[last["replacement"]]["inputs"]), 2)
+        self.assertNotIn("freshObservation", first)
+        q1 = claim_events.claims(records, "q1")[0]["claims"][0]["reassessments"][0]
+        measured = q1["freshObservation"]
+        self.assertEqual(measured["status"], "matched")
+        self.assertEqual(rows[measured["event"]]["kind"], "MeasurementRecorded")
+        self.assertIn(measured["event"], q1["inputs"])
+        self.assertNotIn("observed", q1["sides"]["parent"])
+        published = dict(id="accepted", kind="ViewPublished", repository="local", aggregate="review/" + case.path,
+                         files={"review.json": case.review_pin})
+        self.assertEqual(writer_events.evidence_links(records, [dict(payload=published)])["accepted"], conclusions)
+        self.assertIn(last["event"], conclusions)
+        self.assertNotIn(first["event"], conclusions)
+        review = case.directory / "review.json"
+        report = json.loads(read(review))
+        report["bytecodeInspection"]["targetResults"]["parent"]["bounds"]["unwind"] += 1
+        with patch("reassessment_events.pinned", pinned), patch.object(
+                Path, "read_bytes", lambda p: json.dumps(report).encode() if p == review else checkout(p)):
+            with self.assertRaisesRegex(ValueError, "cold-start target"):
+                case.collect(events.Group(None))
+
+    def test_reassessment_checks_original_edition_attempts_and_fresh_measurements(self):
+        import reassessment_events
+        from unittest.mock import patch
+        root = events.ROOT
+        base = next((root / "verification/projects/apache/kafka/24438").glob("*-*"))
+        case = events.Java(root, base / "assessments/routing-1")
+        case.register(events.Group(None))
+        read = Path.read_bytes
+        review = case.directory / "review.json"
+        with patch("loop_review.pinned.LocalTree") as tree:
+            with self.assertRaisesRegex(ValueError, "full prior commit"):
+                reassessment_events.pinned(root, "HEAD", [])
+            tree.assert_not_called()
+        def selected(repo, commit, paths):
+            return {p: read(repo / p) for p in paths}
+        def wrong(repo, commit, paths):
+            return {p: read(repo / p) + b" " if p.endswith("/review.json") else read(repo / p) for p in paths}
+        with patch("reassessment_events.pinned", wrong):
+            with self.assertRaisesRegex(ValueError, "selected edition"):
+                case.collect(events.Group(None))
+        for change in (
+            lambda r: r["priorAttempts"][0].update(receiptSha256="0"*64),
+            lambda r: r["claims"][0]["sides"]["fix"].update(outcome="open"),
+            lambda r: r["claims"][0]["freshObservation"].update(control="missing"),
+            lambda r: r["claims"][0].update(verdict="refuted"),
+            lambda r: r["attempts"][0].update(receiptSha256="0"*64),
+        ):
+            report = json.loads(read(review))
+            change(report)
+            with patch("reassessment_events.pinned", selected), patch.object(
+                    Path, "read_bytes", lambda p: json.dumps(report).encode() if p == review else read(p)):
+                with self.assertRaisesRegex(ValueError, "prior attempts|selected Java evidence|collector receipt"):
+                    case.collect(events.Group(None))
+
     def test_current_formal_stop_is_separate_from_the_earlier_checker_gap(self):
         from contextlib import redirect_stdout
         from io import StringIO
