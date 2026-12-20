@@ -1,0 +1,89 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2951c-5404-74d0-a52b-643fba13359f",
+  "status": "open",
+  "title": null,
+  "first_prompt": "We just did a major event run that recently ended after 44 cycles. You can find all its changes on develop. It seems to have been very successful.\n\nThere were many reviews running in parallel due to h",
+  "client": {
+    "tool": "codex",
+    "version": "0.179.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-20T20:20:02.422Z",
+  "ended": "2026-12-20T20:55:10.654Z",
+  "duration_seconds": 2108,
+  "stats": {
+    "turns": 3,
+    "api_calls": 113,
+    "tool_calls": 181,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 320078,
+    "usage": {
+      "input_tokens": 322673,
+      "output_tokens": 32662,
+      "cache_read_input_tokens": 23820779,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 89,
+    "Bash": 80,
+    "followup_task": 7,
+    "spawn_agent": 3,
+    "send_message": 2
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-20T20:20:02.422Z",
+      "ended": "2026-12-20T20:55:10.654Z",
+      "turns": 3,
+      "api_calls": 113,
+      "usage": {
+        "input_tokens": 322673,
+        "output_tokens": 32662,
+        "cache_read_input_tokens": 23820779,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 320078
+    }
+  ],
+  "log": {
+    "sha256": "47a968bed14eec19c4ead1d0bc5e500ef6e88ba88781d08601ba194e8991f905",
+    "bytes": 2600993,
+    "lines": 858,
+    "gzip_bytes": null,
+    "cutId": "076b5eebdde638bf7a063fa9007084b3b49802fa2f562d09a95ed4890707bafa",
+    "generation": 1,
+    "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "stukyxqzrmooqqqporowsztxlsktwmrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep simulated brief queues off the host pipeline",
+      "body": "Port only the fixture guard from 16a06a1b67 so an empty simulated queue cannot consult or rewrite the real repository cache. All 228 selected tests passed in independent Git and jj storage. A separate populated repository exercised submission, queue state and collection.",
+      "log_sha256": "47a968bed14eec19c4ead1d0bc5e500ef6e88ba88781d08601ba194e8991f905"
+    }
+  ],
+  "logs": {
+    "47a968bed14eec19c4ead1d0bc5e500ef6e88ba88781d08601ba194e8991f905": {
+      "url": null,
+      "bytes": 2600993,
+      "lines": 858,
+      "gzip_bytes": null,
+      "cutId": "076b5eebdde638bf7a063fa9007084b3b49802fa2f562d09a95ed4890707bafa",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-events-stabilization"
+}

@@ -83,6 +83,9 @@ class World(unittest.TestCase):
         (self.briefs / "campaign-brief.md").write_text("# A campaign\n\nProve https://github.com/made/up/pull/7 and its neighbours.\n")
         self.started, self.commits = [], []
 
+        def checkouts_pipeline(*args):
+            raise AssertionError(f"the test reached the checkout's own job pipeline ({' '.join(args)}): stand in for it")
+
         def run_tool(root, command, run, *args):
             args = [str(a) for a in args]
             self.started.append((command, run, args))
@@ -94,6 +97,11 @@ class World(unittest.TestCase):
                   mock.patch.object(brief_queue, "take_inbox", lambda root: []),
                   mock.patch.object(brief_queue, "commit", lambda root, paths, title, body: self.commits.append((list(paths), title))),
                   mock.patch.object(brief_queue.run_common, "workspaces", lambda root: {}),
+                  # The made-up checkout has no jobs. The job pipeline the queue would ask is the real checkout's
+                  # (jobs/setup.py runs it where the code is): its view of every job there took 8 s and 2.7 GB a call,
+                  # and a test's answer must not depend on it.
+                  mock.patch("project_evidence.job_setup.queue_view", lambda: {}),
+                  mock.patch("project_evidence.job_setup.pipeline", checkouts_pipeline),
                   mock.patch.object(brief_queue.run_common, "enclosing_loop", lambda *a: None),
                   mock.patch.object(brief_queue.single_run, "session_context", lambda folder, client, session: {"contextTokens": 1000}),
                   mock.patch.object(brief_queue.Path, "home", return_value=self.root / "home"),
@@ -131,6 +139,14 @@ class World(unittest.TestCase):
 
     def log(self) -> list[dict]:
         return [json.loads(line) for line in brief_queue.queue_state.journal_bytes(self.root).decode().splitlines()]
+
+
+class TheWorldHasNoJobs(World):
+    def test_the_queue_view_is_the_worlds_own_and_the_checkouts_pipeline_is_never_run(self):
+        import project_evidence
+        self.assertEqual(project_evidence.job_setup.queue_view(), {})
+        with self.assertRaisesRegex(AssertionError, "the checkout's own job pipeline \\(view --batch b\\)"):
+            project_evidence.job_setup.pipeline("view", "--batch", "b")
 
 
 class ABriefRunsWithItsKindsSettings(World):
