@@ -33,8 +33,8 @@ struct Tip {
 }
 
 /// A consistent snapshot. Readers share the directory lock. A writable
-/// handle holds it exclusively until drop or append. Release either kind
-/// before doing any external work.
+/// handle holds it exclusively until drop or append. Drop the store or
+/// detach a reader before doing any external work.
 pub struct Store {
     writable: bool,
     dir: PathBuf,
@@ -212,6 +212,16 @@ impl Store {
     pub fn view(&self) -> &View { self.index.state(0).unwrap() }
     pub fn count(&self) -> u64 { self.index.next_offset() }
 
+    /// Release a reader's lock, retaining its verified index for streaming
+    /// projections. Writers leave committed payloads in place. Each payload
+    /// is still checked against its original digest when opened. Keep the
+    /// directory in place until the reader finishes.
+    pub fn detach(mut self) -> Result<Self> {
+        if self.writable { return Err("cannot detach a writer".into()); }
+        self.lock = None;
+        Ok(self)
+    }
+
     // Only establishes privacy, exclusion and the intended head. Never
     // expose this handle until history() has verified every frame.
     fn lock(dir: PathBuf, write: bool) -> Result<Self> {
@@ -271,6 +281,7 @@ impl Store {
     /// Recheck the full journal and return the same selected history.
     pub fn history(&self) -> Result<History<Archive>> {
         let head = self.head.as_ref().ok_or("no recorded history")?;
+        if self.lock.is_none() { return Err("cannot reopen the journal from a detached view".into()); }
         let file = BufReader::new(File::open(self.dir.join("events"))?);
         // The physical head still guards the entire file, including its
         // tail. Only the in-memory view stops at the selected revision.
@@ -389,9 +400,14 @@ fn simultaneous_readers_exclude_writers_until_the_last_view_closes() {
     assert!(matches!(probe.try_lock(), Err(WouldBlock)));
     drop(latest);
     assert!(matches!(probe.try_lock(), Err(WouldBlock)));
-    drop(earlier);
+    let pinned = earlier.detach().unwrap();
     probe.try_lock().unwrap();
     drop(probe);
+    assert!(pinned.history().is_err());
+    assert!(pinned.view().session(Id(2)).is_some());
+    assert!(pinned.view().session(Id(3)).is_none());
+    assert!(pinned.append(vec![session(4)]).is_err());
+    assert!(open().detach().is_err());
     fs::remove_dir_all(dir).unwrap();
 }
 

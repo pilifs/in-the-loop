@@ -605,16 +605,18 @@ fn lookup(args: &[&str]) -> Result<()> {
 // on two different histories or inside a batch. Neither is a cursor.
 fn changes(mut args: &[&str]) -> Result<()> {
     let (mut offline, mut after, mut at, mut groups) = (None, None, None, None);
+    let mut stream = false;
     while !args.is_empty() {
         args = match args {
             ["--offline", path, tail @ ..] if offline.is_none() => { offline = Some(*path); tail }
             ["--after", head, tail @ ..] if after.is_none() => { after = Some(*head); tail }
             ["--at", head, tail @ ..] if at.is_none() => { at = Some(*head); tail }
+            ["--stream", tail @ ..] if !stream => { stream = true; tail }
             ["--groups", n, tail @ ..] if groups.is_none() => {
                 groups = Some(n.parse::<std::num::NonZeroUsize>()?.get());
                 tail
             }
-            _ => return Err("expected events changes [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]".into()),
+            _ => return Err("expected events changes [--stream] [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]".into()),
         };
     }
     let (store, history) = match offline {
@@ -632,24 +634,42 @@ fn changes(mut args: &[&str]) -> Result<()> {
     let start = after.map(boundary).transpose()?.map_or(0, |head| head.next);
     let target = at.map(boundary).transpose()?.unwrap_or_else(|| history.head());
     if start > target.next { return Err("cursor is later than the selected revision".into()); }
-    // Count standard-only groups too. A projection can advance through
-    // those groups with an empty page, even while the stream grows.
-    let through = history.groups().map(|(_, group)| group.head())
-        .skip_while(|h| h.next <= start).take_while(|h| h.next <= target.next)
-        .take(groups.unwrap_or(32)).last().unwrap_or(target);
-    let offsets = start..through.next;
-    let mut output = Vec::new();
-    write!(output, "{{\"head\":{},\"through\":{},\"events\":[", json!(target.sha256), json!(through.sha256))?;
+    // The archive and index already agree on a complete, verified history.
+    // Never keep a writer waiting while the consumer processes a page.
+    let store = store.detach()?;
+    // Keep just the page boundaries and index while loading payloads.
+    let mut pages = Vec::new();
+    {
+        let mut heads = history.groups().map(|(_, group)| group.head())
+            .skip_while(|h| h.next <= start).take_while(|h| h.next <= target.next);
+        loop {
+            // Count standard-only groups too. Even an exhausted cursor gets
+            // one page, whose through and head are equal.
+            let through = heads.by_ref().take(groups.unwrap_or(32)).last().unwrap_or(target);
+            pages.push(through.clone());
+            if !stream || through.next == target.next { break; }
+        }
+    }
+    let head = json!(target.sha256);
     drop(history);
-    let base = output.len();
-    visit(&store, store.attachments_in(APPLICATION, offsets), |row| {
-        if output.len() != base { output.push(b','); }
-        serde_json::to_writer(&mut output, &row)?;
-        Ok(())
-    })?;
-    output.extend_from_slice(b"]}\n");
-    drop(store);
-    std::io::stdout().lock().write_all(&output)?;
+    let mut offset = start;
+    let mut output = Vec::new();
+    let mut stdout = std::io::stdout().lock();
+    for through in pages {
+        output.clear();
+        write!(output, "{{\"head\":{head},\"through\":{},\"events\":[", json!(through.sha256))?;
+        let base = output.len();
+        visit(&store, store.attachments_in(APPLICATION, offset..through.next), |row| {
+            if output.len() != base { output.push(b','); }
+            serde_json::to_writer(&mut output, &row)?;
+            Ok(())
+        })?;
+        // Publish only complete pages. A failed pack leaves the previous
+        // cursor usable and no bytes of the failed page on stdout.
+        output.extend_from_slice(b"]}\n");
+        stdout.write_all(&output)?;
+        offset = through.next;
+    }
     Ok(())
 }
 

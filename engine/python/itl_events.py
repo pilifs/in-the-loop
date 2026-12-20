@@ -5,7 +5,9 @@ import json
 import math
 import os
 from pathlib import Path
+import selectors
 import subprocess
+import time
 
 
 def identity(source, key):
@@ -123,6 +125,75 @@ def _matches(steps, trigger, row):
         yield request, step, row
 
 
+def _change_options(after, groups):
+    if type(groups) is not int or groups <= 0:
+        raise ValueError("expected a positive number of journal groups")
+    args = ["--groups", str(groups)]
+    if after is not None:
+        args.extend(["--after", after])
+    return args
+
+
+def _stream_pages(process, at, timeout):
+    """Yield complete intermediate pages. Return the final page only after a clean exit."""
+    def deadline():
+        return None if timeout is None else time.monotonic() + timeout
+
+    def remaining():
+        if end is None:
+            return None
+        left = end - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("ITL page timed out")
+        return left
+
+    end = deadline()
+    pending, errors = bytearray(), bytearray()
+    final = None
+    started = False
+    # A partial line or a full diagnostic pipe must not defeat the timeout.
+    with selectors.DefaultSelector() as pipes:
+        pipes.register(process.stdout, selectors.EVENT_READ)
+        pipes.register(process.stderr, selectors.EVENT_READ)
+        while pipes.get_map():
+            for key, _ in pipes.select(remaining()):
+                chunk = os.read(key.fd, 65536)
+                if not chunk:
+                    pipes.unregister(key.fd)
+                    continue
+                if key.fileobj is process.stderr:
+                    errors.extend(chunk)
+                    continue
+                started = True
+                parts = chunk.split(b"\n")
+                pending.extend(parts[0])
+                for rest in parts[1:]:
+                    page = json.loads(pending)
+                    pending = bytearray(rest)
+                    if final is not None or (at is not None and page["head"] != at):
+                        raise ValueError("inconsistent ITL page boundary")
+                    at = page["head"]
+                    if page["through"] == at:
+                        final = page
+                    else:
+                        yield page
+                        end = deadline()  # exclude time spent in the application
+    try:
+        status = process.wait(timeout=remaining())
+    except subprocess.TimeoutExpired:
+        raise TimeoutError("ITL page timed out") from None
+    if status:
+        message = errors.decode(errors="replace").strip()
+        # Older binaries reject this option before opening a journal.
+        if not started and status == 2 and message == (
+                "itl: expected events changes [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]"):
+            return None
+        raise ValueError(message)
+    if pending or final is None:
+        raise ValueError("incomplete ITL page stream")
+    return final
+
+
 class Events:
     def __init__(self, root=".", executable="itl", *, timeout=None):
         """Optionally limit each CLI call in seconds. A timed out write may have committed."""
@@ -161,7 +232,7 @@ class Events:
         search = os.pathsep.join(os.path.join(self.root, p) for p in path)
         return self.executable, {"env": dict(os.environ, PATH=search)}
 
-    def _call(self, *args, raw=None, command="events", at=None, offline=None):
+    def _command(self, command, args, at, offline):
         if command == "events" and args == ("append",) and self._launch:
             args = (*args, "--launch", *self._launch)
         if at is not None:
@@ -171,8 +242,12 @@ class Events:
         else:
             args = (*args, "--offline", str(Path(offline).resolve()))
             cli, options = self._offline_launcher()
+        return [cli, command, *args], options
+
+    def _call(self, *args, raw=None, command="events", at=None, offline=None):
+        argv, options = self._command(command, args, at, offline)
         try:
-            result = subprocess.run([cli, command, *args], input=raw,
+            result = subprocess.run(argv, input=raw,
                                     capture_output=True, timeout=self.timeout, **options)
         except subprocess.TimeoutExpired:
             # A lost reply leaves the outcome unknown. Keep private arguments
@@ -263,15 +338,26 @@ class Events:
         Save through together with your projection. A page can be empty even
         while through advances. Use pages() for a complete bounded traversal.
         """
-        if type(groups) is not int or groups <= 0:
-            raise ValueError("expected a positive number of journal groups")
-        args = ["changes", "--groups", str(groups)]
-        if after is not None:
-            args.extend(["--after", after])
-        return self._call(*args, at=at, offline=offline)
+        return self._call("changes", *_change_options(after, groups), at=at, offline=offline)
 
     def pages(self, after=None, *, at=None, groups=32, offline=None):
         """Read through one verified head, excluding later appends. Never dispatch."""
+        if at is not None:
+            # A pin read from a command's stdout can still be bytes.
+            at = os.fsdecode(at)
+        args = ("changes", "--stream", *_change_options(after, groups))
+        argv, options = self._command("events", args, at, offline)
+        with subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, **options) as process:
+            try:
+                final = yield from _stream_pages(process, at, self.timeout)
+            finally:
+                if process.returncode is None:
+                    process.kill()
+        if final is not None:
+            yield final
+            return
+        # Compatibility with the original single-page command.
         while True:
             page = self.changes(after, at=at, groups=groups, offline=offline)
             after, at = page["through"], page["head"]

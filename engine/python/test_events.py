@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import unittest
+from contextlib import nullcontext
 from unittest.mock import Mock, patch
 
 from itl_events import Events, event, identity
@@ -43,6 +44,46 @@ class Deadlines(unittest.TestCase):
             Events().read()
             Events(timeout=2).lookup(["one"])
         self.assertEqual([call.kwargs["timeout"] for call in run.call_args_list], [None, 2])
+
+
+class PageStream(unittest.TestCase):
+    first = b'{"head":"b","through":"a","events":[]}\n'
+    last = b'{"head":"b","through":"b","events":[]}\n'
+
+    def reader(self, output, *, finished=True, status=0):
+        def pipe(data):
+            read, write = os.pipe()
+            os.write(write, data)
+            if finished:
+                os.close(write)
+            else:
+                self.addCleanup(os.close, write)
+            return self.enterContext(os.fdopen(read, "rb"))
+
+        process = Mock(stdout=pipe(output), stderr=pipe(b""), returncode=None)
+        process.wait.return_value = status
+        self.enterContext(patch("subprocess.Popen", return_value=nullcontext(process)))
+        return Events(timeout=1).pages(), process
+
+    def test_only_a_complete_last_page_and_clean_exit_finish_the_read(self):
+        for suffix, status in [(b"", 0), (self.last[:-1], 0), (self.last, 2),
+                               (self.last + self.last, 0), (self.last.replace(b"b", b"c"), 0)]:
+            pages, _ = self.reader(self.first + suffix, status=status)
+            self.assertEqual(next(pages), json.loads(self.first))
+            with self.assertRaises(ValueError):
+                next(pages)
+
+    def test_closing_or_timing_out_on_a_partial_page_stops_the_producer(self):
+        for close in (True, False):
+            pages, process = self.reader(self.first + b'{"private"', finished=False)
+            with patch("time.monotonic", side_effect=[0, 0, 10, 12]):
+                self.assertEqual(next(pages), json.loads(self.first))
+                if close:
+                    pages.close()
+                else:
+                    with self.assertRaisesRegex(TimeoutError, "^ITL page timed out$"):
+                        next(pages)
+            process.kill.assert_called_once()
 
 
 class Snapshots(unittest.TestCase):

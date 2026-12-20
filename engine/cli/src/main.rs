@@ -53,8 +53,8 @@ fn help() {
                                    Find handler requests and their recorded outcomes
   itl events lookup [--at HEAD] [--offline DIRECTORY]
                                    Read a JSON array of IDs from stdin and return recorded events
-  itl events changes [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]
-                                   Read a JSON page through a verified journal revision
+  itl events changes [--stream] [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]
+                                   Read a JSON page or stream one page per line to a fixed head
   itl events import-codex INVOCATION
                                    Read one declared Codex exec JSON stream from standard input
   itl events import-claude INVOCATION

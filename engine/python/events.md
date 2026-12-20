@@ -283,6 +283,9 @@ inspection or tracing. Each method also accepts `offline=copy`.
 
 From a shell, `itl events changes` returns a JSON object. Use `--after HEAD`,
 `--at HEAD`, `--groups N` and `--offline DIRECTORY` as needed.
+Add `--stream` to get every page as a separate line of JSON. For example,
+`itl events changes --stream --groups 1` shows each append separately.
+Check the exit status and require a final complete line with `through` equal to `head`.
 
 * `head` pins the selected journal revision. By default the first page selects
   the current head. The Python iterator holds that target through its last page,
@@ -296,6 +299,14 @@ From a shell, `itl events changes` returns a JSON object. Use `--after HEAD`,
   32 committed groups by default. It never splits an append. Each process
   verifies the journal and loads only the payloads in the selected range.
   For a full integrity check including older payloads use `itl replay`.
+
+`history.pages()` uses one process for the traversal. ITL releases the
+journal lock before writing the first page. Each page is checked in full
+before output. If a later attachment is missing or damaged, the iterator
+raises an error and you can keep the previous complete pages. To stop
+early, call `close()` on the iterator or use `contextlib.closing`.
+With a CLI that predates `--stream`, the client can still use the older
+single-page command once per page.
 
 ## Build a check from one recorded turn
 
@@ -397,7 +408,8 @@ provides no start revision, `Events.launched()` retains the earlier ID-only beha
 
 Use `Events(timeout=5)` or `Events.launched(timeout=5)` to limit each CLI
 call to five seconds. The default is no timeout. The limit applies separately
-to each read or append. Handlers and the program you are observing run on
+to each read or append. For `pages()` it covers the wait for each page,
+excluding time you spend processing it. Handlers and the program you are observing run on
 their own schedules.
 
 Catch `TimeoutError` if the application can continue with a gap in history.

@@ -1749,11 +1749,11 @@ def main(argv=None):
     if a.command == "history":
         import cost_events
         try:
-            events = cost_events.Events(ROOT, a.itl).read(offline=a.offline, at=a.at)
+            pages = cost_events.Events(ROOT, a.itl).pages(offline=a.offline, at=a.at)
+            rows = cost_events.observations(row for page in pages for row in page["events"])
         except (OSError, ValueError) as exc:
             print(f"test_costs.py history: {exc}", file=sys.stderr)
             return 1
-        rows = cost_events.observations(events)
         if a.json:
             print(json.dumps(rows))
         else:

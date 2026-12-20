@@ -887,8 +887,8 @@ skips writing only exact matches of the complete event. Collection, missing
 timings and uncertain matches use the Python client's byte and count limits
 for appends. The journal still checks for conflicting measurements.
 For more than 4,096 timings, `TimingInputs` groups the ordered references
-in bounded events. The result gives the original count. The `history` command reads
-the local journal or an offline snapshot.
+in bounded events. The result gives the original count.
+The `history` command filters test cost records from successive pages of a local or saved journal and prints its report only after the last page.
 The ordinary tier runner and the writer's separate cost renderer isolate their children
 from this option. A local estimate cannot settle a writer projection.
 
@@ -1251,7 +1251,10 @@ selects observed stdout failures through this report.
 `itl events changes` selects complete groups after an optional cursor and up to
 an optional journal head. The local store exposes the group boundaries verified
 while opening the view. Its ordered extension index restricts payload reads to
-the selected offsets. The Python `pages` iterator pins the first page's head.
+the selected offsets.
+With `--stream` the command verifies the journal once, detaches the read-only index from the lock and emits one complete JSON page per line.
+The Python `pages` iterator uses that stream, pins the first page's head and waits for a clean exit before returning the final page.
+Each page checks the referenced payloads against the verified index, even if a writer has since appended more groups.
 The [journal](engine/src/journal.rs) can consume a verified full history with
 `History::into_revision`, keeping the original groups and receipts through an
 exact head and rebuilding the owner there. The [local reader](engine/local/src/lib.rs)

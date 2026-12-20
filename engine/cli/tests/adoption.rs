@@ -1826,6 +1826,7 @@ fn application_import_has_no_dispatch_authority() {
     read(&repo, &["python", "--events", "."]);
     fs::write(repo.join("word_count.py"), include_str!("../../python/word_count.py")).unwrap();
     let empty = read(&repo, &["events", "changes"]);
+    assert_eq!(empty, read(&repo, &["events", "changes", "--stream"]));
     assert_eq!(serde_json::from_str::<serde_json::Value>(&empty).unwrap(),
                serde_json::json!({"events": [], "head": null, "through": null}));
     let child = r#"
@@ -1857,7 +1858,7 @@ h.subscribe("docs", "Edition", "count", count)
 opened, = h.read()
 start, = opened["inputs"]
 a = event("docs", "1", "Edition", {}, inputs=[opened["id"]])
-b = event("docs", "2", "Edition", {"value":"\u009b31m"}, inputs=[identity("docs","1")], occurred="local\nclock")
+b = event("docs", "2", "Edition", {"value":"\u009b31m", "separator":"\u2028"}, inputs=[identity("docs","1")], occurred="local\nclock")
 assert h.append([a,a]) == [identity("docs","1")]
 assert h.emit(a) == identity("docs","1") and not calls
 assert h.emit(b) == h.emit(b)
@@ -1995,8 +1996,9 @@ for invalid in [[start], ["f"*32], [join,"--from",start]]:
 assert h.read() == rows and len(calls) == 1
 # A stopped reader cannot block the recorder, even with an undrained pipe.
 fd = os.open(store, os.O_DIRECTORY)
+streaming = ["events","changes","--stream","--groups","1"]
 try:
-    for args in [["events","--json"],["events"],["replay"]]:
+    for args in [["events","--json"],["events"],["replay"],streaming]:
         reader,writer = os.pipe()
         size = fcntl.fcntl(writer, fcntl.F_SETPIPE_SZ, 4096)
         with os.fdopen(reader,"rb") as stream, subprocess.Popen([sys.argv[1],*args],stdout=writer) as proc:
@@ -2010,13 +2012,16 @@ try:
                 data = first + stream.read()
             assert len(data) > size and proc.wait() == 0
             if "--json" in args: assert json.loads(data) == rows
+            if args == streaming:
+                expected = [json.loads(line) for line in data.splitlines()]
+                assert [row for page in expected for row in page["events"]] == rows
 finally:
     os.close(fd)
 # A pipeline consumer can stop before the producer writes its first line.
 reader, writer = os.pipe()
 os.close(reader)
 try:
-    for cmd in [["events"], ["events","--json"], ["show"], ["why"], ["replay"]]:
+    for cmd in [["events"], ["events","--json"], ["show"], ["why"], ["replay"], streaming]:
         result = subprocess.run([sys.argv[1], *cmd], stdout=writer, stderr=subprocess.PIPE)
         assert result.returncode == 0 and not result.stderr, result
 finally:
@@ -2030,7 +2035,10 @@ after = first["head"]
 assert after == subprocess.check_output([sys.argv[1],"impact","--head"],text=True).strip()
 tail = event("docs", "tail", "Later", {}, inputs=[join])
 assert h.append([tail])
-rest = list(pages)
+from unittest.mock import patch
+with patch("subprocess.Popen", side_effect=AssertionError("second journal read")):
+    rest = list(pages)
+assert [first, *rest] == expected
 assert [r for page in rest for r in page["events"]] == rows
 assert rest[-1]["head"] == rest[-1]["through"] == after
 assert all(page["head"] == after for page in rest)
@@ -2069,6 +2077,7 @@ assert "completion unknown" in subprocess.check_output(
 
 assert any(page["events"] == rows[5:105] for page in rest)
 assert h.changes(after, offline=path) == dict(head=after,through=after,events=[])
+assert list(h.pages(after, at=after.encode(), offline=path)) == [h.changes(after, offline=path)]
 assert [r for page in h.pages(first["through"],offline=path,groups=3) for r in page["events"]] == rows
 # A long-lived reader can reopen a snapshot after losing its checkout.
 # Its live operations must never switch to the caller's current repository.
@@ -2089,9 +2098,10 @@ assert [r["key"] for r in delta["events"]] == ["tail"]
 assert delta["head"] == delta["through"] and delta["head"] != after
 for kwargs in [dict(after=join),dict(at="f"*64),dict(after=delta["head"],at=after),
                dict(at=delta["head"],offline=path),dict(groups=0)]:
-    try: h.changes(**kwargs)
-    except ValueError: pass
-    else: raise AssertionError()
+    for read in (h.changes, lambda **opts: next(h.pages(**opts))):
+        try: read(**kwargs)
+        except ValueError: pass
+        else: raise AssertionError()
 assert len(calls) == 1
 rows += delta["events"]
 # Independent live subscribers get the same committed input even if a
@@ -2205,6 +2215,13 @@ rejected = subprocess.run([sys.argv[1],"events","lookup"],input=json.dumps(ids),
 assert rejected.returncode and not rejected.stdout
 # A verified journal interval needs only the payloads in that interval.
 assert h.changes(after,at=delta["head"]) == delta
+assert list(h.pages(after,at=delta["head"])) == [delta]
+prefix = []
+try: prefix.extend(h.pages(groups=1,at=after))
+except ValueError as error: assert "does not match journal" in str(error)
+else: raise AssertionError()
+assert [r for p in prefix for r in p["events"]] == rows[:5]
+assert prefix == expected[:len(prefix)] and prefix[-1]["through"] != after
 try: h.changes(at=after)
 except ValueError: pass
 else: raise AssertionError()
@@ -2218,6 +2235,9 @@ for check in [h.read, lambda: h.read(focus=join), lambda: h.append([batch[-1]])]
     else: raise AssertionError()
 # Unlike a later payload, trailing journal corruption invalidates every read.
 with (store / "events").open("ab") as file: file.write(b"x")
+try: next(h.pages(groups=1,at=cut))
+except ValueError: pass
+else: raise AssertionError()
 try: h.read(at=cut)
 except ValueError: pass
 else: raise AssertionError()

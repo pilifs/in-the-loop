@@ -4,6 +4,16 @@
 
 ## Where the work stands
 
+[`itl events changes --stream`](../../engine/python/events.md#resume-a-projection)
+and Python's `Events.pages` now serve a traversal from one verified journal.
+A saved factory history with 3,042 events took one process to return all
+70 groups individually. The pages matched the live journal and the previous
+reader at eight demo stages and five resume points. A stalled pipe left
+the writer lock available. A damaged pack stopped the stream after five
+earlier events, and a cursor beyond the pack still worked.
+[`test_costs.py history`](../factory-events.md#inspect-a-test-cost-estimate)
+keeps only cost records as pages arrive and prints nothing on an incomplete read.
+
 [A copy with only the journal and tip](../../engine/cli/README.md#read-an-older-copy-with-missing-attachments)
 previously stopped `sessions`, `show` and `why`. The text views recovered
 the file handoff, process exits and whole-session assertion offline.

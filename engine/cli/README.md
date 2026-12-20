@@ -445,6 +445,10 @@ with the destination. No handler runs during inspection.
 To [resume a projection](../python/events.md#resume-a-projection), start with
 `itl events changes`. Save the returned `through` revision with your view.
 Use `itl events changes --after REVISION` to read the next complete groups.
+Add `--stream` to read all remaining pages, one JSON object per line.
+The command checks the journal once and pins the same `head` on every page.
+Use `--groups 1` for one append at a time, including groups with no application events.
+Check for a successful exit and a final `through` equal to `head`.
 
 After `itl snapshot DIRECTORY`, try `itl sessions --offline COPY` with the printed snapshot path.
 The suggested `show`, `events` and `why` commands carry that path through each step.

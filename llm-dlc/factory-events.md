@@ -124,7 +124,10 @@ python3 -I llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "
 
 First the claim stands alone. Then the attempts appear. Finally the reader can
 show the parent and fix judgments. The demo [resumes its view](../engine/python/events.md#resume-a-projection)
-after registration and again after the local count job. You can use the same
+after registration and again after the local count job. To see the intervening
+appends one by one, run
+`"$itl" events changes --stream --groups 1 --offline "$copy" --after "$registration" --at "$execution"`.
+The last page ends at the execution head. You can use the same
 `--at` option on `briefs`, `legs`, `turns`, `jobs`, `submissions`, `rounds`, `cases` and `releases`.
 The revision pins when this journal learned the facts. An imported result can
 describe much earlier work.
@@ -539,6 +542,8 @@ Compare the last two commands in the walkthrough. The demo ran a single test of 
 registered claim list. It imported the timing twice and recorded one `TestTimingObserved`.
 It then used the writer's outstanding request as an input to a local estimate.
 The inventory at `$lab/run/estimate.json` has the digest shown by `history`.
+The cost reader takes one page at a time, keeps only cost observations
+and prints the report after the complete revision has been checked.
 The writer still has work to do. Only its own handler can publish the inventory.
 
 To observe an estimate in this checkout with the same trusted binary, run
