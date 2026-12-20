@@ -1,7 +1,7 @@
 //! One derived index per repository. No clocks or I/O during replay.
 use crate::{Agent, Fact, Id, Oid, Outcome, Record, Source};
 use itl_engine::{At, Rule};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Invocation {
@@ -30,14 +30,14 @@ pub enum Decision { Applied, Duplicate, Conflict, MissingCause, Invalid, Opaque 
 /// All maps are private so callers can only change a view by replaying events.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct View {
-    seen: BTreeMap<Id, Record>,
+    seen: HashMap<Id, Record>,
     commits: BTreeMap<Oid, Vec<Oid>>,
     sessions: BTreeMap<Id, Agent>,
     agents: BTreeMap<Id, Agent>,
     starts: Vec<Id>,
     invocations: BTreeMap<Id, Invocation>,
     claims: BTreeMap<Id, Claim>,
-    accepted: BTreeSet<Id>,
+    accepted: HashSet<Id>,
     issues: Vec<(u64, Id, Decision)>,
 }
 
