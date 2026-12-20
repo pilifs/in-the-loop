@@ -254,7 +254,8 @@ class Inference(unittest.TestCase):
         q = dict(kind="reply", modes=["external"], field="vote", value=True,
                  groups={"right": ["shared", "b"], "left": ["shared", "a"],
                          "other": ["b", "none", "number", "opaque", "missing", "wrong", "late"]})
-        watch = h.watch_requirements(**q)
+        seen = {}
+        watch = h.watch_requirements(**q).observing(lambda key, row: seen.update({key: row["facts"]}))
         self.assertIsNone(watch.case("untested"))
         before = watch.answer()
         self.assertEqual(watch.case("right")["absent"], ["shared", "b"])
@@ -282,10 +283,16 @@ class Inference(unittest.TestCase):
         self.assertEqual(case["unknown"], {"none": "unavailable", "opaque": "opaque", "missing": "timeout"})
         self.assertEqual(case["excluded"], {"number": "different value", "wrong": "different kind"})
         self.assertEqual(case["absent"], ["late"])
+        self.assertEqual(len(visited), 8)
         self.assertEqual(watch.answer(), h.requirements(**q))
         self.assertEqual(watch.update(), 0)
         self.assertEqual(len(before["absent"]), 9)
         after = watch.answer()
+        # The visitor is handed each input that meets the question, from the one decoding the watch makes.
+        self.assertEqual(seen, dict.fromkeys(("a", "b", "shared"), {"vote": True}))
+        self.assertEqual(watch.statuses(), {k: after[k] for k in ("met", "absent", "unknown", "excluded")})
+        with self.assertRaises(ValueError):
+            watch.observing(seen.update)
         q["groups"].clear()
         case["unknown"].clear()
         after["question"]["groups"].clear()

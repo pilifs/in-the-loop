@@ -1,6 +1,7 @@
 """Reusable investigations on a small ordered plan, with no checkout or services."""
 from itertools import product
 import unittest
+from unittest import mock
 
 from itl_inference import pin
 from itl_questions import evaluate, validate
@@ -690,12 +691,24 @@ class Support(unittest.TestCase):
         p = Projection()
         for key in ("x", "y"):
             p.evidence(key, "report", {"labels": ["early"]}, origin=key)
+        for key in ("s", "t"):
+            p.evidence(key, "report", "plain", origin=key)
         p.case("row", "plan", {"sample": ["x", "y"]})
-        study = Study(p.ledger, SPEC)
-        answer = study.answer()
+        p.case("flat", "plan", {"sample": ["s", "t"]})
+        reads, read = [], type(p.ledger).__getitem__
+        with mock.patch.object(type(p.ledger), "__getitem__", lambda h, key: reads.append(key) or read(h, key)):
+            study = Study(p.ledger, SPEC)
+            answer = study.answer()
+        # Each case and each evidence row is decoded once, and what is given out is still the caller's own.
+        self.assertEqual(reads, ["row", "flat", "x", "y", "s", "t"])
         answer["cases"]["row"]["value"]["labels"].clear()
         answer["citations"]["y"]["value"].clear()
-        self.assertEqual(study.answer()["cases"]["row"]["value"], {"labels": ["early"]})
+        answer["citations"]["s"]["source"] = "elsewhere"
+        again = study.answer()
+        self.assertEqual(again["cases"]["row"]["value"], {"labels": ["early"]})
+        self.assertEqual(again["cases"]["flat"]["value"], "plain")
+        self.assertEqual(again["citations"]["y"], dict(value={"labels": ["early"]}, source="report", origin="y"))
+        self.assertEqual(again["citations"]["s"], dict(value="plain", source="report", origin="s"))
 
     def test_comparison_preserves_json_types_in_values_and_custom_details(self):
         def study(value):

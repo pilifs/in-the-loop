@@ -2152,6 +2152,17 @@ class Requirements:
         self._pin = pin(self._question)
         self._met, self._unknown, self._excluded = set(), {}, {}
         self._ready = 0
+        self._visit = None
+
+    def observing(self, visit):
+        """Hand each input that meets the question to visit(key, row), as it is observed.
+
+        The row is the watch's own decoding, so a caller that would read those rows next
+        takes what it needs from it. Name the visitor before the first observation.
+        """
+        require(callable(visit) and not self._seen, "name a visitor before the first observation")
+        self._visit = visit
+        return self
 
     def memberships(self):
         """Iterate required IDs and their users in declaration order, including absent IDs."""
@@ -2178,6 +2189,8 @@ class Requirements:
                 self._waiting[group] -= 1
                 if not self._waiting[group]:
                     self._ready += 1
+            if self._visit is not None:
+                self._visit(key, row)
 
     def update(self):
         """Probe required IDs or scan the new suffix, whichever is smaller."""
@@ -2211,13 +2224,18 @@ class Requirements:
                     unknown={k: self._unknown[k] for k in ids if k in self._unknown},
                     excluded={k: self._excluded[k] for k in ids if k in self._excluded})
 
+    def statuses(self):
+        """One status per distinct input, for a caller that holds the question already."""
+        self.update()
+        return dict(met=sorted(self._met), absent=sorted(k for k in self._users if k not in self._ledger._slots),
+                    unknown=self._unknown.copy(), excluded=self._excluded.copy())
+
     def answer(self):
         """Keep one status per distinct input. The question maps each group to its inputs."""
         self.update()
         return dict(schema="itl-requirements/v1", revision=self._ledger.revision, through=self._seen,
                     question=decode(self._question), ready=sorted(g for g, n in self._waiting.items() if not n),
-                    met=sorted(self._met), absent=sorted(k for k in self._users if k not in self._ledger._slots),
-                    unknown=self._unknown.copy(), excluded=self._excluded.copy())
+                    **self.statuses())
 
 
 def _predicate(field, op, value):

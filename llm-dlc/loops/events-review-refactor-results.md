@@ -74,7 +74,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   and the request forms that report progress) replays it once where it replayed it twice, and takes 16 to 17%
   less time and 26 to 29% less memory when the earlier head is recent, a trial attached to a branch in the
   Python client builds one history where it built two, 23 to 34% less, and a saved inventory is restored with
-  one encoding where it took two, 14 to 23% less; the engine's SHA-256, now with all 64 rounds written out,
+  one encoding where it took two, 14 to 23% less; a support question decodes each evidence row once where it
+  decoded it twice, 6 to 11% less of the question; the engine's SHA-256, now with all 64 rounds written out,
   hashes 600 MB/s where it hashed 440 to 460, which takes a further 18 to 19% off a verification and 4 to 10%
   off the commands that read a journal; neither they nor `itl pick` and `itl demo`
   end in a panic any more when their reader leaves, as with `| head`.
@@ -2323,6 +2324,50 @@ pass, 860 in 84 targets.
 The readers of a saved review are its callers (`session_review.py`, `review_order.py`, `replay_limits.py`). What
 is left of a restore at the largest size is the decoding of the bytes, the rows' own checks and the one encoding.
 
+### A support question reads each evidence row once
+
+A support question (`itl ask` of a question whose operation is `support`, and every form that withdraws evidence
+from one) selects its evidence with a watch over the inventory. The watch, `Requirements` in `itl_inference.py`,
+decodes each required row to judge it. `_Selection` in `itl_support.py` then decoded every row that met the
+question a second time, by ID, to take its value, source and origin; it asked the watch for its whole answer to
+read four lists of it, for which the watch decoded its own question back from canonical JSON; and each answer
+copied every citation with `deepcopy`, though a citation of the catalog's is a dict of two to four scalars.
+
+- `Requirements.observing(visit)` names a visitor before the first observation, and the watch hands it each row
+  that meets the question, from its own decoding. The selection builds its evidence there.
+- `Requirements.statuses()` gives the four lists alone. `answer()` is built on it and says what it said.
+- A citation that holds scalars alone is copied with `dict()`, and any other with `deepcopy` as before (`_own`).
+  The value a case agreed on is copied the same way.
+
+`ask pelican/winner` decoded 1,134 rows by ID and now decodes 648, one for each of its 162 cases and 486 evidence
+rows. A row that is a gap is still decoded a second time, for its source; this question has none.
+
+A battery of 234 catalog commands, run in process with the module before and the module after, prints the same
+bytes and exits the same (4,215,457 B in all), and so do the five commands below on the inventories repeated a
+hundred times. No test was added. Two were extended:
+`test_shared_requirements_count_absence_and_update_only_declared_inputs` gives its watch a visitor and expects the
+three inputs that meet the question with their facts, eight decodes for eight observed rows, `statuses()` equal
+to the answer's four lists, and a visitor named after an observation refused;
+`test_nested_conclusions_do_not_share_mutable_objects_with_the_index` counts the decodes of a study and its
+answer (six, for two cases and four evidence rows), changes a scalar citation and a nested one in the answer it
+was given, and expects the next answer as it was. Eight mutations in a copy each fail one of the two or more: a
+citation given out as the index's own dict, a nested value or a nested citation not copied deeply, a second
+decode for each row, a visitor never called, called for every row, or accepted late, and `statuses()` without an
+update. The tests chosen for the change pass, 830 in 75 targets.
+
+| The question alone, in process; old and new in turn, each in its own process | today's inventory, best of 25 | a hundred times, best of 9 |
+|---|---:|---:|
+| `ask pelican/winner` | 7.5 to 6.7 ms | 952 to 866 |
+| `ask pelican/winner --withdraw-each` | 9.5 to 8.7 | 1,231 to 1,151 |
+| `ask pelican/winner --json` | 7.5 to 6.9 | 946 to 856 |
+| `ask pelican/winner --without 1325` | 7.2 to 6.8 | 922 to 862 |
+| `questions fields --project pelican`, which asks no support question | 2.5 to 2.5 | 157 to 155 |
+
+That is 6 to 11% of the question and, at today's size, under a millisecond of a command that takes 36. The
+profile had promised a tenth to a fifth at the larger size: it charges each call more than the call costs, so it
+overstates the parts that are many small calls. What is left of a support question at the larger size is the
+read of the inventory, about 60%, which is `Ledger._append` and the one encoding of each row.
+
 ### What grows with the journal and with the catalog
 
 Both halves of `itl` were run at three sizes to look for a cost that grows faster than its input.
@@ -2510,22 +2555,23 @@ file is the events run's to edit.
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
    their bodies; the work itself, 3 ms for a listing and 7 to 20 for a question on the largest fixtures. In that
    work the inventory read is now 3.3 ms of `ask pelican/winner`'s 7, of which the row checks in `Ledger._append`
-   are 0.9, and a support question decodes each evidence row twice (`_Selection.__init__` in `itl_support.py`,
-   once in the watch and once by ID). No single item above 6 ms remains under a Python child process. The step
+   are 0.9. No single item above 6 ms remains under a Python child process. The step
    after these is a decision for a person: answer help and the listing from the Rust binary, which starts in
    under a millisecond, or keep the child and accept about 30 ms.
 3. The three proposals under [the command line](#proposals-not-applied-because-they-change-what-is-printed), in
    the order a person chooses.
-4. The small items of a support question at scale, where the inventory read is half and nothing else is above a
-   tenth: the second decode of each evidence row above, the question that `Requirements.answer` decodes back for
-   a caller that discards it, and a deep copy of each citation in `Study.answer`. Together about a tenth of
-   `ask pelican/winner` at a hundred times today's inventory by its profile, and under a millisecond at today's.
+4. The read of an inventory, which is now about 60% of a support question at a hundred times today's inventory
+   ([above](#a-support-question-reads-each-evidence-row-once)): `Ledger._append` checks each row in a dozen
+   conditions and encodes it once. The checks word the read's errors, so a faster form has to keep each message.
 5. The inventory from the engine. `History.local` builds in Python, from the exported steps, the graph that
    `local_graph` builds in Rust for `itl impact`, and then hashes its own canonical form of it for a pin: at
    32,000 dense steps that is still some 600 ms beside an export of 640. A form of the export that carries the inventory and its
    pin would leave the client the records a caller asks for. It needs a new saved form, the client's `restore`
    as its reader and ARCHITECTURE.md in the same commit; `engine/cli/src/impact.rs` and `engine/python/itl.py`
-   are both free today.
+   are both free today. Measured since, on a loaded machine: restoring the saved inventory takes what building
+   it from the export takes, 170 and 151 ms at 8,000 steps and 817 and 836 at 32,000, because a restore builds
+   every row too. The form pays only with a client that keeps the rows as bytes until a caller asks for one,
+   which is the larger change of the two.
 6. When the events run has ended and its line has landed: E1's two store changes, with the benchmark, as the first
    refactor that may touch `engine/local`; the frames' checksums on several threads in `engine/src/journal.rs`,
    with a person's word on whether a recorder may take more than one core, or eight at a time in lanes, with a
@@ -2552,6 +2598,9 @@ cd engine && cargo test --locked -p itl-standard --test observations a_trial
 cd engine && cargo test --locked -p itl --test adoption guard_competing
 # the client's contract: bytes that are not an inventory's canonical form are refused under their own digest
 cd engine && cargo test --locked -p itl --test queries
+# a support question: one decode for each row, and copies that stay the caller's own
+cd engine/python && python3 -m unittest -q test_support.Support.test_nested_conclusions_do_not_share_mutable_objects_with_the_index \
+  test_inference.Inference.test_shared_requirements_count_absence_and_update_only_declared_inputs
 # the engine's digest against published values, and the resumable digest at every block boundary
 cd engine && cargo test --locked -p itl-engine --lib published_digests
 cd engine && cargo test --locked -p itl-engine --test event_engine a_growing_series

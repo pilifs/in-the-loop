@@ -76,13 +76,24 @@ def _missing(rule, key, gap):
     return dict(state="incomplete", reason=reason)
 
 
+_SCALARS = (str, int, float, bool, type(None))
+
+
+def _own(item):
+    """A copy of one citation that shares nothing with it. Most hold scalars alone and need no walk."""
+    for value in item.values():
+        if type(value) not in _SCALARS:
+            return deepcopy(item)
+    return dict(item)
+
+
 def _agreement(minimum, origins, distinct, value):
     if distinct > 1:
         return dict(state="unresolved", reason="conflicting observations")
     if origins < minimum:
         noun = "source" if origins == 1 else "sources"
         return dict(state="unresolved", reason=f"{origins} independent {noun}, need {minimum}")
-    return dict(state="determined", value=deepcopy(value), reason=None)
+    return dict(state="determined", value=value if type(value) in _SCALARS else deepcopy(value), reason=None)
 
 
 def _threshold(rule, count, missing):
@@ -320,22 +331,26 @@ class _Selection:
         self.evidence, self.gaps, self.users = {}, {}, {}
         active = {key: ids for key, ids in self.groups.items() if ids}
         if active:
-            watch = ledger.watch_requirements(kind="evidence", groups=active,
-                                              modes=["external", "derived"], field="value")
-            summary = watch.answer()
-            self.gaps.update(dict.fromkeys(summary["absent"], "absent"))
-            self.gaps.update(summary["unknown"])
-            self.gaps.update(summary["excluded"])
-            self.users = dict(watch.memberships())
-            for key in summary["met"]:
-                row = ledger[key]
+            found = {}
+
+            def keep(key, row):
                 facts = row["facts"]
                 item = dict(value=facts["value"], source=row["source"])
                 if "origin" in facts:
                     item["origin"] = facts["origin"]
                 if "sha256" in facts:
                     item["sha256"] = facts["sha256"]
-                self.evidence[key] = item
+                found[key] = item
+
+            # The watch decodes each required row to judge it. Take the evidence from that decoding.
+            watch = ledger.watch_requirements(kind="evidence", groups=active,
+                                              modes=["external", "derived"], field="value").observing(keep)
+            summary = watch.statuses()
+            self.gaps.update(dict.fromkeys(summary["absent"], "absent"))
+            self.gaps.update(summary["unknown"])
+            self.gaps.update(summary["excluded"])
+            self.users = dict(watch.memberships())
+            self.evidence = {key: found[key] for key in summary["met"]}
         self.gap_sources = {key: ledger[key]["source"] for key in self.gaps if key in ledger}
         # A withdrawal may be irrelevant to this group but used under another policy.
         self.available = dict.fromkeys(ledger.ids("evidence"))
@@ -660,7 +675,7 @@ class Study:
             intact = self._case(key, (), policy)
             for item in intact["visible"]:
                 if item not in citations:
-                    citations[item] = deepcopy(self._evidence[item])
+                    citations[item] = _own(self._evidence[item])
             for item in intact["gaps"]:
                 if item in self._gap_sources:
                     gaps[item] = self._gap_sources[item]
@@ -752,7 +767,7 @@ class Study:
         cases = {k: self._case(k, hidden, policy) for k in self._selected.groups}
         answer = dict(view=view, view_sha256=pin(encode(view)), roster=list(cases), cases=cases,
                       counts=dict(Counter(c["state"] for c in cases.values())),
-                      citations={k: deepcopy(v) for k, v in self._evidence.items() if k not in hidden},
+                      citations={k: _own(v) for k, v in self._evidence.items() if k not in hidden},
                       example_order=self._spec["examples"].copy(), assumptions=self._spec["assumptions"],
                       policy_sha256=pin(encode(self._spec)), group=self._spec["group"], rule=deepcopy(self._spec["rule"]),
                       custom_sha256=pin(implementation) if implementation is not None else None,
