@@ -7,9 +7,10 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 4, the fifteen commits `e27e3e78c2a1` to `2a82ddb98aa2`. Nineteen findings
-  follow, eight of them reproduced on a build of that tree. No breach of the brief's boundary was found in either
-  pass (E10, E17).
+- **Reviewed:** events-run cycles 1 to 5, the eighteen commits `e27e3e78c2a1` to `d10c53a2b6c8`. Twenty-two
+  findings follow, nine of them reproduced on a build of that tree. One file of the operational writer was edited
+  in cycle 5, in a way that changes nothing it does (E22); no other touch of the brief's boundary was found (E10,
+  E17).
 - **Measured:** what every `itl` command pays as the journal grows, and where the time goes.
 - **Optimised, in landed code the events run does not touch:** `itl questions`, `itl ask` and `itl init` took 130
   to 159 ms a command and take 37 to 47; reading a journal of 200,000 records takes 17% less and appending to it
@@ -25,13 +26,13 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 4. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 5. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
 
 Line numbers are those of `059fd2a43e24`, the end of cycle 2, for E1 to E14, and of `2a82ddb98aa2`, the end of
-cycle 4, from E15 on. *Reproduced* means the scenario was run against a
+cycle 4, for E15 to E19, and of `d10c53a2b6c8`, the end of cycle 5, from E20 on. *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
 weakness to fix when the file is next open.
@@ -57,6 +58,9 @@ weakness to fix when the file is next open.
 | E17 | low | The live client adapter and the queue's admission path now host observers | `748d4803ad48`, `4159166d79bf` | `llm-dlc/tools/agent_client.py:758-786`, `llm-dlc/tools/intake_delivery.py:87-103,159,170-174`, `llm-dlc/tools/brief_intake.py:27-30,452-460` |
 | E18 | low | Two observers in one dispatch, and readers that keep the shapes of this run's own earlier demonstrations | `748d4803ad48`, `4159166d79bf` | `llm-dlc/tools/agent_client.py:742-750,815-820,879-881`, `llm-dlc/tools/client_events.py:112-127`, `llm-dlc/tools/intake_events.py:166-168`, `llm-dlc/tools/factory_events.py:69-75` |
 | E19 | low | `import-brief --receipt` records an admission on the word of a file | `4159166d79bf` | `llm-dlc/tools/intake_events.py:43-50,140-146`, `llm-dlc/tools/factory_events.py:328-329` |
+| E20 | medium | Every reader takes the journal's exclusive lock for a whole verification | the store before the run; `b88ee30360dd` shortens the hold by the printing | `engine/local/src/lib.rs:108-109,153-167`, `engine/cli/src/report.rs:9-24` |
+| E21 | low | A report is built whole in memory, and a snapshot's view repeats its path on every line | `b88ee30360dd` | `engine/cli/src/report.rs:9-24`, `engine/cli/src/events.rs:200-263`, `engine/cli/src/sessions.rs` (eleven hints) |
+| E22 | low | The writer's capture store gained a parameter, and two importers have a demonstration as their only caller | `d336c911571d`, `d10c53a2b6c8` | `llm-dlc/tools/capture_store.py:432-450`, `llm-dlc/tools/factory_events.py:78-105`, `llm-dlc/tools/writer_events.py:167-225` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -297,6 +301,46 @@ appends a turn. Give `_call` a time limit. The rest is E1.
   `:76-83`), and the event is identical to one observed at the confirmation. *Fix:* say in the event which of the
   two it is, or check the receipt against the queue's own record of the commit it accepted.
 
+### E20. Every reader takes the journal's exclusive lock for a whole verification (medium)
+
+`Store::read` and `Store::writer` go through one `lock` (`engine/local/src/lib.rs:153-167`), which asks for the
+folder's exclusive lock every 5 ms for two seconds and then fails. A reader holds it while it verifies and decodes
+the whole journal and builds its report; cycle 5 made it let go before it prints (`report.rs:9-24`), which removes a
+blocked pipe from the hold and leaves the verification in it. So readers exclude one another as well as the
+recorder, each for a time that grows with the journal (E1), and nothing queues: whoever asks at the right moment
+gets the lock.
+
+*Reproduced.* The cycle 5 binary on a journal of 20,444 events, where one `itl events --json` alone takes 230 ms on
+a busy machine. Forty of them started together, with six `itl run --events -- true` beside them: 28 of the 40
+readers exit with `lock acquisition failed because the operation would block`, and one of the six recordings
+refuses to start.
+
+*Failing scenario.* A factory worktree at 200,000 records, where a read holds the lock for half a second and an
+append for most of one. Four views opened by agents at the same moment (`factory_events.py jobs`, `turns`,
+`briefs`, `itl show`), or the same views during one writer import, are enough for a Codex turn's recorder to lose
+its lock and drop the rest of the turn (E16), or for `itl run --events` to refuse to launch.
+
+*Suggested fix.* A reader needs no exclusion from other readers and little from the writer: the journal is
+append-only and `tip` names a verified end. Read `tip` and that many bytes without the lock, or under a shared
+one held for the copy alone, and verify outside it. The two-second limit then covers writers only, which are short
+once E1 is fixed.
+
+### E21 and E22, briefly
+
+- **E21.** To release the lock before printing, each report is now rendered into one buffer first. For most that
+  is a few kilobytes; `itl replay` holds its whole listing (E7: 1.6 MB at 20,000 events, 80 bytes an event) beside
+  the journal and the view. And every hint in a view of a snapshot now ends with ` --offline 'PATH'`
+  (`sessions.rs`, eleven places; `events.rs:235`), so a list of 500 sessions repeats the path 500 times. *Fix:*
+  say the snapshot once at the top; E7 and E20 remove the need for the buffer.
+- **E22.** `CaptureStore.restore` belongs to the operational writer, which the brief leaves untouched. It gained
+  `return_plain=True`, passed to the same parameter of `verify` (`capture_store.py:432-450`). By reading, no caller
+  of the writer changes behaviour, and the new `import-capture` is documented for a private copy of the store;
+  pointed at the live one it would hold the store's shared lock while it verifies a whole cut. To be accepted or
+  moved out by whoever lands the line. Beside it, `import_capture` and `writer_events.disclosure` read a capture
+  store and a publication guard's ledger and have `event_demo.py` as the only caller that passes one (E18):
+  `disclosure` has no command at all, and opens a read transaction on the ledger it is given for the length of its
+  scan.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -306,6 +350,8 @@ Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `j
 20,851 lines and 1.63 MB on a journal of 20,428 events built with the cycle 4 binary. E8 stands: `itl show` took 153 ms on that
 journal where `itl sessions` takes 57, and it now also walks every step's declared inputs to find the sessions that
 used this one (`sessions.rs:135-147,175`). E12 has two more places (`brief_intake.py:454`, `factory_events.py:253`).
+Cycle 5 changed `writer_events.py`, where E5's cut still cites every event (`:126-127`) and E11's file is still
+restricted after it is made (`:290`), and the four report files of the CLI, as E20 and E21 say.
 
 ## What `itl` costs, measured
 
@@ -513,7 +559,7 @@ imports are most of it.
 
 ## Next
 
-1. Review events-run cycle 5 and whatever follows, starting after `2a82ddb98aa2`.
+1. Review events-run cycle 6 and whatever follows, starting after `d10c53a2b6c8`.
 2. `Ledger.read` in `itl_inference.py` decodes each line, encodes it again for the canonical check, and decodes it
    once more at each lookup: about half of a replay. What is left of a command's 37 to 47 ms after that is the
    interpreter (6 ms), the modules every command needs (`argparse`, `json`, `hashlib`, `pathlib`, `re`) and
@@ -534,5 +580,5 @@ cd engine/python && python3 -m unittest -q test_catalog test_questions test_supp
 ```
 
 The findings were reproduced with `git archive 3e9647ddf95f engine jobs llm-dlc/tools | tar -x` into a scratch
-folder (`2a82ddb98aa2` for E15 and E16), `cargo build --release -p itl` there with a target folder of its own, and a
+folder (`2a82ddb98aa2` for E15 and E16, `d10c53a2b6c8` for E20), `cargo build --release -p itl` there with a target folder of its own, and a
 new `git init` repository with `XDG_STATE_HOME` set to a folder made for the purpose.
