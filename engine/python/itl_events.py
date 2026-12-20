@@ -6,6 +6,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import selectors
 import subprocess
 import time
@@ -29,6 +30,17 @@ class InvalidPayload(ValueError):
 
 class LaunchUnavailable(ValueError):
     """The target journal lacks this invocation's committed start group."""
+
+
+class OccurrenceConflict(ValueError):
+    """The journal refused this group because one ID has incompatible uses."""
+
+    def __init__(self, ident):
+        super().__init__(ident)
+        self.ident = ident
+
+    def __str__(self):
+        return f"itl: conflicting occurrence {self.ident}"
 
 
 def _check_data(value):
@@ -323,6 +335,13 @@ class Events:
                 raise InvalidPayload(message)
             if result.returncode == 4 and message == "itl: launch unavailable in this journal":
                 raise LaunchUnavailable(message)
+            if command == "events" and args == ("append",) and not result.stdout:
+                # Exit 5 identifies a conflict. Older binaries used exit 2
+                # for all journal errors, so accept only their exact diagnostic.
+                prefix, _, ident = message.rpartition(" ")
+                legacy = result.returncode == 2 and prefix == "itl: conflicting occurrence"
+                if (result.returncode == 5 or legacy) and re.fullmatch("[0-9a-f]{32}", ident):
+                    raise OccurrenceConflict(ident)
             raise ValueError(message)
         return json.loads(result.stdout)
 

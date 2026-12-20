@@ -441,6 +441,32 @@ The guard applies to writes. Reads still use the location you select.
 Plain `Events()` ignores the launch environment. With an older launcher that
 provides no start revision, `Events.launched()` retains the earlier ID-only behavior.
 
+## Check a conflicting import
+
+An unchanged retry adds nothing. Reusing a source and key with different
+content, inputs or version refuses the entire append. Catch
+`OccurrenceConflict` (a `ValueError`) to identify one conflicting ID.
+
+```python
+from itl_events import OccurrenceConflict
+
+try:
+    history.append(rows)
+except OccurrenceConflict as error:
+    print("Check occurrence", error.ident)
+    raise
+```
+
+Check the proposed rows for duplicate keys. Use `itl events inspect ID`
+to open a prior application event if one exists. A conflict within the
+new group can leave no stored event at that ID. A standard observation
+can also occupy the ID. Give a genuinely new attempt its own key.
+Keep the original key and content when retrying the same occurrence.
+
+The refusal covers one append. Earlier batches or a handler that produced
+a conflicting outcome may already have run. Check those separately before
+repeating work. A timeout leaves the write itself uncertain.
+
 ## Limit how long an observer waits
 
 Use `Events(timeout=5)` or `Events.launched(timeout=5)` to limit each CLI

@@ -102,6 +102,18 @@ impl std::fmt::Display for LaunchUnavailable {
 
 impl std::error::Error for LaunchUnavailable {}
 
+// This batch was refused during staging, before the journal append.
+#[derive(Debug)]
+pub struct OccurrenceConflict(Id);
+
+impl std::fmt::Display for OccurrenceConflict {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "conflicting occurrence {}", self.0)
+    }
+}
+
+impl std::error::Error for OccurrenceConflict {}
+
 #[derive(Serialize, Deserialize)]
 struct Entry {
     recorded_ms: u64,
@@ -280,10 +292,10 @@ fn stage(store: &Store, scope: Id, events: Vec<Event>, rows: &mut Vec<Record>) -
                     continue;
                 }
             }
-            return Err(format!("conflicting occurrence {id}").into());
+            return Err(OccurrenceConflict(id).into());
         }
         if let Some(first) = pending.get(&id) {
-            if first != &event { return Err(format!("conflicting occurrence {id}").into()); }
+            if first != &event { return Err(OccurrenceConflict(id).into()); }
             continue;
         }
         for input in &event.inputs {
@@ -297,8 +309,9 @@ fn stage(store: &Store, scope: Id, events: Vec<Event>, rows: &mut Vec<Record>) -
     for (pin, attempts) in retries {
         let prior = unpack(store, pin)?;
         for (id, event) in attempts {
-            if prior.get(&id).is_none_or(|previous| previous.event != event) {
-                return Err(format!("conflicting occurrence {id}").into());
+            let previous = prior.get(&id).ok_or("application identity differs from journal")?;
+            if previous.event != event {
+                return Err(OccurrenceConflict(id).into());
             }
         }
     }

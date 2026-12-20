@@ -450,6 +450,11 @@ the recording time and links to direct inputs. Add `--json` to return exactly on
 object. With `--offline DIRECTORY` the links stay in that snapshot. Inspection checks
 the journal and the pack containing this event. Use `itl replay` to check every payload.
 
+`itl events append` exits 5 for a [conflicting occurrence](../python/events.md#check-a-conflicting-import).
+It writes no events from that group and ends its diagnostic on stderr with
+one conflicting ID. Check the incoming group as well as the journal. Two
+entries in the same group can disagree before either reaches storage.
+
 For several known IDs, pipe a JSON array into `itl events lookup`.
 In Python, use [`history.lookup(ids)` or `history.reaction(trigger, name)`](../python/events.md#check-a-reaction-without-running-it)
 to check the recorded results in one read. These commands also work offline.

@@ -18,7 +18,7 @@ import uuid
 from batch_observation import Invocation, Observation
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'engine/python'))
-from itl_events import event, identity
+from itl_events import OccurrenceConflict, event, identity
 from factory_launch import destination, observe
 import job_input_events
 
@@ -177,22 +177,29 @@ def collection(root, report, layout):
         yield from records
 
 
-def _keep_request_inputs(history, chunk):
-    """The original demo cited the requests known at admission.
+def keep_request_inputs(history, rows):
+    """Recover citations on the earliest collector events, including in Java imports."""
+    candidates = {identity(r["source"], r["key"]) for r in rows
+                  if r["kind"] in ("JobAdmitted", "JobCollected") and not r["inputs"]
+                  and r["source"].startswith("collector/") and r["version"] == 1}
+    if not candidates:
+        return rows
+    prior = history.lookup(candidates)
+    # A receipt can cite more resolutions than fit in one lookup. These
+    # citations are immutable and each must have preceded its receipt.
+    refs = list(dict.fromkeys(ref for row in prior.values() for ref in row["inputs"]))
+    resolved = {}
+    for start in range(0, len(refs), 4096):
+        for ref, row in history.lookup(refs[start:start + 4096]).items():
+            if (row["source"] in ("jobs/batch", "jobs/direct") and row["kind"] == "JobResolved"
+                    and row["version"] == 1 and isinstance(row["data"].get("returned"), dict)):
+                resolved[ref] = row["data"]["returned"].get("job")
 
-    Preserve those citations only on the same receipt. The journal still
-    checks every other field for equality when appending the revised batch.
-    """
-    prior = {row["id"]: row for row in history.read()}
-    resolved = {ref: r["data"]["returned"].get("job") for ref, r in prior.items()
-                if r["source"] in ("jobs/batch", "jobs/direct") and r["kind"] == "JobResolved"
-                and r["version"] == 1 and isinstance(r["data"].get("returned"), dict)}
     revised = []
-    for row in chunk:
+    for row in rows:
         old = prior.get(identity(row["source"], row["key"]))
-        if (old and old["inputs"] and not row["inputs"] and
-                row["kind"] in ("JobAdmitted", "JobCollected") and
-                all(resolved.get(ref) == row["data"]["job"] for ref in old["inputs"])):
+        if (old and old["inputs"] and not row["inputs"] and old["kind"] == row["kind"]
+                and all(resolved.get(ref) == row["data"]["job"] for ref in old["inputs"])):
             row = dict(row, inputs=old["inputs"])
         revised.append(row)
     return revised
@@ -204,10 +211,8 @@ def append_collection(history, rows):
         chunk = rows[start:start + 512]
         try:
             fresh = history.append(chunk)
-        except ValueError as error:
-            if "conflicting occurrence" not in str(error):
-                raise
-            revised = _keep_request_inputs(history, chunk)
+        except OccurrenceConflict:
+            revised = keep_request_inputs(history, chunk)
             if revised == chunk:
                 raise
             fresh = history.append(revised)

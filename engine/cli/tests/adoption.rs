@@ -1901,8 +1901,8 @@ print(start)
     let copy = tmp.path().join("guide's copy");
     fs::DirBuilder::new().mode(0o700).create(&copy).unwrap();
     let script = r#"
-from itl_events import Events, event, identity
-import sys, subprocess
+from itl_events import Events, OccurrenceConflict, event, identity
+import sys, subprocess, json
 h = Events(executable=sys.argv[1])
 calls = []
 def count(e, token):
@@ -1920,11 +1920,21 @@ assert len(calls) == 1
 rows = h.read()
 assert len(rows) == 5 and rows[-1]["inputs"] == calls and rows[-1]["data"]["words"] == 2
 assert h.append([a,b]) == []
-for bad in [dict(a,data={"changed":True}), dict(b,key="3",inputs=["9"*32])]:
-    try: h.append([event("docs","4","Edition",{}),bad])
-    except ValueError: pass
+fresh = event("docs","4","Edition",{})
+for original, extra in [(a,[fresh]), (fresh,[fresh])]:
+    bad = [*extra,dict(original,data={"changed":True})]
+    ident = identity("docs",original["key"])
+    refused = subprocess.run([sys.argv[1],"events","append"],input=json.dumps(bad),capture_output=True,text=True)
+    assert refused.returncode == 5 and not refused.stdout and refused.stderr.strip().endswith(ident)
+    try: h.emit_many(bad)
+    except OccurrenceConflict as error:
+        assert error.ident == ident
+        assert h.lookup([error.ident]) == ({ident: rows[1]} if original is a else {})
     else: raise AssertionError()
-assert rows == h.read()
+try: h.append([fresh,dict(b,key="3",inputs=["9"*32])])
+except ValueError as error: assert not isinstance(error, OccurrenceConflict)
+else: raise AssertionError()
+assert rows == h.read() and len(calls) == 1
 # Stable identities do not depend on pack size, order or a retry's boundary.
 from pathlib import Path
 store = Path(subprocess.check_output([sys.argv[1],"path"], text=True).strip())
@@ -1944,7 +1954,6 @@ deep = event("docs", "deep", "Edition", {"value": value})
 assert h.append([deep]) and not h.append([deep])
 rows = h.read()
 assert rows[-1]["data"] == deep["data"]
-import json
 for wide in [-(1 << 63) - 1, 1 << 63, 1 << 64, (1 << 64) + 1]:
     try: h.emit(event("docs", "wide", "Edition", {"nested":[wide]}))
     except ValueError: pass
@@ -2256,7 +2265,7 @@ def conflict(row, token):
     return {"changed":True}
 h.subscribe("pages","Saved","publish",conflict)
 try: h.emit(page("conflict"))
-except ValueError as error: assert "conflicting occurrence" in str(error)
+except OccurrenceConflict as error: assert h.inspect(error.ident)["kind"] == "Completed"
 else: raise AssertionError()
 assert [r["kind"] for r in h.read(focus=identity("pages","conflict"))] == ["Saved","Requested","Requested","Requested","Completed"]
 incomplete = h.reaction(identity("pages","conflict"),"render")

@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T18:23:00.258Z",
-  "duration_seconds": 68084,
+  "ended": "2026-12-20T18:44:46.439Z",
+  "duration_seconds": 69390,
   "stats": {
-    "turns": 41,
-    "api_calls": 5172,
-    "tool_calls": 9042,
-    "tool_errors": 120,
-    "compactions": 40,
+    "turns": 42,
+    "api_calls": 5285,
+    "tool_calls": 9242,
+    "tool_errors": 126,
+    "compactions": 41,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 9874910,
-      "output_tokens": 1953476,
-      "cache_read_input_tokens": 893328567,
+      "input_tokens": 10084519,
+      "output_tokens": 1995183,
+      "cache_read_input_tokens": 911662383,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4736,
-    "Bash": 3764,
-    "apply_patch": 384,
-    "spawn_agent": 99,
+    "exec": 4839,
+    "Bash": 3852,
+    "apply_patch": 390,
+    "spawn_agent": 102,
     "followup_task": 45,
     "wait": 12,
     "list_agents": 1,
@@ -719,24 +719,38 @@
     {
       "index": 40,
       "started": "2026-12-20T18:06:14.140Z",
-      "ended": "2026-12-20T18:23:00.258Z",
+      "ended": "2026-12-20T18:30:47.402Z",
       "turns": 1,
-      "api_calls": 114,
+      "api_calls": 123,
       "usage": {
-        "input_tokens": 226566,
-        "output_tokens": 26172,
-        "cache_read_input_tokens": 20038626,
+        "input_tokens": 228665,
+        "output_tokens": 40152,
+        "cache_read_input_tokens": 22137528,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 232204
+      "peak_context_tokens": 234234
+    },
+    {
+      "index": 41,
+      "started": "2026-12-20T18:30:47.409Z",
+      "ended": "2026-12-20T18:44:46.439Z",
+      "turns": 1,
+      "api_calls": 104,
+      "usage": {
+        "input_tokens": 207510,
+        "output_tokens": 27727,
+        "cache_read_input_tokens": 16234914,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 212835
     }
   ],
   "log": {
-    "sha256": "72a72b8a05ea4b24b5c6212a56db6b720972a87b005813ea7bcdb66da1284dc9",
-    "bytes": 72338611,
-    "lines": 40987,
+    "sha256": "c9bb94074c2e4f58377ffdfbf91a1e129f523612ac203a240449d80baa91cd96",
+    "bytes": 73837654,
+    "lines": 41899,
     "gzip_bytes": null,
-    "cutId": "f1eb2e875cc8a31c07feb2afb9f40f80852b76bf7e32947c520d41e0a34fc5ef",
+    "cutId": "0c0e3f984024292ff73b9360863e8f33f4cab5559174ec04f761cd5d12f34923",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1597,6 +1611,14 @@
       "summary": "Release the journal lock before rendering local reports",
       "body": "A paused session trace could prevent a new recorded command from starting. Detach the verified index before reading the selected attachments. Each report checks their digests at the original revision and still buffers output through the last check.\n\nAll 552 selected tests passed, including a new lock check in the renderer. During five paused reads, each new command and reaction finished before the reader resumed with unchanged output. Checked 234 live and saved reports across three client fixtures. A missing or changed pack prevented partial output while an earlier intact revision remained readable.",
       "log_sha256": "72a72b8a05ea4b24b5c6212a56db6b720972a87b005813ea7bcdb66da1284dc9"
+    },
+    {
+      "change_id": "yuzkwksswuynqnzsqktqnprnrlxlvtrr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Identify event conflicts and preserve older factory citations",
+      "body": "Give a rejected append its own exit status and expose the conflicting ID in Python. Both job and Java imports now look up earlier citations by ID after a definite conflict. They can retain request links on a receipt in the same group as older Java inputs. The writer still compares every field before committing the revised group.\n\nAll 3,539 selected tests passed. Three retained Apache cases with simulated request citations kept their 147 original observations, gained 24 and added zero on repeat. Changing the collector time refused the group. Checked a second historical layout, the previous CLI, a receipt with 4,097 citations and live versus offline reports on 3,042 events.",
+      "log_sha256": "c9bb94074c2e4f58377ffdfbf91a1e129f523612ac203a240449d80baa91cd96"
     }
   ],
   "logs": {
@@ -2560,6 +2582,15 @@
       "lines": 40987,
       "gzip_bytes": null,
       "cutId": "f1eb2e875cc8a31c07feb2afb9f40f80852b76bf7e32947c520d41e0a34fc5ef",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "c9bb94074c2e4f58377ffdfbf91a1e129f523612ac203a240449d80baa91cd96": {
+      "url": null,
+      "bytes": 73837654,
+      "lines": 41899,
+      "gzip_bytes": null,
+      "cutId": "0c0e3f984024292ff73b9360863e8f33f4cab5559174ec04f761cd5d12f34923",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

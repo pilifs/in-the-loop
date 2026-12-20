@@ -385,6 +385,7 @@ fn main() {
             eprintln!("itl: {error}");
             std::process::exit(if error.is::<events::InvalidPayload>() { 3 }
                 else if error.is::<events::LaunchUnavailable>() { 4 }
+                else if error.is::<events::OccurrenceConflict>() && args.get(1).is_some_and(|a| a == "append") { 5 }
                 else { 2 });
         }
     }

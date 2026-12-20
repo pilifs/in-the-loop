@@ -826,7 +826,13 @@ The agent client still owns dispatch and resumption.
 With `ITL_EVENT_CLI` set, [job observations](jobs/job_events.py) record outcomes from
 `batch.submit`, direct submission, resubmission and collection. The collector reads receipt
 identities under lock and appends after releasing both locks. `factory_events.py import-job` and
-retained Java comparisons use the same receipt adapter. The `jobs` view matches returned batch work
+retained Java comparisons use the same receipt adapter. On an occurrence conflict
+both importers check the original collector citations against the returned job IDs.
+The [claim adapter](llm-dlc/tools/claim_events.py) also recognizes earlier Java
+input lists. They look up the affected kinds in the batch and their cited
+resolutions or setup. Only known older inputs can be carried forward. The
+writer checks the whole revised group again before adding anything.
+The `jobs` view matches returned batch work
 or a normalized direct specification to the job and receipt. On direct reuse the request keeps
 the current run and the resolution names the existing file's run. Older direct reuse records
 identify only the stored run. A direct batch retry also records whether the map advanced.
@@ -1218,6 +1224,9 @@ The event decoder treats object keys literally and rejects duplicates at every d
 The CLI distinguishes JSON and byte limit refusals on append (exit 3) from journal
 errors. A refused handler result lets the Python client record failure and continue
 with the next subscription. An ambiguous write still stops dispatch.
+An ID already used incompatibly in the journal or in the same group causes
+`events append` to exit 5 before writing that group. The Python client exposes
+the ID through `OccurrenceConflict.ident`. A conflict during dispatch stops it.
 The [Python client](engine/python/itl_events.py) splits ordered imports with
 `Events.append_batches`. Each group commits independently. Closing records
 share the last group. The discovery and writer adapters use this to advance

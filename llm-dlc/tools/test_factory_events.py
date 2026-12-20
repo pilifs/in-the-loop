@@ -4,6 +4,7 @@ from pathlib import Path
 import unittest
 
 import factory_events as events
+from itl_events import OccurrenceConflict
 import writer_events
 from writer_ledger import fact_document
 
@@ -24,15 +25,16 @@ class History(events.Events):
         return {ref: self.rows[ref] for ref in ids if ref in self.rows}
 
     def append(self, rows):
-        added = []
+        staged = {}
         for row in rows:
             ref = events.identity(row["source"], row["key"])
-            if ref not in self.rows:
-                self.rows[ref] = dict(row, id=ref)
-                added.append(ref)
-            elif self.rows[ref] != dict(row, id=ref):
-                raise ValueError("retried with different content")
-        return added
+            entry = dict(row, id=ref)
+            if ref not in self.rows and ref not in staged:
+                staged[ref] = entry
+            elif self.rows.get(ref, staged.get(ref)) != entry:
+                raise OccurrenceConflict(ref)
+        self.rows.update(staged)
+        return list(staged)
 
 
 class Integration(unittest.TestCase):
@@ -104,8 +106,9 @@ class Integration(unittest.TestCase):
         # The enrollment ID commits to the configuration but omits its source.
         changed = dict(receipts[0], source=dict(receipts[0]["source"], sha256="0" * 64))
         adapter.snapshot(group, [changed, *receipts[1:]])
-        with self.assertRaisesRegex(ValueError, "different content"):
+        with self.assertRaises(OccurrenceConflict) as conflict:
             group.flush_scan()
+        self.assertEqual(conflict.exception.ident, next(iter(history.rows)))
         page = history.rows[history.rows[early]["inputs"][0]]
         page["inputs"].reverse()
         with self.assertRaisesRegex(ValueError, "discovery page"):
@@ -1420,20 +1423,9 @@ class Integration(unittest.TestCase):
         import tempfile
         from types import SimpleNamespace
 
-        class Journal:
+        class Journal(History):
             def __init__(self):
-                self.rows = {}
-
-            def append(self, rows):
-                added = []
-                for row in rows:
-                    ident = events.identity(row["source"], row["key"])
-                    entry = dict(row, id=ident)
-                    if ident not in self.rows:
-                        added.append(ident)
-                    if self.rows.setdefault(ident, entry) != entry:
-                        raise ValueError("conflicting occurrence")
-                return added
+                super().__init__(None)
 
             def read(self):
                 return list(self.rows.values())
@@ -1492,8 +1484,65 @@ class Integration(unittest.TestCase):
         self.assertEqual(len(job_events.append_collection(legacy, [admission, finished, stored])), 1)
         self.assertEqual(legacy.read()[:len(before)], before)
         self.assertEqual(job_events.append_collection(legacy, [admission, finished, stored]), [])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(OccurrenceConflict):
             job_events.append_collection(legacy, [dict(admission, occurred="different")])
+        # A citation of a resolution for a different job cannot be carried over.
+        legacy.rows[original["inputs"][0]]["data"]["returned"]["job"] = "other"
+        with self.assertRaises(OccurrenceConflict):
+            job_events.append_collection(legacy, [admission])
+
+    def test_reimport_preserves_old_claim_and_collector_inputs_together(self):
+        from unittest.mock import patch
+        import claim_events
+        case = events.Java(events.ROOT, next(events.ROOT.glob("verification/projects/apache/commons-io/879/*-*")))
+        history = History(None)
+        group = claim_events.JavaGroup(history)
+        case.register(group)
+        case.collect(group)
+        job, = case.jobs
+        old = events.Group(history)
+        resolved = old.add("jobs/direct", "request", "JobResolved", dict(returned=dict(job=job)))
+        setup = next(r for r in group.rows if r["kind"] == "SetupAvailable")
+        handoff = old.add(case.source, setup["key"], setup["kind"], setup["data"])
+        for r in group.rows:
+            if r["kind"] == "ClaimRegistered":
+                old.rows.append(dict(r, inputs=[handoff]))
+            elif r["kind"] == "JobCollected":
+                old.rows.append(dict(r, inputs=[resolved]))
+            elif r["kind"] == "CheckerExecuted":
+                old.rows.append(dict(r, inputs=r["inputs"][:2]))
+        before = old.flush()
+        original = list(group.rows)
+        with patch.object(history, "lookup", wraps=history.lookup) as lookup:
+            added = group.flush()
+            self.assertEqual({ref for call in lookup.call_args_list for ref in call.args[0]},
+                             set(before) | {events.identity(r["source"], r["key"]) for r in original
+                                            if r["kind"] == "ClaimReviewed"})
+            self.assertEqual(len(added), len(original) + 1 - len(before))
+            self.assertEqual(group.rows, [])
+            group.rows.extend(original)
+            self.assertEqual(group.flush(), [])
+            self.assertEqual(list(history.rows), before + added)
+            self.assertEqual(history.rows[case.jobs[job]]["inputs"], [resolved])
+
+        # A changed result is never an input migration. Preserve the caller's
+        # proposed inputs even when the old registration also needs adjustment.
+        row = next(r for r in original if r["kind"] == "JobCollected")
+        group.rows = [original[0], dict(row, occurred="changed")]
+        proposal = json.dumps(group.rows)
+        with self.assertRaises(OccurrenceConflict):
+            group.flush()
+        self.assertEqual(json.dumps(group.rows), proposal)
+        worker = next(r for r in original if r["kind"] == "CheckerExecuted")
+        group.rows = [dict(worker, inputs=worker["inputs"][:2] + [resolved])]
+        with self.assertRaises(OccurrenceConflict):
+            group.flush()
+        with patch.object(history, "lookup") as lookup, patch.object(
+                history, "append", side_effect=ValueError("conflicting occurrence in storage")) as append:
+            with self.assertRaisesRegex(ValueError, "storage"):
+                group.flush()
+            append.assert_called_once()
+            lookup.assert_not_called()
 
     def test_writer_matches_exact_receipt_and_accepted_review_bytes_only(self):
         from unittest.mock import Mock

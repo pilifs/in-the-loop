@@ -729,6 +729,14 @@ The first view shows the prediction, selected PR and admission before setup. The
 each side. The final view also includes the native JVM job and the review. Follow a reviewed side
 with `"$itl" events --from ID --offline "$latest"` to see both jobs. In an older history reimport
 adds the missing links as separate observations. Follow the **caller** ID there.
+
+For histories from earlier imports, `import-java` and `import-job` preserve
+the requests a collector cited at the time. A Java import also preserves
+earlier setup, execution and review citations. These checks use
+`events lookup` only after a [conflict](../engine/python/events.md#check-a-conflicting-import).
+Use a current CLI. A different result under the same key still stops the
+import. Inspect the reported ID and compare it with the source record.
+
 The first line from `cases` gives an assessment ID. Follow it with
 `"$itl" events --from ID --offline "$latest"`.
 Use `cases --json` for the requested and admitted settings, launch choices and individual sides.

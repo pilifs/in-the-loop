@@ -4,6 +4,18 @@
 
 ## Where the work stands
 
+An [append conflict](../../engine/python/events.md#check-a-conflicting-import)
+now identifies the disputed occurrence. Both the job and Java importers
+can preserve the original request citations on a collector receipt.
+Previously the same receipt could pass `import-job` and block `import-java`.
+I replayed earlier adapters for Commons IO 879, Commons Text 770 and
+Commons Collections 701 with two simulated request citations per case.
+The imports kept all 147 original observations and added 2, 5 and 17
+respectively. Each checked 19 to 69 IDs with 550 unrelated events in
+the journal. Repeating the imports added zero. A changed receipt time
+still refused the whole group. The journal still verifies its index on
+each lookup. Only the selected packs need decoding.
+
 A paused event trace could keep `itl run --once` from starting another
 command. [Report readers](../../engine/local/README.md#storage-contract)
 now release the directory lock before opening private attachments.
