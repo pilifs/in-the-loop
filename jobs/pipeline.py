@@ -912,21 +912,23 @@ def queue_revs():
     return revs
 
 
-_RECORDED = {}  # a commit's tree doesn't change: the results it records are read once
-
+# Keep only the visible heads in memory. Commits with the same results
+# tree can share its membership, never the choice of which commit to cite.
+_RECORDED = {}
+_RESULT_TREE = {}
 
 _CHANGE_OF = {}     # a head's commit -> its jj change, for whoever cites where a result is
 
 _SHA40 = re.compile(r"^[0-9a-f]{40}$")
-_RECORDED_CACHE_LIMIT = 4096
+_RECORDED_CACHE_LIMIT = 256
 
 
 def _recorded_cache_path() -> Path | None:
     store = repo_store()
     if store is not None:
-        return store / "recorded-heads-cache.json"
+        return store / "recorded-trees-cache.json"
     state = ROOT / "verification" / ".state"
-    return (state / "recorded-heads-cache.json") if state.is_dir() else None
+    return (state / "recorded-trees-cache.json") if state.is_dir() else None
 
 
 def _load_recorded_cache(path: Path | None) -> dict[str, list[str]]:
@@ -946,14 +948,30 @@ def _save_recorded_cache(path: Path | None, entries: dict[str, list[str]]) -> No
     if path is None:
         return
     try:
-        if len(entries) > _RECORDED_CACHE_LIMIT:
-            keep = list(entries.keys())[-_RECORDED_CACHE_LIMIT:]
-            entries = {k: entries[k] for k in keep}
         tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
         tmp.write_text(json.dumps(entries, separators=(",", ":")))
         os.replace(tmp, path)
     except OSError:
         pass
+
+
+def _result_trees(heads):
+    """Resolve new heads in one call. An unavailable tree still gets a direct listing."""
+    ask = [h for h in heads if h not in _RECORDED and _SHA40.fullmatch(h)]
+    if not ask:
+        return
+    try:
+        proc = subprocess.run(["git", "cat-file", "--batch-check=%(objecttype) %(objectname)"], cwd=ROOT,
+                              input="".join(f"{h}:{RESULTS}\n" for h in ask), text=True, capture_output=True)
+    except OSError:
+        return
+    lines = proc.stdout.splitlines()
+    if proc.returncode or len(lines) != len(ask):
+        return
+    for head, line in zip(ask, lines):
+        kind, _, tree = line.partition(" ")
+        if kind == "tree" and _SHA40.fullmatch(tree):
+            _RESULT_TREE[head] = tree
 
 
 def recorded_on_heads():
@@ -971,32 +989,46 @@ def recorded_on_heads():
     lines = sorted(proc.stdout.splitlines()) if proc.returncode == 0 else []
     if line_tip := canonical_result_tip():
         lines.insert(0, line_tip)
-    cache_path = _recorded_cache_path()
-    disk_cache = None
-    dirty_cache = False
+    heads = {}
     for line in lines:
         head, _, change = line.strip().partition(" ")
-        if not head or head == JJ_ROOT_COMMIT:
-            continue
-        if change:
-            _CHANGE_OF[head] = change
+        if head and head != JJ_ROOT_COMMIT:
+            heads[head] = change
+    for index in (_RECORDED, _RESULT_TREE, _CHANGE_OF):
+        for old in index.keys() - heads.keys():
+            del index[old]
+    _CHANGE_OF.update((head, change) for head, change in heads.items() if change)
+    _result_trees(heads)
+
+    cache_path = _recorded_cache_path()
+    disk = None
+    active = {}
+    for head in heads:
+        tree = _RESULT_TREE.get(head)
+        if tree in active:
+            _RECORDED[head] = active[tree]
+            continue  # the first head already owns every job in this tree
         if head not in _RECORDED:
-            if disk_cache is None:
-                disk_cache = _load_recorded_cache(cache_path)
-            if head in disk_cache:
-                _RECORDED[head] = set(disk_cache[head])
+            if tree and disk is None:
+                disk = _load_recorded_cache(cache_path)
+            if tree and tree in disk:
+                _RECORDED[head] = set(disk[tree])
             else:
                 listed = git("ls-tree", "-r", "--name-only", head, "--", f"{RESULTS}/", check=False)
                 if listed.returncode:
                     continue  # a transient read failure is not an immutable empty tree
                 _RECORDED[head] = layout.recorded(listed.stdout.splitlines())
-                if _SHA40.fullmatch(head):
-                    disk_cache[head] = sorted(_RECORDED[head])
-                    dirty_cache = True
+        if tree:
+            active[tree] = _RECORDED[head]
         for job_id in _RECORDED[head]:
             found.setdefault(job_id, head)
-    if dirty_cache and disk_cache is not None:
-        _save_recorded_cache(cache_path, disk_cache)
+
+    if disk is not None:
+        # Keep the current trees first, including the canonical one. Evicting
+        # an active tree for a historical entry would dirty the next warm read.
+        keep = list(dict.fromkeys([*active, *reversed(disk)]))[:_RECORDED_CACHE_LIMIT]
+        if disk.keys() != set(keep):
+            _save_recorded_cache(cache_path, {t: disk[t] if t in disk else sorted(active[t]) for t in keep})
     return found
 
 
