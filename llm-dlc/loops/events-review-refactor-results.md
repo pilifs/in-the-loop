@@ -7,7 +7,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 42, the 109 commits `e27e3e78c2a1` to `2e2907670918`. Sixty-three
+- **Reviewed:** events-run cycles 1 to 43, the 111 commits `e27e3e78c2a1` to `7ad7aa29df1a`. Sixty-three
   findings follow, forty-four of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
@@ -207,6 +207,10 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   and cycle 42's leave the same journals in 195 of 195, both refuse a changed review, and a collector's
   request citation, which stopped a Java import, is now kept (195 of 195). The lookups cost what the whole
   read cost, since each verifies the journal: E63, low.
+  Cycle 43 adds no finding: `itl sessions --json` and `itl events inputs ID` agree with the reports that were
+  there on seven journals (41 sessions, 15 commits against `itl why`, 597 events), and the listing's lines
+  only gained what the index holds. The index is refused on a copy that lacks one session detail, where the
+  list in text reads on.
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -295,7 +299,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 42. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 43. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -3848,14 +3852,79 @@ two others: no worker's output here has a fourth input and no review is withheld
 test covers the registration, the collector and the checker. Those branches came through the rewrite
 unexercised. (3) The recovery's cost is E63.
 
-**The views, the demonstrations, the tests and the merge.** On seven journals 118 of 118 session and event
-views print the same bytes under cycle 41's binary and cycle 42's. The nine factory views print the same
+**The views, the demonstrations, the tests and the merge.** On seven journals 124 of 124 session and event
+views print the same bytes under cycle 41's binary and cycle 42's (first written here as 118 of 118: that
+run named the folder above each demonstration's saved copy, so eighteen of its views were the same refusal
+from both binaries; it was repeated on the copies themselves, and the factory views with it, each read with
+exit 0). The nine factory views print the same
 bytes from the three demonstration copies under cycle 41's tools and binary, cycle 42's, and cycle 42's
 tools with cycle 41's binary. The three demonstrations end with exit 0 and 97, 97 and 98 events, and add
 none on a repeat. The engine's 44 `adoption` tests pass, the two unit tests of the binary, the local
 store's five, the sixteen of `engine/python/test_events.py`, the 42 of `test_factory_events.py`, the ten of
 `test_round_events.py` and the eighteen of `test_brief_intake.py`. A trial merge of this run's tip with
 `2e2907670918` conflicts only in the generated test inventory and one trace manifest.
+
+#### Read and found correct in cycle 43
+
+Two commits: `2f7770f079f8` (the session list as an index: `itl sessions --json`, `Events.sessions()`, and
+more on each line of the list) and `7ad7aa29df1a` (an event's inputs by type: `itl events inputs ID`,
+`Events.inputs()`). No finding; four remarks. Checked on an export of `7ad7aa29df1a` with a release build,
+beside cycle 42's binary, on seven journals: the three demonstrations' saved copies and four repositories
+of made-up sessions, commits and assertions.
+
+**The index says what the list and `itl why` say.** `list` builds one table for both forms
+(`engine/cli/src/sessions.rs:306-380`): sessions by their most recent start, each with its steps in the
+journal's order and the commits of its active assertions, whole-session and by step.
+
+| Check | Holds |
+|---|---|
+| A line of the list starts with the line cycle 42 printed | 41 of 41 |
+| The line names the index's session, its `· N steps` is the index's count, its `· linked commits N` too | 41, 41 and 41 of 41 |
+| A session's steps are in start order; sessions are by most recent start | 41 of 41; 7 of 7 |
+| The index read again `--at` the head it names is the same bytes | 7 of 7 |
+| A commit's sessions in the index are the sessions of `itl why COMMIT --json`'s active assertions (every commit of the four repositories, and the copies' linked ones) | 15 of 15 |
+
+**An event's inputs by type.** `inputs` shares the reader with the text of `inspect` and of the listing
+(`engine/cli/src/events.rs:398-445,649-690`). For the 597 application events of the seven journals:
+
+| Check | Holds |
+|---|---|
+| The report is read, names the index's head, and lists the event's inputs in declared order with repeats | 597, 597 and 597 of 597 |
+| An `event` input is an application event of the journal | 785 of 785 |
+| An `invocation` input is a step of the session it names; a `session` input is a session | 28 of 28; 25 of 25 |
+| An `assertion` input is one of its commit's in `itl why`, with that scope | 21 of 21 |
+| `events inspect ID` prints the same bytes as under cycle 42, in text and in JSON; the listing in text too | 597 and 597 of 597; 7 of 7 |
+
+**A copy that lacks a payload.** From the Claude demonstration's copy (36 payloads, 98 events), one
+payload removed at a time:
+
+| The copy lacks | `sessions` | `sessions --json` | `events inspect`, `events inputs` |
+|---|---|---|---|
+| an application pack (34 copies) | as the whole copy, both binaries | the whole copy's bytes, 34 of 34 | refused for the events of that pack alone (98 reads of 3,332), by both commands and both binaries |
+| a session detail (2 copies) | reads on, with "Incomplete session details" above and `step links unknown  · incomplete links` on the line | **refused**, exit 2, "missing extension payload data-…", 2 of 2 | all read (196 of 196) |
+
+**Four remarks.** (1) The index has no word for a session whose details are missing, so it is refused
+whole where the list in text reads on and marks the one session: a script gets nothing from a copy a
+person can still read (E2's family; the events run's page says the list works without application packs,
+which holds). (2) `Events.sessions()` and `Events.inputs()` have no fallback: with cycle 42's binary, or
+cycle 37's, each ends in a `ValueError` that carries the earlier usage line, as cycle 40's filtered read
+does. (3) No event of the seven journals cites a pick or another observation, so those two types are
+read here only: the pick is now told apart before the assertion (`events.rs:408-415`), which no record can
+be both. (4) Commit `7ad7aa29df1a` records that its 24 review-phase tests "passed on the verified retry
+after the dirty-fixer stand-in returned not-running while waiting for its end": that reads like the
+instant in `single_run.py wait` described [below](#findings-that-need-a-file-this-run-leaves-alone),
+met by the events run itself.
+
+**The views, the demonstrations, the tests, the cost and the merge.** Of 124 session and event views,
+117 print the same bytes under cycle 42's binary and cycle 43's, and the seven others are the session list
+of each journal, whose lines gained what the index holds. The nine factory views print the same bytes
+from the three copies under cycle 42's tools and binary, cycle 43's, and cycle 43's tools with cycle 42's
+binary, each read with exit 0. The three demonstrations end with exit 0 and 97, 97 and 98 events, and add
+none on a repeat. The engine's 44 `adoption` tests pass, the two unit tests of the binary, the local
+store's five, the sixteen of `engine/python/test_events.py` and the 42 of `test_factory_events.py`. On the journal of
+30,000 events and 54 sessions the list takes 87 to 89 ms under both binaries and the index 88. A trial
+merge of this run's tip with `7ad7aa29df1a` conflicts only in the generated test inventory and one trace
+manifest.
 
 ### Where E1 to E14 stand at the end of cycle 4
 
@@ -4889,7 +4958,9 @@ file is the events run's to edit.
   made-up run in a temporary folder, with the record rewritten between the two reads: that answer, then
   "ended" with its event and status 0; with the record read once, the same moment answers nothing and waits.
   Met once in the tests, in a loaded run on 2026-12-20
-  ([below](#the-single-run-tests-look-twenty-times-a-second)).
+  ([below](#the-single-run-tests-look-twenty-times-a-second)), and, by its own account, once by the events
+  run that day (commit `7ad7aa29df1a`: its review-phase tests passed on a retry "after the dirty-fixer
+  stand-in returned not-running while waiting for its end").
 
   *Failing scenario.* A watcher's `wait` falls in that instant at the end of a run whose cycles ran out. It is
   told the loop died without a record and that `start` continues the run, and a watcher that follows the note
@@ -5648,7 +5719,8 @@ would be one call. `jobs/storage_copy.py` is free today, but the caller that wou
 
 ## Next
 
-1. Review events-run cycle 43 and whatever follows, starting after `2e2907670918`.
+1. Review events-run cycle 44 (finished 2026-12-20 19:42:01Z) and whatever follows, starting after
+   `7ad7aa29df1a`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -6146,3 +6218,11 @@ the loop's log on a failure, `codex_cost_race2.py` the stand-in thread's stamps 
 `codex_cost_race3.py N [plain]` repeats it with the fixture's own copy of `agent_client.py` keeping its three
 starts to the millisecond and a copy of the stand-in stamping the time (nothing in the checkout changes).
 Both patches are in `~/.cache/in-the-loop/review-refactor/patches/`.
+
+The cycle 43 checks used an export of `7ad7aa29df1a` and a release build of it, beside cycle 42's.
+`verify43a.py OLD NEW LABEL=COPY | LABEL=live=WORK=STATE ...` reads the list, the index, `itl why` for
+every commit and the inputs, the inspection and the listing of every event, and prints each check's count;
+`verify43b.py OLD NEW COPY SCRATCH` removes one payload at a time from a copy of a saved copy (kept under
+its own folder name, owner-only, as real files: a hard-linked copy is refused). The view comparisons name
+each demonstration's saved copy itself, `copy/<digest>`, since the folder above it is refused as no
+journal by every build: `factory_views.py COPY... -- EXPORT=BINARY ...` counts a view only when it is read.
