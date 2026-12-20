@@ -13,7 +13,7 @@ import uuid
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parents[1]
 sys.path.insert(0, str(TOOLS))
-from factory_events import Events, Group, Java, digest, identity, merge
+from factory_events import Events, Group, Java, digest, identity
 
 
 def require(condition, reason):
@@ -56,28 +56,53 @@ def start(folder):
     return root, base
 
 
+def discovery(history, folder, pair):
+    """Use the ordinary CLI with fixture responses and the retained comparison."""
+    import discovery_events
+    start, end, at = "2026-11-29T00:00:00Z", "2026-11-30T00:00:00Z", "2026-12-01T00:00:00Z"
+    repo = dict(id=70001, name="apache/commons-io")
+    pr = dict(number=879, url=pair["url"], baseRefName="master", headRefOid=pair["submittedHead"],
+              baseRefOid=pair["targetTip"], merged=True, state="MERGED", mergedAt=start, updatedAt=start,
+              commits=dict(totalCount=1), changedFiles=1, title="Fixture title",
+              mergeCommit=dict(oid=pair["after"], parents=dict(totalCount=1, nodes=[dict(oid=pair["before"])])))
+    replies = {
+        "/repos/apache/commons-io": repo, "/repositories/70001": repo,
+        "/repositories/70001/pulls?state=closed&sort=updated&direction=desc&per_page=50&page=1":
+            dict(rows=[dict(number=879, repository=70001, merged=start, updated=start)], next=None),
+        "details/70001/879": dict(name=repo["name"], rows=[pr]),
+        "/search/issues?q=repo%3Aapache%2Fcommons-io%20is%3Apr%20is%3Amerged%20merged%3A2026-11-29T00%3A00%3A00Z..2026-11-29T23%3A59%3A59Z&per_page=100&page=1":
+            dict(total=1, next=None, incomplete=False, rows=[dict(number=879, merged=start, url=pair["url"])]),
+    }
+    tape = folder / "replay.json"
+    tape.write_text(json.dumps(dict(schema="github-merge-reads/v1", startedAt=at,
+        reads={key: dict(at=at, endpoint=key, data=value) for key, value in replies.items()})))
+    command = [sys.executable, TOOLS / "merge_discovery.py", "--state", folder / "discovery"]
+    env = dict(os.environ, ITL_EVENT_CLI=history.executable)
+    interval = ["--start", start, "--end", end]
+    call(*command, "enroll", repo["name"], "--start", start, "--replay", tape, env=env)
+    call(*command, "poll", "70001", "--replay", tape, env=env)
+    call(*command, "reconcile", "70001", *interval, "--replay", tape, env=env)
+    rows = history.read()
+    call(*command, "reconcile", "70001", *interval, "--replay", tape, env=env)
+    require(history.read() == rows and "Fixture title" not in json.dumps(rows), "unsafe discovery retry")
+    native = json.loads(call(*command, "status", "70001", *interval, "--as-of", at))
+    doc = discovery_events.status(rows, repo["id"], start, end, at)
+    row, = doc["rows"]
+    require(doc["rosterDigest"] == native["rosterDigest"] and doc["intervalCoverage"]["confirmed"] == 1
+            and row["comparison"] == [pair["before"], pair["after"]] and row["consumerDisposition"] == "shadow",
+            "recorded poll and independent search disagree")
+    print("Discovery cut", doc["history"]["cut"], "selected by the fixture reviewer", row["event"])
+    return row["event"]
+
+
 def intake(history, folder, case):
-    import merge_discovery
     import brief_queue
     import brief_intake
     import intake_events
     import intake_delivery
-    from collections import defaultdict
 
-    stamp = "2026-12-01T00:00:00Z"
-    pair = case.pair
-    journal = merge_discovery.Journal(folder / "discovery.sqlite", writable=True)
-    try:
-        pr = dict(number=879, url=pair["url"], baseRefName="master", headRefOid=pair["submittedHead"],
-                  mergeCommit={"oid": pair["after"]}, mergedAt=stamp, updatedAt=stamp, title="Local replay")
-        merge_discovery.observe(journal, 70001, pr, dict(before=pair["before"], after=pair["after"]),
-                                None, {"key": "fixture"}, "read-1", defaultdict(list), stamp)
-        observation, = journal.events()
-    finally:
-        journal.close()
+    observed = discovery(history, folder, case.pair)
     group = Group(history)
-    observed = merge(group, observation)
-    group.flush()
     name = "local-recheck"
     root = history.root
     require(root == folder / "project" == Path.cwd() and not (root / ".jj").exists(), "expected the demo repository")
@@ -413,6 +438,10 @@ def publish_review(history, folder, writer, base, case, result, local):
     require(prepared["inputs"] == [here.registration, identity("writer/" + available["repository"], available["id"])],
             "review lost the selected job or registration")
     print("Accepted review in ITL", review["id"])
+    roster = json.loads(call(sys.executable, TOOLS / "merge_discovery.py", "status", "70001",
+                             "--history", archive, "--itl", history.executable, "--as-of", "2026-12-01T00:00:00Z"))
+    require(roster["rows"][0]["event"] in {r["id"] for r in selected}
+            and roster["lastCompleteFrontier"] == "2026-11-30T00:00:00Z", "review lost its discovery")
     import intake_events
     require(intake_events.briefs(before) == intake_events.briefs(replay), "offline brief projection changed")
     require(sum(r["kind"] == "BriefAdmitted" for r in selected) == 1, "review lost the approved input")

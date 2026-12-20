@@ -9,6 +9,32 @@ from writer_ledger import fact_document
 
 
 class Integration(unittest.TestCase):
+    def test_discovery_uses_native_order_when_a_selected_merge_arrives_first(self):
+        import discovery_events
+        base = events.ROOT / "verification/experiments/merge-intake-hardening/text"
+        expected = json.loads((base / "roster.json").read_bytes())
+        source = json.loads((base / "merges/770.json").read_bytes())[0]
+        group = events.Group(None)
+        prior = events.merge(group, source)
+        pin = "8fe65add0ced1eb131881fb31996a8eb15a11815dbe831cbffdfbae3f5bd0fce"
+        cut = discovery_events.restore(group, base, pin)
+        history = {}
+        for row in group.rows:
+            ref = events.identity(row["source"], row["key"])
+            self.assertEqual(history.setdefault(ref, row), row)
+        rows = [dict(r, id=k) for k, r in history.items()]
+        report = discovery_events.status(rows, 26426726, *expected["interval"], expected["asOf"])
+        self.assertEqual(report["history"]["cut"], cut)
+        for name in ("coverage", "lastCompleteFrontier", "updateWatermark", "rosterDigest", "admission"):
+            self.assertEqual(report[name], expected[name])
+        self.assertEqual(next(r["event"] for r in report["rows"] if r["number"] == 770), prior)
+        polls = [r for r in rows if r["kind"] == "MergeReadFinished" and r["data"]["operation"] == "poll"]
+        self.assertEqual([prior in r["inputs"] for r in polls], [True] * 3)
+        self.assertNotIn(source["facts"]["title"], json.dumps(rows))
+        self.assertNotIn(expected["actions"][0]["reason"], json.dumps(rows))
+        with self.assertRaises(ValueError):
+            discovery_events.restore(events.Group(None), base, "0" * 64)
+
     def test_progress_is_bounded_by_the_first_gap_and_drops_private_details(self):
         group = events.Group(None)
         records, deliveries = [], []

@@ -606,6 +606,17 @@ The [walkthrough](llm-dlc/factory-events.md) uses one private worktree journal.
 [Factory adapters](llm-dlc/tools/factory_events.py) connect discovery, reviewed intake, supplied context,
 the agent binding and sealed capture, collector outputs, plan registrations and Java side conclusions.
 `factory_events.py import-java` checks retained case records and `import-writer` consumes a bounded writer scan and delivery snapshot.
+With `ITL_EVENT_CLI` configured, the discovery command takes an ordered copy of each
+affected repository's journal under its source lock. After release the
+[discovery adapter](llm-dlc/tools/discovery_events.py) records the enrollment, poll and
+reconciliation starts and outcomes, merge observations and operator actions.
+`factory_events.py import-discovery DIRECTORY --digest PIN` verifies a saved export
+through the ordinary restore reader in memory and records the same facts.
+Each `DiscoveryObserved` lists the exact source order. `merge_discovery.py status --history DIRECTORY`
+runs the roster calculation on that order alone. The longest compatible prefix wins.
+Diverging enrollments or cuts require an explicit `--cut ID`. The status view can
+follow a PR by the same ID selected by a workflow. The operational gate still reads
+the discovery journal.
 With `ITL_EVENT_CLI` configured, a successful `project_plan.py check` with questions and
 the durable revision writer use the [claim adapter](llm-dlc/tools/claim_events.py).
 `import-java CASE --plan-only` reopens those registrations before setup. A revision records the

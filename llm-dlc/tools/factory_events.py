@@ -57,6 +57,10 @@ def merge(group, observation):
     prior = e["supersedes"]
     origin = "discovery/" + e["repository"]
     facts = fields(e["facts"], "locator baseBranch head landing mergedAt upstreamUpdatedAt pin blocker")
+    if facts.get("pin"):
+        facts["pin"] = fields(facts["pin"], "before after method")
+    if facts.get("blocker"):
+        facts["blocker"] = fields(facts["blocker"], "stage reason retry")
     source = e["source"]
     names = "key sha256 responseSha256 at"
     refs = [fields(ref, names) for ref in source] if isinstance(source, list) else fields(source, names)
@@ -441,6 +445,9 @@ def main():
     submissions.add_argument("submission", nargs="?")
     writer = sub.add_parser("import-writer")
     writer.add_argument("folder", type=Path)
+    discovery = sub.add_parser("import-discovery", help="read a pinned merge discovery export")
+    discovery.add_argument("folder", type=Path)
+    discovery.add_argument("--digest", required=True, help="expected snapshotDigest")
     java = sub.add_parser("import-java")
     java.add_argument("case", type=Path)
     stage = java.add_mutually_exclusive_group()
@@ -512,6 +519,14 @@ def main():
             parser.error("no recorded request or result for job")
         return print(json.dumps(groups)) if args.json else describe_jobs(groups)
     group = Group(history)
+    if args.action == "import-discovery":
+        import discovery_events
+        try:
+            cut = discovery_events.restore(group, args.folder, args.digest)
+        except (OSError, KeyError, TypeError, AttributeError, ValueError):
+            parser.error("cannot verify the discovery export, digest and ordered receipts")
+        print(len(group.flush()), "new observations, discovery cut", cut)
+        return
     if args.action == "import-capture":
         from capture_store import CaptureStore
         try:

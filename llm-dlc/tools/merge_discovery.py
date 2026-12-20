@@ -402,6 +402,9 @@ def markdown(doc):
         pin = " → ".join(x[:12] for x in r["comparison"]) if r["pin"] else r["blocker"]["reason"]
         reviews = ", ".join(f"[{x['cohort']}]({x['url']})" + ("" if x["pairMatches"] else " (pair mismatch)") for x in r["reviews"]) or "—"
         lines.append(f"| [#{r['number']}]({r['locator']}) | {r['baseBranch']} | {r['mergedAt']} | {pin} | {reviews} |")
+    if "history" in doc:
+        lines += ["", "Discovery cut `" + doc["history"]["cut"] + "`", ""]
+        lines.extend(f"* #{r['number']} · {r['consumerDisposition']} · `{r['event']}`" for r in doc["rows"])
     if coverage.get("reason"):
         lines += ["", f"Open window. {coverage['reason']}. Missing {coverage.get('missing')}. Extra {coverage.get('extra')}."]
         if coverage.get("source"):
@@ -525,6 +528,9 @@ def main(argv=None):
             cmd.add_argument("--reason", required=True)
         if name == "status":
             cmd.add_argument("--format", choices=("json","md"), default="json")
+            cmd.add_argument("--history", type=Path, help="read only this private ITL snapshot")
+            cmd.add_argument("--itl", default="itl")
+            cmd.add_argument("--cut", help="a specific DiscoveryObserved event ID")
         if name == "export":
             cmd.add_argument("--out", required=True, type=Path)
             cmd.add_argument("--revision", help="exact Git revision of the running collector (default: working-copy parent)")
@@ -536,7 +542,19 @@ def main(argv=None):
         for field in ("start","end","since","as_of"):
             if getattr(a, field, None):
                 setattr(a, field, utc(instant(getattr(a, field))))
+        if a.command == "status":
+            if a.cut and not a.history:
+                parser.error("--cut requires --history")
+            if a.history:
+                if a.catalog:
+                    parser.error("historical discovery does not consult a review catalog")
+                import discovery_events
+                rows = discovery_events.Events(executable=a.itl).read(offline=a.history)
+                doc = discovery_events.status(rows, a.repo, a.start, a.end, a.as_of or utc(), a.cut)
+                print(markdown(doc) if a.format == "md" else json.dumps(doc, indent=2))
+                return 0
         write = a.command not in ("status","export")
+        scans = []
         with contextlib.ExitStack() as stack:
             if write:
                 a.state.mkdir(parents=True, exist_ok=True)
@@ -576,6 +594,23 @@ def main(argv=None):
                 else:
                     revision, files = implementation(a.revision)
                     answer = export(events, doc, a.out, revision, catalog, files)
+            if write and os.environ.get("ITL_EVENT_CLI"):
+                if a.command == "poll-due":
+                    repos = [r["repo"] for r in answer["polls"]]
+                elif a.command == "enroll":
+                    repos = [answer["config"]["numericId"]]
+                elif a.command == "restore":
+                    repos = [answer["repository"]]
+                else:
+                    repos = [a.repo]
+                scans = [journal.events(repo) for repo in repos]
+        for events in scans:
+            try:
+                import discovery_events
+                discovery_events.record(events, a.command)
+            except Exception as exc:
+                print(f"discovery saved but ITL recording failed ({type(exc).__name__}). "
+                      "Recover with export and factory_events.py import-discovery.", file=sys.stderr)
         print(json.dumps(answer, indent=2))
         return 0 if answer.get("complete", True) else 2
     except (ValueError, KeyError, OSError, sqlite3.Error, subprocess.CalledProcessError, Unavailable) as exc:

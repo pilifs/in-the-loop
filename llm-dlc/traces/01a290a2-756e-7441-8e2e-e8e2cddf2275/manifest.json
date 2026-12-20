@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T04:23:59.404Z",
-  "duration_seconds": 17743,
+  "ended": "2026-12-20T04:42:21.883Z",
+  "duration_seconds": 18845,
   "stats": {
-    "turns": 10,
-    "api_calls": 1392,
-    "tool_calls": 2523,
-    "tool_errors": 40,
-    "compactions": 9,
+    "turns": 11,
+    "api_calls": 1462,
+    "tool_calls": 2640,
+    "tool_errors": 41,
+    "compactions": 10,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 2578477,
-      "output_tokens": 501974,
-      "cache_read_input_tokens": 236972470,
+      "input_tokens": 2767136,
+      "output_tokens": 532535,
+      "cache_read_input_tokens": 246527201,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1282,
-    "Bash": 1105,
-    "apply_patch": 94,
-    "spawn_agent": 26,
-    "followup_task": 11,
+    "exec": 1342,
+    "Bash": 1156,
+    "apply_patch": 97,
+    "spawn_agent": 28,
+    "followup_task": 12,
     "wait": 4,
     "list_agents": 1
   },
@@ -68,8 +68,10 @@
     "llm-dlc/tools/claim_events.py",
     "llm-dlc/tools/client_events.py",
     "llm-dlc/tools/commit_writer.py",
+    "llm-dlc/tools/discovery_events.py",
     "llm-dlc/tools/event_demo.py",
     "llm-dlc/tools/factory_events.py",
+    "llm-dlc/tools/merge_discovery.py",
     "llm-dlc/tools/project_plan.py",
     "llm-dlc/tools/reassessment_events.py",
     "llm-dlc/tools/sync_commands/writer.py",
@@ -216,24 +218,38 @@
     {
       "index": 9,
       "started": "2026-12-20T03:51:38.066Z",
-      "ended": "2026-12-20T04:23:59.404Z",
+      "ended": "2026-12-20T04:31:14.830Z",
       "turns": 1,
-      "api_calls": 165,
+      "api_calls": 171,
       "usage": {
-        "input_tokens": 294893,
-        "output_tokens": 54744,
-        "cache_read_input_tokens": 33456750,
+        "input_tokens": 297057,
+        "output_tokens": 64087,
+        "cache_read_input_tokens": 35253705,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 298470
+      "peak_context_tokens": 300574
+    },
+    {
+      "index": 10,
+      "started": "2026-12-20T04:31:14.838Z",
+      "ended": "2026-12-20T04:42:21.883Z",
+      "turns": 1,
+      "api_calls": 64,
+      "usage": {
+        "input_tokens": 186495,
+        "output_tokens": 21218,
+        "cache_read_input_tokens": 7757776,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 190619
     }
   ],
   "log": {
-    "sha256": "067cbd5ac32cc0d9c9901c3881f65b9774667f4c479998ceea3ceeef2e7f5800",
-    "bytes": 19659562,
-    "lines": 10959,
+    "sha256": "4955b2b8c00ca5f55538771bb3e46c6e86eb3f3c175dfc4bd4a29ce7da2e113d",
+    "bytes": 21124651,
+    "lines": 11476,
     "gzip_bytes": null,
-    "cutId": "14de72ea27cc07bb263a60108fc2dab9220a8c1feca59632a05ed189f0620225",
+    "cutId": "aab6d34e46ee6ff1b554b0b490cc2097b4ca373bc3986b88272b24b71ab2c0dc",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -558,6 +574,14 @@
       "summary": "Follow a finite JVM claim to each selector and its control",
       "body": "Connect both sides of a complete finite claim to the worker outputs for every registered selector and the independent control. Show the guard, prediction and observed property. Older histories gain a separate selection without changing existing inputs.\n\nAll 3,154 tests across 189 selected suites passed and the test inventory agrees. Verified 244 retained reports with 3,151 cited finite sides. The 2,553-event walkthrough reproduced the seven reports offline, including 257 supporting rows per side in Commons Codec and three per side in Commons Collections. Reimport of the two older assessments added four references, then zero.",
       "log_sha256": "067cbd5ac32cc0d9c9901c3881f65b9774667f4c479998ceea3ceeef2e7f5800"
+    },
+    {
+      "change_id": "xykxwsvsxslyyoqtzzkrsylwutyzlnvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rebuild merge discovery status from recorded reads",
+      "body": "Record bounded discovery journals after the source lock closes. The historical status command uses the original coverage calculation on ordered ITL receipts. Pinned exports recover the same observations as the command and the retained wave reader. The demonstration replays local poll and search responses before the scripted intake decision.\n\nAll 3,156 selected tests in 189 targets passed and the inventory lint agreed. The 79-event walkthrough recovered its selected merge offline. All five retained exports reproduced the 105 in-window pairs and dispositions without Git. Reverse reimport added zero. A later synthetic observation reopened coverage while the earlier cut remained readable.",
+      "log_sha256": "4955b2b8c00ca5f55538771bb3e46c6e86eb3f3c175dfc4bd4a29ce7da2e113d"
     }
   ],
   "logs": {
@@ -918,6 +942,15 @@
       "lines": 10959,
       "gzip_bytes": null,
       "cutId": "14de72ea27cc07bb263a60108fc2dab9220a8c1feca59632a05ed189f0620225",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "4955b2b8c00ca5f55538771bb3e46c6e86eb3f3c175dfc4bd4a29ce7da2e113d": {
+      "url": null,
+      "bytes": 21124651,
+      "lines": 11476,
+      "gzip_bytes": null,
+      "cutId": "aab6d34e46ee6ff1b554b0b490cc2097b4ca373bc3986b88272b24b71ab2c0dc",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

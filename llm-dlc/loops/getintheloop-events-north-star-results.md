@@ -25,6 +25,23 @@ of `events`, `events --json` and `replay`. With the same 62-event history and a 
 the lock was free after the first byte in all three cases. Reports buffer the rendered
 output in memory until verification finishes.
 
+## Check discovery before admission
+
+The [discovery walkthrough](../factory-events.md#check-the-source-coverage) uses
+the ordinary status reader on an ITL snapshot. A fresh demo recorded 79 events.
+A second reconciliation with the same inputs added zero. The scripted reviewer
+selected the fixture comparison while discovery itself stayed in shadow mode.
+
+Five pinned exports contributed 201 source records including 148 merge observations.
+Offline replay agreed with the saved coverage, roster digests, revision pairs and
+dispositions for all 105 in-window PRs, including three unresolved Databind pins.
+The submitted patch did not match the candidate rebased range. Reconsider those
+pins when a complete landed aggregate identifies the original change.
+Two Jackson Core enrollments required separate cut IDs. Commons Text 770 already
+had a workflow observation. Its source ID stayed unchanged through the backfill
+and all five imports added zero on a second pass in reverse order. Each discovery
+scan currently has to fit one ITL append.
+
 ## Return to a recorded stage
 
 [Reopen a claim](../factory-events.md#watch-a-claim-change) from one saved snapshot.

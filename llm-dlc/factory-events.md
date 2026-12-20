@@ -12,6 +12,7 @@ cargo build --locked --manifest-path engine/Cargo.toml -p itl
 itl="$PWD/engine/target/debug/itl"
 python3 -I llm-dlc/tools/event_demo.py --itl "$itl" --keep "$lab/run"
 copy=$(find "$lab/run/copy" -mindepth 1 -maxdepth 1 -type d)
+python3 llm-dlc/tools/merge_discovery.py status 70001 --history "$copy" --itl "$itl" --format md
 python3 llm-dlc/tools/factory_events.py --itl "$itl" show --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" briefs --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" jobs --offline "$copy"
@@ -33,7 +34,9 @@ To revisit the local agent and its commit, run
 # Follow the printed invocation and commit IDs with the same --offline "$copy" option.
 ```
 
-A scripted reviewer confirms a preview in the disposable queue. Intake verifies the committed
+The ordinary discovery command replays fixture responses for an enrollment, a poll
+and an independent check. The enrollment stays in shadow mode. A scripted reviewer
+selects the recorded comparison and confirms a preview in the disposable queue. Intake verifies the committed
 decision and definition. The demo reads the resulting plan from ITL to configure its Codex stand-in.
 The generation check records three claims in a copy containing only the plan and comparison.
 The scripted client submits the same manifest twice. The runner counts the recorded claims once.
@@ -322,6 +325,39 @@ links the existing owner's exact review and shows zero new starts. A missing lau
 as a gap. Restoring that input adds a new check without changing the controller's start. A mismatched pin stops the import.
 The assessment groups the evidence in that cut and leaves previously imported facts unchanged.
 
+### Check the source coverage
+
+After the Commons Text example, use the same worktree to import its discovery export.
+
+```sh
+source_dir="$PWD/verification/experiments/merge-intake-hardening/text"
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-discovery "$source_dir" \
+  --digest 8fe65add0ced1eb131881fb31996a8eb15a11815dbe831cbffdfbae3f5bd0fce
+latest=$(in_demo_worktree "$itl" snapshot "$(mktemp -d)")
+python3 llm-dlc/tools/merge_discovery.py status 26426726 --history "$latest" --itl "$itl" \
+  --start 2026-09-03T00:00:00Z --end 2026-09-05T00:00:00Z --as-of 2026-12-11T06:55:15Z --format md
+```
+
+The poll found two PRs in that interval. The independent search confirmed both.
+Compare #770's event ID with the discovery ID from `cases`. Follow it using
+`"$itl" events --from ID --offline "$latest"` to see the rereads and the
+selection for review. Omit `--format md` for the roster, the coverage frontier,
+unresolved pins, open reads and a map from native receipts to ITL IDs.
+
+For your own trusted discovery commands, set an absolute `ITL_EVENT_CLI` in
+the intended worktree. After a write the adapter records one bounded scan per
+affected repository. It retains the comparison and pin blocker, omitting PR titles,
+operator explanations, provider error text, policy configuration and the external
+review catalog. Each scan must fit [one append](../engine/python/events.md).
+Recover a missed observation by importing a verified export. The export cannot
+identify the original caller. Import and historical status leave the source and
+admission gate alone.
+
+The reader selects the longest recorded source history when the others are prefixes.
+Use `--cut ID` with the printed discovery cut for an earlier status or when the
+same repository has independent enrollments. Use `--as-of` for the source clock
+within that cut. Without it, ages are computed at the time of the query.
+
 ### Record plans as you work
 
 In a trusted checkout use `itl run --events` with the ordinary plan check or revision command.
@@ -498,7 +534,7 @@ still refers to its own handoff.
 
 | Family | Authoritative input and ITL fact | Consumer and demonstrated boundary |
 |---|---|---|
-| Merge | `merge_discovery.observe` → MergeObserved | Intake follows the observation ID. The demo uses fixture metadata. The retained wave replays the original provider references and supersession chain. |
+| Merge | Discovery command or verified export → MergeObserved, MergeReadFinished, DiscoveryObserved | Historical status computes coverage and links to the same observation as intake. The demo replays fixture responses. The retained wave uses saved provider reads. |
 | Admission | Durable definition, committed decision and `intake_delivery` receipt → BriefDecisionRecorded, BriefAdmitted | Historical intake show reads ITL. The demo uses ordinary intake with a scripted reviewer and Git plumbing in place of the jj commit service. Retained starts and delegated round membership come from their own records. |
 | Agent | Foreground invocation, `agent_client` and `CaptureStore` → ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured, CaptureLinked | The turns view links a selection to the scripted client’s submissions. A saved capture receipt supplies a verified version for an explicit link. Original archival is stubbed. |
 | Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored | The jobs view matches two requests to one receipt. A private runner executes a tiny build. |
