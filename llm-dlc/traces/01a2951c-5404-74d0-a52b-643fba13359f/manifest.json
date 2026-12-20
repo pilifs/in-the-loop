@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T21:02:04.760Z",
-  "duration_seconds": 2522,
+  "ended": "2026-12-20T21:02:37.201Z",
+  "duration_seconds": 2555,
   "stats": {
     "turns": 3,
-    "api_calls": 158,
-    "tool_calls": 253,
+    "api_calls": 161,
+    "tool_calls": 259,
     "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 369966,
+    "peak_context_tokens": 376340,
     "usage": {
-      "input_tokens": 379542,
-      "output_tokens": 47184,
-      "cache_read_input_tokens": 39311526,
+      "input_tokens": 385956,
+      "output_tokens": 48188,
+      "cache_read_input_tokens": 40428552,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 124,
-    "Bash": 113,
+    "exec": 127,
+    "Bash": 116,
     "followup_task": 10,
     "send_message": 3,
     "spawn_agent": 3
@@ -40,24 +40,24 @@
     {
       "index": 0,
       "started": "2026-12-20T20:20:02.422Z",
-      "ended": "2026-12-20T21:02:04.760Z",
+      "ended": "2026-12-20T21:02:37.201Z",
       "turns": 3,
-      "api_calls": 158,
+      "api_calls": 161,
       "usage": {
-        "input_tokens": 379542,
-        "output_tokens": 47184,
-        "cache_read_input_tokens": 39311526,
+        "input_tokens": 385956,
+        "output_tokens": 48188,
+        "cache_read_input_tokens": 40428552,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 369966
+      "peak_context_tokens": 376340
     }
   ],
   "log": {
-    "sha256": "2fad261c425a8a2a85a4743b39d2a9cc790ddddaab5f59ed03363ed197173880",
-    "bytes": 3036384,
-    "lines": 1219,
+    "sha256": "c70a2ca36f113e666b16d321c6d2acec3b2d830d26fca21af41e9364a0ebaf23",
+    "bytes": 3080223,
+    "lines": 1243,
     "gzip_bytes": null,
-    "cutId": "add9b859a2e4131af33031e95526cb3f27c542db0e8d0b352965eed5439419e3",
+    "cutId": "3368157c85fdd017695351dc01b6327ba8ab6ac2abc0313f0e4f033f93c93466",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -94,6 +94,14 @@
       "summary": "Keep unrelated attempts off open claim sides",
       "body": "An open Java claim can have its own reason. Keep pending and unavailable attempts independently. Reimports preserve exact older inputs, while the claims view marks those links unconfirmed.\n\nReproduced the incorrect link on both sides of the general claim in Guava 8921. Checked changed receipts, reordered attempts, old inputs, zero-addition retries and the separate Commons Collections 701 case. The isolated evidence run passed all 191 selected suites.",
       "log_sha256": "2fad261c425a8a2a85a4743b39d2a9cc790ddddaab5f59ed03363ed197173880"
+    },
+    {
+      "change_id": "xwzsuxlllvumrwtzkxzrokxyzzqtrozq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Scope selected turn registrations to their Java cases",
+      "body": "Ignore an unrelated registration before reading its plan digest when the report already knows its selected cases. Keep registration checks strict within those cases and when checking a job across cases.\n\nThe regression failed on an unrelated registration without a digest. It now compares turn, leg, job and unrestricted reads including malformed selected records. All 191 selected suites passed together.",
+      "log_sha256": "c70a2ca36f113e666b16d321c6d2acec3b2d830d26fca21af41e9364a0ebaf23"
     }
   ],
   "logs": {
@@ -130,6 +138,15 @@
       "lines": 1219,
       "gzip_bytes": null,
       "cutId": "add9b859a2e4131af33031e95526cb3f27c542db0e8d0b352965eed5439419e3",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "c70a2ca36f113e666b16d321c6d2acec3b2d830d26fca21af41e9364a0ebaf23": {
+      "url": null,
+      "bytes": 3080223,
+      "lines": 1243,
+      "gzip_bytes": null,
+      "cutId": "3368157c85fdd017695351dc01b6327ba8ab6ac2abc0313f0e4f033f93c93466",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

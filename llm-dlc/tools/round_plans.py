@@ -70,8 +70,13 @@ def index(by_id, *, include_unlinked=False, only=None, on_gap=None):
     """Keep repeated revision positions, but count each execution once per set of bytes."""
     links = _links(by_id, only, on_gap)
     plans, revisions = {}, {}
+    sources = None if only is None else {source for source, _ in only}
     for plan in by_id.values():
         if plan["kind"] != "PlanRecorded" or not plan["source"].startswith("java/"):
+            continue
+        # A selected turn cannot refer to a registration from another
+        # case. A missing digest within its own case is still ambiguous.
+        if sources is not None and plan["source"] not in sources:
             continue
         linked = links.get(plan["id"])
         if not linked and not include_unlinked:

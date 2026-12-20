@@ -1335,6 +1335,70 @@ class Integration(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "plan action"):
                 events.job_activity([dict(row, **change) if row["id"] == new else row for row in rows])
 
+    def test_focused_turn_and_leg_read_only_their_cases_registrations(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+        import client_events
+        import run_events
+
+        history = History(None)
+        group = events.Group(history)
+        case = events.Java(events.ROOT, next(events.ROOT.glob("verification/projects/apache/commons-io/879/*-*")))
+        case.register(group)
+        selected = dict(run="work", leg="one")
+        request = group.add("writer/r", run_events.position("r", "work", "c", "ContinueRun"), "ContinueRun",
+                            dict(payload=dict(repository="r", aggregate="run/work", command="c",
+                                              generation=1, payload=selected)))
+        receipt = dict(selected, repository="r", aggregate="run/work", cause="c", reservation="c", parent="base")
+        launch = group.add("writer/r", run_events.position("r", "work", "c", "LaunchAgentLeg"),
+                           "LaunchAgentLeg", dict(payload=receipt), request)
+        start = group.add("writer/r", run_events.position("r", "work", "c", "AgentLegStarted"),
+                          "AgentLegStarted", dict(payload=receipt), request, launch)
+        binding = group.add("writer-run/r", "c", "AgentLegBound",
+                            dict(selected, repository="r", command="c", session="test", parent="base",
+                                 brief={}, memberGeneration=1), start)
+        selection = group.add(client_events.SOURCE, "turn", "ContextSelected",
+                              dict(session="test", invocation="step", attempt="a", run="work", legBinding=binding),
+                              "step", binding)
+        action = group.add(case.source, events.key("PlanChecked", "step", case.registration), "PlanChecked",
+                           dict(invocation="step", planSha256=case.force["planSha256"]), case.registration, "step", selection)
+        job = "job"
+        group.add("collector/job", "pin", "JobCollected", dict(
+            job=job, receiptSha256="pin", status="passed", attempt=dict(id="checked"), sourceCommit="base",
+            spec="original", batch=None, needs=[], supersedes=None, startedAt="then"))
+        group.flush()
+        rows = list(history.rows.values())
+        foreign = dict(history.rows[case.registration], source="java/other", key="other", data=dict(case="other"),
+                       id=events.identity("java/other", "other"))
+        damaged = [dict(r, data=dict(case=case.path)) if r["id"] == case.registration else r for r in rows]
+
+        def read(observations, command, name):
+            with patch("sys.argv", ["factory_events.py", command, name, "--json"]), \
+                    patch.object(events.Events, "read", return_value=observations), \
+                    redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
+                events.main()
+            self.assertEqual(err.getvalue(), "")
+            return json.loads(out.getvalue())
+
+        for command, name in (("turns", "test"), ("legs", "work"), ("jobs", job)):
+            expected = read(rows, command, name)
+            with self.assertRaises(SystemExit):
+                read(damaged, command, name)
+            with self.assertRaises(SystemExit):
+                read(rows + [dict(foreign, source=case.source, id=events.identity(case.source, "other"),
+                                  data=dict(case=case.path))], command, name)
+            if command == "jobs":
+                # The job reader still validates registrations across cases.
+                with self.assertRaises(SystemExit):
+                    read(rows + [foreign], command, name)
+            else:
+                turn, = expected if command == "turns" else expected[0]["turns"]
+                self.assertEqual(turn["planActions"][0]["event"], action)
+                self.assertEqual(read(rows + [foreign], command, name), expected)
+        with self.assertRaises((KeyError, ValueError)):
+            events.job_activity(rows + [foreign])
+
     def test_commit_turns_select_only_active_steps_at_the_same_journal_head(self):
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
