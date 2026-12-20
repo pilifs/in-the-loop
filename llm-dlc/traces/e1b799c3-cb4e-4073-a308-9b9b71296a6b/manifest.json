@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T02:05:23.363Z",
-  "duration_seconds": 3998,
+  "ended": "2026-12-20T02:06:22.543Z",
+  "duration_seconds": 4058,
   "stats": {
     "turns": 1,
-    "api_calls": 194,
-    "tool_calls": 210,
+    "api_calls": 197,
+    "tool_calls": 213,
     "tool_errors": 5,
     "compactions": 1,
     "peak_context_tokens": 414867,
     "usage": {
-      "input_tokens": 388,
-      "output_tokens": 265274,
-      "cache_read_input_tokens": 47639434,
-      "cache_creation_input_tokens": 722155
+      "input_tokens": 394,
+      "output_tokens": 270001,
+      "cache_read_input_tokens": 48654456,
+      "cache_creation_input_tokens": 730394
     }
   },
   "tools": {
-    "Bash": 198,
+    "Bash": 201,
     "Read": 6,
     "Write": 5,
     "Agent": 1
@@ -59,24 +59,24 @@
     {
       "index": 1,
       "started": "2026-12-20T01:31:20.296Z",
-      "ended": "2026-12-20T02:05:23.363Z",
+      "ended": "2026-12-20T02:06:22.543Z",
       "turns": 0,
-      "api_calls": 101,
+      "api_calls": 104,
       "usage": {
-        "input_tokens": 202,
-        "output_tokens": 126587,
-        "cache_read_input_tokens": 22386503,
-        "cache_creation_input_tokens": 319191
+        "input_tokens": 208,
+        "output_tokens": 131314,
+        "cache_read_input_tokens": 23401525,
+        "cache_creation_input_tokens": 327430
       },
-      "peak_context_tokens": 334615
+      "peak_context_tokens": 342854
     }
   ],
   "log": {
-    "sha256": "3634d4dc99cb9e3cf61b26b1fd9d6d9be3783398e4f180b5936073f118c2b624",
-    "bytes": 1788962,
-    "lines": 1010,
+    "sha256": "328d5ecb9cc8b5f6d1537f7c1a7aa29a79633a204fbf768e47d0d37d50dcb4c6",
+    "bytes": 1804684,
+    "lines": 1023,
     "gzip_bytes": null,
-    "cutId": "e56fdb2255badeba287f5bedbaaac064af94341d140ad1068dc3583878a4c71b",
+    "cutId": "57701d23b857331398fb3520dbdc8132457c6097eef6da77afaf64a4406258bf",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -175,6 +175,14 @@
       "summary": "Record the review of the events run's cycle 5",
       "body": "Three findings (E20 to E22) on the three commits d336c911571d to d10c53a2b6c8 of the events north star run, in llm-dlc/loops/events-review-refactor-results.md. E20, medium, reproduced on a release build of the exported cycle 5 tree: every reader takes the store's exclusive lock for a whole verification (cycle 5 made it let go before printing only), so forty itl events --json started together on a journal of 20,444 events refuse 28 of themselves with a lock failure, and one itl run --events in six refuses to start. E21, low: a report is now built whole in memory before it is printed, and a snapshot's view repeats its path in every hint. E22, low: CaptureStore.restore, a file of the operational writer the brief leaves untouched, gained a parameter that by reading changes nothing a writer caller does; and two importers have the demonstration as their only caller.\n\nThe page also says where E5 and E11 stand after cycle 5. Nothing in the events run's workspace was run or edited.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "3634d4dc99cb9e3cf61b26b1fd9d6d9be3783398e4f180b5936073f118c2b624"
+    },
+    {
+      "change_id": "wzovvpuzsrvvkwrrqlmuwopupurrwuql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Note the two private folders itl questions writes to, and TMPDIR for the test runner",
+      "body": "Two rules of practice from the events-review-refactor run, in llm-dlc/operating-notes.md. itl questions copy, --save and --draft write private drafts under XDG_DATA_HOME as well as answers under XDG_STATE_HOME: a hand-run comparison of two binaries that redirected only the second left a draft in the real folder and made the other binary fail with File exists (the draft was removed). And lib/tools/test_costs.py run uses /tmp when TMPDIR is unset, where an empty /tmp/.git dated 2026-12-11 makes llm-dlc/tools/test_viewer_snapshot.py refuse its folder: the note says the failure is the missing TMPDIR. Documentation only; nothing was run for it.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "328d5ecb9cc8b5f6d1537f7c1a7aa29a79633a204fbf768e47d0d37d50dcb4c6"
     }
   ],
   "logs": {
@@ -292,6 +300,15 @@
       "lines": 1010,
       "gzip_bytes": null,
       "cutId": "e56fdb2255badeba287f5bedbaaac064af94341d140ad1068dc3583878a4c71b",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "328d5ecb9cc8b5f6d1537f7c1a7aa29a79633a204fbf768e47d0d37d50dcb4c6": {
+      "url": null,
+      "bytes": 1804684,
+      "lines": 1023,
+      "gzip_bytes": null,
+      "cutId": "57701d23b857331398fb3520dbdc8132457c6097eef6da77afaf64a4406258bf",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

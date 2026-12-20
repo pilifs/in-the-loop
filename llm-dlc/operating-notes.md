@@ -54,6 +54,10 @@ inodes instead and no command could start (ENOSPC: check `df -i /tmp`).
 - Never put `TMPDIR` inside the checkout for a test run: `llm-dlc/tools/test_claude_setup.py` and
   `test_performance.py` then fail, because the repository's `CLAUDE.md` turns up above their fixtures.
 - Deleting what is already in `/tmp` is the user's decision: a run under way has live folders there.
+- `lib/tools/test_costs.py run` puts its tests' folders wherever `TMPDIR` says, so set it there too. With it
+  unset on 2026-12-20, `llm-dlc/tools/test_viewer_snapshot.py` failed with `use a separate private directory
+  outside repositories and outboxes`: an empty `/tmp/.git` dated 2026-12-11 makes everything under `/tmp` look
+  like a checkout to it. That failure is the missing `TMPDIR`, not the change under test.
 
 **Why:** a session that cannot see its commands' output cannot work, and one that clears `/tmp` breaks another
 session's tests.
@@ -1080,6 +1084,17 @@ the next `sync.py commit` synced them again, a Codex session with a 190 MB log a
 the tests started this machine's own Codex once (`single_run.py generate` asks the client to render its
 prompt before it reads `--compact-at`, and the test gave it no stand-in), which wrote into `~/.codex` and
 fetched from the network.
+
+## Trying `itl questions` by hand writes in two private folders
+
+`itl questions copy`, `--save` and `--draft` write outside the checkout, in two places keyed by the worktree:
+saved answers and the journal under `XDG_STATE_HOME` (`~/.local/state/itl/`), private drafts under `XDG_DATA_HOME`
+(`~/.local/share/itl/work/`). Before running a battery of commands, a comparison of two binaries or a timing
+loop, set both to folders made for the purpose under `~/.cache/in-the-loop/`, mode 0700, one pair for each binary
+compared. The engine's Python tests already do (`engine/python/test_catalog.py`).
+
+**Why:** on 2026-12-20 a comparison that set only `XDG_STATE_HOME` left a draft in the user's real folder for that
+worktree, and the second binary then failed with `File exists`, which read as a difference between the two.
 
 ## A test's made-up credential is built at run time
 
