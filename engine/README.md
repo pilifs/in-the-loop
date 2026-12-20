@@ -4,6 +4,8 @@
 
 The [standard library](standard/README.md) describes agents, sessions, invocation outcomes, commits and contribution evidence.
 The [local store](local/README.md) and [adapters](adapters/README.md) compose them into a private foreground tool.
+To record your own events, [try a local reaction](python/events.md).
+To follow an agent from a job request to a review, [run the factory demo](../llm-dlc/factory-events.md).
 The rest of this page covers execution, the existing factory application, persistence and performance.
 
 How quickly can we tell an agent which decisions its change would affect?
@@ -1153,6 +1155,7 @@ Treat a lost acknowledgement as uncertain. Inspect the original storage before a
 * `Committed::head()` and `receipts()` borrow the committed values. `requests()` identifies each request by the batch digest, offset and ordinal. Preserve those keys across delivery attempts. A receipt establishes a committed request only. Consumers must track external acknowledgements and reconcile ambiguous attempts separately.
 * `recover` streams the log and checks every decision, request and touched slot at each batch boundary. An external `Head` detects rollback to an earlier intact frame. Without that pin it can only check internal consistency. Partial frames fail closed and remain on disk.
 * `history` requires a pin and retains decoded groups for offline review, including original effect IDs. `History::prefix(n)` builds a warm owner after n inputs. Reuse it across candidate suffixes. `Journal::resume` reopens a file for writing only at a verified head.
+* `History::into_revision(sha256)` consumes a verified full history and retains the original groups and receipts through that committed head. It rebuilds the owner at the selected boundary. Unknown revisions fail. An earlier revision gives no authority to change the journal on disk.
 
 The v1 frame is a little-endian u32 payload length, up to 16 MiB of payload, then 64 lowercase ASCII hex digits of its [SHA-256](src/digest/sha256.rs).
 The first payload is compact JSON `["itl-journal/v1", identity, rule]`.

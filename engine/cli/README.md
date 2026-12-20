@@ -20,6 +20,450 @@ For a smaller binary, add `--no-default-features` to omit jj and swarm support.
 The demo and recording commands work without project initialization. No hook, service, telemetry, network request, Git or agent configuration change is needed.
 The child you explicitly launch keeps its ordinary permissions, environment, repository access and network behavior.
 
+## Reopen a session
+
+In an ordinary Git checkout, prefix the command you already use with `itl run --`.
+The foreground adapter observes the process and its outcome. It does not inspect a conversation or save the command line.
+Try `itl run -- true` or start your agent with `itl run -- codex`.
+Give a step a short private label if you want to recognize it later.
+To include tool outcomes from a noninteractive client, [record its JSON output](#record-tools-while-a-command-runs).
+For an existing recording, see [Codex](#follow-the-tools-in-a-codex-turn),
+[Claude Code](#follow-the-tools-in-a-claude-code-turn) or [agy](#follow-the-tools-in-an-agy-turn).
+
+```sh
+itl run --label "check rounding" -- python3 -m unittest
+itl sessions
+itl show
+```
+
+`show` defaults to the most recently started session or resumed session. Numbers change as you work.
+Use `itl show SESSION` for a stable reference. Reuse a session with `run --session SESSION` on the same client.
+This groups processes locally. Resume the provider conversation separately using that client's own command.
+
+To open one step, use the invocation ID printed by `itl run` or choose it in advance.
+
+```sh
+step=$(itl id)
+itl run --once "$step" --label "first check" -- true
+itl show "$step"
+```
+
+`itl show INVOCATION` opens the process, declared inputs, observed output,
+tool calls, step-specific commit links and events that name this invocation.
+It also previews reactions reachable through those events. Follow **full session**
+to see other invocations, later consumers, picks and whole-session assertions.
+Pass `--tools` to expand the tool list, or `--at HEAD` to inspect an earlier
+journal revision. These commands also work with `--offline DIRECTORY`.
+
+To declare a handoff, record the first step with `--output expected.txt` and the next with
+`--input INVOCATION expected.txt`. ITL checks that the selected bytes match a successful output.
+The declaration comes from you. What the program did with the file remains unknown.
+Open the producer's full session to see which steps declared the handoff and
+how they finished. Each link opens the receiving step, which links back to the
+producer. Times are UTC. Start order follows the journal even when a clock changes.
+
+If names are safe to keep privately, add `--file-names` to each step where you
+want to see them. Try this in a disposable checkout with one commit.
+
+```sh
+example=$(itl id)
+itl run --once "$example" --file-names --label "write example" --output expected.txt -- sh -c 'echo 2 > expected.txt'
+itl run --file-names --label "check rule" --input "$example" expected.txt -- grep -qx 2 expected.txt
+itl show
+itl show 2
+```
+
+Both sessions show the file handoff. `itl why` shows the names on the linked
+steps. The flag keeps the final UTF-8 component of the selected instruction,
+input and output paths only when the corresponding fingerprint was recorded.
+The byte comparison works across a rename. A name alone creates no connection.
+Use a current CLI to read histories containing these optional details. Older
+session readers can reject the new detail types.
+
+If you chose between attempts with `itl pick`, use the printed pick ID in place of the
+invocation in `--input` or `--uses`. Both `show` and `why` lead back through the pick to the
+selected invocation. Its session lists the steps that used the pick. Other candidates
+remain visible in their own sessions, even if they finished after the choice.
+
+### Read recorded tools in a program
+
+Run `itl show --tools --json` for the latest session. Put a session number,
+session ID or invocation ID after `show` to select another. The
+[Python example](../python/events.md#build-a-check-from-one-recorded-turn)
+uses `history.tools(step)` to make a checklist from failed tools.
+
+The `itl-tools/v1` report gives the journal `head`, local `session` and
+`invocations` in start order. Use `--offline DIR` and `--at HEAD` for a
+saved view. With no recorded session the default selection returns a null
+session and an empty list. An unknown explicit selection fails.
+
+* Each invocation keeps its `id`, process `outcome`, `gap`, optional
+  `capture_failure` event ID and `turns`. A later declaration leaves the
+  original capture failure visible.
+* A turn gives its `source` and `basis`. For `stdout` and `declared`,
+  `result` opens the observed or imported stream record. For `client`,
+  `selection`, `supplied`, `binding` and `result` open the factory adapter's
+  separate observations when available. Once a result arrives, it retains
+  a binding only if it cites that binding. An `interruption` gives the stage
+  and event ID where observation stopped. A turn's `outcome` and child
+  `exit` can differ from individual tool results. Missing values are null.
+* The `tools` list follows first observation. A call gives its `tool`
+  category, `start` and `finish` event IDs, `finish_offset` in the journal,
+  `status` and `exit`. Missing starts and finishes stay separate. A finish
+  with null status has no recognized verdict. Use `itl events inspect ID`
+  with the same revision to open either end. For agy streams,
+  `skipped_foreign_steps` counts updates excluded from matching.
+
+The report omits labels, paths, provider conversation IDs and payloads.
+Keep it private. A client or declared event still depends on its producer.
+
+### Find the sessions behind a change
+
+After committing, try `itl why HEAD --changed` if you recorded outputs.
+You can ask from a subdirectory, even after editing the files again.
+ITL compares the committed bytes with each recorded output from a step
+started on a direct parent of the commit. For a merge, the file must have
+changed relative to that step's own starting commit. Several paths can
+match one step. A match can be a copy or a file that predated the command.
+Even a saved file name cannot identify the original directory or who wrote it.
+
+The comparison shows matching paths from the repository root without storing
+them. It skips steps covered by an assertion or withdrawal, ignores mode-only
+changes and checks regular files up to 1 MiB each. A rename counts as a new
+path. Keep the report private. If the change exceeds 16 parents, 2 MiB of
+diff metadata, 4,096 distinct blobs or 32 MiB of content, choose one file
+with `itl why HEAD --file expected.txt`. That lookup also works for unchanged
+files. Give its exact path from the repository root.
+
+The `itl show` links from suggested matches and single-step assertions open
+just the relevant invocation. Only confirm the steps that contributed.
+The printed link commands pin the full
+commit ID, so they still refer to this commit after the branch advances.
+You can also use `itl link --invocation ID HEAD` directly for any contributing step.
+`itl log` lists each contributing session once per commit. `itl why HEAD` shows the linked steps
+in start order. Later uses of those steps stay in the session view.
+Follow a handoff with the printed `itl show` command, check its evidence and link that step too if appropriate.
+Use `itl withdraw ASSERTION` to correct a mistake. For a broader claim see [whole sessions](#connect-a-session-to-work).
+
+### Read commit links in a program
+
+Use `itl why HEAD --json` or [`Events.contributions()`](../python/events.md#follow-a-commit-to-automatic-work).
+The private `itl-contributions/v1` report gives the full `commit` and the selected
+journal `head`. In an empty history the head is null.
+
+* `assertions` lists every recorded contribution for this commit with its ID,
+  source, ITL session and scope. Only an `invocation` assertion names an individual
+  step. A `session` assertion covers the session as it grows. A non-null
+  `withdrawn_by` identifies the withdrawal. Relinking creates a new assertion.
+* `invocations` lists the steps covered by any active assertion, once each in
+  start order. It includes process outcomes, gaps, optional private labels,
+  base commits and recorded fingerprints. The `context` and `files` arrays
+  identify declared dependencies and matching file producers, including picks.
+  A dependency alone creates no contribution.
+
+Use a full commit ID with `--at HEAD` or `--offline DIRECTORY`. Keep the
+result private. File suggestions remain a separate human check with `--changed` or `--file`.
+
+### Reopen the same moment
+
+Save the journal revision with the Git commit ID. For example, after linking
+the fix, run the first two lines. You can run the rest after more work.
+
+```sh
+fix=$(git rev-parse HEAD)
+revision=$(itl impact --head)
+itl why "$fix" --at "$revision"
+itl sessions --at "$revision"
+itl show 1 --at "$revision"
+```
+
+Follow the printed commands to keep that revision across sessions, commit
+links and application events. Session numbers, outcomes and assertions reflect
+what was recorded then. A later withdrawal stays visible in the current view.
+Omit `--at` to see corrections before relying on a historical link.
+
+The journal revision must identify a complete recorded group. You can also pass
+`--offline DIRECTORY` to read a snapshot containing that group. Historical
+`why` takes a full Git commit ID. File matching and branch names need the live
+Git checkout. Selecting an earlier moment never rewinds files or runs a command.
+
+## Record tools while a command runs
+
+Use `itl run --tools FORMAT -- PROGRAM ...` to follow one JSON turn from
+a command you trust. The child sees a pipe for stdout. ITL forwards those
+bytes to your terminal or the next program as they arrive. **That output
+can contain private text.** The recorder reads it in memory and saves only
+a digest, positions, tool categories, links and reported outcomes. Plain
+`itl run` leaves stdout alone.
+
+Try a fixture in an ordinary Git checkout. It needs no agent or network.
+
+```sh
+itl run --tools codex --label "check rounding" -- cat <<'END'
+{"type":"turn.started"}
+{"type":"item.started","item":{"type":"command_execution","id":"check"}}
+{"type":"item.completed","item":{"type":"command_execution","id":"check","status":"failed","exit_code":1}}
+{"type":"turn.completed"}
+END
+itl show
+```
+
+Look for **observed stdout**. The process exited successfully, the turn
+reported completion and the command inside it failed. Open the finish
+with the printed `inspect` command to follow it to the start. The caller
+chose the format. Even `cat` can print these records, so they cannot identify
+a provider account, a conversation or a contribution to a commit.
+To use this failure in your own workflow, [build a review checklist](../python/events.md#build-a-check-from-one-recorded-turn)
+with the Python client.
+
+For a real client, choose **one** of these commands. Each contacts your
+configured provider with the client's usual permissions. Use the provider's
+JSON mode. Keep interactive sessions on plain `itl run`.
+
+```sh
+itl run --tools codex -- codex exec --json "Review the rounding example"
+itl run --tools claude -- claude -p "Review the rounding example" --output-format stream-json --verbose
+itl run --tools agy -- agy -p "Review the rounding example" --output-format stream-json
+```
+
+The start must be durable before launch. On completion, the process outcome
+and the turn appear together. Combine `--tools` with `--events` to let a
+cooperating program record its own work during the turn. A later import of
+the identical stream adds nothing. A conflicting edition is refused.
+
+The relay accepts up to 32 MiB, 2 MiB per line and 4,092 tool observations
+per invocation. A malformed or oversized stream still passes through to
+stdout. Use a consumer that drains it and keep background processes from
+inheriting the pipe. An open writer after the child exits, an interrupted
+relay or an invalid stream can leave **tool capture unavailable**. Check
+stderr for the reason. The wrapper keeps the child's exit or signal and
+any successful output fingerprint. If you have a separate authorized
+recording, import it against the same invocation. It appears as a declared
+import and the earlier failure remains visible. Importing a recording never launches the agent.
+
+## Follow the tools in a Codex turn
+
+To add an existing recording to a step, supply one authorized `codex exec --json` stream on standard input. The importer reads
+the entire stream, including any private text, in memory. It keeps a digest of
+the exact bytes, line positions, the reported turn outcome, tool categories,
+recognized statuses and integer exit codes. It drops thread and item IDs,
+commands, arguments, file paths, messages and output. Keep the snapshot private.
+
+Try this simulation in Bash in an existing checkout. The command prints a
+fixture in the same format and needs no agent.
+
+```sh
+set -o pipefail
+step=$(itl id)
+itl run --once "$step" --label "check rounding" -- cat <<'END' | itl events import-codex "$step"
+{"type":"turn.started"}
+{"type":"item.started","item":{"type":"command_execution","id":"check"}}
+{"type":"item.completed","item":{"type":"command_execution","id":"check","status":"failed","exit_code":1}}
+{"type":"turn.completed"}
+END
+itl show "$step"
+```
+
+The wrapper saw `cat` exit successfully. The supplied turn reported a failed
+command and a completed turn. Open the finish with the printed `inspect` command
+to find the corresponding start. A missing or ambiguous tool ID leaves separate
+entries. `itl show` previews three entries per turn. Use `itl show --tools` for
+all of them or `itl show SESSION --tools --offline COPY` on a saved history.
+
+The pipe consumes the JSON output. To keep it available to your own consumer,
+use [`itl run --tools codex`](#record-tools-while-a-command-runs).
+
+For a previously recorded invocation, use
+`itl events import-codex INVOCATION < authorized-turn.jsonl`.
+The association is your declaration. It cannot establish a provider binding,
+model use or contribution to a commit. The client categories shown by the
+wrapper still come from executable names. The [factory adapters](../../llm-dlc/factory-events.md#follow-a-client-turn)
+show Codex and Antigravity CLI (agy) turns separately and need no import.
+For these turns, follow the result link to inspect the client outcome alongside
+the child exit. An agy command reports its tool status only.
+If the adapter loses track of the conversation, the turn shows where
+observation stopped. Inspect the linked interruption to distinguish this
+from a client result. The wrapper's exit still describes the process.
+
+Supply one finished recording per invocation. A well-formed stream with a
+`turn.started` and no terminal record shows an unknown outcome. A second import
+requires the same bytes, including line endings. The importer rejects malformed
+JSON, multiple turns, streams above 32 MiB, lines above 2 MiB or more than
+4,094 tool observations before writing anything. A start and a finish count
+as two observations. Import never runs a handler.
+
+## Follow the tools in a Claude Code turn
+
+For Claude Code, pipe one authorized `claude -p ... --output-format stream-json --verbose`
+recording into `itl events import-claude INVOCATION`. This reads the whole stream,
+including private content, in memory. The pipe consumes the client's output.
+Try the following Bash example in a repository with a commit. It uses a fixture
+and needs no agent.
+
+```sh
+set -o pipefail
+step=$(itl id)
+itl run --once "$step" --label "check the fix" -- cat <<'END' | itl events import-claude "$step"
+{"type":"system","subtype":"init","session_id":"local-example"}
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Read","id":"a"},{"type":"tool_use","name":"Bash","id":"b"}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"b","is_error":true},{"type":"tool_result","tool_use_id":"a","is_error":false}]}}
+{"type":"result","session_id":"local-example","subtype":"success"}
+END
+itl show "$step" --tools
+```
+
+The command failed and the read succeeded. Both results point back to the
+correct call even though they arrived in reverse order. Inspect a result
+to see its original line and content block, both numbered from one.
+The turn and the wrapper each succeeded independently.
+
+For an existing recording, use `itl events import-claude INVOCATION < authorized-turn.jsonl`.
+Supply one top-level `system` init with a session ID. A missing final result
+leaves the turn outcome unknown. The importer checks for conflicting session
+IDs and ignores subagent rows marked with `parent_tool_use_id`. It pairs
+top-level tool calls using unambiguous IDs. A result without `is_error`
+shows a finish with no verdict. A background dispatch result covers only
+the request to start the work.
+
+The snapshot keeps tool categories, positions, links, reported statuses and
+the stream digest. It drops provider IDs, custom tool names, arguments,
+messages and output. No command exit code is inferred. Keep the snapshot
+private. The same bounds and one declared edition per invocation apply to
+all three formats. This import leaves the factory's Claude launch path unchanged.
+
+## Follow the tools in an agy turn
+
+For Antigravity CLI, use `itl events import-agy INVOCATION`. It reads
+one authorized print-mode stream (`agy -p ... --output-format stream-json`).
+The importer reads the full stream in memory, including any private text.
+Use a trusted source. This Bash example uses a fixture and needs no provider.
+
+```sh
+set -o pipefail
+step=$(itl id)
+itl run --once "$step" --label "review the example" -- cat <<'END' | itl events import-agy "$step"
+{"event":"init","conversation_id":"local-example"}
+{"event":"step_update","step_update":{"step_type":"tool","step_index":0,"tool_name":"run_command","state":"ACTIVE"}}
+{"event":"step_update","step_update":{"step_type":"tool","step_index":0,"tool_name":"run_command","state":"ERROR"}}
+{"event":"result","result":{"conversation_id":"local-example","status":"SUCCESS"}}
+END
+itl show "$step" --tools
+```
+
+Here the provider reported a completed turn and a failed tool. A terminal
+step alone has no recorded start. The importer pairs command, file read and
+file change steps by the original operation and integer step index. It keeps
+the category, line, status and links. It drops conversation and step IDs,
+paths, arguments, output and messages. It never infers an exit code from text.
+
+For a saved stream, use `itl events import-agy INVOCATION < authorized-turn.jsonl`.
+Start with `init` or the first `step_update`. If the init is absent or lacks
+an ID, the stream must end with a `result` whose nested `conversation_id`
+agrees with every earlier ID. A named init also allows a clean prefix
+without a result. Its outcome is unknown. After a named init, the reader
+skips tool updates that name another conversation, even if they use the
+same step index. `itl show` reports how many updates it skipped. Other ID
+conflicts stop the import. Keep the original bytes for retries, including
+skipped lines. The same size limits and single edition rule apply
+across providers. The declaration cannot prove who ran a command or which
+conversation the client resumed. Use the [factory observer](../../llm-dlc/factory-events.md#follow-a-client-turn)
+for a confirmed binding and the adapter's own verdict.
+
+## Record a domain event
+
+Use [application events](../python/events.md) to record a batch from a program or subscribe a local handler.
+With `itl run --events -- PROGRAM`, a cooperating child can refer to the invocation directly.
+The [Python client](../python/events.md#connect-a-command-to-its-session) returned by
+`Events.launched()` checks the start revision on each write. Even if two worktrees
+used the same `--once` ID, only the launching history contains that start.
+Pass the original worktree as `root=` if the command changes directories.
+Open `itl show` and follow the printed `itl events --from ID` command to see its recorded results.
+Use an event ID in the same command to trace its inputs and see which other events used it.
+An application can cite a whole session by ID when it cannot identify a particular turn.
+Look for those references under the session heading. Each invocation lists only its own
+references. Two events that just share an input remain separate.
+
+For an application that must run even if its journal is busy, use
+`itl run --events-if-available -- PROGRAM`. A successful start supplies the
+same environment as `--events`. If the start cannot be confirmed, ITL warns
+on stderr, removes all `ITL_EVENT_*` variables from the child's environment
+and runs the command directly. In that case even `--tools` leaves stdout
+alone. A cooperating child can check for `ITL_EVENT_INVOCATION` before
+calling `Events.launched()`. An interrupted write may leave an unconfirmed
+start. Never retry an external action just because its history is incomplete.
+
+This choice applies before dispatch. ITL never retries a program that exits
+with an error. Use ordinary `--events` when the program needs a durable
+start. The optional mode cannot be combined with `--events`, `--once`,
+`--request` or `--context-from`.
+
+An event can also cite an `itl pick` decision. `itl events inspect EVENT_ID` shows the
+invocation selected at that decision and a link to its session. That session shows
+the event under **application references to the pick**. Use `itl events --from PICK_ID`
+to follow those references. The invocation's own trace still covers its direct uses.
+A pick with no winner shows **no selection** and assigns the event to no session.
+
+`itl show` also gives direct links to the first three events referencing the session
+and the first three referencing each invocation. Payloads can contain private data.
+To see a result such as a word count, copy its event ID from `itl events --from ID`
+and run `itl events inspect EVENT_ID`. It shows the data, the source's time when supplied,
+the recording time and links to direct inputs. Add `--json` to return exactly one event
+object. With `--offline DIRECTORY` the links stay in that snapshot. Inspection checks
+the journal and the pack containing this event. Use `itl replay` to check every payload.
+
+For several known IDs, pipe a JSON array into `itl events lookup`.
+In Python, use [`history.lookup(ids)` or `history.reaction(trigger, name)`](../python/events.md#check-a-reaction-without-running-it)
+to check the recorded results in one read. These commands also work offline.
+Use [`--at HEAD`](#reopen-the-same-moment) on `events`, `events --from ID`,
+`events inspect ID` or `events lookup` to stop at a saved journal revision.
+
+### Find what ran automatically
+
+`itl show` previews three recorded reactions. Follow **See all reactions**
+to stay within that session or invocation. You can also choose the scope directly.
+
+| Command | Which reactions appear |
+|---|---|
+| `itl events reactions --session SESSION` | Those reached through the session ID, its invocations and the picks they won |
+| `itl events reactions --from ID` | Those reached through one ID, such as an invocation, pick or application event. A session ID here selects only references to the session itself. |
+| `itl events reactions` | All recorded requests in this worktree |
+
+Each selection follows application inputs forward. A shared result can
+appear in several sessions. Each request appears once in a given list.
+
+Follow the printed commands to open the trigger, request or outcome.
+Use `--at HEAD` or `--offline DIRECTORY` to stay at a saved point.
+`--json` returns the trigger ID, triggering kind, handler name, request ID,
+status and optional outcome ID in request order. Only valid v1 requests
+appear. A status of `Unknown` means the request has no recorded outcome.
+`Invalid` means another record occupies its expected slot. `Completed` and
+`Failed` report what the application recorded. Verify external effects
+with the destination. No handler runs during inspection.
+
+### Read a saved history
+
+To [resume a projection](../python/events.md#resume-a-projection), start with
+`itl events changes`. Save the returned `through` revision with your view.
+Use `itl events changes --after REVISION` to read the next complete groups.
+Add `--stream` to read all remaining pages, one JSON object per line.
+The command checks the journal once and pins the same `head` on every page.
+Use `--groups 1` for one append at a time, including groups with no application events.
+Check for a successful exit and a final `through` equal to `head`.
+
+For just the document events and the word count handler, try
+`itl events changes --stream --source docs --source reaction/word-count`.
+Use `--source-prefix reaction/` to include every handler. Repeat either
+flag to include additional sources. Matching is literal and case sensitive.
+The CLI checks every application payload in the selected groups and
+returns matching events once, with their original offsets and input IDs.
+An empty page still carries a cursor. Keep the filters with your saved view.
+
+After `itl snapshot DIRECTORY`, try `itl sessions --offline COPY` with the printed snapshot path.
+The suggested `show`, `events` and `why` commands carry that path through each step.
+Use the same working directory for a relative path. Offline `why` takes a full commit ID.
+These views work outside Git and never launch a handler. A slow pager can stay open
+while another program records new events.
+
 ## Ask a project question
 
 In a repository already using ITL, run `itl questions list` from any subdirectory.
@@ -2449,7 +2893,9 @@ Use a full commit ID, `HEAD~N`, `HEAD^N` or a saved colocated revision like `jj:
 The operator assertion covers the session. The report includes later invocations in it as context.
 Repeat the same link safely or add other sessions. Withdrawal by assertion ID keeps the original evidence.
 A concurrent commit, the state of HEAD and a successful command alone never establish a contribution.
-History retains the original full object ID after a rebase.
+History retains the original full object ID after a rebase. Even if Git prunes
+the object, `itl why FULL_ID` can show its recorded history with a warning.
+Resolving `HEAD` and looking up a committed file still require the local object.
 
 ## Replay, privacy and removal
 
@@ -2470,7 +2916,9 @@ itl impact --head --offline "$copy"
 
 The last command should print the saved head. Keep that value separately.
 The snapshot prints its path on standard output and its head on standard error.
-Here `--at` **requires the current head**. If the journal advanced, the command refuses to copy the extra observations.
+Here `--at` **requires the current head** when the snapshot starts. If the journal
+already advanced, the command refuses. New recordings can continue while ITL
+copies the files. They stay out of the snapshot. Keep the source in place until copying finishes.
 Omit it to take the latest complete journal. A running command can still lack an outcome.
 Use a fresh destination for each copy. To review an earlier question, pass its original `--since` and `--at` pins to
 `itl impact` with `--offline "$copy"`.
@@ -2479,11 +2927,31 @@ Use a fresh destination for each copy. To review an earlier question, pass its o
 For a narrower disclosure, run `itl python --share .` beside `itl.py` and [share one question](../python/README.md#send-one-question-without-sending-your-history).
 The [local store](../local/README.md) describes what a head check covers and how interrupted recordings behave.
 
+### Read an older copy with missing attachments
+
+Some older copies contain only `events` and `tip`. Try `itl sessions --offline "$copy"`,
+then `itl show 1 --offline "$copy"`. You can still follow process outcomes,
+declared handoffs and whole-session assertions. The text views mark incomplete
+history. For a step with a missing detail, ITL hides that step's links and
+suggestions because the missing file could contain a withdrawal. Other
+steps keep their verified links. A missing application file makes `show`
+omit the tool, application and reaction sections together.
+
+Use `itl replay "$copy"` to identify the first missing file. If the original
+history still exists, take a new snapshot and open it at the original
+head with `--at`. Replay, new snapshots and JSON reports require the files
+they read. A digest mismatch still stops the reader.
+
+### What stays on disk
+
 By default the journal stores IDs, commit ancestry, client category, start time, exit or signal status, gaps and explicit associations.
-The harness passes arguments and standard streams through. It stores no command text, arguments, environment, paths, file contents, prompts or transcripts.
+An optional `--label` is saved verbatim in private storage and snapshots. Keep sensitive text out of labels.
+By default the harness passes arguments and standard streams through. With `--tools`, it relays stdout and records selected metadata.
+It saves no command line, environment, directory paths, file contents, prompts or transcripts.
+Selected file names stay out of history unless you opt in with `--file-names`. They then travel with private snapshots, just like labels.
 Every optional file fingerprint is a plain SHA-256. Someone with candidate files can test for a match. Use it only for shareable inputs and outputs.
 A missing or unreadable selected file, symlink, non-regular file or file over 1 MiB leaves a gap.
-By default a recorder outage prints a warning and lets the child proceed. With `--once`, a new start is required before launch. A missing completion stays unknown.
+By default a recorder outage prints a warning and lets the child proceed. With `--once`, `--events` or `--context-from`, a new start is required before launch. The same applies to `--tools` unless combined with [`--events-if-available`](#record-a-domain-event). A missing completion stays unknown.
 The [adapter contract](../adapters/README.md) describes supported Git versions, jj registration and signal delivery.
 
 Remove the installed command with `cargo uninstall itl` or remove a separately copied binary.

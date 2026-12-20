@@ -44,6 +44,8 @@ pub struct View {
 impl View {
     pub fn session(&self, id: Id) -> Option<Agent> { self.sessions.get(&id).copied() }
     pub fn parents(&self, id: &Oid) -> Option<&[Oid]> { self.commits.get(id).map(Vec::as_slice) }
+    /// Only applied starts are invocations. A rejected record can still be in `seen`.
+    pub fn invocation(&self, id: Id) -> Option<&Invocation> { self.invocations.get(&id) }
     pub fn invocations(&self) -> impl DoubleEndedIterator<Item = &Invocation> {
         self.starts.iter().map(|id| &self.invocations[id])
     }

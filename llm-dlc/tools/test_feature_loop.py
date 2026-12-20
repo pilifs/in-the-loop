@@ -207,6 +207,39 @@ class TheLoop(unittest.TestCase):
         self.assertIsNone(single_run.handoff_summary(run, 1, start))
 
     @cost("tool")
+    def test_optional_recording_can_drop_out_before_a_turn_or_its_summary(self):
+        # On the cycle the recorder cannot write a start. By the summary
+        # the binary itself is gone. Neither failure may stop the client.
+        tools = self.root / "llm-dlc/tools"
+        (tools / "claude_events.py").symlink_to(TOOLS / "claude_events.py")
+        cli = self.tmp / "itl"
+        cli.write_text('''#!/usr/bin/env python3
+import os, sys
+if sys.argv[1] == "help":
+    print("--events-if-available")
+    sys.exit(0)
+assert sys.argv[1:5] == ["run", "--events-if-available", "--tools", "claude"]
+assert os.environ["ITL_EVENT_LEG"] == "binding"
+os.unlink(sys.argv[0])
+args = sys.argv[sys.argv.index("--") + 1:]
+os.execvpe(args[0], args, {k:v for k,v in os.environ.items() if not k.startswith("ITL_EVENT_")})
+''')
+        cli.chmod(0o700)
+        standin = self.tmp / "bin/claude"
+        standin.write_text(STANDIN.replace('args = sys.argv[1:]', '''
+assert not any(k.startswith("ITL_EVENT_") for k in os.environ)
+args = sys.argv[1:]
+'''))
+        r = self.loop(FEATURE_LOOP_EVENT_CLI=str(cli), FEATURE_LOOP_EVENT_BINDING="binding",
+                      ITL_EVENT_INVOCATION="watcher", ITL_EVENT_CLI="watcher")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertFalse(cli.exists())
+        self.assertEqual(self.texts(), [FIRST])
+        self.assertEqual(len(self.calls()), 3)
+        self.assertIn("the stand-in's reply", self.record())
+        self.assertFalse(list(self.tmp.glob("feature-loop-invocation.*")))
+
+    @cost("tool")
     def test_a_compaction_with_no_commit_goes_on_when_the_watcher_says_so(self):
         thread = self.decide_when_asked("continue", "two test files green since the cycle began")
         r = self.loop(mode="compact")

@@ -1284,7 +1284,7 @@ can find is `missing`, and counted as that. The audit joins every map with the s
 
 A library caller can pass a fresh [Observation](batch_observation.py) as the keyword `observation` to [batch.submit](batch.py).
 [Tests](test_batch_observation.py) exercise the real file decisions in disposable repositories.
-No CLI installs an observer. Expansion and dry runs leave it untouched.
+Expansion and dry runs leave it untouched. The CLI can opt in to [local history](#local-job-history).
 
 - The caller supplies an `Invocation` with a logical request and a distinct physical attempt.
   Raw manifest digest, launcher and binding references are optional caller claims.
@@ -1302,6 +1302,14 @@ No CLI installs an observer. Expansion and dry runs leave it untouched.
 These records stay in the caller’s process and are lost on process death.
 They confer no admission, attribution or permission to run work.
 Keep them private and outside job and map bytes.
+
+### Local job history
+
+Use `itl run --events -- python3 jobs/pipeline.py submit ...` to record an actual submission
+in the worktree journal. With the same trusted `ITL_EVENT_CLI` absolute path in the collector's
+environment, ordinary `collect` records the receipt after the collector releases its locks.
+Both observers are optional. The [walkthrough](../llm-dlc/factory-events.md) shows how to
+inspect one job, import an existing receipt and rebuild the request and result view offline.
 
 ## The state of every job, and its reason
 
@@ -1644,6 +1652,12 @@ collections. The export contains the receipt in its usual directory under `verif
 Read its output at `outputs/<original path>` below that directory, including when collection had to
 retain the bytes separately or record a patch. `verification/.state/result-inputs/<job>.json` names
 the directory and each output's origin. Conflicting bytes in the export stop preparation.
+
+The runner records `runnerRoles.preparation.resultInputsExported: true` once it has exported
+all the selected results. The acknowledgment survives a subsequent preparation or step failure.
+An older receipt or an interrupted preparation can lack it. In that case export remains unknown.
+With ITL recording enabled, the [job history](../llm-dlc/factory-events.md#follow-a-job)
+shows the selection, export and matching upstream receipt separately.
 
 For a private project comparison, commit the case and wait for its collector receipts. Run
 `python3 llm-dlc/tools/brief_queue.py project-publish URL --assessment NAME --stage` from the

@@ -68,6 +68,8 @@ fn retries_keep_the_first_observation_and_preserve_gaps_after_a_late_answer() {
     ]);
     let calls: Vec<_> = view.invocations().collect();
     assert_eq!(calls.iter().map(|c| c.at_ms).collect::<Vec<_>>(), [20, 10]);
+    assert_eq!(view.invocation(Id(2)), None);
+    assert_eq!(view.invocation(Id(3)), Some(calls[0]));
     assert!(calls[0].gap);
     assert_eq!(calls[0].outcome, Some(Outcome::Exit(0)));
     assert_eq!(view.record(Id(3)), Some(&events[3].input));

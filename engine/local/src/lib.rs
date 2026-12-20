@@ -1,6 +1,6 @@
 //! Cooperating local processes take a directory lock for one read or append.
 //! The child command never inherits the lock. An intent survives a lost reply.
-use itl_engine::{journal::{self, Head, History, Journal, Local}, Event, Owner};
+use itl_engine::{journal::{self, Head, History, Journal, Local, LocalResume}, Event, Owner};
 use itl_standard::{project, Archive, Decision, Id, Index, Record, View};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -10,6 +10,8 @@ use std::{
 };
 
 mod snapshot;
+mod payload;
+pub use payload::{DETAIL, APPLICATION, MissingPayload, PAYLOAD_LIMIT};
 
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -30,14 +32,17 @@ struct Tip {
     pending: Vec<Event<Record>>,
 }
 
-/// A consistent snapshot. A writable handle serializes cooperating writers
-/// until drop or append. Release it before doing any external work.
+/// A consistent snapshot. Readers share the directory lock. A writable
+/// handle holds it exclusively until drop or append. Drop the store or
+/// detach a reader before doing any external work.
 pub struct Store {
     writable: bool,
     dir: PathBuf,
     stream: String,
     lock: Option<File>,
     head: Option<Head>,
+    resume: Option<LocalResume<Archive>>,
+    revision: Option<String>,
     index: Owner<Index>,
 }
 
@@ -98,13 +103,64 @@ fn location(root: &Path, create: bool) -> Result<PathBuf> {
     Ok(dir)
 }
 
+fn wait_until(deadline: Instant, attempt: impl Fn() -> std::result::Result<(), fs::TryLockError>) -> Result<()> {
+    loop {
+        match attempt() {
+            Ok(()) => return Ok(()),
+            Err(fs::TryLockError::WouldBlock) if Instant::now() < deadline =>
+                std::thread::sleep(Duration::from_millis(5)),
+            Err(e) => return Err(e.into()),
+        }
+    }
+}
+
+// The directory lock remains authoritative, including for older clients.
+// The second lock lasts only through admission. Its inode must stay stable
+// across tip replacements and must never be unlinked to signal completion.
+fn directory_lock(dir: &Path, write: bool, timeout: Duration) -> Result<File> {
+    let directory = File::open(dir)?;
+    let path = dir.join("writer.lock");
+    let exists = private(&path, false)?;
+    let deadline = Instant::now() + timeout;
+    if write {
+        let gate = File::options().write(true).create(true).truncate(false).mode(0o600)
+            .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(path)?;
+        wait_until(deadline, || gate.try_lock())?;
+        wait_until(deadline, || directory.try_lock())?;
+    } else if exists {
+        let gate = File::options().read(true).custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(path)?;
+        wait_until(deadline, || {
+            gate.try_lock_shared()?;
+            let result = directory.try_lock_shared();
+            // Never hold up a waiting writer while sleeping behind an active one.
+            gate.unlock().map_err(fs::TryLockError::Error)?;
+            result
+        })?;
+    } else {
+        // Read-only copies and histories written by older binaries have no gate.
+        wait_until(deadline, || directory.try_lock_shared())?;
+    }
+    Ok(directory)
+}
+
 impl Store {
     /// Locate a stream without opening its files, even if replay fails.
     pub fn location(root: &Path) -> Result<PathBuf> { location(root, false) }
 
     /// Read the standard view without initializing storage.
     pub fn read(root: &Path) -> Result<Self> {
-        Ok(Self::lock(location(root, false)?, false)?.indexed()?.0)
+        Ok(Self::read_with_history(root)?.0)
+    }
+
+    /// Keep the verified group boundaries for a projection of part of the journal.
+    pub fn read_with_history(root: &Path) -> Result<(Self, Option<History<Archive>>)> {
+        Self::read_at(root, None)
+    }
+
+    /// Verify the complete worktree journal, then project through a selected
+    /// group. None selects the current head. This handle is always read-only.
+    pub fn read_at(root: &Path, revision: Option<&str>) -> Result<(Self, Option<History<Archive>>)> {
+        Self::lock(location(root, false)?, false)?.indexed_at(revision)
     }
 
     /// Read a fully checked archive for a custom projection. Release the
@@ -127,7 +183,17 @@ impl Store {
     /// The directory name binds the stream. This also works on a private
     /// copy with the same name, without the original worktree or any VCS.
     pub fn offline(dir: PathBuf) -> Result<Self> {
-        Ok(Self::lock_copy(dir)?.indexed()?.0)
+        Ok(Self::offline_with_history(dir)?.0)
+    }
+
+    /// As read_with_history, using a private copy without a worktree.
+    pub fn offline_with_history(dir: PathBuf) -> Result<(Self, Option<History<Archive>>)> {
+        Self::offline_at(dir, None)
+    }
+
+    /// As read_at, using a private copy without a worktree.
+    pub fn offline_at(dir: PathBuf, revision: Option<&str>) -> Result<(Self, Option<History<Archive>>)> {
+        Self::lock_copy(dir)?.indexed_at(revision)
     }
 
     /// Verify a private archive without materializing the standard view.
@@ -146,23 +212,24 @@ impl Store {
     pub fn view(&self) -> &View { self.index.state(0).unwrap() }
     pub fn count(&self) -> u64 { self.index.next_offset() }
 
+    /// Release a reader's lock, retaining its verified index for streaming
+    /// projections. Writers leave committed payloads in place. Each payload
+    /// is still checked against its original digest when opened. Keep the
+    /// directory in place until the reader finishes.
+    pub fn detach(mut self) -> Result<Self> {
+        if self.writable { return Err("cannot detach a writer".into()); }
+        self.lock = None;
+        Ok(self)
+    }
+
     // Only establishes privacy, exclusion and the intended head. Never
     // expose this handle until history() has verified every frame.
     fn lock(dir: PathBuf, write: bool) -> Result<Self> {
         let stream = dir.file_name().and_then(|p| p.to_str()).ok_or("missing stream ID")?.to_owned();
-        let mut store = Self { writable: write, dir, stream, lock: None, head: None, index: Owner::new(Index, 1) };
+        let mut store = Self { writable: write, dir, stream, lock: None, head: None, resume: None,
+                               revision: None, index: Owner::new(Index, 1) };
         if !private(&store.dir, true)? { return Ok(store); }
-        let lock = File::open(&store.dir)?;
-        let start = Instant::now();
-        loop {
-            match lock.try_lock() {
-                Ok(()) => break,
-                Err(std::fs::TryLockError::WouldBlock) if start.elapsed() < Duration::from_secs(2) =>
-                    std::thread::sleep(Duration::from_millis(5)),
-                Err(e) => return Err(e.into()),
-            }
-        }
-        store.lock = Some(lock);
+        store.lock = Some(directory_lock(&store.dir, write, Duration::from_secs(2))?);
         let path = store.dir.join("events");
         let pin = store.dir.join("tip");
         if !private(&path, false)? {
@@ -173,7 +240,9 @@ impl Store {
         let mut tip: Tip = serde_json::from_reader(File::open(pin)?)?;
         let identity = Archive::identity(&store.stream);
         if !tip.pending.is_empty() {
-            if !write { return Err("unfinished append, next recording will reconcile it".into()); }
+            if !write {
+                return Err("unfinished append, run this in the original worktree to reconcile it\n  echo '[]' | itl events append".into());
+            }
             let (writer, committed) = Journal::resolve(&path, identity, Archive, &tip.head, &tip.pending)?;
             let writer = match committed {
                 Some(_) => writer,
@@ -187,18 +256,42 @@ impl Store {
         Ok(store)
     }
 
-    fn indexed(mut self) -> Result<(Self, Option<History<Archive>>)> {
-        if self.head.is_none() { return Ok((self, None)); }
-        let history = self.history()?;
+    fn indexed(self) -> Result<(Self, Option<History<Archive>>)> {
+        self.indexed_at(None)
+    }
+
+    fn indexed_at(mut self, revision: Option<&str>) -> Result<(Self, Option<History<Archive>>)> {
+        let Some(head) = &self.head else {
+            if revision.is_some() { return Err("unknown revision in empty history".into()); }
+            return Ok((self, None));
+        };
+        self.revision = revision.map(str::to_owned);
+        let history = if self.writable {
+            if revision.is_some() { return Err("cannot write at an earlier revision".into()); }
+            let (history, resume) = LocalResume::prepare(
+                self.dir.join("events"), Archive::identity(&self.stream), Archive, head,
+            )?;
+            self.resume = Some(resume);
+            history
+        } else {
+            self.history()?
+        };
         self.index = project(&history, Index)?;
         Ok((self, Some(history)))
     }
 
-    /// Recheck the journal at this exact head for an independent projection.
+    /// Recheck the full journal and return the same selected history.
     pub fn history(&self) -> Result<History<Archive>> {
         let head = self.head.as_ref().ok_or("no recorded history")?;
+        if self.lock.is_none() { return Err("cannot reopen the journal from a detached view".into()); }
         let file = BufReader::new(File::open(self.dir.join("events"))?);
-        Ok(journal::history(file, Archive::identity(&self.stream), Archive, head)?)
+        // The physical head still guards the entire file, including its
+        // tail. Only the in-memory view stops at the selected revision.
+        let history = journal::history(file, Archive::identity(&self.stream), Archive, head)?;
+        match &self.revision {
+            Some(pin) => Ok(history.into_revision(pin)?),
+            None => Ok(history),
+        }
     }
 
     fn save(&self, tip: &Tip) -> Result<()> {
@@ -234,10 +327,9 @@ impl Store {
         })?;
         if !valid { return Err("conflicting or unsupported observation".into()); }
         let path = self.dir.join("events");
-        let id = Archive::identity(&self.stream);
-        let writer = match &self.head {
-            None => Journal::create(Local::create(&path)?, id, Archive)?,
-            Some(head) => Journal::resume(&path, id, Archive, head)?,
+        let writer = match self.head {
+            None => Journal::create(Local::create(&path)?, Archive::identity(&self.stream), Archive)?,
+            Some(_) => self.resume.take().ok_or("missing verified writer")?.resume(&path)?,
         };
         let intent = Tip { head: writer.head().clone(), pending: events };
         self.save(&intent)?;
@@ -246,6 +338,79 @@ impl Store {
         self.save(&clean)?;
         Ok(clean.head)
     }
+}
+
+#[test]
+fn a_waiting_writer_defers_later_readers_until_it_enters_or_leaves() {
+    use std::os::unix::fs::symlink;
+    let dir = env::temp_dir().join(format!("itl-test-{}", fresh().unwrap()));
+    DirBuilder::new().mode(0o700).create(&dir).unwrap();
+    let path = dir.join("writer.lock");
+    let enter = |write| directory_lock(&dir, write, Duration::ZERO);
+    let early = enter(false).unwrap();
+    assert!(!path.exists());
+    assert!(enter(true).is_err());
+    // Hold the same admission lock a writer takes while the first view
+    // drains. Check both paths with a single try, independent of scheduling.
+    let gate = File::open(&path).unwrap();
+    gate.try_lock().unwrap();
+    assert!(enter(false).is_err());
+    drop(early);
+    assert!(enter(false).is_err());
+    assert!(enter(true).is_err());
+    gate.unlock().unwrap();
+
+    let writer = enter(true).unwrap();
+    assert!(enter(false).is_err());
+    gate.try_lock().unwrap(); // neither an active writer nor a refused reader keeps it
+    drop(gate);
+    drop(writer);
+    let a = enter(false).unwrap();
+    let b = enter(false).unwrap();
+    drop((a, b));
+    fs::remove_file(&path).unwrap();
+    symlink(dir.join("target"), &path).unwrap();
+    assert!(enter(true).is_err());
+    assert!(enter(false).is_err());
+    assert!(!dir.join("target").exists());
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn simultaneous_readers_exclude_writers_until_the_last_view_closes() {
+    use itl_standard::{Agent, Client, Fact, Source};
+    use std::fs::TryLockError::WouldBlock;
+
+    let dir = env::temp_dir().join(format!("itl-test-{}", fresh().unwrap()));
+    DirBuilder::new().mode(0o700).create(&dir).unwrap();
+    let open = || Store::lock(dir.clone(), true).unwrap().indexed().unwrap().0;
+    let writer = open();
+    let probe = File::open(&dir).unwrap();
+    assert!(matches!(probe.try_lock_shared(), Err(WouldBlock)));
+    let session = |id| Record::new(Id(id), Source::Harness, Fact::Session {
+        agent: Agent { id: Id(1), client: Client::Other },
+    });
+    let head = writer.append_with_head(vec![session(2)]).unwrap();
+    open().append(vec![session(3)]).unwrap();
+    let latest = Store::offline(dir.clone()).unwrap();
+    // Check nonblocking first so a regression doesn't wait for the timeout.
+    probe.try_lock_shared().unwrap();
+    probe.unlock().unwrap();
+    let (earlier, _) = Store::offline_at(dir.clone(), Some(&head.sha256)).unwrap();
+    assert!(earlier.view().session(Id(3)).is_none());
+    assert!(latest.view().session(Id(3)).is_some());
+    assert!(matches!(probe.try_lock(), Err(WouldBlock)));
+    drop(latest);
+    assert!(matches!(probe.try_lock(), Err(WouldBlock)));
+    let pinned = earlier.detach().unwrap();
+    probe.try_lock().unwrap();
+    drop(probe);
+    assert!(pinned.history().is_err());
+    assert!(pinned.view().session(Id(2)).is_some());
+    assert!(pinned.view().session(Id(3)).is_none());
+    assert!(pinned.append(vec![session(4)]).is_err());
+    assert!(open().detach().is_err());
+    fs::remove_dir_all(dir).unwrap();
 }
 
 #[test]
@@ -259,7 +424,14 @@ fn a_verified_archive_cannot_authorize_a_write_after_the_file_changes() {
     let open = || Store::lock(dir.clone(), true).unwrap().indexed().unwrap();
     let (writer, archive) = open();
     assert!(archive.is_none());
-    writer.append(vec![session(2)]).unwrap();
+    let first = writer.append_with_head(vec![session(2)]).unwrap();
+    open().0.append(vec![session(3)]).unwrap();
+    let (earlier, history) = Store::offline_at(dir.clone(), Some(&first.sha256)).unwrap();
+    assert_eq!(history.unwrap().head(), &first);
+    assert_eq!(earlier.history().unwrap().head(), &first);
+    assert_eq!(earlier.count(), first.next);
+    assert!(earlier.view().session(Id(3)).is_none());
+    assert!(earlier.append(vec![session(4)]).is_err());
     let (writer, archive) = open();
     let archive = archive.unwrap();
     assert_eq!(writer.count(), archive.head().next);
@@ -270,8 +442,9 @@ fn a_verified_archive_cannot_authorize_a_write_after_the_file_changes() {
     bytes.pop();
     fs::write(&events, &bytes).unwrap();
     assert!(writer.history().is_err());
-    assert!(writer.append(vec![session(3)]).is_err());
-    assert_eq!(archive.groups().len(), 1);
+    assert!(writer.append(vec![session(4)]).is_err());
+    assert_eq!(archive.groups().len(), 2);
+    assert!(Store::offline_at(dir.clone(), Some(&first.sha256)).is_err());
     assert_eq!(fs::read(&events).unwrap(), bytes);
     assert_eq!(fs::read(dir.join("tip")).unwrap(), tip);
     assert!(Store::offline_history(dir.clone()).is_err());

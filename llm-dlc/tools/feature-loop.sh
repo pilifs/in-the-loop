@@ -464,6 +464,22 @@ run_claude() {
   local codex_compact=()
   [[ -n "$COMPACT_AT" ]] && codex_compact=(--compact-at "$COMPACT_AT")
   local observe=${FEATURE_LOOP_TURN_RECEIPTS:-} leg=${FEATURE_LOOP_LEG:-0}
+  local event_cli=${FEATURE_LOOP_EVENT_CLI:-} binding=${FEATURE_LOOP_EVENT_BINDING:-} wrapper=()
+  local invocation= marker= observer=$ROOT/llm-dlc/tools/claude_events.py options
+  if [[ "$1" != /compact && "$event_cli" == /* && -n "$binding" ]]; then
+    # An older recorder would reject the flag before dispatch. Decide once,
+    # before starting anything. A client exit can never authorize a retry.
+    if ! options=$(timeout --kill-after=1s 5s "$event_cli" help 2>/dev/null) || [[ "$options" != *"--events-if-available"* ]]; then
+      log "ITL optional recording unavailable, continuing client"
+    elif [[ "$CLIENT" != claude ]]; then
+      wrapper=("$event_cli" run --events-if-available --label "${CLIENT^} ${3:-turn}" --)
+    elif [[ -r "$observer" ]] && marker=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/feature-loop-invocation.XXXXXX"); then
+      wrapper=("$event_cli" run --events-if-available --tools claude --label "Claude ${3:-turn}" --
+               python3 -I "$observer" launch "$cycle" "${3:-turn}" --notify "$marker")
+    else
+      log "Claude observation unavailable, continuing client"
+    fi
+  fi
   local agent_options=() expected_thread=${FEATURE_LOOP_REQUIRE_RESUME:-}
   if [[ -n "${FEATURE_LOOP_SINGLE_PARENT:-}" || -n "${FEATURE_LOOP_REQUIRE_RESUME:-}" ]]; then
     case "$CLIENT" in
@@ -485,6 +501,10 @@ run_claude() {
     # (2026-11-17). The first and the last prefix are those of two retired workflows, whose variables an old
     # shell may still hold.
     unset "${!RUN_STREAMS_@}" "${!FEATURE_LOOP_@}" "${!LOOP_WATCH_@}" "${!PROVE_LOOP_@}" "${!ITL_VIEWER_LIVE_@}" LOOP_CONDUCTOR
+    if [[ -n "$binding" ]]; then
+      unset "${!ITL_EVENT_@}"
+      if (( ${#wrapper[@]} )); then export ITL_EVENT_LEG="$binding"; fi
+    fi
     # Passive attribution only. The job writer requires the same systemd
     # scope and checkout. No watcher address, setting or session is passed.
     if [[ ${3:-turn} == cycle && $leg =~ ^[1-9][0-9]{0,8}$ && $cycle =~ ^[1-9][0-9]{0,8}$ ]]; then
@@ -506,13 +526,24 @@ run_claude() {
         export FEATURE_LOOP_TURN_RECEIPTS=1 FEATURE_LOOP_TURN_RUN="$PROMPT" FEATURE_LOOP_TURN_LEG="$leg"
         export FEATURE_LOOP_TURN_CYCLE="${cycle:-0}" FEATURE_LOOP_TURN_KIND="${3:-turn}"
       fi
-      exec python3 "$AGENT_CLIENT" run --client "$CLIENT" --session "$SESSION_ID" --model "$MODEL" --effort "$EFFORT" \
+      exec "${wrapper[@]}" python3 "$AGENT_CLIENT" run --client "$CLIENT" --session "$SESSION_ID" --model "$MODEL" --effort "$EFFORT" \
         --cwd "$ROOT" "${codex_compact[@]}" "${agent_options[@]}" "$1"
     fi
     unset CODEX_THREAD_ID CODEX_SESSION_ID "${!ANTIGRAVITY_@}"  # a Codex or agy session that started this loop is not this session
-    exec claude -p "$1" "${session[@]}" --model "$MODEL" --effort "$EFFORT" "${compact[@]}" \
+    exec "${wrapper[@]}" claude -p "$1" "${session[@]}" --model "$MODEL" --effort "$EFFORT" "${compact[@]}" \
       "${agent_options[@]}" --permission-mode auto --output-format stream-json --verbose </dev/null
   ) | tee ${2:+"$2"} | LOOP_TURN_SESSION=$SESSION_ID LOOP_TURN_CLIENT=$CLIENT LOOP_TURN_KIND=${3:-turn} LOOP_TURN_FRESH=$fresh show_progress
+  local pipeline_status=$? client_status=${PIPESTATUS[0]}
+  if [[ -n "$marker" ]]; then
+    # Only the selection for this turn may identify its observed stream.
+    invocation=$(<"$marker")
+    rm -f "$marker"
+  fi
+  if [[ "$invocation" =~ ^[0-9a-f]{32}$ ]]; then
+    python3 -I "$observer" confirm "$event_cli" "$invocation" "$client_status" "$2" ||
+      log "Claude session confirmation unavailable for invocation $invocation"
+  fi
+  return "$pipeline_status"
 }
 
 # Compact the session now, as after every cycle: the client's own operation (run_claude sends Claude Code /compact

@@ -600,6 +600,336 @@ profile. `setupClient` selects the setup provider. Handoff checks are scoped to 
 inputs. The setup planner records equivalent task names as checked mappings. The original pin output
 remains available by job ID and digest. [Setup contract](jobs/README.md#one-setup-across-a-whole-brief)
 
+## Watch a factory through local ITL events
+
+The [walkthrough](llm-dlc/factory-events.md) uses one private worktree journal.
+[Factory adapters](llm-dlc/tools/factory_events.py) connect discovery, reviewed intake, supplied context,
+the agent binding and sealed capture, collector outputs, plan registrations and Java side conclusions.
+`factory_events.py import-java` checks retained case records and `import-writer` consumes a bounded writer scan and delivery snapshot.
+The factory reports, `test_costs.py history` and the `--history` views of merge discovery,
+rounds, brief intake and writer status all accept the same `--at HEAD`. Each reader
+selects the verified journal prefix before applying its own filters. A discovery or
+writer `--cut ID` must identify a source observation in that prefix. The demo saves
+its journal heads under `heads/` alongside one final snapshot.
+
+The [factory launch adapter](engine/python/factory_launch.py) keeps observations in
+the target worktree. On a refusal of the exact start revision it drops the inherited
+invocation and context together. A `LaunchUnconfirmed` observation links to the
+local job request, admission, writer submission, cost request, plan registration
+or discovery cut. This recovery submits only event data. It cannot repeat a
+command, redirect records to the launcher or activate a reaction. Unrelated
+append errors do not authorize this fallback.
+
+The factory gives each optional Python call to the ITL executable five
+seconds. An expired call reports a gap. The write may have committed, so a
+timeout cannot authorize a second append without launch checks or a repeat
+of the observed action. A failed client selection drops the inherited input
+before dispatch. The loop also limits the recorder's help check before a
+turn. This limit leaves the foreground command and its client untouched.
+Explicit imports and reports use the Python client's default of no timeout.
+
+With `ITL_EVENT_CLI` configured, the discovery command takes an ordered copy of each
+affected repository's journal under its source lock. After release the
+[discovery adapter](llm-dlc/tools/discovery_events.py) records the enrollment, poll and
+reconciliation starts and outcomes, merge observations and operator actions.
+`factory_events.py import-discovery DIRECTORY --digest PIN` verifies a saved export
+through the ordinary restore reader in memory and records the same facts.
+Each `DiscoveryObserved` identifies the exact source order. A v1 cut lists
+the receipts directly. A v2 cut names the last complete `DiscoveryPage`
+and the remaining receipts. Each page binds 64 normalized observations
+and the preceding page. The adapter reuses a matching prefix and writes
+the cut and any export or command receipt together at the end.
+`merge_discovery.py status --history DIRECTORY`
+runs the roster calculation on that order alone. The longest compatible prefix wins.
+Diverging enrollments or cuts require an explicit `--cut ID`. The status view can
+follow a PR by the same ID selected by a workflow. Its `--at HEAD` bounds the ITL
+observations, including downstream decisions. `--cut ID` selects the source journal.
+A declared merge input on a brief admission appears separately from the factory's
+selection for a round. The operational gate still reads the discovery journal.
+
+With `ITL_EVENT_CLI` configured, [round handoff](llm-dlc/tools/round_handoff.py) records
+merge rounds after committing membership records and again after committing results.
+The [round adapter](llm-dlc/tools/round_events.py) also reads a trusted local copy
+through `factory_events.py import-round PARENT ROUND`. Each position selects the exact
+merge through the frozen registration and recorded provider reads. `RoundDeclared`
+names those selections. Each available membership records an admission, a link to
+an existing owner, an observation request or a refusal. The case importer uses the
+same identities. For a linked source review the round reader checks the complete
+case in the supplied copy. If it no longer matches, the reader retries the same
+Java checks on regular files from the membership's exact local publication commit.
+An explicit Java import stays bound to the supplied case throughout.
+The adapter reproduces the results with `rounds.results` before
+appending `RoundSealed`. A seal records the queue's dispositions and review references.
+The separate Java importer checks the actual assessment. `factory_events.py rounds`
+matches its membership, case and review digest. `rounds.py show --history DIRECTORY`
+rebuilds the merge round inventory without consulting the checkout or queue.
+The queue still owns release, settlement and resumption.
+
+The [run list](llm-dlc/tools/round_work.py) in `RoundWorkReported` names the
+result entry separately from the admission. It can name a generated brief.
+The full results file digest pins this metadata, which lies outside the
+round seal calculation. `import-round --runs` checks the reported runs using
+the [project view's launch checks](llm-dlc/tools/merge_wave_view.py), the phase
+journal and the original effort receipts. `RoundRunChecked` references the
+report and the same `PhaseStarted` that a case import records. A matching
+`PhaseFinished` can appear independently. These checks require neither a
+Java verdict nor a session log.
+
+With `ITL_EVENT_CLI` configured, a `project_plan.py check` that returns questions and
+the durable revision writer use the [claim adapter](llm-dlc/tools/claim_events.py).
+`import-java CASE --plan-only` reopens those registrations before setup. A revision records the
+plan's position, including any return to previous bytes. A worker identifies the bytes it ran.
+`--job JOB` reads one collected execution independently of the review. The execution binds
+setup, collector and worker output. The Java reviewer owns qualification. A later caller
+qualification links its collected target and the earlier native JVM observation. The
+`claims` projection reads this history offline, including attempts with no recorded judgment.
+The registration adapter records a declared blocker separately as `PlanBlockerRecorded`
+with the blocker digest. Only the check command can report `PlanCheckBlocked`
+when the plan returned questions and a first blocker before completing validation.
+It references the blocker for that exact registration. A plain import cannot
+establish that the check ran. Each `PlanChecked`, `PlanCheckBlocked` or
+`PlanRevisionApplied` identifies the registration position and a wrapper invocation
+or an explicitly selected local client attempt with an unconfirmed launch.
+If the combined append fails, the adapter saves the registration without
+attributing an action to an unavailable invocation. The action key distinguishes declared inputs
+within a wrapper. An earlier key remains valid for its original inputs.
+`factory_events.py turns --invocation ID` selects the attempts under one local
+start. The claim adapter joins a plan operation to a client only through
+the action's explicit `ContextSelected` input. Where a wrapper is recorded
+it must match on both records. The turns and legs views
+share the claim and review projections for the selected plans. Executions
+matching the plan bytes stay separate from submissions by the client.
+Reuse of a session or plan cannot identify a requester.
+`turns --commit REV` selects client attempts under active invocation assertions.
+It reads the links first and pins the factory view to that journal head.
+The factory session, ITL session and provider binding keep their own identities.
+When a review also grades a pair of caller histories, the claim adapter checks the
+selected job's change plan, registration and independent observations through
+`project_review.paired_claims`. `PairedClaimReviewed` names the registration and both
+finite worker outputs from that job. The individual side judgments can cite a different job.
+The review file selects which pairs belong to this assessment.
+The [attempt adapter](llm-dlc/tools/attempt_events.py) checks finite judgments against
+the collector's runtime and observations using the JVM and selector readers.
+`SelectorsChecked` links each aggregate side to its worker observations in registered
+selector order and to its independent control. The claims reader follows those
+links to show the predicted and measured property under the registered guard.
+For single-job reviews of a sibling's retained evidence, it resolves the exact
+numbered registration, verifies the copied outputs and checks the original schedule
+records. `AttemptRetained` refers to the original execution. A job that reuses
+an earlier JVM measurement instead links its finite rows to `MeasurementReused`
+through the [worker's reuse check](llm-dlc/tools/project_reuse.py).
+`AdmissionWithheld` identifies the particular admission receipt for a blocked
+side. The claims reader can also display these links after reimport of earlier history.
+For a `reviewed-evidence` plan, [the reassessment adapter](llm-dlc/tools/reassessment_events.py)
+reads the prior review at the selected local commit. Registration and import both use
+[`project_assessment.reviewed_plan`](llm-dlc/tools/project_assessment.py) to assign claims
+to subjects. The adapter verifies the full registration and handoff, reuses the normal case importer for the original claims and checks cited
+collector readbacks. `ClaimReassessed` links the new registration to those exact
+earlier sides and any enumerated pair. A fresh measurement and a replacement
+cold-start check have separate inputs. The Java assessment, measurement and
+cold-start readers own the judgments. The claims view keeps every edition.
+With `import-java CASE --workflow`, [the assessment adapter](llm-dlc/tools/workflow_events.py)
+reopens the registered merge using only the pinned export and provider tapes. It checks the
+delegated membership against the round declaration, uses the phase reader on the case's assembly
+records and links setup receipts and reviewed sides in an `AssessmentObserved` event.
+The `cases` view reads these observations offline. It describes the recorded launch choices and
+gaps without inferring context delivery or a provider binding. With `--history-rev COMMIT`,
+the adapter uses the local pinned Git reader to find the exact handoff selected at launch.
+A new input check leaves earlier checks and the controller start intact.
+`show --from ID` uses the same input traversal as `itl events`. No reader dispatches work.
+
+For a newly delegated comparison, `--workflow` also combines with `--plan-only`
+or `--job JOB` before review. The assessment adapter checks the routed comparison,
+frozen selection and admission, then links each retained `PlanRecorded` to its
+membership through `RoundPlanLinked`. A live plan check or revision with event
+recording enabled saves the registration first so a missing discovery export
+only prevents the link. The [plan reader](llm-dlc/tools/round_plans.py) connects
+`claims`, `rounds` and `jobs` by case and Java plan digest. An execution names
+the bytes it ran. A return to those bytes gives another registration position
+and keeps the same execution count. Only a seal supplies a round outcome.
+An existing source handoff still needs its full review.
+
+With `ITL_EVENT_CLI` configured, [intake delivery](llm-dlc/tools/intake_delivery.py) observes a new
+confirmation after saving the queue and releasing both locks. The [intake adapter](llm-dlc/tools/intake_events.py)
+reads the selected Git commit and only the journal files reserved for the decision.
+`factory_events.py import-brief NAME --receipt FILE` recovers that observation from a trusted completion receipt.
+With `--rev COMMIT` it records the decision and matching controller starts visible at that revision.
+Only a receipt supplies the confirmation commit. `factory_events.py briefs` and
+`brief_queue.py intake show NAME --history DIRECTORY` read these events without opening queue state.
+The ordinary live inspection still reads the queue, lifecycle and preparation records.
+
+With `ITL_EVENT_LEGS` set to an absolute ITL executable, [single_run](llm-dlc/tools/single_run.py)
+observes the writer controller in the agent worktree. The [run adapter](llm-dlc/tools/run_events.py)
+reads the exact `ContinueRun`, reservation and start by native ID. It verifies the launch intent,
+parent, generation and queue selection before recording `AgentLegBound` with the factory session.
+The binding links an earlier matching admission and prerequisite when available.
+The loop checks for `itl run --events-if-available` before each Codex, Claude Code or agy
+text turn. If supported, it wraps the turn and the selected context names the binding.
+The loop never retries a client on an observation failure.
+After the writer commits the controller exit, the adapter records `AgentLegEnded` separately.
+These targeted reads share the writer scan encoding and never advance the delivery snapshot.
+`factory_events.py legs [RUN]` joins only explicit bindings to client attempts.
+The writer still owns controller state and any subsequent wake.
+
+Under `itl run --events`, the [client observer](llm-dlc/tools/client_events.py) on
+`agent_client.py run` records the selected prompt digest, successful argument delivery or failed launch,
+confirmed thread binding, tool observations and adapter result. Codex and agy have distinct event sources.
+When a start belongs to a different history, these two clients can record a
+local `ContextSelected` with a null invocation and `launch` set to `unconfirmed`.
+The child receives that selection without the wrapper ID or revision. Its
+plan operations and jobs remain visible through the selection. Neither
+invocation nor commit filters include this turn. The fallback excludes
+controller bindings and Claude's stdout confirmation.
+The [agy adapter](llm-dlc/tools/agy_client.py) observes provider steps before translating them
+for display. It accepts a binding at initialization or on a result that first names the conversation.
+When the Codex or agy observer cannot confirm a consistent provider ID,
+it appends the tools observed so far and `TurnObservationInterrupted` together.
+The interruption cites the confirmed binding or the argument delivery alone.
+It ends observation of that attempt without establishing a client result or
+authorizing a capture link. The client keeps running. A failed journal call
+can still leave an incomplete turn without an interruption record.
+For Claude Code, [the loop](llm-dlc/tools/feature-loop.sh) adds `--tools claude` and allocates
+one invocation per cycle or summary. The [Claude observer](llm-dlc/tools/claude_events.py)
+records the selection, returns its invocation ID through a fresh private file for this
+turn and replaces itself with the client. After the pipeline closes,
+it matches the loop's temporary stream to that invocation's observed stdout digest
+and checks the top-level initialization against the requested session. Only then
+does it confirm argument delivery, binding and result together. The reader follows
+the referenced stream's tool events. The loop retains its own process status and
+turn handling. A declared import cannot confirm this binding.
+The child can reference the selection from its submissions. `factory_events.py turns` follows these references without a binding file or transcript.
+For `import-capture RESULT --receipt FILE --store DIRECTORY`, the adapter matches a saved writer capture
+receipt to the result's confirmed provider ID. A client result closes the
+attempt. Only a result referencing its own binding can support this link.
+The CLI reports skipped observations, including any second result or late
+binding for that attempt, and can still import an independently verified cut.
+[CaptureStore](llm-dlc/tools/capture_store.py)
+verifies the exact redacted cut without joining its segments into a log. A `SessionCaptured`
+observation identifies the version. A separate `CaptureLinked` assertion names the result that
+the caller chose. Neither the asynchronous capture hook nor a resumed thread attributes turns.
+The agent client still owns dispatch and resumption.
+
+With `ITL_EVENT_CLI` set, [job observations](jobs/job_events.py) record outcomes from
+`batch.submit`, direct submission, resubmission and collection. The collector reads receipt
+identities under lock and appends after releasing both locks. `factory_events.py import-job` and
+retained Java comparisons use the same receipt adapter. The `jobs` view matches returned batch work
+or a normalized direct specification to the job and receipt. On direct reuse the request keeps
+the current run and the resolution names the existing file's run. Older direct reuse records
+identify only the stored run. A direct batch retry also records whether the map advanced.
+It still requires the exact normalized specification. A late request leaves earlier facts intact.
+The factory's `job_activity` joins the `jobs`, `turns` and `legs` views at one journal revision.
+Only an explicit input referencing a turn's context or binding links a submission to that turn.
+Each resolution displays its own matches, including reuse of earlier results.
+The three CLI views report unreadable v1 client and submission observations
+on stderr by ID, source and kind. A rejected resolution supplies no job link.
+The controller view checks a whole binding before attaching the session or
+its turns. A rejected binding leaves the controller receipts visible. Both
+historical intake commands apply the same gap reporting to decisions, starts
+and confirmations. A receipt citing a rejected decision cannot stand alone
+as an older admission. These readers have no effect on controller or queue state.
+The same convention covers supplemental merge links, worker observations,
+measurement reuse, judgments and published reviews wherever those links
+appear in the six activity, round, claim and submission reports. Conflicting
+admissions for the same plan bytes leave those bytes unlinked. Python callers
+must supply `on_gap` to request partial results. The journal, controller,
+collector, setup and plan registration checks still apply.
+The original job files, scheduler and delivery leases remain authoritative.
+
+The [job evidence reader](llm-dlc/tools/job_evidence.py) follows each Java
+worker observation to its exact collector and registration. It uses the same
+plan and setup checks with or without a merge admission. Only explicit review
+inputs associate a result with an individual side, a pair or a later caller
+qualification. Retained assessments identify the original execution. A fresh
+measurement or replacement inspection belongs to the later reassessment.
+The job reader also checks that every selector and the independent control
+used the aggregate side's collector result. It follows `MeasurementReused`
+between the consuming execution and the original receipt in both directions.
+The original job keeps its own judgments. The job and turn projections share
+one checked evidence index per combined read. A rejection excludes the
+whole judgment, including earlier roles in the same observation. The claims
+and submission reports use the same checks. A scoped read follows the
+selected plans' earlier inputs through prior assessments.
+The writer adapter resolves accepted review editions at the requested cutoff
+by case and digest of `review.json`. It matches selected collector inputs
+separately by job, source commit and receipt digest. The `jobs`, `claims`
+and `submissions` views can pick up those matches after either import order
+without adding dependencies to a writer event already recorded.
+
+The [job input adapter](jobs/job_input_events.py) records requested result pins
+at submission. After `result_inputs.export` returns, the runner marks
+`runnerRoles.preparation.resultInputsExported` in its result. Collection and import
+append `JobInputsRecorded` alongside the original receipt. The jobs view joins
+each selected job and receipt digest to its producer in either import order.
+Scheduling prerequisites alone establish no such link. For preparation bundles
+the view matches resolver job, operation key and bundle digest against
+`ReadinessReported`. Where the resolver reported no verdict, a retained
+`import-job` can separately verify the step's output through `JobOutput` and add
+`ReadinessReceiptChecked`. Both observations remain visible.
+When a historical retry added a source pin, the retained adapter requires
+both job files and their adjacent batch history entries. It keeps the two
+work identities separate and excludes the result from batch request matching.
+Live resubmission and admission still require unchanged work.
+
+With `ITL_EVENT_CLI` set, [commit requests](llm-dlc/tools/commit_writer.py) observe a new
+`SubmissionRecorded` after the ledger transaction. Only the first insert supplies a sequence
+and can bind the invocation and declared input. The same adapter reads a saved writer scan.
+`factory_events.py submissions` groups requests and outcomes by repository, attempt, logical
+submission, expected commit, candidate and tree. It follows the receipt versions read by
+`notify` on that landing and matches review publications by submission and revision.
+A satisfied submission can support a review without having landed new work.
+
+With `ITL_EVENT_CLI` set, the [cost adapter](lib/tools/cost_events.py) observes immutable
+test timings after collection and when the estimator considers them. Both paths use
+the native timing identity. [The cost tool](lib/tools/test_costs.py) records each
+`CostEstimateRequested` separately and emits `CostsEstimated` only after replacing
+the inventory. The estimator looks up at most 4,096 timing IDs at once and
+skips writing only exact matches of the complete event. Collection, missing
+timings and uncertain matches use the Python client's byte and count limits
+for appends. The journal still checks for conflicting measurements.
+For more than 4,096 timings, `TimingInputs` groups the ordered references
+in bounded events. The result gives the original count.
+The `history` command requests just the `test-costs` and `test-costs/timing` sources
+from a local or saved journal, checks application kinds and versions, and prints its report only after the last page.
+The ordinary tier runner and the writer's separate cost renderer isolate their children
+from this option. A local estimate cannot settle a writer projection.
+
+[Writer observations](llm-dlc/tools/writer_events.py) project the outstanding deliveries, select viewer invalidations
+and bind disclosure decisions to local delivery receipts. On a guard-backed scan the adapter
+matches the finding confirmation by revision, checks the decision history against writer facts
+and verifies the receipt's signed authorization and exact selection. `factory_events.py releases`
+reads those events alone. It distinguishes the initial boundary, a fresh selection and a
+selection carried through a checkpoint. Its exact match requires equality of the complete output manifests.
+For `PrepareReview` the adapter matches a unique recorded plan by case and plan digest.
+It takes an earlier evidence link from a completed review intake delivery only when the command,
+source, case, generation and selected job agree. Later coverage confers no such link.
+The accepted `ViewPublished` selects reviewed sides, paired judgments and reassessments by case and exact review bytes.
+The adapter's `flush_scan` writes a large scan in bounded groups. If the delivery snapshot
+exceeds one payload, `DeliveriesObserved` v2 references a checked list of `DeliveryPage`
+events. Each page binds its own delivery rows to the corresponding writer events.
+Progress advances only with the final observation. Smaller snapshots keep their v1 identities.
+The optional live consumer refreshes a private file. With `backlog=True` it
+attaches a second handler to the completion. That handler checks the digest
+and cutoff of the file it reads back and records outstanding delivery counts.
+Neither handler can settle a writer delivery.
+`sync.py writer status --history DIRECTORY` uses only the recorded cut for progress and viewer invalidations.
+The live refresh and the saved view share `writer_events.read_progress`. They
+request the `writer-progress` source and the `writer/` prefix in one traversal.
+A live refresh considers scans through its trigger, including earlier settlements.
+Both readers require a complete stream before returning a view.
+Within one traversal, the reader checks each referenced delivery page once.
+Writer sequences must increase within and across pages, and each delivery
+must refer to an event on its page. This lets the reader count events,
+deliveries and settlements from the page summaries and compare the winning
+scan with their unions. Inline observations count as single pages.
+The reader selects the highest writer sequence with all previously observed events, deliveries
+and settlements. When these agree, arrival order breaks ties for transient states.
+If no whole scan covers that evidence, select a specific `DeliveriesObserved` event with
+`--cut ID`. The reader skips authority discovery and the writer database. Ordinary status retains the live writer.
+[Viewer invalidation rules](llm-dlc/tools/viewer_invalidations.py) classify the same paths and
+coalesce the same events for both the ledger reader and ITL. Rebuilding that part of status
+needs neither the viewer exporter nor its site policy. The viewer snapshot pins the shared rules.
+The [disposable demonstration](llm-dlc/tools/event_demo.py) owns its fixtures, client stand-in and local destination.
+
 ## The path the project is built around
 
 ```mermaid
@@ -834,15 +1164,170 @@ The run controller, worker view and admission workflow read the same [run record
 
 The [standalone product](engine/cli/README.md) composes replaceable [Rust packages](engine/guide.md).
 The [CLI](engine/cli/src/main.rs) owns demo, log, id, run, pick, link, withdraw, why, compare, impact, path, snapshot, replay and the optional swarm simulation.
+[Session views](engine/cli/src/sessions.rs) own `itl sessions`, `show` and the invocation scope of `link --invocation`, `why` and `withdraw`.
+`itl show INVOCATION` selects an applied start from the [standard view](engine/standard/src/view.rs).
+A standalone turn import, a single-step contribution and an application input
+that cites a start all lead to this view. It includes the step's input handoffs,
+tool results, direct references and their downstream reactions. The full session
+view adds later consumers, choices, other steps and whole-session assertions.
+Declared uses through a pick follow its recorded winner. A full observed commit ID
+can still open the recorded assertions when Git no longer has the object.
+`itl why REV --json` and Python's `Events.contributions` return the resolved
+commit, journal head, assertions with withdrawal IDs and the invocations
+covered by active links in start order. Each assertion retains its original
+scope. A session assertion covers later steps without creating new assertions.
+The projection reads standard observations and session details without
+opening application packs.
+For `itl why REV --file PATH` the [Git adapter](engine/adapters/src/git.rs) reads one bounded regular blob
+at that revision. For `itl why REV --changed`, the adapter compares each parent
+tree with the resolved commit, fingerprints distinct bounded blobs once and
+retains each changed path's parent for the duration of the query. The view
+suggests steps with matching output fingerprints on the corresponding immediate parent.
+Existing links and withdrawals suppress suggestions. Only the operator can confirm a contribution.
+[Private attachments](engine/local/src/payload.rs) bind an optional label, a single-step assertion or its withdrawal to an invocation by a v1 extension (topic 0x49544c09).
+With `run --file-names` the harness also records the last UTF-8 path component for
+each captured fingerprint. Instruction and matched input names accompany the start in
+declaration order. A successful output name accompanies the finish. The session reader
+uses these details as labels only. Older readers of the detail topic can reject
+unfamiliar variants. A v1 Linked assertion continues to cover the whole session.
+The local store distinguishes a missing attachment from invalid permissions
+or a digest mismatch. With a missing detail, the text views of `sessions`,
+`show`, `why` and `log` keep process history and withhold step links and
+suggestions for the affected invocation. A missing application pack makes
+`show` omit application activity. Replay and JSON views require every
+attachment in their projection. Scoped links and withdrawals check all
+details of the target invocation. Whole-session withdrawals use the standard index.
+[Application events](engine/cli/src/events.rs) own `itl events`, checked batch append and occurrence deduplication on that same journal.
+Topic 0x49544c0a commits to the retained JSON. An initial Git observation anchors general appends and declared imports.
+The foreground harness binds its tool observations directly to the invocation. Application inputs name earlier records.
+The event decoder treats object keys literally and rejects duplicates at every depth.
+The CLI distinguishes JSON and byte limit refusals on append (exit 3) from journal
+errors. A refused handler result lets the Python client record failure and continue
+with the next subscription. An ambiguous write still stops dispatch.
+The [Python client](engine/python/itl_events.py) splits ordered imports with
+`Events.append_batches`. Each group commits independently. Closing records
+share the last group. The discovery and writer adapters use this to advance
+their views only after importing all inputs. Import never dispatches a reaction.
+`itl events --from ID` follows inputs backwards and results forwards independently in journal order.
+`itl events inspect ID` and Python's `Events.inspect` check the journal and open
+the one committed pack containing the named event. The CLI links direct inputs
+to other events, sessions or the recorded winner of a pick. `itl show` lists up to
+three direct references per session, invocation or selected pick and keeps each
+count and trace link separate. These views reuse the journal verified at open.
+Only the workflow projection interprets the choice at its original cutoff.
+`itl events lookup` reads a set of application IDs at one head. It selects
+attachments before decoding and returns existing occurrences in journal order.
+Intake uses this path to preserve the original caller when a receipt is imported.
+The Python client's `reaction` checks one trigger, request and optional outcome
+together. The word-count example and the factory progress demonstration use
+this read without installing a handler.
+The [reaction reader](engine/cli/src/events/reactions.rs) discovers v1 requests
+in journal order. `itl events reactions --from ID` restricts the triggering
+events to that ID and its application descendants. `itl events reactions --session ID`
+and Python `Events.reactions(session=...)` use the same selection as the
+`itl show` preview. They include the session, its invocations and picks won
+by those invocations at the recorded decision. A shared request appears once.
+Both views check the source, keys, versions and exact
+inputs. An occupied but mismatched outcome stays distinct from an absent one.
+The [Codex](engine/cli/src/events/codex.rs), [Claude Code](engine/cli/src/events/claude.rs)
+and [agy](engine/cli/src/events/agy.rs) adapters each consume one authorized JSON stream
+on standard input with `itl events import-codex INVOCATION`, `import-claude` or `import-agy`.
+The Claude adapter records top-level tool blocks by line and block position, skipping
+subagent messages. An unambiguous result inherits its category from the matching
+start. A background dispatch result covers only the dispatch.
+For agy a named init fixes the conversation. Both the declared and foreground
+readers then count foreign tool updates in `skippedForeignSteps` when present,
+excluding them from tool matching. With no named init, the result must name
+the conversation and every explicit ID must agree. Neither reader stores those IDs.
+The [shared stream reader](engine/cli/src/events/stream.rs) pairs explicit tool IDs and records
+a declared association with bounded metadata. A full input digest pins one edition.
+With `itl run --tools codex|claude|agy` the [foreground harness](engine/adapters/src/harness.rs)
+relays stdout, retains bounded bytes in memory and reports relay errors separately from child status.
+[Capture](engine/cli/src/capture.rs) applies the same parser outside the lock, verifies the original
+start under the writer lock and commits `TurnObserved` and its tool rows alongside the exit.
+The JSON reader derives the top-level `stdout` field from each extension's invocation cause.
+Only rows bound to that invocation enter the observed turn in `show`. A failed relay or parse
+leaves `ToolCaptureFailed` without changing pick eligibility or file evidence.
+An identical declared import can check a recorded stream without replacing it.
+The append checks for a competing provider under the writer lock. The
+[turn reader](engine/cli/src/events/turns.rs) follows the Codex and agy observers'
+selection, supply and binding references in the same session scan. It checks the
+event source and attempt at each step. `itl show --tools` expands each preview. A finish can only
+close an explicit matching start in the same turn. Process status and commit
+assertions remain independent of both sources.
+`itl show --tools --json` and Python's `Events.tools` use the same turn reader
+and selection at one journal head. The tool report skips session details
+and reaction indexing. It returns the process and turn outcomes, call links
+and finish offsets so an application can recover completion order even for
+overlapping calls. The [checklist](engine/python/events.md#build-a-check-from-one-recorded-turn)
+selects observed stdout failures through this report.
+`itl events changes` selects complete groups after an optional cursor and up to
+an optional journal head. The local store exposes the group boundaries verified
+while opening the view. Its ordered extension index restricts payload reads to
+the selected offsets.
+With `--stream` the command verifies the journal once, detaches the read-only index from the lock and emits one complete JSON page per line.
+The Python `pages` iterator uses that stream, pins the first page's head and waits for a clean exit before returning the final page.
+Each page checks the referenced payloads against the verified index, even if a writer has since appended more groups.
+Repeatable `--source` and `--source-prefix` filters select rows for output
+after checking them. Page boundaries, offsets and references stay unchanged.
+Python's `changes` and `pages` can apply the same selection locally when an
+older CLI rejects the options before returning any data.
+The [journal](engine/src/journal.rs) can consume a verified full history with
+`History::into_revision`, keeping the original groups and receipts through an
+exact head and rebuilding the owner there. The [local reader](engine/local/src/lib.rs)
+uses this in `read_at` and `offline_at`. It checks the whole file against the physical
+tip first. The selected history, standard view and attachment index stop together.
+The local writer uses `LocalResume` for a clean existing journal. One replay
+provides the history for the view and the verified owner for a possible append.
+Before writing an intent, the writer locks the journal file and checks the header,
+each frame digest and the end of the file again. Pending intents still use
+`Journal::resolve`.
+`sessions`, `show`, `why COMMIT`, the event trace, inspection and lookup accept
+`--at HEAD`. Printed links keep that revision and any snapshot directory.
+Historical commit views take a full Git object ID. Live file suggestions remain
+separate. Python event and reaction reads accept the same revision. Factory
+reports including `show --from` use one read to reconstruct their inputs at that head.
+Session detail counts direct references from applications. The same session, contribution and application
+views can read a private snapshot with `--offline DIR`. Commit lookup there requires a full object ID.
+The [report writer](engine/cli/src/report.rs) prepares these views, replay, log and comparison
+under the journal lock, then releases the lock before writing to stdout. Navigation commands
+in an offline report carry the snapshot directory through subsequent reads.
+The exported [Python interface](engine/python/itl_events.py) owns explicit live subscriptions, request recording and outcome capture.
+`emit_many` commits one source batch, then requests reactions only for newly recorded IDs.
+It checks subscription selectors before installing handlers. By default the client
+saves each outcome separately. With `reaction_batch_size` it groups independent
+requests and outcomes at each level of the chain. Only definite payload refusals
+permit splitting a write of frozen results. An unknown outcome stops dispatch.
+The subscription's `then` method attaches a handler to that step. The client
+freezes the tree at the start of the emit and uses a fresh completion as
+the next trigger. A separately supplied event with the same shape cannot
+start a follow-up. `Events.reactions` reads the CLI's request summaries.
+Each subscription receives its own input copy. Callback exceptions propagate after the
+other handlers run. A recording failure stops dispatch.
+Import, offline replay and projection have no dispatch step. The application supplies all executable handlers.
 For `itl demo DIRECTORY` the [example](engine/cli/src/impact/request/demo.rs) builds a synthetic standard journal in memory.
 The local store verifies and saves it to a new offline directory. The ordinary request and budget readers render three pinned stages from that recording.
 The proposed selections never change the simulation or authorize work.
-For `itl snapshot DIRECTORY` the [local store](engine/local/src/snapshot.rs) copies the full private journal under the directory lock.
-An optional `--at HEAD` requires an exact current head. The store verifies the copy before publishing a new stream directory for offline replay.
+For `itl snapshot DIRECTORY` the [local store](engine/local/src/snapshot.rs) captures the clean head,
+open journal file and byte length under the shared directory lock. An optional
+`--at HEAD` requires that exact head at capture. Writers can append during the copy.
+The store verifies the copied prefix against the captured head and uses its standard
+index to copy and check referenced payloads before publishing the offline directory.
 The [local adapters](engine/adapters/README.md) read Git or saved jj revisions and forward explicitly launched commands.
 The [harness](engine/cli/src/capture.rs) records start and outcome separately and by default runs the foreground command even when recording fails.
 `itl id` supplies a fresh candidate handle. With `run --once ID`, the local writer checks for prior use and commits a new start under the same lock before launch.
-A prior reservation or uncertain commit blocks this launch. Recovery never dispatches the child. The completion must find the full committed start group on the original stream, including every dependency.
+With `run --events`, the child receives this executable, the invocation ID and
+its start revision in the environment. The child chooses which facts cite the start.
+When the revision is present, Python's `Events.launched()` uses
+`events append --launch INVOCATION HEAD` for every batch. The writer checks that
+the named group contains that start under the append lock. A missing launch
+exits 4 before staging the batch. This keeps a reused invocation ID in another
+worktree from satisfying the check. Plain imports remain independent of the environment.
+A prior reservation or uncertain commit blocks this launch. With `run --events-if-available`
+the caller explicitly allows dispatch when the recorder cannot confirm a start.
+In that case the wrapper removes inherited `ITL_EVENT_*` variables and replaces itself with
+the command, skipping any stdout observation. This mode excludes `--once`, `--request` and
+`--context-from`. Recovery never dispatches the child. The completion must find the full committed start group on the original stream, including every dependency.
 This applies to one intact local history. Reconciliation of external effects remains the destination's responsibility.
 The [standard library](engine/standard/README.md) owns v1 observations, duplicate and conflict handling, and causal references.
 The [workflow projection](engine/standard/src/workflow.rs) resolves explicit context and file dependencies from the same journal groups as the observed starts and finishes.

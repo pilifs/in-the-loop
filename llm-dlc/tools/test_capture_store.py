@@ -57,6 +57,112 @@ class Cuts(unittest.TestCase):
         self.source.write_bytes(raw)
         return self.store.capture(self.source, "fixture", "fixture/child", options.pop("policy", self.policy), **options)
 
+    def test_a_capture_belongs_to_a_provider_thread_and_links_only_declared_results(self):
+        import factory_events as events
+        import client_events
+
+        history = mock.Mock()
+        rows = {}
+        def append(batch):
+            added = []
+            for row_ in batch:
+                ident = events.identity(row_["source"], row_["key"])
+                stored = dict(row_, id=ident)
+                if ident not in rows:
+                    added.append(ident)
+                self.assertEqual(stored, rows.setdefault(ident, stored))
+            return added
+        history.append.side_effect = append
+        history.read.side_effect = lambda: list(rows.values())
+        with mock.patch.object(client_events.Events, "launched", return_value=(history, "1" * 32)):
+            for n, thread in enumerate(("provider", "provider", None, "other")):
+                recording = client_events.Recording({}, self.source.parent, "factory", n, dict(
+                    model="local", effort="high", resumed="provider" if n else None,
+                    prompt={"sha256": "0" * 64}, started="now"))
+                recording.supplied()
+                if thread:
+                    recording.binding(thread)
+                recording.finished(0, "success")
+        results = [r["result"]["event"] for r in client_events.turns(history.read())]
+        self.source.write_bytes(row({"type": "user", "message": {"role": "user", "content": "private text"}})
+                                + b'{"partial"')
+        cut, state, _ = self.store.capture(self.source, "provider", "provider", self.policy, return_plain=False)
+        main = dict(stream="provider", cutId=state["cutId"], sha256=cut["sha256"], bytes=cut["bytes"])
+        receipt = dict(session="provider", cuts=[dict(stream="provider/private"), main])
+        self.assertEqual(self.store.restore("provider", cut["sha256"], state["cutId"], return_plain=False), (cut, b""))
+        group = events.Group(history)
+        for result in results[2:]:
+            with self.assertRaisesRegex(ValueError, "confirmed provider"):
+                events.import_capture(group, result, receipt, self.store)
+        # A matching first input is insufficient if a result or binding
+        # points at a second attempt too.
+        binding, = rows[results[0]]["inputs"]
+        for ident in (results[0], binding):
+            gaps = []
+            with mock.patch.dict(rows[ident], inputs=rows[ident]["inputs"] + rows[results[1]]["inputs"]), \
+                    self.assertRaisesRegex(ValueError, "confirmed provider"):
+                events.import_capture(group, results[0], receipt, self.store, on_gap=gaps.append)
+            self.assertEqual([r["id"] for r in gaps], [ident])
+        for bad in (dict(main, cutId=None), dict(main, stream="factory"), dict(main, bytes=0),
+                    dict(main, sha256="0" * 64)):
+            with self.assertRaises(ValueError):
+                events.import_capture(group, results[0], dict(receipt, cuts=[bad]), self.store)
+        self.assertEqual(group.rows, [])
+        for i in (1, 1, 0):
+            events.import_capture(group, results[i], receipt, self.store)
+            group.flush()
+            reports = client_events.turns(history.read())
+            self.assertEqual(len(reports[0]["captures"]), int(i == 0))
+            self.assertEqual(len(reports[1]["captures"]), 1)
+        a, b = [r["captureDetails"][0] for r in reports[:2]]
+        self.assertEqual(a["event"], b["event"])
+        self.assertNotEqual(a["link"], b["link"])
+        self.assertEqual(a["sourceEnd"], cut["sourceEnd"])
+        self.assertNotIn("private", json.dumps(rows))
+        self.assertNotIn("segments", json.dumps(rows))
+
+        # A later binding cannot supply a missing link or change an existing one.
+        source = client_events.SOURCE
+        valid, _, unbound, _ = reports
+        rejected = [
+            group.add(source, "bad-tool", "ToolStarted", {}, valid["supplied"]),
+            group.add(source, "late", "ThreadBound", dict(attempt=unbound["attempt"], thread="provider"),
+                      unbound["supplied"]),
+            group.add(source, "changed", "ThreadBound", dict(attempt=valid["attempt"], thread="other"),
+                      valid["supplied"]),
+            group.add(source, "duplicate", "ClientAttempt", dict(attempt=valid["attempt"], outcome="changed"),
+                      valid["binding"]),
+        ]
+        group.flush()
+        with self.assertRaisesRegex(ValueError, "invalid client observation"):
+            events.import_capture(group, results[0], receipt, self.store)
+        with self.assertRaisesRegex(ValueError, "confirmed provider"):
+            events.import_capture(group, results[2], receipt, self.store, on_gap=lambda _: None)
+        self.assertEqual(group.rows, [])
+        gaps = []
+        self.assertEqual(events.import_capture(group, results[0], receipt, self.store, on_gap=gaps.append), a["link"])
+        self.assertEqual([r["id"] for r in gaps], rejected)
+        group.flush()
+        self.assertEqual(client_events.turns(history.read(), on_gap=lambda _: None), reports)
+
+        receipt_file = self.source.parent / "receipt.json"
+        receipt_file.write_text(json.dumps(receipt))
+        argv = ["factory_events.py", "import-capture", results[0], "--receipt", str(receipt_file),
+                "--store", str(self.store.root)]
+        with mock.patch("sys.argv", argv), mock.patch.object(events, "Events", return_value=history), \
+                contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err:
+            events.main()
+        self.assertEqual(out.getvalue(), "0 new observations\n")
+        self.assertEqual(err.getvalue().splitlines(), [
+            f"ITL history gap · skipped {ref} {source} {rows[ref]['kind']}" for ref in rejected])
+        self.assertNotIn("provider", err.getvalue())
+        with contextlib.closing(sqlite3.connect(self.store.stream("provider") / "index.sqlite")) as db:
+            db.execute("UPDATE segments SET data=?", (b"changed",))
+            db.commit()
+        with self.assertRaisesRegex(WriterError, "altered segment"):
+            events.import_capture(group, results[0], receipt, self.store, on_gap=lambda _: None)
+        self.assertEqual(group.rows, [])
+
     def test_partial_utf8_rotation_duplicate_and_corrupt_retained_segment(self):
         visible = row({"type": "user", "message": {"role": "user", "content": "First"}})
         later = row({"type": "assistant", "message": {"role": "assistant", "content": "next €"}})

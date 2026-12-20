@@ -303,7 +303,7 @@ def test_costs_outputs(authority, revision, folder):
         cwd=folder,
         capture_output=True,
         text=True,
-        env={**os.environ, "TMPDIR": str(folder.parent)},
+        env={**{k: v for k, v in os.environ.items() if not k.startswith("ITL_EVENT_")}, "TMPDIR": str(folder.parent)},
     )
     if done.returncode:
         raise WriterError("test-costs renderer failed: " + (done.stderr or done.stdout)[-400:])

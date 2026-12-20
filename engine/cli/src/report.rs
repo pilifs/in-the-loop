@@ -1,55 +1,119 @@
 //! Pure views of local observations. No provider lookup and no effect runner.
 use crate::Result;
+use std::io::{self, Write};
 use itl_local::Store;
-use itl_standard::{Client, Id, Invocation, Oid, View};
+use itl_standard::{Client, Id, Invocation, View};
 
-pub fn issues(view: &View) {
+pub type History = Option<itl_engine::journal::History<itl_standard::Archive>>;
+
+#[derive(Default)]
+pub struct Selection<'a> {
+    offline: Option<&'a str>,
+    at: Option<&'a str>,
+}
+
+impl<'a> Selection<'a> {
+    pub fn historical(&self) -> bool { self.offline.is_some() || self.at.is_some() }
+
+    // Shared by commands that link to each other. Keep the revision
+    // and offline path together across each hop.
+    pub fn parse(mut args: &[&'a str]) -> Result<(Self, Vec<&'a str>)> {
+        let mut selection = Self::default();
+        let mut rest = Vec::new();
+        while let [first, tail @ ..] = args {
+            match *first {
+                "--at" | "--offline" => {
+                    let [value, more @ ..] = tail else { return Err(format!("missing value for {first}").into()); };
+                    let slot = if *first == "--at" { &mut selection.at } else { &mut selection.offline };
+                    if slot.replace(*value).is_some() { return Err(format!("duplicate {first}").into()); }
+                    args = more;
+                }
+                _ => { rest.push(*first); args = tail; }
+            }
+        }
+        Ok((selection, rest))
+    }
+
+    pub fn print(self, render: impl FnOnce(&Store, History, &str, &mut Vec<u8>) -> Result<()>) -> Result<()> {
+        let (store, history) = match self.offline {
+            Some(dir) => Store::offline_at(dir.into(), self.at)?,
+            None => Store::read_at(&itl_adapters::git::root(&std::env::current_dir()?)?, self.at)?,
+        };
+        print(store, self.offline.is_some(), |store, suffix, out| {
+            let pinned = self.at.map(|pin| format!(" --at {pin}{suffix}"));
+            render(store, history, pinned.as_deref().unwrap_or(suffix), out)
+        })
+    }
+}
+
+/// Finish the checked report while the journal is pinned. A blocked
+/// terminal, pager or pipe must never keep the recorder's lock.
+pub fn print(store: Store, offline: bool,
+             render: impl FnOnce(&Store, &str, &mut Vec<u8>) -> Result<()>) -> Result<()> {
+    let suffix = if offline {
+        match store.path().to_str() {
+            Some(path) if !path.contains(char::is_control) =>
+                format!(" --offline '{}'", path.replace('\'', "'\\''")),
+            _ => " --offline SNAPSHOT_DIRECTORY".into(),
+        }
+    } else {
+        String::new()
+    };
+    let mut output = Vec::new();
+    render(&store, &suffix, &mut output)?;
+    drop(store);
+    io::stdout().lock().write_all(&output)?;
+    Ok(())
+}
+
+pub fn issues(out: &mut impl Write, view: &View, detailed: bool, suffix: &str) -> io::Result<()> {
+    let mut extensions = 0;
     for (offset, id, issue) in view.issues() {
         if *issue == itl_standard::Decision::Opaque {
-            println!("extension at {offset}  {id}  see itl impact for declared inputs");
+            if let Some(itl_standard::Fact::Extension { topic, .. }) = view.record(*id).map(|r| &r.fact) {
+                match *topic {
+                    itl_local::DETAIL | itl_local::APPLICATION => continue,
+                    _ if detailed => writeln!(out, "extension at {offset}  {id}  see itl impact{suffix} for declared inputs")?,
+                    _ => extensions += 1,
+                }
+            }
         } else {
-            println!("incomplete evidence at {offset}  {id}  {issue:?}");
+            writeln!(out, "incomplete evidence at {offset}  {id}  {issue:?}")?;
         }
     }
+    if extensions != 0 {
+        writeln!(out, "extensions recorded  {extensions}  ·  itl replay lists IDs, itl impact follows declared inputs")?;
+    }
+    Ok(())
 }
 
-fn invocation(view: &View, row: &Invocation) {
+fn invocation(out: &mut impl Write, view: &View, row: &Invocation) -> io::Result<()> {
     let agent = view.session(row.session).unwrap();
     let status = row.outcome.map(|x| format!("{x:?}")).unwrap_or_else(|| "completion unknown".into());
-    println!("session {}  invocation {}  {:?}  agent {}  {}{}",
-        row.session, row.id, agent.client, agent.id, status, if row.gap { "  capture gap" } else { "" });
+    writeln!(out, "session {}  invocation {}  {:?}  agent {}  {}{}",
+        row.session, row.id, agent.client, agent.id, status, if row.gap { "  capture gap" } else { "" })?;
     let base = row.base.as_ref().map(ToString::to_string).unwrap_or_else(|| "unknown".into());
     let file = row.instructions.map(itl_engine::digest_hex).unwrap_or_else(|| "unknown".into());
-    println!("  started {} ms since epoch  base {base}  instructions {file}", row.at_ms);
+    writeln!(out, "  started {} ms since epoch  base {base}  instructions {file}", row.at_ms)?;
+    Ok(())
 }
 
-pub fn replay(store: &Store) {
+pub fn replay(store: &Store, history: History,
+              suffix: &str, out: &mut Vec<u8>) -> Result<()> {
+    let details = crate::sessions::Details::read(store)?;
     let view = store.view();
-    println!("{} verified events", store.count());
-    for row in view.invocations() { invocation(view, row); }
+    writeln!(out, "{} verified events", store.count())?;
+    for row in view.invocations() { invocation(out, view, row)?; }
     for claim in view.claims() {
-        println!("{}  session {}  {:?} assertion {}{}", claim.commit, claim.session,
-            claim.source, claim.id, claim.withdrawn_by.map(|id| format!("  withdrawn by {id}")).unwrap_or_default());
+        writeln!(out, "{}  session {}  {:?} assertion {}{}", claim.commit, claim.session,
+            claim.source, claim.id, claim.withdrawn_by.map(|id| format!("  withdrawn by {id}")).unwrap_or_default())?;
     }
-    issues(view);
-}
-
-pub fn why(view: &View, commit: &Oid) {
-    println!("commit {commit}");
-    let mut found = false;
-    for claim in view.contributors(commit) {
-        found = true;
-        println!("  {:?} assertion {}  session {}", claim.source, claim.id, claim.session);
-        println!("  All invocations in this session, including later work");
-        for row in view.invocations().filter(|row| row.session == claim.session) {
-            invocation(view, row);
-        }
+    for (id, link) in details.links {
+        let state = if link.withdrawn_by.is_some() { "withdrawn" } else { "active" };
+        writeln!(out, "{}  invocation {}  {state} Operator assertion {id}", link.commit, link.invocation)?;
     }
-    if !found { println!("no active session evidence"); }
-    for claim in view.claims().filter(|claim| &claim.commit == commit && claim.withdrawn_by.is_some()) {
-        println!("  withdrawn assertion {}  session {}", claim.id, claim.session);
-    }
-    issues(view);
+    issues(out, view, true, suffix)?;
+    crate::events::read(store, history, false, None, suffix, out)
 }
 
 fn difference<T: Eq>(a: Option<T>, b: Option<T>) -> &'static str {
@@ -59,8 +123,8 @@ fn difference<T: Eq>(a: Option<T>, b: Option<T>) -> &'static str {
     }
 }
 
-pub fn compare(view: &View, ids: &[&str]) -> Result<()> {
-    let find = |id: Id| view.invocations().find(|row| row.id == id).ok_or("unknown invocation");
+pub fn compare(view: &View, ids: &[&str], out: &mut Vec<u8>) -> Result<()> {
+    let find = |id: Id| view.invocation(id).ok_or("unknown invocation");
     let (a, b) = match ids {
         [] => {
             let mut rev = view.invocations().rev();
@@ -70,14 +134,14 @@ pub fn compare(view: &View, ids: &[&str]) -> Result<()> {
         [left, right] => (find(left.parse()?)?, find(right.parse()?)?),
         _ => return Err("expected itl compare [FROM_INVOCATION TO_INVOCATION]".into()),
     };
-    invocation(view, a);
-    invocation(view, b);
+    invocation(out, view, a)?;
+    invocation(out, view, b)?;
     let client = |row: &Invocation| view.session(row.session).map(|agent| agent.client)
         .filter(|kind| *kind != Client::Other);
-    println!("instruction file {}  starting commit {}  client {}  outcome {}",
+    writeln!(out, "instruction file {}  starting commit {}  client {}  outcome {}",
         difference(a.instructions, b.instructions), difference(a.base.as_ref(), b.base.as_ref()),
-        difference(client(a), client(b)), difference(a.outcome, b.outcome));
-    println!("A fingerprint measures the selected bytes. Whether the agent read or followed them is unknown.");
-    issues(view);
+        difference(client(a), client(b)), difference(a.outcome, b.outcome))?;
+    writeln!(out, "A fingerprint measures the selected bytes. Whether the agent read or followed them is unknown.")?;
+    issues(out, view, true, "")?;
     Ok(())
 }

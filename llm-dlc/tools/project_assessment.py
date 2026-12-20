@@ -73,22 +73,29 @@ def register(root, pair, decision, revision):
     if decision["decision"] == "scope":
         plan = project_routing.source_plan(pair, decision)
     else:
+        prior = None
         if old.get("routingSha256"):
             prior = json.loads(original_bytes(root, revision, prior_dir / "routing.json"))
             if project_routing.digest(prior) != old["routingSha256"]:
                 raise project_pr.Problem("the original plan's pinned routing digest differs")
-            rows = {r["id"]: r for r in decision["rows"]}
-            retained = {r["id"] for r in prior["rows"] if rows.get(r["id"]) == r}
-            claims = [{**q, "subjectId": q["subjectId"] if q.get("subjectId") in retained else None}
-                      for q in saved["claims"]]
-        else:
-            subject = subject_for(decision)
-            claims = [{**q, "subjectId": subject["id"] if subject else None} for q in saved["claims"]]
-        plan = {"schema": "project-review-plan/v1", "url": pair["url"], "revisions": decision["revisions"],
-                "assessment": pair["assessment"], "routingSha256": pair["routingSha256"],
-                "summary": saved["summary"], "claims": claims, "questions": saved.get("questions", []),
-                "route": {"kind": "reviewed-evidence"}}
+        plan = reviewed_plan(pair, decision, saved, prior)
     return {**plan, "reuse": identity}
+
+
+def reviewed_plan(pair, decision, saved, prior):
+    """Route a previously registered question without changing its scope."""
+    if prior is not None:
+        rows = {r["id"]: r for r in decision["rows"]}
+        retained = {r["id"] for r in prior["rows"] if rows.get(r["id"]) == r}
+        claims = [{**q, "subjectId": q["subjectId"] if q.get("subjectId") in retained else None}
+                  for q in saved["claims"]]
+    else:
+        subject = subject_for(decision)
+        claims = [{**q, "subjectId": subject["id"] if subject else None} for q in saved["claims"]]
+    return {"schema": "project-review-plan/v1", "url": pair["url"], "revisions": decision["revisions"],
+            "assessment": pair["assessment"], "routingSha256": pair["routingSha256"],
+            "summary": saved["summary"], "claims": claims, "questions": saved.get("questions", []),
+            "route": {"kind": "reviewed-evidence"}}
 
 
 def evidence_class(subject):

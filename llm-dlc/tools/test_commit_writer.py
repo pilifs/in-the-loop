@@ -79,8 +79,22 @@ class Writer(Sandbox):
     @cost("tool")
     def test_once_only_submission_attempt_collision_and_already_reachable(self):
         a = self.commit("Candidate", {"one": "one"})
-        one = self.authority.request("logical", self.base, a, attempt="first")
-        self.authority.request("logical", self.base, a, attempt="competitor")
+        import writer_events
+        with mock.patch.dict(os.environ, {"ITL_EVENT_CLI": "/unused"}), \
+                mock.patch.object(writer_events, "record_submission") as observe:
+            one = self.authority.request("logical", self.base, a, attempt="first")
+            self.assertEqual(self.authority.request("logical", self.base, a, attempt="first"), one)
+            observe.assert_called_once()
+            root, seq, recorded = observe.call_args.args
+            self.assertEqual(root, self.root)
+            with self.authority.ledger() as ledger:
+                self.assertEqual(recorded, ledger.event_at(seq)["payload"])
+            observe.side_effect = ValueError("private detail")
+            with contextlib.redirect_stderr(io.StringIO()) as errors:
+                other = self.authority.request("logical", self.base, a, attempt="competitor")
+            self.assertEqual(other["attempt"], "competitor")
+            self.assertIn("ITL submission gap", errors.getvalue())
+            self.assertNotIn("private detail", errors.getvalue())
         # Simulate exit immediately after durable intake. A fresh process needs only the attempt and Git pins.
         restarted = commit_writer.Authority(self.root)
         accepted = restarted.admit(one["attempt"], lambda r, satisfied: {})

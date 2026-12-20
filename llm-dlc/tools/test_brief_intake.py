@@ -45,6 +45,98 @@ class Intake(unittest.TestCase):
         args.confirm = self.preview(args)["preview"]
         return delivery.apply(q, self.root, args, intake.prepare)
 
+    def test_confirmed_admission_records_only_after_save_and_can_recover_from_receipt(self):
+        import intake_events as observer
+        import factory_events as events
+        from unittest.mock import Mock
+
+        rows = []
+        def append(batch):
+            entry, = q.read(self.root)["entries"]
+            self.assertFalse(entry["intake"]["pending"])
+            self.assertEqual(entry["intake"]["commit"], "a" * 40)
+            rows.extend(batch)
+
+        tree = Mock(sha="a" * 40)
+        tree.regular_paths.side_effect = lambda paths: set(paths)
+        tree.read_many.side_effect = lambda paths: {p: (self.root / p).read_bytes() for p in paths}
+        tree.list_paths.side_effect = lambda prefix: [p.relative_to(self.root).as_posix()
+                                                     for p in state.journal_files(self.root)]
+        self.enterContext(patch.object(observer, "local_tree", return_value=tree))
+        self.enterContext(patch.object(observer.Events, "append", side_effect=append))
+        self.enterContext(patch.dict("os.environ", {"ITL_EVENT_CLI": "/fixture/itl", "ITL_EVENT_INPUT": "chosen",
+                                                   "ITL_EVENT_INVOCATION": "invocation"}))
+        self.file.with_suffix(".intake.md").write_text("private advice")
+        args = self.args("--set", "first=private prompt {brief}", "--set", "effort=high", "--reason", "private reason")
+        preview = self.preview(args)
+        self.assertFalse(rows)
+        self.commit.side_effect = RuntimeError("interrupted")
+        with self.assertRaises(RuntimeError):
+            self.approve(args)
+        self.assertFalse(rows)
+        self.commit.side_effect = None
+        receipt = delivery.finish(q, self.root, "sample")
+        self.assertTrue(delivery.apply(q, self.root, args, intake.prepare)["alreadyAdmitted"])
+        decision, confirmation = rows
+        self.assertEqual((decision["kind"], confirmation["kind"]), ("BriefDecisionRecorded", "BriefAdmitted"))
+        self.assertNotIn("private", str(rows))
+        self.assertIsNone(confirmation["occurred"])
+        self.assertEqual(confirmation["inputs"], [events.identity(decision["source"], decision["key"]),
+                                                  "invocation", "chosen"])
+        self.assertEqual(confirmation["data"]["origins"]["effort"], preview["origins"]["effort"])
+        (self.root / q.KINDS).unlink()
+        history = Mock(spec=["lookup"])
+        admission = events.identity(confirmation["source"], confirmation["key"])
+        history.lookup.return_value = {admission: dict(confirmation, id=admission)}
+        group = events.Group(history)
+        observer.restore(group, self.root, "sample", receipt)
+        history.lookup.assert_called_once_with([admission])
+        self.assertEqual(group.rows, rows)
+        history.lookup.return_value = {}
+        group = events.Group(history)
+        observer.restore(group, self.root, "sample", receipt)
+        self.assertEqual(group.rows[1]["inputs"], confirmation["inputs"][:1])
+        with self.assertRaises(ValueError):
+            observer.restore(events.Group(history), self.root, "sample", dict(receipt, copy="../outside.md"))
+        with self.assertRaises(ValueError):
+            observer.restore(events.Group(history), self.root, "sample", dict(receipt, admitted=False))
+
+    def test_observer_failure_keeps_the_saved_admission_and_excludes_private_errors(self):
+        from contextlib import redirect_stderr
+        from io import StringIO
+        output = StringIO()
+        with patch.dict("os.environ", {"ITL_EVENT_CLI": "/fixture/itl"}), redirect_stderr(output), \
+                patch("intake_events.record", side_effect=ValueError("private details")) as record:
+            receipt = self.approve(self.args())
+            self.assertTrue(delivery.finish(q, self.root, "sample")["alreadyAdmitted"])
+        self.assertTrue(receipt["admitted"])
+        record.assert_called_once()
+        self.assertIn("import-brief", output.getvalue())
+        self.assertNotIn("private details", output.getvalue())
+
+    def test_historical_intake_show_needs_only_the_snapshot(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        import json
+        row = dict(source="intake", kind="BriefAdmitted", version=1, id="a", inputs=[],
+                   data=dict(name="sample", commit="1"*40, revision=1))
+        self.enterContext(patch.object(state, "watcher_root", side_effect=AssertionError("live queue")))
+        for head in (None, "b"*64):
+            options = ["--at", head] if head else []
+            args = self.args("--history", "saved", "--itl", "/fixture/itl", *options, operation="show")
+            output = StringIO()
+            missing = dict(row, id="broken", data=dict(name="private", revision=1))
+            with patch("intake_events.Events.read", return_value=[missing, row]) as read, \
+                    redirect_stdout(output), redirect_stderr(StringIO()) as err:
+                intake.cli(q, self.root, args)
+            self.assertEqual(err.getvalue().strip(), "ITL history gap · skipped broken intake BriefAdmitted")
+            read.assert_called_once_with(offline=Path("saved"), at=head)
+            report, = json.loads(output.getvalue())["revisions"]
+            self.assertEqual(report["admission"]["event"], "a")
+            self.assertIsNone(report["decision"])
+        with self.assertRaisesRegex(intake.Problem, "--at requires --history"):
+            intake.cli(q, self.root, self.args("--at", "", operation="show"))
+
     def test_interactive_default_pins_the_actual_plan_and_private_note(self):
         self.file.with_suffix(".intake.md").write_text("private advice")
         args = self.args("--set", "client=codex", "--set", "model=gpt-6.3-astra", "--set", "effort=max")

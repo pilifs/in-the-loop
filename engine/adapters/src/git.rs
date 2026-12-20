@@ -1,5 +1,8 @@
-//! Local ancestry through fixed Git plumbing commands. No shell or pathspecs.
+//! Local objects through fixed Git plumbing commands. No shell or path patterns.
 #![forbid(unsafe_code)]
+
+mod changed;
+pub use changed::{changed_files, ChangedFile};
 
 use crate::Commit;
 use std::env;
@@ -83,6 +86,31 @@ pub fn resolve(cwd: &Path, revision: &str) -> io::Result<Commit> {
     read(cwd, revision, 1)?
         .pop()
         .ok_or_else(|| Error::new(ErrorKind::NotFound, "no local commit"))
+}
+
+/// Read one literal, repository-relative regular file from a resolved commit.
+/// Check mode and size on the tree entry before requesting raw blob bytes.
+pub fn file(cwd: &Path, commit: &str, path: &str, limit: u64) -> io::Result<Vec<u8>> {
+    if !full_id(commit) || path.split('/').any(|part| matches!(part, "" | "." | "..")) {
+        return Err(Error::new(ErrorKind::InvalidInput, "expected a full commit ID and repository-relative file"));
+    }
+    let result = git(cwd).args(["--literal-pathspecs", "ls-tree", "--full-tree", "-zl", commit, "--", path]).output()?;
+    let unavailable = || Error::new(ErrorKind::NotFound, "expected a regular file available in that local commit");
+    if !result.status.success() { return Err(unavailable()); }
+    let mut entry = result.stdout.splitn(2, |&b| b == b'\t');
+    let header = std::str::from_utf8(entry.next().unwrap()).map_err(|_| unavailable())?;
+    let fields: Vec<_> = header.split_ascii_whitespace().collect();
+    let ["100644" | "100755", "blob", oid, size] = fields.as_slice() else { return Err(unavailable()); };
+    if !full_id(oid) || entry.next().and_then(|name| name.strip_suffix(&[0])) != Some(path.as_bytes()) {
+        return Err(unavailable());
+    }
+    let size = size.parse::<u64>().map_err(|_| unavailable())?;
+    if size > limit {
+        return Err(Error::new(ErrorKind::InvalidData, format!("committed file exceeds {limit} bytes")));
+    }
+    let blob = git(cwd).args(["cat-file", "blob", oid]).output()?;
+    if !blob.status.success() || blob.stdout.len() as u64 != size { return Err(unavailable()); }
+    Ok(blob.stdout)
 }
 
 /// Read up to `limit` reachable commits, starting with the requested tip.

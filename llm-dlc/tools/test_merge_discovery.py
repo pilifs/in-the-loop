@@ -37,6 +37,61 @@ def search(rows,total=None,incomplete=False):
 
 
 class MergeDiscovery(unittest.TestCase):
+    def test_recorded_read_cuts_preserve_interruptions_and_withdraw_coverage_on_failure(self):
+        import discovery_events
+        from factory_events import Group, identity
+        journal = collector.Journal(Path(":memory:"), True)
+        self.addCleanup(journal.close)
+        p = packet()
+        collector.enroll(journal, p, "acme/widget", START, "shadow", 900, 60)
+        put(p, "/repositories/4/pulls?state=closed&sort=updated&direction=desc&per_page=50&page=1",
+            {"rows": [], "next": None})
+        collector.run_read(journal, p, 4, "poll")
+        put(p, search_key(START, END), search([]))
+        def stop(stage):
+            if stage == "before-cursor":
+                raise InterruptedError
+        with self.assertRaises(InterruptedError):
+            collector.run_read(journal, p, 4, "reconcile", start=START, end=END, interrupt=stop)
+        interrupted = journal.events()
+        collector.run_read(journal, p, 4, "reconcile", start=START, end=END)
+        good = journal.events()
+        p.started = "2026-12-01T00:02:00Z"
+        put(p, search_key(START, END), search([], incomplete=True))
+        collector.run_read(journal, p, 4, "reconcile", start=START, end=END)
+        latest = journal.events()
+        latest[-1]["reason"] = "private provider text"
+        def scan(events):
+            group = Group(None)
+            cut = discovery_events.snapshot(group, events)
+            for row in group.rows:
+                ref = identity(row["source"], row["key"])
+                recorded.setdefault(ref, dict(row, id=ref))
+            return cut
+        def status(cut=None):
+            return discovery_events.status(list(recorded.values()), 4, START, END, p.started, cut)
+
+        recorded = {}
+        failed = scan(latest)
+        confirmed = scan(good)
+        pending = scan(interrupted)
+        self.assertNotIn("private provider text", json.dumps(list(recorded.values())))
+        self.assertEqual(status(pending)["openReads"], [interrupted[-1]["cause"]])
+        self.assertEqual(status(confirmed)["intervalCoverage"]["confirmed"], 0)
+        self.assertEqual(status()["history"]["cut"], failed)
+        self.assertEqual(status()["lastCompleteFrontier"], START)
+        with self.assertRaisesRegex(ValueError, "matching start"):
+            scan(latest[:-2] + latest[-1:])
+
+        other = collector.Journal(Path(":memory:"), True)
+        self.addCleanup(other.close)
+        collector.enroll(other, packet(), "acme/widget", START, "execution", 900, 60)
+        fresh = scan(other.events())
+        with self.assertRaisesRegex(ValueError, "independent"):
+            status()
+        self.assertEqual(status(fresh)["enrollment"]["mode"], "execution")
+        self.assertEqual(status(confirmed)["lastCompleteFrontier"], END)
+
     def test_shadow_switch_keeps_the_enrollment_cursor_pause_and_reserved_interval(self):
         journal = collector.Journal(Path(":memory:"), True)
         self.addCleanup(journal.close)

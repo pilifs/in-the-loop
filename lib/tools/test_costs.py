@@ -501,7 +501,7 @@ def _listed(rows, previous, listed):
             r["unlisted"] = ", ".join(unlisted) + ": for a person to decide (estimate --list), or tag it"
 
 
-def estimate(root=ROOT, fetch=False, exclude=("test-cost",), previous=None, listed=()):
+def estimate(root=ROOT, fetch=False, exclude=("test-cost",), previous=None, listed=(), *, timings=None):
     """costs.json's content, from the tests' sources, past sessions' logs and past jobs: nothing is run. PREVIOUS is
     the inventory it replaces, whose `retier: pending` and `proxy: none yet` lists only LISTED tests may join."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -521,7 +521,7 @@ def estimate(root=ROOT, fetch=False, exclude=("test-cost",), previous=None, list
                 for r in previous["rust"] if r["file"].startswith("engine/")
             )
         frozen = cost_observations.baseline(root)
-        samples = cost_observations.project(root, frozen, tests, ci.cost)
+        samples = cost_observations.project(root, frozen, tests, ci.cost, timings=timings)
         previous = cost_observations.decisions(root, frozen)
         read = {k: frozen["read"][k] for k in ("session_logs", "jobs", "sessions_without_a_log_here", "left_out_loops")
                 if k in frozen["read"]}
@@ -532,7 +532,7 @@ def estimate(root=ROOT, fetch=False, exclude=("test-cost",), previous=None, list
         py_ev = ci.python_evidence(py_tests, py_runs)
         fetched = {"rust": {t["file"] + "::" + t["name"]: rust_ev[(t["binary"], t["name"])] for t in rust_tests},
                    "python": {file + "::" + name: e for (file, name), e in py_ev.items()}}
-        samples = cost_observations.project(root, {"evidence": fetched}, tests, ci.cost)
+        samples = cost_observations.project(root, {"evidence": fetched}, tests, ci.cost, timings=timings)
         if historical:
             previous = cost_observations.decisions(root, cost_observations.baseline(root))
         read = {"session_logs": len({e["source"] for e in cargo + py_runs}), "jobs": len({e["source"] for e in jobs}),
@@ -591,6 +591,35 @@ def estimate(root=ROOT, fetch=False, exclude=("test-cost",), previous=None, list
     }
 
 
+def write_estimate(root, dest, fetch=False, exclude=("test-cost",), listed=()):
+    """Refresh the inventory without running tests. CLI and programmatic writes share this path."""
+    token = None
+    if os.environ.get("ITL_EVENT_CLI"):
+        try:
+            import cost_events
+            history = cost_events.destination(root)
+            token = cost_events.request(history)
+        except Exception as exc:
+            print(f"ITL estimate request gap ({type(exc).__name__}). Continuing the estimate.", file=sys.stderr)
+    timings = [] if token else None
+    dest = Path(dest)
+    previous = json.loads(dest.read_bytes()) if dest.exists() else None
+    doc = estimate(root, fetch, exclude, previous, listed, timings=timings)
+    if listed and (root / cost_observations.BASELINE).is_file():
+        cost_observations.authorize(root, doc, listed)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    partial = dest.with_name(dest.name + f".{os.getpid()}.partial")
+    content = dumps(doc).encode()
+    partial.write_bytes(content)
+    partial.replace(dest)
+    if token:
+        try:
+            cost_events.completed(history, token, timings, doc, content)
+        except Exception as exc:
+            print(f"ITL estimate result gap ({type(exc).__name__}). The inventory was written.", file=sys.stderr)
+    return doc
+
+
 def dumps(doc):
     """The inventory as JSON with one test per line, so that a regeneration's diff shows the tests that changed."""
     head = {k: v for k, v in doc.items() if k not in ("rust", "python", "summary")}
@@ -637,7 +666,8 @@ def _binaries(env, flags, ignored):
 def measure(out, threads, source):
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    env = {**os.environ, "TEST_COSTS_DIR": str(out / "watch")}
+    env = {k: v for k, v in os.environ.items() if not k.startswith("ITL_EVENT_")}
+    env["TEST_COSTS_DIR"] = str(out / "watch")
     env.pop("JVMCONTRACT_SKIP_MISSING_TOOLS", None)
     meta = {"started": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "cpus": os.cpu_count(), "test_threads": threads,
             "nextest": subprocess.run(["cargo", "nextest", "--version"], cwd=LIB, capture_output=True,
@@ -708,7 +738,8 @@ def tests_own(folder, environ=os.environ):
       mistake has no login.
     - `PATH`: GUARDS first, so a test that reaches `claude` or `codex` without a stand-in fails with the reason."""
     folder = Path(folder)
-    return {"ITL_UNDER_TEST": "1", "XDG_STATE_HOME": str(folder / "state"), "CODEX_HOME": str(folder / "codex"),
+    return {**{k: "" for k in environ if k.startswith("ITL_EVENT_")},
+            "ITL_UNDER_TEST": "1", "XDG_STATE_HOME": str(folder / "state"), "CODEX_HOME": str(folder / "codex"),
             "CLAUDE_CONFIG_DIR": str(folder/"claude"), "ITL_TEST_RUNS": str(folder/"run-evidence"),
             "ITL_TRANSFERS_HOME": str(folder/"transfers"),
             "PATH": os.pathsep.join([str(GUARDS)] + ([environ["PATH"]] if environ.get("PATH") else []))}
@@ -1642,6 +1673,11 @@ def main(argv=None):
     inv.add_argument("--replay",required=True)
     inv.add_argument("--reason",required=True)
     sub.add_parser("feedback", help="summarize recorded attempts and agent wait times")
+    history = sub.add_parser("history", help="inspect recorded estimates and test timings without running tests")
+    history.add_argument("--itl", default="itl")
+    history.add_argument("--offline", type=Path)
+    history.add_argument("--at", metavar="HEAD", help="read through this ITL revision in the local journal or snapshot")
+    history.add_argument("--json", action="store_true")
     m = sub.add_parser("measure", help="run everything and write the raw files and the inventory")
     m.add_argument("--out", required=True)
     m.add_argument("--test-threads", type=int,
@@ -1710,16 +1746,22 @@ def main(argv=None):
         import cost_inventory as ci
         print(f"{cost_observations.collect_raw(ROOT, a.raw, a.attempt, a.tree, a.source, ci)} measured test records")
         return 0
+    if a.command == "history":
+        import cost_events
+        try:
+            pages = cost_events.Events(ROOT, a.itl).pages(
+                offline=a.offline, at=a.at, sources=(cost_events.SOURCE, cost_events.TIMING))
+            rows = cost_events.observations(row for page in pages for row in page["events"])
+        except (OSError, ValueError) as exc:
+            print(f"test_costs.py history: {exc}", file=sys.stderr)
+            return 1
+        if a.json:
+            print(json.dumps(rows))
+        else:
+            cost_events.describe(rows)
+        return 0
     if a.command == "estimate":
-        previous = json.loads(Path(a.path).read_text()) if Path(a.path).exists() else None
-        doc = estimate(ROOT, a.fetch, tuple(a.exclude) if a.exclude is not None else ("test-cost",), previous, a.list)
-        if a.list and (ROOT / cost_observations.BASELINE).is_file():
-            cost_observations.authorize(ROOT, doc, a.list)
-        dest = Path(a.path)
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        partial = dest.with_name(dest.name + f".{os.getpid()}.partial")
-        partial.write_text(dumps(doc))
-        partial.replace(dest)
+        doc = write_estimate(ROOT, a.path, a.fetch, tuple(a.exclude) if a.exclude is not None else ("test-cost",), a.list)
         for key in ("rust", "python"):
             rows = doc[key]
             tiers = {t: sum(r["tier"] == t for r in rows) for t in TIERS}

@@ -1,0 +1,755 @@
+//! A source occurrence has one identity across retries, independent of
+//! arrival time and batch boundaries. Only producers interpret the data.
+mod agy;
+mod claude;
+mod codex;
+mod reactions;
+pub(crate) mod stream;
+mod turns;
+pub use turns::tools;
+
+use crate::Result;
+use itl_adapters::git;
+use itl_engine::{journal::History, sha256};
+use itl_local::{Store, APPLICATION, PAYLOAD_LIMIT};
+use itl_standard::{workflow::{Pick, Workflow}, Archive, Fact, Id, Oid, Record, Source};
+use serde::{Deserialize, Serialize};
+use serde::de::{self, Deserializer, MapAccess, SeqAccess, Visitor};
+use serde_json::{json, Map, Value};
+use std::{collections::{HashMap, HashSet}, env, io::{Read, Write}, path::Path, time::{SystemTime, UNIX_EPOCH}};
+
+#[derive(Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+struct Event {
+    source: String,
+    key: String,
+    kind: String,
+    version: u32,
+    occurred: Option<String>,
+    inputs: Vec<Id>,
+    #[serde(deserialize_with = "object")]
+    data: Map<String, Value>,
+}
+
+// A plain Value silently keeps the last of two identical keys. With the
+// raw_value feature it also interprets a special key as serialized JSON.
+// Decode application objects literally, on both append and replay.
+struct Literal(Value);
+
+impl<'de> Deserialize<'de> for Literal {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> std::result::Result<Self, D::Error> {
+        struct Json;
+        impl<'de> Visitor<'de> for Json {
+            type Value = Value;
+            fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+                f.write_str("a JSON value")
+            }
+            fn visit_unit<E>(self) -> std::result::Result<Value, E> { Ok(Value::Null) }
+            fn visit_bool<E>(self, v: bool) -> std::result::Result<Value, E> { Ok(v.into()) }
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Value, E> { Ok(v.into()) }
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Value, E> { Ok(v.into()) }
+            fn visit_f64<E>(self, v: f64) -> std::result::Result<Value, E> { Ok(v.into()) }
+            fn visit_str<E>(self, v: &str) -> std::result::Result<Value, E> { Ok(v.into()) }
+            fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> std::result::Result<Value, A::Error> {
+                let mut items = Vec::new();
+                while let Some(Literal(value)) = seq.next_element()? {
+                    items.push(value);
+                }
+                Ok(Value::Array(items))
+            }
+            fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> std::result::Result<Value, A::Error> {
+                let mut items = Map::new();
+                while let Some((name, Literal(value))) = map.next_entry()? {
+                    if items.insert(name, value).is_some() {
+                        return Err(de::Error::custom("duplicate event data key"));
+                    }
+                }
+                Ok(Value::Object(items))
+            }
+        }
+        d.deserialize_any(Json).map(Self)
+    }
+}
+
+fn object<'de, D: Deserializer<'de>>(d: D) -> std::result::Result<Map<String, Value>, D::Error> {
+    match Literal::deserialize(d)?.0 {
+        Value::Object(fields) => Ok(fields),
+        _ => Err(de::Error::custom("expected an event data object")),
+    }
+}
+
+// Only definite wire-format refusals get this classification. In particular,
+// a storage failure can leave a commit with an unknown outcome.
+#[derive(Debug)]
+pub struct InvalidPayload(String);
+
+impl std::fmt::Display for InvalidPayload {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "invalid event payload: {}", self.0)
+    }
+}
+
+impl std::error::Error for InvalidPayload {}
+
+#[derive(Debug)]
+pub struct LaunchUnavailable;
+
+impl std::fmt::Display for LaunchUnavailable {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str("launch unavailable in this journal")
+    }
+}
+
+impl std::error::Error for LaunchUnavailable {}
+
+#[derive(Serialize, Deserialize)]
+struct Entry {
+    recorded_ms: u64,
+    event: Event,
+}
+
+fn valid_label(s: &str) -> bool {
+    !s.trim().is_empty() && s.len() <= 1024 && !s.contains(char::is_control)
+}
+
+impl Event {
+    fn id(&self) -> Result<Id> {
+        if self.version == 0 || !valid_label(&self.source) || !valid_label(&self.key) || !valid_label(&self.kind) {
+            return Err("expected an event source, key, kind and positive version".into());
+        }
+        Ok(identity(&self.source, &self.key))
+    }
+}
+
+fn identity(source: &str, key: &str) -> Id {
+    let hash = sha256(format!("itl-event/v1\0{source}\0{key}").as_bytes());
+    Id(u128::from_be_bytes(hash[..16].try_into().unwrap()))
+}
+
+// V1 requires a standard cause. General append and declared imports share
+// this anchor. The foreground relay can bind directly to its own start.
+fn anchor(store: &Store, root: &Path, rows: &mut Vec<Record>) -> Result<Id> {
+    let id = Id(u128::from_be_bytes(*b"itl-app-scope-v1"));
+    match store.view().record(id).map(|r| &r.fact) {
+        Some(Fact::Observed { .. }) => (),
+        Some(_) => return Err("application anchor ID in use".into()),
+        None => {
+            let value = git::resolve(root, "HEAD")?;
+            let commit = Oid::try_from(value.id)?;
+            let parents = value.parents.into_iter().map(Oid::try_from).collect::<std::result::Result<_, _>>()?;
+            rows.push(Record::new(id, Source::Git, Fact::Observed { commit, parents }));
+        }
+    }
+    Ok(id)
+}
+
+// A pack is a JSON array of entries. Single objects written before packing
+// remain valid. Index once per file, including on out-of-order retries.
+fn unpack(store: &Store, pin: [u8; 32]) -> Result<HashMap<Id, Entry>> {
+    let data = store.payload(pin)?;
+    // Decode each entry at its own root. The pack adds a container beyond
+    // the append protocol's depth limit. Older packs can already reach it.
+    let entries: Vec<&serde_json::value::RawValue> = if data.starts_with(b"[") {
+        serde_json::from_slice(&data)?
+    } else {
+        vec![serde_json::from_slice(&data)?]
+    };
+    let mut index = HashMap::with_capacity(entries.len());
+    for raw in entries {
+        let entry: Entry = serde_json::from_str(raw.get())?;
+        if index.insert(entry.event.id()?, entry).is_some() {
+            return Err("duplicate occurrence in application payload".into());
+        }
+    }
+    Ok(index)
+}
+
+fn pack(store: &Store, scope: Id, rows: &mut Vec<Record>, ids: &[Id], bytes: &mut Vec<u8>) -> Result<()> {
+    bytes.push(b']');
+    let first = store.attachment(APPLICATION, ids[0], scope, bytes)?;
+    rows.extend(ids.iter().map(|&id| Record { id, ..first.clone() }));
+    bytes.clear();
+    Ok(())
+}
+
+// Called only on valid JSON. serde_json can promote an overflowing integer
+// to f64, making two different retries equal. Check the original tokens
+// before committing. Decimal and exponent forms have floating-point semantics.
+fn check_integers(json: &[u8]) -> Result<()> {
+    let mut i = 0;
+    while i < json.len() {
+        match json[i] {
+            b'"' => {
+                i += 1;
+                while json[i] != b'"' {
+                    if json[i] == b'\\' { i += 1; }
+                    i += 1;
+                }
+                i += 1;
+            }
+            b'-' | b'0'..=b'9' => {
+                let start = i;
+                i += 1;
+                while matches!(json.get(i), Some(b'0'..=b'9' | b'.' | b'e' | b'E' | b'+' | b'-')) {
+                    i += 1;
+                }
+                let token = &json[start..i];
+                if token.len() >= 19 && !token.iter().any(|b| matches!(b, b'.' | b'e' | b'E'))
+                    && std::str::from_utf8(token)?.parse::<i64>().is_err()
+                {
+                    return Err("use a string for integers outside the signed 64-bit range".into());
+                }
+            }
+            _ => i += 1,
+        }
+    }
+    Ok(())
+}
+
+fn append(root: &Path, launch: Option<(Id, &str)>) -> Result<()> {
+    const MAX: u64 = 8 * 1024 * 1024;
+    let mut bytes = Vec::new();
+    std::io::stdin().take(MAX + 1).read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > MAX { return Err(InvalidPayload("event batch exceeds 8 MiB".into()).into()); }
+    let events: Vec<Event> = serde_json::from_slice(&bytes).map_err(|e| InvalidPayload(e.to_string()))?;
+    check_integers(&bytes).map_err(|e| InvalidPayload(e.to_string()))?;
+    drop(bytes);
+    if events.len() >= itl_local::MAX_RECORDS {
+        return Err("at most 4095 application events per group".into());
+    }
+    let store = match launch {
+        None => Store::writer(root)?,
+        Some((id, at)) => launch_writer(root, id, at)?,
+    };
+    let added = commit(root, store, events, None)?;
+    writeln!(std::io::stdout().lock(), "{}", json!({"added":added}))?;
+    Ok(())
+}
+
+fn launch_writer(root: &Path, id: Id, at: &str) -> Result<Store> {
+    // An ID supplied with --once can occur in several worktrees.
+    // Check its particular start under the same lock as the append.
+    let (store, history) = Store::writer_with_history(root)?;
+    if !history.is_some_and(|h| h.groups().any(|(rows, group)|
+        group.head().sha256 == at && rows.iter().any(|r|
+            r.input.id == id && matches!(r.input.fact, Fact::Started { .. })
+        )
+    )) {
+        return Err(LaunchUnavailable.into());
+    }
+    Ok(store)
+}
+
+fn commit(root: &Path, store: Store, mut events: Vec<Event>, import: Option<(Id, &str)>) -> Result<Vec<Id>> {
+    if let Some((id, source)) = import {
+        stream::check(&store, id, source)?;
+        // An identical later declaration can verify an observed stream,
+        // never extend it or change its basis.
+        if matches!(store.view().record(events[0].id()?).map(|r| &r.fact),
+                    Some(Fact::Extension { topic: APPLICATION, cause, .. }) if *cause == id) {
+            events[0].kind = "TurnObserved".into();
+            events[0].data.insert("basis".into(), "stdout".into());
+            let added = stage(&store, id, events, &mut Vec::new())?;
+            if !added.is_empty() { return Err("stdout recording differs from import".into()); }
+            return Ok(added);
+        }
+    }
+    // Opening the writer reconciles an interrupted group. An empty
+    // request has nothing new to anchor to the current Git HEAD.
+    if events.is_empty() { return Ok(Vec::new()); }
+    let mut rows = Vec::new();
+    let scope = anchor(&store, root, &mut rows)?;
+    let added = stage(&store, scope, events, &mut rows)?;
+    if !added.is_empty() { store.append(rows)?; }
+    Ok(added)
+}
+
+// Stage complete packs under the caller's lock. A foreground observation
+// joins the same atomic group as the process outcome and optional output.
+fn stage(store: &Store, scope: Id, events: Vec<Event>, rows: &mut Vec<Record>) -> Result<Vec<Id>> {
+    let recorded_ms = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis().try_into()?;
+    let mut pending = HashMap::new();
+    let mut added = vec![];
+    let mut retries = HashMap::new();
+    for event in events {
+        let id = event.id()?;
+        if let Some(record) = store.view().record(id) {
+            if let Fact::Extension { topic: APPLICATION, sha256, cause } = record.fact {
+                if cause == scope {
+                    retries.entry(sha256).or_insert_with(Vec::new).push((id, event));
+                    continue;
+                }
+            }
+            return Err(format!("conflicting occurrence {id}").into());
+        }
+        if let Some(first) = pending.get(&id) {
+            if first != &event { return Err(format!("conflicting occurrence {id}").into()); }
+            continue;
+        }
+        for input in &event.inputs {
+            if !pending.contains_key(input) && store.view().record(*input).is_none() {
+                return Err(format!("unknown earlier input {input}").into());
+            }
+        }
+        pending.insert(id, event);
+        added.push(id);
+    }
+    for (pin, attempts) in retries {
+        let prior = unpack(store, pin)?;
+        for (id, event) in attempts {
+            if prior.get(&id).is_none_or(|previous| previous.event != event) {
+                return Err(format!("conflicting occurrence {id}").into());
+            }
+        }
+    }
+    let mut start = 0;
+    let mut bytes = Vec::new();
+    for (i, id) in added.iter().enumerate() {
+        let entry = Entry { recorded_ms, event: pending.remove(id).unwrap() };
+        let encoded = serde_json::to_vec(&entry)?;
+        // Reserve one byte for the separator or opening bracket and one for the close.
+        if encoded.len() + 2 > PAYLOAD_LIMIT {
+            return Err(InvalidPayload("event and framing exceed 1 MiB".into()).into());
+        }
+        if bytes.len() + encoded.len() + 2 > PAYLOAD_LIMIT {
+            pack(store, scope, rows, &added[start..i], &mut bytes)?;
+            start = i;
+        }
+        bytes.push(if bytes.is_empty() { b'[' } else { b',' });
+        bytes.extend_from_slice(&encoded);
+    }
+    if !added.is_empty() {
+        pack(store, scope, rows, &added[start..], &mut bytes)?;
+    }
+    Ok(added)
+}
+
+#[derive(Serialize)]
+struct Export {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    stdout: Option<Id>,
+    id: Id,
+    offset: u64,
+    recorded_ms: u64,
+    #[serde(flatten)]
+    event: Event,
+}
+
+// Keep at most one decoded pack. All readers check occurrence identity.
+fn visit(store: &Store, attachments: impl Iterator<Item = (u64, Id, Id, [u8; 32])>,
+         mut accept: impl FnMut(Export) -> Result<()>) -> Result<()> {
+    let mut previous = None;
+    let mut index = HashMap::new();
+    for (offset, id, cause, pin) in attachments {
+        if previous != Some(pin) {
+            index = unpack(store, pin)?;
+            previous = Some(pin);
+        }
+        let entry = index.remove(&id).ok_or("application identity differs from journal")?;
+        let stdout = store.view().invocation(cause).map(|step| step.id);
+        accept(Export { stdout, offset, id, recorded_ms: entry.recorded_ms, event: entry.event })?;
+    }
+    Ok(())
+}
+
+// Keep references at the declared scope in both directions. A reference
+// to a conversation cannot identify which of its turns an event used.
+fn session_input(store: &Store, id: Id) -> Option<(&'static str, Id)> {
+    let view = store.view();
+    if let Some(row) = view.invocation(id) { return Some(("invocation", row.session)); }
+    view.session(id).map(|_| ("session", id))
+}
+
+// Replay the pinned workflow only on the first human-readable link to
+// a pick. The extension's cause is the first candidate, never a verdict.
+#[derive(Default)]
+struct Links {
+    history: Option<History<Archive>>,
+    picks: HashMap<Id, Option<Id>>,
+}
+
+impl Links {
+    fn write(&mut self, store: &Store, id: Id, prefix: &str, suffix: &str, out: &mut Vec<u8>) -> Result<bool> {
+        if let Some((scope, session)) = session_input(store, id) {
+            write!(out, "{prefix}{scope} {id}")?;
+            if session != id { write!(out, "  session {session}")?; }
+            writeln!(out, "  → itl show {id}{suffix}")?;
+            return Ok(true);
+        }
+        if !store.view().record(id).is_some_and(Pick::is_decision) { return Ok(false); }
+        if let Some(history) = self.history.take() {
+            self.picks = Workflow::read(&history)?.steps.into_iter()
+                .filter_map(|step| Some((step.invocation, step.pick?.winner()))).collect();
+        }
+        write!(out, "{prefix}pick {id}")?;
+        if let Some(winner) = self.picks.get(&id).ok_or("missing pick decision")? {
+            let (_, session) = session_input(store, *winner).ok_or("missing selected invocation")?;
+            writeln!(out, "  selected {winner}  → itl show {session}{suffix}")?;
+        } else {
+            writeln!(out, "  no selection")?;
+        }
+        Ok(true)
+    }
+}
+
+#[derive(Default)]
+pub struct References {
+    pub count: usize,
+    pub examples: Vec<(Id, String)>,
+}
+
+#[derive(Default)]
+pub struct Activity {
+    pub references: HashMap<Id, References>,
+    pub turns: turns::Turns,
+    pub reactions: reactions::Reactions,
+}
+
+// Picks can only select prior invocations. Keep the decision itself as
+// a distinct input and never infer a winner from the first candidate.
+fn session_inputs(session: Id, workflow: &Workflow) -> HashSet<Id> {
+    let mut inputs = HashSet::from([session]);
+    for step in &workflow.steps {
+        if step.session == Some(session)
+            || step.pick.as_ref().and_then(Pick::winner).is_some_and(|id| inputs.contains(&id)) {
+            inputs.insert(step.invocation);
+        }
+    }
+    inputs
+}
+
+pub fn uses(store: &Store, selected: Id, workflow: &Workflow) -> Result<Activity> {
+    let inputs = if store.view().session(selected).is_some() {
+        session_inputs(selected, workflow)
+    } else {
+        HashSet::from([selected])
+    };
+    let mut turns = turns::Turns::default();
+    let mut reactions = reactions::Reactions::default();
+    let mut counts = HashMap::<Id, References>::new();
+    let mut seen = HashSet::new();
+    visit(store, store.attachments(APPLICATION), |row| {
+        turns.observe(store, selected, &row);
+        seen.clear();
+        for &input in &row.event.inputs {
+            // Count the decision separately. An event naming both the pick
+            // and a candidate made two distinct declarations.
+            if inputs.contains(&input) && seen.insert(input) {
+                let refs = counts.entry(input).or_default();
+                refs.count += 1;
+                if refs.examples.len() < 3 {
+                    refs.examples.push((row.id, row.event.kind.clone()));
+                }
+            }
+        }
+        reactions.observe(store, row, !seen.is_empty());
+        Ok(())
+    })?;
+    Ok(Activity { references: counts, turns, reactions })
+}
+
+pub fn read(store: &Store, history: Option<History<Archive>>, json: bool, focus: Option<Id>,
+            suffix: &str, output: &mut Vec<u8>) -> Result<()> {
+    if focus.is_some_and(|id| store.view().record(id).is_none()) {
+        return Err("unknown event or observation".into());
+    }
+    // Inputs can only point backwards. A forward pass finds descendants,
+    // a separate reverse pass finds ancestors. Never descend again from a
+    // shared prerequisite, or ascend through a shared result.
+    let mut selected: HashSet<_> = focus.into_iter().collect();
+    if json { output.push(b'['); }
+    let base = output.len();
+    let mut rows = Vec::new();
+    let mut past_focus = false;
+    let mut links = Links { history, ..Links::default() };
+    visit(store, store.attachments(APPLICATION), |row| {
+        if focus.is_some() {
+            if row.event.inputs.iter().any(|i| selected.contains(i)) {
+                selected.insert(row.id);
+            }
+            // Later rows cannot be ancestors. Verify them in visit, but
+            // skip rendering and retaining unrelated branches.
+            if selected.contains(&row.id) {
+                past_focus = true;
+            } else if past_focus {
+                return Ok(());
+            }
+        }
+        if json && output.len() > base { output.push(b','); }
+        let start = output.len();
+        if json {
+            serde_json::to_writer(&mut *output, &row)?;
+        } else {
+            let event = &row.event;
+            writeln!(output, "{}  {}  {}  {} v{}  {}  inputs {}",
+                row.offset, row.id, event.source, event.kind, event.version, event.key, json!(event.inputs))?;
+            for &input in &event.inputs {
+                links.write(store, input, "    ", suffix, output)?;
+            }
+        }
+        if focus.is_some() {
+            rows.push((row.id, row.event.inputs, start..output.len()));
+        }
+        Ok(())
+    })?;
+    if let Some(id) = focus {
+        let mut ancestors = HashSet::from([id]);
+        for (id, inputs, _) in rows.iter().rev() {
+            if ancestors.contains(id) { ancestors.extend(inputs); }
+        }
+        selected.extend(ancestors);
+        // Compact selected ranges in place, preserving the replay prefix.
+        // Each retained row already has space for its JSON separator.
+        let mut end = base;
+        for (id, _, range) in rows {
+            if !selected.contains(&id) { continue; }
+            if json && end != base { output[end] = b','; end += 1; }
+            let length = range.len();
+            if end != range.start { output.copy_within(range, end); }
+            end += length;
+        }
+        output.truncate(end);
+    }
+    if json {
+        output.extend_from_slice(b"]\n");
+    } else if output.len() > base {
+        writeln!(output, "Open one event with itl events inspect ID{suffix}")?;
+    }
+    Ok(())
+}
+
+// The journal identifies the committed occurrence. Only open its pack,
+// even when the inputs or results are stored in other payloads.
+fn inspect(store: &Store, history: Option<History<Archive>>, target: Id, json: bool,
+           suffix: &str, output: &mut Vec<u8>) -> Result<()> {
+    let missing = || format!("expected an application event ID, see itl events{suffix}");
+    if !matches!(store.view().record(target).map(|r| &r.fact), Some(Fact::Extension { topic: APPLICATION, .. })) {
+        return Err(missing().into());
+    }
+    let &(offset, ..) = store.view().issues().iter()
+        .find(|&&(_, id, decision)| id == target && decision == itl_standard::Decision::Opaque)
+        .ok_or_else(missing)?;
+    let mut links = Links { history, ..Links::default() };
+    visit(store, store.attachments_in(APPLICATION, offset..offset + 1), |row| {
+        if json {
+            serde_json::to_writer(&mut *output, &row)?;
+            output.push(b'\n');
+            return Ok(());
+        }
+        let event = row.event;
+        writeln!(output, "{:?} v{}  {target}  offset {offset}", event.kind, event.version)?;
+        writeln!(output, "  source {:?}  key {:?}", event.source, event.key)?;
+        if let Some(step) = row.stdout {
+            writeln!(output, "  stdout of invocation {step}  → itl show {step}{suffix}")?;
+        }
+        if let Some(time) = event.occurred {
+            writeln!(output, "  occurred {time:?} (source)")?;
+        }
+        writeln!(output, "  recorded {}", crate::sessions::timestamp(row.recorded_ms))?;
+        // JSON escapes ASCII controls. Keep other terminal control bytes
+        // out of the human-readable report as well.
+        let data = serde_json::to_string(&event.data)?;
+        write!(output, "  data ")?;
+        let mut rest = data.as_str();
+        while let Some(i) = rest.find(char::is_control) {
+            let control = rest[i..].chars().next().unwrap();
+            write!(output, "{}\\u{:04x}", &rest[..i], control as u32)?;
+            rest = &rest[i + control.len_utf8()..];
+        }
+        writeln!(output, "{rest}")?;
+        for input in event.inputs {
+            if links.write(store, input, "  input ", suffix, output)? { continue; }
+            if matches!(store.view().record(input).map(|r| &r.fact),
+                        Some(Fact::Extension { topic: APPLICATION, .. })) {
+                writeln!(output, "  input event  → itl events inspect {input}{suffix}")?;
+            } else {
+                writeln!(output, "  input observation {input}")?;
+            }
+        }
+        writeln!(output, "Trace inputs and results  → itl events --from {target}{suffix}")?;
+        Ok(())
+    })
+}
+
+// A projection may know several occurrence IDs before it knows which
+// were committed. Select their packs under one lock and one journal head.
+fn lookup(args: &[&str]) -> Result<()> {
+    let (selection, extra) = crate::report::Selection::parse(args)?;
+    if !extra.is_empty() { return Err("expected events lookup [--at HEAD] [--offline DIRECTORY]".into()); }
+    // Finish reading a possible pipeline before taking the journal lock.
+    const MAX: u64 = 1024 * 1024;
+    let mut bytes = Vec::new();
+    std::io::stdin().take(MAX + 1).read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > MAX { return Err("lookup exceeds 1 MiB".into()); }
+    let ids: Vec<Id> = serde_json::from_slice(&bytes)?;
+    if ids.len() > itl_local::MAX_RECORDS { return Err("expected at most 4096 event IDs".into()); }
+    let wanted: HashSet<_> = ids.into_iter().collect();
+    selection.print(|store, _, _, output| {
+        for &id in &wanted {
+            if let Some(record) = store.view().record(id) {
+                if !matches!(record.fact, Fact::Extension { topic: APPLICATION, .. }) {
+                    return Err(format!("expected an application event ID, found observation {id}").into());
+                }
+            }
+        }
+        let selected = store.attachments(APPLICATION).filter(|(_, id, ..)| wanted.contains(id));
+        output.push(b'[');
+        visit(store, selected, |row| {
+            if output.len() > 1 { output.push(b','); }
+            serde_json::to_writer(&mut *output, &row)?;
+            if output.len() + 2 > 16 * 1024 * 1024 {
+                return Err("lookup result exceeds 16 MiB, request fewer IDs".into());
+            }
+            Ok(())
+        })?;
+        output.extend_from_slice(b"]\n");
+        Ok(())
+    })
+}
+
+// Resume only from a verified group boundary. An event ID can occur
+// on two different histories or inside a batch. Neither is a cursor.
+fn changes(mut args: &[&str]) -> Result<()> {
+    let (mut offline, mut after, mut at, mut groups) = (None, None, None, None);
+    let mut sources = HashSet::new();
+    let mut prefixes = Vec::new();
+    let mut stream = false;
+    while !args.is_empty() {
+        args = match args {
+            ["--offline", path, tail @ ..] if offline.is_none() => { offline = Some(*path); tail }
+            ["--after", head, tail @ ..] if after.is_none() => { after = Some(*head); tail }
+            ["--at", head, tail @ ..] if at.is_none() => { at = Some(*head); tail }
+            ["--stream", tail @ ..] if !stream => { stream = true; tail }
+            ["--source", name, tail @ ..] if valid_label(name) => { sources.insert(*name); tail }
+            ["--source-prefix", prefix, tail @ ..] if valid_label(prefix) => { prefixes.push(*prefix); tail }
+            ["--groups", n, tail @ ..] if groups.is_none() => {
+                groups = Some(n.parse::<std::num::NonZeroUsize>()?.get());
+                tail
+            }
+            _ => return Err("expected events changes [--stream] [--source NAME] [--source-prefix TEXT] [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]".into()),
+        };
+    }
+    let (store, history) = match offline {
+        Some(path) => Store::offline_with_history(path.into())?,
+        None => Store::read_with_history(&git::root(&env::current_dir()?)?)?,
+    };
+    let Some(history) = history else {
+        if after.is_some() || at.is_some() { return Err("unknown revision in empty history".into()); }
+        drop(store);
+        writeln!(std::io::stdout().lock(), "{}", json!({"events": [], "through": null, "head": null}))?;
+        return Ok(());
+    };
+    let boundary = |pin: &str| history.groups().map(|(_, group)| group.head())
+        .find(|head| head.sha256 == pin).ok_or("unknown journal revision");
+    let start = after.map(boundary).transpose()?.map_or(0, |head| head.next);
+    let target = at.map(boundary).transpose()?.unwrap_or_else(|| history.head());
+    if start > target.next { return Err("cursor is later than the selected revision".into()); }
+    // The archive and index already agree on a complete, verified history.
+    // Never keep a writer waiting while the consumer processes a page.
+    let store = store.detach()?;
+    // Keep just the page boundaries and index while loading payloads.
+    let mut pages = Vec::new();
+    {
+        let mut heads = history.groups().map(|(_, group)| group.head())
+            .skip_while(|h| h.next <= start).take_while(|h| h.next <= target.next);
+        loop {
+            // Count standard-only groups too. Even an exhausted cursor gets
+            // one page, whose through and head are equal.
+            let through = heads.by_ref().take(groups.unwrap_or(32)).last().unwrap_or(target);
+            pages.push(through.clone());
+            if !stream || through.next == target.next { break; }
+        }
+    }
+    let head = json!(target.sha256);
+    drop(history);
+    let mut offset = start;
+    let mut output = Vec::new();
+    let mut stdout = std::io::stdout().lock();
+    let all_sources = sources.is_empty() && prefixes.is_empty();
+    for through in pages {
+        output.clear();
+        write!(output, "{{\"head\":{head},\"through\":{},\"events\":[", json!(through.sha256))?;
+        let base = output.len();
+        visit(&store, store.attachments_in(APPLICATION, offset..through.next), |row| {
+            // Selection affects output only. A skipped event still has to
+            // match its committed pack before this cursor can advance.
+            let source = row.event.source.as_str();
+            if all_sources || sources.contains(source) || prefixes.iter().any(|&prefix| source.starts_with(prefix)) {
+                if output.len() != base { output.push(b','); }
+                serde_json::to_writer(&mut output, &row)?;
+            }
+            Ok(())
+        })?;
+        // Publish only complete pages. A failed pack leaves the previous
+        // cursor usable and no bytes of the failed page on stdout.
+        output.extend_from_slice(b"]}\n");
+        stdout.write_all(&output)?;
+        offset = through.next;
+    }
+    Ok(())
+}
+
+pub fn run(mut args: &[&str]) -> Result<()> {
+    if let ["lookup", tail @ ..] = args { return lookup(tail); }
+    if let ["changes", tail @ ..] = args { return changes(tail); }
+    if let ["import-codex", id] = args {
+        return stream::Format::Codex.import(id.parse()?);
+    }
+    if let ["import-claude", id] = args {
+        return stream::Format::Claude.import(id.parse()?);
+    }
+    if let ["import-agy", id] = args {
+        return stream::Format::Agy.import(id.parse()?);
+    }
+    if let ["append", options @ ..] = args {
+        let launch = match options {
+            [] => None,
+            ["--launch", id, head] if head.len() == 64 && head.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+                => Some((id.parse()?, *head)),
+            _ => return Err("expected events append [--launch INVOCATION HEAD]".into()),
+        };
+        return append(&git::root(&env::current_dir()?)?, launch);
+    }
+    let reactions = args.first() == Some(&"reactions");
+    let mut target = None;
+    if reactions {
+        args = &args[1..];
+    } else if let ["inspect", id, tail @ ..] = args {
+        target = Some(id.parse()?);
+        args = tail;
+    }
+    let (selection, options) = crate::report::Selection::parse(args)?;
+    let mut args = options.as_slice();
+    let (mut json, mut focus, mut session) = (false, None, None);
+    while !args.is_empty() {
+        args = match args {
+            ["--json", tail @ ..] if !json => { json = true; tail }
+            ["--from", id, tail @ ..] if target.is_none() && focus.is_none() && session.is_none() => {
+                focus = Some(id.parse()?); tail
+            }
+            ["--session", id, tail @ ..] if reactions && focus.is_none() && session.is_none() => {
+                session = Some(id.parse()?); tail
+            }
+            _ if reactions => return Err("expected events reactions [--from ID | --session ID] [--json] [--at HEAD] [--offline DIRECTORY]".into()),
+            _ => return Err("expected events [inspect ID | [reactions] [--from ID]] [--json] [--at HEAD] [--offline DIRECTORY]".into()),
+        };
+    }
+    selection.print(|s, history, suffix, out| {
+        if reactions {
+            let roots = if let Some(id) = session {
+                s.view().session(id).ok_or("unknown session")?;
+                let workflow = Workflow::read(&history.ok_or("no recorded history")?)?;
+                Some(session_inputs(id, &workflow))
+            } else if let Some(id) = focus {
+                s.view().record(id).ok_or("unknown event or observation")?;
+                Some(HashSet::from([id]))
+            } else { None };
+            return reactions::read(s, roots, json, suffix, out);
+        }
+        let history = history.filter(|_| !json);
+        match target {
+            Some(id) => inspect(s, history, id, json, suffix, out),
+            None => read(s, history, json, focus, suffix, out),
+        }
+    })
+}

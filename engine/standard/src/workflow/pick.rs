@@ -39,6 +39,12 @@ pub struct Pick {
 }
 
 impl Pick {
+    /// Recognize a decision record, as distinct from a candidate entry.
+    /// Only replay of the complete group can establish its outcome.
+    pub fn is_decision(record: &Record) -> bool {
+        matches!(record.fact, Fact::Extension { topic: FIRST | LISTED, .. })
+    }
+
     fn new<'a>(
         id: Id, before: &str, order: Order, candidates: impl Iterator<Item = Id>,
         lookup: impl Fn(Id) -> Option<&'a Step>,

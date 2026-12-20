@@ -184,6 +184,12 @@ _CLOCK_SCOPES = {
     "662760e4de298ae52e8d79e820b03cd09ddb99078f9654ec820a7bb53b9b97e5",
     # Batch retry identity checks and resubmit help. The same admission program and clocks as 6ca65f92.
     "ede9e040e9652d1861001b28f993db905330644f36afbe670406a117e3bd97dc",
+    # Optional observations after direct submission and resubmission. No admission or clock changes.
+    "37cf504e9abbdda82fd953791c4a1584f6584997a156f6819b13ee6efbea1a24",
+    # Distinguish the requester on reuse and record whether a retry moved its row. Same admission and clocks.
+    "1fc28bf2fb556387e85b5d362ff42a048d35986516e9663b08ba427508d24ef8",
+    # Runner.prepare records successful export of pinned results. No admission or clock changes.
+    "c5cc7bdfb8ae87d27f5a9e82cc5b3382e491c5f82fd4eaeac8c17c767b2190af",
 }
 
 

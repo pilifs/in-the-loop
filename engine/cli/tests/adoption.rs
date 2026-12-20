@@ -88,6 +88,9 @@ fn dirty_project_adopts_compares_replays_and_removes_without_a_trace() {
     good(command(&repo, "cp").arg(env!("CARGO_BIN_EXE_itl")).arg(&binary).output().unwrap());
     let cli = |args: &[&str]| good(command(&repo, binary.to_str().unwrap()).args(args).output().unwrap());
     assert!(cli(&["log"]).contains("no session evidence"));
+    let empty: serde_json::Value = serde_json::from_str(&cli(&["why", "--json"])).unwrap();
+    assert_eq!(empty["assertions"], serde_json::json!([]));
+    assert!(empty["head"].is_null());
     assert!(!tmp.path().join("state").exists());
     let mut child = command(&repo, binary.to_str().unwrap())
         .args(["run", "--instructions", "untracked", "--", executable.to_str().unwrap(), "private argument"])
@@ -113,6 +116,13 @@ fn dirty_project_adopts_compares_replays_and_removes_without_a_trace() {
     let why = cli(&["why"]);
     assert!(why.contains(&one) && why.contains(&two) && why.contains("Operator assertion"));
     cli(&["withdraw", &assertion]);
+    let links: serde_json::Value = serde_json::from_str(&cli(&["why", "HEAD", "--json"])).unwrap();
+    let claims = links["assertions"].as_array().unwrap();
+    assert_eq!(claims.len(), 2);
+    assert!(claims.iter().all(|r| r["scope"] == "session" && r.get("invocation").is_none()));
+    assert!(claims.iter().find(|r| r["id"] == assertion).unwrap()["withdrawn_by"].is_string());
+    assert_eq!(links["invocations"].as_array().unwrap().len(), 1);
+    assert_eq!(links["invocations"][0]["session"], two);
     let report = cli(&["log"]);
     assert!(!report.contains(&one) && report.contains(&two));
     let replay = cli(&["replay"]);
@@ -202,7 +212,10 @@ fn recording_reconciles_an_identical_lost_reply_before_accepting_more_work() {
     let dir = PathBuf::from(read(&repo, &["path"]).trim());
     let tip = dir.join("tip");
     let before: serde_json::Value = serde_json::from_slice(&fs::read(&tip).unwrap()).unwrap();
+    let journal = dir.join("events");
+    let prefix = fs::read(&journal).unwrap();
     read(&repo, &["link", &session_id]);
+    let committed = fs::read(&journal).unwrap();
     let after: serde_json::Value = serde_json::from_slice(&fs::read(&tip).unwrap()).unwrap();
     let pin: Head = serde_json::from_value(after["head"].clone()).unwrap();
     let identity = Archive::identity(dir.file_name().unwrap().to_str().unwrap());
@@ -210,13 +223,30 @@ fn recording_reconciles_an_identical_lost_reply_before_accepting_more_work() {
     let pending = saved.groups().last().unwrap().0;
     let intent = serde_json::json!({"head": before["head"], "pending": pending});
     fs::write(&tip, serde_json::to_vec(&intent).unwrap()).unwrap();
-    assert!(!itl(&repo, &["replay"]).output().unwrap().status.success());
+    let blocked = itl(&repo, &["replay"]).output().unwrap();
+    assert!(!blocked.status.success());
+    assert!(String::from_utf8(blocked.stderr).unwrap().contains("itl events append"));
     assert!(!itl(&repo, &["impact", "--head"]).output().unwrap().status.success());
     let destination = repo.parent().unwrap().join("private copy");
     fs::DirBuilder::new().mode(0o700).create(&destination).unwrap();
     assert!(!itl(&repo, &["snapshot"]).arg(&destination).output().unwrap().status.success());
     assert_eq!(fs::read_dir(&destination).unwrap().count(), 0);
     assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&tip).unwrap()).unwrap(), intent);
+    // Reconcile both an already written group and an intent that never
+    // reached the journal. Neither needs an application anchor or Git HEAD.
+    git(&repo, &["symbolic-ref", "HEAD", "refs/heads/unborn"]);
+    for bytes in [&committed, &prefix] {
+        fs::write(&journal, bytes).unwrap();
+        fs::write(&tip, serde_json::to_vec(&intent).unwrap()).unwrap();
+        let mut child = itl(&repo, &["events", "append"]).stdin(Stdio::piped())
+            .stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(b"[]").unwrap();
+        assert_eq!(good(child.wait_with_output().unwrap()).trim(), r#"{"added":[]}"#);
+        assert_eq!(fs::read(&journal).unwrap(), committed);
+        assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&tip).unwrap()).unwrap(), after);
+    }
+    git(&repo, &["symbolic-ref", "HEAD", "refs/heads/main"]);
+    fs::write(&tip, serde_json::to_vec(&intent).unwrap()).unwrap();
     assert!(read(&repo, &["link", &session_id]).contains("existing assertion"));
     assert_eq!(read(&repo, &["impact", "--head"]).trim(), pin.sha256);
     assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&tip).unwrap()).unwrap(), after);
@@ -435,6 +465,27 @@ fn choose_from_a_committed_prefix_and_follow_both_consumers_offline() {
     assert_eq!(read(&repo, &["impact", "--head"]), end);
     let dir = PathBuf::from(read(&repo, &["path"]).trim());
     let frozen = snapshot(&dir);
+    // The late candidate has now succeeded. The handoff still goes through
+    // the winner at the pick, in both directions, with no Git on replay.
+    let show = |number| good(command(tmp.path(), env!("CARGO_BIN_EXE_itl")).env("PATH", "")
+        .args(["show", number, "--offline"]).arg(&dir).output().unwrap());
+    let winner = show("4");
+    let session = winner.split_whitespace().nth(1).unwrap();
+    assert!(winner.contains(&format!("selected for pick {stable}")));
+    assert!(winner.contains(&format!("matching file declared by {check}")));
+    assert!(winner.contains(&format!("context declared by {review}")));
+    for (number, role) in [("1", "context"), ("2", "matching file")] {
+        let downstream = show(number);
+        assert!(downstream.contains(&format!("{role} from pick {stable}  selected {first}  → itl show {session} --offline")));
+        let child = if role == "context" { &review } else { &check };
+        assert!(winner.contains(&format!("session {}  → itl show {child} --offline", downstream.split_whitespace().nth(1).unwrap())));
+        assert!(show(child).contains(&format!("from pick {stable}  selected {first}")));
+    }
+    let others = [show("3"), show("5")];
+    for other in &others {
+        assert!(other.contains(&format!("candidate for pick {stable}")));
+        assert!(!other.contains(&check) && !other.contains(&review));
+    }
     let query = |at: &str, args: &[&str]| {
         let out = command(tmp.path(), env!("CARGO_BIN_EXE_itl")).env("PATH", "")
             .args(["impact", "--offline"]).arg(&dir).args(["--at", at.trim(), "--json"])
@@ -488,6 +539,41 @@ fn choose_from_a_committed_prefix_and_follow_both_consumers_offline() {
     assert_eq!(chained["retained"], serde_json::json!([check, a, b, consumer]));
     assert_eq!(chained["transferred"].as_array().unwrap().len(), 2);
     assert_eq!(chained["picks"][1]["proposed"], b);
+
+    // A domain event can consume the choice itself. The first listed
+    // candidate finished later. Its session must not inherit the consumer.
+    let failed = read(&repo, &["id"]);
+    assert_eq!(itl(&repo, &["run", "--once", failed.trim(), "--", "false"]).output().unwrap().status.code(), Some(1));
+    let empty = read(&repo, &["id"]);
+    assert_eq!(itl(&repo, &["pick", failed.trim(), "--id", empty.trim()]).output().unwrap().status.code(), Some(1));
+    let mut append = itl(&repo, &["events", "append"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    let records = serde_json::json!([
+        {"source":"checks","kind":"Chosen","key":"one","version":1,"data":{},"inputs":[stable,stable]},
+        {"source":"checks","kind":"Skipped","key":"two","version":1,"data":{},"inputs":[empty.trim()]}
+    ]);
+    append.stdin.take().unwrap().write_all(records.to_string().as_bytes()).unwrap();
+    let ids: serde_json::Value = serde_json::from_str(&good(append.wait_with_output().unwrap())).unwrap();
+    let chosen = ids["added"][0].as_str().unwrap();
+    let skipped = ids["added"][1].as_str().unwrap();
+    let frozen = snapshot(&dir);
+    let winner = show(session);
+    assert!(winner.contains(&format!("application references to the pick 1  → itl events --from {stable} --offline")));
+    assert!(winner.contains(&format!("itl events inspect {chosen} --offline")));
+    let rejected = show("1");
+    assert!(rejected.contains(&format!("candidate for pick {}", empty.trim())));
+    assert!(!rejected.contains(skipped));
+    for previous in &others {
+        let other = show(previous.split_whitespace().nth(1).unwrap());
+        assert!(!other.contains(chosen));
+    }
+    let offline = |args: &[&str]| good(command(tmp.path(), env!("CARGO_BIN_EXE_itl")).env("PATH", "")
+        .args(["events"]).args(args).arg("--offline").arg(&dir).output().unwrap());
+    let link = format!("pick {stable}  selected {first}  → itl show {session} --offline");
+    assert!(offline(&["inspect", chosen]).contains(&link));
+    assert!(offline(&["--from", stable]).contains(&link));
+    assert!(offline(&["inspect", skipped]).contains(&format!("pick {}  no selection", empty.trim())));
+    assert_eq!(offline(&["--json", "--from", &first]).trim(), "[]");
+    assert_eq!(snapshot(&dir), frozen);
 }
 
 #[test]
@@ -660,6 +746,7 @@ fn a_reserved_launch_survives_races_lost_receipts_and_recording_failure() {
     fs::write(&tip, serde_json::to_vec(&intent).unwrap()).unwrap();
     assert!(retry(uncertain.trim()).contains("completion unknown"));
     assert!(retry(uncertain.trim()).contains("completion unknown"));
+    assert!(read(&repo, &["show"]).contains("1970-01-01 00:00:00.001 UTC"));
     let failed = read(&repo, &["id"]);
     let launch = itl(&repo, &["run", "--once", failed.trim(), "--", "/missing-itl-command"]).output().unwrap();
     assert_eq!(launch.status.code(), Some(127));
@@ -1387,4 +1474,1596 @@ fn catalog_replays_picks_at_their_own_cutoffs_and_never_reuses_a_late_finish() {
         assert_eq!(mode & 0o077, 0);
         assert!(!bytes.windows(16).any(|b| b == b"private argument"));
     }
+}
+
+#[test]
+fn changed_files_match_only_the_parent_where_the_bytes_changed() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let root = git(&repo, &["rev-parse", "HEAD"]);
+    let save = |parents: &[&str]| {
+        let tree = git(&repo, &["write-tree"]);
+        let mut cmd = command(&repo, "git");
+        cmd.args(["-c", "user.name=Demo", "-c", "user.email=demo@example.invalid",
+                  "commit-tree", tree.trim(), "-m", "test"]);
+        for parent in parents { cmd.args(["-p", parent]); }
+        let id = good(cmd.output().unwrap()).trim().to_string();
+        git(&repo, &["update-ref", "HEAD", &id]);
+        id
+    };
+    let observe = || session(&itl(&repo, &["run", "--output", "--changed", "--", "true"]).output().unwrap());
+    fs::write(repo.join("--changed"), "same bytes").unwrap();
+    git(&repo, &["add", "--", "--changed"]);
+    let left = save(&[root.trim()]);
+    let unchanged = observe();
+    git(&repo, &["update-index", "--force-remove", "--", "--changed"]);
+    let right = save(&[root.trim()]);
+    let added = observe();
+    git(&repo, &["add", "--", "--changed"]);
+    git(&repo, &["update-index", "--chmod=+x", "--", "--changed"]);
+    let merge = save(&[&left, &right]);
+    // The literal lookup accepts both parents. The tree difference
+    // excludes the parent where only the executable bit changed.
+    let literal = read(&repo, &["why", "--file", "--changed"]);
+    assert!(literal.contains(&unchanged) && literal.contains(&added));
+    let report = read(&repo, &["why", &merge, "--changed"]);
+    assert!(report.contains(&added) && report.contains(&right) && report.contains("\"--changed\""));
+    assert!(!report.contains(&unchanged) && !report.contains(&left));
+    let link = read(&repo, &["link", &added]);
+    assert!(read(&repo, &["why", "--changed"]).contains("No new matches"));
+    read(&repo, &["withdraw", link.split_whitespace().nth(1).unwrap()]);
+    assert!(read(&repo, &["why", "--changed"]).contains("No new matches"));
+}
+
+#[test]
+fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let run = |args: &[&str], code| {
+        let output = itl(&repo, args).output().unwrap();
+        assert_eq!(output.status.code(), Some(code), "{output:?}");
+        let invocation = std::str::from_utf8(&output.stderr).unwrap().split_whitespace().nth(4).unwrap();
+        (session(&output), invocation.to_owned())
+    };
+    let save = |file: &str| {
+        git(&repo, &["add", file]);
+        let tree = git(&repo, &["write-tree"]);
+        let tip = good(command(&repo, "git").args(["-c", "user.name=Demo", "-c", "user.email=demo@example.invalid",
+            "commit-tree", tree.trim(), "-p", "HEAD", "-m", file]).output().unwrap());
+        git(&repo, &["update-ref", "HEAD", tip.trim()]);
+        tip.trim().to_owned()
+    };
+    let (a, example) = run(&["run", "--label", "write expected", "--file-names", "--output", "expected", "--",
+        "sh", "-c", "echo 2 > expected"], 0);
+    let (_, fail) = run(&["run", "--session", &a, "--label", "check before", "--", "test", "1", "=", "2"], 1);
+    let (c, _) = run(&["run", "--label", "unrelated", "--", "sh", "-c", "echo docs > manual"], 0);
+    fs::create_dir(repo.join("private-dir")).unwrap();
+    fs::copy(repo.join("expected"), repo.join("private-dir/copied example")).unwrap();
+    fs::copy(repo.join("untracked"), repo.join("private-dir/rules.md")).unwrap();
+    let (b, fix) = run(&["run", "--label", "check rounding", "--file-names", "--instructions", "private-dir/rules.md",
+        "--input", &example, "private-dir/copied example", "--input", &example, "expected", "--output", "rule", "--",
+        "sh", "-c", "echo 2 > rule && cmp expected rule"], 0);
+    assert!(read(&repo, &["sessions"]).contains("itl show 3"));
+    assert!(read(&repo, &["show", "2"]).contains("unrelated"));
+    let producer = read(&repo, &["show", &a]);
+    assert!(producer.contains("Exit(1)") && producer.contains(" UTC"));
+    assert!(producer.contains(&format!(r#"matching file "copied example" declared by {fix} "check rounding"  Exit(0)  session {b}  → itl show {fix}"#)));
+    assert!(!producer.contains(&c));
+    assert!(producer.contains(r#"observed output "expected""#));
+    let picked = read(&repo, &["pick", &fix, &fail]);
+    assert!(read(&repo, &["show", &b]).contains(&format!("selected for pick {}", picked.trim())));
+    assert!(read(&repo, &["show", &a]).contains(&format!("candidate for pick {}", picked.trim())));
+    symlink("expected", repo.join("alias")).unwrap();
+    fs::write(repo.join("large"), vec![0u8; 1024 * 1024 + 1]).unwrap();
+    fs::create_dir(repo.join("cases")).unwrap();
+    fs::write(repo.join("cases/a[*]"), b"2\n").unwrap();
+    git(&repo, &["add", "expected", "alias", "large", "cases"]);
+    let first = save("rule");
+    let unlinked = read(&repo, &["why"]);
+    assert!(unlinked.contains("no active session evidence") && unlinked.contains("--file PATH") && unlinked.contains("--changed"));
+    fs::write(repo.join("expected"), "different now").unwrap();
+    let head = read(&repo, &["impact", "--head"]);
+    let possible = read(&repo, &["why", "--file", "expected"]);
+    assert!(possible.contains("Output bytes match") && possible.contains("may have existed"));
+    assert_eq!(possible.matches("itl link --invocation").count(), 2);
+    for (id, session) in [(&example, &a), (&fix, &b)] {
+        assert!(possible.contains(&format!("itl link --invocation {id} {first}")));
+        assert!(possible.contains(&format!("session {session}")));
+        assert!(possible.contains(&format!("itl show {id}")));
+    }
+    assert!(!possible.contains(&c) && !possible.contains(&fail));
+    let changed = good(itl(&repo, &["why", "--changed"]).current_dir(repo.join("cases")).output().unwrap());
+    assert!(changed.contains("4 path comparisons") && changed.contains("1 over 1 MiB skipped"));
+    assert!(changed.contains("\"expected\"") && changed.contains("\"cases/a[*]\"") && changed.contains("\"rule\""));
+    assert!(!changed.contains(&c) && !changed.contains(&fail) && !changed.contains("tracked"));
+    assert_eq!(changed.matches("itl link --invocation").count(), 2);
+    for id in [&example, &fix] {
+        assert!(changed.contains(&format!("itl link --invocation {id} {first}")));
+    }
+    for args in [vec!["why", "--changed", "--json"], vec!["why", &first, "--changed", "--at", head.trim()]] {
+        let output = itl(&repo, &args).output().unwrap();
+        assert!(!output.status.success() && output.stdout.is_empty());
+    }
+    let nested = itl(&repo, &["why", &first, "--file", "cases/a[*]"])
+        .current_dir(repo.join("cases")).output().unwrap();
+    assert!(good(nested).contains(&example));
+    assert!(read(&repo, &["why", "--file", "tracked"]).contains("No new matches"));
+    for invalid in ["alias", "large", "cases", "../expected", "/expected", "cases/*", ":(glob)*"] {
+        let rejected = itl(&repo, &["why", "--file", invalid]).output().unwrap();
+        assert!(!rejected.status.success() && rejected.stdout.is_empty(), "{invalid}");
+    }
+    assert_eq!(head, read(&repo, &["impact", "--head"]));
+    assert_eq!(unlinked, read(&repo, &["why"]));
+    for id in [&fix, &fail, &example] { read(&repo, &["link", "--invocation", id]); }
+    let log = read(&repo, &["log"]);
+    assert!(!log.contains("extension at") && log.contains("itl replay"));
+    assert!(read(&repo, &["replay"]).contains("extension at"));
+    assert_eq!(log.matches(&a).count(), 1);
+    assert_eq!(log.matches(&b).count(), 1);
+    let linked_at = read(&repo, &["impact", "--head"]);
+    let evidence: serde_json::Value = serde_json::from_str(&read(&repo, &["why", "--json"])).unwrap();
+    let calls = evidence["invocations"].as_array().unwrap();
+    assert_eq!(evidence["commit"], first);
+    assert_eq!(evidence["head"], linked_at.trim());
+    assert_eq!(calls.len(), 3);
+    assert_eq!(calls[0]["id"], example);
+    assert_eq!(calls[1]["outcome"]["Exit"], 1);
+    assert_eq!(calls[2]["id"], fix);
+    assert_eq!(calls[2]["files"], serde_json::json!([example, example]));
+    assert_eq!(calls[2]["label"], "check rounding");
+    assert!(evidence["assertions"].as_array().unwrap().iter().all(|a|
+        a["source"] == "Operator" && a["scope"] == "invocation" && a["withdrawn_by"].is_null()));
+    let why = read(&repo, &["why"]);
+    assert!(why.contains("declared matching file") && why.contains(&a) && why.contains(&b));
+    assert!(why.contains("check rounding") && !why.contains(&c));
+    assert!(why.contains(r#"selected instructions "rules.md""#));
+    assert!(why.contains(r#"observed output "rule""#));
+    assert!(why.contains(&format!(r#"matching file "copied example" from {example}"#)));
+    assert!(why.contains(&format!(r#"matching file "expected" from {example}"#)));
+    assert!(why.find("write expected").unwrap() < why.find("check before").unwrap());
+    assert!(why.find("check before").unwrap() < why.find("check rounding").unwrap());
+    let (_, later) = run(&["run", "--session", &b, "--label", "notes", "--file-names", "--uses", &fix, "--input", picked.trim(), "rule", "--output", "rule",
+                           "--", "sh", "-c", "echo done > notes"], 0);
+    let second = save("notes");
+    read(&repo, &["link", "--invocation", &later]);
+    assert!(read(&repo, &["why", &second]).contains(&format!(r#"matching file "rule" from pick {}  selected {fix}  → itl show {b}"#, picked.trim())));
+    assert_eq!(read(&repo, &["why", &first]), why);
+    let show = read(&repo, &["show"]);
+    assert!(show.contains(&first) && show.contains(&second) && show.contains("notes"));
+    assert!(show.contains(&format!("context declared by {later}")));
+    let step = read(&repo, &["show", &fix]);
+    assert!(step.contains(&first) && !step.contains(&second) && !step.contains(&later));
+    assert!(!step.contains(picked.trim()));
+    let link = read(&repo, &["link", "--invocation", &fix, &first]);
+    read(&repo, &["withdraw", link.split_whitespace().nth(2).unwrap()]);
+    assert!(!read(&repo, &["why", &first]).contains("check rounding"));
+    let edited: serde_json::Value = serde_json::from_str(&read(&repo, &["why", &first, "--json"])).unwrap();
+    assert!(edited["invocations"].as_array().unwrap().iter().all(|s| s["session"] != b));
+    let dropped = edited["assertions"].as_array().unwrap().iter().find(|a| a["invocation"] == fix).unwrap();
+    assert!(dropped["withdrawn_by"].is_string());
+    assert_eq!(dropped["id"], link.split_whitespace().nth(2).unwrap());
+    let corrected = read(&repo, &["why", &first, "--file", "rule"]);
+    assert!(corrected.contains("No new matches") && !corrected.contains(&later));
+    let corrected = read(&repo, &["why", &first, "--changed"]);
+    assert!(corrected.contains("No new matches") && !corrected.contains(&later));
+    read(&repo, &["python", "--events", "."]);
+    let (owner, start) = (&a, &example);
+    let note = r#"
+from itl_events import Events, event
+import sys
+owner, start = sys.argv[1:]
+h, _ = Events.launched()
+h.append([event("docs", "opened", "Opened", {}, inputs=[start]),
+          event("docs", "thread", "Discussed", {}, inputs=[owner,owner])])
+assert [r["kind"] for r in h.read(focus=owner)] == ["Discussed"]
+assert [r["kind"] for r in h.read(focus=start)] == ["Opened"]
+"#;
+    let before = read(&repo, &["why", &first]);
+    good(itl(&repo, &["run", "--events", "--", "python3", "-c", note, owner, start]).output().unwrap());
+    assert_eq!(read(&repo, &["why", &first]), before);
+    let copy = tmp.path().join("discussion");
+    fs::DirBuilder::new().mode(0o700).create(&copy).unwrap();
+    let path = read(&repo, &["snapshot", copy.to_str().unwrap()]);
+    for suffix in [vec![], vec!["--offline", path.trim()]] {
+        let show = good(itl(&repo, &["show", owner]).args(&suffix).output().unwrap());
+        assert!(show.contains(&format!("references to the session 1  → itl events --from {owner}")));
+        assert!(show.contains(&format!("application references 1  → itl events --from {start}")));
+        assert!(show.contains(r#""Discussed"  → itl events inspect "#));
+        assert!(show.contains(r#""Opened"  → itl events inspect "#));
+        let step = good(itl(&repo, &["show", start]).args(&suffix).output().unwrap());
+        assert!(step.contains("Opened") && !step.contains("Discussed") && !step.contains(&fail));
+        let back = good(itl(&repo, &["events", "--from", owner]).args(&suffix).output().unwrap());
+        assert!(back.contains(&format!("session {owner}  → itl show {owner}")));
+    }
+    // Names are opt-in and accompany only available fingerprints. A missing
+    // name must not shift the association of any subsequent file.
+    fs::write(repo.join("unselected-name"), "2\n").unwrap();
+    run(&["run", "--instructions", "unselected-name", "--input", &fix, "unselected-name",
+          "--output", "unselected-name", "--", "true"], 0);
+    run(&["run", "--file-names", "--output", "failed-output", "--", "false"], 1);
+    good(itl(&repo, &["run", "--file-names", "--input", &fix, "missing-input", "--input", &fix, "rule",
+                       "--", "true"]).output().unwrap());
+    let gap = read(&repo, &["show"]);
+    assert!(gap.contains("capture gap") && gap.contains(r#"matching file "rule""#));
+    let dest = tmp.path().join("today's snapshot");
+    fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
+    let copy = read(&repo, &["snapshot", dest.to_str().unwrap()]);
+    let outside = tmp.path();
+    let after_withdrawal = read(&repo, &["show", &b]);
+    assert!(after_withdrawal.contains(r#"selected instructions "rules.md""#));
+    for (_, (_, bytes)) in snapshot(Path::new(copy.trim())) {
+        for private in ["private-dir", "private instruction bytes", "unselected-name", "failed-output", "missing-input"] {
+            assert!(!bytes.windows(private.len()).any(|w| w == private.as_bytes()), "{private}");
+        }
+    }
+    // The first commit is still the base of the later invocation.
+    assert!(!after_withdrawal.contains(&format!("itl why {first}")));
+    assert!(after_withdrawal.contains(&format!("itl why {second}")));
+    let live_sessions = read(&repo, &["sessions"]);
+    let live_why = read(&repo, &["why", &first]);
+    run(&["run", "--session", &b, "--label", "after snapshot", "--", "true"], 0);
+    let suffix = format!(" --offline '{}'", copy.trim().replace('\'', "'\\''"));
+    for (cmd, live) in [(vec!["show", &b], &after_withdrawal), (vec!["sessions"], &live_sessions),
+                        (vec!["why", &first], &live_why)] {
+        let frozen = good(itl(outside, &cmd).args(["--offline", copy.trim()]).env("PATH", "").output().unwrap());
+        assert!(!frozen.contains("itl link") && !frozen.contains("itl withdraw"));
+        assert!(frozen.lines().filter(|l| l.contains("itl ")).all(|l| l.contains(&suffix)));
+        assert_eq!(frozen.replace(&suffix, "").lines().collect::<Vec<_>>(),
+                   live.lines().filter(|l| !l.contains("itl link") && !l.contains("itl withdraw")).collect::<Vec<_>>());
+    }
+    assert!(!itl(outside, &["why", "HEAD", "--offline", copy.trim()]).output().unwrap().status.success());
+    // A single snapshot contains the link, later activity and a correction.
+    // Pin every hop to the stage where both sessions still contributed.
+    for options in [vec![], vec!["--offline", copy.trim()]] {
+        let at = |args: &[&str], pin: &str| good(itl(&repo, args).args(&options).args(["--at", pin]).output().unwrap());
+        let earlier = at(&["show", "1"], linked_at.trim());
+        assert!(earlier.contains(&b) && earlier.contains(&first) && !earlier.contains(&later));
+        assert!(!earlier.contains("itl link") && !earlier.contains("itl withdraw"));
+        assert!(at(&["sessions"], linked_at.trim()).contains("itl show 3 --at"));
+        let original: serde_json::Value = serde_json::from_str(&at(&["why", &first, "--json"], linked_at.trim())).unwrap();
+        assert_eq!(original, evidence);
+        let linked = at(&["why", &first], linked_at.trim());
+        assert!(linked.contains(&fix) && !linked.contains(&later) && !linked.contains("withdrawn"));
+        assert!(linked.contains(&format!("itl show {fix} --at {}", linked_at.trim())));
+        let step = at(&["show", &fix], linked_at.trim());
+        assert!(step.contains(&format!("full session → itl show {b} --at {}", linked_at.trim())));
+        assert!(step.contains(&format!("itl show {example} --at {}", linked_at.trim())));
+        assert!(step.contains(&first) && !step.contains(&later));
+        assert!(!itl(&repo, &["show", &later, "--at", linked_at.trim()]).args(&options).output().unwrap().status.success());
+        assert!(!at(&["why", &first], head.trim()).contains(&fix));
+        assert!(!at(&["show", &a], linked_at.trim()).contains("Discussed"));
+    }
+    for args in [vec!["show", "--at", &first], vec!["sessions", "--at", head.trim(), "--at", head.trim()],
+                 vec!["why", "HEAD", "--at", head.trim()], vec!["why", &first, "--at", head.trim(), "--file", "rule"]] {
+        let rejected = itl(&repo, &args).output().unwrap();
+        assert!(!rejected.status.success() && rejected.stdout.is_empty());
+    }
+    // Simulate a rewritten branch whose old tip has since been pruned.
+    let linked = read(&repo, &["why", &second]);
+    git(&repo, &["update-ref", "HEAD", &first, &second]);
+    let object = repo.join(".git/objects").join(&second[..2]).join(&second[2..]);
+    fs::rename(object, tmp.path().join("old tip")).unwrap();
+    let recorded = itl(&repo, &["why", &second]).output().unwrap();
+    assert!(String::from_utf8_lossy(&recorded.stderr).contains("showing recorded history"));
+    assert_eq!(good(recorded), linked);
+    let pruned: serde_json::Value = serde_json::from_str(&read(&repo, &["why", &second, "--json"])).unwrap();
+    assert_eq!(pruned["invocations"][0]["id"], later);
+    assert_eq!(read(&repo, &["why", "HEAD"]), live_why);
+    assert!(!itl(&repo, &["why", &second, "--file", "notes"]).output().unwrap().status.success());
+    assert!(!itl(&repo, &["why", &"f".repeat(second.len())]).output().unwrap().status.success());
+    let data = fs::read_dir(copy.trim()).unwrap().flatten().find(|f| f.file_name().to_string_lossy().starts_with("data-")).unwrap();
+    fs::write(Path::new(read(&repo, &["path"]).trim()).join(data.file_name()), "changed").unwrap();
+    assert!(!itl(&repo, &["show"]).output().unwrap().status.success());
+}
+
+#[test]
+fn optional_events_choose_one_launch_before_dispatch() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let outside = tmp.path();
+    let id = read(&repo, &["id"]);
+    let flag = "--events-if-available";
+    for flags in [
+        vec!["--events"], vec!["--tools", "claude"], vec![flag, "--once", id.trim()],
+        vec![flag, "--context-from", id.trim()], vec!["--events", flag], vec![flag, flag],
+    ] {
+        let out = itl(outside, &["run"]).args(flags).args(["--", "touch", "calls"]).output().unwrap();
+        assert_eq!(out.status.code(), Some(2));
+    }
+    assert!(!outside.join("calls").exists());
+    let run = |root| itl(root, &["run", flag, "--tools", "codex", "--", "sh", "-c", r#"
+        echo called >> calls
+        if test -n "$ITL_EVENT_INVOCATION"; then
+            test -x "$ITL_EVENT_CLI" || exit 91
+            echo "$ITL_EVENT_INVOCATION" > step
+        else
+            env | grep -q '^ITL_EVENT_' && exit 92
+        fi
+        echo '{"type":"turn.started"}'
+        echo '{"type":"turn.completed"}'
+        exit 2
+    "#]).env("ITL_EVENT_CLI", "/missing").env("ITL_EVENT_LEG", "other")
+        .env("ITL_EVENT_INPUT", "other").env("ITL_EVENT_INVOCATION", "other").output().unwrap();
+    let gap = run(outside);
+    assert_eq!(gap.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&gap.stderr).contains("continuing without recording"));
+    assert_eq!(gap.stdout, b"{\"type\":\"turn.started\"}\n{\"type\":\"turn.completed\"}\n");
+    assert_eq!(fs::read(outside.join("calls")).unwrap(), b"called\n");
+    assert!(!outside.join("step").exists());
+    let recorded = run(&repo);
+    assert_eq!(recorded.status.code(), Some(2));
+    assert_eq!(recorded.stdout, gap.stdout);
+    assert_eq!(fs::read(repo.join("calls")).unwrap(), b"called\n");
+    let step = fs::read_to_string(repo.join("step")).unwrap();
+    let detail = read(&repo, &["show", step.trim()]);
+    assert!(detail.contains("Exit(2)") && detail.contains("observed stdout"), "{detail}");
+}
+
+#[test]
+fn launched_writes_require_the_original_start_even_when_an_id_repeats() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let other = repo.with_file_name("sibling");
+    git(&repo, &["worktree", "add", "--quiet", "--detach", other.to_str().unwrap(), "HEAD"]);
+    let id = read(&repo, &["id"]);
+    read(&other, &["run", "--once", id.trim(), "--", "true"]);
+    let before = read(&other, &["impact", "--head"]);
+    read(&repo, &["python", "--events", "."]);
+    let script = r#"
+import os, sys
+from itl_events import Events, LaunchUnavailable, event
+h, step = Events.launched()
+foreign, same = Events.launched(sys.argv[1])
+assert step == same and h.changes()["head"] == os.environ["ITL_EVENT_START"]
+calls = []
+foreign.subscribe("app", "Check", "refresh", lambda *_: calls.append(True) or {})
+row = event("app", "check", "Check", {}, inputs=[step])
+for write in (foreign.append, foreign.append_batches, foreign.emit_many):
+    try: write([row])
+    except LaunchUnavailable: pass
+    else: raise AssertionError("accepted a different start")
+assert not calls
+assert h.append([row])
+# A later head includes the start, but is not its own group.
+os.environ["ITL_EVENT_START"] = h.changes()["head"]
+try: Events.launched()[0].append([row])
+except LaunchUnavailable: pass
+else: raise AssertionError("accepted a later group")
+assert not h.append([row])
+h.subscribe("app", "Next", "refresh", lambda *_: {"count":1})
+trigger = h.emit(event("app", "next", "Next", {}, inputs=[step]))
+assert h.reaction(trigger, "refresh")["outcome"]["data"] == {"count":1}
+"#;
+    read(&repo, &["run", "--events", "--once", id.trim(), "--", "python3", "-c", script, other.to_str().unwrap()]);
+    assert_eq!(read(&other, &["impact", "--head"]), before);
+    assert_eq!(read(&other, &["events", "--json"]).trim(), "[]");
+}
+
+#[test]
+fn application_import_has_no_dispatch_authority() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    read(&repo, &["python", "--events", "."]);
+    fs::write(repo.join("word_count.py"), include_str!("../../python/word_count.py")).unwrap();
+    let empty = read(&repo, &["events", "changes"]);
+    assert_eq!(empty, read(&repo, &["events", "changes", "--stream"]));
+    assert_eq!(serde_json::from_str::<serde_json::Value>(&empty).unwrap(),
+               serde_json::json!({"events": [], "head": null, "through": null}));
+    let child = r#"
+from itl_events import Events, event
+h, start = Events.launched()
+h.append([event("docs","start","Opened",{},inputs=[start])])
+print(start)
+"#;
+    let output = itl(&repo, &["run", "--events", "--label", "open guide", "--", "python3", "-c", child])
+        .env("ITL_EVENT_INVOCATION", "inherited").env("ITL_EVENT_CLI", "unset").output().unwrap();
+    let owner = session(&output);
+    let start = good(output);
+    assert!(read(&repo, &["show"]).contains(&format!("itl events --from {}", start.trim())));
+    assert!(read(&repo, &["events", "--from", start.trim()]).contains(
+        &format!("session {owner}  → itl show {}", start.trim())));
+    assert!(!itl(tmp.path(), &["run","--events","--","touch","launched"]).output().unwrap().status.success());
+    assert!(!tmp.path().join("launched").exists());
+    let copy = tmp.path().join("guide's copy");
+    fs::DirBuilder::new().mode(0o700).create(&copy).unwrap();
+    let script = r#"
+from itl_events import Events, event, identity
+import sys, subprocess
+h = Events(executable=sys.argv[1])
+calls = []
+def count(e, token):
+    calls.append(token)
+    return {"words":2}
+h.subscribe("docs", "Edition", "count", count)
+opened, = h.read()
+start, = opened["inputs"]
+a = event("docs", "1", "Edition", {}, inputs=[opened["id"]])
+b = event("docs", "2", "Edition", {"value":"\u009b31m", "separator":"\u2028"}, inputs=[identity("docs","1")], occurred="local\nclock")
+assert h.append([a,a]) == [identity("docs","1")]
+assert h.emit(a) == identity("docs","1") and not calls
+assert h.emit(b) == h.emit(b)
+assert len(calls) == 1
+rows = h.read()
+assert len(rows) == 5 and rows[-1]["inputs"] == calls and rows[-1]["data"]["words"] == 2
+assert h.append([a,b]) == []
+for bad in [dict(a,data={"changed":True}), dict(b,key="3",inputs=["9"*32])]:
+    try: h.append([event("docs","4","Edition",{}),bad])
+    except ValueError: pass
+    else: raise AssertionError()
+assert rows == h.read()
+# Stable identities do not depend on pack size, order or a retry's boundary.
+from pathlib import Path
+store = Path(subprocess.check_output([sys.argv[1],"path"], text=True).strip())
+before = set(store.glob("data-*"))
+batch = [event("docs", "x"*700 + str(i), "Edition", {"i": i}) for i in range(10, 110)]
+assert len(h.append(batch)) == len(batch)
+packed, = set(store.glob("data-*")) - before
+assert not h.append(reversed(batch[3:30]))
+assert len(h.append([batch[0], event("docs","110","Edition",{})])) == 1
+rows = h.read()
+assert [r["data"]["i"] for r in rows[5:-1]] == list(range(10,110))
+# An accepted event still fits when the reader unwraps the pack and entry.
+value = [-(1 << 63), (1 << 63) - 1]
+for _ in range(123):
+    value = [value]
+deep = event("docs", "deep", "Edition", {"value": value})
+assert h.append([deep]) and not h.append([deep])
+rows = h.read()
+assert rows[-1]["data"] == deep["data"]
+import json
+for wide in [-(1 << 63) - 1, 1 << 63, 1 << 64, (1 << 64) + 1]:
+    try: h.emit(event("docs", "wide", "Edition", {"nested":[wide]}))
+    except ValueError: pass
+    else: raise AssertionError()
+    # A direct caller can bypass the Python client. Reject the whole group
+    # before two adjacent integer keys in the payload can round to one float.
+    raw = [event("docs", "ok", "Edition", {}), event("docs", "wide", "Edition", {"nested":[wide]})]
+    proc = subprocess.run([sys.argv[1], "events", "append"], input=json.dumps(raw), capture_output=True, text=True)
+    assert proc.returncode and "signed 64-bit" in proc.stderr
+assert rows == h.read() and len(calls) == 1
+# No serialization step can collapse two fields to one before an import or dispatch.
+raw = [event("docs","ok","Edition",{}), event("docs","bad","Edition",{"array":["marker"]})]
+for write in (h.append, h.emit_many):
+    try: write([raw[0],dict(raw[1],data={"array":[{1:"one","1":"other"}]})])
+    except TypeError: pass
+    else: raise AssertionError()
+wire = json.dumps(raw).replace('"marker"',r'{"name":1,"\u006eame":2}')
+proc = subprocess.run([sys.argv[1],"events","append"],input=wire,capture_output=True,text=True)
+assert proc.returncode == 3 and "duplicate event data key" in proc.stderr
+assert rows == h.read() and len(calls) == 1
+numbers = event("docs", "numbers", "Edition", {"values": ['"\\18446744073709551617', 1.25e25, 0.003,
+    {"$serde_json::private::RawValue":"42"}, {"name":1}, {"name":2}, None, False]})
+assert h.append([numbers]) and not h.append([numbers])
+rows = h.read()
+assert rows[-1]["data"] == numbers["data"]
+# Neither a shared prerequisite nor a multi-input result makes a sibling causal.
+branch, = h.append([event("docs","other","Sibling",{}, inputs=[rows[1]["id"]])])
+join, = h.append([event("docs","join","Indexed",{}, inputs=[branch, rows[4]["id"]])])
+rows = h.read()
+focused = rows[:5] + rows[-1:]
+assert h.read(focus=rows[2]["id"]) == focused
+assert h.read(focus=start) == rows[:5] + rows[-2:]
+assert h.read(focus=join) == rows[:5] + rows[-2:]
+assert h.read(focus=rows[63]["id"]) == [rows[63]]
+assert h.read(focus=branch) == rows[:2] + rows[-2:]
+try: h.read(focus="f"*32)
+except ValueError: pass
+else: raise AssertionError()
+path = subprocess.check_output([sys.argv[1],"snapshot",sys.argv[2]], text=True).strip()
+assert rows == Events(executable=sys.argv[1]).read(offline=path) and len(calls) == 1
+assert h.read(focus=rows[2]["id"],offline=path) == focused
+assert (Path(path)/packed.name).read_bytes() == packed.read_bytes()
+# Follow printed commands from the snapshot, without Git or the checkout.
+import fcntl, os, shlex, json
+def follow(*args):
+    report = subprocess.check_output([sys.argv[1],*args], cwd=sys.argv[2], env={"PATH":""}, text=True)
+    line = next(line for line in report.splitlines() if "→ itl " in line)
+    cmd = shlex.split(line.split("→ ",1)[1])
+    assert cmd[0] == "itl" and cmd[-2:] == ["--offline",path], cmd
+    return cmd[1:]
+opened = follow("show","--offline",path)
+assert opened[:3] == ["events","--from",start]
+back = follow(*opened)
+assert back[:2] == ["show",start] and follow(*back) == opened
+assert follow("replay",path) == back
+# Open only the selected result. Follow its exact inputs from a saved
+# snapshot while keeping unrelated payloads out of the display.
+def inspect(row, *args):
+    return subprocess.check_output([sys.argv[1],"events","inspect",row["id"],*args], text=True)
+assert h.inspect(rows[63]["id"]) == rows[63]
+assert h.inspect(rows[63]["id"],offline=path) == rows[63]
+# One set lookup, independent of input order, duplicates or absent IDs.
+wanted = [rows[i] for i in (1, 3, 4, 6, 63, 100, -1)]
+ids = [r["id"] for r in wanted]
+assert list(h.lookup([*reversed(ids), ids[1], "f"*32], offline=path).values()) == wanted
+assert h.lookup([]) == {}
+assert h.reaction(rows[2]["id"], "count", offline=path) == {"request":rows[3], "outcome":rows[4]}
+assert h.reaction(rows[1]["id"], "count") is None
+def reactions(*args):
+    return json.loads(subprocess.check_output([sys.argv[1],"events","reactions","--json",*args],text=True))
+summary = dict(trigger=rows[2]["id"],kind="Edition",handler="count",request=rows[3]["id"],
+               status="Completed",outcome=rows[4]["id"])
+assert reactions() == reactions("--from",start,"--offline",path) == [summary]
+assert reactions("--from",rows[2]["id"]) == [summary]
+assert reactions("--from",branch) == reactions("--from",join) == []
+assert follow("events","reactions","--offline",path) == ["events","inspect",rows[4]["id"],"--offline",path]
+assert subprocess.run([sys.argv[1],"events","reactions","--from","f"*32],capture_output=True).returncode != 0
+preview = subprocess.check_output([sys.argv[1],"show","--offline",path],text=True)
+assert 'reaction "count" on "Edition"  completed  → itl events inspect '+summary["outcome"] in preview
+assert "words" not in preview
+for check in [lambda: h.lookup(["oops"]), lambda: h.lookup([start,ids[0]]),
+              lambda: h.lookup([ids[0]]*4097), lambda: h.reaction("f"*32,"count")]:
+    try: check()
+    except ValueError: pass
+    else: raise AssertionError()
+assert json.loads(inspect(rows[4],"--offline",path,"--json")) == rows[4]
+result = inspect(rows[4])
+assert 'data {"words":2}' in result and join not in result
+edition = inspect(rows[2])
+assert r'occurred "local\nclock" (source)' in edition and " UTC" in edition
+assert r'\u009b31m' in edition and "\u009b" not in edition and h.inspect(rows[2]["id"]) == rows[2]
+assert "Open one event with itl events inspect ID" in subprocess.check_output(
+    [sys.argv[1],"events","--from",rows[4]["id"]], text=True)
+joined = inspect(rows[-1])
+assert joined.index(branch) < joined.index(rows[4]["id"]) and "words" not in joined
+assert follow("events","inspect",rows[0]["id"],"--offline",path) == back
+request = follow("events","inspect",rows[4]["id"],"--offline",path)
+assert request == ["events","inspect",rows[3]["id"],"--offline",path]
+assert follow(*request) == ["events","inspect",rows[2]["id"],"--offline",path]
+for invalid in [[start], ["f"*32], [join,"--from",start]]:
+    result = subprocess.run([sys.argv[1],"events","inspect",*invalid], capture_output=True)
+    assert result.returncode and not result.stdout
+assert h.read() == rows and len(calls) == 1
+# A stopped reader cannot block the recorder, even with an undrained pipe.
+fd = os.open(store, os.O_DIRECTORY)
+streaming = ["events","changes","--stream","--groups","1"]
+try:
+    for args in [["events","--json"],["events"],["replay"],streaming]:
+        reader,writer = os.pipe()
+        size = fcntl.fcntl(writer, fcntl.F_SETPIPE_SZ, 4096)
+        with os.fdopen(reader,"rb") as stream, subprocess.Popen([sys.argv[1],*args],stdout=writer) as proc:
+            os.close(writer)
+            first = os.read(reader, 1)
+            try:
+                assert first and proc.poll() is None
+                fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                fcntl.flock(fd,fcntl.LOCK_UN)
+            finally:
+                data = first + stream.read()
+            assert len(data) > size and proc.wait() == 0
+            if "--json" in args: assert json.loads(data) == rows
+            if args == streaming:
+                expected = [json.loads(line) for line in data.splitlines()]
+                assert [row for page in expected for row in page["events"]] == rows
+finally:
+    os.close(fd)
+# A pipeline consumer can stop before the producer writes its first line.
+reader, writer = os.pipe()
+os.close(reader)
+try:
+    for cmd in [["events"], ["events","--json"], ["show"], ["why"], ["replay"], streaming]:
+        result = subprocess.run([sys.argv[1], *cmd], stdout=writer, stderr=subprocess.PIPE)
+        assert result.returncode == 0 and not result.stderr, result
+finally:
+    os.close(writer)
+# Pages never split a source batch. Empty standard-only groups still
+# advance the cursor. An append during iteration waits for the next read.
+pages = h.pages(groups=1)
+first = next(pages)
+assert first["events"] == [] and first["head"] != first["through"]
+after = first["head"]
+assert after == subprocess.check_output([sys.argv[1],"impact","--head"],text=True).strip()
+tail = event("docs", "tail", "Later", {}, inputs=[join])
+assert h.append([tail])
+from unittest.mock import patch
+with patch("subprocess.Popen", side_effect=AssertionError("second journal read")):
+    rest = list(pages)
+assert [first, *rest] == expected
+assert [r for page in rest for r in page["events"]] == rows
+assert rest[-1]["head"] == rest[-1]["through"] == after
+assert all(page["head"] == after for page in rest)
+# Filters select a union, leaving offsets, input IDs and even the
+# boundaries of pages without a match intact.
+for copy in [None, path]:
+    pinned = dict(offline=copy, at=after)
+    filtered = list(h.pages(groups=1, source_prefixes=("reaction/", "reaction/c"), **pinned))
+    assert filtered == [dict(p,events=[r for r in p["events"] if r["source"]=="reaction/count"])
+                        for p in expected]
+    assert [r for p in filtered for r in p["events"]] == rows[3:5]
+    assert not h.changes(sources="reaction/", **pinned)["events"]
+    assert h.changes(sources=("docs", "docs"), source_prefixes="reaction/", **pinned) == dict(
+        head=after, through=after, events=[r for r in rows if r["source"] in ("docs","reaction/count")])
+    assert list(h.pages(first["through"],groups=1,sources="docs",**pinned)) == [
+        dict(p,events=[r for r in p["events"] if r["source"]=="docs"]) for p in rest]
+for bad in ["", "   ", "name\n", "ø"*513]:
+    result = subprocess.run([sys.argv[1],"events","changes","--source",bad], capture_output=True)
+    assert result.returncode and not result.stdout
+# Cross from a turn to a reaction and back without seeing later results.
+assert h.read(at=first["through"]) == []
+assert h.read(focus=start,at=first["through"]) == []
+assert h.read(at=after) == rows
+assert h.read(focus=rows[2]["id"],at=after) == focused
+cut = next(page["through"] for page in rest if page["events"] == [rows[3]])
+for copy in [None,path]:
+    earlier = dict(at=cut,offline=copy)
+    assert h.read(**earlier) == rows[:4]
+    assert h.inspect(rows[3]["id"],**earlier) == rows[3]
+    assert h.lookup([rows[4]["id"]],**earlier) == {}
+    assert h.reaction(rows[2]["id"],"count",**earlier) == {"request":rows[3],"outcome":None}
+    for check in [lambda: h.inspect(rows[4]["id"],**earlier), lambda: h.read(focus=join,**earlier),
+                  lambda: h.read(at="f"*64,offline=copy)]:
+        try: check()
+        except ValueError: pass
+        else: raise AssertionError()
+pinned = follow("events","inspect",rows[0]["id"],"--offline",path,"--at",cut)
+assert pinned[-4:] == ["--at",cut,"--offline",path]
+assert follow(*follow(*pinned)) == pinned
+before = ["--at",cut,"--offline",path]
+assert reactions("--from",start,*before) == [dict(summary,status="Unknown",outcome=None)]
+assert follow("events","reactions",*before) == ["events","inspect",summary["request"],*before]
+preview = subprocess.check_output([sys.argv[1],"show",*before],text=True)
+session = preview.split()[1]
+assert h.reactions(session=session, at=cut, offline=path) == [dict(summary,status="Unknown",outcome=None)]
+assert h.reactions(focus=session, offline=path) == []
+assert follow("events","reactions","--session",session,*before) == ["events","inspect",summary["request"],*before]
+assert "outcome unknown  → itl events inspect "+summary["request"]+" --at "+cut in preview
+assert summary["outcome"] not in preview
+assert "completion unknown" in subprocess.check_output(
+    [sys.argv[1],"show","--at",first["through"],"--offline",path],text=True)
+
+assert any(page["events"] == rows[5:105] for page in rest)
+assert h.changes(after, offline=path) == dict(head=after,through=after,events=[])
+assert list(h.pages(after, at=after.encode(), offline=path)) == [h.changes(after, offline=path)]
+assert [r for page in h.pages(first["through"],offline=path,groups=3) for r in page["events"]] == rows
+# A long-lived reader can reopen a snapshot after losing its checkout.
+# Its live operations must never switch to the caller's current repository.
+gone = Events(Path(sys.argv[2]) / "removed-checkout", sys.argv[1])
+saved = dict(offline=path, at=after)
+assert gone.read(focus=start, **saved) == rows[:5] + rows[-2:]
+assert gone.inspect(join, **saved) == rows[-1]
+assert list(gone.lookup(ids, **saved).values()) == wanted
+assert gone.reactions(session=session, **saved) == [summary]
+assert gone.reaction(rows[2]["id"], "count", **saved)["outcome"] == rows[4]
+assert [e for page in gone.pages(**saved) for e in page["events"]] == rows
+for operation in (lambda: gone.read(at=after), lambda: gone.append([tail])):
+    try: operation()
+    except FileNotFoundError: pass
+    else: raise AssertionError("live operation lost its worktree")
+delta = h.changes(after)
+assert [r["key"] for r in delta["events"]] == ["tail"]
+assert delta["head"] == delta["through"] and delta["head"] != after
+for kwargs in [dict(sources=[]),dict(sources=["ok",""]),dict(source_prefixes="\n"),
+               dict(after=join),dict(at="f"*64),dict(after=delta["head"],at=after),
+               dict(at=delta["head"],offline=path),dict(groups=0)]:
+    for read in (h.changes, lambda **opts: next(h.pages(**opts))):
+        try: read(**kwargs)
+        except ValueError: pass
+        else: raise AssertionError()
+assert len(calls) == 1
+rows += delta["events"]
+# Independent live subscribers get the same committed input even if a
+# sibling mutates its copy, changes subscriptions or raises an exception.
+seen = []
+def respond(row, token):
+    assert row["data"] == {}
+    seen.append((row["key"],token))
+    return {"ok":True}
+def publish(row, token):
+    h.subscribe("pages", "Saved", "late", respond)
+    row["data"]["extra"] = True
+    raise LookupError("keep exception messages private")
+h.subscribe("pages", "Saved", "publish", publish)
+h.subscribe("pages", "Saved", "render", respond)
+def page(key):
+    return event("pages",key,"Saved",{})
+live = [page("first"),page("first"),page("second")]
+try: h.emit_many([*live, dict(a, data={"changed": True})])
+except ValueError: pass
+else: raise AssertionError()
+assert h.read() == rows and not seen
+try: h.emit_many([a,*live])
+except ExceptionGroup as errors:
+    assert [type(e) for e in errors.exceptions] == [LookupError,LookupError]
+else: raise AssertionError()
+assert [k for k,_ in seen] == ["first","second"]
+for name, token in seen:
+    history = h.read(focus=identity("pages", name))
+    assert [r["kind"] for r in history] == ["Saved","Requested","Requested","Failed","Completed"]
+    assert history[3]["data"] == {"error":"LookupError"} and history[3]["inputs"] == [history[1]["id"]]
+    assert history[4]["inputs"] == [token] and token == history[2]["id"]
+    assert h.reaction(history[0]["id"],"publish") == dict(request=history[1],outcome=history[3])
+    assert h.reaction(history[0]["id"],"render") == dict(request=history[2],outcome=history[4])
+    failed,done = reactions("--from",history[0]["id"])
+    assert failed["status"] == "Failed" and failed["outcome"] == history[3]["id"]
+    assert done["status"] == "Completed" and done["outcome"] == history[4]["id"]
+assert h.emit_many(live) == [] and len(seen) == 2
+try: h.emit(page("third"))
+except LookupError: pass
+else: raise AssertionError()
+assert [k for k,_ in seen] == ["first","second","third","third"]
+assert h.emit_many([*live,dict(page("new"),version=2)]) == [identity("pages","new")]
+assert h.append([page("import")]) and not h.emit_many([page("import")]) and len(seen) == 4
+h.subscribe("pages", "Saved", "publish", lambda row, token: None)
+try: h.emit(page("invalid"))
+except TypeError: pass
+else: raise AssertionError()
+invalid = h.read(focus=identity("pages","invalid"))
+assert invalid[-3]["data"] == {"error":"TypeError"} and len(seen) == 6
+# Definite payload refusals are isolated. Unknown journal errors still stop dispatch.
+from itl_events import InvalidPayload
+for name,result,reason in [("big",{"text":"x"*1048576},InvalidPayload),("key",{"list":[{1:0}]},TypeError)]:
+    h.subscribe("pages","Saved","publish",lambda row,token: result)
+    try: h.emit(page(name))
+    except reason: pass
+    else: raise AssertionError()
+    tail = h.read(focus=identity("pages",name))[-3:]
+    assert [r["kind"] for r in tail] == ["Failed","Completed","Completed"]
+    assert tail[0]["data"] == {"error":reason.__name__}
+def conflict(row, token):
+    h.append([event("reaction/publish",token,"Completed",{},inputs=[token])])
+    return {"changed":True}
+h.subscribe("pages","Saved","publish",conflict)
+try: h.emit(page("conflict"))
+except ValueError as error: assert "conflicting occurrence" in str(error)
+else: raise AssertionError()
+assert [r["kind"] for r in h.read(focus=identity("pages","conflict"))] == ["Saved","Requested","Requested","Requested","Completed"]
+incomplete = h.reaction(identity("pages","conflict"),"render")
+assert incomplete["request"]["kind"] == "Requested" and incomplete["outcome"] is None
+assert h.reaction(identity("pages","import"),"render") is None
+assert len(seen) == 10
+assert h.read(offline=path) == rows[:-1]
+# The example identifies the exact file edition and the selected
+# reaction. Another consumer can cite the same request.
+from word_count import refresh, outcome
+document = Path("guide")
+document.write_bytes(b"one two\r\n")
+crlf = refresh(document, h)
+assert refresh(document, h) == crlf
+document.write_bytes(b"one two\n")
+lf = refresh(document, h)
+assert lf != crlf
+request = identity("reaction/word-count",lf)
+h.append([event("index","copy","Indexed",{},inputs=[request])])
+for edition in (lf,crlf):
+    result = outcome(h,edition)
+    assert result["kind"] == "Completed" and result["data"]["words"] == 2
+    assert result["data"]["edition"] == next(r["key"] for r in h.read(focus=edition) if r["id"] == edition)
+assert sum(1 for r in h.read() if r["source"] == "reaction/word-count" and r["kind"] == "Completed") == 2
+# Occupying the expected IDs does not establish the declared chain.
+for label in ["wrong request", "wrong handler", "wrong result", "wrong links"]:
+    trigger, = h.append([event("docs",label,"Edition",{})])
+    name = "reaction/word-count"
+    req, = h.append([event(name,trigger,"Unrelated" if label=="wrong request" else "Requested",
+                           {"handler":"other" if label=="wrong handler" else "word-count"}, inputs=[trigger])])
+    h.append([event(name,req,"Completed",{"words":4242}, version=2 if label=="wrong result" else 1,
+                    inputs=[req,trigger] if label=="wrong links" else [req])])
+    try: outcome(h,trigger)
+    except ValueError: pass
+    else: raise AssertionError(label)
+    found = reactions("--from",trigger)
+    if label in ("wrong request", "wrong handler"): assert not found
+    else: assert len(found) == 1 and found[0]["status"] == "Invalid" and found[0]["outcome"] is None
+assert reactions("--from",start) == [summary]
+packed.write_bytes(b"[]")
+assert h.read(at=cut) == rows[:4]
+assert h.reaction(rows[2]["id"],"count")["outcome"] == rows[4]
+assert outcome(h,lf)["data"]["words"] == 2
+rejected = subprocess.run([sys.argv[1],"events","lookup"],input=json.dumps(ids),capture_output=True,text=True)
+assert rejected.returncode and not rejected.stdout
+# A verified journal interval needs only the payloads in that interval.
+assert h.changes(after,at=delta["head"]) == delta
+assert list(h.pages(after,at=delta["head"])) == [delta]
+prefix = []
+try: prefix.extend(h.pages(groups=1,at=after))
+except ValueError as error: assert "does not match journal" in str(error)
+else: raise AssertionError()
+assert [r for p in prefix for r in p["events"]] == rows[:5]
+assert prefix == expected[:len(prefix)] and prefix[-1]["through"] != after
+# A skipped source is still checked before advancing through its group.
+skipped = []
+try: skipped.extend(h.pages(groups=1, sources="absent", at=after))
+except ValueError as error: assert "does not match journal" in str(error)
+else: raise AssertionError()
+assert skipped == [dict(p,events=[]) for p in prefix]
+try: h.changes(at=after)
+except ValueError: pass
+else: raise AssertionError()
+assert json.loads(inspect(rows[4],"--json")) == rows[4]
+for cmd in [["replay"], ["events","--from",join], ["events","inspect",rows[63]["id"]]]:
+    result = subprocess.run([sys.argv[1], *cmd], capture_output=True)
+    assert result.returncode != 0 and not result.stdout
+for check in [h.read, lambda: h.read(focus=join), lambda: h.append([batch[-1]])]:
+    try: check()
+    except ValueError: pass
+    else: raise AssertionError()
+# Unlike a later payload, trailing journal corruption invalidates every read.
+with (store / "events").open("ab") as file: file.write(b"x")
+try: next(h.pages(groups=1,at=cut))
+except ValueError: pass
+else: raise AssertionError()
+try: h.read(at=cut)
+except ValueError: pass
+else: raise AssertionError()
+"#;
+    good(command(&repo, "python3").args(["-c",script,env!("CARGO_BIN_EXE_itl")]).arg(copy).output().unwrap());
+}
+
+
+#[test]
+fn declared_codex_turns_keep_only_metadata_and_pair_explicit_tool_calls() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let cli = |args: &[&str]| read(&repo, args);
+    let step = cli(&["id"]);
+    let step = step.trim();
+    let client = tmp.path().join("codex");
+    script(&client, "cat; exit 17");
+    let send = |args: &[&str], bytes: &[u8]| {
+        let mut child = itl(&repo, args).stdin(Stdio::piped()).stdout(Stdio::piped())
+            .stderr(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(bytes).unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let turn = r#"{"type":"thread.started","thread_id":"private-thread"}
+{"type":"turn.started"}
+{"type":"item.started","item":{"id":"private-id","type":"command_execution","command":"private-command"}}
+{"type":"item.completed","item":{"type":"agent_message","text":"private-reply"}}
+{"type":"error","message":"private-retry"}
+{"type":"item.completed","item":{"type":"file_change","status":"completed","changes":[{"path":"private-path"}]}}
+{"type":"item.completed","item":{"id":"private-id","type":"command_execution","exit_code":1,"status":"failed","aggregated_output":"private-output"}}
+{"type":"item.started","item":{"id":"same","type":"web_search","query":"private-query"}}
+{"type":"item.started","item":{"id":"same","type":"web_search"}}
+{"type":"item.completed","item":{"id":"same","type":"web_search","exit_code":true,"status":"private-status"}}
+{"type":"turn.completed"}
+"#;
+    let child = send(&["run","--once",step,"--",client.to_str().unwrap(),"exec","--json"], turn.as_bytes());
+    assert_eq!(child.status.code(), Some(17));
+    let owner = session(&child);
+    let args = ["events","import-codex",step];
+    assert!(!cli(&["show"]).contains("Codex turn"));
+    let absent = cli(&["id"]);
+    let missing = itl(&repo, &["run","--once",absent.trim(),"--","./missing"]).output().unwrap();
+    assert_eq!(missing.status.code(), Some(127));
+    let head = cli(&["impact","--head"]);
+    for bad in [format!("{turn}{turn}"), turn.replace("private-command\"", "private-command\",\"command\":true"),
+                turn.replace("turn.completed", "turn.started"), turn.replace("private-retry\"", "private-retry")] {
+        let refused = send(&args, bad.as_bytes());
+        assert!(!refused.status.success());
+        assert!(!String::from_utf8_lossy(&refused.stderr).contains("private-"));
+    }
+    assert!(!send(&["events","import-codex",&owner],&child.stdout).status.success());
+    assert!(!send(&["events","import-codex",absent.trim()],&child.stdout).status.success());
+    assert_eq!(cli(&["impact","--head"]), head);
+    let added = good(send(&args, &child.stdout));
+    assert!(added.contains("7 new events") && added.contains(&format!("itl show {step}")));
+    let head = cli(&["impact","--head"]);
+    assert!(good(send(&args, &child.stdout)).contains("0 new events"));
+    assert!(!send(&args, turn.replace("private-reply", "another reply").as_bytes()).status.success());
+    assert_eq!(cli(&["impact","--head"]), head);
+    let rows: Vec<serde_json::Value> = serde_json::from_str(&cli(&["events","--json","--from",step])).unwrap();
+    assert_eq!(rows[0]["data"]["lines"], 11);
+    assert_eq!(rows[0]["data"]["sha256"], itl_engine::digest_hex(itl_engine::sha256(turn.as_bytes())));
+    assert_eq!(rows[3]["inputs"][1], rows[1]["id"]);
+    assert_eq!(rows[3]["data"]["line"], 7);
+    assert_eq!(rows[6]["inputs"], serde_json::json!([rows[0]["id"]]));
+    assert_eq!(rows[6]["data"], serde_json::json!({"tool":"web_search","line":10}));
+    let short = cli(&["show",&owner]);
+    assert!(short.contains("Exit(17)") && short.contains("Codex turn (declared import)  completed"));
+    assert!(short.contains("command_execution  failed  exit 1") && short.contains("file_change  completed  no recorded start"));
+    assert!(short.contains(&format!("itl show {step} --tools")));
+    let full = cli(&["show",&owner,"--tools"]);
+    assert_eq!(full.matches("web_search  no recorded finish").count(), 2);
+    assert!(full.contains("web_search  finished  no recorded start"));
+    assert!(full.contains(&format!("itl events inspect {}", rows[3]["id"].as_str().unwrap())));
+
+    // A second turn under the same wrapper session has its own edition.
+    let next = cli(&["id"]);
+    let next = next.trim();
+    let partial = b"{\"type\":\"turn.started\"}\n";
+    send(&["run","--once",next,"--session",&owner,"--",client.to_str().unwrap()], partial);
+    good(send(&["events","import-codex",next], partial));
+    let dest = tmp.path().join("export");
+    fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
+    let copy = cli(&["snapshot",dest.to_str().unwrap()]);
+    for (_, (_, bytes)) in snapshot(Path::new(copy.trim())) {
+        assert!(!bytes.windows(8).any(|w| w == b"private-"));
+    }
+    let offline = good(itl(tmp.path(), &["show",&owner,"--tools","--offline",copy.trim()]).env("PATH","").output().unwrap());
+    assert!(offline.contains("Codex turn (declared import)  outcome unknown"));
+    assert_eq!(offline.matches("Codex turn").count(), 2);
+    assert_eq!(offline.matches("web_search").count(), 3);
+    let first = good(itl(tmp.path(), &["show",step,"--tools","--offline",copy.trim()]).env("PATH","").output().unwrap());
+    assert!(first.contains(&format!("full session → itl show {owner} --offline")));
+    assert_eq!(first.matches("web_search").count(), 3);
+    assert_eq!(first.matches("Codex turn").count(), 1);
+    assert!(!first.contains(next) && !first.contains("outcome unknown"));
+    let second = cli(&["show",next]);
+    assert!(second.contains("outcome unknown") && !second.contains(step) && !second.contains("web_search"));
+    assert!(offline.lines().filter(|l| l.contains("itl ")).all(|l| l.contains(" --offline '")));
+}
+
+#[test]
+fn observed_client_turns_keep_tools_results_and_exits_with_their_provider() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    read(&repo, &["python", "--events", "."]);
+    let child = r#"
+from itl_events import Events, event, identity
+h, invocation = Events.launched()
+rows = []
+def add(client, key, kind, *inputs, **data):
+    source = "agent-client/" + client
+    rows.append(event(source, key, kind, dict(data, attempt="same"), inputs=inputs))
+    return identity(source, key)
+def launch(client):
+    selection = add(client, "select", "ContextSelected", invocation, invocation=invocation)
+    return add(client, "argv", "ContextSupplied", selection)
+agy, codex = launch("agy"), launch("codex")
+read = add("agy", "read", "ToolStarted", agy, tool="file_read")
+add("codex", "wrong", "ToolFinished", agy, read, tool="command_execution", status="completed")
+add("agy", "finish", "ToolFinished", agy, read, tool="file_read", status="failed")
+add("agy", "orphan", "ToolFinished", agy, tool="command_execution", status="cancelled")
+result = add("agy", "result", "ClientAttempt", agy, outcome="error_during_execution", exit=0)
+add("codex", "other", "ClientAttempt", agy, outcome="success", exit=9)
+late = add("agy", "late", "ThreadBound", agy, thread="too late")
+add("agy", "replacement", "ClientAttempt", late, outcome="success", exit=9)
+add("agy", "duplicate", "ClientAttempt", agy, outcome="success", exit=9)
+add("codex", "ambiguous", "ClientAttempt", codex, agy, outcome="error_cancelled", exit=9)
+add("codex", "same/interruption", "TurnObservationInterrupted", codex, stage="unexpected", reason="unconfirmed-identity")
+add("codex", "result", "ClientAttempt", codex, outcome="success", exit=0)
+selected = add("agy", "again", "ContextSelected", invocation, invocation=invocation)
+supplied = add("agy", "again/argv", "ContextSupplied", selected)
+add("agy", "again/first", "ToolStarted", supplied, tool="file_read")
+stop = add("agy", "same/interruption", "TurnObservationInterrupted", supplied, stage="result", reason="unconfirmed-identity")
+add("agy", "again/late", "ClientAttempt", supplied, outcome="success", exit=9)
+for client in ("codex", "agy"):
+    selected = add(client, "new", "ContextSelected", invocation, invocation=invocation)
+    supplied = add(client, "new/argv", "ContextSupplied", selected)
+    add(client, "new/binding", "ThreadBound", supplied, thread="private-thread")
+h.append(rows)
+rows.clear()
+head = h.changes()["head"]
+for client in ("codex", "agy"):
+    parent = "new/binding" if client == "codex" else "new/argv"
+    add(client, "new/result", "ClientAttempt", identity("agent-client/" + client, parent), outcome="success")
+h.append(rows)
+print(result, stop, head)
+"#;
+    let ids = read(&repo, &["run", "--events", "--", "python3", "-c", child]);
+    let (result, stop) = ids.trim().split_once(' ').unwrap();
+    let (stop, head) = stop.split_once(' ').unwrap();
+    let dest = tmp.path().join("copy");
+    fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
+    let copy = read(&repo, &["snapshot", dest.to_str().unwrap()]);
+    let seen = good(itl(tmp.path(), &["show", "--tools", "--offline", copy.trim()]).env("PATH", "").output().unwrap());
+    assert!(seen.contains(&format!("agy turn (client adapter)  failed  ·  tool entries 2  ·  child exit 0  → itl events inspect {} --offline", result.trim())));
+    assert!(seen.contains("file_read  failed  → itl events inspect"));
+    assert!(seen.contains("command_execution  cancelled  no recorded start"));
+    assert!(seen.contains("Codex turn (client adapter)  success  ·  tool entries 0"));
+    assert!(seen.contains("agy turn (client adapter)  outcome unknown  ·  tool entries 1"));
+    assert!(seen.contains(&format!("observation stopped at result · client identity unconfirmed  → itl events inspect {stop} --offline")));
+    assert!(seen.contains("tools observed on the process only"));
+    assert_eq!(seen.matches("observation stopped").count(), 1);
+    assert!(!seen.contains("exit 9"));
+    let tools = read(&repo, &["show", "--tools", "--json"]);
+    assert!(!tools.contains("same") && !tools.contains("too late"));
+    let selected: serde_json::Value = serde_json::from_str(&tools).unwrap();
+    let turns = &selected["invocations"][0]["turns"];
+    assert_eq!(turns[0]["basis"], "client");
+    assert_eq!(turns[0]["result"], result);
+    assert!(turns[0]["binding"].is_null());
+    assert_eq!(turns[0]["tools"][0]["status"], "failed");
+    assert!(turns[0]["tools"][1]["start"].is_null());
+    assert_eq!(turns[1]["source"], "agent-client/codex");
+    assert_eq!(turns[2]["interruption"]["event"], stop);
+    assert!(turns[2]["tools"][0]["finish_offset"].is_null() && turns[2]["result"].is_null());
+    let before = good(itl(tmp.path(), &["show", "--tools", "--json", "--at", head, "--offline", copy.trim()])
+        .env("PATH", "").output().unwrap());
+    assert!(!before.contains("private-thread") && !tools.contains("private-thread"));
+    let prior: serde_json::Value = serde_json::from_str(&before).unwrap();
+    let early = &prior["invocations"][0]["turns"];
+    for i in [3, 4] {
+        assert!(early[i]["binding"].is_string() && early[i]["result"].is_null());
+        assert!(turns[i]["result"].is_string());
+    }
+    assert_eq!(turns[3]["binding"], early[3]["binding"]);
+    assert!(turns[4]["binding"].is_null());
+}
+
+#[test]
+fn declared_agy_stream_drops_private_fields_and_cannot_replace_a_codex_turn() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let step = read(&repo, &["id"]);
+    let step = step.trim();
+    let owner = session(&itl(&repo, &["run", "--once", step, "--", "true"]).output().unwrap());
+    let send = |name: &str, id: &str, bytes: &str| {
+        let mut child = itl(&repo, &["events", name, id]).stdin(Stdio::piped())
+            .stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(bytes.as_bytes()).unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let turn = r#"{"event":"init","init":{"conversation_id":"private-id","cwd":"private-directory"}}
+{"event":"step_update","step_update":{"step_type":"user_input","text_delta":"private-text"}}
+{"event":"step_update","step_update":{"step_type":"tool","tool_name":"run_command","state":"ACTIVE","step_index":0}}
+{"event":"step_update","step_update":{"step_type":"tool","tool_name":"run_command","state":"DONE","step_index":false}}
+{"event":"step_update","step_update":{"step_type":"tool","tool_name":"run_command","state":"DONE","step_index":0,"tool_info":{"error":{"message":"private-denial"},"output":"Command exited with code 0."}}}
+{"event":"step_update","step_update":{"step_type":"tool","tool_name":"edit_file","state":"ACTIVE","step_index":2}}
+{"event":"step_update","step_update":{"step_type":"tool","tool_name":"write_file","state":"CANCELED","step_index":2}}
+{"event":"step_update","step_update":{"step_type":"tool","tool_info":{"name":"view_file","parameters":{"Path":"private-file"}},"state":"DONE","step_index":3}}
+{"event":"step_update","step_update":{"step_type":"tool","tool_name":"private-plugin","state":"ACTIVE","step_index":4}}
+{"event":"result","result":{"conversation_id":"private-id","status":"SUCCESS","response":"private-reply"}}
+"#;
+    let agy = |text: &str| send("import-agy", step, text);
+    let earlier = read(&repo, &["impact", "--head"]);
+    for bad in [format!("{turn}{turn}"), turn.replacen("private-id", "private-other", 1),
+                turn.replace("private-directory\"", "private-directory\",\"cwd\":false"),
+                turn.replace("\"step_type\":\"user_input\"", "\"conversation_id\":\"private-other\",\"step_type\":\"user_input\""),
+                turn.replace("private-reply\"", "private-reply")] {
+        let rejected = agy(&bad);
+        assert!(!rejected.status.success());
+        assert!(!String::from_utf8_lossy(&rejected.stderr).contains("private-"));
+    }
+    assert_eq!(read(&repo, &["impact", "--head"]), earlier);
+    assert!(good(agy(turn)).contains("7 new events"));
+    let recorded = read(&repo, &["impact", "--head"]);
+    assert!(good(agy(turn)).contains("0 new events"));
+    assert!(!agy(&turn.replace("private-reply", "different")).status.success());
+    let codex = "{\"type\":\"turn.started\"}\n";
+    assert!(!send("import-codex", step, codex).status.success());
+    assert_eq!(read(&repo, &["impact", "--head"]), recorded);
+    let rows: Vec<serde_json::Value> = serde_json::from_str(&read(&repo, &["events", "--json"])).unwrap();
+    assert_eq!(rows[0]["data"]["lines"], 10);
+    assert_eq!(rows[0]["data"]["sha256"], itl_engine::digest_hex(itl_engine::sha256(turn.as_bytes())));
+    assert_eq!(rows[3]["inputs"][1], rows[1]["id"]);
+    assert_eq!(rows[3]["data"]["line"], 5);
+    let next = read(&repo, &["id"]);
+    read(&repo, &["run", "--once", next.trim(), "--", "true"]);
+    good(send("import-codex", next.trim(), codex));
+    assert!(!send("import-agy", next.trim(), turn).status.success());
+    let dest = tmp.path().join("copy");
+    fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
+    let copy = read(&repo, &["snapshot", dest.to_str().unwrap()]);
+    for (_, (_, bytes)) in snapshot(Path::new(copy.trim())) {
+        assert!(!bytes.windows(8).any(|w| w == b"private-"));
+    }
+    let show = |at: &str| good(itl(tmp.path(), &["show", &owner, "--tools", "--at", at.trim(),
+        "--offline", copy.trim()]).env("PATH", "").output().unwrap());
+    assert!(!show(&earlier).contains("agy turn"));
+    let full = show(&recorded);
+    assert!(full.contains("agy turn (declared import)  completed  ·  tool entries 5"));
+    assert!(full.contains("command_execution  failed  →") && !full.contains("exit 0"));
+    assert!(full.contains("command_execution  completed  no recorded start"));
+    assert!(full.contains("file_change  no recorded finish"));
+    assert!(full.contains("file_change  cancelled  no recorded start"));
+    assert!(full.contains("file_read  completed  no recorded start"));
+}
+
+#[test]
+fn agy_checks_late_identity_and_isolates_foreign_tool_updates() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let send = |args: &[&str], bytes: &str| {
+        let mut child = itl(&repo, args).stdin(Stdio::piped())
+            .stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(bytes.as_bytes()).unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let init = r#"{"event":"init","conversation_id":"private-main"}"#;
+    let start = r#"{"event":"step_update","step_update":{"step_type":"tool","tool_name":"read_file","step_index":1,"state":"ACTIVE"}}"#;
+    let finish = r#"{"event":"step_update","step_update":{"conversation_id":"private-main","step_type":"tool","tool_name":"read_file","step_index":1,"state":"DONE"}}"#;
+    let other = finish.replace("private-main", "private-other").replace("DONE", "ERROR");
+    let outer_foreign = start.replace("\"event\"", "\"conversation_id\":\"private-other\",\"event\"");
+    let result = r#"{"event":"result","result":{"conversation_id":"private-main","status":"SUCCESS"}}"#;
+    let id = read(&repo, &["id"]);
+    let id = id.trim();
+    read(&repo, &["run", "--once", id, "--", "true"]);
+    let declare = |turn: &str| send(&["events", "import-agy", id], turn);
+    let before = read(&repo, &["impact", "--head"]);
+    for bad in [format!("{start}\n{finish}"), format!("{start}\n{init}\n{result}"),
+                format!("{start}\n{other}\n{result}"), format!("{finish}\n{other}\n{result}"),
+                format!("{start}\n{{\"event\":\"result\",\"conversation_id\":\"private-main\",\"result\":{{\"status\":\"SUCCESS\"}}}}")] {
+        let reply = declare(&bad);
+        assert!(!reply.status.success() && !String::from_utf8_lossy(&reply.stderr).contains("private-"));
+    }
+    assert_eq!(before, read(&repo, &["impact", "--head"]));
+    let late = format!("{start}\n{finish}\n{result}");
+    assert!(good(declare(&late)).contains("3 new events"));
+    assert!(good(declare(&late)).contains("0 new events"));
+    assert!(read(&repo, &["show", id]).contains("file_read  completed  →"));
+
+    for (turn, count) in [
+        (format!("{{\"event\":\"init\"}}\n{late}"), 0),
+        (format!("{init}\n{start}\n{other}\n{outer_foreign}\n{finish}\n{result}"), 2),
+    ] {
+        let step = read(&repo, &["id"]);
+        let step = step.trim();
+        assert_eq!(good(send(&["run", "--once", step, "--tools", "agy", "--", "cat"], &turn)), turn);
+        let bytes = read(&repo, &["events", "--from", step, "--json"]);
+        assert!(!bytes.contains("private-"));
+        let rows: Vec<serde_json::Value> = serde_json::from_str(&bytes).unwrap();
+        assert_eq!(rows.len(), 3);
+        assert_eq!(rows[0]["kind"], "TurnObserved");
+        assert_eq!(rows[2]["inputs"][1], rows[1]["id"]);
+        assert_eq!(rows[2]["data"]["line"], 3 + count);
+        assert_eq!(rows[2]["data"]["status"], "completed");
+        let args = ["events", "import-agy", step];
+        assert!(good(send(&args, &turn)).contains("0 new events"));
+        if count == 0 {
+            assert!(rows[0]["data"].get("skippedForeignSteps").is_none());
+        } else {
+            assert_eq!(rows[0]["data"]["skippedForeignSteps"], count);
+            assert!(read(&repo, &["show", step]).contains("other conversation tool updates skipped 2"));
+            assert!(!send(&args, &turn.replace("private-other", "private-edited")).status.success());
+        }
+    }
+}
+
+#[test]
+fn only_fresh_handler_completions_start_their_configured_followups() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    read(&repo, &["python", "--events", "."]);
+    let script = r#"
+from itl_events import Events, event, identity
+h,start = Events.launched()
+def build(key):
+    return event("docs",key,"Build",{},version=3,inputs=[start])
+seen = []
+def format_page(row, token):
+    seen.append("format")
+    if row["key"] == "stopped": raise ValueError("private reason")
+    formatting.then("late",observe)
+    return {"words":(2,3)}
+def observe(row, token):
+    request = h.inspect(token)
+    seen.append(request["data"]["handler"])
+    assert request["inputs"] == [identity(row["source"],row["key"])]
+    assert row["kind"] == "Completed" and row["data"] == {"words":[2,3]}
+    row["data"]["words"].clear()
+    return {"ok":True}
+def broken(row, token):
+    observe(row,token)
+    raise RuntimeError()
+def forbidden(*args): raise AssertionError()
+formatting = h.subscribe("docs","Build","format",format_page,version=3)
+formatting.then("bad",broken).then("skip",forbidden)
+formatting.then("good",observe).then("final",lambda row,t: {"ack":row["data"]["ok"]})
+h.subscribe("docs","Build","independent",lambda r,t:{},version=3)
+items = [build("one"),build("stopped"),build("two")]
+try: h.emit_many(items+[items[0]])
+except ExceptionGroup as group:
+    assert [type(e) for e in group.exceptions] == [RuntimeError,ValueError,RuntimeError]
+else: raise AssertionError()
+assert seen == ["format","bad","good","format","format","bad","good"]
+assert h.emit_many(items) == []
+def chain(key):
+    return h.reactions(focus=identity("docs",key))
+assert [(r["handler"],r["status"]) for r in chain("one")] == [
+    ("format","Completed"),("independent","Completed"),("bad","Failed"),("good","Completed"),("final","Completed")]
+assert [r["status"] for r in chain("stopped")] == ["Failed","Completed"]
+path = h.read(focus=chain("two")[-1]["outcome"])
+assert [r["kind"] for r in path] == ["Build"]+["Requested","Completed"]*3
+assert path[-1]["data"] == {"ack":True}
+assert all(r["inputs"] == [prior["id"]] for prior,r in zip(path,path[1:]))
+try: h.emit(build("more"))
+except RuntimeError: pass
+else: raise AssertionError()
+assert seen[-4:] == ["format","bad","good","late"]
+assert h.append([build("past")]) and not h.emit_many([build("past")])
+assert not chain("past")
+# A row with the right source and kind is not a callback's fresh result.
+other = h.emit(event("reaction/format","invented","Completed",{}))
+assert h.reactions(focus=other) == []
+def race(row,token):
+    h.append([event("reaction/race",token,"Completed",{},inputs=[token])])
+    return {}
+h.subscribe("docs","Other","race",race).then("skip",forbidden)
+ident = h.emit(event("docs","race","Other",{}))
+assert [r["kind"] for r in h.read(focus=ident)] == ["Other","Requested","Completed"]
+# A definite refusal inside a group isolates the bad result. Preserve
+# successful siblings and never dispatch on another recorder's completion.
+from itl_events import InvalidPayload
+checked, indexed = [], []
+def check(row, token):
+    key = row["key"]
+    checked.append(key)
+    if key == "failed": raise LookupError()
+    if key == "large": return {"text":"x"*1048576}
+    if key == "raced":
+        h.append([event("reaction/check",token,"Completed",{"page":key},inputs=[token])])
+    return {"page":key}
+def index(row, token):
+    indexed.append(row["data"]["page"])
+    return {}
+h.subscribe("docs","Page","check",check).then("index",index)
+pages = [event("docs",key,"Page",{},inputs=[start]) for key in ("ok","failed","large","raced","last")]
+try: h.emit_many(pages, reaction_batch_size=5)
+except ExceptionGroup as group:
+    assert [type(e) for e in group.exceptions] == [LookupError,InvalidPayload]
+else: raise AssertionError()
+assert not h.emit_many(pages, reaction_batch_size=1)
+assert checked == [p["key"] for p in pages] and indexed == ["ok","last"]
+for key, statuses in [("ok",["Completed"]*2), ("failed",["Failed"]), ("large",["Failed"]),
+                      ("raced",["Completed"]), ("last",["Completed"]*2)]:
+    assert [r["status"] for r in chain(key)] == statuses
+"#;
+    let step = read(&repo, &["id"]);
+    let step = step.trim();
+    let output = itl(&repo, &["run","--once",step,"--events","--","python3","-c",script]).output().unwrap();
+    let owner = session(&output);
+    good(output);
+    let next = read(&repo, &["id"]);
+    read(&repo, &["run","--session",&owner,"--once",next.trim(),"--","true"]);
+    let first = read(&repo, &["show",step]);
+    assert!(first.contains(&format!("itl events reactions --from {step}")));
+    assert!(!first.contains(next.trim()));
+    assert!(!read(&repo, &["show",next.trim()]).contains("Reactions downstream"));
+    let at = read(&repo, &["impact","--head"]);
+    let preview = read(&repo, &["show","--at",at.trim()]);
+    assert!(preview.contains(&format!("itl events reactions --session {owner} --at {}", at.trim())));
+    assert!(!preview.contains("private reason"));
+    let other = read(&repo, &["id"]);
+    let second = session(&itl(&repo, &["run","--once",other.trim(),"--","true"]).output().unwrap());
+    let pick = read(&repo, &["pick",other.trim(),step]);
+    // The first process to finish won. One shared trigger reaches both
+    // sessions, once each, even through multiple inputs in the first.
+    let check = r#"
+from itl_events import Events, event
+import sys
+h = Events(executable=sys.argv[1])
+owner, step, later, other, second, pick, at = sys.argv[2:]
+original = h.reactions(focus=step)
+assert original and h.reactions(session=owner) == original
+h.subscribe("work","Check","review",lambda row, req: {})
+h.emit_many([event("work",key,"Check",{},inputs=inputs) for key, inputs in [
+    ("shared",[owner,step,later,other]), ("decision",[pick]), ("separate",[other]), ("discussion",[owner])]])
+shared, chosen, separate, discussion = h.reactions()[-4:]
+assert h.reactions(session=owner, at=at) == original
+assert h.reactions(session=owner) == original + [shared,chosen,discussion]
+assert h.reactions(focus=owner) == [shared,discussion]
+assert h.reactions(focus=step) == original + [shared]
+assert h.reactions(session=second) == [shared,separate]
+for args in [dict(focus=step,session=owner),dict(session=step),dict(session=second,at=at)]:
+    try: h.reactions(**args)
+    except ValueError: pass
+    else: raise AssertionError(args)
+"#;
+    good(command(&repo, "python3").args(["-c",check,env!("CARGO_BIN_EXE_itl"),&owner,step,next.trim(),
+        other.trim(),&second,pick.trim(),at.trim()]).output().unwrap());
+    for options in [["--from",step,"--session",&owner], ["--session",&owner,"--from",step]] {
+        assert!(!itl(&repo, &["events","reactions"]).args(options).output().unwrap().status.success());
+    }
+}
+
+#[test]
+fn declared_claude_turn_pairs_parallel_blocks_only_with_top_level_results() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let step = read(&repo, &["id"]);
+    let step = step.trim();
+    let owner = session(&itl(&repo, &["run", "--once", step, "--", "true"]).output().unwrap());
+    let send = |format: &str, text: &str| {
+        let mut child = itl(&repo, &["events", format, step]).stdin(Stdio::piped())
+            .stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(text.as_bytes()).unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let turn = r#"{"type":"system","subtype":"hook_started"}
+{"type":"system","subtype":"init","session_id":"private-main","cwd":"private-dir"}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"private-text"},{"type":"tool_use","name":"Read","id":"private-a","input":{"file_path":"private-file"}},{"type":"tool_use","name":"Bash","id":"private-b","input":{"command":"private-command"}}]}}
+{"type":"user","parent_tool_use_id":"private-parent","session_id":"private-child","message":{"content":[{"type":"tool_result","tool_use_id":"private-a","is_error":true}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"private-b","content":"private-output exit 0","is_error":true},{"type":"tool_result","tool_use_id":"private-a","is_error":false}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Write","id":"private-reused"},{"type":"tool_use","name":"private-custom","id":"private-reused"}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"private-reused"}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","id":"private-dispatch","input":{"run_in_background":true}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"private-dispatch","is_error":false}]}}
+{"type":"result","session_id":"private-main","subtype":"success","is_error":true,"result":"private-reply"}
+"#;
+    let claude = |text: &str| send("import-claude", text);
+    let earlier = read(&repo, &["impact", "--head"]);
+    for bad in [format!("{turn}{turn}"), turn.replacen("private-main","private-other",1),
+                turn.replace("\"init\"", "\"init\",\"client\":\"codex\""),
+                turn.replace("\"init\"", "\"init\",\"client\":\"agy\""),
+                turn.replace("\"role\":\"assistant\"", "\"role\":\"user\""),
+                turn.replace("\"is_error\":true", "\"is_error\":1"),
+                turn.replace("\"init\"", "\"other\""), turn.replace("private-reply\"", "private-reply")] {
+        let out = claude(&bad);
+        assert!(!out.status.success());
+        assert!(!String::from_utf8_lossy(&out.stderr).contains("private-"));
+    }
+    assert_eq!(read(&repo, &["impact", "--head"]), earlier);
+    assert!(good(claude(turn)).contains("10 new events"));
+    let head = read(&repo, &["impact", "--head"]);
+    assert!(good(claude(turn)).contains("0 new events"));
+    assert!(!claude(&turn.replace("private-text","changed")).status.success());
+    assert!(!send("import-codex", r#"{"type":"turn.started"}"#).status.success());
+    assert!(!send("import-agy", r#"{"event":"init","conversation_id":"private"}"#).status.success());
+    assert_eq!(read(&repo, &["impact", "--head"]), head);
+    let rows: Vec<serde_json::Value> = serde_json::from_str(&read(&repo, &["events", "--json"])).unwrap();
+    assert_eq!(rows[0]["data"]["sha256"], itl_engine::digest_hex(itl_engine::sha256(turn.as_bytes())));
+    assert_eq!(rows[1]["data"], serde_json::json!({"tool":"file_read","line":3,"block":2}));
+    assert_eq!(rows[2]["key"], format!("{step}/3/3"));
+    assert_eq!(rows[3]["inputs"][1], rows[2]["id"]);
+    assert_eq!(rows[4]["inputs"][1], rows[1]["id"]);
+    assert_eq!(rows[7]["inputs"], serde_json::json!([rows[0]["id"]]));
+    let dest = tmp.path().join("copy");
+    fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
+    let copy = read(&repo, &["snapshot", dest.to_str().unwrap()]);
+    for (_, (_, bytes)) in snapshot(Path::new(copy.trim())) {
+        assert!(!bytes.windows(8).any(|w| w == b"private-"));
+    }
+    let show = |at: &str| good(itl(tmp.path(), &["show", &owner, "--tools", "--at", at.trim(),
+        "--offline", copy.trim()]).env("PATH", "").output().unwrap());
+    assert!(!show(&earlier).contains("Claude turn"));
+    let full = show(&head);
+    assert!(full.contains("Claude turn (declared import)  failed  ·  tool entries 6"));
+    assert!(full.contains("file_read  completed") && full.contains("command_execution  failed  →"));
+    assert!(full.contains("background_dispatch  completed"));
+    assert!(full.contains("file_change  no recorded finish") && full.contains("tool  no recorded finish"));
+    assert!(full.contains("tool  finished  no recorded start") && !full.contains("exit 0"));
+}
+
+#[test]
+fn foreground_tools_share_the_exit_group_and_relay_the_original_stream() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    use std::io::Read;
+    let (tmp, repo) = dirty();
+    let cli = |args: &[&str]| read(&repo, args);
+    let step = cli(&["id"]);
+    let step = step.trim();
+    let mut child = itl(&repo, &["run", "--events", "--once", step, "--tools", "codex", "--",
+        "sh", "-c", r#"echo "$ITL_EVENT_INVOCATION" >&2; cat; exit 17"#])
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    let mut input = child.stdin.take().unwrap();
+    let prefix = br#"{"type":"turn.started"}"#;
+    input.write_all(prefix).unwrap();
+    let mut echoed = vec![0; prefix.len()];
+    child.stdout.as_mut().unwrap().read_exact(&mut echoed).unwrap();
+    assert_eq!(echoed, prefix);
+    let earlier = cli(&["impact","--head"]);
+    assert!(cli(&["show",step]).contains("completion unknown"));
+    let rest = b"\r\n{\"type\":\"item.completed\",\"item\":{\"type\":\"command_execution\",\"command\":\"private-check\",\"exit_code\":1,\"status\":\"failed\"}}\n{\"type\":\"turn.completed\"}";
+    input.write_all(rest).unwrap();
+    drop(input);
+    let finished = child.wait_with_output().unwrap();
+    assert_eq!(finished.status.code(), Some(17));
+    assert_eq!(finished.stdout, rest);
+    assert_eq!(String::from_utf8(finished.stderr).unwrap().lines().last(), Some(step));
+    let head = cli(&["impact","--head"]);
+    let page: serde_json::Value = serde_json::from_str(&cli(&["events","changes","--after",earlier.trim(),"--groups","1"])).unwrap();
+    assert_eq!(page["through"], head.trim());
+    let rows = page["events"].as_array().unwrap();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0]["kind"], "TurnObserved");
+    let turn = [prefix.as_slice(), rest].concat();
+    assert_eq!(rows[0]["data"]["sha256"], itl_engine::digest_hex(itl_engine::sha256(&turn)));
+    assert!(rows.iter().all(|r| r["stdout"] == step));
+    let send = |args: &[&str], bytes: &[u8]| {
+        let mut child = itl(&repo, args).stdin(Stdio::piped()).stdout(Stdio::piped())
+            .stderr(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(bytes).unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let import = ["events","import-codex",step];
+    assert!(good(send(&import, &turn)).contains("0 new events"));
+    assert!(!send(&import, prefix).status.success());
+    assert!(!send(&["events","import-agy",step], br#"{"event":"init","conversation_id":"other"}"#).status.success());
+    assert_eq!(cli(&["impact","--head"]), head);
+    // Only records bound to this invocation by the harness can extend the turn.
+    let extra = serde_json::json!([{"source": "codex-exec", "kind":"ToolStarted", "key":"another",
+        "version":1,"inputs":[rows[0]["id"]], "data":{"tool":"web_search"}}]);
+    good(send(&["events","append"], extra.to_string().as_bytes()));
+    let dest = tmp.path().join("copy");
+    fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
+    let copy = cli(&["snapshot", dest.to_str().unwrap()]);
+    let show = |at: &str| good(itl(tmp.path(), &["show",step,"--tools","--at",at.trim(),"--offline",copy.trim()])
+        .env("PATH","").output().unwrap());
+    assert!(!show(&earlier).contains("Codex turn"));
+    let view = show(&cli(&["impact","--head"]));
+    assert!(view.contains("Exit(17)") && view.contains("Codex turn (observed stdout)  completed  ·  tool entries 1"));
+    assert!(view.contains("command_execution  failed  exit 1") && !view.contains("web_search"));
+    let tools: serde_json::Value = serde_json::from_str(&cli(&["show", step, "--tools", "--json"])).unwrap();
+    let turn = &tools["invocations"][0]["turns"][0];
+    assert_eq!(turn["tools"].as_array().unwrap().len(), 1);
+    assert_eq!(turn["tools"][0]["finish"], rows[1]["id"]);
+    assert!(turn["tools"][0]["start"].is_null());
+    for (_, bytes) in snapshot(&dest).values() {
+        assert!(!bytes.windows(8).any(|part| part == b"private-"));
+    }
+}
+
+#[test]
+fn failed_stdout_observation_preserves_a_usable_output_and_the_import_slot() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let cli = |args: &[&str]| read(&repo, args);
+    let invalid = itl(&repo, &["run","--tools","unknown","--","touch","reran"]).output().unwrap();
+    assert_eq!(invalid.status.code(), Some(2));
+    assert!(!repo.join("reran").exists());
+    let step = cli(&["id"]);
+    let step = step.trim();
+    let reply = itl(&repo, &["run","--tools","claude","--once",step,"--file-names","--output","result",
+        "--","sh","-c",r#"echo sample > result; printf '%s\n' '{"type":"system","subtype":"init","session_id":"private-id"}' 'private-invalid'"#])
+        .output().unwrap();
+    assert!(reply.status.success());
+    let diagnostic = String::from_utf8(reply.stderr).unwrap();
+    assert!(diagnostic.contains("tool capture unavailable") && !diagnostic.contains("private-"));
+    let report = cli(&["show"]);
+    assert!(report.contains("Exit(0)") && report.contains("tool capture unavailable"));
+    assert!(report.contains("observed output \"result\"") && !report.contains("capture gap"));
+    let rows: Vec<serde_json::Value> = serde_json::from_str(&cli(&["events","--json"])).unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0]["kind"], "ToolCaptureFailed");
+    assert!(!rows[0].to_string().contains("private-"));
+    cli(&["run","--input",step,"result","--","true"]);
+    assert!(cli(&["show"]).contains(step));
+    let mut later = itl(&repo, &["events","import-claude",step])
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    later.stdin.take().unwrap().write_all(reply.stdout.split_inclusive(|&b| b == b'\n').next().unwrap()).unwrap();
+    good(later.wait_with_output().unwrap());
+    let view = cli(&["show",step]);
+    assert!(view.contains("tool capture unavailable") && view.contains("Claude turn (declared import)"));
+    assert!(!view.contains("observed stdout"));
+    let report: serde_json::Value = serde_json::from_str(&cli(&["show", step, "--tools", "--json"])).unwrap();
+    let process = &report["invocations"][0];
+    assert_eq!(process["capture_failure"], rows[0]["id"]);
+    assert_eq!(process["turns"][0]["basis"], "declared");
+    assert!(process["turns"][0]["outcome"].is_null());
+}
+
+#[test]
+fn programs_follow_tool_calls_and_reversed_finishes_at_one_head() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let itl_path = env!("CARGO_BIN_EXE_itl");
+    read(&repo, &["python", "--events", "."]);
+    let script = r#"
+from itl_events import Events
+from pathlib import Path
+import json, os, subprocess, sys
+
+exe, dest = sys.argv[1:]
+def run(*args, raw=""):
+    return subprocess.check_output([exe, *args], input=raw, text=True).strip()
+
+h = Events(executable=exe)
+empty = h.tools()
+assert empty == dict(schema="itl-tools/v1", head=None, session=None, invocations=[])
+step = run("id")
+stream = [
+    dict(type="turn.started"),
+    dict(type="item.started", item=dict(type="command_execution", id="private-a")),
+    dict(type="item.started", item=dict(type="file_change", id="private-b")),
+    dict(type="item.completed", item=dict(type="file_change", id="private-b", status="failed")),
+    dict(type="item.completed", item=dict(type="command_execution", id="private-a", status="failed", exit_code=9)),
+    dict(type="turn.completed"),
+]
+raw = "".join(json.dumps(row) + "\n" for row in stream)
+run("run", "--once", step, "--label", "private-label", "--tools", "codex", "--", "cat", raw=raw)
+first = h.tools(step)
+assert first == h.tools(1) == h.tools(first["session"]) == h.tools()
+assert "private-" not in json.dumps(first)
+process, = first["invocations"]
+turn, = process["turns"]
+assert process["id"] == step and process["outcome"] == {"Exit": 0}
+assert turn["basis"] == "stdout" and turn["outcome"] == "completed"
+a, b = turn["tools"]
+assert a["tool"] == "command_execution" and a["exit"] == 9 and a["status"] == "failed"
+assert b["tool"] == "file_change" and b["finish_offset"] < a["finish_offset"]
+for call in (a, b):
+    end = h.inspect(call["finish"], at=first["head"])
+    assert end["offset"] == call["finish_offset"]
+    assert end["inputs"] == [turn["result"], call["start"]]
+
+next_step = run("id")
+run("run", "--once", next_step, "--session", first["session"], "--", "cat")
+run("events", "import-codex", next_step, raw=raw)
+both = h.tools()
+assert [p["id"] for p in both["invocations"]] == [step, next_step]
+assert both["invocations"][1]["turns"][0]["basis"] == "declared"
+assert h.tools(step) == dict(first, head=both["head"])
+Path(dest).mkdir(mode=0o700)
+copy = run("snapshot", dest)
+os.environ["PATH"] = ""
+assert h.tools(offline=copy) == both
+assert h.tools(offline=copy, at=first["head"]) == first
+for bad in (next_step, "--offline", 0, 2):
+    try:
+        h.tools(bad, offline=copy, at=first["head"])
+    except ValueError:
+        continue
+    raise AssertionError(bad)
+"#;
+    good(command(&repo, "python3").args(["-c", script, itl_path]).arg(tmp.path().join("copy")).output().unwrap());
+}
+
+#[test]
+fn foreground_relay_forwards_termination_with_a_full_output_pipe() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    use std::io::Read;
+    let (_tmp, repo) = dirty();
+    let graceful = "import os, signal
+signal.signal(signal.SIGTERM, lambda *_: os._exit(143))
+while True: os.write(1, b'x'*4096)";
+    for (cmd, outcome) in [(&["yes"][..], "Signal(15)"), (&["python3","-c",graceful][..], "Exit(143)")] {
+        let mut child = itl(&repo, &["run","--tools","agy","--"]).args(cmd)
+            .stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        let mut reader = child.stdout.take().unwrap();
+        reader.read_exact(&mut [0; 1]).unwrap();
+        // Pause the consumer. Keep its descriptor open until after the wait.
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        // SAFETY: child is our unreaped process.
+        assert_eq!(unsafe { libc::kill(child.id() as i32, libc::SIGTERM) }, 0);
+        for _ in 0..200 {
+            if child.try_wait().unwrap().is_some() { break; }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        let before_close = child.try_wait().unwrap();
+        drop(reader);
+        let status = child.wait().unwrap();
+        assert!(before_close.is_some());
+        assert_eq!(status.signal(), (outcome == "Signal(15)").then_some(libc::SIGTERM));
+        assert!(read(&repo, &["show"]).contains(outcome));
+    }
+}
+
+#[test]
+fn missing_private_files_keep_process_history_without_reviving_a_withdrawn_link() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let cli = |args: &[&str]| read(&repo, args);
+    let first = cli(&["id"]);
+    let second = cli(&["id"]);
+    let (a, b) = (first.trim(), second.trim());
+    let owner = session(&itl(&repo, &["run", "--once", a, "--output", "tracked",
+                                       "--label", "producer", "--", "true"]).output().unwrap());
+    cli(&["run", "--once", b, "--input", a, "tracked", "--", "true"]);
+    let link = |args: &[&str]| cli(args).split_whitespace().nth(1).unwrap().to_owned();
+    let whole = link(&["link", &owner]);
+    let fixed = link(&["link", "--invocation", a]);
+    let withdrawn = link(&["link", "--invocation", b]);
+    let head = cli(&["impact", "--head"]);
+    let dir = PathBuf::from(cli(&["path"]).trim());
+    let before = snapshot(&dir);
+    cli(&["withdraw", &withdrawn]);
+    let marker = snapshot(&dir).into_keys().find(|p|
+        p.file_name().unwrap().as_encoded_bytes().starts_with(b"data-") && !before.contains_key(p)).unwrap();
+    fs::rename(&marker, tmp.path().join("missing")).unwrap();
+    let commit = git(&repo, &["rev-parse", "HEAD"]);
+    let why = cli(&["why"]);
+    assert!(why.contains("Incomplete session details") && why.contains(&fixed) && why.contains(&whole));
+    assert!(!why.contains(&withdrawn));
+    assert!(cli(&["why", commit.trim(), "--at", head.trim()]).contains(&withdrawn));
+    assert!(cli(&["show", b]).contains("matching file"));
+    assert!(!cli(&["show", b]).contains("itl why"));
+    for args in [vec!["withdraw", &withdrawn], vec!["link", "--invocation", b],
+                 vec!["why", "--json"], vec!["replay"]] {
+        let result = itl(&repo, &args).output().unwrap();
+        assert!(!result.status.success() && result.stdout.is_empty());
+    }
+    cli(&["withdraw", &whole]);
+    cli(&["withdraw", &fixed]);
+    assert!(cli(&["why"]).contains(&format!("withdrawn assertion {fixed}")));
+    assert!(cli(&["log"]).contains("no visible session evidence"));
+    assert!(cli(&["why", "--changed"]).contains("No new matches among steps with complete details"));
+    fs::rename(tmp.path().join("missing"), &marker).unwrap();
+    assert!(cli(&["why"]).contains(&format!("withdrawn assertion {withdrawn}")));
+
+    // Copies made before attachment support included just the journal and tip.
+    let row = format!(r#"[{{"source":"docs","kind":"Edited","version":1,"key":"1","inputs":["{b}"],"data":{{}}}}]"#);
+    let mut child = itl(&repo, &["events", "append"]).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
+    child.stdin.take().unwrap().write_all(row.as_bytes()).unwrap();
+    assert!(child.wait().unwrap().success());
+    let legacy = tmp.path().join(dir.file_name().unwrap());
+    fs::DirBuilder::new().mode(0o700).create(&legacy).unwrap();
+    for name in ["events", "tip"] { fs::copy(dir.join(name), legacy.join(name)).unwrap(); }
+    let offline = |args: &[&str]| good(itl(tmp.path(), args).arg("--offline").arg(&legacy)
+                                       .env("PATH", "").output().unwrap());
+    assert!(offline(&["sessions"]).contains(&owner));
+    let view = offline(&["show", b]);
+    assert!(view.contains("Incomplete application history") && view.contains("Incomplete session details"));
+    assert!(view.contains(a) && view.contains("matching file") && view.contains("Exit(0)"));
+    assert!(!view.contains("Edited") && !view.contains("itl why"));
+    assert!(cli(&["show", b]).contains("Edited"));
 }

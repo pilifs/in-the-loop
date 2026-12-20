@@ -7,9 +7,9 @@ enables all three by default.
 
 | Feature | Interface | Runtime |
 | --- | --- | --- |
-| `git` | `git::root`, `git::resolve`, `git::log` | Unix and Git with `--no-lazy-fetch` |
+| `git` | `git::root`, `git::resolve`, `git::log`, `git::file`, `git::changed_files` | Unix and Git with `--no-lazy-fetch` |
 | `jj` | `jj::resolve` | Includes `git` and requires an existing colocated jj repository |
-| `harness` | `harness::kind`, `harness::run` | Single-threaded Linux process, `libc` |
+| `harness` | `harness::kind`, `harness::run`, `harness::run_with_env`, `harness::run_with_stdout` | Single-threaded Linux process, `libc` |
 
 ## Local history
 
@@ -21,6 +21,15 @@ the full object ID and its ordered parent IDs. A shallow clone stops at
 its local boundary and retains parent IDs beyond it. An unavailable
 revision or an unborn HEAD returns an error. A commit alone establishes
 no link to an agent.
+
+For an explicit content comparison, `git::file` takes the resolved commit ID,
+a literal repository-relative path and a byte limit. It checks the tree entry
+for a regular file and reads the raw blob with no checkout filters.
+`git::changed_files` takes the resolved commit and a fingerprint function.
+It compares each parent with the commit using NUL-delimited raw tree differences,
+then checks sizes and reads distinct regular blobs in one `cat-file` process.
+Each path retains its parent ID and its original bytes. Oversized files have
+no fingerprint. A missing object or exceeded aggregate limit fails the lookup.
 
 The reader calls fixed Git plumbing commands. It disables lazy fetches,
 transports, optional locks, hooks, the filesystem monitor, pagers, replacement
@@ -39,6 +48,7 @@ settings and may maintain internal caches.
 
 Call `run` from the main thread before starting other threads. The child
 inherits the terminal, standard streams, environment and working directory.
+Use `run_with_env` to override specific environment entries for the child and its descendants.
 The program and arguments are passed as native OS strings. The adapter
 records nothing. The optional label from `kind` is `codex`, `claude` or
 `other`, based on the executable basename alone.
@@ -48,3 +58,12 @@ addressed to the wrapper. Terminal Ctrl-C already reaches the foreground
 group. The caller gets the child's exit status, including termination by a
 signal, and decides how to surface it. An executable that fails to start
 returns an I/O error.
+
+For a noninteractive program, `run_with_stdout` pipes the child's stdout
+through a bounded relay. The caller receives the exit status and a separate
+result containing the bytes or a capture error. Linux `poll` watches the
+signal descriptor alongside the readable pipe or writable output. The relay
+never changes the caller's descriptor flags. It continues forwarding above
+the capture limit. A descendant retaining the write end after the child
+exits makes the recording incomplete. A closed downstream pipe can interrupt
+the producer. Consume the output promptly and keep it private.

@@ -1,13 +1,61 @@
-//! Take a private copy while cooperating writers can still use the source
-//! between invocations. Only a complete, verified copy gets the stream name.
-use super::{fresh, location, private, Result, Store, Tip};
+//! Take a private copy while cooperating writers continue to append.
+//! Only a complete, verified copy gets the stream name.
+use super::{fresh, location, payload, private, Result, Store, Tip};
 use itl_engine::journal::{self, Head};
-use itl_standard::Archive;
+use itl_standard::{project, Archive, Index};
 use std::{
-    ffi::CString, fs::{self, DirBuilder, File}, io::{self, BufReader, Write},
+    collections::HashSet, ffi::CString, fs::{self, DirBuilder, File}, io::{self, BufReader, Read, Write},
     os::unix::{ffi::OsStrExt, fs::{DirBuilderExt, OpenOptionsExt}},
     path::{Path, PathBuf},
 };
+
+// The journal only grows and writers never replace committed payloads.
+// Capture the physical end under the same lock as the clean tip. A tail
+// already present at capture must fail verification, even if a subsequent
+// append would have made that tail valid.
+struct SnapshotSource {
+    dir: PathBuf,
+    stream: String,
+    head: Head,
+    events: io::Take<File>,
+}
+
+impl SnapshotSource {
+    fn capture(dir: PathBuf, expected: Option<&str>) -> Result<Self> {
+        let source = Store::lock(dir, false)?;
+        let head = source.head.ok_or("no recorded history")?;
+        if expected.is_some_and(|pin| pin != head.sha256) {
+            return Err("snapshot requires the current head, see itl impact --head".into());
+        }
+        let file = File::open(source.dir.join("events"))?;
+        let length = file.metadata()?.len();
+        Ok(Self { dir: source.dir, stream: source.stream, head, events: file.take(length) })
+    }
+
+    fn stage(mut self, dir: &Path) -> Result<Head> {
+        let path = dir.join("events");
+        let mut events = File::options().write(true).create_new(true).mode(0o600).open(&path)?;
+        let length = self.events.limit();
+        if io::copy(&mut self.events, &mut events)? != length {
+            return Err("journal truncated during snapshot".into());
+        }
+        events.sync_all()?;
+        let archive = journal::history(BufReader::new(File::open(path)?),
+            Archive::identity(&self.stream), Archive, &self.head)?;
+        let index = project(&archive, Index)?;
+        drop(archive);
+        let mut copied = HashSet::new();
+        for topic in [payload::DETAIL, payload::APPLICATION] {
+            for (_, _, _, digest) in payload::attachments_in(index.state(0).unwrap(), topic, 0..self.head.next) {
+                if copied.insert(digest) {
+                    payload::save(dir, &payload::load(&self.dir, digest)?)?;
+                }
+            }
+        }
+        finish_copy(dir, &self.head)?;
+        Ok(self.head)
+    }
+}
 
 fn finish_copy(dir: &Path, head: &Head) -> Result<()> {
     let mut tip = File::options().write(true).create_new(true).mode(0o600).open(dir.join("tip"))?;
@@ -52,26 +100,12 @@ impl Store {
             return Err("choose a private directory outside the worktree and local state".into());
         }
         let parent = File::open(&path)?;
-        let source = Self::lock(dir, false)?;
-        let head = source.head.clone().ok_or("no recorded history")?;
-        if expected.is_some_and(|pin| pin != head.sha256) {
-            return Err("snapshot requires the current head, see itl impact --head".into());
-        }
-        let stream = source.stream.clone();
-        let target = path.join(&stream);
+        let source = SnapshotSource::capture(dir, expected)?;
+        let target = path.join(&source.stream);
         let staging = path.join(format!(".itl-snapshot-{}", fresh()?));
         DirBuilder::new().mode(0o700).create(&staging)?;
-        let publish = || -> Result<()> {
-            let mut events = File::options().write(true).create_new(true)
-                .mode(0o600).open(staging.join("events"))?;
-            let id = Archive::identity(&stream);
-            io::copy(&mut File::open(source.dir.join("events"))?, &mut events)?;
-            // The captured head is now fixed. Release the live directory
-            // before syncing and verifying the private files.
-            drop(source);
-            events.sync_all()?;
-            journal::recover(BufReader::new(File::open(staging.join("events"))?), id, Archive, Some(&head))?;
-            finish_copy(&staging, &head)?;
+        let publish = || -> Result<Head> {
+            let head = source.stage(&staging)?;
             let from = CString::new(staging.as_os_str().as_bytes())?;
             let to = CString::new(target.as_os_str().as_bytes())?;
             // SAFETY: both paths are live, NUL-terminated strings.
@@ -80,13 +114,71 @@ impl Store {
                                        to.as_ptr(), libc::RENAME_NOREPLACE) } != 0 {
                 return Err(io::Error::last_os_error().into());
             }
-            Ok(())
+            Ok(head)
         };
-        if let Err(error) = publish() {
+        let head = publish().inspect_err(|_| {
             let _ = fs::remove_dir_all(&staging);
-            return Err(error);
-        }
+        })?;
         parent.sync_all()?;
         Ok((target, head))
     }
+}
+
+#[test]
+fn snapshot_keeps_the_captured_prefix_while_a_writer_adds_payloads() {
+    use itl_standard::{Agent, Client, Fact, Id, Record, Source};
+
+    let root = std::env::temp_dir().join(format!("itl-test-{}", fresh().unwrap()));
+    let folder = |name| {
+        let dir = root.join(name);
+        DirBuilder::new().recursive(true).mode(0o700).create(&dir).unwrap();
+        dir
+    };
+    let live = folder("live/stream");
+    let writer = || Store::lock(live.clone(), true).unwrap().indexed().unwrap().0;
+    let store = writer();
+    let session = Record::new(Id(2), Source::Harness, Fact::Session {
+        agent: Agent { id: Id(1), client: Client::Other },
+    });
+    let detail = store.attachment(payload::DETAIL, Id(3), Id(2), b"label").unwrap();
+    let first = store.attachment(payload::APPLICATION, Id(4), Id(2), b"shared").unwrap();
+    let second = store.attachment(payload::APPLICATION, Id(5), Id(2), b"shared").unwrap();
+    let head = store.append_with_head(vec![session, detail, first, second]).unwrap();
+    let capture = || SnapshotSource::capture(live.clone(), None).unwrap();
+    let source = capture();
+    let expected = fs::read(live.join("events")).unwrap();
+
+    // Interleave an entire append before the first byte is copied.
+    File::open(&live).unwrap().try_lock().unwrap();
+    let store = writer();
+    let later = store.attachment(payload::APPLICATION, Id(6), Id(2), b"later").unwrap();
+    store.append(vec![later]).unwrap();
+    assert!(SnapshotSource::capture(live.clone(), Some(&head.sha256)).is_err());
+    let copy = folder("copy/stream");
+    assert_eq!(source.stage(&copy).unwrap(), head);
+    assert_eq!(fs::read(copy.join("events")).unwrap(), expected);
+    assert_eq!(fs::read_dir(&copy).unwrap().count(), 4);
+    let saved = Store::offline(copy).unwrap();
+    assert_eq!(saved.history().unwrap().head(), &head);
+    assert!(saved.view().record(Id(6)).is_none());
+    for bytes in [b"label".as_slice(), b"shared"] {
+        assert_eq!(saved.payload(itl_engine::sha256(bytes)).unwrap(), bytes);
+    }
+
+    // A tail present at capture time is damage, even if removed before copying.
+    let mut file = File::options().append(true).open(live.join("events")).unwrap();
+    let clean = file.metadata().unwrap().len();
+    file.write_all(b"?").unwrap();
+    assert!(capture().stage(&folder("tail")).is_err());
+    let damaged = capture();
+    file.set_len(clean).unwrap();
+    assert!(damaged.stage(&folder("short")).is_err());
+
+    let source = capture();
+    let digest = journal::sha256_hex(b"shared");
+    fs::write(live.join(format!("data-{digest}")), b"changed").unwrap();
+    let partial = folder("partial");
+    assert!(source.stage(&partial).is_err());
+    assert!(!partial.join("tip").exists());
+    fs::remove_dir_all(root).unwrap();
 }

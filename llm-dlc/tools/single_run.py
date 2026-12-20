@@ -975,16 +975,30 @@ def cmd_loop(run: Run, launch_intent=None) -> int:
         answer = writer_runs.started(authority,run,identity,os.getpid())
         if answer.get("kind")=="AgentLegEnded":
             return int(answer["status"])
-        code = _loop(run)
+        observation = None
+        if cli := os.environ.get("ITL_EVENT_LEGS"):
+            try:
+                import run_events
+                history = run_events.destination(run.folder, cli)
+                binding = run_events.record(authority, run, identity, history)
+                observation = (cli, binding)
+            except Exception:
+                print("single_run.py: ITL controller observation unavailable, continuing run", file=sys.stderr)
+        code = _loop(run, observation)
         try:
             writer_runs.ended(authority, run, identity, code)
         except writer_runs.WriterError as exc:
             raise Problem(str(exc)) from exc
+        if observation:
+            try:
+                run_events.record(authority, run, identity, history, ended=True)
+            except Exception:
+                print("single_run.py: ITL controller exit unavailable, import the writer scan", file=sys.stderr)
         return code
     return _loop(run)
 
 
-def _loop(run: Run) -> int:
+def _loop(run: Run, observation=None) -> int:
     """The detached process of a run: the loop itself, and afterwards the record of how it ended."""
     with (run.dir / "lock").open("w") as lock:
         try:
@@ -992,10 +1006,10 @@ def _loop(run: Run) -> int:
         except OSError:
             print(f"single_run.py: the run {run.name} is already under way ({run.dir / 'lock'} is held)", flush=True)
             return 1
-        return _locked_loop(run)
+        return _locked_loop(run, observation)
 
 
-def _locked_loop(run: Run) -> int:
+def _locked_loop(run: Run, observation=None) -> int:
     data = run.read()
     folder = Path(data["folder"])
     env = {k: v for k, v in os.environ.items()
@@ -1004,6 +1018,13 @@ def _locked_loop(run: Run) -> int:
                 "FEATURE_LOOP_TURN_RECEIPTS"):
         if key in os.environ:  # the caller's own word on these stands
             env[key] = os.environ[key]
+    if env.pop("ITL_EVENT_LEGS", None):
+        # A watcher invocation and its worktree are not the agent's.
+        for name in tuple(env):
+            if name.startswith("ITL_EVENT_"):
+                del env[name]
+    if observation:
+        env["FEATURE_LOOP_EVENT_CLI"], env["FEATURE_LOOP_EVENT_BINDING"] = observation
     env.pop("ITL_SETUP_ROUTING_INDEX",None)
     env.pop("ITL_BRIEF_PHASE", None)
     env.pop("ITL_EARLY_SETUP", None)

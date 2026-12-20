@@ -227,6 +227,157 @@ class Fixture(unittest.TestCase):
 
 class ATurn(Fixture):
     @cost("tool")
+    def test_opted_in_client_separates_selection_dispatch_binding_and_tool_outcomes(self):
+        import client_events
+        from itl_events import identity
+        recorder = self.base / "itl"
+        recorder.write_text(f"""#!{sys.executable}
+import sys, json
+assert sys.argv[1:] == ['events', 'append']
+with open('observed', 'a') as out:
+    for row in json.load(sys.stdin):
+        print(json.dumps(row), file=out)
+print(json.dumps(dict(added=[])))
+""")
+        recorder.chmod(0o700)
+        args = dict(ITL_EVENT_CLI=str(recorder), ITL_EVENT_INVOCATION="1" * 32,
+                    ITL_EVENT_RUN="run-1", ITL_EVENT_PHASE="domain", ITL_EVENT_INPUT="2" * 32)
+        code, _, err = self.turn("private request", AGENT_CLIENT_CODEX=str(self.base / "absent"), **args)
+        self.assertEqual(code, 2, err)
+        code, events, err = self.turn("private request", **args)
+        self.assertEqual(code, 0, err)
+        thread = events[0]["thread_id"]
+        code, _, err = self.turn("private retry", CODEX_STANDIN_MODES="mismatch", **args)
+        self.assertEqual(code, 1, err)
+        code, _, err = self.turn("private retry", CODEX_STANDIN_MODES="truncated", **args)
+        self.assertEqual(code, 1, err)
+        raw = (self.cwd / "observed").read_text()
+        for text in ["private", "stand-in", "bash", str(self.base)]:
+            self.assertNotIn(text, raw)
+        rows = [json.loads(line) for line in raw.splitlines()]
+        for row in rows:
+            row["id"] = identity(row["source"], row["key"])
+        self.assertEqual(rows[0]["inputs"], ["1" * 32, "2" * 32])
+        missing, first, mismatch, truncated = client_events.turns(rows)
+        self.assertEqual(missing["result"]["outcome"], "LaunchFailed")
+        self.assertIsNone(missing["supplied"])
+        self.assertEqual(missing["number"], first["number"])
+        self.assertNotEqual(missing["attempt"], first["attempt"])
+        self.assertEqual(first["thread"], thread)
+        self.assertEqual(first["result"]["outcome"], "success")
+        tool, = first["tools"]
+        self.assertTrue(tool["start"] and tool["finish"])
+        self.assertEqual(tool["exit"], 0)
+        self.assertEqual(mismatch["resume"], thread)
+        self.assertIsNone(mismatch["thread"])
+        self.assertEqual(mismatch["result"]["outcome"], "error_mismatched_thread")
+        self.assertEqual(truncated["thread"], thread)
+        self.assertEqual(truncated["result"]["outcome"], "error_no_result")
+        self.assertEqual(truncated["result"]["exit"], 0)
+
+    @cost("tool")
+    def test_unavailable_history_keeps_the_client_result_and_the_existing_stream(self):
+        code, events, err = self.turn(ITL_EVENT_CLI=str(self.base / "missing"), ITL_EVENT_INVOCATION="1" * 32)
+        self.assertEqual(code, 0)
+        self.assertEqual(events[-1]["subtype"], "success")
+        self.assertIn("ITL selection unavailable", err)
+
+    def test_stalled_selection_cannot_pass_the_parent_turn_to_the_child(self):
+        import hashlib
+        import client_events
+        from types import SimpleNamespace
+        env = dict(ITL_EVENT_CLI="/unused", ITL_EVENT_INVOCATION="step", ITL_EVENT_START="pin",
+                   ITL_EVENT_INPUT="parent")
+        given = dict(model="local", effort="high", resumed=None, started="now",
+                     prompt={"sha256": hashlib.sha256(b"test").hexdigest()})
+        turn = SimpleNamespace(client="codex", cwd=self.cwd, session=self.session)
+        with mock.patch.dict(os.environ, env), mock.patch("sys.stderr.write") as warning, \
+                mock.patch("subprocess.run", side_effect=subprocess.TimeoutExpired("private", 5)) as cli:
+            observe = agent_client.event_observer(env, turn, 1, given, ["codex", "test"])
+            observe("supplied")
+            observe("finished", 0, "success")
+        cli.assert_called_once()
+        self.assertEqual(cli.call_args.kwargs["timeout"], client_events.factory_launch.OBSERVER_TIMEOUT)
+        self.assertEqual(json.loads(cli.call_args.kwargs["input"])[0]["inputs"], ["step", "parent"])
+        self.assertNotIn("ITL_EVENT_INPUT", env)
+        self.assertEqual(env["ITL_EVENT_START"], "pin")
+        self.assertIn("ITL selection unavailable", str(warning.call_args_list))
+        self.assertNotIn("private", str(warning.call_args_list))
+
+    def test_ambiguous_tool_ids_are_never_linked_to_the_next_command(self):
+        import client_events
+        rows = []
+        store = mock.Mock()
+        store.append.side_effect = lambda batch: rows.extend(batch)
+        with mock.patch.object(client_events.Events, "launched", return_value=(store, "1" * 32)):
+            capture = client_events.Recording({}, self.cwd, self.session, 1, dict(
+                model="local", effort="high", resumed=None, prompt={"sha256": "0" * 64}, started="now"))
+            capture.supplied()
+            for state in ("started", "started", "completed", "started", "completed", "completed"):
+                capture.item("item." + state, {"id": "a", "type": "command_execution", "command": "private"})
+            capture.finished(0, "success")
+        rows.append(client_events.event(client_events.SOURCE, "new", "FutureRecord", {}, inputs=["1" * 32]))
+        seen, = client_events.turns([dict(r, id=client_events.identity(r["source"], r["key"])) for r in rows])
+        self.assertEqual(len(seen["tools"]), 6)
+        self.assertFalse(any(t["start"] and t["finish"] for t in seen["tools"]))
+        self.assertNotIn("private", json.dumps(rows))
+
+    def test_second_thread_stops_observation_with_the_last_buffered_tools(self):
+        import hashlib
+        import client_events
+        store = mock.Mock()
+        batches = []
+        store.append.side_effect = lambda rows: batches.append(list(rows))
+        env = dict(ITL_EVENT_CLI="observer", ITL_EVENT_INVOCATION="step")
+        turn = agent_client.Turn(self.session, self.cwd, self.base / "attempt", client="codex")
+        given = dict(model="local", effort="high", resumed=None, started="now",
+                     prompt={"sha256": hashlib.sha256(b"test").hexdigest()})
+        with (mock.patch.object(client_events.Events, "launched", return_value=(store, "step")),
+              mock.patch("sys.stderr.write") as warn):
+            observe = agent_client.event_observer(env, turn, 1, given, ["codex", "test"])
+            observe("supplied")
+            observe("binding", "first")
+            for i in range(129):
+                observe("item", "item.started", dict(type="command_execution", id=str(i)))
+            observe("binding", "private-other")
+            observe("finished", 0, "success")
+        self.assertEqual(list(map(len, batches)), [1, 1, 1, 128, 2])
+        self.assertNotIn("private-other", str((batches, warn.call_args_list)))
+        rows = [dict(r, id=client_events.identity(r["source"], r["key"])) for batch in batches for r in batch]
+        report, = client_events.turns(rows)
+        self.assertEqual(report["thread"], "first")
+        self.assertEqual(len(report["tools"]), 129)
+        self.assertIsNone(report["result"])
+        self.assertEqual(report["interruption"]["stage"], "init")
+        self.assertEqual(rows[-1]["inputs"], [report["binding"]])
+
+    def test_a_long_turn_flushes_tool_events_in_groups_and_leaves_open_actions_visible(self):
+        import client_events
+        rows, sizes = [], []
+        def append(batch):
+            sizes.append(len(batch))
+            rows.extend(batch)
+        store = mock.Mock()
+        store.append.side_effect = append
+        with mock.patch.object(client_events.Events, "launched", return_value=(store, "1" * 32)):
+            recording = client_events.Recording({}, self.cwd, self.session, 1, dict(
+                model="local", effort="high", resumed=None, prompt={"sha256": "0" * 64}, started="now"))
+        recording.supplied()
+        recording.binding("confirmed")
+        for index in range(65):
+            tool = dict(id=str(index), type="command_execution")
+            recording.item("item.started", tool)
+            if index != 0:
+                recording.item("item.completed", dict(tool, status="completed", exit_code=0))
+        recording.finished(1, "error_during_execution")
+        self.assertEqual(sizes, [1, 1, 1, 128, 2])
+        seen, = client_events.turns([dict(r, id=client_events.identity(r["source"], r["key"])) for r in rows])
+        self.assertEqual(len(seen["tools"]), 65)
+        self.assertIsNone(seen["tools"][0]["finish"])
+        self.assertTrue(all(t["finish"] for t in seen["tools"][1:]))
+        self.assertEqual(seen["result"]["exit"], 1)
+
+    @cost("tool")
     def test_the_first_turn_starts_a_thread_with_the_model_the_effort_and_the_checkouts_instructions(self):
         code, events, err = self.turn("Do the first piece.", CLAUDE_CODE_SESSION_ID="11111111-1111-4111-8111-111111111111", CLAUDECODE="1",
                                       RUN_STREAMS_WATCHER="the-watcher", LOOP_CONDUCTOR="made-up", FEATURE_LOOP_RECORD_AS="made-up",

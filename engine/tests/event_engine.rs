@@ -247,6 +247,49 @@ fn resume_checks_the_head_and_restores_the_same_requests_and_fork_point() {
     assert!(recover(bytes.as_slice(), wrong_rules, Review, None).is_err());
 }
 
+#[test]
+fn prepared_resume_retains_state_but_rechecks_each_frame_under_lock() {
+    use journal::LocalResume;
+    use std::fs;
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));
+    fs::create_dir_all(dir).unwrap();
+    let path = dir.join(format!("resume-{}.itl", std::process::id()));
+    let writer = Journal::create(Local::create(&path).unwrap(), ID, Review).unwrap();
+    let header = writer.committed_bytes() as usize;
+    let (writer, first) = writer.commit(0, &[turn(0, 1, 2)]).unwrap();
+    let end = writer.committed_bytes() as usize;
+    let (writer, last) = writer.commit(1, &[turn(2, 3, 1)]).unwrap();
+    let prepare = || LocalResume::prepare(&path, ID, Review, last.head()).unwrap();
+    assert!(prepare().1.resume(&path).is_err()); // still locked
+    drop(writer);
+    assert!(LocalResume::prepare(&path, ID, Review, first.head()).is_err());
+    let original = fs::read(&path).unwrap();
+    // Substitute a checksummed, same-size first group. The final frame
+    // and its digest still match, but the verified prefix no longer does.
+    let (_, resume) = prepare();
+    let mut changed = original.clone();
+    changed[header + 5] ^= 1;
+    let hash = journal::sha256_hex(&changed[header + 4..end - 64]);
+    changed[end - 64..end].copy_from_slice(hash.as_bytes());
+    fs::write(&path, &changed).unwrap();
+    assert!(resume.resume(&path).is_err());
+    assert_eq!(fs::read(&path).unwrap(), changed);
+    fs::write(&path, &original).unwrap();
+    let (prior, resume) = prepare();
+    assert!(prior.groups().next().unwrap().1.requests().eq(first.requests()));
+    let (_, stale) = prepare();
+    let writer = resume.resume(&path).unwrap();
+    assert_eq!(writer.committed_bytes(), original.len() as u64);
+    let (writer, next) = writer.commit(2, &[turn(0, 3, 1)]).unwrap();
+    assert_eq!(next.receipts()[0].decision, Outcome::Dependent(0));
+    drop(writer);
+    assert!(stale.resume(&path).is_err());
+    assert_eq!(prior.head(), last.head());
+    let full = Journal::resume(&path, ID, Review, next.head()).unwrap();
+    assert_eq!(full.committed_bytes(), fs::metadata(&path).unwrap().len());
+    fs::remove_file(path).unwrap();
+}
+
 struct Memory<'a> {
     bytes: &'a mut Vec<u8>,
     fail: bool,
@@ -1045,6 +1088,18 @@ mod snapshot {
             prefix.requests().chain(middle.requests()).chain(tip.requests())
         ));
         assert_eq!(view.index().edit(1, &9, |_, _, _| {}).unwrap().state, 23);
+
+        let mut prior = view.into_revision(&prefix.head().sha256).unwrap();
+        assert_eq!(prior.head(), prefix.head());
+        assert_eq!(prior.groups().len(), 1);
+        assert!(prior.groups().next().unwrap().1.requests().eq(prefix.requests()));
+        assert_eq!(prior.owner().next_offset(), 1);
+        assert_eq!(prior.owner().state(1), Some(&7));
+        assert_eq!(prior.owner().state(2), Some(&0));
+        prior.extend(suffix, tip.head()).unwrap();
+        assert_eq!(prior.owner().state(1), Some(&18));
+        assert_eq!(prior.owner().state(2), Some(&2));
+        assert!(prior.into_revision(&other.head().sha256).is_err());
     }
 
     #[test]

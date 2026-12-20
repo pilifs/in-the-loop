@@ -2587,6 +2587,9 @@ class Runner:
             import result_inputs
             entry["stage"] = "prepare collected result inputs"
             result_inputs.export(ROOT, source, work, job["resultInputs"])
+            # A later preparation step can still fail. Only this point
+            # confirms that every pinned result reached the private export.
+            result["runnerRoles"]["preparation"]["resultInputsExported"] = True
         for link in self.runner["link"]:
             src, dst = ROOT / link, work / link
             if src.exists() and not dst.exists():
@@ -5439,12 +5442,22 @@ def cmd_recover(args):
 def cmd_collect(args):
     config = load_config(args)
     state = config["runner"]["state_dir"]
+    observations = []
     with batch.assembly_records.collector_lock((repo_store() or state) / "assembly-writer"), batch.assembly_records.collector_lock(state):
         if getattr(args, "keeper", False):
             if not args.keep_staged or not args.ids or args.reindex:
                 raise ValueError("keeper collection requires an exact nonempty selection with --keep-staged")
             keeper_scope(state, set(args.ids))
-        return collect_locked(args, config)
+        status = collect_locked(args, config, observations)
+    # Pin the receipts under the collection lock. Never wait on another
+    # application's journal while holding either collector lock.
+    if observations:
+        try:
+            import job_events
+            job_events.append_collection(job_events.destination(ROOT), observations)
+        except (ImportError, OSError, ValueError) as exc:
+            print(f"results collected, ITL observation gap: {exc}", file=sys.stderr)
+    return status
 
 
 def keeper_scope(spool, selected):
@@ -5522,7 +5535,7 @@ def keeper_inventory(report, spool):
     return {p.relative_to(ROOT).as_posix(): sha256(p.read_bytes()) for p in sorted(paths)}
 
 
-def collect_locked(args, config):
+def collect_locked(args, config, observations):
     spool = config["runner"]["state_dir"]
     batch.assembly_records.recover_pending(spool)
     if getattr(args, "reindex", False):
@@ -5772,6 +5785,12 @@ def collect_locked(args, config):
         if keep_requested:
             report["inventory"] = keeper_inventory(report, spool)
         print(json.dumps(report, indent=2, ensure_ascii=False))
+    if os.environ.get("ITL_EVENT_CLI"):
+        try:
+            import job_events
+            observations.extend(job_events.collection(ROOT, report, layout))
+        except (ImportError, OSError, ValueError) as exc:
+            print(f"results collected, ITL observation gap: {exc}", file=sys.stderr)
     return 0
 
 
@@ -6304,6 +6323,16 @@ def register_storage_needs(runner, job):
             print(f"storage waiting for {job['id']}: {exc}", file=sys.stderr)
 
 
+def observe_submission(job, disposition, *, stored=None, followed=None):
+    if os.environ.get("ITL_EVENT_CLI"):
+        try:
+            import job_events
+            work = batch.work_identity(job) if job["schema"] == JOB_SCHEMA_V2 else None
+            job_events.direct(ROOT, job, disposition, work, stored=stored, followed=followed)
+        except (ImportError, OSError, ValueError, batch.Problem) as exc:
+            print(f"job recorded locally, ITL observation gap: {exc}", file=sys.stderr)
+
+
 def cmd_submit_manifest(args):
     """A batch: every row of the manifest as an ordinary job, and the map from rows to jobs (jobs/batch.py)."""
     try:
@@ -6584,15 +6613,18 @@ def cmd_submit(args):
             there = ROOT / readiness.FOLDER / f"{key}.json"
             if not there.exists():
                 write_json(there, operation)
-        if existing and immutable_id:
-            print(f"already submitted {job['id']}")
-            return 0
         if immutable_id:
-            batch.immutable.publish(path, (json.dumps(job, indent=2, ensure_ascii=False) + "\n").encode())
+            if not existing:
+                batch.immutable.publish(path, (json.dumps(job, indent=2, ensure_ascii=False) + "\n").encode())
         else:
             write_json(path, job)
+    if existing and immutable_id:
+        observe_submission(job, "reuse", stored=old)
+        print(f"already submitted {job['id']}")
+        return 0
     register_storage_needs(config["runner"], job)
     job_moment(config["runner"]["state_dir"], job["id"], "written", by="submit")
+    observe_submission(job, "write")
     print(f"wrote {path.relative_to(ROOT)}: {len(job['steps'])} step(s), {p['cpus']:g} CPU, {fmt_bytes(p['memoryEstimate'])}, "
           f"~{fmt_seconds(p['durationEstimate'])} (limit {fmt_bytes(p['memoryLimit'])}, timeout {fmt_seconds(p['timeout'])})")
     for n, word in unfound_commands(job["steps"]):
@@ -6677,6 +6709,7 @@ def cmd_resubmit(args):
     else:
         write_json(path, job)
     job_moment(load_config()["runner"]["state_dir"], job["id"], "written", by="resubmit")
+    observe_submission(job, "resubmit", followed=followed if "batch" in job else None)
     print(f"wrote {path.relative_to(ROOT)}, superseding {args.id}. Commit it to queue it." +
           (f" Row {old['batch']['row']} of batch {old['batch']['id']} is this job now ({batch.FOLDER}/{old['batch']['id']}.json: commit it too)."
            if followed else "")

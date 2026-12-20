@@ -483,6 +483,153 @@ class AgyAgentClientTests(unittest.TestCase):
                         )
 
     @cost("tool")
+    def test_itl_observes_the_client_outcome_separately_from_agy_tool_and_process_status(self):
+        import client_events
+        recorder = self.dir / "itl"
+        recorder.write_text(f"""#!{sys.executable}
+import json, sys
+assert sys.argv[1:] == ["events", "append"]
+with open("recorded", "a") as out:
+    for row in json.load(sys.stdin):
+        print(json.dumps(row), file=out)
+print(json.dumps(dict(added=[])))
+""")
+        recorder.chmod(0o700)
+        env = dict(ITL_EVENT_CLI=str(recorder), ITL_EVENT_INVOCATION="1" * 32, ITL_EVENT_INPUT="2" * 32,
+                   AGY_STANDIN_MODES="recovered-deny,auto-denied,mismatch,truncated,ok")
+        args = ["run", "--client", "agy", "--session", self.session, "--model", "claude-fable-5-2",
+                "--effort", "max", "--cwd", str(self.dir), "private question"]
+        absent = str(self.dir / "absent")
+        self.assertEqual(self.run_cli(*args, AGENT_CLIENT_AGY=absent, **env)[0], 2)
+        for code in (0, 1, 1, 1):
+            rc, events, _ = self.run_cli(*args, **env)
+            self.assertEqual(rc, code)
+            rows = [json.loads(line) for line in (self.dir / "recorded").read_text().splitlines()]
+            self.assertEqual(rows[-1]["data"]["outcome"], events[-1]["subtype"])
+        rc, events, err = self.run_cli(*args, **dict(env, ITL_EVENT_CLI=absent))
+        self.assertEqual(rc, 0)
+        self.assertEqual(events[-1]["subtype"], "success")
+        self.assertIn("ITL selection unavailable", err)
+        self.assertEqual(rows[0]["inputs"], ["1" * 32, "2" * 32])
+        for text in ("private", "Done (", "auto-denied", "echo", "sync.py", str(self.dir)):
+            self.assertNotIn(text, json.dumps(rows))
+        reports = client_events.turns([dict(r, id=client_events.identity(r["source"], r["key"])) for r in rows])
+        self.assertEqual({r["client"] for r in reports}, {"agy"})
+        missing, first, denied, mismatch, truncated = reports
+        self.assertEqual(missing["result"]["outcome"], "LaunchFailed")
+        self.assertIsNone(missing["supplied"])
+        self.assertEqual((first["model"], first["effort"]), ("gemini-4-carbon", "high"))
+        self.assertEqual(first["result"]["outcome"], "success")
+        self.assertEqual([t["status"] for t in first["tools"]], ["failed", "completed"])
+        self.assertTrue(all(t["start"] and t["finish"] and t["exit"] is None for t in first["tools"]))
+        self.assertEqual(denied["result"]["exit"], 0)
+        self.assertEqual(denied["result"]["outcome"], "error_during_execution")
+        self.assertEqual(denied["tools"][0]["status"], "failed")
+        self.assertEqual(mismatch["resume"], first["thread"])
+        self.assertIsNone(mismatch["binding"])
+        self.assertEqual(mismatch["result"]["outcome"], "error_mismatched_thread")
+        self.assertEqual(truncated["thread"], first["thread"])
+        self.assertEqual(truncated["result"]["outcome"], "error_no_result")
+
+    def test_itl_uses_only_consistent_agy_conversation_ids_for_a_result(self):
+        import hashlib
+        import agy_client
+        import client_events
+        for init, step, result, envelope, linked in (
+                (CONV_ID, CONV_ID, CONV_ID, None, True),
+                (None, CONV_ID, CONV_ID, CONV_ID, True),
+                (CONV_ID, CONV_ID, SUB_ID, None, False),
+                (None, SUB_ID, CONV_ID, None, False),
+                (CONV_ID, CONV_ID, CONV_ID, SUB_ID, False),
+                (None, CONV_ID, CONV_ID, SUB_ID, False)):
+            with self.subTest(init=init, step=step, result=result, envelope=envelope):
+                history = mock.Mock()
+                rows = []
+                history.append.side_effect = lambda batch: rows.extend(batch)
+                env = dict(ITL_EVENT_CLI="observer", ITL_EVENT_INVOCATION="1" * 32)
+                attempt = self.dir / "attempt"
+                turn = agent_client.Turn(self.session, self.dir, attempt, client="agy")
+                given = dict(client="agy", model="local", effort="high", resumed=None,
+                             prompt={"sha256": hashlib.sha256(b"test").hexdigest()}, started="now")
+                stream = [dict(event="init", conversation_id=init)] if init else []
+                stream.extend([dict(event="step_update", step_update=dict(conversation_id=step,
+                               step_type="tool", tool_name="run_command", step_index=1, state="DONE")),
+                               dict(event="result", conversation_id=envelope,
+                                    result=dict(status="SUCCESS", conversation_id=result))])
+                child = SimpleNamespace(stdout=[json.dumps(x) + "\n" for x in stream])
+                with (mock.patch.object(client_events.Events, "launched", return_value=(history, "1" * 32)),
+                      mock.patch("sys.stderr", new=io.StringIO()) as err):
+                    observe = agent_client.event_observer(env, turn, 1, given, ["agy", "-p", "test"])
+                    observe("supplied")
+                    agy_client._read_agy_stream(mock.Mock(), child, attempt, self.session, self.dir,
+                                                "local", "high", 1, None, None, turn, observe)
+                    self.assertTrue(turn.ended)
+                    observe("finished", 0, "success")
+                recorded = [dict(r, id=client_events.identity(r["source"], r["key"])) for r in rows]
+                report, = client_events.turns(recorded)
+                self.assertEqual(bool(report["result"]), linked)
+                self.assertEqual("ITL observation interrupted" in err.getvalue(), not linked)
+                tool, = report["tools"]
+                self.assertIsNone(tool["start"])
+                self.assertEqual(tool["status"], "completed")
+                if linked:
+                    self.assertEqual(report["thread"], CONV_ID)
+                    self.assertNotIn("interruption", report)
+                    continue
+                self.assertNotIn(SUB_ID, json.dumps(recorded))
+                self.assertEqual(report["thread"], init)
+                parent = report["binding"] if init else report["supplied"]
+                self.assertEqual(recorded[-1]["inputs"], [parent])
+                self.assertEqual(recorded[-1]["kind"], "TurnObservationInterrupted")
+                self.assertEqual(report["interruption"], dict(event=recorded[-1]["id"],
+                                 stage="result", reason="unconfirmed-identity"))
+                self.assertNotIn("interruption", client_events.turns(recorded[:-1])[0])
+                late = client_events.event(client_events.AGY, "late", "ClientAttempt",
+                        dict(attempt=report["attempt"], outcome="success"), inputs=[parent])
+                late["id"] = client_events.identity(late["source"], late["key"])
+                gaps = []
+                self.assertEqual(client_events.turns([*recorded, late], on_gap=gaps.append), [report])
+                self.assertEqual(gaps, [late])
+
+    def test_itl_pairs_only_explicit_tool_steps_on_the_same_client_attempt(self):
+        import client_events
+        history = mock.Mock()
+        rows = []
+        history.append.side_effect = lambda batch: rows.extend(batch)
+        with mock.patch.object(client_events.Events, "launched", return_value=(history, "1" * 32)):
+            turn = client_events.Recording({}, self.dir, self.session, 1, dict(
+                client="agy", model="local", effort="high", resumed=None, prompt={"sha256": "0" * 64}, started="now"))
+        turn.supplied()
+        turn.binding(CONV_ID)
+        def step(name, state, index, **extra):
+            turn.step(dict(step_type="tool", tool_name=name, state=state, step_index=index, **extra))
+        step("private", "DONE", 0)
+        turn.step(dict(step_type="tool", tool_name="read_file", state="DONE", step_index=0), SUB_ID)
+        step("run_command", "ACTIVE", 0, conversation_id="other")
+        step("read_file", "ACTIVE", 0)
+        step("read_file", "DONE", False)
+        step("read_file", "DONE", 0, tool_info={"error": {"message": "private"}})
+        step("write_file", "CANCELED", 1)
+        step("edit_file", "ACTIVE", 2)
+        step("write_file", "DONE", 2)
+        step("run_command", "ACTIVE", 3)
+        step("run_command", "ACTIVE", 3)
+        step("run_command", "DONE", 3)
+        turn.finished(0, "success")
+        rows.append(client_events.event(client_events.SOURCE, "other", "ClientAttempt",
+                    dict(attempt=turn.attempt, outcome="error_no_result"), inputs=[turn.bound]))
+        report, = client_events.turns([dict(r, id=client_events.identity(r["source"], r["key"])) for r in rows])
+        self.assertEqual(report["result"]["outcome"], "success")
+        read, unmatched, cancelled, *rest = report["tools"]
+        self.assertEqual((read["tool"], read["status"]), ("file_read", "failed"))
+        self.assertIsNone(unmatched["start"])
+        self.assertEqual(cancelled["status"], "cancelled")
+        self.assertIsNone(cancelled["start"])
+        self.assertEqual(len(rest), 5)
+        self.assertFalse(any(t["start"] and t["finish"] for t in rest))
+        self.assertNotIn("private", json.dumps(rows))
+
+    @cost("tool")
     def test_run_resume_compact_fork_and_env_isolation(self):
         # Turn 1: fresh session, compact-at override, parent identity stripped
         code, events, err = self.run_cli(

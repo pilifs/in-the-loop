@@ -1,0 +1,590 @@
+"""Local application events for itl. Only explicit live writes can dispatch."""
+import hashlib
+from contextlib import closing
+from itertools import islice
+import json
+import math
+import os
+from pathlib import Path
+import selectors
+import subprocess
+import time
+
+
+def identity(source, key):
+    """The journal checks the same domain-separated source and occurrence pair."""
+    raw = b"itl-event/v1\0" + source.encode() + b"\0" + key.encode()
+    return hashlib.sha256(raw).hexdigest()[:32]
+
+
+def event(source, key, kind, data, *, inputs=(), occurred=None, version=1):
+    """Build an observation. Use a distinct key for each actual attempt."""
+    return dict(source=source, key=key, kind=kind, data=data, inputs=list(inputs),
+                occurred=occurred, version=version)
+
+
+class InvalidPayload(ValueError):
+    """The client or CLI rejected the JSON or its size before committing the batch."""
+
+
+class LaunchUnavailable(ValueError):
+    """The target journal lacks this invocation's committed start group."""
+
+
+def _check_data(value):
+    # An integer outside the wire contract can become a rounded float in
+    # storage while the handler still receives the original Python integer.
+    if isinstance(value, int) and not -(1 << 63) <= value < (1 << 63):
+        raise ValueError("use a string for integers outside the signed 64-bit range")
+    if isinstance(value, dict):
+        # json.dumps coerces other keys to strings, which can silently
+        # collapse distinct entries before the journal sees the batch.
+        if any(not isinstance(k, str) for k in value):
+            raise TypeError("event object keys must be strings")
+        value = value.values()
+    elif not isinstance(value, (list, tuple)):
+        return
+    for item in value:
+        _check_data(item)
+
+
+def _encode(batch):
+    _check_data(batch)
+    return json.dumps(batch, allow_nan=False, ensure_ascii=False, separators=(",", ":")).encode()
+
+
+_MAX_ROWS = 4095
+_MAX_BYTES = 8 * 1024 * 1024
+_MAX_REACTIONS = 256
+
+
+def _group(rows, label="event batch"):
+    # A producer can reuse the row or any nested object on its next yield.
+    # Freeze the exact bytes now, counting a separator or closing bracket
+    # per row. Return the size without the opening bracket for composition.
+    batch = []
+    size = 0
+    for row in rows:
+        if len(batch) == _MAX_ROWS:
+            raise ValueError(f"{label} exceeds {_MAX_ROWS} application events per group")
+        raw = _encode(row)
+        size += len(raw) + 1
+        if size + 1 > _MAX_BYTES:
+            raise InvalidPayload(f"{label} exceeds 8 MiB")
+        batch.append(raw)
+    return batch, size
+
+
+def _pack(batch):
+    return b"[" + b",".join(batch) + b"]"
+
+
+def _label(value, limit=1024):
+    return (isinstance(value, str) and bool(value.strip()) and len(value.encode()) <= limit
+            and not any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in value))
+
+
+def _reaction_source(name):
+    if not _label(name, 1024 - len("reaction/")):
+        raise ValueError("expected a short handler name")
+    return "reaction/" + name
+
+
+class Subscription:
+    """A trusted local handler. Only a fresh completion can start its children."""
+
+    def __init__(self, name, handler):
+        self._source = _reaction_source(name)
+        if not callable(handler):
+            raise ValueError("expected a callable handler")
+        self._handler = handler
+        self._children = {}
+
+    def then(self, name, handler):
+        """Install a handler for the committed result of this specific step."""
+        child = Subscription(name, handler)
+        self._children[name] = child
+        return child
+
+
+def _freeze(handlers):
+    # A handler may configure future emits. Snapshot the whole tree for
+    # this one, without copying callback objects or their application state.
+    frozen = {key: tuple(group.items()) for key, group in handlers.items()}
+    pending = [step for group in frozen.values() for _, step in group]
+    while pending:
+        step = pending.pop()
+        if step._children:
+            frozen[step] = tuple(step._children.items())
+            pending.extend(step._children.values())
+    return frozen
+
+
+def _matches(steps, trigger, row):
+    for name, step in steps:
+        request = event(step._source, trigger, "Requested", {"handler": name}, inputs=[trigger])
+        yield request, step, row
+
+
+def _change_options(after, groups):
+    if type(groups) is not int or groups <= 0:
+        raise ValueError("expected a positive number of journal groups")
+    args = ["--groups", str(groups)]
+    if after is not None:
+        args.extend(["--after", after])
+    return args
+
+
+class _PageSources:
+    def __init__(self, sources, prefixes):
+        def labels(values):
+            if values is None:
+                return ()
+            names = (values,) if isinstance(values, str) else tuple(values)
+            if not names or not all(map(_label, names)):
+                raise ValueError("expected one or more event source names or prefixes")
+            return names
+
+        self.names = labels(sources)
+        self.prefixes = labels(prefixes)
+        self.args = [arg for flag, values in (("--source", self.names), ("--source-prefix", self.prefixes))
+                     for name in values for arg in (flag, name)]
+
+    def select(self, page):
+        """Keep identical boundaries when an older CLI has to send every row."""
+        page["events"] = [r for r in page["events"] if r["source"] in self.names
+                          or r["source"].startswith(self.prefixes)]
+        return page
+
+
+class _LegacyChanges(ValueError):
+    """An earlier CLI rejected the options before opening a journal."""
+
+
+def _legacy_changes(status, started, message):
+    return status == 2 and not started and message in (
+        "itl: expected events changes [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]",
+        "itl: expected events changes [--stream] [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]",
+    )
+
+
+def _stream_pages(process, at, timeout):
+    """Yield complete intermediate pages. Return the final page only after a clean exit."""
+    def deadline():
+        return None if timeout is None else time.monotonic() + timeout
+
+    def remaining():
+        if end is None:
+            return None
+        left = end - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("ITL page timed out")
+        return left
+
+    end = deadline()
+    pending, errors = bytearray(), bytearray()
+    final = None
+    started = False
+    # A partial line or a full diagnostic pipe must not defeat the timeout.
+    with selectors.DefaultSelector() as pipes:
+        pipes.register(process.stdout, selectors.EVENT_READ)
+        pipes.register(process.stderr, selectors.EVENT_READ)
+        while pipes.get_map():
+            for key, _ in pipes.select(remaining()):
+                chunk = os.read(key.fd, 65536)
+                if not chunk:
+                    pipes.unregister(key.fd)
+                    continue
+                if key.fileobj is process.stderr:
+                    errors.extend(chunk)
+                    continue
+                started = True
+                parts = chunk.split(b"\n")
+                pending.extend(parts[0])
+                for rest in parts[1:]:
+                    page = json.loads(pending)
+                    pending = bytearray(rest)
+                    if final is not None or (at is not None and page["head"] != at):
+                        raise ValueError("inconsistent ITL page boundary")
+                    at = page["head"]
+                    if page["through"] == at:
+                        final = page
+                    else:
+                        yield page
+                        end = deadline()  # exclude time spent in the application
+    try:
+        status = process.wait(timeout=remaining())
+    except subprocess.TimeoutExpired:
+        raise TimeoutError("ITL page timed out") from None
+    if status:
+        message = errors.decode(errors="replace").strip()
+        if _legacy_changes(status, started, message):
+            return None
+        raise ValueError(message)
+    if pending or final is None:
+        raise ValueError("incomplete ITL page stream")
+    return final
+
+
+class Events:
+    def __init__(self, root=".", executable="itl", *, timeout=None):
+        """Optionally limit each CLI call in seconds. A timed out write may have committed."""
+        if timeout is not None and (type(timeout) not in (int, float) or timeout <= 0 or not math.isfinite(timeout)):
+            raise ValueError("expected a finite positive timeout in seconds")
+        self.root = Path(root).resolve()
+        self.executable = os.fspath(executable)
+        self.timeout = timeout
+        self._handlers = {}
+        self._launch = None
+
+    @classmethod
+    def launched(cls, root=".", *, timeout=None):
+        """Return the client and start ID explicitly supplied by itl run --events."""
+        cli = os.environ.get("ITL_EVENT_CLI")
+        invocation = os.environ.get("ITL_EVENT_INVOCATION")
+        if not cli or not Path(cli).is_absolute() or not invocation:
+            raise ValueError("launch with itl run --events -- PROGRAM")
+        history = cls(root, cli, timeout=timeout)
+        # Wrappers predating the launch guard supply only the invocation.
+        if start := os.environ.get("ITL_EVENT_START"):
+            history._launch = invocation, start
+        return history, invocation
+
+    def _offline_launcher(self):
+        # Keep executable lookup relative to the configured root. Never
+        # switch to searching the caller's directory or the snapshot.
+        if os.path.dirname(self.executable):
+            return os.path.join(self.root, os.fsdecode(self.executable)), {}
+        path = os.get_exec_path()
+        if all(map(os.path.isabs, path)):
+            return self.executable, {}
+        if os.pathsep in str(self.root):
+            # This root cannot be represented in PATH.
+            return self.executable, {"cwd": self.root}
+        search = os.pathsep.join(os.path.join(self.root, p) for p in path)
+        return self.executable, {"env": dict(os.environ, PATH=search)}
+
+    def _command(self, command, args, at, offline):
+        if command == "events" and args == ("append",) and self._launch:
+            args = (*args, "--launch", *self._launch)
+        if at is not None:
+            args = (*args, "--at", at)
+        if offline is None:
+            cli, options = self.executable, {"cwd": self.root}
+        else:
+            args = (*args, "--offline", str(Path(offline).resolve()))
+            cli, options = self._offline_launcher()
+        return [cli, command, *args], options
+
+    def _call(self, *args, raw=None, command="events", at=None, offline=None):
+        argv, options = self._command(command, args, at, offline)
+        try:
+            result = subprocess.run(argv, input=raw,
+                                    capture_output=True, timeout=self.timeout, **options)
+        except subprocess.TimeoutExpired:
+            # A lost reply leaves the outcome unknown. Keep private arguments
+            # and partial CLI output out of the caller's diagnostic.
+            raise TimeoutError("ITL command timed out, outcome unknown") from None
+        if result.returncode:
+            message = result.stderr.decode(errors="replace").strip()
+            if args[:1] == ("changes",) and _legacy_changes(result.returncode, result.stdout, message):
+                raise _LegacyChanges(message)
+            if result.returncode == 3 and message.startswith("itl: invalid event payload:"):
+                raise InvalidPayload(message)
+            if result.returncode == 4 and message == "itl: launch unavailable in this journal":
+                raise LaunchUnavailable(message)
+            raise ValueError(message)
+        return json.loads(result.stdout)
+
+    def contributions(self, revision="HEAD", *, offline=None, at=None):
+        """Read one commit's assertions and the invocations they currently cover.
+
+        Use a full commit ID with offline or at. Pass the returned head to
+        other reads to keep them at this same revision of the journal.
+        """
+        if not isinstance(revision, str) or not revision or revision.startswith("-"):
+            raise ValueError("expected a commit revision")
+        return self._call(revision, "--json", command="why", at=at, offline=offline)
+
+    def tools(self, selector=None, *, offline=None, at=None):
+        """Read recorded tool calls for a session number, session ID or invocation ID.
+
+        The default selects the most recent session. Pass the returned head
+        to inspect or lookup to follow tool links at the same revision.
+        """
+        if type(selector) is int and selector > 0:
+            selector = str(selector)
+        if selector is not None and (not isinstance(selector, str) or not selector or selector.startswith("-")):
+            raise ValueError("expected a session number, session ID or invocation ID")
+        args = [] if selector is None else [selector]
+        return self._call(*args, "--tools", "--json", command="show", at=at, offline=offline)
+
+    def read(self, *, offline=None, focus=None, at=None):
+        """Read the journal or one record's inputs and results. Never run handlers."""
+        args = [] if focus is None else ["--from", focus]
+        return self._call("--json", *args, at=at, offline=offline)
+
+    def inspect(self, ident, *, offline=None, at=None):
+        """Read one application event by ID, checking only its pack against the journal."""
+        return self._call("inspect", ident, "--json", at=at, offline=offline)
+
+    def lookup(self, ids, *, offline=None, at=None):
+        """Read a set of application events at one head. Absent IDs have no entry."""
+        rows = self._call("lookup", raw=_encode(list(ids)), at=at, offline=offline)
+        return {row["id"]: row for row in rows}
+
+    def reactions(self, *, focus=None, session=None, offline=None, at=None):
+        """List requests downstream of one ID, a session and its steps, or the whole journal."""
+        if focus is not None and session is not None:
+            raise ValueError("choose either focus or session")
+        args = []
+        if focus is not None:
+            args.extend(["--from", focus])
+        if session is not None:
+            args.extend(["--session", session])
+        return self._call("reactions", "--json", *args, at=at, offline=offline)
+
+    def reaction(self, trigger, name, *, offline=None, at=None):
+        """Read a v1 request with its optional outcome. None means no request."""
+        source = _reaction_source(name)
+        token = identity(source, trigger)
+        result = identity(source, token)
+        rows = self.lookup([trigger, token, result], offline=offline, at=at)
+        if trigger not in rows:
+            raise ValueError("unknown triggering event")
+        request, outcome = rows.get(token), rows.get(result)
+        if request is None and outcome is None:
+            return None
+        # A deterministic ID alone says nothing about the record's meaning.
+        if (not request or request["version"] != 1 or request["kind"] != "Requested"
+                or request["source"] != source or request["key"] != trigger
+                or request["inputs"] != [trigger] or request["data"].get("handler") != name):
+            raise ValueError("expected a matching reaction request")
+        if outcome and (outcome["version"] != 1 or outcome["kind"] not in ("Completed", "Failed")
+                        or outcome["source"] != source or outcome["key"] != token
+                        or outcome["inputs"] != [token]):
+            raise ValueError("expected a matching reaction outcome")
+        return {"request": request, "outcome": outcome}
+
+    def changes(self, after=None, *, at=None, groups=32, offline=None, sources=None, source_prefixes=None):
+        """Return a page of events, its inclusive cursor (through) and the selected head.
+
+        Save through together with your projection. A page can be empty even
+        while through advances. Use pages() for a complete bounded traversal.
+        """
+        args = _change_options(after, groups)
+        selection = _PageSources(sources, source_prefixes)
+        try:
+            return self._call("changes", *args, *selection.args, at=at, offline=offline)
+        except _LegacyChanges:
+            if not selection.args:
+                raise
+        return selection.select(self._call("changes", *args, at=at, offline=offline))
+
+    def pages(self, after=None, *, at=None, groups=32, offline=None, sources=None, source_prefixes=None):
+        """Read through one verified head, excluding later appends. Never dispatch.
+
+        Select any of the exact sources or literal source prefixes. Each
+        accepts a string or several strings. Empty pages still advance.
+        """
+        if at is not None:
+            # A pin read from a command's stdout can still be bytes.
+            at = os.fsdecode(at)
+        selection = _PageSources(sources, source_prefixes)
+        args = ("changes", "--stream", *_change_options(after, groups), *selection.args)
+        argv, options = self._command("events", args, at, offline)
+        with subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, **options) as process:
+            try:
+                final = yield from _stream_pages(process, at, self.timeout)
+            finally:
+                if process.returncode is None:
+                    process.kill()
+        if final is not None:
+            yield final
+            return
+        if selection.args:
+            with closing(self.pages(after, at=at, groups=groups, offline=offline)) as pages:
+                for page in pages:
+                    yield selection.select(page)
+            return
+        # Compatibility with the original single-page command.
+        while True:
+            page = self.changes(after, at=at, groups=groups, offline=offline)
+            after, at = page["through"], page["head"]
+            yield page
+            if after == at:
+                return
+
+    def append(self, rows):
+        """Import a bounded group. Unchanged observations return no new IDs."""
+        batch, _ = _group(rows)
+        return self._call("append", raw=_pack(batch))["added"]
+
+    def append_batches(self, rows, *, final=()):
+        """Import an ordered stream and append its closing records together.
+
+        Each append commits independently. Failure can leave a prefix
+        visible. Retry with the same keys and content. Never dispatch.
+        """
+        closing, closing_size = _group(final, "closing events")
+        added = []
+        def send(batch):
+            added.extend(self._call("append", raw=_pack(batch))["added"])
+
+        batch = []
+        size = 1  # one bracket plus a separator or closing bracket per row
+        for row in rows:
+            raw = _encode(row)
+            cost = len(raw) + 1
+            if cost + 1 > _MAX_BYTES:
+                raise ValueError("single event exceeds the journal batch limit")
+            if len(batch) == _MAX_ROWS or size + cost > _MAX_BYTES:
+                send(batch)
+                batch, size = [], 1
+            batch.append(raw)
+            size += cost
+        if len(batch) + len(closing) > _MAX_ROWS or size + closing_size > _MAX_BYTES:
+            send(batch)
+            batch = []
+        if batch or closing:
+            send(batch + closing)
+        return added
+
+    def subscribe(self, source, kind, name, handler, *, version=1):
+        """Install trusted Python code just for future live writes on this object."""
+        # Dictionary keys would otherwise treat True and 1.0 as version 1.
+        if not _label(source) or not _label(kind) or type(version) is not int or not 0 < version < 2**32:
+            raise ValueError("expected a valid event source, kind and positive integer version")
+        step = Subscription(name, handler)
+        self._handlers.setdefault((source, kind, version), {})[name] = step
+        return step
+
+    def emit(self, row):
+        """Record one live occurrence. Return its ID even on an unchanged retry."""
+        ident = identity(row["source"], row["key"])
+        self.emit_many([row])
+        return ident
+
+    def emit_many(self, rows, *, reaction_batch_size=None):
+        """Commit a live group, dispatch once per fresh ID and return the new IDs.
+
+        Freeze the subscriptions for this call. Ordinary handler exceptions
+        are recorded and raised after independent handlers have run. A journal
+        failure stops dispatch. Reconcile missing outcomes at the destination.
+        For independent handlers, opt into groups of 1 to 256 requests and
+        outcomes. Each group may run before any of its results are saved.
+        """
+        if reaction_batch_size is not None and (
+                type(reaction_batch_size) is not int or not 1 <= reaction_batch_size <= _MAX_REACTIONS):
+            raise ValueError(f"expected a reaction batch size from 1 to {_MAX_REACTIONS}")
+        handlers = _freeze(self._handlers)
+        batch, _ = _group(rows)
+        if not batch:
+            return []
+        raw = _pack(batch)
+        del batch
+        added = self._call("append", raw=raw)["added"]
+        if not handlers or not added:
+            return added
+
+        def roots():
+            fresh = set(added)
+            for row in json.loads(raw):
+                source = row["source"]
+                ident = identity(source, row["key"])
+                if ident in fresh:
+                    fresh.remove(ident)
+                    key = source, row["kind"], row["version"]
+                    yield from _matches(handlers.get(key, ()), ident, row)
+
+        def follow(completions):
+            for step, trigger, raw in completions:
+                yield from _matches(handlers[step], trigger, json.loads(raw))
+
+        errors = []
+        def dispatch(matches):
+            return self._dispatch(matches, handlers, reaction_batch_size, errors)
+
+        # Finish the children of each committed group before requesting
+        # another. By default each handler still commits its own outcome.
+        stack = [dispatch(roots())]
+        while stack:
+            completed = next(stack[-1], None)
+            if completed is None:
+                stack.pop()
+            elif completed:
+                stack.append(dispatch(follow(completed)))
+        if len(errors) == 1:
+            raise errors[0]
+        if errors:
+            raise ExceptionGroup("event handlers failed", errors)
+        return added
+
+    def _dispatch(self, matches, handlers, limit, errors):
+        # Even 256 requests with escaped 1 KiB names fit in one append.
+        while pending := list(islice(matches, limit or _MAX_REACTIONS)):
+            requested = set(self.append(request for request, _, _ in pending))
+            outcomes = []
+            size = 1
+            for request, step, row in pending:
+                token = identity(step._source, request["key"])
+                if token not in requested:
+                    continue
+                requested.remove(token)
+                raw, error = _invoke(token, step, row)
+                outcomes.append((token, step, raw, error))
+                size += len(raw) + 1
+                # Flush before collecting another large handler result.
+                if limit is None or size >= 1024 * 1024:
+                    yield self._save_outcomes(outcomes, handlers, errors)
+                    outcomes = []
+                    size = 1
+            if outcomes:
+                yield self._save_outcomes(outcomes, handlers, errors)
+
+    def _save_outcomes(self, outcomes, handlers, errors):
+        try:
+            if sum(len(payload) + 1 for _, _, payload, _ in outcomes) + 1 > _MAX_BYTES:
+                raise InvalidPayload("event batch exceeds 8 MiB")
+            raw = _pack(payload for _, _, payload, _ in outcomes)
+            added = set(self._call("append", raw=raw)["added"])
+        except InvalidPayload as error:
+            # Only definite pre-commit refusals can be split safely. Reuse
+            # the frozen results without calling any handler again.
+            if len(outcomes) > 1:
+                middle = len(outcomes) // 2
+                left = self._save_outcomes(outcomes[:middle], handlers, errors)
+                return left + self._save_outcomes(outcomes[middle:], handlers, errors)
+            (token, step, _, failure), = outcomes
+            if failure is not None:
+                raise
+            errors.append(error)
+            self.append([_failed(step, token, error)])
+            return []
+
+        completed = []
+        for token, step, payload, error in outcomes:
+            if error is not None:
+                errors.append(error)
+            elif step in handlers and (trigger := identity(step._source, token)) in added:
+                completed.append((step, trigger, payload))
+        return completed
+
+
+def _failed(step, token, error):
+    return event(step._source, token, "Failed", {"error": type(error).__name__}, inputs=[token])
+
+
+def _invoke(token, step, row):
+    try:
+        result = step._handler(json.loads(json.dumps(row)), token)
+        if not isinstance(result, dict):
+            raise TypeError("a handler must return a JSON object")
+        raw = _encode(event(step._source, token, "Completed", result, inputs=[token]))
+    except Exception as error:
+        return _encode(_failed(step, token, error)), error
+    if len(raw) + 2 > _MAX_BYTES:
+        error = InvalidPayload("event batch exceeds 8 MiB")
+        return _encode(_failed(step, token, error)), error
+    return raw, None
