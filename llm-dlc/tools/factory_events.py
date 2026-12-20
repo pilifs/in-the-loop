@@ -706,6 +706,8 @@ def main():
         try:
             wave = round_events.Wave(args.root.resolve(), args.parent, args.round)
             declared = wave.observe(group, runs=args.runs)
+        except round_events.SourceUnavailable as exc:
+            parser.error(str(exc))
         except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, Unavailable):
             parser.error("cannot verify the merge declaration, discovery inputs, memberships or results"
                          + (". For --runs include the seal and matching assembly receipts" if args.runs else ""))

@@ -145,6 +145,49 @@ class MergeRound(unittest.TestCase):
     def reported(self, entry):
         return None
 
+    def test_linked_source_reopens_one_whole_edition_only_for_round_replay(self):
+        wave = round_events.Wave(events.ROOT, FIRST, "2")
+        original = events.Group(None)
+        with patch("subprocess.run", side_effect=AssertionError("complete copy needs no Git")):
+            wave.observe(original)
+        record, _ = wave.membership(wave.members[0])
+        directory = events.ROOT / record["case"]
+        commit = record["existingIntake"]["publication"]["commit"]
+        files = {str(p.relative_to(events.ROOT)): p.read_bytes() for p in directory.glob("*.json")}
+        read = Path.read_bytes
+
+        def changed(path):
+            if path == directory / "review.json":
+                return read(path) + b"\n"  # valid later edition with an otherwise identical plan
+            return read(path)
+
+        with patch("loop_review.pinned.LocalTree") as local, patch.object(Path, "read_bytes", changed):
+            tree = local.return_value
+            tree.sha = commit
+            tree.list_paths.return_value = list(files)
+            tree.regular_paths.return_value = set(files)
+            tree.read_many.return_value = files
+            recovered = events.Group(None)
+            wave.observe(recovered)
+            self.assertEqual(recovered.rows, original.rows)
+            local.assert_called_once_with(events.ROOT, commit)
+            tree.read_many.assert_called_once_with(sorted(files))
+
+            # A caller supplying its own Java case cannot borrow the old admission.
+            with self.assertRaisesRegex(ValueError, "source handoff"):
+                workflow_events.observe(events.Group(None), events.Java(events.ROOT, directory))
+            local.assert_called_once()
+            for name in ("review", "comparison", "routing", "handoff", "plan", "admission"):
+                with self.subTest(name=name):
+                    path = record["case"] + "/" + name + ".json"
+                    tree.read_many.return_value = dict(files, **{path: files[path] + b"\n" if name == "review" else b"{}"})
+                    with self.assertRaisesRegex(round_events.SourceUnavailable, commit):
+                        wave.observe(events.Group(None))
+            tree.read_many.return_value = files
+            tree.sha = "0" * 40
+            with self.assertRaisesRegex(round_events.SourceUnavailable, commit):
+                wave.observe(events.Group(None))
+
     def test_reported_runs_can_be_checked_without_a_review_or_session_text(self):
         wave = round_events.Wave(events.ROOT, SECOND, "2")
         before, after = events.Group(None), events.Group(None)

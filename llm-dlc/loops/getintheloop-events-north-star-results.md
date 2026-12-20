@@ -4,6 +4,14 @@
 
 ## Where the work stands
 
+The [round importer](../factory-events.md#follow-a-whole-merge-round) recovered
+all three linked Jackson Core reviews from local publication commits in a
+disposable copy. One review had changed, another case lacked its routing
+decision and the third directory was absent. All 14 events matched the intact
+round by ID and content. Reimport added zero. Without the commits, the importer
+named the first missing edition and left the journal unchanged. The saved
+round still rendered identically without the checkout or Git.
+
 [Plan checks](../factory-events.md#record-plans-as-you-work) now distinguish a
 declared blocker from a check that returned early. Two local invocations checked
 the 26 retained blocked plans with 127 current claims. Reimport added zero.

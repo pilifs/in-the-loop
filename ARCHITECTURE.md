@@ -632,7 +632,11 @@ through `factory_events.py import-round PARENT ROUND`. Each position selects the
 merge through the frozen registration and recorded provider reads. `RoundDeclared`
 names those selections. Each available membership records an admission, a link to
 an existing owner, an observation request or a refusal. The case importer uses the
-same identities. The adapter reproduces the results with `rounds.results` before
+same identities. For a linked source review the round reader checks the complete
+case in the supplied copy. If it no longer matches, the reader retries the same
+Java checks on regular files from the membership's exact local publication commit.
+An explicit Java import stays bound to the supplied case throughout.
+The adapter reproduces the results with `rounds.results` before
 appending `RoundSealed`. A seal records the queue's dispositions and review references.
 The separate Java importer checks the actual assessment. `factory_events.py rounds`
 matches its membership, case and review digest. `rounds.py show --history DIRECTORY`

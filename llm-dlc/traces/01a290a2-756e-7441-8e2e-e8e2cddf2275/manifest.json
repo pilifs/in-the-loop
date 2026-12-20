@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T11:37:33.666Z",
-  "duration_seconds": 43757,
+  "ended": "2026-12-20T11:52:47.710Z",
+  "duration_seconds": 44671,
   "stats": {
-    "turns": 26,
-    "api_calls": 3317,
-    "tool_calls": 5842,
-    "tool_errors": 81,
-    "compactions": 25,
+    "turns": 27,
+    "api_calls": 3378,
+    "tool_calls": 5955,
+    "tool_errors": 84,
+    "compactions": 26,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 6205973,
-      "output_tokens": 1264991,
-      "cache_read_input_tokens": 566953602,
+      "input_tokens": 6389381,
+      "output_tokens": 1296500,
+      "cache_read_input_tokens": 575673982,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3030,
-    "Bash": 2492,
-    "apply_patch": 219,
-    "spawn_agent": 64,
+    "exec": 3085,
+    "Bash": 2541,
+    "apply_patch": 226,
+    "spawn_agent": 66,
     "followup_task": 30,
     "wait": 5,
     "list_agents": 1,
@@ -470,24 +470,38 @@
     {
       "index": 25,
       "started": "2026-12-20T11:17:37.592Z",
-      "ended": "2026-12-20T11:37:33.666Z",
+      "ended": "2026-12-20T11:43:02.698Z",
       "turns": 1,
-      "api_calls": 120,
+      "api_calls": 124,
       "usage": {
-        "input_tokens": 223442,
-        "output_tokens": 35066,
-        "cache_read_input_tokens": 19622384,
+        "input_tokens": 225018,
+        "output_tokens": 47063,
+        "cache_read_input_tokens": 20533531,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 227062
+      "peak_context_tokens": 228584
+    },
+    {
+      "index": 26,
+      "started": "2026-12-20T11:43:02.705Z",
+      "ended": "2026-12-20T11:52:47.710Z",
+      "turns": 1,
+      "api_calls": 57,
+      "usage": {
+        "input_tokens": 181832,
+        "output_tokens": 19512,
+        "cache_read_input_tokens": 7809233,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 188579
     }
   ],
   "log": {
-    "sha256": "033f87a47714a3bac38810c706bd1a1c8705b8fbe85a85df3c9745723b7e6651",
-    "bytes": 47174203,
-    "lines": 26274,
+    "sha256": "1a06a2aa458e93bf12336d0fa0ebc934c5292917dab1ed1fd892fce26adf83b5",
+    "bytes": 48521933,
+    "lines": 26769,
     "gzip_bytes": null,
-    "cutId": "27232a3c8aab174fb5b8669c341171d71b635d3822a4dbd855c390a7fd9de975",
+    "cutId": "9b2c7e41dbcf72a40c55044ee71c7ba5b30d340d5ce8d918c0cefdeb5abadfa7",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1068,6 +1082,14 @@
       "summary": "Show when a Java plan check stops at a registered blocker",
       "body": "A check can return questions and a blocker before runtime and control validation. Import the blocker digest at its exact registration, and let the live check cite it in PlanCheckBlocked. Claims, client turns and controller legs can now distinguish this stop from a full check. If the invocation is unavailable in this worktree, save the registration without the action.\n\nAll 3,185 selected tests passed with no skips. Two invocations checked 26 retained blocked plans containing 127 current claims and a repeat import added nothing. Both cutoffs replayed offline. A previous adapter's registrations gained three blocker records without changing earlier history. All nine reports matched at six cutoffs through a separate 3,041-event demonstration.",
       "log_sha256": "033f87a47714a3bac38810c706bd1a1c8705b8fbe85a85df3c9745723b7e6651"
+    },
+    {
+      "change_id": "qrwuyzptlmwkvovpwlxrtzkznuzlrmxl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover linked source reviews at their recorded publication commits",
+      "body": "Merge round replay can now recover a synchronous source handoff when the supplied case is missing or has advanced. Validate the complete local edition with the same Java checks as an intact copy. Report the first unavailable publication before appending the round. An explicit Java workflow import remains bound to its own case.\n\nAll 3,186 selected tests passed without skips. A disposable copy with a modified review, a missing routing decision and a deleted case reproduced the same 14 events from the three local Jackson Core commits. Reimport added zero and the saved round rendered identically without Git. Seven rounds in a 3,041-event history retained all 27 discovery links.",
+      "log_sha256": "1a06a2aa458e93bf12336d0fa0ebc934c5292917dab1ed1fd892fce26adf83b5"
     }
   ],
   "logs": {
@@ -1716,6 +1738,15 @@
       "lines": 26274,
       "gzip_bytes": null,
       "cutId": "27232a3c8aab174fb5b8669c341171d71b635d3822a4dbd855c390a7fd9de975",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "1a06a2aa458e93bf12336d0fa0ebc934c5292917dab1ed1fd892fce26adf83b5": {
+      "url": null,
+      "bytes": 48521933,
+      "lines": 26769,
+      "gzip_bytes": null,
+      "cutId": "9b2c7e41dbcf72a40c55044ee71c7ba5b30d340d5ce8d918c0cefdeb5abadfa7",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

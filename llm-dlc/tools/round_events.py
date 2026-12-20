@@ -1,6 +1,9 @@
 """Replay a merge round from its frozen discovery inputs and immutable queue records."""
 import json
 from pathlib import Path
+import re
+import subprocess
+import tempfile
 
 from factory_events import Events, Group, Java, digest, fields, key, merge
 import merge_intake
@@ -21,6 +24,7 @@ def project(member):
 def source_review(case, record):
     """A synchronous source handoff can predate the round that linked it."""
     import project_review
+    import project_routing
     linked = record["existingIntake"]
     publication = linked["publication"]
     admission = json.loads((case.directory / "admission.json").read_bytes())
@@ -30,12 +34,38 @@ def source_review(case, record):
             and admission["handoff"] == "source-handoff" and case.report["evidenceClass"] == "pinned-source"
             and admission["newProofJobs"] == admission["newSetupTasks"] == linked["newStarts"] == 0
             and case.report["claims"] == case.report["attempts"] == case.handoff["tasks"] == []
+            and project_routing.digest(case.report["routing"]) == case.pair["routingSha256"]
             and publication["review"] == case.path + "/review.json"
             and publication["reviewSha256"] == linked["sourceReviewSha256"] == case.review_pin
             and project_review.matches_source_handoff(case.pair, case.report, admission, case.handoff,
                                                       case.plan, case.force["planSha256"])):
         raise ValueError("source handoff differs from the linked publication")
     return dict(generation=linked["generation"], newStarts=0, **fields(publication, "commit review reviewSha256"))
+
+
+class SourceUnavailable(ValueError):
+    """Neither the trusted copy nor the recorded commit supplied the linked review."""
+
+
+def publication_files(root, directory, commit):
+    """Read just the regular files used by the source and plan readers at one local pin."""
+    from loop_review.pinned import LocalTree
+    if not rounds.SHA.fullmatch(commit) or directory.is_absolute() or ".." in directory.parts:
+        raise ValueError("invalid source publication")
+    tree = LocalTree(root, commit)
+    if tree.sha != commit:
+        raise ValueError("different publication commit")
+    names = {"comparison.json", "routing.json", "admission.json", "plan.json", "handoff.json", "review.json"}
+    for path in tree.list_paths(str(directory)):
+        name = str(Path(path).relative_to(directory))
+        if name in ("routing-before.json", "routing-correction.json") or re.fullmatch(
+                r"plan-revisions/(?:frozen|[0-9]+(?:\.plan)?)\.json", name):
+            names.add(name)
+    paths = sorted(str(directory / name) for name in names)
+    if tree.regular_paths(paths) != set(paths):
+        raise ValueError("missing source files")
+    files = tree.read_many(paths)
+    return {name: files[str(directory / name)] for name in names}
 
 
 class Wave:
@@ -142,20 +172,48 @@ class Wave:
             raise ValueError("no matching admitted membership for this entry and case")
         return record, digest(raw)
 
+    def check_pair(self, case, record):
+        link = dict(record["mergeIntake"], wave=[record["parent"], record["round"]], slot=record["slot"])
+        if (case.pair["mergeIntake"] != link or case.pair["entry"] != record["entry"]
+                or fields(case.pair, PAIR_FIELDS) != self.pairs[record["position"]]):
+            raise ValueError("case differs from its selected merge")
+
+    def linked_source(self, record):
+        directory = Path(record["case"])
+
+        def read(root):
+            case = Java(root, root / directory)
+            case.read_review()
+            self.check_pair(case, record)
+            return source_review(case, record)
+
+        # A trusted copy can be complete without Git. If any part has moved
+        # on, apply the same Java checks to a single edition in isolation.
+        try:
+            return read(self.root)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError):
+            pass
+        commit = record["existingIntake"]["publication"]["commit"]
+        try:
+            files = publication_files(self.root, directory, commit)
+            with tempfile.TemporaryDirectory() as scratch:
+                for name, raw in files.items():
+                    path = Path(scratch) / directory / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(raw)
+                return read(Path(scratch))
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, subprocess.CalledProcessError) as exc:
+            raise SourceUnavailable(f"cannot verify linked source review for {record['slot']} at {commit}. "
+                                    "Restore the matching case files or the local publication commit.") from exc
+
     def release(self, group, selected, record, pin, case=None):
         linked = record.get("existingIntake")
         published_source = (linked and linked.get("sourceReviewSha256") and linked["publication"]
                             and linked["sourceReviewSha256"] == linked["publication"]["reviewSha256"])
         if linked and not published_source and case:
             raise ValueError("no verified source handoff for this linked owner")
-        if published_source and case is None:
-            case = Java(self.root, self.root / record["case"])
-            case.read_review()
         if case:
-            link = dict(record["mergeIntake"], wave=[record["parent"], record["round"]], slot=record["slot"])
-            if (case.pair["mergeIntake"] != link or case.pair["entry"] != record["entry"]
-                    or fields(case.pair, PAIR_FIELDS) != self.pairs[record["position"]]):
-                raise ValueError("case differs from its selected merge")
+            self.check_pair(case, record)
         admitted = record["admitted"]
         data = fields(record, "case entry parent round slot position assessment attempt planSha256 requested")
         data.update(membershipSha256=pin, requestedSettings=record.get("settings"), **fields(admitted, "line epoch"))
@@ -169,7 +227,11 @@ class Wave:
             data["existing"] = dict(newStarts=0, **fields(linked["publication"] or {}, "review reviewSha256 commit"))
         else:
             kind = "RoundMemberAdmitted"
-            existing = source_review(case, record) if linked else None
+            existing = None
+            if linked:
+                # An explicit Java import has already collected this case.
+                # Never attach its judgments to a different review edition.
+                existing = source_review(case, record) if case else self.linked_source(record)
             allowed = ("client model effort session handover handoverCompactAt proofMode generate generateClient "
                        "generateEffort generateKind generateSession generateCompactAt setup setupClient setupEffort")
             settings = {stage: fields(values, allowed) for stage, values in admitted.get("settings", {}).items()

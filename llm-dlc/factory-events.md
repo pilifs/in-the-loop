@@ -663,7 +663,7 @@ The brief view follows that declaration back to the merge.
 From the [same demo worktree](#follow-a-retained-merge-through-review), open a round
 that includes work with no review. The only inputs are local copies of the registration,
 discovery export, provider recordings and round records. A synchronous source handoff
-also needs the existing owner's comparison and review files.
+also needs the existing owner's case files or their exact local publication commit.
 
 ```sh
 parent=in-the-loop-continuous-merged-pr-verific
@@ -689,6 +689,14 @@ reported outcome alone supplies no Java verdict. The adapter checks the saved
 plan and the seal, and trusts the supplied copy for provenance. It does not
 verify Git ancestry. Use `--root CHECKOUT` to read a different trusted copy.
 Each round must fit [one append](../engine/python/events.md).
+
+If a linked source review has changed, `import-round` checks the comparison,
+routing, admission, plan, handoff and review together at the commit named by
+that membership. It uses local Git objects only. If both copies fail, restore
+the named commit or the matching case files and repeat the import. No part
+of that round is appended on failure. A separate `import-java --workflow`
+always checks the case you supplied. To link its assessment, supply the
+edition the membership selected.
 
 For an independently authorized queue in a trusted worktree, an absolute
 `ITL_EVENT_CLI` enables the same recording after membership and result commits
