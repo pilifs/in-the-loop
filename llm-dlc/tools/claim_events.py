@@ -307,8 +307,13 @@ def describe_reassessment(item):
 def claims(rows, name=None):
     """Group by exact case and plan bytes. Keep all reviewed editions and unreviewed attempts."""
     import round_plans
+    import writer_events
     by_id = {r["id"]: r for r in rows if r["version"] == 1}
     plans = round_plans.index(by_id)
+    accepted = {}
+    for edition in writer_events.review_editions(by_id.values()).values():
+        for ref in edition["judgments"]:
+            accepted.setdefault(ref, []).append(edition["event"])
     groups, registered = {}, {}
     for ref, row in by_id.items():
         source, kind, data = row["source"], row["kind"], row["data"]
@@ -337,12 +342,16 @@ def claims(rows, name=None):
             claim = registered.get(row["inputs"][0])
             if not claim or any(claim[k] != data[k] for k in ("planSha256", "claim")) or claim["case"] != plan["case"]:
                 raise ValueError("missing matching registration")
-            if kind == "ClaimReviewed":
-                claim["reviews"].append(reviewed(row, by_id))
-            elif kind == "ClaimReassessed":
-                claim.setdefault("reassessments", []).append(reassessment(row, by_id))
-            elif kind == "PairedClaimReviewed":
-                claim["pairs"].append(dict(**data, event=ref, inputs=row["inputs"]))
+            if kind in writer_events.JUDGMENTS:
+                if kind == "ClaimReviewed":
+                    target, answer = "reviews", reviewed(row, by_id)
+                elif kind == "ClaimReassessed":
+                    target, answer = "reassessments", reassessment(row, by_id)
+                else:
+                    target, answer = "pairs", dict(**data, event=ref, inputs=row["inputs"])
+                if ref in accepted:
+                    answer["acceptedReviews"] = accepted[ref]
+                claim.setdefault(target, []).append(answer)
             else:
                 attempt = dict(**data, event=ref, observation=kind)
                 if data["kind"] == "finite":
@@ -418,11 +427,11 @@ def describe(reports):
                 print("   ", attempt["side"], attempt["kind"], attempt["job"], attempt["event"])
                 if measurement := attempt.get("measurement"):
                     print("      measured by", measurement["measuredBy"], measurement["event"])
-            for side in claim["reviews"]:
-                describe_side(side)
-            for pair in claim["pairs"]:
-                describe_pair(pair)
-            for item in claim.get("reassessments", []):
-                describe_reassessment(item)
+            for name, render in (("reviews", describe_side), ("pairs", describe_pair),
+                                 ("reassessments", describe_reassessment)):
+                for answer in claim.get(name, []):
+                    render(answer)
+                    for event in answer.get("acceptedReviews", []):
+                        print("    accepted review", event)
             if not claim["reviews"] and not claim["pairs"] and not claim.get("reassessments"):
                 print("    no recorded review")

@@ -410,19 +410,14 @@ def describe(rows):
             print("   from", *row["inputs"])
 
 
-def job_activity(rows, job=None):
+def job_activity(rows, job=None, *, evidence=True):
     """Follow explicit context inputs in both directions at the same journal cut."""
     import client_events
-    import round_plans
     turns = client_events.turns(rows)
     groups = job_events.progress(rows, job)
-    results = {r["event"]: r for g in groups for r in g["results"]}
-    if results and any(r["source"] == "round-plans" for r in rows):
-        for (source, pin), plan in round_plans.index({r["id"]: r for r in rows if r["version"] == 1}).items():
-            for run in plan["executions"]:
-                if result := results.get(run["result"]):
-                    result.setdefault("plans", []).append(dict(case=source[5:], planSha256=pin, execution=run["event"],
-                                                               **fields(plan, "origin registrations")))
+    if evidence:
+        import job_evidence
+        job_evidence.connect(rows, groups)
     linked = {}
     for turn in turns:
         turn["jobs"] = []
@@ -454,7 +449,8 @@ def describe_pins(pins, label):
         print("      receipt", pin["receiptSha256"], "→", pin["result"] or "no matching receipt")
 
 
-def describe_jobs(groups):
+def describe_jobs(groups, *, detailed=False):
+    import job_evidence
     for group in groups:
         print(group["job"])
         for request in group["requests"]:
@@ -482,12 +478,7 @@ def describe_jobs(groups):
         for result in group["results"]:
             attempt = result["attempt"].get("id", "unknown")
             print(f'  {result["status"]}  execution {attempt}  result {result["event"]}')
-            for plan in result.get("plans", []):
-                origin = plan["origin"]
-                print("    Java execution", plan["execution"], "plan", plan["planSha256"][:12], plan["case"])
-                print("      merge", origin["merge"], "membership", origin["membership"])
-                for revision in plan["registrations"]:
-                    print("      matching revision", revision["revision"], "link", revision["link"])
+            job_evidence.describe(result, detailed=detailed)
             if result["supersedes"]:
                 print("    supersedes", result["supersedes"])
             if retry := result.get("retryRegistration"):
@@ -531,7 +522,7 @@ def main():
     capture.add_argument("result", help="result event ID from turns")
     capture.add_argument("--receipt", type=Path, required=True, help="saved writer capture JSON")
     capture.add_argument("--store", type=Path, required=True, help="matching private copy of trace-cuts")
-    jobs = sub.add_parser("jobs", help="match requests to observed executions and receipts")
+    jobs = sub.add_parser("jobs", help="match requests to results, worker observations and accepted reviews")
     jobs.add_argument("job", nargs="?")
     collect = sub.add_parser("import-job", help="record an existing collected receipt in this worktree")
     collect.add_argument("job")
@@ -594,7 +585,7 @@ def main():
         return print(json.dumps(reports)) if args.json else intake_events.describe(reports)
     if args.action in ("turns", "legs", "jobs"):
         try:
-            turns, groups = job_activity(rows, getattr(args, "job", None))
+            turns, groups = job_activity(rows, getattr(args, "job", None), evidence=args.action == "jobs")
         except (KeyError, TypeError, ValueError, AttributeError, IndexError):
             parser.error("inconsistent client or job observations")
     if args.action == "legs":
@@ -625,7 +616,10 @@ def main():
         return print(json.dumps(reports)) if args.json else writer_events.describe_releases(reports)
     if args.action == "submissions":
         import writer_events
-        reports = writer_events.submissions(rows)
+        try:
+            reports = writer_events.submissions(rows)
+        except (KeyError, TypeError, AttributeError, ValueError):
+            parser.error("inconsistent submission or review observations")
         if args.submission:
             reports = [r for r in reports if r["submission"] == args.submission]
             if not reports:
@@ -655,7 +649,7 @@ def main():
     if args.action == "jobs":
         if args.job and not groups:
             parser.error("no recorded request or result for job")
-        return print(json.dumps(groups)) if args.json else describe_jobs(groups)
+        return print(json.dumps(groups)) if args.json else describe_jobs(groups, detailed=bool(args.job))
     group = Group(history)
     if args.action == "import-round":
         import round_events

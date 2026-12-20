@@ -173,6 +173,72 @@ class Integration(unittest.TestCase):
                 self.assertTrue(result["checkerBlocker"])
                 self.assertNotIn("witnesses", result)
 
+    def test_review_inputs_and_judgments_can_arrive_after_the_writer(self):
+        import claim_events
+        case = events.Java(events.ROOT, next(events.ROOT.glob("verification/projects/apache/commons-io/879/*-*")))
+        group = events.Group(None)
+        case.register(group)
+        answers = case.collect(group)
+        rows = [dict(r, id=events.identity(r["source"], r["key"])) for r in group.rows]
+        result, = [r for r in rows if r["kind"] == "JobCollected"]
+        job, receipt = result["data"]["job"], result["key"]
+        spec = dict(receipt=receipt, source=result["data"]["sourceCommit"])
+        request = dict(attempt="one", submission="review/test", before="tip", after="tip", candidate="tip", tree="t")
+        published = dict(aggregate="review/" + case.path, revision="tip", submission=request["submission"],
+                         receipts={job: spec}, files={"review.json": case.review_pin})
+        def scan(**change):
+            writer = events.Group(None)
+            records = []
+            for number, (kind, fields) in enumerate([("SubmissionRecorded", request), ("SubmissionSatisfied", request),
+                                                      ("ViewPublished", dict(published, **change))], 1):
+                item = dict(id=str(number), kind=kind)
+                records.append(dict(**item, seq=number, payload=dict(repository="local", **item, **fields)))
+            writer_events.observe_records(writer, records)
+            return [dict(r, id=events.identity(r["source"], r["key"])) for r in writer.rows]
+
+        def collected(history):
+            group, = events.job_activity(history, job)[1]
+            entry, = group["results"]
+            return entry
+
+        writer = scan()
+        accepted = writer[-1]
+        frozen = accepted["inputs"].copy()
+        view, = writer_events.submissions(writer)[0]["result"]["reviews"]
+        self.assertEqual(view["judgments"], [])
+        self.assertIsNone(view["receipts"][0]["result"])
+        selected, = collected(writer + [result])["acceptedReviews"]
+        self.assertEqual(selected["judgments"], [])
+        early = collected([r for r in rows if r["kind"] != "ClaimReviewed"])
+        self.assertEqual(len(early["outputs"]), 6)
+        self.assertNotIn("judgments", early)
+        self.assertNotIn("acceptedReviews", early)
+        for ordered in (rows + writer, writer + rows):
+            matched = collected(ordered)
+            self.assertEqual(matched["outputs"], early["outputs"])
+            self.assertEqual([j["inputs"] for j in matched["judgments"]], [[a["event"]] for a in early["outputs"]])
+            self.assertEqual(matched["acceptedReviews"], [dict(selected, judgments=answers)])
+            view, = writer_events.submissions(ordered)[0]["result"]["reviews"]
+            self.assertEqual(view["judgments"], answers)
+            self.assertEqual(view["receipts"][0]["result"], result["id"])
+            plan, = claim_events.claims(ordered, "bytes")
+            for side in plan["claims"][0]["reviews"]:
+                self.assertEqual(side["acceptedReviews"], [accepted["id"]])
+        self.assertEqual(accepted["inputs"], frozen)
+        for different in ([job], {job: dict(spec, receipt="older")}, {job: dict(spec, source="other")}):
+            self.assertNotIn("acceptedReviews", collected(scan(receipts=different) + rows))
+        for other in (scan(aggregate="review/another"), scan(files={"review.json": "earlier"})):
+            self.assertEqual(collected(other + rows)["acceptedReviews"][0]["judgments"], [])
+            plan, = claim_events.claims(other + rows, "bytes")
+            self.assertNotIn("acceptedReviews", plan["claims"][0]["reviews"][0])
+        # A receipt for another version of the same job cannot supply this execution.
+        older = dict(result, key="older", id=events.identity(result["source"], "older"),
+                     data=dict(result["data"], receiptSha256="older"))
+        changed = [dict(r, inputs=[r["inputs"][0], older["id"], *r["inputs"][2:]])
+                   if r["kind"] == "CheckerExecuted" else r for r in rows]
+        with self.assertRaisesRegex(ValueError, "different evidence"):
+            collected([older] + changed)
+
     def test_collected_attempts_keep_their_ids_as_each_side_is_reviewed(self):
         import claim_events
         from unittest.mock import patch
@@ -207,6 +273,10 @@ class Integration(unittest.TestCase):
         self.assertNotEqual(finite["executions"][0]["job"], job)
         claim, = [c for c in report["claims"] if c["claim"] == "accent-score-is-zero"]
         self.assertEqual([s["formalConclusion"] for s in claim["reviews"]], ["refuted", "established"])
+        caller_job, = events.job_activity(records, job)[1]
+        selected = caller_job["results"][0]["judgments"]
+        self.assertEqual([(j["role"], j["status"]) for j in selected], [("caller", "refuted"), ("caller", "established")])
+        self.assertEqual([j["via"] for j in selected], [s["qualification"]["event"] for s in claim["reviews"]])
         for side in claim["reviews"]:
             q = side["qualification"]
             self.assertIn(q["event"], side["inputs"])
@@ -247,6 +317,9 @@ class Integration(unittest.TestCase):
             self.assertEqual(rows[ref]["data"]["kind"], "finite")
         for side in claim["reviews"]:
             self.assertNotEqual(rows[side["inputs"][1]]["data"]["job"], pair["job"])
+        paired, = events.job_activity(records, pair["job"])[1]
+        judgment, = [j for j in paired["results"][0]["judgments"] if j["claim"] == "q1"]
+        self.assertEqual((judgment["role"], judgment["inputs"]), ("pair", pair["inputs"][1:]))
         published = dict(id="accepted", kind="ViewPublished", repository="local", aggregate="review/" + case.path,
                          files={"review.json": case.review_pin})
         linked = writer_events.evidence_links(records, [dict(payload=published)])
@@ -312,6 +385,11 @@ class Integration(unittest.TestCase):
         plans = claim_events.claims(rows.values(), "T6.8")
         copies = [p for p in plans if not p["case"].endswith("/schedule-cover-1")]
         self.assertEqual(len(copies), 2)
+        job, = events.job_activity(rows.values(), original["data"]["job"])[1]
+        result, = job["results"]
+        self.assertEqual(len(result["plans"]), 1)
+        self.assertEqual(len(result["judgments"]), 2 * len(result["outputs"]))
+        self.assertEqual({j["case"] for j in result["judgments"]}, {p["case"] for p in copies})
         for plan in copies:
             self.assertFalse(plan["executions"])
             for side in plan["claims"][0]["reviews"]:
@@ -342,6 +420,9 @@ class Integration(unittest.TestCase):
         plans = claim_events.claims([dict(r, id=k) for k, r in rows.items()])
         plan, = [p for p in plans if p["planSha256"] == case.force["planSha256"]]
         first, second = case.report["attempts"]
+        jobs = {g["job"]: g["results"][0] for g in events.job_activity([dict(r, id=k) for k, r in rows.items()])[1]}
+        self.assertNotIn("judgments", jobs[first["job"]])
+        self.assertEqual(sum(j["role"] == "admission" for j in jobs[second["job"]]["judgments"]), 4)
         reused = [a for c in plan["claims"] for a in c["attempts"] if "measurement" in a]
         self.assertEqual(len(reused), 12)
         for attempt in reused:
@@ -430,6 +511,10 @@ class Integration(unittest.TestCase):
         self.assertEqual(measured["status"], "matched")
         self.assertEqual(rows[measured["event"]]["kind"], "MeasurementRecorded")
         self.assertIn(measured["event"], q1["inputs"])
+        jobs = {g["job"]: g["results"][0] for g in events.job_activity(records)[1]}
+        self.assertIn(q1["event"], [j["event"] for j in jobs[measured["job"]]["judgments"]])
+        cold, = jobs[rows[last["replacement"]]["data"]["job"]]["judgments"]
+        self.assertEqual((cold["role"], cold["event"], cold["status"]), ("inspection", last["event"], "established"))
         self.assertNotIn("observed", q1["sides"]["parent"])
         published = dict(id="accepted", kind="ViewPublished", repository="local", aggregate="review/" + case.path,
                          files={"review.json": case.review_pin})
@@ -886,6 +971,15 @@ class Integration(unittest.TestCase):
         writer_events.snapshot(retry, records, [ack], links=links)
         observed = next(r for r in retry.rows if r["key"] == "observed")
         self.assertEqual(writer_events.submissions(early + [observed]), [landed, other, satisfied])
+        # Even without an original collector link, notify's exact receipt
+        # identity can be resolved when its bytes appear at a later cut.
+        landing = landed["result"]["event"]
+        payload = dict(observed["data"]["payload"], aggregate="job/job", cause="pin")
+        late = dict(observed, inputs=[landing], data=dict(payload=payload))
+        self.assertEqual(writer_events.submissions(early[2:] + [late])[0]["result"]["receipts"], [])
+        self.assertEqual(writer_events.submissions(early[2:] + [late] + early[:2]), [landed, other, satisfied])
+        payload["cause"] = "other"
+        self.assertEqual(writer_events.submissions(early + [late])[0]["result"]["receipts"], [])
 
     def test_retained_wave_links_discovery_admission_launch_and_each_reviewed_side(self):
         from unittest.mock import patch

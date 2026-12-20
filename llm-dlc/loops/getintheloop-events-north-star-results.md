@@ -345,6 +345,28 @@ matched native delivery progress and added zero on repeat. An incompatible
 session or an already recorded exit prevents reusing a binding for a new turn.
 A reservation alone cannot recover the missing client observations.
 
+## Follow a checker result into a review
+
+Run the [job walkthrough](../factory-events.md#follow-the-checker-into-the-accepted-review)
+on either client demo. At the execution cutoff Commons IO 879 had six
+worker rows and no judgment. The final view connected all six judgments
+to the accepted review. The other job on the same landing counted claims
+and had no such link. The earlier demonstration with job names alone
+still shows the six judgments and leaves receipt selection unknown.
+
+In the combined 3,039-event snapshot the jobs view followed 22 Java
+executions and 766 worker rows. Jackson Core 1825 used six pairs from one
+job and individual side judgments from another. Two JUnit 6261 assessments
+reused one execution with 30 rows. The reader matched each judgment to
+the correct assessment. Unit checks covered both import orders, a different
+receipt for the same job and a different review of the same case.
+
+These are read-time matches. A writer scan imported first can gain selected
+receipts and matching judgments in the reports. Its original event inputs
+stay fixed. A job without a cited output can still appear in a review
+manifest. Pending attempts and earlier execution gaps remain in the claims
+history without an invented worker association.
+
 ## Follow a job in either direction
 
 The [controller walkthrough](../factory-events.md#follow-a-controller-launch)

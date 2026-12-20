@@ -507,10 +507,13 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     attempts = writer_events.submissions(replay)
     require(attempts == writer_events.submissions(before), "offline submission view changed")
     collected, reused, published, _ = attempts
+    edition, = published["result"]["reviews"]
+    selected_input, = edition["receipts"]
     require(collected["inputs"] == [local] and collected["result"]["revision"] == tip
             and {r["job"] for r in collected["result"]["receipts"]} == {job, result.receipt["id"]}
             and reused["result"]["kind"] == "SubmissionSatisfied" and not reused["result"]["receipts"]
-            and published["result"]["reviews"] == [dict(case=str(case.path), event=review["id"])],
+            and edition["case"] == case.path and edition["event"] == review["id"]
+            and edition["reviewSha256"] == here.review_pin and selected_input["job"] == job,
             "writer lost the selected submission, its receipt bytes or accepted review")
     print("Collected two receipts in ITL", collected["result"]["event"])
     selected = history.read(offline=archive, focus=review["id"])
@@ -544,6 +547,13 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     local_job, = [j for j in jobs if j["job"] == result.receipt["id"]]
     retained, = [j for j in jobs if j["job"] == job]
     receipt, = local_job["results"]
+    original, = retained["results"]
+    accepted_review, = original["acceptedReviews"]
+    require("acceptedReviews" not in receipt and selected_input["result"] == original["event"]
+            and len(original["outputs"]) == len(original["judgments"]) == 6
+            and accepted_review["event"] == review["id"]
+            and edition["judgments"] == accepted_review["judgments"] == [j["event"] for j in original["judgments"]],
+            "the review must use the retained Java job and its six judgments alone")
     downstream, = [j for j in jobs if j["job"] == selected_job["job"]]
     checked, = downstream["results"]
     earlier_jobs = job_activity(reader.read(at=selection_head, offline=archive), downstream["job"])[1]
@@ -713,6 +723,10 @@ def demo(folder, cli, client):
     cursor = advance(history, observed, cursor)
     print("Execution head", cursor)
     plan, = claim_events.claims(observed)
+    retained, = job_activity(observed, original.parent.name)[1]
+    receipt, = retained["results"]
+    require(len(receipt["outputs"]) == 6 and "judgments" not in receipt and "acceptedReviews" not in receipt,
+            "a worker output alone cannot establish a claim or an acceptance")
     require(all(len(c["attempts"]) == 2 and not c["reviews"] for c in plan["claims"]),
             "execution and review were not independent")
     print("Collected", original.parent.name, "before review")

@@ -744,6 +744,18 @@ Only an explicit input referencing a turn's context or binding links a submissio
 Each resolution displays its own matches, including reuse of earlier results.
 The original job files, scheduler and delivery leases remain authoritative.
 
+The [job evidence reader](llm-dlc/tools/job_evidence.py) follows each Java
+worker observation to its exact collector and registration. It uses the same
+plan and setup checks with or without a merge admission. Only explicit review
+inputs associate a result with an individual side, a pair or a later caller
+qualification. Retained assessments identify the original execution. A fresh
+measurement or replacement inspection belongs to the later reassessment.
+The writer adapter resolves accepted review editions at the requested cutoff
+by case and digest of `review.json`. It matches selected collector inputs
+separately by job, source commit and receipt digest. The `jobs`, `claims`
+and `submissions` views can pick up those matches after either import order
+without adding dependencies to a writer event already recorded.
+
 The [job input adapter](jobs/job_input_events.py) records requested result pins
 at submission. After `result_inputs.export` returns, the runner marks
 `runnerRoles.preparation.resultInputsExported` in its result. Collection and import

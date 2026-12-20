@@ -20,6 +20,7 @@ _BY_KIND = {
     "JobReceiptObserved": "receipt",
 }
 _ATTEMPT = ("attempt", "submission", "before", "candidate", "tree")
+JUDGMENTS = ("ClaimReviewed", "PairedClaimReviewed", "ClaimReassessed")
 
 
 def _observe(group, seq, p, inputs):
@@ -52,13 +53,58 @@ def _collector(row):
             and row["source"][10:] == data.get("job") and row["key"] == data.get("receiptSha256"))
 
 
+def _judgments(rows):
+    reviews = defaultdict(list)
+    for row in rows:
+        if row["version"] == 1 and row["source"].startswith("java/") and row["kind"] in JUDGMENTS:
+            reviews["review/" + row["source"][5:], row["data"]["reviewSha256"]].append(row["id"])
+    return reviews
+
+
+def review_editions(rows):
+    """Read the writer's accepted output and selected input pins independently.
+
+    A backfill can supply either after the writer scan. These matches at the
+    selected cutoff never change the original inputs of a ViewPublished event.
+    """
+    views = [r for r in rows if r["version"] == 1 and r["source"].startswith("writer/")
+             and r["kind"] == "ViewPublished" and r["data"]["payload"].get("aggregate", "").startswith("review/")]
+    if not views:
+        return {}
+    reviews = _judgments(rows)
+    results = {(r["data"]["job"], r["key"], r["data"]["sourceCommit"]): r["id"]
+               for r in rows if r["version"] == 1 and _collector(r) and r["data"].get("sourceCommit")}
+    editions = {}
+    for view in views:
+        p = view["data"]["payload"]
+        if view["source"] != "writer/" + p["repository"]:
+            raise ValueError("different review repository")
+        pin = p.get("files", {}).get("review.json")
+        if not pin:
+            continue
+        inputs = []
+        # Earlier demonstrations listed job names alone. They identify
+        # no particular edition of a collector receipt.
+        if isinstance(p.get("receipts"), dict):
+            for job, item in sorted(p["receipts"].items()):
+                if not isinstance(item, dict) or not item.get("receipt") or not item.get("source"):
+                    continue
+                receipt, source = item["receipt"], item["source"]
+                inputs.append(dict(job=job, receipt=receipt, sourceCommit=source,
+                                   result=results.get((job, receipt, source))))
+        editions[view["id"]] = dict(event=view["id"], case=p["aggregate"][7:], reviewSha256=pin,
+                                    **fields(p, "repository revision submission generation"), receipts=inputs,
+                                    judgments=reviews.get((p["aggregate"], pin), []))
+    return editions
+
+
 def evidence_links(rows, records, deliveries=()):
     """Choose earlier evidence by the exact version the writer observed.
 
     A second import preserves the inputs of the original observation. Later
     discoveries cannot retroactively become inputs to an earlier event.
     """
-    receipts, reviews, prior = {}, defaultdict(list), {}
+    receipts, reviews, prior = {}, _judgments(rows), {}
     plans = defaultdict(list)
     # A completed notify delivery identifies the receipt bytes the writer
     # read from the accepted tree. These are independent of declared inputs.
@@ -80,8 +126,6 @@ def evidence_links(rows, records, deliveries=()):
             receipts[data["job"], row["key"]] = row["id"]
         elif kind == "PlanRecorded" and source.startswith("java/") and source[5:] == data.get("case"):
             plans["review/" + data["case"], data["planSha256"]].append(row["id"])
-        elif kind in ("ClaimReviewed", "PairedClaimReviewed", "ClaimReassessed") and source.startswith("java/"):
-            reviews["review/" + source[5:], data["reviewSha256"]].append(row["id"])
         elif source.startswith("writer/"):
             prior[source, row["key"]] = row["inputs"]
     links = {}
@@ -275,15 +319,15 @@ def _contents(by_id, latest):
 
 def submissions(rows):
     """One entry per attempt. A request alone says nothing about admission."""
-    attempts, accepted, receipts = {}, {}, {}
+    attempts, accepted = {}, {}
+    editions = review_editions(rows)
+    receipts = {r["id"]: dict(job=r["data"]["job"], receipt=r["key"], event=r["id"])
+                for r in rows if r["version"] == 1 and _collector(r)}
     landed = {}
     for row in rows:
         if row["version"] != 1:
             continue
         source, kind, data = row["source"], row["kind"], row["data"]
-        if _collector(row):
-            receipts[row["id"]] = dict(job=data["job"], receipt=row["key"], event=row["id"])
-            continue
         if not source.startswith("writer/") or kind not in (
                 "SubmissionRecorded", "CommitLanded", "SubmissionSatisfied", "JobReceiptObserved", "ViewPublished"):
             continue
@@ -294,17 +338,17 @@ def submissions(rows):
             # Notify may have finished after the landing was imported. Keep
             # that earlier event intact and follow the later observation.
             result = landed.get((source, p.get("revision")))
-            if result and result["event"] in row["inputs"]:
-                for ref in row["inputs"]:
-                    receipt = receipts.get(ref)
-                    if receipt and receipt["job"] == p["job"] and receipt["receipt"] == p["receipt"]:
-                        result["receipts"][ref] = receipt
+            if result and result["event"] in row["inputs"] and p.get("job") and p.get("receipt"):
+                ref = identity("collector/" + p["job"], p["receipt"])
+                observed = p.get("aggregate") == "job/" + p["job"] and p.get("cause") == p["receipt"]
+                if ref in receipts and (ref in row["inputs"] or observed):
+                    result["receipts"][ref] = receipts[ref]
             continue
         if kind == "ViewPublished":
             if p.get("aggregate", "").startswith("review/"):
                 result = accepted.get((source, p.get("submission"), p.get("revision")))
                 if result and result["event"] in row["inputs"]:
-                    result["reviews"].append(dict(case=p["aggregate"][7:], event=row["id"]))
+                    result["reviews"].append(editions.get(row["id"], dict(case=p["aggregate"][7:], event=row["id"])))
             continue
         target = attempts.setdefault((source, _attempt(p)), dict(
             repository=p["repository"], **{k: p[k] for k in _ATTEMPT},
@@ -340,6 +384,10 @@ def describe_submissions(attempts):
             print("    receipt", receipt["job"], "·", receipt["event"])
         for review in result["reviews"]:
             print("    accepted review", review["case"], "·", review["event"])
+            for pin in review.get("receipts", []):
+                print("      selected", pin["job"], "→", pin["result"] or "no matching receipt")
+            if "judgments" in review:
+                print("     ", len(review["judgments"]), "recorded judgments for", review["reviewSha256"][:12])
 
 
 def _scan(rows, selected):

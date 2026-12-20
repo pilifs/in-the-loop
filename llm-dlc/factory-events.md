@@ -287,6 +287,31 @@ If the first demo already linked requests directly to admission, importing the s
 preserves those inputs and adds only the previously missing collection timestamp.
 The view needs neither the job checkout nor a running scheduler after import.
 
+### Follow the checker into the accepted review
+
+The demo prints the retained job after **Collected**. Use the **Execution
+head** from the same run for `execution`.
+
+```sh
+checker=20261130-001416-pr-commons-io-879-0f-review-d861f463
+python3 -I llm-dlc/tools/factory_events.py --itl "$itl" jobs "$checker" --offline "$copy" --at "$execution"
+python3 -I llm-dlc/tools/factory_events.py --itl "$itl" jobs "$checker" --offline "$copy"
+python3 -I llm-dlc/tools/factory_events.py --itl "$itl" submissions --offline "$copy"
+```
+
+At the first cutoff the job passed and six worker rows were available.
+At the second, look for **bytes parent refuted** and **bytes fix established**.
+The acceptance ID beside that review also appears in `claims bytes` and on
+the writer submission. The same landing carried the count job. Only the
+checker receipt was selected for this review.
+
+Use `jobs JOB --json` for the exact worker inputs of each judgment. A pair
+can use an earlier job than the individual sides. A later caller
+qualification has its own entry on the job that checked the caller.
+An accepted review can select a receipt and cite none of its worker rows.
+The reader lists matching judgments only for the exact case and review bytes.
+Open any event ID with `"$itl" events inspect ID --offline "$copy"`.
+
 ### Follow a result into another job
 
 Use the second job ID from **Verified exported count in** as `consumer` and
@@ -329,11 +354,15 @@ change the caller. On a recording error, keep the writer's answer and import the
 Only the live observation can retain the original declaration.
 
 The view reports **no recorded disposition** until a writer scan includes an outcome.
-Import collector receipts first. A completed `notify` acknowledgment ties the exact job
+Import collector receipts first for direct links in the history. A completed `notify` acknowledgment ties the exact job
 and receipt digest to the accepted revision. If the first scan preceded notification,
 a later `JobReceiptObserved` can connect the two without changing the original landing.
 Review acceptance names its own submission and revision, including when an existing
-commit satisfied the request.
+commit satisfied the request. If the writer scan came first, an exact
+notification can still identify a later imported receipt. The accepted
+review lists the selected jobs and matches each by source commit and receipt
+digest at this cutoff. A list of job names alone cannot establish the match.
+The original inputs shown by `itl events --from` stay unchanged.
 
 ## Inspect a test cost estimate
 
@@ -803,7 +832,7 @@ still refers to its own handoff.
 | Agent | `writer_runs`, foreground invocation, `agent_client` and `CaptureStore` → AgentLegBound, ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured, CaptureLinked | The legs and turns views follow a writer reservation through the scripted Codex or agy client’s submissions. The demo stands in for the detached controller. A saved receipt supplies a verified capture version. Original archival is stubbed. |
 | Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored, JobInputsRecorded, ReadinessReported | Jobs, turns and legs link two requests to one receipt. A second build checks its exported output. The jobs view also links retained Java attempts to shared preparation bundles. |
 | Registration and checks | `project_plan` check and revise, merge membership and collector outputs → ClaimRegistered, PlanRecorded, RoundPlanLinked, ExecutionRecorded, CheckerExecuted or WorkerOutput | The claims, rounds and jobs views connect a merge to registrations before setup and collected attempts before review. Commons IO 879 reuses one retained job for three claims. |
-| Qualification | `project_review.verify_target`, `paired_claims`, `project_assessment` and the retained review → ClaimReviewed, CallerQualification, PairedClaimReviewed, ClaimReassessed | The claims and cases views separate sides, pairs and later judgments. Reassessments cite the selected review and any new measurements. No new prover runs. |
+| Qualification | `project_review.verify_target`, `paired_claims`, `project_assessment` and the retained review → ClaimReviewed, CallerQualification, PairedClaimReviewed, ClaimReassessed | The claims, cases and jobs views separate sides, pairs and later judgments. The jobs view follows the cited worker rows into accepted review editions. No new prover runs. |
 | Landing and review | Git, `Authority.request`, `Authority.admit`, receipt and projection handlers, `writer_reviews.accepted` → SubmissionRecorded, CommitLanded, SubmissionSatisfied, ViewPublished | The submissions view connects a live request with imported receipts and the accepted review. Ordinary intake and preparation run against the retained inputs. Local Git plumbing and a fixture evaluator replace the jj submission service. |
 | Disclosure | `finding_decisions` and the rehearsal guard → FindingAssessed, DisclosureDecision, EvidenceDelivered | The releases view matches the synthetic assessment revision and exact output manifest to a local receipt. One item stays pending. No issue filing or human approval is inferred. |
 | Projections | Writer observations, delivery state and cost tool → DeliveriesObserved, Requested, Completed, TestTimingObserved, CostEstimateRequested, CostsEstimated | Writer status, viewer invalidations and cost history rebuild without the source database. The local estimate leaves publication pending. No viewer is deployed. |
