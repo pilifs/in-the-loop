@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T03:52:10.184Z",
-  "duration_seconds": 10405,
+  "ended": "2026-12-20T04:00:28.779Z",
+  "duration_seconds": 10904,
   "stats": {
     "turns": 7,
-    "api_calls": 473,
-    "tool_calls": 493,
+    "api_calls": 499,
+    "tool_calls": 519,
     "tool_errors": 6,
     "compactions": 4,
     "peak_context_tokens": 416315,
     "usage": {
-      "input_tokens": 946,
-      "output_tokens": 598248,
-      "cache_read_input_tokens": 112363392,
-      "cache_creation_input_tokens": 1581459
+      "input_tokens": 998,
+      "output_tokens": 632380,
+      "cache_read_input_tokens": 116425381,
+      "cache_creation_input_tokens": 1670278
     }
   },
   "tools": {
-    "Bash": 467,
+    "Bash": 493,
     "Read": 19,
     "Write": 5,
     "Agent": 1,
@@ -102,24 +102,24 @@
     {
       "index": 4,
       "started": "2026-12-20T03:44:50.738Z",
-      "ended": "2026-12-20T03:52:10.184Z",
+      "ended": "2026-12-20T04:00:28.779Z",
       "turns": 0,
-      "api_calls": 20,
+      "api_calls": 46,
       "usage": {
-        "input_tokens": 40,
-        "output_tokens": 17039,
-        "cache_read_input_tokens": 1779469,
-        "cache_creation_input_tokens": 100284
+        "input_tokens": 92,
+        "output_tokens": 51171,
+        "cache_read_input_tokens": 5841458,
+        "cache_creation_input_tokens": 189103
       },
-      "peak_context_tokens": 115708
+      "peak_context_tokens": 204527
     }
   ],
   "log": {
-    "sha256": "1ccfd6e1ce76e44db5ae94ed2608949deacb13da100d44a5528fb563c377c131",
-    "bytes": 3827365,
-    "lines": 2390,
+    "sha256": "3a67fdc368c979d393058c376e3b3d43b64c128220dd1c776be1cf7db918bcf5",
+    "bytes": 4075342,
+    "lines": 2514,
     "gzip_bytes": null,
-    "cutId": "e756fdec991914c6eed9d621597544f90d7c162e5acbb49071adecbf8188e253",
+    "cutId": "e25470a1f36a3419137f525b91589d9068485d8adadc297791d303ea7927a85b",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -290,6 +290,14 @@
       "summary": "Project a workflow journal once for itl inference",
       "body": "itl inference verified the journal, projected the workflow (which replays the standard view), replayed the view a second time, built a JSON row for every step whatever it printed, and wrote each line with its own system call. The view now keeps one table where it kept two (a record and whether it was applied), the workflow projection hashes its two lookup tables, builds a dependency's key on the stack and hands back the view it built (Workflow::at_with_view), and inference builds a row only for what it prints, through one 64 KB buffer. On generated workflow journals of 2,000, 8,000 and 32,000 steps, old and new interleaved, best of 7: inference 72 to 52 ms, 282 to 223 and 1,201 to 893; inference --json 344 to 287 at 8,000; impact 4 to 12% less; verification alone unchanged (179 to 177 ms).\n\nOne behaviour changed: with a reader that has left (itl inference | head -c 1) the command panicked with exit 101 and now exits 0 with nothing on standard error, as the events run made seven other commands do. impact still panics there; that and the root cause (a list of command names in main.rs, the events run's file) are written up as a finding on the results page.\n\nVerified: the new view against the one before on 9,000,000 generated records (same decisions, issues and tables; two deliberately wrong versions caught in the first stream); 74 commands on generated journals and 656 on each of two journals the binaries recorded themselves print the same bytes from both binaries, apart from the random ID pick --json makes at each run; python3 lib/tools/test_costs.py run --changed passed (256 tests, 15 binaries). One test extended (the returned view equals a replay of the same prefix at every head) and two added for the closed pipe, a unit test and a 3 ms tool test. The results page also records that every catalog and journal command was run at three sizes and is linear, and what was considered and not built.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "1ccfd6e1ce76e44db5ae94ed2608949deacb13da100d44a5528fb563c377c131"
+    },
+    {
+      "change_id": "kktpsmvlpxlzumntrtlusnqwwqlopqpl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycles 8 and 9",
+      "body": "Cycles 8 and 9 of the events run (eight commits, 0cc4525b0f4a to fd4091db165f) were read by revision and three findings added to the results page. E31, medium, reproduced on a release build of fd4091db165f in disposable repositories: Events.emit_many commits a batch's requests up to 256 ahead and then records each reaction's outcome with a journal append of its own, so 64, 256 and 1,024 events with one subscription take 2.0, 8.1 and 54.3 s (66, 258 and 1,029 itl processes) where the same batches without a subscription take 0.05 s, and 256 events take 40.9 s behind 20,000 earlier events. With the journal's lock held by another process while the third outcome is recorded, the call fails after 2.3 s and leaves eight requests with no outcome, seven of them for handlers that never started, which nothing recorded tells apart from the one that ran. The suggested fix records outcomes in the same groups as requests.\n\nE32 (low, by reading): the Java importers hold a retained review to what today's code derives and one records a derived field under the review's digest. E33 (low): a proof-workflow file refactored for an importer with no change of behaviour, a stale size comment, and refusals that exit 2 like a storage failure. The page also says what was read and found correct, that E4 is taken and E5 half taken, and that no file of the operational writer, the live queue, an external service or the publication settings changed. No file of the events run was edited and nothing was run in its workspace.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "3a67fdc368c979d393058c376e3b3d43b64c128220dd1c776be1cf7db918bcf5"
     }
   ],
   "logs": {
@@ -488,6 +496,15 @@
       "lines": 2390,
       "gzip_bytes": null,
       "cutId": "e756fdec991914c6eed9d621597544f90d7c162e5acbb49071adecbf8188e253",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "3a67fdc368c979d393058c376e3b3d43b64c128220dd1c776be1cf7db918bcf5": {
+      "url": null,
+      "bytes": 4075342,
+      "lines": 2514,
+      "gzip_bytes": null,
+      "cutId": "e25470a1f36a3419137f525b91589d9068485d8adadc297791d303ea7927a85b",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

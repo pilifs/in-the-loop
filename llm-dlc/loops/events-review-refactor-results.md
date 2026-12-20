@@ -7,8 +7,10 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 7, the twenty-six commits `e27e3e78c2a1` to `044a1520f029`. Thirty
-  findings follow, fifteen of them reproduced on a build or an export of that tree. Cycle 7 is the first to change
+- **Reviewed:** events-run cycles 1 to 9, the thirty-four commits `e27e3e78c2a1` to `fd4091db165f`. Thirty-three
+  findings follow, sixteen of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
+  them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
+  appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
   (E22), and the queue, the client and the plan command host observers of the same kind (E10, E17, E26).
@@ -33,14 +35,15 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 7. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 9. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
 
 Line numbers are those of `059fd2a43e24`, the end of cycle 2, for E1 to E14, and of `2a82ddb98aa2`, the end of
 cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, of
-`1dff24b7800a`, the end of cycle 6, for E23 to E26, and of `044a1520f029`, the end of cycle 7, from E27 on. *Reproduced* means the scenario was run against a
+`1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, and of
+`fd4091db165f`, the end of cycle 9, from E31 on. *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
 weakness to fix when the file is next open.
@@ -77,6 +80,9 @@ weakness to fix when the file is next open.
 | E28 | low | `itl why --file PATH` reads PATH from the root whatever the folder, and offers the link command for the file it found | `9a485d845b33` | `engine/adapters/src/git.rs:90-94`, `engine/cli/src/main.rs:297-304`, `engine/cli/src/sessions.rs:255-266` |
 | E29 | medium | The cost tool's estimate sends every timing to the journal again on every run, 512 to a process | `ec342dc6382d`, `044a1520f029` | `lib/tools/cost_events.py:32-47,69-71`, `lib/tools/test_costs.py:594-620`, `lib/tools/cost_observations.py:173-178` |
 | E30 | low | Two more hosts with the mechanics of E15, E16 and E26, and an inherited variable that is blanked in one place and removed in two | `1b7afff446bd`, `ec342dc6382d` | `lib/tools/cost_events.py:9,24-29`, `llm-dlc/tools/factory_events.py:11,36`, `lib/tools/test_costs.py:669,741`, `engine/python/itl_events.py:51` |
+| E31 | medium | A live batch pays one journal append for each reaction and commits its requests up to 256 ahead: 54 s for 1,024 events with one subscription, and a held journal leaves requests whose handlers never started | `b3eb4b1dbd86`, `c90ccd56b1cc` | `engine/python/itl_events.py:96-155` |
+| E32 | low | The Java importers hold a retained review to what today's code derives from its evidence, and one records a derived field under the review's digest | `c07bf6b924d4`, `61f442c76cea` | `llm-dlc/tools/claim_events.py:178-203`, `llm-dlc/tools/reassessment_events.py:55-60,271-284` |
+| E33 | low | A file of the proof workflow refactored for an importer, a size estimate whose comment no longer holds, and refusals the client cannot tell from a journal failure | `fd4091db165f`, `7a1717e63c31`, `c90ccd56b1cc` | `llm-dlc/tools/project_assessment.py:76-98`, `llm-dlc/tools/writer_events.py:202-220`, `engine/cli/src/events.rs:191-193` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -504,6 +510,80 @@ token of nineteen or more characters that does not parse as `i64`, which is the 
 demonstration still drives a disposable writer inside its own fixture. Cycle 7 changed no file of the live queue,
 the external services or the publication settings.
 
+### E31. A live batch pays one journal append for each reaction, and commits its requests ahead (medium)
+
+`b3eb4b1dbd86`, as `c90ccd56b1cc` left it: `engine/python/itl_events.py:96-155`. `emit_many` commits its batch in
+one append, then the `Requested` events of up to 256 reactions in one more (`:123-127,135`), then runs the handlers
+one after another and records each outcome with an append of its own (`:151,155`). An append is a process that
+verifies the whole journal twice and syncs seven times (E1).
+
+Reproduced on a build of `fd4091db165f`, with one subscription whose handler returns at once:
+
+| Batch | Journal before | No subscription | One subscription | `itl` processes |
+|---|---|---:|---:|---:|
+| 64 events | empty | 0.05 s | 1.96 s | 66 |
+| 256 | empty | 0.04 s | 8.06 s | 258 |
+| 1,024 | empty | 0.05 s | 54.3 s | 1,029 |
+| 256 | 20,000 events | 0.15 s | 40.9 s | 258 |
+
+That is 30 ms for each reaction on an empty journal and 160 ms behind 20,000 events, and four times the batch
+takes nearly seven times as long.
+
+The other half is what a failure leaves. A batch of ten, and another process holding the journal's lock while the
+third outcome is recorded, as any reader does for a whole verification (E20): `emit_many` raised `ValueError: itl:
+lock acquisition failed because the operation would block` after 2.3 s. The journal held ten `Requested` and two
+`Completed`. Of the eight requests with no outcome, one handler had run and seven never started, and nothing
+recorded tells them apart; the same batch again added nothing and ran nothing, as the contract says it must. A
+`KeyboardInterrupt` in the third handler leaves the same eight. Before this commit a failure left one request in
+doubt and the later reactions not requested, which the journal did not show either.
+
+**Fix.** Record outcomes as requests are recorded, in groups of one size: request a group, run its handlers, append
+their outcomes together. With groups of sixteen, 1,024 reactions are 129 appends where they are 1,029, and a
+failure leaves at most sixteen requests open. That widens what an interruption can leave from one handler that ran
+with no outcome to sixteen, which the contract already covers by asking a destination to deduplicate on the request
+ID. On a journal error, try the outcome append once more, and raise an error that carries the outcomes not recorded
+and the requests not started, so that a caller's reconciliation starts from a list. E1's checkpoint makes each of
+these appends cheap and does not change their number.
+
+### E32 and E33, briefly
+
+- **E32, a retained review is held to today's derivation (low, by reading).** `paired_review`
+  (`claim_events.py:178-203`) recomputes the pair with `project_review.paired_claims`, landed code, and refuses the
+  import unless the review's block equals the result, with one field excused by name: an older review has no
+  `stoppedAt` (`:187-188`). The event then takes `stoppedAt` from the recomputation (`:199`) and stores it beside
+  `reviewSha256`, so a reader of the event sees a category the pinned review does not state. `reassess` holds each
+  claim to `project_assessment.question_result` the same way (`reassessment_events.py:271-284`), and `original`
+  holds the plan to `reviewed_plan` (`:55-60`). Being strict keeps an adapter from overstating. The cost is in the
+  other direction: the next change to the wording of any of the three functions makes every retained case fail to
+  import with `paired review differs from its qualified change plan`, and a case already imported conflict under its
+  key, which is the review's digest and the claim (E25's mechanism). Fix: record what the review states under
+  the review's key, and the recomputation as its own event that names the code that made it, so that new code adds
+  a check and refuses nothing old.
+- **E33, three small things (low).**
+  - `fd4091db165f` moves a block of `project_assessment.py` into `reviewed_plan` (`:76-98`) for the importer to
+    call. Read line by line, `register` does what it did. It is the second landed file of the proof workflow
+    edited for an adapter, after the plan command (E26), and the first where the edit is to the rule itself.
+  - `flush_scan` sizes a batch with `len(json.dumps(row)) + 2`, "to match the Python client's default JSON array
+    encoding" (`writer_events.py:208-210`). One cycle later `c90ccd56b1cc` made the client encode compactly and as
+    UTF-8 (`itl_events.py:42-44`), so the estimate is now an upper bound: safe, and the comment is wrong.
+  - Exit code 3 marks a refusal that committed nothing, and the client isolates only those (`itl_events.py:67-68,
+    153`). `at most 4095 application events per group` (`events.rs:191-193`), an unknown input and a conflicting
+    occurrence commit nothing either and exit 2, so a client cannot tell them from a storage failure. No handler
+    result reaches the first two today.
+
+Read and found correct in these two cycles: the pick handoffs of `0cc4525b0f4a` (`sessions.rs:127-136,150-155`
+index and unwrap only what the projection guarantees: a step without a session is a pick, and a pick's candidates
+are invocations, `engine/standard/src/workflow/pick.rs`); the recorded history shown for a pruned commit by
+`ca9879052aa0` (`main.rs:302-315`, only for a full ID the journal observed, with a line on standard error); the
+literal decoding of `c90ccd56b1cc` (`events.rs:29-71`), which changes nothing a journal already holds, since a
+stored payload is the engine's own encoding of a decoded map and cannot repeat a key; and the paged cut of
+`7a1717e63c31`, whose second version of `DeliveriesObserved` is read beside the first (`writer_events.py:250-268`).
+E4 is taken: a handler that returns anything but an object is recorded as `Failed` with `TypeError`
+(`itl_events.py:144-145`). E5 is half taken: the writer import is split across appends and its cut cites pages of
+256 (`writer_events.py:202-248`); the Java import is one batch as before. `engine/local` did not change, so E1,
+E2, E3 and E20 stand, and `_call` still has no time limit (`itl_events.py:63`, E16). No file of the operational
+writer, the live queue, an external service or the publication settings changed in either cycle.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -909,8 +989,7 @@ file is the events run's to edit.
 
 ## Next
 
-1. Review events-run cycle 8 and whatever follows, starting after `044a1520f029`. Eight of its commits were on
-   the line, the cycle unfinished, when this pass ended (`0cc4525b0f4a` to `fd4091db165f`).
+1. Review events-run cycle 10 and whatever follows, starting after `fd4091db165f`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -947,4 +1026,5 @@ new `git init` repository with `XDG_STATE_HOME` set to a folder made for the pur
 `git archive 1dff24b7800a engine/python jobs llm-dlc/tools lib/python lib/tools examples/tools`, the fixture of that
 tree's `llm-dlc/tools/test_project_plan.py`, and the cycle 5 binary. E27 to E29 used
 `git archive 044a1520f029 engine jobs llm-dlc/tools lib/python lib/tools lib/tests examples/tools
-verification/layout.py` and a release build of it.
+verification/layout.py` and a release build of it. E31 used the same paths of `fd4091db165f`, a release build, and
+one repository for each row of its table.
