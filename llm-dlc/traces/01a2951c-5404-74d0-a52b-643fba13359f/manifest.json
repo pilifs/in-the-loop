@@ -12,52 +12,52 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T20:55:10.654Z",
-  "duration_seconds": 2108,
+  "ended": "2026-12-20T20:58:43.192Z",
+  "duration_seconds": 2321,
   "stats": {
     "turns": 3,
-    "api_calls": 113,
-    "tool_calls": 181,
-    "tool_errors": 1,
+    "api_calls": 138,
+    "tool_calls": 217,
+    "tool_errors": 2,
     "compactions": 0,
-    "peak_context_tokens": 320078,
+    "peak_context_tokens": 348177,
     "usage": {
-      "input_tokens": 322673,
-      "output_tokens": 32662,
-      "cache_read_input_tokens": 23820779,
+      "input_tokens": 355973,
+      "output_tokens": 40057,
+      "cache_read_input_tokens": 32143800,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 89,
-    "Bash": 80,
-    "followup_task": 7,
-    "spawn_agent": 3,
-    "send_message": 2
+    "exec": 106,
+    "Bash": 95,
+    "followup_task": 10,
+    "send_message": 3,
+    "spawn_agent": 3
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-20T20:20:02.422Z",
-      "ended": "2026-12-20T20:55:10.654Z",
+      "ended": "2026-12-20T20:58:43.192Z",
       "turns": 3,
-      "api_calls": 113,
+      "api_calls": 138,
       "usage": {
-        "input_tokens": 322673,
-        "output_tokens": 32662,
-        "cache_read_input_tokens": 23820779,
+        "input_tokens": 355973,
+        "output_tokens": 40057,
+        "cache_read_input_tokens": 32143800,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 320078
+      "peak_context_tokens": 348177
     }
   ],
   "log": {
-    "sha256": "47a968bed14eec19c4ead1d0bc5e500ef6e88ba88781d08601ba194e8991f905",
-    "bytes": 2600993,
-    "lines": 858,
+    "sha256": "00e3e40a4e47e2c584fb38a8c5a2e086f92a97bf6df1ca350f02edc9d045ae0f",
+    "bytes": 2835695,
+    "lines": 1051,
     "gzip_bytes": null,
-    "cutId": "076b5eebdde638bf7a063fa9007084b3b49802fa2f562d09a95ed4890707bafa",
+    "cutId": "8a6f1ab27915294eefa92259fbd6b565916f28d90ce5040a6012149f299b1716",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -70,6 +70,14 @@
       "summary": "Keep simulated brief queues off the host pipeline",
       "body": "Port only the fixture guard from 16a06a1b67 so an empty simulated queue cannot consult or rewrite the real repository cache. All 228 selected tests passed in independent Git and jj storage. A separate populated repository exercised submission, queue state and collection.",
       "log_sha256": "47a968bed14eec19c4ead1d0bc5e500ef6e88ba88781d08601ba194e8991f905"
+    },
+    {
+      "change_id": "rswvzwlnxtwytwzlsnnwxpwvkqnzszkr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Serialize loop command publication and consumption",
+      "body": "Hold a stable lock through append and close, and take queued lines under the same lock. This prevents a producer from flushing a stop into a file another process has already removed.\n\nForced a read during publication and exercised competing readers and ordered commands. All 21 conductor tests passed in an isolated checkout.",
+      "log_sha256": "00e3e40a4e47e2c584fb38a8c5a2e086f92a97bf6df1ca350f02edc9d045ae0f"
     }
   ],
   "logs": {
@@ -79,6 +87,15 @@
       "lines": 858,
       "gzip_bytes": null,
       "cutId": "076b5eebdde638bf7a063fa9007084b3b49802fa2f562d09a95ed4890707bafa",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "00e3e40a4e47e2c584fb38a8c5a2e086f92a97bf6df1ca350f02edc9d045ae0f": {
+      "url": null,
+      "bytes": 2835695,
+      "lines": 1051,
+      "gzip_bytes": null,
+      "cutId": "8a6f1ab27915294eefa92259fbd6b565916f28d90ce5040a6012149f299b1716",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

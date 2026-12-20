@@ -63,6 +63,7 @@ Standard library only.
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import fcntl
 import json
 import os
@@ -276,23 +277,33 @@ def cmd_ask(directory: Path, kind: str, takes: list[str], wait: float, pairs: li
     return 0
 
 
-def cmd_command(directory: Path, line: str) -> int:
+@contextmanager
+def command_lock(directory: Path):
+    """Lock a stable file, never the queue itself, which a reader removes."""
     directory.mkdir(parents=True, exist_ok=True)
-    with open(directory / COMMANDS, "a") as f:
+    with (directory / "commands.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def cmd_command(directory: Path, line: str) -> int:
+    # Hold through close. An open appender can otherwise successfully
+    # flush into an inode the loop has already taken and unlinked.
+    with command_lock(directory), open(directory / COMMANDS, "a") as f:
         f.write(" ".join(line.split()) + "\n")
     return 0
 
 
 def cmd_commands(directory: Path) -> int:
-    """Hand the queued lines to the loop, once: the file is renamed before it is read, so a line written meanwhile
-    is kept for the next call."""
-    taken = directory / (COMMANDS + ".taken")
-    try:
-        os.replace(directory / COMMANDS, taken)
-    except FileNotFoundError:
-        return 0
-    sys.stdout.write(taken.read_text())
-    taken.unlink()
+    """Take the queued lines once, serialized with appenders and other readers."""
+    with command_lock(directory):
+        path = directory / COMMANDS
+        try:
+            lines = path.read_text()
+        except FileNotFoundError:
+            return 0
+        path.unlink()
+    sys.stdout.write(lines)
     return 0
 
 
