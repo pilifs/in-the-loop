@@ -729,7 +729,9 @@ observes the writer controller in the agent worktree. The [run adapter](llm-dlc/
 reads the exact `ContinueRun`, reservation and start by native ID. It verifies the launch intent,
 parent, generation and queue selection before recording `AgentLegBound` with the factory session.
 The binding links an earlier matching admission and prerequisite when available.
-The loop wraps each Codex, Claude Code or agy text turn in `itl run --events`. The selected context names the binding.
+The loop checks for `itl run --events-if-available` before each Codex, Claude Code or agy
+text turn. If supported, it wraps the turn and the selected context names the binding.
+The loop never retries a client on an observation failure.
 After the writer commits the controller exit, the adapter records `AgentLegEnded` separately.
 These targeted reads share the writer scan encoding and never advance the delivery snapshot.
 `factory_events.py legs [RUN]` joins only explicit bindings to client attempts.
@@ -742,7 +744,8 @@ The [agy adapter](llm-dlc/tools/agy_client.py) observes provider steps before tr
 for display. It accepts a binding at initialization or on a result that first names the conversation.
 For Claude Code, [the loop](llm-dlc/tools/feature-loop.sh) adds `--tools claude` and allocates
 one invocation per cycle or summary. The [Claude observer](llm-dlc/tools/claude_events.py)
-records the selection and replaces itself with the client. After the pipeline closes,
+records the selection, returns its invocation ID through a fresh private file for this
+turn and replaces itself with the client. After the pipeline closes,
 it matches the loop's temporary stream to that invocation's observed stdout digest
 and checks the top-level initialization against the requested session. Only then
 does it confirm argument delivery, binding and result together. The reader follows
@@ -1195,7 +1198,11 @@ The [harness](engine/cli/src/capture.rs) records start and outcome separately an
 `itl id` supplies a fresh candidate handle. With `run --once ID`, the local writer checks for prior use and commits a new start under the same lock before launch.
 With `run --events`, the child receives this executable and the committed start ID in its environment.
 The Python client can read both with `Events.launched()`. The child chooses which facts cite the start.
-A prior reservation or uncertain commit blocks this launch. Recovery never dispatches the child. The completion must find the full committed start group on the original stream, including every dependency.
+A prior reservation or uncertain commit blocks this launch. With `run --events-if-available`
+the caller explicitly allows dispatch when the recorder cannot confirm a start.
+In that case the wrapper removes inherited `ITL_EVENT_*` variables and replaces itself with
+the command, skipping any stdout observation. This mode excludes `--once`, `--request` and
+`--context-from`. Recovery never dispatches the child. The completion must find the full committed start group on the original stream, including every dependency.
 This applies to one intact local history. Reconciliation of external effects remains the destination's responsibility.
 The [standard library](engine/standard/README.md) owns v1 observations, duplicate and conflict handling, and causal references.
 The [workflow projection](engine/standard/src/workflow.rs) resolves explicit context and file dependencies from the same journal groups as the observed starts and finishes.

@@ -1684,6 +1684,49 @@ assert [r["kind"] for r in h.read(focus=start)] == ["Opened"]
 }
 
 #[test]
+fn optional_events_choose_one_launch_before_dispatch() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let outside = tmp.path();
+    let id = read(&repo, &["id"]);
+    let flag = "--events-if-available";
+    for flags in [
+        vec!["--events"], vec!["--tools", "claude"], vec![flag, "--once", id.trim()],
+        vec![flag, "--context-from", id.trim()], vec!["--events", flag], vec![flag, flag],
+    ] {
+        let out = itl(outside, &["run"]).args(flags).args(["--", "touch", "calls"]).output().unwrap();
+        assert_eq!(out.status.code(), Some(2));
+    }
+    assert!(!outside.join("calls").exists());
+    let run = |root| itl(root, &["run", flag, "--tools", "codex", "--", "sh", "-c", r#"
+        echo called >> calls
+        if test -n "$ITL_EVENT_INVOCATION"; then
+            test -x "$ITL_EVENT_CLI" || exit 91
+            echo "$ITL_EVENT_INVOCATION" > step
+        else
+            env | grep -q '^ITL_EVENT_' && exit 92
+        fi
+        echo '{"type":"turn.started"}'
+        echo '{"type":"turn.completed"}'
+        exit 2
+    "#]).env("ITL_EVENT_CLI", "/missing").env("ITL_EVENT_LEG", "other")
+        .env("ITL_EVENT_INPUT", "other").env("ITL_EVENT_INVOCATION", "other").output().unwrap();
+    let gap = run(outside);
+    assert_eq!(gap.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&gap.stderr).contains("continuing without recording"));
+    assert_eq!(gap.stdout, b"{\"type\":\"turn.started\"}\n{\"type\":\"turn.completed\"}\n");
+    assert_eq!(fs::read(outside.join("calls")).unwrap(), b"called\n");
+    assert!(!outside.join("step").exists());
+    let recorded = run(&repo);
+    assert_eq!(recorded.status.code(), Some(2));
+    assert_eq!(recorded.stdout, gap.stdout);
+    assert_eq!(fs::read(repo.join("calls")).unwrap(), b"called\n");
+    let step = fs::read_to_string(repo.join("step")).unwrap();
+    let detail = read(&repo, &["show", step.trim()]);
+    assert!(detail.contains("Exit(2)") && detail.contains("observed stdout"), "{detail}");
+}
+
+#[test]
 fn application_import_has_no_dispatch_authority() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (tmp, repo) = dirty();

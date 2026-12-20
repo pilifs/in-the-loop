@@ -747,12 +747,14 @@ class Integration(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             history = History(Path(tmp))
             path = history.root / "turn"
-            with (patch.dict(os.environ, {}, clear=True),
+            marker = history.root / "invocation"
+            with (patch.dict(os.environ, {"ITL_EVENT_INVOCATION": step}, clear=True),
                   patch.object(client_events.Events, "launched", return_value=(history, step)),
                   patch("signal.signal"), patch("os.execvp", side_effect=SystemExit) as execute):
                 with self.assertRaises(SystemExit):
-                    claude_events.launch(2, "summary", argv)
+                    claude_events.launch(2, "summary", argv, marker)
                 execute.assert_called_once_with("claude", argv)
+                self.assertEqual(marker.read_text(), step)
                 selection = os.environ["ITL_EVENT_INPUT"]
             submitted, = history.append([events.event("jobs/batch", "key", "BatchSubmitted", {}, inputs=[selection])])
 

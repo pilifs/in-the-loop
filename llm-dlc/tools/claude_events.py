@@ -9,7 +9,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
-def launch(number, purpose, argv):
+def launch(number, purpose, argv, notify=None):
     """Record the selection before replacing this process with the loop's exact command."""
     recording = None
     try:
@@ -22,11 +22,18 @@ def launch(number, purpose, argv):
         given = dict(client="claude", prompt=dict(sha256=hashlib.sha256(os.fsencode(argv[2])).hexdigest()),
                      model=argv[6], effort=argv[8], resumed=session if argv[3] == "--resume" else None,
                      started=now(), purpose=purpose)
-        recording = Recording(os.environ, Path.cwd(), session, int(number), given)
+        if os.environ.get("ITL_EVENT_INVOCATION"):
+            recording = Recording(os.environ, Path.cwd(), session, int(number), given)
     except Exception:
         print("Claude selection unavailable, continuing client", file=sys.stderr)
     finally:
         os.environ.pop("ITL_EVENT_LEG", None)
+
+    if recording and notify is not None:
+        try:
+            notify.write_text(recording.attempt, encoding="ascii")
+        except OSError:
+            print("Claude invocation handoff unavailable, continuing client", file=sys.stderr)
 
     # Keep the client as ITL's direct child. Restore the signals Python
     # ignores on startup, as subprocess would do for a new process.
@@ -95,6 +102,8 @@ def confirm(history, step, status, path):
 
 if __name__ == "__main__":
     if sys.argv[1] == "launch":
+        if sys.argv[4] == "--notify":
+            sys.exit(launch(sys.argv[2], sys.argv[3], sys.argv[6:], Path(sys.argv[5])))
         sys.exit(launch(sys.argv[2], sys.argv[3], sys.argv[4:]))
     try:
         from client_events import Events

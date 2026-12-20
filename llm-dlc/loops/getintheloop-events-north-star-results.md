@@ -4,6 +4,14 @@
 
 ## Where the work stands
 
+With [optional recording](../factory-events.md#follow-a-client-turn), a busy
+journal no longer stops a factory turn. In separate disposable controllers
+the first cycle of each Codex, agy and Claude Code stand-in ran once while
+the journal was locked. Each received no event references. Only the summary
+appeared under the controller after the lock cleared. All three controllers
+finished successfully. A client error still stopped the run. An unobserved
+turn cannot be attributed later from the session alone.
+
 The [local writer](../../engine/local/README.md#storage-contract) replays a clean
 journal once per append. It still reads it a second time to verify every frame
 under the file lock. A same-length substitution with a valid checksum on the

@@ -8,7 +8,8 @@ use itl_engine::sha256;
 use itl_standard::{workflow, Agent, Client, Fact, Id, Outcome, Record, Source};
 use std::{
     env, ffi::OsString, fs::File, io::{Read, Write},
-    os::unix::{fs::OpenOptionsExt, process::ExitStatusExt},
+    os::unix::{fs::OpenOptionsExt, process::{CommandExt, ExitStatusExt}},
+    process::Command,
     path::{Path, PathBuf}, time::{SystemTime, UNIX_EPOCH},
 };
 
@@ -209,9 +210,28 @@ impl Capture {
     }
 }
 
+fn launch_failure(error: std::io::Error) -> i32 {
+    let _ = writeln!(std::io::stderr(), "itl: could not launch command ({error})");
+    if error.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 }
+}
+
+// The host owns dispatch. There is no recorded invocation to complete or
+// stdout to relay. Replace the wrapper before any child could have started.
+fn unobserved(program: &OsString, args: &[OsString], reason: &dyn std::fmt::Display) -> i32 {
+    let _ = writeln!(std::io::stderr(), "itl: capture gap ({reason}), continuing without recording");
+    let mut command = Command::new(program);
+    for (name, _) in env::vars_os() {
+        if name.as_encoded_bytes().starts_with(b"ITL_EVENT_") {
+            command.env_remove(name);
+        }
+    }
+    launch_failure(command.args(args).exec())
+}
+
 pub fn run(args: &[OsString]) -> Result<i32> {
     let mut options = Options::default();
     let mut events = None;
+    let mut optional = false;
     let mut tools = None;
     let mut iter = args.iter();
     let usage = "expected itl run [OPTIONS] -- PROGRAM [ARGS...], see itl help";
@@ -223,9 +243,10 @@ pub fn run(args: &[OsString]) -> Result<i32> {
             options.file_names = true;
             continue;
         }
-        if key == "--events" {
+        if key == "--events" || key == "--events-if-available" {
             if events.is_some() { return Err(usage.into()); }
-            events = Some(env::current_exe()?);
+            optional = key == "--events-if-available";
+            events = Some(env::current_exe());
             continue;
         }
         let value = iter.next().ok_or(usage)?;
@@ -262,7 +283,15 @@ pub fn run(args: &[OsString]) -> Result<i32> {
     if options.request.is_some() && (options.once.is_none() || options.context_from.is_some() || options.session.is_some()) {
         return Err("--request requires --once and a new session without --context-from".into());
     }
+    if optional && (options.once.is_some() || options.context_from.is_some()) {
+        return Err("--events-if-available cannot guard a launch with --once, --request or --context-from".into());
+    }
     let program = iter.next().ok_or(usage)?;
+    let events = match events.transpose() {
+        Ok(cli) => cli,
+        Err(e) if optional => return Ok(unobserved(program, iter.as_slice(), &e)),
+        Err(e) => return Err(e.into()),
+    };
     let client = match harness::kind(program) {
         "claude" => Client::Claude,
         "codex" => Client::Codex,
@@ -272,6 +301,9 @@ pub fn run(args: &[OsString]) -> Result<i32> {
     let context_from = options.context_from;
     let recording = Capture::start(client, options);
     if let Err(e) = &recording {
+        if optional {
+            return Ok(unobserved(program, iter.as_slice(), e));
+        }
         if let Some(id) = once {
             return Err(format!("skipped launch for --once {id} ({e})").into());
         }
@@ -329,10 +361,6 @@ pub fn run(args: &[OsString]) -> Result<i32> {
             }
             Ok(128 + signal)
         }
-        Outcome::LaunchFailed => {
-            let e = result.unwrap_err();
-            let _ = writeln!(std::io::stderr(), "itl: could not launch command ({e})");
-            Ok(if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 })
-        }
+        Outcome::LaunchFailed => Ok(launch_failure(result.unwrap_err())),
     }
 }

@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T11:10:23.533Z",
-  "duration_seconds": 42127,
+  "ended": "2026-12-20T11:30:23.970Z",
+  "duration_seconds": 43327,
   "stats": {
-    "turns": 25,
-    "api_calls": 3187,
-    "tool_calls": 5614,
-    "tool_errors": 77,
-    "compactions": 24,
+    "turns": 26,
+    "api_calls": 3275,
+    "tool_calls": 5769,
+    "tool_errors": 80,
+    "compactions": 25,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 5980477,
-      "output_tokens": 1217848,
-      "cache_read_input_tokens": 545139789,
+      "input_tokens": 6175429,
+      "output_tokens": 1255166,
+      "cache_read_input_tokens": 558013954,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2912,
-    "Bash": 2408,
-    "apply_patch": 196,
-    "spawn_agent": 61,
+    "exec": 2988,
+    "Bash": 2465,
+    "apply_patch": 215,
+    "spawn_agent": 64,
     "followup_task": 30,
     "wait": 5,
     "list_agents": 1,
@@ -96,6 +96,7 @@
     "llm-dlc/tools/test_capture_store.py",
     "llm-dlc/tools/test_commit_writer.py",
     "llm-dlc/tools/test_factory_events.py",
+    "llm-dlc/tools/test_feature_loop.py",
     "llm-dlc/tools/test_job_inputs.py",
     "llm-dlc/tools/test_project_plan.py",
     "llm-dlc/tools/test_round_events.py",
@@ -104,6 +105,11 @@
     "llm-dlc/tools/writer_events.py",
     "llm-dlc/tools/writer_ledger.py",
     "llm-dlc/tools/writer_projections.py",
+    "~/.cache/in-the-loop/domain-streams-tmp/session26/plan/claim_events.py",
+    "~/.cache/in-the-loop/domain-streams-tmp/session26/plan/client_events.py",
+    "~/.cache/in-the-loop/domain-streams-tmp/session26/plan/factory_events.py",
+    "~/.cache/in-the-loop/domain-streams-tmp/session26/plan/project_plan.py",
+    "~/.cache/in-the-loop/domain-streams-tmp/session26/plan/test_project_plan.py",
     "~/.cache/in-the-loop/domain-streams-tmp/tmp.5RAfi5qJQd/lib/tools/cost_events.py",
     "~/.cache/in-the-loop/domain-streams-tmp/tmp.5RAfi5qJQd/lib/tools/cost_observations.py",
     "~/.cache/in-the-loop/domain-streams-tmp/tmp.5RAfi5qJQd/lib/tools/test_cost_observations.py",
@@ -450,24 +456,38 @@
     {
       "index": 24,
       "started": "2026-12-20T10:53:03.249Z",
-      "ended": "2026-12-20T11:10:23.533Z",
+      "ended": "2026-12-20T11:17:37.586Z",
       "turns": 1,
-      "api_calls": 110,
+      "api_calls": 120,
       "usage": {
-        "input_tokens": 214390,
-        "output_tokens": 30649,
-        "cache_read_input_tokens": 17402167,
+        "input_tokens": 216444,
+        "output_tokens": 42726,
+        "cache_read_input_tokens": 19593596,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 218110
+      "peak_context_tokens": 220092
+    },
+    {
+      "index": 25,
+      "started": "2026-12-20T11:17:37.592Z",
+      "ended": "2026-12-20T11:30:23.970Z",
+      "turns": 1,
+      "api_calls": 78,
+      "usage": {
+        "input_tokens": 192898,
+        "output_tokens": 25241,
+        "cache_read_input_tokens": 10682736,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 197146
     }
   ],
   "log": {
-    "sha256": "2a18fa7c9dc71cfb534da156bae7ae4e28b403ca3f7dd2156fc29881cd61221f",
-    "bytes": 45530069,
-    "lines": 25235,
+    "sha256": "0bade0118fc4cf2dea38a2af1a62d1060f06754f665f211014a3e036bedd82e9",
+    "bytes": 46885099,
+    "lines": 25923,
     "gzip_bytes": null,
-    "cutId": "94727f99470a5fce146aac0322db85c5508071aebf5184d90ffb48d35c0b19d5",
+    "cutId": "83d71d24e43a930d830667e5d5bef63b2aad2046a6775e6f82f3814dcbee2707",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1032,6 +1052,14 @@
       "summary": "Keep recording merge discovery beyond a single event batch",
       "body": "Add Events.append_batches for ordered imports with closing records committed together. Discovery checks linked pages of 64 receipts and submits the unmatched suffix. A cut keeps its original identity, including on flat snapshots. Writer imports use the same client and historical reads never dispatch.\n\nA 4,112-receipt export imported twice added zero on retry. Interrupting the final append left the roster at 12 receipts until recovery added 83 events. All 4,116 source IDs matched offline after two more polls. An 800-poll simulation used 27,994 references across cuts and pages where flat cuts would use 641,601.\n\nAll 3,495 selected checks passed with no skips. The 3,041-event walkthrough matched nine factory reports at six cutoffs, 105 PRs and 27 memberships. All three client stand-ins, the exported Python example and writer progress over 14,576 deliveries passed. Cost lint and both minimal Rust builds passed.",
       "log_sha256": "2a18fa7c9dc71cfb534da156bae7ae4e28b403ca3f7dd2156fc29881cd61221f"
+    },
+    {
+      "change_id": "rmzurlotuuwzkuztqoypruklvrlooooy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep factory turns running when event recording cannot start",
+      "body": "Applications can use itl run --events-if-available for work they would perform without an observer. On a start failure the recorder discards inherited event references and replaces itself with the command. The ordinary event, tool, once and continuation requirements stay strict. The loop checks for support before dispatch and confirms each Claude turn from the invocation returned by its own selection.\n\nAll 1,064 selected tests passed with zero skips. Disposable Codex, Claude and agy controllers ran the cycle exactly once under a journal lock, then recorded the summary after release. Each client also ran through two normal reservations with matching offline results. The three local demos added zero observations on reimport.",
+      "log_sha256": "0bade0118fc4cf2dea38a2af1a62d1060f06754f665f211014a3e036bedd82e9"
     }
   ],
   "logs": {
@@ -1662,6 +1690,15 @@
       "lines": 25235,
       "gzip_bytes": null,
       "cutId": "94727f99470a5fce146aac0322db85c5508071aebf5184d90ffb48d35c0b19d5",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "0bade0118fc4cf2dea38a2af1a62d1060f06754f665f211014a3e036bedd82e9": {
+      "url": null,
+      "bytes": 46885099,
+      "lines": 25923,
+      "gzip_bytes": null,
+      "cutId": "83d71d24e43a930d830667e5d5bef63b2aad2046a6775e6f82f3814dcbee2707",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

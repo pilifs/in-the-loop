@@ -329,6 +329,20 @@ An application can cite a whole session by ID when it cannot identify a particul
 Look for those references under the session heading. Each invocation lists only its own
 references. Two events that just share an input remain separate.
 
+For an application that must run even if its journal is busy, use
+`itl run --events-if-available -- PROGRAM`. A successful start supplies the
+same environment as `--events`. If the start cannot be confirmed, ITL warns
+on stderr, removes all `ITL_EVENT_*` variables from the child's environment
+and runs the command directly. In that case even `--tools` leaves stdout
+alone. A cooperating child can check for `ITL_EVENT_INVOCATION` before
+calling `Events.launched()`. An interrupted write may leave an unconfirmed
+start. Never retry an external action just because its history is incomplete.
+
+This choice applies before dispatch. ITL never retries a program that exits
+with an error. Use ordinary `--events` when the program needs a durable
+start. The optional mode cannot be combined with `--events`, `--once`,
+`--request` or `--context-from`.
+
 An event can also cite an `itl pick` decision. `itl events inspect EVENT_ID` shows the
 invocation selected at that decision and a link to its session. That session shows
 the event under **application references to the pick**. Use `itl events --from PICK_ID`
@@ -2847,7 +2861,7 @@ It saves no command line, environment, directory paths, file contents, prompts o
 Selected file names stay out of history unless you opt in with `--file-names`. They then travel with private snapshots, just like labels.
 Every optional file fingerprint is a plain SHA-256. Someone with candidate files can test for a match. Use it only for shareable inputs and outputs.
 A missing or unreadable selected file, symlink, non-regular file or file over 1 MiB leaves a gap.
-By default a recorder outage prints a warning and lets the child proceed. With `--once`, `--events` or `--tools`, a new start is required before launch. A missing completion stays unknown.
+By default a recorder outage prints a warning and lets the child proceed. With `--once`, `--events` or `--context-from`, a new start is required before launch. The same applies to `--tools` unless combined with [`--events-if-available`](#record-a-domain-event). A missing completion stays unknown.
 The [adapter contract](../adapters/README.md) describes supported Git versions, jj registration and signal delivery.
 
 Remove the installed command with `cargo uninstall itl` or remove a separately copied binary.

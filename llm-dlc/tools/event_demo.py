@@ -236,22 +236,23 @@ def agent(history, folder, selected, plan, writer):
     require(run_events.record(writer, run, intent, history) == leg, "repeated start changed the binding")
     launch = history.changes()["head"]
     print("Launch head", launch)
-    prefix = [cli, "run", "--events", "--instructions", "instructions", "--label", "check the plan and submit twice"]
+    prefix = [cli, "run", "--events-if-available", "--instructions", "instructions", "--label", "check the plan and submit twice"]
     settings = ["--model", plan["model"], "--effort", plan["effort"]]
     env = dict(os.environ, ITL_EVENT_REQUEST="index-claims", ITL_EVENT_INPUT=selected, ITL_EVENT_LEG=leg)
     env[client.upper() + "_HOME"] = str(folder / "provider")
     if client == "claude":
         import claude_events
-        step = call(cli, "id")
         # Supply only the local executable. The loop already has this copy
         # of the stream, which it discards after checking the result.
         with tempfile.TemporaryDirectory(dir=folder) as scratch:
             stream = Path(scratch) / "turn"
+            marker = Path(scratch) / "invocation"
             with stream.open("wb") as out:
-                subprocess.run([*prefix, "--once", step, "--tools", "claude", "--", sys.executable, "-I",
-                                TOOLS / "claude_events.py", "launch", "1", "cycle", runner, "-p", prompt,
+                subprocess.run([*prefix, "--tools", "claude", "--", sys.executable, "-I",
+                                TOOLS / "claude_events.py", "launch", "1", "cycle", "--notify", marker, runner, "-p", prompt,
                                 "--session-id", session, *settings, "--output-format", "stream-json", "--verbose"],
                                env=env, stdin=subprocess.DEVNULL, stdout=out, check=True)
+            step = marker.read_text(encoding="ascii")
             claude_events.confirm(history, step, 0, stream)
             require(not claude_events.confirm(history, step, 0, stream), "duplicate Claude confirmation")
     else:

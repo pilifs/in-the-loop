@@ -223,10 +223,14 @@ rows. Only a matching admission and predecessor already in that journal
 become direct inputs. The writer still owns scheduling and delivery.
 
 If that initial observation fails, the controller reports a gap and continues
-without wrapping the client. Once enabled, the loop uses `itl run --events`
-for each Codex, Claude Code or agy text turn, including the summary. This requires a durable
-invocation start before dispatch. A later recording error leaves the client
-running. Do not repeat a launch to recover missing history. A writer scan can
+without wrapping the client. Once enabled, the loop uses
+[`itl run --events-if-available`](../engine/cli/README.md#record-a-domain-event)
+for each Codex, Claude Code or agy text turn, including the summary. It checks
+for support before each turn. A missing or older recorder leaves the client
+unwrapped. If the journal is busy or the start cannot be confirmed, the
+command runs without event references or tool capture. A later turn can
+record again. The loop still checks the client result in either case.
+Do not repeat a launch to recover missing history. A writer scan can
 restore the controller receipts. A lost client binding cannot be reconstructed
 from a reused session, run label or thread. Compaction and forking retain their existing paths.
 
@@ -268,7 +272,7 @@ python3 -I llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$claude
 ```
 
 Look for **observed stdout** in both reports. They use the same tool event
-IDs. Each Claude cycle or summary has one invocation. A submitted job can
+IDs. Each recorded Claude cycle or summary has one invocation. A submitted job can
 already cite the selected instruction before the session is confirmed.
 When the command ends, the loop checks its temporary output against the
 recorded digest and the client's initialization against the selected

@@ -71,6 +71,7 @@ fn help() {
   itl run -- PROGRAM [ARGS...]      Record one foreground invocation
       [--tools codex|claude|agy]   Mirror one JSON turn on stdout and record tool metadata
       [--events]                    Supply the child with this binary and the committed invocation ID
+      [--events-if-available]       Allow launch without events or tool capture if recording cannot start
       [--label TEXT]                Save a short private description of this step
       [--once ID]                   Before --, launch only on a new recorded start
       [--request FILE SHA256]       Check a planned experiment and its inputs before launch
