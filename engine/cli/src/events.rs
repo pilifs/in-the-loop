@@ -59,13 +59,16 @@ fn anchor(store: &Store, root: &Path, rows: &mut Vec<Record>) -> Result<Id> {
 // remain valid. Index once per file, including on out-of-order retries.
 fn unpack(store: &Store, pin: [u8; 32]) -> Result<HashMap<Id, Entry>> {
     let data = store.payload(pin)?;
-    let entries: Vec<Entry> = if data.starts_with(b"[") {
+    // Decode each entry at its own root. The pack adds a container beyond
+    // the append protocol's depth limit. Older packs can already reach it.
+    let entries: Vec<&serde_json::value::RawValue> = if data.starts_with(b"[") {
         serde_json::from_slice(&data)?
     } else {
         vec![serde_json::from_slice(&data)?]
     };
     let mut index = HashMap::with_capacity(entries.len());
-    for entry in entries {
+    for raw in entries {
+        let entry: Entry = serde_json::from_str(raw.get())?;
         if index.insert(entry.event.id()?, entry).is_some() {
             return Err("duplicate occurrence in application payload".into());
         }

@@ -18,6 +18,19 @@ def event(source, key, kind, data, *, inputs=(), occurred=None, version=1):
                 occurred=occurred, version=version)
 
 
+def _check_numbers(value):
+    # An integer outside the wire contract can become a rounded float in
+    # storage while the handler still receives the original Python integer.
+    if isinstance(value, int) and not -(1 << 63) <= value < (1 << 63):
+        raise ValueError("use a string for integers outside the signed 64-bit range")
+    if isinstance(value, dict):
+        value = value.values()
+    elif not isinstance(value, (list, tuple)):
+        return
+    for item in value:
+        _check_numbers(item)
+
+
 class Events:
     def __init__(self, root=".", executable="itl"):
         self.root = Path(root).resolve()
@@ -39,7 +52,9 @@ class Events:
 
     def append(self, rows):
         """Import a bounded group. Unchanged observations return no new IDs."""
-        return self._call("append", batch=list(rows))["added"]
+        batch = list(rows)
+        _check_numbers(batch)
+        return self._call("append", batch=batch)["added"]
 
     def subscribe(self, source, kind, name, handler, *, version=1):
         """Install trusted Python code just for future emit calls on this object."""

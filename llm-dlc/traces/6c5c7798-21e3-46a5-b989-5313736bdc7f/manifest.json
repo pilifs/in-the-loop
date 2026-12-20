@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-20T00:07:40.201Z",
-  "duration_seconds": 2961613,
+  "ended": "2026-12-20T00:08:08.702Z",
+  "duration_seconds": 2961642,
   "stats": {
     "turns": 4493,
-    "api_calls": 20503,
-    "tool_calls": 18067,
+    "api_calls": 20506,
+    "tool_calls": 18071,
     "tool_errors": 178,
     "compactions": 50,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 50500,
-      "output_tokens": 8692155,
-      "cache_read_input_tokens": 6415269970,
-      "cache_creation_input_tokens": 31121789
+      "input_tokens": 50506,
+      "output_tokens": 8694496,
+      "cache_read_input_tokens": 6416104347,
+      "cache_creation_input_tokens": 31124854
     }
   },
   "tools": {
-    "Bash": 17389,
+    "Bash": 17393,
     "SendMessage": 305,
     "Edit": 105,
     "ToolSearch": 54,
@@ -821,24 +821,24 @@
     {
       "index": 50,
       "started": "2026-12-19T10:29:49.021Z",
-      "ended": "2026-12-20T00:07:40.201Z",
+      "ended": "2026-12-20T00:08:08.702Z",
       "turns": 30,
-      "api_calls": 159,
+      "api_calls": 162,
       "usage": {
-        "input_tokens": 376,
-        "output_tokens": 74572,
-        "cache_read_input_tokens": 32541672,
-        "cache_creation_input_tokens": 695394
+        "input_tokens": 382,
+        "output_tokens": 76913,
+        "cache_read_input_tokens": 33376049,
+        "cache_creation_input_tokens": 698459
       },
-      "peak_context_tokens": 277354
+      "peak_context_tokens": 280419
     }
   ],
   "log": {
-    "sha256": "a5bb84303063b800e5754b658c4e41309e95a61042041a5d41fdb565cdb4e47a",
-    "bytes": 78479837,
-    "lines": 101441,
+    "sha256": "7c7938e59951e88e5a4067372253aaa02588a724718cf09de576a66473867fc7",
+    "bytes": 78496008,
+    "lines": 101458,
     "gzip_bytes": null,
-    "cutId": "b76d653b8c586d85b9a5dfa37e737c8349c7515601bb955706dd20e02b2d8248",
+    "cutId": "8ad0a0d91feb57bca8ff1306dba2f19e483397392dbd4703253dcc18f64c4676",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -55089,6 +55089,14 @@
       "summary": "Describe where the events work stands without a stopping point",
       "body": "The results page of the events north star named a stopping point after its first cycle (\"Reached for local use\"). The run's continue message keeps the work open, so the section now says where the work stands and what it works for, with the same detail. Only the heading and first words changed; checked by grepping the page for stopping-point wording.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
       "log_sha256": "a5bb84303063b800e5754b658c4e41309e95a61042041a5d41fdb565cdb4e47a"
+    },
+    {
+      "change_id": "kxorouopspruunqklqnouxortpyzxtmz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read nested application events at their original depth",
+      "body": "The additional array around packed entries made a valid deeply nested event unreadable after append. Decode each entry at its own root so existing packs also recover. Reject wide Python integers before a handler can act on a value different from the journal.\n\nReopened the original failing journal without rewriting it. The selected suite passed 3,639 checks with two skips, including retry and snapshot coverage.",
+      "log_sha256": "7c7938e59951e88e5a4067372253aaa02588a724718cf09de576a66473867fc7"
     }
   ],
   "logs": {
@@ -77457,6 +77465,15 @@
       "lines": 101441,
       "gzip_bytes": null,
       "cutId": "b76d653b8c586d85b9a5dfa37e737c8349c7515601bb955706dd20e02b2d8248",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "7c7938e59951e88e5a4067372253aaa02588a724718cf09de576a66473867fc7": {
+      "url": null,
+      "bytes": 78496008,
+      "lines": 101458,
+      "gzip_bytes": null,
+      "cutId": "8ad0a0d91feb57bca8ff1306dba2f19e483397392dbd4703253dcc18f64c4676",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

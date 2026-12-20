@@ -12,51 +12,72 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T00:06:42.222Z",
-  "duration_seconds": 2306,
+  "ended": "2026-12-20T00:16:50.536Z",
+  "duration_seconds": 2914,
   "stats": {
-    "turns": 1,
-    "api_calls": 182,
-    "tool_calls": 349,
-    "tool_errors": 8,
-    "compactions": 0,
-    "peak_context_tokens": 330155,
+    "turns": 2,
+    "api_calls": 245,
+    "tool_calls": 454,
+    "tool_errors": 9,
+    "compactions": 1,
+    "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 326551,
-      "output_tokens": 72166,
-      "cache_read_input_tokens": 37030353,
+      "input_tokens": 460728,
+      "output_tokens": 90992,
+      "cache_read_input_tokens": 43011598,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 177,
-    "Bash": 168,
-    "spawn_agent": 3,
-    "followup_task": 1
+    "exec": 230,
+    "Bash": 216,
+    "spawn_agent": 5,
+    "apply_patch": 1,
+    "followup_task": 1,
+    "list_agents": 1
   },
-  "files_touched": [],
+  "files_touched": [
+    "engine/cli/Cargo.toml",
+    "engine/cli/src/events.rs",
+    "engine/cli/tests/adoption.rs",
+    "engine/python/itl_events.py"
+  ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-19T23:28:16.646Z",
-      "ended": "2026-12-20T00:06:42.222Z",
+      "ended": "2026-12-20T00:08:32.225Z",
       "turns": 1,
-      "api_calls": 182,
+      "api_calls": 183,
       "usage": {
-        "input_tokens": 326551,
-        "output_tokens": 72166,
-        "cache_read_input_tokens": 37030353,
+        "input_tokens": 326848,
+        "output_tokens": 73298,
+        "cache_read_input_tokens": 37360505,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 330155
+      "peak_context_tokens": 330449
+    },
+    {
+      "index": 1,
+      "started": "2026-12-20T00:08:32.236Z",
+      "ended": "2026-12-20T00:16:50.536Z",
+      "turns": 1,
+      "api_calls": 62,
+      "usage": {
+        "input_tokens": 133880,
+        "output_tokens": 17694,
+        "cache_read_input_tokens": 5651093,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 140477
     }
   ],
   "log": {
-    "sha256": "f5666032d3c886a60b56f8a718ddcb6bae300b1c9e605c125e18126fa27a0466",
-    "bytes": 2959407,
-    "lines": 1495,
+    "sha256": "205caebbf4be3369265fe0fe052099136e1c4582bf0199bf7d073dc7292e225f",
+    "bytes": 4035729,
+    "lines": 1942,
     "gzip_bytes": null,
-    "cutId": "907c503c89fc6df7450581403266b059de99203a337b965650c03a84133f90f1",
+    "cutId": "1a8174bb04b9ea51626b56c4115a404fafd2b0ddf71fbe3b2d537d1099be7e60",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -109,6 +130,14 @@
       "summary": "Describe where the events work stands without a stopping point",
       "body": "The results page of the events north star named a stopping point after its first cycle (\"Reached for local use\"). The run's continue message keeps the work open, so the section now says where the work stands and what it works for, with the same detail. Only the heading and first words changed; checked by grepping the page for stopping-point wording.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
       "log_sha256": "f5666032d3c886a60b56f8a718ddcb6bae300b1c9e605c125e18126fa27a0466"
+    },
+    {
+      "change_id": "kxorouopspruunqklqnouxortpyzxtmz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read nested application events at their original depth",
+      "body": "The additional array around packed entries made a valid deeply nested event unreadable after append. Decode each entry at its own root so existing packs also recover. Reject wide Python integers before a handler can act on a value different from the journal.\n\nReopened the original failing journal without rewriting it. The selected suite passed 3,639 checks with two skips, including retry and snapshot coverage.",
+      "log_sha256": "205caebbf4be3369265fe0fe052099136e1c4582bf0199bf7d073dc7292e225f"
     }
   ],
   "logs": {
@@ -163,6 +192,15 @@
       "lines": 1495,
       "gzip_bytes": null,
       "cutId": "907c503c89fc6df7450581403266b059de99203a337b965650c03a84133f90f1",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "205caebbf4be3369265fe0fe052099136e1c4582bf0199bf7d073dc7292e225f": {
+      "url": null,
+      "bytes": 4035729,
+      "lines": 1942,
+      "gzip_bytes": null,
+      "cutId": "1a8174bb04b9ea51626b56c4115a404fafd2b0ddf71fbe3b2d537d1099be7e60",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

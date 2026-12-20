@@ -1481,6 +1481,19 @@ assert not h.append(reversed(batch[3:30]))
 assert len(h.append([batch[0], event("docs","110","Edition",{})])) == 1
 rows = h.read()
 assert [r["data"]["i"] for r in rows[4:-1]] == list(range(10,110))
+# An accepted event still fits when the reader unwraps the pack and entry.
+value = [-(1 << 63), (1 << 63) - 1]
+for _ in range(123):
+    value = [value]
+deep = event("docs", "deep", "Edition", {"value": value})
+assert h.append([deep]) and not h.append([deep])
+rows = h.read()
+assert rows[-1]["data"] == deep["data"]
+for wide in [-(1 << 63) - 1, (1 << 64) + 1]:
+    try: h.emit(event("docs", "wide", "Edition", {"nested":[wide]}))
+    except ValueError: pass
+    else: raise AssertionError()
+assert rows == h.read() and len(calls) == 1
 path = subprocess.check_output([sys.argv[1],"snapshot",sys.argv[2]], text=True).strip()
 assert rows == Events(executable=sys.argv[1]).read(offline=path) and len(calls) == 1
 assert (Path(path)/packed.name).read_bytes() == packed.read_bytes()
