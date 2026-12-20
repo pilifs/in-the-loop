@@ -1,5 +1,6 @@
 //! A scoped operator assertion is never encoded as a v1 whole-session link.
 use crate::{observed, resolve, Result};
+use std::io::{self, Write};
 use itl_local::{fresh, Store, DETAIL};
 use itl_standard::{workflow::{Step, Workflow}, Fact, Id, Invocation, Oid};
 use serde::{Deserialize, Serialize};
@@ -82,20 +83,21 @@ fn summary(store: &Store, details: &Details, row: &Invocation) -> String {
     format!("{client:?}{label}  {status}{gap}")
 }
 
-fn render(store: &Store, details: &Details, steps: &HashMap<Id, Step>, row: &Invocation) {
-    println!("  {}  {}", row.id, summary(store, details, row));
-    println!("    started {} ms since epoch  base {}", row.at_ms,
-             row.base.as_ref().map_or_else(|| "unknown".to_owned(), ToString::to_string));
-    if let Some(pin) = row.instructions { println!("    selected instructions {}", itl_engine::digest_hex(pin)); }
+fn render(out: &mut impl Write, store: &Store, details: &Details, steps: &HashMap<Id, Step>, row: &Invocation) -> io::Result<()> {
+    writeln!(out, "  {}  {}", row.id, summary(store, details, row))?;
+    writeln!(out, "    started {} ms since epoch  base {}", row.at_ms,
+             row.base.as_ref().map_or_else(|| "unknown".to_owned(), ToString::to_string))?;
+    if let Some(pin) = row.instructions { writeln!(out, "    selected instructions {}", itl_engine::digest_hex(pin))?; }
     let step = &steps[&row.id];
-    if let Some(pin) = step.output { println!("    observed output {}", itl_engine::digest_hex(pin)); }
+    if let Some(pin) = step.output { writeln!(out, "    observed output {}", itl_engine::digest_hex(pin))?; }
     for (id, role) in step.context.iter().map(|&id| (id, step.context_role(id)))
         .chain(step.inputs.iter().map(|&id| (id, "matching file"))) {
         match steps[&id].session {
-            Some(session) => println!("    declared {role} from {id}  → itl show {session}"),
-            None => println!("    declared {role} from pick {id}"),
+            Some(session) => writeln!(out, "    declared {role} from {id}  → itl show {session}")?,
+            None => writeln!(out, "    declared {role} from pick {id}")?,
         }
     }
+    Ok(())
 }
 
 fn steps(store: &Store) -> Result<HashMap<Id, Step>> {
@@ -103,17 +105,18 @@ fn steps(store: &Store) -> Result<HashMap<Id, Step>> {
 }
 
 pub fn show(store: &Store, list: bool, selector: Option<&str>) -> Result<()> {
+    let mut out = io::stdout().lock();
     let view = store.view();
     let details = Details::read(store)?;
     let mut seen = HashSet::new();
     let recent: Vec<_> = view.invocations().rev().filter(|r| seen.insert(r.session)).collect();
     if recent.is_empty() && selector.is_none() {
-        println!("Record your first session with itl run -- PROGRAM [ARGS...]");
+        writeln!(out, "Record your first session with itl run -- PROGRAM [ARGS...]")?;
         return Ok(());
     }
     if list {
         for (i, row) in recent.iter().enumerate() {
-            println!("itl show {}  {}  {}", i+1, row.session, summary(store, &details, row));
+            writeln!(out, "itl show {}  {}  {}", i+1, row.session, summary(store, &details, row))?;
         }
         return Ok(());
     }
@@ -122,48 +125,49 @@ pub fn show(store: &Store, list: bool, selector: Option<&str>) -> Result<()> {
         n => recent.get(n.parse::<usize>()?.wrapping_sub(1)).ok_or("unknown session number, see itl sessions")?.session,
     };
     view.session(session).ok_or("unknown session, see itl sessions")?;
-    println!("session {session}  ·  observed processes in start order");
+    writeln!(out, "session {session}  ·  observed processes in start order")?;
     let steps = steps(store)?;
     for row in view.invocations().filter(|r| r.session == session) {
-        render(store, &details, &steps, row);
+        render(&mut out, store, &details, &steps, row)?;
         for (id, link) in details.links.iter().filter(|(_, l)| l.invocation == row.id && !l.withdrawn) {
-            println!("    assertion {id}  → itl why {}", link.commit);
+            writeln!(out, "    assertion {id}  → itl why {}", link.commit)?;
         }
     }
     for claim in view.claims().filter(|c| c.session == session && c.withdrawn_by.is_none()) {
-        println!("  whole session assertion {}  → itl why {}", claim.id, claim.commit);
+        writeln!(out, "  whole session assertion {}  → itl why {}", claim.id, claim.commit)?;
     }
-    println!("To confirm one contribution use itl link --invocation ID REV");
+    writeln!(out, "To confirm one contribution use itl link --invocation ID REV")?;
     Ok(())
 }
 
 pub fn why(store: &Store, commit: &Oid) -> Result<()> {
+    let mut out = io::stdout().lock();
     let view = store.view();
     let details = Details::read(store)?;
     let steps = if store.count() == 0 { HashMap::new() } else { steps(store)? };
-    println!("commit {commit}");
+    writeln!(out, "commit {commit}")?;
     let mut found = false;
     for claim in view.contributors(commit) {
         found = true;
-        println!("  {:?} assertion {}  session {}  including later work", claim.source, claim.id, claim.session);
+        writeln!(out, "  {:?} assertion {}  session {}  including later work", claim.source, claim.id, claim.session)?;
         for row in view.invocations().filter(|row| row.session == claim.session) {
-            render(store, &details, &steps, row);
+            render(&mut out, store, &details, &steps, row)?;
         }
     }
     for (id, link) in details.links.iter().filter(|(_, l)| &l.commit == commit) {
         if link.withdrawn {
-            println!("  withdrawn assertion {id}  session {}", link.session);
+            writeln!(out, "  withdrawn assertion {id}  session {}", link.session)?;
             continue;
         }
         found = true;
-        println!("  Operator assertion {id}  one invocation  → itl show {}", link.session);
+        writeln!(out, "  Operator assertion {id}  one invocation  → itl show {}", link.session)?;
         let row = view.invocations().find(|r| r.id == link.invocation).ok_or("missing invocation")?;
-        render(store, &details, &steps, row);
+        render(&mut out, store, &details, &steps, row)?;
     }
-    if !found { println!("no active session evidence  ·  inspect itl sessions before linking a step"); }
-    else { println!("Correct an operator assertion with itl withdraw ASSERTION"); }
+    if !found { writeln!(out, "no active session evidence  ·  inspect itl sessions before linking a step")?; }
+    else { writeln!(out, "Correct an operator assertion with itl withdraw ASSERTION")?; }
     for claim in view.claims().filter(|claim| &claim.commit == commit && claim.withdrawn_by.is_some()) {
-        println!("  withdrawn assertion {}  session {}", claim.id, claim.session);
+        writeln!(out, "  withdrawn assertion {}  session {}", claim.id, claim.session)?;
     }
     Ok(())
 }

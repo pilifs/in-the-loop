@@ -261,15 +261,17 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             let commits = git::log(&root, "HEAD", 10)?;
             let store = Store::read(&root)?;
             let details = sessions::Details::read(&store)?;
+            use std::io::Write;
+            let mut out = std::io::stdout().lock();
             for value in commits {
                 let oid = Oid::try_from(value.id)?;
                 let sessions = store.view().contributors(&oid).map(|c| c.session)
                     .chain(details.links.values().filter(|l| !l.withdrawn && l.commit == oid).map(|l| l.session))
                     .map(|id| id.to_string()).collect::<Vec<_>>();
                 let label = if sessions.is_empty() { "no session evidence".to_owned() } else { sessions.join(" ") };
-                println!("{oid}  {label}");
+                writeln!(out, "{oid}  {label}")?;
             }
-            report::issues(store.view());
+            report::issues(&mut out, store.view())?;
         }
         ["why", rest @ ..] if rest.len() <= 1 => {
             let root = git::root(&env::current_dir()?)?;
@@ -292,6 +294,12 @@ fn main() {
     let args = env::args_os().skip(1).collect::<Vec<_>>();
     match dispatch(&args) {
         Ok(code) => std::process::exit(code),
+        // A short reader such as head has already taken everything it needs.
+        // Never apply this to recording commands or to child exit statuses.
+        Err(error) if matches!(args.first().and_then(|arg| arg.to_str()),
+                Some("log" | "show" | "sessions" | "why" | "replay" | "compare" | "events"))
+            && !args.get(1).is_some_and(|arg| arg == "append")
+            && error.downcast_ref::<std::io::Error>().is_some_and(|e| e.kind() == std::io::ErrorKind::BrokenPipe) => {}
         Err(error) => {
             eprintln!("itl: {error}");
             std::process::exit(2);

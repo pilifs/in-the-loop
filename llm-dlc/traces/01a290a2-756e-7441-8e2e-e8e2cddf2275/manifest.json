@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T00:03:50.008Z",
-  "duration_seconds": 2133,
+  "ended": "2026-12-20T00:05:25.288Z",
+  "duration_seconds": 2229,
   "stats": {
     "turns": 1,
-    "api_calls": 170,
-    "tool_calls": 326,
+    "api_calls": 178,
+    "tool_calls": 342,
     "tool_errors": 8,
     "compactions": 0,
-    "peak_context_tokens": 319082,
+    "peak_context_tokens": 328421,
     "usage": {
-      "input_tokens": 315352,
-      "output_tokens": 68487,
-      "cache_read_input_tokens": 33125695,
+      "input_tokens": 324763,
+      "output_tokens": 71470,
+      "cache_read_input_tokens": 35714035,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 166,
-    "Bash": 156,
+    "exec": 174,
+    "Bash": 164,
     "spawn_agent": 3,
     "followup_task": 1
   },
@@ -39,24 +39,24 @@
     {
       "index": 0,
       "started": "2026-12-19T23:28:16.646Z",
-      "ended": "2026-12-20T00:03:50.008Z",
+      "ended": "2026-12-20T00:05:25.288Z",
       "turns": 1,
-      "api_calls": 170,
+      "api_calls": 178,
       "usage": {
-        "input_tokens": 315352,
-        "output_tokens": 68487,
-        "cache_read_input_tokens": 33125695,
+        "input_tokens": 324763,
+        "output_tokens": 71470,
+        "cache_read_input_tokens": 35714035,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 319082
+      "peak_context_tokens": 328421
     }
   ],
   "log": {
-    "sha256": "958fa6e0c31ca2c6602edddb0ff060a6575742b025f2d1af44475923f885d60e",
-    "bytes": 2858805,
-    "lines": 1394,
+    "sha256": "d4bf566e3a374bdae986a04e990d9c5f1ca01590d3469a7fd4472389a5e1b8b6",
+    "bytes": 2939554,
+    "lines": 1458,
     "gzip_bytes": null,
-    "cutId": "c2c9123a42e292b424f4453886130c71b5f3daa7f3f0015b811192e30fc5e507",
+    "cutId": "0bc8f67eddc24fbef610ab57eeee2ef8970fee5846618030b8de2f6d7daf4b22",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -93,6 +93,14 @@
       "summary": "Pack application payloads and verify each file once per batch",
       "body": "Preserve individual event identities while sharing bounded, digest-checked JSON arrays. Retain support for earlier objects and copy only referenced files once. On three fresh local stores the median time to append 256 events fell from 1.152 seconds to 0.061 seconds in a debug build. All 254 selected engine tests passed, including snapshot, reverse retry and corruption checks. The final binary reproduced the 53-event factory walkthrough.",
       "log_sha256": "958fa6e0c31ca2c6602edddb0ff060a6575742b025f2d1af44475923f885d60e"
+    },
+    {
+      "change_id": "qnpqulvwkysqynxruqpvmltpzntptrkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let short pipeline readers close ITL history reports cleanly",
+      "body": "Use fallible output for the read-only session, commit and event reports. An early reader exit no longer panics the CLI. The adoption test closes a pipe before the first write. All 282 selected checks passed and the complete local walkthrough reproduced 53 application events.",
+      "log_sha256": "d4bf566e3a374bdae986a04e990d9c5f1ca01590d3469a7fd4472389a5e1b8b6"
     }
   ],
   "logs": {
@@ -129,6 +137,15 @@
       "lines": 1394,
       "gzip_bytes": null,
       "cutId": "c2c9123a42e292b424f4453886130c71b5f3daa7f3f0015b811192e30fc5e507",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "d4bf566e3a374bdae986a04e990d9c5f1ca01590d3469a7fd4472389a5e1b8b6": {
+      "url": null,
+      "bytes": 2939554,
+      "lines": 1458,
+      "gzip_bytes": null,
+      "cutId": "0bc8f67eddc24fbef610ab57eeee2ef8970fee5846618030b8de2f6d7daf4b22",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

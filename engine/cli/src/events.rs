@@ -165,6 +165,7 @@ struct Export {
 pub fn read(store: &Store, json: bool) -> Result<()> {
     // Keep at most one decoded pack. Publish the JSON only after the
     // complete projection has been checked, including its last payload.
+    let mut out = std::io::stdout().lock();
     let mut output = Vec::new();
     let mut serializer = serde_json::Serializer::new(&mut output);
     let mut entries = serializer.serialize_seq(None)?;
@@ -180,14 +181,14 @@ pub fn read(store: &Store, json: bool) -> Result<()> {
         if json {
             entries.serialize_element(&Export { offset, id, recorded_ms: entry.recorded_ms, event })?;
         } else {
-            println!("{offset}  {id}  {}  {} v{}  {}  inputs {}",
-                event.source, event.kind, event.version, event.key, json!(event.inputs));
+            writeln!(out, "{offset}  {id}  {}  {} v{}  {}  inputs {}",
+                event.source, event.kind, event.version, event.key, json!(event.inputs))?;
         }
     }
     if json {
         entries.end()?;
         output.push(b'\n');
-        std::io::stdout().lock().write_all(&output)?;
+        out.write_all(&output)?;
     }
     Ok(())
 }

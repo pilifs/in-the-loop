@@ -1484,6 +1484,16 @@ assert [r["data"]["i"] for r in rows[4:-1]] == list(range(10,110))
 path = subprocess.check_output([sys.argv[1],"snapshot",sys.argv[2]], text=True).strip()
 assert rows == Events(executable=sys.argv[1]).read(offline=path) and len(calls) == 1
 assert (Path(path)/packed.name).read_bytes() == packed.read_bytes()
+# A pipeline consumer can stop before the producer writes its first line.
+import os
+reader, writer = os.pipe()
+os.close(reader)
+try:
+    for cmd in [["events"], ["events","--json"], ["show"], ["why"], ["replay"]]:
+        result = subprocess.run([sys.argv[1], *cmd], stdout=writer, stderr=subprocess.PIPE)
+        assert result.returncode == 0 and not result.stderr, result
+finally:
+    os.close(writer)
 packed.write_bytes(b"[]")
 for check in [h.read, lambda: h.append([batch[-1]])]:
     try: check()
