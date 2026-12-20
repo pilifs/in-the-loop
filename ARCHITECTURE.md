@@ -698,7 +698,10 @@ events. Each page binds its own delivery rows to the corresponding writer events
 Progress advances only with the final observation. Smaller snapshots keep their v1 identities.
 The optional live consumer refreshes a private file.
 `sync.py writer status --history DIRECTORY` uses only the recorded cut for progress and viewer invalidations.
-It skips authority discovery and SQLite. The ordinary status command retains the live writer.
+It selects the highest writer sequence with all previously observed events, deliveries
+and settlements. When these agree, arrival order breaks ties for transient states.
+If no whole scan covers that evidence, select a specific `DeliveriesObserved` event with
+`--cut ID`. The reader skips authority discovery and SQLite. Ordinary status retains the live writer.
 The [disposable demonstration](llm-dlc/tools/event_demo.py) owns its fixtures, client stand-in and local destination.
 
 ## The path the project is built around

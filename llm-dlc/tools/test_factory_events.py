@@ -30,6 +30,37 @@ class Integration(unittest.TestCase):
         with self.assertRaises(ValueError):
             writer_events.snapshot(group, records[::-1], deliveries)
 
+        # The same writer can settle a delivery without appending an event.
+        # A later backfill of either older scan must not reopen that work.
+        journal = {row["id"]: row for row in rows}
+        def observe(source, work):
+            batch = events.Group(None)
+            cut = writer_events.snapshot(batch, source, work)
+            for row in batch.rows:
+                ref = events.identity(row["source"], row["key"])
+                journal.setdefault(ref, dict(row, id=ref))
+            return cut
+
+        settled = [dict(d, state="done") for d in deliveries]
+        done = observe(records, settled)
+        short = observe(records[:1], deliveries[:1])
+        waiting = observe(records, [dict(d, state="waiting") for d in deliveries])
+        self.assertEqual(observe(records, settled), done)
+        history = list(journal.values())
+        self.assertEqual(writer_events.progress(history), writer_events.progress(history, cut=done))
+        self.assertEqual(writer_events.progress(history)["consumers"][0]["outstanding"], 0)
+        self.assertEqual(writer_events.progress(history, cut=short)["through"], 1)
+        self.assertEqual(writer_events.progress(history, cut=waiting)["consumers"][0]["outstanding"], 3)
+        with self.assertRaisesRegex(ValueError, "DeliveriesObserved"):
+            writer_events.progress(history, cut=history[0]["id"])
+        # A competing snapshot adds work but lacks a previously settled delivery.
+        other = observe(records, [*deliveries, dict(deliveries[0], consumer="index")])
+        conflict = list(journal.values())
+        with self.assertRaisesRegex(ValueError, "incompatible"):
+            writer_events.progress(conflict)
+        self.assertEqual(writer_events.progress(conflict, cut=other)["consumers"][0]["outstanding"], 1)
+        self.assertEqual(writer_events.progress(conflict, cut=done), writer_events.progress(history))
+
     def test_large_scan_advances_only_on_its_final_observation(self):
         class Journal:
             def __init__(self):
@@ -82,6 +113,10 @@ class Integration(unittest.TestCase):
         updated = list(history.by_id.values())
         self.assertEqual(writer_events.progress(updated[:-1]), report)
         self.assertEqual(writer_events.progress(updated)["consumers"][1]["outstanding"], 0)
+        # Read the earlier paged selection even when the newer scan arrived first.
+        reverse = updated[:-3] + updated[-2:] + updated[-3:-2]
+        self.assertEqual(writer_events.progress(reverse, cut=rows[-1]["id"]), report)
+        self.assertEqual(writer_events.progress(reverse), writer_events.progress(updated))
 
     def test_shared_checker_and_open_formal_claim_remain_distinct(self):
         root = Path(__file__).resolve().parents[2]

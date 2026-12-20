@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T03:54:44.450Z",
-  "duration_seconds": 15988,
+  "ended": "2026-12-20T04:02:35.819Z",
+  "duration_seconds": 16459,
   "stats": {
     "turns": 10,
-    "api_calls": 1260,
-    "tool_calls": 2287,
-    "tool_errors": 37,
+    "api_calls": 1299,
+    "tool_calls": 2357,
+    "tool_errors": 39,
     "compactions": 9,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 2406819,
-      "output_tokens": 452413,
-      "cache_read_input_tokens": 206422321,
+      "input_tokens": 2478639,
+      "output_tokens": 469620,
+      "cache_read_input_tokens": 212719016,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1155,
-    "Bash": 999,
-    "apply_patch": 92,
+    "exec": 1191,
+    "Bash": 1031,
+    "apply_patch": 94,
     "spawn_agent": 26,
     "followup_task": 10,
     "wait": 4,
@@ -72,6 +72,7 @@
     "llm-dlc/tools/factory_events.py",
     "llm-dlc/tools/project_plan.py",
     "llm-dlc/tools/reassessment_events.py",
+    "llm-dlc/tools/sync_commands/writer.py",
     "llm-dlc/tools/test_capture_store.py",
     "llm-dlc/tools/test_commit_writer.py",
     "llm-dlc/tools/test_factory_events.py",
@@ -215,24 +216,24 @@
     {
       "index": 9,
       "started": "2026-12-20T03:51:38.066Z",
-      "ended": "2026-12-20T03:54:44.450Z",
+      "ended": "2026-12-20T04:02:35.819Z",
       "turns": 1,
-      "api_calls": 33,
+      "api_calls": 72,
       "usage": {
-        "input_tokens": 123235,
-        "output_tokens": 5183,
-        "cache_read_input_tokens": 2906601,
+        "input_tokens": 195055,
+        "output_tokens": 22390,
+        "cache_read_input_tokens": 9203296,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 129959
+      "peak_context_tokens": 200163
     }
   ],
   "log": {
-    "sha256": "88f1fc8c7cc6776fb115b528b31a3ef2413850d2d2eb2a113b6b388b01742cf0",
-    "bytes": 18144582,
-    "lines": 9908,
+    "sha256": "bd58ebc34a25fe9f33462fbbc1884d08717c5e141e724662a0761bb963bb9f99",
+    "bytes": 18759081,
+    "lines": 10205,
     "gzip_bytes": null,
-    "cutId": "076ead60e64925040b5200e04fa17bd4f0af366fb2fd8e7c7a300c41c6e175fa",
+    "cutId": "33933411e152fea2611fe36ee02f406661ce403ffe2b8a5b6c6ff6f88fdc3636",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -517,6 +518,14 @@
       "summary": "Follow application references to a whole session in both directions",
       "body": "Show direct session references once under the session header and link back from each event. Keep invocation traces and existing commit assertions scoped to their own steps. The adoption test checks separate references to a session and an invocation live and offline, including a repeated input and an unchanged earlier commit report. All 254 selected tests passed.",
       "log_sha256": "88f1fc8c7cc6776fb115b528b31a3ef2413850d2d2eb2a113b6b388b01742cf0"
+    },
+    {
+      "change_id": "kvvtqxlszrtruoxzppxqukzyrxskttrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve writer progress across backfills and reopen exact scans",
+      "body": "Choose one complete writer scan that covers all known deliveries and settlements. Use source sequence before arrival order, fail on incompatible evidence, and support writer status --history DIR --cut ID for any historical selection. The importer prints its selection on both initial import and retry.\n\nAll 3,152 tests in 189 selected suites passed. A disposable writer with 4,100 events and 14,576 deliveries retained its native progress after importing a shorter scan and a synthetic earlier pending state. Both states reopened offline by ID and reimport added zero.",
+      "log_sha256": "bd58ebc34a25fe9f33462fbbc1884d08717c5e141e724662a0761bb963bb9f99"
     }
   ],
   "logs": {
@@ -832,6 +841,15 @@
       "lines": 9908,
       "gzip_bytes": null,
       "cutId": "076ead60e64925040b5200e04fa17bd4f0af366fb2fd8e7c7a300c41c6e175fa",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "bd58ebc34a25fe9f33462fbbc1884d08717c5e141e724662a0761bb963bb9f99": {
+      "url": null,
+      "bytes": 18759081,
+      "lines": 10205,
+      "gzip_bytes": null,
+      "cutId": "33933411e152fea2611fe36ee02f406661ce403ffe2b8a5b6c6ff6f88fdc3636",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

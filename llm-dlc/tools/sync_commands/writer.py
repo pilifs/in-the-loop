@@ -202,6 +202,7 @@ def run(services: Services, argv: list[str]) -> int:
     status.add_argument("--run")
     status.add_argument("--consumer")
     status.add_argument("--history", type=Path, help="rebuild consumer progress from a private ITL snapshot")
+    status.add_argument("--cut", help="select one DeliveriesObserved event ID in --history")
     status.add_argument("--itl", help="absolute path of the trusted itl executable for --history")
     capture = commands.add_parser("capture", help="seal complete public records of a known provider session")
     capture.add_argument("session")
@@ -255,16 +256,18 @@ def run(services: Services, argv: list[str]) -> int:
     poll.add_argument("--queue", required=True)
     args = parser.parse_args(argv)
     try:
+        if args.action == "status" and args.cut is not None and not args.history:
+            raise ValueError("--cut requires --history")
         if args.action == "status" and args.history:
             if any((args.event, args.commit, args.command, args.submission, args.run)):
-                raise ValueError("recorded progress supports only --consumer")
+                raise ValueError("recorded progress supports only --consumer and --cut")
             if args.itl and not Path(args.itl).is_absolute():
                 raise ValueError("use an absolute path to itl")
             from factory_events import Events
             from writer_events import progress
 
-            rows = Events(executable=args.itl or "itl").read(offline=args.history)
-            print(json.dumps(progress(rows, args.consumer), sort_keys=True))
+            rows = Events(executable=args.itl or "itl").read(offline=args.history, focus=args.cut)
+            print(json.dumps(progress(rows, args.consumer, cut=args.cut), sort_keys=True))
             return 0
         writer = Authority(services.repo.REPO)
         if args.action == "upcoming":

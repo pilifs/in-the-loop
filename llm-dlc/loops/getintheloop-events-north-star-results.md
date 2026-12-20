@@ -225,6 +225,13 @@ from the saved estimate without reopening the source records.
 
 ## Evidence and limits
 
+[Selecting a writer scan](../factory-events.md#import-other-sources) keeps an older
+backfill from hiding a newer event or reopening completed deliveries. In an offline
+check the 4,100-event scan still agreed with the local writer after importing a
+2,000-event scan and another 4,100-event scan with all 14,576 deliveries pending.
+The latter was a synthetic earlier state. Each remained independently readable by ID.
+If only transient states differ the reader must still rely on arrival order.
+
 The [writer importer](../factory-events.md#import-other-sources) previously exceeded the
 1 MiB payload limit on a 2,000-event scan and the group limit on 4,100 events.
 A disposable SQLite writer with 4,100 events and 14,576 deliveries now produced

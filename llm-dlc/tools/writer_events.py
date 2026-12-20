@@ -247,13 +247,12 @@ def _cut(group, repository, through, last, deliveries, seen):
     return event("writer-progress", key("pages", data, pages), "DeliveriesObserved", data, inputs=pages, version=2)
 
 
-def _contents(rows, latest):
+def _contents(by_id, latest):
     cut, refs = latest["data"], latest["inputs"]
     if latest["version"] == 1:
         return set(refs), cut["deliveries"]
     if latest["version"] != 2 or key("pages", cut, refs) != latest["key"]:
         raise ValueError("unsupported or incomplete writer scan")
-    by_id = {r["id"]: r for r in rows}
     included, deliveries = set(), []
     for ref in refs:
         page = by_id.get(ref)
@@ -337,14 +336,43 @@ def describe_submissions(attempts):
             print("    accepted review", review["case"], "·", review["event"])
 
 
-def progress(rows, consumer=None):
-    """Same consumer contract as Ledger.consumer_progress on one immutable cut."""
-    cuts = [row for row in rows if row["source"] == "writer-progress" and row["kind"] == "DeliveriesObserved"]
+def _scan(rows, selected):
+    """Select a whole scan. A later import can be an earlier writer snapshot."""
+    cuts = [r for r in rows if r["source"] == "writer-progress" and r["kind"] == "DeliveriesObserved"
+            and (selected is None or r["id"] == selected)]
+    if selected is not None and not cuts:
+        raise ValueError("expected a recorded DeliveriesObserved event ID")
     if not cuts or len({r["data"]["source"] for r in cuts}) != 1:
-        raise ValueError("select one recorded writer")
-    latest = cuts[-1]
-    cut = latest["data"]
-    included, observed = _contents(rows, latest)
+        raise ValueError("select one recorded writer with --cut ID")
+    by_id = {r["id"]: r for r in rows}
+    # Ledger inserts deliveries and never reopens done work. Other states
+    # and try counts can move either way, even at one event sequence.
+    events, known, settled = set(), set(), set()
+    best, rank = None, ()
+    for row in cuts:
+        included, deliveries = _contents(by_id, row)
+        tasks = {(d["event"], d["consumer"]) for d in deliveries}
+        done = {(d["event"], d["consumer"]) for d in deliveries if d["state"] == "done"}
+        if len(tasks) != len(deliveries):
+            raise ValueError("duplicate delivery in writer snapshot")
+        events.update(included)
+        known.update(tasks)
+        settled.update(done)
+        # Arrival breaks ties only for transient states. Check actual
+        # membership below so that equally sized sets cannot mask a gap.
+        position = (row["data"]["through"], len(tasks), len(done))
+        if position >= rank:
+            best = row["data"], included, deliveries, tasks, done
+            rank = position
+    cut, included, deliveries, tasks, done = best
+    if included != events or tasks != known or done != settled:
+        raise ValueError("incompatible writer snapshots, select --cut ID")
+    return cut, included, deliveries
+
+
+def progress(rows, consumer=None, *, cut=None):
+    """Same consumer contract as Ledger.consumer_progress on one immutable cut."""
+    cut, included, observed = _scan(rows, cut)
     scans = [{"id": r["key"], "kind": r["kind"], **r["data"]} for r in rows
              if r["id"] in included and r["source"] == cut["source"] and r["version"] == 1]
     if len(scans) != len(included):
@@ -353,6 +381,8 @@ def progress(rows, consumer=None):
     if not scans or scans[-1]["seq"] != cut["through"]:
         raise ValueError("writer cutoff does not match included events")
     order = {r["id"]: r["seq"] for r in scans}
+    if any(d["event"] not in order for d in observed):
+        raise ValueError("delivery outside recorded writer scan")
     deliveries = sorted((d for d in observed if not consumer or consumer == d["consumer"]),
                         key=lambda d: (order[d["event"]], d["consumer"]))
     work = defaultdict(list)

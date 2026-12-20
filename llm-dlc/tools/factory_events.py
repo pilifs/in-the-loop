@@ -497,9 +497,9 @@ def main():
         import writer_events
         records = json.loads((args.folder / "events.json").read_bytes())
         deliveries = json.loads((args.folder / "deliveries.json").read_bytes())
-        writer_events.snapshot(group, records, deliveries,
-                               links=writer_events.evidence_links(history.read(), records, deliveries))
-        print(len(writer_events.flush_scan(group)), "new observations")
+        cut = writer_events.snapshot(group, records, deliveries,
+                                     links=writer_events.evidence_links(history.read(), records, deliveries))
+        print(len(writer_events.flush_scan(group)), "new observations, writer cut", cut)
         return
     else:
         tree = None

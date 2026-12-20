@@ -237,6 +237,20 @@ view keeps its previous complete scan until the final observation arrives. Repea
 `import-writer` on the same files to finish. Reading progress and importing a scan
 never run the pending deliveries.
 
+The importer prints the ID of each completed scan, including on retry. You can import
+an older scan after a newer one. Progress uses the highest writer sequence and requires
+a single scan that covers every observed delivery and completion. It refuses incompatible
+histories. Where only transient states or try counts differ, the last distinct observation
+in the journal wins. The source gives no ordering between those observations.
+
+To see exactly what was pending at a particular scan, use its printed ID or the ID beside
+`DeliveriesObserved` in `factory_events.py show`. You can select one writer this way even
+when the journal contains several.
+
+```sh
+python3 llm-dlc/tools/sync.py writer status --history "$copy" --itl "$itl" --cut "$id"
+```
+
 Import the job and Java evidence first to link a writer observation to the exact receipt
 or accepted review bytes. Repeating a scan preserves its original inputs, including any gaps.
 To try another retained comparison use `import-java ABSOLUTE_CASE_DIRECTORY` with a case in this checkout.
