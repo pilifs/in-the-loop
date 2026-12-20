@@ -196,11 +196,15 @@ class SingleRunTest(unittest.TestCase):
     def wait(self, name="thing", kind=None):
         """What `wait` gives next, as data. With `kind`, the next thing of that kind."""
         until = time.time() + 90
-        while time.time() < until:
-            thing = json.loads(self.tool("wait", name, "--timeout", 60, ok=False)[1])
-            if kind is None or thing.get("kind") == kind:
-                return thing
-            self.assertNotIn(thing.get("kind"), ("ended", "not-running"), thing)
+        # The command looks every two seconds, which suits a watcher and was two fifths of these tests' time: a
+        # stand-in's cycle is over in a fraction of that. Here it looks twenty times a second, to the same deadline.
+        pause = time.sleep
+        with mock.patch.object(single_run.time, "sleep", lambda seconds: pause(min(seconds, 0.05))):
+            while time.time() < until:
+                thing = json.loads(self.tool("wait", name, "--timeout", 60, ok=False)[1])
+                if kind is None or thing.get("kind") == kind:
+                    return thing
+                self.assertNotIn(thing.get("kind"), ("ended", "not-running"), thing)
         self.fail(f"no {kind} came")
 
     def under_way(self, name="thing", cycle=1):

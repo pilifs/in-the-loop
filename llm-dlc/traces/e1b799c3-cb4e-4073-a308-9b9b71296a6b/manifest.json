@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T10:29:20.162Z",
-  "duration_seconds": 34235,
+  "ended": "2026-12-20T11:00:14.160Z",
+  "duration_seconds": 36089,
   "stats": {
     "turns": 13,
-    "api_calls": 1578,
-    "tool_calls": 1623,
-    "tool_errors": 14,
+    "api_calls": 1602,
+    "tool_calls": 1648,
+    "tool_errors": 15,
     "compactions": 12,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 3156,
-      "output_tokens": 1964984,
-      "cache_read_input_tokens": 367913893,
-      "cache_creation_input_tokens": 4743747
+      "input_tokens": 3204,
+      "output_tokens": 1988060,
+      "cache_read_input_tokens": 376056890,
+      "cache_creation_input_tokens": 4783296
     }
   },
   "tools": {
-    "Bash": 1543,
+    "Bash": 1568,
     "Read": 39,
     "Write": 23,
     "Edit": 15,
@@ -240,24 +240,24 @@
     {
       "index": 12,
       "started": "2026-12-20T09:55:42.908Z",
-      "ended": "2026-12-20T10:29:20.162Z",
+      "ended": "2026-12-20T11:00:14.160Z",
       "turns": 0,
-      "api_calls": 98,
+      "api_calls": 122,
       "usage": {
-        "input_tokens": 196,
-        "output_tokens": 123471,
-        "cache_read_input_tokens": 17420221,
-        "cache_creation_input_tokens": 303553
+        "input_tokens": 244,
+        "output_tokens": 146547,
+        "cache_read_input_tokens": 25563218,
+        "cache_creation_input_tokens": 343102
       },
-      "peak_context_tokens": 318977
+      "peak_context_tokens": 358526
     }
   ],
   "log": {
-    "sha256": "bc2ea5f0f9b3909f427cdf6703e92bfce1d7b1d125320306f7b22c07bed0f907",
-    "bytes": 11793514,
-    "lines": 7970,
+    "sha256": "9fbb288cf4698632e513d6c91d3058cd680300df948fa2f36bd766c159df1cde",
+    "bytes": 11922412,
+    "lines": 8095,
     "gzip_bytes": null,
-    "cutId": "ac3079f4821c5480c620360fa7e1b3e364ea37133db784793d1fb21ff9516160",
+    "cutId": "6b1f91077a6c374293a9e0a4f0edb945b282606ed07d8e45c149171c5147c7ba",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -668,6 +668,14 @@
       "summary": "Record the review of the events run's cycle 23",
       "body": "Cycle 23 of the events run (0a0f7a871095) has the loop start each Claude Code cycle and summary through itl run --once ID --events --tools claude when a controller asked for the observation, and confirm the session afterwards from the stream the loop already keeps. One finding: E55 (medium, reproduced). Two things must now succeed before the client starts, itl id and the recording of the start; with the journal's lock held for five seconds, or a binary path that names no file, the client is not started, the stream is empty, and the loop stops the run for a person. It is E40, found for Codex turns in cycle 13, now on the client most runs use, with the suggested fixes.\n\nFound correct, on an export of that tree with a stand-in client: a run that did not ask starts the same command and returns the same status; the wrapper passes every byte and the client's exit status, adds 0.16 s to a turn (0.5 s behind 12,771 events), and leaves a turn it cannot confirm (another session, a line over 2 MiB, a stream over 32 MiB) with its selection alone, as documented. This run's own turn stood at 14.4 MB after 4.7 hours, so a cycle of about eleven hours passes that limit. The three demonstrations, the documented walkthrough and the 45 tests of the two changed test files pass, and a trial merge with this run's tip conflicts only in the test inventory and one trace manifest.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "bc2ea5f0f9b3909f427cdf6703e92bfce1d7b1d125320306f7b22c07bed0f907"
+    },
+    {
+      "change_id": "rmunmsmuopmyussnyntymlmtqklqzmyu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Have the single-run tests look for the loop's next event twenty times a second",
+      "body": "single_run.py wait looks every two seconds, a watcher's pace, and the tests call it in their own process through one helper, SingleRunTest.wait, while a stand-in's cycle is over in about a second: 70 sleeps of two seconds were 140 of the 164 s of llm-dlc/tools/test_single_run.py. The helper now caps the command's sleep at 0.05 s for the length of the call and leaves its deadline alone. test_single_run.py takes 99 s and test_brief_queue.py, which uses the helper, 42 s where it took 54. test_review_phase.py had capped the same sleep in a wrapper of its own around the helper; the wrapper is removed and the file takes the helper directly, with the sleeps it had (24 s, the stand-in loop's own time). single_run.py, which the events run edits, is unchanged, and no test is added or removed.\n\nThe rule is a new operating note (A test of a command that polls looks more often than a person would), and the results page has the table, counted by what each test process sleeps itself because wall times on this machine move with the other run's load.\n\nVerified: the three files pass the tests they passed (53, 63 and 24); processor time of test_single_run.py is unchanged (71.6 and 71.3 s); python3 lib/tools/test_costs.py run --changed is a clean pass, 146 tests in 4 targets; test_costs.py lint agrees.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "9fbb288cf4698632e513d6c91d3058cd680300df948fa2f36bd766c159df1cde"
     }
   ],
   "logs": {
@@ -1136,6 +1144,15 @@
       "lines": 7970,
       "gzip_bytes": null,
       "cutId": "ac3079f4821c5480c620360fa7e1b3e364ea37133db784793d1fb21ff9516160",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "9fbb288cf4698632e513d6c91d3058cd680300df948fa2f36bd766c159df1cde": {
+      "url": null,
+      "bytes": 11922412,
+      "lines": 8095,
+      "gzip_bytes": null,
+      "cutId": "6b1f91077a6c374293a9e0a4f0edb945b282606ed07d8e45c149171c5147c7ba",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

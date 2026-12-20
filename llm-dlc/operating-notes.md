@@ -1113,6 +1113,18 @@ the tests' own syncs were 84 s of 2,049 s that day, in files that each build a w
 (`test_brief_queue.py`, `test_wave_operations.py`, `test_artifacts.py`, `test_promotion.py` and
 `test_brief_batch.py` lead, with 6 to 8 s each).
 
+## A test of a command that polls looks more often than a person would
+
+A test that calls a command built to be waited on by a watcher (`single_run.py wait`, which looks every two
+seconds) caps that command's sleep for the length of the call, as `SingleRunTest.wait` in
+`llm-dlc/tools/test_single_run.py` does (`mock.patch.object(single_run.time, "sleep", ...)`, 0.05 s), and keeps the
+command's own deadline. A test file that drives the same command uses that helper instead of a cap of its own.
+
+**Why:** a stand-in's cycle is over in about a second, so each wait slept most of two for nothing. On 2026-12-20
+that was 70 sleeps and 140 of the 164 s of `test_single_run.py`, which takes 99 s with the cap, and ten sleeps in
+`test_brief_queue.py`. `test_review_phase.py` had found the same and capped it in a wrapper of its own, which the
+shared helper now replaces.
+
 ## A test's made-up credential is built at run time
 
 A test of the redactor, the checkpoint or a guard that needs a credential-shaped value (a token, a signed URL,

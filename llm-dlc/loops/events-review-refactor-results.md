@@ -107,7 +107,9 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   end in a panic any more when their reader leaves, as with `| head`.
 - **Tests made faster:** the five test files built on the queue tests' made-up checkout no longer sync it to the
   disk: `test_round_handoff.py` takes 54 s where it took 221 and `test_forked_proving.py` 6 s where it took 86,
-  with the same tests passing ([below](#what-the-tests-cost)).
+  with the same tests passing; the tests of `single_run.py wait` look for the loop's next event twenty times a
+  second where the command looks every two, and `test_single_run.py` takes 99 s where it took 164
+  ([below](#what-the-tests-cost)).
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
   its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
   the events run's (E29, E31, E34, E37).
@@ -2978,6 +2980,27 @@ machine): 2,049 s of wall in all, of which the tests' own syncs were 84 s in 11,
 something else, which was not profiled: `test_performance.py` (297 s), `test_single_run.py` (170 s) and
 `test_landing.py` (81 s) made 12, one and 53 syncs of their own.
 
+### The single-run tests look twenty times a second
+
+`single_run.py wait` looks for the loop's next event every two seconds (`llm-dlc/tools/single_run.py:1622`), a
+watcher's pace. The tests call it in their own process through one helper, `SingleRunTest.wait` in
+`test_single_run.py`, and a stand-in's cycle is over in about a second: a profile of one test showed 6.0 of its
+6.7 s in three sleeps. The helper now caps the command's sleep at 0.05 s for the length of the call and leaves
+its deadline alone. `test_review_phase.py` had found the same and capped it in a wrapper of its own around that
+helper; the wrapper is gone, and the file takes the helper as `test_brief_queue.py` does. `single_run.py` is the
+events run's file and is as it was. No test was added or removed.
+
+| One file alone | tests | before: wall, of which the test's own sleeps | after |
+|---|---:|---|---|
+| `test_single_run.py` | 53 | 164 s, 149 s (70 sleeps of 2 s) | 99 s, 83 s |
+| `test_brief_queue.py` | 63 | 54 s, 20 s (ten sleeps of 2 s) | 42 s, 8 s |
+| `test_review_phase.py` | 24 | 60 s, 24 s (478 sleeps of 0.05 s) | 62 s, 24 s |
+
+Wall times on this machine move with what else runs on it, so the table also counts what the test process
+sleeps itself. The processor time of the first file is the same before and after, 71.6 and 71.3 s with its
+children's. What a test still waits for is the stand-in loop's own work; one look costs 5 ms. The rule is in
+[the operating notes](../operating-notes.md#a-test-of-a-command-that-polls-looks-more-often-than-a-person-would).
+
 ## Next
 
 1. Review events-run cycle 24 and whatever follows, starting after `0a0f7a871095`.
@@ -3044,6 +3067,8 @@ cd engine && cargo build --release --locked -p itl && ./target/release/itl infer
 # the queue tests' world without syncs: the five files built on it
 cd llm-dlc/tools && time python3 -m unittest -q test_queue_kinds test_queue_agents test_worker_view \
   test_forked_proving test_round_handoff
+# the three files that wait for a stand-in loop through one helper
+cd llm-dlc/tools && time python3 -m unittest -q test_single_run test_brief_queue test_review_phase
 ```
 
 The findings were reproduced with `git archive 3e9647ddf95f engine jobs llm-dlc/tools | tar -x` into a scratch
