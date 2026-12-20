@@ -6,6 +6,7 @@ mod codex;
 mod reactions;
 pub(crate) mod stream;
 mod turns;
+pub use turns::tools;
 
 use crate::Result;
 use itl_adapters::git;

@@ -65,8 +65,9 @@ fn help() {
                                    Record a JSON array from stdin, optionally checking its launch
   itl python --events DIRECTORY    Export the application events client
   itl sessions [--at HEAD] [--offline DIR]  List sessions, most recent activity first
-  itl show [NUMBER | SESSION | INVOCATION] [--tools] [--at HEAD] [--offline DIR]
-                                   Reopen a session (default latest) or one invocation with optional tools
+  itl show [NUMBER | SESSION | INVOCATION] [--tools [--json]] [--at HEAD] [--offline DIR]
+                                   Reopen a session (default latest) or one invocation
+                                   --tools --json returns recorded calls and outcomes
   itl log                           Look for sessions linked to recent Git commits
   itl id                            Print a fresh handle for a planned invocation or pick
   itl run -- PROGRAM [ARGS...]      Record one foreground invocation
@@ -282,15 +283,20 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         ["inference", rest @ ..] => inference::run(rest)?,
         [cmd @ ("sessions" | "show"), args @ ..] => {
             let (selection, args) = report::Selection::parse(args)?;
-            let (selector, tools) = match (*cmd, args.as_slice()) {
-                (_, []) => (None, false),
-                ("show", ["--tools"]) => (None, true),
-                ("show", [id]) => (Some(*id), false),
-                ("show", [id, "--tools"]) => (Some(*id), true),
-                _ => return Err("expected sessions or show [NUMBER | SESSION | INVOCATION] [--tools] [--at HEAD] [--offline DIR]".into()),
+            use sessions::Display;
+            let (selector, display) = match (*cmd, args.as_slice()) {
+                ("sessions", []) => (None, Display::List),
+                ("show", []) => (None, Display::Preview),
+                ("show", ["--tools"]) => (None, Display::Tools),
+                ("show", ["--tools", "--json"] | ["--json", "--tools"]) => (None, Display::ToolsJson),
+                ("show", [id]) => (Some(*id), Display::Preview),
+                ("show", [id, "--tools"]) => (Some(*id), Display::Tools),
+                ("show", [id, "--tools", "--json"] | [id, "--json", "--tools"]) =>
+                    (Some(*id), Display::ToolsJson),
+                _ => return Err("expected sessions or show [NUMBER | SESSION | INVOCATION] [--tools [--json]] [--at HEAD] [--offline DIR]".into()),
             };
             selection.print(|s, history, suffix, out|
-                sessions::show(s, history, *cmd == "sessions", selector, tools, suffix, out))?;
+                sessions::show(s, history, selector, display, suffix, out))?;
         }
         ["log"] => {
             let root = git::root(&env::current_dir()?)?;

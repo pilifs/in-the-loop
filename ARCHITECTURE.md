@@ -1235,6 +1235,12 @@ selection, supply and binding references in the same session scan. It checks the
 event source and attempt at each step. `itl show --tools` expands each preview. A finish can only
 close an explicit matching start in the same turn. Process status and commit
 assertions remain independent of both sources.
+`itl show --tools --json` and Python's `Events.tools` use the same turn reader
+and selection at one journal head. The tool report skips session details
+and reaction indexing. It returns the process and turn outcomes, call links
+and finish offsets so an application can recover completion order even for
+overlapping calls. The [checklist](engine/python/events.md#build-a-check-from-one-recorded-turn)
+selects observed stdout failures through this report.
 `itl events changes` selects complete groups after an optional cursor and up to
 an optional journal head. The local store exposes the group boundaries verified
 while opening the view. Its ordered extension index restricts payload reads to

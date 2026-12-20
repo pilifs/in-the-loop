@@ -4,6 +4,15 @@
 
 ## Where the work stands
 
+[`itl show --tools --json`](../../engine/cli/README.md#read-recorded-tools-in-a-program)
+and Python's `Events.tools` share the tool pairs and outcomes shown by
+`itl show`. The [checklist](../../engine/python/events.md#build-a-check-from-one-recorded-turn)
+now reads that report directly. With two calls finishing in reverse it
+reused the old checklist without another entry. The live and saved tool
+reports agreed at all eight demo stages for the Codex, agy and Claude Code
+stand-ins. Codex and agy supplied client event links. Claude Code supplied
+the observed stdout turn. The report leaves provider conversation IDs out.
+
 The [agy reader](../../engine/cli/README.md#follow-the-tools-in-an-agy-turn)
 can now follow a turn whose result supplies its conversation ID. In three
 disposable streams, live capture and import each kept the correct tool

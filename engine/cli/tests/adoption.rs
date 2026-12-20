@@ -2371,6 +2371,18 @@ print(result, stop)
     assert!(seen.contains("tools observed on the process only"));
     assert_eq!(seen.matches("observation stopped").count(), 1);
     assert!(!seen.contains("exit 9"));
+    let tools = read(&repo, &["show", "--tools", "--json"]);
+    assert!(!tools.contains("same") && !tools.contains("too late"));
+    let selected: serde_json::Value = serde_json::from_str(&tools).unwrap();
+    let turns = &selected["invocations"][0]["turns"];
+    assert_eq!(turns[0]["basis"], "client");
+    assert_eq!(turns[0]["result"], result);
+    assert!(turns[0]["binding"].is_null());
+    assert_eq!(turns[0]["tools"][0]["status"], "failed");
+    assert!(turns[0]["tools"][1]["start"].is_null());
+    assert_eq!(turns[1]["source"], "agent-client/codex");
+    assert_eq!(turns[2]["interruption"]["event"], stop);
+    assert!(turns[2]["tools"][0]["finish_offset"].is_null() && turns[2]["result"].is_null());
 }
 
 #[test]
@@ -2740,6 +2752,11 @@ fn foreground_tools_share_the_exit_group_and_relay_the_original_stream() {
     let view = show(&cli(&["impact","--head"]));
     assert!(view.contains("Exit(17)") && view.contains("Codex turn (observed stdout)  completed  ·  tool entries 1"));
     assert!(view.contains("command_execution  failed  exit 1") && !view.contains("web_search"));
+    let tools: serde_json::Value = serde_json::from_str(&cli(&["show", step, "--tools", "--json"])).unwrap();
+    let turn = &tools["invocations"][0]["turns"][0];
+    assert_eq!(turn["tools"].as_array().unwrap().len(), 1);
+    assert_eq!(turn["tools"][0]["finish"], rows[1]["id"]);
+    assert!(turn["tools"][0]["start"].is_null());
     for (_, bytes) in snapshot(&dest).values() {
         assert!(!bytes.windows(8).any(|part| part == b"private-"));
     }
@@ -2777,6 +2794,77 @@ fn failed_stdout_observation_preserves_a_usable_output_and_the_import_slot() {
     let view = cli(&["show",step]);
     assert!(view.contains("tool capture unavailable") && view.contains("Claude turn (declared import)"));
     assert!(!view.contains("observed stdout"));
+    let report: serde_json::Value = serde_json::from_str(&cli(&["show", step, "--tools", "--json"])).unwrap();
+    let process = &report["invocations"][0];
+    assert_eq!(process["capture_failure"], rows[0]["id"]);
+    assert_eq!(process["turns"][0]["basis"], "declared");
+    assert!(process["turns"][0]["outcome"].is_null());
+}
+
+#[test]
+fn programs_follow_tool_calls_and_reversed_finishes_at_one_head() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let itl_path = env!("CARGO_BIN_EXE_itl");
+    read(&repo, &["python", "--events", "."]);
+    let script = r#"
+from itl_events import Events
+from pathlib import Path
+import json, os, subprocess, sys
+
+exe, dest = sys.argv[1:]
+def run(*args, raw=""):
+    return subprocess.check_output([exe, *args], input=raw, text=True).strip()
+
+h = Events(executable=exe)
+empty = h.tools()
+assert empty == dict(schema="itl-tools/v1", head=None, session=None, invocations=[])
+step = run("id")
+stream = [
+    dict(type="turn.started"),
+    dict(type="item.started", item=dict(type="command_execution", id="private-a")),
+    dict(type="item.started", item=dict(type="file_change", id="private-b")),
+    dict(type="item.completed", item=dict(type="file_change", id="private-b", status="failed")),
+    dict(type="item.completed", item=dict(type="command_execution", id="private-a", status="failed", exit_code=9)),
+    dict(type="turn.completed"),
+]
+raw = "".join(json.dumps(row) + "\n" for row in stream)
+run("run", "--once", step, "--label", "private-label", "--tools", "codex", "--", "cat", raw=raw)
+first = h.tools(step)
+assert first == h.tools(1) == h.tools(first["session"]) == h.tools()
+assert "private-" not in json.dumps(first)
+process, = first["invocations"]
+turn, = process["turns"]
+assert process["id"] == step and process["outcome"] == {"Exit": 0}
+assert turn["basis"] == "stdout" and turn["outcome"] == "completed"
+a, b = turn["tools"]
+assert a["tool"] == "command_execution" and a["exit"] == 9 and a["status"] == "failed"
+assert b["tool"] == "file_change" and b["finish_offset"] < a["finish_offset"]
+for call in (a, b):
+    end = h.inspect(call["finish"], at=first["head"])
+    assert end["offset"] == call["finish_offset"]
+    assert end["inputs"] == [turn["result"], call["start"]]
+
+next_step = run("id")
+run("run", "--once", next_step, "--session", first["session"], "--", "cat")
+run("events", "import-codex", next_step, raw=raw)
+both = h.tools()
+assert [p["id"] for p in both["invocations"]] == [step, next_step]
+assert both["invocations"][1]["turns"][0]["basis"] == "declared"
+assert h.tools(step) == dict(first, head=both["head"])
+Path(dest).mkdir(mode=0o700)
+copy = run("snapshot", dest)
+os.environ["PATH"] = ""
+assert h.tools(offline=copy) == both
+assert h.tools(offline=copy, at=first["head"]) == first
+for bad in (next_step, "--offline", 0, 2):
+    try:
+        h.tools(bad, offline=copy, at=first["head"])
+    except ValueError:
+        continue
+    raise AssertionError(bad)
+"#;
+    good(command(&repo, "python3").args(["-c", script, itl_path]).arg(tmp.path().join("copy")).output().unwrap());
 }
 
 #[test]

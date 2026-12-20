@@ -192,6 +192,19 @@ class Events:
             raise ValueError("expected a commit revision")
         return self._call(revision, "--json", command="why", at=at, offline=offline)
 
+    def tools(self, selector=None, *, offline=None, at=None):
+        """Read recorded tool calls for a session number, session ID or invocation ID.
+
+        The default selects the most recent session. Pass the returned head
+        to inspect or lookup to follow tool links at the same revision.
+        """
+        if type(selector) is int and selector > 0:
+            selector = str(selector)
+        if selector is not None and (not isinstance(selector, str) or not selector or selector.startswith("-")):
+            raise ValueError("expected a session number, session ID or invocation ID")
+        args = [] if selector is None else [selector]
+        return self._call(*args, "--tools", "--json", command="show", at=at, offline=offline)
+
     def read(self, *, offline=None, focus=None, at=None):
         """Read the journal or one record's inputs and results. Never run handlers."""
         args = [] if focus is None else ["--from", focus]

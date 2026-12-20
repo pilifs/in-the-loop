@@ -209,13 +209,18 @@ fn consumer(out: &mut Vec<u8>, details: &Details, step: &Step, role: &str, suffi
     writeln!(out, "    {role} declared by {id}{label}  {outcome}  session {session}  → itl show {id}{suffix}")
 }
 
+#[derive(PartialEq)]
+pub enum Display { List, Preview, Tools, ToolsJson }
+
 pub fn show(store: &Store, history: crate::report::History,
-            list: bool, selector: Option<&str>, tools: bool, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
+            selector: Option<&str>, display: Display, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let view = store.view();
-    let details = Details::read(store)?;
     let mut seen = HashSet::new();
     let mut recent = view.invocations().rev().filter(|r| seen.insert(r.session)).peekable();
     if selector.is_none() && recent.peek().is_none() {
+        if display == Display::ToolsJson {
+            return crate::events::tools(store, history, None, out);
+        }
         if suffix.is_empty() {
             writeln!(out, "Record your first session with itl run -- PROGRAM [ARGS...]")?;
         } else {
@@ -223,7 +228,8 @@ pub fn show(store: &Store, history: crate::report::History,
         }
         return Ok(());
     }
-    if list {
+    if display == Display::List {
+        let details = Details::read(store)?;
         for (i, row) in recent.enumerate() {
             writeln!(out, "itl show {}{suffix}  {}  {}  {}", i+1, row.session, timestamp(row.at_ms),
                      summary(store, &details, row))?;
@@ -238,6 +244,10 @@ pub fn show(store: &Store, history: crate::report::History,
     let one = view.invocation(selected);
     let session = one.map_or(selected, |row| row.session);
     view.session(session).ok_or_else(|| format!("unknown session or invocation, see itl sessions{suffix}"))?;
+    if display == Display::ToolsJson {
+        return crate::events::tools(store, history, Some(selected), out);
+    }
+    let details = Details::read(store)?;
     let workflow = Workflow::read(&history.ok_or("no recorded history")?)?;
     let steps = workflow.steps.iter().map(|s| (s.invocation, s)).collect();
     let uses = crate::events::uses(store, selected, &workflow)?;
@@ -277,7 +287,7 @@ pub fn show(store: &Store, history: crate::report::History,
             }
         }
         references(out, row.id, "    ", "")?;
-        uses.turns.render(out, row.id, tools, suffix)?;
+        uses.turns.render(out, row.id, display == Display::Tools, suffix)?;
         for (id, link) in links.get(&row.id).into_iter().flatten().filter(|(_, l)| l.withdrawn_by.is_none()) {
             writeln!(out, "    assertion {id}  → itl why {}{suffix}", link.commit)?;
         }

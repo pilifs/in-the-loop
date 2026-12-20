@@ -85,6 +85,37 @@ invocation in `--input` or `--uses`. Both `show` and `why` lead back through the
 selected invocation. Its session lists the steps that used the pick. Other candidates
 remain visible in their own sessions, even if they finished after the choice.
 
+### Read recorded tools in a program
+
+Run `itl show --tools --json` for the latest session. Put a session number,
+session ID or invocation ID after `show` to select another. The
+[Python example](../python/events.md#build-a-check-from-one-recorded-turn)
+uses `history.tools(step)` to make a checklist from failed tools.
+
+The `itl-tools/v1` report gives the journal `head`, local `session` and
+`invocations` in start order. Use `--offline DIR` and `--at HEAD` for a
+saved view. With no recorded session the default selection returns a null
+session and an empty list. An unknown explicit selection fails.
+
+* Each invocation keeps its `id`, process `outcome`, `gap`, optional
+  `capture_failure` event ID and `turns`. A later declaration leaves the
+  original capture failure visible.
+* A turn gives its `source` and `basis`. For `stdout` and `declared`,
+  `result` opens the observed or imported stream record. For `client`,
+  `selection`, `supplied`, `binding` and `result` open the factory adapter's
+  separate observations when available. An `interruption` gives the stage
+  and event ID where observation stopped. A turn's `outcome` and child
+  `exit` can differ from individual tool results. Missing values are null.
+* The `tools` list follows first observation. A call gives its `tool`
+  category, `start` and `finish` event IDs, `finish_offset` in the journal,
+  `status` and `exit`. Missing starts and finishes stay separate. A finish
+  with null status has no recognized verdict. Use `itl events inspect ID`
+  with the same revision to open either end. For agy streams,
+  `skipped_foreign_steps` counts updates excluded from matching.
+
+The report omits labels, paths, provider conversation IDs and payloads.
+Keep it private. A client or declared event still depends on its producer.
+
 ### Find the sessions behind a change
 
 After committing, try `itl why HEAD --changed` if you recorded outputs.

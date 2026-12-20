@@ -291,12 +291,14 @@ from itl_events import Events, event
 
 history = Events()
 step = sys.argv[1]
-turn = [row for row in history.read(focus=step)
-        if row.get("stdout") == step and row["version"] == 1]
-if not any(row["kind"] == "TurnObserved" for row in turn):
+report = history.tools(step)
+observed = [turn for process in report["invocations"] if process["id"] == step
+            for turn in process["turns"] if turn["basis"] == "stdout"]
+if not observed:
     raise SystemExit("Choose an invocation with observed tool output")
-failures = {row["id"]: row["data"]["tool"] for row in turn
-            if row["kind"] == "ToolFinished" and row["data"].get("status") == "failed"}
+failed = [call for call in observed[0]["tools"] if call["status"] == "failed"]
+failures = {call["finish"]: call["tool"]
+            for call in sorted(failed, key=lambda call: call["finish_offset"])}
 if not failures:
     raise SystemExit("No reported tool failures")
 
@@ -323,7 +325,15 @@ else:
 ```
 
 The script selects only explicit failures observed on this invocation's
-stdout. It skips declared imports and tools from other invocations. The installed
+stdout. It skips declared imports and tools from other invocations. It keeps
+the checklist inputs in journal order even if calls finish in reverse.
+The [tool report](../cli/README.md#read-recorded-tools-in-a-program)
+also accepts a session ID, a session number, or no argument for the latest
+session. Use `history.tools(step, offline=copy, at=revision)` to read a saved
+turn. Pass its `head` to `history.lookup(ids, offline=copy, at=report["head"])`
+to open the selected starts and finishes at the same revision.
+
+The installed
 callback runs when the program explicitly emits a new `FailuresSelected` event.
 Running the script again reads the existing checklist. Follow its links back to the original
 tools or run `itl events reactions --from INVOCATION`. Replace the callback
