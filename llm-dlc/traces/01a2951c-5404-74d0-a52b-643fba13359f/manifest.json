@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T21:47:02.999Z",
-  "duration_seconds": 5221,
+  "ended": "2026-12-20T21:47:16.500Z",
+  "duration_seconds": 5234,
   "stats": {
     "turns": 4,
-    "api_calls": 363,
-    "tool_calls": 604,
+    "api_calls": 365,
+    "tool_calls": 608,
     "tool_errors": 13,
     "compactions": 1,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 663698,
-      "output_tokens": 115132,
-      "cache_read_input_tokens": 116445757,
+      "input_tokens": 664569,
+      "output_tokens": 115374,
+      "cache_read_input_tokens": 116627731,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 305,
-    "Bash": 271,
+    "exec": 307,
+    "Bash": 273,
     "followup_task": 20,
     "send_message": 4,
     "spawn_agent": 3,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-20T21:42:20.729Z",
-      "ended": "2026-12-20T21:47:02.999Z",
+      "ended": "2026-12-20T21:47:16.500Z",
       "turns": 0,
-      "api_calls": 44,
+      "api_calls": 46,
       "usage": {
-        "input_tokens": 88221,
-        "output_tokens": 9658,
-        "cache_read_input_tokens": 2719693,
+        "input_tokens": 89092,
+        "output_tokens": 9900,
+        "cache_read_input_tokens": 2901667,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 90611
+      "peak_context_tokens": 91460
     }
   ],
   "log": {
-    "sha256": "5f1105fa0f97af17e2074c49292400bd82d0a0555d0abcfec96f4d4b99c9551b",
-    "bytes": 5189546,
-    "lines": 2823,
+    "sha256": "db6dd5f014e8a6146d9919c16205e14648a746c399e155dade82b1dc38d2e84d",
+    "bytes": 5210051,
+    "lines": 2841,
     "gzip_bytes": null,
-    "cutId": "0842281e21f72c4a3d8bf8d4519ea5eda9c8aa510044780e40bdfc0fb4202682",
+    "cutId": "b08f9435d9a91ba839c409071a9f5a714ca115d0806c3ea9129c0b570f02a68a",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -197,6 +197,14 @@
       "summary": "Keep a stop bound to its original live controller",
       "body": "Check the active launch under the writer lock before cancellation and recheck the leg and process identity under the command lock before delivery. Accept extra metadata on the same controller. A reused PID cannot confirm a reservation. A dead predecessor still permits recovery. Use the newest end event after a delayed poll.\n\nAdapted review 08f3a2fa95d1 after reproducing redirected stops on a simulated restart. The controller and writer reservation checks passed for orderly and immediate stops, a new leg or launch, PID reuse, completion, stale records, delayed polls and preserved capacity.",
       "log_sha256": "5f1105fa0f97af17e2074c49292400bd82d0a0555d0abcfec96f4d4b99c9551b"
+    },
+    {
+      "change_id": "loylutsroznqzyqmtlxnkvqxmmpmstkq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Document pipeline isolation for simulated queues",
+      "body": "Explain why an isolated queue root can still read the host pipeline and how tests provide both an empty view and a guard. Keep a populated fixture when the result actually depends on jobs.\n\nFollowed the review of 24db3a66541b and checked the operating note against the World fixture. The queue kinds tests passed with the host guard in place.",
+      "log_sha256": "db6dd5f014e8a6146d9919c16205e14648a746c399e155dade82b1dc38d2e84d"
     }
   ],
   "logs": {
@@ -332,6 +340,15 @@
       "lines": 2823,
       "gzip_bytes": null,
       "cutId": "0842281e21f72c4a3d8bf8d4519ea5eda9c8aa510044780e40bdfc0fb4202682",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "db6dd5f014e8a6146d9919c16205e14648a746c399e155dade82b1dc38d2e84d": {
+      "url": null,
+      "bytes": 5210051,
+      "lines": 2841,
+      "gzip_bytes": null,
+      "cutId": "b08f9435d9a91ba839c409071a9f5a714ca115d0806c3ea9129c0b570f02a68a",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

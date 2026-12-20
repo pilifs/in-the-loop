@@ -1052,6 +1052,14 @@ What the agent finds past the stopping point goes into the page or a finding, fo
 and a list of what was not built, which is never empty, while each round of reviews found more (11, 8, 40, then 17
 defects) and two briefs waited behind them.
 
+## A simulated queue needs its own pipeline
+
+A temporary queue root alone does not isolate a test. The pipeline and queue view in
+`jobs/setup.py` can still read the checkout that supplied the tools. In a test with no jobs,
+follow `test_queue_kinds.World` and supply an empty view and a guard against calling the
+host pipeline. When the result depends on jobs, supply a populated fixture for that view.
+This keeps the answer independent of the host queue and avoids scanning its history.
+
 ## A test of the trace tools writes nowhere in the checkout
 
 A test that calls `sync.cmd_sync`, `cmd_push` or `cmd_regenerate` points `sync.TRACES` and `sync.REPO` at a
