@@ -53,6 +53,24 @@ class Attempts(Batches):
         previous = job_events.progress(rows)[0]["requests"][1]
         self.assertEqual((previous["run"], previous["storedRun"]), (None, "first"))
 
+    def test_first_format_submission_matches_only_its_spec_without_a_work_id(self):
+        import job_events
+        rows = self.submissions()
+        spec = dict(schema=pipeline.JOB_SCHEMA, id="earlier", steps=[dict(name="check", run="true")])
+        pipeline.observe_submission(spec, "write")
+        for job in (dict(spec, resources={"memory": "1G"}), spec):
+            raw = json.dumps(dict(id=job["id"], job=dict(spec=job, sha256=job_events.spec_digest(job)),
+                                  startedAt="t1", finishedAt="t2", status="passed", sourceCommit="base")).encode()
+            rows.extend(dict(row, id=job_events.identity(row["source"], row["key"]))
+                        for row in job_events.receipt_events(job["id"], raw))
+        view, = job_events.progress(rows)
+        request, = view["requests"]
+        self.assertIsNone(request["work"])
+        self.assertEqual(request["results"], [rows[-1]["id"]])
+        del rows[1]["data"]["returned"]["work"]
+        with self.assertRaises(ValueError):
+            job_events.progress(rows)
+
     def test_direct_retry_tracks_the_map_but_requires_its_own_specification(self):
         import job_events
         self.manifest["rows"] = self.manifest["rows"][:1]

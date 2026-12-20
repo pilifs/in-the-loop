@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T11:52:47.710Z",
-  "duration_seconds": 44671,
+  "ended": "2026-12-20T12:05:10.926Z",
+  "duration_seconds": 45414,
   "stats": {
     "turns": 27,
-    "api_calls": 3378,
-    "tool_calls": 5955,
-    "tool_errors": 84,
+    "api_calls": 3437,
+    "tool_calls": 6067,
+    "tool_errors": 88,
     "compactions": 26,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 6389381,
-      "output_tokens": 1296500,
-      "cache_read_input_tokens": 575673982,
+      "input_tokens": 6438499,
+      "output_tokens": 1310541,
+      "cache_read_input_tokens": 588486291,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3085,
-    "Bash": 2541,
-    "apply_patch": 226,
+    "exec": 3140,
+    "Bash": 2587,
+    "apply_patch": 234,
     "spawn_agent": 66,
-    "followup_task": 30,
-    "wait": 5,
+    "followup_task": 31,
+    "wait": 7,
     "list_agents": 1,
     "send_message": 1
   },
@@ -484,24 +484,24 @@
     {
       "index": 26,
       "started": "2026-12-20T11:43:02.705Z",
-      "ended": "2026-12-20T11:52:47.710Z",
+      "ended": "2026-12-20T12:05:10.926Z",
       "turns": 1,
-      "api_calls": 57,
+      "api_calls": 116,
       "usage": {
-        "input_tokens": 181832,
-        "output_tokens": 19512,
-        "cache_read_input_tokens": 7809233,
+        "input_tokens": 230950,
+        "output_tokens": 33553,
+        "cache_read_input_tokens": 20621542,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 188579
+      "peak_context_tokens": 236858
     }
   ],
   "log": {
-    "sha256": "1a06a2aa458e93bf12336d0fa0ebc934c5292917dab1ed1fd892fce26adf83b5",
-    "bytes": 48521933,
-    "lines": 26769,
+    "sha256": "7ee060bf4a41c5ba442c6d7c15af174cb83142c09a424521f30767ce85932c3a",
+    "bytes": 48976968,
+    "lines": 27250,
     "gzip_bytes": null,
-    "cutId": "9b2c7e41dbcf72a40c55044ee71c7ba5b30d340d5ce8d918c0cefdeb5abadfa7",
+    "cutId": "521ae387118eb14f921994afa12953d839c17416f145aeae86b251333ad2c660",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1090,6 +1090,14 @@
       "summary": "Recover linked source reviews at their recorded publication commits",
       "body": "Merge round replay can now recover a synchronous source handoff when the supplied case is missing or has advanced. Validate the complete local edition with the same Java checks as an intact copy. Report the first unavailable publication before appending the round. An explicit Java workflow import remains bound to its own case.\n\nAll 3,186 selected tests passed without skips. A disposable copy with a modified review, a missing routing decision and a deleted case reproduced the same 14 events from the three local Jackson Core commits. Reimport added zero and the saved round rendered identically without Git. Seven rounds in a 3,041-event history retained all 27 discovery links.",
       "log_sha256": "1a06a2aa458e93bf12336d0fa0ebc934c5292917dab1ed1fd892fce26adf83b5"
+    },
+    {
+      "change_id": "wlnomsrzmzymorkzpsmrwkouqktupzln",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show client and job activity across unreadable observations",
+      "body": "Report skipped client, submission and resolution events by ID, source and kind on stderr. Keep valid work visible in turns, legs and jobs without guessing an attribution or consuming a tool start on an invalid finish. Let programmatic callers opt into partial activity. Keep checks on controller, collector and Java evidence and match first-format direct jobs by their exact normalized specification.\n\nAll 3,188 selected tests passed across 191 suites with zero skips. Six malformed records left the three offline reports unchanged except for diagnostics. The previous reader and this one agreed on 66 saved histories. The nine factory reports also matched at six cutoffs in a 3,041-event demonstration. The local client stand-ins added zero on repeat imports.",
+      "log_sha256": "7ee060bf4a41c5ba442c6d7c15af174cb83142c09a424521f30767ce85932c3a"
     }
   ],
   "logs": {
@@ -1747,6 +1755,15 @@
       "lines": 26769,
       "gzip_bytes": null,
       "cutId": "9b2c7e41dbcf72a40c55044ee71c7ba5b30d340d5ce8d918c0cefdeb5abadfa7",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "7ee060bf4a41c5ba442c6d7c15af174cb83142c09a424521f30767ce85932c3a": {
+      "url": null,
+      "bytes": 48976968,
+      "lines": 27250,
+      "gzip_bytes": null,
+      "cutId": "521ae387118eb14f921994afa12953d839c17416f145aeae86b251333ad2c660",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

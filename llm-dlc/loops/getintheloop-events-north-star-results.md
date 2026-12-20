@@ -4,6 +4,17 @@
 
 ## Where the work stands
 
+The [client and job views](../factory-events.md#follow-a-client-turn) now
+identify unreadable client and submission events while preserving independent
+work. Adding six malformed observations to the agy demo previously stopped
+all three views. Their text and JSON now match the earlier cutoff, with
+six IDs on stderr. All 28 clean outputs across the three clients and the
+3,041-event history matched byte for byte. The three views also matched
+the previous reader across 66 saved histories. A first-format direct
+submission with a null work ID matched only the exact specification
+among two fixture receipts with the same job ID. Evidence checks can
+still stop a report when a collector, controller or Java link is inconsistent.
+
 The [round importer](../factory-events.md#follow-a-whole-merge-round) recovered
 all three linked Jackson Core reviews from local publication commits in a
 disposable copy. One review had changed, another case lacked its routing

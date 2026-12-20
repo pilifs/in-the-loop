@@ -780,6 +780,10 @@ It still requires the exact normalized specification. A late request leaves earl
 The factory's `job_activity` joins the `jobs`, `turns` and `legs` views at one journal revision.
 Only an explicit input referencing a turn's context or binding links a submission to that turn.
 Each resolution displays its own matches, including reuse of earlier results.
+The three CLI views report unreadable v1 client and submission observations
+on stderr by ID, source and kind. A rejected resolution supplies no job link.
+The programmatic join requires an explicit `on_gap` callback to return partial
+activity. Collector, controller and Java evidence checks remain strict.
 The original job files, scheduler and delivery leases remain authoritative.
 
 The [job evidence reader](llm-dlc/tools/job_evidence.py) follows each Java

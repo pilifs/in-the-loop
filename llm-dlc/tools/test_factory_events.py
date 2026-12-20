@@ -1032,6 +1032,79 @@ class Integration(unittest.TestCase):
         self.assertEqual([len(r["turns"]) for r in b["requests"]], [1, 1, 0])
         self.assertEqual([r["results"] for r in b["requests"]], [[receipt], [], [receipt]])
 
+    def test_unreadable_client_and_request_rows_are_named_gaps_in_all_three_views(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+        import client_events
+
+        group = events.Group(None)
+        client = client_events.SOURCE
+        select = group.add(client, "selection", "ContextSelected",
+                           dict(invocation="step", session="work", attempt=0, planActions=["untrusted"]), "step")
+        supplied = group.add(client, "supplied", "ContextSupplied", dict(attempt=0), select)
+        tool = dict(attempt=0, tool="file_change")
+        start = group.add(client, "start", "ToolStarted", tool, supplied)
+        broken = group.add("jobs/direct", "broken", "JobSubmitted",
+                           dict(job="one", work="id", attempt="a", request="r", resultInputs=[{}]), select)
+        bad = [
+            group.add(client, "wrong", "ToolFinished", dict(tool, status=["private"]), supplied, start),
+            group.add(client_events.AGY, "short", "ToolStarted", {}, supplied),
+            group.add(client_events.CLAUDE, "broken", "ContextSelected", dict(attempt="a"), "step"),
+            group.add("jobs/direct", "request", "JobSubmitted", {}, select),
+            group.add("jobs/direct", "no-job", "JobResolved", dict(returned=dict(work="private"))),
+            broken,
+            group.add("jobs/direct", "result", "JobResolved",
+                      dict(file_action="write", returned=dict(job="one", work="id")), broken),
+            group.add("capture", "broken", "SessionCaptured", dict(session="work")),
+            group.add("agent", "empty", "ContextSupplied", {}, "step"),
+            group.add("agent-client", "empty", "ClientAttempt", {}, supplied),
+        ]
+        end = group.add(client, "end", "ToolFinished", dict(tool, status="completed"), supplied, start)
+        request = group.add("jobs/batch", "one", "BatchSubmitted", dict(request="logical", attempt="one", batch="b"), select)
+        result = dict(row="r", batch="b", file_action="reuse", returned=dict(job="one", work="id"))
+        for key, change in (("batch", dict(batch="other")), ("row", dict(row={})),
+                            ("requested", dict(requested={"work": "private"})), ("pins", dict(resultInputs=[{}]))):
+            bad.append(group.add("jobs/batch", key, "JobResolved", dict(result, **change), request))
+        resolved = group.add("jobs/batch", "ok", "JobResolved", result, request)
+        group.add(client, "exit", "ClientAttempt", dict(attempt=0, outcome="success"), supplied)
+        group.add(client, "future", "ContextSelected", {}, "step")
+        group.rows[-1]["version"] = 2
+        rows = [dict(r, id=events.identity(r["source"], r["key"]), offset=i) for i, r in enumerate(group.rows)]
+        clean = [r for r in rows if r["id"] not in bad]
+        with self.assertRaises(ValueError):
+            events.job_activity(rows)
+        expected = events.job_activity(clean)
+        gaps = []
+        actual = events.job_activity(rows, on_gap=gaps.append)
+        self.assertEqual(actual, expected)
+        self.assertCountEqual([r["id"] for r in gaps], bad)
+        turn, = actual[0]
+        self.assertEqual(turn["submissions"], [request])
+        self.assertEqual(turn["jobs"][0]["event"], resolved)
+        self.assertEqual([(t["start"], t["finish"]) for t in turn["tools"]], [(start, end)])
+        self.assertEqual(turn["result"]["outcome"], "success")
+
+        def read(action, *options):
+            with patch("sys.argv", ["factory_events.py", action, *options]), \
+                    patch.object(events.Events, "read", return_value=rows), \
+                    redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
+                events.main()
+            self.assertNotIn("private", out.getvalue() + err.getvalue())
+            self.assertNotIn("untrusted", out.getvalue())
+            if action != "show":
+                self.assertEqual(len(err.getvalue().splitlines()), len(bad))
+                for row in gaps:
+                    self.assertIn(" ".join(row[k] for k in ("id", "source", "kind")), err.getvalue())
+            return out.getvalue()
+
+        for action, data in zip(("turns", "jobs", "legs"), (*expected, [])):
+            self.assertEqual(json.loads(read(action, "--json")), data)
+            self.assertTrue(read(action))
+        overview = read("show")
+        for ref in bad:
+            self.assertIn(ref, overview)
+
     def test_collector_matches_returned_work_even_when_a_request_arrives_later(self):
         import job_events
         import batch

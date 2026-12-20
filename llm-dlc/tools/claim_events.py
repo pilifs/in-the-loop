@@ -377,7 +377,7 @@ def plan_action(row, by_id):
         # An arbitrary declared input (even another invocation's context)
         # cannot identify the client attempt that performed this operation.
         if (selected and selected["source"] in client_events.CLIENTS and selected["kind"] == "ContextSelected"
-                and selected["inputs"][:1] == [invocation] and selected["data"]["invocation"] == invocation):
+                and client_events.valid_selection(selected) and selected["data"]["invocation"] == invocation):
             result["selection"] = context
     return result
 

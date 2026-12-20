@@ -226,11 +226,72 @@ def append_collection(history, rows):
     return added
 
 
-def progress(rows, job=None):
+def _strings(data, *keys):
+    return all(isinstance(data.get(k), str) and data[k] for k in keys)
+
+
+def _work(source, data):
+    # Direct verification-job/v1 requests have an explicit null work ID.
+    # Only the normalized specification can match them to a receipt.
+    return (isinstance(data, dict) and _strings(data, "job")
+            and (_strings(data, "work") or (source == "jobs/direct" and "work" in data and data["work"] is None)))
+
+
+def _pins(data):
+    # Keep the journal's field order after validating and selecting safe fields.
+    return [dict(sorted(pin.items())) for pin in job_input_events.selected(data).get("resultInputs", [])]
+
+
+def _resolution(row, submissions):
+    """Check all fields used for matching before exposing any part of this row."""
+    source, data = row["source"], row["data"]
+    returned = data.get("returned")
+    if not _work(source, returned) or not _strings(data, "file_action"):
+        raise ValueError("missing returned job, work or disposition")
+    if source == "jobs/batch" and not _strings(data, "batch", "row"):
+        raise ValueError("missing batch or row")
+    requested = data.get("requested")
+    if requested is not None and not (isinstance(requested, dict) and _strings(requested, "job")):
+        raise ValueError("missing requested job")
+    if data.get("spec") is not None and not _strings(data, "spec"):
+        raise ValueError("invalid specification")
+    name = returned["job"]
+    parent, = row["inputs"]
+    request, pins = submissions.get(parent, (None, None))
+    if not request or request["source"] != source:
+        raise ValueError("resolution lacks its matching submission")
+    submitted = request["data"]
+    if source == "jobs/direct" and (name != submitted["job"] or returned["work"] != submitted["work"]):
+        raise ValueError("direct job differs from returned work")
+    if source == "jobs/batch" and data["batch"] != submitted["batch"]:
+        raise ValueError("resolution belongs to another batch")
+    item = dict(event=row["id"], submission=parent, request=submitted["request"],
+                attempt=submitted["attempt"], run=submitted.get("run"), inputs=request["inputs"],
+                action=data["file_action"], work=returned["work"], batch=data.get("batch"),
+                row=data.get("row"), requested=data.get("requested"), spec=data.get("spec"),
+                requestedNeeds=data.get("needs", submitted.get("needs", [])),
+                supersedes=data.get("supersedes") or submitted.get("supersedes"))
+    if source == "jobs/direct" and item["action"] == "reuse":
+        # Earlier observers only saw the existing job on this path.
+        item["storedRun"] = data.get("storedRun", item["run"])
+        if "storedRun" not in data:
+            item["run"] = None
+    if "mapAdvanced" in data:
+        item["mapAdvanced"] = data["mapAdvanced"]
+    if source == "jobs/batch":
+        pins = _pins(data)
+    if pins:
+        item["requestedResultInputs"] = [dict(pin) for pin in pins]
+    return name, item
+
+
+def progress(rows, job=None, *, on_gap=None):
     """Match returned work across independent streams, including late reuse.
 
     A match is an association, never a claim that a particular request
-    launched a worker. Preserve missing or mismatched records as gaps.
+    launched a worker. With on_gap, report an unreadable submission or
+    resolution by row and keep independent observations. Receipt checks
+    remain strict.
     """
     jobs = {}
     submissions, admitted, stored = {}, {}, {}
@@ -245,35 +306,21 @@ def progress(rows, job=None):
         source, kind, data = row["source"], row["kind"], row["data"]
         if row["version"] != 1:
             continue
-        if source in sources and kind == sources[source]:
-            submissions[row["id"]] = row
-        elif source in sources and kind == "JobResolved":
-            returned = data["returned"]
-            name = returned["job"]
-            parent, = row["inputs"]
-            request = submissions.get(parent)
-            if not request or request["source"] != source:
-                raise ValueError("resolution lacks its matching submission")
-            submitted = request["data"]
-            if source == "jobs/direct" and (name != submitted["job"] or returned["work"] != submitted["work"]):
-                raise ValueError("direct job differs from returned work")
-            if source == "jobs/batch" and data["batch"] != submitted["batch"]:
-                raise ValueError("resolution belongs to another batch")
-            item = dict(event=row["id"], submission=parent, request=submitted["request"],
-                        attempt=submitted["attempt"], run=submitted.get("run"), inputs=request["inputs"],
-                        action=data["file_action"], work=returned["work"], batch=data.get("batch"),
-                        row=data.get("row"), requested=data.get("requested"), spec=data.get("spec"),
-                        requestedNeeds=data.get("needs", submitted.get("needs", [])),
-                        supersedes=data.get("supersedes") or submitted.get("supersedes"))
-            if source == "jobs/direct" and item["action"] == "reuse":
-                # Earlier observers only saw the existing job on this path.
-                item["storedRun"] = data.get("storedRun", item["run"])
-                if "storedRun" not in data:
-                    item["run"] = None
-            if "mapAdvanced" in data:
-                item["mapAdvanced"] = data["mapAdvanced"]
-            if pins := (submitted if source == "jobs/direct" else data).get("resultInputs"):
-                item["requestedResultInputs"] = [dict(pin) for pin in pins]
+        if source in sources and kind in (sources[source], "JobResolved"):
+            try:
+                if kind == sources[source]:
+                    direct = source == "jobs/direct"
+                    valid = _work(source, data) if direct else _strings(data, "batch")
+                    if not valid or not _strings(data, "request", "attempt"):
+                        raise ValueError("invalid job submission")
+                    submissions[row["id"]] = row, _pins(data) if direct else []
+                    continue
+                name, item = _resolution(row, submissions)
+            except ValueError:
+                if on_gap is None:
+                    raise
+                on_gap(row)
+                continue
             entry(name)["requests"].append(item)
         elif source.startswith("collector/") and kind in job_input_events.KINDS:
             evidence.append(row)
@@ -313,7 +360,8 @@ def progress(rows, job=None):
         for request in group["requests"]:
             # A direct resubmit can advance a batch row. It still returned
             # a specific job file, so require that exact normalized spec.
-            batch_request = submissions[request["submission"]]["source"] == "jobs/batch"
+            submission, _ = submissions[request["submission"]]
+            batch_request = submission["source"] == "jobs/batch"
             key = ((name, request["batch"], request["row"], request["work"]) if batch_request
                    else (name, "spec", request["spec"]))
             request["results"] = matches.get(key, [])

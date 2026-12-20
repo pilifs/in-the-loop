@@ -186,8 +186,43 @@ def _tool(report, tools, row):
     tool.update(finish=ident, status=data.get("status"), exit=data.get("exit") if row["source"] == SOURCE else None)
 
 
-def turns(rows):
+def _valid_attempt(data):
+    value = data.get("attempt")
+    return (isinstance(value, str) and bool(value)) or type(value) is int
+
+
+def valid_selection(row):
+    data = row["data"]
+    binding = data.get("legBinding")
+    return (_valid_attempt(data) and row["inputs"][:1] == [data.get("invocation")]
+            and isinstance(data.get("session"), str) and bool(data["session"])
+            and (binding is None or (binding in row["inputs"][1:] and isinstance(data.get("run"), str))))
+
+
+def _readable(row):
+    """Reject unusable labels before a row can consume a start or change a binding."""
+    kind, data = row["kind"], row["data"]
+    if kind == "ContextSelected":
+        return valid_selection(row)
+    if not row["inputs"] or not _valid_attempt(data):
+        return False
+    if kind == "ThreadBound":
+        return isinstance(data.get("thread"), str) and bool(data["thread"])
+    if kind in ("ToolStarted", "ToolFinished"):
+        return (isinstance(data.get("tool"), str) and bool(data["tool"])
+                and isinstance(data.get("status", ""), str))
+    if kind in ("LaunchFailed", "ClientAttempt"):
+        return isinstance(data.get("outcome", kind), str)
+    return True
+
+
+def turns(rows, *, on_gap=None):
     """Match only explicit attempt inputs. No binding file or transcript reconstruction."""
+    def gap(row):
+        if on_gap is None:
+            raise ValueError("invalid client observation")
+        on_gap(row)
+
     reports = []
     owners, tools, results, cuts = {}, {}, {}, {}
     streams = {}
@@ -212,6 +247,9 @@ def turns(rows):
                     owners[ref]["submissions"].append(ident)
             continue
         if source == "capture" and kind == "SessionCaptured":
+            if not all(k in data for k in ("session", "bytes", "lines", "generation", "sha256", "sourceEnd")):
+                gap(row)
+                continue
             cuts[ident] = row
             # The first demo recorded the factory session and linked directly.
             for ref in row["inputs"]:
@@ -232,33 +270,46 @@ def turns(rows):
                     **{k: cut["data"][k] for k in ("bytes", "lines", "generation", "sha256", "sourceEnd")}))
             continue
         if source == "agent" and kind == "ContextSupplied":
+            if not isinstance(data.get("session"), str) or not data.get("invocation"):
+                gap(row)
+                continue
             if row["inputs"][:1] != [data["invocation"]]:
                 continue
             # The original receiving adapter knew the supplied prompt but
             # did not observe a separate selection or tool stream.
-            report = dict(**data, selection=None, supplied=ident, thread=None, resume=None, number=None,
+            selected = {k: v for k, v in data.items() if k in ("invocation", "session", "run", "phase", "promptSha256")}
+            report = dict(selected, selection=None, supplied=ident, thread=None, resume=None, number=None,
                           result=None, tools=[], submissions=[], captures=[])
             reports.append(report)
             owners[ident] = report
             continue
         if source == "agent-client" and kind == "ClientAttempt" and row["inputs"]:
             report = owners.get(row["inputs"][0])
+            if (not isinstance(data.get("outcome"), dict)
+                    or not all(k in data for k in ("session", "invocation", "promptSha256", "attempts", "thread", "resumed"))):
+                gap(row)
+                continue
             if (report and report["selection"] is None and report["session"] == data["session"]
                     and report["invocation"] == data["invocation"]
-                    and report["promptSha256"] == data["promptSha256"]):
+                    and report.get("promptSha256") == data["promptSha256"]):
                 report.update(number=data["attempts"], thread=data["thread"], resume=data["resumed"])
-                report["result"] = dict(event=ident, outcome="binding snapshot", **data["outcome"])
+                outcome = {k: v for k, v in data["outcome"].items() if k in ("ended", "exit", "result")}
+                report["result"] = dict(event=ident, outcome="binding snapshot", **outcome)
                 results[ident] = report
             continue
-        if (source not in CLIENTS or not row["inputs"] or kind not in (
+        if (source not in CLIENTS or kind not in (
                 "ContextSelected", "ContextSupplied", "ThreadBound", "ToolStarted", "ToolFinished",
                 "LaunchFailed", "ClientAttempt")):
             continue
+        if not _readable(row):
+            gap(row)
+            continue
         attempt = data["attempt"]
         if kind == "ContextSelected":
-            if data["invocation"] != row["inputs"][0]:
-                continue
-            report = dict(data, client=CLIENTS[source], selection=ident, inputs=row["inputs"][1:],
+            names = ("attempt", "invocation", "session", "number", "model", "effort", "resume",
+                     "promptSha256", "run", "phase", "purpose", "legBinding")
+            selected = {k: v for k, v in data.items() if k in names}
+            report = dict(selected, client=CLIENTS[source], selection=ident, inputs=row["inputs"][1:],
                           supplied=None, thread=None, result=None, binding=None, tools=[],
                           submissions=[], captures=[], captureDetails=[])
             reports.append(report)
@@ -277,7 +328,7 @@ def turns(rows):
             if source == CLAUDE:
                 stream = streams.get(row["inputs"][1]) if len(row["inputs"]) == 2 else None
                 if (not stream or stream[0] != report["invocation"] or attempt != stream[0]
-                        or data["promptSha256"] != report["promptSha256"]):
+                        or not data.get("promptSha256") or data["promptSha256"] != report.get("promptSha256")):
                     continue
                 report["stream"] = row["inputs"][1]
                 for item in stream[1]:
@@ -351,8 +402,8 @@ def describe(reports):
     if not reports:
         print("No recorded client turns. Launch agent_client.py with itl run --events.")
     for report in reports:
-        print("session", report["session"], report.get("client", "legacy"), report.get("purpose", "turn"), report["number"],
-              "invocation", report["invocation"])
+        print("session", report["session"], report.get("client", "legacy"), report.get("purpose", "turn"),
+              report.get("number", "unknown"), "invocation", report["invocation"])
         if link := report.get("contribution"):
             print("  commit", link["commit"], "invocation assertion", link["assertion"], "ITL session", link["session"])
         if report.get("run") or report.get("phase"):
@@ -360,10 +411,10 @@ def describe(reports):
         if report.get("legBinding"):
             print("  controller binding", report["legBinding"])
         if report["selection"]:
-            print("  selected", show(report["model"]), show(report["effort"]), report["selection"])
+            print("  selected", show(report.get("model", "unknown")), show(report.get("effort", "unknown")), report["selection"])
         if report.get("inputs"):
             print("  declared inputs", *report["inputs"])
-        if report["resume"]:
+        if report.get("resume"):
             print("  requested resume", show(report["resume"]))
         if report["supplied"]:
             print("  prompt supplied to process", report["supplied"])

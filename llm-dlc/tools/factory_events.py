@@ -401,6 +401,11 @@ class Java:
         return conclusions
 
 
+def report_gap(row):
+    """Keep partial results machine-readable and diagnostics free of payloads."""
+    print("ITL history gap · skipped", row["id"], row["source"], row["kind"], file=sys.stderr)
+
+
 def describe(rows):
     for row in rows:
         data = row["data"]
@@ -408,6 +413,9 @@ def describe(rows):
         if not isinstance(payload, dict):
             payload = {}
         visible = fields(payload, "name run phase invocation number landing case job count claim side kind conclusion formalConclusion checkerBlocker stoppedAt state handler status after aggregate generation destination")
+        if (row["source"].startswith("agent-client/") and row["kind"] in ("ToolStarted", "ToolFinished")
+                and not isinstance(visible.get("status"), str)):
+            visible.pop("status", None)
         if row["source"] in ("merge-rounds", "merge-intake", "rounds", "round-results"):
             visible.update(fields(data, "parent round position slot merge entry sealSha256"))
         if row["kind"] == "ClaimReassessed" and row["source"].startswith("java/"):
@@ -415,7 +423,10 @@ def describe(rows):
         if row["source"] == "intake" and row["kind"] == "BriefAdmitted":
             visible.update(settings=data["settings"], origins=data["origins"])
         if row["source"] in ("jobs/batch", "jobs/direct") and row["kind"] == "JobResolved":
-            visible.update(job=data["returned"]["job"], action=data["file_action"])
+            returned = data.get("returned")
+            if (isinstance(returned, dict) and isinstance(returned.get("job"), str)
+                    and isinstance(data.get("file_action"), str)):
+                visible.update(job=returned["job"], action=data["file_action"])
         if row["source"] == "writer-progress" and row["kind"] == "DeliveriesObserved":
             if row["version"] == 1:
                 visible["outstanding"] = [d["consumer"] for d in data["deliveries"] if d["state"] != "done"]
@@ -426,11 +437,24 @@ def describe(rows):
             print("   from", *row["inputs"])
 
 
-def job_activity(rows, job=None, *, evidence=True, plans=True):
-    """Follow explicit context inputs in both directions at the same journal cut."""
+def job_activity(rows, job=None, *, evidence=True, plans=True, on_gap=None):
+    """Follow explicit context inputs in both directions at the same journal cut.
+
+    Supply on_gap(row) for a partial display of client and request activity.
+    Collector and evidence checks always apply.
+    """
     import client_events
-    turns = client_events.turns(rows)
-    groups = job_events.progress(rows, job)
+    rejected = set()
+
+    def job_gap(row):
+        if row["kind"] != "JobResolved":
+            rejected.add(row["id"])
+        on_gap(row)
+
+    groups = job_events.progress(rows, job, on_gap=job_gap if on_gap is not None else None)
+    # A malformed submission cannot identify work performed by a client.
+    visible = (r for r in rows if r["id"] not in rejected) if rejected else rows
+    turns = client_events.turns(visible, on_gap=on_gap)
     if evidence:
         import job_evidence
         job_evidence.connect(rows, groups)
@@ -621,7 +645,7 @@ def main():
     if args.action in ("turns", "legs", "jobs"):
         try:
             turns, groups = job_activity(rows, getattr(args, "job", None), evidence=args.action == "jobs",
-                                         plans=args.action == "legs")
+                                         plans=args.action == "legs", on_gap=report_gap)
         except (KeyError, TypeError, ValueError, AttributeError, IndexError):
             parser.error("inconsistent client, plan or job observations")
     if args.action == "legs":
