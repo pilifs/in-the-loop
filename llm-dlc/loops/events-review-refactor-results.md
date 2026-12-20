@@ -7,7 +7,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 43, the 111 commits `e27e3e78c2a1` to `7ad7aa29df1a`. Sixty-three
+- **Reviewed:** events-run cycles 1 to 44, the 113 commits `e27e3e78c2a1` to `1a7db3b4a3be`. Sixty-three
   findings follow, forty-four of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
@@ -211,6 +211,11 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   there on seven journals (41 sessions, 15 commits against `itl why`, 597 events), and the listing's lines
   only gained what the index holds. The index is refused on a copy that lacks one session detail, where the
   list in text reads on.
+  Cycle 44 adds no finding either: `itl link` takes several `--invocation` and commits their assertions in
+  one append under one shared payload (nineteen scenarios in a new repository, the journal's files the same
+  bytes after every refusal, and cycle 43's binary reads the result as cycle 44's does), and
+  `itl why --tools --json` is the plain report with each step's turns as `itl show STEP --tools --json`
+  gives them (16 commits, 127 steps).
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -299,7 +304,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 43. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 44. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -3926,6 +3931,66 @@ store's five, the sixteen of `engine/python/test_events.py` and the 42 of `test_
 merge of this run's tip with `7ad7aa29df1a` conflicts only in the generated test inventory and one trace
 manifest.
 
+#### Read and found correct in cycle 44
+
+Two commits: `92e251a38fbf` (`itl link --invocation ID [--invocation ID ...] [REV]`: the selected steps
+checked once and their new assertions committed together) and `1a7db3b4a3be` (`itl why --tools`,
+`Events.contributions(tools=True)`: the recorded tools of every contributing step in one report). No
+finding; three remarks. Checked on an export of `1a7db3b4a3be` with a release build, beside cycle 43's
+binary.
+
+**Several steps in one update.** `link` reads the steps, refuses before it writes when one is unknown,
+reads the details of the selected steps alone, and stages one payload for all the new assertions, which go
+into one `append` with the commit's observation (`engine/cli/src/sessions.rs:174-231`,
+`Store::stage_attachment`, `engine/local/src/payload.rs:55-66`). The journal's form does not change: a link's
+payload is the commit it names, so two links to one commit already shared a file by its digest, and the
+records still carry one ID and one step each. In a new repository with eight recorded commands and one
+commit, nineteen of nineteen expectations hold:
+
+| Scenario | What came |
+|---|---|
+| Three steps in one command | three receipts, each with its step and the commit; `itl why` holds exactly those three, active; no pending group at the head |
+| A mixed retry (one linked, one new) | the existing assertion named with its step, one new one, and no new payload file |
+| All four again | four `existing assertion` lines, the journal's files the same bytes |
+| After a withdrawal, that step and another | a new assertion for the withdrawn step alone |
+| An unknown step among them; no ID; a word after the revision; a flag after it | each refused, exit 2, nothing printed, the files the same bytes |
+| One step named twice; one step alone, again | one receipt in the single form, which is cycle 43's; then `existing assertion ID` alone |
+| Cycle 43's binary on the result | `why HEAD --json` and `sessions --json` the same bytes as cycle 44's |
+| A selected step whose detail's payload is gone | refused, "missing extension payload data-…", nothing printed or written |
+| Two other steps linked meanwhile | linked, and the commit's payload is written again, after which `why` reads all eight |
+
+By reading: the details' reader now keeps the bytes of the payload it read last
+(`sessions.rs:110-128`), and a payload that is missing is asked for again at the next record, so a present
+one after it is never taken for it; `pack` stages an application pack through the same function
+(`engine/cli/src/events.rs:179-185`), with the records it made before.
+
+**The tools behind a commit.** For the 16 commits of eight journals (the three demonstrations' copies,
+four repositories of made-up sessions, the one above):
+
+| Check | Holds |
+|---|---|
+| `why COMMIT` in text and in JSON prints the same bytes as under cycle 43 | 16 and 16 of 16 |
+| `why COMMIT --tools --json` without its turns is the plain report; each step is there once | 16 and 16 of 16 |
+| The same bytes with the flags the other way round, and again `--at` the head it names | 16 and 16 of 16 |
+| A step's `turns` and `capture_failure` are those of `show STEP --tools --json` at that head | 127 of 127 |
+| The report in text is read | 16 of 16 |
+
+**Three remarks.** (1) Only three of the 127 steps have a turn, one tool call each (the demonstrations'):
+the equality with the separate reads is shown on those and on 124 empty lists. (2)
+`Events.contributions(tools=True)` has no fallback: with cycle 43's binary it ends in a `ValueError` that
+carries the earlier usage line, and the plain call still answers. (3) A step one of whose details has lost its payload cannot be linked again
+while it is missing; linking another step to the same commit writes the payload back, since it is named by
+its digest, which is what cleared it here. The refusal is what the commit message promises; its text names
+the file and not that remedy.
+
+**The views, the demonstrations, the tests and the merge.** 124 of 124 session and event views print the
+same bytes under cycle 43's binary and cycle 44's, and the nine factory views from the three copies under
+cycle 43's tools and binary, cycle 44's, and cycle 44's tools with cycle 43's binary, each read with exit
+0. The three demonstrations end with exit 0 and 97, 97 and 98 events, and add none on a repeat. The engine's
+44 `adoption` tests pass, the two unit tests of the binary, the local store's five, the sixteen of
+`engine/python/test_events.py` and the 42 of `test_factory_events.py`. A trial merge of this run's tip with
+`1a7db3b4a3be` conflicts only in the generated test inventory and one trace manifest.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -5719,8 +5784,7 @@ would be one call. `jobs/storage_copy.py` is free today, but the caller that wou
 
 ## Next
 
-1. Review events-run cycle 44 (finished 2026-12-20 19:42:01Z) and whatever follows, starting after
-   `7ad7aa29df1a`.
+1. Review events-run cycle 45 and whatever follows, starting after `1a7db3b4a3be`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -6226,3 +6290,8 @@ every commit and the inputs, the inspection and the listing of every event, and 
 its own folder name, owner-only, as real files: a hard-linked copy is refused). The view comparisons name
 each demonstration's saved copy itself, `copy/<digest>`, since the folder above it is refused as no
 journal by every build: `factory_views.py COPY... -- EXPORT=BINARY ...` counts a view only when it is read.
+
+The cycle 44 checks used an export of `1a7db3b4a3be` and a release build of it, beside cycle 43's.
+`verify44a.py OLD NEW LABS` makes the repository, records eight commands with `itl run -- true` and goes
+through the link scenarios, printing each expectation with `ok` or `NOT`; `verify44b.py OLD NEW SPEC...`
+compares the combined report with `why --json` and with `show STEP --tools --json` for every step.
