@@ -2,9 +2,9 @@
 
 [Walkthrough and migration table](../factory-events.md) · [Local sessions](../../engine/cli/README.md#reopen-a-session) · [Add an event](../../engine/python/events.md)
 
-## Stopping point
+## Where the work stands
 
-Reached for local use. Start with an ordinary checkout, reopen a session by its position, follow a declared handoff and link only the steps that contributed to a commit. The [adoption test](../../engine/cli/tests/adoption.rs) uses three sessions, an observed file transfer, a failed check, a passing check and two commits. Continuing the second session leaves the first commit's answer unchanged. Whole-session assertions retain their original meaning.
+This works for local use. Start with an ordinary checkout, reopen a session by its position, follow a declared handoff and link only the steps that contributed to a commit. The [adoption test](../../engine/cli/tests/adoption.rs) uses three sessions, an observed file transfer, a failed check, a passing check and two commits. Continuing the second session leaves the first commit's answer unchanged. Whole-session assertions retain their original meaning.
 
 The [factory demonstration](../tools/event_demo.py) covers all nine families in one temporary checkout. The local agent adapter uses a scripted client. It makes two submissions for one job. The existing runner counts the three registered claims once. The original Java checker and controls are represented by retained Commons IO 879 receipts. One parent claim is refuted and its fix is established within the registered scope. The other two claims are established on both sides. An extra Jackson Core 1693 import shows a parent JVM counterexample and an open formal result on both sides. There was no new proof attempt.
 
