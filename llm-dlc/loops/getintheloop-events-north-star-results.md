@@ -12,11 +12,21 @@ The [factory demonstration](../tools/event_demo.py) covers all nine families in 
 
 The same private journal holds standard sessions, invocation links and typed application references. Rust checks occurrence identities, retries and prior inputs. The application provides the versioned payload and execution policy. A trusted Python subscription turns a fresh event into a recorded request and outcome. Only a new live event can start a handler. Reading or importing history has no execution authority.
 
-The writer's historical status command reads a saved ITL cut without a writer database. A live refresh, a rebuild and the original writer agreed on consumer progress and viewer invalidations. A separate synthetic finding produced one local delivery and one pending decision. Reimporting the writer cut added nothing. Importing the Jackson case twice added 57 observations and then zero. The [word-count example](../../engine/python/word_count.py) recorded one request and one completion across two calls on identical bytes.
+The writer's historical status command reads a saved ITL cut without a writer database. A live refresh, a rebuild and the original writer agreed on consumer progress and viewer invalidations. A separate synthetic finding produced one local delivery and one pending decision. Reimporting the writer cut added nothing. The [word-count example](../../engine/python/word_count.py) recorded one request and one completion across two calls on identical bytes.
+
+## Follow a result from the session
+
+`itl run --events` supplies the child with a recorded invocation ID. `itl show` links to `itl events --from ID` and the events link back to the session. The factory uses the same traversal. A snapshot also supports `sessions`, `show` and `why` without the checkout.
+
+The [job view](../factory-events.md#follow-a-job) now reads the ordinary collector's events. In the demonstration, both submission attempts match the same execution and the application checks the count before using it. A separate disposable direct submission and its resubmission each matched their own result. The writer links accepted conclusions by case and exact review bytes. The demonstration recorded 56 events and rebuilt the same job and writer views offline.
+
+The standalone imports added 58 observations for Jackson, three for the local receipt and eight for the companion writer example. Each second import added zero. The Jackson formal blocker remains the checker's missing support for `java.nio.file.Files.createTempFile`. Retry only when the checker models that operation faithfully or the registered scope has a justified replacement. The historical JVM counterexample remains independent.
 
 ## Evidence and limits
 
 The first integration test run caught an unrecognized runner fingerprint. The new fingerprint covers the optional observer in the submission commands. The admission and timeout code and the workload implementations stayed unchanged. The rerun passed all 3,212 tests in 192 selected suites. Tests also exercise unconfirmed intake, inline prompt exclusion, outstanding deliveries before later completions and an open side awaiting evidence.
+
+A nested payload accepted at the JSON depth limit once made its entire pack unreadable. The reader now decodes each entry separately and reopened the failing history unchanged. Tests cover that boundary and reject wide Python integers before a handler sees them. A focused traversal excludes siblings even when they share an input or contribute to the same downstream view.
 
 One local timing check appended 256 small events into a fresh store three times with each debug binary. Median wall time fell from 1.152 seconds with 256 payload files to 0.061 seconds with one. Retries in reverse order added nothing. Each pack is checked against its commitment on read. This measures one local command and filesystem. Every process still verifies the journal. Long-lived services, large imports and independent worktrees need separate capacity planning.
 

@@ -8,8 +8,9 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "engine/python"))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT / "engine/python"), str(ROOT / "jobs")]
 from itl_events import Events, event, identity
+import job_events
 
 
 def digest(raw):
@@ -117,24 +118,11 @@ def captured(group, attempt, cut, state):
                      fields(cut, "session generation scanner policySelection sha256 bytes lines sourceEnd"), attempt)
 
 
-def job_result(group, output, requests=()):
-    """Use the collector's copy, including for direct jobs without a recorded submitter."""
-    receipt = output.receipt
-    job = receipt["id"]
-    pin = digest(output.raw)
-    spec = receipt["job"]["spec"]
-    attempt = fields(receipt.get("attempt") or {}, "id number previous")
-    source = "collector/" + job
-    data = dict(job=job, attempt=attempt, sourceCommit=receipt["sourceCommit"],
-                spec=receipt["job"]["sha256"], needs=spec.get("needs", []),
-                supersedes=spec.get("supersedes"), batch=spec.get("batch"))
-    admitted = receipt.get("timing", {}).get("queue", {}).get("admittedAt")
-    parents = list(requests)
-    if admitted:
-        parents = [group.add(source, pin + "/admitted", "JobAdmitted", data, *parents, at=admitted)]
-    return group.add(source, pin, "JobCollected",
-                     dict(**data, receiptSha256=pin, status=receipt["status"],
-                          startedAt=receipt["startedAt"]), *parents, at=receipt["finishedAt"])
+def job_result(group, output):
+    """The same receipt adapter serves the collector and retained Java runs."""
+    job = output.receipt["id"]
+    group.rows.extend(job_events.receipt_events(job, output.raw))
+    return identity("collector/" + job, digest(output.raw))
 
 
 class Java:
@@ -256,7 +244,7 @@ def describe(rows):
         payload = data.get("payload") if row["source"].startswith("writer/") else data
         if not isinstance(payload, dict):
             payload = {}
-        visible = fields(payload, "name run phase invocation number landing case job claim side kind conclusion formalConclusion checkerBlocker state handler status after aggregate generation destination")
+        visible = fields(payload, "name run phase invocation number landing case job count claim side kind conclusion formalConclusion checkerBlocker state handler status after aggregate generation destination")
         if row["source"] == "intake" and row["kind"] == "BriefAdmitted":
             visible.update(settings=data["settings"], origins=data["origins"])
         if row["source"] in ("jobs/batch", "jobs/direct") and row["kind"] == "JobResolved":
@@ -268,6 +256,27 @@ def describe(rows):
             print("   from", *row["inputs"])
 
 
+def describe_jobs(groups):
+    for group in groups:
+        print(group["job"])
+        for request in group["requests"]:
+            row = f' row {request["row"]}' if request["row"] else ""
+            print(f'  {request["action"]}{row}  request {json.dumps(request["request"])}  attempt {request["attempt"]}')
+            if request["run"] or request["inputs"]:
+                print("    run", json.dumps(request["run"]), "inputs", *request["inputs"])
+            print("    resolved", request["event"], "→", " ".join(request["results"]) or "no matching receipt")
+        if not group["requests"]:
+            print("  no recorded request")
+        for result in group["results"]:
+            attempt = result["attempt"].get("id", "unknown")
+            print(f'  {result["status"]}  execution {attempt}  result {result["event"]}')
+            if result["supersedes"]:
+                print("    supersedes", result["supersedes"])
+            for field in ("admittedAt", "startedAt", "finishedAt", "collectedAt"):
+                if result[field]:
+                    print("   ", field, result[field])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--itl", default="itl")
@@ -275,6 +284,13 @@ def main():
     show = sub.add_parser("show")
     show.add_argument("--from", dest="focus")
     show.add_argument("--offline", type=Path)
+    jobs = sub.add_parser("jobs", help="match requests to observed executions and receipts")
+    jobs.add_argument("job", nargs="?")
+    jobs.add_argument("--offline", type=Path)
+    jobs.add_argument("--json", action="store_true")
+    collect = sub.add_parser("import-job", help="record an existing collected receipt in this worktree")
+    collect.add_argument("job")
+    collect.add_argument("--root", type=Path, default=Path.cwd())
     writer = sub.add_parser("import-writer")
     writer.add_argument("folder", type=Path)
     java = sub.add_parser("import-java")
@@ -283,11 +299,20 @@ def main():
     history = Events(executable=args.itl)
     if args.action == "show":
         return describe(history.read(offline=args.offline, focus=args.focus))
+    if args.action == "jobs":
+        groups = job_events.progress(history.read(offline=args.offline), args.job)
+        if args.job and not groups:
+            parser.error("no recorded request or result for job")
+        return print(json.dumps(groups)) if args.json else describe_jobs(groups)
     group = Group(history)
-    if args.action == "import-writer":
+    if args.action == "import-job":
+        import project_evidence
+        job_result(group, project_evidence.JobOutput(args.root, args.job))
+    elif args.action == "import-writer":
         import writer_events
-        writer_events.snapshot(group, json.loads((args.folder / "events.json").read_bytes()),
-                               json.loads((args.folder / "deliveries.json").read_bytes()))
+        records = json.loads((args.folder / "events.json").read_bytes())
+        writer_events.snapshot(group, records, json.loads((args.folder / "deliveries.json").read_bytes()),
+                               links=writer_events.evidence_links(history.read(), records))
     else:
         case = Java(ROOT, args.case.resolve())
         case.register(group)

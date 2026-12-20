@@ -19,6 +19,41 @@ _BY_KIND = {
 }
 
 
+def evidence_links(rows, records):
+    """Choose earlier evidence by the exact version the writer observed.
+
+    A second import preserves the inputs of the original observation. Later
+    discoveries cannot retroactively become inputs to an earlier event.
+    """
+    receipts, reviews, prior = {}, defaultdict(list), {}
+    for row in rows:
+        source, kind, data = row["source"], row["kind"], row["data"]
+        if row["version"] != 1:
+            continue
+        if kind == "JobCollected" and source.startswith("collector/"):
+            if source == "collector/" + data["job"] and row["key"] == data["receiptSha256"]:
+                receipts[data["job"], row["key"]] = row["id"]
+        elif kind == "ClaimReviewed" and source.startswith("java/"):
+            reviews["review/" + source[5:], data["reviewSha256"]].append(row["id"])
+        elif source.startswith("writer/"):
+            prior[source, row["key"]] = row["inputs"]
+    links = {}
+    for record in records:
+        p = record["payload"]
+        ident = p["id"]
+        key = ("writer/" + p["repository"], ident)
+        if key in prior:
+            links[ident] = prior[key]
+        elif p["kind"] in ("JobReceiptObserved", "ReviewEvidenceAvailable"):
+            if ref := receipts.get((p.get("job"), p.get("receipt"))):
+                links[ident] = [ref]
+        elif p["kind"] == "ViewPublished" and p["aggregate"].startswith("review/"):
+            pin = p.get("files", {}).get("review.json")
+            if refs := reviews.get((p["aggregate"], pin)):
+                links[ident] = refs
+    return links
+
+
 def snapshot(group, records, deliveries, *, links=None, live=False):
     """One complete scan in native sequence order, then a delivery state observation.
 

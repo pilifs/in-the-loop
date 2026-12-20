@@ -1,4 +1,4 @@
-"""Optional observer for the common manifest submission path.
+"""Optional submission and receipt observers and a read-only job projection.
 
 No event configuration or destination comes from the manifest. The caller can
 also use observe_batch with its own Events instance after a successful submit.
@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from dataclasses import asdict
 from datetime import datetime, timezone
+import hashlib
+import json
 import os
 from pathlib import Path
 import sys
@@ -45,7 +47,7 @@ def direct(root, job, disposition, work):
         event(source, inv.attempt, "JobSubmitted", data, inputs=inputs(inv),
               occurred=datetime.now(timezone.utc).isoformat()),
         event(source, inv.attempt + "/result", "JobResolved",
-              dict(returned=dict(job=job["id"], work=work), file_action=disposition),
+              dict(returned=dict(job=job["id"], work=work), file_action=disposition, spec=spec_digest(job)),
               inputs=[identity(source, inv.attempt)])])
 
 
@@ -67,3 +69,143 @@ def observe_batch(history, seen, jobs):
                           inputs=[identity(source, inv.attempt)]))
     history.append(rows)
 
+
+def spec_digest(job):
+    # The runner hashes normalized JSON. Outcome.spec_sha256 pins the
+    # bytes on disk, which can differ even for an identical specification.
+    return hashlib.sha256(json.dumps(job, sort_keys=True).encode()).hexdigest()
+
+
+def receipt_events(job, raw):
+    """One receipt has the same history regardless of which requests have arrived."""
+    receipt = json.loads(raw)
+    spec = receipt["job"]["spec"]
+    if (job != receipt["id"] or job != spec["id"]
+            or receipt["job"]["sha256"] != spec_digest(spec)):
+        raise ValueError("receipt, job and normalized specification disagree")
+    if spec.get("batch"):
+        import batch
+        try:
+            if spec["batch"]["work"] != batch.work_identity(spec):
+                raise ValueError("batch work differs from collected specification")
+        except batch.Problem as exc:
+            raise ValueError("invalid batch work identity") from exc
+    pin = hashlib.sha256(raw).hexdigest()
+    source = "collector/" + job
+    attempt = receipt.get("attempt") or {}
+    data = dict(job=job, attempt={k: attempt[k] for k in ("id", "number", "previous") if k in attempt},
+                sourceCommit=receipt["sourceCommit"], spec=receipt["job"]["sha256"],
+                needs=spec.get("needs", []), supersedes=spec.get("supersedes"), batch=spec.get("batch"))
+    admitted = receipt.get("timing", {}).get("queue", {}).get("admittedAt")
+    parents = []
+    if admitted:
+        yield event(source, pin + "/admitted", "JobAdmitted", data, occurred=admitted)
+        parents = [identity(source, pin + "/admitted")]
+    # Preserve v1's execution finish time. Collection can happen much later.
+    yield event(source, pin, "JobCollected",
+                dict(**data, receiptSha256=pin, status=receipt["status"], startedAt=receipt["startedAt"]),
+                inputs=parents, occurred=receipt["finishedAt"])
+    if collected := (receipt.get("collected") or {}).get("at"):
+        yield event(source, pin + "/stored", "ReceiptStored", dict(job=job, receiptSha256=pin),
+                    inputs=[identity(source, pin)], occurred=collected)
+
+
+def collection(root, report, layout):
+    """Revisiting a receipt after an interrupted collect is an idempotent import."""
+    jobs = dict.fromkeys(row["id"] for key in ("collected", "already", "uncommitted") for row in report[key])
+    for job in jobs:
+        try:
+            folder = layout.find_result(root, job)
+            if not folder:
+                raise ValueError("missing collected receipt")
+            records = list(receipt_events(job, (folder / "result.json").read_bytes()))
+        except (OSError, KeyError, ValueError, TypeError, AttributeError) as exc:
+            print(f"{job}: ITL receipt gap: {exc}", file=sys.stderr)
+            continue
+        yield from records
+
+
+def append_collection(history, rows):
+    for start in range(0, len(rows), 512):
+        history.append(rows[start:start + 512])
+
+
+def progress(rows, job=None):
+    """Match returned work across independent streams, including late reuse.
+
+    A match is an association, never a claim that a particular request
+    launched a worker. Preserve missing or mismatched records as gaps.
+    """
+    jobs = {}
+    submissions, admitted, stored = {}, {}, {}
+    sources = {"jobs/batch": "BatchSubmitted", "jobs/direct": "JobSubmitted"}
+    matches = {}
+
+    def entry(name):
+        return jobs.setdefault(name, dict(job=name, requests=[], results=[]))
+
+    for row in rows:
+        source, kind, data = row["source"], row["kind"], row["data"]
+        if row["version"] != 1:
+            continue
+        if source in sources and kind == sources[source]:
+            submissions[row["id"]] = row
+        elif source in sources and kind == "JobResolved":
+            returned = data["returned"]
+            name = returned["job"]
+            if job is not None and name != job:
+                continue
+            parent, = row["inputs"]
+            request = submissions.get(parent)
+            if not request or request["source"] != source:
+                raise ValueError("resolution lacks its matching submission")
+            submitted = request["data"]
+            if source == "jobs/direct" and (name != submitted["job"] or returned["work"] != submitted["work"]):
+                raise ValueError("direct job differs from returned work")
+            if source == "jobs/batch" and data["batch"] != submitted["batch"]:
+                raise ValueError("resolution belongs to another batch")
+            item = dict(event=row["id"], submission=parent, request=submitted["request"],
+                        attempt=submitted["attempt"], run=submitted.get("run"), inputs=request["inputs"],
+                        action=data["file_action"], work=returned["work"], batch=data.get("batch"),
+                        row=data.get("row"), requested=data.get("requested"), spec=data.get("spec"),
+                        requestedNeeds=data.get("needs", submitted.get("needs", [])),
+                        supersedes=data.get("supersedes") or submitted.get("supersedes"))
+            entry(name)["requests"].append(item)
+        elif source.startswith("collector/") and kind in ("JobAdmitted", "JobCollected", "ReceiptStored"):
+            name = data["job"]
+            if job is not None and name != job:
+                continue
+            if source != "collector/" + name:
+                raise ValueError("collector source and job disagree")
+            if kind == "JobAdmitted":
+                admitted[source, row["id"]] = row["occurred"]
+            elif kind == "ReceiptStored":
+                result, = row["inputs"]
+                if result != identity(source, data["receiptSha256"]) or row["key"] != data["receiptSha256"] + "/stored":
+                    raise ValueError("storage time belongs to another receipt")
+                stored[result] = row["occurred"]
+            else:
+                if data["receiptSha256"] != row["key"]:
+                    raise ValueError("collector occurrence differs from receipt pin")
+                admission = identity(source, row["key"] + "/admitted")
+                item = dict(event=row["id"], receipt=row["key"], status=data["status"],
+                            attempt=data["attempt"], sourceCommit=data["sourceCommit"],
+                            spec=data["spec"], batch=data["batch"], needs=data["needs"],
+                            supersedes=data["supersedes"], startedAt=data["startedAt"],
+                            finishedAt=row["occurred"],
+                            admittedAt=admitted.get((source, admission)) if admission in row["inputs"] else None)
+                entry(name)["results"].append(item)
+                if item["spec"]:
+                    matches.setdefault((name, "spec", item["spec"]), []).append(row["id"])
+                batch = data["batch"]
+                if batch and batch.get("work"):
+                    matches.setdefault((name, batch["id"], batch["row"], batch["work"]), []).append(row["id"])
+
+    for name, group in jobs.items():
+        for result in group["results"]:
+            result["collectedAt"] = stored.get(result["event"])
+        for request in group["requests"]:
+            key = ((name, request["batch"], request["row"], request["work"]) if request["batch"]
+                   else (name, "spec", request["spec"]))
+            request["results"] = matches.get(key, [])
+    return list(jobs.values())

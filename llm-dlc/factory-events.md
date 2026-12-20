@@ -13,6 +13,7 @@ itl="$PWD/engine/target/debug/itl"
 python3 -I llm-dlc/tools/event_demo.py --itl "$itl" --keep "$lab/run"
 copy=$(find "$lab/run/copy" -mindepth 1 -maxdepth 1 -type d)
 python3 llm-dlc/tools/factory_events.py --itl "$itl" show --offline "$copy"
+python3 llm-dlc/tools/factory_events.py --itl "$itl" jobs --offline "$copy"
 python3 llm-dlc/tools/sync.py writer status --history "$copy" --itl "$itl" --consumer test-costs
 ```
 
@@ -22,7 +23,8 @@ A number orders arrivals in this journal. Source positions and times belong to t
 To revisit the local agent and its commit, run
 
 ```sh
-(cd "$lab/run/project" && export XDG_STATE_HOME="$lab/run/state" && "$itl" show && "$itl" why HEAD~2)
+"$itl" show --offline "$copy"
+# Follow the printed invocation and commit IDs with the same --offline "$copy" option.
 ```
 
 The scripted client submits the same manifest twice. The runner counts registered claims once.
@@ -39,17 +41,41 @@ Use `append` for historical input. Only use `emit` for a new live observation in
 [The progress handler](tools/writer_events.py) subscribes to one version of a delivery snapshot.
 The application chooses the destination. A consumer can be removed without losing the history.
 
-For existing submissions set `ITL_EVENT_CLI` to an absolute trusted binary in the calling environment.
+For one command, use `itl run --events -- python3 jobs/pipeline.py submit ...` in a trusted checkout.
+For existing submissions and collection set `ITL_EVENT_CLI` to an absolute trusted binary in the calling environment.
 Optionally set `ITL_EVENT_REQUEST` to a logical request and `ITL_EVENT_INVOCATION` to its local start ID.
 `ITL_EVENT_INPUT` can name another earlier observation. Keep references within this worktree.
 Every actual submit call gets its own attempt. Previews do nothing.
 An interrupted observer can lose attribution after the job file is durable. A diagnostic reports recording errors.
 Do not resubmit solely to repair history. A receipt can recover the work and outcome, never an unobserved submitter.
 
+## Follow a job
+
+Open `factory_events.py jobs JOB --offline "$copy"` for the job printed by the demo.
+The write and the reuse have distinct submission attempts. Both point to the same recorded result.
+The execution has its own attempt, admission, start and finish. Collection has a separate time.
+Use `--json` for the full set of references, including dependencies and supersession.
+The retained Java run has no recorded requester. A missing match only describes this history.
+
+Matching uses the returned job with its batch, row and work digest, or the runner's normalized
+specification digest for direct requests. The original requested row may differ from the returned one.
+A later reuse can match an older receipt. It cannot become the cause of the execution.
+Older direct observations without a specification pin stay unmatched.
+The example records its own use of the count only after checking the output and both matches.
+
+To import a collected result from another trusted checkout into the current worktree, run
+`factory_events.py import-job JOB --root CHECKOUT` with the script's absolute path and `--itl` as above.
+This reads the named receipt without executing the job. Repeating the import adds nothing.
+The view needs neither the job checkout nor a running scheduler after import.
+
+## Import other sources
+
 For an existing writer copy, run `factory_events.py --itl "$itl" import-writer FOLDER` from a separate Git worktree
 using the script's absolute path. Supply the [lab](../briefs/artifacts/getintheloop-events-north-star/lab/README.md)
 format with ordered `events.json` and `deliveries.json` from the same cut.
 Use trusted, complete, small scans of one writer. Save a private `itl snapshot` after import.
+Import the job and Java evidence first to link a writer observation to the exact receipt
+or accepted review bytes. Repeating a scan preserves its original inputs, including any gaps.
 To try another retained comparison use `import-java ABSOLUTE_CASE_DIRECTORY` with a case in this checkout.
 Try the revision directory under `verification/projects/fasterxml/jackson-core/1693` to see an open formal claim.
 These adapters read existing records and never authorize a handler.
@@ -61,7 +87,7 @@ These adapters read existing records and never authorize a handler.
 | Merge | `merge_discovery.observe` → MergeObserved | Intake follows the observation ID. Local provider facts use retained revision IDs and fixture metadata. |
 | Admission | Durable definition and `intake_delivery.journal` → BriefAdmitted | The claim selection references the reviewed definition and settings. Admission is simulated locally. No queue change. |
 | Agent | Foreground invocation, receiving client, `agent_client` binding and `CaptureStore` → ContextSupplied, ClientAttempt, SessionCaptured | The job references the supplied context. The real adapter uses a scripted client. A sealed log ID stays private. |
-| Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobResolved, JobAdmitted, JobCollected | The submission and receipt views distinguish write, reuse and execution. A private runner executes a tiny build. |
+| Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored | The jobs view matches two requests to one receipt. A private runner executes a tiny build. |
 | Registration and checks | `project_evidence`, plan revisions and worker outputs → ClaimRegistered, CheckerExecuted or WorkerOutput | The side view follows the registered claim and collector pins. Commons IO 879 reuses one retained job for three claims. |
 | Qualification | `project_review.verify_target` and the retained review → ClaimReviewed | Follow a parent or fix independently. The adapter preserves separate JVM and formal results. No new prover runs. |
 | Landing and review | Git, `Authority.admit`, receipt and projection handlers, `writer_reviews.accepted` → CommitLanded, SubmissionSatisfied, ViewPublished | The viewer distinguishes evidence availability and acceptance. A fixture evaluator and prepared manifest replace production admission and preparation. |

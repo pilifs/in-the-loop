@@ -205,7 +205,7 @@ def release(group, writer, base, revision, folder):
         return writer_events.disclosure(group, guard, bindings)
 
 
-def publish_review(history, folder, writer, base, case, result, local, conclusions):
+def publish_review(history, folder, writer, base, case, result, local):
     import commit_writer
     import project_evidence
     import writer_attention
@@ -213,6 +213,7 @@ def publish_review(history, folder, writer, base, case, result, local, conclusio
     import writer_events
     import writer_projections
     import writer_reviews
+    import job_events
     from viewer_export.ledger_reader import coalesce_ledger_events
 
     def admit(label, tip, **extra):
@@ -260,7 +261,7 @@ def publish_review(history, folder, writer, base, case, result, local, conclusio
     with writer.ledger() as db:
         records, deliveries = db.scan_events(), db.status()
         expected = db.consumer_progress()
-    links = {}
+    links = writer_events.evidence_links(history.read(), records)
     for row in records:
         p = row["payload"]
         if p["kind"] == "DisclosureChanged":
@@ -268,9 +269,7 @@ def publish_review(history, folder, writer, base, case, result, local, conclusio
         if p["kind"] == "DisclosureDelivered":
             links[p["id"]] = [disclosures[p["kind"], p["receipt"]]]
         if p["kind"] == "PrepareReview":
-            links[p["id"]] = [identity("writer/" + first["repository"], available["id"]), *conclusions]
-        if p["kind"] == "JobReceiptObserved":
-            links[p["id"]] = [local if p["job"] == result.receipt["id"] else case.jobs[p["job"]]]
+            links[p["id"]] = [identity("writer/" + first["repository"], available["id"])]
         if p["kind"] == "SubmissionRecorded" and p["submission"] == "collect":
             links[p["id"]] = [local, case.jobs[job]]
     target = folder / "progress.json"
@@ -279,7 +278,7 @@ def publish_review(history, folder, writer, base, case, result, local, conclusio
     view = json.loads(target.read_bytes())
     require(view["consumers"] == expected, "writer consumer progress changed")
     require(view["invalidations"] == json.loads(json.dumps(coalesce_ledger_events(records))), "viewer changed")
-    writer_events.snapshot(group, records, deliveries, links=links)
+    writer_events.snapshot(group, records, deliveries, links=writer_events.evidence_links(history.read(), records))
     require(group.flush() == [], "writer import duplicated history")
     before = history.read()
     require("Private synthetic material" not in json.dumps(before), "held bytes entered history")
@@ -288,6 +287,10 @@ def publish_review(history, folder, writer, base, case, result, local, conclusio
     copy.mkdir()
     archive = call(history.executable, "snapshot", copy)
     replay = Events(executable=history.executable).read(offline=archive)
+    review, = [r for r in replay if r["kind"] == "ViewPublished"]
+    selected = history.read(offline=archive, focus=review["id"])
+    require(sum(r["kind"] == "ClaimReviewed" for r in selected) == 6, "accepted review lost its evidence")
+    require(job_events.progress(before) == job_events.progress(replay), "offline job projection changed")
     from contextlib import redirect_stdout
     from io import StringIO
     from sync_commands import writer as commands
@@ -336,16 +339,28 @@ def demo(folder, cli):
     print(call(cli, "show"))
     pipeline = ROOT / "jobs/pipeline.py"
     call(sys.executable, pipeline, "run", "--rev", "HEAD")
-    call(sys.executable, pipeline, "collect", "--json")
+    call(sys.executable, pipeline, "collect", "--json", env={**os.environ, "ITL_EVENT_CLI": cli})
     import project_evidence
     result = project_evidence.JobOutput(root, job)
     require(result.receipt["status"] == "passed" and int(result.output("count.txt")) == len(claims),
             "index job failed or counted the wrong inputs")
-    local = factory_events.job_result(group, result, [r["id"] for r in rows])
-    conclusions = case.collect(group)
+    # Read the ordinary collector's observations before using the count.
+    # Matching a reused submission to a receipt does not make it the cause.
+    import job_events
+    view, = job_events.progress(history.read(), job)
+    execution, = view["results"]
+    require(execution["receipt"] == digest(result.raw) and execution["collectedAt"] and
+            execution["admittedAt"] and [r["event"] for r in view["requests"]] == [r["id"] for r in rows] and
+            all(r["results"] == [execution["event"]] for r in view["requests"]), "job handoff incomplete")
+    factory_events.job_result(group, result)
+    require(group.flush() == [], "a retained receipt changed after collection")
+    local = group.add("local-recheck", "use-count", "ClaimCountChecked",
+                      dict(job=job, count=len(claims)), selected, execution["event"],
+                      *(r["event"] for r in view["requests"]))
+    case.collect(group)
     group.flush()
     print("One local job, two requests.", job)
-    publish_review(history, folder, writer, base, case, result, local, conclusions)
+    publish_review(history, folder, writer, base, case, result, local)
     return root
 
 

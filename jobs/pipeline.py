@@ -5439,12 +5439,22 @@ def cmd_recover(args):
 def cmd_collect(args):
     config = load_config(args)
     state = config["runner"]["state_dir"]
+    observations = []
     with batch.assembly_records.collector_lock((repo_store() or state) / "assembly-writer"), batch.assembly_records.collector_lock(state):
         if getattr(args, "keeper", False):
             if not args.keep_staged or not args.ids or args.reindex:
                 raise ValueError("keeper collection requires an exact nonempty selection with --keep-staged")
             keeper_scope(state, set(args.ids))
-        return collect_locked(args, config)
+        status = collect_locked(args, config, observations)
+    # Pin the receipts under the collection lock. Never wait on another
+    # application's journal while holding either collector lock.
+    if observations:
+        try:
+            import job_events
+            job_events.append_collection(job_events.destination(ROOT), observations)
+        except (ImportError, OSError, ValueError) as exc:
+            print(f"results collected, ITL observation gap: {exc}", file=sys.stderr)
+    return status
 
 
 def keeper_scope(spool, selected):
@@ -5522,7 +5532,7 @@ def keeper_inventory(report, spool):
     return {p.relative_to(ROOT).as_posix(): sha256(p.read_bytes()) for p in sorted(paths)}
 
 
-def collect_locked(args, config):
+def collect_locked(args, config, observations):
     spool = config["runner"]["state_dir"]
     batch.assembly_records.recover_pending(spool)
     if getattr(args, "reindex", False):
@@ -5772,6 +5782,12 @@ def collect_locked(args, config):
         if keep_requested:
             report["inventory"] = keeper_inventory(report, spool)
         print(json.dumps(report, indent=2, ensure_ascii=False))
+    if os.environ.get("ITL_EVENT_CLI"):
+        try:
+            import job_events
+            observations.extend(job_events.collection(ROOT, report, layout))
+        except (ImportError, OSError, ValueError) as exc:
+            print(f"results collected, ITL observation gap: {exc}", file=sys.stderr)
     return 0
 
 

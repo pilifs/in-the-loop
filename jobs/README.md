@@ -1284,7 +1284,7 @@ can find is `missing`, and counted as that. The audit joins every map with the s
 
 A library caller can pass a fresh [Observation](batch_observation.py) as the keyword `observation` to [batch.submit](batch.py).
 [Tests](test_batch_observation.py) exercise the real file decisions in disposable repositories.
-No CLI installs an observer. Expansion and dry runs leave it untouched.
+Expansion and dry runs leave it untouched. The CLI can opt in to [local history](#local-job-history).
 
 - The caller supplies an `Invocation` with a logical request and a distinct physical attempt.
   Raw manifest digest, launcher and binding references are optional caller claims.
@@ -1302,6 +1302,14 @@ No CLI installs an observer. Expansion and dry runs leave it untouched.
 These records stay in the caller’s process and are lost on process death.
 They confer no admission, attribution or permission to run work.
 Keep them private and outside job and map bytes.
+
+### Local job history
+
+Use `itl run --events -- python3 jobs/pipeline.py submit ...` to record an actual submission
+in the worktree journal. With the same trusted `ITL_EVENT_CLI` absolute path in the collector's
+environment, ordinary `collect` records the receipt after the collector releases its locks.
+Both observers are optional. The [walkthrough](../llm-dlc/factory-events.md) shows how to
+inspect one job, import an existing receipt and rebuild the request and result view offline.
 
 ## The state of every job, and its reason
 

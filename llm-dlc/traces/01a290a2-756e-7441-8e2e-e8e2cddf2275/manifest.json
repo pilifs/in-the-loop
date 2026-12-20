@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T00:24:08.298Z",
-  "duration_seconds": 3352,
+  "ended": "2026-12-20T00:31:32.484Z",
+  "duration_seconds": 3796,
   "stats": {
     "turns": 2,
-    "api_calls": 284,
-    "tool_calls": 532,
-    "tool_errors": 12,
+    "api_calls": 323,
+    "tool_calls": 608,
+    "tool_errors": 13,
     "compactions": 1,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 492279,
-      "output_tokens": 103134,
-      "cache_read_input_tokens": 49100556,
+      "input_tokens": 524706,
+      "output_tokens": 114163,
+      "cache_read_input_tokens": 56512219,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 269,
-    "Bash": 247,
-    "apply_patch": 9,
+    "exec": 305,
+    "Bash": 278,
+    "apply_patch": 17,
     "spawn_agent": 5,
-    "followup_task": 1,
+    "followup_task": 2,
     "list_agents": 1
   },
   "files_touched": [
@@ -52,8 +52,15 @@
     "engine/python/itl_events.py",
     "itl/changes/2026/12/session-application-events-49b14e02561d3524.md",
     "itl/changes/2026/12/session-application-events-7c017bbf4f01bc7b.md",
+    "jobs/README.md",
+    "jobs/job_events.py",
+    "jobs/pipeline.py",
+    "llm-dlc/factory-events.md",
+    "llm-dlc/loops/getintheloop-events-north-star-results.md",
     "llm-dlc/tools/event_demo.py",
-    "llm-dlc/tools/factory_events.py"
+    "llm-dlc/tools/factory_events.py",
+    "llm-dlc/tools/test_factory_events.py",
+    "llm-dlc/tools/writer_events.py"
   ],
   "context_windows": [
     {
@@ -73,24 +80,24 @@
     {
       "index": 1,
       "started": "2026-12-20T00:08:32.236Z",
-      "ended": "2026-12-20T00:24:08.298Z",
+      "ended": "2026-12-20T00:31:32.484Z",
       "turns": 1,
-      "api_calls": 101,
+      "api_calls": 140,
       "usage": {
-        "input_tokens": 165431,
-        "output_tokens": 29836,
-        "cache_read_input_tokens": 11740051,
+        "input_tokens": 197858,
+        "output_tokens": 40865,
+        "cache_read_input_tokens": 19151714,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 171721
+      "peak_context_tokens": 203187
     }
   ],
   "log": {
-    "sha256": "29ec2c8f2b400754bd465e74c72fd7e4cf58c5fbe8b7839143d962fddab9e4a6",
-    "bytes": 4302888,
-    "lines": 2253,
+    "sha256": "eb2f5c12200fcd2d03e70a0713419fc30774cf6adec926c81aa9d0e0fb4577eb",
+    "bytes": 4608316,
+    "lines": 2572,
     "gzip_bytes": null,
-    "cutId": "07adc14f972309d367840d155053ed3f7269e672a72ab770eba5517641185c27",
+    "cutId": "9e69c0d6a3a7fa01e01ca84946f6a747dd83ea0b245c7822d94ab3d69bd819e8",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -159,6 +166,14 @@
       "summary": "Follow application events from a foreground session or snapshot",
       "body": "Let a cooperating child cite its committed invocation with itl run --events and Events.launched(). Follow declared inputs and outcomes with itl events --from, including the way back to the session. The factory now uses this traversal. Offline session and commit views use the snapshot alone.\n\nThe disposable factory ran end to end. All 189 selected Python suites passed. The first offline comparison used a view before withdrawal and then confused a later Git base with an assertion. Checking the link itself at the same cutoff passed all 254 selected Rust tests. The cost inventory lint passed.",
       "log_sha256": "29ec2c8f2b400754bd465e74c72fd7e4cf58c5fbe8b7839143d962fddab9e4a6"
+    },
+    {
+      "change_id": "uyltvlsvuslxrnplxmqvsopwksnskpqu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Match recorded submissions to collection and accepted review evidence",
+      "body": "Record receipt metadata under the collector's locks and append it to ITL after releasing them. Use one adapter for live collection, retained Java runs and explicit receipt import. The job projection matches returned work or a canonical direct job specification without changing the admission when another request arrives. Link the writer to exact receipt and review digests.\n\nThe isolated factory recorded 56 events and rebuilt both projections offline. Two submissions matched one job. Direct submission, resubmission and reuse after import also matched correctly. Repeating each of the Jackson, writer and local receipt imports added nothing. All 3,468 checks in the combined selection passed, as did cost lint.",
+      "log_sha256": "eb2f5c12200fcd2d03e70a0713419fc30774cf6adec926c81aa9d0e0fb4577eb"
     }
   ],
   "logs": {
@@ -231,6 +246,15 @@
       "lines": 2253,
       "gzip_bytes": null,
       "cutId": "07adc14f972309d367840d155053ed3f7269e672a72ab770eba5517641185c27",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "eb2f5c12200fcd2d03e70a0713419fc30774cf6adec926c81aa9d0e0fb4577eb": {
+      "url": null,
+      "bytes": 4608316,
+      "lines": 2572,
+      "gzip_bytes": null,
+      "cutId": "9e69c0d6a3a7fa01e01ca84946f6a747dd83ea0b245c7822d94ab3d69bd819e8",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

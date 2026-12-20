@@ -609,7 +609,10 @@ the agent binding and sealed capture, collector outputs, plan registrations and 
 `show --from ID` uses the same input traversal as `itl events`. No reader dispatches work.
 
 With `ITL_EVENT_CLI` set, [job observations](jobs/job_events.py) record outcomes from
-`batch.submit`, direct submission and resubmission after the publication lock.
+`batch.submit`, direct submission, resubmission and collection. The collector reads receipt
+identities under lock and appends after releasing both locks. `factory_events.py import-job` and
+retained Java comparisons use the same receipt adapter. The `jobs` view matches returned batch work
+or a normalized direct specification to the job and receipt. A late request leaves earlier facts intact.
 The original job files, scheduler and delivery leases remain authoritative.
 [Writer observations](llm-dlc/tools/writer_events.py) project the outstanding deliveries, select viewer invalidations
 and bind disclosure decisions to local delivery receipts. The optional live consumer refreshes a private file.
