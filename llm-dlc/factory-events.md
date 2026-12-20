@@ -108,6 +108,12 @@ worktree. The recording option keeps the command's ordinary behavior and permiss
 A real client can contact its provider. Use the demo above to stay offline.
 Plain `itl run -- codex` continues to record process metadata alone.
 
+Use `"$itl" show --tools --offline "$copy"` to open the tool activity alongside
+the local invocation and the two submissions. Follow the command's finish
+to see its exit and recorded start. The [standalone importer](../engine/cli/README.md#follow-the-tools-in-a-codex-turn)
+can display the same kinds of tool activity from a declared stream.
+Only the factory observer records context selection, supply and binding here.
+
 Open `factory_events.py turns` with the same `--itl` option, optionally adding the factory session UUID
 or `--json`. The ITL invocation printed by `itl show`, factory session and provider thread can all
 have different lifetimes. Each client attempt has its own ID, including a failed start followed

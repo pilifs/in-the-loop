@@ -1883,3 +1883,88 @@ for check in [h.read, lambda: h.read(focus=join), lambda: h.append([batch[-1]])]
     good(command(&repo, "python3").args(["-c",script,env!("CARGO_BIN_EXE_itl")]).arg(copy).output().unwrap());
 }
 
+
+#[test]
+fn declared_codex_turns_keep_only_metadata_and_pair_explicit_tool_calls() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let cli = |args: &[&str]| read(&repo, args);
+    let step = cli(&["id"]);
+    let step = step.trim();
+    let client = tmp.path().join("codex");
+    script(&client, "cat; exit 17");
+    let send = |args: &[&str], bytes: &[u8]| {
+        let mut child = itl(&repo, args).stdin(Stdio::piped()).stdout(Stdio::piped())
+            .stderr(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(bytes).unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let turn = r#"{"type":"thread.started","thread_id":"private-thread"}
+{"type":"turn.started"}
+{"type":"item.started","item":{"id":"private-id","type":"command_execution","command":"private-command"}}
+{"type":"item.completed","item":{"type":"agent_message","text":"private-reply"}}
+{"type":"error","message":"private-retry"}
+{"type":"item.completed","item":{"type":"file_change","status":"completed","changes":[{"path":"private-path"}]}}
+{"type":"item.completed","item":{"id":"private-id","type":"command_execution","exit_code":1,"status":"failed","aggregated_output":"private-output"}}
+{"type":"item.started","item":{"id":"same","type":"web_search","query":"private-query"}}
+{"type":"item.started","item":{"id":"same","type":"web_search"}}
+{"type":"item.completed","item":{"id":"same","type":"web_search","exit_code":true,"status":"private-status"}}
+{"type":"turn.completed"}
+"#;
+    let child = send(&["run","--once",step,"--",client.to_str().unwrap(),"exec","--json"], turn.as_bytes());
+    assert_eq!(child.status.code(), Some(17));
+    let owner = session(&child);
+    let args = ["events","import-codex",step];
+    assert!(!cli(&["show"]).contains("Codex turn"));
+    let absent = cli(&["id"]);
+    let missing = itl(&repo, &["run","--once",absent.trim(),"--","./missing"]).output().unwrap();
+    assert_eq!(missing.status.code(), Some(127));
+    let head = cli(&["impact","--head"]);
+    for bad in [format!("{turn}{turn}"), turn.replace("private-command\"", "private-command\",\"command\":true"),
+                turn.replace("turn.completed", "turn.started"), turn.replace("private-retry\"", "private-retry")] {
+        let refused = send(&args, bad.as_bytes());
+        assert!(!refused.status.success());
+        assert!(!String::from_utf8_lossy(&refused.stderr).contains("private-"));
+    }
+    assert!(!send(&["events","import-codex",&owner],&child.stdout).status.success());
+    assert!(!send(&["events","import-codex",absent.trim()],&child.stdout).status.success());
+    assert_eq!(cli(&["impact","--head"]), head);
+    assert!(good(send(&args, &child.stdout)).contains("7 new events"));
+    let head = cli(&["impact","--head"]);
+    assert!(good(send(&args, &child.stdout)).contains("0 new events"));
+    assert!(!send(&args, turn.replace("private-reply", "another reply").as_bytes()).status.success());
+    assert_eq!(cli(&["impact","--head"]), head);
+    let rows: Vec<serde_json::Value> = serde_json::from_str(&cli(&["events","--json","--from",step])).unwrap();
+    assert_eq!(rows[0]["data"]["lines"], 11);
+    assert_eq!(rows[0]["data"]["sha256"], itl_engine::digest_hex(itl_engine::sha256(turn.as_bytes())));
+    assert_eq!(rows[3]["inputs"][1], rows[1]["id"]);
+    assert_eq!(rows[3]["data"]["line"], 7);
+    assert_eq!(rows[6]["inputs"], serde_json::json!([rows[0]["id"]]));
+    assert_eq!(rows[6]["data"], serde_json::json!({"tool":"web_search","line":10}));
+    let short = cli(&["show",&owner]);
+    assert!(short.contains("Exit(17)") && short.contains("Codex turn (declared import)  completed"));
+    assert!(short.contains("command_execution  failed  exit 1") && short.contains("file_change  completed  no recorded start"));
+    assert!(short.contains(&format!("itl show {owner} --tools")));
+    let full = cli(&["show",&owner,"--tools"]);
+    assert_eq!(full.matches("web_search  no recorded finish").count(), 2);
+    assert!(full.contains("web_search  finished  no recorded start"));
+    assert!(full.contains(&format!("itl events inspect {}", rows[3]["id"].as_str().unwrap())));
+
+    // A second turn under the same wrapper session has its own edition.
+    let next = cli(&["id"]);
+    let next = next.trim();
+    let partial = b"{\"type\":\"turn.started\"}\n";
+    send(&["run","--once",next,"--session",&owner,"--",client.to_str().unwrap()], partial);
+    good(send(&["events","import-codex",next], partial));
+    let dest = tmp.path().join("export");
+    fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
+    let copy = cli(&["snapshot",dest.to_str().unwrap()]);
+    for (_, (_, bytes)) in snapshot(Path::new(copy.trim())) {
+        assert!(!bytes.windows(8).any(|w| w == b"private-"));
+    }
+    let offline = good(itl(tmp.path(), &["show",&owner,"--tools","--offline",copy.trim()]).env("PATH","").output().unwrap());
+    assert!(offline.contains("Codex turn (declared import)  outcome unknown"));
+    assert_eq!(offline.matches("Codex turn").count(), 2);
+    assert_eq!(offline.matches("web_search").count(), 3);
+    assert!(offline.lines().filter(|l| l.contains("itl ")).all(|l| l.contains(" --offline '")));
+}

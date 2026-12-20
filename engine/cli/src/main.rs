@@ -50,10 +50,13 @@ fn help() {
                                    Open one event's recorded data and direct inputs
   itl events changes [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]
                                    Read a JSON page through a verified journal revision
+  itl events import-codex INVOCATION
+                                   Read one declared Codex exec JSON stream from standard input
   itl events append                Record a JSON array from standard input
   itl python --events DIRECTORY    Export the application events client
   itl sessions [--offline DIR]      List sessions, most recent activity first
-  itl show [NUMBER | SESSION]       Reopen a session (default latest), optionally --offline DIR
+  itl show [NUMBER | SESSION] [--tools] [--offline DIR]
+                                   Reopen a session (default latest), --tools lists all tool calls
   itl log                           Look for sessions linked to recent Git commits
   itl id                            Print a fresh handle for a planned invocation or pick
   itl run -- PROGRAM [ARGS...]      Record one foreground invocation
@@ -260,16 +263,24 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         ["pick", rest @ ..] => return pick::run(rest),
         ["impact", rest @ ..] => impact::run(rest)?,
         ["inference", rest @ ..] => inference::run(rest)?,
-        ["sessions" | "show", "--offline", dir] | ["show", _, "--offline", dir] => {
-            let store = Store::offline(dir.into())?;
-            let selector = (words.len() == 4).then_some(words[1]);
-            report::print(store, true, |s, suffix, out|
-                sessions::show(s, words[0] == "sessions", selector, suffix, out))?;
-        }
-        ["sessions"] | ["show"] | ["show", _] => {
-            let store = Store::read(&git::root(&env::current_dir()?)?)?;
-            report::print(store, false, |s, suffix, out|
-                sessions::show(s, words[0] == "sessions", words.get(1).copied(), suffix, out))?;
+        [cmd @ ("sessions" | "show"), args @ ..] => {
+            let (args, offline) = match args {
+                [args @ .., "--offline", dir] => (args, Some(*dir)),
+                _ => (args, None),
+            };
+            let (selector, tools) = match (*cmd, args) {
+                (_, []) => (None, false),
+                ("show", ["--tools"]) => (None, true),
+                ("show", [id]) => (Some(*id), false),
+                ("show", [id, "--tools"]) => (Some(*id), true),
+                _ => return Err("expected sessions or show [SESSION] [--tools], optionally --offline DIR".into()),
+            };
+            let store = match offline {
+                Some(dir) => Store::offline(dir.into())?,
+                None => Store::read(&git::root(&env::current_dir()?)?)?,
+            };
+            report::print(store, offline.is_some(), |s, suffix, out|
+                sessions::show(s, *cmd == "sessions", selector, tools, suffix, out))?;
         }
         ["log"] => {
             let root = git::root(&env::current_dir()?)?;
@@ -348,7 +359,7 @@ fn main() {
         // Never apply this to recording commands or to child exit statuses.
         Err(error) if matches!(args.first().and_then(|arg| arg.to_str()),
                 Some("log" | "show" | "sessions" | "why" | "replay" | "compare" | "events"))
-            && !args.get(1).is_some_and(|arg| arg == "append")
+            && !args.get(1).is_some_and(|arg| arg == "append" || arg == "import-codex")
             && error.downcast_ref::<std::io::Error>().is_some_and(|e| e.kind() == std::io::ErrorKind::BrokenPipe) => {}
         Err(error) => {
             eprintln!("itl: {error}");

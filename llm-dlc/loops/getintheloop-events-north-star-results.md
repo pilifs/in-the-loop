@@ -45,6 +45,22 @@ exports and the word-count example recorded 2,770 events. Seven factory reports
 agreed live and offline. Writer progress and the cost view stayed unchanged.
 Each of the 105 in-window PRs opened its original receipt by ITL event ID.
 
+## Reopen a tool call
+
+[The standalone example](../../engine/cli/README.md#follow-the-tools-in-a-codex-turn)
+pipes a single turn into the importer. A completed turn showed a failed command
+separately from its wrapper's exit. Reimporting the same bytes added nothing.
+A changed edition, an invalid line, two turns or a failed launch left the head
+unchanged. A second invocation in the same session had no terminal record and
+remained unknown. Overlapping item IDs left the starts and finish unmatched.
+The adoption check searched the snapshot for the fixture's private strings.
+
+The factory demo now checks the session's tool link against the factory turn
+reader with Git unavailable. The same view opened the earlier 2,770-event
+snapshot without a new import. Only the explicit import reads standard input.
+It accepts one bounded edition per invocation. A mistaken association requires
+care when interpreting that history. It does not change contribution links.
+
 ## Check discovery before admission
 
 The [discovery walkthrough](../factory-events.md#check-the-source-coverage) uses

@@ -449,7 +449,14 @@ def publish_review(history, folder, writer, base, case, result, local):
     import claim_events
     require(claim_events.claims(before) == claim_events.claims(replay), "offline claim projection changed")
     import client_events
-    require(client_events.turns(before) == client_events.turns(replay), "offline client projection changed")
+    turns = client_events.turns(replay)
+    require(client_events.turns(before) == turns, "offline client projection changed")
+    turn, = turns
+    tool, = turn["tools"]
+    session = call(history.executable, "show", "--tools", "--offline", archive, env=dict(os.environ, PATH=""))
+    require(turn["invocation"] in session and "Codex turn (client adapter)  success" in session
+            and f'command_execution  completed  exit 0  → itl events inspect {tool["finish"]}' in session,
+            "session lost the client tool outcome")
     from contextlib import redirect_stdout
     from io import StringIO
     from sync_commands import writer as commands

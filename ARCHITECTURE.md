@@ -984,6 +984,14 @@ with the next subscription. An ambiguous write still stops dispatch.
 the one committed pack containing the named event. The CLI links direct inputs
 to other events or sessions. `itl show` lists up to three direct references per
 session or invocation and keeps the full count and trace link.
+The [Codex adapter](engine/cli/src/events/codex.rs) consumes a single authorized
+exec JSON stream on standard input for `itl events import-codex INVOCATION`.
+It records a declared association and bounded tool metadata through the same
+checked append. A full input digest pins one edition per invocation. During
+the session scan it also follows the factory observer's selection, supply and
+binding references. `itl show --tools` expands each preview. A finish can only
+close an explicit matching start in the same turn. Process status and commit
+assertions remain independent of both sources.
 `itl events changes` selects complete groups after an optional cursor and up to
 an optional journal head. The local store exposes the group boundaries verified
 while opening the view. Its ordered extension index restricts payload reads to

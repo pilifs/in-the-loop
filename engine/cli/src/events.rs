@@ -1,5 +1,7 @@
 //! A source occurrence has one identity across retries, independent of
 //! arrival time and batch boundaries. Only producers interpret the data.
+mod codex;
+
 use crate::Result;
 use itl_adapters::git;
 use itl_engine::sha256;
@@ -188,10 +190,24 @@ fn append(root: &Path) -> Result<()> {
     let events: Vec<Event> = serde_json::from_slice(&bytes).map_err(|e| InvalidPayload(e.to_string()))?;
     check_integers(&bytes).map_err(|e| InvalidPayload(e.to_string()))?;
     drop(bytes);
+    let added = commit(root, events, None)?;
+    writeln!(std::io::stdout().lock(), "{}", json!({"added":added}))?;
+    Ok(())
+}
+
+fn commit(root: &Path, events: Vec<Event>, invocation: Option<Id>) -> Result<Vec<Id>> {
     if events.len() >= itl_local::MAX_RECORDS {
         return Err("at most 4095 application events per group".into());
     }
     let store = Store::writer(root)?;
+    if let Some(id) = invocation {
+        let step = store.view().invocations().find(|row| row.id == id)
+            .ok_or("expected a recorded invocation in this worktree, see itl show")?;
+        // EOF can arrive before the harness records the child's exit.
+        if step.outcome == Some(itl_standard::Outcome::LaunchFailed) {
+            return Err("the recorded process did not launch".into());
+        }
+    }
     let mut rows = Vec::new();
     let scope = anchor(&store, root, &mut rows)?;
     let recorded_ms = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis().try_into()?;
@@ -248,11 +264,8 @@ fn append(root: &Path) -> Result<()> {
     if !added.is_empty() {
         pack(&store, scope, &mut rows, &added[start..], &mut bytes)?;
         store.append(rows)?;
-    } else {
-        drop(store);
     }
-    writeln!(std::io::stdout().lock(), "{}", json!({"added":added}))?;
-    Ok(())
+    Ok(added)
 }
 
 #[derive(Serialize)]
@@ -295,10 +308,17 @@ pub struct References {
     pub examples: Vec<(Id, String)>,
 }
 
-pub fn uses(store: &Store, session: Id) -> Result<HashMap<Id, References>> {
+pub struct Activity {
+    pub references: HashMap<Id, References>,
+    pub turns: codex::Turns,
+}
+
+pub fn uses(store: &Store, session: Id) -> Result<Activity> {
+    let mut turns = codex::Turns::default();
     let mut counts = HashMap::<Id, References>::new();
     let mut seen = HashSet::new();
     visit(store, 0..store.count(), |row| {
+        turns.observe(store, session, &row);
         seen.clear();
         for input in row.event.inputs {
             if session_input(store, input).is_some_and(|(_, owner)| owner == session) && seen.insert(input) {
@@ -311,7 +331,7 @@ pub fn uses(store: &Store, session: Id) -> Result<HashMap<Id, References>> {
         }
         Ok(())
     })?;
-    Ok(counts)
+    Ok(Activity { references: counts, turns })
 }
 
 pub fn read(store: &Store, json: bool, focus: Option<Id>, suffix: &str, output: &mut Vec<u8>) -> Result<()> {
@@ -487,6 +507,9 @@ fn changes(mut args: &[&str]) -> Result<()> {
 
 pub fn run(mut args: &[&str]) -> Result<()> {
     if let ["changes", tail @ ..] = args { return changes(tail); }
+    if let ["import-codex", id] = args {
+        return codex::import(id.parse()?);
+    }
     if args == ["append"] {
         return append(&git::root(&env::current_dir()?)?);
     }

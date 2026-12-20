@@ -210,7 +210,7 @@ fn consumer(out: &mut Vec<u8>, details: &Details, step: &Step, role: &str, suffi
     writeln!(out, "    {role} declared by {id}{label}  {outcome}  → itl show {session}{suffix}")
 }
 
-pub fn show(store: &Store, list: bool, selector: Option<&str>, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
+pub fn show(store: &Store, list: bool, selector: Option<&str>, tools: bool, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let view = store.view();
     let details = Details::read(store)?;
     let mut seen = HashSet::new();
@@ -238,7 +238,7 @@ pub fn show(store: &Store, list: bool, selector: Option<&str>, suffix: &str, out
     let uses = crate::events::uses(store, session)?;
     writeln!(out, "session {session}  ·  observed processes in start order")?;
     let references = |out: &mut Vec<u8>, id, indent: &str, scope: &str| -> io::Result<()> {
-        if let Some(refs) = uses.get(&id) {
+        if let Some(refs) = uses.references.get(&id) {
             writeln!(out, "{indent}application references{scope} {}  → itl events --from {id}{suffix}", refs.count)?;
             for (event, kind) in &refs.examples {
                 writeln!(out, "{indent}  {kind:?}  → itl events inspect {event}{suffix}")?;
@@ -270,6 +270,7 @@ pub fn show(store: &Store, list: bool, selector: Option<&str>, suffix: &str, out
             }
         }
         references(out, row.id, "    ", "")?;
+        uses.turns.render(out, row.id, session, tools, suffix)?;
         for (id, link) in links.get(&row.id).into_iter().flatten().filter(|(_, l)| !l.withdrawn) {
             writeln!(out, "    assertion {id}  → itl why {}{suffix}", link.commit)?;
         }

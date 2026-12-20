@@ -84,6 +84,62 @@ in start order. Later uses of those steps stay in the session view.
 Follow a handoff with the printed `itl show` command, check its evidence and link that step too if appropriate.
 Use `itl withdraw ASSERTION` to correct a mistake. For a broader claim see [whole sessions](#connect-a-session-to-work).
 
+## Follow the tools in a Codex turn
+
+Plain `itl run` leaves standard output alone. To keep tool activity too, supply
+one authorized `codex exec --json` stream on standard input. The importer reads
+the entire stream, including any private text, in memory. It keeps a digest of
+the exact bytes, line positions, the reported turn outcome, tool categories,
+recognized statuses and integer exit codes. It drops thread and item IDs,
+commands, arguments, file paths, messages and output. Keep the snapshot private.
+
+Try this simulation in Bash in an existing checkout. The command prints a
+fixture in the same format and needs no agent.
+
+```sh
+set -o pipefail
+step=$(itl id)
+itl run --once "$step" --label "check rounding" -- cat <<'END' | itl events import-codex "$step"
+{"type":"turn.started"}
+{"type":"item.started","item":{"type":"command_execution","id":"check"}}
+{"type":"item.completed","item":{"type":"command_execution","id":"check","status":"failed","exit_code":1}}
+{"type":"turn.completed"}
+END
+itl show
+```
+
+The wrapper saw `cat` exit successfully. The supplied turn reported a failed
+command and a completed turn. Open the finish with the printed `inspect` command
+to find the corresponding start. A missing or ambiguous tool ID leaves separate
+entries. `itl show` previews three entries per turn. Use `itl show --tools` for
+all of them or `itl show SESSION --tools --offline COPY` on a saved history.
+
+When running your own client, the pipe consumes its JSON output. Use the client's
+own option for saving a final reply separately if needed. This example contacts
+your configured provider and grants the client its usual permissions.
+
+```sh
+set -o pipefail
+step=$(itl id)
+itl run --once "$step" --label "review rounding" -- codex exec --json "Review the rounding example" |
+  itl events import-codex "$step"
+itl show
+```
+
+For a previously recorded invocation, use
+`itl events import-codex INVOCATION < authorized-turn.jsonl`.
+The association is your declaration. It cannot establish a provider binding,
+model use or contribution to a commit. The client categories shown by the
+wrapper still come from executable names. The factory's live adapter appears
+separately and needs no import.
+
+Supply one finished recording per invocation. A well-formed stream with a
+`turn.started` and no terminal record shows an unknown outcome. A second import
+requires the same bytes, including line endings. The importer rejects malformed
+JSON, multiple turns, streams above 32 MiB, lines above 2 MiB or more than
+4,094 tool observations before writing anything. A start and a finish count
+as two observations. Import never runs a handler.
+
 ## Record a domain event
 
 Use [application events](../python/events.md) to record a batch from a program or subscribe a local handler.
