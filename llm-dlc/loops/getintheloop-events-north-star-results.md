@@ -98,6 +98,14 @@ snapshot without a new import. Only the explicit import reads standard input.
 It accepts one bounded edition per invocation. A mistaken association requires
 care when interpreting that history. It does not change contribution links.
 
+The [agy example](../../engine/cli/README.md#follow-the-tools-in-an-agy-turn)
+uses the same bounded input and session view. Nine agy and six Codex stand-in
+modes exercised successful, failed and incomplete streams. A denied command
+remained visible under a provider-reported success. Neither importer could
+replace the other's recording. In each format 4,094 observations paired
+into 2,047 tools and a repeat added zero. The agy rounding example preserved
+both file handoffs and the earlier commit after the session continued.
+
 ## Check discovery before admission
 
 The [discovery walkthrough](../factory-events.md#check-the-source-coverage) uses

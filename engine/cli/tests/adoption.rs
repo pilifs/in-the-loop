@@ -2125,3 +2125,72 @@ print(result)
     assert!(seen.contains("Codex turn (client adapter)  success  ·  tool entries 0"));
     assert!(!seen.contains("exit 9"));
 }
+
+#[test]
+fn declared_agy_stream_drops_private_fields_and_cannot_replace_a_codex_turn() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let step = read(&repo, &["id"]);
+    let step = step.trim();
+    let owner = session(&itl(&repo, &["run", "--once", step, "--", "true"]).output().unwrap());
+    let send = |name: &str, id: &str, bytes: &str| {
+        let mut child = itl(&repo, &["events", name, id]).stdin(Stdio::piped())
+            .stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(bytes.as_bytes()).unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let turn = r#"{"event":"init","init":{"conversation_id":"private-id","cwd":"private-directory"}}
+{"event":"step_update","step_update":{"step_type":"user_input","text_delta":"private-text"}}
+{"event":"step_update","step_update":{"step_type":"tool","tool_name":"run_command","state":"ACTIVE","step_index":0}}
+{"event":"step_update","step_update":{"step_type":"tool","tool_name":"run_command","state":"DONE","step_index":false}}
+{"event":"step_update","step_update":{"step_type":"tool","tool_name":"run_command","state":"DONE","step_index":0,"tool_info":{"error":{"message":"private-denial"},"output":"Command exited with code 0."}}}
+{"event":"step_update","step_update":{"step_type":"tool","tool_name":"edit_file","state":"ACTIVE","step_index":2}}
+{"event":"step_update","step_update":{"step_type":"tool","tool_name":"write_file","state":"CANCELED","step_index":2}}
+{"event":"step_update","step_update":{"step_type":"tool","tool_info":{"name":"view_file","parameters":{"Path":"private-file"}},"state":"DONE","step_index":3}}
+{"event":"step_update","step_update":{"step_type":"tool","tool_name":"private-plugin","state":"ACTIVE","step_index":4}}
+{"event":"result","result":{"conversation_id":"private-id","status":"SUCCESS","response":"private-reply"}}
+"#;
+    let agy = |text: &str| send("import-agy", step, text);
+    let earlier = read(&repo, &["impact", "--head"]);
+    for bad in [format!("{turn}{turn}"), turn.replacen("private-id", "private-other", 1),
+                turn.replace("private-directory\"", "private-directory\",\"cwd\":false"),
+                turn.replace("\"step_type\":\"user_input\"", "\"conversation_id\":\"private-other\",\"step_type\":\"user_input\""),
+                turn.replace("private-reply\"", "private-reply")] {
+        let rejected = agy(&bad);
+        assert!(!rejected.status.success());
+        assert!(!String::from_utf8_lossy(&rejected.stderr).contains("private-"));
+    }
+    assert_eq!(read(&repo, &["impact", "--head"]), earlier);
+    assert!(good(agy(turn)).contains("7 new events"));
+    let recorded = read(&repo, &["impact", "--head"]);
+    assert!(good(agy(turn)).contains("0 new events"));
+    assert!(!agy(&turn.replace("private-reply", "different")).status.success());
+    let codex = "{\"type\":\"turn.started\"}\n";
+    assert!(!send("import-codex", step, codex).status.success());
+    assert_eq!(read(&repo, &["impact", "--head"]), recorded);
+    let rows: Vec<serde_json::Value> = serde_json::from_str(&read(&repo, &["events", "--json"])).unwrap();
+    assert_eq!(rows[0]["data"]["lines"], 10);
+    assert_eq!(rows[0]["data"]["sha256"], itl_engine::digest_hex(itl_engine::sha256(turn.as_bytes())));
+    assert_eq!(rows[3]["inputs"][1], rows[1]["id"]);
+    assert_eq!(rows[3]["data"]["line"], 5);
+    let next = read(&repo, &["id"]);
+    read(&repo, &["run", "--once", next.trim(), "--", "true"]);
+    good(send("import-codex", next.trim(), codex));
+    assert!(!send("import-agy", next.trim(), turn).status.success());
+    let dest = tmp.path().join("copy");
+    fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
+    let copy = read(&repo, &["snapshot", dest.to_str().unwrap()]);
+    for (_, (_, bytes)) in snapshot(Path::new(copy.trim())) {
+        assert!(!bytes.windows(8).any(|w| w == b"private-"));
+    }
+    let show = |at: &str| good(itl(tmp.path(), &["show", &owner, "--tools", "--at", at.trim(),
+        "--offline", copy.trim()]).env("PATH", "").output().unwrap());
+    assert!(!show(&earlier).contains("agy turn"));
+    let full = show(&recorded);
+    assert!(full.contains("agy turn (declared import)  completed  ·  tool entries 5"));
+    assert!(full.contains("command_execution  failed  →") && !full.contains("exit 0"));
+    assert!(full.contains("command_execution  completed  no recorded start"));
+    assert!(full.contains("file_change  no recorded finish"));
+    assert!(full.contains("file_change  cancelled  no recorded start"));
+    assert!(full.contains("file_read  completed  no recorded start"));
+}

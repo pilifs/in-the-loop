@@ -55,6 +55,8 @@ fn help() {
                                    Read a JSON page through a verified journal revision
   itl events import-codex INVOCATION
                                    Read one declared Codex exec JSON stream from standard input
+  itl events import-agy INVOCATION
+                                   Read one declared agy print-mode JSON stream from standard input
   itl events append                Record a JSON array from standard input
   itl python --events DIRECTORY    Export the application events client
   itl sessions [--at HEAD] [--offline DIR]  List sessions, most recent activity first
@@ -362,7 +364,7 @@ fn main() {
         // Never apply this to recording commands or to child exit statuses.
         Err(error) if matches!(args.first().and_then(|arg| arg.to_str()),
                 Some("log" | "show" | "sessions" | "why" | "replay" | "compare" | "events"))
-            && !args.get(1).is_some_and(|arg| arg == "append" || arg == "import-codex")
+            && !args.get(1).is_some_and(|arg| arg == "append" || arg == "import-codex" || arg == "import-agy")
             && error.downcast_ref::<std::io::Error>().is_some_and(|e| e.kind() == std::io::ErrorKind::BrokenPipe) => {}
         Err(error) => {
             eprintln!("itl: {error}");

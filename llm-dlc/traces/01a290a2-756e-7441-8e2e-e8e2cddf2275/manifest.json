@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T07:08:29.731Z",
-  "duration_seconds": 27613,
+  "ended": "2026-12-20T07:12:46.972Z",
+  "duration_seconds": 27870,
   "stats": {
     "turns": 16,
-    "api_calls": 2123,
-    "tool_calls": 3784,
+    "api_calls": 2146,
+    "tool_calls": 3824,
     "tool_errors": 61,
     "compactions": 15,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 3993702,
-      "output_tokens": 782316,
-      "cache_read_input_tokens": 362549943,
+      "input_tokens": 4006953,
+      "output_tokens": 786286,
+      "cache_read_input_tokens": 368293245,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1952,
-    "Bash": 1642,
+    "exec": 1973,
+    "Bash": 1659,
     "apply_patch": 127,
     "spawn_agent": 41,
-    "followup_task": 16,
-    "wait": 4,
+    "followup_task": 17,
+    "wait": 5,
     "list_agents": 1,
     "send_message": 1
   },
@@ -315,24 +315,24 @@
     {
       "index": 15,
       "started": "2026-12-20T06:48:23.765Z",
-      "ended": "2026-12-20T07:08:29.731Z",
+      "ended": "2026-12-20T07:12:46.972Z",
       "turns": 1,
-      "api_calls": 113,
+      "api_calls": 136,
       "usage": {
-        "input_tokens": 238583,
-        "output_tokens": 40400,
-        "cache_read_input_tokens": 19691226,
+        "input_tokens": 251834,
+        "output_tokens": 44370,
+        "cache_read_input_tokens": 25434528,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 243106
+      "peak_context_tokens": 255941
     }
   ],
   "log": {
-    "sha256": "1418b258d68bd29d5140c3b94ce1498a9d732c3949bbf82053f518fee21072b9",
-    "bytes": 30665195,
-    "lines": 16717,
+    "sha256": "2ef5b6cb2a5477e996aa345ac876ba0c81aed2d595df4cff51651d53be81f9c2",
+    "bytes": 30787259,
+    "lines": 16908,
     "gzip_bytes": null,
-    "cutId": "5d17f2d11f8fd5bfdf54c262f8ce7b3a4ebd4d1bce96b53beea44e543b8743a5",
+    "cutId": "a5f172637d8d8840594616475d2ae41b7d58ad32c1e0f51bf48ce3413f083e90",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -753,6 +753,14 @@
       "summary": "Withhold agy result links when conversation IDs conflict",
       "body": "Compare explicit identities from steps, the binding and the final result before associating the result with a conversation. On disagreement the observer stops without changing the client's own outcome. The history retains previously flushed tool pairs and no result can authorize a capture link.\n\nFive isolated streams produced 533 observations. Two conflicting streams left no recorded result, and a consistent late binding retained all 65 tool pairs. Cost lint and 3,168 changed tests across 190 targets passed without skips.",
       "log_sha256": "1418b258d68bd29d5140c3b94ce1498a9d732c3949bbf82053f518fee21072b9"
+    },
+    {
+      "change_id": "lvtukmwuqpksvpzlomounukrzuqyywwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Open an agy tool stream in an ordinary ITL session",
+      "body": "Use itl events import-agy INVOCATION with an authorized print-mode JSON stream. The shared importer preserves Codex identities and checks one edition per invocation under the writer lock. Provider adapters retain bounded tool metadata, discard message contents and distinguish provider completion from child and tool outcomes.\n\nVerified nine agy and six Codex stand-in modes, ten concurrent cross-provider declarations, unchanged reads of an earlier Codex recording, and 4,094 tool observations per format with no additions on retry. The three-session rounding example preserved the first commit after a later turn. Both factory demos recorded 93 events. The minimal build, cost lint and all 551 checks in the final selection passed.",
+      "log_sha256": "2ef5b6cb2a5477e996aa345ac876ba0c81aed2d595df4cff51651d53be81f9c2"
     }
   ],
   "logs": {
@@ -1221,6 +1229,15 @@
       "lines": 16717,
       "gzip_bytes": null,
       "cutId": "5d17f2d11f8fd5bfdf54c262f8ce7b3a4ebd4d1bce96b53beea44e543b8743a5",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "2ef5b6cb2a5477e996aa345ac876ba0c81aed2d595df4cff51651d53be81f9c2": {
+      "url": null,
+      "bytes": 30787259,
+      "lines": 16908,
+      "gzip_bytes": null,
+      "cutId": "a5f172637d8d8840594616475d2ae41b7d58ad32c1e0f51bf48ce3413f083e90",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

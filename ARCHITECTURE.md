@@ -1026,10 +1026,12 @@ Intake uses this path to preserve the original caller when a receipt is imported
 The Python client's `reaction` checks one trigger, request and optional outcome
 together. The word-count example and the factory progress demonstration use
 this read without installing a handler.
-The [Codex adapter](engine/cli/src/events/codex.rs) consumes a single authorized
-exec JSON stream on standard input for `itl events import-codex INVOCATION`.
-It records a declared association and bounded tool metadata through the same
-checked append. A full input digest pins one edition per invocation. The
+The [Codex adapter](engine/cli/src/events/codex.rs) and [agy adapter](engine/cli/src/events/agy.rs)
+consume a single authorized JSON stream on standard input for `itl events import-codex INVOCATION`
+and `itl events import-agy INVOCATION`. Each recognizes its own tool operations and outcomes.
+The [shared importer](engine/cli/src/events/stream.rs) pairs explicit tool IDs and records
+a declared association with bounded metadata. A full input digest pins one edition.
+The append checks for a competing provider under the writer lock. The
 [turn reader](engine/cli/src/events/turns.rs) follows the Codex and agy observers'
 selection, supply and binding references in the same session scan. It checks the
 event source and attempt at each step. `itl show --tools` expands each preview. A finish can only

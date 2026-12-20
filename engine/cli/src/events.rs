@@ -1,6 +1,8 @@
 //! A source occurrence has one identity across retries, independent of
 //! arrival time and batch boundaries. Only producers interpret the data.
+mod agy;
 mod codex;
+mod stream;
 mod turns;
 
 use crate::Result;
@@ -196,12 +198,16 @@ fn append(root: &Path) -> Result<()> {
     Ok(())
 }
 
-fn commit(root: &Path, events: Vec<Event>, invocation: Option<Id>) -> Result<Vec<Id>> {
+fn commit(root: &Path, events: Vec<Event>, import: Option<(Id, Id)>) -> Result<Vec<Id>> {
     if events.len() >= itl_local::MAX_RECORDS {
         return Err("at most 4095 application events per group".into());
     }
     let store = Store::writer(root)?;
-    if let Some(id) = invocation {
+    if let Some((id, other_stream)) = import {
+        // An invocation has a single declared recording, even across formats.
+        if store.view().record(other_stream).is_some() {
+            return Err("another provider stream is already associated with this invocation".into());
+        }
         let step = store.view().invocations().find(|row| row.id == id)
             .ok_or("expected a recorded invocation in this worktree, see itl show")?;
         // EOF can arrive before the harness records the child's exit.
@@ -583,7 +589,10 @@ pub fn run(mut args: &[&str]) -> Result<()> {
     if let ["lookup", tail @ ..] = args { return lookup(tail); }
     if let ["changes", tail @ ..] = args { return changes(tail); }
     if let ["import-codex", id] = args {
-        return codex::import(id.parse()?);
+        return stream::Stream::Codex(Default::default()).import(id.parse()?);
+    }
+    if let ["import-agy", id] = args {
+        return stream::Stream::Agy(Default::default()).import(id.parse()?);
     }
     if args == ["append"] {
         return append(&git::root(&env::current_dir()?)?);

@@ -26,6 +26,8 @@ In an ordinary Git checkout, prefix the command you already use with `itl run --
 The foreground adapter observes the process and its outcome. It does not inspect a conversation or save the command line.
 Try `itl run -- true` or start your agent with `itl run -- codex`.
 Give a step a short private label if you want to recognize it later.
+To include tool outcomes, see the [Codex](#follow-the-tools-in-a-codex-turn)
+and [agy](#follow-the-tools-in-an-agy-turn) examples below.
 
 ```sh
 itl run --label "check rounding" -- python3 -m unittest
@@ -164,6 +166,39 @@ requires the same bytes, including line endings. The importer rejects malformed
 JSON, multiple turns, streams above 32 MiB, lines above 2 MiB or more than
 4,094 tool observations before writing anything. A start and a finish count
 as two observations. Import never runs a handler.
+
+## Follow the tools in an agy turn
+
+For Antigravity CLI, use `itl events import-agy INVOCATION`. It reads
+one authorized print-mode stream (`agy -p ... --output-format stream-json`).
+The importer reads the full stream in memory, including any private text.
+Use a trusted source. This Bash example uses a fixture and needs no provider.
+
+```sh
+set -o pipefail
+step=$(itl id)
+itl run --once "$step" --label "review the example" -- cat <<'END' | itl events import-agy "$step"
+{"event":"init","conversation_id":"local-example"}
+{"event":"step_update","step_update":{"step_type":"tool","step_index":0,"tool_name":"run_command","state":"ACTIVE"}}
+{"event":"step_update","step_update":{"step_type":"tool","step_index":0,"tool_name":"run_command","state":"ERROR"}}
+{"event":"result","result":{"conversation_id":"local-example","status":"SUCCESS"}}
+END
+itl show --tools
+```
+
+Here the provider reported a completed turn and a failed tool. A terminal
+step alone has no recorded start. The importer pairs command, file read and
+file change steps by the original operation and integer step index. It keeps
+the category, line, status and links. It drops conversation and step IDs,
+paths, arguments, output and messages. It never infers an exit code from text.
+
+For a saved stream, use `itl events import-agy INVOCATION < authorized-turn.jsonl`.
+The first record must be an `init` with a conversation ID. A clean prefix without
+a result has an unknown outcome. Conflicting IDs stop the import. Keep the
+original bytes for retries. The same size limits and single edition rule apply
+across both providers. The declaration cannot prove who ran a command or which
+conversation the client resumed. Use the [factory observer](../../llm-dlc/factory-events.md#follow-a-client-turn)
+for a confirmed binding and the adapter's own verdict.
 
 ## Record a domain event
 
