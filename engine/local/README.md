@@ -36,7 +36,7 @@ and recovery need exclusive access. Each writer first locks a private empty
 `writer.lock` file exclusively while waiting for the directory. This lets
 current readers finish and pauses incoming readers. A reader takes the file
 lock shared for just one attempt at the directory lock. Both locks share one
-two-second wait budget. Release views promptly, especially during a snapshot.
+two-second wait budget. Release views promptly.
 
 Only writers create `writer.lock`. Never remove it while the store is in use.
 Closing the handle or exiting releases the lock. Snapshots omit the file and
@@ -60,12 +60,19 @@ A tip beside the journal detects mismatches between them. Rolling back both toge
 
 ## Private copies
 
-[Saving a snapshot](../cli/README.md#replay-privacy-and-removal) copies the full journal under the source lock, then releases it before checking the copy against the captured head.
+[Saving a snapshot](../cli/README.md#replay-privacy-and-removal) opens the journal
+and captures its byte length and clean head together under the source lock.
+The lock is released before writing any destination files. A writer can append
+while the copy runs. The copy includes exactly the captured bytes, so a later
+append stays out and any extra bytes already present fail verification.
 An unfinished append blocks copying. A committed start without a completion stays incomplete.
 The copy includes the event file, a clean tip and the verified private payloads referenced by local extension topics.
 `Store::attachment` stages up to 1 MiB per payload as an owner-only file named by SHA-256.
 A writer syncs the file before publishing the journal intent. Readers check the digest on access.
-Several application events may commit to the same payload. A snapshot copies each referenced digest once.
+Writers leave committed payloads in place. Several application events may commit
+to the same payload. The verified copy's index selects the payloads to read.
+Each referenced digest is checked and copied once. Keep the live store in
+place until the command returns.
 Unreferenced files from interrupted appends stay private and are skipped when copying. The destination must be an existing, trusted owner-only directory outside the project and the local product folders.
 Keep the path stable while copying. Symlink components are refused.
 Linux `RENAME_NOREPLACE` publishes the verified directory under its stream ID without overwriting a prior copy.

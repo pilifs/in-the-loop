@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T15:14:57.138Z",
-  "duration_seconds": 56800,
+  "ended": "2026-12-20T15:30:59.675Z",
+  "duration_seconds": 57763,
   "stats": {
-    "turns": 34,
-    "api_calls": 4323,
-    "tool_calls": 7588,
+    "turns": 35,
+    "api_calls": 4383,
+    "tool_calls": 7683,
     "tool_errors": 102,
-    "compactions": 33,
+    "compactions": 34,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 8034269,
-      "output_tokens": 1642692,
-      "cache_read_input_tokens": 741303482,
+      "input_tokens": 8203277,
+      "output_tokens": 1672258,
+      "cache_read_input_tokens": 749495773,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3960,
-    "Bash": 3205,
-    "apply_patch": 295,
-    "spawn_agent": 84,
-    "followup_task": 35,
+    "exec": 4012,
+    "Bash": 3242,
+    "apply_patch": 298,
+    "spawn_agent": 86,
+    "followup_task": 36,
     "wait": 7,
     "list_agents": 1,
     "send_message": 1
@@ -58,6 +58,8 @@
     "engine/cli/tests/adoption.rs",
     "engine/local/README.md",
     "engine/local/src/lib.rs",
+    "engine/local/src/payload.rs",
+    "engine/local/src/snapshot.rs",
     "engine/python/events.md",
     "engine/python/factory_launch.py",
     "engine/python/itl_events.py",
@@ -619,24 +621,38 @@
     {
       "index": 33,
       "started": "2026-12-20T14:58:55.896Z",
-      "ended": "2026-12-20T15:14:57.138Z",
+      "ended": "2026-12-20T15:23:18.494Z",
       "turns": 1,
-      "api_calls": 92,
+      "api_calls": 103,
       "usage": {
-        "input_tokens": 193526,
-        "output_tokens": 28091,
-        "cache_read_input_tokens": 13092411,
+        "input_tokens": 195962,
+        "output_tokens": 43283,
+        "cache_read_input_tokens": 15307205,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 200244
+      "peak_context_tokens": 202570
+    },
+    {
+      "index": 34,
+      "started": "2026-12-20T15:23:18.501Z",
+      "ended": "2026-12-20T15:30:59.675Z",
+      "turns": 1,
+      "api_calls": 49,
+      "usage": {
+        "input_tokens": 166572,
+        "output_tokens": 14374,
+        "cache_read_input_tokens": 5977497,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 173592
     }
   ],
   "log": {
-    "sha256": "b3f0a2f0c4fab79a3d44bd30d50bb287512b4f17ee4adb7cb3611a5047a50ba9",
-    "bytes": 60740357,
-    "lines": 34278,
+    "sha256": "28da491b7a7c67257e229657551cbcf8411b1ffc271b03eec6a142e965726a28",
+    "bytes": 61883814,
+    "lines": 34753,
     "gzip_bytes": null,
-    "cutId": "bb8c10729b84cb0f749dd6ae1c857069cbb9046b5893aa69b41e0e5c60d4b715",
+    "cutId": "2e70ac6eeed4486d72bf628dd796589a11cb1d15f3c7ce0699c59d2e25ccd9a2",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1377,6 +1393,14 @@
       "summary": "Follow a client result through the binding it actually used",
       "body": "Match the factory reader when a result cites the supplied context directly despite a prior binding. The earlier report retains that observation, while the result carries a binding only when it cites one. The factory demo now checks the submitting invocation, tool pair and provider event IDs at the commit report's own journal head.\n\nAll 270 selected tests passed. Four disposable Codex and agy cases reproduced the difference and now agree with the factory before and after the result. The three client demos retained 97, 97 and 98 events, with zero additions on repeat. Eight cutoffs still worked after deleting each disposable checkout and live journal.",
       "log_sha256": "b3f0a2f0c4fab79a3d44bd30d50bb287512b4f17ee4adb7cb3611a5047a50ba9"
+    },
+    {
+      "change_id": "nmotslppzwqwlmmutvuoswwwwmltktxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep recording during a private snapshot",
+      "body": "Capture the clean head and the open journal's physical length under the shared lock. Verify that exact prefix on the destination and use its index to select immutable payloads. Appends no longer wait for destination writes or payload syncs. Preexisting trailing bytes, a truncated source or an altered payload still prevent publication.\n\nPaused a snapshot after the first attachment. The previous CLI blocked a strict launch. The new one ran it and saved another reaction while the copy reproduced all 48 original attachments and the earlier head without the checkout. All nine factory views matched on a 3,042-event snapshot. All 547 selected tests passed across 24 targets and cost lint passed.",
+      "log_sha256": "28da491b7a7c67257e229657551cbcf8411b1ffc271b03eec6a142e965726a28"
     }
   ],
   "logs": {
@@ -2205,6 +2229,15 @@
       "lines": 34278,
       "gzip_bytes": null,
       "cutId": "bb8c10729b84cb0f749dd6ae1c857069cbb9046b5893aa69b41e0e5c60d4b715",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "28da491b7a7c67257e229657551cbcf8411b1ffc271b03eec6a142e965726a28": {
+      "url": null,
+      "bytes": 61883814,
+      "lines": 34753,
+      "gzip_bytes": null,
+      "cutId": "2e70ac6eeed4486d72bf628dd796589a11cb1d15f3c7ce0699c59d2e25ccd9a2",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

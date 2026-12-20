@@ -4,6 +4,14 @@
 
 ## Where the work stands
 
+[Saving a snapshot](../../engine/local/README.md#private-copies) now leaves
+the journal available for new recordings during the copy. Pausing a disposable
+snapshot after its first attachment used to block a strict `itl run --events`
+launch. The same command now ran and a second document edit triggered its
+handler while the snapshot was paused. After removing the checkout and live
+state, the copy reproduced the original head, 48 attachments and just the
+first reaction.
+
 [`itl show --tools --json`](../../engine/cli/README.md#read-recorded-tools-in-a-program)
 and Python's `Events.tools` share the tool pairs and outcomes shown by
 `itl show`. The [checklist](../../engine/python/events.md#build-a-check-from-one-recorded-turn)

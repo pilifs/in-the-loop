@@ -1277,8 +1277,11 @@ Import, offline replay and projection have no dispatch step. The application sup
 For `itl demo DIRECTORY` the [example](engine/cli/src/impact/request/demo.rs) builds a synthetic standard journal in memory.
 The local store verifies and saves it to a new offline directory. The ordinary request and budget readers render three pinned stages from that recording.
 The proposed selections never change the simulation or authorize work.
-For `itl snapshot DIRECTORY` the [local store](engine/local/src/snapshot.rs) copies the full private journal under the directory lock.
-An optional `--at HEAD` requires an exact current head. The store verifies the copy before publishing a new stream directory for offline replay.
+For `itl snapshot DIRECTORY` the [local store](engine/local/src/snapshot.rs) captures the clean head,
+open journal file and byte length under the shared directory lock. An optional
+`--at HEAD` requires that exact head at capture. Writers can append during the copy.
+The store verifies the copied prefix against the captured head and uses its standard
+index to copy and check referenced payloads before publishing the offline directory.
 The [local adapters](engine/adapters/README.md) read Git or saved jj revisions and forward explicitly launched commands.
 The [harness](engine/cli/src/capture.rs) records start and outcome separately and by default runs the foreground command even when recording fails.
 `itl id` supplies a fresh candidate handle. With `run --once ID`, the local writer checks for prior use and commits a new start under the same lock before launch.

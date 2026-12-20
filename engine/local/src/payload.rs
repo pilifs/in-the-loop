@@ -2,14 +2,14 @@
 //! after interruption are never read, replayed or exported.
 use super::{fresh, private, Result, Store};
 use itl_engine::{digest_hex, sha256};
-use itl_standard::{Fact, Id, Record, Source};
+use itl_standard::{Fact, Id, Record, Source, View};
 use std::{fs::{self, File}, io::{Read, Write}, os::unix::fs::OpenOptionsExt, path::Path};
 
 pub const DETAIL: u32 = 0x49544c09;
 pub const APPLICATION: u32 = 0x49544c0a;
 pub const PAYLOAD_LIMIT: usize = 1024 * 1024;
 
-fn load(dir: &Path, digest: [u8; 32]) -> Result<Vec<u8>> {
+pub(super) fn load(dir: &Path, digest: [u8; 32]) -> Result<Vec<u8>> {
     let path = dir.join(format!("data-{}", digest_hex(digest)));
     if !private(&path, false)? { return Err("missing extension payload".into()); }
     let mut bytes = Vec::new();
@@ -59,14 +59,20 @@ impl Store {
     pub fn attachments_in(&self, topic: u32, offsets: std::ops::Range<u64>)
         -> impl Iterator<Item = (u64, Id, Id, [u8; 32])> + '_
     {
-        let issues = self.view().issues();
-        let start = issues.partition_point(|&(offset, ..)| offset < offsets.start);
-        issues[start..].iter().take_while(move |row| row.0 < offsets.end).filter_map(move |&(offset, id, decision)| {
-            if decision != itl_standard::Decision::Opaque { return None; }
-            match self.view().record(id)?.fact {
-                Fact::Extension { topic: t, cause, sha256 } if t == topic => Some((offset, id, cause, sha256)),
-                _ => None,
-            }
-        })
+        attachments_in(self.view(), topic, offsets)
     }
+}
+
+pub(super) fn attachments_in(view: &View, topic: u32, offsets: std::ops::Range<u64>)
+    -> impl Iterator<Item = (u64, Id, Id, [u8; 32])> + '_
+{
+    let issues = view.issues();
+    let start = issues.partition_point(|&(offset, ..)| offset < offsets.start);
+    issues[start..].iter().take_while(move |row| row.0 < offsets.end).filter_map(move |&(offset, id, decision)| {
+        if decision != itl_standard::Decision::Opaque { return None; }
+        match view.record(id)?.fact {
+            Fact::Extension { topic: t, cause, sha256 } if t == topic => Some((offset, id, cause, sha256)),
+            _ => None,
+        }
+    })
 }

@@ -2904,7 +2904,9 @@ itl impact --head --offline "$copy"
 
 The last command should print the saved head. Keep that value separately.
 The snapshot prints its path on standard output and its head on standard error.
-Here `--at` **requires the current head**. If the journal advanced, the command refuses to copy the extra observations.
+Here `--at` **requires the current head** when the snapshot starts. If the journal
+already advanced, the command refuses. New recordings can continue while ITL
+copies the files. They stay out of the snapshot. Keep the source in place until copying finishes.
 Omit it to take the latest complete journal. A running command can still lack an outcome.
 Use a fresh destination for each copy. To review an earlier question, pass its original `--since` and `--at` pins to
 `itl impact` with `--offline "$copy"`.
