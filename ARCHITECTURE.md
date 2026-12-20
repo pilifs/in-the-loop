@@ -14,7 +14,11 @@ Text listings give paths relative to the caller's directory while catalog JSON k
 With [`itl init --history`](engine/cli/README.md#ask-about-your-own-runs) the catalog adds
 shared declarations for process outcomes, selection order, tracing and direct references.
 Only an explicit `--local` on a shared question selects the worktree journal. The launcher
-supplies its own executable path. The [journal reader](engine/cli/src/inference.rs) exports
+supplies its own executable path. During replay, the [journal](engine/src/journal.rs)
+can ask a [rule](engine/src/lib.rs) to read an input directly. The journal
+accepts this result only when canonical re-encoding reproduces the recorded bytes.
+All other inputs go through the general decoder, which reports invalid records.
+The [journal reader](engine/cli/src/inference.rs) exports
 one committed prefix with `--json --questions` and optional `--at`. It reuses the native
 selection rule to check the opposite order on each pick's original visible candidates.
 [Ledger.local](engine/python/inference.md#use-the-same-journal-as-a-catalog-question)

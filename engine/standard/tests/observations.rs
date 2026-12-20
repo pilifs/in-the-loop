@@ -47,6 +47,45 @@ fn v1_session_bytes_and_identifier_spelling_are_stable() {
     for bad in ["a".repeat(39), "z".repeat(40), "B".repeat(64)] {
         assert!(Oid::try_from(bad).is_err());
     }
+
+    // The journal's faster reader takes every kind of record from its own encoding, or a history
+    // is read at the general decoder's speed again. Whatever it takes from other bytes, one of
+    // them changed, dropped or doubled, the general decoder reads back from that record's
+    // encoding: the journal compares that encoding with the bytes, and the reader owes the rest.
+    let long = |digit: &str| Oid::try_from(digit.repeat(64)).unwrap();
+    let digest: [u8; 32] = std::array::from_fn(|i| [0, 7, 10, 99, 100, 255][i % 6]);
+    let kinds = [
+        record,
+        Record { version: u16::MAX, ..session(u128::MAX, 0, Client::Claude).input },
+        session(12, 13, Client::Other).input,
+        row(1, Git, Observed { commit: oid("a"), parents: vec![] }).input,
+        row(2, Jj, Observed { commit: long("b"), parents: vec![long("c"), long("d")] }).input,
+        row(3, Harness, Started { session: Id(1), at_ms: u64::MAX, base: None, instructions: None }).input,
+        row(4, Harness, Started { session: Id(1), at_ms: 0, base: Some(oid("e")), instructions: Some(digest) }).input,
+        row(5, Harness, Finished { invocation: Id(3), outcome: Outcome::Exit(i32::MIN) }).input,
+        row(6, Harness, Finished { invocation: Id(3), outcome: Outcome::Signal(i32::MAX) }).input,
+        row(7, Harness, Finished { invocation: Id(3), outcome: Outcome::LaunchFailed }).input,
+        row(8, Operator, Linked { session: Id(1), commit: oid("f") }).input,
+        row(9, Operator, Withdrawn { assertion: Id(8) }).input,
+        row(10, Harness, Gap { invocation: Id(3) }).input,
+        row(11, Extension, itl_standard::Fact::Extension { topic: u32::MAX, cause: Id(3), sha256: digest }).input,
+    ];
+    let (mut taken, mut respelled) = (0, 0);
+    for kind in kinds {
+        let bytes = serde_json::to_vec(&kind).unwrap();
+        assert_eq!(Record::read(&bytes), Some((kind, bytes.len())));
+        for at in 0..bytes.len() {
+            let with = |put: &[u8], skip| [&bytes[..at], put, &bytes[at + skip..]].concat();
+            for other in [with(b"0", 1), with(b"9", 1), with(b"g", 1), with(b"-", 1), with(b"\"", 1),
+                          with(b"", 1), with(&bytes[at..at + 1], 0), with(b"0", 0)] {
+                let Some((read, length)) = Record::read(&other) else { continue };
+                let encoded = serde_json::to_vec(&read).unwrap();
+                assert_eq!(serde_json::from_slice::<Record>(&encoded).ok().as_ref(), Some(&read));
+                if encoded == other[..length] { taken += 1 } else { respelled += 1 }
+            }
+        }
+    }
+    assert!(taken > 1000 && respelled > 100, "{taken} {respelled}");
 }
 
 #[test]

@@ -95,6 +95,19 @@ pub trait Rule {
         input: &Self::Input,
         effects: &mut Vec<Self::Effect>,
     ) -> Self::Decision;
+
+    /// Optional. Read one input from the front of the compact JSON its
+    /// encoder writes, and say how many bytes that was. A journal asks this
+    /// before its general decoder, which reads a history about three times
+    /// slower. It encodes what comes back and takes it only when that gives
+    /// the bytes on record, and otherwise decodes the line as before: a
+    /// reader may return `None` for anything, and a spelling it lets through
+    /// that the encoder would not write is caught there. What it must never
+    /// return is a value the general decoder refuses from that value's own
+    /// encoding: build each field as the decoder does, with the same checks.
+    fn read_input(_json: &[u8]) -> Option<(Self::Input, usize)> {
+        None
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

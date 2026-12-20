@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T23:25:17.732Z",
-  "duration_seconds": 11115,
+  "ended": "2026-12-20T23:26:01.232Z",
+  "duration_seconds": 11159,
   "stats": {
     "turns": 6,
-    "api_calls": 542,
-    "tool_calls": 914,
+    "api_calls": 546,
+    "tool_calls": 921,
     "tool_errors": 22,
     "compactions": 1,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 1080847,
-      "output_tokens": 181618,
-      "cache_read_input_tokens": 159063863,
+      "input_tokens": 1084566,
+      "output_tokens": 182981,
+      "cache_read_input_tokens": 160565805,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 464,
-    "Bash": 415,
+    "exec": 468,
+    "Bash": 418,
     "followup_task": 27,
     "send_message": 4,
     "spawn_agent": 3,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-20T21:42:20.729Z",
-      "ended": "2026-12-20T23:25:17.732Z",
+      "ended": "2026-12-20T23:26:01.232Z",
       "turns": 2,
-      "api_calls": 223,
+      "api_calls": 227,
       "usage": {
-        "input_tokens": 505370,
-        "output_tokens": 76144,
-        "cache_read_input_tokens": 45337799,
+        "input_tokens": 509089,
+        "output_tokens": 77507,
+        "cache_read_input_tokens": 46839741,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 374223
+      "peak_context_tokens": 377930
     }
   ],
   "log": {
-    "sha256": "445f7104a59f6cfb8a4613605c3858a88459010a426faf99c0b366d8dd54a405",
-    "bytes": 7572988,
-    "lines": 4248,
+    "sha256": "0e54b3af1bcdb5afb7edb04de0197c4a54698a43d6cc593b7f7e0481aab336a8",
+    "bytes": 7604928,
+    "lines": 4281,
     "gzip_bytes": null,
-    "cutId": "24492df05267bef92220b875f9cde46eeb45eaa7934b3c392f687d6706a69c1d",
+    "cutId": "0aadc27f30182d8737325469c34c74387a047d29ab888716d225ce9f9be10509",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -261,6 +261,14 @@
       "summary": "Stream typed inference and workflow exports in canonical order",
       "body": "Serialize export rows directly instead of allocating full intermediate JSON trees. Preserve the saved workflow, trial and fresh request encodings, including absent values and field order.\n\nAdapted 0c16cb754e56 and 3d3accb4584b. The changed tests passed, including byte comparisons with the prior tree encodings.",
       "log_sha256": "445f7104a59f6cfb8a4613605c3858a88459010a426faf99c0b366d8dd54a405"
+    },
+    {
+      "change_id": "rqytyymxxxtrwwovksmlkpmyzlwwpxxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check rule-specific journal inputs against the canonical encoding",
+      "body": "Allow a rule to read its inputs from a frame. Keep exact re-encoding as the acceptance check and use the general decoder on any mismatch, including an invalid consumed length. Add the standard Archive reader.\n\nAdapted c21346980e17. Changed tests passed for canonical inputs, refused variants, incorrect readers, fallback and journal recovery.",
+      "log_sha256": "0e54b3af1bcdb5afb7edb04de0197c4a54698a43d6cc593b7f7e0481aab336a8"
     }
   ],
   "logs": {
@@ -468,6 +476,15 @@
       "lines": 4248,
       "gzip_bytes": null,
       "cutId": "24492df05267bef92220b875f9cde46eeb45eaa7934b3c392f687d6706a69c1d",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "0e54b3af1bcdb5afb7edb04de0197c4a54698a43d6cc593b7f7e0481aab336a8": {
+      "url": null,
+      "bytes": 7604928,
+      "lines": 4281,
+      "gzip_bytes": null,
+      "cutId": "0aadc27f30182d8737325469c34c74387a047d29ab888716d225ce9f9be10509",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
