@@ -151,12 +151,12 @@ def legs(rows, turns):
         if (not leg or ref not in turn["inputs"]
                 or any(leg[k] != turn.get(k) for k in ("run", "session", "phase"))):
             raise ValueError("turn refers to a different controller")
-        leg["turns"].append(fields(turn, "client selection invocation supplied result submissions jobs"))
+        leg["turns"].append(fields(turn, "client selection invocation supplied result submissions jobs planActions"))
     return sorted(commands.values(), key=lambda leg: (leg["repository"], leg["run"], leg["generation"]))
 
 
 def describe(reports):
-    from client_events import describe_submissions
+    from client_events import describe_plans, describe_submissions
     if not reports:
         print("No recorded controller requests.")
     for leg in reports:
@@ -179,6 +179,7 @@ def describe(reports):
                   "supplied", turn["supplied"] or "unobserved")
             if turn["result"]:
                 print("    client", turn["result"]["outcome"], turn["result"]["event"])
+            describe_plans(turn, "    ", detailed=False)
             describe_submissions(turn, "    ")
         if not leg["turns"]:
             print("  no linked client attempts")

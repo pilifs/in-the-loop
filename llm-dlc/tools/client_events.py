@@ -302,6 +302,29 @@ def turns(rows):
     return reports
 
 
+def describe_plans(turn, indent, *, detailed=True):
+    for action in turn.get("planActions", ()):
+        print(indent + action["kind"], json.dumps(action["case"]), "revision", action["revision"], action["event"])
+        print(indent + "  registration", action["registration"], "·", len(action["claims"]), "claims")
+        if not detailed:
+            continue
+        if origin := action.get("origin"):
+            print(indent + "  merge", origin["merge"], "membership", origin["membership"])
+        for run in action["executions"]:
+            print(indent + "  matching execution", run["job"], run["event"])
+        for claim in action["claims"]:
+            print(indent + "  claim", json.dumps(claim["claim"]), claim["event"])
+            if not claim["judgments"]:
+                print(indent + "    no recorded review")
+            for answer in claim["judgments"]:
+                formal = " · formal " + answer["formalConclusion"] if "formalConclusion" in answer else ""
+                if "formal" in answer:
+                    formal = " · formal " + json.dumps(answer["formal"])
+                print(indent + "    " + answer.get("side", answer["role"]), answer["status"] + formal, answer["event"])
+                for ref in answer.get("acceptedReviews", ()):
+                    print(indent + "      accepted review", ref)
+
+
 def describe_submissions(turn, indent):
     by_submission = {}
     for job in turn.get("jobs", ()):
@@ -348,6 +371,7 @@ def describe(reports):
             if tool.get("exit") is not None:
                 state += f' exit {tool["exit"]}'
             print(" ", tool["tool"], state, tool["start"] or "no recorded start", tool["finish"] or "")
+        describe_plans(report, "  ")
         describe_submissions(report, "  ")
         result = report["result"]
         if result:

@@ -7,6 +7,8 @@ import sys
 from factory_events import Events, Group, Java, digest, fields, identity, key
 from attempt_events import admission_key, measurement_key, population_key, population_view
 
+PLAN_ACTIONS = ("PlanChecked", "PlanRevisionApplied")
+
 
 class JavaGroup(Group):
     """Preserve the original inputs on retries of pre-registration imports."""
@@ -67,9 +69,18 @@ def record(root, directory, pin, action):
     case.register(group)
     invocation = os.environ.get("ITL_EVENT_INVOCATION")
     if invocation:
-        group.add(case.source, key(action, invocation, case.registration), action,
-                  dict(invocation=invocation, planSha256=pin), case.registration,
-                  invocation, os.environ.get("ITL_EVENT_INPUT"))
+        context = os.environ.get("ITL_EVENT_INPUT") or None
+        if context in (invocation, case.registration):
+            context = None
+        # One wrapper can launch several client attempts. Older writers
+        # gave every attempt the same slot. Reuse it only for its own inputs.
+        parts = action, invocation, case.registration
+        old = identity(case.source, key(*parts))
+        prior = group.history.lookup([old]).get(old)
+        refs = [case.registration, invocation] + ([context] if context else [])
+        legacy = prior["inputs"] == refs if prior else context is None
+        position = key(*parts) if legacy else key(*parts, context)
+        group.add(case.source, position, action, dict(invocation=invocation, planSha256=pin), *refs)
     added = group.flush()
     # A narrowed checkout may lack the frozen discovery inputs. Keep the
     # registration and its caller even when the separate link cannot be made.
@@ -304,12 +315,38 @@ def describe_reassessment(item):
         print("    open question, follow the original side or see the first operation in the assessment")
 
 
-def claims(rows, name=None):
-    """Group by exact case and plan bytes. Keep all reviewed editions and unreviewed attempts."""
+def plan_action(row, by_id):
+    """Resolve one revision position, even if a later amendment restored its bytes."""
+    import client_events
+    registration, invocation, *extra = row["inputs"]
+    plan = by_id[registration]
+    data, source, kind = row["data"], row["source"], row["kind"]
+    revision, pin = plan["data"]["revision"], data["planSha256"]
+    parts = kind, invocation, registration
+    context = extra[0] if extra else None
+    if (len(extra) > 1 or data["invocation"] != invocation or plan["source"] != source
+            or plan["kind"] != "PlanRecorded" or plan["data"]["case"] != source[5:]
+            or plan["data"]["planSha256"] != pin or plan["key"] != key("plan", revision, pin)
+            or row["key"] not in (key(*parts), key(*parts, context))):
+        raise ValueError("plan action differs from its registration or invocation")
+    result = dict(event=row["id"], kind=kind, invocation=invocation, planSha256=pin,
+                  registration=registration, revision=revision)
+    if context:
+        result["input"] = context
+        selected = by_id.get(context)
+        # An arbitrary declared input (even another invocation's context)
+        # cannot identify the client attempt that performed this operation.
+        if (selected and selected["source"] in client_events.CLIENTS and selected["kind"] == "ContextSelected"
+                and selected["inputs"][:1] == [invocation] and selected["data"]["invocation"] == invocation):
+            result["selection"] = context
+    return result
+
+
+def _plans(by_id, only=None):
+    """Group by exact case and bytes. Keep all reviewed editions and unreviewed attempts."""
     import round_plans
     import writer_events
-    by_id = {r["id"]: r for r in rows if r["version"] == 1}
-    plans = round_plans.index(by_id)
+    plans = round_plans.index(by_id, only=only, include_unlinked=only is not None)
     accepted = {}
     for edition in writer_events.review_editions(by_id.values()).values():
         for ref in edition["judgments"]:
@@ -321,15 +358,17 @@ def claims(rows, name=None):
             continue
         if kind not in ("PlanRecorded", "ClaimRegistered", "ExecutionRecorded", "WorkerOutput",
                         "CheckerExecuted", "ClaimReviewed", "PairedClaimReviewed", "ClaimReassessed",
-                        "PlanChecked", "PlanRevisionApplied"):
+                        *PLAN_ACTIONS):
             continue
         pin = data["planSha256"]
+        if only is not None and (source, pin) not in only:
+            continue
         plan = groups.setdefault((source, pin), dict(case=source[5:], planSha256=pin, revisions=[],
                                                     claims=[], executions=[], actions=[]))
         if kind == "PlanRecorded":
             plan["revisions"].append(dict(**data, event=ref, at=row["occurred"]))
-        elif kind in ("PlanChecked", "PlanRevisionApplied"):
-            plan["actions"].append(dict(**data, kind=kind, event=ref))
+        elif kind in PLAN_ACTIONS:
+            plan["actions"].append(plan_action(row, by_id))
         elif kind == "ExecutionRecorded":
             plan["executions"].append(dict(**data, event=ref))
         elif kind == "ClaimRegistered":
@@ -364,11 +403,20 @@ def claims(rows, name=None):
                 claim["attempts"].append(attempt)
     for ident, linked in plans.items():
         plan = groups[ident]
+        if [fields(c, "event claim") for c in plan["claims"]] != linked["claims"]:
+            raise ValueError("claims differ from the recorded registration")
+        if "origin" not in linked:
+            continue
         plan["origin"] = linked["origin"]
-        links = {r["event"]: r["link"] for r in linked["registrations"]}
+        links = {r["event"]: r["link"] for r in linked["registrations"] if "link" in r}
         for revision in plan["revisions"]:
             if revision["event"] in links:
                 revision["link"] = links[revision["event"]]
+    return groups
+
+
+def claims(rows, name=None):
+    groups = _plans({r["id"]: r for r in rows if r["version"] == 1})
     if name is None:
         return list(groups.values())
     selected = []
@@ -379,6 +427,49 @@ def claims(rows, name=None):
             plan["executions"] = [e for e in plan["executions"] if (e["job"], e["executionSha256"]) in observed]
             selected.append(plan)
     return selected
+
+
+def _summary(plan):
+    claims = []
+    for claim in plan["claims"]:
+        judgments = []
+        for group, role, status in (("reviews", "side", "conclusion"), ("pairs", "pair", "status"),
+                                    ("reassessments", "reassessment", "verdict")):
+            for answer in claim.get(group, ()):
+                judgments.append(dict(role=role, status=answer[status],
+                    **fields(answer, "event reviewSha256 side formalConclusion formal acceptedReviews")))
+        claims.append(dict(claim=claim["claim"], event=claim["event"], judgments=judgments))
+    runs = [fields(run, "event job count fulfilled") for run in plan["executions"]]
+    return dict(**fields(plan, "case planSha256"), claims=claims, executions=runs)
+
+
+def connect_turns(rows, turns):
+    """Keep plan evidence separate from the work requested by a client."""
+    selected = {t["selection"]: t for t in turns if t["selection"]}
+    actions = [r for r in rows if r["version"] == 1 and r["kind"] in PLAN_ACTIONS
+               and r["source"].startswith("java/") and len(r["inputs"]) >= 3 and r["inputs"][2] in selected]
+    if not actions:
+        return
+    # Compute evidence once per distinct plan, even if many attempts
+    # checked it. Keep operations in journal order across plans.
+    only = {(r["source"], r["data"]["planSha256"]) for r in actions}
+    by_id = {r["id"]: r for r in rows if r["version"] == 1}
+    details = {}
+    for plan in _plans(by_id, only).values():
+        summary = _summary(plan)
+        links = {r["event"]: r["link"] for r in plan["revisions"] if "link" in r}
+        for action in plan["actions"]:
+            turn = selected.get(action.get("selection"))
+            if turn is None:
+                continue
+            detail = dict(**fields(action, "event kind registration revision"), **summary)
+            if link := links.get(action["registration"]):
+                detail.update(origin=plan["origin"], link=link)
+            details[action["event"]] = turn, detail
+    for row in actions:
+        if row["id"] in details:
+            turn, detail = details[row["id"]]
+            turn.setdefault("planActions", []).append(detail)
 
 
 def describe_side(side):
@@ -417,7 +508,9 @@ def describe(reports):
             if "link" in revision:
                 print("    merge link", revision["link"])
         for action in report["actions"]:
-            print(" ", action["kind"], action["invocation"], action["event"])
+            print(" ", action["kind"], "revision", action["revision"], "invocation", action["invocation"], action["event"])
+            if "selection" in action:
+                print("    client selection", action["selection"])
         for run in report["executions"]:
             print("  job", run["job"], run["count"], "rows",
                   "fulfilled" if run["fulfilled"] else "unfulfilled", run["event"])

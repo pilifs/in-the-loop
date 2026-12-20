@@ -652,6 +652,15 @@ plan's position, including any return to previous bytes. A worker identifies the
 setup, collector and worker output. The Java reviewer owns qualification. A later caller
 qualification links its collected target and the earlier native JVM observation. The
 `claims` projection reads this history offline, including attempts with no recorded judgment.
+Each `PlanChecked` or `PlanRevisionApplied` identifies the exact registration
+position and wrapper invocation. The action key distinguishes declared inputs
+within a wrapper. An earlier key remains valid for its original inputs.
+`factory_events.py turns --invocation ID` selects the attempts under one local
+start. The claim adapter joins a plan operation to a client only through
+that invocation's explicit `ContextSelected` input. The turns and legs views
+share the claim and review projections for the selected plans. Executions
+matching the plan bytes stay separate from submissions by the client.
+Reuse of a session or plan cannot identify a requester.
 When a review also grades a pair of caller histories, the claim adapter checks the
 selected job's change plan, registration and independent observations through
 `project_review.paired_claims`. `PairedClaimReviewed` names the registration and both

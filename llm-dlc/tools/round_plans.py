@@ -28,11 +28,13 @@ def _link(row, by_id):
     return plan, origin
 
 
-def index(by_id, *, include_unlinked=False):
+def index(by_id, *, include_unlinked=False, only=None):
     """Keep repeated revision positions, but count each execution once per set of bytes."""
     plans, links, revisions = {}, {}, {}
     for row in by_id.values():
         if (row["source"], row["kind"]) != ("round-plans", "RoundPlanLinked"):
+            continue
+        if only is not None and ("java/" + row["data"]["case"], row["data"]["planSha256"]) not in only:
             continue
         plan, origin = _link(row, by_id)
         if plan["id"] in links:
@@ -46,9 +48,11 @@ def index(by_id, *, include_unlinked=False):
             continue
         data = plan["data"]
         pin = data["planSha256"]
+        ident = plan["source"], pin
+        if only is not None and ident not in only:
+            continue
         if plan["source"] != "java/" + data["case"] or plan["key"] != key("plan", data["revision"], pin):
             raise ValueError("registration belongs to a different case or plan")
-        ident = plan["source"], pin
         entry = plans.setdefault(ident, dict(planSha256=pin, registrations=[], executions=[]))
         registration = dict(event=plan["id"], revision=data["revision"])
         if linked:

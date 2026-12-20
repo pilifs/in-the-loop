@@ -148,8 +148,27 @@ def intake(history, folder, case, client):
     return admission["event"], report["settings"]
 
 
+def questions(root, url):
+    from contextlib import redirect_stdout
+    from io import StringIO
+    import project_plan
+    with redirect_stdout(StringIO()) as output:
+        require(project_plan.main(["check", url], root=root) == 0, "plan check failed")
+    return json.loads(output.getvalue())["questions"]
+
+
 def provider(client):
     # Runs only inside this demo's explicitly selected client stand-in.
+    import claim_events
+    comparison, = Path("verification/projects").glob("**/comparison.json")
+    checked = questions(Path.cwd(), json.loads(comparison.read_bytes())["url"])
+    history, invocation = Events.launched()
+    plan, = claim_events.claims(history.read())
+    action, = plan["actions"]
+    require(action["invocation"] == invocation and action["selection"] == os.environ["ITL_EVENT_INPUT"]
+            and [c["claim"] for c in plan["claims"]] == [q["id"] for q in checked]
+            and [c["event"] for c in plan["claims"]] == Path("claims.txt").read_text().splitlines(),
+            "the job must count the registrations checked by this attempt")
     for _ in range(2):
         result = call(sys.executable, ROOT / "jobs/pipeline.py", "submit", "--manifest", "batch.json",
                       "--json")
@@ -197,7 +216,7 @@ def agent(history, folder, selected, plan, writer):
     manifest["template"].update(title="Index registered claims", description="Count the retained registered claims.",
         steps=[dict(name="index", run="wc -l < claims.txt > count.txt", phase="build")], outputs=["count.txt"])
     Path("batch.json").write_text(json.dumps(manifest))
-    prompt = "Submit the manifest for the retained claims and confirm reuse."
+    prompt = "Check the registered claims, submit the manifest and confirm reuse."
     Path("instructions").write_text(prompt)
     import run_events
     import writer_runs
@@ -217,7 +236,7 @@ def agent(history, folder, selected, plan, writer):
     require(run_events.record(writer, run, intent, history) == leg, "repeated start changed the binding")
     launch = history.changes()["head"]
     print("Launch head", launch)
-    prefix = [cli, "run", "--events", "--instructions", "instructions", "--label", "submit and check reuse"]
+    prefix = [cli, "run", "--events", "--instructions", "instructions", "--label", "check the plan and submit twice"]
     settings = ["--model", plan["model"], "--effort", plan["effort"]]
     env = dict(os.environ, ITL_EVENT_REQUEST="index-claims", ITL_EVENT_INPUT=selected, ITL_EVENT_LEG=leg)
     env[client.upper() + "_HOME"] = str(folder / "provider")
@@ -608,10 +627,21 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
 
     session = offline("show", "--tools")
     step = offline("show", turn["invocation"], "--tools")
+    trace = offline("events", "--from", turn["invocation"])
+    action, = turn["planActions"]
+    command = [sys.executable, "-I", TOOLS / "factory_events.py", "--itl", history.executable, "turns",
+               "--invocation", turn["invocation"], "--offline", archive, "--json"]
+    require(json.loads(call(*command, env=dict(os.environ, PATH=""))) == turns
+            and legs[0]["turns"][0]["planActions"] == [action] and action["registration"] == here.registration
+            and [e["job"] for e in action["executions"]] == [job]
+            and [j["event"] for c in action["claims"] for j in c["judgments"]
+                 if j.get("acceptedReviews") == [review["id"]]] == edition["judgments"],
+            "the agent's plan check lost its registration, retained job or accepted sides")
+    print("Checked plan from invocation", turn["invocation"])
     context = offline("events", "inspect", turn["selection"])
     require(f'→ itl show {turn["invocation"]} --offline' in context
             and "full session → itl show " in step and turn["selection"] in step
-            and all(r["submission"] in step for r in local_job["requests"]),
+            and action["event"] in step and all(r["submission"] in trace for r in local_job["requests"]),
             "cannot follow context selection to the submitting invocation")
     name, status = ("Codex", "completed  exit 0") if turn["client"] == "codex" else ("agy", "completed")
     header, result_link = f"{name} turn (client adapter)  success", f'child exit 0  → itl events inspect {turn["result"]["event"]}'
@@ -630,6 +660,9 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
             and "→ itl why " not in earlier and "→ itl why " in session,
             "the earlier turn should precede the commit link")
     pending, = job_activity(reader.read(at=submitted, offline=archive))[0]
+    check, = pending["planActions"]
+    require(check["event"] == action["event"] and not check["executions"]
+            and all(not c["judgments"] for c in check["claims"]), "premature evidence at submission")
     require(pending["jobs"] == [dict(j, results=[]) for j in turn["jobs"]],
             "the earlier turn should precede the matching receipt")
     from contextlib import redirect_stdout
@@ -668,25 +701,21 @@ def advance(history, rows, cursor=None):
 
 def check_plan(history, case):
     """Use the generation command with no handoff, run directory or review in this checkout."""
-    from contextlib import redirect_stdout
-    from io import StringIO
     import claim_events
-    import project_plan
     directory = history.root / case.path
     directory.mkdir(parents=True)
     for name in ("comparison.json", "plan.json"):
         shutil.copyfile(case.directory / name, directory / name)
     os.environ["ITL_EVENT_CLI"] = history.executable
     try:
-        with redirect_stdout(StringIO()) as output:
-            require(project_plan.main(["check", case.pair["url"]], root=history.root) == 0, "plan check failed")
+        checked = questions(history.root, case.pair["url"])
     finally:
         del os.environ["ITL_EVENT_CLI"]
     registered = []
     cursor = advance(history, registered)
     plan, = claim_events.claims(registered)
-    require([c["claim"] for c in plan["claims"]] == [q["id"] for q in json.loads(output.getvalue())["questions"]]
-            and not plan["executions"] and not any(c["reviews"] for c in plan["claims"]),
+    require([c["claim"] for c in plan["claims"]] == [q["id"] for q in checked]
+            and not plan["actions"] and not plan["executions"] and not any(c["reviews"] for c in plan["claims"]),
             "missing initial plan or premature result")
     print("Registered before setup", len(plan["claims"]), "claims", plan["revisions"][0]["event"])
     print("Registration head", cursor)
@@ -715,6 +744,9 @@ def demo(folder, cli, client):
     submitted = cursor
     print("Submission head", submitted)
     pending, = job_activity(observed)[0]
+    checked, = pending["planActions"]
+    require(checked["kind"] == "PlanChecked" and [c["event"] for c in checked["claims"]] == claims,
+            "the agent checked different claims from the local count job")
     require([j["action"] for j in pending["jobs"]] == ["write", "reuse"]
             and all(j["job"] == job and not j["results"] for j in pending["jobs"]),
             "the turn should show both submissions before collection")
@@ -745,7 +777,7 @@ def demo(folder, cli, client):
     factory_events.job_result(group, result)
     require(group.flush() == [], "a retained receipt changed after collection")
     local = group.add("local-recheck", "use-count", "ClaimCountChecked",
-                      dict(job=job, count=len(claims)), selected, execution["event"],
+                      dict(job=job, count=len(claims)), selected, checked["event"], execution["event"],
                       *(r["event"] for r in view["requests"]))
     require(case.register(group) == claims, "setup changed the claim identities")
     # Observe a collected execution before opening the retained review.

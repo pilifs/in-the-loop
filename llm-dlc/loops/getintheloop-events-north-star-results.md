@@ -14,6 +14,15 @@ opens the exact step at either end. The session link remains available.
 The reader still verifies the journal and reads the application packs to
 find downstream reactions.
 
+The [plan check walkthrough](../factory-events.md#follow-a-plan-check-from-a-commit)
+starts at the invocation linked to a commit. The scripted client checked
+three registered claims before submitting the count job twice. At submission
+its turn showed no evidence. The next snapshot added the count receipt and a
+separate retained Java execution. The final view linked all six judgments
+to the accepted review. The Codex and agy demos each recorded 96 events and
+Claude Code recorded 97. Reimport added zero in each. A wrapper alone can
+identify an operation but cannot attribute it to a particular client attempt.
+
 The factory demo follows the selected context to the submitting invocation.
 With Git unavailable, the submission cutoff showed both requests and the
 tool result. The final snapshot added the commit link, progress refresh
@@ -60,7 +69,8 @@ the lock was free after the first byte in all three cases. Reports buffer the re
 output in memory until verification finishes.
 
 A session now links directly to the first three application events that reference
-each step. The demonstration shows one context choice and two submissions.
+each step. The demonstration previews the context choice, plan check and
+first submission. The turn report shows both submissions.
 [`itl events inspect ID`](../../engine/cli/README.md#record-a-domain-event) opens the
 chosen data and its direct inputs. Samples from snapshots with 370 and 2,553 events
 matched the corresponding full replay rows. In the adoption test, damage to a

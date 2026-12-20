@@ -410,7 +410,7 @@ def describe(rows):
             print("   from", *row["inputs"])
 
 
-def job_activity(rows, job=None, *, evidence=True):
+def job_activity(rows, job=None, *, evidence=True, plans=True):
     """Follow explicit context inputs in both directions at the same journal cut."""
     import client_events
     turns = client_events.turns(rows)
@@ -440,6 +440,9 @@ def job_activity(rows, job=None, *, evidence=True):
         if detail := resolutions.get(row["id"]):
             for turn in linked[detail["submission"]]:
                 turn["jobs"].append(detail)
+    if plans and job is None and turns:
+        import claim_events
+        claim_events.connect_turns(rows, turns)
     return turns, groups
 
 
@@ -518,6 +521,7 @@ def main():
     legs.add_argument("run", nargs="?")
     turns = sub.add_parser("turns", help="follow the recorded client attempts of a factory session")
     turns.add_argument("session", nargs="?")
+    turns.add_argument("--invocation", metavar="ID", help="select only attempts inside this local itl run")
     capture = sub.add_parser("import-capture", help="link a verified main-stream cut to a bound client turn")
     capture.add_argument("result", help="result event ID from turns")
     capture.add_argument("--receipt", type=Path, required=True, help="saved writer capture JSON")
@@ -585,9 +589,10 @@ def main():
         return print(json.dumps(reports)) if args.json else intake_events.describe(reports)
     if args.action in ("turns", "legs", "jobs"):
         try:
-            turns, groups = job_activity(rows, getattr(args, "job", None), evidence=args.action == "jobs")
+            turns, groups = job_activity(rows, getattr(args, "job", None), evidence=args.action == "jobs",
+                                         plans=args.action == "legs")
         except (KeyError, TypeError, ValueError, AttributeError, IndexError):
-            parser.error("inconsistent client or job observations")
+            parser.error("inconsistent client, plan or job observations")
     if args.action == "legs":
         import run_events
         try:
@@ -601,11 +606,20 @@ def main():
         return print(json.dumps(reports)) if args.json else run_events.describe(reports)
     if args.action == "turns":
         import client_events
+        import claim_events
         reports = turns
         if args.session:
             reports = [r for r in reports if r["session"] == args.session]
             if not reports:
                 parser.error("no recorded client turn for session")
+        if args.invocation is not None:
+            reports = [r for r in reports if r["invocation"] == args.invocation]
+            if not reports:
+                parser.error("no matching client turn for invocation")
+        try:
+            claim_events.connect_turns(rows, reports)
+        except (KeyError, TypeError, ValueError, AttributeError, IndexError):
+            parser.error("inconsistent plan observations for client turn")
         return print(json.dumps(reports)) if args.json else client_events.describe(reports)
     if args.action == "releases":
         import writer_events

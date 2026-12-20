@@ -841,6 +841,58 @@ class Integration(unittest.TestCase):
         self.assertEqual(group.rows[-1]["data"]["blocker"], "waiting for input")
         self.assertEqual(len(group.rows[-1]["inputs"]), 2)
 
+    def test_plan_actions_are_scoped_to_the_checking_attempt_and_its_revision(self):
+        from unittest.mock import patch
+        import claim_events
+        import client_events
+        case = events.Java(events.ROOT, next(events.ROOT.glob("verification/projects/apache/commons-io/879/*-*")))
+        journal = History(events.ROOT)
+        group = events.Group(journal)
+        case.register(group)
+        pin = case.force["planSha256"]
+
+        def select(attempt, invocation):
+            return group.add(client_events.SOURCE, attempt, "ContextSelected",
+                             dict(session="same", invocation=invocation, attempt=attempt), invocation)
+
+        first, second, other = select("first", "one"), select("second", "one"), select("third", "two")
+        # Prior to per-attempt keys the wrapper had room for just one action.
+        old = group.add(case.source, events.key("PlanChecked", "one", case.registration), "PlanChecked",
+                        dict(invocation="one", planSha256=pin), case.registration, "one", first)
+        group.flush()
+        def check(context):
+            with patch.dict("os.environ", ITL_EVENT_CLI="/unused", ITL_EVENT_INVOCATION="one", ITL_EVENT_INPUT=context), \
+                    patch.object(claim_events, "Events", return_value=journal):
+                return claim_events.record(events.ROOT, case.directory, pin, "PlanChecked")
+
+        self.assertEqual(check(first), [])
+        new, = check(second)
+        self.assertEqual(check(second), [])
+        self.assertEqual(check(first), [])
+        self.assertEqual(len(check(other)), 1)  # explicit input from a different invocation
+        self.assertEqual(len(check("")), 1)     # wrapper alone
+        self.assertEqual(check(""), [])
+        rows = list(journal.rows.values())
+        a, b, c = events.job_activity(rows)[0]
+        self.assertEqual([x["event"] for t in (a, b) for x in t["planActions"]], [old, new])
+        self.assertNotIn("planActions", c)
+        self.assertFalse(a["planActions"][0]["executions"])
+        self.assertEqual([r.get("selection") for r in claim_events.claims(rows)[0]["actions"]],
+                         [first, second, None, None])
+        case.collect(group)
+        group.flush()
+        rows = list(journal.rows.values())
+        a, b, c = events.job_activity(rows)[0]
+        self.assertEqual(a["jobs"], [])
+        action, = a["planActions"]
+        self.assertEqual(action["claims"], b["planActions"][0]["claims"])
+        self.assertEqual([j["status"] for j in action["claims"][0]["judgments"]], ["refuted", "established"])
+        self.assertEqual([r["job"] for r in action["executions"]], list(case.jobs))
+        for change in (dict(data=dict(invocation="one", planSha256="another")),
+                       dict(inputs=[case.registration, "one", first])):
+            with self.assertRaisesRegex(ValueError, "plan action"):
+                events.job_activity([dict(row, **change) if row["id"] == new else row for row in rows])
+
     def test_jobs_follow_explicit_turn_inputs_and_the_returned_rows_in_order(self):
         import client_events
         group = events.Group(None)

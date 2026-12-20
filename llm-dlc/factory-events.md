@@ -13,14 +13,16 @@ itl="$PWD/engine/target/debug/itl"
 python3 -I llm-dlc/tools/event_demo.py --itl "$itl" --keep "$lab/run"
 copy=$(find "$lab/run/copy" -mindepth 1 -maxdepth 1 -type d)
 "$itl" show --offline "$copy"
+python3 -I llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$copy"
 python3 -I llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "$copy"
 "$itl" events reactions --offline "$copy"
 ```
 
-In the session, look for two **BatchSubmitted** entries. The scripted client
-asked twice and the runner did the work once. In the claim report, look for
+In the session, look for **PlanChecked**. The turn report follows that check
+to three claims and an accepted review. Under **submission**, the same client
+asked twice and the runner did the count once. In the claim report, look for
 the refuted parent and the established fix. These judgments come from a
-retained Java job. The reactions list shows what ran automatically after the
+separate retained Java job. The reactions list shows what ran automatically after the
 writer scan. Open the outcome of `consumer-backlog` with
 `"$itl" events inspect ID --offline "$copy"` to see what still needs work.
 
@@ -51,7 +53,8 @@ A number orders arrivals in this journal. Source positions and times belong to t
 
 To focus on the submitting process, take the invocation ID from `turns` and
 run `"$itl" show INVOCATION --tools --offline "$copy"`. This opens its
-selected context, both job requests, tool result and commit link. The two
+selected context, plan check, tool result and commit link. Follow
+**application references** to see both job requests. The two
 automatic reactions are visible at the end. Add `--at` with the **Submission
 head** printed by the demo to see the same step before collection. The
 commit link and reactions are still absent there. Follow **full session**
@@ -62,7 +65,8 @@ and an independent check. The enrollment stays in shadow mode. A scripted review
 selects the recorded comparison and confirms a preview in the disposable queue. Intake verifies the committed
 decision and definition. The demo reads the resulting plan from ITL to configure its client stand-in.
 The generation check records three claims in a copy containing only the plan and comparison.
-The writer reserves one controller launch. The scripted client submits the same manifest twice. The runner counts the recorded claims once.
+The writer reserves one controller launch. The scripted client checks the plan against the list to count
+and submits the same manifest twice. The runner counts the recorded claims once.
 Each side of the historical comparison uses the original Java job, separate from that local count.
 The writer prepares a fresh review from the collected outputs and verifies the accepted files.
 After the writer advances, a second local job compares the original count to the copy
@@ -91,6 +95,26 @@ after registration and again after the local count job. You can use the same
 `--at` option on `briefs`, `legs`, `turns`, `jobs`, `submissions`, `rounds`, `cases` and `releases`.
 The revision pins when this journal learned the facts. An imported result can
 describe much earlier work.
+
+### Follow a plan check from a commit
+
+Open the `itl why` command printed by the session. Use its linked invocation
+as `step`, or take the ID beside **Checked plan from invocation** in the
+demo. Set `submitted` and `execution` to the printed **Submission head**
+and **Execution head**.
+
+```sh
+factory=llm-dlc/tools/factory_events.py
+python3 -I "$factory" --itl "$itl" turns --invocation "$step" --offline "$copy" --at "$submitted"
+python3 -I "$factory" --itl "$itl" turns --invocation "$step" --offline "$copy" --at "$execution"
+python3 -I "$factory" --itl "$itl" turns --invocation "$step" --offline "$copy"
+```
+
+At submission the check identifies revision 0 and its claims. At execution
+the local count has a receipt and the retained checker appears under
+**matching execution**. The last view adds judgments and their accepted
+review IDs. Use `claims bytes` to go back through the same client selection.
+Only the count job has a recorded request from this client.
 
 ## Connect another program
 
@@ -248,14 +272,15 @@ A real client can contact its provider. Use the demo above to stay offline.
 Plain `itl run -- codex` continues to record process metadata alone.
 
 Use `"$itl" show --tools --offline "$copy"` to open the tool activity alongside
-the local invocation and the two submissions. Follow the command's finish
+the local invocation and links to its events. Follow the command's finish
 to see its exit and recorded start. Outside the factory, [`itl run --tools`](../engine/cli/README.md#record-tools-while-a-command-runs)
 observes a command's JSON stdout. The [standalone importer](../engine/cli/README.md#follow-the-tools-in-a-codex-turn)
 reads a declared recording.
 Only the factory observer records context selection, supply and binding here.
 
-Open `factory_events.py turns` with the same `--itl` option, optionally adding the factory session UUID
-or `--json`. The ITL invocation printed by `itl show`, factory session and provider thread can all
+Open `factory_events.py turns` with the same `--itl` option. Filter by factory session UUID,
+`--invocation ID`, or both. Use `--json` to see individual references.
+The ITL invocation printed by `itl show`, factory session and provider thread can all
 have different lifetimes. Each client attempt has its own ID, including a failed start followed
 by another attempt under one wrapper. A requested resume shows separately from a confirmed binding.
 
@@ -682,6 +707,15 @@ This check reads a local registration. It needs no provider or checker. Setting 
 check and a plain read have no effect. Reimport with `--plan-only` after a recording error.
 The imported plan cannot recover an unobserved invocation.
 
+Each check or applied revision records the registration position in force.
+Under a recorded client the action also cites its selected context. Repeating
+the same operation on that registration in the same context adds nothing.
+A different client attempt has its own selection even within one wrapper.
+With only an invocation, the action appears in `claims` without a client
+attribution. In `turns --json` and `legs --json`, `planActions` lists checked
+or revised plans with matching executions and judgments. The `jobs` list
+contains only resolutions of submissions linked to the attempt.
+
 For a merge case, the observer then checks the frozen selection and membership.
 If those files are missing, the plan and caller stay recorded. Use
 `import-java CASE --plan-only --workflow` in a complete checkout to restore
@@ -871,7 +905,7 @@ still refers to its own handoff.
 | Admission | Durable definition, committed decision and `intake_delivery` receipt → BriefDecisionRecorded, BriefAdmitted. Merge round records → RoundDeclared, membership decisions, RoundSealed | Historical intake and round views read ITL. The demo uses ordinary intake with a scripted reviewer and Git plumbing in place of the jj commit service. The retained rounds include refusals and existing reviews. |
 | Agent | `writer_runs`, foreground invocation, `agent_client`, `claude_events` and `CaptureStore` → AgentLegBound, ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured, CaptureLinked | The legs and turns views follow a writer reservation through the scripted Codex, Claude Code or agy client’s submissions. The demo stands in for the detached controller. A saved receipt supplies a verified capture version. Original archival is stubbed. |
 | Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored, JobInputsRecorded, ReadinessReported | Jobs, turns and legs link two requests to one receipt. A second build checks its exported output. The jobs view also links retained Java attempts to shared preparation bundles. |
-| Registration and checks | `project_plan` check and revise, merge membership and collector outputs → ClaimRegistered, PlanRecorded, RoundPlanLinked, ExecutionRecorded, CheckerExecuted or WorkerOutput | The claims, rounds and jobs views connect a merge to registrations before setup and collected attempts before review. Commons IO 879 reuses one retained job for three claims. |
+| Registration and checks | `project_plan` check and revise, merge membership and collector outputs → ClaimRegistered, PlanRecorded, PlanChecked, PlanRevisionApplied, RoundPlanLinked, ExecutionRecorded, CheckerExecuted or WorkerOutput | The turn identifies the registration it checked. Claims, rounds and jobs connect a merge to registrations before setup and collected attempts before review. Commons IO 879 reuses one retained job for three claims. |
 | Qualification | `project_review.verify_target`, `paired_claims`, `project_assessment` and the retained review → ClaimReviewed, CallerQualification, PairedClaimReviewed, ClaimReassessed | The claims, cases and jobs views separate sides, pairs and later judgments. The jobs view follows the cited worker rows into accepted review editions. No new prover runs. |
 | Landing and review | Git, `Authority.request`, `Authority.admit`, receipt and projection handlers, `writer_reviews.accepted` → SubmissionRecorded, CommitLanded, SubmissionSatisfied, ViewPublished | The submissions view connects a live request with imported receipts and the accepted review. Ordinary intake and preparation run against the retained inputs. Local Git plumbing and a fixture evaluator replace the jj submission service. |
 | Disclosure | `finding_decisions` and the rehearsal guard → FindingAssessed, DisclosureDecision, EvidenceDelivered | The releases view matches the synthetic assessment revision and exact output manifest to a local receipt. One item stays pending. No issue filing or human approval is inferred. |

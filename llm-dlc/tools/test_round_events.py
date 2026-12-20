@@ -225,6 +225,7 @@ class MergeRound(unittest.TestCase):
             return [events.identity(r["source"], r["key"]) for r in rows]
 
         with patch.dict("os.environ", ITL_EVENT_CLI="/unused", ITL_EVENT_INVOCATION="step"), \
+                patch.object(events.Events, "lookup", return_value={}), \
                 patch.object(events.Events, "append", side_effect=append), \
                 patch("subprocess.run", side_effect=AssertionError("external command")):
             args = events.ROOT, case.directory, case.force["planSha256"], "PlanChecked"

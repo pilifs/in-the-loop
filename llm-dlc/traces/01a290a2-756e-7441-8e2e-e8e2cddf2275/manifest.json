@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T10:10:06.126Z",
-  "duration_seconds": 38509,
+  "ended": "2026-12-20T10:35:52.846Z",
+  "duration_seconds": 40056,
   "stats": {
-    "turns": 23,
-    "api_calls": 2910,
-    "tool_calls": 5130,
-    "tool_errors": 72,
-    "compactions": 22,
+    "turns": 24,
+    "api_calls": 3020,
+    "tool_calls": 5325,
+    "tool_errors": 73,
+    "compactions": 23,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 5484718,
-      "output_tokens": 1108651,
-      "cache_read_input_tokens": 492362443,
+      "input_tokens": 5733553,
+      "output_tokens": 1157474,
+      "cache_read_input_tokens": 512438401,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2662,
-    "Bash": 2207,
-    "apply_patch": 171,
-    "spawn_agent": 56,
-    "followup_task": 27,
+    "exec": 2759,
+    "Bash": 2284,
+    "apply_patch": 188,
+    "spawn_agent": 58,
+    "followup_task": 29,
     "wait": 5,
     "list_agents": 1,
     "send_message": 1
@@ -95,6 +95,7 @@
     "llm-dlc/tools/test_commit_writer.py",
     "llm-dlc/tools/test_factory_events.py",
     "llm-dlc/tools/test_job_inputs.py",
+    "llm-dlc/tools/test_project_plan.py",
     "llm-dlc/tools/test_round_events.py",
     "llm-dlc/tools/test_writer_staging.py",
     "llm-dlc/tools/workflow_events.py",
@@ -419,24 +420,38 @@
     {
       "index": 22,
       "started": "2026-12-20T09:57:24.921Z",
-      "ended": "2026-12-20T10:10:06.126Z",
+      "ended": "2026-12-20T10:18:52.749Z",
       "turns": 1,
-      "api_calls": 97,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 182947,
-        "output_tokens": 22579,
-        "cache_read_input_tokens": 14022130,
+        "input_tokens": 185408,
+        "output_tokens": 38440,
+        "cache_read_input_tokens": 16072600,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 185354
+      "peak_context_tokens": 187711
+    },
+    {
+      "index": 23,
+      "started": "2026-12-20T10:18:52.756Z",
+      "ended": "2026-12-20T10:35:52.846Z",
+      "turns": 1,
+      "api_calls": 99,
+      "usage": {
+        "input_tokens": 246374,
+        "output_tokens": 32962,
+        "cache_read_input_tokens": 18025488,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 250560
     }
   ],
   "log": {
-    "sha256": "a9c009d9d8da491c84788280a8df92ed2014f90d89108a4fc30e735a0c036f61",
-    "bytes": 41833650,
-    "lines": 23027,
+    "sha256": "143acd4e51e3adfe71bcc65d0713867ba3a3894b0d58d76031e3e52e37c3ab64",
+    "bytes": 43707461,
+    "lines": 23888,
     "gzip_bytes": null,
-    "cutId": "107445793bed9a16e225f5b8c51df6337926274287f92bc45da69b17ab295823",
+    "cutId": "7dc89fe290357c1cea8565e6f097b051f8d6f7e88d7aeffef745ac391b1f80f6",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -969,6 +984,14 @@
       "summary": "Connect Claude Code turns to factory jobs and verified captures",
       "body": "Record the selected instruction digest before each opted-in Claude cycle or summary. Keep the client as the direct child of ITL, then check the loop's temporary copy against the observed stdout digest and session before confirming supply and binding. The factory reuses the foreground tool observations and keeps the reported outcome separate from the shell status.\n\nThe changed suite passed 3,190 tests across 192 targets with zero skips. All three offline client demonstrations added zero events on reimport. Two isolated controller reservations per client linked eight requests to four invocations. All nine reports agreed at six cutoffs through 3,040 events. Mismatched session and stream checks, process failures, signal forwarding and repeated checklist reactions also passed with local stand-ins.",
       "log_sha256": "a9c009d9d8da491c84788280a8df92ed2014f90d89108a4fc30e735a0c036f61"
+    },
+    {
+      "change_id": "vzxrlwvvwswwvlvzxmqtqozpkxryuzuz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow a client plan check to the registered claims and review",
+      "body": "The factory turns and legs reports follow an explicit client selection and wrapper to the precise registration checked or revised. Keep attempts in one wrapper distinct while preserving earlier observation IDs. A matching Java execution stays separate from the jobs the client submitted.\n\nThree disposable demos checked the registered plan and requested one job twice. Offline replay showed six accepted sides only after the review, and repeat imports added zero. All nine reports matched at six cutoffs through 3,040 events. All 191 changed-test suites passed with 3,180 tests and no skips. The review phase fixture saw not-running on its first attempt and passed the verified retry. Cost lint passed.",
+      "log_sha256": "143acd4e51e3adfe71bcc65d0713867ba3a3894b0d58d76031e3e52e37c3ab64"
     }
   ],
   "logs": {
@@ -1563,6 +1586,15 @@
       "lines": 23027,
       "gzip_bytes": null,
       "cutId": "107445793bed9a16e225f5b8c51df6337926274287f92bc45da69b17ab295823",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "143acd4e51e3adfe71bcc65d0713867ba3a3894b0d58d76031e3e52e37c3ab64": {
+      "url": null,
+      "bytes": 43707461,
+      "lines": 23888,
+      "gzip_bytes": null,
+      "cutId": "7dc89fe290357c1cea8565e6f097b051f8d6f7e88d7aeffef745ac391b1f80f6",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

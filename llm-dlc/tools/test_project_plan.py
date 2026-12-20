@@ -206,6 +206,8 @@ class Revisions(Checkout):
         from io import StringIO
         import os
         import claim_events
+        import client_events
+        import factory_events
         project_evidence.write(self.directory / "comparison.json", dict(PAIR, submittedAt="2026-12-10T00:00:00Z"))
         history = {}
 
@@ -219,17 +221,28 @@ class Revisions(Checkout):
         action = dict(phase="domain", run="one", what="description", why="private reason")
         changed = plan()
         changed["claims"][0]["statement"] = "the caller returns 3"
+        def attempt(number):
+            group = factory_events.Group(None)
+            ref = group.add(client_events.SOURCE, str(number), "ContextSelected",
+                            dict(session="one", invocation="step", attempt=str(number)), "step")
+            append(group.rows)
+            os.environ["ITL_EVENT_INPUT"] = ref
+            return ref
+
         with unittest.mock.patch.dict(os.environ, ITL_EVENT_CLI="/trusted/itl", ITL_EVENT_INVOCATION="step"), \
+                unittest.mock.patch.object(claim_events.Events, "lookup", return_value=history), \
                 unittest.mock.patch.object(claim_events.Events, "append", side_effect=append), redirect_stdout(StringIO()):
             self.assertEqual(project_plan.main(["show", URL], self.root), 0)
             project_plan.revise(self.root, PAIR, changed, **action, dry_run=True)
             self.assertFalse(history)
+            first = attempt(1)
             self.assertEqual(project_plan.main(["check", URL], self.root), 0)
             initial, = claim_events.claims(history.values())
             self.assertEqual(initial["actions"][0]["invocation"], "step")
             self.assertEqual([c["claim"] for c in initial["claims"]], ["q1", "c1"])
             project_evidence.write(self.directory / "runs/job/execution.json",
                                    dict(rows=[dict(claim="q1", kind="finite")]))
+            second = attempt(2)
             project_plan.revise(self.root, PAIR, changed, **action)
             project_plan.revise(self.root, PAIR, plan(), **action)
             # Recover interruption after writing the revision, before replacing plan.json.
@@ -239,6 +252,14 @@ class Revisions(Checkout):
         restored, amended = claim_events.claims(history.values())
         self.assertEqual([r["revision"] for r in restored["revisions"]], [0, 2])
         self.assertEqual([r["kind"] for r in restored["actions"]], ["PlanChecked", "PlanRevisionApplied"])
+        turns, _ = factory_events.job_activity(list(history.values()))
+        self.assertEqual([t["selection"] for t in turns], [first, second])
+        check, = turns[0]["planActions"]
+        change, revert = turns[1]["planActions"]
+        self.assertEqual([a["revision"] for a in (check, change, revert)], [0, 1, 2])
+        self.assertEqual([check["registration"], revert["registration"]], [r["event"] for r in restored["revisions"]])
+        self.assertEqual(check["claims"], revert["claims"])
+        self.assertNotEqual(change["claims"], revert["claims"])
         self.assertEqual(restored["claims"], initial["claims"])
         self.assertEqual(amended["claims"][0]["statement"], changed["claims"][0]["statement"])
         self.assertEqual(amended["revisions"][0]["evidenceSeen"], ["job"])
