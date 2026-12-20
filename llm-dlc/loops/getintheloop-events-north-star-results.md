@@ -33,6 +33,18 @@ matched the corresponding full replay rows. In the adoption test, damage to a
 different pack stopped full replay while the selected result remained readable.
 Inspection of the damaged event failed.
 
+With [`run --file-names`](../../engine/cli/README.md#reopen-a-session) the
+two sides of a handoff can also show the names used for the same bytes.
+The local example showed both copies of one input and a handoff through a
+pick. Directory names, file contents, a failed output and names from an
+invocation without the flag stayed out of the snapshot. A separate check
+kept a Unicode name after an input whose name was outside UTF-8.
+
+The combined demonstration with 15 Java comparisons, five pinned discovery
+exports and the word-count example recorded 2,770 events. Seven factory reports
+agreed live and offline. Writer progress and the cost view stayed unchanged.
+Each of the 105 in-window PRs opened its original receipt by ITL event ID.
+
 ## Check discovery before admission
 
 The [discovery walkthrough](../factory-events.md#check-the-source-coverage) uses

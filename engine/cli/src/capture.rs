@@ -1,6 +1,6 @@
 //! Ordinary capture allows launch on recorder failure. A one-use ID or
 //! an explicit continuation requires a committed start before launch.
-use crate::{impact::request::Experiment, observed, Result};
+use crate::{impact::request::Experiment, observed, sessions::{Detail, InputNames}, Result};
 use itl_local::{fresh, Store};
 use itl_adapters::{git, harness};
 use itl_engine::sha256;
@@ -13,6 +13,7 @@ use std::{
 
 #[derive(Default)]
 struct Options {
+    file_names: bool,
     label: Option<String>,
     once: Option<Id>,
     request: Option<Experiment>,
@@ -43,7 +44,14 @@ pub(crate) fn read_bounded(path: &Path, limit: u64) -> Result<Vec<u8>> {
     Ok(bytes)
 }
 
+// Keep just the component the caller supplied. Never resolve parent directories
+// or turn a non-UTF-8 name into a different, apparently exact file name.
+fn basename(path: &Path) -> Option<String> {
+    path.file_name()?.to_str().map(str::to_owned)
+}
+
 struct Capture {
+    file_names: bool,
     root: PathBuf,
     stream: PathBuf,
     invocation: Id,
@@ -73,9 +81,9 @@ impl Capture {
             return Err(format!("invocation {invocation} already recorded ({outcome}{gap}), see itl replay").into());
         }
         let mut gap = false;
-        let instructions = match options.instructions {
+        let instructions = match options.instructions.as_deref() {
             None => None,
-            Some(path) => match fingerprint(&path) {
+            Some(path) => match fingerprint(path) {
                 Ok(value) => Some(value),
                 Err(_) => {
                     let _ = writeln!(std::io::stderr(), "itl: capture gap, instruction fingerprint unavailable");
@@ -99,9 +107,10 @@ impl Capture {
         let start = Record::new(invocation, Source::Harness, Fact::Started { session, at_ms, base, instructions });
         rows.push(start);
         if let Some(label) = options.label {
-            let data = serde_json::to_vec(&crate::sessions::Detail::Label(label))?;
+            let data = serde_json::to_vec(&Detail::Label(label))?;
             rows.push(store.attachment(itl_local::DETAIL, fresh()?, invocation, &data)?);
         }
+        let mut input_names = vec![];
         let guarded = options.request.is_some();
         if declared {
             let prior = archive.as_ref().map(workflow::Workflow::read).transpose()?;
@@ -123,7 +132,10 @@ impl Capture {
                 let producer = prior.as_ref().and_then(|w| w.steps.iter().find(|s| s.invocation == parent));
                 let bytes = match path {
                     Some(path) => match fingerprint(&path) {
-                        Ok(pin) if producer.is_some_and(|s| s.output == Some(pin)) => Some(pin),
+                        Ok(pin) if producer.is_some_and(|s| s.output == Some(pin)) => {
+                            if options.file_names { input_names.push(basename(&path)); }
+                            Some(pin)
+                        }
                         _ => {
                             let _ = writeln!(std::io::stderr(), "itl: capture gap, input does not match an observed output of {parent}");
                             gap = true;
@@ -140,6 +152,14 @@ impl Capture {
                 rows.push(workflow::consumes(fresh()?, invocation, parent, bytes));
             }
         }
+        if options.file_names {
+            let selected = options.instructions.as_deref().filter(|_| instructions.is_some()).and_then(basename);
+            if selected.is_some() || input_names.iter().any(Option::is_some) {
+                let names = InputNames { instructions: selected, files: input_names };
+                let data = serde_json::to_vec(&Detail::InputNames(names))?;
+                rows.push(store.attachment(itl_local::DETAIL, fresh()?, invocation, &data)?);
+            }
+        }
         if gap && guarded { return Err("required experiment observation unavailable".into()); }
         if gap {
             rows.push(Record::new(fresh()?, Source::Harness, Fact::Gap { invocation }));
@@ -147,15 +167,19 @@ impl Capture {
         let stream = store.path().to_path_buf();
         let started = store.append_with_head(rows)?;
         let _ = writeln!(std::io::stderr(), "itl: session {session}  invocation {invocation}  agent {}", agent.id);
-        Ok(Self { root, stream, invocation, started, output: options.output })
+        Ok(Self { root, stream, invocation, started, output: options.output, file_names: options.file_names })
     }
 
     fn finish(self, outcome: Outcome) -> Result<()> {
         let invocation = self.invocation;
         let mut rows = vec![Record::new(fresh()?, Source::Harness, Fact::Finished { invocation, outcome })];
+        let mut output_name = None;
         if let (Some(path), Outcome::Exit(0)) = (self.output, outcome) {
             match fingerprint(&path) {
-                Ok(bytes) => rows.push(workflow::output(fresh()?, invocation, bytes)),
+                Ok(bytes) => {
+                    rows.push(workflow::output(fresh()?, invocation, bytes));
+                    if self.file_names { output_name = basename(&path); }
+                }
                 Err(_) => {
                     let _ = writeln!(std::io::stderr(), "itl: capture gap, output fingerprint unavailable");
                     rows.push(Record::new(fresh()?, Source::Harness, Fact::Gap { invocation }));
@@ -170,6 +194,10 @@ impl Capture {
         {
             return Err("the original start is unavailable in this history".into());
         }
+        if let Some(name) = output_name {
+            let data = serde_json::to_vec(&Detail::OutputName(name))?;
+            rows.push(store.attachment(itl_local::DETAIL, fresh()?, invocation, &data)?);
+        }
         store.append(rows)
     }
 }
@@ -182,6 +210,11 @@ pub fn run(args: &[OsString]) -> Result<i32> {
     loop {
         let key = iter.next().ok_or(usage)?;
         if key == "--" { break; }
+        if key == "--file-names" {
+            if options.file_names { return Err(usage.into()); }
+            options.file_names = true;
+            continue;
+        }
         if key == "--events" {
             if events.is_some() { return Err(usage.into()); }
             events = Some(env::current_exe()?);

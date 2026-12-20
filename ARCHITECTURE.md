@@ -968,7 +968,11 @@ For `itl why REV --file PATH` the [Git adapter](engine/adapters/src/git.rs) read
 at that revision. The view suggests steps with matching output fingerprints on immediate parents.
 Existing links and withdrawals suppress suggestions. Only the operator can confirm a contribution.
 [Private attachments](engine/local/src/payload.rs) bind an optional label, a single-step assertion or its withdrawal to an invocation by a v1 extension (topic 0x49544c09).
-Earlier readers see opaque references. A v1 Linked assertion continues to cover the whole session.
+With `run --file-names` the harness also records the last UTF-8 path component for
+each captured fingerprint. Instruction and matched input names accompany the start in
+declaration order. A successful output name accompanies the finish. The session reader
+uses these details as labels only. Older readers of the detail topic can reject
+unfamiliar variants. A v1 Linked assertion continues to cover the whole session.
 [Application events](engine/cli/src/events.rs) own `itl events`, checked batch append and occurrence deduplication on that same journal.
 Topic 0x49544c0a commits to the retained JSON. An initial Git observation anchors the stream. Application inputs name earlier records.
 The event decoder treats object keys literally and rejects duplicates at every depth.

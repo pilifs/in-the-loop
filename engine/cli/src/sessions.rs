@@ -4,11 +4,21 @@ use std::io::{self, Write};
 use itl_local::{fresh, Store, DETAIL};
 use itl_standard::{workflow::{Step, Workflow}, Fact, Id, Invocation, Oid, Outcome};
 use serde::{Deserialize, Serialize};
-use std::{collections::{HashMap, HashSet}, path::Path};
+use std::{borrow::Cow, collections::{HashMap, HashSet}, path::Path};
+
+#[derive(Serialize, Deserialize)]
+pub struct InputNames {
+    pub instructions: Option<String>,
+    // One slot per matched input in declaration order. The same producer
+    // can supply two files with different names.
+    pub files: Vec<Option<String>>,
+}
 
 #[derive(Serialize, Deserialize)]
 pub enum Detail {
     Label(String),
+    InputNames(InputNames),
+    OutputName(String),
     Link(Oid),
     Withdraw(Id),
 }
@@ -23,6 +33,8 @@ pub struct Link {
 #[derive(Default)]
 pub struct Details {
     labels: HashMap<Id, String>,
+    input_names: HashMap<Id, InputNames>,
+    output_names: HashMap<Id, String>,
     pub links: std::collections::BTreeMap<Id, Link>,
 }
 
@@ -36,6 +48,16 @@ impl Details {
                 Detail::Label(text) => {
                     if result.labels.insert(invocation, text).is_some() {
                         return Err("conflicting invocation labels".into());
+                    }
+                }
+                Detail::InputNames(names) => {
+                    if result.input_names.insert(invocation, names).is_some() {
+                        return Err("conflicting input names".into());
+                    }
+                }
+                Detail::OutputName(name) => {
+                    if result.output_names.insert(invocation, name).is_some() {
+                        return Err("conflicting output names".into());
                     }
                 }
                 Detail::Link(commit) => {
@@ -97,9 +119,24 @@ pub(crate) fn timestamp(ms: u64) -> String {
             tm.tm_mon + 1, tm.tm_mday, tm.tm_hour, tm.tm_min, tm.tm_sec, ms % 1000)
 }
 
-fn dependencies(step: &Step) -> impl Iterator<Item = (Id, &'static str)> + '_ {
-    step.context.iter().map(|&id| (id, step.context_role(id)))
-        .chain(step.inputs.iter().map(|&id| (id, "matching file")))
+fn name(value: Option<&String>) -> String {
+    value.map(|s| format!(" {s:?}")).unwrap_or_default()
+}
+
+// A name only labels a matching dependency. The workflow owns the
+// relationship, including whether a pick has a winner.
+fn dependencies<'a>(step: &'a Step, details: &'a Details)
+    -> impl Iterator<Item = (Id, Cow<'static, str>)> + 'a
+{
+    let names = details.input_names.get(&step.invocation).filter(|n| n.files.len() == step.inputs.len());
+    step.context.iter().map(move |&id| (id, Cow::Borrowed(step.context_role(id))))
+        .chain(step.inputs.iter().enumerate().map(move |(i, &id)| {
+            let role = match names.and_then(|n| n.files[i].as_ref()) {
+                Some(file) => Cow::Owned(format!("matching file {file:?}")),
+                None => Cow::Borrowed("matching file"),
+            };
+            (id, role)
+        }))
 }
 
 fn status(outcome: Option<Outcome>, gap: bool) -> String {
@@ -118,10 +155,16 @@ fn render(out: &mut impl Write, store: &Store, details: &Details, steps: &HashMa
     writeln!(out, "  {}  {}", row.id, summary(store, details, row))?;
     writeln!(out, "    started {}  base {}", timestamp(row.at_ms),
              row.base.as_ref().map_or_else(|| "unknown".to_owned(), ToString::to_string))?;
-    if let Some(pin) = row.instructions { writeln!(out, "    selected instructions {}", itl_engine::digest_hex(pin))?; }
     let step = steps[&row.id];
-    if let Some(pin) = step.output { writeln!(out, "    observed output {}", itl_engine::digest_hex(pin))?; }
-    for (id, role) in dependencies(step) {
+    if let Some(pin) = row.instructions {
+        let file = name(details.input_names.get(&row.id).and_then(|n| n.instructions.as_ref()));
+        writeln!(out, "    selected instructions{file} {}", itl_engine::digest_hex(pin))?;
+    }
+    if let Some(pin) = step.output {
+        let file = name(details.output_names.get(&row.id));
+        writeln!(out, "    observed output{file} {}", itl_engine::digest_hex(pin))?;
+    }
+    for (id, role) in dependencies(step, details) {
         match steps[&id].session {
             Some(session) => writeln!(out, "    declared {role} from {id}  → itl show {session}{suffix}")?,
             None => {
@@ -141,12 +184,12 @@ fn render(out: &mut impl Write, store: &Store, details: &Details, steps: &HashMa
 
 // Reverse only recorded dependencies. Keep consumers in journal order and out of
 // commit reports, where a later handoff would change a bounded assertion.
-fn successors<'a>(workflow: &'a Workflow, steps: &HashMap<Id, &Step>, session: Id)
-    -> HashMap<Id, Vec<(&'a Step, &'static str)>>
+fn successors<'a>(workflow: &'a Workflow, steps: &HashMap<Id, &Step>, session: Id, details: &Details)
+    -> HashMap<Id, Vec<(&'a Step, Cow<'static, str>)>>
 {
     let mut next = HashMap::<_, Vec<_>>::new();
     for step in &workflow.steps {
-        for (parent, role) in dependencies(step) {
+        for (parent, role) in dependencies(step, details) {
             // Pick candidates are always invocations. Only the saved winner
             // can lead on to a consumer of the pick's value.
             let from = steps[&parent];
@@ -162,7 +205,7 @@ fn successors<'a>(workflow: &'a Workflow, steps: &HashMap<Id, &Step>, session: I
 fn consumer(out: &mut Vec<u8>, details: &Details, step: &Step, role: &str, suffix: &str) -> io::Result<()> {
     let id = step.invocation;
     let session = step.session.unwrap();
-    let label = details.labels.get(&id).map(|text| format!(" {text:?}")).unwrap_or_default();
+    let label = name(details.labels.get(&id));
     let outcome = status(step.outcome, step.gap);
     writeln!(out, "    {role} declared by {id}{label}  {outcome}  → itl show {session}{suffix}")
 }
@@ -206,7 +249,7 @@ pub fn show(store: &Store, list: bool, selector: Option<&str>, suffix: &str, out
     references(out, session, "  ", " to the session")?;
     let workflow = Workflow::read(&store.history()?)?;
     let steps = workflow.steps.iter().map(|s| (s.invocation, s)).collect();
-    let next = successors(&workflow, &steps, session);
+    let next = successors(&workflow, &steps, session, &details);
     let links = details.by_invocation();
     for row in view.invocations().filter(|r| r.session == session) {
         render(out, store, &details, &steps, row, suffix)?;

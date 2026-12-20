@@ -44,6 +44,24 @@ Open the producer with `itl show` to follow a handoff to the session that declar
 outcome. Open that session to follow the same link back. Times are UTC. Start order follows
 the journal even when a clock changes.
 
+If names are safe to keep privately, add `--file-names` to each step where you
+want to see them. Try this in a disposable checkout with one commit.
+
+```sh
+example=$(itl id)
+itl run --once "$example" --file-names --label "write example" --output expected.txt -- sh -c 'echo 2 > expected.txt'
+itl run --file-names --label "check rule" --input "$example" expected.txt -- grep -qx 2 expected.txt
+itl show
+itl show 2
+```
+
+Both sessions show the file handoff. `itl why` shows the names on the linked
+steps. The flag keeps the final UTF-8 component of the selected instruction,
+input and output paths only when the corresponding fingerprint was recorded.
+The byte comparison works across a rename. A name alone creates no connection.
+Use a current CLI to read histories containing these optional details. Older
+session readers can reject the new detail types.
+
 If you chose between attempts with `itl pick`, use the printed pick ID in place of the
 invocation in `--input` or `--uses`. Both `show` and `why` lead back through the pick to the
 selected invocation. Its session lists the steps that used the pick. Other candidates
@@ -55,7 +73,7 @@ ITL compares the committed bytes with each recorded output from a step started o
 a direct parent of the commit. You can edit the working file before asking.
 The lookup needs a local regular Git file of at most 1 MiB. It skips steps already
 covered by an assertion or withdrawal. A match can be a copy or a file that
-predated the command. ITL has no record of the original path or who wrote it.
+predated the command. Even a saved file name cannot identify the original directory or who wrote it.
 
 Inspect each possible contribution with the suggested `itl show` command.
 Only confirm the steps that contributed. The printed link commands pin the full
@@ -2557,7 +2575,8 @@ The [local store](../local/README.md) describes what a head check covers and how
 
 By default the journal stores IDs, commit ancestry, client category, start time, exit or signal status, gaps and explicit associations.
 An optional `--label` is saved verbatim in private storage and snapshots. Keep sensitive text out of labels.
-The harness passes arguments and standard streams through. It stores no command text, arguments, environment, paths, file contents, prompts or transcripts.
+The harness passes arguments and standard streams through. It saves no command line, environment, directory paths, file contents, prompts or transcripts.
+Selected file names stay out of history unless you opt in with `--file-names`. They then travel with private snapshots, just like labels.
 Every optional file fingerprint is a plain SHA-256. Someone with candidate files can test for a match. Use it only for shareable inputs and outputs.
 A missing or unreadable selected file, symlink, non-regular file or file over 1 MiB leaves a gap.
 By default a recorder outage prints a warning and lets the child proceed. With `--once` or `--events`, a new start is required before launch. A missing completion stays unknown.

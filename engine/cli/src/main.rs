@@ -61,6 +61,7 @@ fn help() {
       [--label TEXT]                Save a short private description of this step
       [--once ID]                   Before --, launch only on a new recorded start
       [--request FILE SHA256]       Check a planned experiment and its inputs before launch
+      [--file-names]                Save base names beside successful file fingerprints
       [--instructions FILE]         Before --, fingerprint one file for comparison
       [--agent ID | --session ID]   Before --, reuse a participant or session
       [--context-from ID]           Declare a previous turn, require recording before launch

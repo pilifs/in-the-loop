@@ -1426,18 +1426,23 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
         git(&repo, &["update-ref", "HEAD", tip.trim()]);
         tip.trim().to_owned()
     };
-    let (a, example) = run(&["run", "--label", "write expected", "--output", "expected", "--",
+    let (a, example) = run(&["run", "--label", "write expected", "--file-names", "--output", "expected", "--",
         "sh", "-c", "echo 2 > expected"], 0);
     let (_, fail) = run(&["run", "--session", &a, "--label", "check before", "--", "test", "1", "=", "2"], 1);
     let (c, _) = run(&["run", "--label", "unrelated", "--", "sh", "-c", "echo docs > manual"], 0);
-    let (b, fix) = run(&["run", "--label", "check rounding", "--input", &example, "expected", "--output", "rule", "--",
+    fs::create_dir(repo.join("private-dir")).unwrap();
+    fs::copy(repo.join("expected"), repo.join("private-dir/copied example")).unwrap();
+    fs::copy(repo.join("untracked"), repo.join("private-dir/rules.md")).unwrap();
+    let (b, fix) = run(&["run", "--label", "check rounding", "--file-names", "--instructions", "private-dir/rules.md",
+        "--input", &example, "private-dir/copied example", "--input", &example, "expected", "--output", "rule", "--",
         "sh", "-c", "echo 2 > rule && cmp expected rule"], 0);
     assert!(read(&repo, &["sessions"]).contains("itl show 3"));
     assert!(read(&repo, &["show", "2"]).contains("unrelated"));
     let producer = read(&repo, &["show", &a]);
     assert!(producer.contains("Exit(1)") && producer.contains(" UTC"));
-    assert!(producer.contains(&format!(r#"matching file declared by {fix} "check rounding"  Exit(0)  → itl show {b}"#)));
+    assert!(producer.contains(&format!(r#"matching file "copied example" declared by {fix} "check rounding"  Exit(0)  → itl show {b}"#)));
     assert!(!producer.contains(&c));
+    assert!(producer.contains(r#"observed output "expected""#));
     let picked = read(&repo, &["pick", &fix, &fail]);
     assert!(read(&repo, &["show", &b]).contains(&format!("selected for pick {}", picked.trim())));
     assert!(read(&repo, &["show", &a]).contains(&format!("candidate for pick {}", picked.trim())));
@@ -1478,13 +1483,17 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     let why = read(&repo, &["why"]);
     assert!(why.contains("declared matching file") && why.contains(&a) && why.contains(&b));
     assert!(why.contains("check rounding") && !why.contains(&c));
+    assert!(why.contains(r#"selected instructions "rules.md""#));
+    assert!(why.contains(r#"observed output "rule""#));
+    assert!(why.contains(&format!(r#"matching file "copied example" from {example}"#)));
+    assert!(why.contains(&format!(r#"matching file "expected" from {example}"#)));
     assert!(why.find("write expected").unwrap() < why.find("check before").unwrap());
     assert!(why.find("check before").unwrap() < why.find("check rounding").unwrap());
-    let (_, later) = run(&["run", "--session", &b, "--label", "notes", "--uses", &fix, "--input", picked.trim(), "rule", "--output", "rule",
+    let (_, later) = run(&["run", "--session", &b, "--label", "notes", "--file-names", "--uses", &fix, "--input", picked.trim(), "rule", "--output", "rule",
                            "--", "sh", "-c", "echo done > notes"], 0);
     let second = save("notes");
     read(&repo, &["link", "--invocation", &later]);
-    assert!(read(&repo, &["why", &second]).contains(&format!("from pick {}  selected {fix}  → itl show {b}", picked.trim())));
+    assert!(read(&repo, &["why", &second]).contains(&format!(r#"matching file "rule" from pick {}  selected {fix}  → itl show {b}"#, picked.trim())));
     assert_eq!(read(&repo, &["why", &first]), why);
     let show = read(&repo, &["show"]);
     assert!(show.contains(&first) && show.contains(&second) && show.contains("notes"));
@@ -1521,11 +1530,27 @@ assert [r["kind"] for r in h.read(focus=start)] == ["Opened"]
         let back = good(itl(&repo, &["events", "--from", owner]).args(&suffix).output().unwrap());
         assert!(back.contains(&format!("session {owner}  → itl show {owner}")));
     }
+    // Names are opt-in and accompany only available fingerprints. A missing
+    // name must not shift the association of any subsequent file.
+    fs::write(repo.join("unselected-name"), "2\n").unwrap();
+    run(&["run", "--instructions", "unselected-name", "--input", &fix, "unselected-name",
+          "--output", "unselected-name", "--", "true"], 0);
+    run(&["run", "--file-names", "--output", "failed-output", "--", "false"], 1);
+    good(itl(&repo, &["run", "--file-names", "--input", &fix, "missing-input", "--input", &fix, "rule",
+                       "--", "true"]).output().unwrap());
+    let gap = read(&repo, &["show"]);
+    assert!(gap.contains("capture gap") && gap.contains(r#"matching file "rule""#));
     let dest = tmp.path().join("today's snapshot");
     fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
     let copy = read(&repo, &["snapshot", dest.to_str().unwrap()]);
     let outside = tmp.path();
     let after_withdrawal = read(&repo, &["show", &b]);
+    assert!(after_withdrawal.contains(r#"selected instructions "rules.md""#));
+    for (_, (_, bytes)) in snapshot(Path::new(copy.trim())) {
+        for private in ["private-dir", "private instruction bytes", "unselected-name", "failed-output", "missing-input"] {
+            assert!(!bytes.windows(private.len()).any(|w| w == private.as_bytes()), "{private}");
+        }
+    }
     // The first commit is still the base of the later invocation.
     assert!(!after_withdrawal.contains(&format!("itl why {first}")));
     assert!(after_withdrawal.contains(&format!("itl why {second}")));
