@@ -40,6 +40,13 @@ itl show
 Use `itl show SESSION` for a stable reference. Reuse a session with `run --session SESSION` on the same client.
 This groups processes locally. Resume the provider conversation separately using that client's own command.
 
+After a return, `itl sessions` still shows the most recent earlier label
+if it differs from the current one. It also flags the latest earlier step
+with a gap, unknown completion, signal, launch failure or nonzero exit.
+Step numbers count starts within that session. The linked commit count
+includes each commit with an active assertion once. Open the session to
+check which steps contributed.
+
 To open one step, use the invocation ID printed by `itl run` or choose it in advance.
 
 ```sh
@@ -84,6 +91,22 @@ If you chose between attempts with `itl pick`, use the printed pick ID in place 
 invocation in `--input` or `--uses`. Both `show` and `why` lead back through the pick to the
 selected invocation. Its session lists the steps that used the pick. Other candidates
 remain visible in their own sessions, even if they finished after the choice.
+
+### Find a session in a program
+
+`itl sessions --json` returns a private `itl-sessions/v1` index. The
+`sessions` list follows the same order as the numbered view, newest
+start first. Pass its journal `head` to `--at` to keep the same order
+and observations when following links. An empty journal gives a null
+head and an empty list. Use `--offline DIRECTORY` to read a saved copy.
+
+Each session has its `id`, `client`, `invocations` in start order and
+sorted, distinct `commits` with active links. Each invocation has its
+`id`, `started_ms`, private `label`, process `outcome` and capture `gap`.
+A missing label or unknown outcome is null. Use `itl why COMMIT --json`
+to check the links' scope before attributing a step. The index opens
+session details and skips application payloads.
+[Python example](../python/events.md#find-a-recorded-session)
 
 ### Read recorded tools in a program
 

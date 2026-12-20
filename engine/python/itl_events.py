@@ -345,6 +345,14 @@ class Events:
             raise ValueError(message)
         return json.loads(result.stdout)
 
+    def sessions(self, *, offline=None, at=None):
+        """List sessions by most recent start, with steps and active commit IDs.
+
+        Keep the returned head for follow-up reads. Session numbers are
+        one-based positions at that head and can change after a new start.
+        """
+        return self._call("--json", command="sessions", at=at, offline=offline)
+
     def contributions(self, revision="HEAD", *, offline=None, at=None):
         """Read one commit's assertions and the invocations they currently cover.
 

@@ -4,7 +4,7 @@ use std::io::{self, Write};
 use itl_local::{fresh, MissingPayload, Store, DETAIL};
 use itl_standard::{workflow::{Step, Workflow}, Id, Invocation, Oid, Outcome};
 use serde::{Deserialize, Serialize};
-use std::{borrow::Cow, collections::{BTreeMap, HashMap, HashSet}, path::{Path, PathBuf}};
+use std::{borrow::Cow, collections::{BTreeMap, BTreeSet, HashMap, HashSet}, path::{Path, PathBuf}};
 
 #[derive(Serialize, Deserialize)]
 pub struct InputNames {
@@ -298,11 +298,89 @@ fn consumer(out: &mut Vec<u8>, details: &Details, step: &Step, role: &str, suffi
 }
 
 #[derive(PartialEq)]
-pub enum Display { List, Preview, Tools, ToolsJson }
+pub enum Display { List, ListJson, Preview, Tools, ToolsJson }
 
 fn recent(view: &itl_standard::View) -> impl Iterator<Item = &Invocation> {
     let mut seen = HashSet::new();
     view.invocations().rev().filter(move |r| seen.insert(r.session))
+}
+
+// Keep the list independent of application packs. Index each start and
+// active link once, even when many sessions contributed to the same commit.
+fn list(store: &Store, history: crate::report::History, json: bool, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
+    #[derive(Serialize)]
+    struct Start<'a> {
+        id: Id,
+        started_ms: u64,
+        label: Option<&'a str>,
+        outcome: Option<Outcome>,
+        gap: bool,
+    }
+    #[derive(Serialize)]
+    struct Session<'a> {
+        id: Id,
+        client: itl_standard::Client,
+        invocations: Vec<Start<'a>>,
+        commits: BTreeSet<&'a Oid>,
+    }
+    #[derive(Serialize)]
+    struct Report<'a> {
+        schema: &'static str,
+        head: Option<String>,
+        sessions: Vec<Session<'a>>,
+    }
+    let head = history.map(|h| h.head().sha256.clone());
+    let view = store.view();
+    let details = if json { Details::read(store)? } else { Details::display(store, out)? };
+    let mut sessions = Vec::new();
+    let mut positions = HashMap::new();
+    for row in recent(view) {
+        positions.insert(row.session, sessions.len());
+        sessions.push(Session { id: row.session, client: view.session(row.session).unwrap().client,
+                                invocations: vec![], commits: BTreeSet::new() });
+    }
+    for row in view.invocations() {
+        sessions[positions[&row.session]].invocations.push(Start {
+            id: row.id, started_ms: row.at_ms, label: details.labels.get(&row.id).map(String::as_str),
+            outcome: row.outcome, gap: row.gap,
+        });
+    }
+    let whole = view.claims().filter(|c| c.withdrawn_by.is_none()).map(|c| (c.session, &c.commit));
+    let scoped = details.links.values().filter(|l| l.withdrawn_by.is_none()).map(|l| (l.session, &l.commit));
+    for (session, commit) in whole.chain(scoped) {
+        if let Some(&i) = positions.get(&session) { sessions[i].commits.insert(commit); }
+    }
+    if json {
+        serde_json::to_writer(&mut *out, &Report { schema: "itl-sessions/v1", head, sessions })?;
+        writeln!(out)?;
+        return Ok(());
+    }
+    for (i, session) in sessions.iter().enumerate() {
+        let (last, earlier) = session.invocations.split_last().unwrap();
+        let row = view.invocation(last.id).unwrap();
+        write!(out, "itl show {}{suffix}  {}  {}  {}", i+1, session.id, timestamp(last.started_ms),
+               summary(store, &details, row))?;
+        if !earlier.is_empty() {
+            write!(out, "  · {} steps", session.invocations.len())?;
+            if let Some((n, label)) = earlier.iter().enumerate().rev()
+                .find_map(|(n, s)| Some((n, s.label?))).filter(|(_, label)| Some(*label) != last.label)
+            {
+                write!(out, "  · step {} label {label:?}", n+1)?;
+            }
+            if let Some((n, step)) = earlier.iter().enumerate().rev()
+                .find(|(_, s)| s.gap || s.outcome != Some(Outcome::Exit(0)))
+            {
+                write!(out, "  · step {} {}", n+1, status(step.outcome, step.gap))?;
+            }
+        }
+        if session.invocations.iter().any(|s| details.incomplete.contains(&s.id)) {
+            write!(out, "  · incomplete links")?;
+        } else if !session.commits.is_empty() {
+            write!(out, "  · linked commits {}", session.commits.len())?;
+        }
+        writeln!(out)?;
+    }
+    Ok(())
 }
 
 // Numbers always follow the order of `itl sessions` at the selected head.
@@ -316,6 +394,7 @@ pub fn select(view: &itl_standard::View, selector: &str, suffix: &str) -> Result
 pub fn show(store: &Store, history: crate::report::History,
             selector: Option<&str>, display: Display, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let view = store.view();
+    if display == Display::ListJson { return list(store, history, true, suffix, out); }
     if selector.is_none() && view.invocations().next().is_none() {
         if display == Display::ToolsJson {
             return crate::events::tools(store, history, None, out);
@@ -327,14 +406,7 @@ pub fn show(store: &Store, history: crate::report::History,
         }
         return Ok(());
     }
-    if display == Display::List {
-        let details = Details::display(store, out)?;
-        for (i, row) in recent(view).enumerate() {
-            writeln!(out, "itl show {}{suffix}  {}  {}  {}", i+1, row.session, timestamp(row.at_ms),
-                     summary(store, &details, row))?;
-        }
-        return Ok(());
-    }
+    if display == Display::List { return list(store, history, false, suffix, out); }
     let selected = select(view, selector.unwrap_or("1"), suffix)?;
     let one = view.invocation(selected);
     let session = one.map_or(selected, |row| row.session);

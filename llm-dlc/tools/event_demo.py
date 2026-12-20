@@ -664,8 +664,15 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
             and [j["event"] for c in action["claims"] for j in c["judgments"]
                  if j.get("acceptedReviews") == [review["id"]]] == edition["judgments"],
             "the agent's plan check lost its registration, retained job or accepted sides")
-    selection = reader.contributions(job_commit, offline=archive)
+    index = reader.sessions(offline=archive)
+    recorded, = index["sessions"]
+    linked_commit, = recorded["commits"]
+    selection = reader.contributions(linked_commit, offline=archive, at=index["head"])
     assertion, = selection["assertions"]
+    require(linked_commit == job_commit and recorded["id"] == assertion["session"]
+            and [i["id"] for i in recorded["invocations"]] == [turn["invocation"]]
+            and not reader.sessions(offline=archive, at=submitted)["sessions"][0]["commits"],
+            "session list lost the client or attributed a later commit before collection")
     linked, = offline_turns("--commit", job_commit)
     require(linked.pop("contribution") == dict(commit=job_commit, head=selection["head"],
                                                assertion=assertion["id"], session=assertion["session"])

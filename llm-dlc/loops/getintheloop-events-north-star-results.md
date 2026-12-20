@@ -4,6 +4,15 @@
 
 ## Where the work stands
 
+[The session list](../../engine/cli/README.md#find-a-session-in-a-program)
+now shows earlier labels and process issues after a return. Use
+`itl sessions --json` or `history.sessions()` to find the original step
+and its session's linked commits without opening application payloads.
+The factory demo starts from that index to find the submitting commit.
+The Codex, agy and Claude fixtures each showed a session with no links
+at submission and the exact commit later. The index counts overlapping
+links once. Use `why` to check which steps a link actually covers.
+
 An [append conflict](../../engine/python/events.md#check-a-conflicting-import)
 now identifies the disputed occurrence. Both the job and Java importers
 can preserve the original request citations on a collector receipt.

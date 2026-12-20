@@ -41,6 +41,31 @@ When the worktree path contains a colon, a relative `PATH` search still
 needs the original directory. An absolute executable avoids that lookup.
 Live reads and writes always use that worktree, even after an offline read.
 
+## Find a recorded session
+
+Use the [session index](../cli/README.md#find-a-session-in-a-program)
+to open the latest session with a linked commit. Keep the same journal
+head when checking which steps contributed. Later work in the same
+session may belong to a different commit.
+
+```python
+from itl_events import Events
+
+history = Events()
+index = history.sessions()
+for session in index["sessions"]:
+    if session["commits"]:
+        for commit in session["commits"]:
+            links = history.contributions(commit, at=index["head"])
+            for step in links["invocations"]:
+                if step["session"] == session["id"]:
+                    print(commit, step["id"], repr(step["label"]), step["outcome"])
+        break
+```
+
+For a saved copy, pass `offline=copy` to both reads. To open a particular
+step's tools at the same point use `history.tools(step["id"], at=index["head"])`.
+
 ## Follow a commit to automatic work
 
 After linking steps with `itl link --invocation ID HEAD`, use

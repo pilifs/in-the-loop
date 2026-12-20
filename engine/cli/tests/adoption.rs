@@ -2680,10 +2680,15 @@ def rejected(**args):
 def completed(**args):
     return [r["id"] for r in h.read(source_prefixes="reaction/", kinds="Completed", **args)]
 h = Events(executable=cli)
+assert h.sessions() == {"schema":"itl-sessions/v1", "head":None, "sessions":[]}
 a, b, later = [run("id") for _ in range(3)]
-for step in (a, b):
-    run("run", "--once", step, "--", "true")
+run("run", "--once", a, "--label", "rounding", "--", "true")
 owner = h.tools(a)["session"]
+failed = run("id")
+assert subprocess.run([cli,"run","--once",failed,"--session",owner,"--","false"]).returncode == 1
+run("run", "--once", b, "--", "true")
+before = h.sessions()
+assert before["sessions"][1]["id"] == owner
 run("run", "--once", later, "--session", owner, "--", "true")
 pick = run("pick", a, later, "--order", "listed")
 rejected(commit="HEAD")
@@ -2718,12 +2723,24 @@ trigger = h.emit(event("docs", "session", "Updated", {}, inputs=[whole]))
 whole_link, = h.reactions(focus=whole)
 all_links = small + [resumed, session, choice, whole_link]
 head = h.contributions()["head"]
+index = h.sessions()
+recent, other = index["sessions"]
+assert index["head"] == head and recent["id"] == owner
+assert recent["commits"] == other["commits"] == [commit]
+assert [i["id"] for i in recent["invocations"]] == [a,failed,later]
+assert recent["invocations"][0]["label"] == "rounding"
+assert recent["invocations"][1]["outcome"] == {"Exit":1}
+assert recent["invocations"][2]["label"] is None
+line = run("sessions").splitlines()[0]
+assert '3 steps  · step 1 label "rounding"  · step 2 Exit(1)  · linked commits 1' in line
 assert h.reactions(commit=commit) == all_links
 assert completed(commit=commit) == [r["outcome"] for r in all_links]
 run("withdraw", link)
+assert h.sessions()["sessions"] == index["sessions"]
 assert h.reactions(commit=commit) == [r for r in all_links if r != first_link]
 assert completed(commit=commit) == [r["outcome"] for r in all_links if r != first_link]
 run("withdraw", whole)
+assert [s["commits"] for s in h.sessions()["sessions"]] == [[], [commit]]
 assert h.reactions(commit=commit) == [shared, second_link]
 assert completed(commit=commit) == [shared["outcome"], second_link["outcome"]]
 run("withdraw", second)
@@ -2738,6 +2755,9 @@ for invalid in (a, 0, True, 3):
     rejected(session=invalid)
 copy = run("snapshot", folder)
 os.environ["PATH"] = ""
+assert h.sessions(offline=copy, at=head) == index
+assert h.sessions(offline=copy, at=before["head"]) == before
+assert not any(s["commits"] for s in h.sessions(offline=copy)["sessions"])
 assert h.reactions(commit=commit, offline=copy, at=early["head"]) == small
 assert h.reactions(commit=commit, offline=copy, at=head) == all_links
 assert completed(commit=commit, offline=copy, at=early["head"]) == [r["outcome"] for r in small]
@@ -3208,7 +3228,8 @@ fn missing_private_files_keep_process_history_without_reviving_a_withdrawn_link(
     assert!(cli(&["why", commit.trim(), "--at", head.trim()]).contains(&withdrawn));
     assert!(cli(&["show", b]).contains("matching file"));
     assert!(!cli(&["show", b]).contains("itl why"));
-    for args in [vec!["withdraw", &withdrawn], vec!["link", "--invocation", b],
+    assert!(cli(&["sessions"]).lines().any(|s| s.contains("incomplete links") && !s.contains("linked commits")));
+    for args in [vec!["sessions", "--json"], vec!["withdraw", &withdrawn], vec!["link", "--invocation", b],
                  vec!["why", "--json"], vec!["events", "reactions", "--commit", "HEAD"], vec!["replay"]] {
         let result = itl(&repo, &args).output().unwrap();
         assert!(!result.status.success() && result.stdout.is_empty());

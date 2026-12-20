@@ -68,7 +68,7 @@ fn help() {
                                    Record a JSON array from stdin, optionally checking its launch
                                    Use [] to reconcile an interrupted write without adding work
   itl python --events DIRECTORY    Export the application events client
-  itl sessions [--at HEAD] [--offline DIR]  List sessions, most recent activity first
+  itl sessions [--json] [--at HEAD] [--offline DIR]  List sessions by most recent start
   itl show [NUMBER | SESSION | INVOCATION] [--tools [--json]] [--at HEAD] [--offline DIR]
                                    Reopen a session (default latest) or one invocation
                                    --tools --json returns recorded calls and outcomes
@@ -293,6 +293,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             use sessions::Display;
             let (selector, display) = match (*cmd, args.as_slice()) {
                 ("sessions", []) => (None, Display::List),
+                ("sessions", ["--json"]) => (None, Display::ListJson),
                 ("show", []) => (None, Display::Preview),
                 ("show", ["--tools"]) => (None, Display::Tools),
                 ("show", ["--tools", "--json"] | ["--json", "--tools"]) => (None, Display::ToolsJson),
@@ -300,7 +301,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 ("show", [id, "--tools"]) => (Some(*id), Display::Tools),
                 ("show", [id, "--tools", "--json"] | [id, "--json", "--tools"]) =>
                     (Some(*id), Display::ToolsJson),
-                _ => return Err("expected sessions or show [NUMBER | SESSION | INVOCATION] [--tools [--json]] [--at HEAD] [--offline DIR]".into()),
+                _ => return Err("expected sessions [--json] or show [NUMBER | SESSION | INVOCATION] [--tools [--json]] [--at HEAD] [--offline DIR]".into()),
             };
             selection.print(|s, history, suffix, out|
                 sessions::show(s, history, selector, display, suffix, out))?;

@@ -12,6 +12,7 @@ cargo build --locked --manifest-path engine/Cargo.toml -p itl
 itl="$PWD/engine/target/debug/itl"
 python3 -I llm-dlc/tools/event_demo.py --itl "$itl" --keep "$lab/run"
 copy=$(find "$lab/run/copy" -mindepth 1 -maxdepth 1 -type d)
+"$itl" sessions --offline "$copy"
 "$itl" show --offline "$copy"
 python3 -I llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$copy"
 python3 -I llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "$copy"
@@ -68,7 +69,10 @@ To trace the accepted review backwards, set `review` to the **Accepted review
 in ITL** ID. Run `"$itl" events --from "$review" --kind ClaimReviewed --offline "$copy"`
 to see the six side judgments used for that review.
 
-For a script, add `--json` to that `show --tools` command. The
+For a script, start with [`history.sessions(offline=copy)`](../engine/python/events.md#find-a-recorded-session).
+The demo uses the session's linked commit to open the submitting step.
+At the submission head the session is present with no links yet.
+Add `--json` to that `show --tools` command. The
 [tool report](../engine/cli/README.md#read-recorded-tools-in-a-program)
 gives the command's start and finish IDs. The demo opens the linked
 invocation at the commit report's journal head and checks those IDs
