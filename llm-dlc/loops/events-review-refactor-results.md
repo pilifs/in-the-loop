@@ -7,8 +7,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 18, the fifty-seven commits `e27e3e78c2a1` to `7c955c108dfd`. Forty-nine
-  findings follow, thirty of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
+- **Reviewed:** events-run cycles 1 to 19, the fifty-nine commits `e27e3e78c2a1` to `f7124870873f`. Fifty
+  findings follow, thirty-one of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
   resumes at a journal revision, which E1 asked for and which spares that reader E2; it verifies the whole
@@ -46,7 +46,13 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   Claude stream reaches the journal. A Claude result has a verdict only where the stream carries one key, which
   this client writes for commands alone, and an agent started without the background flag, the client's
   default, is shown as an ordinary call (E48). One declared stream for each invocation holds among builds
-  that know all three formats: cycle 17's build adds a Codex stream beside a Claude one (E49).
+  that know all three formats: cycle 17's build adds a Codex stream beside a Claude one (E49). Cycle 19 has
+  `itl run --tools` relay a client's stdout and record the turn it reads there, in the journal group of the
+  process's own outcome, so with no append of its own. The relay passes every byte at every size tried and
+  its memory peaked at 39 MiB. Once the client has exited it forwards only what the pipe already holds: a descendant
+  that still has stdout loses what it writes next, and a turn that is whole in the stream is then recorded as
+  unavailable (E50). Merged with this run's line, cycle 19's engine passes its 268 tests and its own commands
+  take 30 to 49% less on the journal of 64,064 events, with the same bytes out.
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -87,7 +93,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 18. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 19. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -97,7 +103,7 @@ cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, 
 `1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, of
 `fd4091db165f`, the end of cycle 9, for E31 to E33, of `22294cc4030d`, the end of cycle 10, for E34 to E36, of
 `3fe8c6733784`, the end of cycle 11, for E37 and E38, of `2b4859732ddf`, the end of cycle 12, for E39, and of
-`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, and of `7c955c108dfd`, the end of cycle 18, from E48 on.
+`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, of `7c955c108dfd`, the end of cycle 18, for E48 and E49, and of `f7124870873f`, the end of cycle 19, from E50 on.
 *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
@@ -154,6 +160,7 @@ weakness to fix when the file is next open.
 | E47 | low | The session view shows three of a session's reactions and points to every reaction of the worktree, three lines each with no limit (3,578 KiB at 16,000 requests); the listing focused on the session gives none, and on its invocation gives the session's own | `f3c6aea50a4c` | `engine/cli/src/events/reactions.rs:89-98,102-127`, `engine/cli/src/sessions.rs:283` |
 | E48 | low | A Claude tool result has a verdict only where the row carries `is_error`, which this client writes for commands alone: every file read, file change and agent call shows a finish with no verdict; and an agent call without the background flag, the client's default, is shown as an ordinary call | `ce9257f01658` | `engine/cli/src/events/claude.rs:19-21,82-88`, `engine/cli/README.md:199-202,216-218` |
 | E49 | low | One declared stream for each invocation is a list in each build: cycle 17's build adds a Codex stream to an invocation that holds a Claude one, after which cycle 18's refuses the same Claude bytes it accepted before | `ce9257f01658` | `engine/cli/src/events.rs:212-217`, `engine/cli/src/events/stream.rs:46` |
+| E50 | low | Once the client has exited, `itl run --tools` forwards only what its pipe already holds: a descendant that still has stdout loses what it writes next and dies of the closed pipe, and a turn that is whole in the stream, its closing row included, is recorded as unavailable | `e01fc5d70458` | `engine/adapters/src/harness.rs:190-201`, `engine/cli/src/events/stream.rs:71-91`, `engine/cli/README.md:174-178` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -1440,6 +1447,76 @@ both are the events run's from here on. A trial merge of this run's tip with `7c
 only in the generated test inventory and one trace manifest, and the merged engine builds and passes its 265
 tests.
 
+### E50, briefly
+
+- **E50, what the relay does when the client has gone and its pipe has not (low, reproduced).** With `--tools`
+  the child's stdout is a pipe that `itl run` reads and writes on (`engine/adapters/src/harness.rs:146-213`). When
+  the direct child has exited and another process still holds the pipe, the relay asks how many bytes are queued,
+  forwards those, and ends with "stdout still open after child exit" (`:190-201`); the observation is then staged
+  as a `ToolCaptureFailed` row (`engine/cli/src/events/stream.rs:71-91`). Run as `itl run --tools codex -- sh -c
+  '(sleep 2; echo late) & cat TURN'`, where TURN is a complete Codex turn: `itl` exits at once as it does without
+  the flag, the turn arrives whole on stdout, and the session shows "tool capture unavailable" for a stream that
+  ended with its own `turn.completed`. Two seconds later the background process writes to a pipe nobody reads and
+  dies of it; without `--tools` its line arrives and it lives. The README says to "keep background processes
+  from inheriting the pipe" (`engine/cli/README.md:174-178`), so this is the documented limit and not a surprise.
+  It is still the shell's ordinary `> >(filter)` and any helper a wrapper script leaves behind, and for those the
+  flag changes what the programs under it see, where everything else about it only watches. *Fix:* judge the
+  recording by the stream: when the bytes read before the exit parse as a whole turn with its closing row, record
+  it, since the importer refuses a line after that row anyway; and give the pipe a short, bounded drain after the
+  exit before closing it, so that an output filter's last write is not lost.
+
+#### Read and found correct in cycle 19
+
+**The relay.** Random bytes of eight sizes from none to 33 MiB, among them 4,095, 4,096 and 4,097, come out as they
+went in, and so do 3 MiB through a reader that sleeps between reads; the stream is then not a turn, and the step
+shows "tool capture unavailable" with the reason on standard error, while the process outcome is recorded as
+before. A reader that leaves after 100 bytes gives the same exit, the same recorded outcome and the same time
+with the flag and without it. SIGTERM and SIGINT sent to `itl` while the child runs reach the child in both
+forms, the outcome is the signal, and a turn already complete on stdout is kept. Above 32 MiB the bytes still
+pass and the recording is refused. The relay moves 512 MiB in 0.54 s to `/dev/null` and its peak memory is
+39 MiB, for a valid stream of 30 MiB and for 512 MiB of other bytes alike.
+
+**The turn.** A Codex turn read from stdout is four events whose cause is the invocation, which is what marks
+them as observed: `itl events --json` gives such a row a `stdout` key and gives no other row one, so earlier
+journals export the same bytes. They are appended with the process outcome in one group: there is no append of
+the recorder's own on the turn's path, where E16 counted four for the factory's observer, and a small turn costs
+52 ms with the flag where it costs 46 without. An import of the same bytes afterwards answers "0 new events ·
+matched", other bytes are a conflicting occurrence, and another format is refused. After an invalid stream the
+valid one can be declared, and the failure stays visible beside it. The group's limit is as documented: 4,092
+observations are recorded, 4,094 are refused and can then be declared. Cycle 18's build reads such a journal
+without an error, shows no turn for it, and refuses both the same bytes (the root is of another kind) and
+another format, so E49's gap does not widen. A stream declared by cycle 18's build and then by cycle 19's, in
+both orders and for Codex and agy, adds nothing and exports the same bytes.
+
+**E40's rule, for a person's command.** `--tools` needs the start recorded before the launch, as `--once` and
+`--events` do, and the README says so (`engine/cli/README.md:168,2831`). With the journal's lock held for four
+seconds by another process, plain `itl run` warns after two and runs the child unrecorded; `itl run --tools`
+exits 2 after two, "skipped launch for --tools", and the client is not started
+(`engine/cli/src/capture.rs:284-286`). No file of the loop uses the flag, so this is a person's command that
+does not start, and E20 says what holds that lock: any reader, for a whole verification.
+
+**The example.** The second commit is two documents. The checklist program of `engine/python/events.md` runs as
+printed against the README's fixture with the exported client: it prints the one failed command, and run again
+it reads the recorded checklist and adds no event.
+
+**The boundary and the merge.** No file of the queue, the loop, the client adapters or the writer changes, and
+`llm-dlc/factory-events.md` by five lines. The flag is opt-in and plain `itl run` leaves stdout alone, as the
+README says and as the tests above show. Both demonstrations end with exit 0 and 95 events. A trial merge of this
+run's tip with `f7124870873f` conflicts only in the generated test inventory and one trace manifest. The merged
+engine builds and passes its 268 tests, and it is the first measure of this run's engine work under the events
+run's own commands. On the journal of 64,064 events, cycle 19's build against the merged one, with the same
+bytes out of each command:
+
+| Best of 10, interleaved | Cycle 19 | Merged with this run's line |
+|---|---:|---:|
+| `itl sessions` | 164 ms | 83 ms |
+| `itl log` | 170 ms | 87 ms |
+| `itl show` | 332 ms | 221 ms |
+| `itl events` | 339 ms | 236 ms |
+| `itl events --json`, 20.9 MB | 347 ms | 241 ms |
+| `itl events reactions` | 337 ms | 224 ms |
+| `itl replay` | 350 ms | 230 ms |
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -2427,7 +2504,7 @@ file is the events run's to edit.
 
 ## Next
 
-1. Review events-run cycle 19 and whatever follows, starting after `7c955c108dfd`.
+1. Review events-run cycle 20 and whatever follows, starting after `f7124870873f`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -2577,3 +2654,14 @@ For the earlier streams: the Codex and agy streams of the cycle 16 checks, decla
 other in one repository, in both orders. For the IDs: `itl run --once SESSION`, `--session INVOCATION` and
 `--once X --session X`. For the sizes: `python3 llm-dlc/tools/event_demo.py --itl BINARY --client codex --keep
 DIR` (and `agy`) from the export, and each listing with `--offline` on the copy it keeps, from both builds.
+E50 and the cycle 19 checks used release builds and exports of `7c955c108dfd` and `f7124870873f`. The child is
+`cat FILE` or `sh -c` around it, under `itl run --tools codex` (or `claude`) and under plain `itl run`. For the
+bytes: files of 0, 1, 4,095, 4,096, 4,097, 65,536, 1,048,583 and 34,603,008 random bytes, and 3 MiB into a
+reader that sleeps 10 ms for each 64 KiB, comparing what comes out. For E50: `sh -c '(sleep 2; echo late; echo
+survived >&2) & cat TURN'`, with the time `itl` exits, the time its stdout closes, and whether `late` and
+`survived` appear. For the reader that leaves: `sh -c 'cat BIG; sleep 1; cat BIG'` read for 100 bytes. For the
+signals: `sh -c 'cat TURN; exec sleep 20'` and the signal after half a second. For the lock: a process that
+holds `flock` on the folder `itl path` prints for four seconds. For the limit: Claude streams of 2,045, 2,046
+and 2,047 calls with their results. For the memory: the peak of the largest child of a small launcher. For the
+merged engine: the tree of `git merge-tree` for this run's tip and `f7124870873f`, built with `cargo build
+--release --locked -p itl`, and each command five times from each binary, twice over.

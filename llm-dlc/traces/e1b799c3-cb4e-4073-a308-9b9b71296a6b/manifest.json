@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T08:35:18.533Z",
-  "duration_seconds": 27394,
+  "ended": "2026-12-20T08:43:39.141Z",
+  "duration_seconds": 27894,
   "stats": {
     "turns": 13,
-    "api_calls": 1271,
-    "tool_calls": 1307,
+    "api_calls": 1289,
+    "tool_calls": 1326,
     "tool_errors": 11,
     "compactions": 10,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 2542,
-      "output_tokens": 1591051,
-      "cache_read_input_tokens": 295380161,
-      "cache_creation_input_tokens": 3932605
+      "input_tokens": 2578,
+      "output_tokens": 1626142,
+      "cache_read_input_tokens": 301535004,
+      "cache_creation_input_tokens": 3995075
     }
   },
   "tools": {
-    "Bash": 1238,
+    "Bash": 1256,
     "Read": 35,
-    "Write": 22,
+    "Write": 23,
     "Edit": 11,
     "Agent": 1
   },
@@ -62,6 +62,7 @@
     "~/.cache/in-the-loop/review-refactor/scripts/verify16.py",
     "~/.cache/in-the-loop/review-refactor/scripts/verify17.py",
     "~/.cache/in-the-loop/review-refactor/scripts/verify18.py",
+    "~/.cache/in-the-loop/review-refactor/scripts/verify19.py",
     "~/.cache/in-the-loop/review-refactor/scripts/verify2.sh"
   ],
   "context_windows": [
@@ -208,24 +209,24 @@
     {
       "index": 10,
       "started": "2026-12-20T08:02:57.014Z",
-      "ended": "2026-12-20T08:35:18.533Z",
+      "ended": "2026-12-20T08:43:39.141Z",
       "turns": 0,
-      "api_calls": 93,
+      "api_calls": 111,
       "usage": {
-        "input_tokens": 186,
-        "output_tokens": 124698,
-        "cache_read_input_tokens": 18702603,
-        "cache_creation_input_tokens": 293523
+        "input_tokens": 222,
+        "output_tokens": 159789,
+        "cache_read_input_tokens": 24857446,
+        "cache_creation_input_tokens": 355993
       },
-      "peak_context_tokens": 308947
+      "peak_context_tokens": 371417
     }
   ],
   "log": {
-    "sha256": "c28ae1ea333374f8ced0f6ff3b5d64a7e939215539edb16a9ad3b8ff630eb46a",
-    "bytes": 9736767,
-    "lines": 6425,
+    "sha256": "b83f9a9fc3d145bba4ed98b1823aa65aa57f67f226557e700ef5d306f2ccabf9",
+    "bytes": 9902875,
+    "lines": 6520,
     "gzip_bytes": null,
-    "cutId": "0ea6f860644539b13a38f12013149de53c58efdedba1dc625d91dfa46ddc1aee",
+    "cutId": "a360bf821035a34ed725b13409c4f3417a67e8023b416681e2b6366caf78fb30",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -580,6 +581,14 @@
       "summary": "Hash a journal a third faster: all 64 SHA-256 rounds written out",
       "body": "Every journal frame, payload and fingerprint goes through the engine's own SHA-256 (engine/src/digest/sha256.rs), and since the standard rule got its own reader, hashing has been more than half of a journal verification. The compression function now writes all 64 rounds out, so that each reads its schedule word and its constant at a fixed place; reads a block's words in the rounds that use them, where a loop before the rounds filled the window; takes the block as an array of 64 bytes, so that no index is checked (both callers split their input with as_chunks, and the resumable digest in incremental.rs does the same); and computes the choice between two words with one AND. It stays safe Rust with no dependency, and no digest changes.\n\nVerified: the test of published digests (every padding boundary, a million bytes) passes unchanged; with one block skipped in the resumable digest six tests of the series fail; the engine's 258 tests pass; test_costs.py run --changed is a clean pass (410 tests in 23 targets) and the cost lint agrees. A scratch program compared each variant's digest with the function's as it was over 32 MB, the frames of four journals (84,271 frames) verify against their stored checksums, and 23 commands print the same bytes from the builds before and after.\n\nMeasured: 600 MB/s where it was 440 to 460 (the frames of a 92 MB journal in 153 ms where they took 210). A verification in process takes 98 to 80 ms at 8,000 steps and 393 to 323 at 32,000 (18 to 19% less); through the binary itl impact --export takes 8 to 10% less, itl inference --json 4 to 9% less and itl replay on a 64,064-event journal 10% less. Each step was measured alone first: words read in their rounds 484 MB/s, sixteen rounds in a loop of their own 520, every round written out 574, the shorter choice 593, a fixed array 632; a shorter majority was slower and was left out.\n\nThe results page also records two things for a person. Built with -C target-cpu=x86-64-v2 the function runs at half speed on rustc 1.99.1, before and after this change (230 and 240 MB/s); x86-64-v3 and v4 are as the default. And a measured proposal that needs the events run's engine/src/journal.rs and a decision on the build level: eight frames hashed at once in lanes, in safe Rust on one thread, takes the frames of the same journal in 81 ms in a build for x86-64-v3, and is slower than the plain digest in a default build.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "c28ae1ea333374f8ced0f6ff3b5d64a7e939215539edb16a9ad3b8ff630eb46a"
+    },
+    {
+      "change_id": "rtrtwmoqxqtvwqomkmkttlypvqmnqzku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 19",
+      "body": "Events-run cycle 19 (e01fc5d70458 and f7124870873f) adds itl run --tools FORMAT, which gives the child a pipe for stdout, relays it to the caller and records the Codex, Claude Code or agy turn it reads there in the same journal group as the process's outcome, and a documented example that builds a checklist from a turn's failed tools. The results page (llm-dlc/loops/events-review-refactor-results.md) now covers cycles 1 to 19, fifty-nine commits, with fifty findings, thirty-one reproduced.\n\nOne finding, low and reproduced on a release build of the exported tree. E50: once the direct child has exited, the relay forwards only what its pipe already holds and closes it. A descendant that still has stdout (a background helper, the shell's process substitution) loses what it writes next and dies of the closed pipe, where plain itl run lets it write; and a turn that arrived whole, its closing row included, is recorded as tool capture unavailable. The README names the limit. Suggested: judge the recording by the stream's own closing row, and drain the pipe for a short bounded time after the exit.\n\nRead and found correct: random bytes of eight sizes from none to 33 MiB come out as they went in, also through a slow reader; a reader that leaves, SIGTERM and SIGINT give the same exit and recorded outcome with the flag and without; the relay moves 512 MiB in 0.54 s and its memory peaked at 39 MiB; an observed turn costs no append of its own and 6 ms; an import of the same bytes matches, other bytes and other formats are refused; 4,092 observations are recorded and 4,094 refused, as documented; cycle 18's build reads such a journal without error; the documented checklist example runs as printed, twice. With the journal's lock held, itl run --tools does not start the client (exit 2 after two seconds), as --once and --events do and as the README says. No file of the queue, the loop, the client adapters or the writer changes.\n\nA trial merge of this run's tip with f7124870873f conflicts only in the generated test inventory and one trace manifest. The merged engine builds and passes its 268 tests, and on a journal of 64,064 events the events run's own commands take 30 to 49% less from the merged binary than from cycle 19's, with the same bytes out: itl sessions 164 to 83 ms, itl show 332 to 221, itl events --json 347 to 241, itl replay 350 to 230.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "b83f9a9fc3d145bba4ed98b1823aa65aa57f67f226557e700ef5d306f2ccabf9"
     }
   ],
   "logs": {
@@ -985,6 +994,15 @@
       "lines": 6425,
       "gzip_bytes": null,
       "cutId": "0ea6f860644539b13a38f12013149de53c58efdedba1dc625d91dfa46ddc1aee",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "b83f9a9fc3d145bba4ed98b1823aa65aa57f67f226557e700ef5d306f2ccabf9": {
+      "url": null,
+      "bytes": 9902875,
+      "lines": 6520,
+      "gzip_bytes": null,
+      "cutId": "a360bf821035a34ed725b13409c4f3417a67e8023b416681e2b6366caf78fb30",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }
