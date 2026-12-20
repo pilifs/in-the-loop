@@ -4,6 +4,14 @@
 
 ## Where the work stands
 
+[A copy with only the journal and tip](../../engine/cli/README.md#read-an-older-copy-with-missing-attachments)
+previously stopped `sessions`, `show` and `why`. The text views recovered
+the file handoff, process exits and whole-session assertion offline.
+Removing one withdrawal from a disposable store left its step out of
+both active links and suggestions. The earlier head still showed the link,
+and corrections to two independent assertions succeeded. Restoring the
+file showed the withdrawal again. A changed payload still stopped the view.
+
 The [Python client](../../engine/python/events.md#group-the-results-of-independent-handlers)
 can group independent reaction outcomes. Counting and indexing 64 pages
 took 17 journal appends in groups of 16, down from 194 with individual

@@ -11,7 +11,7 @@ use std::{
 
 mod snapshot;
 mod payload;
-pub use payload::{DETAIL, APPLICATION, PAYLOAD_LIMIT};
+pub use payload::{DETAIL, APPLICATION, MissingPayload, PAYLOAD_LIMIT};
 
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 

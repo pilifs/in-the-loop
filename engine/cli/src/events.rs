@@ -392,6 +392,7 @@ pub struct References {
     pub examples: Vec<(Id, String)>,
 }
 
+#[derive(Default)]
 pub struct Activity {
     pub references: HashMap<Id, References>,
     pub turns: turns::Turns,

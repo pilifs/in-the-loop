@@ -2944,3 +2944,63 @@ while True: os.write(1, b'x'*4096)";
         assert!(read(&repo, &["show"]).contains(outcome));
     }
 }
+
+#[test]
+fn missing_private_files_keep_process_history_without_reviving_a_withdrawn_link() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let cli = |args: &[&str]| read(&repo, args);
+    let first = cli(&["id"]);
+    let second = cli(&["id"]);
+    let (a, b) = (first.trim(), second.trim());
+    let owner = session(&itl(&repo, &["run", "--once", a, "--output", "tracked",
+                                       "--label", "producer", "--", "true"]).output().unwrap());
+    cli(&["run", "--once", b, "--input", a, "tracked", "--", "true"]);
+    let link = |args: &[&str]| cli(args).split_whitespace().nth(1).unwrap().to_owned();
+    let whole = link(&["link", &owner]);
+    let fixed = link(&["link", "--invocation", a]);
+    let withdrawn = link(&["link", "--invocation", b]);
+    let head = cli(&["impact", "--head"]);
+    let dir = PathBuf::from(cli(&["path"]).trim());
+    let before = snapshot(&dir);
+    cli(&["withdraw", &withdrawn]);
+    let marker = snapshot(&dir).into_keys().find(|p|
+        p.file_name().unwrap().as_encoded_bytes().starts_with(b"data-") && !before.contains_key(p)).unwrap();
+    fs::rename(&marker, tmp.path().join("missing")).unwrap();
+    let commit = git(&repo, &["rev-parse", "HEAD"]);
+    let why = cli(&["why"]);
+    assert!(why.contains("Incomplete session details") && why.contains(&fixed) && why.contains(&whole));
+    assert!(!why.contains(&withdrawn));
+    assert!(cli(&["why", commit.trim(), "--at", head.trim()]).contains(&withdrawn));
+    assert!(cli(&["show", b]).contains("matching file"));
+    assert!(!cli(&["show", b]).contains("itl why"));
+    for args in [vec!["withdraw", &withdrawn], vec!["link", "--invocation", b],
+                 vec!["why", "--json"], vec!["replay"]] {
+        let result = itl(&repo, &args).output().unwrap();
+        assert!(!result.status.success() && result.stdout.is_empty());
+    }
+    cli(&["withdraw", &whole]);
+    cli(&["withdraw", &fixed]);
+    assert!(cli(&["why"]).contains(&format!("withdrawn assertion {fixed}")));
+    assert!(cli(&["log"]).contains("no visible session evidence"));
+    assert!(cli(&["why", "--changed"]).contains("No new matches among steps with complete details"));
+    fs::rename(tmp.path().join("missing"), &marker).unwrap();
+    assert!(cli(&["why"]).contains(&format!("withdrawn assertion {withdrawn}")));
+
+    // Copies made before attachment support included just the journal and tip.
+    let row = format!(r#"[{{"source":"docs","kind":"Edited","version":1,"key":"1","inputs":["{b}"],"data":{{}}}}]"#);
+    let mut child = itl(&repo, &["events", "append"]).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
+    child.stdin.take().unwrap().write_all(row.as_bytes()).unwrap();
+    assert!(child.wait().unwrap().success());
+    let legacy = tmp.path().join(dir.file_name().unwrap());
+    fs::DirBuilder::new().mode(0o700).create(&legacy).unwrap();
+    for name in ["events", "tip"] { fs::copy(dir.join(name), legacy.join(name)).unwrap(); }
+    let offline = |args: &[&str]| good(itl(tmp.path(), args).arg("--offline").arg(&legacy)
+                                       .env("PATH", "").output().unwrap());
+    assert!(offline(&["sessions"]).contains(&owner));
+    let view = offline(&["show", b]);
+    assert!(view.contains("Incomplete application history") && view.contains("Incomplete session details"));
+    assert!(view.contains(a) && view.contains("matching file") && view.contains("Exit(0)"));
+    assert!(!view.contains("Edited") && !view.contains("itl why"));
+    assert!(cli(&["show", b]).contains("Edited"));
+}

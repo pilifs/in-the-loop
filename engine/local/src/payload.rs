@@ -9,9 +9,22 @@ pub const DETAIL: u32 = 0x49544c09;
 pub const APPLICATION: u32 = 0x49544c0a;
 pub const PAYLOAD_LIMIT: usize = 1024 * 1024;
 
+/// The journal names a private payload that is absent from this copy.
+/// Permission, format and digest failures are separate errors.
+#[derive(Debug)]
+pub struct MissingPayload([u8; 32]);
+
+impl std::fmt::Display for MissingPayload {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "missing extension payload data-{}", digest_hex(self.0))
+    }
+}
+
+impl std::error::Error for MissingPayload {}
+
 pub(super) fn load(dir: &Path, digest: [u8; 32]) -> Result<Vec<u8>> {
     let path = dir.join(format!("data-{}", digest_hex(digest)));
-    if !private(&path, false)? { return Err("missing extension payload".into()); }
+    if !private(&path, false)? { return Err(MissingPayload(digest).into()); }
     let mut bytes = Vec::new();
     File::open(path)?.take((PAYLOAD_LIMIT + 1) as u64).read_to_end(&mut bytes)?;
     if bytes.len() > PAYLOAD_LIMIT || sha256(&bytes) != digest {

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T15:38:17.225Z",
-  "duration_seconds": 58201,
+  "ended": "2026-12-20T15:43:51.931Z",
+  "duration_seconds": 58535,
   "stats": {
     "turns": 35,
-    "api_calls": 4421,
-    "tool_calls": 7754,
-    "tool_errors": 103,
+    "api_calls": 4460,
+    "tool_calls": 7820,
+    "tool_errors": 105,
     "compactions": 34,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 8249773,
-      "output_tokens": 1687689,
-      "cache_read_input_tokens": 756908670,
+      "input_tokens": 8274424,
+      "output_tokens": 1693688,
+      "cache_read_input_tokens": 765985123,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4048,
-    "Bash": 3271,
-    "apply_patch": 303,
+    "exec": 4087,
+    "Bash": 3295,
+    "apply_patch": 306,
     "spawn_agent": 86,
     "followup_task": 37,
     "wait": 7,
@@ -635,24 +635,24 @@
     {
       "index": 34,
       "started": "2026-12-20T15:23:18.501Z",
-      "ended": "2026-12-20T15:38:17.225Z",
+      "ended": "2026-12-20T15:43:51.931Z",
       "turns": 1,
-      "api_calls": 87,
+      "api_calls": 126,
       "usage": {
-        "input_tokens": 213068,
-        "output_tokens": 29805,
-        "cache_read_input_tokens": 13390394,
+        "input_tokens": 237719,
+        "output_tokens": 35804,
+        "cache_read_input_tokens": 22466847,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 219163
+      "peak_context_tokens": 243448
     }
   ],
   "log": {
-    "sha256": "0e0648152744ef848a6d2bf7e5bec3b5e044e7df73f7c0f40b01e458ed49d81a",
-    "bytes": 62263317,
-    "lines": 35051,
+    "sha256": "d0819d049f2eb13fe49d2c6765a2cc8ac2cfcae1c35e6a0dd23cc0276cafb941",
+    "bytes": 62501250,
+    "lines": 35350,
     "gzip_bytes": null,
-    "cutId": "38695ea60b5c05034259b950e53fddac40aff65d906912bb04eec7e628e4cff3",
+    "cutId": "85fe926bc8b3496c8da22ec787da6a2e7515f91e19e95937af8fc74bbad8610f",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1409,6 +1409,14 @@
       "summary": "Group independent reactions and their follow-ups on request",
       "body": "Events.emit_many accepts reaction_batch_size from 1 to 256. Freeze results as handlers return, split only definite payload refusals and dispatch children only on a newly committed completion. Keep the existing individual outcomes and depth-first order by default. Validate selectors before registration so a boolean or float cannot replace a version 1 handler.\n\nIn a disposable 64-page build both clients ran 128 callbacks. Groups of 16 took 17 appends against 194 by default. Mixed failures and a concurrent completion produced five follow-ups on ten inputs. Losing each of four replies in isolation stopped dispatch without duplicate effects on retry or replay. All 3,527 selected tests across 212 targets and the tier lint passed.",
       "log_sha256": "0e0648152744ef848a6d2bf7e5bec3b5e044e7df73f7c0f40b01e458ed49d81a"
+    },
+    {
+      "change_id": "xnxpltzvosztvnnslvutlyynsvpttlmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep session history readable when a private attachment is missing",
+      "body": "Distinguish absent payloads from invalid files. Keep process observations and handoffs in text views, flag missing details and withhold invocation assertions and suggestions where a withdrawal could be missing. A missing application pack hides the application portion of show. Scope corrections to the relevant evidence and keep replay, snapshot and JSON projections strict.\n\nReopened a journal-and-tip copy without Git. Removing a withdrawal hid the link and suggestion until the file returned. Other corrections worked. Modified payloads and symlinks were refused. The tool view matched the previous CLI across 98 complete snapshots. All 576 selected tests passed across 25 targets, with a clean tier lint.",
+      "log_sha256": "d0819d049f2eb13fe49d2c6765a2cc8ac2cfcae1c35e6a0dd23cc0276cafb941"
     }
   ],
   "logs": {
@@ -2255,6 +2263,15 @@
       "lines": 35051,
       "gzip_bytes": null,
       "cutId": "38695ea60b5c05034259b950e53fddac40aff65d906912bb04eec7e628e4cff3",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "d0819d049f2eb13fe49d2c6765a2cc8ac2cfcae1c35e6a0dd23cc0276cafb941": {
+      "url": null,
+      "bytes": 62501250,
+      "lines": 35350,
+      "gzip_bytes": null,
+      "cutId": "85fe926bc8b3496c8da22ec787da6a2e7515f91e19e95937af8fc74bbad8610f",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

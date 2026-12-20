@@ -183,8 +183,11 @@ fn link(root: &Path, session: Id, rev: &str) -> Result<()> {
 
 fn withdraw(root: &Path, assertion: Id) -> Result<()> {
     let store = Store::writer(root)?;
-    let details = sessions::Details::read(&store)?;
-    if let Some(link) = details.links.get(&assertion) {
+    if let Some(Fact::Extension { topic: itl_local::DETAIL, cause, .. }) =
+        store.view().record(assertion).map(|r| &r.fact)
+    {
+        let details = sessions::Details::invocation(&store, *cause)?;
+        let link = details.links.get(&assertion).ok_or("unknown operator assertion")?;
         if link.withdrawn_by.is_none() {
             let bytes = serde_json::to_vec(&sessions::Detail::Withdraw(assertion))?;
             let row = store.attachment(itl_local::DETAIL, fresh()?, link.invocation, &bytes)?;
@@ -303,7 +306,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             let commits = git::log(&root, "HEAD", 10)?;
             let store = Store::read(&root)?;
             report::print(store, false, |store, _, out| {
-                let details = sessions::Details::read(store)?;
+                let details = sessions::Details::display(store, out)?;
                 use std::io::Write;
                 for value in commits {
                     let oid = Oid::try_from(value.id)?;
@@ -311,7 +314,9 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                     let sessions = store.view().contributors(&oid).map(|c| c.session)
                         .chain(details.links.values().filter(|l| l.withdrawn_by.is_none() && l.commit == oid).map(|l| l.session))
                         .filter(|id| seen.insert(*id)).map(|id| id.to_string()).collect::<Vec<_>>();
-                    let label = if sessions.is_empty() { "no session evidence".to_owned() } else { sessions.join(" ") };
+                    let label = if !sessions.is_empty() { sessions.join(" ") }
+                        else if details.complete() { "no session evidence".to_owned() }
+                        else { "no visible session evidence".to_owned() };
                     writeln!(out, "{oid}  {label}")?;
                 }
                 report::issues(out, store.view(), false, "")?;

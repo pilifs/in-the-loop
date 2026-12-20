@@ -1177,6 +1177,13 @@ each captured fingerprint. Instruction and matched input names accompany the sta
 declaration order. A successful output name accompanies the finish. The session reader
 uses these details as labels only. Older readers of the detail topic can reject
 unfamiliar variants. A v1 Linked assertion continues to cover the whole session.
+The local store distinguishes a missing attachment from invalid permissions
+or a digest mismatch. With a missing detail, the text views of `sessions`,
+`show`, `why` and `log` keep process history and withhold step links and
+suggestions for the affected invocation. A missing application pack makes
+`show` omit application activity. Replay and JSON views require every
+attachment in their projection. Scoped links and withdrawals check all
+details of the target invocation. Whole-session withdrawals use the standard index.
 [Application events](engine/cli/src/events.rs) own `itl events`, checked batch append and occurrence deduplication on that same journal.
 Topic 0x49544c0a commits to the retained JSON. An initial Git observation anchors general appends and declared imports.
 The foreground harness binds its tool observations directly to the invocation. Application inputs name earlier records.

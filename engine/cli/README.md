@@ -2915,6 +2915,23 @@ Use a fresh destination for each copy. To review an earlier question, pass its o
 For a narrower disclosure, run `itl python --share .` beside `itl.py` and [share one question](../python/README.md#send-one-question-without-sending-your-history).
 The [local store](../local/README.md) describes what a head check covers and how interrupted recordings behave.
 
+### Read an older copy with missing attachments
+
+Some older copies contain only `events` and `tip`. Try `itl sessions --offline "$copy"`,
+then `itl show 1 --offline "$copy"`. You can still follow process outcomes,
+declared handoffs and whole-session assertions. The text views mark incomplete
+history. For a step with a missing detail, ITL hides that step's links and
+suggestions because the missing file could contain a withdrawal. Other
+steps keep their verified links. A missing application file makes `show`
+omit the tool, application and reaction sections together.
+
+Use `itl replay "$copy"` to identify the first missing file. If the original
+history still exists, take a new snapshot and open it at the original
+head with `--at`. Replay, new snapshots and JSON reports require the files
+they read. A digest mismatch still stops the reader.
+
+### What stays on disk
+
 By default the journal stores IDs, commit ancestry, client category, start time, exit or signal status, gaps and explicit associations.
 An optional `--label` is saved verbatim in private storage and snapshots. Keep sensitive text out of labels.
 By default the harness passes arguments and standard streams through. With `--tools`, it relays stdout and records selected metadata.

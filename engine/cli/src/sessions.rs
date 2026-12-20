@@ -1,7 +1,7 @@
 //! A scoped operator assertion is never encoded as a v1 whole-session link.
 use crate::{observed, resolve, Result};
 use std::io::{self, Write};
-use itl_local::{fresh, Store, DETAIL};
+use itl_local::{fresh, MissingPayload, Store, DETAIL};
 use itl_standard::{workflow::{Step, Workflow}, Id, Invocation, Oid, Outcome};
 use serde::{Deserialize, Serialize};
 use std::{borrow::Cow, collections::{BTreeMap, HashMap, HashSet}, path::{Path, PathBuf}};
@@ -35,15 +35,49 @@ pub struct Details {
     labels: HashMap<Id, String>,
     input_names: HashMap<Id, InputNames>,
     output_names: HashMap<Id, String>,
-    pub links: std::collections::BTreeMap<Id, Link>,
+    pub links: BTreeMap<Id, Link>,
+    incomplete: HashSet<Id>,
+}
+
+enum Coverage {
+    All,
+    Invocation(Id),
+    Available,
 }
 
 impl Details {
     pub fn read(store: &Store) -> Result<Self> {
+        Self::load(store, Coverage::All)
+    }
+
+    pub fn invocation(store: &Store, invocation: Id) -> Result<Self> {
+        Self::load(store, Coverage::Invocation(invocation))
+    }
+
+    pub fn complete(&self) -> bool { self.incomplete.is_empty() }
+
+    pub fn display(store: &Store, out: &mut Vec<u8>) -> Result<Self> {
+        let details = Self::load(store, Coverage::Available)?;
+        if !details.complete() {
+            writeln!(out, "Incomplete session details · affected steps  {}", details.incomplete.len())?;
+            writeln!(out, "  Restore the missing attachments to see links and suggestions for those steps")?;
+        }
+        Ok(details)
+    }
+
+    fn load(store: &Store, coverage: Coverage) -> Result<Self> {
         let mut result = Self::default();
         for (_, id, invocation, digest) in store.attachments(DETAIL) {
+            if matches!(coverage, Coverage::Invocation(target) if target != invocation) { continue; }
             let session = store.view().invocation(invocation).ok_or("detail requires an invocation")?.session;
-            match serde_json::from_slice(&store.payload(digest)?)? {
+            let bytes = match store.payload(digest) {
+                Err(e) if matches!(coverage, Coverage::Available) && e.is::<MissingPayload>() => {
+                    result.incomplete.insert(invocation);
+                    continue;
+                }
+                other => other?,
+            };
+            match serde_json::from_slice(&bytes)? {
                 Detail::Label(text) => {
                     if result.labels.insert(invocation, text).is_some() {
                         return Err("conflicting invocation labels".into());
@@ -64,11 +98,18 @@ impl Details {
                     result.links.insert(id, Link { session, invocation, commit, withdrawn_by: None });
                 }
                 Detail::Withdraw(assertion) => {
+                    // Its assertion may be the missing attachment.
+                    if result.incomplete.contains(&invocation) { continue; }
                     let link = result.links.get_mut(&assertion)
                         .filter(|link| link.invocation == invocation).ok_or("unknown invocation assertion")?;
                     link.withdrawn_by.get_or_insert(id);
                 }
             }
+        }
+        // A missing detail can itself be a withdrawal. Never bring an
+        // assertion back to life, or suggest confirming that step again.
+        if !result.complete() {
+            result.links.retain(|_, link| !result.incomplete.contains(&link.invocation));
         }
         Ok(result)
     }
@@ -90,8 +131,8 @@ pub fn link(root: &Path, invocation: Id, rev: &str) -> Result<()> {
     }
     let mut rows = vec![];
     let commit = observed(&store, &mut rows, value, source)?;
-    for (id, link) in Details::read(&store)?.links {
-        if link.invocation == invocation && link.commit == commit && link.withdrawn_by.is_none() {
+    for (id, link) in Details::invocation(&store, invocation)?.links {
+        if link.commit == commit && link.withdrawn_by.is_none() {
             println!("existing assertion {id}");
             return Ok(());
         }
@@ -147,7 +188,8 @@ fn status(outcome: Option<Outcome>, gap: bool) -> String {
 fn summary(store: &Store, details: &Details, row: &Invocation) -> String {
     let client = store.view().session(row.session).unwrap().client;
     let label = details.labels.get(&row.id).map(|s| format!("  label {s:?}")).unwrap_or_default();
-    format!("{client:?}{label}  {}", status(row.outcome, row.gap))
+    let links = if details.incomplete.contains(&row.id) { "  step links unknown" } else { "" };
+    format!("{client:?}{label}  {}{links}", status(row.outcome, row.gap))
 }
 
 fn render(out: &mut impl Write, store: &Store, details: &Details, steps: &HashMap<Id, &Step>, row: &Invocation, suffix: &str) -> io::Result<()> {
@@ -229,7 +271,7 @@ pub fn show(store: &Store, history: crate::report::History,
         return Ok(());
     }
     if display == Display::List {
-        let details = Details::read(store)?;
+        let details = Details::display(store, out)?;
         for (i, row) in recent.enumerate() {
             writeln!(out, "itl show {}{suffix}  {}  {}  {}", i+1, row.session, timestamp(row.at_ms),
                      summary(store, &details, row))?;
@@ -247,12 +289,21 @@ pub fn show(store: &Store, history: crate::report::History,
     if display == Display::ToolsJson {
         return crate::events::tools(store, history, Some(selected), out);
     }
-    let details = Details::read(store)?;
     let workflow = Workflow::read(&history.ok_or("no recorded history")?)?;
     let steps = workflow.steps.iter().map(|s| (s.invocation, s)).collect();
-    let uses = crate::events::uses(store, selected, &workflow)?;
     let scope = if one.is_some() { "one invocation" } else { "observed processes in start order" };
     writeln!(out, "session {session}  ·  {scope}")?;
+    let details = Details::display(store, out)?;
+    let uses = match crate::events::uses(store, selected, &workflow) {
+        Err(error) if error.is::<MissingPayload>() => {
+            // A missing event might close a turn or change a reaction's
+            // outcome. Never present a partial chain as the current one.
+            writeln!(out, "  Incomplete application history · {error}")?;
+            writeln!(out, "  Tools, event references and reactions omitted · restore the private attachments")?;
+            crate::events::Activity::default()
+        }
+        other => other?,
+    };
     let references = |out: &mut Vec<u8>, id, indent: &str, scope: &str| -> io::Result<()> {
         if let Some(refs) = uses.references.get(&id) {
             writeln!(out, "{indent}application references{scope} {}  → itl events --from {id}{suffix}", refs.count)?;
@@ -305,7 +356,7 @@ pub fn show(store: &Store, history: crate::report::History,
     if one.is_some() {
         writeln!(out, "  full session → itl show {session}{suffix}")?;
     }
-    if suffix.is_empty() {
+    if suffix.is_empty() && (details.complete() || one.is_some_and(|row| !details.incomplete.contains(&row.id))) {
         let id = one.map_or_else(|| "ID".to_owned(), |row| row.id.to_string());
         writeln!(out, "To confirm one contribution use itl link --invocation {id} REV")?;
     }
@@ -397,7 +448,6 @@ impl Search<'_> {
 pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
            lookup: Option<FileLookup>, json: bool, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let view = store.view();
-    let details = Details::read(store)?;
     let (steps, head) = match history {
         Some(history) => {
             let workflow = Workflow::read(&history)?;
@@ -406,9 +456,10 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
         None => (vec![], None),
     };
     let steps = steps.iter().map(|s| (s.invocation, s)).collect();
-    if json { return contributions(store, &details, commit, head.as_deref(), &steps, out); }
-    let links = details.by_invocation();
+    if json { return contributions(store, &Details::read(store)?, commit, head.as_deref(), &steps, out); }
     writeln!(out, "commit {commit}")?;
+    let details = Details::display(store, out)?;
+    let links = details.by_invocation();
     let mut found = false;
     for claim in view.contributors(commit) {
         found = true;
@@ -429,7 +480,9 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
             render(out, store, &details, &steps, row, suffix)?;
         }
     }
-    if !suffix.is_empty() {
+    if !details.complete() && !found {
+        writeln!(out, "no active links among the available assertions")?;
+    } else if !suffix.is_empty() {
         if !found { writeln!(out, "no active session evidence  ·  inspect itl sessions{suffix}")?; }
     } else if !found { writeln!(out, "no active session evidence  ·  inspect itl sessions before linking a step")?; }
     else { writeln!(out, "Correct an operator assertion with itl withdraw ASSERTION")?; }
@@ -444,7 +497,8 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
         writeln!(out, "{}", file.title)?;
         let mut matches = BTreeMap::<_, Vec<_>>::new();
         for row in view.invocations() {
-            if covered.contains(&row.session) || links.get(&row.id).is_some_and(|ls| ls.iter().any(|(_, l)| &l.commit == commit)) {
+            if details.incomplete.contains(&row.id) || covered.contains(&row.session)
+                || links.get(&row.id).is_some_and(|ls| ls.iter().any(|(_, l)| &l.commit == commit)) {
                 continue;
             }
             let (Some(base), Some(pin)) = (&row.base, steps[&row.id].output) else { continue; };
@@ -453,7 +507,9 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
                 matches.entry(group).or_default().push(row);
             }
         }
-        if matches.is_empty() {
+        if matches.is_empty() && !details.complete() {
+            writeln!(out, "  No new matches among steps with complete details")?;
+        } else if matches.is_empty() {
             writeln!(out, "  No new matches among steps started on a parent of this commit")?;
             writeln!(out, "  To record a future output use itl run --output FILE -- PROGRAM")?;
         } else {
@@ -469,7 +525,7 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
                 writeln!(out, "    To confirm → itl link --invocation {} {commit}", row.id)?;
             }
         }
-    } else if suffix.is_empty() && !found {
+    } else if suffix.is_empty() && !found && details.complete() {
         writeln!(out, "Compare recorded outputs with itl why {commit} --changed or select one file with --file PATH")?;
     }
     Ok(())
