@@ -151,9 +151,10 @@ def run_exec(argv):
         day = Path(os.environ["CODEX_HOME"]) / "sessions" / "2026" / "01" / "01"
         day.mkdir(parents=True, exist_ok=True)
         rollout = day / f"rollout-2026-01-01T00-00-00-{thread}.jsonl"
-        with open(rollout, "a") as f:
-            f.write(json.dumps({"timestamp": "2026-01-01T00:00:00.000Z", "type": "session_meta",
-                                "payload": {"id": thread, "cwd": os.getcwd(), "cli_version": "stand-in"}}) + "\n")
+        if not rollout.exists():
+            with open(rollout, "a") as f:
+                f.write(json.dumps({"timestamp": "2026-01-01T00:00:00.000Z", "type": "session_meta",
+                                    "payload": {"id": thread, "cwd": os.getcwd(), "cli_version": "stand-in"}}) + "\n")
     say({"type": "thread.started", "thread_id": thread})
     say({"type": "turn.started"})
     if mode == "hang":
@@ -216,11 +217,18 @@ def run_exec(argv):
         read, written = (int(x) for x in os.environ["CODEX_STANDIN_USAGE"].split(","))
         stamp = time.strftime("%Y-%m-%dT%H:%M:%S.999Z", time.gmtime())
         with open(rollout, "a") as f:
-            f.write(json.dumps({"timestamp": stamp, "type": "turn_context", "payload": {"model": (options.get("-m") or ["stand-in"])[-1]}}) + "\n")
-            f.write(json.dumps({"timestamp": stamp, "type": "token_usage_record", "payload": {
-                "response_id": f"standin-{thread}-{n}", "usage": {"input_tokens": read, "output_tokens": written}}}) + "\n")
-    say({"type": "turn.completed", "usage": {"input_tokens": 1000 * n, "cached_input_tokens": 600 * n, "cache_write_input_tokens": 0,
-                                              "output_tokens": 40 * n, "reasoning_output_tokens": 7 * n}})  # the thread's totals, as Codex gives
+            tid = f"turn-{n}"
+            for kind, payload in (("event_msg", {"type": "task_started", "turn_id": tid}),
+                                  ("turn_context", {"turn_id": tid, "model": (options.get("-m") or ["stand-in"])[-1]}),
+                                  ("token_usage_record", {"response_id": f"standin-{thread}-{n}",
+                                                          "usage": {"input_tokens": read, "output_tokens": written}}),
+                                  ("event_msg", {"type": "task_complete", "turn_id": tid})):
+                f.write(json.dumps({"timestamp": stamp, "type": kind, "payload": payload}) + "\n")
+        usage = {"input_tokens": read * n, "output_tokens": written * n}
+    else:
+        usage = {"input_tokens": 1000 * n, "cached_input_tokens": 600 * n, "cache_write_input_tokens": 0,
+                 "output_tokens": 40 * n, "reasoning_output_tokens": 7 * n}
+    say({"type": "turn.completed", "usage": usage})  # thread totals, as Codex gives
     return 0
 
 
@@ -294,16 +302,14 @@ def app_server():
                 f.write(thread + "\n")
             if os.environ.get("CODEX_STANDIN_COMPACT_USAGE") and log_of(thread):
                 # The compaction's own model call, as the thread's log records one: the model, then the call's usage.
-                # Asked for by a setting of its own: a turn is priced from the second it began in, and with every
-                # compaction writing a call, a cycle that began in the second its compaction ended took that call
-                # for its own (a test of a cycle's cost failed so, one run in two, 2026-12-06).
                 read, written = (int(x) for x in os.environ["CODEX_STANDIN_COMPACT_USAGE"].split(","))
                 stamp = time.strftime("%Y-%m-%dT%H:%M:%S.999Z", time.gmtime())
                 model = state / f"thread-{thread}.model"
                 with open(log_of(thread), "a") as f:
                     f.write(json.dumps({"timestamp": stamp, "type": "turn_context", "payload": {"model": model.read_text() if model.exists() else "stand-in"}}) + "\n")
                     f.write(json.dumps({"timestamp": stamp, "type": "token_usage_record", "payload": {
-                        "response_id": f"standin-compaction-{thread}", "usage": {"input_tokens": read, "output_tokens": written}}}) + "\n")
+                        "response_id": f"standin-compaction-{thread}-{f.tell()}", "usage": {"input_tokens": read, "output_tokens": written}}}) + "\n")
+                    f.write(json.dumps({"timestamp": stamp, "type": "compacted", "payload": {}}) + "\n")
             say({"method": "item/completed", "params": {"item": {"type": "contextCompaction", "id": "c1"}, "threadId": thread}})
             say({"method": "turn/completed", "params": {"threadId": thread, "turn": {"status": "completed", "error": None}}})
     return 0

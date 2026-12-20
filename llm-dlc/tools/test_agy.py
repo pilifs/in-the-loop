@@ -663,6 +663,8 @@ print(json.dumps(dict(added=[])))
         self.assertEqual(code2, 0, err2)
         self.assertEqual(events2[0]["thread_id"], conv_id)
         self.assertEqual(events2[-1]["usage"]["input_tokens"], 1200)  # delta, not 2400
+        self.assertGreater(events[-1]["turn_cost_usd"], 0)
+        self.assertEqual(events2[-1]["turn_cost_usd"], events[-1]["turn_cost_usd"])
 
         # Context size measurement before compaction
         with mock.patch.dict(os.environ, {"AGENT_CLIENT_STATE": str(self.sessions), "AGY_HOME": str(self.agy_home)}):
@@ -674,6 +676,7 @@ print(json.dumps(dict(added=[])))
         self.assertEqual(ccode, 0, cerr)
         self.assertTrue(any(e.get("subtype") == "compact_boundary" for e in cevents))
         self.assertEqual(cevents[-1]["subtype"], "success")
+        self.assertIsNone(cevents[-1]["turn_cost_usd"])  # a checkpoint supplies no priced call
 
         with mock.patch.dict(os.environ, {"AGENT_CLIENT_STATE": str(self.sessions), "AGY_HOME": str(self.agy_home)}):
             ctx2 = single_run.session_context(self.dir, "agy", self.session)

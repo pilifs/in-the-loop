@@ -108,6 +108,181 @@ class Resolving(unittest.TestCase):
                 self.assertEqual(agent_client.Compactions(None).new("s"), [])
 
 
+class TurnAccounting(unittest.TestCase):
+    """Provider records in a disposable conversation, deliberately stamped in one millisecond."""
+
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.path = Path(work.name) / "conversation.jsonl"
+        for name in ("rollout_of", "agy_log_of"):
+            self.enterContext(mock.patch.object(agent_client, name, side_effect=lambda _: self.path if self.path.exists() else None))
+        # A fixed test rate of $1 per million input tokens and nothing for the rest.
+        pricing = dict(models={"fixture": dict(input=1, output=0, cache_read=0, cache_write_5m=0, cache_write_1h=0)})
+        self.prices = self.path.with_suffix(".prices")
+        self.prices.write_text(json.dumps(pricing))
+
+    def add(self, *rows):
+        with self.path.open("a") as f:
+            for row in rows:
+                stamp = "2026-12-20T10:00:00.123Z"
+                f.write(json.dumps(dict(row, timestamp=stamp, created_at=stamp)) + "\n")
+
+    @staticmethod
+    def call(client, i):
+        usage = dict(input_tokens=1000, output_tokens=100)
+        if client == "agy":
+            return dict(type="PLANNER_RESPONSE", step_index=i, model="fixture-high", source="MODEL", **usage)
+        return dict(type="token_usage_record", payload=dict(response_id=str(i), usage=usage))
+
+    def begin(self, client, i):
+        if client == "agy":
+            self.add(dict(type="USER_INPUT", step_index=i - 1, source="USER_EXPLICIT"))
+        else:
+            if not self.path.exists():
+                self.add(dict(type="session_meta", payload=dict(id="fixture")))
+            self.add(dict(type="event_msg", payload=dict(type="task_started", turn_id=str(i))))
+            if i == 1:
+                self.add(dict(type="turn_context", payload=dict(turn_id=str(i), model="fixture")))
+
+    def end(self, client, i):
+        if client == "codex":
+            self.add(dict(type="event_msg", payload=dict(type="task_complete", turn_id=str(i))))
+
+    def test_adjacent_turns_and_compaction_count_only_their_own_calls_and_tools(self):
+        from datetime import datetime
+        start = datetime.fromisoformat("2026-12-20T10:00:00Z").timestamp()
+        for client in ("codex", "agy"):
+            with self.subTest(client=client):
+                self.path.unlink(missing_ok=True)
+                charges = []
+                for i in (1, 3, 5):
+                    with mock.patch("time.time", return_value=start):
+                        turn = agent_client.TurnLog(client, "fixture" if i > 1 else None, compact=i == 5)
+                    if i < 5:
+                        self.begin(client, i)
+                    call = self.call(client, i)
+                    if i == 1 and client == "agy":
+                        call.update(tool_calls=[dict(name="run_command", args={"CommandLine": "pytest -q"})])
+                        self.add(call, dict(type="GENERIC", source="MODEL", step_index=2,
+                                            content="Completed At: 2026-12-20T10:00:01.123Z\nDone"))
+                    elif i == 1:
+                        item = dict(type="CommandExecution", id="test", command=["pytest -q"], exit_code=0)
+                        self.add(call, dict(type="event_msg", payload=dict(type="item_completed", item=item,
+                                      started_at_ms=int(start * 1000) + 123, completed_at_ms=int(start * 1000) + 1123)))
+                    else:
+                        self.add(call)
+                    if i == 5:
+                        self.add(dict(type="CHECKPOINT", source="SYSTEM", step_index=6) if client == "agy"
+                                 else dict(type="compacted", payload={}))
+                    else:
+                        self.end(client, i)
+                    # Use the very same clock range, even for the compaction. Only the first turn ran a tool.
+                    with mock.patch("time.time", return_value=start + 2):
+                        cost, split = turn.measure("fixture", self.prices)
+                    if i == 1:
+                        self.assertEqual(split["testsSeconds"], 1.0)
+                    else:
+                        self.assertIsNone(split)
+                    charges.append(cost)
+                self.assertEqual(charges, [0.001] * 3)
+                self.assertEqual(sum(charges), agent_client.priced_turn(self.path, "2000", self.prices))
+
+    def test_ambiguous_new_usage_never_becomes_a_partial_or_duplicate_charge(self):
+        for client in ("codex", "agy"):
+            for problem in ("empty", "late", "out-of-order", "copied", "duplicate", "missing", "truncated", "replaced",
+                            "rewritten", "partial", "unpriced"):
+                with self.subTest(client=client, problem=problem):
+                    self.path.unlink(missing_ok=True)
+                    self.begin(client, 1)
+                    self.add(self.call(client, 1))
+                    self.end(client, 1)
+                    if problem == "missing":
+                        self.path.unlink()
+                    turn = agent_client.TurnLog(client, "fixture")
+                    if problem == "late":
+                        self.add(self.call(client, 2))
+                    if problem == "copied":
+                        self.begin(client, 1)
+                    if problem == "truncated":
+                        self.path.write_bytes(b"")
+                    if problem == "rewritten":
+                        self.path.write_bytes(self.path.read_bytes().replace(b"1000", b"2000"))
+                    if problem == "replaced":
+                        copy = self.path.with_suffix(".new")
+                        copy.write_bytes(self.path.read_bytes())
+                        copy.replace(self.path)
+                    self.begin(client, 3)
+                    if problem != "empty":
+                        self.add(self.call(client, 3))
+                    if problem == "duplicate":
+                        self.add(self.call(client, 1))
+                    if problem == "out-of-order":
+                        delayed = self.call(client, 2)
+                        if client == "codex":
+                            delayed["payload"]["turn_id"] = "1"
+                        self.add(delayed)
+                    if problem == "unpriced":
+                        if client == "codex":
+                            self.add(dict(type="turn_context", payload=dict(model="other")), self.call(client, 4))
+                        else:
+                            self.add(dict(self.call(client, 4), model="other"))
+                    self.end(client, 3)
+                    if problem == "partial":
+                        with self.path.open("a") as f:
+                            f.write("{")
+                    self.assertIsNone(turn.measure("fixture", self.prices)[0])
+                    self.assertIsNone(turn.measure("different", self.prices)[0])
+
+
+    def test_delayed_usage_without_a_turn_id_cannot_exceed_the_completed_turn_or_change_the_cache_price(self):
+        self.begin("codex", 1)
+        self.add(self.call("codex", 1))
+        self.end("codex", 1)
+        turn = agent_client.TurnLog("codex", "fixture")
+        self.begin("codex", 3)
+        self.add(self.call("codex", 3))
+        # Complete JSON lines ending mid-task cannot establish the whole charge.
+        self.assertIsNone(turn.measure("fixture", self.prices)[0])
+        # Ordinary usage records can have a response ID and no turn ID. The
+        # second call could be late. Bound the total by the client stream.
+        self.add(self.call("codex", 4))
+        self.end("codex", 3)
+        for tokens, expected in ((1000, None), (2000, .002), (3000, .002)):
+            # A manual compaction can also have raised the thread totals since the last turn.
+            usage = dict(input_tokens=tokens - 500, cache_read_input_tokens=500, output_tokens=200)
+            self.assertEqual(turn.measure("fixture", self.prices, usage=usage)[0], expected)
+
+        for client in ("codex", "agy"):
+            for field, amount in (("read", -100), ("write", True), ("read", 1500)):
+                with self.subTest(client=client, field=field, amount=amount):
+                    self.path.unlink()
+                    turn = agent_client.TurnLog(client, None)
+                    self.begin(client, 1)
+                    call = self.call(client, 1)
+                    if client == "agy":
+                        # agy's inputs exclude cache reads.
+                        call[f"cache_{field}_tokens"] = amount
+                    else:
+                        call["payload"]["usage"]["cached_input_tokens" if field == "read" else
+                                                 "cache_write_input_tokens"] = amount
+                    self.add(call)
+                    self.end(client, 1)
+                    expected = .001 if client == "agy" and amount == 1500 else None
+                    self.assertEqual(turn.measure("fixture", self.prices)[0], expected)
+
+    def test_agy_requires_advancing_prompt_and_response_positions(self):
+        for prompt, replies in ((0, [4]), (3, [6, 4]), (3, [4, 6])):
+            with self.subTest(prompt=prompt, replies=replies):
+                self.path.unlink(missing_ok=True)
+                self.begin("agy", 1)
+                self.add(self.call("agy", 1))
+                turn = agent_client.TurnLog("agy", "fixture")
+                self.begin("agy", prompt + 1)
+                self.add(*(self.call("agy", i) for i in replies))
+                self.assertEqual(turn.measure("fixture", self.prices)[0], .002 if replies == [4, 6] else None)
+
+
 class TheBriefAuthorsSettings(unittest.TestCase):
     """The brief author's run (single_run.py generate): Codex Astra at ultra effort, compacting at 600k tokens."""
 

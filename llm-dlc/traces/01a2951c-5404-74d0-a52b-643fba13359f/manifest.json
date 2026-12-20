@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T21:07:02.562Z",
-  "duration_seconds": 2820,
+  "ended": "2026-12-20T21:07:18.018Z",
+  "duration_seconds": 2836,
   "stats": {
     "turns": 3,
-    "api_calls": 189,
-    "tool_calls": 312,
+    "api_calls": 191,
+    "tool_calls": 316,
     "tool_errors": 6,
     "compactions": 0,
-    "peak_context_tokens": 418742,
+    "peak_context_tokens": 422302,
     "usage": {
-      "input_tokens": 429536,
-      "output_tokens": 57706,
-      "cache_read_input_tokens": 51570635,
+      "input_tokens": 433121,
+      "output_tokens": 58117,
+      "cache_read_input_tokens": 52410169,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 153,
-    "Bash": 142,
+    "exec": 155,
+    "Bash": 144,
     "followup_task": 11,
     "send_message": 3,
     "spawn_agent": 3
@@ -40,24 +40,24 @@
     {
       "index": 0,
       "started": "2026-12-20T20:20:02.422Z",
-      "ended": "2026-12-20T21:07:02.562Z",
+      "ended": "2026-12-20T21:07:18.018Z",
       "turns": 3,
-      "api_calls": 189,
+      "api_calls": 191,
       "usage": {
-        "input_tokens": 429536,
-        "output_tokens": 57706,
-        "cache_read_input_tokens": 51570635,
+        "input_tokens": 433121,
+        "output_tokens": 58117,
+        "cache_read_input_tokens": 52410169,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 418742
+      "peak_context_tokens": 422302
     }
   ],
   "log": {
-    "sha256": "1bf859476fab6796174808ece4c3deb7a68e203b2805a7950fd99ad260875437",
-    "bytes": 3457852,
-    "lines": 1465,
+    "sha256": "eac62b28fc16250393ad035753719471e8c1fac42d71d5044acf18b8b3526a05",
+    "bytes": 3484123,
+    "lines": 1480,
     "gzip_bytes": null,
-    "cutId": "32099bc6cb112d77145a70ea2750b99116154c354c611676a380665bbcf70178",
+    "cutId": "6ca41e0042ae31d88a0066dd9c627b0d1a0c96eb643641bd314ba5ca09c543f3",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -118,6 +118,14 @@
       "summary": "Start each agent loop with its own event context",
       "body": "Remove ambient event settings at both launcher boundaries, including forks, summaries and compactions. Only explicitly selected wrappers receive the new leg binding. Keep the invocation marker in runtime or private scratch storage.\n\nChecked disabled, failed and selected observations in the controller. Exercised the unwrapped Claude fork, its cycle, compaction and summary, and the unavailable recorder fallback with stand-ins.",
       "log_sha256": "1bf859476fab6796174808ece4c3deb7a68e203b2805a7950fd99ad260875437"
+    },
+    {
+      "change_id": "ulxorvuvtrmrllkxtnzwskppwwovrxtl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Attribute Codex and agy usage by the records added per turn",
+      "body": "Capture the provider log boundary before dispatch. Check the prefix and new usage identities before pricing and use the same records for tool timing. Replaced or incomplete evidence leaves cost unknown. Apply the same rule to fork compaction.\n\nReproduced duplicate charges for adjacent synthetic calls at equal timestamps. Checked both providers with identical clocks, duplicate IDs, copied, delayed and truncated records, tool timings, fork and resume. The isolated adapter suites and dedicated accounting tests passed.",
+      "log_sha256": "eac62b28fc16250393ad035753719471e8c1fac42d71d5044acf18b8b3526a05"
     }
   ],
   "logs": {
@@ -181,6 +189,15 @@
       "lines": 1465,
       "gzip_bytes": null,
       "cutId": "32099bc6cb112d77145a70ea2750b99116154c354c611676a380665bbcf70178",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "eac62b28fc16250393ad035753719471e8c1fac42d71d5044acf18b8b3526a05": {
+      "url": null,
+      "bytes": 3484123,
+      "lines": 1480,
+      "gzip_bytes": null,
+      "cutId": "6ca41e0042ae31d88a0066dd9c627b0d1a0c96eb643641bd314ba5ca09c543f3",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

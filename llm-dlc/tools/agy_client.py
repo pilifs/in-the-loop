@@ -452,7 +452,7 @@ def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: s
         raise ac.Problem(f"session {session} is bound to {before.get('client')}: a session keeps its client")
     n = int((before or {}).get("attempts") or 0) + 1
     attempt = ac.attempt_path(session, cwd, n)
-    turn = ac.Turn(session, cwd, attempt, client="agy")
+    turn = ac.Turn(session, cwd, attempt, client="agy", resumed=(before or {}).get("thread"))
     env, parent = ac.child_env(session)
     if compact_at:
         env["AGY_CLI_AUTO_COMPACT_OVERRIDE"] = str(compact_at)
@@ -633,7 +633,7 @@ def cmd_compact_agy(ac, session: str, cwd: Path, timeout: float) -> int:
         raise ac.Problem(f"session {session} has no agy conversation here to compact")
     conv_id = bound["thread"]
     turn = ac.Turn(session, cwd, ac.attempt_path(session, cwd, int(bound.get("attempts") or 0)).with_suffix(".compact.jsonl"),
-                   client="agy")
+                   client="agy", resumed=conv_id, compact=True)
     turn.thread = conv_id
     server = AgyAcpServer(ac, cwd, turn.attempt, timeout)
     try:
@@ -660,8 +660,8 @@ def cmd_compact_agy(ac, session: str, cwd: Path, timeout: float) -> int:
 
 
 def _fork_via_acp(ac, server: AgyAcpServer, parent: str, session: str, of: str, of_cwd: Path, cwd: Path,
-                  model: str | None, effort: str | None, source: dict, compact: bool) -> tuple[str | None, str | None, str | None, str | None]:
-    problem = failed = conv_id = since = None
+                  model: str | None, effort: str | None, source: dict, compact: bool) -> tuple[str | None, str | None, str | None, object | None]:
+    problem = failed = conv_id = compact_log = None
     try:
         problem = server.connect()
         m = None if problem else server.ask("session/fork", {"sessionId": parent, "cwd": str(cwd), "mcpServers": []})
@@ -687,13 +687,13 @@ def _fork_via_acp(ac, server: AgyAcpServer, parent: str, session: str, of: str, 
         except OSError:
             pass
     if compact:
-        since = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime())
+        compact_log = ac.TurnLog("agy", conv_id, compact=True)
         try:
             problem = server.compact(conv_id)
         except OSError as e:
             problem = f"agy acp was gone before the compaction ended ({e.strerror or e})"
         failed = "compaction" if problem else None
-    return problem, failed, conv_id, since
+    return problem, failed, conv_id, compact_log
 
 
 def _emit_fork_outcome(ac, session: str, of: str, parent: str, conv_id: str | None, model: str | None,
@@ -751,14 +751,14 @@ def cmd_fork_agy(ac, session: str, of: str, of_cwd: Path, cwd: Path, compact: bo
     parent_log = _agy_log_state(ac, parent)
     server = AgyAcpServer(ac, cwd, attempt, timeout)
     try:
-        problem, failed, conv_id, since = _fork_via_acp(ac, server, parent, session, of, of_cwd, cwd, model, effort, source, compact)
+        problem, failed, conv_id, compact_log = _fork_via_acp(ac, server, parent, session, of, of_cwd, cwd, model, effort, source, compact)
     finally:
         server.close()
     after = _agy_log_state(ac, parent)
     parent_state = "not found" if parent_log is None and after is None else "unchanged" if after == parent_log else "changed"
     wrote = (f"the fork wrote to the log of the session it copied (session {of}, conversation {parent})") if parent_state == "changed" else None
-    cost = ac.priced_turn(ac.agy_log_of(conv_id), since) if (since and not failed and conv_id) else None
-    basis = ("no model was called: the copy was not compacted" if not since
+    cost = compact_log.measure(conv_id)[0] if (compact_log and not failed and conv_id) else None
+    basis = ("no model was called: the copy was not compacted" if not compact_log
              else "unknown: the compaction did not end well" if failed
              else "the calls in the copy's log since its compaction was asked" if cost is not None
              else "unknown: the copy's compaction calls could not be priced")

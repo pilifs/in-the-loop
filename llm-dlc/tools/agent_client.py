@@ -325,24 +325,22 @@ def translate(event: dict, session: str) -> list[dict]:
 class Turn:
     """One attempt at a turn: the child, what it said, and how it ended."""
 
-    def __init__(self, session: str, cwd: Path, attempt: Path, client: str = "codex"):
+    def __init__(self, session: str, cwd: Path, attempt: Path, client: str = "codex", *,
+                 resumed: str | None = None, compact: bool = False):
         self.session, self.cwd, self.attempt, self.client = session, cwd, attempt, client
         self.thread = self.last_text = self.error = None
         self.usage: dict | None = None
         self.items = 0
         self.ended = False  # a terminal event came
         self.started = time.monotonic()
-        self.started_at = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime())  # the log's timestamps carry fractions
+        self.log = TurnLog(client, resumed, compact=compact)
 
     def result(self, subtype: str, text: str, model: str | None = None) -> dict:
         # Codex and agy report tokens, not dollars: priced here from the session's log, call by call; unknown stays None.
         # The figure is **this turn's own cost**, and `turn_cost_usd` says so by its name. `total_cost_usd` holds the
         # same figure, as it has since 2026-11-27, though Claude Code means the session's running total by that
         # field: nothing may add either client's up from it. session_costs.py records every turn under one meaning.
-        log = agy_log_of(self.thread) if self.client == "agy" else rollout_of(self.thread) if self.thread else None
-        own = priced_turn(log, self.started_at) if self.thread else None
-        # Where the turn's time went, read off the same log (turn_split): kept in the turn's row beside its cost.
-        went = turn_split(log, self.started_at) if self.thread else None
+        own, went = self.log.measure(self.thread, usage=self.usage)
         return {"type": "result", "subtype": subtype, "is_error": subtype != "success", "result": text,
                 **({"split": went} if went else {}),
                 "session_id": self.session, "num_turns": self.items, "duration_ms": int((time.monotonic() - self.started) * 1000),
@@ -563,40 +561,197 @@ def agy_log_of(conversation: str | None) -> Path | None:
     return None
 
 
-def turn_split(path: Path | None, since: str) -> dict | None:
-    """Where the time of a Codex or agy turn went (turn-split/v1, session_costs.py): its seconds in tests, in waits
-    on the job queue and in the rest, from the calls the session's log holds at or after SINCE (the turn's start,
-    ISO UTC). The stream Codex or agy prints says when a command starts and not when it ends, and names no sleep at
-    all, so the display's clock cannot measure a Codex or agy turn as it measures a Claude Code one; the log has each
-    call with both times. None when the log cannot be read or holds no call of the turn: not measured, which is not
-    zero."""
-    if path is None:
-        return None
-    try:
-        here = Path(__file__).resolve().parent
-        if str(here) not in sys.path:
-            sys.path.insert(0, str(here))
-        import codex_rollout
-        import tool_time
-        entries = tool_time.read_jsonl(Path(path).read_bytes())
-        if codex_rollout.looks_like_rollout(entries):
-            view = codex_rollout.claude_view(entries)
-        elif agy_transcript is not None and agy_transcript.looks_like_agy(entries):
-            view = agy_transcript.claude_view(entries)
-        else:
+class TurnLog:
+    """Price only the records appended by this dispatch. Adjacent turns can share a timestamp.
+    Keep no log bytes across the call. A missing or changed prefix leaves attribution unknown."""
+
+    def __init__(self, client: str, thread: str | None, *, compact: bool = False):
+        self.client, self.thread, self.compact = client, thread, compact
+        self.find = agy_log_of if client == "agy" else rollout_of
+        self.started = time.time()
+        self.prefix = None
+        if thread:
+            try:
+                path = self.find(thread)
+                if path:
+                    with path.open("rb") as f:
+                        st = os.fstat(f.fileno())
+                        digest = hashlib.file_digest(f, "sha256").digest()
+                        self.prefix = path, st.st_dev, st.st_ino, st.st_size, digest
+            except Exception:  # Never prevent dispatch because accounting is unavailable.
+                pass
+
+    def _view(self, thread: str, usage):
+        path = self.find(thread)
+        if not path or (self.thread and (self.thread != thread or self.prefix is None)):
             return None
-        return tool_time.turn_split(view, since + "+00:00" if since[-1:].isdigit() else since,
-                                    time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime()))
-    except Exception:  # noqa: BLE001: an account of the turn, never a reason for it to fail
-        return None
+        with path.open("rb") as f:
+            st = os.fstat(f.fileno())
+            if self.prefix:
+                original, device, inode, length, expected = self.prefix
+                if (path, st.st_dev, st.st_ino) != (original, device, inode) or st.st_size < length:
+                    return None
+            else:
+                length = 0  # the first turn of a newly allocated conversation
+            digest, offset = hashlib.sha256(), 0
+            prior, turns, context = set(), set(), None
+            while offset < length:
+                line = f.readline()
+                if not line or not line.endswith(b"\n"):
+                    return None
+                digest.update(line)
+                row = json.loads(line)
+                if self.client == "agy":
+                    if row["type"] == "PLANNER_RESPONSE" or (row["type"] == "USER_INPUT" and row.get("source") == "USER_EXPLICIT"):
+                        prior.add(row["step_index"])
+                else:
+                    data = row.get("payload") or {}
+                    if not offset and (row["type"] != "session_meta" or data.get("id") != thread):
+                        return None
+                    if row["type"] == "token_usage_record":
+                        prior.add(data.get("response_id"))
+                    if row["type"] == "turn_context" and data.get("model"):
+                        context = row
+                    if row["type"] in ("turn_context", "event_msg") and data.get("turn_id"):
+                        turns.add(data["turn_id"])
+                offset += len(line)
+            if self.prefix and (offset != length or digest.digest() != expected):
+                return None
+            rows = []
+            for line in f:
+                if not line.endswith(b"\n"):
+                    return None
+                rows.append(json.loads(line))
+            if not rows or f.tell() != st.st_size:
+                return None
+        # A delayed response, a copied call or two dispatches in the same suffix
+        # must not be charged to the current turn. The model may precede the cut.
+        if self.client == "agy":
+            return self._agy_view(rows, prior)
+        return self._codex_view(thread, rows, prior, turns, context, usage)
+
+    def _agy_view(self, rows, prior):
+        # Prompt and model positions belong to this conversation. Checkpoints
+        # and tool results can have separate numbering in older recordings.
+        last = max(prior, default=-1)
+        prompted = False
+        for row in rows:
+            prompt = row["type"] == "USER_INPUT" and row.get("source") == "USER_EXPLICIT"
+            if not prompt and row["type"] != "PLANNER_RESPONSE":
+                continue
+            step = row["step_index"]
+            if type(step) is not int or step <= last:
+                return None
+            last = step
+            if prompt:
+                if self.compact or prompted:
+                    return None
+                prompted = True
+            elif (not self.compact and not prompted) or not _known_usage(row, "agy"):
+                return None
+        if self.compact and not any(row["type"] == "CHECKPOINT" for row in rows):
+            return None
+        return agy_transcript.claude_view(rows)
+
+    def _codex_view(self, thread, rows, prior, turns, context, usage):
+        import codex_rollout
+        current, started, ended = None, self.compact, False
+        has_task = any(row["type"] == "event_msg" and row["payload"].get("type") == "task_started" for row in rows)
+        opened = False
+        read = written = 0
+        for i, row in enumerate(rows):
+            kind, data = row["type"], row.get("payload") or {}
+            if kind == "session_meta" and (i or self.thread or data.get("id") != thread or data.get("forked_from_id")):
+                return None
+            if kind in ("turn_context", "event_msg", "token_usage_record") and (turn := data.get("turn_id")):
+                if turn in turns or (current and current != turn):
+                    return None
+                current = turn
+            if kind == "event_msg" and data.get("type") == "task_started":
+                if opened or ended:
+                    return None
+                opened = started = True
+            if kind == "turn_context" and not has_task:
+                started = True
+            if kind == "event_msg" and data.get("type") in ("task_complete", "turn_aborted"):
+                ended = True
+            if kind == "token_usage_record":
+                response = data.get("response_id")
+                if (not started or ended or not isinstance(response, str) or not response
+                        or response in prior or not _known_usage(data["usage"], "codex")):
+                    return None
+                prior.add(response)
+                read += data["usage"]["input_tokens"]
+                written += data["usage"]["output_tokens"]
+        # A final complete JSON line need not end the task. A manual compaction
+        # can instead have only its compacted marker, without a task envelope.
+        if opened and not ended and not self.compact:
+            return None
+        # Ordinary usage records need not carry a turn ID. An extra late call
+        # can push them beyond the client's token delta. This bound can include
+        # a compaction since the last dispatch, so equality is not guaranteed.
+        if usage and (read > usage["input_tokens"] + usage["cache_read_input_tokens"]
+                      or written > usage["output_tokens"]):
+            return None
+        if self.compact and not any(row["type"] == "compacted" for row in rows):
+            return None
+        if not self.thread and not codex_rollout.looks_like_rollout(rows):
+            return None
+        if context:
+            rows.insert(0, context)
+        return codex_rollout.claude_view(rows)
+
+    def measure(self, thread: str | None, pricing_file: Path | None = None, *,
+                usage: dict | None = None) -> tuple[float | None, dict | None]:
+        if not thread:
+            return None, None
+        ended = time.time()
+        try:
+            view = self._view(thread, usage)
+            if not view:
+                return None, None
+        except Exception:  # A partial or unreadable log cannot fail the command.
+            return None, None
+        try:
+            import tool_time
+            split = tool_time.turn_split(view, self.started, ended)
+        except Exception:
+            split = None
+        try:
+            # The adapter represents an unfinished model response with no usage.
+            incomplete = any(e["type"] == "assistant" and not e["message"].get("usage") for e in view)
+            cost = None if incomplete else _price(view, pricing_file)
+        except Exception:
+            cost = None
+        return cost, split
+
+
+def _known_usage(row, client):
+    # Codex counts cache hits and writes within its input total. agy counts them separately.
+    cache = ("cached_input_tokens", "cache_write_input_tokens") if client == "codex" else ("cache_read_tokens", "cache_write_tokens")
+    for name in ("input_tokens", "output_tokens", *cache):
+        count = row.get(name, 0 if name in cache else None)
+        if type(count) is not int or count < 0:
+            return False
+    return client == "agy" or sum(row.get(k, 0) for k in cache) <= row["input_tokens"]
+
+
+def _price(view, pricing_file=None):
+    import metrics
+    pricing = json.loads((pricing_file or Path(__file__).resolve().parents[1] / "pricing.json").read_text())
+    calls = metrics.read_transcript(view, None, lambda text: text)["calls"]
+    total = 0.0
+    for call in calls:
+        usd, _ = metrics.costs(call, pricing)
+        if usd is None:
+            return None
+        total += usd
+    return round(total, 6) if calls else None
 
 
 def priced_turn(path: Path | None, since: str, pricing_file: Path | None = None) -> float | None:
-    """What a Codex or agy turn's API calls cost at list price, from the session's log: each call at or after SINCE
-    (the turn's start, ISO UTC), priced per call as the session metrics price it (metrics.costs, with OpenAI's
-    long-context rates for a request over 272K tokens). None when the log, a price or a call cannot be read: unknown
-    stays unknown, and never a partial figure. The loop's turn line said "cost unknown" for every Codex turn before
-    2026-11-27, though the session metrics had the same calls priced."""
+    """Estimate a time range in an isolated log, as used by the ephemeral fork question reader.
+    Timestamps need not distinguish adjacent turns of a shared log. Use TurnLog for live dispatch."""
     if path is None:
         return None
     try:
@@ -604,8 +759,6 @@ def priced_turn(path: Path | None, since: str, pricing_file: Path | None = None)
         if str(here) not in sys.path:
             sys.path.insert(0, str(here))
         import codex_rollout
-        import metrics
-        pricing = json.loads((pricing_file or here.parent / "pricing.json").read_text())
         raw_entries = []
         with open(path, errors="replace") as f:
             for line in f:
@@ -624,14 +777,7 @@ def priced_turn(path: Path | None, since: str, pricing_file: Path | None = None)
             view = agy_transcript.claude_view(filtered)
         else:
             return None
-        calls = metrics.read_transcript(view, None, lambda text: text)["calls"]
-        total = 0.0
-        for call in calls:
-            usd, _ = metrics.costs(call, pricing)
-            if usd is None:
-                return None
-            total += usd
-        return round(total, 6) if calls else None
+        return _price(view, pricing_file)
     except Exception:
         return None
 
@@ -728,7 +874,7 @@ def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prom
     n = int((before or {}).get("attempts") or 0) + 1
     attempt = attempt_path(session, cwd, n)
     last = attempt.with_suffix(".last.md")
-    turn = Turn(session, cwd, attempt)
+    turn = Turn(session, cwd, attempt, resumed=(before or {}).get("thread"))
     argv = codex_argv(model, effort, last, (before or {}).get("thread"), cwd, sandbox, prompt, compact_at,
                       no_subagents=no_subagents)
     # What this attempt was given, by digest: two clients sent the same task show the same one (the loop logs its
@@ -1023,7 +1169,8 @@ def cmd_compact(session: str, cwd: Path, timeout: float) -> int:
     if not bound or bound.get("client") != "codex":
         raise Problem(f"session {session} has no Codex thread here to compact")
     thread = bound["thread"]
-    turn = Turn(session, cwd, attempt_path(session, cwd, int(bound.get("attempts") or 0)).with_suffix(".compact.jsonl"))
+    turn = Turn(session, cwd, attempt_path(session, cwd, int(bound.get("attempts") or 0)).with_suffix(".compact.jsonl"),
+                resumed=thread, compact=True)
     turn.thread = thread
     server = AppServer(cwd, turn.attempt, timeout)
     try:
@@ -1114,7 +1261,7 @@ def cmd_fork(session: str, of: str, of_cwd: Path, cwd: Path, compact: bool, time
     began = time.monotonic()
     parent_log = log_state(parent)
     server = AppServer(cwd, attempt, timeout)
-    problem = failed = thread = since = None
+    problem = failed = thread = compact_log = None
     try:
         try:
             problem = server.connect()
@@ -1141,7 +1288,7 @@ def cmd_fork(session: str, of: str, of_cwd: Path, cwd: Path, compact: bool, time
                  started=now(), forkOf={"session": of, "thread": parent, "folder": str(of_cwd), "at": now()},
                  **({"model": model} if model else {}), **({"effort": effort} if effort else {}))
             if compact:
-                since = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime())
+                compact_log = TurnLog("codex", thread, compact=True)
                 try:
                     problem = server.compact(thread)
                 except OSError as e:
@@ -1156,12 +1303,10 @@ def cmd_fork(session: str, of: str, of_cwd: Path, cwd: Path, compact: bool, time
     parent_state = "not found" if parent_log is None and after is None else "unchanged" if after == parent_log else "changed"
     wrote = (f"the fork wrote to the log of the session it copied (session {of}, thread {parent}): its size, its time or the "
              f"file itself is not what it was before the fork") if parent_state == "changed" else None
-    # What the copy's compaction cost, as a turn's cost is counted (priced_turn: the calls its log holds since the
-    # compaction was asked), where the log holds the copy's own calls alone. A log that may hold a copy of the calls of
-    # the thread it was forked from, written when the copy was, would have them counted as this compaction's: there
-    # the cost stays unknown, which is not nought, and the result says why.
+    # Only count calls appended after the fork was bound. Keep the existing guard
+    # against forks that might copy parent calls into their log during compaction.
     cost, basis = None, "no model was called: the copy was not compacted"
-    if since and not failed:
+    if compact_log and not failed:
         log = rollout_of(thread)
         if log is None:
             basis = "unknown: the copy has no log to count its compaction's calls from"
@@ -1169,11 +1314,11 @@ def cmd_fork(session: str, of: str, of_cwd: Path, cwd: Path, compact: bool, time
             basis = ("unknown: the copy's log names no history_base, so it may hold the calls of the thread it was forked from, "
                      "and they are not this compaction's")
         else:
-            cost = priced_turn(log, since)
+            cost, _ = compact_log.measure(thread)
             basis = ("the calls in the copy's log since its compaction was asked: the log refers to the history it was forked "
                      "from (history_base) and holds none of that thread's calls" if cost is not None
                      else "unknown: the copy's log holds no call since its compaction was asked that could be priced")
-    elif since:
+    elif compact_log:
         basis = "unknown: the compaction did not end well"
 
     def result(subtype: str, text: str) -> dict:
