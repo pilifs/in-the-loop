@@ -168,6 +168,8 @@ Each refresh has its own request. The result links to the immutable timing recor
 considered alongside the source analysis and historical baseline. Skips and unknown
 durations provide no input. A timing can first appear during estimation even though
 its test ran long ago. Use `--json` for the tested tree, attempt, profile and input IDs.
+For more than 4,096 measurements, follow the result through `TimingInputs` groups
+with `itl events --from ID`. The count still describes individual measurements.
 Test names and repository-relative paths enter this private history. Logs, file errors,
 the producer's free text and output paths stay outside it.
 

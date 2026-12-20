@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T02:46:49.550Z",
-  "duration_seconds": 11913,
+  "ended": "2026-12-20T02:52:17.227Z",
+  "duration_seconds": 12241,
   "stats": {
     "turns": 7,
-    "api_calls": 973,
-    "tool_calls": 1769,
+    "api_calls": 988,
+    "tool_calls": 1798,
     "tool_errors": 30,
     "compactions": 6,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 1841200,
-      "output_tokens": 344806,
-      "cache_read_input_tokens": 162228226,
+      "input_tokens": 1848152,
+      "output_tokens": 347583,
+      "cache_read_input_tokens": 165571894,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 899,
-    "Bash": 778,
-    "apply_patch": 63,
+    "exec": 914,
+    "Bash": 790,
+    "apply_patch": 65,
     "spawn_agent": 17,
     "followup_task": 8,
     "wait": 3,
@@ -172,24 +172,24 @@
     {
       "index": 6,
       "started": "2026-12-20T02:23:16.206Z",
-      "ended": "2026-12-20T02:46:49.550Z",
+      "ended": "2026-12-20T02:52:17.227Z",
       "turns": 1,
-      "api_calls": 129,
+      "api_calls": 144,
       "usage": {
-        "input_tokens": 216316,
-        "output_tokens": 45568,
-        "cache_read_input_tokens": 19235040,
+        "input_tokens": 223268,
+        "output_tokens": 48345,
+        "cache_read_input_tokens": 22578708,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 219329
+      "peak_context_tokens": 226125
     }
   ],
   "log": {
-    "sha256": "1f1d41494c200f76b3d6b48129a7d4c79610ba4c286e0e3ae026091d5e2e44ab",
-    "bytes": 13707123,
-    "lines": 7619,
+    "sha256": "51f5d6315a0f39edde66636867b0c5dfb534fc4223db9d366cc281eee4b6c6b0",
+    "bytes": 13778340,
+    "lines": 7743,
     "gzip_bytes": null,
-    "cutId": "841997125835fa8e05bca46004ad627308a89d85237dc433a79ac270eec4510b",
+    "cutId": "114a44a1674d3ce74f19ce44600f4a4ba816a13940b2629ddacf1a6256524e09",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -394,6 +394,14 @@
       "summary": "Trace test cost estimates to existing measurements",
       "body": "The opt-in cost tool records each refresh request and the inventory digest and counts only after replacement. Measurement collection and estimation share verified timing identities. The history command reads a snapshot without executing tests. The local factory demonstration now measures a real unittest and leaves the writer's refresh pending after a private estimate.\n\nTwo estimates of the checkout reused 29 timings and reproduced the inventory byte for byte. The demo emitted 71 observations with zero new on reimport. A combined 215-event snapshot reproduced all seven factory views, cost history and writer progress. Inventory lint and all 3,272 selected checks passed in 95cead9a14f24b65802f9e1c6df4836e.",
       "log_sha256": "1f1d41494c200f76b3d6b48129a7d4c79610ba4c286e0e3ae026091d5e2e44ab"
+    },
+    {
+      "change_id": "ylzoltpotssknqkotxmzqylwnywunoum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep large test cost histories within the event payload limit",
+      "body": "Group long input lists by their ordered identities so that estimates over successive measurement runs can still point to every timing. Up to 4,096 timings retain the original direct references.\n\nA unit check traced 30,000 references through eight groups. The CLI stored 4,097 timing fixtures, kept the same journal head on repeat and recovered all 4,101 observations from the saved estimate. Inventory lint and all 1,584 selected checks passed in 2f4bdea5c5bb44f8be54f4610e98c6b3.",
+      "log_sha256": "51f5d6315a0f39edde66636867b0c5dfb534fc4223db9d366cc281eee4b6c6b0"
     }
   ],
   "logs": {
@@ -619,6 +627,15 @@
       "lines": 7619,
       "gzip_bytes": null,
       "cutId": "841997125835fa8e05bca46004ad627308a89d85237dc433a79ac270eec4510b",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "51f5d6315a0f39edde66636867b0c5dfb534fc4223db9d366cc281eee4b6c6b0": {
+      "url": null,
+      "bytes": 13778340,
+      "lines": 7743,
+      "gzip_bytes": null,
+      "cutId": "114a44a1674d3ce74f19ce44600f4a4ba816a13940b2629ddacf1a6256524e09",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

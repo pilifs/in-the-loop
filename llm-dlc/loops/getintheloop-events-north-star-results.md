@@ -157,6 +157,9 @@ without clearing it. The full demo recorded 71 application events and added zero
 reimport. Two estimates of this checkout each matched the inventory byte for byte.
 The two requests and results shared 29 timing observations. The offline and live
 cost reports were byte-identical without Git on the replay path.
+The large-input check preserved all 30,000 synthetic references in order across eight
+groups. A separate CLI check recorded 4,097 timing fixtures and followed every one
+from the saved estimate without reopening the source records.
 
 ## Evidence and limits
 

@@ -663,7 +663,9 @@ With `ITL_EVENT_CLI` set, the [cost adapter](lib/tools/cost_events.py) observes 
 test timings after collection and when the estimator considers them. Both paths use
 the native timing identity. [The cost tool](lib/tools/test_costs.py) records each
 `CostEstimateRequested` separately and emits `CostsEstimated` only after replacing
-the inventory. Its `history` command reads the local journal or an offline snapshot.
+the inventory. For more than 4,096 timings, `TimingInputs` groups the ordered references
+in bounded events. The result gives the original count. The `history` command reads
+the local journal or an offline snapshot.
 The ordinary tier runner and the writer's separate cost renderer isolate their children
 from this option. A local estimate cannot settle a writer projection.
 

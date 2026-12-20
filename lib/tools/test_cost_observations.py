@@ -66,6 +66,17 @@ class CostPublication(unittest.TestCase):
             self.assertEqual(result["data"]["inventorySha256"], hashlib.sha256(dest.read_bytes()).hexdigest())
             self.assertEqual(result["data"]["python"]["unit"], 1)
 
+        refs = [f"{i:032x}" for i in range(30_000)]
+        with patch.object(cost_events, "timings", return_value=refs):
+            for _ in range(2):
+                cost_events.completed(history, "large", (), before, dest.read_bytes())
+        summary = history.rows[identity(cost_events.SOURCE, "large/inventory")]
+        self.assertEqual(summary["data"]["timingCount"], len(refs))
+        parts = [history.rows[key] for key in summary["inputs"][1:]]
+        self.assertEqual([i for part in parts for i in part["inputs"]], refs)
+        self.assertEqual(len(parts), 8)
+        self.assertTrue(all(len(json.dumps(r)) < 1024 * 1024 for r in [*parts, summary]))
+
     def test_either_order_preserves_samples_outcomes_and_exact_exception_identities(self):
         outputs = []
         for order in (("a", "b"), ("b", "a")):
