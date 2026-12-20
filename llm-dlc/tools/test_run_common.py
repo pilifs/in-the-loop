@@ -137,6 +137,21 @@ class ARepository(unittest.TestCase):
         self.jj("workspace", "add", "--name", "side", str(side))
         found = run_common.workspaces(self.root)
         self.assertEqual((sorted(found), found["side"]), (["default", "side"], side))
+        # One process answers, whatever the number of workspaces (a call for each was half a second for three dozen).
+        # A jj whose listing cannot name a folder is asked for each, and the answer is the same.
+        real, asked = run_common.jj, []
+
+        def jj(where, *args, **more):
+            asked.append(args)
+            if refuses and "-T" in args:
+                return subprocess.CompletedProcess(args, 1, "", "Error: Failed to parse template")
+            return real(where, *args, **more)
+
+        with mock.patch.object(run_common, "jj", jj):
+            for refuses, calls in ((False, 1), (True, 4)):
+                asked.clear()
+                self.assertEqual(run_common.workspaces(self.root), found)
+                self.assertEqual(len(asked), calls, asked)
         self.assertEqual(run_common.store(side), run_common.store(self.root))
         self.assertIsNone(run_common.store(self.root.parent / "nowhere"))
         (side / "new.txt").write_text("not yet seen by jj\n")

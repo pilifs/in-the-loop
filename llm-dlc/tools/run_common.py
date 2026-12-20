@@ -191,8 +191,19 @@ def working_parents(where: Path) -> list[str]:
     return parents
 
 
+WORKSPACE_FOLDERS = 'name ++ "\\0" ++ root ++ "\\0"'   # for `jj workspace list -T`: a folder is empty when none is recorded
+
+
 def workspaces(root: Path) -> dict[str, Path | None]:
-    """Each jj workspace of the repository, with its folder when jj knows it."""
+    """Each jj workspace of the repository, with its folder when jj knows it. One call lists both. Asking jj for
+    each folder in a call of its own, as this did, is a process a workspace: half a second for a repository's
+    three dozen, in every command that looks a workspace up, where the one call takes 30 ms. A jj whose listing
+    cannot name the folder refuses the template, and only then is each workspace asked for."""
+    listed = jj(root, "workspace", "list", "-T", WORKSPACE_FOLDERS, snapshot=False)
+    if listed.returncode == 0:
+        fields = listed.stdout.split("\0")
+        return {name: Path(folder.strip()) if folder.strip() else None
+                for name, folder in zip(fields[::2], fields[1::2]) if re.fullmatch(r"[^\s:]+", name)}
     out = {}
     for m in re.finditer(r"^([^\s:]+)(?: \(current\))?:", jj(root, "workspace", "list", snapshot=False).stdout, re.M):
         r = jj(root, "workspace", "root", "--name", m[1], snapshot=False)

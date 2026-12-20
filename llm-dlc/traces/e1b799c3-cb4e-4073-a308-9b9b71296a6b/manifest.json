@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T13:23:58.975Z",
-  "duration_seconds": 44714,
+  "ended": "2026-12-20T13:50:13.986Z",
+  "duration_seconds": 46289,
   "stats": {
     "turns": 13,
-    "api_calls": 2035,
-    "tool_calls": 2107,
+    "api_calls": 2098,
+    "tool_calls": 2177,
     "tool_errors": 17,
     "compactions": 15,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 4070,
-      "output_tokens": 2464141,
-      "cache_read_input_tokens": 478175320,
-      "cache_creation_input_tokens": 5838232
+      "input_tokens": 4196,
+      "output_tokens": 2535310,
+      "cache_read_input_tokens": 495593441,
+      "cache_creation_input_tokens": 5975017
     }
   },
   "tools": {
-    "Bash": 2005,
+    "Bash": 2071,
     "Read": 47,
-    "Edit": 26,
+    "Edit": 30,
     "Write": 26,
     "Agent": 1,
     "TaskStop": 1,
@@ -47,6 +47,10 @@
     "engine/standard/src/model.rs",
     "llm-dlc/loops/events-review-refactor-results.md",
     "llm-dlc/operating-notes.md",
+    "llm-dlc/tools/run_common.py",
+    "llm-dlc/tools/sync.py",
+    "llm-dlc/tools/test_performance.py",
+    "llm-dlc/tools/test_run_common.py",
     "~/.cache/in-the-loop/review-refactor/bench/src/bin/hashbench.rs",
     "~/.cache/in-the-loop/review-refactor/bench/src/bin/lanebench.rs",
     "~/.cache/in-the-loop/review-refactor/bench/src/bin/phase.rs",
@@ -285,24 +289,24 @@
     {
       "index": 15,
       "started": "2026-12-20T13:07:51.173Z",
-      "ended": "2026-12-20T13:23:58.975Z",
+      "ended": "2026-12-20T13:50:13.986Z",
       "turns": 0,
-      "api_calls": 53,
+      "api_calls": 116,
       "usage": {
-        "input_tokens": 106,
-        "output_tokens": 63329,
-        "cache_read_input_tokens": 7165506,
-        "cache_creation_input_tokens": 197383
+        "input_tokens": 232,
+        "output_tokens": 134498,
+        "cache_read_input_tokens": 24583627,
+        "cache_creation_input_tokens": 334168
       },
-      "peak_context_tokens": 212807
+      "peak_context_tokens": 349592
     }
   ],
   "log": {
-    "sha256": "f55e4ae1d322731ef23a426d985542665a80b0269bdb4896a8d0a816b00205c3",
-    "bytes": 14683635,
-    "lines": 10186,
+    "sha256": "cdc92cfad7462c30b790e4896d6632539a2108bc35cb5e99e7f4fd42b5d012ae",
+    "bytes": 15094216,
+    "lines": 10461,
     "gzip_bytes": null,
-    "cutId": "1eecad1736d6830565c52764997e7cb5b94f9a7960f6dec20cc39044d8a099f0",
+    "cutId": "8c56eb8904a148655a5e96a5ad51f9c5658186a7178b0b105cdec6f3062d692a",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -809,6 +813,14 @@
       "summary": "Record the review of the events run's cycle 29",
       "body": "Cycle 29 of the events run (2d0a1be00927 and 8f6c9ed9a7a5, both Python) was read by revision and checked on a scratch export with cycle 28's binary and cycle 28's tools beside its own. Nothing was run in that run's workspace and none of its files was edited.\n\nE53, E54 and E56 are fixed. The reports that read merge links, worker rows, judgments and published reviews now pass over a row that does not check and name it on standard error. Each finding's own row, appended to a copy of the demonstration's journal or of the retained rounds' journal, stops three to six views under cycle 28 and leaves them printing the intact reports with one gap line under cycle 29. With each of the 83 other rows of a demonstration journal damaged one field at a time (3,418 damaged rows, nine reports, 30,762 runs a version), refusals go from 2,207 to 1,235, 2,230 runs name the row where none did, and runs that print other bytes without a word go from 1,600 to 1,183. What still refuses is what the cycle's document lists.\n\nOne new finding, E58 (low, reproduced from the command line under both versions): legs and briefs end in a Python traceback with exit 1 at one controller or intake row that lacks a field they read, where the other reports refuse in one line or name the row. The code is as its first commits left it (ba945700bd15, 4159166d79bf); the suggested fix is to check the fields first and hand the row to the gap callback.\n\nThe second commit has a cost estimate look its timings up before sending them. In process on a new journal: a repeat sends two lookups and no append for 4,500 timings, one more timing sends one row, and a changed duration is refused by the journal. A remark, not a finding: at 30,000 timings the reuse takes 1.18 s against 0.97 s for the replay it spares.\n\nThe nine reports print the same bytes, exit code and standard error under both versions on 27 journals, the three demonstrations end with 97, 97 and 98 events, the 36, 10 and 5 tests of the three changed test files pass in the export, and a trial merge with this run's tip conflicts only in the generated test inventory and one trace manifest. The queue's rounds command changes in its --history branch alone. The page now covers cycles 1 to 29, seventy-eight commits and fifty-eight findings.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "f55e4ae1d322731ef23a426d985542665a80b0269bdb4896a8d0a816b00205c3"
+    },
+    {
+      "change_id": "yosnumnuwqyuzzuvtvxrzymlrntxvnpp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find the folders of the workspaces in one jj call",
+      "body": "run_common.workspaces is how the queue, a run's tools, the landing and the writer's run commands find a jj workspace's folder, at 25 call sites. It listed the workspaces and then asked jj for each one's folder in a process of its own: 37 processes and 544 ms, best of five, in this repository of 36 workspaces. sync.workspace_roots, which a sync, a check or a promotion calls when it looks for a session's log in another workspace, did the same in 550 ms.\n\nBoth now make one call, jj workspace list with a template that prints each name and its folder (root, empty when none is recorded), and take 31 and 37 ms. A jj whose listing cannot name the folder refuses the template, and only then is each workspace asked for as before. No behaviour changes: both forms were run, the earlier one through a stand-in jj that refuses the template, on this repository and on a scratch repository in five states (three workspaces, a folder with a space, a folder moved away, a forgotten workspace, no recorded folders), and gave the same answers in the same order.\n\nThe existing test of the listing now also counts the calls and compares the fallback's answer, and test_performance.py has one new unit test of sync.workspace_roots against a stand-in jj. Each fails with its change taken out. python3 lib/tools/test_costs.py run --changed passed: 190 test files, 3,137 tests, none skipped. test_review_phase.py makes 1,957 jj and git calls where it made 2,324; its wall time is set by disk waits in jj's commits and did not move measurably. The operating notes say to use these functions and not to ask jj for each workspace, and the results page of this run has the measurement.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "cdc92cfad7462c30b790e4896d6632539a2108bc35cb5e99e7f4fd42b5d012ae"
     }
   ],
   "logs": {
@@ -1385,6 +1397,15 @@
       "lines": 10186,
       "gzip_bytes": null,
       "cutId": "1eecad1736d6830565c52764997e7cb5b94f9a7960f6dec20cc39044d8a099f0",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "cdc92cfad7462c30b790e4896d6632539a2108bc35cb5e99e7f4fd42b5d012ae": {
+      "url": null,
+      "bytes": 15094216,
+      "lines": 10461,
+      "gzip_bytes": null,
+      "cutId": "8c56eb8904a148655a5e96a5ad51f9c5658186a7178b0b105cdec6f3062d692a",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

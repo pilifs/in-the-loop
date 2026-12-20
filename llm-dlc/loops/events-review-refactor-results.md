@@ -167,6 +167,11 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   of a warm `sync.py check` are two things this run did not change, measured and written up for whoever may:
   restoring every captured log (3.5 s) and decoding every readiness receipt (2.1 s, 701 MB)
   ([below](#where-a-warm-check-spends-its-time)).
+- **A workspace's folder:** the queue, a run's tools, the landing and the writer's run commands find a
+  workspace's folder through one function, which asked jj once for the list and once more for each workspace:
+  37 processes and 544 ms in this repository, at each of 25 call sites. One call now lists the names with their
+  folders, in 31 ms, and the sync's search for a log in another workspace does the same, 37 ms where it took 550
+  ([below](#what-a-workspace-lookup-costs)).
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
   its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
   the events run's (E29, E31, E34, E37).
@@ -3715,6 +3720,43 @@ of the events run, the other in the commit writer's custody checks, which this r
   index file, by the file's size and time, as the same check already takes a snapshot it finds by `stat`
   ("snapshots found by stat, not hashed"). `capture_store.py` is the events run's file, and the three files
   are the commit writer's.
+
+## What a workspace lookup costs
+
+`run_common.workspaces` (`llm-dlc/tools/run_common.py`) is how the tools of a run find the folder of a jj
+workspace. It has 25 call sites: `handover`, `workspace_place`, `skip`, `land_phase` and `guard` in
+`brief_queue.py`, `workspace_folder`, `fork_source` and `cmd_review` in `single_run.py`, `onto_line` in
+`landing.py`, `register` and `reserve` in `writer_runs.py`, `land` in `writer_workspace.py`, the portability
+check of a durable brief. It asked jj for the list of workspaces and then, in a process of its own, for the
+folder of each. `sync.workspace_roots` (`llm-dlc/tools/sync.py`), which a sync, a check or a promotion calls
+once when it looks for a session's log in another workspace, did the same. This repository has 36 workspaces.
+
+jj's listing takes a template, and `root` in it is the workspace's folder, empty when none is recorded (jj
+0.47.1 here). Both functions now make one call, `jj --ignore-working-copy workspace list -T 'name ++ "\0" ++
+root ++ "\0"'`. A jj whose listing cannot name the folder refuses the template, and only then is each
+workspace asked for as before, so nothing depends on the version.
+
+| | Before | After |
+|---|---|---|
+| `run_common.workspaces` here, 36 workspaces, best of five | 37 jj calls, 544 ms | 1 call, 31 ms |
+| `sync.workspace_roots` here | 37 calls, 550 ms | 1 call, 37 ms |
+| `test_review_phase.py`, 24 tests on made-up checkouts of two workspaces | 2,324 jj and git calls, 689 of them to list workspaces or name a folder | 1,957 and 322 |
+
+The answers are the same. Both forms were run, the earlier one through a stand-in that refuses the template,
+on this repository and on a scratch repository in five states: three workspaces, one of them in a folder with
+a space in its name; one folder moved away, where both give the recorded path; one workspace forgotten, which
+neither lists; and no record of folders at all, as a repository made by an earlier jj has, where both give
+none for each name. A name with white space or a colon was never listed and is not now.
+
+That test file's time did not move with it: its tests wait for the disk in 113 commits and 44 descriptions,
+and took 70 to 93 s over the day on 54 to 58 s of CPU. The gain is in the commands, and grows with the
+number of workspaces a repository has: half a second at each lookup here.
+
+The test of the listing in `test_run_common.py` now also counts the calls, one, and four from a jj that
+refuses the template with two workspaces, and compares the two answers. `test_performance.py` has one new
+test, of `sync.workspace_roots` against a stand-in jj: one call, the same list from a jj that refuses, no
+snapshot. Each fails with its change taken out. `prune_workspaces.py` and `vm_inventory.py` ask in the earlier
+form still: a person runs them, seldom.
 
 ## Next
 

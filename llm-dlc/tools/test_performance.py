@@ -472,6 +472,30 @@ class Sync(unittest.TestCase):
             self.assertEqual(sync.cmd_langfuse(["s1", "s2:live"]), 1)
         export.assert_called_once()
 
+    def test_the_other_workspaces_folders_are_one_jj_call_whatever_their_number(self):
+        """`workspace_roots` is asked once by every command that looks for a log in another workspace. A call for
+        each workspace's folder was 37 processes and half a second here. A jj whose listing cannot name a folder
+        is still asked for each, and gives the same list."""
+        here, asked = Path("/made-up/checkout"), []
+        folders = {"default": str(here), "side": "/made-up/checkout-side", "old": "", "more": "/made-up/checkout more"}
+
+        def jj(*args):
+            asked.append(args)
+            if args[1:3] == ("workspace", "root"):
+                return subprocess.CompletedProcess(args, 0 if folders[args[-1]] else 1, folders[args[-1]] + "\n", "")
+            if "root" in args[-1]:
+                listed = "".join(f"{name}\0{folder}\0" for name, folder in folders.items())
+                return subprocess.CompletedProcess(args, 1 if refuses else 0, "" if refuses else listed, "")
+            return subprocess.CompletedProcess(args, 0, "".join(f"{name}\n" for name in folders), "")
+
+        want = [Path("/made-up/checkout-side"), Path("/made-up/checkout more")]
+        with mock.patch.object(sync, "jj", jj), mock.patch.object(sync, "REPO", here):
+            for refuses, calls in ((False, 1), (True, 2 + len(folders))):
+                asked.clear()
+                self.assertEqual(sync.workspace_roots(), want)
+                self.assertEqual(len(asked), calls, asked)
+                self.assertTrue(all(a[0] == "--ignore-working-copy" for a in asked), asked)   # no snapshot, as before
+
     def test_the_stop_hook_reads_nothing_without_langfuse(self):
         with mock.patch.object(sync, "langfuse_config", return_value=None), \
                 mock.patch.object(sync, "Redactor", side_effect=AssertionError("redacted")), \

@@ -1144,6 +1144,15 @@ each of 156 tests, a quarter of a second each on average; the door's own loop co
 every command behind an open door; and a step of 70 ms behind a door was over at 113. The stopping alone was 15
 of the 45 s of `jobs/test_door.py`. With the three changed the five files take 96 s where they took 147.
 
+## The folders of the workspaces come from one jj call
+
+A tool that needs a workspace's folder calls `run_common.workspaces(root)` (or `sync.workspace_roots()` inside
+the sync), which lists every workspace with its folder in one `jj workspace list -T 'name ++ "\0" ++ root ++
+"\0"'`. Don't ask `jj workspace root --name NAME` for each name: this repository has three dozen workspaces,
+and that loop was 37 processes and half a second at every lookup, in every command of the queue, a run and a
+landing (2026-12-20). The template's `root` is empty for a workspace with no recorded folder, where `workspace
+root --name` fails.
+
 ## A test that reads the checkout's history asks jj a fixed number of times
 
 A test that checks something for every session, commit or manifest of the real checkout starts `jj` a fixed
