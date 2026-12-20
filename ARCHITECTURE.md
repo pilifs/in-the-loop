@@ -620,8 +620,9 @@ selected job's change plan, registration and independent observations through
 finite worker outputs from that job. The individual side judgments can cite a different job.
 The review file selects which pairs belong to this assessment.
 For a `reviewed-evidence` plan, [the reassessment adapter](llm-dlc/tools/reassessment_events.py)
-reads the prior review at the selected local commit. It verifies the registration and
-handoff, reuses the normal case importer for the original claims and checks cited
+reads the prior review at the selected local commit. Registration and import both use
+[`project_assessment.reviewed_plan`](llm-dlc/tools/project_assessment.py) to assign claims
+to subjects. The adapter verifies the full registration and handoff, reuses the normal case importer for the original claims and checks cited
 collector readbacks. `ClaimReassessed` links the new registration to those exact
 earlier sides and any enumerated pair. A fresh measurement and a replacement
 cold-start check have separate inputs. The Java assessment, measurement and

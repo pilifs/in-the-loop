@@ -313,6 +313,29 @@ class Integration(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "prior attempts|selected Java evidence|collector receipt"):
                     case.collect(events.Group(None))
 
+        # Re-pin a local fixture to its current review so the test needs no Git.
+        # The registry cannot inherit the detector's equally valid subject.
+        directory = next((root / "verification/projects/apache/tika/3543").glob("*/assessments/packaging-1"))
+        plan, review, handoff = [json.loads(read(directory / n)) for n in ("plan.json", "review.json", "handoff.json")]
+        prior_pin = events.digest(read(directory.parents[1] / "review.json"))
+        for doc in (plan, review, handoff):
+            doc["reuse"]["reviewSha256"] = prior_pin
+        first, second = plan["claims"][:2]
+        self.assertNotEqual(first["subjectId"], second["subjectId"])
+        first["subjectId"] = second["subjectId"]
+        review["claims"][0].update(events.fields(review["claims"][1], "subject evidenceClass"))
+        changed = {directory / "plan.json": json.dumps(plan).encode(),
+                   directory / "handoff.json": json.dumps(handoff).encode()}
+        review["planSha256"] = events.digest(changed[directory / "plan.json"])
+        changed[directory / "review.json"] = json.dumps(review).encode()
+        with patch("reassessment_events.pinned", selected), patch.object(
+                Path, "read_bytes", lambda p: changed[p] if p in changed else read(p)):
+            case = events.Java(root, directory)
+            group = events.Group(None)
+            case.register(group)
+            with self.assertRaisesRegex(ValueError, "subjects"):
+                case.collect(group)
+
     def test_current_formal_stop_is_separate_from_the_earlier_checker_gap(self):
         from contextlib import redirect_stdout
         from io import StringIO

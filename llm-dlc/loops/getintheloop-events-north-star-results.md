@@ -157,6 +157,12 @@ Seven fresh jobs supplied 36 additional measurements. Every judgment traced to
 both original sides offline. The claims and jobs reports matched their live views
 without Git. Reverse import added zero. No proof ran.
 
+Registration and import now use the same rule for assigning each claim to a subject.
+An altered Tika registration moved the registry claim to the detector's subject and
+updated the report to agree. Import refused it. In the combined 588-event journal,
+the current and historical Tika reviews coexisted. Each of the three reassessed
+claims still selected only the pinned edition.
+
 Ten general questions lacked coverage beyond finite histories. Revisit them with
 evidence covering the registered domains. Both Kafka 24425 assessments lacked
 callback evidence for four questions. A new attempt needs notification ownership,

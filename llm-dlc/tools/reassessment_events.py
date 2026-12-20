@@ -23,6 +23,7 @@ def pinned(root, commit, paths):
 
 
 def original(group, case):
+    import project_assessment
     import project_pr
     import project_routing
     report = case.report
@@ -51,11 +52,12 @@ def original(group, case):
             or prior.force["planSha256"] != ref["planSha256"] or prior.handoff_pin != digest(handoff)):
         raise ValueError("restore the original comparison, plan and setup for this assessment")
 
-    def scope(rows):
-        return [{k: v for k, v in q.items() if k != "subjectId"} for q in rows]
-
-    if scope(prior.plan["claims"]) != scope(case.plan["claims"]):
-        raise ValueError("reassessment changed a registered claim")
+    # A prior routed claim keeps its subject only if that whole routing
+    # row is unchanged. For older plans registration chooses the subject.
+    routing = project_routing.checked(prior.directory, prior.pair)
+    expected = project_assessment.reviewed_plan(case.pair, report["routing"], prior.plan, routing)
+    if case.plan != dict(expected, reuse=ref):
+        raise ValueError("reassessment changed the registered questions or their subjects")
     prior.register(group)
     prior.collect(group, pinned_review=review)
     attempts = [dict(job=a["job"], status=a.get("status"), receiptSha256=a.get("receiptSha256"),
@@ -263,7 +265,7 @@ def reassess(group, case):
     for claim in report["claims"]:
         name = claim["id"]
         old = original_claims[name]
-        subject = subjects[registered[name]]
+        subject = subjects.get(registered[name])
         if project_routing.behavioral_stop(report["routing"], subject):
             raise ValueError("cannot reuse evidence withheld at routing")
         expected = project_assessment.question_result(old, subject["subject"], prior.directory, case.directory)
