@@ -15,6 +15,7 @@ copy=$(find "$lab/run/copy" -mindepth 1 -maxdepth 1 -type d)
 python3 llm-dlc/tools/factory_events.py --itl "$itl" show --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" briefs --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" jobs --offline "$copy"
+python3 llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" releases --offline "$copy"
 python3 llm-dlc/tools/sync.py writer status --history "$copy" --itl "$itl" --consumer test-costs
@@ -32,7 +33,8 @@ To revisit the local agent and its commit, run
 
 A scripted reviewer confirms a preview in the disposable queue. Intake verifies the committed
 decision and definition. The demo reads the resulting plan from ITL to configure its Codex stand-in.
-The scripted client submits the same manifest twice. The runner counts registered claims once.
+The generation check records three claims in a copy containing only the plan and comparison.
+The scripted client submits the same manifest twice. The runner counts the recorded claims once.
 Each side of the historical comparison uses the original Java job, separate from that local count.
 The writer accepts the retained report, then an automatic refresh records its request and outcome.
 The example checks the resulting consumer progress and viewer invalidations against the writer,
@@ -170,16 +172,26 @@ in_demo_worktree() (
   export XDG_STATE_HOME="$lab/run/state"
   "$@"
 )
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir" --plan-only
+in_demo_worktree python3 -I "$factory" --itl "$itl" claims accent-score-is-zero
+job=20261212-002413-pr-commons-text-770-review-219cf136
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir" --job "$job"
+in_demo_worktree python3 -I "$factory" --itl "$itl" claims accent-score-is-zero
 in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir" --workflow
 in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir" --workflow
 latest=$(in_demo_worktree "$itl" snapshot "$(mktemp -d)")
 python3 -I "$factory" --itl "$itl" cases --offline "$latest"
+python3 -I "$factory" --itl "$itl" claims accent-score-is-zero --offline "$latest"
 python3 -I "$factory" --itl "$itl" turns --offline "$latest"
 ```
 
 The helper selects the same state directory that the demo used. Changing directories alone can
 open a separate journal. Keep the helper for any further writes in this lab. With a fresh demo,
-the imports add 76 observations and then zero. The new snapshot includes the original agent turn.
+the imports add 10, 7, 64 and then zero observations. The new snapshot includes the original agent turn.
+The first view shows the prediction before setup. The second shows a collected caller attempt on
+each side. The final view also includes the native JVM job and the review. Follow a reviewed side
+with `"$itl" events --from ID --offline "$latest"` to see both jobs. In an older history reimport
+adds the missing links as separate observations. Follow the **caller** ID there.
 The first line from `cases` gives an assessment ID. Follow it with
 `"$itl" events --from ID --offline "$latest"`.
 Use `cases --json` for the requested and admitted settings, launch choices and individual sides.
@@ -191,6 +203,28 @@ establish admission even if its comparison remains on disk. A synchronous source
 links the existing owner's exact review and shows zero new starts. A missing launch input appears
 as a gap. Restoring that input adds a new check without changing the controller's start. A mismatched pin stops the import.
 The assessment groups the evidence in that cut and leaves previously imported facts unchanged.
+
+### Record plans as you work
+
+In a trusted checkout use `itl run --events` with the ordinary plan check or revision command.
+
+```sh
+itl run --events -- python3 llm-dlc/tools/project_plan.py check https://github.com/apache/commons-io/pull/879
+python3 llm-dlc/tools/factory_events.py claims bytes
+```
+
+This check reads a local registration. It needs no provider or checker. Setting an absolute
+`ITL_EVENT_CLI` alone records the plan without a wrapper invocation. A preview, an unsuccessful
+check and a plain read have no effect. Reimport with `--plan-only` after a recording error.
+The imported plan cannot recover an unobserved invocation.
+
+Each plan digest groups its own claims, attempts and review editions. A later revision can return
+to the same bytes. The output lists both revision numbers and keeps a single set of claims for
+those bytes. A label of **after evidence** comes from the revision record. Use `--json` for the
+recorded run, affected claims and earlier jobs. Workers identify plan bytes, so their results
+cannot distinguish two revisions with identical contents. A checker's execution can have no
+review yet. Only the Java review supplies the conclusion. A previous registration missing from
+the checkout stays separate as `EarlierExecution` when the review identifies it as such.
 
 ### Follow a sealed capture
 
@@ -255,8 +289,8 @@ still refers to its own handoff.
 | Admission | Durable definition, committed decision and `intake_delivery` receipt → BriefDecisionRecorded, BriefAdmitted | Historical intake show reads ITL. The demo uses ordinary intake with a scripted reviewer and Git plumbing in place of the jj commit service. Retained starts and delegated round membership come from their own records. |
 | Agent | Foreground invocation, `agent_client` and `CaptureStore` → ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured, CaptureLinked | The turns view links a selection to the scripted client’s submissions. A saved capture receipt supplies a verified version for an explicit link. Original archival is stubbed. |
 | Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored | The jobs view matches two requests to one receipt. A private runner executes a tiny build. |
-| Registration and checks | `project_evidence`, plan revisions and worker outputs → ClaimRegistered, CheckerExecuted or WorkerOutput | The side view follows the registered claim and collector pins. Commons IO 879 reuses one retained job for three claims. |
-| Qualification | `project_review.verify_target` and the retained review → ClaimReviewed | Follow a parent or fix independently. The adapter preserves separate JVM and formal results. No new prover runs. |
+| Registration and checks | `project_plan` check and revise, collector outputs → ClaimRegistered, PlanRecorded, ExecutionRecorded, CheckerExecuted or WorkerOutput | The claims view follows registration before setup and individual collected attempts before review. Commons IO 879 reuses one retained job for three claims. |
+| Qualification | `project_review.verify_target` and the retained review → ClaimReviewed, CallerQualification | The claims and cases views keep each side's JVM observation, later caller receipt and formal outcome distinct. No new prover runs. |
 | Landing and review | Git, `Authority.admit`, receipt and projection handlers, `writer_reviews.accepted` → CommitLanded, SubmissionSatisfied, ViewPublished | The viewer distinguishes evidence availability and acceptance. A fixture evaluator and prepared manifest replace production admission and preparation. |
 | Disclosure | `finding_decisions` and the rehearsal guard → FindingAssessed, DisclosureDecision, EvidenceDelivered | The releases view matches the synthetic assessment revision and exact output manifest to a local receipt. One item stays pending. No issue filing or human approval is inferred. |
 | Projections | Writer observations and delivery state → DeliveriesObserved, Requested, Completed | Recorded writer status and the existing viewer invalidation function rebuild without the source database. No viewer is deployed. |

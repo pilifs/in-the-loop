@@ -86,6 +86,29 @@ command in the kept worktree. A fresh demo plus Commons Text produced 136 events
 Core 1825 with its launch handoff yielded 230. Both retained imports added zero on repeat, and
 the offline turn and writer views stayed byte-for-byte identical to the original ones.
 
+## From a registered claim to both checker jobs
+
+The [claims view](../factory-events.md#follow-a-retained-merge-through-review) reads a successful
+generation check before setup, individual collected attempts before review and the reviewed sides
+afterward. The demo ran the ordinary plan check on a local copy with no handoff or review.
+It counted the three recorded claims and observed six executions before importing the six judgments.
+A disposable amendment test returned to earlier plan bytes and kept all three revision positions.
+
+Commons Text 770 now adds 10 registration facts, seven more for one collected job and 64 more
+for the remaining workflow. Repeating the workflow adds zero. The original 199-event combined
+history kept every record unchanged when import added nine missing observations.
+All 17 admitted merge assessments still opened. The three refused memberships remained excluded.
+
+Six retained reviews include a later caller target. Previously each formal result pointed only
+to its earlier JVM job. All twelve sides now lead to both jobs, with five refuted, five established
+and two unresolved. The six imports added 377 events, then zero in reverse order. The offline
+claims report matched without Git. No new proof was attempted.
+
+The first recorded stop on the Jackson Core 1772 fix was the missing JDK 21 implementation of
+`Preconditions.outOfBoundsCheckFromIndexSize`. The Guava 8921 parent stopped at the JDK 17
+three-argument `Class.forName`. Retry each only after the checker supports the corresponding
+operation faithfully or the registered scope justifies a replacement. The JVM results remain separate.
+
 ## From assessment to local delivery
 
 The [release view](../factory-events.md#check-what-reached-a-destination) follows the precise

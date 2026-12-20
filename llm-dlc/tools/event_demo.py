@@ -142,7 +142,7 @@ def agent(history, folder, selected, plan, writer):
     runner.chmod(0o700)
     settings = dict(isolation="none", link=[], after_collect=[], handover="off", memory_floor="0",
                     readiness_dir=str(folder / "readiness"), workers=1, cpus=1, memory="1G", job_memory_max="512M")
-    Path("verification").mkdir()
+    Path("verification").mkdir(exist_ok=True)
     Path("verification/pipeline.toml").write_text("[runner]\n" + "".join(
         f"{k} = {json.dumps(v)}\n" for k, v in settings.items()))
     manifest = json.loads((ROOT / "jobs/fixtures/batch-49.json").read_bytes())
@@ -272,13 +272,13 @@ def publish_review(history, folder, writer, base, case, result, local):
         require(work[0]["state"] == "done", f"{consumer} failed")
     require(admit("already-present", tip)["kind"] == "SubmissionSatisfied", "expected satisfied submission")
     review = Path(case.path) / "review.json"
-    review.parent.mkdir(parents=True)
+    review.parent.mkdir(parents=True, exist_ok=True)
     review.write_bytes((case.directory / "review.json").read_bytes())
     manifest = dict(case=case.path, files={"review.json": digest(review.read_bytes())},
                     inputSha256=digest(original.raw), registration=case.force["planSha256"],
                     receipts=[job], handler="local-review")
     with writer.ledger() as db:
-        available, = [r for r in db.lookup() if r["kind"] == "ReviewEvidenceAvailable" and r["job"] == job]
+        available, = [r for r in db.lookup() if r["kind"] == "ReviewEvidenceAvailable" and r.get("job") == job]
         command = db.issue(first["repository"], "local-review", "PrepareReview", "review/" + case.path,
                            {"source": tip, "digest": manifest["inputSha256"], "receipts": [job]}, [])
     Path("summary.md").write_text("A tie rounds up.\n")
@@ -334,6 +334,8 @@ def publish_review(history, folder, writer, base, case, result, local):
     require(intake_events.briefs(before) == intake_events.briefs(replay), "offline brief projection changed")
     require(sum(r["kind"] == "BriefAdmitted" for r in selected) == 1, "review lost the approved input")
     require(job_events.progress(before) == job_events.progress(replay), "offline job projection changed")
+    import claim_events
+    require(claim_events.claims(before) == claim_events.claims(replay), "offline claim projection changed")
     import client_events
     require(client_events.turns(before) == client_events.turns(replay), "offline client projection changed")
     from contextlib import redirect_stdout
@@ -360,6 +362,30 @@ def publish_review(history, folder, writer, base, case, result, local):
     print(len(replay), "application events. Repeat import added zero.")
 
 
+def check_plan(history, case):
+    """Use the generation command with no handoff, run directory or review in this checkout."""
+    from contextlib import redirect_stdout
+    from io import StringIO
+    import claim_events
+    import project_plan
+    directory = history.root / case.path
+    directory.mkdir(parents=True)
+    for name in ("comparison.json", "plan.json"):
+        shutil.copyfile(case.directory / name, directory / name)
+    os.environ["ITL_EVENT_CLI"] = history.executable
+    try:
+        with redirect_stdout(StringIO()) as output:
+            require(project_plan.main(["check", case.pair["url"]], root=history.root) == 0, "plan check failed")
+    finally:
+        del os.environ["ITL_EVENT_CLI"]
+    plan, = claim_events.claims(history.read())
+    require([c["claim"] for c in plan["claims"]] == [q["id"] for q in json.loads(output.getvalue())["questions"]]
+            and not plan["executions"] and not any(c["reviews"] for c in plan["claims"]),
+            "missing initial plan or premature result")
+    print("Registered before setup", len(plan["claims"]), "claims", plan["revisions"][0]["event"])
+    return [c["event"] for c in plan["claims"]]
+
+
 def demo(folder, cli):
     root, base = start(folder)
     import commit_writer
@@ -370,15 +396,14 @@ def demo(folder, cli):
     case = Java(ROOT, next((ROOT / "verification/projects/apache/commons-io/879").glob("*-*")))
     admitted, plan = intake(history, folder, case)
     group = Group(history)
-    claims = case.register(group)
-    group.flush()
+    claims = check_plan(history, case)
     Path("claims.txt").write_text("".join(c + "\n" for c in claims))
     selected = group.add("local-recheck", "selection", "ClaimsSelected",
                          {"sha256": digest(Path("claims.txt").read_bytes())}, admitted, *claims)
     group.flush()
     inv, rows = agent(history, folder, selected, plan, writer)
     job = rows[0]["data"]["returned"]["job"]
-    job_commit = commit("Submit index", "verification/jobs", "verification/batches", "verification/pipeline.toml",
+    job_commit = commit("Submit index", "verification/jobs", "verification/batches", "verification/pipeline.toml", case.path,
                         "batch.json", "claims.txt")
     call(cli, "link", "--invocation", inv, job_commit)
     print(call(cli, "show"))
@@ -402,8 +427,18 @@ def demo(folder, cli):
     local = group.add("local-recheck", "use-count", "ClaimCountChecked",
                       dict(job=job, count=len(claims)), selected, execution["event"],
                       *(r["event"] for r in view["requests"]))
-    case.collect(group)
+    require(case.register(group) == claims, "setup changed the claim identities")
+    # Observe a collected execution before opening the retained review.
+    import claim_events
+    original, = (case.directory / "runs").glob("*/execution.json")
+    case.execution(group, original.parent.name)
     group.flush()
+    observed, = claim_events.claims(history.read())
+    require(all(len(c["attempts"]) == 2 and not c["reviews"] for c in observed["claims"]),
+            "execution and review were not independent")
+    print("Collected", original.parent.name, "before review")
+    case.collect(group)
+    require(len(group.flush()) == 6, "review should add only its six conclusions")
     print("One local job, two requests.", job)
     publish_review(history, folder, writer, base, case, result, local)
     return root

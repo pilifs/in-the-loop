@@ -113,20 +113,30 @@ def job_result(group, output):
 
 
 class Java:
-    """Trusted, retained project assessment. Registration can precede collection."""
+    """Observe a registration, individual collected attempts, or a retained review."""
 
-    def __init__(self, root, directory):
+    def __init__(self, root, directory, *, plan_only=False):
         import project_evidence as evidence
         import project_plan
+        import project_pr
         self.root, self.directory = Path(root), Path(directory)
         self.path = self.directory.relative_to(self.root).as_posix()
         self.pair = evidence.load(self.directory / "comparison.json")
-        handoff = (self.directory / "handoff.json").read_bytes()
-        self.handoff, self.handoff_pin = json.loads(handoff), digest(handoff)
+        if self.directory != self.root / project_pr.folder(self.pair):
+            raise ValueError("comparison belongs to another directory")
         self.force = project_plan.in_force(self.directory)
         self.plans = project_plan.kept_plans(self.directory)
         self.plan = evidence.registered_plan(self.directory, self.pair)
+        current = (self.directory / "plan.json").read_bytes()
+        if digest(current) != self.force["planSha256"] or json.loads(current) != self.plan:
+            raise ValueError("plan changed during observation")
         self.plans[self.force["planSha256"]] = dict(plan=self.plan, revision=self.force["revision"])
+        self.handoff = None
+        if not plan_only:
+            handoff = (self.directory / "handoff.json").read_bytes()
+            self.handoff, self.handoff_pin = json.loads(handoff), digest(handoff)
+            if (self.handoff["url"] != self.pair["url"] or self.handoff["revisions"] != self.plan["revisions"]):
+                raise ValueError("setup identifies a different comparison")
         self.source = "java/" + self.path
         self.claims = {}
         self.jobs = {}
@@ -135,22 +145,103 @@ class Java:
         return group.add(self.source, pin, "SetupAvailable", fields(handoff, "url revisions lockSha256 setup"))
 
     def register(self, group):
-        self.setup = self.setup_available(group, self.handoff_pin, self.handoff)
-        previous = {}
-        for pin, edition in self.plans.items():
-            for claim in edition["plan"]["claims"]:
+        # A claim is about plan bytes. The handoff can arrive or change later.
+        # A reversion to identical bytes is a distinct revision, not a second
+        # claim or evidence that a worker chose one of those revisions.
+        first = dict(planSha256=self.force["frozenSha256"], revision=0)
+        self.claims.clear()
+        prior, previous = None, {}
+        for revision in [first, *self.force["revisions"]]:
+            pin = revision["planSha256"]
+            names = []
+            for claim in self.plans[pin]["plan"]["claims"]:
                 name = claim["id"]
-                details = fields(claim, "role statement domain method tasks control guard")
-                handle = group.add(self.source, key(pin, name), "ClaimRegistered",
-                                   dict(**details, claim=name, revision=edition["revision"], planSha256=pin,
-                                        case=self.path, revisions=edition["plan"]["revisions"]),
-                                   self.setup, previous.get(name))
-                previous[name] = self.claims[pin, name] = handle
-        return list(previous.values())
+                if (pin, name) not in self.claims:
+                    details = fields(claim, "role statement domain method tasks control guard")
+                    self.claims[pin, name] = group.add(self.source, key(pin, name), "ClaimRegistered",
+                        dict(**details, claim=name, revision=revision["revision"], planSha256=pin,
+                             case=self.path, revisions=self.plan["revisions"]), previous.get(name))
+                names.append(self.claims[pin, name])
+                previous[name] = self.claims[pin, name]
+            info = fields(revision, "revision planSha256 by kinds registers afterEvidence evidenceSeen")
+            prior = group.add(self.source, key("plan", revision["revision"], pin), "PlanRecorded",
+                              dict(**info, url=self.pair["url"], case=self.path), prior, *names, at=revision.get("at"))
+        self.registration = prior
+        if self.handoff is not None:
+            self.setup = self.setup_available(group, self.handoff_pin, self.handoff)
+        return names
 
-    def collect(self, group):
+    def execution(self, group, job, *, attempt=None):
+        """Read the collector's execution bytes even when no review exists yet."""
         import project_evidence as evidence
         import project_review
+        output = evidence.JobOutput(self.root, job)
+        if attempt and digest(output.raw) != attempt["receiptSha256"]:
+            raise ValueError("review names different collected bytes")
+        collected = self.jobs[job] = job_result(group, output)
+        prefix = f"{self.path}/runs/{job}/"
+        if prefix + "execution.json" not in output.outputs:
+            if not attempt:
+                raise ValueError("no collected execution for this case and job")
+            return {}, group.add(self.source, key(self.review_pin, job), "ExecutionUnavailable",
+                                   fields(attempt, "job state blocker receiptSha256"), collected)
+        execution = output.output(prefix + "execution.json")
+        raw, execution_pin = json.loads(execution), digest(execution)
+        pin = raw["planSha256"]
+        if (raw["schema"] != "project-execution/v1" or raw["job"] != job or
+                raw["revisions"] != self.plan["revisions"] or raw["url"] != self.pair["url"]):
+            raise ValueError("unbound checker output")
+        data = dict(job=job, planSha256=pin, handoffSha256=raw["handoffSha256"],
+                    executionSha256=execution_pin, count=len(raw["rows"]))
+        if pin not in self.plans or raw["handoffSha256"] != self.handoff_pin:
+            if not (attempt and attempt.get("previousRegistration")):
+                raise ValueError("execution needs its original registered plan and setup")
+            # Some early comparisons predate kept plans. Never attach them
+            # to the current claims or use them to qualify the current side.
+            group.add(self.source, key("earlier", job, execution_pin), "EarlierExecution", data, collected)
+            return {}, None
+        fulfilled = (output.receipt["status"] == "passed" and
+                     (output.receipt.get("fulfillment") or {}).get("state") == "fulfilled")
+        recorded = group.add(self.source, key("execution", job, execution_pin), "ExecutionRecorded",
+                             dict(**data, fulfilled=fulfilled), collected, self.setup)
+        support = {}
+        for index, row in enumerate(raw["rows"]):
+            name, side = row["claim"], row["side"]
+            if side not in ("parent", "fix") or (pin, name) not in self.claims:
+                raise ValueError("unregistered claim or comparison side")
+            registered = self.claims[pin, name]
+            detail = fields(row, "claim side kind task guard execution receipt")
+            kind = "WorkerOutput"
+            expected = row.get("receipt")
+            qualified = None
+            if row["kind"] == "finite":
+                expected = f"runs/{job}/observations.json"
+            if row["kind"] == "target" and fulfilled:
+                plan = self.plans[pin]["plan"]
+                # verify_target reads applied files. Require the same bytes
+                # the collector pinned before trusting the applied bundle.
+                for path in output.outputs:
+                    if path.startswith(prefix + "receipts/" + row["task"] + "/"):
+                        if evidence.within(self.root, path).read_bytes() != output.output(path):
+                            raise ValueError("applied target differs from the collected bundle")
+                if prefix + row["receipt"] not in output.outputs:
+                    raise ValueError("missing collected target receipt")
+                answer = project_review.verify_target(self.directory, row, plan, self.handoff, job)
+                expected, qualified = answer["receipt"], answer
+                detail.update(fields(answer, "checkedEntry bounds assume assert engine"))
+                kind = "CheckerExecuted"
+            if row["kind"] == "caller-target" and fulfilled:
+                from claim_events import caller_receipt
+                expected, qualified = caller_receipt(output, self.path, row, raw)
+            ref = group.add(self.source, key(job, execution_pin, index), kind,
+                            dict(**detail, job=job, planSha256=pin,
+                                 executionSha256=execution_pin, position=index), registered, collected, recorded)
+            if pin == self.force["planSha256"] and fulfilled and not (attempt and attempt.get("previousRegistration")):
+                support.setdefault((name, side, expected), []).append((ref, qualified))
+        return support, None
+
+    def collect(self, group):
+        from claim_events import qualification
         review = (self.directory / "review.json").read_bytes()
         report, review_pin = json.loads(review), digest(review)
         self.review_pin = review_pin
@@ -165,52 +256,21 @@ class Java:
         blockers = []
         for attempt in report["attempts"]:
             job = attempt["job"]
-            position = key(review_pin, job)
             if not attempt.get("receiptSha256"):
-                blockers.append(group.add(self.source, position, "AttemptPending",
+                blockers.append(group.add(self.source, key(review_pin, job), "AttemptPending",
                                 fields(attempt, "job state blocker")))
                 continue
-            output = evidence.JobOutput(self.root, job)
-            if digest(output.raw) != attempt["receiptSha256"]:
-                raise ValueError("review names different collected bytes")
-            collected = self.jobs[job] = job_result(group, output)
-            output_name = f"{self.path}/runs/{job}/execution.json"
-            if output_name not in output.outputs:
-                blockers.append(group.add(self.source, position, "ExecutionUnavailable",
-                                fields(attempt, "job state blocker receiptSha256"), collected))
-                continue
-            execution = output.output(output_name)
-            raw, execution_pin = json.loads(execution), digest(execution)
-            if (raw["job"] != job or raw["planSha256"] not in self.plans or
-                    raw["handoffSha256"] != self.handoff_pin or
-                    raw["revisions"] != self.handoff["revisions"] or raw["url"] != self.pair["url"]):
-                raise ValueError("unbound checker output")
-            for index, row in enumerate(raw["rows"]):
-                name, side = row["claim"], row["side"]
-                if side not in ("parent", "fix"):
-                    raise ValueError("unknown comparison side")
-                registered = self.claims[raw["planSha256"], name]
-                detail = fields(row, "claim side kind task guard execution receipt")
-                kind = "WorkerOutput"
-                expected = row.get("receipt")
-                qualified = None
-                if row["kind"] == "finite":
-                    expected = f"runs/{job}/observations.json"
-                if row["kind"] == "target":
-                    plan = self.plans[raw["planSha256"]]["plan"]
-                    answer = project_review.verify_target(self.directory, row, plan, self.handoff, job)
-                    expected, qualified = answer["receipt"], answer
-                    detail.update(fields(answer, "checkedEntry bounds assume assert engine"))
-                    kind = "CheckerExecuted"
-                ref = group.add(self.source, key(job, execution_pin, index), kind,
-                                dict(**detail, job=job, planSha256=raw["planSha256"],
-                                     executionSha256=execution_pin, position=index), registered, collected)
-                if raw["planSha256"] == pin:
-                    support.setdefault((name, side, expected), []).append((ref, qualified))
+            rows, gap = self.execution(group, job, attempt=attempt)
+            if gap:
+                blockers.append(gap)
+            for match, attempts in rows.items():
+                support.setdefault(match, []).extend(attempts)
         conclusions = []
         for claim in report["claims"]:
             name = claim["id"]
             for side, answer in claim["sides"].items():
+                if side not in ("parent", "fix") or (pin, name) not in self.claims:
+                    raise ValueError("review names an unregistered claim or comparison side")
                 receipt = answer.get("receipt")
                 matches = support.get((name, side, receipt), [])
                 if answer["conclusion"] != "open" and not matches:
@@ -222,6 +282,10 @@ class Java:
                     if checked and fields(checked, "kind conclusion checkedEntry bounds assume assert") != fields(
                             answer, "kind conclusion checkedEntry bounds assume assert"):
                         raise ValueError("retained review disagrees with the qualified target")
+                if "targetQualification" in answer:
+                    refs.append(qualification(group, self, name, side, answer, refs, support))
+                elif answer.get("formalConclusion") not in (None, "open"):
+                    raise ValueError("formal caller conclusion needs its separate qualification")
                 if not refs and blockers:
                     refs.append(blockers[-1])
                 detail = fields(answer, "kind conclusion formalConclusion checkerBlocker blocker checkedEntry bounds assume assert receipt")
@@ -309,8 +373,15 @@ def main():
     writer.add_argument("folder", type=Path)
     java = sub.add_parser("import-java")
     java.add_argument("case", type=Path)
-    java.add_argument("--workflow", action="store_true", help="include the recorded merge wave and phase decisions")
+    stage = java.add_mutually_exclusive_group()
+    stage.add_argument("--plan-only", action="store_true", help="read registrations without setup, jobs or review")
+    stage.add_argument("--job", action="append", help="add the named collected execution without a review (repeatable)")
+    stage.add_argument("--workflow", action="store_true", help="include the recorded merge wave and phase decisions")
     java.add_argument("--history-rev", help="search this local commit and ancestors for an earlier launch handoff")
+    claims = sub.add_parser("claims", help="follow registrations, attempts and reviewed sides by plan")
+    claims.add_argument("claim", nargs="?")
+    claims.add_argument("--offline", type=Path)
+    claims.add_argument("--json", action="store_true")
     cases = sub.add_parser("cases", help="show retained assessments with their discovery and launch evidence")
     cases.add_argument("--offline", type=Path)
     cases.add_argument("--json", action="store_true")
@@ -346,6 +417,16 @@ def main():
         import workflow_events
         reports = workflow_events.cases(history.read(offline=args.offline))
         return print(json.dumps(reports)) if args.json else workflow_events.describe(reports)
+    if args.action == "claims":
+        import claim_events
+        reports = claim_events.claims(history.read(offline=args.offline))
+        if args.claim:
+            for plan in reports:
+                plan["claims"] = [c for c in plan["claims"] if c["claim"] == args.claim]
+            reports = [p for p in reports if p["claims"]]
+            if not reports:
+                parser.error("no recorded registration for this claim")
+        return print(json.dumps(reports)) if args.json else claim_events.describe(reports)
     if args.action == "jobs":
         groups = job_events.progress(history.read(offline=args.offline), args.job)
         if args.job and not groups:
@@ -391,16 +472,24 @@ def main():
                 tree = LocalTree(ROOT, args.history_rev)
             except subprocess.CalledProcessError:
                 parser.error("local history revision unavailable")
-        case = Java(ROOT, args.case.resolve())
-        if args.workflow:
-            import workflow_events
-            try:
+        import claim_events
+        group = claim_events.JavaGroup(history)
+        try:
+            case = Java(ROOT, args.case.resolve(), plan_only=args.plan_only)
+            if args.workflow:
+                import workflow_events
                 workflow_events.observe(group, case, tree=tree)
-            except ValueError as exc:
-                parser.error(str(exc))
-        else:
-            case.register(group)
-            case.collect(group)
+            else:
+                case.register(group)
+                if args.job:
+                    for job in dict.fromkeys(args.job):
+                        case.execution(group, job)
+                elif not args.plan_only:
+                    case.collect(group)
+        except FileNotFoundError as exc:
+            parser.error(f"missing {Path(exc.filename).name}. Use --plan-only before setup or --job JOB before review")
+        except ValueError as exc:
+            parser.error(str(exc))
     print(len(group.flush()), "new observations")
 
 

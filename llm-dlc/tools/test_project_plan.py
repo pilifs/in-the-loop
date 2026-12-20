@@ -201,6 +201,49 @@ class TheGate(Checkout):
 
 
 class Revisions(Checkout):
+    def test_plan_check_and_amendments_precede_setup_and_keep_a_reversion(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        import os
+        import claim_events
+        project_evidence.write(self.directory / "comparison.json", dict(PAIR, submittedAt="2026-12-10T00:00:00Z"))
+        history = {}
+
+        def append(rows):
+            for row in rows:
+                ref = claim_events.identity(row["source"], row["key"])
+                item = dict(row, id=ref)
+                self.assertEqual(history.setdefault(ref, item), item)
+            return []
+
+        action = dict(phase="domain", run="one", what="description", why="private reason")
+        changed = plan()
+        changed["claims"][0]["statement"] = "the caller returns 3"
+        with unittest.mock.patch.dict(os.environ, ITL_EVENT_CLI="/trusted/itl", ITL_EVENT_INVOCATION="step"), \
+                unittest.mock.patch.object(claim_events.Events, "append", side_effect=append), redirect_stdout(StringIO()):
+            self.assertEqual(project_plan.main(["show", URL], self.root), 0)
+            project_plan.revise(self.root, PAIR, changed, **action, dry_run=True)
+            self.assertFalse(history)
+            self.assertEqual(project_plan.main(["check", URL], self.root), 0)
+            initial, = claim_events.claims(history.values())
+            self.assertEqual(initial["actions"][0]["invocation"], "step")
+            self.assertEqual([c["claim"] for c in initial["claims"]], ["q1", "c1"])
+            project_evidence.write(self.directory / "runs/job/execution.json",
+                                   dict(rows=[dict(claim="q1", kind="finite")]))
+            project_plan.revise(self.root, PAIR, changed, **action)
+            project_plan.revise(self.root, PAIR, plan(), **action)
+            # Recover interruption after writing the revision, before replacing plan.json.
+            self.write_plan(changed)
+            project_plan.revise(self.root, PAIR, plan(), **action)
+        self.assertFalse((self.directory / "handoff.json").exists())
+        restored, amended = claim_events.claims(history.values())
+        self.assertEqual([r["revision"] for r in restored["revisions"]], [0, 2])
+        self.assertEqual([r["kind"] for r in restored["actions"]], ["PlanChecked", "PlanRevisionApplied"])
+        self.assertEqual(restored["claims"], initial["claims"])
+        self.assertEqual(amended["claims"][0]["statement"], changed["claims"][0]["statement"])
+        self.assertEqual(amended["revisions"][0]["evidenceSeen"], ["job"])
+        self.assertNotIn("private reason", json.dumps(history))
+
     def test_job_refuses_class_pins_present_only_on_the_public_readback(self):
         document = plan()
         pins = {side: {"PublicCaller": sha(side.encode())} for side in ("parent", "fix")}

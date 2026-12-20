@@ -606,6 +606,14 @@ The [walkthrough](llm-dlc/factory-events.md) uses one private worktree journal.
 [Factory adapters](llm-dlc/tools/factory_events.py) connect discovery, reviewed intake, supplied context,
 the agent binding and sealed capture, collector outputs, plan registrations and Java side conclusions.
 `factory_events.py import-java` checks retained case records and `import-writer` consumes a bounded writer scan and delivery snapshot.
+With `ITL_EVENT_CLI` configured, a successful `project_plan.py check` with questions and
+the durable revision writer use the [claim adapter](llm-dlc/tools/claim_events.py).
+`import-java CASE --plan-only` reopens those registrations before setup. A revision records the
+plan's position, including any return to previous bytes. A worker identifies the bytes it ran.
+`--job JOB` reads one collected execution independently of the review. The execution binds
+setup, collector and worker output. The Java reviewer owns qualification. A later caller
+qualification links its collected target and the earlier native JVM observation. The
+`claims` projection reads this history offline, including attempts with no recorded judgment.
 With `import-java CASE --workflow`, [the assessment adapter](llm-dlc/tools/workflow_events.py)
 reopens the registered merge using only the pinned export and provider tapes. It checks the
 delegated membership against the round declaration, uses the phase reader on the case's assembly

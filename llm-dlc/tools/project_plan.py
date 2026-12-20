@@ -335,6 +335,16 @@ def renamed(plan: dict, pairs: dict[str, str]) -> dict:
     return out
 
 
+def observe_plan(root, directory, pin, action):
+    """Optional history after a successful operation. Reading a plan has no effects."""
+    if os.environ.get("ITL_EVENT_CLI"):
+        try:
+            import claim_events
+            claim_events.record(root, directory, pin, action)
+        except Exception as exc:
+            print(f"ITL plan history gap ({type(exc).__name__}). Recover with import-java CASE --plan-only.", file=sys.stderr)
+
+
 def revise(root: Path, pair: dict, successor: dict, *, phase: str, run: str, what: str, why: str, at: str | None = None, dry_run: bool = False) -> dict:
     """Record SUCCESSOR as the next revision of the comparison's plan and make it the plan in force. Returns the
     record. The successor is checked as a plan is; a revision that changes nothing is refused."""
@@ -353,6 +363,7 @@ def revise(root: Path, pair: dict, successor: dict, *, phase: str, run: str, wha
         if found[-1]["previousSha256"] == digest(current) and digest(data) == found[-1]["planSha256"]:
             if not dry_run:
                 project_pr.atomic_text(path, data.decode())
+                observe_plan(root, directory, found[-1]["planSha256"], "PlanRevisionApplied")
             return found[-1]
         raise project_pr.Problem(f"plan.json is not the plan its revision {len(found)} left: restore it from {FOLDER}/{len(found)}.plan.json first")
     kinds = changes(json.loads(current), successor)
@@ -380,6 +391,7 @@ def revise(root: Path, pair: dict, successor: dict, *, phase: str, run: str, wha
     tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     tmp.write_bytes(data)
     os.replace(tmp, path)
+    observe_plan(root, directory, record["planSha256"], "PlanRevisionApplied")
     return record
 
 
@@ -418,7 +430,10 @@ def main(argv=None, root: Path = ROOT) -> int:
             from proof_line import registered_questions
             if not (directory / "plan.json").is_file():
                 raise project_pr.Problem(f"missing registered plan at {directory.relative_to(root)}/plan.json")
+            pin = digest((directory / "plan.json").read_bytes()) if os.environ.get("ITL_EVENT_CLI") else None
             result = registered_questions(root, {"project": str(directory.relative_to(root))}, "")
+            if pin and result["questions"]:
+                observe_plan(root, directory, pin, "PlanChecked")
             print(json.dumps(result, indent=2))
             return 0
         if args.command == "show":

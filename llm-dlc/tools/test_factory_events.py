@@ -52,6 +52,74 @@ class Integration(unittest.TestCase):
                 self.assertTrue(result["checkerBlocker"])
                 self.assertNotIn("witnesses", result)
 
+    def test_collected_attempts_keep_their_ids_as_each_side_is_reviewed(self):
+        import claim_events
+        from unittest.mock import patch
+        root = events.ROOT
+        case = next((root / "verification/projects/apache/commons-text/770").glob("*/assessments/packaged-caller-qualification"))
+        initial, fetched, reviewed = (events.Group(None) for _ in range(3))
+        job = next(case.glob("runs/*219cf136")).name
+        read = Path.read_bytes
+
+        def before_review(path):
+            if path == case / "review.json":
+                self.fail("unexpected review read")
+            return read(path)
+
+        with patch.object(Path, "read_bytes", before_review):
+            names = events.Java(root, case, plan_only=True).register(initial)
+            self.assertEqual({r["kind"] for r in initial.rows}, {"PlanRecorded", "ClaimRegistered"})
+            stage = events.Java(root, case)
+            self.assertEqual(stage.register(fetched), names)
+            stage.execution(fetched, job)
+            self.assertFalse(any(r["kind"] == "ClaimReviewed" for r in fetched.rows))
+            with self.assertRaisesRegex(ValueError, "no collected execution"):
+                stage.execution(events.Group(None), "20261130-001416-pr-commons-io-879-0f-review-d861f463")
+        stage.register(reviewed)
+        stage.collect(reviewed)
+        self.assertTrue(all(r in reviewed.rows for r in [*initial.rows, *fetched.rows]))
+        rows = {events.identity(r["source"], r["key"]): r for r in reviewed.rows}
+        report, = claim_events.claims([dict(r, id=k) for k, r in rows.items()])
+        claim, = [c for c in report["claims"] if c["claim"] == "accent-score-is-zero"]
+        self.assertEqual([s["formalConclusion"] for s in claim["reviews"]], ["refuted", "established"])
+        for side in claim["reviews"]:
+            q = side["qualification"]
+            self.assertIn(q["event"], side["inputs"])
+            native, caller = [rows[i]["data"] for i in q["inputs"]]
+            self.assertEqual({caller["side"], native["side"]}, {side["side"]})
+            self.assertEqual(caller["job"], job)
+            self.assertNotEqual(native["job"], job)
+            self.assertEqual(q["job"], job)
+            self.assertIn(caller["execution"], q["receipt"])
+        original = stage.report
+        answer = next(c for c in original["claims"] if c["id"] == claim["claim"])["sides"]["parent"]
+        answer["targetQualification"]["job"] = native["job"]
+        with patch.object(Path, "read_bytes", lambda p: json.dumps(original).encode() if p == case / "review.json" else read(p)):
+            with self.assertRaisesRegex(ValueError, "reviewed caller scope"):
+                stage.collect(events.Group(None))
+
+    def test_current_formal_stop_is_separate_from_the_earlier_checker_gap(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        import claim_events
+        folder = events.ROOT / "verification/projects/fasterxml/jackson-core/1772"
+        case = events.Java(events.ROOT, next(folder.glob("*/assessments/empty-builder-registered")))
+        group = events.Group(None)
+        case.register(group)
+        case.collect(group)
+        rows = [dict(r, id=events.identity(r["source"], r["key"])) for r in group.rows]
+        plans = claim_events.claims(rows)
+        fix, = [s for p in plans for c in p["claims"] for s in c["reviews"]
+                if s["side"] == "fix" and s.get("qualification")]
+        self.assertEqual(fix["formalConclusion"], "open")
+        self.assertEqual(fix["qualification"]["status"], "unresolved")
+        # Both runs report the same gap here. Distinguish their text to check precedence.
+        fix["checkerBlocker"] = "earlier native gap"
+        with redirect_stdout(StringIO()) as text:
+            claim_events.describe_side(fix)
+        self.assertIn("outOfBoundsCheckFromIndexSize", text.getvalue())
+        self.assertNotIn(fix["checkerBlocker"], text.getvalue())
+
     def test_only_completed_admission_and_no_inline_prompts(self):
         import durable_brief
         import queue_settings

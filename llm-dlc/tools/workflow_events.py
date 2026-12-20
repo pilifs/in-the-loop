@@ -199,6 +199,7 @@ def observe(group, case, *, tree=None):
 
 def cases(rows):
     """Only join the exact records included by an assessment, even on later imports."""
+    import claim_events
     by_id = {r["id"]: r for r in rows if r["version"] == 1}
     reports = []
     for row in by_id.values():
@@ -215,7 +216,7 @@ def cases(rows):
         finished = {r["inputs"][0] for r in inputs if r["source"] == "assembly" and r["kind"] == "PhaseFinished"}
         stages = [dict(**r["data"], event=r["id"], started=r["inputs"][0], finished=r["inputs"][0] in finished)
                   for r in inputs if r["source"] == "assembly" and r["kind"] == "PhaseInputsChecked"]
-        sides = [dict(**r["data"], event=r["id"]) for r in inputs
+        sides = [claim_events.reviewed(r, by_id) for r in inputs
                  if r["source"] == "java/" + row["data"]["case"] and r["kind"] == "ClaimReviewed"]
         reports.append(dict(**row["data"], event=row["id"], merge=selected["data"]["merge"],
                             discovery=discovery["id"], admission=admitted["data"], phases=stages, sides=sides))
@@ -223,6 +224,7 @@ def cases(rows):
 
 
 def describe(reports):
+    import claim_events
     if not reports:
         print("No assessment recorded. Use import-java CASE --workflow.")
     for report in reports:
@@ -242,7 +244,4 @@ def describe(reports):
             if phase.get("gap"):
                 print("    gap", phase["gap"])
         for side in report["sides"]:
-            formal = f' · formal {side["formalConclusion"]}' if "formalConclusion" in side else ""
-            print(" ", side["claim"], side["side"], side["conclusion"] + formal, side["event"])
-            if blocker := side.get("checkerBlocker") or side.get("blocker"):
-                print("   ", json.dumps(blocker))
+            claim_events.describe_side(side)

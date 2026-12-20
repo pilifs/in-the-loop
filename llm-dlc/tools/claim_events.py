@@ -1,0 +1,198 @@
+"""Java registration, execution and review projections. No checker or publisher runs here."""
+import json
+import os
+from pathlib import Path
+
+from factory_events import Events, Group, Java, digest, fields, identity, key
+
+
+class JavaGroup(Group):
+    """Preserve the original inputs on retries of pre-registration imports."""
+
+    def flush(self):
+        try:
+            return super().flush()
+        except ValueError as error:
+            if "conflicting occurrence" not in str(error):
+                raise
+            # Only an older layout needs a scan. The journal still compares
+            # every other field, including the job and review digests.
+            prior = {r["id"]: r for r in self.history.read() if r["version"] == 1}
+            changed = False
+            for row in self.rows:
+                source, kind, refs = row["source"], row["kind"], row["inputs"]
+                old = prior.get(identity(source, row["key"]))
+                if not source.startswith("java/") or not old or refs == old["inputs"]:
+                    continue
+                earlier = old["inputs"]
+                if kind == "ClaimRegistered" and earlier and earlier[1:] == refs:
+                    setup = prior.get(earlier[0])
+                    if not setup or setup["source"] != source or setup["kind"] != "SetupAvailable":
+                        continue
+                elif kind in ("CheckerExecuted", "WorkerOutput") and earlier == refs[:2]:
+                    pass
+                elif (kind == "ClaimReviewed" and earlier == refs[:-1] and
+                      refs[-1] == identity(source, qualification_key(row["data"]))):
+                    pass
+                else:
+                    continue
+                row["inputs"] = earlier
+                changed = True
+            if not changed:
+                raise
+        return super().flush()
+
+
+def record(root, directory, pin, action):
+    """Called by a successful plan check or durable revision, before setup is needed."""
+    cli = Path(os.environ["ITL_EVENT_CLI"])
+    if not cli.is_absolute():
+        raise ValueError("ITL_EVENT_CLI must be absolute")
+    case = Java(root, directory, plan_only=True)
+    if case.force["planSha256"] != pin:
+        raise ValueError("plan changed before recording")
+    group = JavaGroup(Events(root, cli))
+    case.register(group)
+    invocation = os.environ.get("ITL_EVENT_INVOCATION")
+    if invocation:
+        group.add(case.source, key(action, invocation, case.registration), action,
+                  dict(invocation=invocation, planSha256=pin), case.registration,
+                  invocation, os.environ.get("ITL_EVENT_INPUT"))
+    return group.flush()
+
+
+def caller_receipt(output, case, row, raw):
+    """Bind the caller execution and scope to the collector. Only review can qualify it."""
+    job, side = raw["job"], row["side"]
+    task, attempt = row["task"], row["execution"]
+    path = f"runs/{job}/receipts/{task}/{attempt}/"
+    if row["receipt"] != f"receipts/{task}/{attempt}/result.json":
+        raise ValueError("caller receipt differs from its task and execution")
+    result = output.output(f"{case}/{path}result.json")
+    receipt = json.loads(result)
+    conclusion = receipt["conclusion"]
+    frozen = json.loads(output.output(f"{case}/{path}plan.json"))["inputs"]
+    records = json.loads(output.output(f"{case}/{path}records/execution.json"))["records"]
+    verifier, = [r["identities"] for r in records if r["kind"] == "verifier" and r["status"] == "exited"]
+    if (frozen["task"] != task or frozen["revisions"] != [side] or verifier["executionId"] != attempt
+            or conclusion["attempt"] != attempt or conclusion["claim"] != receipt["claim"]["id"]
+            or set(receipt["claim"]["target"]["revisions"]) != {side}):
+        raise ValueError("caller receipt belongs to a different execution or side")
+    bound = dict(job=job, receipt=path + "result.json", callerSha256=row["callerSha256"],
+                 upstreamCommit=raw["revisions"][side], **fields(verifier, "checkedEntry engine bounds"),
+                 **fields(frozen["claim"], "assume assert"))
+    return bound["receipt"], dict(bound=bound, sha256=digest(result), status=conclusion["status"],
+                                  vacuous=conclusion.get("vacuous"),
+                                  reproduced=(receipt["evidence"].get("replay") or {}).get("reproduced"))
+
+
+def qualification_key(data):
+    return key("caller", data["reviewSha256"], data["claim"], data["side"])
+
+
+def qualification(group, case, name, side, answer, native, support):
+    """A retained Java judgment can cite both a native readback and a later caller job."""
+    q = answer["targetQualification"]
+    matches = support.get((name, side, q["receipt"]), [])
+    if (len(matches) != 1 or len(native) != 1 or not (answer.get("receipt") or "").endswith(f"/native-{side}.json")
+            or q.get("previousReceipt", answer["receipt"]) != answer["receipt"]):
+        raise ValueError("missing matching caller and native receipts")
+    target, checked = matches[0]
+    status = q["status"]
+    if (not checked or not checked.get("bound") or any(q[k] != v for k, v in checked["bound"].items())
+            or status not in ("refuted", "established", "unresolved")
+            or answer["formalConclusion"] != ("open" if status == "unresolved" else status)
+            or (status != "unresolved" and checked["status"] != status)
+            or (status == "established" and checked["vacuous"] is not False)
+            or (status == "refuted" and checked["reproduced"] is not True)):
+        raise ValueError("reviewed caller scope or conclusion differs from its collected receipt")
+    data = dict(claim=name, side=side, planSha256=case.force["planSha256"], reviewSha256=case.review_pin,
+                **checked["bound"], receiptSha256=checked["sha256"],
+                **fields(q, "status firstOperation previousBounds previousReceipt witnessReplay"))
+    return group.add(case.source, qualification_key(data), "CallerQualification", data, *native, target)
+
+
+def reviewed(row, by_id):
+    """Use only links present at this cut. Never substitute a later edition's outcome."""
+    data = row["data"]
+    result = dict(**data, event=row["id"], inputs=row["inputs"])
+    caller = by_id.get(identity(row["source"], qualification_key(data)))
+    if caller:
+        info = caller["data"]
+        if (caller["kind"] != "CallerQualification" or caller["source"] != row["source"]
+                or any(info[k] != data[k] for k in ("planSha256", "reviewSha256", "claim", "side"))
+                or caller["inputs"][0] not in row["inputs"]):
+            raise ValueError("caller qualification belongs to a different review")
+        result["qualification"] = dict(**info, event=caller["id"], inputs=caller["inputs"])
+    return result
+
+
+def claims(rows):
+    """Group by exact case and plan bytes. Keep all reviewed editions and unreviewed attempts."""
+    by_id = {r["id"]: r for r in rows if r["version"] == 1 and r["source"].startswith("java/")}
+    groups, registered = {}, {}
+    for ref, row in by_id.items():
+        source, kind, data = row["source"], row["kind"], row["data"]
+        if kind not in ("PlanRecorded", "ClaimRegistered", "ExecutionRecorded", "WorkerOutput",
+                        "CheckerExecuted", "ClaimReviewed", "PlanChecked", "PlanRevisionApplied"):
+            continue
+        pin = data["planSha256"]
+        plan = groups.setdefault((source, pin), dict(case=source[5:], planSha256=pin, revisions=[],
+                                                    claims=[], executions=[], actions=[]))
+        if kind == "PlanRecorded":
+            plan["revisions"].append(dict(**data, event=ref, at=row["occurred"]))
+        elif kind in ("PlanChecked", "PlanRevisionApplied"):
+            plan["actions"].append(dict(**data, kind=kind, event=ref))
+        elif kind == "ExecutionRecorded":
+            plan["executions"].append(dict(**data, event=ref))
+        elif kind == "ClaimRegistered":
+            if data["case"] != plan["case"]:
+                raise ValueError("claim belongs to another case")
+            item = dict(**data, event=ref, attempts=[], reviews=[])
+            registered[ref] = item
+            plan["claims"].append(item)
+        else:
+            claim = registered.get(row["inputs"][0])
+            if not claim or any(claim[k] != data[k] for k in ("planSha256", "claim")) or claim["case"] != plan["case"]:
+                raise ValueError("missing matching registration")
+            if kind == "ClaimReviewed":
+                claim["reviews"].append(reviewed(row, by_id))
+            else:
+                claim["attempts"].append(dict(**data, event=ref, observation=kind))
+    return list(groups.values())
+
+
+def describe_side(side):
+    formal = f' · formal {side["formalConclusion"]}' if "formalConclusion" in side else ""
+    print(" ", side["claim"], side["side"], side["conclusion"] + formal, side["event"])
+    if q := side.get("qualification"):
+        print("    caller", q["status"], q["job"], q["event"])
+        blocker = q.get("firstOperation")
+    elif side.get("formalConclusion") in ("refuted", "established"):
+        print("    no linked caller receipt in this snapshot")
+        blocker = None
+    else:
+        blocker = side.get("checkerBlocker") or side.get("blocker")
+    if blocker:
+        print("   ", json.dumps(blocker))
+
+
+def describe(reports):
+    for report in reports:
+        print(report["case"], report["planSha256"][:12])
+        for revision in report["revisions"]:
+            label = ["after evidence"] if revision.get("afterEvidence") else []
+            print("  revision", revision["revision"], *revision.get("kinds", []), *label, revision["event"])
+        for action in report["actions"]:
+            print(" ", action["kind"], action["invocation"], action["event"])
+        for run in report["executions"]:
+            print("  job", run["job"], run["count"], "rows",
+                  "fulfilled" if run["fulfilled"] else "unfulfilled", run["event"])
+        for claim in report["claims"]:
+            print(" ", claim["claim"], json.dumps(claim["statement"]), claim["event"])
+            for attempt in claim["attempts"]:
+                print("   ", attempt["side"], attempt["kind"], attempt["job"], attempt["event"])
+            for side in claim["reviews"]:
+                describe_side(side)
+            if not claim["reviews"]:
+                print("    no recorded review")
