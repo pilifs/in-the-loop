@@ -626,6 +626,10 @@ The adapter reads both files into memory. Each source event must still fit in on
 payload. The importer splits large scans across journal writes. If the delivery list
 and its inputs exceed one payload, the last observation selects pages of at most 256
 source events each. Use the current reader for these snapshots.
+When scans share pages, the reader checks each distinct page once per
+replay. Each delivery must belong to a writer event on that page. Pages
+must follow writer sequence order without overlap. A missing or mismatched
+page stops the report for the affected scan.
 
 If import stops early, some source events may already be visible. The writer progress
 view keeps its previous complete scan until the final observation arrives. Repeat

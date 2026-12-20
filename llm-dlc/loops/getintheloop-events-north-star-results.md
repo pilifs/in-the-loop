@@ -4,6 +4,13 @@
 
 ## Where the work stands
 
+The [progress reader](../tools/writer_events.py) now checks a shared delivery
+page once per replay. In 12 scans of 4,096 writer events and 12,288 deliveries,
+that reduced 192 page checks to 27. Each saved scan matched SQLite. Importing
+an older scan last kept the later settlements. The reader also refused
+overlapping pages and deliveries attached to the wrong page, even with valid
+page digests and matching totals.
+
 Rebuilding [writer progress](../factory-events.md#import-other-sources)
 used to stop at a missing `llm-dlc/site/policy.json`. With only the Python
 tools and the ITL binary, the two demo stages now reproduce all 10 and 19

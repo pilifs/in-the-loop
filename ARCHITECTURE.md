@@ -916,7 +916,12 @@ The live refresh and the saved view share `writer_events.read_progress`. They
 request the `writer-progress` source and the `writer/` prefix in one traversal.
 A live refresh considers scans through its trigger, including earlier settlements.
 Both readers require a complete stream before returning a view.
-It selects the highest writer sequence with all previously observed events, deliveries
+Within one traversal, the reader checks each referenced delivery page once.
+Writer sequences must increase within and across pages, and each delivery
+must refer to an event on its page. This lets the reader count events,
+deliveries and settlements from the page summaries and compare the winning
+scan with their unions. Inline observations count as single pages.
+The reader selects the highest writer sequence with all previously observed events, deliveries
 and settlements. When these agree, arrival order breaks ties for transient states.
 If no whole scan covers that evidence, select a specific `DeliveriesObserved` event with
 `--cut ID`. The reader skips authority discovery and the writer database. Ordinary status retains the live writer.

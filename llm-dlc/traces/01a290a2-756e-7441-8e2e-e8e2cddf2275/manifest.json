@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T16:51:43.393Z",
-  "duration_seconds": 62607,
+  "ended": "2026-12-20T16:59:29.217Z",
+  "duration_seconds": 63073,
   "stats": {
     "turns": 38,
-    "api_calls": 4734,
-    "tool_calls": 8295,
-    "tool_errors": 108,
+    "api_calls": 4768,
+    "tool_calls": 8354,
+    "tool_errors": 109,
     "compactions": 37,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 8842357,
-      "output_tokens": 1808356,
-      "cache_read_input_tokens": 809743713,
+      "input_tokens": 8870304,
+      "output_tokens": 1817059,
+      "cache_read_input_tokens": 815431451,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4334,
-    "Bash": 3480,
-    "apply_patch": 335,
+    "exec": 4367,
+    "Bash": 3501,
+    "apply_patch": 339,
     "spawn_agent": 92,
-    "followup_task": 40,
+    "followup_task": 41,
     "wait": 12,
     "list_agents": 1,
     "send_message": 1
@@ -677,24 +677,24 @@
     {
       "index": 37,
       "started": "2026-12-20T16:44:01.431Z",
-      "ended": "2026-12-20T16:51:43.393Z",
+      "ended": "2026-12-20T16:59:29.217Z",
       "turns": 1,
-      "api_calls": 50,
+      "api_calls": 84,
       "usage": {
-        "input_tokens": 143307,
-        "output_tokens": 15787,
-        "cache_read_input_tokens": 5714100,
+        "input_tokens": 171254,
+        "output_tokens": 24490,
+        "cache_read_input_tokens": 11401838,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 151089
+      "peak_context_tokens": 178261
     }
   ],
   "log": {
-    "sha256": "2c70656eab2852b9648378b052105a0c9f4530452042f6c6e1ae756a2f4e3cd1",
-    "bytes": 66511066,
-    "lines": 37508,
+    "sha256": "d18c498d963afd8cca6cecfacd8caa10495cbf546514f0cd2f1ca6e337b864ac",
+    "bytes": 66752961,
+    "lines": 37789,
     "gzip_bytes": null,
-    "cutId": "8606f0cfca484b90f3278e8a5f39bfeef31092bae60af07389abb3851ad868d9",
+    "cutId": "6cba727f16baa28e6270b78f265951a701875ebcdac0c91c235d58b16aaa1df1",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1491,6 +1491,14 @@
       "summary": "Read saved writer progress independently of the viewer",
       "body": "Share the pure path classification and invalidation rules between ITL replay and the live viewer. Keep the ledger reader imports available and bind the rules into the viewer snapshot reader digest. A saved progress report no longer needs the site policy or exporter package.\n\nThe changed selection passed 3,196 tests across 191 files. A disposable tools copy with neither the site nor the exporter reproduced identical reports for 10 and 19 deliveries at two demo heads and for 3,644 deliveries of one consumer. All three local client walkthroughs replayed without adding observations.",
       "log_sha256": "2c70656eab2852b9648378b052105a0c9f4530452042f6c6e1ae756a2f4e3cd1"
+    },
+    {
+      "change_id": "nrvslzolwvlssznuwpzkxomkkmnvvqqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify shared writer delivery pages once per replay",
+      "body": "Process scans in journal order and reuse checked pages within a read. Check native event order, delivery ownership and disjoint ranges before counting coverage, then expand only the winning scan. An interrupted read still takes precedence over a projection error and cannot replace the last good file.\n\nThe changed selection passed all 3,197 tests and cost lint passed. Twelve scans of 4,096 writer events and 12,288 deliveries matched SQLite at each cutoff with 27 page checks in place of 192. All 294 comparisons across 124 saved histories matched. Malformed page assignments and overlaps failed without a follow-up reaction. All nine factory reports matched live and saved history with 3,042 events.",
+      "log_sha256": "d18c498d963afd8cca6cecfacd8caa10495cbf546514f0cd2f1ca6e337b864ac"
     }
   ],
   "logs": {
@@ -2382,6 +2390,15 @@
       "lines": 37508,
       "gzip_bytes": null,
       "cutId": "8606f0cfca484b90f3278e8a5f39bfeef31092bae60af07389abb3851ad868d9",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "d18c498d963afd8cca6cecfacd8caa10495cbf546514f0cd2f1ca6e337b864ac": {
+      "url": null,
+      "bytes": 66752961,
+      "lines": 37789,
+      "gzip_bytes": null,
+      "cutId": "6cba727f16baa28e6270b78f265951a701875ebcdac0c91c235d58b16aaa1df1",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

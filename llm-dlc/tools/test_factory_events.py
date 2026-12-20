@@ -200,6 +200,7 @@ class Integration(unittest.TestCase):
         pages = [dict(events=rows[:-1]), dict(events=[]), dict(events=rows[-1:])]
         def interrupted(**options):
             yield from pages
+            yield dict(events=[dict(rows[-1], id="broken", data={})])
             raise ValueError("incomplete stream")
 
         with patch.object(events.Events, "pages", return_value=pages) as read, redirect_stdout(out), redirect_stderr(err):
@@ -216,16 +217,61 @@ class Integration(unittest.TestCase):
             self.assertEqual(writer.run(None, args), 1)
             read.side_effect = interrupted
             self.assertEqual(writer.run(None, [*args, "--cut", cut]), 1)
+            self.assertEqual(writer.run(None, args), 1)
             self.assertEqual(writer.run(None, ["status", "--at", ""]), 1)
-            self.assertEqual(read.call_count, 4)
+            self.assertEqual(read.call_count, 5)
         report = json.loads(out.getvalue())
         self.assertEqual(report["through"], 1)
         self.assertEqual(report["invalidations"], [["view", "cost", dict(
             seq=1, eventId=fact["id"], handler="test-costs", revision=None, files=["costs.json"])]])
         self.assertIn("no recorded writer delivery snapshot", err.getvalue())
         self.assertIn("malformed writer scan", err.getvalue())
-        self.assertIn("incomplete stream", err.getvalue())
+        self.assertEqual(err.getvalue().count("incomplete stream"), 2)
         self.assertIn("--at requires --history", err.getvalue())
+
+    def test_writer_pages_bind_each_delivery_to_its_own_ordered_writer_events(self):
+        group = events.Group(History(None))
+        source = "writer/local"
+        a, b = (group.add(source, name, "QueueModeChanged", dict(seq=seq, payload={}))
+                for name, seq in (("a", 2), ("b", 5)))
+        first, last = (dict(event=name, consumer="index", state="pending") for name in ("a", "b"))
+
+        def page(refs, rows):
+            data = dict(source=source, deliveries=rows)
+            return group.add("writer-progress", events.key("page", refs, data), "DeliveryPage", data, *refs)
+
+        def scan(refs, **changes):
+            data = dict(source=source, through=5, events=2, deliveryCount=2)
+            data.update(changes)
+            key = events.key("pages", data, refs)
+            group.rows.append(events.event("writer-progress", key, "DeliveriesObserved", data, inputs=refs, version=2))
+            group.flush()
+            return events.identity("writer-progress", key)
+
+        def progress(cut=None):
+            return writer_events.progress(iter(group.history.rows.values()), cut=cut)
+
+        left, right = page([a], [first]), page([b], [last])
+        good = scan([left, right])
+        expected = progress()
+        self.assertEqual(expected["deliveries"], [first, last])
+        # Each page and the final observation have valid keys and counts.
+        # Checking only the combined sets would accept these mismatches.
+        for refs in ([page([a], [last]), page([b], [first])],
+                     [left, page([a, b], [last])], [right, left], [page([b, a], [first, last])]):
+            bad = scan(refs)
+            with self.assertRaisesRegex(ValueError, "page"):
+                progress(bad)
+        for change in (dict(events=3), dict(deliveryCount=1), dict(through=6)):
+            with self.assertRaises(ValueError):
+                progress(scan([left, right], **change))
+        with self.assertRaises(ValueError):
+            progress()
+        self.assertEqual(progress(good), expected)
+        # A page checked on the previous read has to be checked again.
+        group.history.rows[left]["data"]["deliveries"][0]["state"] = "done"
+        with self.assertRaisesRegex(ValueError, "delivery page"):
+            progress(good)
 
     def test_large_scan_advances_only_on_its_final_observation(self):
         class Journal(History):
@@ -278,7 +324,12 @@ class Integration(unittest.TestCase):
         self.assertEqual(len(writer_events.flush_scan(group)), 2)
         updated = list(history.by_id.values())
         self.assertEqual(writer_events.progress(updated[:-1]), report)
-        self.assertEqual(writer_events.progress(updated)["consumers"][1]["outstanding"], 0)
+        from unittest.mock import patch
+        with patch.object(writer_events, "key", wraps=events.key) as check:
+            self.assertEqual(writer_events.progress(updated)["consumers"][1]["outstanding"], 0)
+        # The two observations share all but one of their 16 pages.
+        self.assertEqual(sum(c.args[0] == "page" for c in check.call_args_list), len(pages) + 1)
+        self.assertEqual(sum(c.args[0] == "pages" for c in check.call_args_list), 2)
         # Read the earlier paged selection even when the newer scan arrived first.
         reverse = updated[:-3] + updated[-2:] + updated[-3:-2]
         self.assertEqual(writer_events.progress(reverse, cut=rows[-1]["id"]), report)

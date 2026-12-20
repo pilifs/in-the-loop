@@ -1,6 +1,7 @@
 """Import bounded writer scans and rebuild consumer progress without a writer."""
 from collections import defaultdict
-from itertools import chain
+from dataclasses import dataclass
+from itertools import chain, pairwise
 import json
 import os
 from pathlib import Path
@@ -318,26 +319,6 @@ def _cut(group, repository, through, last, deliveries, seen):
     return event("writer-progress", key("pages", data, pages), "DeliveriesObserved", data, inputs=pages, version=2)
 
 
-def _contents(by_id, latest):
-    cut, refs = latest["data"], latest["inputs"]
-    if latest["version"] == 1:
-        return set(refs), cut["deliveries"]
-    if latest["version"] != 2 or key("pages", cut, refs) != latest["key"]:
-        raise ValueError("unsupported or incomplete writer scan")
-    included, deliveries = set(), []
-    for ref in refs:
-        page = by_id.get(ref)
-        if (not page or page["source"] != "writer-progress" or page["kind"] != "DeliveryPage"
-                or page["version"] != 1 or page["data"]["source"] != cut["source"]
-                or key("page", page["inputs"], page["data"]) != page["key"]):
-            raise ValueError("missing or mismatched writer delivery page")
-        included.update(page["inputs"])
-        deliveries.extend(page["data"]["deliveries"])
-    if len(included) != cut["events"] or len(deliveries) != cut["deliveryCount"]:
-        raise ValueError("incomplete writer scan")
-    return included, deliveries
-
-
 def submissions(rows, *, on_gap=None):
     """One entry per attempt. A request alone says nothing about admission."""
     attempts, accepted = {}, {}
@@ -417,87 +398,162 @@ def _is_cut(row):
     return row["source"] == "writer-progress" and row["kind"] == "DeliveriesObserved"
 
 
-def _scan(rows, selected):
-    """Select a whole scan. A later import can be an earlier writer snapshot."""
-    cuts = [r for r in rows if _is_cut(r) and (selected is None or r["id"] == selected)]
-    if selected is not None and not cuts:
-        raise ValueError("expected a recorded DeliveriesObserved event ID")
-    if not cuts:
-        raise ValueError("no recorded writer delivery snapshot at this revision")
-    if len({r["data"]["source"] for r in cuts}) != 1:
-        raise ValueError("select one recorded writer with --cut ID")
-    by_id = {r["id"]: r for r in rows}
-    # Ledger inserts deliveries and never reopens done work. Other states
-    # and try counts can move either way, even at one event sequence.
-    events, known, settled = set(), set(), set()
-    best, rank = None, ()
-    for row in cuts:
-        included, deliveries = _contents(by_id, row)
+@dataclass(frozen=True)
+class _Page:
+    inputs: list
+    deliveries: list
+    first: int
+    last: int
+    done: int
+
+
+class _Coverage:
+    """Check each referenced page once within a single writer replay."""
+
+    def __init__(self):
+        self.by_id = {}
+        self.pages = {}
+        # The ledger inserts deliveries and never reopens done work.
+        self.events, self.tasks, self.settled = set(), set(), set()
+
+    def check(self, row, source):
+        refs, deliveries = row["inputs"], row["data"]["deliveries"]
+        native = set()
+        first = last = 0
+        for ref in refs:
+            fact = self.by_id.get(ref)
+            if not fact or fact["source"] != source or fact["version"] != 1:
+                raise ValueError("unsupported or incomplete writer scan")
+            seq = fact["data"]["seq"]
+            if type(seq) is not int or seq <= last:
+                raise ValueError("unordered writer events in delivery page")
+            first = first or seq
+            last = seq
+            native.add(fact["key"])
+        if not refs or any(d["event"] not in native for d in deliveries):
+            raise ValueError("missing writer events or delivery outside its page")
         tasks = {(d["event"], d["consumer"]) for d in deliveries}
         done = {(d["event"], d["consumer"]) for d in deliveries if d["state"] == "done"}
         if len(tasks) != len(deliveries):
             raise ValueError("duplicate delivery in writer snapshot")
-        events.update(included)
-        known.update(tasks)
-        settled.update(done)
-        # Arrival breaks ties only for transient states. Check actual
-        # membership below so that equally sized sets cannot mask a gap.
-        position = (row["data"]["through"], len(tasks), len(done))
+        self.events.update(refs)
+        self.tasks.update(tasks)
+        self.settled.update(done)
+        return _Page(refs, deliveries, first, last, len(done))
+
+    def page(self, ref, source):
+        if ref not in self.pages:
+            page = self.by_id.get(ref)
+            if (not page or page["source"] != "writer-progress" or page["kind"] != "DeliveryPage"
+                    or page["version"] != 1 or page["data"]["source"] != source
+                    or key("page", page["inputs"], page["data"]) != page["key"]):
+                raise ValueError("missing or mismatched writer delivery page")
+            self.pages[ref] = self.check(page, source)
+        return self.pages[ref]
+
+    def rank(self, row):
+        cut, refs = row["data"], row["inputs"]
+        source = cut["source"]
+        if not source.startswith("writer/"):
+            raise ValueError("invalid writer scan source")
+        if row["version"] == 1:
+            pages = [self.check(row, source)]
+        elif row["version"] == 2 and key("pages", cut, refs) == row["key"]:
+            pages = [self.page(ref, source) for ref in refs]
+            if any(left.last >= right.first for left, right in pairwise(pages)):
+                raise ValueError("overlapping or unordered writer delivery pages")
+        else:
+            raise ValueError("unsupported or incomplete writer scan")
+        if not pages or type(cut["through"]) is not int or pages[-1].last != cut["through"]:
+            raise ValueError("writer cutoff does not match included events")
+        # Each delivery belongs to a single event within disjoint native
+        # sequence ranges, so these sums count distinct events and tasks.
+        events = sum(len(p.inputs) for p in pages)
+        tasks = sum(len(p.deliveries) for p in pages)
+        if row["version"] == 2 and (type(cut["events"]) is not int or type(cut["deliveryCount"]) is not int
+                                    or events != cut["events"] or tasks != cut["deliveryCount"]):
+            raise ValueError("incomplete writer scan")
+        return (cut["through"], events, tasks, sum(p.done for p in pages)), pages
+
+
+def _scan(rows, selected):
+    """Select one whole scan in a single traversal of journal order."""
+    coverage = _Coverage()
+    sources = set()
+    best, rank = None, ()
+    for row in rows:
+        if not _is_cut(row):
+            if row["source"].startswith("writer/") or row["source"] == "writer-progress":
+                coverage.by_id[row["id"]] = row
+            continue
+        if selected is not None and row["id"] != selected:
+            continue
+        sources.add(row["data"]["source"])
+        if len(sources) > 1:
+            continue
+        position, pages = coverage.rank(row)
+        # Arrival order breaks ties for transient states only.
         if position >= rank:
-            best = row["data"], included, deliveries, tasks, done
-            rank = position
-    cut, included, deliveries, tasks, done = best
-    if included != events or tasks != known or done != settled:
+            best, rank = pages, position
+    if len(sources) > 1:
+        raise ValueError("select one recorded writer with --cut ID")
+    if best is None:
+        if selected is not None:
+            raise ValueError("expected a recorded DeliveriesObserved event ID")
+        raise ValueError("no recorded writer delivery snapshot at this revision")
+
+    # The winner is a subset of each union by construction. Equal counts
+    # imply complete coverage, even if two scans had equally sized sets.
+    if rank[1:] != (len(coverage.events), len(coverage.tasks), len(coverage.settled)):
         raise ValueError("incompatible writer snapshots, select --cut ID")
-    return cut, included, deliveries
+    scans = []
+    for page in best:
+        for ref in page.inputs:
+            fact = coverage.by_id[ref]
+            scans.append(dict(id=fact["key"], kind=fact["kind"], **fact["data"]))
+    return rank[0], scans, chain.from_iterable(p.deliveries for p in best)
+
+
+def _bounded_rows(history, offline, at, cut, trigger):
+    stop = trigger if trigger is not None else cut
+    reached = None
+    for page in history.pages(offline=offline, at=at, sources="writer-progress", source_prefixes="writer/"):
+        # A live trigger still considers earlier settlements. Drain the
+        # remaining pages for the stream integrity and exit checks.
+        if reached is not None:
+            continue
+        for row in page["events"]:
+            yield row
+            if row["id"] == stop:
+                reached = row
+                break
+    if reached is not None and not _is_cut(reached):
+        raise ValueError("expected a recorded DeliveriesObserved event ID")
+    if stop is not None and reached is None:
+        raise ValueError("missing writer refresh trigger" if trigger is not None
+                         else "unknown event or observation, expected a recorded DeliveriesObserved event ID")
 
 
 def read_progress(history, consumer=None, *, offline=None, at=None, cut=None, trigger=None):
     """Rebuild from writer records alone. Publish nothing on a partial read."""
     if cut is not None and trigger is not None:
         raise ValueError("choose a writer scan or a live trigger")
-    rows = []
-    stop = trigger if trigger is not None else cut
-    reached = False
-    for page in history.pages(offline=offline, at=at, sources="writer-progress", source_prefixes="writer/"):
-        # A live trigger bounds the available scans. An older backfill
-        # must not reopen work, so still consider all earlier observations.
-        # Drain the rest of the stream for the integrity and exit checks.
-        if reached:
-            continue
-        for row in page["events"]:
-            # An explicit cut references writer facts and DeliveryPage
-            # records directly. Other complete scans need no retention.
-            if cut is not None and _is_cut(row) and row["id"] != cut:
-                continue
-            rows.append(row)
-            if row["id"] == stop:
-                reached = True
-                break
-    if reached and not _is_cut(rows[-1]):
-        raise ValueError("expected a recorded DeliveriesObserved event ID")
-    if stop is not None and not reached:
-        raise ValueError("missing writer refresh trigger" if trigger is not None
-                         else "unknown event or observation, expected a recorded DeliveriesObserved event ID")
+    rows = _bounded_rows(history, offline, at, cut, trigger)
     try:
         return progress(rows, consumer, cut=cut)
-    except (KeyError, TypeError, AttributeError) as exc:
+    except (KeyError, TypeError, AttributeError, ValueError) as exc:
+        # Even a bad projection must not hide a failed journal read.
+        for _ in rows:
+            pass
+        if isinstance(exc, ValueError):
+            raise
         raise ValueError("malformed writer scan") from exc
 
 
 def progress(rows, consumer=None, *, cut=None):
     """Same consumer contract as Ledger.consumer_progress on one immutable cut."""
-    cut, included, observed = _scan(rows, cut)
-    scans = [{"id": r["key"], "kind": r["kind"], **r["data"]} for r in rows
-             if r["id"] in included and r["source"] == cut["source"] and r["version"] == 1]
-    if len(scans) != len(included):
-        raise ValueError("unsupported or incomplete writer scan")
-    scans.sort(key=lambda r: r["seq"])
-    if not scans or scans[-1]["seq"] != cut["through"]:
-        raise ValueError("writer cutoff does not match included events")
+    through, scans, observed = _scan(rows, cut)
     order = {r["id"]: r["seq"] for r in scans}
-    if any(d["event"] not in order for d in observed):
-        raise ValueError("delivery outside recorded writer scan")
     deliveries = sorted((d for d in observed if not consumer or consumer == d["consumer"]),
                         key=lambda d: (order[d["event"]], d["consumer"]))
     work = defaultdict(list)
@@ -514,7 +570,7 @@ def progress(rows, consumer=None, *, cut=None):
                               observedThrough=items[-1]["event"] if items else None,
                               nextOutstanding=first["event"] if first else None,
                               settledThrough=prefix[-1]["event"] if prefix else None))
-    return dict(consumers=consumers, deliveries=deliveries, through=cut["through"],
+    return dict(consumers=consumers, deliveries=deliveries, through=through,
                 invalidations=coalesce_ledger_events(scans))
 
 
