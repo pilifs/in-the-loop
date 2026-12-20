@@ -1125,6 +1125,17 @@ that was 70 sleeps and 140 of the 164 s of `test_single_run.py`, which takes 99 
 `test_brief_queue.py`. `test_review_phase.py` had found the same and capped it in a wrapper of its own, which the
 shared helper now replaces.
 
+## A test that reads the checkout's history asks jj a fixed number of times
+
+A test that checks something for every session, commit or manifest of the real checkout starts `jj` a fixed
+number of times, not once an item: one query for all of them, sorted in the test, or one template that prints a
+mark an item (`author.timestamp().after(...)` reads a date as the revset's `author_date(after:...)` does). One
+argument holds 128 KiB, so a long template is cut into a few calls.
+
+**Why:** such a test grows with the repository and nobody sees it grow. `test_the_span_covers_what_jj_counts_as_made`
+in `llm-dlc/tools/test_performance.py` asked jj twice a session: 2,598 processes for 1,299 sessions on 2026-12-20,
+250 of the file's 298 s, where its inventory row still said 23. With six calls it compares the same sets in 15 s.
+
 ## A test's made-up credential is built at run time
 
 A test of the redactor, the checkpoint or a guard that needs a credential-shaped value (a token, a signed URL,

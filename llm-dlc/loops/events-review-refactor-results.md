@@ -114,8 +114,9 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 - **Tests made faster:** the five test files built on the queue tests' made-up checkout no longer sync it to the
   disk: `test_round_handoff.py` takes 54 s where it took 221 and `test_forked_proving.py` 6 s where it took 86,
   with the same tests passing; the tests of `single_run.py wait` look for the loop's next event twenty times a
-  second where the command looks every two, and `test_single_run.py` takes 99 s where it took 164
-  ([below](#what-the-tests-cost)).
+  second where the command looks every two, and `test_single_run.py` takes 99 s where it took 164; the one
+  test that compares the sync's commit index with jj's own answer for every session asks jj six times where it
+  asked 2,600, and `test_performance.py` takes 48 s where it took 298 ([below](#what-the-tests-cost)).
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
   its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
   the events run's (E29, E31, E34, E37).
@@ -3044,8 +3045,8 @@ machine): 2,049 s of wall in all, of which the tests' own syncs were 84 s in 11,
 `test_brief_queue.py` (8.0 of 85.5 s), `test_wave_operations.py` (7.3 of 13.0), `test_artifacts.py` (7.2 of
 43.1), `test_promotion.py` (7.2 of 98.9), `test_brief_batch.py` (5.9 of 9.3) and `test_review_phase.py` (5.0 of
 75.3); each has several fixtures of its own, and none was changed. The slowest files spend their time on
-something else, which was not profiled: `test_performance.py` (297 s), `test_single_run.py` (170 s) and
-`test_landing.py` (81 s) made 12, one and 53 syncs of their own.
+something else: `test_performance.py` (297 s), `test_single_run.py` (170 s) and `test_landing.py` (81 s) made
+12, one and 53 syncs of their own. The first two are taken up below.
 
 ### The single-run tests look twenty times a second
 
@@ -3067,6 +3068,35 @@ Wall times on this machine move with what else runs on it, so the table also cou
 sleeps itself. The processor time of the first file is the same before and after, 71.6 and 71.3 s with its
 children's. What a test still waits for is the stand-in loop's own work; one look costs 5 ms. The rule is in
 [the operating notes](../operating-notes.md#a-test-of-a-command-that-polls-looks-more-often-than-a-person-would).
+
+### One test asked jj twice for every session
+
+`test_performance.py` was the slowest test file of the tools, 298 s for 149 tests run alone, and it runs for
+every change to `sync.py`. One test took 250 of them: `Incremental.test_the_span_covers_what_jj_counts_as_made`,
+which reads this checkout's own history and checks, for every session with a start and an end, that the commit
+index the sync builds in one `jj` call covers the changes jj itself counts as made in the session's span and
+the commits that name the session. It asked jj twice a session, so it grew with the repository: 2,598 `jj`
+processes for 1,299 sessions on 2026-12-20, 213 s of them when timed apart (30 ms for a span, 140 ms for a
+trailer, which reads every ancestor's description). Its row in the inventory still says 22.9 s.
+
+The test now asks once for every commit below `@` with a trailer and matches the session ids itself, as
+`substring:"LLM-Trace: ID"` does, and asks once for each 300 sessions which mutable changes fall in their spans,
+with a template that prints one mark a session from `author.timestamp().after(START) && .before(END)`: six `jj`
+processes. What it compares with the index is the same: for all 1,299 sessions the two ways name the same
+changes made (one session with 48) and the same commits naming a session (927 sessions, 22,463 pairs), in 0.79 s
+where the old way took 213. A template's `after` and `before` were also compared with the revset's
+`author_date` over every ancestor of `@`, not the mutable ones alone: 186 of the spans over 9,135 commits give
+the same sets (114 spans hold a commit, 4,039 pairs). The test fails as before when a session's trailer is not
+read. A mistake in the span is seen only where some session's span holds a change without its trailer, which
+depends on the checkout as it did before, and the test now fails if no session had any change to compare.
+
+| `python3 -m unittest`, alone | before | after |
+|---|---:|---:|
+| the one test | 250 s | 14.8 s |
+| `test_performance.py`, 149 tests | 298 s | 47.8 s |
+
+Eight of the 14.8 s are the index's own `jj` call. The rule is in
+[the operating notes](../operating-notes.md#a-test-that-reads-the-checkouts-history-asks-jj-a-fixed-number-of-times).
 
 ## Next
 
@@ -3136,6 +3166,8 @@ cd llm-dlc/tools && time python3 -m unittest -q test_queue_kinds test_queue_agen
   test_forked_proving test_round_handoff
 # the three files that wait for a stand-in loop through one helper
 cd llm-dlc/tools && time python3 -m unittest -q test_single_run test_brief_queue test_review_phase
+# the test that compares the commit index with jj for every session of this checkout
+cd llm-dlc/tools && time python3 -m unittest -q test_performance.Incremental.test_the_span_covers_what_jj_counts_as_made
 ```
 
 The findings were reproduced with `git archive 3e9647ddf95f engine jobs llm-dlc/tools | tar -x` into a scratch

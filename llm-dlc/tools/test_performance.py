@@ -1842,18 +1842,35 @@ class Incremental(SyncFixture):
 
             with mock.patch.object(sync, "jj", pinned):
                 index = sync.commit_index()
-                for sid, m in sync.all_manifests().items():
-                    if not (m.get("started") and m.get("ended")):
-                        continue
-                    made = (f'mutable() & ::@ & author_date(after:"{m["started"]}") & author_date(before:"{m["ended"]}")'
-                            f' & ~(empty() & description(exact:""))')
-                    wanted = {x["change_id"] for x in sync.jj_commits(made, must=True)}
-                    # On this line only: another workspace's newer commits can name the session too, and the repository
-                    # store, which all workspaces share, shows them (a watcher's results commit failed this in a side
-                    # workspace on 2026-11-26).
-                    wanted |= {x["change_id"] for x in sync.jj_commits(f'::@ & description(substring:"LLM-Trace: {sid}")', must=True)}
+                spans = {sid: m for sid, m in sync.all_manifests().items() if m.get("started") and m.get("ended")}
+                # jj is asked once for all the trailers and once for each few hundred spans. Asked twice a session, as
+                # until 2026-12-20, it was started 2,600 times for 1,299 sessions, four of this file's five minutes.
+                wanted = {sid: set() for sid in spans}
+                # On this line only: another workspace's newer commits can name the session too, and the repository
+                # store, which all workspaces share, shows them (a watcher's results commit failed this in a side
+                # workspace on 2026-11-26).
+                lengths, mark = {len(sid) for sid in spans}, "LLM-Trace: "
+                for x in sync.jj_commits(f'::@ & description(substring:"{mark}")', must=True):
+                    text = x["description"]
+                    for at in (i + len(mark) for i in range(len(text)) if text.startswith(mark, i)):
+                        for sid in {text[at:at + n] for n in lengths} & spans.keys():  # what substring:"… SID" matches
+                            wanted[sid].add(x["change_id"])
+                # A template's `after` and `before` read a date as the revset's author_date does, so one call answers
+                # for many sessions: a line a change, a mark a session.
+                sids, made = sorted(spans), 'mutable() & ::@ & ~(empty() & description(exact:""))'
+                for part in (sids[i:i + 300] for i in range(0, len(sids), 300)):  # the OS caps one argument at 128 KiB
+                    marks = " ++ ".join(f'if(author.timestamp().after("{spans[sid]["started"]}") && '
+                                        f'author.timestamp().before("{spans[sid]["ended"]}"), "1", "0")' for sid in part)
+                    listed = sync.jj("log", "--no-graph", "-r", made, "-T", f'change_id ++ " " ++ {marks} ++ "\n"')
+                    self.assertEqual(listed.returncode, 0, listed.stderr[:300])
+                    for change, said in (line.split(" ") for line in listed.stdout.splitlines()):
+                        self.assertEqual(len(said), len(part))
+                        for sid in (sid for sid, one in zip(part, said) if one == "1"):
+                            wanted[sid].add(change)
+                self.assertTrue(any(wanted.values()) or not spans, "no session with a change: nothing was compared")
+                for sid in spans:
                     state = sync.session_state(self.src / f"{sid}.jsonl", "ended", False, index)
-                    self.assertLessEqual(wanted, {x[0] for x in state["commits"]}, sid)
+                    self.assertLessEqual(wanted[sid], {x[0] for x in state["commits"]}, sid)
 
 
 class RunningSession(SyncFixture):

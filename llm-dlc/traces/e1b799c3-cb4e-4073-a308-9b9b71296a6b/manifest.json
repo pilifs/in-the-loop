@@ -12,25 +12,25 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T11:10:07.705Z",
-  "duration_seconds": 36683,
+  "ended": "2026-12-20T11:21:27.757Z",
+  "duration_seconds": 37363,
   "stats": {
     "turns": 13,
-    "api_calls": 1640,
-    "tool_calls": 1687,
+    "api_calls": 1679,
+    "tool_calls": 1729,
     "tool_errors": 16,
     "compactions": 13,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 3280,
-      "output_tokens": 2027698,
-      "cache_read_input_tokens": 385756361,
-      "cache_creation_input_tokens": 4917488
+      "input_tokens": 3358,
+      "output_tokens": 2067636,
+      "cache_read_input_tokens": 390753131,
+      "cache_creation_input_tokens": 4986681
     }
   },
   "tools": {
-    "Bash": 1607,
-    "Read": 39,
+    "Bash": 1646,
+    "Read": 42,
     "Write": 23,
     "Edit": 15,
     "Agent": 1,
@@ -254,24 +254,24 @@
     {
       "index": 13,
       "started": "2026-12-20T11:08:11.442Z",
-      "ended": "2026-12-20T11:10:07.705Z",
+      "ended": "2026-12-20T11:21:27.757Z",
       "turns": 0,
-      "api_calls": 16,
+      "api_calls": 55,
       "usage": {
-        "input_tokens": 32,
-        "output_tokens": 11753,
-        "cache_read_input_tokens": 1230067,
-        "cache_creation_input_tokens": 76933
+        "input_tokens": 110,
+        "output_tokens": 51691,
+        "cache_read_input_tokens": 6226837,
+        "cache_creation_input_tokens": 146126
       },
-      "peak_context_tokens": 92357
+      "peak_context_tokens": 161550
     }
   ],
   "log": {
-    "sha256": "fc8147ce75a5c6926eeb3585450ea947f8ecd4f3720c5dfddd25f6873281111e",
-    "bytes": 12182974,
-    "lines": 8309,
+    "sha256": "439ecc85de81733a9e64604ebddb7b077302d0b579e0f0664585daeb3e984dc3",
+    "bytes": 12402373,
+    "lines": 8509,
     "gzip_bytes": null,
-    "cutId": "06ff96951a7f4e48a7a9cfe4271e1cea0f0e442d360073c177df3a10e73dd001",
+    "cutId": "b998633625e0e016401280fa7d3791d395b7a9ff09c8c739e6a61b0325d4ebfe",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -698,6 +698,14 @@
       "summary": "Record the review of the events run's cycle 24",
       "body": "Cycle 24 of the events run (cf54444f0ce0 and f38257a327ad) has the turn and leg reports follow a client's selection to the plan it checked, with that plan's claims, executions and judgments, and adds itl why --json, Events.contributions and turns --commit. One finding, E56 (low, reproduced): the plan reader those two reports now call reads every writer view of a review in the journal, so the one ViewPublished row of E54 that does not check stops claims, jobs, turns, legs and submissions, five views where cycle 23's tools stopped three. The fix is E54's: leave out and report a view that cannot be read.\n\nChecked on an export of f38257a327ad and a release build of it, in scratch folders: why --json on an empty journal, with a step and no link, with a whole-session link, from inside a running invocation that links itself, after a withdrawal, from a snapshot and at a head; the text form against cycle 19's build; the documented walk from a commit to a plan check on the kept demonstration; the seven views on the two retained journals (1,580 and 12,771 events) against cycle 22's bytes; the three demonstrations (96, 96 and 97 events, none on a repeat); the 32, 28 and 9 Python tests and the 36 of the engine's adoption test; a trial merge, which conflicts only in the generated test inventory and one trace manifest. The results page holds the finding, what was read and found correct, and how to reproduce each.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "fc8147ce75a5c6926eeb3585450ea947f8ecd4f3720c5dfddd25f6873281111e"
+    },
+    {
+      "change_id": "kmstnlttmztzxnqswlmznsqvmvrmnxuy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Have the commit index test ask jj six times, not twice for every session",
+      "body": "test_performance.py was the slowest test file of the tools: 298 s for 149 tests, and it runs for every change to sync.py. One test took 250 of them. test_the_span_covers_what_jj_counts_as_made reads this checkout's own history and checks, for every session with a start and an end, that the commit index the sync builds covers the changes jj counts as made in the session's span and the commits that name it. It asked jj twice a session, so it grew with the repository: 2,598 jj processes for 1,299 sessions. It now asks once for every commit below @ that carries a trailer, matching the session ids itself as the substring pattern does, and once for each 300 sessions which mutable changes fall in their spans, with a template that prints one mark a session. No product file changed and no test was added or removed.\n\nVerified: for all 1,299 sessions the old queries and the new ones name the same changes made and the same commits naming a session (927 sessions, 22,463 pairs), in 0.79 s where the old way took 213; a template's after and before give the sets the revset's author_date gives for 186 spans over all 9,135 ancestors of @; the test still fails when a session's trailer is not read, and now fails if no session had a change to compare. The one test takes 14.8 s where it took 250, the file 47.8 s where it took 298. test_costs.py run --changed: clean pass, 158 tests in 2 targets; the cost lint agrees. The operating notes gain the rule, and the results page the measurements.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "439ecc85de81733a9e64604ebddb7b077302d0b579e0f0664585daeb3e984dc3"
     }
   ],
   "logs": {
@@ -1184,6 +1192,15 @@
       "lines": 8309,
       "gzip_bytes": null,
       "cutId": "06ff96951a7f4e48a7a9cfe4271e1cea0f0e442d360073c177df3a10e73dd001",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "439ecc85de81733a9e64604ebddb7b077302d0b579e0f0664585daeb3e984dc3": {
+      "url": null,
+      "bytes": 12402373,
+      "lines": 8509,
+      "gzip_bytes": null,
+      "cutId": "b998633625e0e016401280fa7d3791d395b7a9ff09c8c739e6a61b0325d4ebfe",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }
