@@ -184,12 +184,11 @@ become direct inputs. The writer still owns scheduling and delivery.
 
 If that initial observation fails, the controller reports a gap and continues
 without wrapping the client. Once enabled, the loop uses `itl run --events`
-for each Codex or agy text turn, including the summary. This requires a durable
+for each Codex, Claude Code or agy text turn, including the summary. This requires a durable
 invocation start before dispatch. A later recording error leaves the client
 running. Do not repeat a launch to recover missing history. A writer scan can
 restore the controller receipts. A lost client binding cannot be reconstructed
-from a reused session, run label or thread. Compaction, forking and Claude Code retain
-their existing paths.
+from a reused session, run label or thread. Compaction and forking retain their existing paths.
 
 ## Follow a client turn
 
@@ -207,7 +206,8 @@ The wrapper reports the process it started. The turn line identifies the
 client, its result and the child exit. Follow the result ID to inspect the
 exact attempt. The `turns`, `legs` and `jobs` views carry that client identity
 through both submissions. In JSON, `thread` holds the confirmed Codex thread
-or agy conversation. A requested resume alone leaves that field empty.
+or agy conversation, or the confirmed Claude session. A requested resume
+alone leaves that field empty.
 
 Agy reports command, file read and file change steps. An explicit start and
 finish pair by tool name and step index in one conversation and attempt.
@@ -218,7 +218,31 @@ different conversation from the binding, observation stops. The client
 continues and the turn has no linked result or capture. A conversation
 ID in an earlier step alone never establishes a binding.
 
-For an existing trusted launch, prefix the command with `itl run --events --` in the same
+To follow a Claude Code turn with a stand-in, run
+
+```sh
+python3 -I llm-dlc/tools/event_demo.py --client claude --itl "$itl" --keep "$lab/claude"
+claude_copy=$(find "$lab/claude/copy" -mindepth 1 -maxdepth 1 -type d)
+"$itl" show --tools --offline "$claude_copy"
+python3 -I llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$claude_copy"
+```
+
+Look for **observed stdout** in both reports. They use the same tool event
+IDs. Each Claude cycle or summary has one invocation. A submitted job can
+already cite the selected instruction before the session is confirmed.
+When the command ends, the loop checks its temporary output against the
+recorded digest and the client's initialization against the selected
+session. The turn report then shows confirmed supply, session and result.
+Shell status is separate from the reported outcome. For example, a zero
+status can accompany a failed turn.
+
+A conflicting session, missing copy or [stream outside the recorder's
+limits](../engine/cli/README.md#record-tools-while-a-command-runs) leaves
+the selection and any job requests visible. The factory has no confirmed
+binding for a capture. A later declared import cannot supply one.
+The ordinary loop still checks the client result independently.
+
+For an existing trusted Codex or agy adapter launch, prefix the command with `itl run --events --` in the same
 worktree. The recording option keeps the command's ordinary behavior and permissions.
 A real client can contact its provider. Use the demo above to stay offline.
 Plain `itl run -- codex` continues to record process metadata alone.
@@ -242,7 +266,7 @@ it records that the argument was supplied to the process. Model use remains unkn
 A submission in the child inherits the selection ID. This lets the job refer to the exact attempt
 even when it arrives before the parent records the binding.
 
-The [client observer](tools/client_events.py) reads tool types and outcomes from the stream
+For Codex and agy, the [client observer](tools/client_events.py) reads tool types and outcomes from the stream
 the adapter already processes. It saves no command text, arguments, file names, prompts or replies.
 Follow a tool start with `itl events --from ID` to find its matching finish. Ambiguous IDs stay
 unmatched. A client can exit zero without reporting a result. Tool records flush in groups of 128
@@ -845,7 +869,7 @@ still refers to its own handoff.
 |---|---|---|
 | Merge | Discovery command or verified export → MergeObserved, MergeReadFinished, DiscoveryObserved | Historical status computes coverage and links to the same observation as intake. The demo replays fixture responses. The retained wave uses saved provider reads. |
 | Admission | Durable definition, committed decision and `intake_delivery` receipt → BriefDecisionRecorded, BriefAdmitted. Merge round records → RoundDeclared, membership decisions, RoundSealed | Historical intake and round views read ITL. The demo uses ordinary intake with a scripted reviewer and Git plumbing in place of the jj commit service. The retained rounds include refusals and existing reviews. |
-| Agent | `writer_runs`, foreground invocation, `agent_client` and `CaptureStore` → AgentLegBound, ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured, CaptureLinked | The legs and turns views follow a writer reservation through the scripted Codex or agy client’s submissions. The demo stands in for the detached controller. A saved receipt supplies a verified capture version. Original archival is stubbed. |
+| Agent | `writer_runs`, foreground invocation, `agent_client`, `claude_events` and `CaptureStore` → AgentLegBound, ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured, CaptureLinked | The legs and turns views follow a writer reservation through the scripted Codex, Claude Code or agy client’s submissions. The demo stands in for the detached controller. A saved receipt supplies a verified capture version. Original archival is stubbed. |
 | Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored, JobInputsRecorded, ReadinessReported | Jobs, turns and legs link two requests to one receipt. A second build checks its exported output. The jobs view also links retained Java attempts to shared preparation bundles. |
 | Registration and checks | `project_plan` check and revise, merge membership and collector outputs → ClaimRegistered, PlanRecorded, RoundPlanLinked, ExecutionRecorded, CheckerExecuted or WorkerOutput | The claims, rounds and jobs views connect a merge to registrations before setup and collected attempts before review. Commons IO 879 reuses one retained job for three claims. |
 | Qualification | `project_review.verify_target`, `paired_claims`, `project_assessment` and the retained review → ClaimReviewed, CallerQualification, PairedClaimReviewed, ClaimReassessed | The claims, cases and jobs views separate sides, pairs and later judgments. The jobs view follows the cited worker rows into accepted review editions. No new prover runs. |

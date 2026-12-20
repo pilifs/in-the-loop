@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T09:51:18.940Z",
-  "duration_seconds": 37382,
+  "ended": "2026-12-20T10:10:06.126Z",
+  "duration_seconds": 38509,
   "stats": {
-    "turns": 22,
-    "api_calls": 2809,
-    "tool_calls": 4972,
-    "tool_errors": 70,
-    "compactions": 21,
+    "turns": 23,
+    "api_calls": 2910,
+    "tool_calls": 5130,
+    "tool_errors": 72,
+    "compactions": 22,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 5300235,
-      "output_tokens": 1071064,
-      "cache_read_input_tokens": 477424556,
+      "input_tokens": 5484718,
+      "output_tokens": 1108651,
+      "cache_read_input_tokens": 492362443,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2573,
-    "Bash": 2148,
-    "apply_patch": 164,
-    "spawn_agent": 54,
-    "followup_task": 26,
+    "exec": 2662,
+    "Bash": 2207,
+    "apply_patch": 171,
+    "spawn_agent": 56,
+    "followup_task": 27,
     "wait": 5,
     "list_agents": 1,
     "send_message": 1
@@ -73,11 +73,13 @@
     "llm-dlc/loops/getintheloop-events-north-star-results.md",
     "llm-dlc/tools/capture_store.py",
     "llm-dlc/tools/claim_events.py",
+    "llm-dlc/tools/claude_events.py",
     "llm-dlc/tools/client_events.py",
     "llm-dlc/tools/commit_writer.py",
     "llm-dlc/tools/discovery_events.py",
     "llm-dlc/tools/event_demo.py",
     "llm-dlc/tools/factory_events.py",
+    "llm-dlc/tools/feature-loop.sh",
     "llm-dlc/tools/intake_events.py",
     "llm-dlc/tools/job_evidence.py",
     "llm-dlc/tools/loop_review/capacity_versions.py",
@@ -403,24 +405,38 @@
     {
       "index": 21,
       "started": "2026-12-20T09:30:59.613Z",
-      "ended": "2026-12-20T09:51:18.940Z",
+      "ended": "2026-12-20T09:57:24.915Z",
       "turns": 1,
-      "api_calls": 116,
+      "api_calls": 120,
       "usage": {
-        "input_tokens": 223045,
-        "output_tokens": 33934,
-        "cache_read_input_tokens": 19964344,
+        "input_tokens": 224581,
+        "output_tokens": 48942,
+        "cache_read_input_tokens": 20880101,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 228274
+      "peak_context_tokens": 229756
+    },
+    {
+      "index": 22,
+      "started": "2026-12-20T09:57:24.921Z",
+      "ended": "2026-12-20T10:10:06.126Z",
+      "turns": 1,
+      "api_calls": 97,
+      "usage": {
+        "input_tokens": 182947,
+        "output_tokens": 22579,
+        "cache_read_input_tokens": 14022130,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 185354
     }
   ],
   "log": {
-    "sha256": "594886e32c90078c899d7e112922465f1ed6f7932744df1fbda995da398a872c",
-    "bytes": 40527759,
-    "lines": 22250,
+    "sha256": "a9c009d9d8da491c84788280a8df92ed2014f90d89108a4fc30e735a0c036f61",
+    "bytes": 41833650,
+    "lines": 23027,
     "gzip_bytes": null,
-    "cutId": "96bf1e4659f91fdcae382651140ae7b7f7b1e77ed45103757a9e81a7ca4455ba",
+    "cutId": "107445793bed9a16e225f5b8c51df6337926274287f92bc45da69b17ab295823",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -945,6 +961,14 @@
       "summary": "Trace shared JVM measurements and selector controls from a job",
       "body": "Connect each consuming execution to the exact original receipt and show reuse from both jobs. Keep judgments on the worker rows selected for review. Include ordered selector workers and their independent control in the job view of an aggregate claim.\n\nAll 3,178 checks across 191 changed targets passed with no skips. Both directions held at three cutoffs with the consumer imported first. Four aggregate sides matched their two or 256 selectors and separate controls. Reimporting an earlier layout preserved 1,684 events, added nine evidence links and then added zero. The documented commands and cost lint passed.",
       "log_sha256": "594886e32c90078c899d7e112922465f1ed6f7932744df1fbda995da398a872c"
+    },
+    {
+      "change_id": "mnvpuwnuyypxxpqoowvtqrmquoyoqkxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Connect Claude Code turns to factory jobs and verified captures",
+      "body": "Record the selected instruction digest before each opted-in Claude cycle or summary. Keep the client as the direct child of ITL, then check the loop's temporary copy against the observed stdout digest and session before confirming supply and binding. The factory reuses the foreground tool observations and keeps the reported outcome separate from the shell status.\n\nThe changed suite passed 3,190 tests across 192 targets with zero skips. All three offline client demonstrations added zero events on reimport. Two isolated controller reservations per client linked eight requests to four invocations. All nine reports agreed at six cutoffs through 3,040 events. Mismatched session and stream checks, process failures, signal forwarding and repeated checklist reactions also passed with local stand-ins.",
+      "log_sha256": "a9c009d9d8da491c84788280a8df92ed2014f90d89108a4fc30e735a0c036f61"
     }
   ],
   "logs": {
@@ -1530,6 +1554,15 @@
       "lines": 22250,
       "gzip_bytes": null,
       "cutId": "96bf1e4659f91fdcae382651140ae7b7f7b1e77ed45103757a9e81a7ca4455ba",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "a9c009d9d8da491c84788280a8df92ed2014f90d89108a4fc30e735a0c036f61": {
+      "url": null,
+      "bytes": 41833650,
+      "lines": 23027,
+      "gzip_bytes": null,
+      "cutId": "107445793bed9a16e225f5b8c51df6337926274287f92bc45da69b17ab295823",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

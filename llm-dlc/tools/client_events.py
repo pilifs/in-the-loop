@@ -10,7 +10,9 @@ from itl_events import Events, event, identity
 
 SOURCE = "agent-client/codex"
 AGY = "agent-client/agy"
-CLIENTS = {SOURCE: "codex", AGY: "agy"}
+CLAUDE = "agent-client/claude"
+STREAM = "claude-stream"
+CLIENTS = {SOURCE: "codex", AGY: "agy", CLAUDE: "claude"}
 TOOLS = ("command_execution", "mcp_tool_call", "collab_tool_call", "web_search", "file_change")
 AGY_TOOLS = {
     "run_command": "command_execution",
@@ -38,7 +40,9 @@ class Recording:
         if self.source == AGY and given["resumed"]:
             self.check_conversation(given["resumed"])
         self.thread = None
-        self.attempt = uuid.uuid4().hex
+        # The Claude loop runs exactly one exec per invocation. Its finishing
+        # process finds that selection by ID without a second state file.
+        self.attempt = invocation if self.source == CLAUDE else uuid.uuid4().hex
         self.rows = []
         self.pending = {}
         self.index = 0
@@ -47,6 +51,8 @@ class Recording:
         selected = dict(invocation=invocation, session=session, number=number,
                         model=given["model"], effort=given["effort"], resume=given["resumed"],
                         promptSha256=self.prompt, run=env.get("ITL_EVENT_RUN"), phase=env.get("ITL_EVENT_PHASE"))
+        if self.source == CLAUDE:
+            selected["purpose"] = given["purpose"]
         binding = env.pop("ITL_EVENT_LEG", None)
         if binding:
             from writer_ledger import fact_document
@@ -159,14 +165,46 @@ class Recording:
         self.flush()
 
 
+def observed_claude(row, step):
+    return (row["source"] == STREAM and row["kind"] == "TurnObserved" and row["version"] == 1
+            and row["key"] == step and row["inputs"] == [step] and row.get("stdout") == step
+            and row["data"].get("basis") == "stdout")
+
+
+def _tool(report, tools, row):
+    data, ident = row["data"], row["id"]
+    if row["kind"] == "ToolStarted":
+        tool = dict(tool=data["tool"], start=ident, finish=None)
+        tools[report["selection"], ident] = tool
+        report["tools"].append(tool)
+        return
+    start = (report["selection"], row["inputs"][1]) if len(row["inputs"]) == 2 else None
+    tool = tools.pop(start) if start in tools and tools[start]["tool"] == data["tool"] else None
+    if tool is None:
+        tool = dict(tool=data["tool"], start=None)
+        report["tools"].append(tool)
+    tool.update(finish=ident, status=data.get("status"), exit=data.get("exit") if row["source"] == SOURCE else None)
+
+
 def turns(rows):
     """Match only explicit attempt inputs. No binding file or transcript reconstruction."""
     reports = []
     owners, tools, results, cuts = {}, {}, {}, {}
+    streams = {}
     for row in rows:
         if row["version"] != 1:
             continue
         source, kind, data, ident = row["source"], row["kind"], row["data"], row["id"]
+        if source == STREAM:
+            # Keep the recorder's observations separate until the loop
+            # confirms the exact stream, selected invocation and session.
+            if observed_claude(row, row["key"]):
+                streams[ident] = (row["key"], [])
+            elif kind in ("ToolStarted", "ToolFinished") and row["inputs"]:
+                stream = streams.get(row["inputs"][0])
+                if stream and row.get("stdout") == stream[0]:
+                    stream[1].append(row)
+            continue
         if (source, kind) in (("jobs/direct", "JobSubmitted"), ("jobs/batch", "BatchSubmitted")):
             for ref in row["inputs"]:
                 # One request can cite both selection and delivery of the same context.
@@ -234,29 +272,32 @@ def turns(rows):
         elif parent != report["supplied"] and parent != report["binding"]:
             continue
         if kind == "ContextSupplied":
+            if source == CLAUDE:
+                stream = streams.get(row["inputs"][1]) if len(row["inputs"]) == 2 else None
+                if (not stream or stream[0] != report["invocation"] or attempt != stream[0]
+                        or data["promptSha256"] != report["promptSha256"]):
+                    continue
+                report["stream"] = row["inputs"][1]
+                for item in stream[1]:
+                    _tool(report, tools, item)
             report["supplied"] = ident
             owners[ident] = report
         elif kind == "ThreadBound" and parent == report["supplied"]:
+            if source == CLAUDE and data["thread"] != report["session"]:
+                continue
             report["thread"] = data["thread"]
             report["binding"] = ident
             owners[ident] = report
-        elif kind == "ToolStarted":
-            tool = dict(tool=data["tool"], start=ident, finish=None)
-            tools[report["selection"], ident] = tool
-            report["tools"].append(tool)
-        elif kind == "ToolFinished":
-            start = (report["selection"], row["inputs"][1]) if len(row["inputs"]) == 2 else None
-            tool = tools.pop(start) if start in tools and tools[start]["tool"] == data["tool"] else None
-            if tool is None:
-                tool = dict(tool=data["tool"], start=None)
-                report["tools"].append(tool)
-            tool.update(finish=ident, status=data.get("status"), exit=data.get("exit") if source == SOURCE else None)
+        elif kind in ("ToolStarted", "ToolFinished") and source != CLAUDE:
+            _tool(report, tools, row)
         elif kind in ("LaunchFailed", "ClientAttempt"):
             if kind != "ClientAttempt" or row["inputs"][0] != report["binding"]:
                 report["binding"] = None
             report["result"] = dict(event=ident, outcome=data.get("outcome", kind))
             if "exit" in data:
                 report["result"]["exit"] = data["exit"]
+            if source == CLAUDE and "loopStatus" in data:
+                report["result"]["loopStatus"] = data["loopStatus"]
             results[ident] = report
     return reports
 
@@ -283,7 +324,7 @@ def describe(reports):
     if not reports:
         print("No recorded client turns. Launch agent_client.py with itl run --events.")
     for report in reports:
-        print("session", report["session"], report.get("client", "legacy"), "turn", report["number"],
+        print("session", report["session"], report.get("client", "legacy"), report.get("purpose", "turn"), report["number"],
               "invocation", report["invocation"])
         if report.get("run") or report.get("phase"):
             print("  run", show(report.get("run")), "phase", show(report.get("phase")))
@@ -298,8 +339,10 @@ def describe(reports):
         if report["supplied"]:
             print("  prompt supplied to process", report["supplied"])
         if report["thread"]:
-            label = "conversation" if report.get("client") == "agy" else "thread"
+            label = {"agy": "conversation", "claude": "session"}.get(report.get("client"), "thread")
             print("  bound", label, show(report["thread"]))
+        if report.get("stream"):
+            print("  observed stdout", report["stream"])
         for tool in report["tools"]:
             state = tool.get("status") or ("finished" if tool["finish"] else "no recorded finish")
             if tool.get("exit") is not None:
@@ -309,6 +352,8 @@ def describe(reports):
         result = report["result"]
         if result:
             status = f' · child exit {result["exit"]}' if "exit" in result else ""
+            if "loopStatus" in result:
+                status += f' · shell status {result["loopStatus"]}'
             print("  result", result["outcome"] + status, result["event"])
         else:
             print("  no recorded result")

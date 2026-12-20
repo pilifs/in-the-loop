@@ -712,7 +712,7 @@ observes the writer controller in the agent worktree. The [run adapter](llm-dlc/
 reads the exact `ContinueRun`, reservation and start by native ID. It verifies the launch intent,
 parent, generation and queue selection before recording `AgentLegBound` with the factory session.
 The binding links an earlier matching admission and prerequisite when available.
-The loop wraps each Codex or agy text turn in `itl run --events`. The selected context names the binding.
+The loop wraps each Codex, Claude Code or agy text turn in `itl run --events`. The selected context names the binding.
 After the writer commits the controller exit, the adapter records `AgentLegEnded` separately.
 These targeted reads share the writer scan encoding and never advance the delivery snapshot.
 `factory_events.py legs [RUN]` joins only explicit bindings to client attempts.
@@ -723,9 +723,17 @@ Under `itl run --events`, the [client observer](llm-dlc/tools/client_events.py) 
 confirmed thread binding, tool observations and adapter result. Codex and agy have distinct event sources.
 The [agy adapter](llm-dlc/tools/agy_client.py) observes provider steps before translating them
 for display. It accepts a binding at initialization or on a result that first names the conversation.
+For Claude Code, [the loop](llm-dlc/tools/feature-loop.sh) adds `--tools claude` and allocates
+one invocation per cycle or summary. The [Claude observer](llm-dlc/tools/claude_events.py)
+records the selection and replaces itself with the client. After the pipeline closes,
+it matches the loop's temporary stream to that invocation's observed stdout digest
+and checks the top-level initialization against the requested session. Only then
+does it confirm argument delivery, binding and result together. The reader follows
+the referenced stream's tool events. The loop retains its own process status and
+turn handling. A declared import cannot confirm this binding.
 The child can reference the selection from its submissions. `factory_events.py turns` follows these references without a binding file or transcript.
 For `import-capture RESULT --receipt FILE --store DIRECTORY`, the adapter matches a saved writer capture
-receipt to the result's confirmed thread or conversation ID. [CaptureStore](llm-dlc/tools/capture_store.py)
+receipt to the result's confirmed provider ID. [CaptureStore](llm-dlc/tools/capture_store.py)
 verifies the exact redacted cut without joining its segments into a log. A `SessionCaptured`
 observation identifies the version. A separate `CaptureLinked` assertion names the result that
 the caller chose. Neither the asynchronous capture hook nor a resumed thread attributes turns.

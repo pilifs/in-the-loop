@@ -465,6 +465,16 @@ run_claude() {
   [[ -n "$COMPACT_AT" ]] && codex_compact=(--compact-at "$COMPACT_AT")
   local observe=${FEATURE_LOOP_TURN_RECEIPTS:-} leg=${FEATURE_LOOP_LEG:-0}
   local event_cli=${FEATURE_LOOP_EVENT_CLI:-} binding=${FEATURE_LOOP_EVENT_BINDING:-} wrapper=()
+  local invocation= observer=$ROOT/llm-dlc/tools/claude_events.py
+  if [[ "$CLIENT" == claude && "$1" != /compact && "$event_cli" == /* && -n "$binding" ]]; then
+    # The loop already keeps the stream until it has checked the turn.
+    # Pin this invocation so the same copy can confirm the observed session.
+    if ! invocation=$("$event_cli" id) || [[ ! "$invocation" =~ ^[0-9a-f]{32}$ ]]; then
+      : >"$2"  # tee won't run. Don't leave the previous turn for the result reader.
+      log "Claude invocation unavailable, skipped launch"
+      return 1
+    fi
+  fi
   local agent_options=() expected_thread=${FEATURE_LOOP_REQUIRE_RESUME:-}
   if [[ -n "${FEATURE_LOOP_SINGLE_PARENT:-}" || -n "${FEATURE_LOOP_REQUIRE_RESUME:-}" ]]; then
     case "$CLIENT" in
@@ -515,9 +525,20 @@ run_claude() {
         --cwd "$ROOT" "${codex_compact[@]}" "${agent_options[@]}" "$1"
     fi
     unset CODEX_THREAD_ID CODEX_SESSION_ID "${!ANTIGRAVITY_@}"  # a Codex or agy session that started this loop is not this session
-    exec claude -p "$1" "${session[@]}" --model "$MODEL" --effort "$EFFORT" "${compact[@]}" \
+    if [[ -n "$invocation" ]]; then
+      export ITL_EVENT_LEG="$binding"
+      wrapper=("$event_cli" run --once "$invocation" --events --tools claude --label "Claude ${3:-turn}" --
+               python3 -I "$observer" launch "$cycle" "${3:-turn}")
+    fi
+    exec "${wrapper[@]}" claude -p "$1" "${session[@]}" --model "$MODEL" --effort "$EFFORT" "${compact[@]}" \
       "${agent_options[@]}" --permission-mode auto --output-format stream-json --verbose </dev/null
   ) | tee ${2:+"$2"} | LOOP_TURN_SESSION=$SESSION_ID LOOP_TURN_CLIENT=$CLIENT LOOP_TURN_KIND=${3:-turn} LOOP_TURN_FRESH=$fresh show_progress
+  local pipeline_status=$? client_status=${PIPESTATUS[0]}
+  if [[ -n "$invocation" ]]; then
+    python3 -I "$observer" confirm "$event_cli" "$invocation" "$client_status" "$2" ||
+      log "Claude session confirmation unavailable for invocation $invocation"
+  fi
+  return "$pipeline_status"
 }
 
 # Compact the session now, as after every cycle: the client's own operation (run_claude sends Claude Code /compact

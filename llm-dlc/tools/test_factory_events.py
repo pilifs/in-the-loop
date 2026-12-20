@@ -8,6 +8,29 @@ import writer_events
 from writer_ledger import fact_document
 
 
+class History:
+    def __init__(self, root):
+        self.root = root
+        self.rows = {}
+
+    def inspect(self, ref):
+        return self.rows[ref]
+
+    def lookup(self, ids):
+        return {ref: self.rows[ref] for ref in ids if ref in self.rows}
+
+    def append(self, rows):
+        added = []
+        for row in rows:
+            ref = events.identity(row["source"], row["key"])
+            if ref not in self.rows:
+                self.rows[ref] = dict(row, id=ref)
+                added.append(ref)
+            elif self.rows[ref] != dict(row, id=ref):
+                raise ValueError("retried with different content")
+        return added
+
+
 class Integration(unittest.TestCase):
     def test_discovery_uses_native_order_when_a_selected_merge_arrives_first(self):
         import discovery_events
@@ -658,6 +681,73 @@ class Integration(unittest.TestCase):
         self.assertEqual(group.rows[2]["inputs"], ids[:2])
         self.assertEqual(group.rows[3]["inputs"], [ids[0], ids[2]])
 
+    def test_claude_confirmation_requires_the_selected_session_and_observed_stdout(self):
+        import os
+        import tempfile
+        from unittest.mock import patch
+        import claude_events
+        import client_events
+
+        step = "1" * 32
+        private = "private instruction --session-id text"
+        argv = ["claude", "-p", private, "--resume", "wanted", "--model", "model", "--effort", "high"]
+        with tempfile.TemporaryDirectory() as tmp:
+            history = History(Path(tmp))
+            path = history.root / "turn"
+            with (patch.dict(os.environ, {}, clear=True),
+                  patch.object(client_events.Events, "launched", return_value=(history, step)),
+                  patch("signal.signal"), patch("os.execvp", side_effect=SystemExit) as execute):
+                with self.assertRaises(SystemExit):
+                    claude_events.launch(2, "summary", argv)
+                execute.assert_called_once_with("claude", argv)
+                selection = os.environ["ITL_EVENT_INPUT"]
+            submitted, = history.append([events.event("jobs/batch", "key", "BatchSubmitted", {}, inputs=[selection])])
+
+            def stream(session):
+                return b"".join(json.dumps(r).encode() + b"\n" for r in [
+                    dict(type="system", subtype="init", session_id="wanted", parent_tool_use_id="child"),
+                    dict(type="system", subtype="init", session_id=session),
+                    dict(type="result", subtype="error", result=private)])
+
+            path.write_bytes(stream("wanted"))
+            data = dict(basis="stdout", sha256=events.digest(path.read_bytes()), outcome="failed")
+            source = client_events.STREAM
+            root, = history.append([events.event(source, step, "TurnObserved", data, inputs=[step])])
+            # A matching name and basis in an application payload are insufficient.
+            with self.assertRaisesRegex(ValueError, "observed stdout"):
+                claude_events.confirm(history, step, 0, path)
+            history.rows[root]["stdout"] = step
+            path.write_bytes(stream("different"))
+            with self.assertRaisesRegex(ValueError, "different bytes"):
+                claude_events.confirm(history, step, 0, path)
+            data["sha256"] = events.digest(path.read_bytes())
+            with self.assertRaisesRegex(ValueError, "unexpected Claude session"):
+                claude_events.confirm(history, step, 0, path)
+            path.write_bytes(stream("wanted"))
+            data["sha256"] = events.digest(path.read_bytes())
+            tool = dict(tool="file_read")
+            start, = history.append([events.event(source, "open", "ToolStarted", tool, inputs=[root])])
+            close, = history.append([events.event(source, "close", "ToolFinished", dict(tool, status="completed"),
+                                                 inputs=[root, start])])
+            history.rows[start]["stdout"] = history.rows[close]["stdout"] = step
+            history.append([events.event(source, "other", "ToolStarted", tool, inputs=[root])])
+            before, = client_events.turns(history.rows.values())
+            self.assertEqual((before["resume"], before["submissions"], before["thread"], before["tools"]),
+                             ("wanted", [submitted], None, []))
+            self.assertIsNone(before["supplied"])
+            self.assertIsNone(before["result"])
+            supplied, binding, result = claude_events.confirm(history, step, 0, path)
+            self.assertEqual(claude_events.confirm(history, step, 0, path), [])
+            after, = client_events.turns(history.rows.values())
+            self.assertEqual((after["client"], after["purpose"], after["number"]), ("claude", "summary", 2))
+            self.assertEqual((after["supplied"], after["binding"], after["thread"]), (supplied, binding, "wanted"))
+            self.assertEqual(after["result"], dict(event=result, outcome="error_during_execution", loopStatus=0))
+            self.assertEqual(after["tools"], [dict(tool, start=start, finish=close, exit=None, status="completed")])
+            self.assertEqual(after["promptSha256"], events.digest(private.encode()))
+            self.assertNotIn(private, json.dumps(history.rows))
+            history.rows[root]["kind"] = "TurnImported"
+            self.assertEqual(client_events.turns(history.rows.values()), [before])
+
     def test_controller_receipts_and_client_results_have_separate_owners(self):
         import tempfile
         from types import SimpleNamespace
@@ -665,28 +755,6 @@ class Integration(unittest.TestCase):
         import client_events
         import run_events
         from writer_ledger import Ledger
-
-        class History:
-            def __init__(self, root):
-                self.root = root
-                self.rows = {}
-
-            def inspect(self, ref):
-                return self.rows[ref]
-
-            def lookup(self, ids):
-                return {ref: self.rows[ref] for ref in ids if ref in self.rows}
-
-            def append(self, rows):
-                added = []
-                for row in rows:
-                    ref = events.identity(row["source"], row["key"])
-                    if ref not in self.rows:
-                        self.rows[ref] = dict(row, id=ref)
-                        added.append(ref)
-                    elif self.rows[ref] != dict(row, id=ref):
-                        raise ValueError("retried with different content")
-                return added
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()

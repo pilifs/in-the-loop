@@ -17,7 +17,18 @@ find downstream reactions.
 The factory demo follows the selected context to the submitting invocation.
 With Git unavailable, the submission cutoff showed both requests and the
 tool result. The final snapshot added the commit link, progress refresh
-and backlog summary. Both the Codex and agy stand-ins exercised this route.
+and backlog summary. The Codex, agy and Claude Code stand-ins
+all exercised this route.
+
+[Claude Code observation](../factory-events.md#follow-a-client-turn) uses
+the foreground recorder’s tool events. The demo recorded 96 application
+events and added zero on reimport. A separate disposable controller used
+two reservations, one session and four invocations. The two jobs each
+had one write and three reuses. The first reservation's snapshot still
+showed only its own requests. A different session, changed stream bytes
+and a declared import each left the binding unconfirmed. The loop needs
+its temporary output to confirm a session, so an interruption before
+confirmation can leave only the selection and downstream requests.
 
 The [factory demonstration](../tools/event_demo.py) covers all nine families in one temporary checkout. The local agent adapter uses a scripted client. It makes two submissions for one job. The existing runner counts the three registered claims once. The original Java checker and controls are represented by retained Commons IO 879 receipts. One parent claim is refuted and its fix is established within the registered scope. The other two claims are established on both sides. An extra Jackson Core 1693 import shows a parent JVM counterexample and an open formal result on both sides. There was no new proof attempt.
 

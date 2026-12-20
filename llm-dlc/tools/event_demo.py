@@ -121,7 +121,7 @@ def intake(history, folder, case, client):
     api.commit = lambda root, paths, title, body: commit(title, *paths)
     api.Landed = lambda root: SimpleNamespace(commit=git("rev-parse", "HEAD"))
     api.landed_bytes = lambda root, path, rev: subprocess.check_output(["git", "cat-file", "blob", rev + ":" + path])
-    model = {"codex": "gpt-6.3-astra", "agy": "gemini-4-carbon"}[client]
+    model = {"codex": "gpt-6.3-astra", "agy": "gemini-4-carbon", "claude": "claude-opus-5-5"}[client]
     args = api.queue_parser().parse_args(["intake", "preview", name, "--set", "client=" + client,
         "--set", "model=" + model, "--set", "effort=high", "--set", "session=new", "--set", "review=none"])
     view = brief_intake.prepare(api, root, api.read(root), args)[0]
@@ -157,6 +157,22 @@ def provider(client):
     if client == "agy":
         import agy_standin
         return agy_standin.main()
+    if client == "claude":
+        require(sys.argv[1] == "-p" and sys.argv[3] == "--session-id", "unexpected Claude launch")
+        session = sys.argv[4]
+        log = Path(os.environ["CLAUDE_HOME"]) / (session + ".jsonl")
+        log.parent.mkdir()
+        tool = dict(type="tool_use", id="submit", name="Bash", input={"command": "fixture"})
+        result = dict(type="tool_result", tool_use_id="submit", is_error=False)
+        with log.open("w") as out:
+            for row in [dict(type="system", subtype="init"),
+                        dict(type="assistant", message=dict(role="assistant", content=[tool])),
+                        dict(type="user", message=dict(role="user", content=[result])),
+                        dict(type="result", subtype="success")]:
+                print(json.dumps(dict(row, session_id=session)))
+                if row["type"] in ("assistant", "user"):
+                    print(json.dumps(dict(row, sessionId=session)), file=out)
+        return 0
     import codex_standin
     return codex_standin.main()
 
@@ -165,7 +181,7 @@ def agent(history, folder, selected, plan, writer):
     # The foreground wrapper and the provider session have distinct identities.
     cli = history.executable
     client = plan["client"]
-    require(client in ("codex", "agy") and plan["session"] == "new", "unexpected client plan")
+    require(client in ("codex", "agy", "claude") and plan["session"] == "new", "unexpected client plan")
     session = str(uuid.uuid4())
     runner = folder / "standin"
     runner.write_text(f"#!{sys.executable} -I\nimport runpy\nraise SystemExit(runpy.run_path({str(Path(__file__).resolve())!r})['provider']({client!r}))\n")
@@ -201,15 +217,29 @@ def agent(history, folder, selected, plan, writer):
     require(run_events.record(writer, run, intent, history) == leg, "repeated start changed the binding")
     launch = history.changes()["head"]
     print("Launch head", launch)
-    call(cli, "run", "--events", "--instructions", "instructions", "--label", "submit and check reuse",
-         "--", sys.executable, TOOLS / "agent_client.py", "run", "--client", client, "--session", session,
-         "--model", plan["model"], "--effort", plan["effort"], prompt,
-         env={**os.environ, "AGENT_CLIENT_" + client.upper(): str(runner),
-              client.upper() + "_STANDIN_STATE": str(folder / "client"),
-              client.upper() + "_HOME": str(folder / "provider"), "CODEX_STANDIN_USAGE": "10,2",
-              "AGENT_CLIENT_HOOKS": "off",
-              "ITL_EVENT_REQUEST": "index-claims",
-              "ITL_EVENT_INPUT": selected, "ITL_EVENT_LEG": leg})
+    prefix = [cli, "run", "--events", "--instructions", "instructions", "--label", "submit and check reuse"]
+    settings = ["--model", plan["model"], "--effort", plan["effort"]]
+    env = dict(os.environ, ITL_EVENT_REQUEST="index-claims", ITL_EVENT_INPUT=selected, ITL_EVENT_LEG=leg)
+    env[client.upper() + "_HOME"] = str(folder / "provider")
+    if client == "claude":
+        import claude_events
+        step = call(cli, "id")
+        # Supply only the local executable. The loop already has this copy
+        # of the stream, which it discards after checking the result.
+        with tempfile.TemporaryDirectory(dir=folder) as scratch:
+            stream = Path(scratch) / "turn"
+            with stream.open("wb") as out:
+                subprocess.run([*prefix, "--once", step, "--tools", "claude", "--", sys.executable, "-I",
+                                TOOLS / "claude_events.py", "launch", "1", "cycle", runner, "-p", prompt,
+                                "--session-id", session, *settings, "--output-format", "stream-json", "--verbose"],
+                               env=env, stdin=subprocess.DEVNULL, stdout=out, check=True)
+            claude_events.confirm(history, step, 0, stream)
+            require(not claude_events.confirm(history, step, 0, stream), "duplicate Claude confirmation")
+    else:
+        call(*prefix, "--", sys.executable, TOOLS / "agent_client.py", "run", "--client", client, "--session", session,
+             *settings, prompt, env={**env, "AGENT_CLIENT_" + client.upper(): str(runner),
+                 client.upper() + "_STANDIN_STATE": str(folder / "client"),
+                 "CODEX_STANDIN_USAGE": "10,2", "AGENT_CLIENT_HOOKS": "off"})
     with patch.object(writer_runs, "release_host_budget"):
         writer_runs.ended(writer, run, intent, 0)
     run_events.record(writer, run, intent, history, ended=True)
@@ -234,8 +264,8 @@ def agent(history, folder, selected, plan, writer):
     require([r["data"]["file_action"] for r in rows] == ["write", "reuse"], "missing submission observations")
     import agent_client
     import factory_events
-    binding = agent_client.binding(session, history.root)
-    require(binding["thread"] == turn["thread"], "recorded client binding differs")
+    bound = session if client == "claude" else agent_client.binding(session, history.root)["thread"]
+    require(bound == turn["thread"], "recorded client binding differs")
     # Only the synthetic client writes here. Use the ordinary capture receipt.
     # Provider lookup and original transcript archival stop at the local fixture.
     from capture_store import CaptureStore, capture_session
@@ -243,7 +273,8 @@ def agent(history, folder, selected, plan, writer):
     import sync
     os.environ.update(ITL_ORIGINALS_OFF="", ITL_ORIGINALS_HOME=str(folder / "archive"))
     try:
-        pattern = "sessions/*/*/*/rollout-*.jsonl" if client == "codex" else "brain/*/.system_generated/logs/transcript_full.jsonl"
+        pattern = {"codex": "sessions/*/*/*/rollout-*.jsonl", "claude": session + ".jsonl",
+                   "agy": "brain/*/.system_generated/logs/transcript_full.jsonl"}[client]
         log, = (folder / "provider").glob(pattern)
         services = SimpleNamespace(
             traces=SimpleNamespace(transcript_of=lambda sid: log, sid_of=sync.sid_of, transcripts_of=sync.transcripts_of,
@@ -583,8 +614,10 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
             and all(r["submission"] in step for r in local_job["requests"]),
             "cannot follow context selection to the submitting invocation")
     name, status = ("Codex", "completed  exit 0") if turn["client"] == "codex" else ("agy", "completed")
-    require(turn["invocation"] in session and f"{name} turn (client adapter)  success" in session
-            and f'child exit 0  → itl events inspect {turn["result"]["event"]}' in session
+    header, result_link = f"{name} turn (client adapter)  success", f'child exit 0  → itl events inspect {turn["result"]["event"]}'
+    if turn["client"] == "claude":
+        header, result_link = "Claude turn (observed stdout)  completed", f'→ itl events inspect {turn["stream"]}'
+    require(turn["invocation"] in session and header in session and result_link in session
             and f'command_execution  {status}  → itl events inspect {tool["finish"]}' in session,
             "session lost the client tool outcome")
     earlier = offline("show", turn["invocation"], "--tools", "--at", submitted)
@@ -739,7 +772,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--itl", type=Path, required=True)
     parser.add_argument("--keep", type=Path)
-    parser.add_argument("--client", choices=("codex", "agy"), default="codex", help="local client stand-in")
+    parser.add_argument("--client", choices=("codex", "agy", "claude"), default="codex", help="local client stand-in")
     args = parser.parse_args()
     cli = args.itl.resolve(strict=True)
     if args.keep:
