@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T10:02:50.563Z",
-  "duration_seconds": 32646,
+  "ended": "2026-12-20T10:21:22.632Z",
+  "duration_seconds": 33758,
   "stats": {
     "turns": 13,
-    "api_calls": 1505,
-    "tool_calls": 1548,
+    "api_calls": 1558,
+    "tool_calls": 1602,
     "tool_errors": 14,
     "compactions": 12,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 3010,
-      "output_tokens": 1860116,
-      "cache_read_input_tokens": 352650341,
-      "cache_creation_input_tokens": 4534242
+      "input_tokens": 3116,
+      "output_tokens": 1925254,
+      "cache_read_input_tokens": 362326525,
+      "cache_creation_input_tokens": 4673443
     }
   },
   "tools": {
-    "Bash": 1468,
+    "Bash": 1522,
     "Read": 39,
     "Write": 23,
     "Edit": 15,
@@ -240,24 +240,24 @@
     {
       "index": 12,
       "started": "2026-12-20T09:55:42.908Z",
-      "ended": "2026-12-20T10:02:50.563Z",
+      "ended": "2026-12-20T10:21:22.632Z",
       "turns": 0,
-      "api_calls": 25,
+      "api_calls": 78,
       "usage": {
-        "input_tokens": 50,
-        "output_tokens": 18603,
-        "cache_read_input_tokens": 2156669,
-        "cache_creation_input_tokens": 94048
+        "input_tokens": 156,
+        "output_tokens": 83741,
+        "cache_read_input_tokens": 11832853,
+        "cache_creation_input_tokens": 233249
       },
-      "peak_context_tokens": 109472
+      "peak_context_tokens": 248673
     }
   ],
   "log": {
-    "sha256": "2e4046c1066f37c5079894bdf65362f0f5f6f98ee783e39b01cdb7e309fac2ba",
-    "bytes": 11238780,
-    "lines": 7597,
+    "sha256": "f97e2049438a5032251cecc798e797c84fc479930403c5aea5c11cae0a4206f0",
+    "bytes": 11630015,
+    "lines": 7863,
     "gzip_bytes": null,
-    "cutId": "a5175fea4b996b84c6f64dff39a31827fa87ac256241dcb1039db67ccba26364",
+    "cutId": "bc0331e3f4bddffe9f45aaafcf96e6c0108f6769d3095e967b3ae5dd6dedc0a5",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -652,6 +652,14 @@
       "summary": "Run the queue tests' made-up checkout without syncing it to the disk",
       "body": "The queue, the round handoff and the records under them sync every file they write. That is right for the live queue and buys nothing in a checkout a test makes and removes: llm-dlc/tools/test_round_handoff.py made 27,843 syncs in a run of 221 s, and test_forked_proving.py 6,739, which were 54 of its 86.5 s. World.setUp in test_queue_kinds.py, the one fixture those files are built on, now replaces os.fsync with a function that does nothing for the length of each test. test_round_handoff.py takes 54 s, test_forked_proving.py 5.7 s, test_queue_agents.py 0.7 s where it took 9.8, and test_queue_kinds.py 0.6 s where it took 3.3. One test of test_worker_view.py already stubbed the sync for itself, with the same reason; its line is gone. No product file changes, and no test is added or removed.\n\nThe rule and its reason are a new operating note (A test on a made-up checkout does not wait for the disk), and the results page says where the rest of the tests' own syncs are: 84 s of 2,049 s over the other 184 test files of llm-dlc/tools/ and jobs/, in files that each have several fixtures of their own, none of them changed.\n\nVerified: each of the five files alone passes the tests it passed (116, 34, 10, 21 and 46); python3 lib/tools/test_costs.py run --changed is a clean pass, 883 tests in 38 targets; test_costs.py lint agrees.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "2e4046c1066f37c5079894bdf65362f0f5f6f98ee783e39b01cdb7e309fac2ba"
+    },
+    {
+      "change_id": "nsqloqowkqzwpyqvxstlsrpvutmmnqnu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 22",
+      "body": "Cycle 22 of the events run (5d197dbeb536 and f9add472bb52) has the factory's job view follow a collected result to the worker rows read from it, the judgments that cite them, the accepted review that selected its receipt and a measurement another job reused. Only readers change. One finding: E54 (low, reproduced). The job view of one job now checks every Java worker row, measurement reuse and judgment in the journal first, and claims, jobs and submissions every writer view of a review, so one worker row that does not check stops jobs for every job and one such writer view stops the three together; cycle 21 stopped none and one. The same commit takes turns and legs out of E53.\n\nFound correct, on an export of f9add472bb52 with the tools of cycles 19 and 21 beside the new ones: every retained review that imports (259 of 325 folders, 12,771 events) gives 3,189 finite sides and 608 pairs that each name their job result; cycle 22 adds nothing to journals that cycle 19's or cycle 21's tools wrote, and their readers print the same bytes after; both demonstrations and the two documented walkthroughs print what the page promises; a reassessment, tried in a scratch clone with history, is attributed to its measurement and inspection jobs alone. The job view takes 329 ms where it took 261 on that journal, and its JSON for every job grows from 0.37 to 3.0 MB. A trial merge with this run's tip conflicts only in the test inventory and one trace manifest.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "f97e2049438a5032251cecc798e797c84fc479930403c5aea5c11cae0a4206f0"
     }
   ],
   "logs": {
@@ -1102,6 +1110,15 @@
       "lines": 7597,
       "gzip_bytes": null,
       "cutId": "a5175fea4b996b84c6f64dff39a31827fa87ac256241dcb1039db67ccba26364",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "f97e2049438a5032251cecc798e797c84fc479930403c5aea5c11cae0a4206f0": {
+      "url": null,
+      "bytes": 11630015,
+      "lines": 7863,
+      "gzip_bytes": null,
+      "cutId": "bc0331e3f4bddffe9f45aaafcf96e6c0108f6769d3095e967b3ae5dd6dedc0a5",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

@@ -7,8 +7,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 21, the sixty-three commits `e27e3e78c2a1` to `cc74e8b91850`. Fifty-three
-  findings follow, thirty-four of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
+- **Reviewed:** events-run cycles 1 to 22, the sixty-five commits `e27e3e78c2a1` to `f9add472bb52`. Fifty-four
+  findings follow, thirty-five of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
   resumes at a journal revision, which E1 asked for and which spares that reader E2; it verifies the whole
@@ -64,7 +64,15 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   jobs views: on the retained rounds 18 delegations link 42 plan revisions, 314 claims and 30 executions, as its
   commit says, and its documented walkthrough adds the 14, 8, 65 and zero observations it promises. Those
   three views and the two that share the job join now read every link first, so one link that does not check
-  stops five views for every case (E53).
+  stops five views for every case (E53). Cycle 22 has the job view follow a collected result to the worker rows
+  read from it, the judgments that cite them, the accepted review that selected its receipt and a measurement
+  another job reused, each matched at the journal revision asked for. Only readers change. On every retained
+  review that imports (259 folders, 12,771 events) each of 3,189 finite sides and 608 pairs names its job
+  result, a journal that cycle 19's tools filled reads the same, and the documented walkthroughs print what
+  they promise. `turns` and `legs` no longer read the plan links, which takes them out of E53. The job view of
+  one job now checks every Java worker row, reuse and judgment of every case first, and `claims`, `jobs` and
+  `submissions` every writer view of a review: one worker row that does not check stops `jobs` for every job,
+  and one such writer view stops the three together (E54).
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -109,7 +117,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 21. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 22. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -119,7 +127,7 @@ cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, 
 `1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, of
 `fd4091db165f`, the end of cycle 9, for E31 to E33, of `22294cc4030d`, the end of cycle 10, for E34 to E36, of
 `3fe8c6733784`, the end of cycle 11, for E37 and E38, of `2b4859732ddf`, the end of cycle 12, for E39, and of
-`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, of `7c955c108dfd`, the end of cycle 18, for E48 and E49, of `f7124870873f`, the end of cycle 19, for E50, of `ea596607df0e`, the end of cycle 20, for E51 and E52, and of `cc74e8b91850`, the end of cycle 21, from E53 on.
+`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, of `7c955c108dfd`, the end of cycle 18, for E48 and E49, of `f7124870873f`, the end of cycle 19, for E50, of `ea596607df0e`, the end of cycle 20, for E51 and E52, of `cc74e8b91850`, the end of cycle 21, for E53, and of `f9add472bb52`, the end of cycle 22, from E54 on.
 *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
@@ -180,6 +188,7 @@ weakness to fix when the file is next open.
 | E51 | low | The brief queue's round release and settlement now host the round recorder, opt-in: at settlement it runs between the receipt's commit and the queue's own mark that the round is sealed, in an unfinished release before the queue's note, and nothing limits its time | `53e12466da90` | `llm-dlc/tools/round_handoff.py:334-345,432,443,1059`, `engine/python/itl_events.py:106-108` |
 | E52 | low | A round that links an existing source review is imported only while that review is the working copy's edition: with a later edition on disk the declaration, the other memberships and the seal are refused with it, and the recovery the hook names fails the same way; the membership pins the commit that holds the linked edition | `53e12466da90` | `llm-dlc/tools/round_events.py:20-39,142-151,169`, `llm-dlc/tools/factory_events.py:302-304`, `llm-dlc/factory-events.md:531-532,555-556` |
 | E53 | low | The `claims` and `rounds` views join the three that stop together (E42): each now checks every link between a plan and a membership before it prints anything, so one link that does not check stops `claims`, `rounds`, `jobs`, `turns` and `legs` for every case and job | `2cd4c596bdac` | `llm-dlc/tools/round_plans.py:25,43,51,57,60,81`, `llm-dlc/tools/claim_events.py:311`, `llm-dlc/tools/round_events.py:301`, `llm-dlc/tools/factory_events.py:416-425,599,640,651` |
+| E54 | low | The job view of one job now checks every Java worker row, measurement reuse and judgment in the journal before it prints, and `claims`, `jobs` and `submissions` every writer view of a review: one worker row that does not check stops `jobs` for every job, and one such writer view stops the three for every claim, job and submission | `5d197dbeb536` | `llm-dlc/tools/job_evidence.py:20,26,29,89,100,103,135,148-176`, `llm-dlc/tools/writer_events.py:64-81,323`, `llm-dlc/tools/claim_events.py:314`, `llm-dlc/tools/factory_events.py:419-420,588-590,622,645` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -1712,6 +1721,97 @@ added on a repeat. The nine tests of `test_round_events.py`, 28 of `test_factory
 `test_merge_discovery.py` pass. A trial merge of this run's tip with `cc74e8b91850` conflicts only in the
 generated test inventory and one trace manifest.
 
+### E54, briefly
+
+- **E54, the job view behind every Java row, and three views behind every writer view (low, reproduced).**
+  Cycle 22's `job_evidence.connect` runs for `jobs`, with a job named or without
+  (`llm-dlc/tools/factory_events.py:419-420,588`). Before it attaches anything to the results it was asked
+  about, it checks every Java plan in the journal, linked to a merge or not (`job_evidence.py:148`), every
+  `WorkerOutput` and `CheckerExecuted` row against its registration, collector and execution (`:11-31`), every
+  `MeasurementReused` row (`:123-135`) and every judgment against the worker rows it cites (`:61-120`), and
+  raises at the first that differs. `writer_events.review_editions` reads every `ViewPublished` row of a review
+  and raises when its payload names another repository than its source (`writer_events.py:64-81`); `claims`
+  now calls it for every claim (`claim_events.py:314`), `jobs` through `connect` (`job_evidence.py:176`) and
+  `submissions` at its start (`writer_events.py:323`). Each command turns the error into one line that names no
+  row (`factory_events.py:590,622,645`).
+
+  Tried on copies of two journals, with cycle 21's tools beside cycle 22's: the demonstration's journal after
+  the documented imports (430 events) and the seven retained rounds (1,580 events). As imported, the nine
+  factory views, `jobs JOB` and `claims CLAIM` exit 0 under both builds.
+
+  | One row appended through `Events.append` | cycle 21's views | cycle 22's views |
+  |---|---|---|
+  | a copy of a real `WorkerOutput` or `CheckerExecuted` row under a key of its own | all answer | `jobs` exits 2 for every job, a job of another case included |
+  | a `ViewPublished` row of a review under another repository's source | `submissions` ends in a traceback; the rest answer | `claims`, `jobs` and `submissions` exit 2, for every claim and job |
+  | E53's row, a `RoundPlanLinked` that names another membership | `claims`, `rounds`, `jobs`, `turns` and `legs` exit 2 | `claims`, `rounds` and `jobs` exit 2 |
+
+  Two things improve in the same commit: `turns` and `legs` no longer read the links, because the job join
+  reads evidence for `jobs` alone (`factory_events.py:588`), and `submissions` words its refusal where it ended
+  in a traceback.
+
+  *Failing scenario.* As for E42 and E53: a later build that shapes a worker row, a reuse or a writer view
+  differently, an import from a checkout whose records moved on, or a program using the documented
+  `Events.append`, leaves one row the reader refuses. The journal is append-only, so from then on `jobs` lists
+  no job of that worktree, a job of an unrelated case included, and after a writer view no claim and no
+  submission either, at any head that includes the row. *Fix:* check a row where it is shown. `connect` was
+  asked about some results: it can take the worker rows whose second input is one of them and the judgments
+  that cite those rows, mark on the result a row that does not check, and leave other cases unread, which also
+  makes `jobs JOB` cost what that job has. `review_editions` leaves out, and reports, a view it cannot read. A
+  view that must refuse names the row.
+
+#### Read and found correct in cycle 22
+
+Two commits, `5d197dbeb536` and `f9add472bb52`: Python under `llm-dlc/tools` with one new module,
+`job_evidence.py`, two documents and the events run's own page. No engine code changes, and only readers
+change: what the importers append is what it was. Checked on an export of `f9add472bb52` with cycle 19's
+release binary, and the tools of cycles 19 and 21 beside the new ones.
+
+**Every retained review.** `import-java FOLDER` for each of the 325 folders that hold a `review.json`: 259
+import and 66 are refused for their own records (34 have no handoff, 16 miss worker evidence for a reviewed
+side, 12 need prior evidence at a commit the export does not hold, three have a plan that does not identify the
+pull request and one names no public pull request), the same counts under cycle 19's tools, and either build
+leaves 12,771 events and adds none on a second pass. The claims view then holds 323 plans, 3,644 reviewed sides, 3,189 of them of a finite kind, and
+608 pairs. The job view holds 323 results, 307 with a Java execution, 3,917 worker rows and 3,972 judgment
+entries: 3,346 sides, 608 pairs, 12 caller qualifications and six admissions. Every finite side and every pair
+names a job result there. The 12 sides with a caller qualification name two, their own job and the job that
+checked the caller, and the 292 sides that name none are all open. The commit counts 3,151 sides and
+608 pairs over 244 reviews, a narrower choice of folders than this one.
+
+**Older journals.** Cycle 22's importer adds nothing to the journal cycle 19's tools wrote from those folders,
+and nothing to the one cycle 21's wrote from the retained rounds, where it records by itself what cycle 21
+did (398 observations before review, 1,043 with it, none on repeat). Its nine views exit 0 on both. Cycle
+19's `claims`, `jobs` and `cases` and cycle 21's `rounds`, `claims`, `jobs` and `cases` print the same bytes
+after its import as before. The layouts the new reader depends on have not moved since they were introduced:
+a plan's key and an execution's two inputs in cycle 6, a reuse row's two inputs in cycle 10.
+
+**The walkthroughs.** Both demonstrations end with exit 0, 95 events and nothing added on a repeat. *Follow the
+checker into the accepted review*, run as printed: at the execution head the job shows six worker rows and no
+judgment; at the end it shows six judgments under the review's digest, "bytes parent refuted" and "bytes fix
+established" among them, and the acceptance; `submissions` shows that review with its one selected receipt and
+"6 recorded judgments", and `claims bytes` the same acceptance ID. *Find who made a measurement* imports 116,
+48, 81 and 90 observations; the original job then says "measurements reused by" and the consumer "measured by",
+through one event, only the consumer has judgments, 22 of them, and each side of Q1 lists "2 selectors ·
+control Q3". The nine reports print the same bytes from the live journal of 430 events and from its snapshot.
+
+**A reassessment.** That branch of the reader needs the selected commit in Git, which the export does not
+have. In a scratch clone with history and a sparse checkout of `f9add472bb52`, the two Guava 8921 assessments
+import (84 and 21 observations, none on repeat) and give 14 reassessments. The job view puts five on the job
+of their fresh measurement and one on the job of its replacement inspection, and none on the jobs of the
+original observations, as its comment says.
+
+**Cost and size.** On the 12,771 events, best of three: `jobs --json` takes 329 ms where cycle 21's took 261,
+`jobs JOB --json` 321 where 259, `claims --json` 334 where 315, and the other views what they took; on the
+retained rounds `turns` takes 80 ms where it took 125. All of it is linear in the journal. What `jobs` prints
+grows more: the JSON of every job from 365,906 to 3,039,246 bytes and of one job from 1,258 to 12,208, the
+text of every job from 204,152 to 303,351. The text lists worker rows and judgments only when a job is named
+(3,367 bytes for one), so a reader with a budget names the job.
+
+**The boundary and the merge.** No file of the queue, the operational writer, an external service or the
+publication settings changes; `writer_events.py` is the events run's own adapter, and no hook changes. The 29
+tests of `test_factory_events.py` and the nine each of `test_round_events.py` and `test_merge_wave_view.py`
+pass. A trial merge of this run's tip with `f9add472bb52` conflicts only in the generated test inventory and
+one trace manifest.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -2782,7 +2882,7 @@ something else, which was not profiled: `test_performance.py` (297 s), `test_sin
 
 ## Next
 
-1. Review events-run cycle 22 and whatever follows, starting after `cc74e8b91850`.
+1. Review events-run cycle 23 and whatever follows, starting after `f9add472bb52`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -2969,3 +3069,16 @@ and after. For the walkthrough: the block of commands as printed, with `XDG_STAT
 For the plan observer: `claim_events.record(ROOT, CASE, PIN, "PlanChecked")` three times from each build, with
 `Events.append` counted. For E53: `Events.append([event("round-plans", ANY_KEY, "RoundPlanLinked", DATA,
 inputs=[OTHER_MEMBERSHIP, REGISTRATION])])` on a copy of that journal, then the nine views with `--json`.
+E54 and the cycle 22 checks used the same tree with `f9add472bb52`'s `llm-dlc/tools` and the tools of cycles
+19 and 21 beside them. For every retained review: `import-java FOLDER` for each folder under
+`verification/projects` that holds a `review.json`, twice, into one journal by cycle 19's tools and then cycle
+22's and into another by cycle 22's alone, then `claims --json` and `jobs --json`, counting the reviewed sides
+and pairs of the first whose event is a judgment of some result in the second. For the walkthroughs: the two
+blocks of commands as printed, on the demonstration kept with `--keep`. For the reassessment: `git clone
+--shared --no-checkout`, a sparse checkout of `llm-dlc/tools`, `llm-dlc/site`, `engine/python`, `jobs`,
+`lib/python`, `lib/tools`, `examples/tools`, the Guava 8921 case and its jobs' folders under
+`verification/results` and `verification/jobs`, and the two `import-java` of the page. For E54: on a copy of
+each journal's state folder, `Events.append([event(ROW_SOURCE, ANY_KEY, ROW_KIND, ROW_DATA, inputs=ROW_INPUTS)])`
+for a worker row of that journal, and `event("writer/another-repository", ANY_KEY, "ViewPublished", DATA,
+inputs=[])` with the data of a review's view, then the nine views, `jobs JOB` and `claims CLAIM` with `--json`
+from each build.
