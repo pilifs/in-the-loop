@@ -203,6 +203,17 @@ fn a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite() {
     assert!(!trial.parent.steps[1].gap);
     assert!(Workflow::read(&saved).unwrap().steps[1].gap);
     assert!(Workflow::at(&saved, "absent").is_err());
+    // The view handed back with a prefix is the view of exactly that prefix: a reader of both replays once.
+    for (count, head) in heads.iter().enumerate() {
+        let (workflow, index) = Workflow::at_with_view(&saved, &head.sha256).unwrap();
+        assert_eq!(workflow.steps, Workflow::at(&saved, &head.sha256).unwrap().steps);
+        let mut alone = Owner::new(Index, 1);
+        for (events, _) in saved.groups().take(count + 1) {
+            alone.replay(alone.next_offset(), events, |_, _, _| {}).unwrap();
+        }
+        assert_eq!(index.state(0), alone.state(0));
+        assert_eq!(index.next_offset(), alone.next_offset());
+    }
     let many = Trial::read_many(&saved, pin(0), pin(4), &[Id(9), Id(12)]).unwrap();
     assert_eq!(many.additional, [Id(12)]);
     assert_eq!(many.evidence, trial.evidence);

@@ -4,7 +4,7 @@ use super::{extension, Step, Workflow};
 use crate::{Fact, Id, Outcome, Record};
 use itl_engine::{selection::{Candidate, Decision, Order, Selection}, sha256};
 use serde::Serialize;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 pub(super) const ENTRY: u32 = 0x49544c04;
 pub(super) const FIRST: u32 = 0x49544c05;
@@ -90,7 +90,7 @@ impl Workflow {
 }
 
 pub(super) fn replay(
-    rows: &[&Record], before: &str, steps: &[Step], ids: &BTreeMap<Id, usize>,
+    rows: &[&Record], before: &str, steps: &[Step], ids: &HashMap<Id, usize>,
 ) -> Result<Step, &'static str> {
     let (seal, entries) = rows.split_last().ok_or("missing pick")?;
     let mut candidates = Vec::with_capacity(entries.len());

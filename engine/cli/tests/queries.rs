@@ -10,6 +10,25 @@ fn offline_client_checks_both_causes_at_joins_and_replays_a_narrower_plan() {
 }
 
 #[test]
+fn a_report_reaches_its_reader_whole_and_ends_quietly_when_the_reader_has_left() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    use std::process::Stdio;
+    let temp = tempfile::tempdir().unwrap();
+    let (root, state) = (temp.path().join("checkout"), temp.path().join("state"));
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    let report = |stdout: Stdio| Command::new(env!("CARGO_BIN_EXE_itl")).env_clear().env("XDG_STATE_HOME", &state)
+        .current_dir(&root).arg("inference").stdout(stdout).stderr(Stdio::piped()).output().unwrap();
+    let read = report(Stdio::piped());
+    assert!(read.status.success() && read.stderr.is_empty(), "{read:?}");
+    assert_eq!(String::from_utf8(read.stdout).unwrap().lines().count(), 2);
+    // The reader closed its end before the first byte, as head does once it has enough.
+    let (reader, writer) = std::io::pipe().unwrap();
+    drop(reader);
+    let left = report(writer.into());
+    assert!(left.status.success() && left.stderr.is_empty(), "{left:?}");
+}
+
+#[test]
 fn one_binary_supplies_a_matching_client_outside_the_checkout() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     use std::{fs, os::unix::fs::symlink};

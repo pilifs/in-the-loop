@@ -4,7 +4,7 @@
 use crate::{Archive, Decision, Fact, Id, Index, Outcome, Record, Source};
 use itl_engine::{journal::History, selection::Arrival, sha256, Owner};
 use serde::Serialize;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 mod fresh;
 pub use fresh::{FreshInputs, FreshStart};
@@ -18,10 +18,14 @@ const CONTINUATION: u32 = 0x49544c07;
 const REQUEST: u32 = 0x49544c08;
 
 fn key(parent: Id, pin: Option<[u8; 32]>) -> [u8; 32] {
-    let mut data = b"itl-consumes/v1\0".to_vec();
-    data.extend_from_slice(&parent.0.to_be_bytes());
-    if let Some(bytes) = pin { data.extend_from_slice(&bytes); }
-    sha256(&data)
+    // 16 bytes of domain, the 16 of the ID, and the 32 of a pin when there is one.
+    let mut data = [0; 64];
+    data[..16].copy_from_slice(b"itl-consumes/v1\0");
+    data[16..32].copy_from_slice(&parent.0.to_be_bytes());
+    match pin {
+        Some(bytes) => { data[32..].copy_from_slice(&bytes); sha256(&data) }
+        None => sha256(&data[..32]),
+    }
 }
 
 fn extension(id: Id, topic: u32, cause: Id, sha256: [u8; 32]) -> Record {
@@ -127,21 +131,31 @@ impl Workflow {
     /// Reconstruct a committed prefix. A late completion must never be
     /// visible in a projection of the prefix that predates it.
     pub fn at(history: &History<Archive>, revision: &str) -> Result<Self, &'static str> {
+        Ok(Self::at_with_view(history, revision)?.0)
+    }
+
+    /// The same prefix with the standard view of it, which the projection replays to tell a first
+    /// delivery from a repeated one. A caller that needs both reads the history once.
+    pub fn at_with_view(history: &History<Archive>, revision: &str) -> Result<(Self, Owner<Index>), &'static str> {
         let count = boundary(history, revision)?;
         Self::through(history, count, revision)
     }
 
-    fn through(history: &History<Archive>, count: usize, revision: &str) -> Result<Self, &'static str> {
+    fn through(history: &History<Archive>, count: usize, revision: &str)
+        -> Result<(Self, Owner<Index>), &'static str>
+    {
         let mut index = Owner::new(Index, 1);
         let mut steps = Vec::new();
-        let mut ids = BTreeMap::new();
-        let mut prior = BTreeMap::new();
+        // Looked up for every declared input and never listed, so neither needs an order.
+        let mut ids = HashMap::new();
+        let mut prior = HashMap::new();
         let mut opaque = 0;
         let mut before = "";
+        let mut decisions = Vec::new();
         for (group, (events, commit)) in history.groups().take(count).enumerate() {
             let parent = before;
             before = &commit.head().sha256;
-            let mut decisions = Vec::with_capacity(events.len());
+            decisions.clear();
             index.replay(index.next_offset(), events, |_, decision, _| decisions.push(decision))
                 .map_err(|_| "invalid observation stream")?;
             if events.iter().any(|e| matches!(e.input.fact,
@@ -165,7 +179,7 @@ impl Workflow {
             let mut started = BTreeSet::new();
             let mut finished = BTreeSet::new();
             let mut context_edge = None;
-            for (event, decision) in events.iter().zip(decisions) {
+            for (event, &decision) in events.iter().zip(&decisions) {
                 let preceding = context_edge.take();
                 let row = &event.input;
                 match decision {
@@ -267,7 +281,7 @@ impl Workflow {
                 }
             }
         }
-        Ok(Self { revision: revision.to_owned(), steps, opaque, arrivals })
+        Ok((Self { revision: revision.to_owned(), steps, opaque, arrivals }, index))
     }
 }
 
@@ -324,8 +338,8 @@ impl TrialWindow {
         let start = boundary(history, parent)?;
         let end = boundary(history, revision)?;
         if start > end { return Err("status head precedes the parent"); }
-        Ok(Self { parent: Workflow::through(history, start, parent)?,
-                  later: Workflow::through(history, end, revision)? })
+        Ok(Self { parent: Workflow::through(history, start, parent)?.0,
+                  later: Workflow::through(history, end, revision)?.0 })
     }
 
     pub fn parent(&self) -> &Workflow { &self.parent }

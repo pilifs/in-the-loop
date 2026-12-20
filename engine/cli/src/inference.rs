@@ -2,7 +2,7 @@
 use crate::Result;
 use itl_engine::{digest_hex, inference::{Boundary, Lineage}, selection::{Order, Selection}};
 use itl_local::Store;
-use itl_standard::{workflow::Workflow, Client, Index, Id};
+use itl_standard::{workflow::Workflow, Client, Id};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::{collections::HashMap, env, io::{self, BufRead, Read, Write}, path::PathBuf};
@@ -140,36 +140,36 @@ fn declared_inputs(workflow: &Workflow, last: usize, label: impl Fn(usize) -> bo
     Ok((index, roles))
 }
 
-fn show_source(workflow: &Workflow, source: Id) -> Result<()> {
+fn show_source(out: &mut impl Write, workflow: &Workflow, source: Id) -> Result<()> {
     let steps = &workflow.steps;
     let at = steps.iter().position(|s| s.invocation == source).ok_or("unknown source")?;
     let targets = steps.iter().enumerate().skip(at + 1)
         .filter_map(|(i, s)| s.pick.is_none().then_some(i as u32)).collect::<Vec<_>>();
-    println!("Which later attempts list {source} directly?\nJournal {}", workflow.revision);
+    writeln!(out, "Which later attempts list {source} directly?\nJournal {}", workflow.revision)?;
     if targets.is_empty() {
-        println!("No later attempts at this revision.");
+        writeln!(out, "No later attempts at this revision.")?;
     } else {
         let (index, roles) = declared_inputs(workflow, steps.len()-1, |i| i > at)?;
         let result = index.occurrences(index.head(), &[at as u32], &targets, false)?;
         let rows = result.matches.unwrap();
-        println!("{} direct uses in {} attempts · {} later attempts · {} capture gaps",
-                 result.counts[0].1, rows.len(), targets.len(), result.unknown.len());
+        writeln!(out, "{} direct uses in {} attempts · {} later attempts · {} capture gaps",
+                 result.counts[0].1, rows.len(), targets.len(), result.unknown.len())?;
         for (target, hits) in rows {
             for (_, pos, label) in hits {
-                println!("  {} · position {} · {}", steps[target as usize].invocation,
-                         pos+1, roles[label as usize-1]);
+                writeln!(out, "  {} · position {} · {}", steps[target as usize].invocation,
+                         pos+1, roles[label as usize-1])?;
             }
         }
         for (target, _) in result.unknown {
-            println!("  {} · unknown inputs", steps[target as usize].invocation);
+            writeln!(out, "  {} · unknown inputs", steps[target as usize].invocation)?;
         }
     }
-    if workflow.opaque != 0 { println!("{} unrecognized extensions.", workflow.opaque); }
-    println!("Declared context then files. Indirect routes and provider delivery are outside this check.");
+    if workflow.opaque != 0 { writeln!(out, "{} unrecognized extensions.", workflow.opaque)?; }
+    writeln!(out, "Declared context then files. Indirect routes and provider delivery are outside this check.")?;
     Ok(())
 }
 
-fn show_bypass(workflow: &Workflow, [source, handoff, target]: [Id; 3]) -> Result<()> {
+fn show_bypass(out: &mut impl Write, workflow: &Workflow, [source, handoff, target]: [Id; 3]) -> Result<()> {
     if source == handoff || source == target || handoff == target {
         return Err("--bypass needs three different IDs for source, handoff and target".into());
     }
@@ -183,44 +183,44 @@ fn show_bypass(workflow: &Workflow, [source, handoff, target]: [Id; 3]) -> Resul
     let triple = (from as u32, via as u32, to as u32);
     let paths = index.bypass_witnesses(index.head(), &[triple], &[], &[])?;
     let (through, around) = &paths[0];
-    println!("How could {source} reach {target}?\nJournal {}", workflow.revision);
+    writeln!(out, "How could {source} reach {target}?\nJournal {}", workflow.revision)?;
     for (name, path) in [("Through", through), ("Around", around)] {
-        println!("{name} handoff {handoff}");
+        writeln!(out, "{name} handoff {handoff}")?;
         if path.ids.is_empty() {
-            println!("  No recorded path at this revision.");
+            writeln!(out, "  No recorded path at this revision.")?;
             continue;
         }
-        println!("  {source}");
+        writeln!(out, "  {source}")?;
         for (&id, &role) in path.ids[1..].iter().zip(&path.labels) {
-            println!("  → {} → {}", roles[role as usize - 1], steps[id as usize].invocation);
+            writeln!(out, "  → {} → {}", roles[role as usize - 1], steps[id as usize].invocation)?;
         }
     }
     let gaps = steps.iter().filter(|s| s.gap).count();
-    if gaps > 0 { println!("Capture gaps in this journal · {gaps}. Tracing stops at a gap."); }
-    if workflow.opaque != 0 { println!("{} unrecognized extensions.", workflow.opaque); }
-    if workflow.has_picks() { println!("Each pick counts as one input. Tracing stops at the pick."); }
-    println!("Each path shown is a shortest chain of declared inputs. Provider delivery and influence remain unknown.");
+    if gaps > 0 { writeln!(out, "Capture gaps in this journal · {gaps}. Tracing stops at a gap.")?; }
+    if workflow.opaque != 0 { writeln!(out, "{} unrecognized extensions.", workflow.opaque)?; }
+    if workflow.has_picks() { writeln!(out, "Each pick counts as one input. Tracing stops at the pick.")?; }
+    writeln!(out, "Each path shown is a shortest chain of declared inputs. Provider delivery and influence remain unknown.")?;
     Ok(())
 }
 
-fn show_origins(workflow: &Workflow, left: usize, right: usize) -> Result<()> {
+fn show_origins(out: &mut impl Write, workflow: &Workflow, left: usize, right: usize) -> Result<()> {
     let (index, roles) = declared_inputs(workflow, left.max(right), |i| i == left || i == right)?;
     let pair = [(left as u32, right as u32)];
     match index.input_diffs(index.head(), &pair)?.pop().flatten() {
         Some(diff) if diff.change != "same" => {
-            println!("First difference in declared inputs · position {} (context then files)", diff.prefix + 1);
+            writeln!(out, "First difference in declared inputs · position {} (context then files)", diff.prefix + 1)?;
             for (side, window) in [("First", diff.left), ("Second", diff.right)] {
                 if let Some((id, role)) = window.first {
                     let step = &workflow.steps[id as usize];
-                    println!("  {side} · {} {}", roles[role as usize - 1], step.invocation);
+                    writeln!(out, "  {side} · {} {}", roles[role as usize - 1], step.invocation)?;
                 } else {
-                    println!("  {side} · no input in the changed interval");
+                    writeln!(out, "  {side} · no input in the changed interval")?;
                 }
             }
-            if diff.suffix > 0 { println!("  Matching inputs at the end · {}", diff.suffix); }
+            if diff.suffix > 0 { writeln!(out, "  Matching inputs at the end · {}", diff.suffix)?; }
         }
-        Some(_) => println!("Declared input order and roles match."),
-        None => println!("Declared input comparison incomplete."),
+        Some(_) => writeln!(out, "Declared input order and roles match.")?,
+        None => writeln!(out, "Declared input comparison incomplete.")?,
     }
     let origins = index.origins(index.head(), left as u32, right as u32, &[])?;
     let mut counts = [0usize; 3];
@@ -253,27 +253,45 @@ fn show_origins(workflow: &Workflow, left: usize, right: usize) -> Result<()> {
             if pair.0 != pair.1 { witness = Some((indirect, source, pair)); }
         }
     }
-    println!("Declared dependencies, including earlier steps");
+    writeln!(out, "Declared dependencies, including earlier steps")?;
     for (i, label) in ["First only", "Second only", "Both"].iter().enumerate() {
         let latest = example[i].map(|id| format!(" · latest {id}")).unwrap_or_default();
-        println!("  {label} · {}{latest}", counts[i]);
+        writeln!(out, "  {label} · {}{latest}", counts[i])?;
     }
     if let Some((indirect, id, (a, b))) = witness {
-        println!("One shared input took different routes · {id}");
-        println!("  First · {a}\n  Second · {b}");
+        writeln!(out, "One shared input took different routes · {id}")?;
+        writeln!(out, "  First · {a}\n  Second · {b}")?;
         if let Some((via, to)) = indirect {
-            println!("  Trace the indirect route in this journal with --bypass {id} {} {}",
-                     workflow.steps[via as usize].invocation, workflow.steps[to].invocation);
+            writeln!(out, "  Trace the indirect route in this journal with --bypass {id} {} {}",
+                     workflow.steps[via as usize].invocation, workflow.steps[to].invocation)?;
         }
     }
     if !origins.stops.is_empty() {
-        println!("Incomplete records where tracing stopped · {}", origins.stops.len());
+        writeln!(out, "Incomplete records where tracing stopped · {}", origins.stops.len())?;
     }
     Ok(())
 }
 
-pub fn run(mut args: &[&str]) -> Result<()> {
+pub fn run(args: &[&str]) -> Result<()> {
     if args == ["--stdio"] { return stream(io::stdin().lock(), io::stdout().lock()); }
+    // Standard output alone is flushed at every line: an export of a long history is one line of
+    // megabytes, and a comparison a few dozen short ones.
+    let mut out = io::BufWriter::with_capacity(1 << 16, io::stdout().lock());
+    match report(args, &mut out).and_then(|()| Ok(out.flush()?)) {
+        // A short reader such as head has already taken everything it needs. Nothing is recorded here.
+        Err(error) if reader_left(error.as_ref()) => Ok(()),
+        result => result,
+    }
+}
+
+// The export reaches the writer through the JSON encoder, which wraps what the pipe answered.
+fn reader_left(error: &(dyn std::error::Error + 'static)) -> bool {
+    let kind = error.downcast_ref::<io::Error>().map(io::Error::kind)
+        .or_else(|| error.downcast_ref::<serde_json::Error>().and_then(serde_json::Error::io_error_kind));
+    kind == Some(io::ErrorKind::BrokenPipe)
+}
+
+fn report(mut args: &[&str], out: &mut impl Write) -> Result<()> {
     let (mut dir, mut at, mut export) = (None, None, false);
     let mut questions = false;
     let mut source = None;
@@ -306,8 +324,8 @@ pub fn run(mut args: &[&str]) -> Result<()> {
             match Store::read_history(root) {
                 Err(e) if e.to_string() == "no recorded history" && !export && ids.is_empty()
                     && source.is_none() && bypass.is_none() && at.is_none() => {
-                    println!("No recorded attempts. Record a command with itl run -- PROGRAM [ARGS...]");
-                    println!("To try a synthetic history separately, run itl demo first-review");
+                    writeln!(out, "No recorded attempts. Record a command with itl run -- PROGRAM [ARGS...]")?;
+                    writeln!(out, "To try a synthetic history separately, run itl demo first-review")?;
                     return Ok(());
                 }
                 result => result?,
@@ -315,46 +333,51 @@ pub fn run(mut args: &[&str]) -> Result<()> {
         }
     };
     let head = at.unwrap_or(&history.head().sha256);
-    let workflow = Workflow::at(&history, head)?;
+    // Client and base are resolved at this same committed boundary: the view is the one the
+    // workflow was projected with.
+    let (workflow, index) = Workflow::at_with_view(&history, head)?;
     if let Some(triple) = bypass {
-        return show_bypass(&workflow, triple);
+        return show_bypass(out, &workflow, triple);
     }
     if let Some(source) = source {
         if export || !ids.is_empty() { return Err("use --source without --json or a comparison pair".into()); }
-        return show_source(&workflow, source);
-    }
-    // Resolve client and base only at this same committed boundary.
-    let mut index = itl_engine::Owner::new(Index, 1);
-    for (events, commit) in history.groups() {
-        index.replay(index.next_offset(), events, |_, _, _| {})?;
-        if commit.head().sha256 == head { break; }
+        return show_source(out, &workflow, source);
     }
     let view = index.state(0).unwrap();
+    // Check every step against the view, in order. Only a row that is printed becomes JSON.
     let mut starts = view.invocations();
-    let mut rows = Vec::new();
+    let mut started = Vec::with_capacity(workflow.steps.len());
     for step in &workflow.steps {
+        started.push(if step.session.is_some() {
+            Some(starts.next().filter(|s| s.id == step.invocation).ok_or("journal start mismatch")?)
+        } else {
+            if questions && step.pick.is_none() { return Err("missing selection".into()); }
+            None
+        });
+    }
+    let row = |i: usize| {
+        let step = &workflow.steps[i];
         let mut row = json!({"id":step.invocation, "session":step.session, "context":step.context,
             "conversation":step.conversation, "files":step.inputs, "output":step.output.map(digest_hex),
             "outcome":step.outcome, "gap":step.gap, "experiment":step.request, "pick":step.pick});
-        if step.session.is_some() {
-            let start = starts.next().filter(|s| s.id == step.invocation).ok_or("journal start mismatch")?;
+        if let Some(start) = started[i] {
             let client = view.session(start.session).map(|a| a.client).filter(|c| *c != Client::Other);
             row["client"] = json!(client);
             row["base"] = json!(start.base);
             row["started_ms"] = json!(start.at_ms);
             row["instructions"] = json!(start.instructions.map(digest_hex));
-        } else if questions {
+        } else if let (true, Some(pick)) = (questions, &step.pick) {
             // The verified pick seals the candidate list *and* which finishes
             // were visible then. Later completions in workflow must stay out.
-            let pick = step.pick.as_ref().ok_or("missing selection")?;
             let order = match pick.order { Order::Earliest => Order::Listed, Order::Listed => Order::Earliest };
             let other = Selection { order, candidates: pick.candidates.iter().map(|c| c.candidate()).collect() };
             row["alternative"] = json!({"order":order, "decision":other.decide()});
         }
-        rows.push(row);
-    }
+        row
+    };
     if export {
         if !ids.is_empty() { return Err("--json exports the entire visible inventory".into()); }
+        let rows = (0..workflow.steps.len()).map(row).collect::<Vec<_>>();
         let mut data = json!({"schema":"itl-inference-local/v1","revision":head,
                               "opaque":workflow.opaque, "records":rows});
         if questions {
@@ -364,46 +387,69 @@ pub fn run(mut args: &[&str]) -> Result<()> {
             data["schema"] = json!("itl-inference-questions/v1");
             data["first"] = json!(first.head().sha256);
         }
-        println!("{data}");
+        serde_json::to_writer(&mut *out, &data)?;
+        writeln!(out)?;
         return Ok(());
     }
-    let attempts = (0..rows.len()).filter(|&i| workflow.steps[i].pick.is_none()).collect::<Vec<_>>();
+    let attempts = (0..workflow.steps.len()).filter(|&i| workflow.steps[i].pick.is_none()).collect::<Vec<_>>();
     let find = |id: &Id| attempts.iter().copied().find(|&i| workflow.steps[i].invocation == *id).ok_or("unknown invocation");
     let (left, right) = match ids.as_slice() {
         [] if attempts.len() >= 2 => (attempts[attempts.len()-2], attempts[attempts.len()-1]),
         [] => {
             if let Some(&i) = attempts.first() {
-                let a = &rows[i];
-                println!("One attempt · {}\nJournal {head}", a["id"]);
-                println!("Starting commit {} · client {} · declared context {}", a["base"], a["client"], a["context"]);
-                println!("Declared file producers {} · output bytes {}", a["files"], a["output"]);
-                println!("Capture gap {} · outcome {} · provider request unobserved", a["gap"], a["outcome"]);
+                let a = row(i);
+                writeln!(out, "One attempt · {}\nJournal {head}", a["id"])?;
+                writeln!(out, "Starting commit {} · client {} · declared context {}", a["base"], a["client"], a["context"])?;
+                writeln!(out, "Declared file producers {} · output bytes {}", a["files"], a["output"])?;
+                writeln!(out, "Capture gap {} · outcome {} · provider request unobserved", a["gap"], a["outcome"])?;
             } else {
-                println!("No recorded attempts at this revision. Try itl demo first-review separately.");
+                writeln!(out, "No recorded attempts at this revision. Try itl demo first-review separately.")?;
             }
-            println!("Compare two starts after recording another with itl run -- PROGRAM [ARGS...]");
+            writeln!(out, "Compare two starts after recording another with itl run -- PROGRAM [ARGS...]")?;
             return Ok(());
         }
         [a, b] => (find(a)?, find(b)?),
         _ => return Err("expected two invocation IDs or neither".into()),
     };
-    let (a, b) = (&rows[left], &rows[right]);
-    println!("What changed between these attempts?\n{} → {}\nJournal {head}", a["id"], b["id"]);
+    let (a, b) = (row(left), row(right));
+    writeln!(out, "What changed between these attempts?\n{} → {}\nJournal {head}", a["id"], b["id"])?;
     for (key, label) in [("client","Client"), ("base","Starting commit"), ("instructions","Instruction bytes"),
         ("session","Local session"), ("context","Declared context"),
         ("conversation","Conversation predecessor"), ("files","Declared file producers"),
         ("experiment","Experiment plan"), ("output","Output bytes"), ("outcome","Process outcome")] {
         match (&a[key], &b[key]) {
             (Value::Null, Value::Null) if key == "conversation" => (),
-            (x, y) if key == "conversation" && x != y => println!("  {label} · changed  {x} → {y}"),
-            (Value::Null, _) | (_, Value::Null) => println!("  {label} · unknown"),
-            (x, y) if x == y => println!("  {label} · same"),
-            (x, y) => println!("  {label} · changed  {x} → {y}"),
+            (x, y) if key == "conversation" && x != y => writeln!(out, "  {label} · changed  {x} → {y}")?,
+            (Value::Null, _) | (_, Value::Null) => writeln!(out, "  {label} · unknown")?,
+            (x, y) if x == y => writeln!(out, "  {label} · same")?,
+            (x, y) => writeln!(out, "  {label} · changed  {x} → {y}")?,
         }
     }
-    show_origins(&workflow, left, right)?;
-    if a["gap"] == true || b["gap"] == true { println!("Capture gap reported."); }
-    if workflow.opaque != 0 { println!("{} unrecognized extensions.", workflow.opaque); }
-    println!("The wrapper did not observe the model, provider request or sampling. The cause remains open.");
+    show_origins(out, &workflow, left, right)?;
+    if a["gap"] == true || b["gap"] == true { writeln!(out, "Capture gap reported.")?; }
+    if workflow.opaque != 0 { writeln!(out, "{} unrecognized extensions.", workflow.opaque)?; }
+    writeln!(out, "The wrapper did not observe the model, provider request or sampling. The cause remains open.")?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_closed_pipe_is_recognised_from_a_report_line_and_from_the_export() {
+        struct Closed(io::ErrorKind);
+        impl Write for Closed {
+            fn write(&mut self, _: &[u8]) -> io::Result<usize> { Err(self.0.into()) }
+            fn flush(&mut self) -> io::Result<()> { Ok(()) }
+        }
+        let line = |kind| -> Result<()> { Ok(writeln!(Closed(kind), "a line")?) };
+        let export = |kind| -> Result<()> { Ok(serde_json::to_writer(Closed(kind), &json!({"records": []}))?) };
+        for failed in [line, export] {
+            assert!(reader_left(failed(io::ErrorKind::BrokenPipe).unwrap_err().as_ref()));
+            // A full disk, or anything else, is still an error to report.
+            assert!(!reader_left(failed(io::ErrorKind::StorageFull).unwrap_err().as_ref()));
+        }
+        assert!(!reader_left(Box::<dyn std::error::Error>::from("unknown invocation").as_ref()));
+    }
 }

@@ -16,7 +16,11 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 - **Optimised, in landed code the events run does not touch:** `itl questions`, `itl ask` and `itl init` took 130
   to 159 ms for a listing or a help page and now take 32 to 43 for most commands (`questions list` 32 ms,
   `ask java/review` 34, `ask pelican/winner` 36, best of 40); reading and checking an inventory in the catalog's
-  Python takes about 40% less; reading a journal of 200,000 records takes 17% less and appending to it 14% less.
+  Python takes about 40% less; reading a journal of 200,000 records takes 17% less and appending to it 14% less;
+  `itl inference` takes 21 to 26% less on a workflow journal of 2,000 to 32,000 steps, and no longer ends in a
+  panic when its reader leaves.
+- **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
+  its input. Nothing super-linear was found in landed code; the one quadratic cost seen is the events run's (E29).
 - **The `itl questions` command line:** its seventeen commands and the six overlapping withdrawal forms are mapped
   [below](#the-itl-questions-command-line). The calculation behind them was already one; the catalog now declares
   one command for each invocation, reads one declaration for `ask` and one shared inventory for `compare`, with the
@@ -526,6 +530,10 @@ restricted after it is made (`:290`), and the four report files of the CLI, as E
 | Verify a 200,000-record journal (`recover`) | 424 to 431 ms | 375 to 383 ms | both |
 | One read at 200,000 records (verify, decode, project) | 515 to 518 ms | 421 to 434 ms | both |
 | One append at 200,000 records (two scans and a projection) | 939 to 950 ms | 796 to 817 ms | both; the second scan is E1 |
+| `itl inference`, a workflow journal of 8,000 steps (24 MB), best of 7 | 282 ms | 223 ms | [The projection after verification](#the-projection-after-verification) |
+| `itl inference --json`, the same journal | 344 ms | 287 ms | the same |
+| `itl impact ID`, `impact --protect ID`, `impact --export`, the same journal | 255, 281, 291 ms | 243, 248, 272 ms | the same |
+| Verification alone, the same journal (`impact --head`) | 179 ms | 177 ms | unchanged: what the others are measured against |
 
 Machine: AMD EPYC 9V74, release builds, best of five in memory for the journal rows, three runs each for the
 commands. The journal benchmark is a scratch crate outside the checkout; the two tests added to the repository
@@ -665,6 +673,97 @@ follow from that, neither applied:
   off every recording at any size, and a checkpoint takes the cost from the size of the history to the size of what
   is new. Both are in `engine/local/src/lib.rs`, which the events run edits.
 
+### The projection after verification
+
+Every command that reads the workflow (`itl run` before it records, `pick`, `impact`, `inference`, `why`, `show`)
+verifies the journal and then projects it: `Workflow::through` in `engine/standard/src/workflow.rs` replays the
+standard view group by group, to tell a first delivery from a repeated one, and builds the steps from the
+decisions. On a synthetic workflow journal of 8,000 steps (24 MB) the verification is 155 ms and that projection 36.
+`itl inference` then replayed the view a second time from the first record (15 ms), built a JSON row for every step
+whatever it was asked to print (10 ms), and wrote each line with a system call of its own. Four changes, none in a
+file the events run edits:
+
+- **The view keeps one table where it kept two.** A record's first delivery and whether it was applied are one
+  entry (`seen` in `view.rs`), found and filled by one probe; the set of accepted IDs is gone. The table of
+  invocations is hashed: it is listed in start order through `starts`, never by walking the table.
+- **The workflow's two lookup tables are hashed, and a dependency's key is built on the stack.** `key` hashed a
+  heap vector for every declared input of every step; it is a 64-byte buffer now, with the same bytes in. The list
+  of a group's decisions is reused between groups.
+- **A reader of both gets both from one replay.** `Workflow::at_with_view` returns the view the projection built,
+  which is the view of exactly that prefix; `Workflow::at` is the same call with the view dropped.
+  `itl inference` uses it in place of its own replay.
+- **`itl inference` builds what it prints.** It checks every step as before, with the same errors in the same
+  order, and builds a row for the export or for the one or two steps a text report names. Its output goes through
+  one buffer of 64 KB.
+
+One behaviour changed, and it is a defect's: `itl inference | head -c 1` ended with `failed printing to stdout:
+Broken pipe`, a panic's trace and exit 101, whenever the reader had left before the last line was written. It now
+ends with exit 0 and nothing on standard error, for the text and for `--json`, as the events run made `log`,
+`show`, `sessions`, `why`, `replay`, `compare` and `events` end in its first cycle. Any other failure to write is
+still reported.
+
+Checked four ways.
+
+- **The view, against the view before.** Both were given 60,000 generated streams of 150 records each, 9,000,000
+  records, well-formed often enough that each of the six decisions occurs hundreds of thousands of times: the same
+  decision for every record, and the same issues, invocations, claims, records, sessions, parents and contributors
+  at the end of every stream. Two wrong versions of the new table (a finished invocation not marked applied; a
+  record marked applied when it is first seen) are both caught in the first stream.
+- **The binary, against the binary before, on generated journals.** 37 commands on each of two journals (2,000 and
+  8,000 steps): 74 runs, the same bytes and exit codes.
+- **The same, on journals the binary itself recorded.** Two disposable repositories with 48 starts, picks with
+  pending candidates, failures, conversations, byte inputs, instructions and repeated `--once`, one recorded by
+  each binary; 656 commands on each, with `--offline` and without, about 134 of them refusals. 655 print the
+  same bytes and exit the same from both binaries. The other is `pick --json`, which records a pick under a fresh
+  random ID each time it runs and differs between two runs of one binary in that field alone.
+- **The tests.** `a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite` now also compares the
+  returned view with a replay of its own at every head. Two were added, both for the closed pipe: a unit test
+  that the error is recognised from a report line and from inside the JSON encoder, which wraps it, and that a
+  full disk is not taken for it; and `a_report_reaches_its_reader_whole_and_ends_quietly_when_the_reader_has_left`
+  in `engine/cli/tests/queries.rs`, which runs the binary twice in 3 ms.
+
+| Measure, best of 7, old and new interleaved | 2,000 steps | 8,000 steps | 32,000 steps |
+|---|---:|---:|---:|
+| Verification alone (`impact --head`) | 45 to 46 ms | 179 to 177 | 689 to 690 |
+| `inference` | 72 to 52 | 282 to 223 | 1,201 to 893 |
+| `inference FIRST MID` | 64 to 54 | 283 to 214 | 1,121 to 872 |
+| `inference --json` | 79 to 72 | 344 to 287 | 1,414 to 1,150 |
+| `inference --json --questions` | 83 to 70 | 354 to 287 | 1,383 to 1,143 |
+| `inference --source ID`, `--bypass ID ID ID` | 54 to 59, 56 to 53 | 235 to 229, 237 to 228 | 894 to 858, 904 to 854 |
+| `impact ID` | 59 to 57 | 255 to 243 | 986 to 923 |
+| `impact --protect ID` | 67 to 61 | 281 to 248 | 1,025 to 973 |
+| `impact --export` | 68 to 64 | 291 to 272 | 1,149 to 1,080 |
+
+In process, the projection of the 32,000-step journal takes 164 to 176 ms where it took 205, and the view alone,
+on the 200,000-record history of the table above, 51 to 55 ms where the same run measured 66 to 72 for the code
+before. The machine was shared with the events run throughout, so only pairs taken together are compared; one
+row at 2,000 steps went the other way by 5 ms, within what two runs of one binary differ by.
+
+What is left after verification is the projection and the report, about a fifth of an `inference` at 8,000 steps
+and more. The other four fifths are verification, and that is E1's: a checkpoint in the store ends it, and nothing
+outside the store does.
+
+### What grows with the journal and with the catalog
+
+Both halves of `itl` were run at three sizes to look for a cost that grows faster than its input.
+
+- **The catalog** (`.itl/` copied with its inventories repeated 10 and 100 times; 132 commands in process): every
+  command is linear, between 7 and 13 times slower for ten times the rows. `ask pelican/winner` takes 8.8, 75 and
+  839 ms. The inventory read is about 60% of a question at the largest size.
+- **The journal** (generated workflow journals of 2,000, 8,000 and 32,000 steps; 6, 24 and 97 MB): every reading
+  command is linear and is mostly verification, as the table above shows.
+
+Three things were considered there and not built:
+
+- **Verification on several cores.** 83% of a scan is work on one frame at a time (hash, decode, re-encode), and
+  the machine has 30 cores. The journals on this machine are at most 54 KB, where a thread costs more than the
+  scan; at the sizes where it would pay, a checkpoint removes the scan instead; and it needs the codec's types to
+  be sendable between threads and a read-ahead in the store, which is the events run's to edit.
+- **An inventory check in the Rust binary.** It pays only above about a thousand rows, as the section on the
+  inventory says, and would be a second implementation of every row check.
+- **The row checks in `Ledger._append`.** 0.9 ms of a 3.3 ms read, in a dozen conditions that each word one of
+  the read's errors.
+
 ## The `itl questions` command line
 
 ### What is there
@@ -797,11 +896,21 @@ file is the events run's to edit.
   works. One function in the adapter, used by all five, when `main.rs` is free. The events run's `main.rs` now
   asks Git in ten places and still walks up in one (`main.rs:240` at `044a1520f029`); `inference.rs`, `impact.rs`
   and `pick.rs` are as they were.
+- **A reader that leaves is handled by a list of command names.** The events run's `main.rs` ends quietly on a
+  closed pipe for seven commands it names (`main.rs:344-347` at `fd4091db165f`), and only when the error reaches it
+  as an `io::Error`. `impact` and `pick` are not in the list and print through `println!`, which panics first:
+  `itl impact --export | head -c 1` ends with a panic's trace and exit 101 on a journal of any size.
+  `inference` now handles it where it writes ([above](#the-projection-after-verification)). The same for
+  `impact` is 95 print sites in five files (`impact.rs` and `impact/`), some of them between writes of files, and
+  is the next refactor there. The durable form is one writer made in `main.rs` and handed to every command, with
+  the one test of the error, when that file is free.
+- **`itl why` and `itl show` project the journal twice.** E8 says so for verification; with `at_with_view` the
+  second replay of the view in `sessions.rs` could go as it did in `inference.rs`. That file is the events run's.
 
 ## Next
 
-1. Review events-run cycle 8 and whatever follows, starting after `044a1520f029`. One of its commits was on the
-   line, the cycle unfinished, when this pass ended (`0cc4525b0f4a`).
+1. Review events-run cycle 8 and whatever follows, starting after `044a1520f029`. Eight of its commits were on
+   the line, the cycle unfinished, when this pass ended (`0cc4525b0f4a` to `fd4091db165f`).
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -813,8 +922,12 @@ file is the events run's to edit.
    under a millisecond, or keep the child and accept about 30 ms.
 3. The three proposals under [the command line](#proposals-not-applied-because-they-change-what-is-printed), in
    the order a person chooses.
-4. When the events run has ended and its line has landed: E1's two store changes, with the benchmark, as the first
-   refactor that may touch `engine/local`.
+4. `itl impact` through one writer, as `inference` is now: its 95 print sites, with the closed pipe handled once.
+   Both exports build their whole document as a tree of JSON values before a byte is written
+   (`impact.rs:693,705`, the rows of `inference.rs`), 64 ms of `inference --json` at 8,000 steps: rows serialised
+   straight to the writer, with their keys in the sorted order the tree prints them in, would take most of that.
+5. When the events run has ended and its line has landed: E1's two store changes, with the benchmark, as the first
+   refactor that may touch `engine/local`; then one writer and one root for every command in `main.rs`.
 
 ## Reproduce
 
@@ -824,6 +937,8 @@ cd engine && cargo test --locked -p itl --bin itl -- --nocapture catalog
 # the tests of what changed
 cd engine && cargo test --workspace --locked
 cd engine/python && python3 -m unittest -q test_catalog test_questions test_support test_inference
+# the closed pipe: exit 0 and nothing on standard error
+cd engine && cargo build --release --locked -p itl && ./target/release/itl inference --json | head -c 1
 ```
 
 The findings were reproduced with `git archive 3e9647ddf95f engine jobs llm-dlc/tools | tar -x` into a scratch

@@ -1,7 +1,7 @@
 //! One derived index per repository. No clocks or I/O during replay.
 use crate::{Agent, Fact, Id, Oid, Outcome, Record, Source};
 use itl_engine::{At, Rule};
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{hash_map::Entry, BTreeMap, HashMap};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Invocation {
@@ -30,14 +30,14 @@ pub enum Decision { Applied, Duplicate, Conflict, MissingCause, Invalid, Opaque 
 /// All maps are private so callers can only change a view by replaying events.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct View {
-    seen: HashMap<Id, Record>,
+    /// Every first delivery, and whether it was applied: only an applied record can cause an extension.
+    seen: HashMap<Id, (Record, bool)>,
     commits: BTreeMap<Oid, Vec<Oid>>,
     sessions: BTreeMap<Id, Agent>,
     agents: BTreeMap<Id, Agent>,
     starts: Vec<Id>,
-    invocations: BTreeMap<Id, Invocation>,
+    invocations: HashMap<Id, Invocation>,
     claims: BTreeMap<Id, Claim>,
-    accepted: HashSet<Id>,
     issues: Vec<(u64, Id, Decision)>,
 }
 
@@ -52,15 +52,16 @@ impl View {
         self.claims().filter(move |c| &c.commit == commit && c.withdrawn_by.is_none())
     }
     pub fn issues(&self) -> &[(u64, Id, Decision)] { &self.issues }
-    pub fn record(&self, id: Id) -> Option<&Record> { self.seen.get(&id) }
+    pub fn record(&self, id: Id) -> Option<&Record> { self.seen.get(&id).map(|(row, _)| row) }
 
     fn apply(&mut self, row: &Record) -> Decision {
         use Decision::*;
         let id = row.id;
-        if let Some(first) = self.seen.get(&id) {
-            return if first == row { Duplicate } else { Conflict };
+        // One probe both finds an earlier delivery and keeps this one.
+        match self.seen.entry(id) {
+            Entry::Occupied(first) => return if first.get().0 == *row { Duplicate } else { Conflict },
+            Entry::Vacant(slot) => { slot.insert((row.clone(), false)); }
         }
-        self.seen.insert(id, row.clone());
         if !row.valid() { return Invalid; }
         match &row.fact {
             Fact::Observed { commit, parents } => {
@@ -115,10 +116,10 @@ impl View {
                 claim.withdrawn_by = Some(id);
             }
             Fact::Extension { cause, .. } => {
-                return if self.accepted.contains(cause) { Opaque } else { MissingCause };
+                return if self.seen.get(cause).is_some_and(|(_, applied)| *applied) { Opaque } else { MissingCause };
             }
         }
-        self.accepted.insert(id);
+        self.seen.get_mut(&id).unwrap().1 = true;
         Applied
     }
 }
