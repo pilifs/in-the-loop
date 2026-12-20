@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T23:24:29.470Z",
-  "duration_seconds": 11067,
+  "ended": "2026-12-20T23:25:17.732Z",
+  "duration_seconds": 11115,
   "stats": {
     "turns": 6,
-    "api_calls": 538,
-    "tool_calls": 906,
-    "tool_errors": 21,
+    "api_calls": 542,
+    "tool_calls": 914,
+    "tool_errors": 22,
     "compactions": 1,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 1076088,
-      "output_tokens": 179901,
-      "cache_read_input_tokens": 157578686,
+      "input_tokens": 1080847,
+      "output_tokens": 181618,
+      "cache_read_input_tokens": 159063863,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 460,
-    "Bash": 411,
+    "exec": 464,
+    "Bash": 415,
     "followup_task": 27,
     "send_message": 4,
     "spawn_agent": 3,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-20T21:42:20.729Z",
-      "ended": "2026-12-20T23:24:29.470Z",
+      "ended": "2026-12-20T23:25:17.732Z",
       "turns": 2,
-      "api_calls": 219,
+      "api_calls": 223,
       "usage": {
-        "input_tokens": 500611,
-        "output_tokens": 74427,
-        "cache_read_input_tokens": 43852622,
+        "input_tokens": 505370,
+        "output_tokens": 76144,
+        "cache_read_input_tokens": 45337799,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 369670
+      "peak_context_tokens": 374223
     }
   ],
   "log": {
-    "sha256": "5c38a8dc873dfe8d7dcac0d0cabee4b413178aaff7436e0e50401ebd08ad7c33",
-    "bytes": 7538987,
-    "lines": 4215,
+    "sha256": "445f7104a59f6cfb8a4613605c3858a88459010a426faf99c0b366d8dd54a405",
+    "bytes": 7572988,
+    "lines": 4248,
     "gzip_bytes": null,
-    "cutId": "ae464725c1859a5a6fb8ffa1550a3b9439d9aaa28e3624e973d37363ba5f6596",
+    "cutId": "24492df05267bef92220b875f9cde46eeb45eaa7934b3c392f687d6706a69c1d",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -253,6 +253,14 @@
       "summary": "Buffer display output without masking command or file failures",
       "body": "Reuse the workflow projection in inference. Quiet only a broken pipe reported by stdout itself. Continue verification and requested writes after a reader leaves and preserve the command status.\n\nAdapted aa4d4f1e901e and 51b0ee7dce1b. The changed tests passed for text and JSON, a closed reader, failed flushes, rejected overwrites, HTML, prepare, successor, invalid revisions and pick exit status.",
       "log_sha256": "5c38a8dc873dfe8d7dcac0d0cabee4b413178aaff7436e0e50401ebd08ad7c33"
+    },
+    {
+      "change_id": "vrnsotrtlwmlnstqzuxuxwtyxoqyrqpl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stream typed inference and workflow exports in canonical order",
+      "body": "Serialize export rows directly instead of allocating full intermediate JSON trees. Preserve the saved workflow, trial and fresh request encodings, including absent values and field order.\n\nAdapted 0c16cb754e56 and 3d3accb4584b. The changed tests passed, including byte comparisons with the prior tree encodings.",
+      "log_sha256": "445f7104a59f6cfb8a4613605c3858a88459010a426faf99c0b366d8dd54a405"
     }
   ],
   "logs": {
@@ -451,6 +459,15 @@
       "lines": 4215,
       "gzip_bytes": null,
       "cutId": "ae464725c1859a5a6fb8ffa1550a3b9439d9aaa28e3624e973d37363ba5f6596",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "445f7104a59f6cfb8a4613605c3858a88459010a426faf99c0b366d8dd54a405": {
+      "url": null,
+      "bytes": 7572988,
+      "lines": 4248,
+      "gzip_bytes": null,
+      "cutId": "24492df05267bef92220b875f9cde46eeb45eaa7934b3c392f687d6706a69c1d",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

@@ -8,6 +8,7 @@ use itl_standard::{workflow::{Trial, TrialWindow, Workflow}, Id};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, env, io::{self, BufRead, Read, Write}, path::PathBuf};
 
+mod export;
 mod files;
 mod fresh;
 mod protect;
@@ -695,8 +696,7 @@ fn report(args: &[&str], out: &mut dyn Write) -> Result<()> {
         if export && !checks.is_empty() {
             let schema = if t.parent.steps.iter().chain(&t.evidence).any(|s| s.request.is_some()) { "itl-fresh/v3" }
                 else if handoffs.is_empty() { "itl-fresh/v1" } else { "itl-fresh/v2" };
-            writeln!(out, "{}", serde_json::json!({"schema":schema, "trial":t, "starts":checks}))?;
-            return Ok(());
+            return export::trial(out, schema, &t, Some(&checks));
         }
         if export {
             let schema = if t.parent.steps.iter().chain(&t.evidence).any(|s| s.request.is_some()) { "itl-trial/v6" }
@@ -707,8 +707,7 @@ fn report(args: &[&str], out: &mut dyn Write) -> Result<()> {
             else if t.parent.has_picks() || t.evidence.iter().any(|s| s.pick.is_some()) {
                 "itl-trial/v2"
             } else { "itl-trial/v1" };
-            writeln!(out, "{}", serde_json::json!({"schema":schema, "trial":t}))?;
-            return Ok(());
+            return export::trial(out, schema, &t, None);
         }
         attach(t, checks)
     } else {
@@ -718,8 +717,7 @@ fn report(args: &[&str], out: &mut dyn Write) -> Result<()> {
                 else if workflow.steps.iter().any(|s| s.conversation.is_some()) { "itl-workflow/v4" }
                 else if !workflow.arrivals.is_empty() { "itl-workflow/v3" }
                 else if workflow.has_picks() { "itl-workflow/v2" } else { "itl-workflow/v1" };
-            writeln!(out, "{}", serde_json::json!({"schema":schema, "workflow":workflow}))?;
-            return Ok(());
+            return export::workflow(out, schema, &workflow);
         }
         (workflow, None, Vec::new())
     };

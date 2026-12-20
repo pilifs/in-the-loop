@@ -2,8 +2,8 @@
 use crate::Result;
 use itl_engine::{digest_hex, inference::{Boundary, Lineage}, selection::{Order, Selection}};
 use itl_local::Store;
-use itl_standard::{workflow::Workflow, Client, Id};
-use serde::Deserialize;
+use itl_standard::{workflow::Workflow, Client, Id, Oid, Outcome};
+use serde::{Deserialize, Serialize, Serializer};
 use serde_json::{json, Value};
 use std::{collections::HashMap, env, io::{self, BufRead, Read, Write}, path::PathBuf};
 
@@ -313,6 +313,60 @@ pub(crate) fn to_reader(report: impl FnOnce(&mut dyn Write) -> Result<()>) -> Re
     Ok(out.flush()?)
 }
 
+/// One step as `--json` prints it. A JSON object built as a tree prints its keys sorted, and
+/// that is the order the export has always had: declare the fields here in the order of their
+/// names, at every level, and a row goes to the writer without a tree. A start has the four
+/// optional fields, null when unknown; no other row has them.
+#[derive(Serialize)]
+struct Row<'a> {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    alternative: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    base: Option<Option<&'a Oid>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    client: Option<Option<Client>>,
+    context: &'a [Id],
+    conversation: Option<Predecessor>,
+    experiment: Option<&'a str>,
+    files: &'a [Id],
+    gap: bool,
+    id: Id,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    instructions: Option<Option<String>>,
+    outcome: Option<Outcome>,
+    output: Option<String>,
+    /// A pick is rare and nested three deep: it still goes through a tree.
+    pick: Option<Value>,
+    session: Option<Id>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    started_ms: Option<u64>,
+}
+
+#[derive(Serialize)]
+struct Predecessor {
+    also_used: bool,
+    previous: Id,
+}
+
+#[derive(Serialize)]
+struct Export<'a, R> {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    first: Option<&'a str>,
+    opaque: usize,
+    records: R,
+    revision: &'a str,
+    schema: &'static str,
+}
+
+/// The rows of an export, each made as it is written.
+struct Rows<F>(usize, F);
+
+impl<'a, F: Fn(usize) -> Row<'a>> Serialize for Rows<F> {
+    fn serialize<S: Serializer>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error> {
+        serializer.collect_seq((0..self.0).map(&self.1))
+    }
+}
+
 fn report(mut args: &[&str], out: &mut dyn Write) -> Result<()> {
     let (mut dir, mut at, mut export) = (None, None, false);
     let mut questions = false;
@@ -366,7 +420,7 @@ fn report(mut args: &[&str], out: &mut dyn Write) -> Result<()> {
         return show_source(out, &workflow, source);
     }
     let view = index.state(0).unwrap();
-    // Check every step against the view, in order. Only a row that is printed becomes JSON.
+    // Check every step against the view, in order, before any row is written.
     let mut starts = view.invocations();
     let mut started = Vec::with_capacity(workflow.steps.len());
     for step in &workflow.steps {
@@ -379,47 +433,50 @@ fn report(mut args: &[&str], out: &mut dyn Write) -> Result<()> {
     }
     let row = |i: usize| {
         let step = &workflow.steps[i];
-        let mut row = json!({"id":step.invocation, "session":step.session, "context":step.context,
-            "conversation":step.conversation, "files":step.inputs, "output":step.output.map(digest_hex),
-            "outcome":step.outcome, "gap":step.gap, "experiment":step.request, "pick":step.pick});
+        let mut row = Row {
+            alternative: None, base: None, client: None, context: &step.context,
+            conversation: step.conversation.map(|c| Predecessor { also_used: c.also_used, previous: c.previous }),
+            experiment: step.request.as_deref(), files: &step.inputs, gap: step.gap, id: step.invocation,
+            instructions: None, outcome: step.outcome, output: step.output.map(digest_hex),
+            pick: step.pick.as_ref().map(|pick| json!(pick)), session: step.session, started_ms: None,
+        };
         if let Some(start) = started[i] {
-            let client = view.session(start.session).map(|a| a.client).filter(|c| *c != Client::Other);
-            row["client"] = json!(client);
-            row["base"] = json!(start.base);
-            row["started_ms"] = json!(start.at_ms);
-            row["instructions"] = json!(start.instructions.map(digest_hex));
+            row.client = Some(view.session(start.session).map(|a| a.client).filter(|c| *c != Client::Other));
+            row.base = Some(start.base.as_ref());
+            row.started_ms = Some(start.at_ms);
+            row.instructions = Some(start.instructions.map(digest_hex));
         } else if let (true, Some(pick)) = (questions, &step.pick) {
             // The verified pick seals the candidate list *and* which finishes
             // were visible then. Later completions in workflow must stay out.
             let order = match pick.order { Order::Earliest => Order::Listed, Order::Listed => Order::Earliest };
             let other = Selection { order, candidates: pick.candidates.iter().map(|c| c.candidate()).collect() };
-            row["alternative"] = json!({"order":order, "decision":other.decide()});
+            row.alternative = Some(json!({"order":order, "decision":other.decide()}));
         }
         row
     };
     if export {
         if !ids.is_empty() { return Err("--json exports the entire visible inventory".into()); }
-        let rows = (0..workflow.steps.len()).map(row).collect::<Vec<_>>();
-        let mut data = json!({"schema":"itl-inference-local/v1","revision":head,
-                              "opaque":workflow.opaque, "records":rows});
-        if questions {
-            // Invocation IDs are scoped to a stream. Do not align two
-            // unrelated worktrees just because a caller reused --once IDs.
-            let first = history.groups().next().ok_or("no recorded groups")?.1;
-            data["schema"] = json!("itl-inference-questions/v1");
-            data["first"] = json!(first.head().sha256);
-        }
-        serde_json::to_writer(&mut *out, &data)?;
+        // Invocation IDs are scoped to a stream. Do not align two
+        // unrelated worktrees just because a caller reused --once IDs.
+        let first = match questions {
+            true => Some(history.groups().next().ok_or("no recorded groups")?.1.head().sha256.as_str()),
+            false => None,
+        };
+        let schema = if questions { "itl-inference-questions/v1" } else { "itl-inference-local/v1" };
+        let records = Rows(workflow.steps.len(), row);
+        serde_json::to_writer(&mut *out, &Export { first, opaque: workflow.opaque, records, revision: head, schema })?;
         writeln!(out)?;
         return Ok(());
     }
+    // The comparison reads two rows by name.
+    let row = |i: usize| serde_json::to_value(row(i));
     let attempts = (0..workflow.steps.len()).filter(|&i| workflow.steps[i].pick.is_none()).collect::<Vec<_>>();
     let find = |id: &Id| attempts.iter().copied().find(|&i| workflow.steps[i].invocation == *id).ok_or("unknown invocation");
     let (left, right) = match ids.as_slice() {
         [] if attempts.len() >= 2 => (attempts[attempts.len()-2], attempts[attempts.len()-1]),
         [] => {
             if let Some(&i) = attempts.first() {
-                let a = row(i);
+                let a = row(i)?;
                 writeln!(out, "One attempt · {}\nJournal {head}", a["id"])?;
                 writeln!(out, "Starting commit {} · client {} · declared context {}", a["base"], a["client"], a["context"])?;
                 writeln!(out, "Declared file producers {} · output bytes {}", a["files"], a["output"])?;
@@ -433,7 +490,7 @@ fn report(mut args: &[&str], out: &mut dyn Write) -> Result<()> {
         [a, b] => (find(a)?, find(b)?),
         _ => return Err("expected two invocation IDs or neither".into()),
     };
-    let (a, b) = (row(left), row(right));
+    let (a, b) = (row(left)?, row(right)?);
     writeln!(out, "What changed between these attempts?\n{} → {}\nJournal {head}", a["id"], b["id"])?;
     for (key, label) in [("client","Client"), ("base","Starting commit"), ("instructions","Instruction bytes"),
         ("session","Local session"), ("context","Declared context"),
@@ -492,5 +549,41 @@ mod tests {
             }
         }
         assert!(to_reader(|_| Err("invalid revision".into())).is_err());
+    }
+
+    #[test]
+    fn an_export_prints_its_keys_in_the_order_a_tree_of_values_would() {
+        // The export was built as a tree, which prints every object's keys sorted. A field declared
+        // out of that order here, or under another name, would change what a reader receives.
+        let ids = [Id(1), Id(2)];
+        let base: Oid = serde_json::from_value(json!("a".repeat(40))).unwrap();
+        let bare = |id| Row {
+            alternative: None, base: None, client: None, context: &[], conversation: None, experiment: None,
+            files: &[], gap: false, id: Id(id), instructions: None, outcome: None, output: None, pick: None,
+            session: None, started_ms: None,
+        };
+        let full = Row {
+            alternative: Some(json!({"order": "Listed", "decision": "Unknown"})), base: Some(Some(&base)),
+            client: Some(Some(Client::Codex)), context: &ids,
+            conversation: Some(Predecessor { also_used: true, previous: Id(1) }), experiment: Some("plan"),
+            files: &ids, gap: true, instructions: Some(Some("00".repeat(32))), outcome: Some(Outcome::Exit(0)),
+            output: Some("11".repeat(32)), pick: Some(json!({"id": "x", "before": "y"})), session: Some(Id(4)),
+            started_ms: Some(5), ..bare(3)
+        };
+        assert_eq!(serde_json::to_string(&bare(3)).unwrap(), concat!(
+            r#"{"context":[],"conversation":null,"experiment":null,"files":[],"gap":false,"#,
+            r#""id":"00000000000000000000000000000003","outcome":null,"output":null,"pick":null,"session":null}"#));
+        let started = Row { base: Some(None), client: Some(None), instructions: Some(None), started_ms: Some(0), ..bare(3) };
+        for row in [full, started] {
+            let tree = serde_json::to_value(&row).unwrap();
+            assert_eq!(serde_json::to_string(&row).unwrap(), tree.to_string());
+            assert_eq!(tree.as_object().unwrap().len(), if tree["alternative"].is_null() { 14 } else { 15 });
+        }
+        for first in [None, Some("f")] {
+            let export = Export { first, opaque: 1, records: Rows(2, |i| bare(i as u128)), revision: "r", schema: "s" };
+            let tree = serde_json::to_value(&export).unwrap();
+            assert_eq!(serde_json::to_string(&export).unwrap(), tree.to_string());
+            assert_eq!((tree["records"].as_array().unwrap().len(), tree["first"].is_null()), (2, first.is_none()));
+        }
     }
 }
