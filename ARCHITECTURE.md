@@ -919,6 +919,8 @@ The run controller, worker view and admission workflow read the same [run record
 The [standalone product](engine/cli/README.md) composes replaceable [Rust packages](engine/guide.md).
 The [CLI](engine/cli/src/main.rs) owns demo, log, id, run, pick, link, withdraw, why, compare, impact, path, snapshot, replay and the optional swarm simulation.
 [Session views](engine/cli/src/sessions.rs) own `itl sessions`, `show` and the invocation scope of `link --invocation`, `why` and `withdraw`.
+Declared uses through a pick follow its recorded winner. A full observed commit ID
+can still open the recorded assertions when Git no longer has the object.
 For `itl why REV --file PATH` the [Git adapter](engine/adapters/src/git.rs) reads one bounded regular blob
 at that revision. The view suggests steps with matching output fingerprints on immediate parents.
 Existing links and withdrawals suppress suggestions. Only the operator can confirm a contribution.
@@ -933,6 +935,9 @@ The [report writer](engine/cli/src/report.rs) prepares these views, replay, log 
 under the journal lock, then releases the lock before writing to stdout. Navigation commands
 in an offline report carry the snapshot directory through subsequent reads.
 The exported [Python interface](engine/python/itl_events.py) owns explicit live subscriptions, request recording and outcome capture.
+`emit_many` commits one source batch, then requests reactions only for newly recorded IDs.
+Each subscription receives its own input copy. Callback exceptions propagate after the
+other handlers run. A recording failure stops dispatch.
 Import, offline replay and projection have no dispatch step. The application supplies all executable handlers.
 For `itl demo DIRECTORY` the [example](engine/cli/src/impact/request/demo.rs) builds a synthetic standard journal in memory.
 The local store verifies and saves it to a new offline directory. The ordinary request and budget readers render three pinned stages from that recording.

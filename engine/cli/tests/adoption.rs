@@ -1669,6 +1669,50 @@ try:
         assert result.returncode == 0 and not result.stderr, result
 finally:
     os.close(writer)
+# Independent live subscribers get the same committed input even if a
+# sibling mutates its copy, changes subscriptions or raises an exception.
+seen = []
+def respond(row, token):
+    assert row["data"] == {}
+    seen.append((row["key"],token))
+    return {"ok":True}
+def publish(row, token):
+    h.subscribe("pages", "Saved", "late", respond)
+    row["data"]["extra"] = True
+    raise LookupError("keep exception messages private")
+h.subscribe("pages", "Saved", "publish", publish)
+h.subscribe("pages", "Saved", "render", respond)
+def page(key):
+    return event("pages",key,"Saved",{})
+live = [page("first"),page("first"),page("second")]
+try: h.emit_many([*live, dict(a, data={"changed": True})])
+except ValueError: pass
+else: raise AssertionError()
+assert h.read() == rows and not seen
+try: h.emit_many([a,*live])
+except ExceptionGroup as errors:
+    assert [type(e) for e in errors.exceptions] == [LookupError,LookupError]
+else: raise AssertionError()
+assert [k for k,_ in seen] == ["first","second"]
+for name, token in seen:
+    history = h.read(focus=identity("pages", name))
+    assert [r["kind"] for r in history] == ["Saved","Requested","Requested","Failed","Completed"]
+    assert history[3]["data"] == {"error":"LookupError"} and history[3]["inputs"] == [history[1]["id"]]
+    assert history[4]["inputs"] == [token] and token == history[2]["id"]
+assert h.emit_many(live) == [] and len(seen) == 2
+try: h.emit(page("third"))
+except LookupError: pass
+else: raise AssertionError()
+assert [k for k,_ in seen] == ["first","second","third","third"]
+assert h.emit_many([*live,dict(page("new"),version=2)]) == [identity("pages","new")]
+assert h.append([page("import")]) and not h.emit_many([page("import")]) and len(seen) == 4
+h.subscribe("pages", "Saved", "publish", lambda row, token: None)
+try: h.emit(page("invalid"))
+except TypeError: pass
+else: raise AssertionError()
+invalid = h.read(focus=identity("pages","invalid"))
+assert invalid[-3]["data"] == {"error":"TypeError"} and len(seen) == 6
+assert h.read(offline=path) == rows
 packed.write_bytes(b"[]")
 for cmd in [["replay"], ["events","--from",join]]:
     result = subprocess.run([sys.argv[1], *cmd], capture_output=True)

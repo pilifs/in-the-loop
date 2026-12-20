@@ -1,4 +1,4 @@
-"""Local application events for itl. Only emit() dispatches, only on a fresh write."""
+"""Local application events for itl. Only explicit live writes can dispatch."""
 import hashlib
 import json
 import os
@@ -68,32 +68,71 @@ class Events:
         return self._call("append", batch=batch)["added"]
 
     def subscribe(self, source, kind, name, handler, *, version=1):
-        """Install trusted Python code just for future emit calls on this object."""
+        """Install trusted Python code just for future live writes on this object."""
+        if (not isinstance(name, str) or not name.strip() or len(("reaction/" + name).encode()) > 1024
+                or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in name) or not callable(handler)):
+            raise ValueError("expected a short handler name and a callable")
         self._handlers.setdefault((source, kind, version), {})[name] = handler
 
     def emit(self, row):
-        """Record a live event, then request and observe each enabled reaction once.
-
-        No catch-up or implicit retries. A request without an outcome needs
-        reconciliation by the effect owner. Handlers receive the request ID
-        for use as an idempotency key at their destination.
-        """
-        row = json.loads(json.dumps(row, allow_nan=False))
-        source, kind = row["source"], row["kind"]
-        ident = identity(source, row["key"])
-        if not self.append([row]):
-            return ident
-        for name, handler in self._handlers.get((source, kind, row["version"]), {}).items():
-            origin = "reaction/" + name
-            request = event(origin, ident, "Requested", {"handler": name}, inputs=[ident])
-            if not self.append([request]):
-                continue
-            token = identity(origin, ident)
-            try:
-                result = handler(json.loads(json.dumps(row)), token)
-            except Exception as error:
-                self.append([event(origin, token, "Failed", {"error": type(error).__name__}, inputs=[token])])
-                raise
-            self.append([event(origin, token, "Completed", result, inputs=[token])])
+        """Record one live occurrence. Return its ID even on an unchanged retry."""
+        ident = identity(row["source"], row["key"])
+        self.emit_many([row])
         return ident
 
+    def emit_many(self, rows):
+        """Commit a live group, dispatch once per fresh ID and return the new IDs.
+
+        Freeze the subscriptions for this call. Ordinary handler exceptions
+        are recorded and raised after independent handlers have run. A journal
+        failure stops dispatch. Reconcile missing outcomes at the destination.
+        """
+        batch = json.loads(json.dumps(list(rows), allow_nan=False))
+        if not batch:
+            return []
+        handlers = {key: tuple(group.items()) for key, group in self._handlers.items()}
+        added = self.append(batch)
+        if not handlers or not added:
+            return added
+        fresh = set(added)
+        pending, errors = [], []
+        for row in batch:
+            source = row["source"]
+            ident = identity(source, row["key"])
+            if ident not in fresh:
+                continue
+            fresh.remove(ident)
+            for name, handler in handlers.get((source, row["kind"], row["version"]), ()):
+                request = event("reaction/" + name, ident, "Requested", {"handler": name}, inputs=[ident])
+                pending.append((request, handler, row))
+                # Bound request bytes even with JSON-escaped 1 KiB names.
+                if len(pending) == 256:
+                    self._dispatch(pending, errors)
+                    pending.clear()
+        if pending:
+            self._dispatch(pending, errors)
+        if len(errors) == 1:
+            raise errors[0]
+        if errors:
+            raise ExceptionGroup("event handlers failed", errors)
+        return added
+
+    def _dispatch(self, pending, errors):
+        requested = set(self.append(request for request, _, _ in pending))
+        for request, handler, row in pending:
+            origin = request["source"]
+            token = identity(origin, request["key"])
+            if token not in requested:
+                continue
+            requested.remove(token)
+            try:
+                result = handler(json.loads(json.dumps(row)), token)
+                if not isinstance(result, dict):
+                    raise TypeError("a handler must return a JSON object")
+                _check_numbers(result)
+                json.dumps(result, allow_nan=False)
+            except Exception as error:
+                self.append([event(origin, token, "Failed", {"error": type(error).__name__}, inputs=[token])])
+                errors.append(error)
+            else:
+                self.append([event(origin, token, "Completed", result, inputs=[token])])

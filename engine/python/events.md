@@ -21,6 +21,30 @@ Try [word_count.py](word_count.py) against an actual document. From this reposit
 Only the first delivery counts words. Change the document for another edition.
 Omit the subscription to record without automation. The previous request and outcome remain readable.
 
+## React to a group of changes
+
+For example, record a documentation build and two pages together. The application
+chooses which handlers to install. Page names are the only content stored here.
+
+```python
+from itl_events import Events, event, identity
+
+history = Events()
+history.subscribe("docs", "PageBuilt", "preview",
+                  lambda row, token: {"page": row["data"]["name"], "ready": True})
+build = event("docs", "build/14", "BuildStarted", {})
+pages = [event("docs", "build/14/" + name, "PageBuilt", {"name": name},
+               inputs=[identity("docs", "build/14")]) for name in ("intro", "api")]
+print(history.emit_many([build, *pages]))
+```
+
+`emit_many` returns the newly added IDs in order. It checks and commits the entire
+source batch before requesting any reactions. A conflicting retry rejects the batch.
+Repeated occurrences within it and IDs already in history cause no extra calls.
+Subscriptions are fixed for the call. A callback can install one for the next call.
+Use separate subscriptions for independent work. To require a previous step to
+succeed, let your application check its outcome before emitting the next event.
+
 ## Connect a command to its session
 
 Save this beside the exported client as `guide.py` and run `itl run --events -- python3 guide.py`.
@@ -62,9 +86,13 @@ Reusing an input does not make every result of that input part of this event's h
   `itl events --json` checks payloads and adds the ID, recording time and journal offset.
   Use offsets for arrival order and inputs for declared dependencies. Treat source names as claims.
   `itl events --json --offline DIRECTORY` reads the same events from a private snapshot.
-* Only a new event passed to `emit` on this configured Python object can invoke a handler.
+* Only a new event passed to `emit` or `emit_many` on this configured Python object can invoke a handler.
   Subscriptions match source, kind and version. A request is committed first.
   Use its ID for destination deduplication. A handler returns a JSON object or raises an exception.
-  Failure records the exception class and propagates. A process interruption can leave an event without a
+  An ordinary callback exception or invalid return records `Failed` with the exception class.
+  Other handlers still run, each with its own copy of the input. The caller then receives
+  the original exception or a Python 3.11 `ExceptionGroup` for multiple errors.
+  Failure says nothing about whether an external destination changed.
+  A journal error stops dispatch immediately. A process interruption can leave an event without a
   request or a request without a known outcome. Reconcile with the destination before attempting the work again.
   Reading, importing through `append`, restoring a snapshot and repeating the same event never retry effects.

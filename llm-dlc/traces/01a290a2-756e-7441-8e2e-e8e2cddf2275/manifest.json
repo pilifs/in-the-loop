@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T03:01:29.216Z",
-  "duration_seconds": 12793,
+  "ended": "2026-12-20T03:08:23.771Z",
+  "duration_seconds": 13207,
   "stats": {
     "turns": 8,
-    "api_calls": 1030,
-    "tool_calls": 1869,
+    "api_calls": 1064,
+    "tool_calls": 1939,
     "tool_errors": 31,
     "compactions": 7,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 1970905,
-      "output_tokens": 360345,
-      "cache_read_input_tokens": 170172687,
+      "input_tokens": 2018179,
+      "output_tokens": 375282,
+      "cache_read_input_tokens": 175364292,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 947,
-    "Bash": 819,
-    "apply_patch": 71,
+    "exec": 981,
+    "Bash": 850,
+    "apply_patch": 76,
     "spawn_agent": 20,
     "followup_task": 8,
     "wait": 3,
@@ -186,24 +186,24 @@
     {
       "index": 7,
       "started": "2026-12-20T02:57:52.669Z",
-      "ended": "2026-12-20T03:01:29.216Z",
+      "ended": "2026-12-20T03:08:23.771Z",
       "turns": 1,
-      "api_calls": 34,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 120481,
-        "output_tokens": 6265,
-        "cache_read_input_tokens": 2784492,
+        "input_tokens": 167755,
+        "output_tokens": 21202,
+        "cache_read_input_tokens": 7976097,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 127147
+      "peak_context_tokens": 174071
     }
   ],
   "log": {
-    "sha256": "58e8c0cfedaa9702539c0a70cad62392e87d84d718565b918e8df1a3c5a0b6bc",
-    "bytes": 14709356,
-    "lines": 8074,
+    "sha256": "89919e1d3479cb146cfff80ecfb73987b9b66d1eb2a4d57c6bfe80632ca71cb1",
+    "bytes": 15109317,
+    "lines": 8334,
     "gzip_bytes": null,
-    "cutId": "1f03def3f9932551eaa70278e522acf9350baebd49a36b8a4a5972bb1e59f0bc",
+    "cutId": "344460d445b291fd2c88f0999c7fffd7acc91923275525a3c0a014cfffa12a86",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -432,6 +432,14 @@
       "summary": "Keep recorded commit links readable after Git prunes a tip",
       "body": "When revision resolution fails, allow the full observed ID to select the journal's history and warn that the revision is unavailable. Keep local objects mandatory for a file lookup. An adoption test moved a disposable branch and removed its old tip, checked identical recorded links and rejected a missing file and an unknown ID. All 282 selected checks passed.",
       "log_sha256": "58e8c0cfedaa9702539c0a70cad62392e87d84d718565b918e8df1a3c5a0b6bc"
+    },
+    {
+      "change_id": "rswwztmsuzxupoqpzprsrloylkvvslkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Dispatch independent reactions for a committed live batch",
+      "body": "Add Events.emit_many to the exported Python client. Commit the source batch before dispatch, freeze handler selection for the call, and record bounded groups of requests for fresh occurrences only. Let independent handlers finish before propagating ordinary callback failures. Recording errors still stop dispatch.\n\nAll 3,448 selected tests passed across 209 targets. The 71-event local factory demonstration reimported without changes. A separate 257-page batch with duplicates dispatched 257 callbacks, kept 772 events and matched offline with Git unavailable.",
+      "log_sha256": "89919e1d3479cb146cfff80ecfb73987b9b66d1eb2a4d57c6bfe80632ca71cb1"
     }
   ],
   "logs": {
@@ -684,6 +692,15 @@
       "lines": 8074,
       "gzip_bytes": null,
       "cutId": "1f03def3f9932551eaa70278e522acf9350baebd49a36b8a4a5972bb1e59f0bc",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "89919e1d3479cb146cfff80ecfb73987b9b66d1eb2a4d57c6bfe80632ca71cb1": {
+      "url": null,
+      "bytes": 15109317,
+      "lines": 8334,
+      "gzip_bytes": null,
+      "cutId": "344460d445b291fd2c88f0999c7fffd7acc91923275525a3c0a014cfffa12a86",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }
