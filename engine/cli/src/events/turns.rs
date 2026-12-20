@@ -187,6 +187,10 @@ impl Turns {
                 turn.interruption = Some(Interruption { stage, event: row.id });
             }
             (Stage::Supplied | Stage::Bound, "ClientAttempt") => {
+                // The result can name the supply directly even if a sibling
+                // binding was observed. Only a reference to that binding
+                // qualifies this result, as in the factory's capture reader.
+                if matches!(stage, Stage::Supplied) { turn.binding = None; }
                 turn.result = Some(row.id);
                 turn.exit = data.get("exit").and_then(Value::as_i64);
                 turn.outcome = match data.get("outcome").and_then(Value::as_str) {

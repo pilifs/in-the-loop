@@ -678,13 +678,23 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
             and "full session → itl show " in step and turn["selection"] in step
             and action["event"] in step and all(r["submission"] in trace for r in local_job["requests"]),
             "cannot follow context selection to the submitting invocation")
-    name, status = ("Codex", "completed  exit 0") if turn["client"] == "codex" else ("agy", "completed")
-    header, result_link = f"{name} turn (client adapter)  success", f'child exit 0  → itl events inspect {turn["result"]["event"]}'
+    # Follow the commit's exact invocation through the same tool reader
+    # available to an application with no factory or provider adapters.
+    activity = reader.tools(assertion["invocation"], offline=archive, at=selection["head"])
+    process, = activity["invocations"]
+    reported, = process["turns"]
+    call_record, = reported["tools"]
+    require(activity["session"] == assertion["session"] and process["id"] == turn["invocation"]
+            and process["outcome"] == {"Exit": 0}
+            and all(call_record[k] == tool[k] for k in ("tool", "start", "finish", "status", "exit"))
+            and tool["finish"] in session, "session lost the client tool outcome")
     if turn["client"] == "claude":
-        header, result_link = "Claude turn (observed stdout)  completed", f'→ itl events inspect {turn["stream"]}'
-    require(turn["invocation"] in session and header in session and result_link in session
-            and f'command_execution  {status}  → itl events inspect {tool["finish"]}' in session,
-            "session lost the client tool outcome")
+        require(reported["basis"] == "stdout" and reported["result"] == turn["stream"],
+                "session lost the foreground stream")
+    else:
+        require(reported["basis"] == "client" and reported["result"] == turn["result"]["event"]
+                and all(reported[k] == turn[k] for k in ("selection", "supplied", "binding")),
+                "session lost the client observations")
     earlier = offline("show", turn["invocation"], "--tools", "--at", submitted)
     automatic = reader.reactions(focus=turn["invocation"], offline=archive)
     require([r["outcome"] for r in automatic] == [completion, summary["outcome"]["id"]]

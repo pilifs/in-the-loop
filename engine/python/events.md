@@ -281,8 +281,10 @@ From a shell, `itl events changes` returns a JSON object. Use `--after HEAD`,
 A client can report a completed turn even when a tool failed. Say you want
 a local list of failures to review before landing a fix. Run the
 [offline fixture](../cli/README.md#record-tools-while-a-command-runs) in a
-worktree with a commit. Export the client with `itl python --events .` if
-needed. Save this as `triage.py` beside it. Run `python3 triage.py INVOCATION`
+worktree with a commit. Export the client with `itl python --events .`.
+Use a new directory if you already exported an older version. The command
+leaves existing files alone. Save this as `triage.py` beside the new module
+and run `python3 triage.py INVOCATION`
 with the ID printed by `itl run`.
 
 ```python

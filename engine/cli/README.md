@@ -103,7 +103,8 @@ session and an empty list. An unknown explicit selection fails.
 * A turn gives its `source` and `basis`. For `stdout` and `declared`,
   `result` opens the observed or imported stream record. For `client`,
   `selection`, `supplied`, `binding` and `result` open the factory adapter's
-  separate observations when available. An `interruption` gives the stage
+  separate observations when available. Once a result arrives, it retains
+  a binding only if it cites that binding. An `interruption` gives the stage
   and event ID where observation stopped. A turn's `outcome` and child
   `exit` can differ from individual tool results. Missing values are null.
 * The `tools` list follows first observation. A call gives its `tool`

@@ -2353,11 +2353,22 @@ supplied = add("agy", "again/argv", "ContextSupplied", selected)
 add("agy", "again/first", "ToolStarted", supplied, tool="file_read")
 stop = add("agy", "same/interruption", "TurnObservationInterrupted", supplied, stage="result", reason="unconfirmed-identity")
 add("agy", "again/late", "ClientAttempt", supplied, outcome="success", exit=9)
+for client in ("codex", "agy"):
+    selected = add(client, "new", "ContextSelected", invocation, invocation=invocation)
+    supplied = add(client, "new/argv", "ContextSupplied", selected)
+    add(client, "new/binding", "ThreadBound", supplied, thread="private-thread")
 h.append(rows)
-print(result, stop)
+rows.clear()
+head = h.changes()["head"]
+for client in ("codex", "agy"):
+    parent = "new/binding" if client == "codex" else "new/argv"
+    add(client, "new/result", "ClientAttempt", identity("agent-client/" + client, parent), outcome="success")
+h.append(rows)
+print(result, stop, head)
 "#;
     let ids = read(&repo, &["run", "--events", "--", "python3", "-c", child]);
     let (result, stop) = ids.trim().split_once(' ').unwrap();
+    let (stop, head) = stop.split_once(' ').unwrap();
     let dest = tmp.path().join("copy");
     fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
     let copy = read(&repo, &["snapshot", dest.to_str().unwrap()]);
@@ -2383,6 +2394,17 @@ print(result, stop)
     assert_eq!(turns[1]["source"], "agent-client/codex");
     assert_eq!(turns[2]["interruption"]["event"], stop);
     assert!(turns[2]["tools"][0]["finish_offset"].is_null() && turns[2]["result"].is_null());
+    let before = good(itl(tmp.path(), &["show", "--tools", "--json", "--at", head, "--offline", copy.trim()])
+        .env("PATH", "").output().unwrap());
+    assert!(!before.contains("private-thread") && !tools.contains("private-thread"));
+    let prior: serde_json::Value = serde_json::from_str(&before).unwrap();
+    let early = &prior["invocations"][0]["turns"];
+    for i in [3, 4] {
+        assert!(early[i]["binding"].is_string() && early[i]["result"].is_null());
+        assert!(turns[i]["result"].is_string());
+    }
+    assert_eq!(turns[3]["binding"], early[3]["binding"]);
+    assert!(turns[4]["binding"].is_null());
 }
 
 #[test]

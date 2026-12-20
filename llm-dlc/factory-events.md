@@ -60,6 +60,13 @@ head** printed by the demo to see the same step before collection. The
 commit link and reactions are still absent there. Follow **full session**
 to see other processes recorded under the same local session.
 
+For a script, add `--json` to that `show --tools` command. The
+[tool report](../engine/cli/README.md#read-recorded-tools-in-a-program)
+gives the command's start and finish IDs. The demo opens the linked
+invocation at the commit report's journal head and checks those IDs
+against the factory turn. Codex and agy use the client adapter. Claude
+Code uses the stdout stream confirmed by the loop.
+
 The ordinary discovery command replays fixture responses for an enrollment, a poll
 and an independent check. The enrollment stays in shadow mode. A scripted reviewer
 selects the recorded comparison and confirms a preview in the disposable queue. Intake verifies the committed

@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T15:13:47.636Z",
-  "duration_seconds": 56731,
+  "ended": "2026-12-20T15:14:57.138Z",
+  "duration_seconds": 56800,
   "stats": {
     "turns": 34,
-    "api_calls": 4315,
-    "tool_calls": 7572,
+    "api_calls": 4323,
+    "tool_calls": 7588,
     "tool_errors": 102,
     "compactions": 33,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 8028952,
-      "output_tokens": 1641555,
-      "cache_read_input_tokens": 739726096,
+      "input_tokens": 8034269,
+      "output_tokens": 1642692,
+      "cache_read_input_tokens": 741303482,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3952,
-    "Bash": 3197,
+    "exec": 3960,
+    "Bash": 3205,
     "apply_patch": 295,
     "spawn_agent": 84,
     "followup_task": 35,
@@ -619,24 +619,24 @@
     {
       "index": 33,
       "started": "2026-12-20T14:58:55.896Z",
-      "ended": "2026-12-20T15:13:47.636Z",
+      "ended": "2026-12-20T15:14:57.138Z",
       "turns": 1,
-      "api_calls": 84,
+      "api_calls": 92,
       "usage": {
-        "input_tokens": 188209,
-        "output_tokens": 26954,
-        "cache_read_input_tokens": 11515025,
+        "input_tokens": 193526,
+        "output_tokens": 28091,
+        "cache_read_input_tokens": 13092411,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 195056
+      "peak_context_tokens": 200244
     }
   ],
   "log": {
-    "sha256": "c4d23ff725b0e0744c2f048e7814747015d87f7e53ad9550d74bce3920fbe6fc",
-    "bytes": 60686332,
-    "lines": 34208,
+    "sha256": "b3f0a2f0c4fab79a3d44bd30d50bb287512b4f17ee4adb7cb3611a5047a50ba9",
+    "bytes": 60740357,
+    "lines": 34278,
     "gzip_bytes": null,
-    "cutId": "352b7e3c2bdc43ece077bd2209c28454f61373b707229666d8df0104fdaa3a3f",
+    "cutId": "bb8c10729b84cb0f749dd6ae1c857069cbb9046b5893aa69b41e0e5c60d4b715",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1369,6 +1369,14 @@
       "summary": "Expose recorded tool calls to CLI and Python applications",
       "body": "itl show --tools --json and Events.tools reuse the same session selection and tool pairs as the terminal view. The report separates stdout, declarations and factory observations, gives each invocation and tool its own outcome, and keeps links to starts, finishes, interruptions and missing captures. It omits private labels and provider identifiers. The checklist reads explicit stdout failures in completion order so existing selections still match.\n\nAll 3,523 selected tests passed. In disposable worktrees a reverse completion kept the original checklist and two contributing sessions led back to the failed example and fix alone. All eight stages matched offline for each of three stand-ins, all nine factory reports replayed in the 3,042-event copy, and 94 older session views matched the previous CLI.",
       "log_sha256": "c4d23ff725b0e0744c2f048e7814747015d87f7e53ad9550d74bce3920fbe6fc"
+    },
+    {
+      "change_id": "qpnxxlzqrprtostrtqqqxrzsnmrxsrqw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow a client result through the binding it actually used",
+      "body": "Match the factory reader when a result cites the supplied context directly despite a prior binding. The earlier report retains that observation, while the result carries a binding only when it cites one. The factory demo now checks the submitting invocation, tool pair and provider event IDs at the commit report's own journal head.\n\nAll 270 selected tests passed. Four disposable Codex and agy cases reproduced the difference and now agree with the factory before and after the result. The three client demos retained 97, 97 and 98 events, with zero additions on repeat. Eight cutoffs still worked after deleting each disposable checkout and live journal.",
+      "log_sha256": "b3f0a2f0c4fab79a3d44bd30d50bb287512b4f17ee4adb7cb3611a5047a50ba9"
     }
   ],
   "logs": {
@@ -2188,6 +2196,15 @@
       "lines": 34208,
       "gzip_bytes": null,
       "cutId": "352b7e3c2bdc43ece077bd2209c28454f61373b707229666d8df0104fdaa3a3f",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "b3f0a2f0c4fab79a3d44bd30d50bb287512b4f17ee4adb7cb3611a5047a50ba9": {
+      "url": null,
+      "bytes": 60740357,
+      "lines": 34278,
+      "gzip_bytes": null,
+      "cutId": "bb8c10729b84cb0f749dd6ae1c857069cbb9046b5893aa69b41e0e5c60d4b715",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }
