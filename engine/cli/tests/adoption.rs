@@ -1617,7 +1617,8 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     for id in [&example, &fix] {
         assert!(changed.contains(&format!("itl link --invocation {id} {first}")));
     }
-    for args in [vec!["why", "--changed", "--json"], vec!["why", &first, "--changed", "--at", head.trim()]] {
+    for args in [vec!["why", "--changed", "--json"], vec!["why", &first, "--changed", "--at", head.trim()],
+                 vec!["why", "--tools", "--changed"], vec!["why", &first, "--tools", "--tools"]] {
         let output = itl(&repo, &args).output().unwrap();
         assert!(!output.status.success() && output.stdout.is_empty());
     }
@@ -3153,6 +3154,10 @@ fn failed_stdout_observation_preserves_a_usable_output_and_the_import_slot() {
     assert_eq!(process["capture_failure"], rows[0]["id"]);
     assert_eq!(process["turns"][0]["basis"], "declared");
     assert!(process["turns"][0]["outcome"].is_null());
+    cli(&["link", "--invocation", step]);
+    let linked: serde_json::Value = serde_json::from_str(&cli(&["why", "--tools", "--json"])).unwrap();
+    assert_eq!(linked["invocations"][0]["capture_failure"], rows[0]["id"]);
+    assert_eq!(linked["invocations"][0]["turns"], process["turns"]);
 }
 
 #[test]
@@ -3206,10 +3211,32 @@ both = h.tools()
 assert [p["id"] for p in both["invocations"]] == [step, next_step]
 assert both["invocations"][1]["turns"][0]["basis"] == "declared"
 assert h.tools(step) == dict(first, head=both["head"])
+
+other = run("id")
+run("run", "--once", other, "--", "true")
+run("link", "--invocation", other, "--invocation", step)
+linked = h.contributions(tools=True)
+commit = linked["commit"]
+plain = h.contributions()
+assert [i["id"] for i in linked["invocations"]] == [step, other]
+for row, original in zip(linked["invocations"], plain["invocations"]):
+    assert "turns" not in original and "capture_failure" not in original
+    detail, = h.tools(row["id"], at=linked["head"])["invocations"]
+    assert row == dict(original, **detail)
+assert "private-a" not in json.dumps(linked) and "private-b" not in json.dumps(linked)
+assert "declared import" not in run("why", "--tools")
+whole = run("link", first["session"]).split()[1]
+broad = h.contributions(tools=True)
+assert [i["id"] for i in broad["invocations"]] == [step, next_step, other]
+assert [t["basis"] for row in broad["invocations"] for t in row["turns"]] == ["stdout", "declared"]
+run("withdraw", whole)
+corrected = h.contributions(tools=True)
+assert corrected["invocations"] == linked["invocations"]
+assert any(a["id"] == whole and a["withdrawn_by"] for a in corrected["assertions"])
 Path(dest).mkdir(mode=0o700)
 copy = run("snapshot", dest)
 os.environ["PATH"] = ""
-assert h.tools(offline=copy) == both
+assert h.tools(offline=copy, at=both["head"]) == both
 assert h.tools(offline=copy, at=first["head"]) == first
 for bad in (next_step, "--offline", 0, 2):
     try:
@@ -3217,6 +3244,22 @@ for bad in (next_step, "--offline", 0, 2):
     except ValueError:
         continue
     raise AssertionError(bad)
+for report in (linked, broad, corrected):
+    assert h.contributions(commit, tools=True, offline=copy, at=report["head"]) == report
+    text = run("why", commit, "--tools", "--at", report["head"], "--offline", copy)
+    assert text.count("Codex turn (observed stdout)") == 1
+    assert text.count("declared import") == int(report == broad)
+    assert "command_execution  failed  exit 9" in text
+    assert "itl events inspect " + b["finish"] + " --at " + report["head"] + " --offline" in text
+assert h.contributions(commit, tools=True, at=both["head"], offline=copy)["invocations"] == []
+for pack in Path(copy).glob("data-*"):
+    if pack.read_bytes().startswith(b"["):
+        pack.unlink()
+assert h.contributions(commit, offline=copy, at=linked["head"]) == plain
+text = run("why", commit, "--tools", "--offline", copy)
+assert "Tools omitted" in text and step in text and "Codex turn" not in text
+result = subprocess.run([exe,"why",commit,"--json","--tools","--offline",copy],capture_output=True)
+assert result.returncode and not result.stdout
 "#;
     good(command(&repo, "python3").args(["-c", script, itl_path]).arg(tmp.path().join("copy")).output().unwrap());
 }

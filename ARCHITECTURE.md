@@ -1207,8 +1207,13 @@ can still open the recorded assertions when Git no longer has the object.
 commit, journal head, assertions with withdrawal IDs and the invocations
 covered by active links in start order. Each assertion retains its original
 scope. A session assertion covers later steps without creating new assertions.
-The projection reads standard observations and session details without
-opening application packs.
+The default projection reads standard observations and session details
+without opening application packs. With `itl why REV --tools` or
+`Events.contributions(tools=True)`, the same set of covered invocations
+selects turns in one pass over the application packs. The
+[turn reader](engine/cli/src/events/turns.rs) supplies the same capture
+failures and tool calls as `show --tools`. Missing application data
+withholds the entire tool list in text and stops the combined JSON report.
 For `itl why REV --file PATH` the [Git adapter](engine/adapters/src/git.rs) reads one bounded regular blob
 at that revision. For `itl why REV --changed`, the adapter compares each parent
 tree with the resolved commit, fingerprints distinct bounded blobs once and

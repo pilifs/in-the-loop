@@ -1,7 +1,7 @@
 //! Tool activity reported on stdout, declared by import or observed by the factory.
 use super::{agy, claude, codex, stream::status, Export};
 use itl_local::Store;
-use itl_standard::{Id, Outcome};
+use itl_standard::{Id, Invocation, Outcome};
 use serde::Serialize;
 use serde_json::Value;
 use std::{collections::HashMap, io::{self, Write}};
@@ -99,10 +99,32 @@ pub struct Turns {
     owners: HashMap<Id, (Id, usize, Stage)>,
 }
 
+#[derive(Serialize)]
+pub struct ToolDetails<'a> {
+    capture_failure: Option<Id>,
+    turns: &'a [Turn],
+}
+
 impl Turns {
+    pub fn read(store: &Store, selected: impl Fn(&Invocation) -> bool) -> crate::Result<Self> {
+        let mut turns = Self::default();
+        super::visit(store, store.attachments(itl_local::APPLICATION), |row| {
+            turns.observe(store, &selected, &row);
+            Ok(())
+        })?;
+        Ok(turns)
+    }
+
+    pub fn details(&self, id: Id) -> ToolDetails<'_> {
+        ToolDetails {
+            capture_failure: self.unavailable.get(&id).copied(),
+            turns: self.turns.get(&id).map_or(&[], Vec::as_slice),
+        }
+    }
+
     // Use the same pass over the application packs as direct session references.
     // Resolve the factory's physical attempts by first input, never by proximity.
-    pub(super) fn observe(&mut self, store: &Store, selected: Id, row: &Export) {
+    pub(super) fn observe(&mut self, store: &Store, selected: impl FnOnce(&Invocation) -> bool, row: &Export) {
         let event = &row.event;
         if event.version != 1 { return; }
         let source = match event.source.as_str() {
@@ -117,7 +139,7 @@ impl Turns {
         if (provider && matches!(kind, "TurnImported" | "TurnObserved" | "ToolCaptureFailed"))
             || (!provider && kind == "ContextSelected")
         {
-            if store.view().invocation(parent).is_none_or(|r| r.id != selected && r.session != selected) { return; }
+            if !store.view().invocation(parent).is_some_and(selected) { return; }
             if kind == "ToolCaptureFailed" {
                 if row.stdout == Some(parent) { self.unavailable.insert(parent, row.id); }
                 return;
@@ -257,8 +279,8 @@ pub fn tools(store: &Store, history: crate::report::History, selected: Option<Id
         id: Id,
         outcome: Option<Outcome>,
         gap: bool,
-        capture_failure: Option<Id>,
-        turns: &'a [Turn],
+        #[serde(flatten)]
+        details: ToolDetails<'a>,
     }
     #[derive(Serialize)]
     struct Report<'a> {
@@ -269,19 +291,15 @@ pub fn tools(store: &Store, history: crate::report::History, selected: Option<Id
     }
     let head = history.map(|h| h.head().sha256.clone());
     let mut report = Report { schema: "itl-tools/v1", head, session: None, invocations: vec![] };
-    let mut turns = Turns::default();
+    let turns;
     if let Some(id) = selected {
         let view = store.view();
         let one = view.invocation(id);
         report.session = Some(one.map_or(id, |row| row.session));
-        super::visit(store, store.attachments(itl_local::APPLICATION), |row| {
-            turns.observe(store, id, &row);
-            Ok(())
-        })?;
-        let process = |row: &itl_standard::Invocation| Process {
+        turns = Turns::read(store, |r| r.id == id || r.session == id)?;
+        let process = |row: &Invocation| Process {
             id: row.id, outcome: row.outcome, gap: row.gap,
-            capture_failure: turns.unavailable.get(&row.id).copied(),
-            turns: turns.turns.get(&row.id).map_or(&[], Vec::as_slice),
+            details: turns.details(row.id),
         };
         if let Some(row) = one {
             report.invocations.push(process(row));

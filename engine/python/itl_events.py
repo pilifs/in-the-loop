@@ -353,13 +353,16 @@ class Events:
         """
         return self._call("--json", command="sessions", at=at, offline=offline)
 
-    def contributions(self, revision="HEAD", *, offline=None, at=None):
+    def contributions(self, revision="HEAD", *, offline=None, at=None, tools=False):
         """Read one commit's assertions and the invocations they currently cover.
 
         Use a full commit ID with offline or at. Pass the returned head to
         other reads to keep them at this same revision of the journal.
+        Set tools=True to include turns and capture failures for every
+        covered invocation in one pass over the application events.
         """
-        return self._call(_revision(revision), "--json", command="why", at=at, offline=offline)
+        args = ("--tools", "--json") if tools else ("--json",)
+        return self._call(_revision(revision), *args, command="why", at=at, offline=offline)
 
     def tools(self, selector=None, *, offline=None, at=None):
         """Read recorded tool calls for a session number, session ID or invocation ID.

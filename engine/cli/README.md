@@ -191,6 +191,21 @@ connected to all active links in one report.
 Follow a handoff with the printed `itl show` command, check its evidence and link that step too if appropriate.
 For a broader claim see [whole sessions](#connect-a-session-to-work).
 
+### Check the tools behind a commit
+
+Run `itl why HEAD --tools` to see recorded calls alongside each contributing
+step. A process can exit successfully after a failed test. Look for the
+tool's own status and follow its `itl events inspect` link. The heading
+on each turn distinguishes observed stdout, a declared import and the
+factory's client adapter. A step with no recorded turn still shows its
+process outcome. A missing attachment can hide tool activity. The text
+report flags the gap and omits the tool list in that case.
+
+For a saved copy, run `itl why COMMIT --tools --at HEAD --offline DIRECTORY`
+with the full commit ID and journal head. Each invocation appears once,
+even when two active assertions cover it. Confirming an invocation links
+the process. It leaves the significance of each call for you to judge.
+
 ### Read commit links in a program
 
 Use `itl why HEAD --json` or [`Events.contributions()`](../python/events.md#follow-a-commit-to-automatic-work).
@@ -206,6 +221,11 @@ journal `head`. In an empty history the head is null.
   base commits and recorded fingerprints. The `context` and `files` arrays
   identify declared dependencies and matching file producers, including picks.
   A dependency alone creates no contribution.
+* With `--tools --json`, each invocation also includes `turns` and
+  `capture_failure` from the [tool report](#read-recorded-tools-in-a-program).
+  This still includes private labels and file fingerprints. A missing
+  application pack stops the combined JSON report. Omit `--tools` to
+  check the commit links independently of application data.
 
 Use a full commit ID with `--at HEAD` or `--offline DIRECTORY`. Keep the
 result private. File suggestions remain a separate human check with `--changed` or `--file`.

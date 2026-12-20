@@ -137,10 +137,10 @@ fn help() {
                                    Confirm selected steps together (default HEAD)
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
   itl withdraw ASSERTION            Correct an operator link, retaining its history
-  itl why [REV] [--json]            Show contribution assertions and covered invocations
+  itl why [REV] [--tools] [--json]  Show contributions, optionally with tool outcomes
   itl why [REV] --changed           Look for outputs matching files changed since each parent
   itl why [REV] --file PATH         Find possible contributions by committed file bytes
-  itl why COMMIT [--json] [--at HEAD] [--offline DIR]  Inspect a full commit ID in recorded history
+  itl why COMMIT [--tools] [--json] [--at HEAD] [--offline DIR]  Inspect a full commit ID in recorded history
   itl replay [DIRECTORY]            Verify and rebuild history without running commands
   itl snapshot DIRECTORY [--at HEAD]  Copy the full current history for private replay
   itl path                          Locate this worktree's private history");
@@ -337,22 +337,26 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 ["--file", _] | [_, "--file", _] => (report::Selection::default(), rest.to_vec()),
                 _ => report::Selection::parse(rest)?,
             };
-            use sessions::Search;
-            let (rev, search, json) = match args.as_slice() {
-                [] => ("HEAD", None, false),
-                ["--json"] => ("HEAD", None, true),
-                ["--changed"] => ("HEAD", Some(Search::Changed), false),
-                [rev] => (*rev, None, false),
-                ["--file", path] => ("HEAD", Some(Search::File(path)), false),
-                [rev, "--file", path] => (*rev, Some(Search::File(path)), false),
-                [rev, "--changed"] => (*rev, Some(Search::Changed), false),
-                [rev, "--json"] | ["--json", rev] => (*rev, None, true),
-                _ => return Err("expected why [REV] [--changed | --file PATH | --json] or why COMMIT [--json] [--at HEAD] [--offline DIR]".into()),
-            };
-            let Some(search) = search else {
-                selection.commit(rev, |s, history, commit, suffix, out|
-                    sessions::why(s, history, commit, None, json, suffix, out))?;
-                return Ok(0);
+            use sessions::{Search, Why};
+            let (rev, search) = match args.as_slice() {
+                ["--changed"] => ("HEAD", Search::Changed),
+                [rev, "--changed"] if !rev.starts_with('-') => (*rev, Search::Changed),
+                ["--file", path] => ("HEAD", Search::File(path)),
+                [rev, "--file", path] if !rev.starts_with('-') => (*rev, Search::File(path)),
+                _ => {
+                    let (mut rev, mut tools, mut json) = (None, false, false);
+                    for arg in args {
+                        match arg {
+                            "--tools" if !tools => tools = true,
+                            "--json" if !json => json = true,
+                            word if !word.starts_with('-') && rev.is_none() => rev = Some(word),
+                            _ => return Err("expected why [REV] [--tools] [--json] or why [REV] (--changed | --file PATH)".into()),
+                        }
+                    }
+                    selection.commit(rev.unwrap_or("HEAD"), |s, history, commit, suffix, out|
+                        sessions::why(s, history, commit, Why::Contributions { json, tools }, suffix, out))?;
+                    return Ok(0);
+                }
             };
             if selection.historical() { return Err("file lookup requires the live checkout".into()); }
             // Read immutable Git objects before taking the journal lock.
@@ -361,7 +365,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             let lookup = search.lookup(&root, &commit)?;
             let (store, history) = Store::read_with_history(&root)?;
             report::print(store, false, |s, suffix, out|
-                sessions::why(s, history, &Oid::try_from(commit.id)?, Some(lookup), false, suffix, out))?;
+                sessions::why(s, history, &Oid::try_from(commit.id)?, Why::Suggestions(lookup), suffix, out))?;
         }
         ["link", "--invocation", ..] => {
             sessions::link(&git::root(&env::current_dir()?)?, &words[1..])?;

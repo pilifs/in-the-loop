@@ -4,6 +4,15 @@
 
 ## Where the work stands
 
+[`itl why HEAD --tools`](../../engine/cli/README.md#check-the-tools-behind-a-commit)
+shows calls from all contributing invocations in one pass over the
+application events. In the rounding exercise the two processes succeeded
+and one recorded command failed. The combined report matched opening
+the steps separately at both saved revisions. The three client demos
+now use [`history.contributions(tools=True)`](../../engine/python/events.md#follow-a-commit-to-automatic-work)
+to check the start and finish IDs against the factory turn. The default
+commit view still opens without the application files.
+
 [Confirm several steps](../../engine/cli/README.md#find-the-sessions-behind-a-change)
 by repeating `--invocation` in one `itl link` command. In the rounding
 example I linked the failing example and its fix across two sessions

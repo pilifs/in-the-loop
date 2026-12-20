@@ -72,11 +72,10 @@ to see the six side judgments used for that review.
 For a script, start with [`history.sessions(offline=copy)`](../engine/python/events.md#find-a-recorded-session).
 The demo uses the session's linked commit to open the submitting step.
 At the submission head the session is present with no links yet.
-Add `--json` to that `show --tools` command. The
-[tool report](../engine/cli/README.md#read-recorded-tools-in-a-program)
-gives the command's start and finish IDs. The demo opens the linked
-invocation at the commit report's journal head and checks those IDs
-against the factory turn. Codex and agy use the client adapter. Claude
+The demo calls `history.contributions(commit, tools=True, offline=copy, at=index["head"])`
+and checks the tool's start and finish IDs against the factory turn.
+The [commit report](../engine/cli/README.md#check-the-tools-behind-a-commit)
+reads all contributing steps together. Codex and agy use the client adapter. Claude
 Code uses the stdout stream confirmed by the loop.
 
 The ordinary discovery command replays fixture responses for an enrollment, a poll
@@ -153,7 +152,7 @@ factory report can open the same work without a checkout.
 
 ```sh
 factory=llm-dlc/tools/factory_events.py
-"$itl" why "$commit" --offline "$copy"
+"$itl" why "$commit" --tools --offline "$copy"
 "$itl" events --commit "$commit" --offline "$copy" \
     --kind PlanChecked --kind JobResolved --kind ClaimCountChecked --kind ViewPublished
 "$itl" events reactions --commit "$commit" --offline "$copy" --at "$pending"

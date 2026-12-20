@@ -1,5 +1,5 @@
 //! A scoped operator assertion is never encoded as a v1 whole-session link.
-use crate::{observed, resolve, Result};
+use crate::{events::{ToolDetails, Turns}, observed, resolve, Result};
 use std::io::{self, Write};
 use itl_local::{fresh, MissingPayload, Store, DETAIL};
 use itl_standard::{workflow::{Step, Workflow}, Id, Invocation, Oid, Outcome};
@@ -549,9 +549,27 @@ fn covered<'a>(store: &'a Store, details: &Details, commit: &Oid)
 }
 
 // Keep all assertions, including withdrawn ones, independent of active steps.
-fn contributions(store: &Store, details: &Details, commit: &Oid, head: Option<&str>,
-                 steps: &HashMap<Id, &Step>, out: &mut Vec<u8>) -> Result<()> {
-    use serde_json::json;
+fn contributions<'a>(store: &Store, details: &Details, commit: &Oid, head: Option<&str>,
+                     rows: impl Iterator<Item = (&'a Invocation, &'a Step)>,
+                     turns: Option<&Turns>, out: &mut Vec<u8>) -> Result<()> {
+    use serde_json::{json, Value};
+    // Serialize the selected turns directly, without copying their calls
+    // into a second JSON tree. Plain reports keep the original fields.
+    #[derive(Serialize)]
+    struct Entry<'a> {
+        #[serde(flatten)]
+        process: Value,
+        #[serde(flatten)]
+        tools: Option<ToolDetails<'a>>,
+    }
+    #[derive(Serialize)]
+    struct Report<'a> {
+        assertions: Vec<Value>,
+        commit: &'a Oid,
+        head: Option<&'a str>,
+        invocations: Vec<Entry<'a>>,
+        schema: &'static str,
+    }
     let view = store.view();
     let mut assertions = Vec::new();
     for claim in view.claims().filter(|c| &c.commit == commit) {
@@ -562,18 +580,16 @@ fn contributions(store: &Store, details: &Details, commit: &Oid, head: Option<&s
         assertions.push(json!({"id": id, "source": "Operator", "scope": "invocation",
             "session": link.session, "invocation": link.invocation, "withdrawn_by": link.withdrawn_by}));
     }
-    let invocations = covered(store, details, commit)
-        .map(|(row, _)| {
-            let step = steps[&row.id];
-            json!({"id": row.id, "session": row.session, "started_ms": row.at_ms, "base": row.base,
+    let invocations = rows
+        .map(|(row, step)| {
+            let process = json!({"id": row.id, "session": row.session, "started_ms": row.at_ms, "base": row.base,
                 "client": view.session(row.session).unwrap().client, "label": details.labels.get(&row.id),
                 "outcome": row.outcome, "gap": row.gap, "instructions": row.instructions.map(itl_engine::digest_hex),
                 "context": step.context, "conversation": step.conversation, "files": step.inputs,
-                "output": step.output.map(itl_engine::digest_hex)})
-        }).collect::<Vec<_>>();
-    let mut report = json!({"schema": "itl-contributions/v1", "commit": commit, "head": head});
-    report["assertions"] = serde_json::Value::Array(assertions);
-    report["invocations"] = serde_json::Value::Array(invocations);
+                "output": step.output.map(itl_engine::digest_hex)});
+            Entry { process, tools: turns.map(|t| t.details(row.id)) }
+        }).collect();
+    let report = Report { schema: "itl-contributions/v1", commit, head, assertions, invocations };
     serde_json::to_writer(&mut *out, &report)?;
     writeln!(out)?;
     Ok(())
@@ -624,8 +640,13 @@ impl Search<'_> {
     }
 }
 
+pub enum Why {
+    Contributions { json: bool, tools: bool },
+    Suggestions(FileLookup),
+}
+
 pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
-           lookup: Option<FileLookup>, json: bool, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
+           display: Why, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let view = store.view();
     let (steps, head) = match history {
         Some(history) => {
@@ -634,17 +655,37 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
         }
         None => (vec![], None),
     };
-    let steps = steps.iter().map(|s| (s.invocation, s)).collect();
-    if json { return contributions(store, &Details::read(store)?, commit, head.as_deref(), &steps, out); }
-    writeln!(out, "commit {commit}")?;
-    let details = Details::display(store, out)?;
+    let steps: HashMap<_, _> = steps.iter().map(|s| (s.invocation, s)).collect();
+    let json = matches!(display, Why::Contributions { json: true, .. });
+    let details = if json {
+        Details::read(store)?
+    } else {
+        writeln!(out, "commit {commit}")?;
+        Details::display(store, out)?
+    };
+    let rows: Vec<_> = covered(store, &details, commit).collect();
+    let turns = if matches!(display, Why::Contributions { tools: true, .. }) && !rows.is_empty() {
+        let ids: HashSet<_> = rows.iter().map(|(r, _)| r.id).collect();
+        match Turns::read(store, |r| ids.contains(&r.id)) {
+            Err(e) if !json && e.is::<MissingPayload>() => {
+                writeln!(out, "  Incomplete application history · {e}")?;
+                writeln!(out, "  Tools omitted · restore the private attachments")?;
+                None
+            }
+            result => Some(result?),
+        }
+    } else { None };
+    if json {
+        let selected = rows.into_iter().map(|(row, _)| (row, steps[&row.id]));
+        return contributions(store, &details, commit, head.as_deref(), selected, turns.as_ref(), out);
+    }
     let mut found = false;
     for claim in view.contributors(commit) {
         found = true;
         writeln!(out, "  {:?} assertion {}  session {}  including later work", claim.source, claim.id, claim.session)?;
         writeln!(out, "    → itl show {}{suffix}", claim.session)?;
     }
-    for (row, assertions) in covered(store, &details, commit) {
+    for (row, assertions) in rows {
         found = true;
         if assertions.is_empty() {
             writeln!(out, "  covered by session {}  → itl show {}{suffix}", row.session, row.id)?;
@@ -653,6 +694,7 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
             writeln!(out, "  Operator assertion {id}  one invocation  session {}  → itl show {}{suffix}", row.session, row.id)?;
         }
         render(out, store, &details, &steps, row, suffix)?;
+        if let Some(turns) = &turns { turns.render(out, row.id, true, suffix)?; }
     }
     for (id, link) in details.links.iter().filter(|(_, l)| &l.commit == commit && l.withdrawn_by.is_some()) {
         writeln!(out, "  withdrawn assertion {id}  one invocation  session {}", link.session)?;
@@ -670,7 +712,7 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
         writeln!(out, "Follow linked work  → itl events --commit {commit}{suffix}")?;
         writeln!(out, "Check for automatic work  → itl events reactions --commit {commit}{suffix}")?;
     }
-    if let Some(file) = lookup {
+    if let Why::Suggestions(file) = display {
         // Compare only against outputs observed on a parent. A later step
         // started on this very commit can see identical bytes by construction.
         // Suppress both existing assertions and ones the operator withdrew.

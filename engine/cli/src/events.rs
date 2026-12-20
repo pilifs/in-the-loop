@@ -6,7 +6,7 @@ mod codex;
 mod reactions;
 pub(crate) mod stream;
 mod turns;
-pub use turns::tools;
+pub use turns::{tools, ToolDetails, Turns};
 
 use crate::Result;
 use itl_adapters::git;
@@ -500,7 +500,7 @@ pub fn uses(store: &Store, selected: Id, workflow: &Workflow) -> Result<Activity
     let mut counts = HashMap::<Id, References>::new();
     let mut seen = HashSet::new();
     visit(store, store.attachments(APPLICATION), |row| {
-        turns.observe(store, selected, &row);
+        turns.observe(store, |r| r.id == selected || r.session == selected, &row);
         seen.clear();
         for &input in &row.event.inputs {
             // Count the decision separately. An event naming both the pick

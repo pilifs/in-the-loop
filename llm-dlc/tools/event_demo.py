@@ -667,7 +667,7 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     index = reader.sessions(offline=archive)
     recorded, = index["sessions"]
     linked_commit, = recorded["commits"]
-    selection = reader.contributions(linked_commit, offline=archive, at=index["head"])
+    selection = reader.contributions(linked_commit, tools=True, offline=archive, at=index["head"])
     assertion, = selection["assertions"]
     require(linked_commit == job_commit and recorded["id"] == assertion["session"]
             and [i["id"] for i in recorded["invocations"]] == [turn["invocation"]]
@@ -708,13 +708,12 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
             and "full session → itl show " in step and turn["selection"] in step
             and action["event"] in step and all(r["submission"] in trace for r in local_job["requests"]),
             "cannot follow context selection to the submitting invocation")
-    # Follow the commit's exact invocation through the same tool reader
-    # available to an application with no factory or provider adapters.
-    activity = reader.tools(assertion["invocation"], offline=archive, at=selection["head"])
-    process, = activity["invocations"]
+    # The commit report includes the tool calls of its contributing
+    # invocations. No per-step queries or provider access are needed.
+    process, = selection["invocations"]
     reported, = process["turns"]
     call_record, = reported["tools"]
-    require(activity["session"] == assertion["session"] and process["id"] == turn["invocation"]
+    require(process["session"] == assertion["session"] and process["id"] == turn["invocation"]
             and process["outcome"] == {"Exit": 0}
             and all(call_record[k] == tool[k] for k in ("tool", "start", "finish", "status", "exit"))
             and tool["finish"] in session, "session lost the client tool outcome")

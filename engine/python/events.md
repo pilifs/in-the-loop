@@ -68,22 +68,31 @@ step's tools at the same point use `history.tools(step["id"], at=index["head"])`
 
 ## Follow a commit to automatic work
 
-After linking steps with `itl link --invocation ID HEAD`, use
-`history.reactions(commit="HEAD")` to list their automatic work in one read.
-To include process outcomes, pin both reports to the same journal revision.
+After [linking the contributing steps](../cli/README.md#find-the-sessions-behind-a-change),
+check for failed tools even when a process succeeded. The example also
+lists automatic work at the same journal revision.
 
 ```python
 from itl_events import Events
 
 history = Events()
-report = history.contributions()
+report = history.contributions(tools=True)
 for call in report["invocations"]:
     print(report["commit"], call["id"], call["outcome"])
+    for turn in call["turns"]:
+        for tool in turn["tools"]:
+            if tool["status"] == "failed":
+                print(turn["basis"], tool["tool"], "failed", tool["finish"])
 for result in history.reactions(commit=report["commit"], at=report["head"]):
     print(result["handler"], result["status"], result["request"])
 ```
 
-The query includes events citing an active assertion itself. A step link
+With `tools=True`, one pass over the application events supplies each
+step's `turns` and `capture_failure`. The [commit report](../cli/README.md#read-commit-links-in-a-program)
+keeps private labels and fingerprints. Use the default `history.contributions()`
+when you only need links and process details.
+
+The reaction query includes events citing an active assertion itself. A step link
 also includes events citing its invocation. A whole-session link includes
 the [full session scope](../cli/README.md#find-what-ran-automatically),
 which can grow later. A shared request appears once. Without an active
