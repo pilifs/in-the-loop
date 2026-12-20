@@ -23,8 +23,9 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   `ask java/review` 34, `ask pelican/winner` 36, best of 40); reading and checking an inventory in the catalog's
   Python takes about 40% less; reading a journal of 200,000 records takes 17% less and appending to it 14% less;
   `itl inference` takes 21 to 26% less on a workflow journal of 2,000 to 32,000 steps and `itl impact` 10 to 17%
-  less; neither they nor `itl pick` and `itl demo` end in a panic any more when their reader leaves, as with
-  `| head`.
+  less; `itl inference --json`, which the catalog reads for every question about the local journal, then takes a
+  further 19 to 25% less and half the memory; neither they nor `itl pick` and `itl demo` end in a panic any more
+  when their reader leaves, as with `| head`.
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
   its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
   the events run's (E29, E31, E34).
@@ -735,6 +736,8 @@ restricted after it is made (`:290`), and the four report files of the CLI, as E
 | One append at 200,000 records (two scans and a projection) | 939 to 950 ms | 796 to 817 ms | both; the second scan is E1 |
 | `itl inference`, a workflow journal of 8,000 steps (24 MB), best of 7 | 282 ms | 223 ms | [The projection after verification](#the-projection-after-verification) |
 | `itl inference --json`, the same journal | 344 ms | 287 ms | the same |
+| The same export, then, on a quieter machine | 268 ms | 210 ms | [The export without a tree of values](#the-export-without-a-tree-of-values) |
+| Peak memory of that export | 121 MB | 61 MB | the same |
 | `itl impact ID`, `impact --protect ID`, `impact --export`, the same journal | 255, 281, 291 ms | 243, 248, 272 ms | the same |
 | The same three forms of `impact`, then | 243, 249, 286 ms | 228, 232, 262 ms | [One writer for `impact`, `pick` and the demo](#one-writer-for-impact-pick-and-the-demo) |
 | Verification alone, the same journal (`impact --head`) | 179 ms | 177 ms | unchanged: what the others are measured against |
@@ -988,10 +991,48 @@ Checked against the binary before, byte for byte and exit code for exit code:
 | `impact --protect ID` | 249 to 232 | 1,078 to 999 |
 | `impact --export` | 286 to 262 | 1,174 to 1,079 |
 
-Both exports still build their whole document as a tree of JSON values before a byte is written. Serialising the
-rows straight to the writer would save most of the 64 ms that `inference --json` costs over `inference` at 8,000
-steps, and cannot be done without changing bytes as the types stand: the tree prints an object's keys sorted, and a
-structure prints them as declared.
+Both exports still built their whole document as a tree of JSON values before a byte was written; the next
+section takes that out of one of them.
+
+### The export without a tree of values
+
+`itl inference --json` is what the catalog's Python reads whenever a question is asked of the local journal
+(`Ledger.local` in `engine/python/itl_inference.py`). It made a JSON value for every field of every step, kept all
+of them, and printed the tree at the end: about 60 ms of the command at 8,000 steps, and as much memory again as the
+history it was reading. A tree prints an object's keys sorted, and a structure prints its fields as declared, so
+the export could not simply serialise the engine's types: `Pick`, for one, is hashed in its declared order.
+
+The row was already written out by hand, field by field, in `engine/cli/src/inference.rs`. It is now a structure
+there, `Row`, with its fields declared in the order of their names, borrowing the step's lists and going to the
+writer as it is made; the document around the rows is a second one, `Export`. Two things still pass through a small
+tree, because they are rare and nested: a pick, and the alternative selection that `--questions` adds to one. The
+text comparison reads its two rows by name, from the same `Row`.
+
+Checked against the binary before, byte for byte and exit code for exit code: 111 runs on the generated journals
+of 2,000, 8,000 and 32,000 steps; 656 commands on each of two journals the binaries recorded themselves, with
+eight picks each (655 the same and `pick --json` with its fresh ID, as before); 600 on the demo; and by hand the
+text for one attempt and for three, which the batteries do not reach. One unit test is added,
+`an_export_prints_its_keys_in_the_order_a_tree_of_values_would`: it prints a bare row as a literal, and a full
+row, a started row and the document both directly and through a tree, and fails when a field is declared out of
+order (tried with two fields swapped). It runs in microseconds. The 257 tests the change selects pass.
+
+| Measure, best of 7 to 9, old and new interleaved | 2,000 steps | 8,000 steps | 32,000 steps |
+|---|---:|---:|---:|
+| `inference --json` | 67 to 55 ms | 268 to 210 | 1,278 to 985 |
+| `inference --json --questions` | 70 to 53 | 278 to 211 | 1,237 to 967 |
+| `inference`, for comparison | 53 to 51 | 210 to 208 | 963 to 964 |
+| Peak memory of `inference --json` | | 121 to 61 MB | 473 to 235 MB |
+
+The export now costs 2 ms over the report at 8,000 steps. `impact --export` was looked at and left: its tree is
+derived from the engine's own `Workflow`, not written by hand, so a new field of a step reaches the export without
+anyone listing it, and a structure in the CLI that repeated the step's ten fields in sorted order would lose that.
+It costs about 20 ms of 230 at 8,000 steps and does not raise the command's peak memory.
+
+What the measurement shows beside it: every command that projects the journal holds the whole decoded history,
+235 MB for a journal of 97 MB at 32,000 steps, where verification alone peaks at 79. A projection fed group by
+group as the store verifies would not hold it. The engine feeds its own history that way, through a trait it
+keeps private (`Projection` in `engine/src/journal.rs`); the entry point that would offer it to a command is
+`Store::offline_history` in `engine/local/src/lib.rs`, the events run's.
 
 ### What grows with the journal and with the catalog
 
@@ -1171,11 +1212,14 @@ file is the events run's to edit.
    under a millisecond, or keep the child and accept about 30 ms.
 3. The three proposals under [the command line](#proposals-not-applied-because-they-change-what-is-printed), in
    the order a person chooses.
-4. The exports without the tree of JSON values: `inference --json` and `impact --export` serialised straight to
-   the writer by types whose fields are declared in the sorted order the tree prints, checked byte for byte on the
-   three batteries above. About 64 ms of 287 at 8,000 steps.
+4. The small items of a support question at scale, where the inventory read is half and nothing else is above a
+   tenth: the second decode of each evidence row above, the question that `Requirements.answer` decodes back for
+   a caller that discards it, and a deep copy of each citation in `Study.answer`. Together about a tenth of
+   `ask pelican/winner` at a hundred times today's inventory by its profile, and under a millisecond at today's.
 5. When the events run has ended and its line has landed: E1's two store changes, with the benchmark, as the first
-   refactor that may touch `engine/local`; then one writer and one root for every command in `main.rs`.
+   refactor that may touch `engine/local`; a projection fed as the store verifies, which would take a reading
+   command's peak memory from the decoded history to the journal's bytes
+   ([above](#the-export-without-a-tree-of-values)); then one writer and one root for every command in `main.rs`.
 
 ## Reproduce
 
@@ -1185,6 +1229,8 @@ cd engine && cargo test --locked -p itl --bin itl -- --nocapture catalog
 # the tests of what changed
 cd engine && cargo test --workspace --locked
 cd engine/python && python3 -m unittest -q test_catalog test_questions test_support test_inference
+# the export's key order, and the closed pipe as an error value
+cd engine && cargo test --locked -p itl --bin itl inference
 # the closed pipe: exit 0 and nothing on standard error
 cd engine && cargo build --release --locked -p itl && ./target/release/itl inference --json | head -c 1
 ./target/release/itl demo "$(mktemp -u)" | head -c 1

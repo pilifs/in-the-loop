@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T04:32:21.070Z",
-  "duration_seconds": 12816,
+  "ended": "2026-12-20T04:44:27.007Z",
+  "duration_seconds": 13542,
   "stats": {
     "turns": 10,
-    "api_calls": 604,
-    "tool_calls": 625,
-    "tool_errors": 7,
+    "api_calls": 629,
+    "tool_calls": 650,
+    "tool_errors": 8,
     "compactions": 5,
     "peak_context_tokens": 416315,
     "usage": {
-      "input_tokens": 1208,
-      "output_tokens": 742778,
-      "cache_read_input_tokens": 136321615,
-      "cache_creation_input_tokens": 1993119
+      "input_tokens": 1258,
+      "output_tokens": 773971,
+      "cache_read_input_tokens": 143576341,
+      "cache_creation_input_tokens": 2047564
     }
   },
   "tools": {
-    "Bash": 594,
+    "Bash": 619,
     "Read": 23,
     "Write": 6,
     "Agent": 1,
@@ -117,24 +117,24 @@
     {
       "index": 5,
       "started": "2026-12-20T04:14:14.870Z",
-      "ended": "2026-12-20T04:32:21.070Z",
+      "ended": "2026-12-20T04:44:27.007Z",
       "turns": 3,
-      "api_calls": 68,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 136,
-        "output_tokens": 70913,
-        "cache_read_input_tokens": 10966114,
-        "cache_creation_input_tokens": 251523
+        "input_tokens": 186,
+        "output_tokens": 102106,
+        "cache_read_input_tokens": 18220840,
+        "cache_creation_input_tokens": 305968
       },
-      "peak_context_tokens": 263426
+      "peak_context_tokens": 317871
     }
   ],
   "log": {
-    "sha256": "590425e812d038170506c7514e4f618abd99078f7b1070172fc2129ad11b545c",
-    "bytes": 4888741,
-    "lines": 3033,
+    "sha256": "bd634525afbffaf28f6b6b97c7cfc03bf26915e57f09638c03b5d60ebe415d08",
+    "bytes": 5045164,
+    "lines": 3158,
     "gzip_bytes": null,
-    "cutId": "ffdafdc0b102702f122f0eb7bd22ecdbe0370a33bb6b8a941329238b5d33cf9e",
+    "cutId": "dace178d50e853d2f80587bddbbff9fd6c18e20a428d46d51e81994279341f43",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -337,6 +337,14 @@
       "summary": "Say where E1 stands after events cycle 10, with the review's change note",
       "body": "E1's section on the results page now says which of its three suggested fixes the events run has taken: the read from a cursor exists since 73cb79804225 and still verifies the whole journal for each call (E34), the batch that records a request and its outcome together is E31, and the two store changes are open.\n\nThe change note for the review of cycle 10 comes with it. The commit before this one went in without its note: the first attempt at the note was refused for a scope over 600 characters and the commit command ran all the same, and a note is only accepted together with the page it names as evidence.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "590425e812d038170506c7514e4f618abd99078f7b1070172fc2129ad11b545c"
+    },
+    {
+      "change_id": "vwrumrynovxxplkmwynytxwrrzztoxsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write the itl inference export from typed rows, without a tree of JSON values",
+      "body": "itl inference --json is what the catalog's Python reads for every question about the local journal (Ledger.local). It made a JSON value for every field of every step, kept them all and printed the tree at the end. The row was already listed by hand in engine/cli/src/inference.rs; it is now a structure there whose fields are declared in the order of their names, which is the order a tree prints, and each row goes to the buffered writer as it is made. A pick and the alternative selection of --questions, rare and nested, still pass through a small tree. The text comparison reads its two rows from the same structure. Nothing a reader receives changes.\n\nChecked against the binary before, byte for byte and exit code for exit code: 111 runs on generated journals of 2,000, 8,000 and 32,000 steps, 656 commands on each of two journals the binaries recorded themselves (655 the same, and pick --json with its fresh random ID), 600 on the demo, and the text for one attempt and for three by hand. One unit test is added and registered in lib/tests/costs.json: it prints a bare row as a literal, and a full row, a started row and the document both directly and through a tree; with two fields swapped it fails. test_costs.py run --changed: clean pass, 257 tests; lint agrees.\n\nMeasured, old and new interleaved, best of 7 to 9: inference --json 67 to 55 ms at 2,000 steps, 268 to 210 at 8,000, 1,278 to 985 at 32,000; with --questions 70 to 53, 278 to 211, 1,237 to 967; peak memory 121 to 61 MB at 8,000 steps and 473 to 235 MB at 32,000. impact --export was looked at and left as it is: its tree is derived from the engine's Workflow type, so a new field reaches it unlisted, and it costs about 20 ms of 230 with no extra memory. The results page has the section, the table, and what the measurement shows beside it: a reading command holds the whole decoded history, which a projection fed as the store verifies would not, in a file the events run edits.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "bd634525afbffaf28f6b6b97c7cfc03bf26915e57f09638c03b5d60ebe415d08"
     }
   ],
   "logs": {
@@ -571,6 +579,15 @@
       "lines": 3033,
       "gzip_bytes": null,
       "cutId": "ffdafdc0b102702f122f0eb7bd22ecdbe0370a33bb6b8a941329238b5d33cf9e",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "bd634525afbffaf28f6b6b97c7cfc03bf26915e57f09638c03b5d60ebe415d08": {
+      "url": null,
+      "bytes": 5045164,
+      "lines": 3158,
+      "gzip_bytes": null,
+      "cutId": "dace178d50e853d2f80587bddbbff9fd6c18e20a428d46d51e81994279341f43",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }
