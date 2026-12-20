@@ -18,7 +18,10 @@ for row in events.read():
 
 Try [word_count.py](word_count.py) against an actual document. From this repository run
 `python3 engine/python/word_count.py README.md`, then `itl events`. Run it twice on the same bytes.
-Only the first delivery counts words. Change the document for another edition.
+Only the first delivery counts words. The edition identifies the original UTF-8
+bytes, so changing line endings also creates a new edition. The reader displays
+only the result of the word-count request. A second consumer can reference that
+request without its response being mistaken for a count.
 Omit the subscription to record without automation. The previous request and outcome remain readable.
 
 ## React to a group of changes

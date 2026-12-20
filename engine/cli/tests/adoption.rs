@@ -1561,6 +1561,7 @@ fn application_import_has_no_dispatch_authority() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (tmp, repo) = dirty();
     read(&repo, &["python", "--events", "."]);
+    fs::write(repo.join("word_count.py"), include_str!("../../python/word_count.py")).unwrap();
     let empty = read(&repo, &["events", "changes"]);
     assert_eq!(serde_json::from_str::<serde_json::Value>(&empty).unwrap(),
                serde_json::json!({"events": [], "head": null, "through": null}));
@@ -1796,6 +1797,23 @@ except ValueError as error: assert "conflicting occurrence" in str(error)
 else: raise AssertionError()
 assert [r["kind"] for r in h.read(focus=identity("pages","conflict"))] == ["Saved","Requested","Requested","Requested","Completed"]
 assert h.read(offline=path) == rows[:-1]
+# The example identifies the exact file edition and the selected
+# reaction. Another consumer can cite the same request.
+from word_count import refresh, outcome
+document = Path("guide")
+document.write_bytes(b"one two\r\n")
+crlf = refresh(document, h)
+assert refresh(document, h) == crlf
+document.write_bytes(b"one two\n")
+lf = refresh(document, h)
+assert lf != crlf
+request = identity("reaction/word-count",lf)
+h.append([event("index","copy","Indexed",{},inputs=[request])])
+for edition in (lf,crlf):
+    result = outcome(h,edition)
+    assert result["kind"] == "Completed" and result["data"]["words"] == 2
+    assert result["data"]["edition"] == next(r["key"] for r in h.read(focus=edition) if r["id"] == edition)
+assert sum(1 for r in h.read() if r["source"] == "reaction/word-count" and r["kind"] == "Completed") == 2
 packed.write_bytes(b"[]")
 # A verified journal interval needs only the payloads in that interval.
 assert h.changes(after,at=delta["head"]) == delta
