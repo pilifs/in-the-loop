@@ -4,6 +4,15 @@
 
 ## Where the work stands
 
+The [Python client](../../engine/python/events.md#group-the-results-of-independent-handlers)
+can group independent reaction outcomes. Counting and indexing 64 pages
+took 17 journal appends in groups of 16, down from 194 with individual
+outcomes. Both runs made 128 handler calls. In a separate mixed group,
+four handlers failed and another recorder posted one result. Only the
+five new successes started follow-ups. All 15 outcomes reopened offline.
+The default still saves each outcome separately. A boolean version setting
+can no longer replace an installed version 1 handler.
+
 [Saving a snapshot](../../engine/local/README.md#private-copies) now leaves
 the journal available for new recordings during the copy. Pausing a disposable
 snapshot after its first attachment used to block a strict `itl run --events`

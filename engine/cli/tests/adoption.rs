@@ -2598,6 +2598,32 @@ def race(row,token):
 h.subscribe("docs","Other","race",race).then("skip",forbidden)
 ident = h.emit(event("docs","race","Other",{}))
 assert [r["kind"] for r in h.read(focus=ident)] == ["Other","Requested","Completed"]
+# A definite refusal inside a group isolates the bad result. Preserve
+# successful siblings and never dispatch on another recorder's completion.
+from itl_events import InvalidPayload
+checked, indexed = [], []
+def check(row, token):
+    key = row["key"]
+    checked.append(key)
+    if key == "failed": raise LookupError()
+    if key == "large": return {"text":"x"*1048576}
+    if key == "raced":
+        h.append([event("reaction/check",token,"Completed",{"page":key},inputs=[token])])
+    return {"page":key}
+def index(row, token):
+    indexed.append(row["data"]["page"])
+    return {}
+h.subscribe("docs","Page","check",check).then("index",index)
+pages = [event("docs",key,"Page",{},inputs=[start]) for key in ("ok","failed","large","raced","last")]
+try: h.emit_many(pages, reaction_batch_size=5)
+except ExceptionGroup as group:
+    assert [type(e) for e in group.exceptions] == [LookupError,InvalidPayload]
+else: raise AssertionError()
+assert not h.emit_many(pages, reaction_batch_size=1)
+assert checked == [p["key"] for p in pages] and indexed == ["ok","last"]
+for key, statuses in [("ok",["Completed"]*2), ("failed",["Failed"]), ("large",["Failed"]),
+                      ("raced",["Completed"]), ("last",["Completed"]*2)]:
+    assert [r["status"] for r in chain(key)] == statuses
 "#;
     let step = read(&repo, &["id"]);
     let step = step.trim();

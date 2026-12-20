@@ -1267,6 +1267,10 @@ under the journal lock, then releases the lock before writing to stdout. Navigat
 in an offline report carry the snapshot directory through subsequent reads.
 The exported [Python interface](engine/python/itl_events.py) owns explicit live subscriptions, request recording and outcome capture.
 `emit_many` commits one source batch, then requests reactions only for newly recorded IDs.
+It checks subscription selectors before installing handlers. By default the client
+saves each outcome separately. With `reaction_batch_size` it groups independent
+requests and outcomes at each level of the chain. Only definite payload refusals
+permit splitting a write of frozen results. An unknown outcome stops dispatch.
 The subscription's `then` method attaches a handler to that step. The client
 freezes the tree at the start of the emit and uses a fresh completion as
 the next trigger. A separately supplied event with the same shape cannot

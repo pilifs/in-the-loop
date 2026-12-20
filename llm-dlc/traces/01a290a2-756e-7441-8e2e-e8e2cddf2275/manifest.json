@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T15:30:59.675Z",
-  "duration_seconds": 57763,
+  "ended": "2026-12-20T15:38:17.225Z",
+  "duration_seconds": 58201,
   "stats": {
     "turns": 35,
-    "api_calls": 4383,
-    "tool_calls": 7683,
-    "tool_errors": 102,
+    "api_calls": 4421,
+    "tool_calls": 7754,
+    "tool_errors": 103,
     "compactions": 34,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 8203277,
-      "output_tokens": 1672258,
-      "cache_read_input_tokens": 749495773,
+      "input_tokens": 8249773,
+      "output_tokens": 1687689,
+      "cache_read_input_tokens": 756908670,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4012,
-    "Bash": 3242,
-    "apply_patch": 298,
+    "exec": 4048,
+    "Bash": 3271,
+    "apply_patch": 303,
     "spawn_agent": 86,
-    "followup_task": 36,
+    "followup_task": 37,
     "wait": 7,
     "list_agents": 1,
     "send_message": 1
@@ -635,24 +635,24 @@
     {
       "index": 34,
       "started": "2026-12-20T15:23:18.501Z",
-      "ended": "2026-12-20T15:30:59.675Z",
+      "ended": "2026-12-20T15:38:17.225Z",
       "turns": 1,
-      "api_calls": 49,
+      "api_calls": 87,
       "usage": {
-        "input_tokens": 166572,
-        "output_tokens": 14374,
-        "cache_read_input_tokens": 5977497,
+        "input_tokens": 213068,
+        "output_tokens": 29805,
+        "cache_read_input_tokens": 13390394,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 173592
+      "peak_context_tokens": 219163
     }
   ],
   "log": {
-    "sha256": "28da491b7a7c67257e229657551cbcf8411b1ffc271b03eec6a142e965726a28",
-    "bytes": 61883814,
-    "lines": 34753,
+    "sha256": "0e0648152744ef848a6d2bf7e5bec3b5e044e7df73f7c0f40b01e458ed49d81a",
+    "bytes": 62263317,
+    "lines": 35051,
     "gzip_bytes": null,
-    "cutId": "2e70ac6eeed4486d72bf628dd796589a11cb1d15f3c7ce0699c59d2e25ccd9a2",
+    "cutId": "38695ea60b5c05034259b950e53fddac40aff65d906912bb04eec7e628e4cff3",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1401,6 +1401,14 @@
       "summary": "Keep recording during a private snapshot",
       "body": "Capture the clean head and the open journal's physical length under the shared lock. Verify that exact prefix on the destination and use its index to select immutable payloads. Appends no longer wait for destination writes or payload syncs. Preexisting trailing bytes, a truncated source or an altered payload still prevent publication.\n\nPaused a snapshot after the first attachment. The previous CLI blocked a strict launch. The new one ran it and saved another reaction while the copy reproduced all 48 original attachments and the earlier head without the checkout. All nine factory views matched on a 3,042-event snapshot. All 547 selected tests passed across 24 targets and cost lint passed.",
       "log_sha256": "28da491b7a7c67257e229657551cbcf8411b1ffc271b03eec6a142e965726a28"
+    },
+    {
+      "change_id": "sqmvulpztkuuyospupkomwyntswzpyyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Group independent reactions and their follow-ups on request",
+      "body": "Events.emit_many accepts reaction_batch_size from 1 to 256. Freeze results as handlers return, split only definite payload refusals and dispatch children only on a newly committed completion. Keep the existing individual outcomes and depth-first order by default. Validate selectors before registration so a boolean or float cannot replace a version 1 handler.\n\nIn a disposable 64-page build both clients ran 128 callbacks. Groups of 16 took 17 appends against 194 by default. Mixed failures and a concurrent completion produced five follow-ups on ten inputs. Losing each of four replies in isolation stopped dispatch without duplicate effects on retry or replay. All 3,527 selected tests across 212 targets and the tier lint passed.",
+      "log_sha256": "0e0648152744ef848a6d2bf7e5bec3b5e044e7df73f7c0f40b01e458ed49d81a"
     }
   ],
   "logs": {
@@ -2238,6 +2246,15 @@
       "lines": 34753,
       "gzip_bytes": null,
       "cutId": "2e70ac6eeed4486d72bf628dd796589a11cb1d15f3c7ce0699c59d2e25ccd9a2",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "0e0648152744ef848a6d2bf7e5bec3b5e044e7df73f7c0f40b01e458ed49d81a": {
+      "url": null,
+      "bytes": 62263317,
+      "lines": 35051,
+      "gzip_bytes": null,
+      "cutId": "38695ea60b5c05034259b950e53fddac40aff65d906912bb04eec7e628e4cff3",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

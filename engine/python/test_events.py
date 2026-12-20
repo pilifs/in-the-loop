@@ -157,3 +157,74 @@ class Batches(unittest.TestCase):
         self.history.append_batches(rows[:16], final=rows[16:])
         self.assertEqual(list(map(len, self.groups)), [8, 8, 2])
         self.assertEqual(self.groups[-1], ["16", "17"])
+
+
+class Reactions(unittest.TestCase):
+    def setUp(self):
+        self.groups = []
+        self.history = Events()
+        self.history._call = self.record
+
+    def record(self, command, *, raw):
+        self.assertEqual(command, "append")
+        rows = json.loads(raw)
+        self.groups.append(rows)
+        return {"added": [identity(r["source"], r["key"]) for r in rows]}
+
+    def test_invalid_settings_cannot_replace_a_handler_or_start_a_batch(self):
+        count = Mock(return_value={})
+        wrong = Mock()
+        self.history.subscribe("docs", "Build", "count", count)
+        for version in (True, 1.0, "1", 0, -1, 2**32):
+            with self.assertRaises(ValueError):
+                self.history.subscribe("docs", "Build", "count", wrong, version=version)
+        for label in (None, " ", "x\n", "a\x80", "🌲" * 257):
+            for source, kind in [(label, "Build"), ("docs", label)]:
+                with self.assertRaises(ValueError):
+                    self.history.subscribe(source, kind, "count", wrong)
+        self.history.subscribe("🌲" * 256, "Build", "count", wrong, version=2**32 - 1)
+        row = event("docs", "1", "Build", {})
+        for limit in (0, True, 1.5, "2", 257):
+            with self.assertRaises(ValueError):
+                self.history.emit_many([row], reaction_batch_size=limit)
+        self.assertFalse(self.groups)
+        self.history.emit(row)
+        count.assert_called_once()
+        wrong.assert_not_called()
+
+    def test_grouped_results_are_frozen_and_visible_before_their_followups(self):
+        data = {}
+        seen = []
+        def count(row, request):
+            data["page"] = row["key"]
+            return data
+        def index(row, request):
+            seen.append(row["data"]["page"])
+            return {}
+        self.history.subscribe("docs", "Build", "count", count).then("index", index)
+        rows = [event("docs", str(i), "Build", {}) for i in range(5)]
+        self.history.emit_many(rows, reaction_batch_size=3)
+        self.assertEqual(seen, list("01234"))
+        self.assertEqual(list(map(len, self.groups)), [5] + [3] * 4 + [2] * 4)
+        for start in (1, 5):
+            requests, results, children, done = self.groups[start:start + 4]
+            for chain in zip(requests, results, children, done):
+                self.assertEqual([r["kind"] for r in chain], ["Requested", "Completed"] * 2)
+                for row, following in zip(chain, chain[1:]):
+                    self.assertEqual(following["inputs"], [identity(row["source"], row["key"])])
+
+    def test_an_unknown_group_outcome_stops_followups_and_new_requests(self):
+        def lose_reply(*args, **kwargs):
+            saved = self.record(*args, **kwargs)
+            if len(self.groups) == 3:
+                raise TimeoutError()
+            return saved
+        self.history._call = lose_reply
+        count, index = Mock(return_value={}), Mock()
+        self.history.subscribe("docs", "Build", "count", count).then("index", index)
+        rows = [event("docs", str(i), "Build", {}) for i in range(5)]
+        with self.assertRaises(TimeoutError):
+            self.history.emit_many(rows, reaction_batch_size=2)
+        self.assertEqual(list(map(len, self.groups)), [5, 2, 2])
+        self.assertEqual(count.call_count, 2)
+        index.assert_not_called()

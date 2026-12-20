@@ -52,6 +52,7 @@ def _encode(batch):
 
 _MAX_ROWS = 4095
 _MAX_BYTES = 8 * 1024 * 1024
+_MAX_REACTIONS = 256
 
 
 def _group(rows, label="event batch"):
@@ -75,9 +76,13 @@ def _pack(batch):
     return b"[" + b",".join(batch) + b"]"
 
 
+def _label(value, limit=1024):
+    return (isinstance(value, str) and bool(value.strip()) and len(value.encode()) <= limit
+            and not any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in value))
+
+
 def _reaction_source(name):
-    if (not isinstance(name, str) or not name.strip() or len(("reaction/" + name).encode()) > 1024
-            or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in name)):
+    if not _label(name, 1024 - len("reaction/")):
         raise ValueError("expected a short handler name")
     return "reaction/" + name
 
@@ -311,6 +316,9 @@ class Events:
 
     def subscribe(self, source, kind, name, handler, *, version=1):
         """Install trusted Python code just for future live writes on this object."""
+        # Dictionary keys would otherwise treat True and 1.0 as version 1.
+        if not _label(source) or not _label(kind) or type(version) is not int or not 0 < version < 2**32:
+            raise ValueError("expected a valid event source, kind and positive integer version")
         step = Subscription(name, handler)
         self._handlers.setdefault((source, kind, version), {})[name] = step
         return step
@@ -321,13 +329,18 @@ class Events:
         self.emit_many([row])
         return ident
 
-    def emit_many(self, rows):
+    def emit_many(self, rows, *, reaction_batch_size=None):
         """Commit a live group, dispatch once per fresh ID and return the new IDs.
 
         Freeze the subscriptions for this call. Ordinary handler exceptions
         are recorded and raised after independent handlers have run. A journal
         failure stops dispatch. Reconcile missing outcomes at the destination.
+        For independent handlers, opt into groups of 1 to 256 requests and
+        outcomes. Each group may run before any of its results are saved.
         """
+        if reaction_batch_size is not None and (
+                type(reaction_batch_size) is not int or not 1 <= reaction_batch_size <= _MAX_REACTIONS):
+            raise ValueError(f"expected a reaction batch size from 1 to {_MAX_REACTIONS}")
         handlers = _freeze(self._handlers)
         batch, _ = _group(rows)
         if not batch:
@@ -348,51 +361,93 @@ class Events:
                     key = source, row["kind"], row["version"]
                     yield from _matches(handlers.get(key, ()), ident, row)
 
-        # Finish one path at a time. Retain only the parent inputs needed
-        # for siblings, even when a batch produces many large results.
+        def follow(completions):
+            for step, trigger, raw in completions:
+                yield from _matches(handlers[step], trigger, json.loads(raw))
+
         errors = []
-        stack = [self._requests(roots())]
+        def dispatch(matches):
+            return self._dispatch(matches, handlers, reaction_batch_size, errors)
+
+        # Finish the children of each committed group before requesting
+        # another. By default each handler still commits its own outcome.
+        stack = [dispatch(roots())]
         while stack:
-            work = next(stack[-1], None)
-            if work is None:
+            completed = next(stack[-1], None)
+            if completed is None:
                 stack.pop()
-                continue
-            token, step, row = work
-            completed = self._invoke(token, step, row, errors)
-            if completed and step in handlers:
-                trigger, payload = completed
-                stack.append(self._requests(_matches(handlers[step], trigger, json.loads(payload)[0])))
+            elif completed:
+                stack.append(dispatch(follow(completed)))
         if len(errors) == 1:
             raise errors[0]
         if errors:
             raise ExceptionGroup("event handlers failed", errors)
         return added
 
-    def _requests(self, matches):
-        # Bound request bytes even with JSON-escaped 1 KiB names.
-        while pending := list(islice(matches, 256)):
+    def _dispatch(self, matches, handlers, limit, errors):
+        # Even 256 requests with escaped 1 KiB names fit in one append.
+        while pending := list(islice(matches, limit or _MAX_REACTIONS)):
             requested = set(self.append(request for request, _, _ in pending))
+            outcomes = []
+            size = 1
             for request, step, row in pending:
                 token = identity(step._source, request["key"])
-                if token in requested:
-                    requested.remove(token)
-                    yield token, step, row
+                if token not in requested:
+                    continue
+                requested.remove(token)
+                raw, error = _invoke(token, step, row)
+                outcomes.append((token, step, raw, error))
+                size += len(raw) + 1
+                # Flush before collecting another large handler result.
+                if limit is None or size >= 1024 * 1024:
+                    yield self._save_outcomes(outcomes, handlers, errors)
+                    outcomes = []
+                    size = 1
+            if outcomes:
+                yield self._save_outcomes(outcomes, handlers, errors)
 
-    def _invoke(self, token, step, row, errors):
-        origin = step._source
+    def _save_outcomes(self, outcomes, handlers, errors):
         try:
-            result = step._handler(json.loads(json.dumps(row)), token)
-            if not isinstance(result, dict):
-                raise TypeError("a handler must return a JSON object")
-            raw = _encode([event(origin, token, "Completed", result, inputs=[token])])
-        except Exception as error:
+            if sum(len(payload) + 1 for _, _, payload, _ in outcomes) + 1 > _MAX_BYTES:
+                raise InvalidPayload("event batch exceeds 8 MiB")
+            raw = _pack(payload for _, _, payload, _ in outcomes)
+            added = set(self._call("append", raw=raw)["added"])
+        except InvalidPayload as error:
+            # Only definite pre-commit refusals can be split safely. Reuse
+            # the frozen results without calling any handler again.
+            if len(outcomes) > 1:
+                middle = len(outcomes) // 2
+                left = self._save_outcomes(outcomes[:middle], handlers, errors)
+                return left + self._save_outcomes(outcomes[middle:], handlers, errors)
+            (token, step, _, failure), = outcomes
+            if failure is not None:
+                raise
             errors.append(error)
-        else:
-            try:
-                # A concurrent recorder may have posted the exact same
-                # outcome. It cannot authorize the next step on this client.
-                added = self._call("append", raw=raw)["added"]
-                return (added[0], raw) if added else None
-            except InvalidPayload as error:
+            self.append([_failed(step, token, error)])
+            return []
+
+        completed = []
+        for token, step, payload, error in outcomes:
+            if error is not None:
                 errors.append(error)
-        self.append([event(origin, token, "Failed", {"error": type(errors[-1]).__name__}, inputs=[token])])
+            elif step in handlers and (trigger := identity(step._source, token)) in added:
+                completed.append((step, trigger, payload))
+        return completed
+
+
+def _failed(step, token, error):
+    return event(step._source, token, "Failed", {"error": type(error).__name__}, inputs=[token])
+
+
+def _invoke(token, step, row):
+    try:
+        result = step._handler(json.loads(json.dumps(row)), token)
+        if not isinstance(result, dict):
+            raise TypeError("a handler must return a JSON object")
+        raw = _encode(event(step._source, token, "Completed", result, inputs=[token]))
+    except Exception as error:
+        return _encode(_failed(step, token, error)), error
+    if len(raw) + 2 > _MAX_BYTES:
+        error = InvalidPayload("event batch exceeds 8 MiB")
+        return _encode(_failed(step, token, error)), error
+    return raw, None

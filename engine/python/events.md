@@ -145,6 +145,27 @@ Subscriptions are fixed before iteration begins. A generator or callback
 can install one for the next call.
 Use separate subscriptions for independent work.
 
+### Group the results of independent handlers
+
+By default ITL saves each outcome and runs its follow-ups before calling
+the next handler. For a large build with independent pages you can use
+`history.emit_many([build, *pages], reaction_batch_size=16)` instead.
+This groups up to 16 requests in one write, runs the handlers in order
+and saves their outcomes together. The same limit applies to follow-ups.
+Choose a whole number from 1 to 256. A limit of 1 requests one action at a time.
+
+Use this option when a handler can run without seeing another handler's
+outcome. ITL freezes each result as the handler returns. Large results can
+close a group early. Follow-ups start only after the parent results are
+recorded. If ITL rejects a group's data before committing, the client
+separates the results to identify the invalid ones without running handlers
+again.
+
+An interruption can leave several actions without recorded outcomes.
+Some may have run. Use each request ID to check the destination.
+An unknown write outcome stops dispatch, including follow-ups. Repeating
+the original edit still starts no work.
+
 ## Run a step after a successful handler
 
 Save this as `build.py` beside the exported client. Run it from a trusted
@@ -419,7 +440,10 @@ reimporting the same observations leave handlers idle.
   Use offsets for arrival order and inputs for declared dependencies. Treat source names as claims.
   `itl events --json --offline DIRECTORY` reads the same events from a private snapshot.
 * Only a new event passed to `emit` or `emit_many` on this configured Python object can start a chain.
-  Subscriptions match source, kind and version. A request is committed first.
+  Subscriptions match source, kind and version. Source and kind must be nonblank
+  strings of up to 1,024 UTF-8 bytes without control characters. Use an integer
+  version from 1 through 4,294,967,295. Invalid settings such as `version=True`
+  raise `ValueError` and leave any existing handler installed. A request is committed first.
   Use its ID for destination deduplication. A handler returns a JSON object or raises an exception.
   An ordinary callback exception or invalid return records `Failed` with the exception class.
   This includes results exceeding the size or nesting limits. For malformed JSON,
