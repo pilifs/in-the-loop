@@ -13,7 +13,7 @@ import uuid
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parents[1]
 sys.path.insert(0, str(TOOLS))
-from factory_events import Events, Group, Java, digest, identity
+from factory_events import Events, Group, Java, digest, identity, job_activity
 
 
 def require(condition, reason):
@@ -329,7 +329,6 @@ def publish_review(history, folder, writer, base, case, result, local):
     import writer_events
     import writer_projections
     import writer_reviews
-    import job_events
     from unittest.mock import patch
     from viewer_export.ledger_reader import coalesce_ledger_events
 
@@ -478,17 +477,25 @@ def publish_review(history, folder, writer, base, case, result, local):
     import intake_events
     require(intake_events.briefs(before) == intake_events.briefs(replay), "offline brief projection changed")
     require(sum(r["kind"] == "BriefAdmitted" for r in selected) == 1, "review lost the approved input")
-    require(job_events.progress(before) == job_events.progress(replay), "offline job projection changed")
+    turns, jobs = job_activity(replay)
+    live_turns, live_jobs = job_activity(before)
+    require(jobs == live_jobs and turns == live_turns, "offline job or client projection changed")
     import claim_events
     require(claim_events.claims(before) == claim_events.claims(replay), "offline claim projection changed")
-    import client_events
-    turns = client_events.turns(replay)
-    require(client_events.turns(before) == turns, "offline client projection changed")
     import run_events
     legs = run_events.legs(replay, turns)
-    require(legs == run_events.legs(before, client_events.turns(before)), "offline controller projection changed")
+    require(legs == run_events.legs(before, live_turns), "offline controller projection changed")
     run_events.describe(legs)
     turn, = turns
+    local_job, = [j for j in jobs if j["job"] == result.receipt["id"]]
+    retained, = [j for j in jobs if j["job"] == job]
+    receipt, = local_job["results"]
+    require(len(turn["jobs"]) == 2 and legs[0]["turns"][0]["jobs"] == turn["jobs"]
+            and not retained["requests"] and len(local_job["requests"]) == 2
+            and all(t["job"] == local_job["job"] and [r["event"] for r in t["results"]] == [receipt["event"]]
+                    for t in turn["jobs"])
+            and all(r["turns"][0]["selection"] == turn["selection"] for r in local_job["requests"]),
+            "lost the client link to the shared result")
     tool, = turn["tools"]
     session = call(history.executable, "show", "--tools", "--offline", archive, env=dict(os.environ, PATH=""))
     require(turn["invocation"] in session and "Codex turn (client adapter)  success" in session
@@ -570,6 +577,12 @@ def demo(folder, cli):
     group.flush()
     inv, rows = agent(history, folder, selected, plan, writer)
     job = rows[0]["data"]["returned"]["job"]
+    cursor = advance(history, observed, cursor)
+    print("Submission head", cursor)
+    pending, = job_activity(observed)[0]
+    require([j["action"] for j in pending["jobs"]] == ["write", "reuse"]
+            and all(j["job"] == job and not j["results"] for j in pending["jobs"]),
+            "the turn should show both submissions before collection")
     Path("test_registration.py").write_text(
         "import unittest\nfrom pathlib import Path\nclass Registration(unittest.TestCase):\n"
         "    def test_three_claims(self): self.assertEqual(len(Path('claims.txt').read_text().splitlines()), 3)\n")

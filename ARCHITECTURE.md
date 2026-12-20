@@ -695,7 +695,13 @@ With `ITL_EVENT_CLI` set, [job observations](jobs/job_events.py) record outcomes
 `batch.submit`, direct submission, resubmission and collection. The collector reads receipt
 identities under lock and appends after releasing both locks. `factory_events.py import-job` and
 retained Java comparisons use the same receipt adapter. The `jobs` view matches returned batch work
-or a normalized direct specification to the job and receipt. A late request leaves earlier facts intact.
+or a normalized direct specification to the job and receipt. On direct reuse the request keeps
+the current run and the resolution names the existing file's run. Older direct reuse records
+identify only the stored run. A direct batch retry also records whether the map advanced.
+It still requires the exact normalized specification. A late request leaves earlier facts intact.
+The factory's `job_activity` joins the `jobs`, `turns` and `legs` views at one journal revision.
+Only an explicit input referencing a turn's context or binding links a submission to that turn.
+Each resolution displays its own matches, including reuse of earlier results.
 The original job files, scheduler and delivery leases remain authoritative.
 
 With `ITL_EVENT_CLI` set, [commit requests](llm-dlc/tools/commit_writer.py) observe a new

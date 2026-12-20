@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T05:49:05.581Z",
-  "duration_seconds": 22849,
+  "ended": "2026-12-20T06:04:57.119Z",
+  "duration_seconds": 23800,
   "stats": {
-    "turns": 13,
-    "api_calls": 1759,
-    "tool_calls": 3152,
-    "tool_errors": 50,
-    "compactions": 12,
+    "turns": 14,
+    "api_calls": 1822,
+    "tool_calls": 3270,
+    "tool_errors": 52,
+    "compactions": 13,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 3280290,
-      "output_tokens": 641496,
-      "cache_read_input_tokens": 298923365,
+      "input_tokens": 3498427,
+      "output_tokens": 675795,
+      "cache_read_input_tokens": 308370211,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1619,
-    "Bash": 1379,
-    "apply_patch": 102,
-    "spawn_agent": 33,
+    "exec": 1675,
+    "Bash": 1431,
+    "apply_patch": 109,
+    "spawn_agent": 36,
     "followup_task": 14,
     "wait": 4,
     "list_agents": 1
@@ -57,6 +57,7 @@
     "jobs/README.md",
     "jobs/job_events.py",
     "jobs/pipeline.py",
+    "jobs/test_batch_observation.py",
     "lib/README.md",
     "lib/tools/cost_events.py",
     "lib/tools/cost_observations.py",
@@ -72,9 +73,11 @@
     "llm-dlc/tools/event_demo.py",
     "llm-dlc/tools/factory_events.py",
     "llm-dlc/tools/intake_events.py",
+    "llm-dlc/tools/loop_review/capacity_versions.py",
     "llm-dlc/tools/merge_discovery.py",
     "llm-dlc/tools/project_plan.py",
     "llm-dlc/tools/reassessment_events.py",
+    "llm-dlc/tools/run_events.py",
     "llm-dlc/tools/sync_commands/writer.py",
     "llm-dlc/tools/test_brief_intake.py",
     "llm-dlc/tools/test_capture_store.py",
@@ -262,24 +265,38 @@
     {
       "index": 12,
       "started": "2026-12-20T05:27:48.332Z",
-      "ended": "2026-12-20T05:49:05.581Z",
+      "ended": "2026-12-20T05:54:11.671Z",
       "turns": 1,
-      "api_calls": 115,
+      "api_calls": 118,
       "usage": {
-        "input_tokens": 250229,
-        "output_tokens": 39541,
-        "cache_read_input_tokens": 20133269,
+        "input_tokens": 251659,
+        "output_tokens": 50807,
+        "cache_read_input_tokens": 20897495,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 254188
+      "peak_context_tokens": 255567
+    },
+    {
+      "index": 13,
+      "started": "2026-12-20T05:54:11.681Z",
+      "ended": "2026-12-20T06:04:57.119Z",
+      "turns": 1,
+      "api_calls": 60,
+      "usage": {
+        "input_tokens": 216707,
+        "output_tokens": 23033,
+        "cache_read_input_tokens": 8682620,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 224001
     }
   ],
   "log": {
-    "sha256": "2e0285343644832883c9c6f06555c107a787b80c07742b4e063ffe949d88ebb7",
-    "bytes": 25154810,
-    "lines": 13826,
+    "sha256": "44a55b3083ae77bf4bd72bc45d9d17a027f3fc3e84e4179c04ec644eed3c5293",
+    "bytes": 26806323,
+    "lines": 14323,
     "gzip_bytes": null,
-    "cutId": "3721109536775443a98dd977057c8b02fb5d834d8a3f614d7fcf87a709b4dffd",
+    "cutId": "59d0aeeec5e9f4e903b2b17715e575276ea74a471b83f415415bad851d556acb",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -660,6 +677,14 @@
       "summary": "Follow application events through the recorded winner of a pick",
       "body": "Open a pick input from event inspection and follow it to the selected invocation. Show the consumer beside the decision in that session only. Keep direct invocation traces separate and reuse the verified journal for workflow replay.\n\nAll 546 selected tests across 24 targets passed, as did cargo check without default features. Two policies on the same candidates selected different steps, each triggered one handler on repeated input and both led to one shared result. Two earlier histories produced byte-identical reports, and a fresh factory demo recorded 87 observations with zero on reimport.",
       "log_sha256": "2e0285343644832883c9c6f06555c107a787b80c07742b4e063ffe949d88ebb7"
+    },
+    {
+      "change_id": "uwnkyvvwktmpzzkzwntvqnrortrpnutm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow returned jobs and matching receipts from a factory turn",
+      "body": "Join client context inputs to job requests and resolutions at one journal revision. Show both directions in jobs, turns and legs. Separate the requester on immutable reuse from the run on disk and retain whether a direct retry advanced a batch row. Reviewed the pipeline changes and pinned the unchanged admission and clock contract.\n\nAll 3,247 selected tests in 192 targets passed. The isolated demonstration showed a write and reuse before collection and one shared execution afterward. Eight reports matched offline after expansion to 2,778 events. A separate disposable run exercised two retries from one batch row and direct reuse by a different and an unnamed run.",
+      "log_sha256": "44a55b3083ae77bf4bd72bc45d9d17a027f3fc3e84e4179c04ec644eed3c5293"
     }
   ],
   "logs": {
@@ -1083,6 +1108,15 @@
       "lines": 13826,
       "gzip_bytes": null,
       "cutId": "3721109536775443a98dd977057c8b02fb5d834d8a3f614d7fcf87a709b4dffd",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "44a55b3083ae77bf4bd72bc45d9d17a027f3fc3e84e4179c04ec644eed3c5293": {
+      "url": null,
+      "bytes": 26806323,
+      "lines": 14323,
+      "gzip_bytes": null,
+      "cutId": "59d0aeeec5e9f4e903b2b17715e575276ea74a471b83f415415bad851d556acb",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

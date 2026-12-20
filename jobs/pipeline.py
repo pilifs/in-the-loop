@@ -6320,13 +6320,13 @@ def register_storage_needs(runner, job):
             print(f"storage waiting for {job['id']}: {exc}", file=sys.stderr)
 
 
-def observe_submission(job, disposition):
+def observe_submission(job, disposition, *, stored=None, followed=None):
     if os.environ.get("ITL_EVENT_CLI"):
         try:
             import job_events
             work = batch.work_identity(job) if job["schema"] == JOB_SCHEMA_V2 else None
-            job_events.direct(ROOT, job, disposition, work)
-        except (ImportError, OSError, ValueError) as exc:
+            job_events.direct(ROOT, job, disposition, work, stored=stored, followed=followed)
+        except (ImportError, OSError, ValueError, batch.Problem) as exc:
             print(f"job recorded locally, ITL observation gap: {exc}", file=sys.stderr)
 
 
@@ -6616,7 +6616,7 @@ def cmd_submit(args):
         else:
             write_json(path, job)
     if existing and immutable_id:
-        observe_submission(old, "reuse")
+        observe_submission(job, "reuse", stored=old)
         print(f"already submitted {job['id']}")
         return 0
     register_storage_needs(config["runner"], job)
@@ -6706,7 +6706,7 @@ def cmd_resubmit(args):
     else:
         write_json(path, job)
     job_moment(load_config()["runner"]["state_dir"], job["id"], "written", by="resubmit")
-    observe_submission(job, "resubmit")
+    observe_submission(job, "resubmit", followed=followed if "batch" in job else None)
     print(f"wrote {path.relative_to(ROOT)}, superseding {args.id}. Commit it to queue it." +
           (f" Row {old['batch']['row']} of batch {old['batch']['id']} is this job now ({batch.FOLDER}/{old['batch']['id']}.json: commit it too)."
            if followed else "")

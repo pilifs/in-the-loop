@@ -187,6 +187,20 @@ matched native delivery progress and added zero on repeat. An incompatible
 session or an already recorded exit prevents reusing a binding for a new turn.
 A reservation alone cannot recover the missing client observations.
 
+## Follow a job in either direction
+
+The [controller walkthrough](../factory-events.md#follow-a-controller-launch)
+shows a write and reuse before collection, then the same two attempts linked
+to one passed execution. The jobs view opens the matching turn and controller
+by their recorded inputs. The retained Java job still has no recorded requester.
+Both directions worked offline in the 87-event demo and after expansion to
+2,778 events. The earlier submission view still had no matching receipt.
+
+Direct reuse used to report the stored file's run as the requester. Tests
+now keep the second run separate and leave an absent requester unknown.
+Two retries from the same batch job produced different jobs. Only the first
+advanced the map. Each direct retry needed its own specification to match.
+
 ## Watch the client dispatch a turn
 
 The [turn view](../factory-events.md#follow-a-client-turn) replaces the demonstration's prompt

@@ -667,6 +667,50 @@ class Integration(unittest.TestCase):
         self.assertEqual(group.rows[-1]["data"]["blocker"], "waiting for input")
         self.assertEqual(len(group.rows[-1]["inputs"]), 2)
 
+    def test_jobs_follow_explicit_turn_inputs_and_the_returned_rows_in_order(self):
+        import client_events
+        group = events.Group(None)
+        def view():
+            return events.job_activity([dict(r, id=events.identity(r["source"], r["key"])) for r in group.rows])
+        def select(attempt):
+            return group.add(client_events.SOURCE, attempt, "ContextSelected",
+                             dict(session="one", run="client", invocation="wrapper", attempt=attempt), "wrapper")
+        def request(attempt, *inputs):
+            return group.add("jobs/batch", attempt, "BatchSubmitted",
+                             dict(run="manifest", request="same", attempt=attempt, batch="batch"), *inputs)
+        def resolve(ref, job, work):
+            return group.add("jobs/batch", ref + "/" + job, "JobResolved", dict(
+                row=job, batch="batch", file_action="map-only", requested=dict(job="old", work="old"),
+                returned=dict(job=job, work=work)), ref)
+        selection = select("first")
+        # The result of an earlier execution arrives before a subsequent reuse.
+        receipt = group.add("collector/b", "pin", "JobCollected", dict(
+            job="b", receiptSha256="pin", status="passed", attempt=dict(id="checked"), sourceCommit="base",
+            spec="original", batch=dict(id="batch", row="b", work="match"), needs=[], supersedes=None,
+            startedAt="then"))
+        early = request("a", "wrapper", selection)
+        resolve(early, "a", "other")
+        resolve(early, "b", "match")
+        first, = view()[0]
+        self.assertIsNone(first["supplied"])
+        self.assertEqual([j["job"] for j in first["jobs"]], ["a", "b"])
+        self.assertEqual(first["jobs"][1]["results"], [
+            dict(event=receipt, status="passed", attempt=dict(id="checked"))])
+        supplied = group.add(client_events.SOURCE, "argv", "ContextSupplied", dict(attempt="first"), selection)
+        again = request("b", selection, supplied)
+        resolve(again, "b", "changed")
+        select("second")  # same wrapper and session
+        resolve(request("c", "wrapper"), "b", "match")
+        (first, second), (b, a) = view()
+        self.assertEqual(first["submissions"], [early, again])
+        self.assertEqual([j["submission"] for j in first["jobs"]], [early, early, again])
+        self.assertEqual(first["jobs"][-1]["results"], [])
+        self.assertEqual(second["jobs"], [])
+        self.assertEqual(a["requests"][0]["run"], "manifest")
+        self.assertEqual(a["requests"][0]["turns"][0]["run"], "client")
+        self.assertEqual([len(r["turns"]) for r in b["requests"]], [1, 1, 0])
+        self.assertEqual([r["results"] for r in b["requests"]], [[receipt], [], [receipt]])
+
     def test_collector_matches_returned_work_even_when_a_request_arrives_later(self):
         import job_events
         import batch

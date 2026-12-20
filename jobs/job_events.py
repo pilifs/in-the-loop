@@ -37,17 +37,24 @@ def inputs(inv):
     return list(dict.fromkeys(i for i in (inv.launcher_ref, os.environ.get("ITL_EVENT_INPUT")) if i))
 
 
-def direct(root, job, disposition, work):
+def direct(root, job, disposition, work, *, stored=None, followed=None):
     """Both a new write and reuse are observations of a physical submission."""
     inv = configured().invocation
     source = "jobs/direct"
     data = dict(request=inv.request, attempt=inv.attempt, run=(job.get("submitted") or {}).get("run"),
                 job=job["id"], needs=job.get("needs", []), supersedes=job.get("supersedes"), work=work)
+    # The current request can reuse an immutable file written by another run.
+    # Only the bytes of the latter can match the collector's specification.
+    actual = job if stored is None else stored
+    result = dict(returned=dict(job=actual["id"], work=work), file_action=disposition, spec=spec_digest(actual))
+    if disposition == "reuse":
+        result["storedRun"] = (actual.get("submitted") or {}).get("run")
+    if followed is not None:
+        result.update(batch=job["batch"]["id"], row=job["batch"]["row"], mapAdvanced=followed)
     destination(root).append([
         event(source, inv.attempt, "JobSubmitted", data, inputs=inputs(inv),
               occurred=datetime.now(timezone.utc).isoformat()),
-        event(source, inv.attempt + "/result", "JobResolved",
-              dict(returned=dict(job=job["id"], work=work), file_action=disposition, spec=spec_digest(job)),
+        event(source, inv.attempt + "/result", "JobResolved", result,
               inputs=[identity(source, inv.attempt)])])
 
 
@@ -203,6 +210,13 @@ def progress(rows, job=None):
                         row=data.get("row"), requested=data.get("requested"), spec=data.get("spec"),
                         requestedNeeds=data.get("needs", submitted.get("needs", [])),
                         supersedes=data.get("supersedes") or submitted.get("supersedes"))
+            if source == "jobs/direct" and item["action"] == "reuse":
+                # Earlier observers only saw the existing job on this path.
+                item["storedRun"] = data.get("storedRun", item["run"])
+                if "storedRun" not in data:
+                    item["run"] = None
+            if "mapAdvanced" in data:
+                item["mapAdvanced"] = data["mapAdvanced"]
             entry(name)["requests"].append(item)
         elif source.startswith("collector/") and kind in ("JobAdmitted", "JobCollected", "ReceiptStored"):
             name = data["job"]
@@ -238,7 +252,10 @@ def progress(rows, job=None):
         for result in group["results"]:
             result["collectedAt"] = stored.get(result["event"])
         for request in group["requests"]:
-            key = ((name, request["batch"], request["row"], request["work"]) if request["batch"]
+            # A direct resubmit can advance a batch row. It still returned
+            # a specific job file, so require that exact normalized spec.
+            batch_request = submissions[request["submission"]]["source"] == "jobs/batch"
+            key = ((name, request["batch"], request["row"], request["work"]) if batch_request
                    else (name, "spec", request["spec"]))
             request["results"] = matches.get(key, [])
     return list(jobs.values())

@@ -393,14 +393,57 @@ def describe(rows):
             print("   from", *row["inputs"])
 
 
+def job_activity(rows, job=None):
+    """Follow explicit context inputs in both directions at the same journal cut."""
+    import client_events
+    turns = client_events.turns(rows)
+    groups = job_events.progress(rows, job)
+    linked = {}
+    for turn in turns:
+        turn["jobs"] = []
+        for ref in turn["submissions"]:
+            linked.setdefault(ref, []).append(turn)
+    resolutions = {}
+    for group in groups:
+        outcomes = {r["event"]: fields(r, "event status attempt") for r in group["results"]}
+        for request in group["requests"]:
+            contexts = linked.get(request["submission"], [])
+            request["turns"] = [fields(t, "session invocation selection supplied run phase legBinding")
+                                for t in contexts]
+            if contexts:
+                detail = fields(request, "submission request attempt event action batch row run storedRun mapAdvanced requested supersedes")
+                detail.update(job=group["job"], results=[outcomes[i] for i in request["results"]])
+                resolutions[request["event"]] = detail
+    # A reused job can precede the entire batch in the journal. Present this
+    # submission's rows in resolution order, independently of job grouping.
+    for row in rows:
+        if detail := resolutions.get(row["id"]):
+            for turn in linked[detail["submission"]]:
+                turn["jobs"].append(detail)
+    return turns, groups
+
+
 def describe_jobs(groups):
     for group in groups:
         print(group["job"])
         for request in group["requests"]:
-            row = f' row {request["row"]}' if request["row"] else ""
+            row = f' batch {request["batch"]} row {request["row"]}' if request["row"] else ""
             print(f'  {request["action"]}{row}  request {json.dumps(request["request"])}  attempt {request["attempt"]}')
-            if request["run"] or request["inputs"]:
-                print("    run", json.dumps(request["run"]), "inputs", *request["inputs"])
+            print("    submission", request["submission"], "declared run", json.dumps(request["run"]))
+            if "storedRun" in request:
+                print("    stored run", json.dumps(request["storedRun"]))
+            if request["supersedes"]:
+                print("    supersedes", request["supersedes"])
+            if "mapAdvanced" in request:
+                print("    batch row advanced" if request["mapAdvanced"] else "    batch row unchanged")
+            if request["requested"] and request["requested"]["job"] != group["job"]:
+                print("    requested", request["requested"]["job"], "· returned", group["job"])
+            if request["inputs"]:
+                print("    inputs", *request["inputs"])
+            for turn in request["turns"]:
+                print("    linked session", turn["session"], "invocation", turn["invocation"])
+                if turn.get("legBinding"):
+                    print("      controller run", json.dumps(turn["run"]), "binding", turn["legBinding"])
             print("    resolved", request["event"], "→", " ".join(request["results"]) or "no matching receipt")
         if not group["requests"]:
             print("  no recorded request")
@@ -482,11 +525,15 @@ def main():
             if not reports:
                 parser.error("no recorded decision for this brief")
         return print(json.dumps(reports)) if args.json else intake_events.describe(reports)
+    if args.action in ("turns", "legs", "jobs"):
+        try:
+            turns, groups = job_activity(rows, getattr(args, "job", None))
+        except (KeyError, TypeError, ValueError, AttributeError):
+            parser.error("inconsistent client or job observations")
     if args.action == "legs":
-        import client_events
         import run_events
         try:
-            reports = run_events.legs(rows, client_events.turns(rows))
+            reports = run_events.legs(rows, turns)
         except ValueError as exc:
             parser.error(str(exc))
         if args.run:
@@ -496,7 +543,7 @@ def main():
         return print(json.dumps(reports)) if args.json else run_events.describe(reports)
     if args.action == "turns":
         import client_events
-        reports = client_events.turns(rows)
+        reports = turns
         if args.session:
             reports = [r for r in reports if r["session"] == args.session]
             if not reports:
@@ -528,7 +575,6 @@ def main():
             parser.error("no recorded registration for this claim")
         return print(json.dumps(reports)) if args.json else claim_events.describe(reports)
     if args.action == "jobs":
-        groups = job_events.progress(rows, args.job)
         if args.job and not groups:
             parser.error("no recorded request or result for job")
         return print(json.dumps(groups)) if args.json else describe_jobs(groups)

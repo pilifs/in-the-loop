@@ -186,6 +186,8 @@ _CLOCK_SCOPES = {
     "ede9e040e9652d1861001b28f993db905330644f36afbe670406a117e3bd97dc",
     # Optional observations after direct submission and resubmission. No admission or clock changes.
     "37cf504e9abbdda82fd953791c4a1584f6584997a156f6819b13ee6efbea1a24",
+    # Distinguish the requester on reuse and record whether a retry moved its row. Same admission and clocks.
+    "1fc28bf2fb556387e85b5d362ff42a048d35986516e9663b08ba427508d24ef8",
 }
 
 

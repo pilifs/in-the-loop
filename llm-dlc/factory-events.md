@@ -108,18 +108,22 @@ Reimport the receipt to recover the facts. The receipt alone cannot identify the
 ## Follow a controller launch
 
 A leg is one reservation to start or continue a run. A leg can carry several
-client attempts. Use the **Launch head** printed by the demo as `launch`.
+client attempts. Use the **Launch head** and **Submission head** printed by
+the demo as `launch` and `submitted`.
 
 ```sh
 factory=llm-dlc/tools/factory_events.py
 python3 -I "$factory" --itl "$itl" legs local-recheck --offline "$copy" --at "$launch"
+python3 -I "$factory" --itl "$itl" legs local-recheck --offline "$copy" --at "$submitted"
 python3 -I "$factory" --itl "$itl" legs local-recheck --offline "$copy"
 ```
 
 The first view shows the writer command, reservation, controller start and
 factory session. At that point the client has received no recorded prompt.
-The second view shows the client invocation, selection, supply, result and
-submissions. The controller has its own exit. Use the session with `turns`
+The second view shows the client invocation, selection, supply and result.
+Look for two submissions, one write and one reuse. Both show the same job
+with no matching receipt yet. The final view shows one shared result ID.
+The controller has its own exit. Use the session with `turns`
 or follow the selection with `itl events --from ID --offline "$copy"`.
 A saved writer scan by itself can show a reservation with no recorded start,
 or a completed controller with no observed client.
@@ -183,10 +187,22 @@ The execution has its own attempt, admission, start and finish. Collection has a
 Use `--json` for the full set of references, including dependencies and supersession.
 The retained Java run has no recorded requester. A missing match only describes this history.
 
+Follow the linked factory session with `turns SESSION`, or the controller run
+with `legs RUN`. The two views list the returned jobs in resolution order.
+A link means the submission cited the selected context, supplied context or
+thread binding. A shared session or wrapper ID alone cannot identify a turn.
+The declared run comes from the job request and can differ from the controller run.
+
 Matching uses the returned job with its batch, row and work digest, or the runner's normalized
 specification digest for direct requests. The original requested row may differ from the returned one.
 A later reuse can match an older receipt. It cannot become the cause of the execution.
 Older direct observations without a specification pin stay unmatched.
+For a direct reuse the stored run identifies who wrote the file. Older reuse
+events only recorded that run, so the request's run appears as `null`.
+A direct `resubmit` of a batch job shows the superseded ID and whether the
+local map advanced. A second retry from that original job can leave the row
+unchanged. Each direct retry matches its own specification, even when the
+work digest stays the same.
 The example records its own use of the count only after checking the output and both matches.
 The demo declares this local check when the commit writer receives the collection request.
 
@@ -585,7 +601,7 @@ still refers to its own handoff.
 | Merge | Discovery command or verified export → MergeObserved, MergeReadFinished, DiscoveryObserved | Historical status computes coverage and links to the same observation as intake. The demo replays fixture responses. The retained wave uses saved provider reads. |
 | Admission | Durable definition, committed decision and `intake_delivery` receipt → BriefDecisionRecorded, BriefAdmitted | Historical intake show reads ITL. The demo uses ordinary intake with a scripted reviewer and Git plumbing in place of the jj commit service. Retained starts and delegated round membership come from their own records. |
 | Agent | `writer_runs`, foreground invocation, `agent_client` and `CaptureStore` → AgentLegBound, ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured, CaptureLinked | The legs and turns views follow a writer reservation through the scripted client’s submissions. The demo stands in for the detached controller. A saved receipt supplies a verified capture version. Original archival is stubbed. |
-| Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored | The jobs view matches two requests to one receipt. A private runner executes a tiny build. |
+| Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored | Jobs, turns and legs link two requests to one receipt. A private runner executes a tiny build. |
 | Registration and checks | `project_plan` check and revise, collector outputs → ClaimRegistered, PlanRecorded, ExecutionRecorded, CheckerExecuted or WorkerOutput | The claims view follows registration before setup and individual collected attempts before review. Commons IO 879 reuses one retained job for three claims. |
 | Qualification | `project_review.verify_target`, `paired_claims`, `project_assessment` and the retained review → ClaimReviewed, CallerQualification, PairedClaimReviewed, ClaimReassessed | The claims and cases views separate sides, pairs and later judgments. Reassessments cite the selected review and any new measurements. No new prover runs. |
 | Landing and review | Git, `Authority.request`, `Authority.admit`, receipt and projection handlers, `writer_reviews.accepted` → SubmissionRecorded, CommitLanded, SubmissionSatisfied, ViewPublished | The submissions view connects a live request with imported receipts and the accepted review. Ordinary intake and preparation run against the retained inputs. Local Git plumbing and a fixture evaluator replace the jj submission service. |

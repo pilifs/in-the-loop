@@ -14,6 +14,74 @@ from batch_observation import Invocation, Observation
 
 
 class Attempts(Batches):
+    def submissions(self):
+        import job_events
+        history = mock.Mock()
+        self.enterContext(mock.patch.dict(os.environ, ITL_EVENT_CLI="/unused", ITL_EVENT_REQUEST="same",
+                                          ITL_EVENT_INVOCATION="", ITL_EVENT_INPUT=""))
+        self.enterContext(mock.patch.object(job_events, "destination", return_value=history))
+        self.enterContext(mock.patch.object(pipeline, "load_config", return_value={"runner": {"state_dir": self.root}}))
+        self.enterContext(mock.patch.object(pipeline, "job_moment"))
+        self.enterContext(mock.patch.object(pipeline, "print", create=True))
+        rows = []
+        history.append.side_effect = lambda batch: rows.extend(
+            dict(row, id=job_events.identity(row["source"], row["key"])) for row in batch)
+        return rows
+
+    def test_direct_reuse_preserves_the_new_request_and_the_original_file(self):
+        import job_events
+        rows = self.submissions()
+        estimate = dict(cpus=1, memoryEstimate=1024, durationEstimate=1, memoryLimit=2048, timeout=2, cannotRun=[])
+        with mock.patch.object(pipeline, "plan", return_value=estimate), \
+                mock.patch.object(pipeline, "register_storage_needs"), \
+                mock.patch.object(pipeline, "now", return_value=pipeline.now()), \
+                mock.patch.object(pipeline, "submitting_run", side_effect=["first", "second", None]):
+            for _ in range(3):
+                pipeline.main(["submit", "--purpose", "build", "--title", "Count", "--run", "true",
+                               "--description", "One immutable specification.", "--session", "private"])
+        group, = job_events.progress(rows)
+        requests = group["requests"]
+        self.assertEqual([r["action"] for r in requests], ["write", "reuse", "reuse"])
+        self.assertEqual([r["run"] for r in requests], ["first", "second", None])
+        self.assertEqual([r["storedRun"] for r in requests[1:]], ["first", "first"])
+        spec = json.loads(pipeline.layout.find_job(self.root, group["job"]).read_bytes())
+        self.assertEqual({r["spec"] for r in requests}, {job_events.spec_digest(spec)})
+        self.assertNotIn("private", json.dumps(rows))
+        # The previous observer only knew the original file's run.
+        del rows[3]["data"]["storedRun"]
+        rows[2]["data"]["run"] = "first"
+        previous = job_events.progress(rows)[0]["requests"][1]
+        self.assertEqual((previous["run"], previous["storedRun"]), (None, "first"))
+
+    def test_direct_retry_tracks_the_map_but_requires_its_own_specification(self):
+        import job_events
+        self.manifest["rows"] = self.manifest["rows"][:1]
+        old, = batch.submit(self.manifest, pipeline)["jobs"]
+        rows = self.submissions()
+        ids = ["20261128-110000-first", "20261128-120000-second"]
+        with mock.patch.object(pipeline, "new_id", side_effect=ids):
+            for _ in ids:
+                pipeline.main(["resubmit", old, "--memory", "512M"])
+        batch.submit(self.manifest, pipeline)
+        spec = json.loads(pipeline.layout.find_job(self.root, ids[0]).read_bytes())
+        def collect(job):
+            raw = json.dumps(dict(id=job["id"], job=dict(spec=job, sha256=job_events.spec_digest(job)),
+                                  startedAt="t1", finishedAt="t2", status="passed", sourceCommit="base")).encode()
+            rows.extend(dict(r, id=job_events.identity(r["source"], r["key"]))
+                        for r in job_events.receipt_events(job["id"], raw))
+            return rows[-1]["id"]
+        other = collect(dict(spec, resources={"memory": "1G"}))
+        same = collect(spec)
+        moved, unchanged = job_events.progress(rows)
+        retry, manifest = moved["requests"]
+        duplicate, = unchanged["requests"]
+        for request, advanced in ((retry, True), (duplicate, False)):
+            self.assertEqual((request["batch"], request["row"], request["supersedes"], request["mapAdvanced"]),
+                             ("fixture-49", "R01", old, advanced))
+        self.assertEqual(retry["results"], [same])
+        self.assertEqual(manifest["results"], [other, same])
+        self.assertFalse(duplicate["results"])
+
     def test_configured_submit_observes_reuse_after_publication_and_skips_preview(self):
         import job_events
         self.manifest["rows"] = self.manifest["rows"][12:14]

@@ -113,9 +113,10 @@ def turns(rows):
         if row["version"] != 1:
             continue
         source, kind, data, ident = row["source"], row["kind"], row["data"], row["id"]
-        if source in ("jobs/direct", "jobs/batch") and kind in ("JobSubmitted", "BatchSubmitted"):
+        if (source, kind) in (("jobs/direct", "JobSubmitted"), ("jobs/batch", "BatchSubmitted")):
             for ref in row["inputs"]:
-                if ref in owners:
+                # One request can cite both selection and delivery of the same context.
+                if ref in owners and owners[ref]["submissions"][-1:] != [ident]:
                     owners[ref]["submissions"].append(ident)
             continue
         if source == "capture" and kind == "SessionCaptured":
@@ -195,6 +196,21 @@ def turns(rows):
     return reports
 
 
+def describe_submissions(turn, indent):
+    by_submission = {}
+    for job in turn.get("jobs", ()):
+        by_submission.setdefault(job["submission"], []).append(job)
+    for ref in turn["submissions"]:
+        print(indent + "submission", ref)
+        for job in by_submission.get(ref, ()):
+            row = f' batch {job["batch"]} row {job["row"]}' if job["batch"] else ""
+            print(indent + "  " + job["action"], job["job"] + row, "·", job["event"])
+            if not job["results"]:
+                print(indent + "    no matching receipt")
+            for result in job["results"]:
+                print(indent + "   ", result["status"], "·", result["event"])
+
+
 def describe(reports):
     def show(value):
         return json.dumps(value, ensure_ascii=True) if isinstance(value, str) else value
@@ -222,8 +238,7 @@ def describe(reports):
             if tool.get("exit") is not None:
                 state += f' exit {tool["exit"]}'
             print(" ", tool["tool"], state, tool["start"] or "no recorded start", tool["finish"] or "")
-        for ref in report["submissions"]:
-            print("  submission", ref)
+        describe_submissions(report, "  ")
         result = report["result"]
         if result:
             status = f' · child exit {result["exit"]}' if "exit" in result else ""
