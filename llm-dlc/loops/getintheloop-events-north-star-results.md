@@ -1,0 +1,23 @@
+# Follow a change from an agent session to a review
+
+[Walkthrough and migration table](../factory-events.md) · [Local sessions](../../engine/cli/README.md#reopen-a-session) · [Add an event](../../engine/python/events.md)
+
+## Stopping point
+
+Reached for local use. Start with an ordinary checkout, reopen a session by its position, follow a declared handoff and link only the steps that contributed to a commit. The [adoption test](../../engine/cli/tests/adoption.rs) uses three sessions, an observed file transfer, a failed check, a passing check and two commits. Continuing the second session leaves the first commit's answer unchanged. Whole-session assertions retain their original meaning.
+
+The [factory demonstration](../tools/event_demo.py) covers all nine families in one temporary checkout. The local agent adapter uses a scripted client. It makes two submissions for one job. The existing runner counts the three registered claims once. The original Java checker and controls are represented by retained Commons IO 879 receipts. One parent claim is refuted and its fix is established within the registered scope. The other two claims are established on both sides. An extra Jackson Core 1693 import shows a parent JVM counterexample and an open formal result on both sides. There was no new proof attempt.
+
+## What changed
+
+The same private journal holds standard sessions, invocation links and typed application references. Rust checks occurrence identities, retries and prior inputs. The application provides the versioned payload and execution policy. A trusted Python subscription turns a fresh event into a recorded request and outcome. Only a new live event can start a handler. Reading or importing history has no execution authority.
+
+The writer's historical status command reads a saved ITL cut without a writer database. A live refresh, a rebuild and the original writer agreed on consumer progress and viewer invalidations. A separate synthetic finding produced one local delivery and one pending decision. Reimporting the writer cut added nothing. Importing the Jackson case twice added 57 observations and then zero. The [word-count example](../../engine/python/word_count.py) recorded one request and one completion across two calls on identical bytes.
+
+## Evidence and limits
+
+The first integration test run caught an unrecognized runner fingerprint. The new fingerprint covers the optional observer in the submission commands. The admission and timeout code and the workload implementations stayed unchanged. The rerun passed all 3,212 tests in 192 selected suites. Tests also exercise unconfirmed intake, inline prompt exclusion, outstanding deliveries before later completions and an open side awaiting evidence.
+
+One local timing check appended 256 small events into a fresh store three times with each debug binary. Median wall time fell from 1.152 seconds with 256 payload files to 0.061 seconds with one. Retries in reverse order added nothing. Each pack is checked against its commitment on read. This measures one local command and filesystem. Every process still verifies the journal. Long-lived services, large imports and independent worktrees need separate capacity planning.
+
+The ordinary scheduler, Java reviewer and release guard keep their authority. The integration uses a fixture provider, a local admission receipt and prepared review manifest, a private worker, historical proof outputs and an ephemeral local destination. The observer can miss a submission if interrupted after publication. The projection can be rebuilt from recorded facts. Recovery of an unknown external outcome still belongs to the effect owner. There was no operational queue migration, provider call, upstream filing or release.

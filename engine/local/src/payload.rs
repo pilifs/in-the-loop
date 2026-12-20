@@ -7,21 +7,21 @@ use std::{fs::{self, File}, io::{Read, Write}, os::unix::fs::OpenOptionsExt, pat
 
 pub const DETAIL: u32 = 0x49544c09;
 pub const APPLICATION: u32 = 0x49544c0a;
-const LIMIT: usize = 1024 * 1024;
+pub const PAYLOAD_LIMIT: usize = 1024 * 1024;
 
 fn load(dir: &Path, digest: [u8; 32]) -> Result<Vec<u8>> {
     let path = dir.join(format!("data-{}", digest_hex(digest)));
     if !private(&path, false)? { return Err("missing extension payload".into()); }
     let mut bytes = Vec::new();
-    File::open(path)?.take((LIMIT + 1) as u64).read_to_end(&mut bytes)?;
-    if bytes.len() > LIMIT || sha256(&bytes) != digest {
+    File::open(path)?.take((PAYLOAD_LIMIT + 1) as u64).read_to_end(&mut bytes)?;
+    if bytes.len() > PAYLOAD_LIMIT || sha256(&bytes) != digest {
         return Err("extension payload does not match journal".into());
     }
     Ok(bytes)
 }
 
 pub(super) fn save(dir: &Path, bytes: &[u8]) -> Result<[u8; 32]> {
-    if bytes.len() > LIMIT { return Err("extension payload exceeds 1 MiB".into()); }
+    if bytes.len() > PAYLOAD_LIMIT { return Err("extension payload exceeds 1 MiB".into()); }
     let digest = sha256(bytes);
     let path = dir.join(format!("data-{}", digest_hex(digest)));
     if private(&path, false)? {

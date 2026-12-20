@@ -44,6 +44,7 @@ An unfinished append blocks copying. A committed start without a completion stay
 The copy includes the event file, a clean tip and the verified private payloads referenced by local extension topics.
 `Store::attachment` stages up to 1 MiB per payload as an owner-only file named by SHA-256.
 A writer syncs the file before publishing the journal intent. Readers check the digest on access.
+Several application events may commit to the same payload. A snapshot copies each referenced digest once.
 Unreferenced files from interrupted appends stay private and are skipped when copying. The destination must be an existing, trusted owner-only directory outside the project and the local product folders.
 Keep the path stable while copying. Symlink components are refused.
 Linux `RENAME_NOREPLACE` publishes the verified directory under its stream ID without overwriting a prior copy.

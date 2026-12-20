@@ -35,6 +35,9 @@ Omit the subscription to record without automation. The previous request and out
   A group permits up to 4,095 events, 8 MiB of input and 1 MiB per encoded payload.
 * Version 1 of the local envelope stores the event with its first recording time in milliseconds.
   Standard extension topic 0x49544c0a binds its bytes under a single Git observation of the initial checkout.
+  Events appended together share a private JSON array of entries up to 1 MiB including framing.
+  Each observation keeps its own ID and journal offset. The reader also accepts the original single-entry object.
+  Use the current binary for packed files. Earlier application readers can refuse arrays.
   That anchor does not assert contribution. Older standard readers retain opaque commitments.
   `itl events --json` checks payloads and adds the ID, recording time and journal offset.
   Use offsets for arrival order and inputs for declared dependencies. Treat source names as claims.

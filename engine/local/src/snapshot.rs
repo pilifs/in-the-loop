@@ -66,9 +66,12 @@ impl Store {
                 .mode(0o600).open(staging.join("events"))?;
             let id = Archive::identity(&stream);
             io::copy(&mut File::open(source.dir.join("events"))?, &mut events)?;
+            let mut copied = std::collections::HashSet::new();
             for topic in [super::DETAIL, super::APPLICATION] {
                 for (_, _, _, digest) in source.attachments(topic) {
-                    super::payload::save(&staging, &source.payload(digest)?)?;
+                    if copied.insert(digest) {
+                        super::payload::save(&staging, &source.payload(digest)?)?;
+                    }
                 }
             }
             // The captured head is now fixed. Release the live directory

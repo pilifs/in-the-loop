@@ -1470,8 +1470,25 @@ for bad in [dict(a,data={"changed":True}), dict(b,key="3",inputs=["9"*32])]:
     except ValueError: pass
     else: raise AssertionError()
 assert rows == h.read()
+# Stable identities do not depend on pack size, order or a retry's boundary.
+from pathlib import Path
+store = Path(subprocess.check_output([sys.argv[1],"path"], text=True).strip())
+before = set(store.glob("data-*"))
+batch = [event("docs", str(i), "Edition", {"i": i}) for i in range(10, 110)]
+assert len(h.append(batch)) == len(batch)
+packed, = set(store.glob("data-*")) - before
+assert not h.append(reversed(batch[3:30]))
+assert len(h.append([batch[0], event("docs","110","Edition",{})])) == 1
+rows = h.read()
+assert [r["data"]["i"] for r in rows[4:-1]] == list(range(10,110))
 path = subprocess.check_output([sys.argv[1],"snapshot",sys.argv[2]], text=True).strip()
 assert rows == Events(executable=sys.argv[1]).read(offline=path) and len(calls) == 1
+assert (Path(path)/packed.name).read_bytes() == packed.read_bytes()
+packed.write_bytes(b"[]")
+for check in [h.read, lambda: h.append([batch[-1]])]:
+    try: check()
+    except ValueError: pass
+    else: raise AssertionError()
 "#;
     good(command(&repo, "python3").args(["-c",script,env!("CARGO_BIN_EXE_itl")]).arg(copy).output().unwrap());
 }
