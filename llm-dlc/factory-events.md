@@ -26,7 +26,7 @@ separate retained Java job. The reactions list shows what ran automatically afte
 writer scan. Open the outcome of `consumer-backlog` with
 `"$itl" events inspect ID --offline "$copy"` to see what still needs work.
 
-[Follow a retained merge before review](#follow-a-retained-merge-through-review) ·
+[Reopen a pending review](#reopen-a-pending-review) · [Follow a retained merge before review](#follow-a-retained-merge-through-review) ·
 [Add a reaction](#connect-another-program) · [Find the owner of each event](#which-part-did-the-work)
 
 <details>
@@ -77,13 +77,39 @@ The example checks the resulting consumer progress and viewer invalidations agai
 deletes just the derived file and rebuilds it from the saved ITL snapshot without a writer.
 A second import adds zero observations. A pending obligation stays pending.
 
+### Reopen a pending review
+
+The demo saves eight journal heads in `$lab/run/heads/`. Use one across
+commands to see what the factory had recorded at that point. The same
+snapshot also contains the later review and the results of both reactions.
+
+```sh
+pending=$(cat "$lab/run/heads/review-pending")
+python3 llm-dlc/tools/brief_queue.py intake show local-recheck --history "$copy" --itl "$itl" --at "$pending"
+python3 llm-dlc/tools/sync.py writer status --history "$copy" --itl "$itl" --consumer review-intake --at "$pending"
+python3 lib/tools/test_costs.py history --offline "$copy" --itl "$itl" --at "$pending"
+python3 -I llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "$copy" --at "$pending"
+```
+
+Check the admitted settings, then look for two outstanding notifications,
+one test timing and six worker results across the three claims. The
+`bytes` claim has both attempts and no judgment yet. Repeat without
+`--at "$pending"` to see both notifications settled, a local estimate
+and the accepted review. The writer still owes its own test-cost refresh.
+
+The demo first imports a writer scan while the review is pending. Only
+the later live scan triggers the two handlers. Before the first scan,
+writer status reports that no delivery snapshot is available. With
+`--cut ID`, only a scan already present at the chosen head can be selected.
+
 ### Watch a claim change
 
-Use the **Registration head** and **Execution head** printed by the demonstration
-as `registration` and `execution`. These identify complete groups in the ITL journal.
+The **Registration head** and **Execution head** identify complete groups in the ITL journal.
 All three commands read the same final snapshot.
 
 ```sh
+registration=$(cat "$lab/run/heads/registration")
+execution=$(cat "$lab/run/heads/execution")
 python3 -I llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "$copy" --at "$registration"
 python3 -I llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "$copy" --at "$execution"
 python3 -I llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "$copy"
@@ -177,11 +203,12 @@ Reimport the receipt to recover the facts. The receipt alone cannot identify the
 ## Follow a controller launch
 
 A leg is one reservation to start or continue a run. A leg can carry several
-client attempts. Use the **Launch head** and **Submission head** printed by
-the demo as `launch` and `submitted`.
+client attempts.
 
 ```sh
 factory=llm-dlc/tools/factory_events.py
+launch=$(cat "$lab/run/heads/launch")
+submitted=$(cat "$lab/run/heads/submission")
 python3 -I "$factory" --itl "$itl" legs local-recheck --offline "$copy" --at "$launch"
 python3 -I "$factory" --itl "$itl" legs local-recheck --offline "$copy" --at "$submitted"
 python3 -I "$factory" --itl "$itl" legs local-recheck --offline "$copy"
@@ -393,10 +420,11 @@ Open any event ID with `"$itl" events inspect ID --offline "$copy"`.
 
 ### Follow a result into another job
 
-Use the second job ID from **Verified exported count in** as `consumer` and
-the **Input selection head** as `selected`. Open the same history twice.
+Use the second job ID from **Verified exported count in** as `consumer`.
+Open the same history twice.
 
 ```sh
+selected=$(cat "$lab/run/heads/input-selection")
 python3 -I llm-dlc/tools/factory_events.py --itl "$itl" jobs "$consumer" --offline "$copy" --at "$selected"
 python3 -I llm-dlc/tools/factory_events.py --itl "$itl" jobs "$consumer" --offline "$copy"
 ```
@@ -464,6 +492,8 @@ durations provide no input. A timing can first appear during estimation even tho
 its test ran long ago. Use `--json` for the tested tree, attempt, profile and input IDs.
 For more than 4,096 measurements, follow the result through `TimingInputs` groups
 with `itl events --from ID`. The count still describes individual measurements.
+Use `history --at HEAD` in the local checkout or with `--offline` to
+include only measurements and estimates recorded by that revision.
 Test names and repository-relative paths enter this private history. Logs, file errors,
 the producer's free text and output paths stay outside it.
 

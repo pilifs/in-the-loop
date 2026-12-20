@@ -606,6 +606,12 @@ The [walkthrough](llm-dlc/factory-events.md) uses one private worktree journal.
 [Factory adapters](llm-dlc/tools/factory_events.py) connect discovery, reviewed intake, supplied context,
 the agent binding and sealed capture, collector outputs, plan registrations and Java side conclusions.
 `factory_events.py import-java` checks retained case records and `import-writer` consumes a bounded writer scan and delivery snapshot.
+The factory reports, `test_costs.py history` and the `--history` views of merge discovery,
+rounds, brief intake and writer status all accept the same `--at HEAD`. Each reader
+selects the verified journal prefix before applying its own filters. A discovery or
+writer `--cut ID` must identify a source observation in that prefix. The demo saves
+its journal heads under `heads/` alongside one final snapshot.
+
 With `ITL_EVENT_CLI` configured, the discovery command takes an ordered copy of each
 affected repository's journal under its source lock. After release the
 [discovery adapter](llm-dlc/tools/discovery_events.py) records the enrollment, poll and

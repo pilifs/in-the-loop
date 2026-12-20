@@ -1049,7 +1049,7 @@ def main(argv=None) -> int:
             view = forecast(json.loads(a.file.read_text()))
             print(json.dumps(view, indent=1) if a.json else forecast_text(view))
             return 0
-        if a.at and not a.history:
+        if a.at is not None and not a.history:
             ap.error("--at requires --history")
         if a.history:
             import round_events

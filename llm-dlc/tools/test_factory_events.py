@@ -170,6 +170,31 @@ class Integration(unittest.TestCase):
         self.assertEqual(writer_events.progress(conflict, cut=other)["consumers"][0]["outstanding"], 1)
         self.assertEqual(writer_events.progress(conflict, cut=done), writer_events.progress(history))
 
+    def test_writer_status_bounds_the_scan_selection_before_reading_progress(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+        from sync_commands import writer
+
+        fact = fact_document("r", "ProjectionRequested", "cost", "1", {"handler": "test-costs"})
+        group = events.Group(History(None))
+        cut = writer_events.snapshot(group, [dict(seq=1, id=fact["id"], kind=fact["kind"], payload=fact)], [])
+        group.flush()
+        rows = list(group.history.rows.values())
+        head = "a" * 64
+        args = ["status", "--history", "saved", "--at", head]
+        out, err = StringIO(), StringIO()
+        with patch.object(events.Events, "read", return_value=rows) as read, redirect_stdout(out), redirect_stderr(err):
+            self.assertEqual(writer.run(None, [*args, "--cut", cut]), 0)
+            read.assert_called_once_with(offline=Path("saved"), at=head, focus=cut)
+            read.return_value = rows[:-1]
+            self.assertEqual(writer.run(None, args), 1)
+            self.assertEqual(writer.run(None, ["status", "--at", ""]), 1)
+            self.assertEqual(read.call_count, 2)
+        self.assertEqual(json.loads(out.getvalue())["through"], 1)
+        self.assertIn("no recorded writer delivery snapshot", err.getvalue())
+        self.assertIn("--at requires --history", err.getvalue())
+
     def test_large_scan_advances_only_on_its_final_observation(self):
         class Journal(History):
             def __init__(self):

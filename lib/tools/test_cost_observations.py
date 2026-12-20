@@ -11,6 +11,26 @@ import test_costs as costs
 
 
 class CostPublication(unittest.TestCase):
+    def test_cost_history_reads_one_revision_without_estimating(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+        import cost_events
+
+        head = "a" * 64
+        row = dict(source="test-costs", version=1, kind="CostEstimateRequested", id="request", inputs=[], data={})
+        out, err = StringIO(), StringIO()
+        with (patch.object(costs, "write_estimate", side_effect=AssertionError("estimate")),
+              patch.object(cost_events.Events, "read", return_value=[row]) as read,
+              redirect_stdout(out), redirect_stderr(err)):
+            self.assertEqual(costs.main(["history", "--json", "--at", head, "--offline", "saved"]), 0)
+            read.assert_called_once_with(offline=Path("saved"), at=head)
+            read.side_effect = ValueError("unknown revision")
+            self.assertEqual(costs.main(["history", "--at", head]), 1)
+            read.assert_called_with(offline=None, at=head)
+        self.assertEqual(json.loads(out.getvalue()), [row])
+        self.assertIn("unknown revision", err.getvalue())
+
     def test_repeated_estimates_reuse_measurements_and_publish_only_after_replacement(self):
         import hashlib
         import os

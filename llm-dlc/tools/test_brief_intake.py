@@ -118,17 +118,21 @@ class Intake(unittest.TestCase):
         from contextlib import redirect_stdout
         from io import StringIO
         import json
-        args = self.parser.parse_args(["intake", "show", "sample", "--history", "saved", "--itl", "/fixture/itl"])
         row = dict(source="intake", kind="BriefAdmitted", version=1, id="a", inputs=[],
                    data=dict(name="sample", commit="1"*40, revision=1))
-        output = StringIO()
-        with patch.object(state, "watcher_root", side_effect=AssertionError("live queue")), \
-                patch("intake_events.Events.read", return_value=[row]) as read, redirect_stdout(output):
-            intake.cli(q, self.root, args)
-        read.assert_called_once_with(offline=Path("saved"))
-        report, = json.loads(output.getvalue())["revisions"]
-        self.assertEqual(report["admission"]["event"], "a")
-        self.assertIsNone(report["decision"])
+        self.enterContext(patch.object(state, "watcher_root", side_effect=AssertionError("live queue")))
+        for head in (None, "b"*64):
+            options = ["--at", head] if head else []
+            args = self.args("--history", "saved", "--itl", "/fixture/itl", *options, operation="show")
+            output = StringIO()
+            with patch("intake_events.Events.read", return_value=[row]) as read, redirect_stdout(output):
+                intake.cli(q, self.root, args)
+            read.assert_called_once_with(offline=Path("saved"), at=head)
+            report, = json.loads(output.getvalue())["revisions"]
+            self.assertEqual(report["admission"]["event"], "a")
+            self.assertIsNone(report["decision"])
+        with self.assertRaisesRegex(intake.Problem, "--at requires --history"):
+            intake.cli(q, self.root, self.args("--at", "", operation="show"))
 
     def test_interactive_default_pins_the_actual_plan_and_private_note(self):
         self.file.with_suffix(".intake.md").write_text("private advice")

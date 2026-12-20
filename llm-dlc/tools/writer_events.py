@@ -380,7 +380,9 @@ def _scan(rows, selected):
             and (selected is None or r["id"] == selected)]
     if selected is not None and not cuts:
         raise ValueError("expected a recorded DeliveriesObserved event ID")
-    if not cuts or len({r["data"]["source"] for r in cuts}) != 1:
+    if not cuts:
+        raise ValueError("no recorded writer delivery snapshot at this revision")
+    if len({r["data"]["source"] for r in cuts}) != 1:
         raise ValueError("select one recorded writer with --cut ID")
     by_id = {r["id"]: r for r in rows}
     # Ledger inserts deliveries and never reopens done work. Other states

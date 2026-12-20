@@ -4,6 +4,17 @@
 
 ## Where the work stands
 
+[Reopen a pending review](../factory-events.md#reopen-a-pending-review)
+from the same snapshot as its acceptance. The demo saves eight ITL heads.
+At `review-pending`, writer status showed two outstanding review notifications,
+cost history showed one timing and the checker had six outputs without
+judgments. At `final`, both notifications had settled, the estimate was
+visible and the review covered six judgments. The writer's cost refresh
+remained pending. Reimport added zero events with each of the three client
+stand-ins. All nine factory reports matched at each saved head after
+extending the Codex history to 3,042 events. A reader can only reconstruct
+writer progress where the application recorded a delivery scan.
+
 The [client and job views](../factory-events.md#follow-a-client-turn) now
 identify unreadable client and submission events while preserving independent
 work. Adding six malformed observations to the agy demo previously stopped

@@ -25,6 +25,12 @@ def call(*args, **kwargs):
     return subprocess.check_output(args, text=True, **kwargs).strip()
 
 
+def remember(folder, stage, head):
+    """Save the exact journal head so readers can revisit this stage in the final copy."""
+    (folder / "heads" / stage).write_text(head + "\n", encoding="ascii")
+    print(stage.replace("-", " ").capitalize(), "head", head)
+
+
 def git(*args):
     return call("git", *args)
 
@@ -102,6 +108,7 @@ def intake(history, folder, case, client):
     import intake_delivery
 
     observed = discovery(history, folder, case.pair)
+    remember(folder, "discovery", history.changes()["head"])
     group = Group(history)
     name = "local-recheck"
     root = history.root
@@ -235,7 +242,7 @@ def agent(history, folder, selected, plan, writer):
     leg = run_events.record(writer, run, intent, history)
     require(run_events.record(writer, run, intent, history) == leg, "repeated start changed the binding")
     launch = history.changes()["head"]
-    print("Launch head", launch)
+    remember(folder, "launch", launch)
     prefix = [cli, "run", "--events-if-available", "--instructions", "instructions", "--label", "check the plan and submit twice"]
     settings = ["--model", plan["model"], "--effort", plan["effort"]]
     env = dict(os.environ, ITL_EVENT_REQUEST="index-claims", ITL_EVENT_INPUT=selected, ITL_EVENT_LEG=leg)
@@ -383,7 +390,7 @@ def preview_costs(history, folder):
     print("Local estimate from one timing", estimate["id"])
 
 
-def check_export(history, result, tip):
+def check_export(history, folder, result, tip):
     """Ask for the original count after the accepted line has moved on."""
     import project_evidence
     import factory_events
@@ -396,7 +403,7 @@ def check_export(history, result, tip):
          "--run", f"cmp count.txt {result.directory}/outputs/count.txt", "--use-result", job,
          env=dict(env, ITL_EVENT_REQUEST="verify-count"))
     head = history.changes()["head"]
-    print("Input selection head", head)
+    remember(folder, "input-selection", head)
     pending, = [g for g in job_activity(history.read(at=head))[1]
                 if any(r["request"] == "verify-count" for r in g["requests"])]
     pin = dict(job=job, canonicalCommit=tip, receiptSha256=digest(result.raw),
@@ -460,6 +467,19 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     require(admit("already-present", tip)["kind"] == "SubmissionSatisfied", "expected satisfied submission")
     with writer.ledger() as db:
         available, = [r for r in db.lookup() if r["kind"] == "ReviewEvidenceAvailable" and r.get("job") == job]
+        records, deliveries = db.scan_events(), db.status()
+        waiting = db.consumer_progress()
+    # Import a scan before the review handler runs. Only the later, live scan
+    # should trigger the progress refresh and its backlog summary.
+    target = folder / "progress.json"
+    writer_events.refresh(history, target, backlog=True)
+    group = Group(history)
+    links = writer_events.evidence_links(history.read(), records, deliveries)
+    pending_cut = writer_events.snapshot(group, records, deliveries, links=links)
+    writer_events.flush_scan(group)
+    require(not target.exists(), "import ran the progress handler")
+    pending_head = history.changes()["head"]
+    remember(folder, "review-pending", pending_head)
     requested, = writer_effects.work(writer, "review-intake", lambda e: writer_reviews.intake(writer, e),
                                      event=available["id"])
     require(requested["state"] == "done", "review intake failed")
@@ -487,7 +507,6 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
                 "published review did not cover the requested receipt")
         writer_reviews.cover_intake(writer, db, accepted)
     here = Java(history.root, history.root / case.path)
-    group = Group(history)
     here.register(group)
     here.collect(group)
     require(here.review_pin == accepted["answer"]["files"]["review.json"], "different review accepted")
@@ -506,8 +525,6 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     require(len(intake) == 2 and all(d["state"] == "done" for d in intake)
             and sum(d["detail"].get("state") == "covered" for d in intake) == 1, "incomplete review intake")
     links = {**disclosures, **writer_events.evidence_links(history.read(), records, deliveries)}
-    target = folder / "progress.json"
-    writer_events.refresh(history, target, backlog=True)
     trigger = writer_events.snapshot(group, records, deliveries, links=links, live=True)
     preview_costs(history, folder)
     rendered = target.read_bytes()
@@ -528,7 +545,7 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     require(rescanned == disclosures, "reopening disclosure changed the recorded support")
     writer_events.snapshot(group, records, deliveries, links=writer_events.evidence_links(history.read(), records, deliveries))
     require(writer_events.flush_scan(group) == [], "writer import duplicated history")
-    selection_head, selected_job = check_export(history, result, tip)
+    selection_head, selected_job = check_export(history, folder, result, tip)
     before = history.read()
     require("Private synthetic material" not in json.dumps(before), "held bytes entered history")
     releases = writer_events.releases(before)
@@ -544,15 +561,18 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     copy.mkdir()
     archive = call(history.executable, "snapshot", copy)
     reader = Events(executable=history.executable)
+    remember(folder, "final", reader.changes(offline=archive)["head"])
     require(reader.reaction(trigger, "consumer-progress", offline=archive) == refresh
             and reader.reaction(completion, "consumer-backlog", offline=archive) == summary
             and not target.exists(),
             "reopening the reaction changed the recorded outcome or rendered again")
     replay = reader.read(offline=archive)
     import cost_events
-    costs = call(sys.executable, "-I", ROOT / "lib/tools/test_costs.py", "history",
-                 "--itl", history.executable, "--offline", archive, "--json")
-    require(json.loads(costs) == cost_events.observations(before), "offline cost view changed")
+    costs = [sys.executable, "-I", ROOT / "lib/tools/test_costs.py", "history",
+             "--itl", history.executable, "--offline", archive, "--json"]
+    timings = cost_events.observations(before)
+    require(json.loads(call(*costs)) == timings and json.loads(call(*costs, "--at", pending_head)) == timings[:1],
+            "offline cost view changed or included the later estimate")
     require(writer_events.releases(replay) == releases, "offline release view changed")
     review, = [r for r in replay if r["kind"] == "ViewPublished"]
     attempts = writer_events.submissions(replay)
@@ -579,6 +599,9 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
             and roster["lastCompleteFrontier"] == "2026-11-30T00:00:00Z", "review lost its discovery")
     import intake_events
     require(intake_events.briefs(before) == intake_events.briefs(replay), "offline brief projection changed")
+    plan = call(sys.executable, TOOLS / "brief_queue.py", "intake", "show", "local-recheck",
+                "--history", archive, "--itl", history.executable, "--at", pending_head)
+    require(json.loads(plan)["revisions"] == intake_events.briefs(before), "offline intake decision changed")
     admission, = [r for r in selected if r["kind"] == "BriefAdmitted"]
     merge, = roster["rows"]
     require(merge["briefs"] == [dict(name="local-recheck", revision=1, event=admission["id"])]
@@ -680,12 +703,20 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     from contextlib import redirect_stdout
     from io import StringIO
     from sync_commands import writer as commands
-    output = StringIO()
-    with redirect_stdout(output):
-        # No writer services are supplied. This command must require only the snapshot.
-        require(commands.run(None, ["status", "--history", archive, "--itl", history.executable]) == 0,
-                "offline progress unavailable")
-    rebuilt = json.loads(output.getvalue())
+
+    def status(*options):
+        output = StringIO()
+        with redirect_stdout(output):
+            # No writer services are supplied. This command must require only the snapshot.
+            require(commands.run(None, ["status", "--history", archive, "--itl", history.executable, *options]) == 0,
+                    "offline progress unavailable")
+        return json.loads(output.getvalue())
+
+    earlier = status("--at", pending_head)
+    require(earlier["consumers"] == waiting and earlier == status("--cut", pending_cut)
+            and any(c["consumer"] == "review-intake" and c["outstanding"] == 2 for c in waiting)
+            and not reader.reactions(at=pending_head, offline=archive), "review intake advanced on replay")
+    rebuilt = status()
     require(rebuilt["consumers"] == expected and history.read() == before == replay, "replay changed history")
     target.write_text(json.dumps(rebuilt, sort_keys=True))
     require(json.loads(target.read_bytes()) == view, "rebuild changed the projection")
@@ -730,7 +761,6 @@ def check_plan(history, case):
             and not plan["actions"] and not plan["executions"] and not any(c["reviews"] for c in plan["claims"]),
             "missing initial plan or premature result")
     print("Registered before setup", len(plan["claims"]), "claims", plan["revisions"][0]["event"])
-    print("Registration head", cursor)
     return [c["event"] for c in plan["claims"]], registered, cursor
 
 
@@ -741,11 +771,13 @@ def demo(folder, cli, client):
     writer = commit_writer.Authority(root)
     writer.initialize(base, "local-factory")
     history = Events(root, cli)
+    (folder / "heads").mkdir()
     case = Java(ROOT, next((ROOT / "verification/projects/apache/commons-io/879").glob("*-*")))
     admitted, plan = intake(history, folder, case, client)
     require(plan["client"] == client, "unexpected client decision")
     group = Group(history)
     claims, observed, cursor = check_plan(history, case)
+    remember(folder, "registration", cursor)
     Path("claims.txt").write_text("".join(c + "\n" for c in claims))
     selected = group.add("local-recheck", "selection", "ClaimsSelected",
                          {"sha256": digest(Path("claims.txt").read_bytes())}, admitted, *claims)
@@ -754,7 +786,7 @@ def demo(folder, cli, client):
     job = rows[0]["data"]["returned"]["job"]
     cursor = advance(history, observed, cursor)
     submitted = cursor
-    print("Submission head", submitted)
+    remember(folder, "submission", submitted)
     pending, = job_activity(observed)[0]
     checked, = pending["planActions"]
     require(checked["kind"] == "PlanChecked" and [c["event"] for c in checked["claims"]] == claims,
@@ -798,7 +830,7 @@ def demo(folder, cli, client):
     case.execution(group, original.parent.name)
     group.flush()
     cursor = advance(history, observed, cursor)
-    print("Execution head", cursor)
+    remember(folder, "execution", cursor)
     plan, = claim_events.claims(observed)
     retained, = job_activity(observed, original.parent.name)[1]
     receipt, = retained["results"]

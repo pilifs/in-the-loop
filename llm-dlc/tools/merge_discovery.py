@@ -551,9 +551,9 @@ def main(argv=None):
             if getattr(a, field, None):
                 setattr(a, field, utc(instant(getattr(a, field))))
         if a.command == "status":
-            if a.at and not a.history:
+            if a.at is not None and not a.history:
                 parser.error("--at requires --history")
-            if a.cut and not a.history:
+            if a.cut is not None and not a.history:
                 parser.error("--cut requires --history")
             if a.history:
                 if a.catalog:

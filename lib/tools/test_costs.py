@@ -1676,6 +1676,7 @@ def main(argv=None):
     history = sub.add_parser("history", help="inspect recorded estimates and test timings without running tests")
     history.add_argument("--itl", default="itl")
     history.add_argument("--offline", type=Path)
+    history.add_argument("--at", metavar="HEAD", help="read through this ITL revision in the local journal or snapshot")
     history.add_argument("--json", action="store_true")
     m = sub.add_parser("measure", help="run everything and write the raw files and the inventory")
     m.add_argument("--out", required=True)
@@ -1747,7 +1748,12 @@ def main(argv=None):
         return 0
     if a.command == "history":
         import cost_events
-        rows = cost_events.observations(cost_events.Events(ROOT, a.itl).read(offline=a.offline))
+        try:
+            events = cost_events.Events(ROOT, a.itl).read(offline=a.offline, at=a.at)
+        except (OSError, ValueError) as exc:
+            print(f"test_costs.py history: {exc}", file=sys.stderr)
+            return 1
+        rows = cost_events.observations(events)
         if a.json:
             print(json.dumps(rows))
         else:

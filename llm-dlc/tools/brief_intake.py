@@ -27,6 +27,7 @@ def parser(sub):
             source = p.add_mutually_exclusive_group()
             source.add_argument("--content", action="store_true")
             source.add_argument("--history", type=Path, help="show decisions in an offline ITL snapshot only")
+            p.add_argument("--at", metavar="HEAD", help="ITL revision within --history")
             p.add_argument("--itl", help="trusted ITL binary for --history")
     for action in ("preview", "update"):
         p = commands.add_parser(action, help="review a submission" if action == "preview" else "review an amendment")
@@ -451,12 +452,14 @@ def _cli(api, root, args):
     op = args.operation
     if op == "show" and args.history is not None:
         import intake_events
-        rows = intake_events.Events(executable=args.itl or "itl").read(offline=args.history)
+        rows = intake_events.Events(executable=args.itl or "itl").read(offline=args.history, at=args.at)
         revisions = [r for r in intake_events.briefs(rows) if r["name"] == args.target]
         if not revisions:
-            raise Problem("no recorded decision for this brief in the snapshot")
+            raise Problem("no recorded decision for this brief at the selected revision")
         result = {"name": args.target, "revisions": revisions}
-    elif op == "show" and args.itl:
+    elif op == "show" and args.at is not None:
+        raise Problem("--at requires --history")
+    elif op == "show" and args.itl is not None:
         raise Problem("--itl requires --history")
     elif op in ("show", "list"):
         home = state.watcher_root(root)
