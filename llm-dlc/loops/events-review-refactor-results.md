@@ -7,8 +7,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 22, the sixty-five commits `e27e3e78c2a1` to `f9add472bb52`. Fifty-four
-  findings follow, thirty-five of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
+- **Reviewed:** events-run cycles 1 to 23, the sixty-six commits `e27e3e78c2a1` to `0a0f7a871095`. Fifty-five
+  findings follow, thirty-six of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
   resumes at a journal revision, which E1 asked for and which spares that reader E2; it verifies the whole
@@ -72,7 +72,13 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   they promise. `turns` and `legs` no longer read the plan links, which takes them out of E53. The job view of
   one job now checks every Java worker row, reuse and judgment of every case first, and `claims`, `jobs` and
   `submissions` every writer view of a review: one worker row that does not check stops `jobs` for every job,
-  and one such writer view stops the three together (E54).
+  and one such writer view stops the three together (E54). Cycle 23 has the loop start each Claude Code cycle
+  and summary through `itl run --once ID --events --tools claude` when a controller asked for the observation,
+  and confirm the session afterwards from the stream the loop already keeps. Around a stand-in client the
+  wrapper passes every byte and the client's status, adds 0.16 s to a turn, and leaves a turn it cannot confirm
+  with its selection alone. It also brings E40 to the client most runs use: with the journal's lock held for
+  five seconds the client is not started and the loop stops the run for a person, and so it does when the
+  binary cannot answer `itl id` (E55).
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -117,7 +123,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 22. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 23. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -127,7 +133,7 @@ cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, 
 `1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, of
 `fd4091db165f`, the end of cycle 9, for E31 to E33, of `22294cc4030d`, the end of cycle 10, for E34 to E36, of
 `3fe8c6733784`, the end of cycle 11, for E37 and E38, of `2b4859732ddf`, the end of cycle 12, for E39, and of
-`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, of `7c955c108dfd`, the end of cycle 18, for E48 and E49, of `f7124870873f`, the end of cycle 19, for E50, of `ea596607df0e`, the end of cycle 20, for E51 and E52, of `cc74e8b91850`, the end of cycle 21, for E53, and of `f9add472bb52`, the end of cycle 22, from E54 on.
+`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, of `7c955c108dfd`, the end of cycle 18, for E48 and E49, of `f7124870873f`, the end of cycle 19, for E50, of `ea596607df0e`, the end of cycle 20, for E51 and E52, of `cc74e8b91850`, the end of cycle 21, for E53, of `f9add472bb52`, the end of cycle 22, for E54, and of `0a0f7a871095`, the end of cycle 23, from E55 on.
 *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
@@ -189,6 +195,7 @@ weakness to fix when the file is next open.
 | E52 | low | A round that links an existing source review is imported only while that review is the working copy's edition: with a later edition on disk the declaration, the other memberships and the seal are refused with it, and the recovery the hook names fails the same way; the membership pins the commit that holds the linked edition | `53e12466da90` | `llm-dlc/tools/round_events.py:20-39,142-151,169`, `llm-dlc/tools/factory_events.py:302-304`, `llm-dlc/factory-events.md:531-532,555-556` |
 | E53 | low | The `claims` and `rounds` views join the three that stop together (E42): each now checks every link between a plan and a membership before it prints anything, so one link that does not check stops `claims`, `rounds`, `jobs`, `turns` and `legs` for every case and job | `2cd4c596bdac` | `llm-dlc/tools/round_plans.py:25,43,51,57,60,81`, `llm-dlc/tools/claim_events.py:311`, `llm-dlc/tools/round_events.py:301`, `llm-dlc/tools/factory_events.py:416-425,599,640,651` |
 | E54 | low | The job view of one job now checks every Java worker row, measurement reuse and judgment in the journal before it prints, and `claims`, `jobs` and `submissions` every writer view of a review: one worker row that does not check stops `jobs` for every job, and one such writer view stops the three for every claim, job and submission | `5d197dbeb536` | `llm-dlc/tools/job_evidence.py:20,26,29,89,100,103,135,148-176`, `llm-dlc/tools/writer_events.py:64-81,323`, `llm-dlc/tools/claim_events.py:314`, `llm-dlc/tools/factory_events.py:419-420,588-590,622,645` |
+| E55 | medium | With the observation on, the loop starts each Claude Code cycle and summary through `itl id` and `itl run --once ID --events --tools claude`: when the binary cannot answer, or the start cannot be recorded within two seconds, the client is not started, the stream is empty, and the loop stops the run for a person (E40, now for Claude Code turns) | `0a0f7a871095` | `llm-dlc/tools/feature-loop.sh:468-477,528-533,1016-1017`, `engine/cli/src/capture.rs:276-285` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -1812,6 +1819,97 @@ tests of `test_factory_events.py` and the nine each of `test_round_events.py` an
 pass. A trial merge of this run's tip with `f9add472bb52` conflicts only in the generated test inventory and
 one trace manifest.
 
+### E55. A Claude Code turn is not started when it cannot be recorded (medium)
+
+`0a0f7a871095`. With `FEATURE_LOOP_EVENT_CLI` and `FEATURE_LOOP_EVENT_BINDING` set, which `single_run.py` does
+only when a controller asked for the observation (E40), `run_claude` now takes an invocation ID from the binary
+before a Claude Code cycle or summary (`llm-dlc/tools/feature-loop.sh:468-477`) and starts the client as
+`itl run --once ID --events --tools claude -- python3 -I claude_events.py launch N KIND claude -p …`
+(`:528-533`). Two things must now succeed before the client starts.
+
+- `itl id` must print an ID. When it does not, the function empties the turn's stream file, logs "Claude
+  invocation unavailable, skipped launch" and returns 1 (`:472-475`).
+- `itl run` must record the start. Under `--once`, `--events` or `--tools` it launches nothing when it cannot
+  (`engine/cli/src/capture.rs:276-285`), as E40 found for the Codex turn.
+
+In both cases the cycle's stream is empty, `turn_failure` answers "the client left no result (it was cut off, or
+it died)" (`feature-loop.sh:583-604`), and the loop writes "Stopped …: the turn of cycle N did not end well" and
+exits 1 (`:1016-1017`).
+
+*Reproduced* with the function's own command lines around a stand-in for `claude`, in a new repository, with
+cycle 19's binary (no engine file has changed since):
+
+| The journal of the worktree | The turn |
+|---|---|
+| in order | the client's status, 0.12 s where the bare stand-in takes 0.02, and confirmed 0.06 s later |
+| its folder's lock held 1 s by another process | the client's status after 0.9 s |
+| the lock held 5 s | exit 2 after 2.0 s, client not started, stream empty: `itl: skipped launch for --once ID (lock acquisition failed because the operation would block)`; the confirmation then waits two more seconds and fails |
+| the binary's path names no file | no ID, client not started, stream empty |
+
+`itl id` takes no lock: it answers in 4 ms while the lock is held.
+
+*Failing scenario.* E40's, for the client most runs here use. A run of many hours with the observation on: the
+worktree's journal is the one the agent's job submissions, the controller and every view the agent opens all
+use, and each holds the folder's lock for a whole verification (E20), a snapshot for longer (E3). The next
+cycle's command asks for the lock behind them and, two seconds later, has not started the client. Or the
+controller was given the worktree's own build of `itl`, as the examples of `llm-dlc/factory-events.md` name it
+(`engine/target/debug/itl`), and the agent's last cycle left that build broken or cleaned. The loop writes that
+the turn did not end well and ends, for a person. Nothing was wrong with the session, the client or the work.
+
+*Suggested fix.* The turn runs anyway and is better recorded than not, as for E40.
+1. When `itl id` fails, start the client unwrapped (`wrapper` stays empty) and log the gap, where the function
+   now returns.
+2. E40's first or second fix for the wrapper itself: a form of `itl run` that launches when the start cannot
+   be written, or a second start without the wrapper when it exits 2 with an empty stream and "skipped launch"
+   on standard error.
+3. The wrapped Claude turn in `test_feature_loop.py`, with a stand-in `itl` that refuses.
+
+The two other steps are isolated, each at the cost of one line: a selection that cannot be recorded prints
+"Claude selection unavailable, continuing client" and the client starts (`claude_events.py:26-27`), and a
+confirmation that fails is logged after the turn (`feature-loop.sh:538-539`).
+
+#### Read and found correct in cycle 23
+
+One commit, `0a0f7a871095`: the loop script, a new observer (`llm-dlc/tools/claude_events.py`), the turn reader
+(`client_events.py`), the demonstration, its tests and two documents. No engine code changes. Checked on an
+export of that tree with cycle 19's release binary.
+
+**A run that did not ask.** Without the controller's two variables `run_claude` starts the same command as
+before: `wrapper` is empty, a `/compact` turn is never wrapped, and the function returns the pipeline's status,
+which it now keeps in a local before returning (the script runs with `set -uo pipefail` and no `-e`, so the
+extra line changes nothing). The three call sites all pass the stream file that the new lines read.
+
+**The wrapped turn.** Around the stand-in: the client's exit status reaches the loop (7 as 7) and is recorded
+beside the outcome the stream reports, "result success · shell status 7", the two kept apart as the page says.
+A first turn, a resumed one and a summary each end with a selection, the observed stream, the supply, the
+binding and the result, and `turns` shows the session, "observed stdout", the tool and the result. The prompt is
+recorded as a digest; the demonstration checks that its text is nowhere in the journal.
+
+**What it cannot confirm, it leaves unconfirmed.** A turn of a kind other than cycle or summary starts with
+"Claude selection unavailable, continuing client". A client that reports another session than the one asked
+for, one line of 3 MiB, and 40 MB of lines each reach the loop whole, as many bytes as the bare client
+writes; the recorder says "tool capture unavailable", the confirmation exits 1 and is logged, and `turns` shows
+the selection with "no recorded result". The documentation says as much. How near that limit is: this run's
+own turn, read for its sizes alone, stood at 14.4 MB in 8,526 lines after 4.7 hours, its longest line 267 KB.
+At that rate a cycle passes the recorder's 32 MiB after about eleven hours, and the factory then shows it with
+no result and no tool, though the loop has both.
+
+**The outcome's name.** A turn the recorder calls failed is recorded as `error_during_execution` whatever
+subtype its result row carried (`claude_events.py:90`), the word the other two clients' rows use; the stream's
+own row keeps `failed`. Not a finding.
+
+**Cost.** One turn pays 0.16 s on an empty journal, 0.10 before and around the client and 0.06 after it, and
+0.5 s behind 12,771 events (0.31 and 0.17).
+
+**The demonstrations, the tests and the merge.** The three demonstrations end with exit 0 and 95, 95 and 96
+events, and add none on a repeat. The documented Claude walkthrough shows "observed stdout" in `itl show
+--tools` and in `turns`, with the same tool event in both, and the nine reports exit 0 on its snapshot. The 30
+tests of `test_factory_events.py` and the 15 of `test_feature_loop.py` pass. A trial merge of this run's tip
+with `0a0f7a871095` conflicts only in the generated test inventory and one trace manifest.
+
+**The boundary.** The host is the loop script, as for E40, and the switch is the controller's. No file of the
+queue, the operational writer, an external service or the publication settings changes.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -2882,7 +2980,7 @@ something else, which was not profiled: `test_performance.py` (297 s), `test_sin
 
 ## Next
 
-1. Review events-run cycle 23 and whatever follows, starting after `f9add472bb52`.
+1. Review events-run cycle 24 and whatever follows, starting after `0a0f7a871095`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -3082,3 +3180,15 @@ each journal's state folder, `Events.append([event(ROW_SOURCE, ANY_KEY, ROW_KIND
 for a worker row of that journal, and `event("writer/another-repository", ANY_KEY, "ViewPublished", DATA,
 inputs=[])` with the data of a review's view, then the nine views, `jobs JOB` and `claims CLAIM` with `--json`
 from each build.
+E55 and the cycle 23 checks used the same tree with `0a0f7a871095`'s files. For E55: in a new repository with
+a state folder of its own and a stand-in `claude` first on `PATH` (a script that prints an init row with the
+session it was given, a tool call, its result and a result row), `ID=$(itl id)`, then `( exec itl run --once ID
+--events --tools claude --label "Claude cycle" -- python3 -I llm-dlc/tools/claude_events.py launch 7 cycle
+claude -p TEXT --session-id UUID --model m --effort high --permission-mode auto --output-format stream-json
+--verbose </dev/null ) | tee TURN | cat >/dev/null`, the first status of the pipeline, and `python3 -I
+llm-dlc/tools/claude_events.py confirm itl ID STATUS TURN`; the same while another process held `flock` on the
+folder `itl path` prints for one and for five seconds, with a path that names no file in place of `itl`, with
+the stand-in exiting 7, reporting another session, printing one line of 3 MiB and 40 lines of 1 MB, and with
+`turn` in place of `cycle`; then `factory_events.py turns`. For the cost: the same in the tree whose journal
+holds the 12,771 events of cycle 22's check. The size of this run's own turn is `wc` and the longest line of
+the stream file the loop keeps for it, with no line printed.
