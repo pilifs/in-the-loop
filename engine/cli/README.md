@@ -387,13 +387,32 @@ An application can cite a whole session by ID when it cannot identify a particul
 Look for those references under the session heading. Each invocation lists only its own
 references. Two events that just share an input remain separate.
 
+To follow a whole session or a change across sessions, try these commands.
+
+```sh
+itl events --session 1
+itl events --commit HEAD --kind ToolFinished
+```
+
+The first follows the latest session in `itl sessions`, including its steps
+and picks they won. Use a session ID to keep following the same session
+as the list changes. The second finds tool results reached from active
+links on the commit. A single-step link leaves later steps in that session
+out. A whole-session link includes them. Both include events citing the
+assertion itself. Use a full commit ID with `--offline` or `--at`.
+
+Both commands follow recorded references forward. A shared result appears
+once and keeps all its input IDs. Open it with `itl events --from ID` to
+see the other inputs. A trace can include later checks of an earlier
+change. Use `itl why` to see exactly which work someone linked to the commit.
+
 To find only completed handlers along that route, run
 `itl events --from ID --source-prefix reaction/ --kind Completed`.
 ITL follows links through the requests even though the list hides them.
 Use `--source reaction/count` for one exact source. Repeat a source flag
 to include more sources and repeat `--kind` to include more kinds.
 An event must match both the source selection and the kind selection
-when you supply both. Omit `--from ID` to search across the journal.
+when you supply both. Omit all three scope options to search across the journal.
 Add `--json` for the full matching events, including their private data.
 
 For an application that must run even if its journal is busy, use
@@ -445,7 +464,7 @@ to stay within that session or invocation. You can also choose the scope directl
 | Command | Which reactions appear |
 |---|---|
 | `itl events reactions --commit HEAD` | Those reached through active assertions on this commit and the work they cover |
-| `itl events reactions --session SESSION` | Those reached through the session ID, its invocations and the picks they won |
+| `itl events reactions --session NUMBER_OR_ID` | Those reached through the session ID, its invocations and the picks they won |
 | `itl events reactions --from ID` | Those reached through one ID, such as an invocation, pick or application event. A session ID here selects only references to the session itself. |
 | `itl events reactions` | All recorded requests in this worktree |
 

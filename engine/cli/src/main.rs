@@ -45,12 +45,13 @@ fn help() {
   itl questions impact NAME        Test one further loss at a time on a saved support view
   itl questions recovery NAME      Find the fewest withheld records needed per conclusion
   itl questions --help             Copy, compare and verify private questions
-  itl events [--json] [--from ID]  Follow application inputs and results
+  itl events [--json] [--from ID | --session NUMBER_OR_ID | --commit REV]
+                                   Follow application inputs and results
       [--source NAME] [--source-prefix TEXT] [--kind NAME]  Show matching steps along the trace
       [--at HEAD] [--offline DIR]   Keep event, session and commit links at this revision
   itl events inspect ID [--json] [--at HEAD] [--offline DIRECTORY]
                                    Open one event's recorded data and direct inputs
-  itl events reactions [--from ID | --session ID | --commit REV] [--json] [--at HEAD] [--offline DIR]
+  itl events reactions [--from ID | --session NUMBER_OR_ID | --commit REV] [--json] [--at HEAD] [--offline DIR]
                                    Find handler requests and their recorded outcomes
   itl events lookup [--at HEAD] [--offline DIRECTORY]
                                    Read a JSON array of IDs from stdin and return recorded events

@@ -149,7 +149,7 @@ pub fn replay(store: &Store, history: History,
         writeln!(out, "{}  invocation {}  {state} Operator assertion {id}", link.commit, link.invocation)?;
     }
     issues(out, view, true, suffix)?;
-    crate::events::read(store, history, false, None, &Default::default(), suffix, out)
+    crate::events::replay(store, history, suffix, out)
 }
 
 fn difference<T: Eq>(a: Option<T>, b: Option<T>) -> &'static str {

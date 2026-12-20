@@ -90,6 +90,26 @@ def _revision(value):
     return value
 
 
+def _selector(value):
+    if type(value) is int and value > 0:
+        return str(value)
+    if not isinstance(value, str) or not value or value.startswith("-"):
+        raise ValueError("expected a session number or ID")
+    return value
+
+
+def _scope(focus, session, commit):
+    if sum(v is not None for v in (focus, session, commit)) > 1:
+        raise ValueError("choose one of focus, session or commit")
+    if focus is not None:
+        return ["--from", focus]
+    if session is not None:
+        return ["--session", _selector(session)]
+    if commit is not None:
+        return ["--commit", _revision(commit)]
+    return []
+
+
 def _reaction_source(name):
     if not _label(name, 1024 - len("reaction/")):
         raise ValueError("expected a short handler name")
@@ -320,22 +340,21 @@ class Events:
         The default selects the most recent session. Pass the returned head
         to inspect or lookup to follow tool links at the same revision.
         """
-        if type(selector) is int and selector > 0:
-            selector = str(selector)
-        if selector is not None and (not isinstance(selector, str) or not selector or selector.startswith("-")):
-            raise ValueError("expected a session number, session ID or invocation ID")
-        args = [] if selector is None else [selector]
+        args = [] if selector is None else [_selector(selector)]
         return self._call(*args, "--tools", "--json", command="show", at=at, offline=offline)
 
-    def read(self, *, offline=None, focus=None, at=None, sources=None, source_prefixes=None, kinds=None):
-        """Read the journal or one record's inputs and results. Never run handlers.
+    def read(self, *, offline=None, focus=None, session=None, commit=None, at=None,
+             sources=None, source_prefixes=None, kinds=None):
+        """Read events in journal order. Never run handlers.
 
-        Keep matching sources and kinds in journal order. A focused read
-        traces through all sources and kinds before limiting the result.
+        Follow a session (number or ID) or a commit's active links forward.
+        Use focus for one record's inputs and results. All three trace
+        through all sources and kinds before limiting the result.
         """
-        if focus is not None:
+        scope = _scope(focus, session, commit)
+        if scope:
             filters = _Filters(sources, source_prefixes, kinds)
-            return self._call("--json", "--from", focus, *filters.args, at=at, offline=offline)
+            return self._call("--json", *scope, *filters.args, at=at, offline=offline)
         if sources is None and source_prefixes is None and kinds is None:
             return self._call("--json", at=at, offline=offline)
         pages = self.pages(offline=offline, at=at, sources=sources, source_prefixes=source_prefixes, kinds=kinds)
@@ -356,15 +375,7 @@ class Events:
         A commit selects its active assertions and the work they cover.
         Use a full commit ID with offline or at.
         """
-        if sum(v is not None for v in (focus, session, commit)) > 1:
-            raise ValueError("choose one of focus, session or commit")
-        args = []
-        if focus is not None:
-            args.extend(["--from", focus])
-        if session is not None:
-            args.extend(["--session", session])
-        if commit is not None:
-            args.extend(["--commit", _revision(commit)])
+        args = _scope(focus, session, commit)
         return self._call("reactions", "--json", *args, at=at, offline=offline)
 
     def reaction(self, trigger, name, *, offline=None, at=None):

@@ -65,6 +65,18 @@ which can grow later. A shared request appears once. Without an active
 assertion the commit query raises `ValueError`. Use `focus=call["id"]` to
 follow one process independently of its links.
 
+Use `read` with the same selection to see the application events behind
+the summaries. For example, to open the recorded tool results, use
+`history.read(commit=report["commit"], at=report["head"], kinds="ToolFinished")`.
+To follow your most recent session, use `history.read(session=1)`.
+Both `read` and `reactions` accept a session number from `itl sessions`
+at the selected head or a stable session ID. Choose one of `session`,
+`commit` or `focus` per call.
+
+Session and commit traces follow references forward in journal order.
+A shared result keeps its other input IDs. Use `history.read(focus=result_id)`
+to trace back through those inputs as well.
+
 For a saved journal, pass a full commit
 ID to `history.contributions(commit, offline=copy)` and use `offline=copy` in
 the reaction lookup as well. Both methods accept `at=revision`.
@@ -294,7 +306,7 @@ appears in the result. Filtering a focused read requires a CLI with
 Keep the same filters when resuming a count. Even a page with no matches
 can advance the cursor. Rebuild from the beginning to include earlier
 matches when adding a source. The CLI still checks all payloads in each
-page and sends only matching rows. A filtered `read` without a focus collects
+page and sends only matching rows. A filtered `read` without a scope collects
 all matching pages before returning. The Python client filters pages locally
 with older versions of `events changes` that lack the requested filters.
 

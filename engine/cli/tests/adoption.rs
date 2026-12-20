@@ -2664,9 +2664,12 @@ cli, folder = sys.argv[1:]
 def run(*args):
     return subprocess.check_output([cli,*args], text=True).strip()
 def rejected(**args):
-    try: h.reactions(**args)
-    except ValueError: return
-    raise AssertionError(args)
+    for query in (h.reactions, h.read):
+        try: query(**args)
+        except ValueError: continue
+        raise AssertionError(args)
+def completed(**args):
+    return [r["id"] for r in h.read(source_prefixes="reaction/", kinds="Completed", **args)]
 h = Events(executable=cli)
 a, b, later = [run("id") for _ in range(3)]
 for step in (a, b):
@@ -2677,7 +2680,7 @@ pick = run("pick", a, later, "--order", "listed")
 rejected(commit="HEAD")
 link = run("link", "--invocation", a).split()[1]
 second = run("link", "--invocation", b).split()[1]
-assert h.reactions(commit="HEAD") == []
+assert h.reactions(commit="HEAD") == h.read(commit="HEAD") == []
 seen = []
 h.subscribe("docs", "Updated", "build", lambda row, request: seen.append(request) or {})
 h.emit_many(event("docs", str(i), "Updated", {}, inputs=refs) for i, refs in enumerate(
@@ -2687,6 +2690,19 @@ commit = early["commit"]
 shared, first_link, second_link, resumed, session, choice, unrelated = h.reactions()
 small = [shared, first_link, second_link]
 assert h.reactions(commit="HEAD") == small
+assert completed(commit="HEAD") == [r["outcome"] for r in small]
+assert h.read(session=1) == h.read(session=owner)
+assert h.read(session=2, sources="docs") == h.read(focus=b, sources="docs")
+assert h.reactions(session=1) == [shared, resumed, session, choice]
+assert h.read(focus=owner, sources="docs") == [h.inspect(session["trigger"])]
+# The check cites an unrelated build too. Its input remains readable
+# without expanding the selection to that build or its other consumers.
+inputs = [shared["outcome"], unrelated["outcome"]]
+check = h.emit(event("checks", "shared", "Checked", {}, inputs=inputs))
+rows = h.read(commit=commit)
+assert rows[-1]["id"] == check and rows[-1]["inputs"] == inputs
+assert {r["id"] for r in rows[:-1]} == {r[k] for r in small for k in ("trigger","request","outcome")}
+assert h.read(session=owner, sources="checks") == rows[-1:]
 assert h.reactions(focus=a) == [shared]
 whole = run("link", owner).split()[1]
 trigger = h.emit(event("docs", "session", "Updated", {}, inputs=[whole]))
@@ -2694,22 +2710,37 @@ whole_link, = h.reactions(focus=whole)
 all_links = small + [resumed, session, choice, whole_link]
 head = h.contributions()["head"]
 assert h.reactions(commit=commit) == all_links
+assert completed(commit=commit) == [r["outcome"] for r in all_links]
 run("withdraw", link)
 assert h.reactions(commit=commit) == [r for r in all_links if r != first_link]
+assert completed(commit=commit) == [r["outcome"] for r in all_links if r != first_link]
 run("withdraw", whole)
 assert h.reactions(commit=commit) == [shared, second_link]
+assert completed(commit=commit) == [shared["outcome"], second_link["outcome"]]
 run("withdraw", second)
 rejected(commit=commit)
 for opts in [dict(session=owner), dict(focus=a), dict(at=head)]:
     rejected(commit="HEAD", **opts)
 for args in [["--commit","HEAD","--from",a], ["--session",owner,"--commit","HEAD"], ["--commit","HEAD"]*2]:
-    bad = subprocess.run([cli,"events","reactions",*args], capture_output=True)
-    assert bad.returncode == 2 and not bad.stdout
+    for command in ([], ["reactions"], ["inspect", check]):
+        bad = subprocess.run([cli,"events",*command,*args], capture_output=True)
+        assert bad.returncode == 2 and not bad.stdout
+for invalid in (a, 0, True, 3):
+    rejected(session=invalid)
 copy = run("snapshot", folder)
 os.environ["PATH"] = ""
 assert h.reactions(commit=commit, offline=copy, at=early["head"]) == small
 assert h.reactions(commit=commit, offline=copy, at=head) == all_links
+assert completed(commit=commit, offline=copy, at=early["head"]) == [r["outcome"] for r in small]
+assert completed(commit=commit, offline=copy, at=head) == [r["outcome"] for r in all_links]
 args = ["--at", head, "--offline", copy]
+for command, flag, ident in [(["show", "1"], "--session", owner), (["why", commit], "--commit", commit)]:
+    hint, = [s for s in run(*command,*args).splitlines() if "itl events "+flag in s]
+    follow = shlex.split(hint.split("→ ")[1])
+    assert follow == ["itl", "events", flag, ident, *args]
+    trace = run(*follow[1:], "--kind", "Updated")
+    assert f"pick {pick}  selected {a}  → itl show {owner} --at {head} --offline" in trace
+    assert unrelated["trigger"] not in trace and trace.count(shared["trigger"]) == 1
 for scope, assertion, ref in [("invocation",link,first_link["trigger"]), ("session",whole,trigger)]:
     inspection = run("events", "inspect", ref, *args)
     line, = [s for s in inspection.splitlines() if f"{scope} assertion {assertion}" in s]
@@ -2850,6 +2881,10 @@ assert h.reactions(session=owner) == original + [shared,chosen,discussion]
 assert h.reactions(focus=owner) == [shared,discussion]
 assert h.reactions(focus=step) == original + [shared]
 assert h.reactions(session=second) == [shared,separate]
+assert h.read(session=1) == h.read(session=second)
+assert h.read(session=2) == h.read(session=owner)
+assert h.read(session=1, at=at) == h.read(session=owner, at=at)
+assert [r["id"] for r in h.read(session=2,sources="work")] == [x["trigger"] for x in (shared,chosen,discussion)]
 for args in [dict(focus=step,session=owner),dict(session=step),dict(session=second,at=at)]:
     try: h.reactions(**args)
     except ValueError: pass

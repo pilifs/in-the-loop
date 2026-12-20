@@ -1223,6 +1223,15 @@ The [Python client](engine/python/itl_events.py) splits ordered imports with
 share the last group. The discovery and writer adapters use this to advance
 their views only after importing all inputs. Import never dispatches a reaction.
 `itl events --from ID` follows inputs backwards and results forwards independently in journal order.
+`itl events --session NUMBER_OR_ID` and `itl events --commit REV` share
+their starting observations with the reaction reader below. Python exposes
+these selections through `Events.read(session=...)` and `Events.read(commit=...)`.
+Session numbers use the order of `itl sessions` at the selected revision.
+The reader follows application inputs forward in one pass. A result reached
+from several steps appears once and retains every input ID. An independent
+input to that result stays outside the trace unless reached separately.
+The same workflow replay supplies both session membership and printed
+links to the recorded winners of picks.
 `itl events` and `events changes` share the same source and kind filters.
 The trace keeps the edges of hidden rows for traversal in both directions.
 A source or kind filter affects only the output. A matching row keeps its
@@ -1244,7 +1253,7 @@ together. The word-count example and the factory progress demonstration use
 this read without installing a handler.
 The [reaction reader](engine/cli/src/events/reactions.rs) discovers v1 requests
 in journal order. `itl events reactions --from ID` restricts the triggering
-events to that ID and its application descendants. `itl events reactions --session ID`
+events to that ID and its application descendants. `itl events reactions --session NUMBER_OR_ID`
 and Python `Events.reactions(session=...)` use the same selection as the
 `itl show` preview. They include the session, its invocations and picks won
 by those invocations at the recorded decision.

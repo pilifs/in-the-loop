@@ -4,6 +4,18 @@
 
 ## Where the work stands
 
+[`itl events --session 1` and `itl events --commit HEAD`](../../engine/cli/README.md#record-a-domain-event)
+follow application events from the most recent session or from all
+active links on a commit. In the rounding example the fix commit led
+to 19 events across two sessions, including the original failed check.
+The later release notes had three events on their own commit. The
+[factory walkthrough](../factory-events.md#follow-a-plan-check-from-a-commit)
+follows the submitting session before the commit link exists. From the
+linked commit, each of the three client fixtures showed one plan check,
+two resolutions of the same job, one count check and an accepted review.
+The collector receipt remains a separate input to the count check.
+Use `itl events --from` on that check to see the receipt.
+
 [Factory readers](../tools/factory_events.py) now request the sources
 and kinds they use. On a saved 3,042-event journal, Python received
 151 rows for intake, 32 for releases, 14 for the Codex capture check

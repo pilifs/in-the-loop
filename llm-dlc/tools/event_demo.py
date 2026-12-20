@@ -672,6 +672,16 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
             and linked == turn and assertion["invocation"] == turn["invocation"]
             and not reader.contributions(job_commit, offline=archive, at=submitted)["assertions"],
             "the bounded link did not lead to the submitting client")
+    # The count check cites the independent collector receipt alongside
+    # both resolutions. Following the client forward reaches the check
+    # without attributing collection or the later export job to the client.
+    kinds = ["PlanChecked", "JobResolved", "JobCollected", "ClaimCountChecked", "ViewPublished"]
+    actions = [action["event"], *(r["event"] for r in local_job["requests"])]
+    session_trace = reader.read(session=assertion["session"], offline=archive, at=submitted, kinds=kinds)
+    commit_trace = reader.read(commit=job_commit, offline=archive, at=selection["head"], kinds=kinds)
+    require([r["id"] for r in session_trace] == actions
+            and [r["id"] for r in commit_trace] == [*actions, local, review["id"]]
+            and receipt["event"] in commit_trace[-2]["inputs"], "lost the session path to the accepted review")
     print("Submission commit", job_commit)
     print("Checked plan from invocation", turn["invocation"])
     context = offline("events", "inspect", turn["selection"])

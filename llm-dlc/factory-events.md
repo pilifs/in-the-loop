@@ -150,10 +150,17 @@ factory report can open the same work without a checkout.
 ```sh
 factory=llm-dlc/tools/factory_events.py
 "$itl" why "$commit" --offline "$copy"
+"$itl" events --commit "$commit" --offline "$copy" \
+    --kind PlanChecked --kind JobResolved --kind ClaimCountChecked --kind ViewPublished
 "$itl" events reactions --commit "$commit" --offline "$copy" --at "$pending"
 "$itl" events reactions --commit "$commit" --offline "$copy"
 python3 -I "$factory" --itl "$itl" turns --commit "$commit" --offline "$copy"
 ```
+
+The event list shows one plan check, two resolutions for the same job,
+the count check and the accepted review. The count check cites the collector
+receipt as another input. Open that check with `events --from ID` to include
+the receipt. The separate export job stays outside the client's trace.
 
 At the pending head the client has submitted work and the writer has two open
 review deliveries. The commit reaches no reaction yet. At the final head
@@ -172,6 +179,7 @@ Set `submitted` and `execution` to the printed **Submission head** and
 
 ```sh
 factory=llm-dlc/tools/factory_events.py
+"$itl" events --session 1 --offline "$copy" --at "$submitted" --kind PlanChecked --kind JobResolved
 python3 -I "$factory" --itl "$itl" turns --invocation "$step" --offline "$copy" --at "$submitted"
 python3 -I "$factory" --itl "$itl" turns --invocation "$step" --offline "$copy" --at "$execution"
 python3 -I "$factory" --itl "$itl" turns --invocation "$step" --offline "$copy"

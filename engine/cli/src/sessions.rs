@@ -300,12 +300,23 @@ fn consumer(out: &mut Vec<u8>, details: &Details, step: &Step, role: &str, suffi
 #[derive(PartialEq)]
 pub enum Display { List, Preview, Tools, ToolsJson }
 
+fn recent(view: &itl_standard::View) -> impl Iterator<Item = &Invocation> {
+    let mut seen = HashSet::new();
+    view.invocations().rev().filter(move |r| seen.insert(r.session))
+}
+
+// Numbers always follow the order of `itl sessions` at the selected head.
+// An ID can also select an invocation in `show`. Check its type at the caller.
+pub fn select(view: &itl_standard::View, selector: &str, suffix: &str) -> Result<Id> {
+    if selector.len() == 32 { return Ok(selector.parse()?); }
+    Ok(selector.parse::<usize>()?.checked_sub(1).and_then(|i| recent(view).nth(i))
+        .ok_or_else(|| format!("unknown session number, see itl sessions{suffix}"))?.session)
+}
+
 pub fn show(store: &Store, history: crate::report::History,
             selector: Option<&str>, display: Display, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let view = store.view();
-    let mut seen = HashSet::new();
-    let mut recent = view.invocations().rev().filter(|r| seen.insert(r.session)).peekable();
-    if selector.is_none() && recent.peek().is_none() {
+    if selector.is_none() && view.invocations().next().is_none() {
         if display == Display::ToolsJson {
             return crate::events::tools(store, history, None, out);
         }
@@ -318,17 +329,13 @@ pub fn show(store: &Store, history: crate::report::History,
     }
     if display == Display::List {
         let details = Details::display(store, out)?;
-        for (i, row) in recent.enumerate() {
+        for (i, row) in recent(view).enumerate() {
             writeln!(out, "itl show {}{suffix}  {}  {}  {}", i+1, row.session, timestamp(row.at_ms),
                      summary(store, &details, row))?;
         }
         return Ok(());
     }
-    let selected = match selector.unwrap_or("1") {
-        id if id.len() == 32 => id.parse()?,
-        n => n.parse::<usize>()?.checked_sub(1).and_then(|i| recent.nth(i))
-            .ok_or_else(|| format!("unknown session number, see itl sessions{suffix}"))?.session,
-    };
+    let selected = select(view, selector.unwrap_or("1"), suffix)?;
     let one = view.invocation(selected);
     let session = one.map_or(selected, |row| row.session);
     view.session(session).ok_or_else(|| format!("unknown session or invocation, see itl sessions{suffix}"))?;
@@ -397,6 +404,9 @@ pub fn show(store: &Store, history: crate::report::History,
         for claim in view.claims().filter(|c| c.session == session && c.withdrawn_by.is_none()) {
             writeln!(out, "  whole session assertion {}  → itl why {}{suffix}", claim.id, claim.commit)?;
         }
+    }
+    if one.is_none() && !uses.references.is_empty() {
+        writeln!(out, "  Follow this session’s events  → itl events --session {session}{suffix}")?;
     }
     uses.reactions.preview(out, session, one.map(|row| row.id), suffix)?;
     if one.is_some() {
@@ -545,6 +555,7 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
         writeln!(out, "  withdrawn assertion {}  whole session {}", claim.id, claim.session)?;
     }
     if found && details.complete() {
+        writeln!(out, "Follow linked work  → itl events --commit {commit}{suffix}")?;
         writeln!(out, "Check for automatic work  → itl events reactions --commit {commit}{suffix}")?;
     }
     if let Some(file) = lookup {
