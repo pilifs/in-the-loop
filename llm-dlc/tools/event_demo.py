@@ -456,7 +456,7 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
             and sum(d["detail"].get("state") == "covered" for d in intake) == 1, "incomplete review intake")
     links = {**disclosures, **writer_events.evidence_links(history.read(), records, deliveries)}
     target = folder / "progress.json"
-    writer_events.refresh(history, target)
+    writer_events.refresh(history, target, backlog=True)
     trigger = writer_events.snapshot(group, records, deliveries, links=links, live=True)
     preview_costs(history, folder)
     rendered = target.read_bytes()
@@ -465,6 +465,12 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
             and refresh["outcome"]["data"]["sha256"] == digest(rendered), "refresh lost the delivered bytes")
     view = json.loads(rendered)
     require(view["consumers"] == expected, "writer consumer progress changed")
+    completion = refresh["outcome"]["id"]
+    summary = history.reaction(completion, "consumer-backlog")
+    pending_counts = {c["consumer"]: c["outstanding"] for c in expected if c["outstanding"]}
+    require(summary["outcome"]["kind"] == "Completed"
+            and summary["outcome"]["data"] == dict(through=view["through"], pending=pending_counts),
+            "pending counts differ from the writer")
     require(view["invalidations"] == json.loads(json.dumps(coalesce_ledger_events(records))), "viewer changed")
     import publication_guard
     rescanned = writer_events.disclosure(group, publication_guard.Guard(writer))
@@ -487,7 +493,9 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     copy.mkdir()
     archive = call(history.executable, "snapshot", copy)
     reader = Events(executable=history.executable)
-    require(reader.reaction(trigger, "consumer-progress", offline=archive) == refresh and not target.exists(),
+    require(reader.reaction(trigger, "consumer-progress", offline=archive) == refresh
+            and reader.reaction(completion, "consumer-backlog", offline=archive) == summary
+            and not target.exists(),
             "reopening the reaction changed the recorded outcome or rendered again")
     replay = reader.read(offline=archive)
     import cost_events
@@ -556,6 +564,11 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
             "session lost the client tool outcome")
     earlier = call(history.executable, "show", "--tools", "--at", submitted, "--offline", archive,
                    env=dict(os.environ, PATH=""))
+    automatic = reader.reactions(focus=turn["invocation"], offline=archive)
+    require([r["outcome"] for r in automatic] == [completion, summary["outcome"]["id"]]
+            and all(r["outcome"] in session and r["outcome"] not in earlier for r in automatic)
+            and not reader.reactions(focus=turn["invocation"], at=submitted, offline=archive),
+            "session lost the refresh or its follow-up")
     require(f'itl events inspect {tool["finish"]} --at {submitted}' in earlier
             and "→ itl why " not in earlier and "→ itl why " in session,
             "the earlier turn should precede the commit link")
@@ -575,7 +588,7 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     target.write_text(json.dumps(rebuilt, sort_keys=True))
     require(json.loads(target.read_bytes()) == view, "rebuild changed the projection")
     print("Progress rebuilt from", archive)
-    print("Pending", [c["consumer"] for c in expected if c["outstanding"]])
+    print("Pending", summary["outcome"]["data"]["pending"])
     print("Local delivery", (folder / "published.md").read_text().strip(), "Second item pending.")
     for row in replay:
         if row["kind"] == "ClaimReviewed":
@@ -583,6 +596,8 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
             print(d["claim"], d["side"], d["conclusion"], "·", row["id"])
         elif row["source"] == "reaction/consumer-progress":
             print("Automatic refresh", row["kind"], row["id"])
+        elif row["source"] == "reaction/consumer-backlog":
+            print("Backlog summary", row["kind"], row["id"])
     print(len(replay), "application events. Repeat import added zero.")
 
 

@@ -50,6 +50,13 @@ class Integration(unittest.TestCase):
         report = writer_events.progress(rows)
         self.assertEqual(report["consumers"], [dict(consumer="cost", outstanding=1,
             observedThrough=records[2]["id"], nextOutstanding=records[1]["id"], settledThrough=records[0]["id"])])
+        raw = json.dumps(report).encode()
+        receipt = dict(through=3, sha256=events.digest(raw))
+        self.assertEqual(writer_events.pending_counts(raw, receipt), dict(through=3, pending={"cost": 1}))
+        with self.assertRaisesRegex(ValueError, "progress file"):
+            writer_events.pending_counts(raw + b" ", receipt)
+        with self.assertRaisesRegex(ValueError, "progress cutoff"):
+            writer_events.pending_counts(raw, dict(receipt, through=2))
         self.assertIsNone(writer_events.progress(rows, "missing")["consumers"][0]["settledThrough"])
         with self.assertRaises(ValueError):
             writer_events.progress(rows[1:])

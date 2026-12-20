@@ -753,7 +753,10 @@ The adapter's `flush_scan` writes a large scan in bounded groups. If the deliver
 exceeds one payload, `DeliveriesObserved` v2 references a checked list of `DeliveryPage`
 events. Each page binds its own delivery rows to the corresponding writer events.
 Progress advances only with the final observation. Smaller snapshots keep their v1 identities.
-The optional live consumer refreshes a private file.
+The optional live consumer refreshes a private file. With `backlog=True` it
+attaches a second handler to the completion. That handler checks the digest
+and cutoff of the file it reads back and records outstanding delivery counts.
+Neither handler can settle a writer delivery.
 `sync.py writer status --history DIRECTORY` uses only the recorded cut for progress and viewer invalidations.
 It selects the highest writer sequence with all previously observed events, deliveries
 and settlements. When these agree, arrival order breaks ties for transient states.
@@ -1064,6 +1067,10 @@ under the journal lock, then releases the lock before writing to stdout. Navigat
 in an offline report carry the snapshot directory through subsequent reads.
 The exported [Python interface](engine/python/itl_events.py) owns explicit live subscriptions, request recording and outcome capture.
 `emit_many` commits one source batch, then requests reactions only for newly recorded IDs.
+The subscription's `then` method attaches a handler to that step. The client
+freezes the tree at the start of the emit and uses a fresh completion as
+the next trigger. A separately supplied event with the same shape cannot
+start a follow-up. `Events.reactions` reads the CLI's request summaries.
 Each subscription receives its own input copy. Callback exceptions propagate after the
 other handlers run. A recording failure stops dispatch.
 Import, offline replay and projection have no dispatch step. The application supplies all executable handlers.

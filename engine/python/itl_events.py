@@ -1,5 +1,6 @@
 """Local application events for itl. Only explicit live writes can dispatch."""
 import hashlib
+from itertools import islice
 import json
 import os
 from pathlib import Path
@@ -51,6 +52,42 @@ def _reaction_source(name):
     return "reaction/" + name
 
 
+class Subscription:
+    """A trusted local handler. Only a fresh completion can start its children."""
+
+    def __init__(self, name, handler):
+        self._source = _reaction_source(name)
+        if not callable(handler):
+            raise ValueError("expected a callable handler")
+        self._handler = handler
+        self._children = {}
+
+    def then(self, name, handler):
+        """Install a handler for the committed result of this specific step."""
+        child = Subscription(name, handler)
+        self._children[name] = child
+        return child
+
+
+def _freeze(handlers):
+    # A handler may configure future emits. Snapshot the whole tree for
+    # this one, without copying callback objects or their application state.
+    frozen = {key: tuple(group.items()) for key, group in handlers.items()}
+    pending = [step for group in frozen.values() for _, step in group]
+    while pending:
+        step = pending.pop()
+        if step._children:
+            frozen[step] = tuple(step._children.items())
+            pending.extend(step._children.values())
+    return frozen
+
+
+def _matches(steps, trigger, row):
+    for name, step in steps:
+        request = event(step._source, trigger, "Requested", {"handler": name}, inputs=[trigger])
+        yield request, step, row
+
+
 class Events:
     def __init__(self, root=".", executable="itl"):
         self.root = Path(root).resolve()
@@ -98,6 +135,13 @@ class Events:
         """Read a set of application events at one head. Absent IDs have no entry."""
         rows = self._call("lookup", *self._selection(at, offline), raw=_encode(list(ids)))
         return {row["id"]: row for row in rows}
+
+    def reactions(self, *, focus=None, offline=None, at=None):
+        """List request summaries in order, optionally restricted to downstream triggers."""
+        args = self._selection(at, offline)
+        if focus is not None:
+            args.extend(["--from", focus])
+        return self._call("reactions", "--json", *args)
 
     def reaction(self, trigger, name, *, offline=None, at=None):
         """Read a v1 request with its optional outcome. None means no request."""
@@ -149,10 +193,9 @@ class Events:
 
     def subscribe(self, source, kind, name, handler, *, version=1):
         """Install trusted Python code just for future live writes on this object."""
-        _reaction_source(name)
-        if not callable(handler):
-            raise ValueError("expected a callable handler")
-        self._handlers.setdefault((source, kind, version), {})[name] = handler
+        step = Subscription(name, handler)
+        self._handlers.setdefault((source, kind, version), {})[name] = step
+        return step
 
     def emit(self, row):
         """Record one live occurrence. Return its ID even on an unchanged retry."""
@@ -170,53 +213,67 @@ class Events:
         batch = list(rows)
         if not batch:
             return []
-        handlers = {key: tuple(group.items()) for key, group in self._handlers.items()}
+        handlers = _freeze(self._handlers)
         raw = _encode(batch)
         added = self._call("append", raw=raw)["added"]
         if not handlers or not added:
             return added
-        fresh = set(added)
-        pending, errors = [], []
-        for row in json.loads(raw):
-            source = row["source"]
-            ident = identity(source, row["key"])
-            if ident not in fresh:
+
+        def roots():
+            fresh = set(added)
+            for row in json.loads(raw):
+                source = row["source"]
+                ident = identity(source, row["key"])
+                if ident in fresh:
+                    fresh.remove(ident)
+                    key = source, row["kind"], row["version"]
+                    yield from _matches(handlers.get(key, ()), ident, row)
+
+        # Finish one path at a time. Retain only the parent inputs needed
+        # for siblings, even when a batch produces many large results.
+        errors = []
+        stack = [self._requests(roots())]
+        while stack:
+            work = next(stack[-1], None)
+            if work is None:
+                stack.pop()
                 continue
-            fresh.remove(ident)
-            for name, handler in handlers.get((source, row["kind"], row["version"]), ()):
-                request = event(_reaction_source(name), ident, "Requested", {"handler": name}, inputs=[ident])
-                pending.append((request, handler, row))
-                # Bound request bytes even with JSON-escaped 1 KiB names.
-                if len(pending) == 256:
-                    self._dispatch(pending, errors)
-                    pending.clear()
-        if pending:
-            self._dispatch(pending, errors)
+            token, step, row = work
+            completed = self._invoke(token, step, row, errors)
+            if completed and step in handlers:
+                trigger, payload = completed
+                stack.append(self._requests(_matches(handlers[step], trigger, json.loads(payload)[0])))
         if len(errors) == 1:
             raise errors[0]
         if errors:
             raise ExceptionGroup("event handlers failed", errors)
         return added
 
-    def _dispatch(self, pending, errors):
-        requested = set(self.append(request for request, _, _ in pending))
-        for request, handler, row in pending:
-            origin = request["source"]
-            token = identity(origin, request["key"])
-            if token not in requested:
-                continue
-            requested.remove(token)
+    def _requests(self, matches):
+        # Bound request bytes even with JSON-escaped 1 KiB names.
+        while pending := list(islice(matches, 256)):
+            requested = set(self.append(request for request, _, _ in pending))
+            for request, step, row in pending:
+                token = identity(step._source, request["key"])
+                if token in requested:
+                    requested.remove(token)
+                    yield token, step, row
+
+    def _invoke(self, token, step, row, errors):
+        origin = step._source
+        try:
+            result = step._handler(json.loads(json.dumps(row)), token)
+            if not isinstance(result, dict):
+                raise TypeError("a handler must return a JSON object")
+            raw = _encode([event(origin, token, "Completed", result, inputs=[token])])
+        except Exception as error:
+            errors.append(error)
+        else:
             try:
-                result = handler(json.loads(json.dumps(row)), token)
-                if not isinstance(result, dict):
-                    raise TypeError("a handler must return a JSON object")
-                raw = _encode([event(origin, token, "Completed", result, inputs=[token])])
-            except Exception as error:
+                # A concurrent recorder may have posted the exact same
+                # outcome. It cannot authorize the next step on this client.
+                added = self._call("append", raw=raw)["added"]
+                return (added[0], raw) if added else None
+            except InvalidPayload as error:
                 errors.append(error)
-            else:
-                try:
-                    self._call("append", raw=raw)
-                    continue
-                except InvalidPayload as error:
-                    errors.append(error)
-            self.append([event(origin, token, "Failed", {"error": type(errors[-1]).__name__}, inputs=[token])])
+        self.append([event(origin, token, "Failed", {"error": type(errors[-1]).__name__}, inputs=[token])])

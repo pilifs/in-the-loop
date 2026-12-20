@@ -46,7 +46,8 @@ Each side of the historical comparison uses the original Java job, separate from
 The writer prepares a fresh review from the collected outputs and verifies the accepted files.
 After the writer advances, a second local job compares the original count to the copy
 the runner exported from the selected receipt.
-An automatic refresh records its request and outcome.
+An automatic refresh records its request and outcome. A second handler checks
+the resulting file and records the outstanding counts for each busy consumer.
 The example checks the resulting consumer progress and viewer invalidations against the writer,
 deletes just the derived file and rebuilds it from the saved ITL snapshot without a writer.
 A second import adds zero observations. A pending obligation stays pending.
@@ -79,8 +80,12 @@ for live observations in an explicitly configured application.
 The application chooses the destination. A consumer can be removed without losing the history.
 The demo [checks the recorded reaction](../engine/python/events.md#check-a-reaction-without-running-it)
 using the ID returned by the live writer scan and the name `consumer-progress`.
-It compares the digest with the rendered progress file, deletes the file and
-reads the same request and outcome offline before rebuilding the view.
+With `backlog=True` the progress handler installs a
+[follow-up](../engine/python/events.md#run-a-step-after-a-successful-handler).
+`consumer-backlog` checks the file digest and cutoff from the completed refresh.
+Open the last result with `itl events inspect ID --offline COPY` to see pending
+delivery counts. The demo deletes the file and reads both outcomes offline
+before rebuilding the view. Reading either result leaves pending work untouched.
 
 For one command, use `itl run --events -- python3 jobs/pipeline.py submit ...` in a trusted checkout.
 For existing submissions and collection set `ITL_EVENT_CLI` to an absolute trusted binary in the calling environment.
@@ -142,9 +147,9 @@ python3 -I "$factory" --itl "$itl" show --from "$selection" --at "$submitted" --
 
 Only the last command shows the commit assertion. The commands printed
 by the earlier session view carry its revision and snapshot directory.
-The final session also shows a completed `consumer-progress` reaction.
+The final session also shows `consumer-progress` and `consumer-backlog`.
 Run `"$itl" events reactions --from "$selection" --offline "$copy"` to open
-the delivery snapshot, automatic request and result. Add `--at "$submitted"`
+the delivery snapshot, automatic requests and results. Add `--at "$submitted"`
 to see the earlier state before the refresh was requested.
 
 The demo process acts as controller in a disposable Git checkout. It calls

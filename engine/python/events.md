@@ -36,6 +36,10 @@ An unknown ID or a standard observation such as a session gives an error.
 
 If you don't know the handler name, run [`itl events reactions`](../cli/README.md#find-what-ran-automatically).
 Add `--from ID` to select triggers at or downstream of an application event or invocation.
+In Python, `history.reactions(focus=ident)` returns those summaries in request order.
+Omit `focus` to see all recorded requests. Each summary includes the handler name
+and the IDs you need to open the underlying events. Use a trigger as the starting
+point. Starting at its request would skip the trigger itself.
 
 Use the triggering ID and the handler name. For the first example above,
 open a fresh client with no subscriptions.
@@ -92,8 +96,48 @@ print(history.emit_many([build, *pages]))
 source batch before requesting any reactions. A conflicting retry rejects the batch.
 Repeated occurrences within it and IDs already in history cause no extra calls.
 Subscriptions are fixed for the call. A callback can install one for the next call.
-Use separate subscriptions for independent work. To require a previous step to
-succeed, let your application check its outcome before emitting the next event.
+Use separate subscriptions for independent work.
+
+## Run a step after a successful handler
+
+Save this as `build.py` beside the exported client. Run it from a trusted
+worktree with `itl run --events -- python3 build.py`, then open `itl show`.
+Each invocation represents one build. The document stays in the program.
+
+```python
+from itl_events import Events, event
+
+history, start = Events.launched()
+text = "A short local guide"
+
+def count(row, request):
+    return {"words": len(text.split())}
+
+def reading_time(completed, request):
+    words = completed["data"]["words"]
+    return {"minutes": (words + 199) // 200, "wordsPerMinute": 200}
+
+step = history.subscribe("docs", "GuideBuilt", "count", count)
+step.then("reading-time", reading_time)
+build = event("docs", start, "GuideBuilt", {"page": "guide"}, inputs=[start])
+trigger = history.emit(build)
+for item in history.reactions(focus=trigger):
+    print(item["handler"], item["status"], item["outcome"])
+```
+
+`then` returns the new step. Chain another call on it for a third stage,
+or call `step.then` again with another name for an independent branch.
+Reusing a name under the same parent replaces that step and its children
+for future emits. A follow-up receives the previous `Completed` event,
+including the returned data and the previous request ID in `key`. Its
+second argument is its own newly recorded request ID.
+
+The follow-up runs only when this client records a fresh completion for
+that specific subscription. Failure stops that branch. An identical result
+already recorded by someone else, importing a completion or directly emitting
+a lookalike event cannot start the follow-up. An interruption can leave a
+completed parent with no follow-up request. Each emit uses the handlers
+installed at its start. The client saves no executable configuration.
 
 ## Resume a projection
 
@@ -195,7 +239,7 @@ Reusing an input does not make every result of that input part of this event's h
   `itl events --json` checks payloads and adds the ID, recording time and journal offset.
   Use offsets for arrival order and inputs for declared dependencies. Treat source names as claims.
   `itl events --json --offline DIRECTORY` reads the same events from a private snapshot.
-* Only a new event passed to `emit` or `emit_many` on this configured Python object can invoke a handler.
+* Only a new event passed to `emit` or `emit_many` on this configured Python object can start a chain.
   Subscriptions match source, kind and version. A request is committed first.
   Use its ID for destination deduplication. A handler returns a JSON object or raises an exception.
   An ordinary callback exception or invalid return records `Failed` with the exception class.

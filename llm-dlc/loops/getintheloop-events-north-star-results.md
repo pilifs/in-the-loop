@@ -57,6 +57,20 @@ Each of the 105 in-window PRs opened its original receipt by ITL event ID.
 
 ## Check an automatic result
 
+The [Python example](../../engine/python/events.md#run-a-step-after-a-successful-handler)
+connects a word count to a reading time. Only a fresh completion on the
+configured branch can request the next step. In a three-step test a failed
+branch left its child unrequested while its sibling finished. A separate
+write of the expected result started no further work.
+
+The factory demo now uses the same interface. Both scripted clients recorded
+95 events. The follow-up checked the actual progress file against the refresh
+receipt and reported 11 outstanding deliveries across six consumers, matching
+the writer. Reimport added zero events. After adding 15 Java comparisons,
+five discovery exports and an unrelated word count, all eight factory
+reports matched live and offline across 2,808 events. An interruption
+between completion and the next request still requires application recovery.
+
 [`itl events reactions`](../../engine/cli/README.md#find-what-ran-automatically)
 found the progress refresh and word count in both 2,806-event histories.
 Starting at the agent invocation selected just the refresh. The session

@@ -523,22 +523,40 @@ def finding(group, ident, history, *inputs):
     return previous
 
 
-def refresh(history, destination):
-    """Explicitly install a private projection. Read only through the triggering snapshot."""
+def pending_counts(rendered, receipt):
+    """Check the delivered edition before counting its outstanding work."""
+    if digest(rendered) != receipt["sha256"]:
+        raise ValueError("progress file differs from the completed refresh")
+    view = json.loads(rendered)
+    if view["through"] != receipt["through"]:
+        raise ValueError("progress cutoff differs from the completed refresh")
+    return dict(through=view["through"], pending={
+        c["consumer"]: c["outstanding"] for c in view["consumers"] if c["outstanding"]})
+
+
+def refresh(history, destination, *, backlog=False):
+    """Install a private projection and optionally summarize the delivered file."""
+    path = Path(destination)
+
     def update(row, request):
         rows = history.read()
         stop = next(i for i, r in enumerate(rows) if r["id"] == identity(row["source"], row["key"]))
         view = progress(rows[:stop + 1])
         raw = json.dumps(view, sort_keys=True).encode()
-        path = Path(destination)
         temporary = path.with_suffix("." + request)
         with temporary.open("xb") as f:
             temporary.chmod(0o600)
             f.write(raw)
         temporary.replace(path)
         return dict(through=view["through"], sha256=digest(raw))
+
+    def summarize(row, request):
+        return pending_counts(path.read_bytes(), row["data"])
+
     for version in (1, 2):
-        history.subscribe("writer-progress", "DeliveriesObserved", "consumer-progress", update, version=version)
+        step = history.subscribe("writer-progress", "DeliveriesObserved", "consumer-progress", update, version=version)
+        if backlog:
+            step.then("consumer-backlog", summarize)
 
 
 def releases(rows):

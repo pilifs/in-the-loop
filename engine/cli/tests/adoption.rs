@@ -2219,3 +2219,71 @@ fn declared_agy_stream_drops_private_fields_and_cannot_replace_a_codex_turn() {
     assert!(full.contains("file_change  cancelled  no recorded start"));
     assert!(full.contains("file_read  completed  no recorded start"));
 }
+
+#[test]
+fn only_fresh_handler_completions_start_their_configured_followups() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    read(&repo, &["python", "--events", "."]);
+    let script = r#"
+from itl_events import Events, event, identity
+h,start = Events.launched()
+def build(key):
+    return event("docs",key,"Build",{},version=3,inputs=[start])
+seen = []
+def format_page(row, token):
+    seen.append("format")
+    if row["key"] == "stopped": raise ValueError("private reason")
+    formatting.then("late",observe)
+    return {"words":(2,3)}
+def observe(row, token):
+    request = h.inspect(token)
+    seen.append(request["data"]["handler"])
+    assert request["inputs"] == [identity(row["source"],row["key"])]
+    assert row["kind"] == "Completed" and row["data"] == {"words":[2,3]}
+    row["data"]["words"].clear()
+    return {"ok":True}
+def broken(row, token):
+    observe(row,token)
+    raise RuntimeError()
+def forbidden(*args): raise AssertionError()
+formatting = h.subscribe("docs","Build","format",format_page,version=3)
+formatting.then("bad",broken).then("skip",forbidden)
+formatting.then("good",observe).then("final",lambda row,t: {"ack":row["data"]["ok"]})
+h.subscribe("docs","Build","independent",lambda r,t:{},version=3)
+items = [build("one"),build("stopped"),build("two")]
+try: h.emit_many(items+[items[0]])
+except ExceptionGroup as group:
+    assert [type(e) for e in group.exceptions] == [RuntimeError,ValueError,RuntimeError]
+else: raise AssertionError()
+assert seen == ["format","bad","good","format","format","bad","good"]
+assert h.emit_many(items) == []
+def chain(key):
+    return h.reactions(focus=identity("docs",key))
+assert [(r["handler"],r["status"]) for r in chain("one")] == [
+    ("format","Completed"),("independent","Completed"),("bad","Failed"),("good","Completed"),("final","Completed")]
+assert [r["status"] for r in chain("stopped")] == ["Failed","Completed"]
+path = h.read(focus=chain("two")[-1]["outcome"])
+assert [r["kind"] for r in path] == ["Build"]+["Requested","Completed"]*3
+assert path[-1]["data"] == {"ack":True}
+assert all(r["inputs"] == [prior["id"]] for prior,r in zip(path,path[1:]))
+try: h.emit(build("more"))
+except RuntimeError: pass
+else: raise AssertionError()
+assert seen[-4:] == ["format","bad","good","late"]
+assert h.append([build("past")]) and not h.emit_many([build("past")])
+assert not chain("past")
+# A row with the right source and kind is not a callback's fresh result.
+other = h.emit(event("reaction/format","invented","Completed",{}))
+assert h.reactions(focus=other) == []
+def race(row,token):
+    h.append([event("reaction/race",token,"Completed",{},inputs=[token])])
+    return {}
+h.subscribe("docs","Other","race",race).then("skip",forbidden)
+ident = h.emit(event("docs","race","Other",{}))
+assert [r["kind"] for r in h.read(focus=ident)] == ["Other","Requested","Completed"]
+"#;
+    read(&repo, &["run","--events","--","python3","-c",script]);
+    let preview = read(&repo, &["show"]);
+    assert!(preview.contains("All worktree reactions") && !preview.contains("private reason"));
+}
