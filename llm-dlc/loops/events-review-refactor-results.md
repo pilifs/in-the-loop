@@ -7,7 +7,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 35, the ninety-five commits `e27e3e78c2a1` to `b1c4487bfe03`. Sixty-one
+- **Reviewed:** events-run cycles 1 to 36, the ninety-six commits `e27e3e78c2a1` to `35c89c250bcd`. Sixty-one
   findings follow, forty-two of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
@@ -163,6 +163,9 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   hide what the missing file could have withdrawn; a changed file still stops them, as do the JSON views. And
   independent handlers can be recorded in groups: a build of 64 pages on a journal of 30,000 events takes 2.2 s
   in groups of 16 where it takes 26 s one outcome at a time.
+  Cycle 36 adds no finding and fixes E34: a paged read is one process that verifies the journal once and
+  writes a page a line, so 4,000 groups are read in 0.05 s where they took 2.3 s and 125 processes, with the
+  same pages, and the client still reads page by page through any earlier binary.
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -247,7 +250,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 35. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 36. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -3075,6 +3078,62 @@ end with exit 0 and 97, 97 and 98 events, and add none on a repeat. The engine's
 local store's four and the eleven of `engine/python/test_events.py`. A trial merge of this run's tip with
 `b1c4487bfe03` conflicts only in the generated test inventory and one trace manifest.
 
+#### Read and found correct in cycle 36
+
+One commit, `35c89c250bcd`, and no new finding. `itl events changes --stream` writes every remaining page as a
+line of JSON from one process; the Python client's `pages()` reads that stream; and the test inventory's
+`history` reads through `pages()`. Checked on an export of it with a release build, and with cycle 35's binary
+and client beside its own.
+
+**E34 is fixed.** A paged read was one process a page, each of which verified the whole journal, so a traversal
+grew with the square of the journal. The command now verifies once, lets the lock go while it keeps the verified
+index (`Store::detach`, `engine/local/src/lib.rs:219-223`), and loads and checks the payloads of one page at a
+time before it writes that page whole (`engine/cli/src/events.rs:636-672`). E34's table again, on a repository
+grown by one append of one event at a time, the same rows read each way:
+
+| Groups | One `read()` | `pages(at=HEAD)`, cycle 35 | `itl` processes | `pages(at=HEAD)`, cycle 36 | `itl` processes |
+|---:|---:|---:|---:|---:|---:|
+| 500 | 0.007 s | 0.07 s | 16 | 0.01 s | 1 |
+| 1,000 | 0.015 s | 0.21 s | 32 | 0.01 s | 1 |
+| 2,000 | 0.033 s | 0.72 s | 63 | 0.02 s | 1 |
+| 4,000 | 0.055 s | 2.29 s | 125 | 0.05 s | 1 |
+
+The pages are the same objects in the same order at every size. A paged read now costs what one read costs.
+
+**The client and an earlier binary.** `pages()` starts the stream, yields each page as its line is complete,
+keeps the last one back until the process has ended with exit 0, and stops the process when its caller stops
+(`engine/python/itl_events.py:137-194,343-364`). A binary that does not know `--stream` refuses it with its usage
+line before it opens the journal, and the client then reads page by page as before; the check is the exact
+text of that line, and each of the nineteen binaries kept from cycles 10 to 35 answers with it. On the
+4,000-group repository and a snapshot of it, 66 traversals (group sizes 1, 7, 32 and 1,000; cursors at the
+start, after a hundred groups, sixty groups before the head and at the head; no revision, the head, and an
+earlier one) give the same pages under cycle 35's client and binary, this client on cycle 35's binary, and
+this client and binary, twelve of them the same refusal. Without `--stream` the command prints the bytes it
+printed.
+
+**A reader that is slow, stops, or meets a missing file.** With a reader that rests a quarter of a second
+after each of ten pages and a second program appending throughout, no append is refused under either build
+(57 and 50 appends, the slowest 0.10 s and 0.07 s), and the read holds exactly the events up to its pinned
+head. A traversal closed after two pages leaves no recorder process. With the newest payload file moved away,
+both builds yield the 4,000 events of the whole pages before it and then raise the recorder's refusal, which
+names the file; no part of the failed page is printed.
+
+**The inventory's history.** `lib/tools/test_costs.py history` now reads pages and keeps only the cost rows
+of each, and prints nothing unless the traversal ends well (`lib/tools/test_costs.py:1749-1756`). Read, and
+covered by the five tests of `test_cost_observations.py`.
+
+**The boundary.** The commit changes the engine's local store and CLI, the exported client, the inventory's
+reader of cost events and documents. Nothing of the queue, the operational writer, an external service or the
+publication settings changes.
+
+**The views, the demonstrations, the tests and the merge.** On eight journals 164 session and event views
+print the same bytes under the two binaries; the one invalid call in the list is refused by each with its own
+usage line, which now names `--stream`. `events --json` and one page of `events changes` are the same on the
+retained review and round journals. The three demonstrations end with exit 0 and 97, 97 and 98 events, and
+add none on a repeat. The engine's 42 `adoption` tests pass, the local store's four, the thirteen of
+`engine/python/test_events.py` and the five of `lib/tools/test_cost_observations.py`. A trial merge of this
+run's tip with `35c89c250bcd` conflicts only in the generated test inventory and one trace manifest.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -4732,7 +4791,7 @@ would be one call. `jobs/storage_copy.py` is free today, but the caller that wou
 
 ## Next
 
-1. Review events-run cycle 36 and whatever follows, starting after `b1c4487bfe03`.
+1. Review events-run cycle 37 and whatever follows, starting after `35c89c250bcd`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -5116,3 +5175,12 @@ For the missing file: the repository of the table, each payload file found by wh
 before, moved to a folder beside the store and back; the changed file is the label's with one bit flipped and
 its mode kept. For the reactions: the workflow of the table on a new journal a form, each handler's calls and
 the client's appends counted; then 64 pages on a journal first grown by 30,000 made-up events.
+
+The cycle 36 checks used an export of `35c89c250bcd` and a release build of it, with cycle 35's binary and its
+`itl_events.py` beside its own. One repository grown by `Events.append` of one event at a time to 500, 1,000,
+2,000 and 4,000 groups; at each size one `read()` and `pages(at=HEAD)` under the three pairings of client and
+binary, with the processes each starts counted. Then the 66 traversals of the text, live and from a snapshot;
+`events changes --stream --groups 1 --after` the hundredth group; a reader that sleeps 0.25 s a page of 400
+groups beside a thread that appends one event after another; a traversal closed after two pages, with the
+recorder's processes counted before and after; and the newest payload file moved beside the store and back.
+`events changes --stream` was given to every binary kept from cycles 9 to 36 for its answer.
