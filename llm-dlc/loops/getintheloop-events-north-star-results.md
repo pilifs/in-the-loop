@@ -111,6 +111,14 @@ operation faithfully or the registered scope justifies a replacement. The JVM re
 
 ## From review intake to an accepted file
 
+The [submissions view](../factory-events.md#follow-a-submission) follows the writer's
+first durable request through admission. The demo previously assigned inputs by label
+after the work finished. It now observes all four requests before admission. The count
+check is a declared input. The two landed receipts come from the writer's acknowledgment
+and the existing collector history. The satisfied request at the same revision has none.
+Only the review submission leads to the accepted review. Reopening the earlier snapshot
+also showed both receipts through the later observations. Reimporting its scan added zero.
+
 The [review walkthrough](../factory-events.md#follow-the-accepted-review) runs the ordinary
 review intake, input freeze, preparation and acceptance handlers on retained Commons IO 879
 outputs. A new local review differs in bytes from the historical report. Its accepted digest

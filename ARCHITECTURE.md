@@ -650,6 +650,15 @@ identities under lock and appends after releasing both locks. `factory_events.py
 retained Java comparisons use the same receipt adapter. The `jobs` view matches returned batch work
 or a normalized direct specification to the job and receipt. A late request leaves earlier facts intact.
 The original job files, scheduler and delivery leases remain authoritative.
+
+With `ITL_EVENT_CLI` set, [commit requests](llm-dlc/tools/commit_writer.py) observe a new
+`SubmissionRecorded` after the ledger transaction. Only the first insert supplies a sequence
+and can bind the invocation and declared input. The same adapter reads a saved writer scan.
+`factory_events.py submissions` groups requests and outcomes by repository, attempt, logical
+submission, expected commit, candidate and tree. It follows the receipt versions read by
+`notify` on that landing and matches review publications by submission and revision.
+A satisfied submission can support a review without having landed new work.
+
 [Writer observations](llm-dlc/tools/writer_events.py) project the outstanding deliveries, select viewer invalidations
 and bind disclosure decisions to local delivery receipts. On a guard-backed scan the adapter
 matches the finding confirmation by revision, checks the decision history against writer facts

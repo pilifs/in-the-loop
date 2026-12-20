@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T02:31:45.174Z",
-  "duration_seconds": 11009,
+  "ended": "2026-12-20T02:39:18.432Z",
+  "duration_seconds": 11462,
   "stats": {
     "turns": 7,
-    "api_calls": 900,
-    "tool_calls": 1616,
-    "tool_errors": 28,
+    "api_calls": 933,
+    "tool_calls": 1689,
+    "tool_errors": 29,
     "compactions": 6,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 1765286,
-      "output_tokens": 317060,
-      "cache_read_input_tokens": 148505133,
+      "input_tokens": 1809456,
+      "output_tokens": 332890,
+      "cache_read_input_tokens": 153983231,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 827,
-    "Bash": 714,
-    "apply_patch": 47,
+    "exec": 860,
+    "Bash": 745,
+    "apply_patch": 56,
     "spawn_agent": 17,
     "followup_task": 7,
     "wait": 3,
@@ -62,13 +62,20 @@
     "llm-dlc/tools/capture_store.py",
     "llm-dlc/tools/claim_events.py",
     "llm-dlc/tools/client_events.py",
+    "llm-dlc/tools/commit_writer.py",
     "llm-dlc/tools/event_demo.py",
     "llm-dlc/tools/factory_events.py",
     "llm-dlc/tools/project_plan.py",
     "llm-dlc/tools/test_capture_store.py",
+    "llm-dlc/tools/test_commit_writer.py",
     "llm-dlc/tools/test_factory_events.py",
     "llm-dlc/tools/workflow_events.py",
-    "llm-dlc/tools/writer_events.py"
+    "llm-dlc/tools/writer_events.py",
+    "llm-dlc/tools/writer_ledger.py",
+    "~/.cache/in-the-loop/domain-streams-tmp/tmp.5RAfi5qJQd/lib/tools/cost_observations.py",
+    "~/.cache/in-the-loop/domain-streams-tmp/tmp.5RAfi5qJQd/lib/tools/test_cost_observations.py",
+    "~/.cache/in-the-loop/domain-streams-tmp/tmp.5RAfi5qJQd/lib/tools/test_costs.py",
+    "~/.cache/in-the-loop/domain-streams-tmp/tmp.5RAfi5qJQd/llm-dlc/tools/writer_projections.py"
   ],
   "context_windows": [
     {
@@ -158,24 +165,24 @@
     {
       "index": 6,
       "started": "2026-12-20T02:23:16.206Z",
-      "ended": "2026-12-20T02:31:45.174Z",
+      "ended": "2026-12-20T02:39:18.432Z",
       "turns": 1,
-      "api_calls": 56,
+      "api_calls": 89,
       "usage": {
-        "input_tokens": 140402,
-        "output_tokens": 17822,
-        "cache_read_input_tokens": 5511947,
+        "input_tokens": 184572,
+        "output_tokens": 33652,
+        "cache_read_input_tokens": 10990045,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 144698
+      "peak_context_tokens": 188575
     }
   ],
   "log": {
-    "sha256": "1901f16eedd98bdd4f04fb542af39f44901b6501340c91b025cfbc752b24a3e8",
-    "bytes": 13096231,
-    "lines": 7013,
+    "sha256": "b98145f7420511dc3fcd62ed8c28d1092dc5e0529629a3264e3bf68bdbe2e3fc",
+    "bytes": 13439318,
+    "lines": 7287,
     "gzip_bytes": null,
-    "cutId": "81a8948d1562f59563ba0418aa35377b68bdd25e0046a3372a6446f211ba459c",
+    "cutId": "a25892cbe8d5e49e7e92755f9f0adf0e97ba521c080c0f38c3058dee58be47a6",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -364,6 +371,14 @@
       "summary": "Suggest contributing steps from a committed file",
       "body": "Use itl why REV --file PATH to compare one literal regular blob with outputs observed on the commit's parents. Each possible match offers inspection and confirmation at the pinned commit. The lookup neither changes attribution nor reopens withdrawn claims.\n\nThe two-session adoption test covers multiple matches, a dirty worktree, a later invocation, literal names and bounded reads. A disposable SHA-256 repository also produced a usable link command. All 545 selected tests passed in 0e77f19cb51b4754a859cecc4e6698cc.",
       "log_sha256": "1901f16eedd98bdd4f04fb542af39f44901b6501340c91b025cfbc752b24a3e8"
+    },
+    {
+      "change_id": "xwltvutvppkonnuzspunryyotlxsoqwt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Observe writer requests before admission and follow landed receipts",
+      "body": "The first ledger insert can record the invocation and declared input in ITL after the writer releases its locks. Match landings by their frozen attempt, receipt bytes by notify acknowledgment and accepted reviews by submission and revision. The submissions view reads these facts offline. The demonstration no longer reconstructs inputs by label.\n\nVerified 68 demo events and zero on reimport. A second isolated writer retained the first caller on redelivery and recovered another request after a recording gap with no invented caller. The older snapshot still showed both receipts. Inventory lint and all 3,147 selected checks in 94b51b4ddce741f79cae12f919a987a2 passed.",
+      "log_sha256": "b98145f7420511dc3fcd62ed8c28d1092dc5e0529629a3264e3bf68bdbe2e3fc"
     }
   ],
   "logs": {
@@ -571,6 +586,15 @@
       "lines": 7013,
       "gzip_bytes": null,
       "cutId": "81a8948d1562f59563ba0418aa35377b68bdd25e0046a3372a6446f211ba459c",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "b98145f7420511dc3fcd62ed8c28d1092dc5e0529629a3264e3bf68bdbe2e3fc": {
+      "url": null,
+      "bytes": 13439318,
+      "lines": 7287,
+      "gzip_bytes": null,
+      "cutId": "a25892cbe8d5e49e7e92755f9f0adf0e97ba521c080c0f38c3058dee58be47a6",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

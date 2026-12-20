@@ -6,8 +6,10 @@ import contextlib
 import fcntl
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
+import sys
 import uuid
 
 import git_objects
@@ -308,7 +310,16 @@ class Authority:
                 "INSERT OR IGNORE INTO attempts VALUES (?,?,?,?)",
                 (request["attempt"], submission, "recorded", encoded({"pin": oid})),
             )
-            ledger.insert_event({**request, "id": key([request["repository"], name, oid]), "pin": oid}, [])
+            recorded = {**request, "id": key([request["repository"], name, oid]), "pin": oid}
+            seq = ledger.insert_event(recorded, [])
+        if seq is not None and os.environ.get("ITL_EVENT_CLI"):
+            try:
+                import writer_events
+                writer_events.record_submission(self.root, seq, recorded)
+            except Exception as exc:
+                # The writer already owns this attempt. Never repeat it for an observation.
+                print(f"ITL submission gap ({type(exc).__name__}). Recover the request with import-writer.",
+                      file=sys.stderr)
         return request
 
     def pending_receipt(self, submission):

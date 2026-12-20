@@ -246,11 +246,19 @@ def publish_review(history, folder, writer, base, case, result, local):
     import writer_projections
     import writer_reviews
     import job_events
+    from unittest.mock import patch
     from viewer_export.ledger_reader import coalesce_ledger_events
 
-    def admit(label, tip, **extra):
+    def admit(label, tip, *, used=None, **extra):
         old = writer.ref(commit_writer.LINE)
-        request = writer.request(label, old, tip, producer="fixture")
+        context = {"ITL_EVENT_CLI": history.executable}
+        if used:
+            context["ITL_EVENT_INPUT"] = used
+        with patch.dict(os.environ, context):
+            request = writer.request(label, old, tip, producer="fixture")
+        attempt, = [row for row in writer_events.submissions(history.read()) if row["attempt"] == request["attempt"]]
+        require(attempt["request"] and attempt["result"] is None and attempt["inputs"] == ([used] if used else []),
+                "the submission was not observed independently of admission")
         receipt = writer.admit(request["attempt"], lambda *_: dict(
             bindings=[], changedPaths=writer.changes(old, tip), **extra))
         with writer.ledger() as db:
@@ -273,7 +281,7 @@ def publish_review(history, folder, writer, base, case, result, local):
     Path("verification/test-costs/fixture.json").write_text("{}")
     local_path = result.directory / "result.json"
     tip = commit("Collect local and retained receipts", *members, local_path, "verification/test-costs", "count.txt")
-    admit("collect", tip)
+    admit("collect", tip, used=local)
     for consumer, handler in [("notify", writer_attention.landing), ("projections", writer_projections.schedule)]:
         work = writer_effects.work(writer, consumer, lambda e: handler(writer, e))
         require(work[0]["state"] == "done", f"{consumer} failed")
@@ -298,7 +306,6 @@ def publish_review(history, folder, writer, base, case, result, local):
         revision = commit(message, *files)
         return admit(submission, revision, preparedManifest=manifest)
 
-    from unittest.mock import patch
     with patch.object(writer_reviews.writer_outputs, "publish", publish):
         completed, = writer_effects.work(writer, "review", lambda e: writer_reviews.apply(None, writer, e))
     require(completed["state"] == "done", "review preparation or acceptance failed")
@@ -327,10 +334,6 @@ def publish_review(history, folder, writer, base, case, result, local):
     require(len(intake) == 2 and all(d["state"] == "done" for d in intake)
             and sum(d["detail"].get("state") == "covered" for d in intake) == 1, "incomplete review intake")
     links = {**disclosures, **writer_events.evidence_links(history.read(), records, deliveries)}
-    for row in records:
-        p = row["payload"]
-        if p["kind"] == "SubmissionRecorded" and p["submission"] == "collect":
-            links[p["id"]] = [local, case.jobs[job]]
     target = folder / "progress.json"
     writer_events.refresh(history, target)
     writer_events.snapshot(group, records, deliveries, links=links, live=True)
@@ -359,6 +362,15 @@ def publish_review(history, folder, writer, base, case, result, local):
     replay = Events(executable=history.executable).read(offline=archive)
     require(writer_events.releases(replay) == releases, "offline release view changed")
     review, = [r for r in replay if r["kind"] == "ViewPublished"]
+    attempts = writer_events.submissions(replay)
+    require(attempts == writer_events.submissions(before), "offline submission view changed")
+    collected, reused, published, _ = attempts
+    require(collected["inputs"] == [local] and collected["result"]["revision"] == tip
+            and {r["job"] for r in collected["result"]["receipts"]} == {job, result.receipt["id"]}
+            and reused["result"]["kind"] == "SubmissionSatisfied" and not reused["result"]["receipts"]
+            and published["result"]["reviews"] == [dict(case=str(case.path), event=review["id"])],
+            "writer lost the selected submission, its receipt bytes or accepted review")
+    print("Collected two receipts in ITL", collected["result"]["event"])
     selected = history.read(offline=archive, focus=review["id"])
     require(sum(r["kind"] == "ClaimReviewed" for r in selected) == 6, "accepted review lost its evidence")
     prepared, = [r for r in selected if r["kind"] == "PrepareReview"]

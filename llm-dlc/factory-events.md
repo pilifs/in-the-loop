@@ -15,6 +15,7 @@ copy=$(find "$lab/run/copy" -mindepth 1 -maxdepth 1 -type d)
 python3 llm-dlc/tools/factory_events.py --itl "$itl" show --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" briefs --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" jobs --offline "$copy"
+python3 llm-dlc/tools/factory_events.py --itl "$itl" submissions --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" releases --offline "$copy"
@@ -115,7 +116,7 @@ specification digest for direct requests. The original requested row may differ 
 A later reuse can match an older receipt. It cannot become the cause of the execution.
 Older direct observations without a specification pin stay unmatched.
 The example records its own use of the count only after checking the output and both matches.
-The demo explicitly supplies this local check as an input to the collection submission.
+The demo declares this local check when the commit writer receives the collection request.
 
 To import a collected result from another trusted checkout into the current worktree, run
 `factory_events.py import-job JOB --root CHECKOUT` with the script's absolute path and `--itl` as above.
@@ -123,6 +124,29 @@ This reads the named receipt without executing the job. Repeating the import add
 If the first demo already linked requests directly to admission, importing the same receipt
 preserves those inputs and adds only the previously missing collection timestamp.
 The view needs neither the job checkout nor a running scheduler after import.
+
+## Follow a submission
+
+Use `factory_events.py submissions collect --offline "$copy"` with the same `--itl` option.
+Follow the **request** ID with `itl events --from ID --offline "$copy"`. Its input leads
+to the check of the local count. Follow **CommitLanded** instead for the two receipts
+the writer found in the accepted commit. The second submission, `already-present`,
+was satisfied at that same commit. It created no landing or receipt deliveries.
+Omit the name to see all attempts. Use `--json` for the trees and receipt digests.
+
+In a trusted writer workspace, set `ITL_EVENT_CLI` for the ordinary commit command or
+programmatic `Authority.request`. The writer records a new attempt before admission.
+`itl run --events` also supplies the local invocation. Set `ITL_EVENT_INPUT` to declare
+an earlier observation that informed this request. A repeat of the same attempt cannot
+change the caller. On a recording error, keep the writer's answer and import the scan.
+Only the live observation can retain the original declaration.
+
+The view reports **no recorded disposition** until a writer scan includes an outcome.
+Import collector receipts first. A completed `notify` acknowledgment ties the exact job
+and receipt digest to the accepted revision. If the first scan preceded notification,
+a later `JobReceiptObserved` can connect the two without changing the original landing.
+Review acceptance names its own submission and revision, including when an existing
+commit satisfied the request.
 
 ## Follow the accepted review
 
@@ -314,7 +338,7 @@ still refers to its own handoff.
 | Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored | The jobs view matches two requests to one receipt. A private runner executes a tiny build. |
 | Registration and checks | `project_plan` check and revise, collector outputs → ClaimRegistered, PlanRecorded, ExecutionRecorded, CheckerExecuted or WorkerOutput | The claims view follows registration before setup and individual collected attempts before review. Commons IO 879 reuses one retained job for three claims. |
 | Qualification | `project_review.verify_target` and the retained review → ClaimReviewed, CallerQualification | The claims and cases views keep each side's JVM observation, later caller receipt and formal outcome distinct. No new prover runs. |
-| Landing and review | Git, `Authority.admit`, receipt and projection handlers, `writer_reviews.accepted` → CommitLanded, SubmissionSatisfied, ViewPublished | The viewer distinguishes evidence availability and acceptance. Ordinary intake and preparation run against the retained inputs. Local Git plumbing and a fixture evaluator replace the jj submission service. |
+| Landing and review | Git, `Authority.request`, `Authority.admit`, receipt and projection handlers, `writer_reviews.accepted` → SubmissionRecorded, CommitLanded, SubmissionSatisfied, ViewPublished | The submissions view connects a live request with imported receipts and the accepted review. Ordinary intake and preparation run against the retained inputs. Local Git plumbing and a fixture evaluator replace the jj submission service. |
 | Disclosure | `finding_decisions` and the rehearsal guard → FindingAssessed, DisclosureDecision, EvidenceDelivered | The releases view matches the synthetic assessment revision and exact output manifest to a local receipt. One item stays pending. No issue filing or human approval is inferred. |
 | Projections | Writer observations and delivery state → DeliveriesObserved, Requested, Completed | Recorded writer status and the existing viewer invalidation function rebuild without the source database. No viewer is deployed. |
 

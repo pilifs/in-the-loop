@@ -2,9 +2,10 @@
 from collections import defaultdict
 from itertools import chain
 import json
+import os
 from pathlib import Path
 
-from factory_events import digest, event, fields, identity, key
+from factory_events import Events, Group, digest, event, fields, identity, key
 
 
 # No prompts, raw evidence, reasons, delivery detail, credentials or signatures.
@@ -18,6 +19,37 @@ _BY_KIND = {
     "ProjectionRequested": "handler",
     "JobReceiptObserved": "receipt",
 }
+_ATTEMPT = ("attempt", "submission", "before", "candidate", "tree")
+
+
+def _observe(group, seq, p, inputs):
+    kind = p["kind"]
+    data = fields(p, _COMMON + " " + _BY_KIND.get(kind, ""))
+    # Opaque source records may include private dictionaries even in
+    # otherwise short fields. Keep only known structured references.
+    data = {name: value for name, value in data.items()
+            if isinstance(value, (str, int)) or name in ("files", "receipts", "selected")}
+    if kind == "CommitLanded":
+        data["paths"] = (p.get("evidence") or {}).get("changedPaths") or p.get("paths", [])
+    if isinstance(p.get("payload"), dict):
+        data["payload"] = fields(p["payload"], "run phase entry leg source digest registration receipts")
+    return group.add("writer/" + p["repository"], p["id"], kind, dict(seq=seq, payload=data), *inputs, at=p.get("at"))
+
+
+def record_submission(root, seq, recorded):
+    """Observe a new attempt only after the writer has released its locks."""
+    cli = Path(os.environ["ITL_EVENT_CLI"])
+    if not cli.is_absolute():
+        raise ValueError("ITL_EVENT_CLI must be absolute")
+    group = Group(Events(root, cli))
+    _observe(group, seq, recorded, [os.environ.get("ITL_EVENT_INVOCATION"), os.environ.get("ITL_EVENT_INPUT")])
+    return group.flush()
+
+
+def _collector(row):
+    data = row["data"]
+    return (row["kind"] == "JobCollected" and row["source"].startswith("collector/")
+            and row["source"][10:] == data.get("job") and row["key"] == data.get("receiptSha256"))
 
 
 def evidence_links(rows, records, deliveries=()):
@@ -28,6 +60,11 @@ def evidence_links(rows, records, deliveries=()):
     """
     receipts, reviews, prior = {}, defaultdict(list), {}
     plans = defaultdict(list)
+    # A completed notify delivery identifies the receipt bytes the writer
+    # read from the accepted tree. These are independent of declared inputs.
+    notified = {d["event"]: d["detail"] for d in deliveries
+                if d["consumer"] == "notify" and d["state"] == "done"
+                and d.get("kind") == "CommitLanded" and isinstance(d.get("detail"), dict)}
     # Only a successful intake acknowledgment identifies the selected command.
     # A later coverage receipt does not mean that this event prompted a review.
     intake = {d["event"]: d["detail"] for d in deliveries
@@ -39,9 +76,8 @@ def evidence_links(rows, records, deliveries=()):
         source, kind, data = row["source"], row["kind"], row["data"]
         if row["version"] != 1:
             continue
-        if kind == "JobCollected" and source.startswith("collector/"):
-            if source == "collector/" + data["job"] and row["key"] == data["receiptSha256"]:
-                receipts[data["job"], row["key"]] = row["id"]
+        if _collector(row):
+            receipts[data["job"], row["key"]] = row["id"]
         elif kind == "PlanRecorded" and source.startswith("java/") and source[5:] == data.get("case"):
             plans["review/" + data["case"], data["planSha256"]].append(row["id"])
         elif kind == "ClaimReviewed" and source.startswith("java/"):
@@ -58,6 +94,15 @@ def evidence_links(rows, records, deliveries=()):
             selections[p["repository"], detail["reviewCommand"]].append((p, detail))
         if key in prior:
             links[ident] = prior[key]
+        elif p["kind"] == "CommitLanded" and ident in notified:
+            detail = notified[ident]
+            if (p.get("state") == "accepted" and p.get("candidate")
+                    and detail.get("revision") == p["candidate"] == p.get("after")
+                    and isinstance(detail.get("jobReceipts"), dict)):
+                refs = [receipts[job, pin] for job, pin in sorted(detail["jobReceipts"].items())
+                        if isinstance(pin, str) and (job, pin) in receipts]
+                if refs:
+                    links[ident] = refs
         elif p["kind"] in ("JobReceiptObserved", "ReviewEvidenceAvailable"):
             if ref := receipts.get((p.get("job"), p.get("receipt"))):
                 links[ident] = [ref]
@@ -80,6 +125,10 @@ def evidence_links(rows, records, deliveries=()):
     return links
 
 
+def _attempt(p):
+    return tuple(p[field] for field in _ATTEMPT)
+
+
 def snapshot(group, records, deliveries, *, links=None, live=False):
     """One complete scan in native sequence order, then a delivery state observation.
 
@@ -91,7 +140,7 @@ def snapshot(group, records, deliveries, *, links=None, live=False):
     repository = records[0]["payload"]["repository"]
     source = "writer/" + repository
     seen, commands, attempts, commits = {}, {}, {}, {}
-    projections, legs = {}, {}
+    projections, legs, accepted = {}, {}, {}
     last = 0
     for row in records:
         p = row["payload"]
@@ -100,20 +149,17 @@ def snapshot(group, records, deliveries, *, links=None, live=False):
                 or p["kind"] != kind or p["repository"] != repository):
             raise ValueError("unexpected writer event identity or sequence")
         last = seq
-        data = fields(p, _COMMON + " " + _BY_KIND.get(kind, ""))
-        # Opaque source records may include private dictionaries even in
-        # otherwise short fields. Keep only known structured references.
-        data = {name: value for name, value in data.items()
-                if isinstance(value, (str, int)) or name in ("files", "receipts", "selected")}
-        if kind == "CommitLanded":
-            data["paths"] = (p.get("evidence") or {}).get("changedPaths") or p.get("paths", [])
-        if isinstance(p.get("payload"), dict):
-            data["payload"] = fields(p["payload"], "run phase entry leg source digest registration receipts")
         inputs = list((links or {}).get(ident, ()))
         if kind in ("SubmissionSatisfied", "CommitLanded"):
-            inputs.append(attempts.get(p.get("attempt")))
+            inputs.append(attempts.get(_attempt(p)))
         elif kind == "ProjectionRequested":
             inputs.append(seen.get(p.get("cause")))
+        elif kind == "ViewPublished" and p.get("submission") and p.get("aggregate", "").startswith("review/"):
+            # A satisfied review receipt names a revision already on the
+            # line. Its own submission produced no new landing.
+            # Preserve the original link on older revision-only imports.
+            if commits.get(p["revision"]) not in inputs:
+                inputs.append(accepted.get((p["submission"], p["revision"])))
         elif kind in ("ReviewEvidenceAvailable", "JobReceiptObserved", "ViewPublished"):
             inputs.append(commits.get(p.get("revision")))
         elif kind == "DisclosureProjected":
@@ -125,10 +171,12 @@ def snapshot(group, records, deliveries, *, links=None, live=False):
             inputs.extend([commands.get(cause), legs.get(cause)])
         if kind == "ViewPublished" and p.get("aggregate", "").startswith("review/"):
             inputs.append(commands.get(p.get("cause")))
-        handle = group.add(source, ident, kind, dict(seq=seq, payload=data), *inputs, at=p.get("at"))
+        handle = _observe(group, seq, p, inputs)
         seen[ident] = handle
         if kind == "SubmissionRecorded":
-            attempts[p["attempt"]] = handle
+            attempts[_attempt(p)] = handle
+        if kind in ("CommitLanded", "SubmissionSatisfied"):
+            accepted[p["submission"], p["after"]] = handle
         if kind == "CommitLanded":
             commits[p["after"]] = handle
         if kind in ("LaunchAgentLeg", "AgentLegStarted"):
@@ -150,6 +198,75 @@ def snapshot(group, records, deliveries, *, links=None, live=False):
         group.flush()
         return group.history.emit(event("writer-progress", cutoff, "DeliveriesObserved", data, inputs=parents))
     return group.add("writer-progress", cutoff, "DeliveriesObserved", data, *parents)
+
+
+def submissions(rows):
+    """One entry per attempt. A request alone says nothing about admission."""
+    attempts, accepted, receipts = {}, {}, {}
+    landed = {}
+    for row in rows:
+        if row["version"] != 1:
+            continue
+        source, kind, data = row["source"], row["kind"], row["data"]
+        if _collector(row):
+            receipts[row["id"]] = dict(job=data["job"], receipt=row["key"], event=row["id"])
+            continue
+        if not source.startswith("writer/") or kind not in (
+                "SubmissionRecorded", "CommitLanded", "SubmissionSatisfied", "JobReceiptObserved", "ViewPublished"):
+            continue
+        p = data["payload"]
+        if source != "writer/" + p["repository"]:
+            raise ValueError("different submission repository")
+        if kind == "JobReceiptObserved":
+            # Notify may have finished after the landing was imported. Keep
+            # that earlier event intact and follow the later observation.
+            result = landed.get((source, p.get("revision")))
+            if result and result["event"] in row["inputs"]:
+                for ref in row["inputs"]:
+                    receipt = receipts.get(ref)
+                    if receipt and receipt["job"] == p["job"] and receipt["receipt"] == p["receipt"]:
+                        result["receipts"][ref] = receipt
+            continue
+        if kind == "ViewPublished":
+            if p.get("aggregate", "").startswith("review/"):
+                result = accepted.get((source, p.get("submission"), p.get("revision")))
+                if result and result["event"] in row["inputs"]:
+                    result["reviews"].append(dict(case=p["aggregate"][7:], event=row["id"]))
+            continue
+        target = attempts.setdefault((source, _attempt(p)), dict(
+            repository=p["repository"], **{k: p[k] for k in _ATTEMPT},
+            request=None, inputs=[], result=None))
+        if kind == "SubmissionRecorded":
+            target.update(request=row["id"], inputs=row["inputs"])
+        else:
+            result = dict(event=row["id"], kind=kind, revision=p["after"], reviews=[],
+                          receipts={})
+            if kind == "CommitLanded":
+                result["receipts"].update((i, receipts[i]) for i in row["inputs"] if i in receipts)
+                landed[source, p["after"]] = result
+            target["result"] = result
+            accepted[source, p["submission"], p["after"]] = result
+    for attempt in attempts.values():
+        if result := attempt["result"]:
+            result["receipts"] = list(result["receipts"].values())
+    return list(attempts.values())
+
+
+def describe_submissions(attempts):
+    for attempt in attempts:
+        print(attempt["submission"], "· attempt", attempt["attempt"])
+        print("  candidate", attempt["candidate"], "· request", attempt["request"] or "unobserved")
+        if attempt["inputs"]:
+            print("  request inputs", *attempt["inputs"])
+        result = attempt["result"]
+        if not result:
+            print("  no recorded disposition")
+            continue
+        print(" ", result["kind"], result["revision"], "·", result["event"])
+        for receipt in result["receipts"]:
+            print("    receipt", receipt["job"], "·", receipt["event"])
+        for review in result["reviews"]:
+            print("    accepted review", review["case"], "·", review["event"])
 
 
 def progress(rows, consumer=None):

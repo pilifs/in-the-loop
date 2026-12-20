@@ -295,6 +295,56 @@ class Integration(unittest.TestCase):
         rows.append(dict(events.event("writer/r", "command", "PrepareReview", {}), id="prior"))
         self.assertEqual(inputs(done), [])
 
+    def test_only_landed_receipts_and_the_specific_submission_feed_a_review(self):
+        group = events.Group(None)
+        first = group.add("collector/job", "pin", "JobCollected", dict(job="job", receiptSha256="pin"))
+        group.add("collector/job", "old", "JobCollected", dict(job="job", receiptSha256="old"))
+        def history():
+            return [dict(r, id=events.identity(r["source"], r["key"])) for r in group.rows]
+        records = []
+        def add(ident, kind, **fields):
+            payload = dict(repository="r", id=ident, kind=kind, **fields)
+            records.append(dict(seq=len(records)+1, id=ident, kind=kind, payload=payload))
+        start = dict(attempt="one", submission="collect", before="base", candidate="tip", tree="t")
+        add("a", "SubmissionRecorded", **start, selection={"folder": "private"})
+        add("b", "SubmissionRecorded", **dict(start, attempt="other"))
+        add("land", "CommitLanded", **start, after="tip", state="accepted")
+        reuse = dict(start, before="tip", attempt="two", submission="review/batch")
+        add("c", "SubmissionRecorded", **reuse)
+        add("sat", "SubmissionSatisfied", **reuse, after="tip", state="satisfied")
+        add("view", "ViewPublished", aggregate="review/case", revision="tip", submission="review/batch")
+        add("wrong", "ViewPublished", aggregate="review/case", revision="tip", submission="other")
+        detail = dict(jobReceipts={"job": "pin", "another": "pin"}, revision="tip")
+        ack = dict(event="land", kind="CommitLanded", consumer="notify", tries=1, state="done", detail=detail)
+        for changed in (dict(state="pending"), dict(event="sat"), dict(consumer="other"),
+                        dict(detail=dict(detail, revision="base")), dict(detail=dict(detail, jobReceipts={"job": "new"}))):
+            self.assertFalse(writer_events.evidence_links(history(), records, [dict(ack, **changed)]))
+        links = writer_events.evidence_links(history(), records, [ack])
+        self.assertEqual(links, {"land": [first]})
+        writer_events.snapshot(group, records, [ack], links=links)
+        rows = history()
+        self.assertNotIn("private", json.dumps(rows))
+        landed, other, satisfied = writer_events.submissions(rows)
+        self.assertIsNone(other["result"])
+        self.assertEqual(landed["result"]["receipts"], [dict(job="job", receipt="pin", event=first)])
+        self.assertEqual(landed["result"]["reviews"], [])
+        self.assertEqual(satisfied["result"]["receipts"], [])
+        self.assertEqual(satisfied["result"]["reviews"], [dict(case="case", event=events.identity("writer/r", "view"))])
+        self.assertEqual(next(r for r in rows if r["key"] == "wrong")["inputs"], [])
+        self.assertEqual(writer_events.evidence_links(rows, records, [])["land"], [first, landed["request"]])
+
+        # The first import preceded notification. A later observation
+        # identifies the receipt without rewriting the landing's inputs.
+        early = [dict(r, inputs=[landed["request"]]) if r["key"] == "land" else r for r in rows]
+        self.assertEqual(writer_events.submissions(early)[0]["result"]["receipts"], [])
+        add("observed", "JobReceiptObserved", job="job", receipt="pin", revision="tip")
+        retry = events.Group(None)
+        links = writer_events.evidence_links(early, records, [ack])
+        self.assertEqual(links["land"], [landed["request"]])
+        writer_events.snapshot(retry, records, [ack], links=links)
+        observed = next(r for r in retry.rows if r["key"] == "observed")
+        self.assertEqual(writer_events.submissions(early + [observed]), [landed, other, satisfied])
+
     def test_retained_wave_links_discovery_admission_launch_and_each_reviewed_side(self):
         from unittest.mock import patch
         import workflow_events

@@ -103,7 +103,7 @@ class Ledger:
 
     def insert_event(self, event, consumers):
         identity, kind, payload = event["id"], event["kind"], encoded(event)
-        self.db.execute("INSERT OR IGNORE INTO events(id,kind,payload) VALUES (?,?,?)", (identity, kind, payload))
+        inserted = self.db.execute("INSERT OR IGNORE INTO events(id,kind,payload) VALUES (?,?,?)", (identity, kind, payload))
         prior = self.db.execute("SELECT payload FROM events WHERE id=?", (identity,)).fetchone()
         if prior["payload"] != payload:
             raise ValueError("event identity already names different evidence")
@@ -112,6 +112,9 @@ class Ledger:
             [(identity, c, time.time()) for c in consumers],
         )
         self.project(event)
+        # Only the first insert owns the source observation. A replay can
+        # restore deliveries without attributing this event to a new caller.
+        return inserted.lastrowid if inserted.rowcount else None
 
     def project(self, event):
         if event["kind"] not in {

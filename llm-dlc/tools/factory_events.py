@@ -371,6 +371,10 @@ def main():
     releases = sub.add_parser("releases", help="distinguish disclosure decisions, selections and delivery receipts")
     releases.add_argument("--offline", type=Path)
     releases.add_argument("--json", action="store_true")
+    submissions = sub.add_parser("submissions", help="follow submission attempts to landings, receipts and reviews")
+    submissions.add_argument("submission", nargs="?")
+    submissions.add_argument("--offline", type=Path)
+    submissions.add_argument("--json", action="store_true")
     writer = sub.add_parser("import-writer")
     writer.add_argument("folder", type=Path)
     java = sub.add_parser("import-java")
@@ -415,6 +419,14 @@ def main():
         except (KeyError, TypeError, ValueError, AttributeError):
             parser.error("inconsistent disclosure decisions, selections or receipts")
         return print(json.dumps(reports)) if args.json else writer_events.describe_releases(reports)
+    if args.action == "submissions":
+        import writer_events
+        reports = writer_events.submissions(history.read(offline=args.offline))
+        if args.submission:
+            reports = [r for r in reports if r["submission"] == args.submission]
+            if not reports:
+                parser.error("no recorded attempt for submission")
+        return print(json.dumps(reports)) if args.json else writer_events.describe_submissions(reports)
     if args.action == "cases":
         import workflow_events
         reports = workflow_events.cases(history.read(offline=args.offline))
