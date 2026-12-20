@@ -7,8 +7,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 38, the hundred commits `e27e3e78c2a1` to `0611a7073d17`. Sixty-one
-  findings follow, forty-two of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
+- **Reviewed:** events-run cycles 1 to 39, the 103 commits `e27e3e78c2a1` to `d418db39a686`. Sixty-two
+  findings follow, forty-three of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
   resumes at a journal revision, which E1 asked for and which spares that reader E2; it verifies the whole
@@ -178,6 +178,13 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   history changed by hand than it did, never less. The rules it shares with the viewer moved to a module of
   their own, as E36 asked, so a saved report no longer loads the exporter; that is this run's first edit to
   two files of the viewer, and it changes no behaviour of theirs.
+  Cycle 39 fixes E61 and adds E62. A reader that waits behind a writer now keeps its place, so readers enter
+  together between two writers: beside two importers on 30,000 events every read is made, where one of three
+  was. The writers' two seconds did not grow with that: from four importers and four readers on, an append is
+  now and then refused where none was (17 of 192 at six and six, where 5 were), and a refused append is a row
+  lost (E62). `itl why` shows a step once when a session and the step are both linked, with the same JSON as
+  before, and `itl events reactions --commit REV` selects what a commit's assertions cover, which equals the
+  union of the session and ID selections on four random histories.
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -264,7 +271,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 38. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 39. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -274,7 +281,7 @@ cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, 
 `1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, of
 `fd4091db165f`, the end of cycle 9, for E31 to E33, of `22294cc4030d`, the end of cycle 10, for E34 to E36, of
 `3fe8c6733784`, the end of cycle 11, for E37 and E38, of `2b4859732ddf`, the end of cycle 12, for E39, and of
-`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, of `7c955c108dfd`, the end of cycle 18, for E48 and E49, of `f7124870873f`, the end of cycle 19, for E50, of `ea596607df0e`, the end of cycle 20, for E51 and E52, of `cc74e8b91850`, the end of cycle 21, for E53, of `f9add472bb52`, the end of cycle 22, for E54, of `0a0f7a871095`, the end of cycle 23, for E55, of `f38257a327ad`, the end of cycle 24, for E56, of `1c56cf67aca8`, the end of cycle 27, for E57, of `8f6c9ed9a7a5`, the end of cycle 29, for E58, of `1d6979e6e0dd`, the end of cycle 30, for E59, and of `3b081fc0a62c`, the end of cycle 32, from E60 on.
+`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, of `7c955c108dfd`, the end of cycle 18, for E48 and E49, of `f7124870873f`, the end of cycle 19, for E50, of `ea596607df0e`, the end of cycle 20, for E51 and E52, of `cc74e8b91850`, the end of cycle 21, for E53, of `f9add472bb52`, the end of cycle 22, for E54, of `0a0f7a871095`, the end of cycle 23, for E55, of `f38257a327ad`, the end of cycle 24, for E56, of `1c56cf67aca8`, the end of cycle 27, for E57, of `8f6c9ed9a7a5`, the end of cycle 29, for E58, of `1d6979e6e0dd`, the end of cycle 30, for E59, and of `3b081fc0a62c`, the end of cycle 32, for E60 and E61, and of `d418db39a686`, the end of cycle 39, for E62.
 *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
@@ -343,6 +350,7 @@ weakness to fix when the file is next open.
 | E59 | medium | Readers now share the journal's directory lock and a writer has no way past them: an append waits for an instant with no reader, looking every 5 ms for two seconds, and is then refused. Two programs reading a journal of 30,000 events back to back refuse half the appends, three refuse eleven of twelve, where cycle 28 made every one | `1d6979e6e0dd` | `engine/local/src/lib.rs:177-191` |
 | E60 | low | The observers' five-second limit ends a slow call of the recorder with a kill, and an append killed between its intent and its end leaves the journal with an unfinished append: every reader is refused until some later append completes it, the row whose outcome the caller was told is unknown appears then, and the killed writer's temporary files stay. Of 70 appends killed at random points on 30,000 events, 7 left that state | `e25857a16fdb` | `engine/python/itl_events.py:123-129`, `engine/python/factory_launch.py:8-17`, `engine/local/src/lib.rs:232-233,284-290,321-325`, `engine/local/src/payload.rs:30-34` |
 | E61 | low | A waiting writer now holds new readers at a second lock, and nothing lets a reader past writers that keep arriving: with two programs appending back to back every read is refused after its two seconds (0 of 30 on 3,000 events, 0 of 12 on 30,000), where cycles 28 and 30 made every one. Three writers that each rest 0.2 s between appends do the same | `9f76b8d7e165` | `engine/local/src/lib.rs:117-143` |
+| E62 | low | Readers now take their turn between writers, out of the same two seconds: from four importers and four readers on 30,000 events an append is refused where none was (2 of 128; 5 of 160 at five and three; 17 of 192 at six and six, where 5 were), and a refused append is a row lost | `d418db39a686` | `engine/local/src/lib.rs:120-142` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -2697,7 +2705,7 @@ and add none on a repeat. The 38 tests of `test_factory_events.py` and 26 of `te
 the engine's 39 `adoption` tests. A trial merge of this run's tip with `640f6385e288` conflicts only in the
 generated test inventory and one trace manifest.
 
-### E60 and E61, briefly
+### E60, E61 and E62, briefly
 
 - **E60, the observers' time limit kills an append halfway (low, reproduced).** `Events(timeout=…)` passes its
   limit to `subprocess.run`, which kills the recorder when the time is up (`engine/python/itl_events.py:123-129`),
@@ -2786,6 +2794,40 @@ generated test inventory and one trace manifest.
   directory lock without it, as a reader from before the commit does. Against writers in a row that is cycle
   30's behaviour, in which every read above was made; and a writer still gets past readers in a row, since
   each of them defers for a second, which is longer than a read takes on any journal under 170,000 events.
+
+- **E62, the readers' turn comes out of the writers' two seconds (low, reproduced).** Since `d418db39a686` a
+  reader that finds a writer at work keeps its shared hold of `writer.lock` while it waits for the directory
+  (`engine/local/src/lib.rs:120-142`), so the next writer cannot take that lock ahead of it, and every reader
+  that waited goes in together when the writer leaves. That fixes E61 (below, under cycle 39). A writer now
+  waits for the writer before it and for the readers that came meanwhile, and both still have two seconds in
+  all. On the journal of 30,500 events, where an append takes 136 ms alone and a read 75 ms, importers that
+  each make eight single-event appends back to back beside readers that read 50 ms apart, four runs of each
+  mix:
+
+  | Importers and readers | Build | Appends refused | Slowest append made | Reads refused |
+  |---|---|---:|---:|---:|
+  | 4 and 4 | cycle 38 | 0 of 128 | 1,394 ms | 32 of 50 |
+  | | cycle 39 | 2 of 128 | 1,837 ms | 0 of 192 |
+  | 5 and 3 | cycle 38 | 0 of 160 | 1,758 ms | 24 of 45 |
+  | | cycle 39 | 5 of 160 | 1,954 ms | 0 of 162 |
+  | 6 and 6 | cycle 38 | 5 of 192 | 2,028 ms | 72 of 126 |
+  | | cycle 39 | 17 of 192 | 2,157 ms | 0 of 366 |
+
+  Below that nothing is lost: two importers and one reader, three and three, and one writer under four
+  continuous readers (E59's case) make every append under both builds. Eight importers with no reader lose
+  3 and 4 of 64, which is E1's limit and not this commit's: two seconds hold fifteen appends of 136 ms.
+
+  *Failing scenario.* Several jobs end together and their observers record beside a report or two being read,
+  on a journal of this size or larger (an append's hold grows with the journal, E1). A read that is refused is
+  asked again. An append that is refused is a row the factory's optional observers drop, and through
+  `itl run --events` it is a turn that does not start (E40).
+  *Fix.* The reader does not need the lock for what takes it time. `tip` is replaced by a rename, `events`
+  is opened for appending only and nothing truncates it (`engine/src/journal.rs:133`), and payload files are
+  written whole under their hashes before the intent. A reader can therefore read `tip`, refuse a pending
+  intent as now, and verify `events` up to the head's offset with no directory lock at all, as the snapshot
+  of cycle 35 already copies beside writers and as `Store::detach` already lets a verified reader go. Then no
+  reader delays a writer and no writer refuses a reader, and E20, E59, E61 and this one end together. Short
+  of that, give an append a budget of its own, longer than a read's. Read, not built.
 
 #### Read and found correct in cycle 32
 
@@ -3364,6 +3406,70 @@ landing, with the same behaviour. The writer's command file and the queue are no
 the three demonstration snapshots under cycle 37's tools and cycle 38's. The three demonstrations end with
 exit 0 and 97, 97 and 98 events, and add none on a repeat. The 40 tests of `test_factory_events.py` pass. A
 trial merge of this run's tip with `0611a7073d17` conflicts only in the generated test inventory and one
+trace manifest.
+
+#### Read and found correct in cycle 39
+
+Three commits: `78a1979db2ed` (`itl why` with overlapping assertions), `b976759d8415` (reactions selected by
+a commit) and `d418db39a686` (the store's locks). One finding, E62, [above](#e60-e61-and-e62-briefly).
+Checked on an export of `d418db39a686` with a release build, beside cycle 37's binary, which is the build of
+cycle 38 as well.
+
+**E61 is fixed.** E61 was writers that follow one another refusing every reader. On the journal of 30,000
+events (an append 127 ms alone, a read 72 ms), importers of single-event appends back to back and readers
+50 ms apart:
+
+| Mix | Importers' build, readers' build | Appends made | Reads made |
+|---|---|---|---|
+| 2 importers of 20, 1 reader | cycle 38, cycle 38 | 40 of 40, median 257 ms | 1 of 3, 1,193 ms |
+| | cycle 39, cycle 39 | 40 of 40, median 293 ms | 17 of 17, median 298 ms |
+| | cycle 39, cycle 38 | 40 of 40, median 258 ms | 2 of 4 |
+| | cycle 38, cycle 39 | 40 of 40, median 355 ms | 19 of 19, median 320 ms |
+| 3 importers of 12, 3 readers | cycle 38, cycle 38 | 36 of 36, median 413 ms | 6 of 12 |
+| | cycle 39, cycle 39 | 36 of 36, median 354 ms | 45 of 45, median 299 ms |
+| 1 writer of 12 under 4 continuous readers | cycle 38, cycle 38 | 12 of 12, median 218 ms | 63 of 63 |
+| | cycle 39, cycle 39 | 12 of 12, median 219 ms | 64 of 64 |
+
+It is the reader's build that decides: a reader of cycle 39 is served between importers of cycle 38, and a
+reader of cycle 38 is still refused between importers of cycle 39, so the two builds mix without harm and the
+gain comes with the reader. E59's case, one writer under continuous readers, is as it was. At the end the
+journal replays and holds no pending row. The cost of the turn is E62.
+
+**`itl why` with a session and its step both linked.** The text listed a session's steps under each
+whole-session assertion and again under each step's own, and now walks the recorded starts once
+(`covered`, `engine/cli/src/sessions.rs:414-427`). Four random histories of 90 operations each (new sessions
+and steps, whole-session and single-step links to three commits, withdrawals, events that cite a session, a
+step or an assertion and start two handlers), checked after every sixth operation for every commit:
+
+- `why COMMIT --json` prints the same bytes under both builds, 182 of 182;
+- the text shows every covered step once, in the JSON's order, and every assertion's ID once, active or
+  withdrawn, 182 of 182, where the earlier build showed a step more than once in 88;
+- for a commit whose object is gone after a reset and a `gc`, both builds print the recorded history with
+  the same warning, and refuse a short ID and an unknown one with the same words.
+
+Nothing outside the engine reads the text of `why`. The text ends with one more line wherever a commit has
+an active assertion, "Check for automatic work → itl events reactions --commit COMMIT", printed 166 times in
+these histories and 20 of them for a commit whose selection holds no reaction; on a journal with no handler at
+all it is printed for every linked commit and leads to "No recorded reaction requests in this selection". A
+remark for the output's size and not a finding: the command knows whether the journal holds a reaction
+request when it prints the line.
+
+**Reactions by commit.** `itl events reactions --commit REV` and `Events.reactions(commit=…)` select the
+sessions of a commit's active whole-session assertions with their steps, each active single-step assertion
+with its step, and the assertions themselves (`commit_inputs`, `engine/cli/src/events.rs:428-445`). On the same
+four histories the answer equals the union of `--session` for each such session and `--from` for each
+assertion and linked step, in the journal's order, 166 of 166 (1,264 rows); a commit with no active assertion
+is refused 16 of 16 ("no active contribution assertions"); the client returns what the command prints; and the
+answer from a snapshot is the live one for each of the twelve commits. `--commit` with a value that starts
+with a dash, or beside `--session`, is refused with the usage line. An event that cites an assertion is shown
+with "→ itl why COMMIT" in `itl events`.
+
+**The views, the demonstrations, the tests and the merge.** On seven journals 162 of 162 session and event
+views print the same bytes under the two binaries. The nine factory views print the same bytes from the three
+demonstration snapshots under cycle 38's tools and binary and under cycle 39's. The three demonstrations end
+with exit 0 and 97, 97 and 98 events, and add none on a repeat. The engine's 44 `adoption` tests pass, the
+local store's five, the fourteen of `engine/python/test_events.py` and the 40 of `test_factory_events.py`. A
+trial merge of this run's tip with `d418db39a686` conflicts only in the generated test inventory and one
 trace manifest.
 
 ### Where E1 to E14 stand at the end of cycle 4
@@ -5075,7 +5181,7 @@ would be one call. `jobs/storage_copy.py` is free today, but the caller that wou
 
 ## Next
 
-1. Review events-run cycle 39 and whatever follows, starting after `0611a7073d17`.
+1. Review events-run cycle 40 and whatever follows, starting after `d418db39a686`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -5502,3 +5608,13 @@ checks) and 275 hold no scan. For the changed histories: the writer rows of thre
 twelfth scan, each changed once by a seeded generator (`verify38e.py`), written to a file and read by one
 process with each cycle's tools; the file was 2.4 GB and is removed, the generator makes it again. For the
 tree without the site: a copy of the export's `llm-dlc/tools`, `engine/python` and `jobs` alone.
+
+The cycle 39 checks used an export of `d418db39a686` and a release build of it, with cycle 37's binary for
+cycle 38 (which changed no engine file). For the locks: the journal of 30,000 events from cycle 34, threads
+that each run one process after another (`events append` of one made-up event; `events changes --groups 1`
+with 50 ms between two, or none for the continuous readers), each mix once for the first table and four times
+for E62's, with the refusals and the slowest append made totalled; `itl replay` at the end. For `why` and the
+reactions: `verify39b.py` with seeds 1 to 4, each in a new repository whose handlers are two Python
+subscriptions (one a follow-up of the other), the union built from the new build's `--session` and `--from`
+answers and ordered as the unselected list is. For the gone object: a commit linked, then `git reset --hard`,
+`git reflog expire --expire=now --all` and `git gc --prune=now`.
