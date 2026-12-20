@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T23:12:17.569Z",
-  "duration_seconds": 10335,
+  "ended": "2026-12-20T23:12:28.638Z",
+  "duration_seconds": 10346,
   "stats": {
     "turns": 6,
-    "api_calls": 461,
-    "tool_calls": 764,
+    "api_calls": 463,
+    "tool_calls": 767,
     "tool_errors": 16,
     "compactions": 1,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 973553,
-      "output_tokens": 153505,
-      "cache_read_input_tokens": 132524277,
+      "input_tokens": 976656,
+      "output_tokens": 153831,
+      "cache_read_input_tokens": 133067557,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 388,
-    "Bash": 342,
+    "exec": 390,
+    "Bash": 343,
     "followup_task": 26,
     "send_message": 4,
     "spawn_agent": 3,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-20T21:42:20.729Z",
-      "ended": "2026-12-20T23:12:17.569Z",
+      "ended": "2026-12-20T23:12:28.638Z",
       "turns": 2,
-      "api_calls": 142,
+      "api_calls": 144,
       "usage": {
-        "input_tokens": 398076,
-        "output_tokens": 48031,
-        "cache_read_input_tokens": 18798213,
+        "input_tokens": 401179,
+        "output_tokens": 48357,
+        "cache_read_input_tokens": 19341493,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 271316
+      "peak_context_tokens": 274171
     }
   ],
   "log": {
-    "sha256": "9689bc976528f580521dfa8cd4ae1a9c6e8d2269fff44c53cff87f50020726c4",
-    "bytes": 6660897,
-    "lines": 3583,
+    "sha256": "b348a7baba05f53419ac36b1d559e9a01581d05e4892ba744a85b687fba2fd86",
+    "bytes": 6680194,
+    "lines": 3594,
     "gzip_bytes": null,
-    "cutId": "b95b2aeb3fabb4c5f032698ef56f32ce963a30cdd4db3f25bdf02c5e07b29457",
+    "cutId": "fb98d5fcaa197d8708aa57aeec3074818605bc6d6967a53c3cd14ffb93a47842",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -213,6 +213,14 @@
       "summary": "Share recorded job membership across identical results trees",
       "body": "Resolve results folders with a batched Git query and retain up to 256 trees in a separate cache. Choose the owning commit afresh with canonical precedence, protect current trees from eviction and retain only visible heads in the runner. Failed lookups fall back to a direct listing. Admission, reservation and step clocks are unchanged.\n\nAdapted P914 from the events expert review. Three new controls failed before the change. All 30 view tests and 12 runner inventory checks passed, including flat and sharded results, canonical ownership, duplicate suppression, cache corruption and eviction. A wider isolated test selection and the full-size comparison run separately.",
       "log_sha256": "9689bc976528f580521dfa8cd4ae1a9c6e8d2269fff44c53cff87f50020726c4"
+    },
+    {
+      "change_id": "zowpkknuqurmyulyxostutmzvxlqqyon",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep export acknowledgment independent of event recording",
+      "body": "The approved E43 exception retains the existing receipt field even when event recording is disabled. A successful export remains acknowledged through a later failure. An absent field leaves export unknown. This decision adds no new recording or backfill.\n\nThe job-input and architecture tests passed. Repeating the four preparation scenarios with recording on and off matched the Phase 1 evidence byte for byte.",
+      "log_sha256": "b348a7baba05f53419ac36b1d559e9a01581d05e4892ba744a85b687fba2fd86"
     }
   ],
   "logs": {
@@ -366,6 +374,15 @@
       "lines": 3583,
       "gzip_bytes": null,
       "cutId": "b95b2aeb3fabb4c5f032698ef56f32ce963a30cdd4db3f25bdf02c5e07b29457",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "b348a7baba05f53419ac36b1d559e9a01581d05e4892ba744a85b687fba2fd86": {
+      "url": null,
+      "bytes": 6680194,
+      "lines": 3594,
+      "gzip_bytes": null,
+      "cutId": "fb98d5fcaa197d8708aa57aeec3074818605bc6d6967a53c3cd14ffb93a47842",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

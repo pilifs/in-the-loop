@@ -884,7 +884,9 @@ without adding dependencies to a writer event already recorded.
 
 The [job input adapter](jobs/job_input_events.py) records requested result pins
 at submission. After `result_inputs.export` returns, the runner marks
-`runnerRoles.preparation.resultInputsExported` in its result. Collection and import
+`runnerRoles.preparation.resultInputsExported` in its result even with event
+recording disabled. This receipt field confirms only that the selected results
+were exported. An absent field leaves export unknown. Collection and import
 append `JobInputsRecorded` alongside the original receipt. The jobs view joins
 each selected job and receipt digest to its producer in either import order.
 Scheduling prerequisites alone establish no such link. For preparation bundles
