@@ -7,9 +7,9 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 and 2, the nine commits `e27e3e78c2a1` to `059fd2a43e24`. Fourteen findings
-  follow, six of them reproduced on a build of that tree. Cycle 3 was under way; its one commit so far
-  (`3e9647ddf95f`) was read only where it touches the same files.
+- **Reviewed:** events-run cycles 1 to 4, the fifteen commits `e27e3e78c2a1` to `2a82ddb98aa2`. Nineteen findings
+  follow, eight of them reproduced on a build of that tree. No breach of the brief's boundary was found in either
+  pass (E10, E17).
 - **Measured:** what every `itl` command pays as the journal grows, and where the time goes.
 - **Optimised, in landed code the events run does not touch:** `itl questions`, `itl ask` and `itl init` start in
   about a third of the time; reading a journal of 200,000 records takes 17% less and appending to it 14% less.
@@ -20,12 +20,13 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 and 2. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 4. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
 
-Line numbers are those of `059fd2a43e24`, the end of cycle 2. *Reproduced* means the scenario was run against a
+Line numbers are those of `059fd2a43e24`, the end of cycle 2, for E1 to E14, and of `2a82ddb98aa2`, the end of
+cycle 4, from E15 on. *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
 weakness to fix when the file is next open.
@@ -46,6 +47,11 @@ weakness to fix when the file is next open.
 | E12 | low | `itl` is found through `PATH` unless a caller says otherwise | `b322e8c42055`, `ef4ec47eb902` | `engine/python/itl_events.py:35`, `llm-dlc/tools/factory_events.py:282`, `llm-dlc/tools/sync_commands/writer.py:266` |
 | E13 | low | The job view stops at the first row it does not expect | `ef4ec47eb902` | `jobs/job_events.py:187-199` |
 | E14 | low | `JobCollected` carries the time the job finished | `ffce69a68dbe` | `jobs/job_events.py:104-107` |
+| E15 | medium | Launched from another worktree, a turn, a submission or an admission is not recorded at all | `748d4803ad48`, `4159166d79bf` (and `ef4ec47eb902`) | `llm-dlc/tools/client_events.py:23,33-35`, `llm-dlc/tools/intake_events.py:134-136`, `jobs/job_events.py:33,37`, `engine/cli/src/events.rs:119-123`, `engine/cli/src/capture.rs:247` |
+| E16 | medium | The Codex recorder appends to the journal on the turn's own path, four times a turn and more | `748d4803ad48` | `llm-dlc/tools/client_events.py:35,52,60,84-85,90`, `llm-dlc/tools/agent_client.py:774,804,836,843,881`, `engine/python/itl_events.py:51` |
+| E17 | low | The live client adapter and the queue's admission path now host observers | `748d4803ad48`, `4159166d79bf` | `llm-dlc/tools/agent_client.py:758-786`, `llm-dlc/tools/intake_delivery.py:87-103,159,170-174`, `llm-dlc/tools/brief_intake.py:27-30,452-460` |
+| E18 | low | Two observers in one dispatch, and readers that keep the shapes of this run's own earlier demonstrations | `748d4803ad48`, `4159166d79bf` | `llm-dlc/tools/agent_client.py:742-750,815-820,879-881`, `llm-dlc/tools/client_events.py:112-127`, `llm-dlc/tools/intake_events.py:166-168`, `llm-dlc/tools/factory_events.py:69-75` |
+| E19 | low | `import-brief --receipt` records an admission on the word of a file | `4159166d79bf` | `llm-dlc/tools/intake_events.py:43-50,140-146`, `llm-dlc/tools/factory_events.py:328-329` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -206,6 +212,96 @@ side with no input and say in its data that the reason is not recorded.
 - **E14.** The event named `JobCollected` has `occurred` set to the job's finish time, and `ReceiptStored` carries the
   collection time. *Fix:* name the first for what its time means.
 
+### E15. Launched from another worktree, nothing is recorded (medium)
+
+`itl run --events` gives its child two variables, the binary and the ID of the invocation it has just recorded
+(`capture.rs:247`), and that record is in the journal of the worktree `itl run` was started in. Each adapter then
+writes to the journal of the folder it works in: the Codex recorder to the client's `--cwd`
+(`client_events.py:23`), intake to the queue's root (`intake_events.py:134`), a submission to the pipeline's root
+(`job_events.py:33`). Each cites the invocation as an input, and `events append` refuses a whole batch for one input
+its journal does not hold (`events.rs:119-123`).
+
+*Reproduced.* Two repositories with one state folder. `itl run --events -- DRIVER` in the first, where the driver
+makes the adapter's `Recording` for the second: `ValueError: itl: unknown earlier input 2a49eb5b…`, and the second
+journal holds no event. In the same repository the same driver records the selection, the binding, ten tool calls
+and the result.
+
+*Failing scenario.* The factory's own layout: a watcher in the default checkout starts
+`agent_client.py run --cwd WORKSPACE`. Prefixed with `itl run --events --`, the turn runs, the adapter prints
+`ITL selection unavailable, continuing client`, and the turn, its tool calls and its result are in no journal.
+By reading, the rest follows: the selection was never written, so the child gets no `ITL_EVENT_INPUT`, and each of
+its `pipeline.py submit` calls in the workspace cites the invocation alone and is refused the same way; an admission
+confirmed in the queue's checkout by a process that was started under `itl run --events` in another prints
+`ITL admission gap (ValueError)`. The page says to keep references within one worktree, so this is the documented limit; what is missing is that the
+journal which was asked to record shows nothing, not even that something was lost.
+
+*Suggested fix.* Give the child the launcher's root as well (`ITL_EVENT_ROOT`), and let an adapter that works
+elsewhere write to that journal, or record the event in its own journal without the input and keep the foreign
+invocation as data under a name that says so. Either way a refused observation should leave one gap record that
+needs no input.
+
+### E16. The Codex recorder appends to the journal on the turn's own path (medium)
+
+`Recording` appends the selection before the client is started (`client_events.py:35`, from
+`agent_client.py:774`), then appends again for the supplied prompt (`:52`), the thread binding (`:60`), every 128
+tool rows (`:84-85`) and the result (`:90`), each a child process that verifies the whole journal twice (E1), three
+of them inside the loop that reads the client's output. `Events._call` has no time limit (`itl_events.py:51`).
+
+*Reproduced.* The adapter's `Recording` driven directly, under `itl run --events`:
+
+| Events in the worktree's journal | Before the client starts | During a turn with no tool call | During a turn with 200 tool calls |
+|---:|---:|---:|---:|
+| about 30 | 72 ms | 182 ms (10 tool calls) | 437 ms |
+| 20,428 | 155 ms | 500 ms | 940 ms |
+
+*Failing scenario.* A worktree whose journal has taken a few weeks of turns, tool calls, jobs and writer imports
+holds 200,000 records; an append there is about 0.8 s (the table under [What `itl` costs](#what-itl-costs-measured)),
+so each turn waits 0.8 s before its client starts and at least 2.4 s more while it runs, and the wait grows with
+everything the worktree has ever recorded. A snapshot taken meanwhile holds the lock for seconds (E3): the next
+append fails after two seconds, `observe` drops the recorder (`agent_client.py:784`), and the rest of that turn is
+unrecorded; the view then says `no recorded result`, which is true.
+
+*Suggested fix.* Only the selection has to be durable before the client starts, because the child cites it. Keep
+the supplied prompt, the binding and the tool rows in memory and send them with the result, or at 128 rows: two
+appends a turn. Give `_call` a time limit. The rest is E1.
+
+### E17 to E19, briefly
+
+- **E17.** No breach of the brief's boundary was found in cycles 3 and 4. With `ITL_EVENT_CLI` unset the edited
+  paths read as behaviour-preserving: `_dispatch_codex` gains a parameter from its one caller and `observe` does
+  nothing; `apply` and `finish` take a pair from `_finish`, whose two returns were both changed and in which
+  `_apply` still ends, and hand back the same receipt; `show --history` is a new option beside `--content`. Both new hooks catch every
+  exception and say so on stderr, which is the rule E10 asks of the job hooks. For whoever lands it: the opt-in is
+  again an inherited variable, so one `itl run --events` around a watcher switches on the recorder for every Codex
+  turn below it, and each recorded turn puts `ITL_EVENT_INPUT` into its client's environment
+  (`client_events.py:38`). And one edit is not behind the opt-in: `verify` reads `api.Landed` where it read
+  `state.Landed` (`intake_delivery.py:159`). They are one class today (`brief_queue.py:239` imports it), and the
+  change exists so that the demonstration can replace it (`event_demo.py:97`): a seam in the admission path whose
+  only user is a demo, to be named as such or kept out.
+- **E18.** `_dispatch_codex` now feeds two observers from one stream, the signed turn receipts and the ITL
+  recorder, each with its own guard and its own calls at the start, at each item and at the end. *Fix:* one observer
+  interface (`see`, `close`) with both behind it, so the dispatch has one hook. Three readers also keep a branch for
+  a shape that only an earlier demonstration of this run wrote, as E9 does: `turns` for the sources `agent` and
+  `agent-client` (`client_events.py:112-127`), `briefs` for an admission with no decision
+  (`intake_events.py:166-168`), and `factory_events.admission` (`:69-75`), which still writes that shape and has its
+  test as its only caller. No release wrote any of them. *Fix:* drop them, or keep one dated migration.
+- **E19.** *By reading.* A decision is committed before its admission completes, so a commit can hold a decision
+  that was never confirmed; the importer therefore records `BriefAdmitted` only with a receipt. With
+  `import-brief --receipt FILE` that receipt is whatever JSON the file holds: `admitted: true`, a name, a copy, a
+  definition digest and any commit that holds the brief and its decision pass every check (`intake_events.py:43-47`,
+  `:76-83`), and the event is identical to one observed at the confirmation. *Fix:* say in the event which of the
+  two it is, or check the receipt against the queue's own record of the commit it accepted.
+
+### Where E1 to E14 stand at the end of cycle 4
+
+Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
+`llm-dlc/tools/writer_events.py`, so E1 to E5, E9 to E11, E13 and E14 stand as written. E6 is now at
+`factory_events.py:203-204`. E7 is taken in part: `itl log` prints one line with a count of other extensions
+(`report.rs:7-25`, `2a82ddb98aa2`); `itl compare` and `itl replay` list them as before, and `itl replay` printed
+20,851 lines and 1.63 MB on a journal of 20,428 events built with the cycle 4 binary. E8 stands: `itl show` took 153 ms on that
+journal where `itl sessions` takes 57, and it now also walks every step's declared inputs to find the sessions that
+used this one (`sessions.rs:135-147,175`). E12 has two more places (`brief_intake.py:454`, `factory_events.py:253`).
+
 ## What `itl` costs, measured
 
 | Path | Before | After | How |
@@ -272,7 +368,7 @@ committed.
 
 ## Next
 
-1. Review events-run cycle 3 and whatever follows, starting after `059fd2a43e24`.
+1. Review events-run cycle 5 and whatever follows, starting after `2a82ddb98aa2`.
 2. Continue with the `itl questions` command line, then the remaining stdlib imports at the catalog's start (about
    29 ms of the 50 that are left: `json`, `tempfile`, `subprocess`, `argparse`'s colour support).
 3. When the events run has ended and its line has landed: E1's two store changes, with the benchmark, as the first
@@ -289,5 +385,5 @@ cd engine/python && python3 -m unittest -q test_catalog test_questions test_supp
 ```
 
 The findings were reproduced with `git archive 3e9647ddf95f engine jobs llm-dlc/tools | tar -x` into a scratch
-folder, `cargo build --release -p itl` there with a target folder of its own, and a new `git init` repository with
-`XDG_STATE_HOME` set to a folder made for the purpose.
+folder (`2a82ddb98aa2` for E15 and E16), `cargo build --release -p itl` there with a target folder of its own, and a
+new `git init` repository with `XDG_STATE_HOME` set to a folder made for the purpose.
