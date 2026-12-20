@@ -38,8 +38,6 @@ Standard library only, and nothing of the resolver's: what an open door asks ups
 from __future__ import annotations
 
 import argparse
-import hashlib
-import http.server
 import json
 import os
 import re
@@ -47,9 +45,12 @@ import socket
 import sys
 import threading
 import time
-from email.utils import formatdate
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+
+# `hashlib`, `http.server` and `email.utils` are imported where a door digests and serves, not here: `enter` is
+# started before every command that runs behind a door, and what it does before the command (listen, hand the
+# socket out or fork the closed door) needs none of them. They were 33 of the 49 ms it took to reach the command.
 
 PORT = 18480                 # where a door listens in a task's namespace, unless the operation names another
 ABOUT = ".itl-door"          # a path no repository has: the door says what it is (a probe asks it)
@@ -226,6 +227,7 @@ class Door:
         stat = file.stat()
         key = (str(file), kind, stat.st_size, stat.st_mtime_ns)
         if key not in self.digests:
+            import hashlib
             h = hashlib.new(kind)
             with open(file, "rb") as f:
                 for block in iter(lambda: f.read(1 << 20), b""):
@@ -264,7 +266,9 @@ class Door:
                             for p, r in sorted(rows.items()) if r["status"] not in (200, 404)]}
 
     def serve(self, listening: socket.socket) -> http.server.ThreadingHTTPServer:
-        """Answer on a socket that already listens (made in the task's namespace). `shutdown()` then `server_close()` ends it."""
+        """Answer on a socket that already listens (made in the task's namespace). `stop` ends it."""
+        import http.server
+        from email.utils import formatdate
         door = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
@@ -314,6 +318,18 @@ class Door:
         server.daemon_threads = True
         threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True).start()
         return server
+
+
+def stop(server) -> None:
+    """End what `Door.serve` started, at once. `shutdown()` alone waits until the serving loop next looks, a tenth of
+    a second at most and half of that on average, after every command behind an open door. A listening socket that
+    is shut down wakes the loop, which then finds that it is to end."""
+    try:
+        server.socket.shutdown(socket.SHUT_RDWR)
+    except OSError:
+        pass        # nothing to wake here: the loop's next look ends it, as before
+    server.shutdown()
+    server.server_close()
 
 
 def closed(configs: list[dict]) -> Door:

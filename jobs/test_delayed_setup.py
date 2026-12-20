@@ -89,7 +89,7 @@ class DelayedSetup(unittest.TestCase):
         (self.base / "m2/g/prepared/1.0/prepared-1.0.pom").write_text("<project>prepared by the first setup</project>\n")
         Quiet.seen = []
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(self.repository)))
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
         self.url = f"http://127.0.0.1:{self.server.server_address[1]}/"
@@ -426,7 +426,7 @@ class DelayedSetup(unittest.TestCase):
                 self.send_error(404)
             do_HEAD = do_GET
         elsewhere = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Gone)
-        threading.Thread(target=elsewhere.serve_forever, daemon=True).start()
+        threading.Thread(target=elsewhere.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
         self.addCleanup(elsewhere.server_close)
         self.addCleanup(elsewhere.shutdown)
         gone = f"http://127.0.0.1:{elsewhere.server_address[1]}/libs-release/"

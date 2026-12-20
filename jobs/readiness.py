@@ -2390,15 +2390,14 @@ def through(the_door: door.Door, box: list[str], port: int, cmd: list[str], time
                 fds = []
             if fds:
                 serving = the_door.serve(socket.socket(fileno=fds[0]))
-            return proc.wait(timeout)
+            return sandbox.wait(proc, timeout)
         except subprocess.TimeoutExpired:
             proc.kill()
             proc.wait()
             return 124
         finally:
             if serving:
-                serving.shutdown()
-                serving.server_close()
+                door.stop(serving)
             the_door.hang_up()      # the command is over: nobody it left behind goes on being answered
 
 
@@ -2503,7 +2502,7 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
             behind = lambda cmd, **popen: through(the_door, box, spec["port"], cmd, timeout, **popen)      # noqa: E731
         else:
             enter = door_enter(spec["port"], "--closed", str(config))
-            behind = lambda cmd, **popen: subprocess.run([*box, *enter, *cmd], timeout=timeout, **popen).returncode      # noqa: E731
+            behind = lambda cmd, **popen: sandbox.run([*box, *enter, *cmd], timeout, **popen)      # noqa: E731
         # Shown, as the offline condition is: the door answers in the task's sandbox, and nothing else does.
         state = "open" if the_door is not None else "closed"
         seen["door"] = door_seen(lambda cmd: behind(cmd, cwd=cwd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL), spec["url"], tmp, state)
@@ -2522,7 +2521,7 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
             popen = {"cwd": cwd / (operation["task"].get("cwd") or "."), "env": env, "stdout": sink, "stderr": subprocess.STDOUT}
             try:
                 code = behind(["bash", "-c", step["run"]], **popen) if behind else \
-                    subprocess.run([*box, "bash", "-c", step["run"]], timeout=timeout, **popen).returncode
+                    sandbox.run([*box, "bash", "-c", step["run"]], timeout, **popen)
             except subprocess.TimeoutExpired:
                 code = 124
             steps.append({"name": step.get("name"), "run": step["run"], "exitCode": code, "seconds": round(time.monotonic() - started, 1),

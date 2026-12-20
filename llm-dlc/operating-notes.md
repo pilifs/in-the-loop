@@ -1128,6 +1128,22 @@ that was 70 sleeps and 140 of the 164 s of `test_single_run.py`, which takes 99 
 `test_brief_queue.py`. `test_review_phase.py` had found the same and capped it in a wrapper of its own, which the
 shared helper now replaces.
 
+## A test's stand-in server looks often, and a short command is waited for exactly
+
+A test that starts an HTTP server of its own serves it with a short poll interval
+(`threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)`):
+`server.shutdown()` returns only when the serving loop next looks, and by default it looks every half second.
+Code that must stop a long-lived server at once, without having it look often, shuts its listening socket down
+first, as `door.stop` in `jobs/door.py` does. A command with a time limit that may be over in a tenth of a second
+is waited for with `sandbox.run` or `sandbox.wait` (`jobs/sandbox.py`), not with `subprocess.run(..., timeout=...)`
+or `Popen.wait(timeout)`, which see an end only 1, 3, 7, 15, 31, 63 or 113 ms after they began to wait and then
+every 50.
+
+**Why:** on 2026-12-20 the five test files of the readiness resolver stopped a stand-in repository at the end of
+each of 156 tests, a quarter of a second each on average; the door's own loop cost a twentieth of a second after
+every command behind an open door; and a step of 70 ms behind a door was over at 113. The stopping alone was 15
+of the 45 s of `jobs/test_door.py`. With the three changed the five files take 96 s where they took 147.
+
 ## A test that reads the checkout's history asks jj a fixed number of times
 
 A test that checks something for every session, commit or manifest of the real checkout starts `jj` a fixed

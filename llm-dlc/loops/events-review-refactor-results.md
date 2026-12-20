@@ -137,7 +137,14 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   with the same tests passing; the tests of `single_run.py wait` look for the loop's next event twenty times a
   second where the command looks every two, and `test_single_run.py` takes 99 s where it took 164; the one
   test that compares the sync's commit index with jj's own answer for every session asks jj six times where it
-  asked 2,600, and `test_performance.py` takes 48 s where it took 298 ([below](#what-the-tests-cost)).
+  asked 2,600, and `test_performance.py` takes 48 s where it took 298; the five test files of the readiness
+  resolver no longer wait for a serving loop's next look when they stop a server, nor for Python's next look
+  when a short step ends, and take 96 s together where they took 147 ([below](#what-the-tests-cost)).
+- **A step behind a door:** `jobs/door.py enter`, which is started before every command that runs behind a
+  repository door, reaches the command in 33 ms where it took 49; the resolver sees such a command end when it
+  ends, not at Python's next look up to 50 ms later; and it stops an open door's serving at once, where each
+  command behind one waited 50 ms on average for the loop
+  ([below](#the-readiness-tests-waited-for-loops-to-look)).
 - **The session sync's commit index:** `sync.py` builds it in one `jj` call, which took 8.1 s for 8,720 changes,
   7.9 of them to say whether each change is empty. It now asks that only of a change with no description, the
   one case in which the answer is read, and takes 0.5 s; every sync, push and promotion makes the call at
@@ -3378,6 +3385,67 @@ Eight of the 14.8 s were the index's own `jj` call, which is taken up
 [below](#the-commit-index-asks-whether-a-change-is-empty-only-where-that-is-read): the test now takes 6 s. The
 rule is in
 [the operating notes](../operating-notes.md#a-test-that-reads-the-checkouts-history-asks-jj-a-fixed-number-of-times).
+
+### The readiness tests waited for loops to look
+
+`jobs/test_door.py` took 48 to 50 s on under 3 s of its own processor time. Counted inside one run of it
+(44.7 s, with the second and third change below already made): 324 child processes took 27.1 s between them,
+and 112 calls of `server.shutdown()` took 15.4 s, 137 ms each. Three waits, none of them for work:
+
+- **A server is stopped when its loop next looks.** `socketserver`'s `shutdown()` sets a flag and waits for the
+  serving loop to see it, which the loop does when its `select` returns: every half second by default, every
+  tenth of a second for a door (`jobs/door.py`, `Door.serve`). The tests' stand-in repositories are served with
+  the default and stopped in each test's cleanup, 18 places in five files, three of them a fixture's `setUp`
+  that every test of its file runs: a quarter of a second a test on average. The resolver stops an open door's loop after
+  every command it ran behind it (`jobs/readiness.py`, `through`): a twentieth of a second each, in production
+  as in the tests.
+- **A short command ends when Python next looks.** `subprocess.run(..., timeout=T)` and `Popen.wait(T)` do not
+  block on the child: they look, sleep, and look again, doubling the sleep from half a millisecond to 50 ms
+  (`subprocess.Popen._wait`). An end is seen 1, 3, 7, 15, 31, 63 or 113 ms after the wait began and then every
+  50. The children of one test, timed: every command behind a door took 114 ms, or 164, whatever it did. The
+  resolver ran each step and each probe behind a door that way (`readiness.py`, `run_consumer` and `through`).
+- **`door.py enter` loaded a server it does not serve with.** It is the first thing started in a task's
+  sandbox: it listens, hands the socket out or forks the closed door, and execs the command. Importing the
+  module took 33 of the 49 ms it needed to reach the command, 22 of them `http.server`, which only the forked
+  door uses, after the fork.
+
+What was changed, all in files the events run does not change:
+
+- `door.stop(server)` shuts the listening socket down before `shutdown()`, which wakes the loop's `select`: 0.1
+  to 0.3 ms where the median was 59 ms, tried twelve times each way, and the same with a loop that looks every
+  five seconds. `through` calls it. Where a socket cannot be shut down the loop's next look ends it, as before.
+- `sandbox.wait(process, timeout)` waits on a pidfd and `sandbox.run(argv, timeout, **popen)` is
+  `subprocess.run(...).returncode` over it, with the same kill at the time limit: a command of 70 ms is over
+  after 72 ms where it was over after 114. `run_consumer` and `through` use them. A host with no pidfd gets
+  Python's wait.
+- `door.py` imports `http.server`, `email.utils` and `hashlib` where a door serves and digests. `enter … -- true`
+  takes 33 ms where it took 49 (median of 30). A closed door's listening socket is bound before the fork, so a
+  request made while the forked door is still loading waits in the socket's queue, and is answered no later
+  than before.
+- The 18 stand-in servers of the tests are served with `poll_interval=0.01`.
+
+| Test file | tests | before | after |
+|---|---:|---:|---:|
+| `jobs/test_door.py` | 34, now 36 | 49.6 s | 28.4 s |
+| `jobs/test_door_vouching.py` | 15 | 11.6 s | 5.2 s |
+| `jobs/test_readiness.py` | 55 | 21.1 s | 7.9 s |
+| `jobs/test_delayed_setup.py` | 10 | 37.4 s | 34.0 s |
+| `jobs/test_setup.py` | 42 | 27.7 s | 20.4 s |
+
+The last three "before" figures were taken with the pidfd wait and the lighter `enter` already in place, so
+they understate the change. In `test_door.py`, with one change taken out at a time: 32.7 s without the pidfd
+wait, 36.3 s without the door's stop, 39.1 s without both; the rest of the way to 49.6 is the stand-in servers
+and `enter`. What is left of its 28 s is the children themselves, 201 waits of 100 ms on average: the sandbox,
+two interpreters and their imports. Two things were left there. `enter` builds an `argparse` parser, 13 of its
+33 ms, and a second reader of the same arguments beside it would have to be kept in step with it. The probe
+behind a door imports `urllib.request`, 23 ms, to ask the door as a tool would, and its error text is part of a
+receipt.
+
+Three tests pin the changes, 0.6 s together: `sandbox.wait` under a `time.sleep` that raises, and again on a
+host made to have no pidfd, with the same answers; `door.stop` on a loop that looks every 30 s; and a new
+interpreter that imports `door` and holds no `http.server`. Each fails with its change taken out. The tests
+chosen for the change pass: 191 files, 3,142 tests, none skipped. The rule is
+in [the operating notes](../operating-notes.md#a-tests-stand-in-server-looks-often-and-a-short-command-is-waited-for-exactly).
 
 ## What the session sync costs
 

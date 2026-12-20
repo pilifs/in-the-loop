@@ -161,6 +161,27 @@ print(sorted(p.name for p in (root / "tree").iterdir()), (root / "tree/a.txt").r
             self.assertFalse((root / "over").exists())
 
     @cost("tool")
+    def test_a_command_with_a_time_limit_is_seen_to_end_when_it_ends_and_killed_when_its_time_is_up(self):
+        # Python's own wait with a time limit sleeps in steps of up to 50 ms; this one is told by the kernel and
+        # never sleeps. The second pass is a host with no pidfd: Python's wait, with the same answers.
+        def no_steps(seconds):
+            raise AssertionError(f"the wait slept {seconds} s")
+        for pidfd in (None, mock.patch.object(os, "pidfd_open", side_effect=OSError("no pidfd here"), create=True)):
+            with pidfd or mock.patch.object(time, "sleep", no_steps):
+                self.assertEqual(sandbox.run(["sh", "-c", "sleep 0.02; exit 3"], 30), 3)
+                started = subprocess.Popen(["sleep", "30"])
+                with self.assertRaises(subprocess.TimeoutExpired) as late:
+                    sandbox.wait(started, 0.05)
+                self.assertEqual((late.exception.timeout, started.poll()), (0.05, None))       # still running: the caller's to end
+                started.kill()
+                self.assertEqual(sandbox.wait(started, 30), -signal.SIGKILL)
+                with tempfile.TemporaryDirectory() as tmp:
+                    with self.assertRaises(subprocess.TimeoutExpired):
+                        sandbox.run(["sh", "-c", "echo $$ > pid; exec sleep 30"], 0.2, cwd=tmp)
+                    with self.assertRaises(ProcessLookupError):      # killed and waited for before the error left `run`
+                        os.kill(int((Path(tmp) / "pid").read_text()), 0)
+
+    @cost("tool")
     def test_where_the_network_cannot_be_taken_away_nothing_is_run_and_the_record_says_why(self):
         with tempfile.TemporaryDirectory() as bare:
             for tool in ("bash", "sh"):

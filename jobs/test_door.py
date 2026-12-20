@@ -12,6 +12,7 @@ jobs/test_readiness.py, which a tool in its namespace cannot reach, and that it 
 
 import functools
 import hashlib
+import http.client
 import http.server
 import json
 import os
@@ -265,6 +266,37 @@ class Paths(unittest.TestCase):
             (root / "staged/g/a/1.0/a-1.0.pom").write_text("a")
             again = door.closed([{"staged": [str(root / "staged")], "held": [maven, gradle]}])
             self.assertEqual((again.find("g/a/1.0/a-1.0.pom")["from"], again.find("org/x/b/2.0-SNAPSHOT/b-2.0-SNAPSHOT.jar")["from"]), ("staged", "held"))
+
+    @cost("tool")
+    def test_a_door_is_stopped_without_waiting_for_its_loop_to_look(self):
+        # A serving loop that looks every 30 s, where a door's looks ten times a second: `shutdown()` alone would
+        # take until its next look. One was owed after every command behind an open door.
+        class Quiet(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Quiet)
+        loop = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 30}, daemon=True)
+        loop.start()
+        asked = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=10)
+        asked.request("GET", "/")
+        self.assertEqual(asked.getresponse().status, 501)       # answered: the loop runs, and is back in its wait
+        asked.close()
+        time.sleep(0.01)
+        stopping = threading.Thread(target=door.stop, args=(server,), daemon=True)
+        stopping.start()
+        stopping.join(5)
+        loop.join(5)
+        self.assertEqual((stopping.is_alive(), loop.is_alive(), server.socket.fileno()), (False, False, -1))
+
+    @cost("tool")
+    def test_entering_a_door_loads_no_server_before_the_command(self):
+        # `enter` is started before every command behind a door, and execs it: what only a door that serves needs
+        # (the HTTP server was 22 ms of its 49) is loaded where it serves, after the command has its turn.
+        import subprocess
+        loaded = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import door; "
+                                 "print(sorted(m for m in ('http.server', 'http.client', 'email.utils', 'hashlib', 'ssl') if m in sys.modules))",
+                                 str(HERE)], capture_output=True, text=True)
+        self.assertEqual((loaded.returncode, loaded.stdout.strip()), (0, "[]"), loaded.stderr[-300:])
 
     @cost("tool")
     def test_an_open_door_whose_run_is_over_asks_nobody_and_answers_no_one_it_still_held(self):
@@ -703,7 +735,7 @@ raise SystemExit(bool(missing))
             def log_message(self, *args):
                 pass
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), SendsOn)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+        threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         mirror = f"http://127.0.0.1:{server.server_address[1]}/"
@@ -727,7 +759,7 @@ raise SystemExit(bool(missing))
                 pass
         fixture_url = self.url
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), SendsBack)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+        threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         # By the rule's own list, `localhost` is outside the machine here and 127.0.0.1 is the machine: the source is
@@ -809,7 +841,7 @@ raise SystemExit(bool(missing))
             def log_message(self, *args):
                 pass
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Unauthorized)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+        threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         dead = f"http://127.0.0.1:{server.server_address[1]}/"
@@ -837,7 +869,7 @@ raise SystemExit(bool(missing))
                     return
                 super().do_GET()
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(DropsOnce, directory=str(self.repository)))
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+        threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         flaky = f"http://127.0.0.1:{server.server_address[1]}/"

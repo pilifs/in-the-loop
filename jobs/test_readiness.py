@@ -104,7 +104,7 @@ class NestedBuild(unittest.TestCase):
         self.addCleanup(patched.stop)
         Quiet.seen = []
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(self.repository)))
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
         self.url = f"http://127.0.0.1:{self.server.server_address[1]}/"
@@ -589,7 +589,7 @@ class WhatIsWithheld(NestedBuild):
             def log_message(self, *args):
                 pass
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), SendsOn)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+        threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         for allow in ([], ["https://repo.example.invalid/"]):
@@ -615,7 +615,7 @@ class WhatIsWithheld(NestedBuild):
             def log_message(self, *args):
                 pass
         moves = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Moves)
-        threading.Thread(target=moves.serve_forever, daemon=True).start()
+        threading.Thread(target=moves.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
         self.addCleanup(moves.server_close)
         self.addCleanup(moves.shutdown)
         ends = []
@@ -814,7 +814,7 @@ class AnOperation(unittest.TestCase):
             for name in ("a.pom", "b.pom", "c.pom"):
                 (root / "repository" / name).write_text(name)
             server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root / "repository")))
-            threading.Thread(target=server.serve_forever, daemon=True).start()
+            threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
             self.addCleanup(server.server_close)
             self.addCleanup(server.shutdown)
             url = f"http://127.0.0.1:{server.server_address[1]}/"
@@ -853,7 +853,7 @@ class AnOperation(unittest.TestCase):
                 pass
         with tempfile.TemporaryDirectory() as d:
             server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Broken)
-            threading.Thread(target=server.serve_forever, daemon=True).start()
+            threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
             self.addCleanup(server.server_close)
             self.addCleanup(server.shutdown)
             url = f"http://127.0.0.1:{server.server_address[1]}/"
@@ -881,7 +881,7 @@ class AnOperation(unittest.TestCase):
                         seen.append(sorted(p.relative_to(staging).as_posix() for p in staging.rglob("*") if p.is_file()))
                     super().do_GET()
             server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Looks, directory=str(root / "repository")))
-            threading.Thread(target=server.serve_forever, daemon=True).start()
+            threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
             self.addCleanup(server.server_close)
             self.addCleanup(server.shutdown)
             url = f"http://127.0.0.1:{server.server_address[1]}/g/a/1/"
@@ -924,7 +924,7 @@ class AnOperation(unittest.TestCase):
             def log_message(self, *args):
                 pass
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), NotNow)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+        threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         url = f"http://127.0.0.1:{server.server_address[1]}/"
@@ -1181,7 +1181,7 @@ class NegativeCacheAndRoutingTest(unittest.TestCase):
                 pass
 
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+        threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         base = f"http://127.0.0.1:{server.server_address[1]}/"
@@ -1347,7 +1347,7 @@ class DynamicHostConcurrencyTest(unittest.TestCase):
                 pass
 
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), ThrottleOnce)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+        threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         base = f"http://127.0.0.1:{server.server_address[1]}/"

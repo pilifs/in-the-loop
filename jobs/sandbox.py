@@ -25,10 +25,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import select
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 REFUSED = 125      # the exit of `run` when the network could not be taken away: nothing was run
@@ -221,6 +223,42 @@ def probe(home: Path | None = None) -> dict:
                    "namespace that ends with the command, and no socket file of a service of the host's",
             "probe": seen, **({} if off else {"why": "the sandbox started, and the probe inside it found an interface besides "
                                                     "loopback, a connection or a name lookup that worked, or a socket of the host's that answers"})}
+
+
+def wait(process: subprocess.Popen, timeout: float | None) -> int:
+    """`process.wait(timeout)`, told of the end by the kernel (a pidfd) where it can be. Python's own wait with a
+    time limit looks, and then sleeps twice as long as before, up to 50 ms (`subprocess.Popen._wait`): it sees an
+    end 1, 3, 7, 15, 31, 63 or 113 ms after it began to wait and then every 50, so a command of 70 ms is over at
+    113. A short step behind a door is of that length, and a round is several."""
+    if timeout is None or process.returncode is not None:
+        return process.wait(timeout)
+    try:
+        fd = os.pidfd_open(process.pid)
+    except (AttributeError, OSError):      # no such call here, or no descriptor to spare: Python's wait
+        return process.wait(timeout)
+    deadline = time.monotonic() + timeout
+    try:
+        ended = select.poll()
+        ended.register(fd, select.POLLIN)
+        # One call waits a million seconds at most (it counts in milliseconds, in 31 bits), and never less than none.
+        while not ended.poll(min(max(deadline - time.monotonic(), 0), 1_000_000) * 1000):
+            if time.monotonic() >= deadline:
+                raise subprocess.TimeoutExpired(process.args, timeout)
+    finally:
+        os.close(fd)
+    return process.wait()
+
+
+def run(argv: list[str], timeout: float | None, **popen) -> int:
+    """A command's exit code, as `subprocess.run(argv, timeout=timeout, **popen).returncode` gives it for a command
+    with no pipe to read, waited for with `wait`. A command whose time is up is killed and waited for before
+    `subprocess.TimeoutExpired` leaves here, and so is one whose wait was interrupted."""
+    with subprocess.Popen(argv, **popen) as process:
+        try:
+            return wait(process, timeout)
+        except BaseException:
+            process.kill()
+            raise
 
 
 def main(argv=None) -> int:
