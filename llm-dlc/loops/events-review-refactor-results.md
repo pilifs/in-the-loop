@@ -204,6 +204,15 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   `jobs/` and the pipeline take 330 s where they took 442, one file at a time, with the same outcomes. The
   runner's file is one the events run changes, so the change waits, written out
   [below](#the-runner-looks-once-a-second-and-a-finished-job-waits-for-the-look).
+- **The job queue's view (a test fixed, and a proposal not applied):** `python3 jobs/pipeline.py view`, which
+  the queue asks at a domain start, a review and a landing, and every agent asks as `status`, takes 7.8 s and
+  2.7 GB of memory on this repository. A third of the time and nearly all the memory are one cache file,
+  934 MB, that holds every job id once for each of 4,096 heads, though the heads record only 157 different
+  sets of jobs; every view parses it, and writes it again whole when a head is new. Keyed by the tree of the
+  results folder, in a trial that gives the same answer on the repository's 211 heads, the file is 15 MB and
+  the read takes 0.15 s and 72 to 120 MB. The reader is in a file the events run changes, so that waits,
+  written out [below](#what-the-job-queues-view-costs). Two tests reached that view of the real checkout from
+  a made-up one; they now have a stand-in, and `test_round_handoff.py` takes 22 s where it took 58.
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
   its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
   the events run's (E29, E31, E34, E37).
@@ -4126,6 +4135,36 @@ jobs of two in the next, six and five in the two after: each waits for a second 
 beside the first) and some 0.15 s a test in which the first command in each throwaway repository compiles the
 28 modules it imports.
 
+### Two tests asked the real checkout for its job queue
+
+`jobs/setup.py` runs `jobs/pipeline.py` of the checkout its own file is in, whatever root its caller works on
+(`pipeline`, `queue_view`, `jobs/setup.py:1666-1676`). The queue asks for that view when it writes a handoff
+again after a landing (`llm-dlc/tools/brief_queue.py:3588-3603`) and when it repairs one. Two tests of
+`llm-dlc/tools/test_round_handoff.py`, built on the made-up checkout of `test_queue_kinds.py`, reach those
+lines: `test_a_landing_neither_returns_nor_starts_a_member_of_a_sealed_round_and_rewrites_no_handoff_for_it`
+and `test_a_views_pin_ends_when_its_round_is_abandoned_and_a_staged_round_pins_from_its_parents_own_checkout`.
+Each then ran the real repository's `pipeline.py view`, three calls between them at 7.6 to 7.9 s and 2.7 GB a
+call ([below](#what-the-job-queues-view-costs)), and handed the answer to `project_evidence.write_handoff`,
+which fails on the made-up comparison (`KeyError: 'setup'`) before it reads the view. A profile of the first
+test shows 15.9 of its 16.9 s in those child processes. The calls also wrote the 934 MB cache again whenever a
+head was new, from a test.
+
+`World.setUp` now stands in for both functions: `queue_view` answers with an empty view, which is what a
+checkout without jobs has and what the other test files give it, and `pipeline` raises an `AssertionError`
+that names its arguments, so a test that reaches the real pipeline fails. With an empty view the two tests do
+what they did (the same `KeyError`, nothing written, the same assertions pass). Across the 227 tests of the
+five files built on that world, no other test reaches either function.
+
+| | Before | After |
+|---|---:|---:|
+| the two tests | 31.5 s | 0.4 s |
+| `llm-dlc/tools/test_round_handoff.py`, 116 tests, wall | 58.2 s | 21.9 s |
+| the same, CPU of the process and its children | 58.8 s | 19.6 s |
+
+One test pins it, in a millisecond: the world's view is empty and its `pipeline` raises. With the two
+stand-ins taken out it fails after 8.8 s, on the real view. The rule is in
+[the operating notes](../operating-notes.md#a-test-on-a-made-up-checkout-stands-in-for-the-job-pipeline).
+
 ## What the session sync costs
 
 ### The commit index asks whether a change is empty only where that is read
@@ -4228,6 +4267,158 @@ test, of `sync.workspace_roots` against a stand-in jj: one call, the same list f
 snapshot. Each fails with its change taken out. `prune_workspaces.py` and `vm_inventory.py` ask in the earlier
 form still: a person runs them, seldom.
 
+## What the job queue's view costs
+
+A proposal, measured and not applied: the reader is in `jobs/pipeline.py`, which the events run's commits
+change. It is landed code from before that run (`269ea890bd`, 2026-12-14).
+
+`python3 jobs/pipeline.py view` gives every job one state. The queue asks for it at a domain start, at a
+review's publication, at a landing's look at the dead-letter list and at a repair
+(`llm-dlc/tools/brief_queue.py:2711,3010,3086,3599,5076,5088`), agents ask for it as `status`, and the runner
+asks the same question of the heads at each scan (`jobs/pipeline.py:1068,2025,4272`). On this repository, with
+4,062 jobs and 211 visible heads, one call takes 7.8 s (5.2 s of CPU in the process, 2.8 s in the system) and
+prints 8.9 MB.
+
+**The recorded-heads cache.** `recorded_on_heads` answers which jobs some head records, so that a job whose
+result is one merge away is not run again. It keeps, for each head it has seen, the sorted list of every job
+id under that head's `verification/results/`, in `recorded-heads-cache.json` in the repository's store, up to
+4,096 heads (`jobs/pipeline.py:921-957,959-1000`). Measured on 2026-12-20:
+
+| | The file as it is | Keyed by results tree (trial) |
+|---|---:|---:|
+| size | 934 MB | 14.7 MB |
+| entries | 4,096 heads | 74 trees |
+| job ids held | 15,643,474 | 245,302 |
+| different lists among them | 157 | 74 |
+| `recorded_on_heads()`, cache warm | 2.7 s | 0.14 to 0.18 s |
+| peak memory of the process | 2,674 MB | 72 to 120 MB |
+| written when a head is new | the whole file, 934 MB | the whole file, 14.7 MB |
+| first call with no cache | (not measured) | 6.0 s, 74 listings |
+
+The heads differ; the jobs they record mostly do not. The line's tip alone records all 3,897 jobs, and the
+4,096 lists are 157 different ones, 29 times less. Every process that asks reads and decodes the whole file (1.8 s
+for the JSON, the rest to check 15.6 million strings one by one, `:939`), holds 2.7 GB while it does, and
+writes all of it again when one head is new, which every commit in any workspace makes it. The file reached
+its limit of 4,096 heads in the six days since the cache was added, so it stays this size.
+
+The trial keys the same cache by the tree of the results folder, which `git cat-file --batch-check` gives for
+all heads in one call of 11 ms, lists a tree once however many heads share it, shares one set among those
+heads in memory, and keeps 256 trees. It writes a file of another name, so that a runner still at work on the
+earlier code is not handed entries it would read as heads. On the real repository's heads, with a scratch
+file for its cache and the real one only read, it returns the same job for the same head, 3,897 of 3,897. In
+an export, the 27 tests of `jobs/test_view.py`, which read the cache, damage it and read it again, pass on
+it, and `verification/test_pipeline.py` ends as it does without the change. It applies to the events run's
+tip `0a1b10fcde5e` as it is:
+
+```diff
+--- jobs/pipeline.py
++++ jobs/pipeline.py
+@@ -917,16 +917,41 @@
+ 
+ _CHANGE_OF = {}     # a head's commit -> its jj change, for whoever cites where a result is
+ 
++_RESULT_TREE = {}   # a commit -> the tree of its results folder: neither changes
++
+ _SHA40 = re.compile(r"^[0-9a-f]{40}$")
+-_RECORDED_CACHE_LIMIT = 4096
++# The file is keyed by the tree of the results folder, which many heads share: keyed by head it held every job id
++# once a head, 934 MB for 4,096 heads of which 157 differed (2026-12-20), read by every view and written again
++# whole at each new head.
++_RECORDED_CACHE_LIMIT = 256
+ 
+ 
+ def _recorded_cache_path() -> Path | None:
+     store = repo_store()
+     if store is not None:
+-        return store / "recorded-heads-cache.json"
++        return store / "recorded-trees-cache.json"
+     state = ROOT / "verification" / ".state"
+-    return (state / "recorded-heads-cache.json") if state.is_dir() else None
++    return (state / "recorded-trees-cache.json") if state.is_dir() else None
++
++
++def _result_trees(heads: list[str]) -> None:
++    """Learn the results folder's tree of each of these commits, in one git call. A commit that has no such folder,
++    or that git cannot read just now, is left out: its results are listed as before."""
++    ask = [h for h in dict.fromkeys(heads) if h not in _RESULT_TREE and _SHA40.fullmatch(h)]
++    if not ask:
++        return
++    try:
++        proc = subprocess.run(["git", "cat-file", "--batch-check=%(objecttype) %(objectname)"], cwd=ROOT, text=True,
++                              input="".join(f"{h}:{RESULTS}\n" for h in ask), capture_output=True)
++    except OSError:
++        return
++    lines = proc.stdout.splitlines()
++    if proc.returncode or len(lines) != len(ask):
++        return
++    for head, line in zip(ask, lines):
++        kind, _, tree = line.partition(" ")
++        if kind == "tree" and _SHA40.fullmatch(tree):
++            _RESULT_TREE[head] = tree
+ 
+ 
+ def _load_recorded_cache(path: Path | None) -> dict[str, list[str]]:
+@@ -974,6 +999,10 @@
+     cache_path = _recorded_cache_path()
+     disk_cache = None
+     dirty_cache = False
++    heads = [line.strip().partition(" ")[0] for line in lines]
++    if any(h and h not in _RECORDED for h in heads):
++        _result_trees(heads)
++    by_tree = {}        # the heads of one scan that share a results tree share its set
+     for line in lines:
+         head, _, change = line.strip().partition(" ")
+         if not head or head == JJ_ROOT_COMMIT:
+@@ -981,18 +1010,24 @@
+         if change:
+             _CHANGE_OF[head] = change
+         if head not in _RECORDED:
+-            if disk_cache is None:
+-                disk_cache = _load_recorded_cache(cache_path)
+-            if head in disk_cache:
+-                _RECORDED[head] = set(disk_cache[head])
++            tree = _RESULT_TREE.get(head)
++            if tree in by_tree:
++                _RECORDED[head] = by_tree[tree]
+             else:
+-                listed = git("ls-tree", "-r", "--name-only", head, "--", f"{RESULTS}/", check=False)
+-                if listed.returncode:
+-                    continue  # a transient read failure is not an immutable empty tree
+-                _RECORDED[head] = layout.recorded(listed.stdout.splitlines())
+-                if _SHA40.fullmatch(head):
+-                    disk_cache[head] = sorted(_RECORDED[head])
+-                    dirty_cache = True
++                if disk_cache is None:
++                    disk_cache = _load_recorded_cache(cache_path)
++                if tree in disk_cache:
++                    _RECORDED[head] = set(disk_cache[tree])
++                else:
++                    listed = git("ls-tree", "-r", "--name-only", head, "--", f"{RESULTS}/", check=False)
++                    if listed.returncode:
++                        continue  # a transient read failure is not an immutable empty tree
++                    _RECORDED[head] = layout.recorded(listed.stdout.splitlines())
++                    if tree:
++                        disk_cache[tree] = sorted(_RECORDED[head])
++                        dirty_cache = True
++                if tree:
++                    by_tree[tree] = _RECORDED[head]
+         for job_id in _RECORDED[head]:
+             found.setdefault(job_id, head)
+     if dirty_cache and disk_cache is not None:
+```
+
+After it lands the 934 MB file is nobody's and can be removed by a person. Until it lands, removing that file
+by hand buys a few days: the next view lists the 211 heads again, once, and the file grows back by one list
+of 230 kB a new head.
+
+**The rest of a view.** In a profile of one call, after the cache: 645 calls of `findmnt` from
+`storage.verify`, each asking the kernel which mount the same folder is on
+(`jobs/storage_copy.py:17-33`, 1.2 s); 205 calls of git (0.9 s); and the readiness receipts, read and checked
+once a job (`jobs/readiness.py:671-681,948`, 1.5 s). The mount question is a safety check where files are
+about to be copied or released, and a view copies nothing: asked once a mount for the length of one view, it
+would be one call. `jobs/storage_copy.py` is free today, but the caller that would say "this is a view" is in
+`jobs/pipeline.py`, so that waits with the rest.
+
 ## Next
 
 1. Review events-run cycle 33 and whatever follows, starting after `3b081fc0a62c`.
@@ -4256,7 +4447,9 @@ form still: a person runs them, seldom.
 6. When the events run has ended and its line has landed: E1's two store changes, with the benchmark, as the first
    refactor that may touch `engine/local`; the runner's wait for a job's end in place of its second of sleep
    ([above](#the-runner-looks-once-a-second-and-a-finished-job-waits-for-the-look)), with a test that a run of
-   one stub job ends in well under a second; the frames' checksums on several threads in `engine/src/journal.rs`,
+   one stub job ends in well under a second; the recorded results keyed by their tree
+   ([above](#what-the-job-queues-view-costs)), with a test that two heads of one results tree are one entry,
+   and then one `findmnt` a mount for a view; the frames' checksums on several threads in `engine/src/journal.rs`,
    with a person's word on whether a recorder may take more than one core, or eight at a time in lanes, with a
    person's word on the level the binary is built for
    ([above](#sha-256-with-its-rounds-unrolled)); a projection fed as the store verifies, which would take a reading
@@ -4558,3 +4751,15 @@ through a client with no limit, and where that raised, `itl sessions`, one more 
 then `itl events --json` and a listing of the journal's folder. The stand-in recorders are two shell scripts,
 `exec sleep 30`, and the real binary with the same arguments followed by `exec sleep 30`. For E58: cycle 29's
 damage script under `llm-dlc/tools` and under the copy of cycle 31's tools.
+For the job queue's view: `python3 jobs/pipeline.py view` timed with the shell's `time` and run once under
+`cProfile`; the cache file read with `json.loads` in a process of its own, its peak memory from
+`resource.getrusage`, its lists counted as tuples in a set; `git cat-file --batch-check` on
+`COMMIT:verification/results` for the heads of `jj log -r 'visible_heads() ~ root()'` and for the cache's
+keys. For the trial: `jobs/pipeline.py` of an export with the change, loaded as a module with `ROOT` set to
+this checkout and `_recorded_cache_path` answering a scratch file, `recorded_on_heads()` called twice with the
+in-memory tables cleared between, beside the landed function with its save replaced by nothing, and the two
+answers compared as sorted pairs. For the two tests: `brief_queue.refresh_handoffs` and
+`project_evidence.write_handoff` wrapped to record what they were given and returned, the tests run with the
+real `queue_view` and with one that answers `{}`; then every test of `test_queue_kinds.py`,
+`test_queue_agents.py`, `test_round_handoff.py`, `test_worker_view.py` and `test_forked_proving.py` with
+`job_setup.pipeline` replaced by a function that records the test that called it and raises.

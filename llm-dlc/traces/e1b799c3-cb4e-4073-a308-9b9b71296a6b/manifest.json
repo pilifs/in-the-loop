@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T14:47:16.784Z",
-  "duration_seconds": 49712,
+  "ended": "2026-12-20T15:14:34.805Z",
+  "duration_seconds": 51350,
   "stats": {
     "turns": 13,
-    "api_calls": 2239,
-    "tool_calls": 2320,
+    "api_calls": 2286,
+    "tool_calls": 2367,
     "tool_errors": 20,
     "compactions": 16,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 4478,
-      "output_tokens": 2676645,
-      "cache_read_input_tokens": 524705813,
-      "cache_creation_input_tokens": 6312134
+      "input_tokens": 4572,
+      "output_tokens": 2731077,
+      "cache_read_input_tokens": 540540003,
+      "cache_creation_input_tokens": 6409305
     }
   },
   "tools": {
-    "Bash": 2214,
+    "Bash": 2261,
     "Read": 47,
     "Edit": 30,
     "Write": 26,
@@ -303,24 +303,24 @@
     {
       "index": 16,
       "started": "2026-12-20T14:00:49.665Z",
-      "ended": "2026-12-20T14:47:16.784Z",
+      "ended": "2026-12-20T15:14:34.805Z",
       "turns": 0,
-      "api_calls": 115,
+      "api_calls": 162,
       "usage": {
-        "input_tokens": 230,
-        "output_tokens": 106884,
-        "cache_read_input_tokens": 19328108,
-        "cache_creation_input_tokens": 270860
+        "input_tokens": 324,
+        "output_tokens": 161316,
+        "cache_read_input_tokens": 35162298,
+        "cache_creation_input_tokens": 368031
       },
-      "peak_context_tokens": 286284
+      "peak_context_tokens": 383455
     }
   ],
   "log": {
-    "sha256": "d939aa9c645519fc50e363ad312e7f25076db72246437a8e975d8297612c0e4a",
-    "bytes": 15979487,
-    "lines": 11074,
+    "sha256": "ff049a1f29e3d970d825b286eb9f0620641c7243ed4b2d8483c61e959cdcfa3b",
+    "bytes": 16260552,
+    "lines": 11300,
     "gzip_bytes": null,
-    "cutId": "74b9b070021f274ffae6bb2c2c302ce3e879660d2906ed5ce0e40ebf1cb1cd81",
+    "cutId": "7142726f3f3e21bc901d9124388917b5c7f979a9f9b0a39a9c2566582bd42e0e",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -867,6 +867,14 @@
       "summary": "Record the review of the events run's cycle 32",
       "body": "Cycle 32 of the events run (e25857a16fdb, 9f76b8d7e165, 3b081fc0a62c) was read by revision and checked on an export with a release build, cycle 31's tools beside it. It fixes two findings. E58: the controller's and the intake's readers name a row they cannot read, and of 30,762 runs of the nine reports on damaged rows none ends in a traceback, where 66 did. E59: a waiting writer holds new readers at a second lock, and appends behind two, three, four and eight programs reading back to back are all made, where cycle 30 made 3 of 12 and 0 of 30.\n\nTwo findings are new, both low and reproduced. E60: the observers' five-second limit on each recorder call ends a slow append with a kill; of 70 appends killed at random points on 30,000 events, 7 left an unfinished append that every reader refuses until a later append completes it, and the killed writers' temporary files stay. E61: nothing lets a reader past writers that keep arriving, so two programs appending back to back refuse every read after its two seconds (0 of 30 on 3,000 events, 0 of 12 on 30,000), where the builds of cycles 28 and 30 made every one; three writers resting 0.2 s between appends do the same. Each has a suggested fix on the results page.\n\nThe nine reports print the same under both versions on seventeen journals, the engine's views on six, the three demonstrations end as before, the export's tests pass, and a trial merge conflicts only in the test inventory and one trace manifest. Only the results page and a change note change.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "d939aa9c645519fc50e363ad312e7f25076db72246437a8e975d8297612c0e4a"
+    },
+    {
+      "change_id": "xtntrlpvuuslnrtsxytxmktynrluzppu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the queue tests a job queue of their own, and record what the real one's view costs",
+      "body": "jobs/setup.py runs the job pipeline of the checkout its own file is in, whatever root its caller works on, so two tests of llm-dlc/tools/test_round_handoff.py, built on a made-up checkout, ran the real repository's 'pipeline.py view' three times: 7.6 to 7.9 s and 2.7 GB of memory a call, for an answer handed to a function that fails before it reads it, and with the real cache file written again from a test. World.setUp in test_queue_kinds.py now stands in for both functions: queue_view answers with an empty view and pipeline raises, naming its arguments. The two tests do what they did, and the file takes 21.9 s where it took 58.2 (CPU 19.6 s for 58.8), with the same 116 tests. One new test pins it in a millisecond and fails, after 8.8 s on the real view, with the stand-ins removed. No other test of the five files on that world reaches either function. The rule is in the operating notes.\n\nThe results page also records why that view is slow, as a proposal that is not applied because jobs/pipeline.py is a file the events run changes: recorded-heads-cache.json is 934 MB, every job id once for each of 4,096 heads that record only 157 different sets; every view, status and runner scan decodes it (2.7 s, 2,674 MB peak) and writes it whole when a head is new. A trial keyed by the tree of the results folder returns the same job for the same head on the repository's 211 heads from a file of 14.7 MB, in 0.15 s and about 100 MB, and passes jobs/test_view.py in an export. Its patch, which applies to the events run's tip, is on the page with the measurements.\n\nVerified with the tests chosen for the change: 38 files, 884 tests, none skipped, all passing.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "ff049a1f29e3d970d825b286eb9f0620641c7243ed4b2d8483c61e959cdcfa3b"
     }
   ],
   "logs": {
@@ -1488,6 +1496,15 @@
       "lines": 11074,
       "gzip_bytes": null,
       "cutId": "74b9b070021f274ffae6bb2c2c302ce3e879660d2906ed5ce0e40ebf1cb1cd81",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "ff049a1f29e3d970d825b286eb9f0620641c7243ed4b2d8483c61e959cdcfa3b": {
+      "url": null,
+      "bytes": 16260552,
+      "lines": 11300,
+      "gzip_bytes": null,
+      "cutId": "7142726f3f3e21bc901d9124388917b5c7f979a9f9b0a39a9c2566582bd42e0e",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

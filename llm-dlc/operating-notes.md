@@ -1113,6 +1113,21 @@ the tests' own syncs were 84 s of 2,049 s that day, in files that each build a w
 (`test_brief_queue.py`, `test_wave_operations.py`, `test_artifacts.py`, `test_promotion.py` and
 `test_brief_batch.py` lead, with 6 to 8 s each).
 
+## A test on a made-up checkout stands in for the job pipeline
+
+`jobs/setup.py` runs the job pipeline of the checkout its own file is in (`pipeline()`, and `queue_view()` on top
+of it), whatever root its caller works on. A test that drives the queue, a landing or a handoff in a temporary
+folder and reaches `project_evidence.job_setup.queue_view()` therefore reads the real repository's job queue. A
+fixture replaces both: `World.setUp` in `llm-dlc/tools/test_queue_kinds.py` gives `queue_view` an empty view and
+makes `pipeline` raise an `AssertionError` that names its arguments, so a test that reaches the real pipeline
+fails where it used to pass slowly. A test that needs a view gives one
+(`mock.patch.object(setup, "queue_view", return_value=view)`, as `jobs/test_setup.py` does).
+
+**Why:** on 2026-12-20 `python3 jobs/pipeline.py view` took 7.8 s and 2.7 GB of memory on this repository, and
+wrote a 934 MB cache file again whenever a head was new. Two tests of `test_round_handoff.py` reached it three
+times, 32 of the file's 58 s, to hand the answer to a function that fails before it reads it; what they did
+also depended on the real queue. With the stand-in the file takes 22 s and passes the same 116 tests.
+
 ## A test of a command that polls looks more often than a person would
 
 A test that calls a command built to be waited on by a watcher (`single_run.py wait`, which looks every two
