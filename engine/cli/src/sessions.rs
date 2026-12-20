@@ -194,6 +194,9 @@ pub fn show(store: &Store, list: bool, selector: Option<&str>, suffix: &str, out
     view.session(session).ok_or_else(|| format!("unknown session, see itl sessions{suffix}"))?;
     let uses = crate::events::uses(store)?;
     writeln!(out, "session {session}  ·  observed processes in start order")?;
+    if let Some(count) = uses.get(&session) {
+        writeln!(out, "  application references to the session {count}  → itl events --from {session}{suffix}")?;
+    }
     let workflow = Workflow::read(&store.history()?)?;
     let steps = workflow.steps.iter().map(|s| (s.invocation, s)).collect();
     let next = successors(&workflow, &steps, session);

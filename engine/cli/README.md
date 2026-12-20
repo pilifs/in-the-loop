@@ -72,7 +72,9 @@ Use [application events](../python/events.md) to record a batch from a program o
 With `itl run --events -- PROGRAM`, a cooperating child can refer to the invocation directly.
 Open `itl show` and follow the printed `itl events --from ID` command to see its recorded results.
 Use an event ID in the same command to trace its inputs and see which other events used it.
-Two events that just share an input remain separate.
+An application can cite a whole session by ID when it cannot identify a particular turn.
+Look for those references under the session heading. Each invocation lists only its own
+references. Two events that just share an input remain separate.
 
 After `itl snapshot DIRECTORY`, try `itl sessions --offline COPY` with the printed snapshot path.
 The suggested `show`, `events` and `why` commands carry that path through each step.

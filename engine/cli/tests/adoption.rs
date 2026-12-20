@@ -1494,6 +1494,31 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     assert!(!read(&repo, &["why", &first]).contains("check rounding"));
     let corrected = read(&repo, &["why", &first, "--file", "rule"]);
     assert!(corrected.contains("No new matches") && !corrected.contains(&later));
+    read(&repo, &["python", "--events", "."]);
+    let (owner, start) = (&a, &example);
+    let note = r#"
+from itl_events import Events, event
+import sys
+owner, start = sys.argv[1:]
+h, _ = Events.launched()
+h.append([event("docs", "opened", "Opened", {}, inputs=[start]),
+          event("docs", "thread", "Discussed", {}, inputs=[owner,owner])])
+assert [r["kind"] for r in h.read(focus=owner)] == ["Discussed"]
+assert [r["kind"] for r in h.read(focus=start)] == ["Opened"]
+"#;
+    let before = read(&repo, &["why", &first]);
+    good(itl(&repo, &["run", "--events", "--", "python3", "-c", note, owner, start]).output().unwrap());
+    assert_eq!(read(&repo, &["why", &first]), before);
+    let copy = tmp.path().join("discussion");
+    fs::DirBuilder::new().mode(0o700).create(&copy).unwrap();
+    let path = read(&repo, &["snapshot", copy.to_str().unwrap()]);
+    for suffix in [vec![], vec!["--offline", path.trim()]] {
+        let show = good(itl(&repo, &["show", owner]).args(&suffix).output().unwrap());
+        assert!(show.contains(&format!("references to the session 1  → itl events --from {owner}")));
+        assert!(show.contains(&format!("application references 1  → itl events --from {start}")));
+        let back = good(itl(&repo, &["events", "--from", owner]).args(&suffix).output().unwrap());
+        assert!(back.contains(&format!("session {owner}  → itl show {owner}")));
+    }
     let dest = tmp.path().join("today's snapshot");
     fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
     let copy = read(&repo, &["snapshot", dest.to_str().unwrap()]);

@@ -279,13 +279,23 @@ fn visit(store: &Store, mut accept: impl FnMut(Export) -> Result<()>) -> Result<
     Ok(())
 }
 
+// Keep references at the declared scope in both directions. A reference
+// to a conversation cannot identify which of its turns an event used.
+fn session_input(store: &Store, id: Id) -> Option<(&'static str, Id)> {
+    match store.view().record(id)?.fact {
+        Fact::Started { session, .. } => Some(("invocation", session)),
+        Fact::Session { .. } => Some(("session", id)),
+        _ => None,
+    }
+}
+
 pub fn uses(store: &Store) -> Result<HashMap<Id, usize>> {
     let mut counts = HashMap::new();
     let mut seen = HashSet::new();
     visit(store, |row| {
         seen.clear();
         for input in row.event.inputs {
-            if matches!(store.view().record(input).map(|r| &r.fact), Some(Fact::Started { .. })) && seen.insert(input) {
+            if session_input(store, input).is_some() && seen.insert(input) {
                 *counts.entry(input).or_default() += 1;
             }
         }
@@ -328,8 +338,8 @@ pub fn read(store: &Store, json: bool, focus: Option<Id>, suffix: &str, output: 
             writeln!(output, "{}  {}  {}  {} v{}  {}  inputs {}",
                 row.offset, row.id, event.source, event.kind, event.version, event.key, json!(event.inputs))?;
             for &input in &event.inputs {
-                if let Some(Fact::Started { session, .. }) = store.view().record(input).map(|r| &r.fact) {
-                    writeln!(output, "    invocation {input}  → itl show {session}{suffix}")?;
+                if let Some((scope, session)) = session_input(store, input) {
+                    writeln!(output, "    {scope} {input}  → itl show {session}{suffix}")?;
                 }
             }
         }
