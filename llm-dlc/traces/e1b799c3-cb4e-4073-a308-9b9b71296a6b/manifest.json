@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T14:28:38.984Z",
-  "duration_seconds": 48594,
+  "ended": "2026-12-20T14:47:16.784Z",
+  "duration_seconds": 49712,
   "stats": {
     "turns": 13,
-    "api_calls": 2187,
-    "tool_calls": 2268,
-    "tool_errors": 19,
+    "api_calls": 2239,
+    "tool_calls": 2320,
+    "tool_errors": 20,
     "compactions": 16,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 4374,
-      "output_tokens": 2617825,
-      "cache_read_input_tokens": 512880157,
-      "cache_creation_input_tokens": 6199869
+      "input_tokens": 4478,
+      "output_tokens": 2676645,
+      "cache_read_input_tokens": 524705813,
+      "cache_creation_input_tokens": 6312134
     }
   },
   "tools": {
-    "Bash": 2162,
+    "Bash": 2214,
     "Read": 47,
     "Edit": 30,
     "Write": 26,
@@ -303,24 +303,24 @@
     {
       "index": 16,
       "started": "2026-12-20T14:00:49.665Z",
-      "ended": "2026-12-20T14:28:38.984Z",
+      "ended": "2026-12-20T14:47:16.784Z",
       "turns": 0,
-      "api_calls": 63,
+      "api_calls": 115,
       "usage": {
-        "input_tokens": 126,
-        "output_tokens": 48064,
-        "cache_read_input_tokens": 7502452,
-        "cache_creation_input_tokens": 158595
+        "input_tokens": 230,
+        "output_tokens": 106884,
+        "cache_read_input_tokens": 19328108,
+        "cache_creation_input_tokens": 270860
       },
-      "peak_context_tokens": 174019
+      "peak_context_tokens": 286284
     }
   ],
   "log": {
-    "sha256": "1d90cddad05c9ab2d869e8459e2f0466d529c5ca1b919791b66b1d6d51034aa9",
-    "bytes": 15659748,
-    "lines": 10861,
+    "sha256": "d939aa9c645519fc50e363ad312e7f25076db72246437a8e975d8297612c0e4a",
+    "bytes": 15979487,
+    "lines": 11074,
     "gzip_bytes": null,
-    "cutId": "ecfbd72890d9eca3c9707eb0991ca11c9958689ee8e8b85d4857f35c4df4620f",
+    "cutId": "74b9b070021f274ffae6bb2c2c302ce3e879660d2906ed5ce0e40ebf1cb1cd81",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -859,6 +859,14 @@
       "summary": "Record a measured proposal for the job runner's one-second look",
       "body": "The job runner (jobs/pipeline.py run) ends each turn of its loop with a one-second sleep, so a job that ends is noticed up to a second later and a run of one stub job takes a second whatever the job takes. The tests start a runner for nearly every case: verification/test_pipeline.py takes 116 s on 46 s of CPU. A trial on two exports of this run's tip replaces the sleep with a wait that a worker ends as it finishes. Its first form failed one test, which showed that the memory floor's relief relied on the second (woken at once, the loop stopped a second job before memory was given back), so the memory look keeps its own once-a-second clock. With that, the 35 test files of jobs/ and the pipeline take 329.7 s where they took 442.3 s, each run alone, with the same outcomes in both exports.\n\nNot applied: jobs/pipeline.py is among the files the events run's commits change, which this run leaves alone. The results page holds the 13-line patch (it applies to the events run's tip 640f6385e288), the table of times, the reproduction, and an entry under Next for when that line has landed. Only the results page and a change note change.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "1d90cddad05c9ab2d869e8459e2f0466d529c5ca1b919791b66b1d6d51034aa9"
+    },
+    {
+      "change_id": "urvslyruuyzpmrrvxwtzkrsyqxqqzpsw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 32",
+      "body": "Cycle 32 of the events run (e25857a16fdb, 9f76b8d7e165, 3b081fc0a62c) was read by revision and checked on an export with a release build, cycle 31's tools beside it. It fixes two findings. E58: the controller's and the intake's readers name a row they cannot read, and of 30,762 runs of the nine reports on damaged rows none ends in a traceback, where 66 did. E59: a waiting writer holds new readers at a second lock, and appends behind two, three, four and eight programs reading back to back are all made, where cycle 30 made 3 of 12 and 0 of 30.\n\nTwo findings are new, both low and reproduced. E60: the observers' five-second limit on each recorder call ends a slow append with a kill; of 70 appends killed at random points on 30,000 events, 7 left an unfinished append that every reader refuses until a later append completes it, and the killed writers' temporary files stay. E61: nothing lets a reader past writers that keep arriving, so two programs appending back to back refuse every read after its two seconds (0 of 30 on 3,000 events, 0 of 12 on 30,000), where the builds of cycles 28 and 30 made every one; three writers resting 0.2 s between appends do the same. Each has a suggested fix on the results page.\n\nThe nine reports print the same under both versions on seventeen journals, the engine's views on six, the three demonstrations end as before, the export's tests pass, and a trial merge conflicts only in the test inventory and one trace manifest. Only the results page and a change note change.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "d939aa9c645519fc50e363ad312e7f25076db72246437a8e975d8297612c0e4a"
     }
   ],
   "logs": {
@@ -1471,6 +1479,15 @@
       "lines": 10861,
       "gzip_bytes": null,
       "cutId": "ecfbd72890d9eca3c9707eb0991ca11c9958689ee8e8b85d4857f35c4df4620f",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "d939aa9c645519fc50e363ad312e7f25076db72246437a8e975d8297612c0e4a": {
+      "url": null,
+      "bytes": 15979487,
+      "lines": 11074,
+      "gzip_bytes": null,
+      "cutId": "74b9b070021f274ffae6bb2c2c302ce3e879660d2906ed5ce0e40ebf1cb1cd81",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

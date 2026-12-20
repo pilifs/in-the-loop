@@ -7,8 +7,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 31, the eighty-three commits `e27e3e78c2a1` to `640f6385e288`. Fifty-nine
-  findings follow, forty of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
+- **Reviewed:** events-run cycles 1 to 32, the eighty-six commits `e27e3e78c2a1` to `3b081fc0a62c`. Sixty-one
+  findings follow, forty-two of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
   resumes at a journal revision, which E1 asked for and which spares that reader E2; it verifies the whole
@@ -138,6 +138,15 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   which compares every file a commit changed with the outputs recorded for steps started on the commit's
   parent and suggests one link a step. It writes nothing, refuses a change beyond its budget in a line, and
   takes 0.3 to 0.6 s for 4,000 files of 32 MB.
+  Cycle 32 fixes E58 and E59 and brings two findings of its own. `legs` and `briefs` name a controller or
+  intake row they cannot read and go on: of 30,762 runs on damaged rows none ends in a traceback, where 66
+  did. A waiting writer now holds new readers at a second lock, `writer.lock`, and an append behind eight
+  programs reading back to back is made every time, in a tenth of a second. Nothing holds the writers in
+  turn: two programs appending back to back refuse every reader after its two seconds, where the two earlier
+  builds made every read (E61). The cycle's first commit gives each call an observer makes of the recorder
+  five seconds and then kills it. That keeps a stalled recorder from holding a client or a job, as it says;
+  it also makes a kill in the middle of an append an ordinary event, and one such kill in ten leaves the
+  journal refusing every reader until some later append completes the batch (E60).
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -210,7 +219,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 31. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 32. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -220,7 +229,7 @@ cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, 
 `1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, of
 `fd4091db165f`, the end of cycle 9, for E31 to E33, of `22294cc4030d`, the end of cycle 10, for E34 to E36, of
 `3fe8c6733784`, the end of cycle 11, for E37 and E38, of `2b4859732ddf`, the end of cycle 12, for E39, and of
-`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, of `7c955c108dfd`, the end of cycle 18, for E48 and E49, of `f7124870873f`, the end of cycle 19, for E50, of `ea596607df0e`, the end of cycle 20, for E51 and E52, of `cc74e8b91850`, the end of cycle 21, for E53, of `f9add472bb52`, the end of cycle 22, for E54, of `0a0f7a871095`, the end of cycle 23, for E55, of `f38257a327ad`, the end of cycle 24, for E56, of `1c56cf67aca8`, the end of cycle 27, for E57, of `8f6c9ed9a7a5`, the end of cycle 29, for E58, and of `1d6979e6e0dd`, the end of cycle 30, from E59 on.
+`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, of `7c955c108dfd`, the end of cycle 18, for E48 and E49, of `f7124870873f`, the end of cycle 19, for E50, of `ea596607df0e`, the end of cycle 20, for E51 and E52, of `cc74e8b91850`, the end of cycle 21, for E53, of `f9add472bb52`, the end of cycle 22, for E54, of `0a0f7a871095`, the end of cycle 23, for E55, of `f38257a327ad`, the end of cycle 24, for E56, of `1c56cf67aca8`, the end of cycle 27, for E57, of `8f6c9ed9a7a5`, the end of cycle 29, for E58, of `1d6979e6e0dd`, the end of cycle 30, for E59, and of `3b081fc0a62c`, the end of cycle 32, from E60 on.
 *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
@@ -287,6 +296,8 @@ weakness to fix when the file is next open.
 | E57 | low | `import-capture` still reads every client turn strictly: after one client row that does not read, which an append-only journal keeps for good, no capture can be linked to any turn of that journal, and the message blames the binding, the receipt and the capture | `1c56cf67aca8` | `llm-dlc/tools/factory_events.py:91-103,754-759`, `llm-dlc/tools/client_events.py:219-224,304-306` |
 | E58 | low | `legs` and `briefs` end in a Python traceback, exit 1, at one controller or intake row that lacks a field they read: `legs` catches one kind of error from the controller reader and `briefs` catches none, where the other reports refuse in one line or, since cycle 29, name the row and go on | `ba945700bd15`, `4159166d79bf` (found in the review of cycle 29) | `llm-dlc/tools/factory_events.py:649-651,663-668`, `llm-dlc/tools/run_events.py:112-113`, `llm-dlc/tools/intake_events.py:162` |
 | E59 | medium | Readers now share the journal's directory lock and a writer has no way past them: an append waits for an instant with no reader, looking every 5 ms for two seconds, and is then refused. Two programs reading a journal of 30,000 events back to back refuse half the appends, three refuse eleven of twelve, where cycle 28 made every one | `1d6979e6e0dd` | `engine/local/src/lib.rs:177-191` |
+| E60 | low | The observers' five-second limit ends a slow call of the recorder with a kill, and an append killed between its intent and its end leaves the journal with an unfinished append: every reader is refused until some later append completes it, the row whose outcome the caller was told is unknown appears then, and the killed writer's temporary files stay. Of 70 appends killed at random points on 30,000 events, 7 left that state | `e25857a16fdb` | `engine/python/itl_events.py:123-129`, `engine/python/factory_launch.py:8-17`, `engine/local/src/lib.rs:232-233,284-290,321-325`, `engine/local/src/payload.rs:30-34` |
+| E61 | low | A waiting writer now holds new readers at a second lock, and nothing lets a reader past writers that keep arriving: with two programs appending back to back every read is refused after its two seconds (0 of 30 on 3,000 events, 0 of 12 on 30,000), where cycles 28 and 30 made every one. Three writers that each rest 0.2 s between appends do the same | `9f76b8d7e165` | `engine/local/src/lib.rs:117-143` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -2641,6 +2652,167 @@ and add none on a repeat. The 38 tests of `test_factory_events.py` and 26 of `te
 the engine's 39 `adoption` tests. A trial merge of this run's tip with `640f6385e288` conflicts only in the
 generated test inventory and one trace manifest.
 
+### E60 and E61, briefly
+
+- **E60, the observers' time limit kills an append halfway (low, reproduced).** `Events(timeout=…)` passes its
+  limit to `subprocess.run`, which kills the recorder when the time is up (`engine/python/itl_events.py:123-129`),
+  and every optional observation of the factory now sets five seconds (`engine/python/factory_launch.py:8-17`).
+  For a read that is harmless. An append is written in steps: the payload files, the intent (the head's file
+  with the batch pending), the journal's frames, the head again without it
+  (`engine/local/src/lib.rs:284-290,321-325`). A reader that finds a pending batch refuses, "unfinished append,
+  next recording will reconcile it" (`:232-233`). That state took a kill aimed at the right moment when cycle
+  25 was reviewed; the client now makes such kills itself. On a journal of 30,147 events, 150 single-event
+  appends through `Events(timeout=T)`, each `T` drawn between 5 and 300 ms where an append takes 150:
+
+  | Outcome | Appends |
+  |---|---:|
+  | answered | 80 |
+  | killed, nothing written | 62 |
+  | killed after the commit, the reply lost | 1 |
+  | killed between intent and end: an unfinished append | 7 |
+
+  After each of the seven, `itl sessions` ends with exit 2 and that sentence, and the client's `lookup`, the
+  check the new document recommends after a timeout, raises it. The next append completes the batch each time,
+  and the row is then found: the caller was told "outcome unknown", and the row appears whenever another
+  program next writes. At the end the journal reads whole, 30,242 events, and its folder holds four `new-…`
+  and five `tip-…` files that killed writers left (`engine/local/src/payload.rs:30-34`, `lib.rs:285`),
+  which nothing removes. What the commit documents holds: with a stand-in recorder that never answers, the
+  call ends in `TimeoutError` at its limit and nothing is written; with one that commits and then never
+  answers, the row is there and the same append again adds nothing; `factory_launch.observe` behaves the same;
+  a limit that is zero, negative, infinite, a Boolean or text is refused.
+
+  *Failing scenario.* A five-second append is a stalled disk or a very large journal (an append's time grows
+  with the journal, E1: 170 ms at 30,000 events, so three seconds behind a two-second wait for the lock near
+  half a million). A stall is the nearer of the two, and it holds an append in its syncs, of which those after
+  the intent (the folder's, the journal's, the new head's) are at least as many as those before, so a kill
+  that a stall brings falls in the window more often than one in ten. From then on `itl sessions`, `itl log`,
+  `itl why`, every report and every lookup refuse until something appends. In a busy worktree that is the
+  next observation; after the last observation of a run it is until a person reads the sentence and records
+  something. An observer that reads before it writes (the client adapter's check of a controller binding,
+  `llm-dlc/tools/client_events.py:60-70`, a cost estimate's lookups) gives up on that state and records
+  nothing, so it does not clear it either.
+  *Fix:* do not kill a writer. Either the client stops waiting for an append at its limit and leaves the
+  process to end by itself (its output to files, so that nothing blocks on a pipe nobody reads), or the
+  recorder takes the limit (`itl events append --within 5s`) and gives up only before its intent is written.
+  A reader could also take what the head's file says is committed and say that a batch is pending, as the
+  views name a gap, since the pending batch changes nothing before the head.
+
+- **E61, writers that keep arriving refuse every reader (low, reproduced).** `directory_lock` gives a writer a
+  second lock, `writer.lock`, which it holds exclusively from its arrival until it has the directory lock, and
+  which a reader must find free at each of its looks (`engine/local/src/lib.rs:117-143`). Readers at work
+  finish, new ones wait, and the writer gets in: E59 is fixed by it. The same rule has no end when writers
+  follow one another. While one appends, the next arrives and takes the second lock; when the first is done,
+  the second has the directory before any reader may look, and the first, back for its next append, holds the
+  second lock again. A reader finds one of the two locks held at every look for its two seconds. Measured in
+  a new repository and state folder, with programs that make single-event appends back to back through the
+  Python client, and reads (`itl events --json`) made one after the other:
+
+  | Journal | Writer loops | Reads made, cycle 28 | cycle 30 | cycle 32 |
+  |---|---:|---|---|---|
+  | 3,000 events, a read 22 ms | 1 | 30 of 30, median 92 ms | 30 of 30, 85 ms | 30 of 30, 142 ms |
+  | | 2 | 30 of 30, 159 ms | 30 of 30, 163 ms | 0 of 30 |
+  | | 3 | 30 of 30, 187 ms | 30 of 30, 185 ms | 0 of 30 |
+  | | 4 | 30 of 30, 178 ms | 30 of 30, 162 ms | 0 of 30 |
+  | 30,000 events, a read 170 ms | 1 | 12 of 12, 352 ms | 12 of 12, 330 ms | 12 of 12, 349 ms |
+  | | 2 | 12 of 12, 355 ms | 12 of 12, 489 ms | 0 of 12 |
+  | | 3 | 12 of 12, 493 ms | 12 of 12, 593 ms | 0 of 12 |
+
+  Each refusal comes after 2.0 s with "itl: lock acquisition failed because the operation would block", and
+  the writers lose nothing: two loops made 528 and 529 appends in the minute their thirty refusals took. The
+  writers need not be in a tight loop. On the 30,000 events, where an append takes 170 ms, under cycle 32:
+
+  | Each writer rests | 2 writers | 3 writers | 4 writers |
+  |---|---|---|---|
+  | 0.1 s between appends | 0 of 12 reads | 0 of 12 | 0 of 12 |
+  | 0.2 s | 12 of 12 | 0 of 12 | 0 of 12 |
+  | 0.4 s | 12 of 12 | 12 of 12 | 11 of 12 |
+  | 0.8 s | 12 of 12 | 12 of 12 | 11 of 12 |
+
+  So about six appends a second, from more than one program, refuse every reader of a journal of this size,
+  and fewer as appends grow slower with the journal (E1).
+
+  *Failing scenario.* Two imports at once, an import beside a client adapter that records a tool row a call,
+  the observers of several jobs that end together. While they last, `itl sessions`, `itl log`, `itl why` and
+  every report end with the lock's refusal, and so does an observer's own read: the client adapter looks its
+  controller binding up before it records a turn (`llm-dlc/tools/client_events.py:60-70`), and a refused
+  lookup leaves the turn unrecorded. A read can be asked again, which is why this is low where E59 was
+  medium: there the refused party was an append, and its row was lost.
+  *Fix:* bound the preference. A reader that has waited at the second lock for half its budget goes on to the
+  directory lock without it, as a reader from before the commit does. Against writers in a row that is cycle
+  30's behaviour, in which every read above was made; and a writer still gets past readers in a row, since
+  each of them defers for a second, which is longer than a read takes on any journal under 170,000 events.
+
+#### Read and found correct in cycle 32
+
+Three commits. `e25857a16fdb` is the Python client and the factory's observers: a time limit for each call of
+the recorder (E60). `9f76b8d7e165` is the store's lock (E61). `3b081fc0a62c` is Python: the controller's and
+the intake's readers name a row they cannot read. Checked on an export of `3b081fc0a62c` with a release build
+of it, and with cycle 31's tools in a folder beside its own.
+
+**E59 is fixed.** The scenario of E59 again, on new journals, with the builds of cycles 28, 30 and 32:
+
+| Journal | Reader loops | Appends made, cycle 28 | cycle 30 | cycle 32 |
+|---|---:|---|---|---|
+| 3,000 events | 4 | 30 of 30, median 108 ms | 11 of 30 | 30 of 30, median 96 ms |
+| | 8 | 30 of 30, 136 ms, slowest 751 ms | 0 of 30 | 30 of 30, 100 ms, slowest 161 ms |
+| 30,000 events | 2 | 12 of 12, 432 ms | 3 of 12 | 12 of 12, 353 ms |
+| | 3 | 12 of 12, 871 ms, slowest 1.13 s | 1 of 12 | 12 of 12, 343 ms, slowest 386 ms |
+
+An append now waits for the readers at work and no longer, so it is quicker behind readers than under cycle
+28, where it took its turn among them. Of 8, 16 and 32 readers started at once on 30,000 events none is
+refused, as under cycle 30. A journal written before the commit has no `writer.lock` and is read as before;
+the first append of the new build makes the file, mode 600, and the builds of cycles 28 and 30 read and
+append beside it (they did all through the measurements of E61). The copies the demonstrations keep hold no
+`writer.lock`, and their live journals do. A reader whose output nobody consumes does not hold the lock: with
+`itl events --json`, `events`, `log` or `sessions` stalled on a pipe, an append is made in 0.2 to 0.3 s.
+
+**E58 is fixed.** `intake_events.briefs` and `run_events.legs` now read each row through the shared
+`checked_link`, which hands a row that raises to the gap callback (`llm-dlc/tools/factory_events.py:415-423`,
+`llm-dlc/tools/intake_events.py:155-216`, `llm-dlc/tools/run_events.py:84-162`), and the two reports and
+`brief_intake.py show --history` pass one. The cycle 29 damage run again, 83 rows of the Codex
+demonstration's journal damaged one field at a time, each of the nine reports run on each, 30,762 runs a
+version:
+
+| What a report does | Cycle 31 | Cycle 32 |
+|---|---:|---:|
+| ends in a Python traceback | 66 | 0 |
+| refuses in one line | 1,235 | 1,123 |
+| prints, with the row named | 2,230 | 2,461 |
+| prints other bytes without a word | 1,183 | 1,140 |
+| prints the same bytes | 26,048 | 26,038 |
+
+A decision that does not read is remembered as one, so its admission is not taken for an admission of the
+earliest form, which carried no decision (`intake_events.py:210-212`): the admission and the starts that cite
+it are then named as gaps too. A controller binding is checked whole before any of it is attached to its
+leg. A program that calls either reader without the callback gets the error, as the commit says.
+
+**The time limit, apart from E60.** The limit is each call's, set by the observers alone: a report, an import
+and a program that builds `Events` itself have none. On a lost reply the plan recorder no longer falls back
+to a second write (`llm-dlc/tools/claim_events.py:117-119`: `TimeoutError` is an `OSError`, which the clause
+below it would have caught), and the two client launchers drop the inherited `ITL_EVENT_INPUT` when their
+selection fails, so a nested client's jobs are not attributed to the turn above
+(`llm-dlc/tools/agent_client.py:776-779`, `llm-dlc/tools/claude_events.py:28`). The loop's question to the
+recorder before a turn, `itl help`, is given five seconds by `timeout` (`llm-dlc/tools/feature-loop.sh:472`);
+it opens no journal.
+
+**The boundary.** `feature-loop.sh`, `single_run.py`, `agent_client.py` and `claude_events.py` change inside
+branches that an absolute `ITL_EVENT_CLI` or `ITL_EVENT_LEGS` opens, and `brief_intake.py` in `show
+--history`, a read. No file of the queue's state, the operational writer, an external service or the
+publication settings changes.
+
+**The reports, the engine's views, the demonstrations, the tests and the merge.** On seventeen journals (the
+12,771 events of every retained review, the seven retained rounds and fifteen demonstration journals of
+cycles 28 to 32) each of the nine reports, as text and as JSON, prints under cycle 32's tools the bytes, exit
+code and standard error it prints under cycle 31's, both with cycle 32's binary. `sessions`, `sessions
+--json`, `log`, `events`, `events --json`, `events reactions`, `show ID --tools` and `why HEAD` print the same
+under the two binaries on six demonstration journals, 48 commands of 48. The three demonstrations end with
+exit 0 and 97, 97 and 98 events, and add none on a repeat. The 39 tests of `test_factory_events.py`, 18 of
+`test_brief_intake.py`, ten of `test_round_events.py`, 31 of `test_project_plan.py`, 44 of
+`test_agent_client.py`, five of `engine/python/test_events.py`, five of `lib/tools/test_cost_observations.py`
+and ten of `jobs/test_batch_observation.py` pass, and the store's three tests and the engine's 39 `adoption`
+tests. A trial merge of this run's tip with `3b081fc0a62c` conflicts only in the generated test inventory and
+one trace manifest.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -4058,7 +4230,7 @@ form still: a person runs them, seldom.
 
 ## Next
 
-1. Review events-run cycle 32 and whatever follows, starting after `640f6385e288`.
+1. Review events-run cycle 33 and whatever follows, starting after `3b081fc0a62c`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -4374,3 +4546,15 @@ lib/tools llm-dlc/tools engine/python examples/tools | tar -x`, the change above
 one, and in each, for `verification/test_pipeline.py`, `verification/test_capture.py` and every
 `jobs/test_*.py`, `python3 -m unittest MODULE` from the file's folder, timed around the process, the first
 folder's files before the second's.
+The cycle 32 checks used an export of `3b081fc0a62c` and a release build of it, with cycle 31's tools beside
+its own. For E59: cycle 30's script with a third binary. For E61: a new repository and state folder, a journal
+written with `Events.append_batches` by cycle 32's binary; for each binary and each number of writers, that
+many Python processes, each calling `Events.append` with one new event in a loop (and resting, where the
+table says so, after each), half a second's wait, then `itl events --json >/dev/null` run and timed twelve or
+thirty times, the exit codes and messages counted, and each writer asked at the end how many appends it made.
+For E60: `Events(".", ITL, timeout=T).append([one event])` 150 times in the folder and state of a journal of
+30,000 events, `T` from `random.uniform(0.005, 0.30)`; after each `TimeoutError` a `lookup` of the event
+through a client with no limit, and where that raised, `itl sessions`, one more append, and the lookup again;
+then `itl events --json` and a listing of the journal's folder. The stand-in recorders are two shell scripts,
+`exec sleep 30`, and the real binary with the same arguments followed by `exec sleep 30`. For E58: cycle 29's
+damage script under `llm-dlc/tools` and under the copy of cycle 31's tools.
