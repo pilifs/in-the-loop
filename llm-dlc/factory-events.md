@@ -730,17 +730,29 @@ python3 llm-dlc/tools/factory_events.py claims bytes
 ```
 
 This check reads a local registration. It needs no provider or checker. Setting an absolute
-`ITL_EVENT_CLI` alone records the plan without a wrapper invocation. A preview, an unsuccessful
-check and a plain read have no effect. Reimport with `--plan-only` after a recording error.
+`ITL_EVENT_CLI` alone records the plan without a wrapper invocation. A preview, a rejected
+plan and a plain read have no effect. If the invocation or client selection belongs to
+another worktree, the local registration can still be saved. The diagnostic tells you
+when attribution is unconfirmed. Reimport with `--plan-only` to recover a registration.
 The imported plan cannot recover an unobserved invocation.
+
+A check can return questions and a first blocker together, with exit status zero.
+For example, try the same two commands with
+`https://github.com/spring-projects/spring-boot/pull/51173` and `claims offline-smoke`.
+Look for **PlanCheckBlocked**. That check stopped before runtime, readback and
+control validation. The plan's **registered blocker** points to a
+`PlanBlockerRecorded` event. It contains the SHA-256 of the blocker text.
+Read the reason in the matching local plan. An import can supply that reference
+even for an older journal where both outcomes were called `PlanChecked`.
+Neither a registration nor a check establishes that a checker ran.
 
 Each check or applied revision records the registration position in force.
 Under a recorded client the action also cites its selected context. Repeating
 the same operation on that registration in the same context adds nothing.
 A different client attempt has its own selection even within one wrapper.
 With only an invocation, the action appears in `claims` without a client
-attribution. In `turns --json` and `legs --json`, `planActions` lists checked
-or revised plans with matching executions and judgments. The `jobs` list
+attribution. In `turns --json` and `legs --json`, `planActions` lists completed
+checks, stops and revisions with matching executions and judgments. The `jobs` list
 contains only resolutions of submissions linked to the attempt.
 
 For a merge case, the observer then checks the frozen selection and membership.
@@ -932,7 +944,7 @@ still refers to its own handoff.
 | Admission | Durable definition, committed decision and `intake_delivery` receipt → BriefDecisionRecorded, BriefAdmitted. Merge round records → RoundDeclared, membership decisions, RoundSealed | Historical intake and round views read ITL. The demo uses ordinary intake with a scripted reviewer and Git plumbing in place of the jj commit service. The retained rounds include refusals and existing reviews. |
 | Agent | `writer_runs`, foreground invocation, `agent_client`, `claude_events` and `CaptureStore` → AgentLegBound, ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured, CaptureLinked | The legs and turns views follow a writer reservation through the scripted Codex, Claude Code or agy client’s submissions. The demo stands in for the detached controller. A saved receipt supplies a verified capture version. Original archival is stubbed. |
 | Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored, JobInputsRecorded, ReadinessReported | Jobs, turns and legs link two requests to one receipt. A second build checks its exported output. The jobs view also links retained Java attempts to shared preparation bundles. |
-| Registration and checks | `project_plan` check and revise, merge membership and collector outputs → ClaimRegistered, PlanRecorded, PlanChecked, PlanRevisionApplied, RoundPlanLinked, ExecutionRecorded, CheckerExecuted or WorkerOutput | The turn identifies the registration it checked. Claims, rounds and jobs connect a merge to registrations before setup and collected attempts before review. Commons IO 879 reuses one retained job for three claims. |
+| Registration and checks | `project_plan` check and revise, merge membership and collector outputs → ClaimRegistered, PlanRecorded, PlanBlockerRecorded, PlanChecked, PlanCheckBlocked, PlanRevisionApplied, RoundPlanLinked, ExecutionRecorded, CheckerExecuted or WorkerOutput | The turn identifies the registration it checked and any early stop. Claims, rounds and jobs connect a merge to registrations before setup and collected attempts before review. Commons IO 879 reuses one retained job for three claims. |
 | Qualification | `project_review.verify_target`, `paired_claims`, `project_assessment` and the retained review → ClaimReviewed, CallerQualification, PairedClaimReviewed, ClaimReassessed | The claims, cases and jobs views separate sides, pairs and later judgments. The jobs view follows the cited worker rows into accepted review editions. No new prover runs. |
 | Landing and review | Git, `Authority.request`, `Authority.admit`, receipt and projection handlers, `writer_reviews.accepted` → SubmissionRecorded, CommitLanded, SubmissionSatisfied, ViewPublished | The submissions view connects a live request with imported receipts and the accepted review. Ordinary intake and preparation run against the retained inputs. Local Git plumbing and a fixture evaluator replace the jj submission service. |
 | Disclosure | `finding_decisions` and the rehearsal guard → FindingAssessed, DisclosureDecision, EvidenceDelivered | The releases view matches the synthetic assessment revision and exact output manifest to a local receipt. One item stays pending. No issue filing or human approval is inferred. |

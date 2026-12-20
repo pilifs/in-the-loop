@@ -336,7 +336,7 @@ def renamed(plan: dict, pairs: dict[str, str]) -> dict:
 
 
 def observe_plan(root, directory, pin, action):
-    """Optional history after a successful operation. Reading a plan has no effects."""
+    """Optional history after checking or revising a plan. Reading a plan has no effects."""
     if os.environ.get("ITL_EVENT_CLI"):
         try:
             import claim_events
@@ -433,7 +433,7 @@ def main(argv=None, root: Path = ROOT) -> int:
             pin = digest((directory / "plan.json").read_bytes()) if os.environ.get("ITL_EVENT_CLI") else None
             result = registered_questions(root, {"project": str(directory.relative_to(root))}, "")
             if pin and result["questions"]:
-                observe_plan(root, directory, pin, "PlanChecked")
+                observe_plan(root, directory, pin, "PlanCheckBlocked" if "firstBlocker" in result else "PlanChecked")
             print(json.dumps(result, indent=2))
             return 0
         if args.command == "show":

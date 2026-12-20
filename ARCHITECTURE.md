@@ -649,7 +649,7 @@ report and the same `PhaseStarted` that a case import records. A matching
 `PhaseFinished` can appear independently. These checks require neither a
 Java verdict nor a session log.
 
-With `ITL_EVENT_CLI` configured, a successful `project_plan.py check` with questions and
+With `ITL_EVENT_CLI` configured, a `project_plan.py check` that returns questions and
 the durable revision writer use the [claim adapter](llm-dlc/tools/claim_events.py).
 `import-java CASE --plan-only` reopens those registrations before setup. A revision records the
 plan's position, including any return to previous bytes. A worker identifies the bytes it ran.
@@ -657,8 +657,14 @@ plan's position, including any return to previous bytes. A worker identifies the
 setup, collector and worker output. The Java reviewer owns qualification. A later caller
 qualification links its collected target and the earlier native JVM observation. The
 `claims` projection reads this history offline, including attempts with no recorded judgment.
-Each `PlanChecked` or `PlanRevisionApplied` identifies the exact registration
-position and wrapper invocation. The action key distinguishes declared inputs
+The registration adapter records a declared blocker separately as `PlanBlockerRecorded`
+with the blocker digest. Only the check command can report `PlanCheckBlocked`
+when the plan returned questions and a first blocker before completing validation.
+It references the blocker for that exact registration. A plain import cannot
+establish that the check ran. Each `PlanChecked`, `PlanCheckBlocked` or
+`PlanRevisionApplied` identifies the registration position and wrapper invocation.
+If the combined append fails, the adapter saves the registration without
+attributing an action to an unavailable invocation. The action key distinguishes declared inputs
 within a wrapper. An earlier key remains valid for its original inputs.
 `factory_events.py turns --invocation ID` selects the attempts under one local
 start. The claim adapter joins a plan operation to a client only through

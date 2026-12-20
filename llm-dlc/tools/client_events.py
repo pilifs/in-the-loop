@@ -308,6 +308,8 @@ def describe_plans(turn, indent, *, detailed=True):
     for action in turn.get("planActions", ()):
         print(indent + action["kind"], json.dumps(action["case"]), "revision", action["revision"], action["event"])
         print(indent + "  registration", action["registration"], "·", len(action["claims"]), "claims")
+        if "blocker" in action:
+            print(indent + "  registered blocker", action["blocker"])
         if not detailed:
             continue
         if origin := action.get("origin"):

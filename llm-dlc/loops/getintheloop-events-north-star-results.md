@@ -4,6 +4,18 @@
 
 ## Where the work stands
 
+[Plan checks](../factory-events.md#record-plans-as-you-work) now distinguish a
+declared blocker from a check that returned early. Two local invocations checked
+the 26 retained blocked plans with 127 current claims. Reimport added zero.
+The 230-event and 257-event views matched offline after removal of the
+disposable checkout. An invocation from another worktree left the local
+registration intact and the action unattributed.
+
+Spring Boot 51173 illustrates the distinction. The retained setup withheld
+the smoke test on both revisions because it needed external discovery.
+Retry the measurement only with a local provider fixture that exercises the
+same operation offline. This run reread the registration and performed no new proof.
+
 With [optional recording](../factory-events.md#follow-a-client-turn), a busy
 journal no longer stops a factory turn. In separate disposable controllers
 the first cycle of each Codex, agy and Claude Code stand-in ran once while

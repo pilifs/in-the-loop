@@ -184,7 +184,8 @@ class Java:
         for revision in [first, *self.force["revisions"]]:
             pin = revision["planSha256"]
             names = []
-            for claim in self.plans[pin]["plan"]["claims"]:
+            plan = self.plans[pin]["plan"]
+            for claim in plan["claims"]:
                 name = claim["id"]
                 if (pin, name) not in self.claims:
                     details = fields(claim, "role statement domain method tasks control guard")
@@ -197,6 +198,13 @@ class Java:
             prior = group.add(self.source, key("plan", revision["revision"], pin), "PlanRecorded",
                               dict(**info, url=self.pair["url"], case=self.path), prior, *names, at=revision.get("at"))
             self.registrations.append((revision["revision"], pin, prior))
+            # An import can establish the declared obstacle, never that
+            # anyone ran the check. Keep existing registration IDs intact.
+            self.blocker = None
+            if blocker := plan.get("blocker"):
+                raw = blocker.encode() if isinstance(blocker, str) else json.dumps(blocker, sort_keys=True).encode()
+                self.blocker = group.add(self.source, key("blocker", prior), "PlanBlockerRecorded",
+                                         dict(planSha256=pin, firstBlockerSha256=digest(raw)), prior)
         self.registration = prior
         if self.handoff is not None:
             self.setup = self.setup_available(group, self.handoff_pin, self.handoff)

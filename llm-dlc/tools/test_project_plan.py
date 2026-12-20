@@ -201,6 +201,78 @@ class TheGate(Checkout):
 
 
 class Revisions(Checkout):
+    def test_a_foreign_invocation_cannot_cost_the_worktree_its_registration(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        import os
+        import claim_events
+        from test_factory_events import History
+
+        project_evidence.write(self.directory / "comparison.json", dict(PAIR, submittedAt="2026-12-10T00:00:00Z"))
+        history = History(self.root)
+        def local(rows):
+            if any("elsewhere" in r["inputs"] for r in rows):
+                raise ValueError("unknown input")
+            return history.append(rows)
+
+        with unittest.mock.patch.dict(os.environ, ITL_EVENT_CLI="/unused", ITL_EVENT_INVOCATION="elsewhere",
+                                      ITL_EVENT_INPUT=""), unittest.mock.patch.object(
+                claim_events.Events, "append", side_effect=local), unittest.mock.patch.object(
+                claim_events.Events, "lookup", return_value={}), redirect_stderr(StringIO()) as err, redirect_stdout(StringIO()):
+            self.assertEqual(project_plan.main(["check", URL], self.root), 0)
+            self.assertIn("plan action unconfirmed", err.getvalue())
+        report, = claim_events.claims(history.rows.values())
+        self.assertEqual(report["actions"], [])
+        self.assertEqual([c["claim"] for c in report["claims"]], ["q1", "c1"])
+
+    def test_plan_blocker_survives_import_but_only_a_check_records_the_stop(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        import os
+        import claim_events
+        import client_events
+        import factory_events
+        from test_factory_events import History
+
+        project_evidence.write(self.directory / "comparison.json", dict(PAIR, submittedAt="2026-12-10T00:00:00Z"))
+        document = plan()
+        document["claims"].pop()  # the control would be required after the blocker
+        reason = "a private setup detail"
+        self.write_plan(dict(document, blocker=reason))
+        history = History(self.root)
+        group = factory_events.Group(history)
+        registration = factory_events.Java(self.root, self.directory, plan_only=True)
+        registration.register(group)
+        group.flush()
+        report, = claim_events.claims(history.rows.values())
+        self.assertEqual(report["actions"], [])
+        self.assertEqual(report["revisions"][0]["firstBlockerSha256"], sha(reason.encode()))
+        context = group.add(client_events.SOURCE, "attempt", "ContextSelected",
+                            dict(invocation="step", session="same", attempt="attempt"), "step")
+        group.flush()
+        with unittest.mock.patch.dict(os.environ, ITL_EVENT_CLI="/unused", ITL_EVENT_INVOCATION="step",
+                                      ITL_EVENT_INPUT=context), unittest.mock.patch.object(
+                claim_events, "Events", return_value=history), redirect_stderr(StringIO()) as err:
+            for _ in range(2):
+                with redirect_stdout(StringIO()) as out:
+                    self.assertEqual(project_plan.main(["check", URL], self.root), 0)
+                self.assertEqual(json.loads(out.getvalue())["firstBlocker"], reason)
+            self.assertEqual(err.getvalue(), "")
+            before = dict(history.rows)
+            self.write_plan(document)
+            self.assertEqual(project_plan.main(["check", URL], self.root), 2)
+            self.assertEqual(history.rows, before)
+        self.assertNotIn(reason, json.dumps(history.rows))
+        rows = list(history.rows.values())
+        action, = claim_events.claims(rows)[0]["actions"]
+        self.assertEqual(action["kind"], "PlanCheckBlocked")
+        self.assertEqual(action["blocker"], registration.blocker)
+        self.assertEqual(action["selection"], context)
+        turn, = factory_events.job_activity(rows)[0]
+        self.assertEqual(turn["planActions"][0]["firstBlockerSha256"], sha(reason.encode()))
+        with self.assertRaisesRegex(ValueError, "registered blocker"):
+            claim_events.claims([row for row in rows if row["id"] != registration.blocker])
+
     def test_plan_check_and_amendments_precede_setup_and_keep_a_reversion(self):
         from contextlib import redirect_stdout
         from io import StringIO

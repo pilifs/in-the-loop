@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T11:30:23.970Z",
-  "duration_seconds": 43327,
+  "ended": "2026-12-20T11:37:33.666Z",
+  "duration_seconds": 43757,
   "stats": {
     "turns": 26,
-    "api_calls": 3275,
-    "tool_calls": 5769,
-    "tool_errors": 80,
+    "api_calls": 3317,
+    "tool_calls": 5842,
+    "tool_errors": 81,
     "compactions": 25,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 6175429,
-      "output_tokens": 1255166,
-      "cache_read_input_tokens": 558013954,
+      "input_tokens": 6205973,
+      "output_tokens": 1264991,
+      "cache_read_input_tokens": 566953602,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2988,
-    "Bash": 2465,
-    "apply_patch": 215,
+    "exec": 3030,
+    "Bash": 2492,
+    "apply_patch": 219,
     "spawn_agent": 64,
     "followup_task": 30,
     "wait": 5,
@@ -470,24 +470,24 @@
     {
       "index": 25,
       "started": "2026-12-20T11:17:37.592Z",
-      "ended": "2026-12-20T11:30:23.970Z",
+      "ended": "2026-12-20T11:37:33.666Z",
       "turns": 1,
-      "api_calls": 78,
+      "api_calls": 120,
       "usage": {
-        "input_tokens": 192898,
-        "output_tokens": 25241,
-        "cache_read_input_tokens": 10682736,
+        "input_tokens": 223442,
+        "output_tokens": 35066,
+        "cache_read_input_tokens": 19622384,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 197146
+      "peak_context_tokens": 227062
     }
   ],
   "log": {
-    "sha256": "0bade0118fc4cf2dea38a2af1a62d1060f06754f665f211014a3e036bedd82e9",
-    "bytes": 46885099,
-    "lines": 25923,
+    "sha256": "033f87a47714a3bac38810c706bd1a1c8705b8fbe85a85df3c9745723b7e6651",
+    "bytes": 47174203,
+    "lines": 26274,
     "gzip_bytes": null,
-    "cutId": "83d71d24e43a930d830667e5d5bef63b2aad2046a6775e6f82f3814dcbee2707",
+    "cutId": "27232a3c8aab174fb5b8669c341171d71b635d3822a4dbd855c390a7fd9de975",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1060,6 +1060,14 @@
       "summary": "Keep factory turns running when event recording cannot start",
       "body": "Applications can use itl run --events-if-available for work they would perform without an observer. On a start failure the recorder discards inherited event references and replaces itself with the command. The ordinary event, tool, once and continuation requirements stay strict. The loop checks for support before dispatch and confirms each Claude turn from the invocation returned by its own selection.\n\nAll 1,064 selected tests passed with zero skips. Disposable Codex, Claude and agy controllers ran the cycle exactly once under a journal lock, then recorded the summary after release. Each client also ran through two normal reservations with matching offline results. The three local demos added zero observations on reimport.",
       "log_sha256": "0bade0118fc4cf2dea38a2af1a62d1060f06754f665f211014a3e036bedd82e9"
+    },
+    {
+      "change_id": "nqqplunvxxzlsuyrovoqkmqksvquklsv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show when a Java plan check stops at a registered blocker",
+      "body": "A check can return questions and a blocker before runtime and control validation. Import the blocker digest at its exact registration, and let the live check cite it in PlanCheckBlocked. Claims, client turns and controller legs can now distinguish this stop from a full check. If the invocation is unavailable in this worktree, save the registration without the action.\n\nAll 3,185 selected tests passed with no skips. Two invocations checked 26 retained blocked plans containing 127 current claims and a repeat import added nothing. Both cutoffs replayed offline. A previous adapter's registrations gained three blocker records without changing earlier history. All nine reports matched at six cutoffs through a separate 3,041-event demonstration.",
+      "log_sha256": "033f87a47714a3bac38810c706bd1a1c8705b8fbe85a85df3c9745723b7e6651"
     }
   ],
   "logs": {
@@ -1699,6 +1707,15 @@
       "lines": 25923,
       "gzip_bytes": null,
       "cutId": "83d71d24e43a930d830667e5d5bef63b2aad2046a6775e6f82f3814dcbee2707",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "033f87a47714a3bac38810c706bd1a1c8705b8fbe85a85df3c9745723b7e6651": {
+      "url": null,
+      "bytes": 47174203,
+      "lines": 26274,
+      "gzip_bytes": null,
+      "cutId": "27232a3c8aab174fb5b8669c341171d71b635d3822a4dbd855c390a7fd9de975",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

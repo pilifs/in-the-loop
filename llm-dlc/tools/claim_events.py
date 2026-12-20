@@ -7,7 +7,7 @@ import sys
 from factory_events import Events, Group, Java, digest, fields, identity, key
 from attempt_events import admission_key, measurement_key, population_key, population_view
 
-PLAN_ACTIONS = ("PlanChecked", "PlanRevisionApplied")
+PLAN_ACTIONS = ("PlanChecked", "PlanCheckBlocked", "PlanRevisionApplied")
 
 
 class JavaGroup(Group):
@@ -57,8 +57,32 @@ class JavaGroup(Group):
         return super().flush()
 
 
+def _action(group, case, invocation, action):
+    context = os.environ.get("ITL_EVENT_INPUT") or None
+    if context in (invocation, case.registration) or (action == "PlanCheckBlocked" and context == case.blocker):
+        context = None
+    parts = action, invocation, case.registration
+    refs = [case.registration, invocation] + ([context] if context else [])
+    position = key(*parts, context)
+    if action == "PlanCheckBlocked":
+        if not case.blocker:
+            raise ValueError("plan check stopped without a matching blocker")
+        refs.append(case.blocker)
+    else:
+        if action == "PlanChecked" and case.blocker:
+            raise ValueError("plan check omitted the registered blocker")
+        # One wrapper can launch several client attempts. Older writers
+        # gave every attempt the same slot. Reuse it only for its own inputs.
+        old = identity(case.source, key(*parts))
+        prior = group.history.lookup([old]).get(old)
+        reuse = prior["inputs"] == refs if prior else context is None
+        if reuse:
+            position = key(*parts)
+    group.add(case.source, position, action, dict(invocation=invocation, planSha256=case.force["planSha256"]), *refs)
+
+
 def record(root, directory, pin, action):
-    """Called by a successful plan check or durable revision, before setup is needed."""
+    """Observe a plan check with questions or a durable revision, before setup is needed."""
     cli = Path(os.environ["ITL_EVENT_CLI"])
     if not cli.is_absolute():
         raise ValueError("ITL_EVENT_CLI must be absolute")
@@ -67,21 +91,20 @@ def record(root, directory, pin, action):
         raise ValueError("plan changed before recording")
     group = JavaGroup(Events(root, cli))
     case.register(group)
-    invocation = os.environ.get("ITL_EVENT_INVOCATION")
-    if invocation:
-        context = os.environ.get("ITL_EVENT_INPUT") or None
-        if context in (invocation, case.registration):
-            context = None
-        # One wrapper can launch several client attempts. Older writers
-        # gave every attempt the same slot. Reuse it only for its own inputs.
-        parts = action, invocation, case.registration
-        old = identity(case.source, key(*parts))
-        prior = group.history.lookup([old]).get(old)
-        refs = [case.registration, invocation] + ([context] if context else [])
-        legacy = prior["inputs"] == refs if prior else context is None
-        position = key(*parts) if legacy else key(*parts, context)
-        group.add(case.source, position, action, dict(invocation=invocation, planSha256=pin), *refs)
-    added = group.flush()
+    if invocation := os.environ.get("ITL_EVENT_INVOCATION"):
+        # Keep the normal append atomic. If the launch or selection belongs
+        # to another worktree, the local registration is still authoritative.
+        count = len(group.rows)
+        try:
+            _action(group, case, invocation, action)
+            added = group.flush()
+        except (OSError, ValueError) as exc:
+            del group.rows[count:]
+            added = group.flush()
+            print(f"ITL plan action unconfirmed ({type(exc).__name__}). Registration saved. "
+                  "Launch in the plan worktree for attribution.", file=sys.stderr)
+    else:
+        added = group.flush()
     # A narrowed checkout may lack the frozen discovery inputs. Keep the
     # registration and its caller even when the separate link cannot be made.
     if case.pair.get("mergeIntake") and case.plan["claims"]:
@@ -315,6 +338,18 @@ def describe_reassessment(item):
         print("    open question, follow the original side or see the first operation in the assessment")
 
 
+def _blocker(plan, by_id):
+    """An older registration can gain its blocker when the same bytes are imported again."""
+    ref = identity(plan["source"], key("blocker", plan["id"]))
+    row = by_id.get(ref)
+    if row is None:
+        return {}
+    if (row["kind"] != "PlanBlockerRecorded" or row["inputs"] != [plan["id"]]
+            or row["data"]["planSha256"] != plan["data"]["planSha256"]):
+        raise ValueError("plan blocker differs from its registration")
+    return dict(blocker=ref, firstBlockerSha256=row["data"]["firstBlockerSha256"])
+
+
 def plan_action(row, by_id):
     """Resolve one revision position, even if a later amendment restored its bytes."""
     import client_events
@@ -323,6 +358,11 @@ def plan_action(row, by_id):
     data, source, kind = row["data"], row["source"], row["kind"]
     revision, pin = plan["data"]["revision"], data["planSha256"]
     parts = kind, invocation, registration
+    blocker = _blocker(plan, by_id)
+    if kind == "PlanCheckBlocked":
+        if not blocker or extra[-1:] != [blocker["blocker"]]:
+            raise ValueError("plan action must name the registered blocker")
+        extra.pop()
     context = extra[0] if extra else None
     if (len(extra) > 1 or data["invocation"] != invocation or plan["source"] != source
             or plan["kind"] != "PlanRecorded" or plan["data"]["case"] != source[5:]
@@ -330,7 +370,7 @@ def plan_action(row, by_id):
             or row["key"] not in (key(*parts), key(*parts, context))):
         raise ValueError("plan action differs from its registration or invocation")
     result = dict(event=row["id"], kind=kind, invocation=invocation, planSha256=pin,
-                  registration=registration, revision=revision)
+                  registration=registration, revision=revision, **blocker)
     if context:
         result["input"] = context
         selected = by_id.get(context)
@@ -366,7 +406,7 @@ def _plans(by_id, only=None):
         plan = groups.setdefault((source, pin), dict(case=source[5:], planSha256=pin, revisions=[],
                                                     claims=[], executions=[], actions=[]))
         if kind == "PlanRecorded":
-            plan["revisions"].append(dict(**data, event=ref, at=row["occurred"]))
+            plan["revisions"].append(dict(**data, event=ref, at=row["occurred"], **_blocker(row, by_id)))
         elif kind in PLAN_ACTIONS:
             plan["actions"].append(plan_action(row, by_id))
         elif kind == "ExecutionRecorded":
@@ -462,7 +502,7 @@ def connect_turns(rows, turns):
             turn = selected.get(action.get("selection"))
             if turn is None:
                 continue
-            detail = dict(**fields(action, "event kind registration revision"), **summary)
+            detail = dict(**fields(action, "event kind registration revision blocker firstBlockerSha256"), **summary)
             if link := links.get(action["registration"]):
                 detail.update(origin=plan["origin"], link=link)
             details[action["event"]] = turn, detail
@@ -505,6 +545,8 @@ def describe(reports):
         for revision in report["revisions"]:
             label = ["after evidence"] if revision.get("afterEvidence") else []
             print("  revision", revision["revision"], *revision.get("kinds", []), *label, revision["event"])
+            if "blocker" in revision:
+                print("    registered blocker", revision["blocker"])
             if "link" in revision:
                 print("    merge link", revision["link"])
         for action in report["actions"]:
