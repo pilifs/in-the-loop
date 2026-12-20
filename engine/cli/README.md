@@ -152,6 +152,8 @@ reported completion and the command inside it failed. Open the finish
 with the printed `inspect` command to follow it to the start. The caller
 chose the format. Even `cat` can print these records, so they cannot identify
 a provider account, a conversation or a contribution to a commit.
+To use this failure in your own workflow, [build a review checklist](../python/events.md#build-a-check-from-one-recorded-turn)
+with the Python client.
 
 For a real client, choose **one** of these commands. Each contacts your
 configured provider with the client's usual permissions. Use the provider's

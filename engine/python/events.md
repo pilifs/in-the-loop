@@ -192,6 +192,59 @@ From a shell, `itl events changes` returns a JSON object. Use `--after HEAD`,
   verifies the journal and loads only the payloads in the selected range.
   For a full integrity check including older payloads use `itl replay`.
 
+## Build a check from one recorded turn
+
+A client can report a completed turn even when a tool failed. Say you want
+a local list of failures to review before landing a fix. Run the
+[offline fixture](../cli/README.md#record-tools-while-a-command-runs) in a
+worktree with a commit. Export the client with `itl python --events .` if
+needed. Save this as `triage.py` beside it. Run `python3 triage.py INVOCATION`
+with the ID printed by `itl run`.
+
+```python
+import sys
+from itl_events import Events, event
+
+history = Events()
+step = sys.argv[1]
+turn = [row for row in history.read(focus=step)
+        if row.get("stdout") == step and row["version"] == 1]
+if not any(row["kind"] == "TurnObserved" for row in turn):
+    raise SystemExit("Choose an invocation with observed tool output")
+failures = {row["id"]: row["data"]["tool"] for row in turn
+            if row["kind"] == "ToolFinished" and row["data"].get("status") == "failed"}
+if not failures:
+    raise SystemExit("No reported tool failures")
+
+def checklist(row, request):
+    by_tool = {}
+    for key in row["inputs"]:
+        by_tool.setdefault(failures[key], []).append(key)
+    return {"byTool": by_tool}
+
+history.subscribe("review", "FailuresSelected", "checklist", checklist)
+selection = event("review", step, "FailuresSelected", {}, inputs=list(failures))
+trigger = history.emit(selection)
+receipt = history.reaction(trigger, "checklist")
+result = receipt and receipt["outcome"]
+if result and result["kind"] == "Completed":
+    for tool, items in result["data"]["byTool"].items():
+        if not items or any(failures.get(item) != tool for item in items):
+            raise SystemExit("Unexpected checklist entry")
+        print(tool, len(items))
+        for item in items:
+            print("itl events inspect", item)
+else:
+    print("No completed checklist for", trigger)
+```
+
+The script selects only explicit failures observed on this invocation's
+stdout. It skips declared imports and tools from other invocations. The installed
+callback runs when the program explicitly emits a new `FailuresSelected` event.
+Running the script again reads the existing checklist. Follow its links back to the original
+tools or run `itl events reactions --from INVOCATION`. Replace the callback
+with your own review policy. Never execute a command from a tool payload.
+
 ## Connect a command to its session
 
 Save this beside the exported client as `guide.py` and run `itl run --events -- python3 guide.py`.
