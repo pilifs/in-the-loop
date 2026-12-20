@@ -4,6 +4,15 @@
 
 ## Where the work stands
 
+[Launches across worktrees](../factory-events.md#when-the-command-works-in-a-different-checkout)
+now preserve local observations. In two linked Git worktrees the previous
+adapters showed zero turns and zero jobs after successful Codex and agy
+stand-ins submitted work. The client worktree now shows both turns, their
+plan checks and four requests for one job. A reused invocation ID attached
+neither turn to the unrelated local commit. Four reports matched offline
+after both worktrees were removed. The launcher and client journals remain
+separate. Start the wrapper in the client worktree for commit attribution.
+
 [Cost estimates](../factory-events.md#inspect-a-test-cost-estimate) reuse
 exact timing events. In a disposable checkout with 4,097 fixture measurements,
 four estimates previously sent 4,097, 4,097, 4,098 and 4,098 timing rows.

@@ -10,6 +10,7 @@ import durable_brief
 import queue_settings
 import queue_state
 from factory_events import Events, Group, digest, fields, identity, key
+import factory_launch
 
 SETTINGS = ("kind client model effort session handover handoverCompactAt "
             "setup setupClient setupEffort earlySetup generate generateClient generateKind "
@@ -128,13 +129,9 @@ def local_tree(root, revision):
 
 def record(root, receipt, paths):
     """Called once, after durable confirmation. Use just the reserved journal files."""
-    cli = Path(os.environ["ITL_EVENT_CLI"])
-    if not cli.is_absolute():
-        raise ValueError("ITL_EVENT_CLI must be an absolute path")
-    group = Group(Events(root, cli))
-    observe(group, local_tree(root, receipt["commit"]), receipt["name"], receipt=receipt, paths=paths,
-            inputs=[os.environ.get("ITL_EVENT_INVOCATION"), os.environ.get("ITL_EVENT_INPUT")])
-    group.flush()
+    group = Group(factory_launch.destination(root))
+    observe(group, local_tree(root, receipt["commit"]), receipt["name"], receipt=receipt, paths=paths)
+    factory_launch.observe(group.history, group.rows, invocation=os.environ.get("ITL_EVENT_INVOCATION"), index=-1)
 
 
 def restore(group, root, name, receipt):

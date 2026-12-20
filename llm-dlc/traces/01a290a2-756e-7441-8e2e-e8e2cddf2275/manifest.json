@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T13:15:39.198Z",
-  "duration_seconds": 49643,
+  "ended": "2026-12-20T13:22:58.094Z",
+  "duration_seconds": 50081,
   "stats": {
     "turns": 30,
-    "api_calls": 3751,
-    "tool_calls": 6604,
-    "tool_errors": 95,
+    "api_calls": 3804,
+    "tool_calls": 6690,
+    "tool_errors": 96,
     "compactions": 29,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 7089968,
-      "output_tokens": 1437861,
-      "cache_read_input_tokens": 641235864,
+      "input_tokens": 7147345,
+      "output_tokens": 1449592,
+      "cache_read_input_tokens": 652595376,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3425,
-    "Bash": 2804,
-    "apply_patch": 259,
-    "spawn_agent": 73,
+    "exec": 3475,
+    "Bash": 2837,
+    "apply_patch": 261,
+    "spawn_agent": 74,
     "followup_task": 34,
     "wait": 7,
     "list_agents": 1,
@@ -58,6 +58,7 @@
     "engine/local/README.md",
     "engine/local/src/lib.rs",
     "engine/python/events.md",
+    "engine/python/factory_launch.py",
     "engine/python/itl_events.py",
     "engine/src/journal.rs",
     "engine/tests/event_engine.rs",
@@ -539,24 +540,24 @@
     {
       "index": 29,
       "started": "2026-12-20T13:05:19.250Z",
-      "ended": "2026-12-20T13:15:39.198Z",
+      "ended": "2026-12-20T13:22:58.094Z",
       "turns": 1,
-      "api_calls": 60,
+      "api_calls": 113,
       "usage": {
-        "input_tokens": 176963,
-        "output_tokens": 21126,
-        "cache_read_input_tokens": 7802271,
+        "input_tokens": 234340,
+        "output_tokens": 32857,
+        "cache_read_input_tokens": 19161783,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 183226
+      "peak_context_tokens": 239297
     }
   ],
   "log": {
-    "sha256": "790b08fe627af217b81a4ad4a8a2049c492b016903db42c8ccaae1a2cdd4c517",
-    "bytes": 53756226,
-    "lines": 29720,
+    "sha256": "762ce05457b0b4a6425021328fb88e5f8652e2e05540caefe17bc3d57a0aaca4",
+    "bytes": 54265341,
+    "lines": 30156,
     "gzip_bytes": null,
-    "cutId": "8fba950c168cf34f0c790778058f6ef47a00f208bcf7d104809f010439654c27",
+    "cutId": "932b5b1951e08ce95cea86b568220311c0d2b9dcd682dc7dea9d8401251224e0",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1193,6 +1194,14 @@
       "summary": "Check application writes against the exact invocation start",
       "body": "Two Git worktrees can use the same invocation ID. Pass the committed start revision to the child and check that group under the writer lock on each append from Events.launched. Refuse a missing launch before staging with a distinct error. Plain imports and older wrappers retain their behavior.\n\nAll 3,507 selected tests passed, including two linked worktrees using one ID. The foreign append, paged import and live emit left the second history unchanged and ran no handler. The local handler still ran after intervening writes. The rounding walkthrough and all three isolated client demos replayed at their saved cutoffs.",
       "log_sha256": "790b08fe627af217b81a4ad4a8a2049c492b016903db42c8ccaae1a2cdd4c517"
+    },
+    {
+      "change_id": "nlptlulntqonyomyxuwyyusmtxqqlrnn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve local factory work when the launcher used another checkout",
+      "body": "Guard inherited attribution with the wrapper’s exact start revision. On a confirmed mismatch, record local source facts and an attribution gap. A Codex or agy turn can pass its own durable selection on to plan checks and submissions without claiming a local invocation. Claude stdout and controller bindings still require their original history.\n\nAll 3,506 selected tests passed. With two linked Git worktrees the previous adapter showed zero turns and zero jobs. The new one showed both client attempts, their checks and four requests for one job, all excluded from the unrelated local commit. The isolated factory demos reimported without additions and six reports matched the previous reader across 74 saved histories. All nine reports replayed at eight cuts and the final 3,042-event snapshot when read serially. Overlapping snapshot readers can still hit the directory lock timeout.",
+      "log_sha256": "762ce05457b0b4a6425021328fb88e5f8652e2e05540caefe17bc3d57a0aaca4"
     }
   ],
   "logs": {
@@ -1904,6 +1913,15 @@
       "lines": 29720,
       "gzip_bytes": null,
       "cutId": "8fba950c168cf34f0c790778058f6ef47a00f208bcf7d104809f010439654c27",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "762ce05457b0b4a6425021328fb88e5f8652e2e05540caefe17bc3d57a0aaca4": {
+      "url": null,
+      "bytes": 54265341,
+      "lines": 30156,
+      "gzip_bytes": null,
+      "cutId": "932b5b1951e08ce95cea86b568220311c0d2b9dcd682dc7dea9d8401251224e0",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

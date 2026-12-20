@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 
 from factory_events import Events, Group, Java, digest, fields, identity, key
+import factory_launch
 from attempt_events import admission_key, measurement_key, population_key, population_view
 
 PLAN_ACTIONS = ("PlanChecked", "PlanCheckBlocked", "PlanRevisionApplied")
@@ -57,12 +58,23 @@ class JavaGroup(Group):
         return super().flush()
 
 
+def _unbound_selection(row):
+    import client_events
+    return (row and row["source"] in client_events.CLIENTS and row["kind"] == "ContextSelected"
+            and row["version"] == 1 and row["data"].get("invocation") is None
+            and client_events.valid_selection(row))
+
+
 def _action(group, case, invocation, action):
     context = os.environ.get("ITL_EVENT_INPUT") or None
     if context in (invocation, case.registration) or (action == "PlanCheckBlocked" and context == case.blocker):
         context = None
+    # A local selection can outlive attribution to its wrapper. A plain
+    # application input without that selection still records only the plan.
+    if not invocation and (not context or not _unbound_selection(group.history.lookup([context]).get(context))):
+        return
     parts = action, invocation, case.registration
-    refs = [case.registration, invocation] + ([context] if context else [])
+    refs = [ref for ref in (case.registration, invocation, context) if ref]
     position = key(*parts, context)
     if action == "PlanCheckBlocked":
         if not case.blocker:
@@ -73,11 +85,12 @@ def _action(group, case, invocation, action):
             raise ValueError("plan check omitted the registered blocker")
         # One wrapper can launch several client attempts. Older writers
         # gave every attempt the same slot. Reuse it only for its own inputs.
-        old = identity(case.source, key(*parts))
-        prior = group.history.lookup([old]).get(old)
-        reuse = prior["inputs"] == refs if prior else context is None
-        if reuse:
-            position = key(*parts)
+        if invocation:
+            old = identity(case.source, key(*parts))
+            prior = group.history.lookup([old]).get(old)
+            reuse = prior["inputs"] == refs if prior else context is None
+            if reuse:
+                position = key(*parts)
     group.add(case.source, position, action, dict(invocation=invocation, planSha256=case.force["planSha256"]), *refs)
 
 
@@ -91,15 +104,21 @@ def record(root, directory, pin, action):
         raise ValueError("plan changed before recording")
     group = JavaGroup(Events(root, cli))
     case.register(group)
-    if invocation := os.environ.get("ITL_EVENT_INVOCATION"):
+    invocation = os.environ.get("ITL_EVENT_INVOCATION") or None
+    if invocation or os.environ.get("ITL_EVENT_INPUT"):
         # Keep the normal append atomic. If the launch or selection belongs
         # to another worktree, the local registration is still authoritative.
         count = len(group.rows)
+        local = group.history
         try:
+            group.history = factory_launch.guarded(local, invocation)
             _action(group, case, invocation, action)
             added = group.flush()
         except (OSError, ValueError) as exc:
             del group.rows[count:]
+            group.history = local
+            if isinstance(exc, factory_launch.LaunchUnavailable):
+                group.rows.append(factory_launch.gap(case.registration))
             added = group.flush()
             print(f"ITL plan action unconfirmed ({type(exc).__name__}). Registration saved. "
                   "Launch in the plan worktree for attribution.", file=sys.stderr)
@@ -353,9 +372,15 @@ def _blocker(plan, by_id):
 def plan_action(row, by_id):
     """Resolve one revision position, even if a later amendment restored its bytes."""
     import client_events
-    registration, invocation, *extra = row["inputs"]
+    registration, *extra = row["inputs"]
     plan = by_id[registration]
     data, source, kind = row["data"], row["source"], row["kind"]
+    invocation = data["invocation"]
+    if invocation is not None:
+        if not extra or extra.pop(0) != invocation:
+            raise ValueError("plan action differs from its invocation")
+    elif not extra or not _unbound_selection(by_id.get(extra[0])):
+        raise ValueError("plan action needs its local client selection")
     revision, pin = plan["data"]["revision"], data["planSha256"]
     parts = kind, invocation, registration
     blocker = _blocker(plan, by_id)
@@ -364,10 +389,10 @@ def plan_action(row, by_id):
             raise ValueError("plan action must name the registered blocker")
         extra.pop()
     context = extra[0] if extra else None
-    if (len(extra) > 1 or data["invocation"] != invocation or plan["source"] != source
+    if (len(extra) > 1 or plan["source"] != source
             or plan["kind"] != "PlanRecorded" or plan["data"]["case"] != source[5:]
             or plan["data"]["planSha256"] != pin or plan["key"] != key("plan", revision, pin)
-            or row["key"] not in (key(*parts), key(*parts, context))):
+            or (row["key"] != key(*parts, context) and (not invocation or row["key"] != key(*parts)))):
         raise ValueError("plan action differs from its registration or invocation")
     result = dict(event=row["id"], kind=kind, invocation=invocation, planSha256=pin,
                   registration=registration, revision=revision, **blocker)
@@ -493,7 +518,7 @@ def connect_turns(rows, turns, *, on_gap=None, evidence=None):
     """Keep plan evidence separate from the work requested by a client."""
     selected = {t["selection"]: t for t in turns if t["selection"]}
     actions = [r for r in rows if r["version"] == 1 and r["kind"] in PLAN_ACTIONS
-               and r["source"].startswith("java/") and len(r["inputs"]) >= 3 and r["inputs"][2] in selected]
+               and r["source"].startswith("java/") and any(ref in selected for ref in r["inputs"][1:3])]
     if not actions:
         return
     # Compute evidence once per distinct plan, even if many attempts
@@ -556,7 +581,7 @@ def describe(reports):
             if "link" in revision:
                 print("    merge link", revision["link"])
         for action in report["actions"]:
-            print(" ", action["kind"], "revision", action["revision"], "invocation", action["invocation"], action["event"])
+            print(" ", action["kind"], "revision", action["revision"], "invocation", action["invocation"] or "unconfirmed", action["event"])
             if "selection" in action:
                 print("    client selection", action["selection"])
         for run in report["executions"]:

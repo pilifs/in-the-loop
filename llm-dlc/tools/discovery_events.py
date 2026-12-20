@@ -3,6 +3,7 @@ from pathlib import Path
 import os
 
 from factory_events import Events, Group, event, fields, identity, merge
+import factory_launch
 import merge_discovery as discovery
 from merge_provider import digest
 
@@ -175,16 +176,21 @@ def restore(group, folder, pin):
 
 def record(events, command):
     """The caller has released discovery's lock. Recording cannot settle a read."""
-    cli = Path(os.environ["ITL_EVENT_CLI"])
-    if not cli.is_absolute():
-        raise ValueError("use an absolute ITL_EVENT_CLI")
-    group = Group(Events(executable=cli))
-    cut = snapshot(group, events)
+    local = factory_launch.destination(".")
     invoked = os.environ.get("ITL_EVENT_INVOCATION")
+    group = Group(local)
+    cut = snapshot(group, events)
     if invoked:
+        group.history = factory_launch.guarded(local, invoked)
         group.add("discovery-commands", digest([invoked, command, cut]), "DiscoveryChecked",
                   dict(command=command), invoked, cut)
-    group.flush_scan(closing=2 if invoked else 1)
+    try:
+        group.flush_scan(closing=2 if invoked else 1)
+    except factory_launch.LaunchUnavailable:
+        group.history = local
+        group.rows[-1] = factory_launch.gap(cut)
+        group.flush_scan(closing=2)
+        factory_launch.warn()
 
 
 def _ordered(cuts, by_id):

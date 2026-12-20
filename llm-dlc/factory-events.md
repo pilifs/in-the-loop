@@ -182,6 +182,27 @@ Every actual submit call gets its own attempt. Previews do nothing.
 An interrupted observer can lose attribution after the job file is durable. A diagnostic reports recording errors.
 Do not resubmit solely to repair history. A receipt can recover the work and outcome, never an unobserved submitter.
 
+### When the command works in a different checkout
+
+Start `itl run --events` in the worktree that owns the work. For example, when
+using `agent_client.py run --cwd DIR`, change to `DIR` first and pass absolute
+paths to the executable and script. This keeps the session, plan checks and
+job requests together. An invocation ID alone can occur in several histories.
+
+The current wrapper supplies the [exact start revision](../engine/python/events.md#connect-a-command-to-its-session).
+If that launch is absent from the target journal, the factory warns and saves
+the local observation there without the inherited invocation or context.
+Look for `LaunchUnconfirmed` with `itl events --from ID` on a submission,
+admission, cost request, plan registration or discovery cut. It records a gap
+in attribution. The command itself can have succeeded.
+
+For Codex or agy with no controller binding, open `factory_events.py turns`
+in the client worktree. **Invocation unconfirmed** means you can follow the
+local selection through tools, plan checks and jobs by factory session.
+The turn has no local wrapper or commit link. Claude confirmation and
+controller bindings still require the original journal. Older launchers and
+manually supplied IDs lack the revision check. Keep those in one worktree.
+
 ## Reopen a reviewed plan
 
 ```sh
@@ -197,7 +218,7 @@ attachment guidance and free-text reasons stay outside this view.
 For authorized intake in a trusted worktree, configure an absolute `ITL_EVENT_CLI` as for jobs.
 The normal preview writes nothing. After confirmation or successful recovery, intake releases its
 locks and records the decision and receipt. Repeating confirmation adds nothing. Save the original
-successful JSON output privately. A diagnostic after acceptance means recording failed.
+successful JSON output privately. An `ITL admission gap` after acceptance means recording failed.
 Reimport the receipt to recover the facts. The receipt alone cannot identify the original caller.
 
 ## Follow a controller launch

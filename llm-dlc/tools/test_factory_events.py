@@ -904,6 +904,74 @@ class Integration(unittest.TestCase):
             history.rows[root]["kind"] = "TurnImported"
             self.assertEqual(client_events.turns(history.rows.values()), [before])
 
+    def test_foreign_launch_keeps_only_the_observed_local_inputs(self):
+        import os
+        from unittest.mock import patch
+        import factory_launch
+        from itl_events import LaunchUnavailable
+
+        stored = History(events.ROOT)
+        decision, = stored.append([events.event("local", "decision", "Reviewed", {})])
+        subject = events.event("local", "confirm", "Confirmed", {}, inputs=[decision])
+        bound = History(events.ROOT)
+        bound.executable = stored.executable = "/unused"
+        env = dict(ITL_EVENT_INVOCATION="step", ITL_EVENT_INPUT="context", ITL_EVENT_START="pin")
+        with patch.dict(os.environ, env, clear=True), patch.object(events.Events, "launched", return_value=(bound, "step")), \
+                patch("sys.stderr.write") as warning, patch.object(bound, "append", side_effect=LaunchUnavailable) as guarded:
+            receipt, gap = factory_launch.observe(stored, [subject], invocation="step")
+            self.assertEqual(guarded.call_args.args[0][0]["inputs"], [decision, "step", "context"])
+            self.assertEqual(stored.rows[receipt]["inputs"], [decision])
+            self.assertEqual(stored.rows[gap]["inputs"], [receipt])
+            self.assertEqual(stored.rows[gap]["kind"], "LaunchUnconfirmed")
+            self.assertIn("without attribution", str(warning.call_args_list))
+            self.assertEqual(factory_launch.observe(stored, [subject], invocation="step"), [])
+            guarded.side_effect = ValueError("unconfirmed write")
+            with self.assertRaisesRegex(ValueError, "unconfirmed write"):
+                factory_launch.observe(stored, [dict(subject, key="new")], invocation="step")
+            self.assertEqual(len(stored.rows), 3)
+
+    def test_turn_without_a_local_wrapper_still_owns_its_selection(self):
+        import os
+        from unittest.mock import patch
+        import client_events
+        import claim_events
+        from itl_events import LaunchUnavailable
+
+        case = events.Java(events.ROOT, next(events.ROOT.glob("verification/projects/apache/commons-io/879/*-*")))
+        journal = History(events.ROOT)
+        launch = History(events.ROOT)
+        launch.executable = "/unused"
+        env = dict(ITL_EVENT_CLI="/unused", ITL_EVENT_INVOCATION="foreign", ITL_EVENT_INPUT="elsewhere",
+                   ITL_EVENT_START="start")
+        given = dict(model="model", effort="high", resumed=None, prompt={"sha256": "a"*64}, started="now")
+        with patch.object(launch, "append", side_effect=LaunchUnavailable), \
+                patch.object(client_events, "Events") as client, patch("sys.stderr.write"):
+            client.launched.return_value = launch, "foreign"
+            client.return_value = journal
+            recorder = client_events.Recording(env, events.ROOT, "session", 1, given)
+            self.assertEqual(env, dict(ITL_EVENT_CLI="/unused", ITL_EVENT_INPUT=recorder.selection))
+            recorder.supplied()
+            recorder.binding("thread")
+            recorder.finished(0, "success")
+        with patch.dict(os.environ, env, clear=True), patch.object(claim_events, "Events", return_value=journal):
+            args = events.ROOT, case.directory, case.force["planSha256"], "PlanChecked"
+            claim_events.record(*args)
+            self.assertEqual(claim_events.record(*args), [])
+        rows = list(journal.rows.values())
+        turn, = events.job_activity(rows)[0]
+        self.assertIsNone(turn["invocation"])
+        self.assertEqual((turn["launch"], turn["inputs"], turn["thread"]), ("unconfirmed", [], "thread"))
+        action, = claim_events.claims(rows)[0]["actions"]
+        self.assertEqual(turn["planActions"][0]["event"], action["event"])
+        self.assertEqual(action["selection"], recorder.selection)
+        self.assertIsNone(action["invocation"])
+        self.assertNotIn("elsewhere", json.dumps(rows))
+        self.assertNotIn("foreign", json.dumps(rows))
+        for update in (dict(inputs=["step"]), dict(source=client_events.CLAUDE), dict(key="other/selection"),
+                       dict(data=dict(rows[0]["data"], legBinding="other"))):
+            with self.assertRaises(ValueError):
+                client_events.turns([dict(rows[0], **update)])
+
     def test_controller_receipts_and_client_results_have_separate_owners(self):
         import tempfile
         from types import SimpleNamespace

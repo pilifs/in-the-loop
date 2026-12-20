@@ -612,6 +612,14 @@ selects the verified journal prefix before applying its own filters. A discovery
 writer `--cut ID` must identify a source observation in that prefix. The demo saves
 its journal heads under `heads/` alongside one final snapshot.
 
+The [factory launch adapter](engine/python/factory_launch.py) keeps observations in
+the target worktree. On a refusal of the exact start revision it drops the inherited
+invocation and context together. A `LaunchUnconfirmed` observation links to the
+local job request, admission, writer submission, cost request, plan registration
+or discovery cut. This recovery submits only event data. It cannot repeat a
+command, redirect records to the launcher or activate a reaction. Unrelated
+append errors do not authorize this fallback.
+
 With `ITL_EVENT_CLI` configured, the discovery command takes an ordered copy of each
 affected repository's journal under its source lock. After release the
 [discovery adapter](llm-dlc/tools/discovery_events.py) records the enrollment, poll and
@@ -672,13 +680,15 @@ with the blocker digest. Only the check command can report `PlanCheckBlocked`
 when the plan returned questions and a first blocker before completing validation.
 It references the blocker for that exact registration. A plain import cannot
 establish that the check ran. Each `PlanChecked`, `PlanCheckBlocked` or
-`PlanRevisionApplied` identifies the registration position and wrapper invocation.
+`PlanRevisionApplied` identifies the registration position and a wrapper invocation
+or an explicitly selected local client attempt with an unconfirmed launch.
 If the combined append fails, the adapter saves the registration without
 attributing an action to an unavailable invocation. The action key distinguishes declared inputs
 within a wrapper. An earlier key remains valid for its original inputs.
 `factory_events.py turns --invocation ID` selects the attempts under one local
 start. The claim adapter joins a plan operation to a client only through
-that invocation's explicit `ContextSelected` input. The turns and legs views
+the action's explicit `ContextSelected` input. Where a wrapper is recorded
+it must match on both records. The turns and legs views
 share the claim and review projections for the selected plans. Executions
 matching the plan bytes stay separate from submissions by the client.
 Reuse of a session or plan cannot identify a requester.
@@ -756,6 +766,12 @@ The writer still owns controller state and any subsequent wake.
 Under `itl run --events`, the [client observer](llm-dlc/tools/client_events.py) on
 `agent_client.py run` records the selected prompt digest, successful argument delivery or failed launch,
 confirmed thread binding, tool observations and adapter result. Codex and agy have distinct event sources.
+When a start belongs to a different history, these two clients can record a
+local `ContextSelected` with a null invocation and `launch` set to `unconfirmed`.
+The child receives that selection without the wrapper ID or revision. Its
+plan operations and jobs remain visible through the selection. Neither
+invocation nor commit filters include this turn. The fallback excludes
+controller bindings and Claude's stdout confirmation.
 The [agy adapter](llm-dlc/tools/agy_client.py) observes provider steps before translating them
 for display. It accepts a binding at initialization or on a result that first names the conversation.
 For Claude Code, [the loop](llm-dlc/tools/feature-loop.sh) adds `--tools claude` and allocates

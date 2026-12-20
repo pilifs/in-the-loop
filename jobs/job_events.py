@@ -18,7 +18,8 @@ import uuid
 from batch_observation import Invocation, Observation
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'engine/python'))
-from itl_events import Events, event, identity
+from itl_events import event, identity
+from factory_launch import destination, observe
 import job_input_events
 
 
@@ -26,17 +27,6 @@ def configured():
     attempt = uuid.uuid4().hex
     return Observation(Invocation(os.environ.get("ITL_EVENT_REQUEST") or attempt, attempt,
                                   os.environ.get("ITL_EVENT_INVOCATION")))
-
-
-def destination(root):
-    cli = Path(os.environ["ITL_EVENT_CLI"])
-    if not cli.is_absolute():
-        raise ValueError("ITL_EVENT_CLI must be an absolute path")
-    return Events(root, cli)
-
-
-def inputs(inv):
-    return list(dict.fromkeys(i for i in (inv.launcher_ref, os.environ.get("ITL_EVENT_INPUT")) if i))
 
 
 def direct(root, job, disposition, work, *, stored=None, followed=None):
@@ -54,11 +44,11 @@ def direct(root, job, disposition, work, *, stored=None, followed=None):
         result["storedRun"] = (actual.get("submitted") or {}).get("run")
     if followed is not None:
         result.update(batch=job["batch"]["id"], row=job["batch"]["row"], mapAdvanced=followed)
-    destination(root).append([
-        event(source, inv.attempt, "JobSubmitted", data, inputs=inputs(inv),
+    observe(destination(root), [
+        event(source, inv.attempt, "JobSubmitted", data,
               occurred=datetime.now(timezone.utc).isoformat()),
         event(source, inv.attempt + "/result", "JobResolved", result,
-              inputs=[identity(source, inv.attempt)])])
+              inputs=[identity(source, inv.attempt)])], invocation=inv.launcher_ref)
 
 
 def observe_batch(history, seen, jobs):
@@ -68,8 +58,7 @@ def observe_batch(history, seen, jobs):
     source = "jobs/batch"
     request = event(source, inv.attempt, "BatchSubmitted",
                     dict(request=inv.request, attempt=inv.attempt, batch=seen.batch, run=seen.declared_run,
-                         manifest=seen.manifest, before=seen.before, after=seen.after, action=seen.map_action),
-                    inputs=inputs(inv))
+                         manifest=seen.manifest, before=seen.before, after=seen.after, action=seen.map_action))
     rows = [request]
     requested = {job["batch"]["row"]: job for job in jobs}
     for result in seen.outcomes:
@@ -78,7 +67,7 @@ def observe_batch(history, seen, jobs):
                           dict(batch=seen.batch, requested=asdict(seen.requested[result.row]),
                                needs=spec.get("needs", []), **job_input_events.selected(spec), **asdict(result)),
                           inputs=[identity(source, inv.attempt)]))
-    history.append(rows)
+    observe(history, rows, invocation=inv.launcher_ref)
 
 
 def spec_digest(job):

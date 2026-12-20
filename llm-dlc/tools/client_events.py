@@ -6,7 +6,8 @@ import sys
 import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "engine/python"))
-from itl_events import Events, event, identity
+from itl_events import Events, LaunchUnavailable, event, identity
+import factory_launch
 
 SOURCE = "agent-client/codex"
 AGY = "agent-client/agy"
@@ -70,7 +71,21 @@ class Recording:
             selected.update(run=data["run"], phase=data.get("phase"), legBinding=binding)
         self.selection = self.add("selection", "ContextSelected", selected,
                                   invocation, env.get("ITL_EVENT_INPUT"), binding, at=given["started"])
-        self.flush()
+        try:
+            self.flush()
+        except LaunchUnavailable:
+            # Claude confirmation needs stdout from this exact invocation.
+            # Never relax a controller binding or transfer it across journals.
+            if binding or self.source == CLAUDE:
+                raise
+            self.history = Events(cwd, self.history.executable)
+            selection, = self.rows
+            selection["data"].update(invocation=None, launch="unconfirmed")
+            selection["inputs"] = []
+            self.flush()
+            env.pop("ITL_EVENT_INVOCATION", None)
+            env.pop("ITL_EVENT_START", None)
+            factory_launch.warn()
         # Only a durable reference goes to the child. It may submit jobs
         # before we observe the new process or hear a thread ID.
         env["ITL_EVENT_INPUT"] = self.selection
@@ -194,8 +209,13 @@ def _valid_attempt(data):
 def valid_selection(row):
     data = row["data"]
     binding = data.get("legBinding")
-    return (_valid_attempt(data) and row["inputs"][:1] == [data.get("invocation")]
-            and isinstance(data.get("session"), str) and bool(data["session"])
+    if not _valid_attempt(data) or not isinstance(data.get("session"), str) or not data["session"]:
+        return False
+    if data.get("invocation") is None:
+        return (row["source"] in (SOURCE, AGY) and data.get("launch") == "unconfirmed"
+                and "invocation" in data and not row["inputs"] and binding is None
+                and row["key"] == f'{data["attempt"]}/selection')
+    return ("launch" not in data and row["inputs"][:1] == [data["invocation"]]
             and (binding is None or (binding in row["inputs"][1:] and isinstance(data.get("run"), str))))
 
 
@@ -306,7 +326,7 @@ def turns(rows, *, on_gap=None):
             continue
         attempt = data["attempt"]
         if kind == "ContextSelected":
-            names = ("attempt", "invocation", "session", "number", "model", "effort", "resume",
+            names = ("attempt", "invocation", "launch", "session", "number", "model", "effort", "resume",
                      "promptSha256", "run", "phase", "purpose", "legBinding")
             selected = {k: v for k, v in data.items() if k in names}
             report = dict(selected, client=CLIENTS[source], selection=ident, inputs=row["inputs"][1:],
@@ -403,7 +423,7 @@ def describe(reports):
         print("No recorded client turns. Launch agent_client.py with itl run --events.")
     for report in reports:
         print("session", report["session"], report.get("client", "legacy"), report.get("purpose", "turn"),
-              report.get("number", "unknown"), "invocation", report["invocation"])
+              report.get("number", "unknown"), "invocation", report["invocation"] or "unconfirmed")
         if link := report.get("contribution"):
             print("  commit", link["commit"], "invocation assertion", link["assertion"], "ITL session", link["session"])
         if report.get("run") or report.get("phase"):

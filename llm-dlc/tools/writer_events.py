@@ -5,7 +5,8 @@ import json
 import os
 from pathlib import Path
 
-from factory_events import Events, Group, checked_link, digest, event, fields, identity, key
+from factory_events import Group, checked_link, digest, event, fields, identity, key
+import factory_launch
 
 
 # No prompts, raw evidence, reasons, delivery detail, credentials or signatures.
@@ -39,12 +40,9 @@ def _observe(group, seq, p, inputs):
 
 def record_submission(root, seq, recorded):
     """Observe a new attempt only after the writer has released its locks."""
-    cli = Path(os.environ["ITL_EVENT_CLI"])
-    if not cli.is_absolute():
-        raise ValueError("ITL_EVENT_CLI must be absolute")
-    group = Group(Events(root, cli))
-    _observe(group, seq, recorded, [os.environ.get("ITL_EVENT_INVOCATION"), os.environ.get("ITL_EVENT_INPUT")])
-    return group.flush()
+    group = Group(factory_launch.destination(root))
+    _observe(group, seq, recorded, [])
+    return factory_launch.observe(group.history, group.rows, invocation=os.environ.get("ITL_EVENT_INVOCATION"))
 
 
 def _collector(row):

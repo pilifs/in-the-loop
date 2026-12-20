@@ -480,7 +480,7 @@ def job_activity(rows, job=None, *, evidence=True, plans=True, on_gap=None):
         outcomes = {r["event"]: fields(r, "event status attempt") for r in group["results"]}
         for request in group["requests"]:
             contexts = linked.get(request["submission"], [])
-            request["turns"] = [fields(t, "client session invocation selection supplied run phase legBinding")
+            request["turns"] = [fields(t, "client session invocation launch selection supplied run phase legBinding")
                                 for t in contexts]
             if contexts:
                 detail = fields(request, "submission request attempt event action batch row run storedRun mapAdvanced requested supersedes")
@@ -524,7 +524,7 @@ def describe_jobs(groups, *, detailed=False):
                 print("    inputs", *request["inputs"])
             describe_pins(request.get("requestedResultInputs", []), "requested")
             for turn in request["turns"]:
-                print("    linked session", turn["session"], turn.get("client", "legacy"), "invocation", turn["invocation"])
+                print("    linked session", turn["session"], turn.get("client", "legacy"), "invocation", turn["invocation"] or "unconfirmed")
                 if turn.get("legBinding"):
                     print("      controller run", json.dumps(turn["run"]), "binding", turn["legBinding"])
             print("    resolved", request["event"], "→", " ".join(request["results"]) or "no matching receipt")

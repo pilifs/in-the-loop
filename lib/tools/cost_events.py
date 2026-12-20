@@ -9,24 +9,18 @@ import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "engine/python"))
 from itl_events import Events, event, identity
+from factory_launch import destination, observe
 
 SOURCE = "test-costs"
 TIMING = "test-costs/timing"
 FANOUT = 4096
 
 
-def destination(root):
-    cli = Path(os.environ["ITL_EVENT_CLI"])
-    if not cli.is_absolute():
-        raise ValueError("ITL_EVENT_CLI must be absolute")
-    return Events(root, cli)
-
-
 def request(history):
     """Even an identical refresh is a new request. Only a successful replacement has an inventory."""
     token = uuid.uuid4().hex
-    inputs = [os.environ.get(k) for k in ("ITL_EVENT_INVOCATION", "ITL_EVENT_INPUT")]
-    history.append([event(SOURCE, token, "CostEstimateRequested", {}, inputs=dict.fromkeys(i for i in inputs if i))])
+    observe(history, [event(SOURCE, token, "CostEstimateRequested", {})],
+            invocation=os.environ.get("ITL_EVENT_INVOCATION"))
     return token
 
 
