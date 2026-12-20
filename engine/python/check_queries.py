@@ -422,6 +422,7 @@ def check_supplies(binary):
 
 def check_recovery(binary):
     """The old failure stays verifiable after a separate, explicitly authorized experiment."""
+    import os
     from pathlib import Path
     from itl import _encode
 
@@ -487,6 +488,16 @@ def check_recovery(binary):
         successor = original.successor(at=checkpoint)
         assert info["request"] == successor.pin and info["predecessor"] == original.pin
         assert successor.receipt() == later.read_bytes()
+        # The request is still saved when the display pipe closes.
+        # A second save to that file must still fail.
+        closed = Path("closed-reader")
+        for expected in (0, 2):
+            reader, writer = os.pipe()
+            os.close(reader)
+            with os.fdopen(writer, "wb") as sink:
+                result = subprocess.run([closed if v == later else v for v in prepare],
+                                        stdout=sink, stderr=subprocess.PIPE)
+            assert result.returncode == expected and closed.read_bytes() == successor.receipt()
         # Preparing the same successor twice cannot create two launch slots.
         assert original.successor(at=checkpoint).receipt() == successor.receipt()
         assert h.request(later.read_bytes(), expected=successor.pin).receipt() == later.read_bytes()

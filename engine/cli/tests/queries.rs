@@ -10,6 +10,71 @@ fn offline_client_checks_both_causes_at_joins_and_replays_a_narrower_plan() {
 }
 
 #[test]
+fn a_report_reaches_its_reader_whole_and_ends_quietly_when_the_reader_has_left() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    use std::process::Stdio;
+    let temp = tempfile::tempdir().unwrap();
+    let (root, state) = (temp.path().join("checkout"), temp.path().join("state"));
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    let report = |stdout: Stdio| Command::new(env!("CARGO_BIN_EXE_itl")).env_clear().env("XDG_STATE_HOME", &state)
+        .current_dir(&root).arg("inference").stdout(stdout).stderr(Stdio::piped()).output().unwrap();
+    let read = report(Stdio::piped());
+    assert!(read.status.success() && read.stderr.is_empty(), "{read:?}");
+    assert_eq!(String::from_utf8(read.stdout).unwrap().lines().count(), 2);
+    // The reader closed its end before the first byte, as head does once it has enough.
+    let (reader, writer) = std::io::pipe().unwrap();
+    drop(reader);
+    let left = report(writer.into());
+    assert!(left.status.success() && left.stderr.is_empty(), "{left:?}");
+    // The same for every form of impact, through the demo's synthetic history. The demo saves before it
+    // says where, so a reader that never listens still gets every file.
+    let closed = || { let (reader, writer) = std::io::pipe().unwrap(); drop(reader); Stdio::from(writer) };
+    let demo = temp.path().join("demo");
+    let itl = |args: &[&str], stdout: Stdio| Command::new(env!("CARGO_BIN_EXE_itl")).env_clear()
+        .env("XDG_STATE_HOME", &state).current_dir(temp.path()).args(args).stdout(stdout).stderr(Stdio::piped())
+        .output().unwrap();
+    let made = itl(&["demo", "demo"], closed());
+    assert!(made.status.success() && made.stderr.is_empty(), "{made:?}");
+    assert!(demo.join("review.html").exists() && demo.join("request.json").exists());
+    let history = demo.join("history");
+    let history = history.to_str().unwrap();
+    for form in [&["--export"][..], &["--json", "00000000000000000000000000000002"], &["00000000000000000000000000000002"],
+                 &["--protect", "0000000000000000000000000000000a", "00000000000000000000000000000002"]] {
+        let args = [&["impact", "--offline", history][..], form].concat();
+        let whole = itl(&args, Stdio::piped());
+        assert!(whole.status.success() && !whole.stdout.is_empty(), "{whole:?}");
+        let left = itl(&args, closed());
+        assert!(left.status.success() && left.stderr.is_empty(), "{left:?}");
+    }
+    // An absent reader cannot prevent a requested save, turn a
+    // refused overwrite into success or excuse an invalid revision.
+    let request = std::fs::read(demo.join("request.json")).unwrap();
+    let pin = itl_engine::journal::sha256_hex(&request);
+    let spec: serde_json::Value = serde_json::from_slice(&request).unwrap();
+    let parent = spec["parent"].as_str().unwrap();
+    let prefix = ["impact", "--offline", history, "--at", parent];
+    let edit = "00000000000000000000000000000002";
+    let goal = "0000000000000000000000000000000a";
+    for (form, file) in [
+        (&[edit, "--protect", goal, "--prepare"][..], "prepared.json"),
+        (&["--request", "demo/request.json", &pin, "--budget", "2", "--html"][..], "out.html"),
+    ] {
+        let args = [&prefix[..], form, &[file]].concat();
+        let made = itl(&args, closed());
+        assert!(made.status.success(), "{made:?}");
+        let path = temp.path().join(file);
+        let saved = std::fs::read(&path).unwrap();
+        assert!(!saved.is_empty());
+        assert_eq!(itl(&args, closed()).status.code(), Some(2));
+        assert_eq!(std::fs::read(&path).unwrap(), saved);
+    }
+    let invalid = ["inference", "--offline", history, "--at", "missing", "--json"];
+    let denied = itl(&invalid, closed());
+    assert_eq!(denied.status.code(), Some(2));
+    assert!(!denied.stderr.is_empty());
+}
+
+#[test]
 fn one_binary_supplies_a_matching_client_outside_the_checkout() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     use std::{fs, os::unix::fs::symlink};

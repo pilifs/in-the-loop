@@ -108,21 +108,22 @@ impl Proposal {
 }
 
 impl Choice<'_> {
-    pub(crate) fn print(&self, starts: &[Progress], best: usize) {
-        println!("Checked choice · {} of {} units · could restore {} if the required files match",
-                 self.cost, self.budget, self.potential.len());
-        println!("Best fit under this budget · could restore up to {best}");
+    pub(crate) fn print(&self, out: &mut dyn Write, starts: &[Progress], best: usize) -> std::io::Result<()> {
+        writeln!(out, "Checked choice · {} of {} units · could restore {} if the required files match",
+                 self.cost, self.budget, self.potential.len())?;
+        writeln!(out, "Best fit under this budget · could restore up to {best}")?;
         for s in starts.iter().filter(|s| self.selected.contains(&s.launch.turn)) {
             let k = s.launch.turn;
             let when = if self.ready.contains(&k) { "consider next" } else { "after prerequisites" };
             let why = if self.matches.contains(&k) { "file must match" } else { "prerequisite only" };
-            println!("  {when}  {}  for {k}  ·  {why}", s.launch.attempt);
+            writeln!(out, "  {when}  {}  for {k}  ·  {why}", s.launch.attempt)?;
         }
         for k in &self.potential {
             let tag = if self.goals.contains(k) { "requested" } else { "also covered" };
-            println!("  {tag}  {k}");
+            writeln!(out, "  {tag}  {k}")?;
         }
-        for k in &self.extra { println!("  needs another match  {k}"); }
-        println!("The choice grants no authority and does not authenticate the sender.");
+        for k in &self.extra { writeln!(out, "  needs another match  {k}")?; }
+        writeln!(out, "The choice grants no authority and does not authenticate the sender.")?;
+        Ok(())
     }
 }
