@@ -89,7 +89,7 @@ impl Request {
     }
 
     pub(in crate::impact) fn successor(
-        mut self, history: &History<Archive>, head: &str, pin: &str, file: &Path, json: bool,
+        mut self, out: &mut dyn std::io::Write, history: &History<Archive>, head: &str, pin: &str, file: &Path, json: bool,
     ) -> Result<()> {
         let mut next = self.replacement(history, head, pin)?;
         let expected = sha256_hex(&serde_json::to_vec(&next)?);
@@ -97,13 +97,13 @@ impl Request {
         if review.interim.is_none() { return Err("reused observations conflict with replacement inputs".into()); }
         let digest = save(&next, file)?;
         if json {
-            println!("{}", serde_json::json!({"request":digest, "predecessor":pin, "revision":head,
-                                             "parent":self.parent, "starts":review.starts}));
+            writeln!(out, "{}", serde_json::json!({"request":digest, "predecessor":pin, "revision":head,
+                                             "parent":self.parent, "starts":review.starts}))?;
         } else {
-            println!("Successor of {pin} at {head} · no commands ran\nRequest SHA-256  {digest}");
+            writeln!(out, "Successor of {pin} at {head} · no commands ran\nRequest SHA-256  {digest}")?;
             for row in review.starts {
-                if row.state == "recorded" { println!("Reused verified attempt {}", row.launch.attempt); }
-                else { row.launch.print(); }
+                if row.state == "recorded" { writeln!(out, "Reused verified attempt {}", row.launch.attempt)?; }
+                else { row.launch.print(out)?; }
             }
         }
         Ok(())

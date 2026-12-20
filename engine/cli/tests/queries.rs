@@ -26,6 +26,26 @@ fn a_report_reaches_its_reader_whole_and_ends_quietly_when_the_reader_has_left()
     drop(reader);
     let left = report(writer.into());
     assert!(left.status.success() && left.stderr.is_empty(), "{left:?}");
+    // The same for every form of impact, through the demo's synthetic history. The demo saves before it
+    // says where, so a reader that never listens still gets every file.
+    let closed = || { let (reader, writer) = std::io::pipe().unwrap(); drop(reader); Stdio::from(writer) };
+    let demo = temp.path().join("demo");
+    let itl = |args: &[&str], stdout: Stdio| Command::new(env!("CARGO_BIN_EXE_itl")).env_clear()
+        .env("XDG_STATE_HOME", &state).current_dir(temp.path()).args(args).stdout(stdout).stderr(Stdio::piped())
+        .output().unwrap();
+    let made = itl(&["demo", "demo"], closed());
+    assert!(made.status.success() && made.stderr.is_empty(), "{made:?}");
+    assert!(demo.join("review.html").exists() && demo.join("request.json").exists());
+    let history = demo.join("history");
+    let history = history.to_str().unwrap();
+    for form in [&["--export"][..], &["--json", "00000000000000000000000000000002"], &["00000000000000000000000000000002"],
+                 &["--protect", "0000000000000000000000000000000a", "00000000000000000000000000000002"]] {
+        let args = [&["impact", "--offline", history][..], form].concat();
+        let whole = itl(&args, Stdio::piped());
+        assert!(whole.status.success() && !whole.stdout.is_empty(), "{whole:?}");
+        let left = itl(&args, closed());
+        assert!(left.status.success() && left.stderr.is_empty(), "{left:?}");
+    }
 }
 
 #[test]

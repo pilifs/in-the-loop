@@ -140,7 +140,7 @@ fn declared_inputs(workflow: &Workflow, last: usize, label: impl Fn(usize) -> bo
     Ok((index, roles))
 }
 
-fn show_source(out: &mut impl Write, workflow: &Workflow, source: Id) -> Result<()> {
+fn show_source(out: &mut dyn Write, workflow: &Workflow, source: Id) -> Result<()> {
     let steps = &workflow.steps;
     let at = steps.iter().position(|s| s.invocation == source).ok_or("unknown source")?;
     let targets = steps.iter().enumerate().skip(at + 1)
@@ -169,7 +169,7 @@ fn show_source(out: &mut impl Write, workflow: &Workflow, source: Id) -> Result<
     Ok(())
 }
 
-fn show_bypass(out: &mut impl Write, workflow: &Workflow, [source, handoff, target]: [Id; 3]) -> Result<()> {
+fn show_bypass(out: &mut dyn Write, workflow: &Workflow, [source, handoff, target]: [Id; 3]) -> Result<()> {
     if source == handoff || source == target || handoff == target {
         return Err("--bypass needs three different IDs for source, handoff and target".into());
     }
@@ -203,7 +203,7 @@ fn show_bypass(out: &mut impl Write, workflow: &Workflow, [source, handoff, targ
     Ok(())
 }
 
-fn show_origins(out: &mut impl Write, workflow: &Workflow, left: usize, right: usize) -> Result<()> {
+fn show_origins(out: &mut dyn Write, workflow: &Workflow, left: usize, right: usize) -> Result<()> {
     let (index, roles) = declared_inputs(workflow, left.max(right), |i| i == left || i == right)?;
     let pair = [(left as u32, right as u32)];
     match index.input_diffs(index.head(), &pair)?.pop().flatten() {
@@ -274,11 +274,17 @@ fn show_origins(out: &mut impl Write, workflow: &Workflow, left: usize, right: u
 
 pub fn run(args: &[&str]) -> Result<()> {
     if args == ["--stdio"] { return stream(io::stdin().lock(), io::stdout().lock()); }
-    // Standard output alone is flushed at every line: an export of a long history is one line of
-    // megabytes, and a comparison a few dozen short ones.
+    to_reader(|out| report(args, out))
+}
+
+/// Run a report on one buffer over standard output, and end quietly when its reader has left.
+/// Standard output alone is flushed at every line: an export of a long history is one line of
+/// megabytes, and a comparison a few dozen short ones. `impact` and `pick` print through this too.
+pub(crate) fn to_reader(report: impl FnOnce(&mut dyn Write) -> Result<()>) -> Result<()> {
     let mut out = io::BufWriter::with_capacity(1 << 16, io::stdout().lock());
-    match report(args, &mut out).and_then(|()| Ok(out.flush()?)) {
-        // A short reader such as head has already taken everything it needs. Nothing is recorded here.
+    match report(&mut out).and_then(|()| Ok(out.flush()?)) {
+        // A short reader such as head has already taken everything it needs. What a command
+        // recorded before it printed stays recorded.
         Err(error) if reader_left(error.as_ref()) => Ok(()),
         result => result,
     }
@@ -291,7 +297,7 @@ fn reader_left(error: &(dyn std::error::Error + 'static)) -> bool {
     kind == Some(io::ErrorKind::BrokenPipe)
 }
 
-fn report(mut args: &[&str], out: &mut impl Write) -> Result<()> {
+fn report(mut args: &[&str], out: &mut dyn Write) -> Result<()> {
     let (mut dir, mut at, mut export) = (None, None, false);
     let mut questions = false;
     let mut source = None;

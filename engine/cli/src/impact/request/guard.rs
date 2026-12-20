@@ -93,11 +93,11 @@ impl Experiment {
     }
 
     pub(in crate::impact) fn status(
-        self, history: &History<Archive>, head: &str, pin: &str, display: Display,
+        self, out: &mut dyn std::io::Write, history: &History<Archive>, head: &str, pin: &str, display: Display,
     ) -> Result<()> {
         match self {
-            Self::Fresh(r) => r.status(history, head, pin, display),
-            Self::Supply(r) => r.status(history, head, pin, display.json),
+            Self::Fresh(r) => r.status(out, history, head, pin, display),
+            Self::Supply(r) => r.status(out, history, head, pin, display.json),
         }
     }
 }

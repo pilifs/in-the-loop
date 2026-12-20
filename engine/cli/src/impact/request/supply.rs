@@ -99,23 +99,23 @@ impl Request {
         Ok(starts)
     }
 
-    pub(super) fn status(&self, history: &History<Archive>, head: &str, pin: &str, json: bool) -> Result<()> {
+    pub(super) fn status(&self, out: &mut dyn std::io::Write, history: &History<Archive>, head: &str, pin: &str, json: bool) -> Result<()> {
         let window = TrialWindow::read(history, &self.parent, head)?;
         let starts = self.progress(history, window.parent(), window.later(), pin)?;
         if json {
-            println!("{}", serde_json::json!({"schema":"itl-supply-status/v1", "request":pin,
-                "parent":self.parent, "revision":head, "allocation":self.allocation, "starts":starts}));
+            writeln!(out, "{}", serde_json::json!({"schema":"itl-supply-status/v1", "request":pin,
+                "parent":self.parent, "revision":head, "allocation":self.allocation, "starts":starts}))?;
         } else {
-            println!("Allocation {} · observed at {head}", self.allocation);
+            writeln!(out, "Allocation {} · observed at {head}", self.allocation)?;
             for s in starts {
-                println!("{} · attempt {} · target file from {}", s.state, s.attempt, s.output);
-                for id in s.uses { println!("  --uses {id}"); }
-                for id in s.inputs { println!("  --input {id} FILE"); }
-                if s.instructions { println!("  --instructions FILE"); }
-                println!("  --output NEW_FILE");
+                writeln!(out, "{} · attempt {} · target file from {}", s.state, s.attempt, s.output)?;
+                for id in s.uses { writeln!(out, "  --uses {id}")?; }
+                for id in s.inputs { writeln!(out, "  --input {id} FILE")?; }
+                if s.instructions { writeln!(out, "  --instructions FILE")?; }
+                writeln!(out, "  --output NEW_FILE")?;
             }
-            println!("Never repeat a recorded attempt. A conflict blocks this request.");
-            println!("Complete means a file was observed. Check support with the original allocation in Python.");
+            writeln!(out, "Never repeat a recorded attempt. A conflict blocks this request.")?;
+            writeln!(out, "Complete means a file was observed. Check support with the original allocation in Python.")?;
         }
         Ok(())
     }

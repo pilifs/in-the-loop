@@ -138,11 +138,15 @@ pub(crate) fn generate_demo(dir: &Path) -> Result<()> {
             spec.review(&history, head, &pin, Some(budget))? else { return Err("demo request conflict".into()); };
         plan.save(&spec, &starts, &review, head, &pin, &path.join(name), Some(&labels), Some(index))?;
     }
-    println!("Synthetic history · no commands ran\nOpen {}", path.join("review.html").display());
-    println!("Choose which checks to protect, then follow the draft and citation audit.");
-    println!("From the demo folder, compare the last attempts with itl inference --offline history");
-    println!("In a project, itl questions list shows available questions and their definitions.");
-    println!("To check a proposal saved on the first page, run this from the demo folder with your downloaded file");
-    println!("itl impact --offline history --at {first} --request request.json {pin} --budget 2 --choice experiment-choice.json");
-    Ok(())
+    // Everything is saved by now. The lines below only say where.
+    crate::inference::to_reader(|out| Ok(told(out, &path, first, &pin)?))
+}
+
+fn told(out: &mut dyn Write, path: &Path, first: &str, pin: &str) -> std::io::Result<()> {
+    writeln!(out, "Synthetic history · no commands ran\nOpen {}", path.join("review.html").display())?;
+    writeln!(out, "Choose which checks to protect, then follow the draft and citation audit.")?;
+    writeln!(out, "From the demo folder, compare the last attempts with itl inference --offline history")?;
+    writeln!(out, "In a project, itl questions list shows available questions and their definitions.")?;
+    writeln!(out, "To check a proposal saved on the first page, run this from the demo folder with your downloaded file")?;
+    writeln!(out, "itl impact --offline history --at {first} --request request.json {pin} --budget 2 --choice experiment-choice.json")
 }
