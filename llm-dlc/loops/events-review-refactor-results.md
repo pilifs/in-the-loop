@@ -7,8 +7,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 17, the fifty-five commits `e27e3e78c2a1` to `fbc436ec6067`. Forty-seven
-  findings follow, twenty-eight of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
+- **Reviewed:** events-run cycles 1 to 18, the fifty-seven commits `e27e3e78c2a1` to `7c955c108dfd`. Forty-nine
+  findings follow, thirty of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
   resumes at a journal revision, which E1 asked for and which spares that reader E2; it verifies the whole
@@ -40,7 +40,13 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   follow-up. A follow-up's request is appended alone once its parent has completed, so each costs two journal
   appends for each parent: a batch of 64 events with one follow-up takes 194 appends where it took 66, and 24
   seconds behind 20,000 events where it took 8 (E46). The session view shows three of a session's reactions and
-  points to every reaction of the worktree, three lines each with no limit (E47).
+  points to every reaction of the worktree, three lines each with no limit (E47). Cycle 18 declares a saved
+  Claude Code stream, as cycles 12 and 16 did for Codex and agy, and lets `itl show` open one invocation. A
+  stream that an earlier build declared reads the same from this one, byte for byte, and nothing private in a
+  Claude stream reaches the journal. A Claude result has a verdict only where the stream carries one key, which
+  this client writes for commands alone, and an agent started without the background flag, the client's
+  default, is shown as an ordinary call (E48). One declared stream for each invocation holds among builds
+  that know all three formats: cycle 17's build adds a Codex stream beside a Claude one (E49).
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -78,7 +84,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 17. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 18. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -88,7 +94,7 @@ cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, 
 `1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, of
 `fd4091db165f`, the end of cycle 9, for E31 to E33, of `22294cc4030d`, the end of cycle 10, for E34 to E36, of
 `3fe8c6733784`, the end of cycle 11, for E37 and E38, of `2b4859732ddf`, the end of cycle 12, for E39, and of
-`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, and of `fbc436ec6067`, the end of cycle 17, from E46 on.
+`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, and of `7c955c108dfd`, the end of cycle 18, from E48 on.
 *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
@@ -143,6 +149,8 @@ weakness to fix when the file is next open.
 | E45 | low | `itl events import-agy` refuses a whole stream at the first of seven shapes the adapter's own reader passes over, a step of another conversation among them; the shared importer's refusals now name the event source where they named the provider | `4dc1a24a776c` | `engine/cli/src/events/agy.rs:48-57,60-67,79-80`, `engine/cli/src/events/stream.rs:60-70`, `engine/cli/README.md:196-197` |
 | E46 | medium | A follow-up handler costs two journal appends for each parent, its request alone and then its outcome: a batch of 64 events is 66 appends with one handler, 194 with one follow-up and 322 with a chain of two, and 8, 24 and 41 seconds behind 20,000 events | `fbc436ec6067` | `engine/python/itl_events.py:235-245,252-255,262-279`, `engine/python/events.md:135-139` |
 | E47 | low | The session view shows three of a session's reactions and points to every reaction of the worktree, three lines each with no limit (3,578 KiB at 16,000 requests); the listing focused on the session gives none, and on its invocation gives the session's own | `f3c6aea50a4c` | `engine/cli/src/events/reactions.rs:89-98,102-127`, `engine/cli/src/sessions.rs:283` |
+| E48 | low | A Claude tool result has a verdict only where the row carries `is_error`, which this client writes for commands alone: every file read, file change and agent call shows a finish with no verdict; and an agent call without the background flag, the client's default, is shown as an ordinary call | `ce9257f01658` | `engine/cli/src/events/claude.rs:19-21,82-88`, `engine/cli/README.md:199-202,216-218` |
+| E49 | low | One declared stream for each invocation is a list in each build: cycle 17's build adds a Codex stream to an invocation that holds a Claude one, after which cycle 18's refuses the same Claude bytes it accepted before | `ce9257f01658` | `engine/cli/src/events.rs:212-217`, `engine/cli/src/events/stream.rs:46` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -1337,6 +1345,98 @@ takes 337 ms, one verification and one pass over the application events, and the
 prints. The two lines still merge without a conflict in any source file (a trial merge of this run's tip with
 `fbc436ec6067` conflicts in the generated test inventory and one trace manifest).
 
+### E48 and E49, briefly
+
+- **E48, what a Claude stream says about a result (low, reproduced).** `ce9257f01658` gives a tool result a
+  verdict only when its row carries `is_error` (`engine/cli/src/events/claude.rs:82-88`), and the README says so:
+  "A result without `is_error` shows a finish with no verdict" (`engine/cli/README.md:216-217`). This run's own
+  session is such a turn (the loop starts Claude Code with `-p --output-format stream-json --verbose`), and its
+  transcript holds the message blocks the stream prints. Counting keys there and reading nothing else: 1,192 of
+  1,192 Bash results carry `is_error`, and none of the 80 results of Read, Edit, Write and Agent does, none of
+  which failed. So for a turn of this client the view says `completed` or `failed` for a command and `finished`
+  for every file read, file change and agent call. The README's example gives a Read result `"is_error":false`
+  (`:201`), a shape this client did not write once. The second half is the label. `category` calls a Bash, Task
+  or Agent call a `background_dispatch` only when its input says `run_in_background: true` (`claude.rs:19-21`).
+  The Agent tool of this client runs in the background when the flag is left out (its description in this
+  session: "Agents run in the background by default"), and the session's one Agent call left it out. A stand-in
+  stream with such a call shows `agent_call  finished`, and the README's caution that "a background dispatch
+  result covers only the request to start the work" belongs to a label this call does not get. Nothing here is
+  overstated to `completed`; the view is weaker than the stream allows for files, and for an agent it reads as
+  one that returned. *Fix:* for an agent call, name the dispatch from the flag only when it is present, and
+  otherwise give a label that claims neither (or read the client's version from the init row, where the default
+  is known); say in the README which of the client's tools carry `is_error`, and give the example's Read result
+  the shape the client writes.
+- **E49, one declared stream for each invocation, by each build's list (low, reproduced).** `ce9257f01658`
+  replaces the check for the one other format's root by a list of three sources
+  (`engine/cli/src/events/stream.rs:46`, `engine/cli/src/events.rs:212-217`). The rule in the comment there, "an
+  invocation has a single declared recording, even across formats", is then a property of the build that writes
+  and not of the journal. On an invocation that holds a Claude stream, `itl events import-codex` from cycle 17's
+  build is accepted, "7 new events": that build looks for an agy root only. Cycle 18's `itl show INVOCATION`
+  then lists a Claude turn and a Codex turn, both "declared import", and its `import-claude` of the same Claude
+  bytes, which answered "0 new events" a moment before, is refused: "another provider stream is already
+  associated with this invocation". Two builds on one journal is the state of a machine between an upgrade of
+  one checkout and the next, and the next format added will find the same gap in cycle 18's build. *Fix:* reserve
+  the edition under an identity that does not name the format (one row keyed by the invocation alone, in the
+  import's group), so that a build excludes a format it has never heard of; look for the importer's own root
+  before the others, so that a repeated import stays a no-op; and have the view say that an invocation holds two
+  declared streams where it now prints two turns.
+
+#### Read and found correct in cycle 18
+
+**Earlier streams.** The shared loop of the importer now inserts an event's keys in another order and gives a
+finish the name of the start it pairs with. Neither reaches a stored event: a Codex stream and an agy stream
+declared by cycle 17's build and then by cycle 18's, and in the other order, add "0 new events" the second time,
+`itl events --json` is the same bytes from both builds before and after (2,180 and 1,921 B), and `itl show
+--tools` is the same twelve and ten lines.
+
+**The Claude stream.** A stand-in stream of 19 lines was declared: a hook row before the init, text, a command
+and its result, two calls in one line with their results in the other order in one line, a background command,
+an agent call with a subagent's call and result inside it, an MCP tool, a tool the importer has no name for, a
+rate-limit row and the result. It gives 15 events and seven tool entries. The results pair with their calls
+across the reversed order, the subagent's rows are not counted, and none of the strings marked private (text,
+arguments, outputs, the working folder, the MCP server's and both tools' names, the session's name) is in `itl
+events --json` (4,922 B). Without its result line the turn's outcome is unknown. Other bytes for the same
+invocation are a conflicting occurrence, and a Codex or an agy stream for it is refused by this build. The
+README's own example runs as printed. A stream is refused whole at a second init or a second turn, a line after
+the result, a line that is not JSON, a row of another session ID, an assistant row before the init and an
+`is_error` that is null: E45's rule for a third format, and here the README states it (one init, one turn). A
+result for a call the stream never opened, a result with no ID and the same call line twice are kept, unpaired
+(the last as three entries). Cycle 17's build reads a journal that holds these events without an error in
+`sessions`, `show`, `events` and `events --json`, and shows no turn for a source it does not know: E38's kind
+of failure did not come back.
+
+**One invocation.** `itl show INVOCATION` cannot shadow a session: a session's ID is not its first invocation's,
+`itl run --once SESSION` is refused ("ID already used by a different kind of observation"), `--session
+INVOCATION` is an unknown session (the program runs, unrecorded, as for any unknown session), and `--once X
+--session X` is refused. The view of one step is 972 B where its session of six processes is 1,687 B, which is
+the direction this run's output proposals go. On the journals of both demonstrations `sessions`, `show`, `show
+--tools`, `events --json` and `events reactions` print the same bytes from cycle 17's build and cycle 18's;
+the text of `events` grows by 126 B, three lines that now name the session and open the invocation. E47 is taken
+for this view: it points to `itl events reactions --from INVOCATION`, which lists the five of five on a
+stand-in; the session view still points to every reaction of the worktree.
+
+**The view's new lookup.** `View::invocation` (`engine/standard/src/view.rs:48`) replaces three scans of every start
+by a table lookup: in each import, in `compare`, and where `itl run --once` refuses an ID already used.
+`Details::read`, `link --invocation` and the scope printed for an event's input now ask for an applied start where
+they asked for a start record. No reader can newly fail on that: a detail whose start was rejected is itself
+rejected, and the store lists accepted extensions only (`engine/local/src/payload.rs:62-70`).
+
+**Cost.** A turn of 4,094 observations: the first import takes 67 ms with cycle 17's build and 80 with cycle
+18's for Codex (one run each; repeats 33 and 33), and 72 to 73 ms for Claude, whether a call a line or 2,047
+calls in one line; `show --tools` 23 to 25 ms. On the journal of 64,064 events `sessions` takes 164 and 161 ms,
+`show` 338 and 327, and `show INVOCATION` 339: one step costs what its session costs, since the whole workflow
+and every application event are read to print it (E8 and E34's kind, not new).
+
+**The boundary and the merge.** Outside the engine the cycle changes the demonstration and its page
+(`llm-dlc/tools/event_demo.py`, `llm-dlc/factory-events.md`): no file of the queue, the loop, the client adapters
+or the writer, no hook and no switch. `import-claude` is a command a person runs on a stream they supply, and
+the adapter that starts Claude Code is as it was. Both demonstrations end with exit 0 and 95 events, and a
+repeated import adds none. The cycle edits `engine/standard/src/view.rs` and
+`engine/standard/tests/observations.rs`, which this run's commits also changed (the test file two commits ago);
+both are the events run's from here on. A trial merge of this run's tip with `7c955c108dfd` still conflicts
+only in the generated test inventory and one trace manifest, and the merged engine builds and passes its 265
+tests.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -2250,7 +2350,7 @@ file is the events run's to edit.
 
 ## Next
 
-1. Review events-run cycle 18 and whatever follows, starting after `fbc436ec6067`.
+1. Review events-run cycle 19 and whatever follows, starting after `7c955c108dfd`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -2380,3 +2480,17 @@ repository, 1,000, 4,000 and 16,000 triggers with a `Requested` and a `Completed
 time, and the size and best time of three of the listing. For the reader's statuses: a trigger, then for each of
 four names a `Requested` under `reaction/NAME` with the trigger as key and input, and under the request's ID as
 key a `Completed` citing the trigger, an `Other` citing the request, a `Failed` citing the request, or nothing.
+E48, E49 and the cycle 18 checks used release builds and exports of `fbc436ec6067` and `7c955c108dfd`. Each
+stream is the output of one recorded step, `itl run --once ID -- cat FILE`, then `itl events import-claude ID
+< FILE` (or `import-codex`, `import-agy`). For E48: an init row with a session ID; assistant rows whose content
+is one `tool_use` (Bash, Read with Edit in one row, Bash with `run_in_background: true`, Agent with no flag,
+an `mcp__` name, an unknown name); user rows with a `tool_result` for each, `is_error` false, true, or left out
+for the agent's; a subagent's call and result with `parent_tool_use_id` set; a `result` row; then `itl show ID
+--tools` and a search of `itl events --json` for the marked strings. The counts of keys are over the
+`tool_use` and `tool_result` blocks of this session's transcript: the tool's name, whether `is_error` and
+`run_in_background` are present, and nothing else. For E49: `import-claude` with cycle 18's build, `import-codex`
+for the same ID with cycle 17's, then `show ID --tools` and `import-claude` of the same bytes with cycle 18's.
+For the earlier streams: the Codex and agy streams of the cycle 16 checks, declared by one build and then the
+other in one repository, in both orders. For the IDs: `itl run --once SESSION`, `--session INVOCATION` and
+`--once X --session X`. For the sizes: `python3 llm-dlc/tools/event_demo.py --itl BINARY --client codex --keep
+DIR` (and `agy`) from the export, and each listing with `--offline` on the copy it keeps, from both builds.
