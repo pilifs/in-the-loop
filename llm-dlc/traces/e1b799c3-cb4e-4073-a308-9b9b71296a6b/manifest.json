@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T11:21:27.757Z",
-  "duration_seconds": 37363,
+  "ended": "2026-12-20T11:33:43.709Z",
+  "duration_seconds": 38099,
   "stats": {
     "turns": 13,
-    "api_calls": 1679,
-    "tool_calls": 1729,
+    "api_calls": 1726,
+    "tool_calls": 1779,
     "tool_errors": 16,
     "compactions": 13,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 3358,
-      "output_tokens": 2067636,
-      "cache_read_input_tokens": 390753131,
-      "cache_creation_input_tokens": 4986681
+      "input_tokens": 3452,
+      "output_tokens": 2127984,
+      "cache_read_input_tokens": 400798052,
+      "cache_creation_input_tokens": 5088833
     }
   },
   "tools": {
-    "Bash": 1646,
+    "Bash": 1696,
     "Read": 42,
     "Write": 23,
     "Edit": 15,
@@ -254,24 +254,24 @@
     {
       "index": 13,
       "started": "2026-12-20T11:08:11.442Z",
-      "ended": "2026-12-20T11:21:27.757Z",
+      "ended": "2026-12-20T11:33:43.709Z",
       "turns": 0,
-      "api_calls": 55,
+      "api_calls": 102,
       "usage": {
-        "input_tokens": 110,
-        "output_tokens": 51691,
-        "cache_read_input_tokens": 6226837,
-        "cache_creation_input_tokens": 146126
+        "input_tokens": 204,
+        "output_tokens": 112039,
+        "cache_read_input_tokens": 16271758,
+        "cache_creation_input_tokens": 248278
       },
-      "peak_context_tokens": 161550
+      "peak_context_tokens": 263702
     }
   ],
   "log": {
-    "sha256": "439ecc85de81733a9e64604ebddb7b077302d0b579e0f0664585daeb3e984dc3",
-    "bytes": 12402373,
-    "lines": 8509,
+    "sha256": "44b76e8c9dc53c0f490c6482afca6da7fa102e358850db36ab0f7c25967fd863",
+    "bytes": 12697892,
+    "lines": 8749,
     "gzip_bytes": null,
-    "cutId": "b998633625e0e016401280fa7d3791d395b7a9ff09c8c739e6a61b0325d4ebfe",
+    "cutId": "03b778f07fa7259f4492bb115427b86de3b680fbda2994f3361827e2571f27a2",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -706,6 +706,14 @@
       "summary": "Have the commit index test ask jj six times, not twice for every session",
       "body": "test_performance.py was the slowest test file of the tools: 298 s for 149 tests, and it runs for every change to sync.py. One test took 250 of them. test_the_span_covers_what_jj_counts_as_made reads this checkout's own history and checks, for every session with a start and an end, that the commit index the sync builds covers the changes jj counts as made in the session's span and the commits that name it. It asked jj twice a session, so it grew with the repository: 2,598 jj processes for 1,299 sessions. It now asks once for every commit below @ that carries a trailer, matching the session ids itself as the substring pattern does, and once for each 300 sessions which mutable changes fall in their spans, with a template that prints one mark a session. No product file changed and no test was added or removed.\n\nVerified: for all 1,299 sessions the old queries and the new ones name the same changes made and the same commits naming a session (927 sessions, 22,463 pairs), in 0.79 s where the old way took 213; a template's after and before give the sets the revset's author_date gives for 186 spans over all 9,135 ancestors of @; the test still fails when a session's trailer is not read, and now fails if no session had a change to compare. The one test takes 14.8 s where it took 250, the file 47.8 s where it took 298. test_costs.py run --changed: clean pass, 158 tests in 2 targets; the cost lint agrees. The operating notes gain the rule, and the results page the measurements.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "439ecc85de81733a9e64604ebddb7b077302d0b579e0f0664585daeb3e984dc3"
+    },
+    {
+      "change_id": "ttwzlnozsqsmpulsnvlnystptloyyvnx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 25",
+      "body": "Cycle 25 of the events run (a5c12325ed31 and c6db9146880e) takes up half of finding E1: an append decodes and replays the journal once where it did so twice, and checks every frame's digest again under the file's lock before it writes. It also has a discovery cut of 64 receipts or more name linked pages, so that a poll sends what follows the last page the journal holds, and gives the Python client append_batches, which the discovery and the writer imports now share. No new finding. One remark: an earlier version of the tools refuses a journal that holds a paged cut with a reason that is not the real one, and a line in the document would say so.\n\nChecked on an export of c6db9146880e and a release build, in scratch folders: on a journal of 34,900 events an append takes 167 ms where cycle 24's build takes 212, three builds read the same bytes, and the two builds refuse a stale tail, a changed frame, a cut file and a held lock with the same words; an append killed between its intent and its end is reconciled by the next one under both; batches up to 73 bytes under the engine's limit are accepted; with the real binary the retained export of 106 receipts sends 44 rows after a poll of 100, and with a page of 8 nine cuts over 13 pages each answer status with their own count, also beside earlier flat cuts; nine reports print cycle 24's bytes on four journals; the three demonstrations, the 33, 28, 9 and 3 Python tests and the 162 engine tests pass. Both lines change engine/src/journal.rs: the merged engine builds, passes the same tests and appends to that journal in about 100 ms.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "44b76e8c9dc53c0f490c6482afca6da7fa102e358850db36ab0f7c25967fd863"
     }
   ],
   "logs": {
@@ -1201,6 +1209,15 @@
       "lines": 8509,
       "gzip_bytes": null,
       "cutId": "b998633625e0e016401280fa7d3791d395b7a9ff09c8c739e6a61b0325d4ebfe",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "44b76e8c9dc53c0f490c6482afca6da7fa102e358850db36ab0f7c25967fd863": {
+      "url": null,
+      "bytes": 12697892,
+      "lines": 8749,
+      "gzip_bytes": null,
+      "cutId": "03b778f07fa7259f4492bb115427b86de3b680fbda2994f3361827e2571f27a2",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

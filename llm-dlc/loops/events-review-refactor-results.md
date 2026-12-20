@@ -7,7 +7,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 24, the sixty-eight commits `e27e3e78c2a1` to `f38257a327ad`. Fifty-six
+- **Reviewed:** events-run cycles 1 to 25, the seventy commits `e27e3e78c2a1` to `c6db9146880e`. Fifty-six
   findings follow, thirty-seven of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
@@ -84,7 +84,15 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   them at one journal head. The JSON form answers on an empty journal, from inside a linked invocation that is
   still running, after a withdrawal, from a snapshot and at a head, and the documented walk from a commit to a
   plan check prints what it promises. The plan reader that `turns` and `legs` now call reads every writer view
-  of a review, so the one row of E54 stops five views where it stopped three (E56).
+  of a review, so the one row of E54 stops five views where it stopped three (E56). Cycle 25 takes up half of E1:
+  an append decodes and replays the journal once where it did so twice, and checks every frame's digest again
+  under the file's lock before it writes. On a journal of 34,900 events an append takes 167 ms where cycle 24's
+  build takes 212, the two builds refuse the same damaged files with the same words, and each reads what the
+  other wrote. It also has a discovery cut of 64 receipts or more name linked pages of 64 and its last few
+  receipts, so a poll sends what follows the last page the journal holds, and gives the Python client
+  `append_batches`, which the discovery and the writer imports now share. No finding: both were tried on the
+  real binary and hold. An earlier version of the tools refuses a journal that holds a paged cut, with a reason
+  that is not the real one.
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -132,7 +140,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 24. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 25. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -1980,6 +1988,87 @@ nine of `test_round_events.py` pass, and the 36 of the engine's `adoption` test.
 tip with `f38257a327ad` conflicts only in the generated test inventory and one trace manifest. No file of the
 queue, the operational writer, an external service or the publication settings changes, and no hook is new.
 
+#### Read and found correct in cycle 25
+
+Two commits. `a5c12325ed31` changes the engine's journal and the local recorder (`engine/src/journal.rs`,
+`engine/local/src/lib.rs`, one test of each). `c6db9146880e` adds `Events.append_batches` to the Python client
+and pages to the discovery adapter (`llm-dlc/tools/discovery_events.py`), and has the import commands of
+`factory_events.py` and `writer_events.py` use the client's batches. Checked on an export of `c6db9146880e` with a
+release build of it.
+
+**One decode an append, where E1 counted two.** A writer used to read the journal to build its view
+(`Store::history`) and again to open it for writing (`Journal::resume`), each time decoding every frame and
+replaying every event. `LocalResume::prepare` (`engine/src/journal.rs:97-112`) now does the first for both: it
+keeps the checked state for the writer, hands the caller a fork of it as the history, and remembers the digest
+of the header and of every frame. `LocalResume::resume` (`:117-128`) then locks the file, reads every frame
+again, recomputes its digest (`read_frame`, `checksum`), requires the same sequence and the exact end, and
+attaches the state. What is no longer done twice is the decoding and the replay; a frame's digest is over its
+whole payload, and a batch's payload names its parent, so the same sequence of digests is the same content. The
+read in `prepare` holds no lock on the file, as the reader's never did; the recorder's lock on the folder is
+held throughout, and `resume` would refuse a file that changed in between. The recorder's only writers come
+through `indexed` (`engine/local/src/lib.rs:132-140,216-238`), so the "missing verified writer" of `:288` cannot
+be reached from outside.
+
+Measured in a scratch repository whose journal holds 34,900 events in 10.9 MB, nine appends of one event
+from each build in turn: median 212 ms for cycle 24's build and 167 ms for cycle 25's (the commit says 219 and
+169 on 40,000). The seven syncs of E1 are as they were. `events --json` prints the same 77 MB from the builds
+of cycles 19, 24 and 25 after the two newer ones appended in turn, so the file's format has not moved. On
+copies of that journal the two builds do the same, to the word and the exit status, and leave the file as it
+was: a stale tail ("journal continues past the expected head"), one bit changed in an early frame ("corrupt
+journal frame"), the last 200 bytes gone ("failed to fill whole buffer"), the file's lock held by another
+process ("operation would block", and the next append goes through). An append killed between its intent and
+its end, found by killing at a moving point until the `tip` held a pending batch: a read and a lookup refuse
+("unfinished append, next recording will reconcile it"), an empty append reconciles it, the event is then
+found, and the next append goes through, under both builds. The engine's `event_engine` test passes with 162
+tests and the recorder's one test passes.
+
+**The merge with this run's line.** Both lines change `engine/src/journal.rs` since they parted (this run's
+`c21346980e17` and the events run's `a5c12325ed31`), and git merges the file without a conflict. The merged
+engine was written out and built: the 162 tests of `event_engine` and the recorder's test pass, and its
+binary appends to the same journal in about 100 ms (three appends: 106, 94 and 106 ms) and prints the bytes
+cycle 25's prints. The whole trial merge conflicts only in the generated test inventory and one trace
+manifest.
+
+**`append_batches`.** The client cuts a stream at 4,095 rows or 8 MiB of the bytes it sends, and the engine
+refuses a batch over 4,096 observations or 8 MiB of its own encoding of them (`engine/local/src/lib.rs:276-278`),
+so the two measures could disagree. They did not where tried, on the real binary: 9,000 rows of 300 B (two
+batches of 4,095 rows and one of 811, with the closing row), 9,000 rows of 2.1 KB (batches of 8,387,425 and
+8,388,535 B, the limit being 8,388,608), 40 rows of 400 KB, and 4,200 rows whose size is in what the journal
+keeps of a row, 55 to 57 inputs each (a batch of 8,388,322 B in 4,047 rows): every batch was accepted.
+
+**Paged discovery cuts.** A scan adds one row for each receipt, in the receipts' order, and refuses a repeated
+one, so the slices `_cut` takes from the group by position are the receipts its pages name
+(`discovery_events.py:10-83,124-161`). On the real binary, with the retained export of 106 receipts: a poll of
+100 offers 102 rows (the receipts, one page, the cut); the export then offers 44 (the 42 receipts after the
+page, the cut and the export's receipt) and adds 8; the export again adds none; a poll of 36, under one page,
+writes a flat cut as before. With the page set to 8 in the test process, to have 13 pages: polls of 5, 20, 21,
+30, 64, 100, 106, 106, 50 and 104 receipts leave nine cuts and 13 pages, `status` answers each cut with its own
+count and the longest with the export's roster digest, and a poll that only completes what the journal holds
+offers one to three rows. The same after two flat cuts of 100 and 106 written first, as an installation from
+before the pages would hold: the flat cuts keep their form, a repeat of one offers every row again as the
+comment at `:142-143` says it must, and the shorter cuts beside them are paged and read. A poll that moves
+more than two pages ahead of the journal offers everything, since only the last two pages are looked up
+(`:138-139`); the journal takes the repeats as unchanged. `merge_discovery.py` catches whatever the recording
+raises, the new `HistoryError` included (`merge_discovery.py:617-623`), and records only when
+`ITL_EVENT_CLI` is set, as before.
+
+**An earlier version of the tools on a paged journal.** Cycle 24's tools on the journal cycle 25's wrote (cuts
+of 36, 96, 100 and 106 receipts, three of them paged): `status` stops with "independent discovery histories,
+select --cut from …", which is not what happened, and an import of the same export stops with "conflicting
+occurrence", since a paged cut has the identity of the flat one. Neither writes. The cut row carries version
+2, which is what a later reader would check. Not a finding: nothing in cycle 25's code can change what the
+earlier code says. A line in `llm-dlc/factory-events.md` beside "linked pages of 64" (`:644`) would tell a
+reader that a checkout moved back before this commit cannot read such a history.
+
+**The reports, the demonstrations and the tests.** On the journal of every retained review (12,771 events), on
+the two of the retained rounds and on cycle 24's demonstration journal, cycle 25's `claims`, `rounds`, `jobs`,
+`turns`, `legs`, `cases`, `submissions`, `briefs` and `releases` print the bytes cycle 24's print. The three
+demonstrations end with exit 0 and 96, 96 and 97 events, and add none on a repeat. The 33 tests of
+`test_factory_events.py`, 28 of `test_project_plan.py`, nine of `test_round_events.py` and three of
+`engine/python/test_events.py` pass. No file of the queue, the operational writer, an external service or the
+publication settings changes: `writer_events.py` is the events run's reader of the writer's records, and the
+discovery hook is the one that was there.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -3100,7 +3189,7 @@ Eight of the 14.8 s are the index's own `jj` call. The rule is in
 
 ## Next
 
-1. Review events-run cycle 25 and whatever follows, starting after `f38257a327ad`.
+1. Review events-run cycle 26 and whatever follows, starting after `c6db9146880e`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -3325,3 +3414,15 @@ the same. For the walk: the block as printed on the demonstration kept with `--k
 with the client's calls of the binary counted. For E56: cycle 22's script for E54 with the tools of cycles 23
 and 24 on the demonstration's journal. For the retained journals: the seven views with `--json` from the
 tools of cycles 22 and 24 on the two journals of cycle 22's check, compared by digest.
+The cycle 25 checks used an export of `c6db9146880e` and a release build of it, beside cycle 24's. For the
+append: a scratch repository filled through `Events.append_batches` to 34,900 events, then `itl events append`
+of one row from each build in turn, and `itl events --json` from three builds. For the damaged files: a copy
+of that state folder for each case and build, the damage made with `open` and `flock`, then one append. For the
+killed append: `itl events append` started and killed with SIGKILL after 100 to 220 ms until the `tip` file
+held a pending batch, then `lookup`, a read, an empty append and an append. For the batches: `append_batches`
+with made-up rows of each size, counting the rows and bytes of each call. For the pages:
+`discovery_events.snapshot` and `restore` on the export under
+`verification/experiments/merged-pr-discovery/databind`, with a client that counts what it sends, and
+`discovery_events.status` for each cut; the same with `discovery_events.PAGE = 8`. For the merge: `git
+merge-tree --write-tree` with an object folder of its own, `git archive` of the merged tree's `engine`, and
+`cargo test --release --locked -p itl-engine --test event_engine`, `-p itl-local` and `cargo build` there.
