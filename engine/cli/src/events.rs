@@ -84,12 +84,47 @@ fn pack(store: &Store, scope: Id, rows: &mut Vec<Record>, ids: &[Id], bytes: &mu
     Ok(())
 }
 
+// Called only on valid JSON. serde_json can promote an overflowing integer
+// to f64, making two different retries equal. Check the original tokens
+// before committing. Decimal and exponent forms have floating-point semantics.
+fn check_integers(json: &[u8]) -> Result<()> {
+    let mut i = 0;
+    while i < json.len() {
+        match json[i] {
+            b'"' => {
+                i += 1;
+                while json[i] != b'"' {
+                    if json[i] == b'\\' { i += 1; }
+                    i += 1;
+                }
+                i += 1;
+            }
+            b'-' | b'0'..=b'9' => {
+                let start = i;
+                i += 1;
+                while matches!(json.get(i), Some(b'0'..=b'9' | b'.' | b'e' | b'E' | b'+' | b'-')) {
+                    i += 1;
+                }
+                let token = &json[start..i];
+                if token.len() >= 19 && !token.iter().any(|b| matches!(b, b'.' | b'e' | b'E'))
+                    && std::str::from_utf8(token)?.parse::<i64>().is_err()
+                {
+                    return Err("use a string for integers outside the signed 64-bit range".into());
+                }
+            }
+            _ => i += 1,
+        }
+    }
+    Ok(())
+}
+
 fn append(root: &Path) -> Result<()> {
     const MAX: u64 = 8 * 1024 * 1024;
     let mut bytes = Vec::new();
     std::io::stdin().take(MAX + 1).read_to_end(&mut bytes)?;
     if bytes.len() as u64 > MAX { return Err("event batch exceeds 8 MiB".into()); }
     let events: Vec<Event> = serde_json::from_slice(&bytes)?;
+    check_integers(&bytes)?;
     drop(bytes);
     if events.len() >= itl_local::MAX_RECORDS {
         return Err("at most 4095 application events per group".into());

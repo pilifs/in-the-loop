@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T02:18:12.494Z",
-  "duration_seconds": 10196,
+  "ended": "2026-12-20T02:26:11.683Z",
+  "duration_seconds": 10675,
   "stats": {
-    "turns": 6,
-    "api_calls": 833,
-    "tool_calls": 1501,
+    "turns": 7,
+    "api_calls": 872,
+    "tool_calls": 1557,
     "tool_errors": 27,
-    "compactions": 5,
+    "compactions": 6,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 1622376,
-      "output_tokens": 293674,
-      "cache_read_input_tokens": 140452876,
+      "input_tokens": 1723930,
+      "output_tokens": 304069,
+      "cache_read_input_tokens": 145052248,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 769,
-    "Bash": 668,
-    "apply_patch": 39,
-    "spawn_agent": 14,
+    "exec": 799,
+    "Bash": 689,
+    "apply_patch": 41,
+    "spawn_agent": 17,
     "followup_task": 7,
     "wait": 3,
     "list_agents": 1
@@ -143,24 +143,38 @@
     {
       "index": 5,
       "started": "2026-12-20T01:55:54.697Z",
-      "ended": "2026-12-20T02:18:12.494Z",
+      "ended": "2026-12-20T02:23:16.196Z",
       "turns": 1,
-      "api_calls": 120,
+      "api_calls": 131,
       "usage": {
-        "input_tokens": 224937,
-        "output_tokens": 40142,
-        "cache_read_input_tokens": 19724241,
+        "input_tokens": 227445,
+        "output_tokens": 45706,
+        "cache_read_input_tokens": 22264551,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 229728
+      "peak_context_tokens": 232132
+    },
+    {
+      "index": 6,
+      "started": "2026-12-20T02:23:16.206Z",
+      "ended": "2026-12-20T02:26:11.683Z",
+      "turns": 1,
+      "api_calls": 28,
+      "usage": {
+        "input_tokens": 99046,
+        "output_tokens": 4831,
+        "cache_read_input_tokens": 2059062,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 103542
     }
   ],
   "log": {
-    "sha256": "e65fbd25143fa91864a6f99cdb4505c1b5f219a85fd59c100dc7a0ef973db803",
-    "bytes": 12012018,
-    "lines": 6497,
+    "sha256": "c76ea4939bb1a3bc5c765b3875f1a5c8bfbbc7104e19ab0ba4703d92e96ed878",
+    "bytes": 12747939,
+    "lines": 6792,
     "gzip_bytes": null,
-    "cutId": "1ec412b97e62af90afb90f7a3a2301e1712dd64cd923ca438e7b509826c2b12b",
+    "cutId": "dd86b5cd57a09aeaf2fd6e058825d995deacbae154cc6ca5b726b50620fec49f",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -333,6 +347,14 @@
       "summary": "Trace the writer's prepared review to its acknowledged inputs",
       "body": "Match review commands to a unique plan and the completed intake acknowledgment. Keep coverage of a second notification separate. The disposable writer now freezes the retained inputs, prepares the review, admits it through local Git plumbing and verifies the actual accepted bytes. Claim filters exclude unrelated jobs and pair-only reassessments give a registration-only recovery command.\n\nThe demo recorded 68 events. A separate writer import recorded 22 facts and zero on repeat. The combined 212-event example retained identical offline reports with Git unavailable. All 3,146 selected tests in 189 suites passed in run 1116df51388940f5a6af1fc5a1b2b337 with no skips. Two focused Rust adoption tests and cost inventory lint also passed.",
       "log_sha256": "e65fbd25143fa91864a6f99cdb4505c1b5f219a85fd59c100dc7a0ef973db803"
+    },
+    {
+      "change_id": "vxtytrwmtkuwqsrwxnuorkpxqxlswtyr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Enforce the integer range on direct event imports",
+      "body": "Direct JSON imports could round adjacent integers beyond u64 to the same value and accept a conflicting retry. Check original integer tokens before recording any rows, keeping quoted identifiers and floating point data usable. Existing history stays readable.\n\nReproduced the collision in a disposable repository. The focused application test and all 254 selected engine tests passed in 840d1812d72e4ccaaeacc4617c4b7dea.",
+      "log_sha256": "c76ea4939bb1a3bc5c765b3875f1a5c8bfbbc7104e19ab0ba4703d92e96ed878"
     }
   ],
   "logs": {
@@ -522,6 +544,15 @@
       "lines": 6497,
       "gzip_bytes": null,
       "cutId": "1ec412b97e62af90afb90f7a3a2301e1712dd64cd923ca438e7b509826c2b12b",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "c76ea4939bb1a3bc5c765b3875f1a5c8bfbbc7104e19ab0ba4703d92e96ed878": {
+      "url": null,
+      "bytes": 12747939,
+      "lines": 6792,
+      "gzip_bytes": null,
+      "cutId": "dd86b5cd57a09aeaf2fd6e058825d995deacbae154cc6ca5b726b50620fec49f",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

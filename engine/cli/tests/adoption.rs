@@ -1539,11 +1539,21 @@ deep = event("docs", "deep", "Edition", {"value": value})
 assert h.append([deep]) and not h.append([deep])
 rows = h.read()
 assert rows[-1]["data"] == deep["data"]
-for wide in [-(1 << 63) - 1, (1 << 64) + 1]:
+import json
+for wide in [-(1 << 63) - 1, 1 << 63, 1 << 64, (1 << 64) + 1]:
     try: h.emit(event("docs", "wide", "Edition", {"nested":[wide]}))
     except ValueError: pass
     else: raise AssertionError()
+    # A direct caller can bypass the Python client. Reject the whole group
+    # before two adjacent integer keys in the payload can round to one float.
+    raw = [event("docs", "ok", "Edition", {}), event("docs", "wide", "Edition", {"nested":[wide]})]
+    proc = subprocess.run([sys.argv[1], "events", "append"], input=json.dumps(raw), capture_output=True, text=True)
+    assert proc.returncode and "signed 64-bit" in proc.stderr
 assert rows == h.read() and len(calls) == 1
+numbers = event("docs", "numbers", "Edition", {"values": ['"\\18446744073709551617', 1.25e25, 0.003]})
+assert h.append([numbers]) and not h.append([numbers])
+rows = h.read()
+assert rows[-1]["data"] == numbers["data"]
 # Neither a shared prerequisite nor a multi-input result makes a sibling causal.
 branch, = h.append([event("docs","other","Sibling",{}, inputs=[rows[1]["id"]])])
 join, = h.append([event("docs","join","Indexed",{}, inputs=[branch, rows[4]["id"]])])
