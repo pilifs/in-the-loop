@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T01:24:59.830Z",
-  "duration_seconds": 1575,
+  "ended": "2026-12-20T01:25:18.500Z",
+  "duration_seconds": 1594,
   "stats": {
     "turns": 1,
-    "api_calls": 81,
-    "tool_calls": 96,
+    "api_calls": 83,
+    "tool_calls": 98,
     "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 386127,
+    "peak_context_tokens": 387826,
     "usage": {
-      "input_tokens": 162,
-      "output_tokens": 119969,
-      "cache_read_input_tokens": 20495756,
-      "cache_creation_input_tokens": 374224
+      "input_tokens": 166,
+      "output_tokens": 121434,
+      "cache_read_input_tokens": 21268946,
+      "cache_creation_input_tokens": 375923
     }
   },
   "tools": {
-    "Bash": 86,
+    "Bash": 88,
     "Write": 5,
     "Read": 4,
     "Agent": 1
@@ -45,24 +45,24 @@
     {
       "index": 0,
       "started": "2026-12-20T00:58:44.993Z",
-      "ended": "2026-12-20T01:24:59.830Z",
+      "ended": "2026-12-20T01:25:18.500Z",
       "turns": 1,
-      "api_calls": 81,
+      "api_calls": 83,
       "usage": {
-        "input_tokens": 162,
-        "output_tokens": 119969,
-        "cache_read_input_tokens": 20495756,
-        "cache_creation_input_tokens": 374224
+        "input_tokens": 166,
+        "output_tokens": 121434,
+        "cache_read_input_tokens": 21268946,
+        "cache_creation_input_tokens": 375923
       },
-      "peak_context_tokens": 386127
+      "peak_context_tokens": 387826
     }
   ],
   "log": {
-    "sha256": "d7b3b5c6daaaa59994e86e696c8f1a1bfc6cdfce9f446f9144820cb0a0d7d39a",
-    "bytes": 917258,
-    "lines": 445,
+    "sha256": "992a337dfeda51788c22508a94b0d946c2f634382192f2cad1094d6e52a98cb0",
+    "bytes": 925432,
+    "lines": 453,
     "gzip_bytes": null,
-    "cutId": "1766813ece1a8c11dcd97fc0a350755a6a6089f4e019e9d92ac4c6cb3aa79e3d",
+    "cutId": "16ff6250df2179e025f615fa12661c9a4d3c313bf1cecd175ce19f0c1f0048f7",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -74,24 +74,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 74,
-        "tool_calls": 78,
+        "api_calls": 75,
+        "tool_calls": 79,
         "tool_errors": 1,
         "compactions": 1,
         "peak_context_tokens": 415525,
         "usage": {
-          "input_tokens": 150,
-          "output_tokens": 87829,
-          "cache_read_input_tokens": 14718726,
-          "cache_creation_input_tokens": 289463
+          "input_tokens": 152,
+          "output_tokens": 90822,
+          "cache_read_input_tokens": 14884909,
+          "cache_creation_input_tokens": 290508
         }
       },
       "log": {
-        "sha256": "beddbbf1df63ee2292a106980569cf19052cd88248d15c4983b66f0287d4482b",
-        "bytes": 720852,
-        "lines": 244,
+        "sha256": "7fa24717c0df0a5355094d757aa703aaa4c4c120bccfa9c6883ab25e405f5348",
+        "bytes": 724890,
+        "lines": 246,
         "gzip_bytes": null,
-        "cutId": "33d25ba233c1fdeb4cfda2fc647e5e494f9710c6ff94773b8ef5b490cc7ebef7",
+        "cutId": "7e6abf55da80e9760a6f78b02f34188dd77915c3aba55621499e1e3d54d014ff",
         "generation": 1,
         "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b/agent-a742ee43592f605d7"
       }
@@ -113,6 +113,14 @@
       "summary": "Hash the standard view's lookup tables and encode IDs in place",
       "body": "Every itl command replays the whole journal into the standard view. The view kept each record, and the set of accepted IDs, in ordered maps that are only ever looked up by ID: both are hash tables now (engine/standard/src/view.rs). An Id was decoded through an owned String and encoded through format!: both directions now use a 32-byte stack buffer (engine/standard/src/model.rs), with the same text, the same error messages and the same Display. Neither table's iteration order was observable.\n\nMeasured in memory on 200,000 records (59 MB), release build, best of five: projecting a verified history into the view 85-96 ms before and 44-51 ms after; verifying the journal 424-431 ms and 410 ms; one read (verify, decode, project) 515-518 ms and 447-460 ms. Verified with cargo test --workspace --locked on a clean export of the base commit plus these files: all engine suites pass.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "d7b3b5c6daaaa59994e86e696c8f1a1bfc6cdfce9f446f9144820cb0a0d7d39a"
+    },
+    {
+      "change_id": "srysmrnmvqxwutqvlrzvxroystqtwnss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's first two cycles",
+      "body": "The results page of the events-review-refactor run: fourteen findings on the nine commits e27e3e78c2a1 to 059fd2a43e24 of the events north star run, each with its commit, file and line, a failing scenario, a suggested fix and a severity. Six were reproduced on a release build of that tree exported to a scratch folder, in a disposable repository with its own state folder: an append replays the whole journal twice (a one-event append goes from 68 ms on an empty store to 150 ms at 20,005 records); one missing payload file makes log, sessions, show, replay and why exit 2, and a snapshot from the earlier binary cannot be opened; a snapshot of a store with 1,800 labels holds the live lock for 8.4 s and a concurrent itl run --events skips its launch; a reaction handler that returns None leaves its request without an outcome; a 9,000-event writer scan fails at the 4,095-event batch limit; itl replay prints 20,017 lines on a 20,005-event journal. No breach of the brief's boundary was found: the observer in the live queue's submit and collect code is opt-in by environment and the other paths read as unchanged.\n\nThe page also has the measured cost of itl as the journal grows, where a verification spends its time (hashing 36%, decoding 33%, canonical re-encoding 17%), the two optimisations committed beside it, two proposals left for a person (hardware SHA-256, which needs unsafe code or a dependency; the store's second scan and a checkpoint, which are in a file the events run edits), and what the next cycle takes. The events run's workspace was never used.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "992a337dfeda51788c22508a94b0d946c2f634382192f2cad1094d6e52a98cb0"
     }
   ],
   "logs": {
@@ -149,6 +157,24 @@
       "lines": 244,
       "gzip_bytes": null,
       "cutId": "33d25ba233c1fdeb4cfda2fc647e5e494f9710c6ff94773b8ef5b490cc7ebef7",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b/agent-a742ee43592f605d7",
+      "generation": 1
+    },
+    "992a337dfeda51788c22508a94b0d946c2f634382192f2cad1094d6e52a98cb0": {
+      "url": null,
+      "bytes": 925432,
+      "lines": 453,
+      "gzip_bytes": null,
+      "cutId": "16ff6250df2179e025f615fa12661c9a4d3c313bf1cecd175ce19f0c1f0048f7",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "7fa24717c0df0a5355094d757aa703aaa4c4c120bccfa9c6883ab25e405f5348": {
+      "url": null,
+      "bytes": 724890,
+      "lines": 246,
+      "gzip_bytes": null,
+      "cutId": "7e6abf55da80e9760a6f78b02f34188dd77915c3aba55621499e1e3d54d014ff",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b/agent-a742ee43592f605d7",
       "generation": 1
     }
