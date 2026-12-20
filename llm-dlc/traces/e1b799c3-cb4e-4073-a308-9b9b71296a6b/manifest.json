@@ -12,27 +12,27 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T06:19:07.396Z",
-  "duration_seconds": 19222,
+  "ended": "2026-12-20T06:20:50.809Z",
+  "duration_seconds": 19326,
   "stats": {
     "turns": 13,
-    "api_calls": 880,
-    "tool_calls": 910,
+    "api_calls": 886,
+    "tool_calls": 916,
     "tool_errors": 8,
     "compactions": 7,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 1760,
-      "output_tokens": 1093191,
-      "cache_read_input_tokens": 199863102,
-      "cache_creation_input_tokens": 2808834
+      "input_tokens": 1772,
+      "output_tokens": 1103215,
+      "cache_read_input_tokens": 202168030,
+      "cache_creation_input_tokens": 2822512
     }
   },
   "tools": {
-    "Bash": 855,
+    "Bash": 860,
     "Read": 32,
+    "Write": 12,
     "Edit": 11,
-    "Write": 11,
     "Agent": 1
   },
   "files_touched": [
@@ -45,6 +45,7 @@
     "llm-dlc/loops/events-review-refactor-results.md",
     "~/.cache/in-the-loop/review-refactor/bench/src/bin/phase.rs",
     "~/.cache/in-the-loop/review-refactor/scripts/page13a.py",
+    "~/.cache/in-the-loop/review-refactor/scripts/page13b.py",
     "~/.cache/in-the-loop/review-refactor/scripts/scale.sh",
     "~/.cache/in-the-loop/review-refactor/scripts/tamper.py",
     "~/.cache/in-the-loop/review-refactor/scripts/verify1.sh",
@@ -155,24 +156,24 @@
     {
       "index": 7,
       "started": "2026-12-20T05:42:45.850Z",
-      "ended": "2026-12-20T06:19:07.396Z",
+      "ended": "2026-12-20T06:20:50.809Z",
       "turns": 3,
-      "api_calls": 107,
+      "api_calls": 113,
       "usage": {
-        "input_tokens": 214,
-        "output_tokens": 146609,
-        "cache_read_input_tokens": 24755409,
-        "cache_creation_input_tokens": 366327
+        "input_tokens": 226,
+        "output_tokens": 156633,
+        "cache_read_input_tokens": 27060337,
+        "cache_creation_input_tokens": 380005
       },
-      "peak_context_tokens": 378230
+      "peak_context_tokens": 391908
     }
   ],
   "log": {
-    "sha256": "a8e38b63b4c303579e0790783101f1c1e050e6e9a45bd8b04312a99e729d6332",
-    "bytes": 6894058,
-    "lines": 4429,
+    "sha256": "5c451e7a171571b1feeccfda1fb85dff3bccffac72d739223513a36e1e18cc33",
+    "bytes": 6938263,
+    "lines": 4459,
     "gzip_bytes": null,
-    "cutId": "672734b4be7e47db67764dc3658c13e50d241c1c80626067e2fcbdfefed7831f",
+    "cutId": "374d7ffff4fd7303ebb63af7093b6bc335ac57e48a79735b32f65dc24ad739e4",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -423,6 +424,14 @@
       "summary": "Let a journal's rule read its own inputs, under the journal's unchanged check",
       "body": "A journal verification did three things to every frame: it hashed it, decoded its input line with the general JSON decoder, and encoded what it decoded to compare that with the line. On a workflow journal of 8,000 steps (24 MB) that was 159 ms in process: hash 52, decoding 46, encoding 40.\n\nRule::read_input is a new method on the engine's Rule trait whose default reads nothing. The journal (engine/src/journal.rs) now reads an input line by its shape and asks the rule for each input; the standard Archive answers with Record::read (engine/standard/src/model.rs), which takes a record by position. The check is the one before: the journal encodes what it was given with the general encoder and takes it only when that is the line on record, byte for byte. A rule without a reader, a reader that returns nothing and a line the encoder would not write all go to the general decoder as before, which also words every refusal. The frame's writer now provides write_all itself, small enough to be compiled into the encoder, which halves the encoding for every rule.\n\nMeasured, old and new interleaved: verification alone takes 31 to 35% less through the binary (670 to 433 ms at 32,000 steps) and every command that reads a journal 18 to 34% less (itl inference 841 to 617 ms). In process a 200,000-record journal verifies in 240 to 244 ms where it took 397 to 409, and an append there takes 523 to 526 ms where it took 842 to 864.\n\nVerified: 48,053 journals whose last frame differs from a valid one by a byte or a respelling, each under its own checksum and head, get the same exit code, output and message from the binary before and after (96,106 runs, about forty refusal wordings); 333 commands on nine generated journals and 1,256 on recorded ones print the same bytes, apart from the random ID of pick --json. Two existing tests were extended and none added: every kind of record is read from its own encoding and 21,656 changed inputs never yield a record the general decoder refuses; a rule with a reader spares the general decoder every input, and a reader that is wrong changes nothing. Each fails on a deliberately broken version. cargo test --workspace passes, and test_costs.py run --changed is a clean pass of 518 tests.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "a8e38b63b4c303579e0790783101f1c1e050e6e9a45bd8b04312a99e729d6332"
+    },
+    {
+      "change_id": "vnyltrktnnynuluqttxyrtmkllsousmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 13",
+      "body": "Cycle 13 of the events run (ba945700bd15 and 863654a6af25) was read by revision and its tree exported, built and run in a scratch folder. Two findings are added to llm-dlc/loops/events-review-refactor-results.md, which now covers cycles 1 to 13: forty-one findings, twenty-three reproduced.\n\nE40, medium, reproduced: with ITL_EVENT_LEGS set, feature-loop.sh starts each Codex text turn through itl run --events, and that command launches nothing when it cannot record the start. With the journal folder's lock held for 5 s by another process the turn's command exits 2 after 2.01 s with 'skipped launch for --events' and the client never runs; held for 1 s it runs after 1.10 s. The loop reads the empty stream as a turn that did not end well and stops the run for a person. The controller's own observer in single_run.py is isolated from failure; the one in the loop is not, and it has no test in the commit. Three fixes are suggested.\n\nE41, low, measured: the text of itl events and itl replay keeps the decoded history for the whole listing, for a link that only an event citing a pick needs (45 MB where the cycle 12 binary held 36 at 64,064 events, the same bytes printed).\n\nRead and found correct: the run adapter's checks and its read-only use of the writer's ledger, the legs view's joins, the pick links, and that both new hooks are opt-in and change nothing when the variable is unset. engine/standard/src/workflow/pick.rs, which an earlier refactor of this run changed by two lines, is now also a file of the events run: the two changes merge without a conflict, and this run leaves the file alone from here.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "5c451e7a171571b1feeccfda1fb85dff3bccffac72d739223513a36e1e18cc33"
     }
   ],
   "logs": {
@@ -711,6 +720,15 @@
       "lines": 4429,
       "gzip_bytes": null,
       "cutId": "672734b4be7e47db67764dc3658c13e50d241c1c80626067e2fcbdfefed7831f",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "5c451e7a171571b1feeccfda1fb85dff3bccffac72d739223513a36e1e18cc33": {
+      "url": null,
+      "bytes": 6938263,
+      "lines": 4459,
+      "gzip_bytes": null,
+      "cutId": "374d7ffff4fd7303ebb63af7093b6bc335ac57e48a79735b32f65dc24ad739e4",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

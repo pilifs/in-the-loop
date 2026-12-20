@@ -7,8 +7,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 12, the forty-five commits `e27e3e78c2a1` to `2b4859732ddf`. Thirty-nine
-  findings follow, twenty-one of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
+- **Reviewed:** events-run cycles 1 to 13, the forty-seven commits `e27e3e78c2a1` to `863654a6af25`. Forty-one
+  findings follow, twenty-three of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
   resumes at a journal revision, which E1 asked for and which spares that reader E2; it verifies the whole
@@ -17,7 +17,9 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   every command, so the event journal grows with the square of the polls, and three weeks of polls at the default
   cadence end the recording for good, the advised recovery included (E37). Cycle 12 adds a read of chosen events
   by ID, which spares one more reader E2, and an import of a Codex turn's tool calls, two events a call, which
-  every later command then verifies (E39).
+  every later command then verifies (E39). Cycle 13 has the loop start each Codex turn through `itl run --events`
+  when a controller asks for the observation, and that command starts nothing when it cannot record: a journal
+  held for two seconds ends the turn, and the loop stops the run there (E40).
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -49,7 +51,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 12. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 13. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -58,7 +60,8 @@ Line numbers are those of `059fd2a43e24`, the end of cycle 2, for E1 to E14, and
 cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, of
 `1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, of
 `fd4091db165f`, the end of cycle 9, for E31 to E33, of `22294cc4030d`, the end of cycle 10, for E34 to E36, of
-`3fe8c6733784`, the end of cycle 11, for E37 and E38, and of `2b4859732ddf`, the end of cycle 12, from E39 on. *Reproduced* means the scenario was run against a
+`3fe8c6733784`, the end of cycle 11, for E37 and E38, of `2b4859732ddf`, the end of cycle 12, for E39, and of
+`863654a6af25`, the end of cycle 13, from E40 on. *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
 weakness to fix when the file is next open.
@@ -104,6 +107,8 @@ weakness to fix when the file is next open.
 | E37 | medium | The discovery observer sends an enrollment's whole journal on every command, as one group under a cut that cites all of it: 24.5 MB of event journal after 800 quiet polls, four times that for twice the polls, and past 4,094 discovery events nothing is recorded again, the advised recovery included | `192aaf3bf580` | `llm-dlc/tools/discovery_events.py:10-84,99-110,113-125`, `llm-dlc/tools/merge_discovery.py:597-613`, `llm-dlc/tools/factory_events.py:522-528` |
 | E38 | low | After one step recorded with `--file-names`, every earlier binary fails on that store in `sessions`, `show`, `why`, `log` and `replay`; the reader has no way to pass over a detail it does not know | `3fe8c6733784` | `engine/cli/src/sessions.rs:17-24,46-60`, `engine/cli/src/capture.rs:155-160,198`, `engine/cli/README.md:62-63` |
 | E39 | low | An imported Codex turn is all or nothing and final: 2,048 tool calls or 32 MiB record nothing, and a stream cut short can never be replaced by the whole one; each imported call is two events and 1.2 KB that every later command verifies | `4cb486310ae5` | `engine/cli/src/events/codex.rs:36-38,48-50,67-69,111-120`, `engine/cli/src/events.rs:198-226,317-322`, `engine/cli/README.md:136-141` |
+| E40 | medium | With `ITL_EVENT_LEGS` set, the loop starts each Codex turn through `itl run --events`, which starts nothing when it cannot record: a journal held for two seconds ends the turn with no stream, and the loop stops the run for a person | `ba945700bd15` | `llm-dlc/tools/feature-loop.sh:467,510-514,948-949,965-997`, `llm-dlc/tools/single_run.py:978-997,1023-1029`, `engine/cli/src/capture.rs:272-275`, `llm-dlc/factory-events.md:136-139` |
+| E41 | low | The text of `itl events` and `itl replay` keeps the decoded history for the whole listing, for a link that only an event citing a pick needs: 45 MB where it held 36 at 64,064 events | `863654a6af25` | `engine/cli/src/events.rs:309-334,386,454,611-615`, `engine/cli/src/main.rs:234-235,255-256` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -890,6 +895,98 @@ history, which takes one more reader out of E2. E1 and E20 stand for `lookup` as
 above is a lookup of no ID at all. No file of the operational writer, the live queue, an external service or the
 publication settings changed in cycle 12.
 
+### E40. The loop starts a Codex turn through a command that starts nothing when it cannot record (medium)
+
+`ba945700bd15`. With `ITL_EVENT_LEGS` set to an `itl` binary, `single_run.py` records the controller's launch in
+the agent worktree's journal before the loop starts (`:978-988`) and hands the loop the binary and the binding
+(`:1028-1029`). `feature-loop.sh` then puts `itl run --events --label "Codex cycle" --` in front of every Codex
+text turn, the summary included (`:510-514`). Under `--events`, `itl run` records the start before it launches, and
+when that fails it launches nothing and exits 2 with `skipped launch for --events (…)` (`capture.rs:272-274`);
+without the flag the same failure is `capture gap (…), continuing without recording` (`:275`). The page says as
+much: "This requires a durable invocation start before dispatch" (`llm-dlc/factory-events.md:138-139`). What it
+does not say is what the loop makes of it. The turn's stream is empty, `turn_failure` answers "the client left no
+result (it was cut off, or it died)" (`feature-loop.sh:556-586`), and the loop notes that the turn of the cycle did
+not end well and exits 1, for a person (`:965-997`).
+
+*Reproduced* on a build of `863654a6af25`, with the loop's own command around a stand-in for the client
+(`sh -c 'echo turn ran; exit 7'`):
+
+| The journal of the worktree | The turn's command |
+|---|---|
+| in order | exit 7 after 0.13 s, `turn ran` |
+| its folder's lock held 1 s by another process | exit 7 after 1.10 s, `turn ran` |
+| the lock held 5 s | exit 2 after 2.01 s, nothing run: `itl: skipped launch for --events (lock acquisition failed because the operation would block)` |
+| its head file cut short | exit 2, nothing run: `itl: skipped launch for --events (EOF while parsing a list at line 1 column 107)` |
+| one payload file gone | exit 7, `turn ran`: the recorder opens no payload, so E2 does not reach it |
+
+*Failing scenario.* A run of many hours with the observation on. The agent worktree's journal is the one that
+the agent's job submissions, its client's recorder, the controller and every view the agent opens all use, and
+each of them holds the folder's exclusive lock for a whole verification (E20), a snapshot for longer (E3). A cycle
+ends, the watcher continues the run, and the next turn's command asks for the lock while a snapshot of the store
+is being taken or behind the readers of E20's table: two seconds later it exits 2 without having started the
+client. The loop writes `Stopped …: the turn of cycle N did not end well: the client left no result (it was cut
+off, or it died); session S needs attention.` and ends. Nothing was wrong with the session, the client or the
+writer; a record that was to watch the run has stopped it. The same holds for any other reason a start cannot be
+written, a full disk or a damaged head file among them.
+
+The observer in the controller is isolated: a failure there prints `ITL controller observation unavailable,
+continuing run` and the loop runs unwrapped (`single_run.py:986-988`), and the exit's is isolated too (`:994-997`).
+It is the one in the loop that is not, and it is new in kind: the observers of E10, E17, E26, E27 and E37 cost
+their host a line on standard error. A lesser cost in the same lines: each turn now waits for two more appends
+than E16 counted, the start before the client and the end before the loop reads the status. On the journal of
+E39's last row (64,064 events) `itl run --events -- true` takes 0.8 s.
+
+The wrapped path has no test in the commit (`test_feature_loop.py` names neither variable); the results page
+says it was exercised by hand in a disposable checkout. Signals are in order: the compaction watch ends a turn by
+its process tree (`loop-common.sh:84-110`), and `itl run` waits with the signals blocked and passes a child's
+signal on as its own (`harness.rs:39-56`, `capture.rs:299-311`).
+
+*Suggested fix.* The loop's turn is not a step whose cause must be durable before it may run, which is what
+`--once` and `--context-from` protect; it is a turn that will run anyway and is better recorded than not.
+1. Give `itl run --events` a form that launches when the start cannot be written, with the gap on standard error
+   and no `ITL_EVENT_INVOCATION` for the child (so the client's recorder stands down, as it already does without
+   one), and have the loop use that form.
+2. Or keep the refusal and have the loop treat it: exit 2 with an empty stream and `skipped launch` on standard
+   error is the wrapper's, not the client's, and the turn can be started once more without the wrapper.
+3. Say in `llm-dlc/factory-events.md` what a skipped launch does to a run, whichever is chosen, and add the
+   wrapped turn to `test_feature_loop.py` with a stand-in `itl` that refuses.
+
+### E41, briefly
+
+- **E41, a listing keeps the decoded history for a link few events need (low, measured).** `863654a6af25` lets an
+  application event cite an `itl pick` decision, and `itl events`, `events inspect` and `replay` then print the
+  selected invocation beside it. To know the winner they take the verified history from the store
+  (`read_with_history`, `events.rs:611-615`, `main.rs:234-235,255-256`) and keep it in `Links` until the first
+  cited pick, where the whole workflow is projected from it once (`events.rs:314-324`), or until the listing ends
+  when no event cites a pick. `--json` drops it at once (`:615`). On the journal of E39's last row, where no event
+  cites a pick, the text of `itl events` prints the same 10.8 MB and its largest process holds 45 MB where the
+  cycle 12 binary held 36; `--json` holds 47 MB with both. The price is small today and it is paid by every text
+  listing for a link few will print. Fix: decide before the listing whether any event in range cites a decision
+  (the view answers that by ID), and drop the history when none does; when one does, the projection is the same
+  one `itl show` now gets from the same history.
+
+Read and found correct in cycle 13: `run_events.record` (`llm-dlc/tools/run_events.py:21-71`) opens the writer's
+ledger read-only, takes the three or four rows of one launch by their primary keys, and refuses unless they are
+there in order and the run's own state names the same launch, generation, queue entry and parent; it records the
+binding once, and a second call returns the same binding with the inputs it had (`:57-63`). `legs` joins a turn to
+a launch only through the binding the turn cites, and refuses a turn whose run, session or phase differ
+(`:146-154`); a session reused under a second reservation is refused a binding whose exit is already recorded
+(`client_events.py:33-47`). `writer_events.observe_records` is `snapshot` without its cut, so the targeted read
+shares the scan's identities and moves no delivery progress. With `ITL_EVENT_LEGS` set the controller removes
+every `ITL_EVENT_` variable from the loop's environment (`single_run.py:1023-1027`), so a watcher's own journal is
+not the agent's. In `863654a6af25`, `Pick::is_decision` reads the topic alone and the winner comes from the
+replayed group, never from the extension's cause, which is the first candidate (`events.rs:306-307`); an event
+that names a pick and one of its candidates counts once for each (`:355-360`); a pick with no winner prints `no
+selection` and belongs to no session. `itl show` now takes the workflow from the history the store verified and
+no longer verifies the journal a second time, which is E8's first half for that command; `itl why` still does
+(`sessions.rs:298`). On the boundary: the run controller (`single_run.py`) and the loop script every run uses
+(`feature-loop.sh`) are edited in this cycle. Both changes are opt-in by `ITL_EVENT_LEGS`, and with it unset the
+loop's command for a turn is the one before (`wrapper` is empty) and the controller calls the loop as it did. The
+operational writer is read (its ledger, read-only) and not driven; no file of the queue, an external service or
+the publication settings changed. `engine/standard/src/workflow/pick.rs`, which an earlier refactor of this run
+changed by two lines, is now also the events run's: the two changes are in different places and merge without a
+conflict (tried with `git merge-file` on the three versions), and this run leaves the file alone from here.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -1579,7 +1676,7 @@ file is the events run's to edit.
 
 ## Next
 
-1. Review events-run cycle 13 and whatever follows, starting after `2b4859732ddf`.
+1. Review events-run cycle 14 and whatever follows, starting after `863654a6af25`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -1646,3 +1743,8 @@ E39 used a release build of `2b4859732ddf`: an invocation from `itl run --label 
 stream of `thread.started`, `turn.started`, an `item.started` and an `item.completed` of type `command_execution`
 for each call, and `turn.completed`, piped to `itl events import-codex INVOCATION`; for the last table, one such
 step and one import of 500 calls for each turn, then the best of three of each command.
+E40 and E41 used a release build of `863654a6af25`. For E40: the command of `feature-loop.sh:512-514` with
+`sh -c 'echo turn ran; exit 7'` in place of the client, while another process held `flock` on the folder that
+`itl path` prints for 1 and for 5 seconds, then with the last two bytes of `tip` removed, then with one `data-`
+file renamed after an `Events.emit`. For E41: `itl events` and `itl events --json` from the cycle 12 and the cycle
+13 binary on the repository of E39's last row, the largest resident size of each process.
