@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T12:03:23.399Z",
-  "duration_seconds": 39878,
+  "ended": "2026-12-20T12:24:42.550Z",
+  "duration_seconds": 41158,
   "stats": {
     "turns": 13,
-    "api_calls": 1809,
-    "tool_calls": 1863,
-    "tool_errors": 16,
-    "compactions": 13,
+    "api_calls": 1892,
+    "tool_calls": 1948,
+    "tool_errors": 17,
+    "compactions": 14,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 3618,
-      "output_tokens": 2210365,
-      "cache_read_input_tokens": 428486884,
-      "cache_creation_input_tokens": 5232233
+      "input_tokens": 3784,
+      "output_tokens": 2292315,
+      "cache_read_input_tokens": 442083040,
+      "cache_creation_input_tokens": 5458672
     }
   },
   "tools": {
-    "Bash": 1779,
+    "Bash": 1861,
     "Read": 43,
-    "Write": 23,
+    "Write": 26,
     "Edit": 15,
     "Agent": 1,
     "TaskStop": 1,
@@ -55,6 +55,7 @@
     "~/.cache/in-the-loop/review-refactor/scripts/page16.py",
     "~/.cache/in-the-loop/review-refactor/scripts/page16b.py",
     "~/.cache/in-the-loop/review-refactor/scripts/page17.py",
+    "~/.cache/in-the-loop/review-refactor/scripts/page27.py",
     "~/.cache/in-the-loop/review-refactor/scripts/scale.sh",
     "~/.cache/in-the-loop/review-refactor/scripts/tamper.py",
     "~/.cache/in-the-loop/review-refactor/scripts/verify1.sh",
@@ -66,7 +67,9 @@
     "~/.cache/in-the-loop/review-refactor/scripts/verify17.py",
     "~/.cache/in-the-loop/review-refactor/scripts/verify18.py",
     "~/.cache/in-the-loop/review-refactor/scripts/verify19.py",
-    "~/.cache/in-the-loop/review-refactor/scripts/verify2.sh"
+    "~/.cache/in-the-loop/review-refactor/scripts/verify2.sh",
+    "~/.cache/in-the-loop/review-refactor/scripts/verify27a.py",
+    "~/.cache/in-the-loop/review-refactor/scripts/verify27b.py"
   ],
   "context_windows": [
     {
@@ -254,24 +257,38 @@
     {
       "index": 13,
       "started": "2026-12-20T11:08:11.442Z",
-      "ended": "2026-12-20T12:03:23.399Z",
+      "ended": "2026-12-20T12:04:52.746Z",
       "turns": 0,
-      "api_calls": 185,
+      "api_calls": 190,
       "usage": {
-        "input_tokens": 370,
-        "output_tokens": 194420,
-        "cache_read_input_tokens": 43960590,
-        "cache_creation_input_tokens": 391678
+        "input_tokens": 380,
+        "output_tokens": 201128,
+        "cache_read_input_tokens": 46010085,
+        "cache_creation_input_tokens": 399795
       },
-      "peak_context_tokens": 407102
+      "peak_context_tokens": 415219
+    },
+    {
+      "index": 14,
+      "started": "2026-12-20T12:06:46.239Z",
+      "ended": "2026-12-20T12:24:42.550Z",
+      "turns": 0,
+      "api_calls": 78,
+      "usage": {
+        "input_tokens": 156,
+        "output_tokens": 75242,
+        "cache_read_input_tokens": 11546661,
+        "cache_creation_input_tokens": 218322
+      },
+      "peak_context_tokens": 233746
     }
   ],
   "log": {
-    "sha256": "f0a7fed615bf285841b992d3822e4c285e8822526c1967a1c5d78af5404cdb1b",
-    "bytes": 13157849,
-    "lines": 9141,
+    "sha256": "2e4d67c808bb63c8c5a00d7f2424b1647d3ed7af37096250559e1b84d84c293a",
+    "bytes": 13700481,
+    "lines": 9513,
     "gzip_bytes": null,
-    "cutId": "eeadcac376c0364136e9928c70d3f19b898240475c85441d28a49191a29e70ed",
+    "cutId": "638b707e551e7aa8abdd7dc7bb16a21edfa72c4051a493e556fe74133e36f846",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -746,6 +763,14 @@
       "summary": "Record where a warm sync.py check spends its time",
       "body": "A warm sync.py check of this checkout's 1,301 sessions takes 10.3 s, 7.7 of them processor time, and it runs after every commit. Profiled and then timed without the profiler: 3.5 s restore each of the 59 captured logs that are not yet in ordinary custody from its stream's index (237,190 segments, each read by a query of its own, 364 MB joined though only the length is read), and 2.1 s decode every receipt of the machine's readiness store to list the sources nobody has answered (620 files, 701 MB, one of 196.5 MB; the process's memory rises from 31 to 483 MB).\n\nNeither was changed. The second is in jobs/pipeline.py, a file of the events run. The first is in the commit writer's custody checks (writer_checks.py, capture_store.py, capture_index.py), which this run leaves alone, and its largest step, verifying a cut once for each state of its index file, changes what a check proves and is a person's decision. The results page gives each with its lines, its numbers and its fix.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "f0a7fed615bf285841b992d3822e4c285e8822526c1967a1c5d78af5404cdb1b"
+    },
+    {
+      "change_id": "lxvqlmzpwlkyzqquwwvluplnlssnxqmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 27",
+      "body": "Cycle 27 of the events run (7a6dffdef112, 1c56cf67aca8) is two Python commits. The first has round replay read a linked source review from the commit its membership pins when the working copy's edition no longer checks, which is finding E52: on round 2 of the first retained parent, with a later edition, a missing file or a missing case, the import adds the same 14 events as from the intact copy after four git calls, and without the commit it refuses by name and appends nothing. The second has the turns, legs and jobs views pass over a client, capture, submission or resolution row they cannot read and name it on standard error, which is E13 and E42 for those rows: the findings' own rows stop four reports under cycle 26's tools and none under cycle 27's, and 13,098 runs of the views on rows damaged one field at a time end in no uncaught exception, with legs refusing 66 where a selection disagrees with its controller.\n\nOne new finding, E57 (low, reproduced): import-capture still calls the strict turn reader, so after one client row that does not read no capture can be linked on that journal, and the message names the binding, the receipt and the store. E54's and E56's rows still stop their views, as the cycle's document says. The nine reports print the same bytes, exit code and standard error as cycle 26's on 26 retained journals, the three demonstrations end with 96, 96 and 97 events, the 34, 10 and 10 tests of the three changed test files pass in the export, and a trial merge with this run's tip conflicts only in the test inventory and one trace manifest. The results page holds the section, the table row, the counts and the commands.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "2e4d67c808bb63c8c5a00d7f2424b1647d3ed7af37096250559e1b84d84c293a"
     }
   ],
   "logs": {
@@ -1286,6 +1311,15 @@
       "lines": 9141,
       "gzip_bytes": null,
       "cutId": "eeadcac376c0364136e9928c70d3f19b898240475c85441d28a49191a29e70ed",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "2e4d67c808bb63c8c5a00d7f2424b1647d3ed7af37096250559e1b84d84c293a": {
+      "url": null,
+      "bytes": 13700481,
+      "lines": 9513,
+      "gzip_bytes": null,
+      "cutId": "638b707e551e7aa8abdd7dc7bb16a21edfa72c4051a493e556fe74133e36f846",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

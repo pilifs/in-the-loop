@@ -7,8 +7,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 26, the seventy-two commits `e27e3e78c2a1` to `dbc370e453c3`. Fifty-six
-  findings follow, thirty-seven of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
+- **Reviewed:** events-run cycles 1 to 27, the seventy-four commits `e27e3e78c2a1` to `1c56cf67aca8`. Fifty-seven
+  findings follow, thirty-eight of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
   resumes at a journal revision, which E1 asked for and which spares that reader E2; it verifies the whole
@@ -98,6 +98,14 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   whole and its status passed on. It also records a plan check that stops at the plan's blocker as
   `PlanCheckBlocked`, beside a `PlanBlockerRecorded` row that an import adds to an older registration. No
   finding.
+  Cycle 27 fixes E52 and, for the rows a client or a submission writes, E13 and E42. A round that links a source
+  review now reads that review's whole edition from the commit its membership pins when the working copy's no
+  longer checks: with a later edition on disk, one file gone or the whole case gone, the import adds the 14
+  events it adds from the intact copy, and without the commit it refuses by name and appends nothing. `turns`,
+  `legs` and `jobs` pass over a client, capture, submission or resolution row they cannot read and name it on
+  standard error: each row that stopped the three under cycle 26 leaves them printing what they printed before
+  it. The capture import still reads the turns strictly, so one such row, which the journal keeps for good,
+  ends the linking of captures on that journal (E57).
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -152,7 +160,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 26. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 27. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -162,7 +170,7 @@ cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, 
 `1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, of
 `fd4091db165f`, the end of cycle 9, for E31 to E33, of `22294cc4030d`, the end of cycle 10, for E34 to E36, of
 `3fe8c6733784`, the end of cycle 11, for E37 and E38, of `2b4859732ddf`, the end of cycle 12, for E39, and of
-`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, of `7c955c108dfd`, the end of cycle 18, for E48 and E49, of `f7124870873f`, the end of cycle 19, for E50, of `ea596607df0e`, the end of cycle 20, for E51 and E52, of `cc74e8b91850`, the end of cycle 21, for E53, of `f9add472bb52`, the end of cycle 22, for E54, of `0a0f7a871095`, the end of cycle 23, for E55, and of `f38257a327ad`, the end of cycle 24, from E56 on.
+`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, of `7c955c108dfd`, the end of cycle 18, for E48 and E49, of `f7124870873f`, the end of cycle 19, for E50, of `ea596607df0e`, the end of cycle 20, for E51 and E52, of `cc74e8b91850`, the end of cycle 21, for E53, of `f9add472bb52`, the end of cycle 22, for E54, of `0a0f7a871095`, the end of cycle 23, for E55, of `f38257a327ad`, the end of cycle 24, for E56, and of `1c56cf67aca8`, the end of cycle 27, from E57 on.
 *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
@@ -226,6 +234,7 @@ weakness to fix when the file is next open.
 | E54 | low | The job view of one job now checks every Java worker row, measurement reuse and judgment in the journal before it prints, and `claims`, `jobs` and `submissions` every writer view of a review: one worker row that does not check stops `jobs` for every job, and one such writer view stops the three for every claim, job and submission | `5d197dbeb536` | `llm-dlc/tools/job_evidence.py:20,26,29,89,100,103,135,148-176`, `llm-dlc/tools/writer_events.py:64-81,323`, `llm-dlc/tools/claim_events.py:314`, `llm-dlc/tools/factory_events.py:419-420,588-590,622,645` |
 | E55 | medium | With the observation on, the loop starts each Claude Code cycle and summary through `itl id` and `itl run --once ID --events --tools claude`: when the binary cannot answer, or the start cannot be recorded within two seconds, the client is not started, the stream is empty, and the loop stops the run for a person (E40, now for Claude Code turns) | `0a0f7a871095` | `llm-dlc/tools/feature-loop.sh:468-477,528-533,1016-1017`, `engine/cli/src/capture.rs:276-285` |
 | E56 | low | Once one client turn has checked or revised a plan, `turns` and `legs` read every writer view of a review through the plan reader: the one `ViewPublished` row of E54 that does not check then stops `claims`, `jobs`, `turns`, `legs` and `submissions`, five views where cycle 23 stopped three | `cf54444f0ce0` | `llm-dlc/tools/claim_events.py:345-351,446-458`, `llm-dlc/tools/factory_events.py:443-445,605-610,638-641` |
+| E57 | low | `import-capture` still reads every client turn strictly: after one client row that does not read, which an append-only journal keeps for good, no capture can be linked to any turn of that journal, and the message blames the binding, the receipt and the capture | `1c56cf67aca8` | `llm-dlc/tools/factory_events.py:91-103,754-759`, `llm-dlc/tools/client_events.py:219-224,304-306` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -2132,6 +2141,93 @@ this run's tip with `dbc370e453c3` conflicts only in the generated test inventor
 file of the queue, the operational writer, an external service or the publication settings changes; the two
 hooks are the ones that were there, each behind its variable.
 
+### E57, briefly
+
+- **E57, one client row that does not read ends the linking of captures (low, reproduced).** Cycle 27 gives the
+  turn reader a callback for a row it cannot read, and the three views pass one
+  (`llm-dlc/tools/client_events.py:219-224,304-306`, `llm-dlc/tools/factory_events.py:404-406,648`). Without a
+  callback the reader raises, as it did, and `import_capture` calls it without one, over every row of the
+  journal, to find the one turn whose result it was given (`factory_events.py:100-101`). The command turns any
+  error into "cannot verify the result binding, main-stream receipt and sealed capture" (`:754-759`). On a copy
+  of the demonstration's journal, with the demonstration's own result, receipt and private store, the import
+  answers "0 new observations", the capture being linked already. After one `ToolStarted` row under
+  `agent-client/codex` with no `attempt`, appended through `Events.append`, the same command is refused with
+  that sentence, by cycle 26's tools and by cycle 27's, while cycle 27's `turns` prints the turn and names the
+  row. After a `JobResolved` row with nothing returned the import still answers: the turn reader does not read
+  job rows.
+
+  *Failing scenario.* Any program may append under a client's source name, and the journal keeps what it is
+  given. From the first such row no capture of any turn can be linked in that worktree's journal, and the
+  message sends a person to the binding, the receipt and the store, none of which is at fault; `turns` would
+  show the cause. *Fix:* the import passes the callback and prints the gaps as the views do. It gives nothing
+  up: it still requires the one turn it was asked for, with a binding and the receipt's thread, and a turn
+  whose own selection or binding row does not read has neither.
+
+#### Read and found correct in cycle 27
+
+Two commits, both Python, with no change to the engine: checked on an export of `1c56cf67aca8` with cycle 26's
+build of the binary, and with cycle 26's tools and job reader in a folder beside its own.
+
+**E52 is fixed.** `7a6dffdef112`: for a membership that links a published source review, the round reader
+first reads the case in the trusted copy. When any part of it does not check, it reads the six case files, and
+the routing and plan revisions that are there, from the commit the membership pins, through local git objects
+alone (no fetch: `GIT_NO_LAZY_FETCH`, no protocol allowed), into a folder of its own, and applies the same
+Java checks there (`llm-dlc/tools/round_events.py:50-68,181-207,234`). The routing's digest is now checked
+against the pair as well (`:37`). An explicit `import-java --workflow` stays bound to the case it is given.
+Tried in a copy of the export that is a git repository holding the three pinned commits, on round 2 of the
+first retained parent, whose three memberships all link a review. As retained: 14 observations and no git
+call. With a later edition of one review, with its review one newline longer, its routing gone, its admission
+an empty object, its plan gone, and with every file of the case gone: the same 14 observations, row for row,
+after four git calls and about 10 ms more; `--runs` gives the same. From the command line, with the review on
+disk really replaced: 14 events with the ids of the intact import, none on a repeat or with `--runs`, and
+`rounds --json` prints the same bytes. In a copy whose git folder does not hold the commit: "cannot verify
+linked source review for SLOT at COMMIT. Restore the matching case files or the local publication commit.",
+exit 2, nothing appended. The queue's opt-in hook (E51) calls the same reader, so it recovers the same way
+and may now read git objects and write that folder under the temporary directory. The recovery says nothing:
+no line tells a person that the copy's edition was passed over.
+
+**E13 and E42 are fixed for the rows a client or a submission writes.** `1c56cf67aca8`: the turn reader checks
+the fields it will use before a row can open a turn, bind a thread or close a tool call
+(`client_events.py:189-216`), the job reader the same for a submission and a resolution
+(`jobs/job_events.py:229-285,309-323`), and each hands a row that fails to a callback. The three views pass one
+that prints "ITL history gap · skipped ID SOURCE KIND" on standard error (`factory_events.py:404-406`).
+
+- *The findings' own rows*, appended to copies of the demonstration's journal: one `JobResolved` row under
+  `jobs/direct` with nothing returned, and one `ToolStarted` row with no `attempt`. Cycle 26's `jobs`, `jobs
+  JOB`, `turns` and `legs` exit 2 after either. Cycle 27's print the 10,516, 2,959, 5,005 and 4,847 bytes they
+  print on the intact journal and name the row.
+- *Six more*: a tool finish that names no tool, a thread binding with no thread, a resolution that returns no
+  job (each stops the three views under cycle 26); a selection with no session (cycle 26 prints a turn of it
+  and stops `legs`), a submission with no request (cycle 26 links it to the turn), a capture with no digest.
+  Cycle 27 names each and prints the intact journal's bytes.
+- *One field at a time.* Each of the 40 client, capture, submission and resolution rows of the three
+  demonstrations' journals was damaged in one field (gone, null, 0, empty text, a list, an object, another
+  text, true; one level down; the inputs emptied, cut, reversed, lengthened), and the three views run in
+  process as the command line runs them, as text and as JSON: 2,183 damaged rows, 13,098 runs. None ended in
+  an exception nobody caught. `turns` and `jobs` never stopped. 1,988 runs of each view named a gap. `legs`
+  refused 66: a selection that names a controller's binding while its run, phase or session is not the
+  controller's ("turn refers to a different controller", `run_events.py:153`), which the cycle's document
+  counts as controller evidence and leaves strict.
+- *What still stops, as the commit says.* E54's worker row stops `jobs`, and E54's and E56's writer view stops
+  `claims`, `jobs`, `turns`, `legs` and `submissions`, under cycle 27 as under cycle 26 (both run again). E53's
+  link was not run again; `round_plans.py` is unchanged.
+- *The default is strict.* `job_activity(rows)` and `client_events.turns(rows)` raise without a callback, which
+  is what the demonstration relies on, and what the capture import meets (E57).
+
+A remark, not a finding: a report with a gap exits 0 and its `--json` is the array it always was, so a program
+that reads standard output alone takes a partial report for a whole one. The document says so. A count of the
+gaps in the JSON form, or an exit code a caller can ask for, would let a program tell.
+
+**The reports, the demonstrations, the tests and the merge.** On 26 journals, each of the nine reports, as text
+and as JSON, prints under cycle 27 the bytes, exit code and standard error it prints under cycle 26: the
+journal of every retained review (12,771 events, 11.4 MB printed in 5.4 s against 5.5), the two of the round
+above, and 23 demonstration journals kept from cycles 20 to 27. The three demonstrations end with exit 0 and
+96, 96 and 97 events, and add none on a repeat. The 34 tests of `test_factory_events.py`, ten of
+`test_round_events.py` and ten of `jobs/test_batch_observation.py` pass. A trial merge of this run's tip with
+`1c56cf67aca8` conflicts only in the generated test inventory and one trace manifest. No file of the queue,
+the operational writer, an external service or the publication settings changes: `jobs/job_events.py` changes
+in its reader `progress` alone, which the views and the demonstration call.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -3350,7 +3446,7 @@ of the events run, the other in the commit writer's custody checks, which this r
 
 ## Next
 
-1. Review events-run cycle 27 and whatever follows, starting after `dbc370e453c3`.
+1. Review events-run cycle 28 and whatever follows, starting after `1c56cf67aca8`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -3599,3 +3695,16 @@ of `--events-if-available`, `--events` and neither under the held lock. For the 
 -- python3 llm-dlc/tools/project_plan.py check https://github.com/spring-projects/spring-boot/pull/51173` twice in
 a new state folder, `factory_events.py claims offline-smoke` from both versions, and the same after cycle 25's
 tools made the first check and `import-java --plan-only` followed.
+The cycle 27 checks used an export of `1c56cf67aca8`, cycle 26's binary, and cycle 26's `llm-dlc/tools` with its
+`jobs/job_events.py` in a folder beside the export's own. For E52: a copy of the export made a git repository
+whose `objects/info/alternates` names the checkout's object folder, `round_events.Wave(ROOT, PARENT,
+"2").observe(Group(None))` with `Path.read_bytes` patched to change or lose one file of the first linked case,
+counting the git calls, and the same against a copy whose git folder does not hold the commits; then
+`factory_events.py import-round PARENT 2` in three new state folders, with the review replaced on disk and with
+the alternates file moved away. For E13 and E42: rows built with `itl_events.event` from a real row with one
+field removed and appended with `Events.append` to copies of the demonstration's state folder, then `jobs`,
+`jobs JOB`, `turns` and `legs` with `--json` from both versions; and `factory_events.main()` in process on
+each snapshot's rows with one row damaged, `Events.read` patched to return them. For E57: `factory_events.py
+import-capture RESULT --receipt capture.json --store archive/trace-cuts` in the demonstration's kept folder,
+on the intact copy and on the copies that hold one such row. For the reports: the nine views, as text and
+with `--json`, from both versions on each journal, comparing standard output, standard error and exit code.
