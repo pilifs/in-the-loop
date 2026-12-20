@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T05:09:45.938Z",
-  "duration_seconds": 15061,
+  "ended": "2026-12-20T05:34:55.267Z",
+  "duration_seconds": 16570,
   "stats": {
     "turns": 10,
-    "api_calls": 704,
-    "tool_calls": 726,
+    "api_calls": 754,
+    "tool_calls": 776,
     "tool_errors": 8,
     "compactions": 6,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 1408,
-      "output_tokens": 862091,
-      "cache_read_input_tokens": 159014442,
-      "cache_creation_input_tokens": 2284190
+      "input_tokens": 1508,
+      "output_tokens": 920997,
+      "cache_read_input_tokens": 169614203,
+      "cache_creation_input_tokens": 2397928
     }
   },
   "tools": {
-    "Bash": 694,
+    "Bash": 744,
     "Read": 23,
     "Write": 7,
     "Agent": 1,
@@ -132,24 +132,24 @@
     {
       "index": 6,
       "started": "2026-12-20T05:02:06.164Z",
-      "ended": "2026-12-20T05:09:45.938Z",
+      "ended": "2026-12-20T05:34:55.267Z",
       "turns": 0,
-      "api_calls": 45,
+      "api_calls": 95,
       "usage": {
-        "input_tokens": 90,
-        "output_tokens": 38590,
-        "cache_read_input_tokens": 4683265,
-        "cache_creation_input_tokens": 137987
+        "input_tokens": 190,
+        "output_tokens": 97496,
+        "cache_read_input_tokens": 15283026,
+        "cache_creation_input_tokens": 251725
       },
-      "peak_context_tokens": 153371
+      "peak_context_tokens": 267109
     }
   ],
   "log": {
-    "sha256": "9b589c49cf7622e0cc780729696f401251e6ec7dc316d9fc9f0c0938c5005da5",
-    "bytes": 5606021,
-    "lines": 3545,
+    "sha256": "8637a6349738e4dd35b2c77a9c76790a9cd433a813533c294b927e55f7b8a5f6",
+    "bytes": 5925862,
+    "lines": 3783,
     "gzip_bytes": null,
-    "cutId": "16351e85d4c2fa02e67d9bcb6439103aa78a43cf5f764907177e3f1eae9af1fc",
+    "cutId": "3c99b878dfdd7cebb2d9a658c2df3e069c0bd7c83479b816e47c007b241a210d",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -376,6 +376,14 @@
       "summary": "Record the review of the events run's cycle 11",
       "body": "Cycle 11 of the events north star run (three commits to 3fe8c6733784: the discovery status rebuilt from recorded reads, events inspect, optional file names on a session handoff) was read by revision and its tree exported to a scratch folder and built there; nothing was run in that run's workspace and none of its files was edited.\n\nE37 (medium, reproduced): with ITL_EVENT_CLI set, every writing command of merge_discovery.py sends the enrollment's whole discovery journal as one group under a DiscoveryObserved cut that cites all of it. Measured with a replayed provider answer and one poll every 15 minutes of source time: the event journal is 0.22, 0.62, 1.94, 6.67 and 24.54 MB after 50, 100, 200, 400 and 800 recorded polls, and the cuts cite (polls + 1) squared inputs. A discovery journal of 4,095 events or more records nothing (exit 0 and a warning), and the recovery the warning names, factory_events.py import-discovery, ends in a traceback from 4,094 exported events on and works at 4,093. At the default cadence that is day 22 of an enrollment. Suggested: send what is new, in groups under the limit, under a cut that cites the cut before it.\n\nE38 (low, reproduced): after one itl run --file-names step, the binary of cycle 10 exits 2 with 'unknown variant OutputName' in sessions, show, why, log and replay on that store; the README names session readers only. Suggested: readers pass over a detail they do not know.\n\nRead and found correct: events inspect, the adapter's checks of the discovery journal and its roster digest at 800 polls, how names are paired with inputs. The page (llm-dlc/loops/events-review-refactor-results.md) now covers cycles 1 to 11, thirty-eight findings, twenty reproduced, with the method under Reproduce.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "9b589c49cf7622e0cc780729696f401251e6ec7dc316d9fc9f0c0938c5005da5"
+    },
+    {
+      "change_id": "qwzpmnruvmoyytuqmkrxusqvwqkpkkvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compute a workflow step's edge keys when an edge asks for them",
+      "body": "Workflow::through (engine/standard/src/workflow.rs) filled the table that declared inputs are matched by as steps completed: two SHA-256 computations and two entries for every completed step, whether or not any step of the journal declares an input. It also built two ordered sets for each group, of the group's starts and completions. Completions now wait in a list, in commit order and each with the output it had then, and their keys are computed when the first edge after them is looked up, so the table an edge sees is the one it saw before. A group's starts are the steps added since the group began, and a completion carries its group's number, so the sets are gone. No file the events run changes is touched, and nothing a command prints changes.\n\nMeasured with the binary before and after, interleaved, best of 15, on generated journals: where steps declare no inputs (what a plain recorder writes), itl inference takes 18.7 to 16.4 ms at 2,000 steps and 334 to 301 ms at 32,000, inference --json 368 to 329 ms, impact ID 356 to 320 ms; in process the projection takes 0.7, 5.9 and 30.1 ms where it took 2.1, 11.2 and 61.7. Where every step or every fifth step declares inputs, nothing moves by more than 2%.\n\nVerified: 37 commands on each of nine generated journals (dense, no inputs, every fifth; 2,000, 8,000 and 32,000 steps) print the same bytes and exit the same from both binaries; 655 of 656 commands on each of two recorded journals do (the other is pick --json, which records a fresh random ID); the 600 runs of the demo comparison do. The test a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite was extended by three groups for the order this depends on (an input declared in the group that completes its producer is a gap; one group later a context and a file by the output's bytes resolve; bytes never produced are a gap): it passes on the code before and fails on two wrong versions of the new code. cargo test --workspace in engine passes, and test_costs.py run --changed is a clean pass of 257 tests. The results page has the table and what is left of the projection's own cost.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "8637a6349738e4dd35b2c77a9c76790a9cd433a813533c294b927e55f7b8a5f6"
     }
   ],
   "logs": {
@@ -637,6 +645,15 @@
       "lines": 3545,
       "gzip_bytes": null,
       "cutId": "16351e85d4c2fa02e67d9bcb6439103aa78a43cf5f764907177e3f1eae9af1fc",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "8637a6349738e4dd35b2c77a9c76790a9cd433a813533c294b927e55f7b8a5f6": {
+      "url": null,
+      "bytes": 5925862,
+      "lines": 3783,
+      "gzip_bytes": null,
+      "cutId": "3c99b878dfdd7cebb2d9a658c2df3e069c0bd7c83479b816e47c007b241a210d",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

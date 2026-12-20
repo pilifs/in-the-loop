@@ -175,7 +175,7 @@ fn a_pinned_archive_supports_independent_views_and_detects_an_edit() {
 
 #[test]
 fn a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite() {
-    use itl_standard::workflow::{consumes, Trial, Workflow};
+    use itl_standard::workflow::{consumes, output, Trial, Workflow};
     let start = |id| row(id, Harness, Started {
         session: Id(1), at_ms: 1, base: None, instructions: None,
     });
@@ -184,6 +184,9 @@ fn a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite() {
     });
     let uses = |id, invocation, parent| Event {
         run: 0, input: consumes(Id(id), Id(invocation), Id(parent), None),
+    };
+    let reads = |id, invocation, parent| Event {
+        run: 0, input: consumes(Id(id), Id(invocation), Id(parent), Some([7; 32])),
     };
     let mut bytes = Vec::new();
     let id = Archive::identity("overlap");
@@ -196,6 +199,12 @@ fn a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite() {
         vec![start(9), uses(10, 9, 3), finish(11, 9)],
         vec![start(12), uses(13, 12, 9), finish(14, 12)],
         vec![row(15, Harness, Gap { invocation: Id(3) })],
+        // A step is named by what was committed before the group that names it: its completion,
+        // and the bytes it bound then. The same edges one group early name nothing.
+        vec![start(16), finish(17, 16), Event { run: 0, input: output(Id(18), Id(16), [7; 32]) },
+             start(19), uses(20, 19, 16), reads(21, 19, 16)],
+        vec![start(22), uses(23, 22, 16), reads(24, 22, 16), uses(25, 22, 2)],
+        vec![start(26), reads(27, 26, 12)],
     ] {
         let offset = writer.head().next;
         let (next, batch) = writer.commit(offset, &group).unwrap();
@@ -211,7 +220,13 @@ fn a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite() {
     assert_eq!(trial.excluded_starts, 1);
     assert!(trial.parent.steps[0].outcome.is_none());
     assert!(!trial.parent.steps[1].gap);
-    assert!(Workflow::read(&saved).unwrap().steps[1].gap);
+    let whole = Workflow::read(&saved).unwrap();
+    assert!(whole.steps[1].gap);
+    let edges = |id| whole.steps.iter().find(|s| s.invocation == Id(id))
+        .map(|s| (s.context.clone(), s.inputs.clone(), s.gap)).unwrap();
+    assert_eq!(edges(19), (vec![], vec![], true));
+    assert_eq!(edges(22), (vec![Id(16), Id(2)], vec![Id(16)], false));
+    assert_eq!(edges(26), (vec![], vec![], true));
     assert!(Workflow::at(&saved, "absent").is_err());
     // The view handed back with a prefix is the view of exactly that prefix: a reader of both replays once.
     for (count, head) in heads.iter().enumerate() {

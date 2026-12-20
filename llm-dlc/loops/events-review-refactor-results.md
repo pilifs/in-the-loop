@@ -28,7 +28,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   `itl inference` takes 21 to 26% less on a workflow journal of 2,000 to 32,000 steps and `itl impact` 10 to 17%
   less; `itl inference --json`, which the catalog reads for every question about the local journal, then takes a
   further 19 to 25% less and half the memory; a command that projects the journal then holds up to a quarter
-  less memory at its peak; neither they nor `itl pick` and `itl demo` end in a panic any more when their reader
+  less memory at its peak, and takes 5 to 12% less on a journal whose steps declare no inputs; neither they nor `itl pick` and `itl demo` end in a panic any more when their reader
   leaves, as with `| head`.
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
   its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
@@ -865,6 +865,8 @@ restricted after it is made (`:290`), and the four report files of the CLI, as E
 | The standard view's replay, 287,954 records, one process | 108 ms | 80 ms | the same |
 | `itl impact ID`, `impact --protect ID`, `impact --export`, the same journal | 255, 281, 291 ms | 243, 248, 272 ms | the same |
 | The same three forms of `impact`, then | 243, 249, 286 ms | 228, 232, 262 ms | [One writer for `impact`, `pick` and the demo](#one-writer-for-impact-pick-and-the-demo) |
+| `itl inference`, a journal of 2,000 and of 32,000 steps that declare no inputs (2.3 and 36.5 MB), best of 15 | 18.7 and 334 ms | 16.4 and 301 ms | [A step's keys when an edge asks for them](#a-steps-keys-when-an-edge-asks-for-them) |
+| The workflow projection of those two journals, in process | 2.1 and 61.7 ms | 0.7 and 30.1 ms | the same |
 | Verification alone, the same journal (`impact --head`) | 179 ms | 177 ms | unchanged: what the others are measured against |
 
 Machine: AMD EPYC 9V74, release builds, best of five in memory for the journal rows, three runs each for the
@@ -1206,6 +1208,60 @@ hold. The engine feeds its own history that way, through a trait it keeps privat
 `engine/src/journal.rs`); the entry point that would offer it to a command is `Store::offline_history` in
 `engine/local/src/lib.rs`, the events run's.
 
+### A step's keys when an edge asks for them
+
+A declared input names the step it came from by a digest: of the step's ID for a context, of the ID and the
+output's bytes for a file (`key` in `engine/standard/src/workflow.rs`). The projection cannot turn a digest back
+into a step, so it kept a table from every digest an edge could name to its step, and filled it as steps
+completed: two SHA-256 computations and two entries for every completed step with an output, whether or not any
+step of the journal declares an input. It also built two ordered sets for each group, of the steps the group
+started and of those it completed, to check that an input, a request or an output arrives with its start or its
+completion.
+
+`Workflow::through` now keeps the completions in a list, in the order they were committed and each with the output
+it had then, and computes their keys when the first edge after them is looked up (`publish`). An edge is matched
+against what the groups before its own committed, which is what the list holds when the edge arrives, so the table
+an edge sees is the table it saw before, entry for entry. A journal that declares no inputs, which is what a plain
+recorder writes, computes no key and builds no table. The two sets are gone: a group's starts are the steps added
+since the group began, found through the table that already maps an ID to its step, and a completion carries the
+number of its group.
+
+Journals of three shapes were generated for this, each at 2,000, 8,000 and 32,000 steps: the dense one of the
+sections above (every step declares five inputs), one whose steps declare none (a start, then a completion with
+its output), and one where every fifth step declares five.
+
+| Best of 15, old and new interleaved | No inputs, 2,000 steps | No inputs, 32,000 | Every fifth, 32,000 | Dense, 32,000 |
+|---|---:|---:|---:|---:|
+| Verification alone (`impact --head`) | 16.7 to 16.2 ms | 244 to 246 | 328 to 329 | 660 to 662 |
+| `inference` | 18.7 to 16.4 | 334 to 301 | 424 to 426 | 816 to 823 |
+| `inference --json` | 21.1 to 19.7 | 368 to 329 | 439 to 443 | 843 to 837 |
+| `inference --source ID` | 20.2 to 18.3 | 338 to 300 | 421 to 413 | 825 to 816 |
+| `impact ID` | 19.2 to 17.6 | 356 to 320 | 428 to 430 | 861 to 863 |
+| `impact --protect ID` | 21.2 to 19.1 | 354 to 322 | 439 to 445 | 883 to 890 |
+| `impact --export` | 22.5 to 20.6 | 435 to 406 | 530 to 534 | 954 to 967 |
+
+Without declared inputs a reading command takes 5 to 12% less at either size (the ten forms timed; seven are
+shown). In process the projection of those journals takes 0.7, 5.9 and 30.1 ms where it took 2.1, 11.2 and 61.7,
+and most of what is left of it is the replay of the view. Where steps declare inputs the rows move by under 2%
+either way, which is what two runs of one binary differ by: every key is then asked for, since the first edge
+publishes all the completions before it.
+
+Checked: 37 commands on each of the nine journals, 333 runs, print the same bytes and exit the same from the binary
+before and after; so do 655 of 656 commands on each of two journals the binaries recorded themselves (the other
+is `pick --json`, as [above](#the-projection-after-verification)) and the 600 runs of the demo comparison. The
+test `a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite` was extended by three groups, for the
+order this depends on: an input declared in the group that completes its producer names nothing and leaves a gap;
+one group later a context, a file by the output's bytes and a context of an older step all resolve; and bytes a
+step never produced leave a gap. It passes on the code before, and fails on two wrong versions of the new code (a
+completion published in its own group; the output of a completion not kept). No test was added.
+
+What the projection still does for itself on the dense journal was measured apart, to say where a later pass
+would have to look: at 32,000 steps it is about 67 ms beside 77 for the view's replay, of which 20 are SHA-256
+(two keys a step, and a marker for each conversation), 28 the table of keys (10 to fill, and 116 ns for each of
+160,000 lookups in a table of 8 MB) and 6 the table of positions. A table keyed by part of a digest would be a
+quarter the size and would need the whole digest checked somewhere else. That is under 3% of a command at a size no
+journal on this machine approaches, and was not built.
+
 ### What grows with the journal and with the catalog
 
 Both halves of `itl` were run at three sizes to look for a cost that grows faster than its input.
@@ -1403,6 +1459,8 @@ cd engine && cargo test --workspace --locked
 cd engine/python && python3 -m unittest -q test_catalog test_questions test_support test_inference
 # the export's key order, and the closed pipe as an error value
 cd engine && cargo test --locked -p itl --bin itl inference
+# what an edge may name: the completions of earlier groups, with the outputs they had then
+cd engine && cargo test --locked -p itl-standard --test observations a_trial
 # the closed pipe: exit 0 and nothing on standard error
 cd engine && cargo build --release --locked -p itl && ./target/release/itl inference --json | head -c 1
 ./target/release/itl demo "$(mktemp -u)" | head -c 1

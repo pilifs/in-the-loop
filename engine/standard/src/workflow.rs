@@ -28,6 +28,17 @@ fn key(parent: Id, pin: Option<[u8; 32]>) -> [u8; 32] {
     }
 }
 
+/// The keys an edge names a completed step by, for every completion no edge has asked about yet.
+/// They are two digests a step, so a journal whose steps declare no inputs computes none.
+fn publish(prior: &mut HashMap<(u32, [u8; 32]), Id>, completed: &mut Vec<(Id, Option<[u8; 32]>)>) {
+    for (id, output) in completed.drain(..) {
+        prior.insert((CONTEXT, key(id, None)), id);
+        if let Some(pin) = output {
+            prior.insert((BYTES, key(id, Some(pin))), id);
+        }
+    }
+}
+
 fn extension(id: Id, topic: u32, cause: Id, sha256: [u8; 32]) -> Record {
     Record::new(id, Source::Extension, Fact::Extension { topic, cause, sha256 })
 }
@@ -149,6 +160,9 @@ impl Workflow {
         // Looked up for every declared input and never listed, so neither needs an order.
         let mut ids = HashMap::new();
         let mut prior = HashMap::new();
+        // Completions in the order they were committed, with the output each had then.
+        let mut completed = Vec::new();
+        let mut finished = Vec::new();
         let mut opaque = 0;
         let mut before = "";
         let mut decisions = Vec::new();
@@ -168,16 +182,16 @@ impl Workflow {
                 let rows = events.iter().map(|e| &e.input).collect::<Vec<_>>();
                 let step = pick::replay(&rows, parent, &steps, &ids)?;
                 let id = step.invocation;
-                prior.insert((CONTEXT, key(id, None)), id);
-                if let Some(pin) = step.output {
-                    prior.insert((BYTES, key(id, Some(pin))), id);
-                }
+                completed.push((id, step.output));
                 ids.insert(id, steps.len());
                 steps.push(step);
                 continue;
             }
-            let mut started = BTreeSet::new();
-            let mut finished = BTreeSet::new();
+            // This group's starts are the steps from here on, and its completions carry its number.
+            let first = steps.len();
+            let group = group as u64;
+            let started = |ids: &HashMap<Id, usize>, id| ids.get(&id).copied().filter(|&at| at >= first);
+            finished.clear();
             let mut context_edge = None;
             for (event, &decision) in events.iter().zip(&decisions) {
                 let preceding = context_edge.take();
@@ -189,7 +203,6 @@ impl Workflow {
                 }
                 match row.fact {
                     Fact::Started { session, instructions, .. } => {
-                        started.insert(row.id);
                         ids.insert(row.id, steps.len());
                         steps.push(Step { invocation: row.id, session: Some(session), instructions, request: None,
                                           pick: None, finished: None,
@@ -197,34 +210,30 @@ impl Workflow {
                                           output: None, outcome: None, gap: false });
                     }
                     Fact::Finished { invocation, outcome } => {
-                        finished.insert(invocation);
-                        let step = &mut steps[ids[&invocation]];
+                        let at = ids[&invocation];
+                        let step = &mut steps[at];
+                        if step.finished != Some(group) { finished.push(at); }
                         step.outcome = Some(outcome);
-                        step.finished = Some(group as u64);
+                        step.finished = Some(group);
                     }
                     Fact::Gap { invocation } => steps[ids[&invocation]].gap = true,
                     Fact::Extension { topic: REQUEST, cause, sha256 } => {
-                        if !started.contains(&cause) {
-                            return Err("experiment request must accompany a start");
-                        }
-                        let step = &mut steps[ids[&cause]];
+                        let at = started(&ids, cause).ok_or("experiment request must accompany a start")?;
+                        let step = &mut steps[at];
                         if step.request.is_some() { return Err("expected one request per start"); }
                         step.request = Some(sha256.iter().map(|b| format!("{b:02x}")).collect());
                     }
                     Fact::Extension { topic: OUTPUT, cause, sha256 } => {
-                        if !finished.contains(&cause) {
-                            return Err("output must accompany a completion");
-                        }
-                        let step = &mut steps[ids[&cause]];
+                        let step = ids.get(&cause).map(|&at| &mut steps[at]).filter(|s| s.finished == Some(group))
+                            .ok_or("output must accompany a completion")?;
                         if step.outcome != Some(Outcome::Exit(0)) || step.output.replace(sha256).is_some() {
                             return Err("expected one output from a successful invocation");
                         }
                     }
                     Fact::Extension { topic: topic @ (CONTEXT | BYTES), cause, sha256 } => {
-                        if !started.contains(&cause) {
-                            return Err("inputs must accompany a start");
-                        }
-                        let step = &mut steps[ids[&cause]];
+                        let at = started(&ids, cause).ok_or("inputs must accompany a start")?;
+                        let step = &mut steps[at];
+                        publish(&mut prior, &mut completed);
                         match prior.get(&(topic, sha256)) {
                             Some(&parent) if topic == BYTES => step.inputs.push(parent),
                             Some(&parent) => {
@@ -235,13 +244,11 @@ impl Workflow {
                         }
                     }
                     Fact::Extension { topic: CONTINUATION, cause, sha256 } => {
-                        if !started.contains(&cause) {
-                            return Err("a conversation must accompany a start");
-                        }
+                        let at = started(&ids, cause).ok_or("a conversation must accompany a start")?;
                         let (_, _, previous) = preceding.filter(|&(edge, start, id)|
                             start == cause && marker(edge, id) == sha256 && steps[ids[&id]].can_continue())
                             .ok_or("expected a matching edge to a completed earlier turn")?;
-                        let step = &mut steps[ids[&cause]];
+                        let step = &mut steps[at];
                         if step.conversation.is_some() {
                             return Err("expected one conversation marker after its context dependency");
                         }
@@ -251,8 +258,7 @@ impl Workflow {
                     _ => {}
                 }
             }
-            for id in started {
-                let step = &mut steps[ids[&id]];
+            for step in &mut steps[first..] {
                 if let Some(c) = &mut step.conversation {
                     // Preserve one graph edge with both roles, irrespective
                     // of the order of independent declarations.
@@ -265,12 +271,7 @@ impl Workflow {
                     });
                 }
             }
-            for id in finished {
-                prior.insert((CONTEXT, key(id, None)), id);
-                if let Some(pin) = steps[ids[&id]].output {
-                    prior.insert((BYTES, key(id, Some(pin))), id);
-                }
-            }
+            completed.extend(finished.iter().map(|&at| (steps[at].invocation, steps[at].output)));
         }
         let mut arrivals = BTreeMap::new();
         for pick in steps.iter().filter_map(|s| s.pick.as_ref()) {
