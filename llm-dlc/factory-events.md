@@ -13,6 +13,7 @@ itl="$PWD/engine/target/debug/itl"
 python3 -I llm-dlc/tools/event_demo.py --itl "$itl" --keep "$lab/run"
 copy=$(find "$lab/run/copy" -mindepth 1 -maxdepth 1 -type d)
 python3 llm-dlc/tools/factory_events.py --itl "$itl" show --offline "$copy"
+python3 llm-dlc/tools/factory_events.py --itl "$itl" briefs --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" jobs --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$copy"
 python3 llm-dlc/tools/sync.py writer status --history "$copy" --itl "$itl" --consumer test-costs
@@ -28,6 +29,8 @@ To revisit the local agent and its commit, run
 # Follow the printed invocation and commit IDs with the same --offline "$copy" option.
 ```
 
+A scripted reviewer confirms a preview in the disposable queue. Intake verifies the committed
+decision and definition. The demo reads the resulting plan from ITL to configure its Codex stand-in.
 The scripted client submits the same manifest twice. The runner counts registered claims once.
 Each side of the historical comparison uses the original Java job, separate from that local count.
 The writer accepts the retained report, then an automatic refresh records its request and outcome.
@@ -49,6 +52,24 @@ Optionally set `ITL_EVENT_REQUEST` to a logical request and `ITL_EVENT_INVOCATIO
 Every actual submit call gets its own attempt. Previews do nothing.
 An interrupted observer can lose attribution after the job file is durable. A diagnostic reports recording errors.
 Do not resubmit solely to repair history. A receipt can recover the work and outcome, never an unobserved submitter.
+
+## Reopen a reviewed plan
+
+```sh
+python3 llm-dlc/tools/brief_queue.py intake show local-recheck --history "$copy" --itl "$itl"
+```
+
+This reads only the snapshot. Each revision lists the settings and their origins, any confirmation
+receipt and controller starts tied to that exact definition. Follow the admission ID with
+`"$itl" events --from ID --offline "$copy"` to see the selected merge, submitted jobs and accepted review.
+A session setting is a preference. Fixed host sessions appear as `fixed`. Private advice, prompts,
+attachment guidance and free-text reasons stay outside this view.
+
+For authorized intake in a trusted worktree, configure an absolute `ITL_EVENT_CLI` as for jobs.
+The normal preview writes nothing. After confirmation or successful recovery, intake releases its
+locks and records the decision and receipt. Repeating confirmation adds nothing. Save the original
+successful JSON output privately. A diagnostic after acceptance means recording failed.
+Reimport the receipt to recover the facts. The receipt alone cannot identify the original caller.
 
 ## Follow a client turn
 
@@ -146,6 +167,25 @@ links the existing owner's exact review and shows zero new starts. A missing lau
 as a gap. Restoring that input adds a new check without changing the controller's start. A mismatched pin stops the import.
 The assessment groups the evidence in that cut and leaves previously imported facts unchanged.
 
+### Reopen the same decision at different times
+
+Use the helper above. The first command reimports the saved demo receipt and should add zero.
+The other two use local commits containing the same revision of a retained brief.
+
+```sh
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-brief local-recheck --root "$lab/run/project" --receipt "$lab/run/admission.json"
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-brief maintenance-operations --rev 4315e70c7236f6e1894fc5647f1cdbd783e7da04
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-brief maintenance-operations --rev 90badea9c7e986cff45c24877a40d38ba50d4747
+in_demo_worktree python3 -I "$factory" --itl "$itl" briefs maintenance-operations
+```
+
+The first commit shows the decision. The second also shows domain, review and final starts.
+The historical journal does not supply the confirmation receipt. The report leaves that field empty.
+Use `briefs --json` to see the starts in each cut and the settings actually recorded at launch.
+`--rev` reads `briefs/accepted/NAME.md` and the per-file journal in a local Git commit.
+A trusted `--receipt` supplies its own copy path. Both use the checkout containing the script
+unless you supply `--root`. Neither reads live queue state or starts a run.
+
 ### Recover an earlier launch input
 
 Where a case's handoff changed after launch, append `--history-rev FULL_COMMIT` to the
@@ -165,7 +205,7 @@ still refers to its own handoff.
 | Family | Authoritative input and ITL fact | Consumer and demonstrated boundary |
 |---|---|---|
 | Merge | `merge_discovery.observe` → MergeObserved | Intake follows the observation ID. The demo uses fixture metadata. The retained wave replays the original provider references and supersession chain. |
-| Admission | Durable definition and `intake_delivery.journal` → BriefAdmitted | The claim selection references the reviewed definition and settings. The demo simulates admission. The cases view checks a real delegated RoundMemberAdmitted and distinguishes its settings from the later launch. |
+| Admission | Durable definition, committed decision and `intake_delivery` receipt → BriefDecisionRecorded, BriefAdmitted | Historical intake show reads ITL. The demo uses ordinary intake with a scripted reviewer and Git plumbing in place of the jj commit service. Retained starts and delegated round membership come from their own records. |
 | Agent | Foreground invocation, `agent_client` and `CaptureStore` → ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured | The turns view links a selection to the scripted client’s submissions and the sealed capture. A sealed log ID stays private. |
 | Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored | The jobs view matches two requests to one receipt. A private runner executes a tiny build. |
 | Registration and checks | `project_evidence`, plan revisions and worker outputs → ClaimRegistered, CheckerExecuted or WorkerOutput | The side view follows the registered claim and collector pins. Commons IO 879 reuses one retained job for three claims. |

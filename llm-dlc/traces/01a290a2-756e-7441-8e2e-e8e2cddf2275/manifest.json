@@ -12,28 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T01:07:26.163Z",
-  "duration_seconds": 5950,
+  "ended": "2026-12-20T01:23:09.210Z",
+  "duration_seconds": 6893,
   "stats": {
-    "turns": 3,
-    "api_calls": 485,
-    "tool_calls": 897,
-    "tool_errors": 18,
-    "compactions": 2,
+    "turns": 4,
+    "api_calls": 563,
+    "tool_calls": 1021,
+    "tool_errors": 19,
+    "compactions": 3,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 959123,
-      "output_tokens": 165641,
-      "cache_read_input_tokens": 84214997,
+      "input_tokens": 1166258,
+      "output_tokens": 197590,
+      "cache_read_input_tokens": 95404079,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 455,
-    "Bash": 410,
+    "exec": 519,
+    "Bash": 464,
     "apply_patch": 20,
-    "spawn_agent": 7,
-    "followup_task": 4,
+    "spawn_agent": 9,
+    "followup_task": 5,
+    "wait": 3,
     "list_agents": 1
   },
   "files_touched": [
@@ -94,24 +95,38 @@
     {
       "index": 2,
       "started": "2026-12-20T00:39:22.968Z",
-      "ended": "2026-12-20T01:07:26.163Z",
+      "ended": "2026-12-20T01:09:48.821Z",
       "turns": 1,
-      "api_calls": 145,
+      "api_calls": 148,
       "usage": {
-        "input_tokens": 228646,
-        "output_tokens": 46814,
-        "cache_read_input_tokens": 24393265,
+        "input_tokens": 229838,
+        "output_tokens": 50680,
+        "cache_read_input_tokens": 25097415,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 234247
+      "peak_context_tokens": 235388
+    },
+    {
+      "index": 3,
+      "started": "2026-12-20T01:09:48.828Z",
+      "ended": "2026-12-20T01:23:09.210Z",
+      "turns": 1,
+      "api_calls": 75,
+      "usage": {
+        "input_tokens": 205943,
+        "output_tokens": 28083,
+        "cache_read_input_tokens": 10484932,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 210534
     }
   ],
   "log": {
-    "sha256": "96b9c9d72348cead43de48ab27ff2cd2f2358360f91797da639b51003e2925ca",
-    "bytes": 6565955,
-    "lines": 3798,
+    "sha256": "38161ccafa98013740b274d2f88d275555aadd3ad239adb6338c47b5dfb6458a",
+    "bytes": 8245310,
+    "lines": 4409,
     "gzip_bytes": null,
-    "cutId": "8ab96d5888c5faebbef4cc55c02e2359c635a8c326e213f6e933a71fbb1c36a4",
+    "cutId": "26f70044048c9f837068282ed9bb83f915a408e2494e88e8d0420605188ee5c8",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -228,6 +243,14 @@
       "summary": "Reopen the kept demo journal for follow-up imports",
       "body": "Select the demo's isolated state directory for writes and show how to save a second snapshot. The tested shell example retained the original 60 observations and added 76 once. With the second historical comparison, the 230-event snapshot preserved identical turn and writer views. The changed-test selector found no automated tests for these two pages.",
       "log_sha256": "96b9c9d72348cead43de48ab27ff2cd2f2358360f91797da639b51003e2925ca"
+    },
+    {
+      "change_id": "kykuxolqkvonwrprtpzvtnmqymxvrxny",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record confirmed intake and reopen pinned decisions offline",
+      "body": "Observe completed admissions outside the queue locks. The demo now uses the real preview, reservation, Git readback and acceptance path with a scripted reviewer and a disposable Git commit service. It reads ITL settings to launch its local client. Historical intake show reads only a snapshot and keeps controller starts distinct from confirmation.\n\nThe changed selection passed 3,141 tests in 189 suites with zero skips and the cost inventory passed lint. The demo recorded 61 application events. All 19 retained definitions yielded 12 exact starts and no inferred receipts. Reverse imports added zero. The two documented historical cuts yielded zero and three starts in an offline read with Git absent from PATH.",
+      "log_sha256": "38161ccafa98013740b274d2f88d275555aadd3ad239adb6338c47b5dfb6458a"
     }
   ],
   "logs": {
@@ -354,6 +377,15 @@
       "lines": 3798,
       "gzip_bytes": null,
       "cutId": "8ab96d5888c5faebbef4cc55c02e2359c635a8c326e213f6e933a71fbb1c36a4",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "38161ccafa98013740b274d2f88d275555aadd3ad239adb6338c47b5dfb6458a": {
+      "url": null,
+      "bytes": 8245310,
+      "lines": 4409,
+      "gzip_bytes": null,
+      "cutId": "26f70044048c9f837068282ed9bb83f915a408e2494e88e8d0420605188ee5c8",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

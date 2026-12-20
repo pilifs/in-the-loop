@@ -13,7 +13,7 @@ import uuid
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parents[1]
 sys.path.insert(0, str(TOOLS))
-from factory_events import Events, Group, Java, admission, digest, identity, merge
+from factory_events import Events, Group, Java, digest, identity, merge
 
 
 def require(condition, reason):
@@ -58,8 +58,9 @@ def start(folder):
 
 def intake(history, folder, case):
     import merge_discovery
-    import queue_settings
-    import durable_brief
+    import brief_queue
+    import brief_intake
+    import intake_events
     import intake_delivery
     from collections import defaultdict
 
@@ -78,25 +79,47 @@ def intake(history, folder, case):
     observed = merge(group, observation)
     group.flush()
     name = "local-recheck"
-    settings, origins = queue_settings.resolved({"defaults": {}}, {"name": name, "settings": {
-        "kind": "product", "setup": "none", "review": "none", "prompt": "aspirational-product"}})
-    doc = durable_brief.build(brief_id=name, body="Recheck the retained Commons IO comparison.",
-                              flat_settings=settings, origins=origins, root=ROOT)
-    api = SimpleNamespace(position=lambda args: (None, None), who=lambda: "fixture",
-                          now=lambda: stamp, workflow_name=lambda entry: "brief")
-    accepted, = intake_delivery.journal(api, SimpleNamespace(operation="preview", reason="Local decision"),
-        dict(name=name, copy="local.md", kind="product", intake={"received": stamp}),
-        dict(definitionSha256=doc["definitionSha256"], revision=1, settings=settings, mode="local"))
-    text = durable_brief.render(doc)
-    Path("local.md").write_text(text)
-    Path("intake.json").write_text(json.dumps(accepted))
-    revision = commit("Local reviewed admission", "local.md", "intake.json")
-    require(git("show", revision + ":local.md") == text.strip(), "definition differs after commit")
-    # The isolated queue supplies the same completion receipt as intake_delivery._finish.
-    receipt = dict(name=name, definitionSha256=doc["definitionSha256"], admitted=True, commit=revision)
-    admitted = admission(group, accepted, text, observed, receipt)
-    group.flush()
-    return admitted
+    root = history.root
+    require(root == folder / "project" == Path.cwd() and not (root / ".jj").exists(), "expected the demo repository")
+    for source in (brief_queue.KINDS, brief_queue.PROMPT_TEMPLATE.format("aspirational-product")):
+        Path(source).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / source, source)
+    submitted = Path("briefs/inbox/manual/local-recheck.md")
+    submitted.parent.mkdir(parents=True)
+    submitted.write_text("# Recheck the retained Commons IO comparison.\n\n## Stopping point\nCheck the claim count.\n")
+    submitted.with_suffix(".intake.md").write_text("Private advice for the fixture reviewer.")
+    # The reviewer is scripted. Git plumbing replaces the site's jj commit service.
+    # Intake still checks the preview, commits its exact paths and verifies each blob.
+    api = SimpleNamespace(**vars(brief_queue))
+    api.who = lambda: "fixture reviewer"
+    api.person_or_watcher = lambda what: require(root == Path.cwd() == folder / "project", "outside the fixture")
+    api.commit = lambda root, paths, title, body: commit(title, *paths)
+    api.Landed = lambda root: SimpleNamespace(commit=git("rev-parse", "HEAD"))
+    api.landed_bytes = lambda root, path, rev: subprocess.check_output(["git", "cat-file", "blob", rev + ":" + path])
+    args = api.queue_parser().parse_args(["intake", "preview", name, "--set", "client=codex",
+        "--set", "model=gpt-6.3-astra", "--set", "effort=high", "--set", "session=new", "--set", "review=none"])
+    view = brief_intake.prepare(api, root, api.read(root), args)[0]
+    require(not intake_events.briefs(history.read()), "preview appeared as an admission")
+    args.confirm = view["preview"]
+    os.environ.update(ITL_EVENT_CLI=history.executable, ITL_EVENT_INPUT=observed)
+    try:
+        receipt = intake_delivery.apply(api, root, args, brief_intake.prepare)
+        retry = intake_delivery.apply(api, root, args, brief_intake.prepare)
+    finally:
+        del os.environ["ITL_EVENT_CLI"], os.environ["ITL_EVENT_INPUT"]
+    require(retry["alreadyAdmitted"] and retry["revision"] == receipt["commit"], "intake retry changed the selection")
+    (folder / "admission.json").write_text(json.dumps(receipt))
+    recorded = history.read()
+    require("Private advice" not in json.dumps(recorded), "intake note entered the journal")
+    report, = intake_events.briefs(recorded)
+    admission = report["admission"]
+    require(admission["commit"] == receipt["commit"] and observed in admission["inputs"]
+            and all(view["settings"][k] == v for k, v in report["settings"].items())
+            and all(view["origins"][k] == v for k, v in report["origins"].items()), "admission differs from review")
+    intake_events.restore(group, root, name, receipt)
+    require(group.flush() == [], "reimport changed the admission")
+    print("Reviewed brief", name, "admitted at", receipt["commit"], admission["event"])
+    return admission["event"], report["settings"]
 
 
 def provider():
@@ -109,9 +132,10 @@ def provider():
     return codex_standin.main()
 
 
-def agent(history, folder, admitted):
+def agent(history, folder, selected, plan):
     # The foreground wrapper and the provider session have distinct identities.
     cli = history.executable
+    require(plan["client"] == "codex" and plan["session"] == "new", "unexpected client plan")
     session = str(uuid.uuid4())
     runner = folder / "standin"
     runner.write_text(f"#!{sys.executable} -I\nimport runpy\nraise SystemExit(runpy.run_path({str(Path(__file__).resolve())!r})['provider']())\n")
@@ -131,18 +155,18 @@ def agent(history, folder, admitted):
     Path("instructions").write_text(prompt)
     call(cli, "run", "--events", "--instructions", "instructions", "--label", "submit and check reuse",
          "--", sys.executable, TOOLS / "agent_client.py", "run", "--client", "codex", "--session", session,
-         "--model", "gpt-6.3-astra", "--effort", "high", prompt,
+         "--model", plan["model"], "--effort", plan["effort"], prompt,
          env={**os.environ, "AGENT_CLIENT_CODEX": str(runner), "CODEX_STANDIN_STATE": str(folder / "client"),
               "CODEX_HOME": str(folder / "provider"),
               "ITL_EVENT_REQUEST": "index-claims",
-              "ITL_EVENT_INPUT": admitted, "ITL_EVENT_RUN": "local-recheck", "ITL_EVENT_PHASE": "domain"})
+              "ITL_EVENT_INPUT": selected, "ITL_EVENT_RUN": "local-recheck", "ITL_EVENT_PHASE": "domain"})
     import client_events
     observed = history.read()
     require(prompt not in json.dumps(observed), "prompt text entered the journal")
     turn, = client_events.turns(observed)
     require(turn["session"] == session and turn["supplied"] and turn["result"]["outcome"] == "success"
             and turn["promptSha256"] == digest(prompt.encode()) and turn["thread"], "missing client observations")
-    require(turn["inputs"] == [admitted] and len(turn["submissions"]) == 2
+    require(turn["inputs"] == [selected] and len(turn["submissions"]) == 2
             and turn["tools"][0]["exit"] == 0, "incomplete turn activity")
     inv = turn["invocation"]
     rows = [r for r in history.read(focus=inv) if r["kind"] == "JobResolved"]
@@ -288,6 +312,9 @@ def publish_review(history, folder, writer, base, case, result, local):
     review, = [r for r in replay if r["kind"] == "ViewPublished"]
     selected = history.read(offline=archive, focus=review["id"])
     require(sum(r["kind"] == "ClaimReviewed" for r in selected) == 6, "accepted review lost its evidence")
+    import intake_events
+    require(intake_events.briefs(before) == intake_events.briefs(replay), "offline brief projection changed")
+    require(sum(r["kind"] == "BriefAdmitted" for r in selected) == 1, "review lost the approved input")
     require(job_events.progress(before) == job_events.progress(replay), "offline job projection changed")
     import client_events
     require(client_events.turns(before) == client_events.turns(replay), "offline client projection changed")
@@ -323,7 +350,7 @@ def demo(folder, cli):
     writer.initialize(base, "local-factory")
     history = Events(root, cli)
     case = Java(ROOT, next((ROOT / "verification/projects/apache/commons-io/879").glob("*-*")))
-    admitted = intake(history, folder, case)
+    admitted, plan = intake(history, folder, case)
     group = Group(history)
     claims = case.register(group)
     group.flush()
@@ -331,7 +358,7 @@ def demo(folder, cli):
     selected = group.add("local-recheck", "selection", "ClaimsSelected",
                          {"sha256": digest(Path("claims.txt").read_bytes())}, admitted, *claims)
     group.flush()
-    inv, rows = agent(history, folder, selected)
+    inv, rows = agent(history, folder, selected, plan)
     job = rows[0]["data"]["returned"]["job"]
     job_commit = commit("Submit index", "verification/jobs", "verification/batches", "verification/pipeline.toml",
                         "batch.json", "claims.txt")

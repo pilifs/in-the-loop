@@ -311,3 +311,56 @@ class Integration(unittest.TestCase):
         tree.version.return_value = ("1" * 40, raw + b"\n")
         with self.assertRaisesRegex(ValueError, "digest differs"):
             workflow_events.launches(events.Group(None), case, "membership", tree)
+
+    def test_historical_brief_keeps_the_pinned_choice_and_only_matching_phase_starts(self):
+        import intake_events
+        import queue_state
+        from unittest.mock import Mock
+        source = "briefs/accepted/maintenance-operations.md"
+        folder = queue_state.JOURNAL_DIR + "/2026-12-15/"
+        files = [source, *(folder + p for p in ["20261215T160624.002825Z-2d6f5406b490.json",
+                                               "20261215T175652.897403Z-9e6e239e9af9.json",
+                                               "20261215T180316.390511Z-6aa456437556.json",
+                                               "20261215T190148.009208Z-1bce598c5f85.json"])]
+        contents = {p: (events.ROOT / p).read_bytes() for p in files}
+        tree = Mock(sha="a" * 40)
+        tree.regular_paths.return_value = {source}
+        tree.list_paths.return_value = files[1:]
+        tree.read_many.side_effect = lambda paths: {p: contents[p] for p in paths}
+        def observe():
+            group = events.Group(None)
+            intake_events.observe(group, tree, "maintenance-operations")
+            rows = [dict(r, id=events.identity(r["source"], r["key"])) for r in group.rows]
+            report, = intake_events.briefs(rows)
+            return report
+        report = observe()
+        self.assertIsNone(report["admission"])
+        self.assertEqual(report["revision"], 3)
+        self.assertEqual(report["settings"]["session"], "previous")
+        self.assertEqual(report["origins"]["effort"], "review override")
+        self.assertEqual([r["phase"] for r in report["starts"]], ["domain", "final"])
+        self.assertEqual(report["starts"][1]["settings"]["session"], "fixed")
+        self.assertNotIn(json.loads(contents[files[-1]])["session"], str(report))
+        self.assertNotIn("prompt", report["starts"][0]["settings"])
+        self.assertEqual(report["history"][0]["starts"], [r["event"] for r in report["starts"]])
+        contents[files[2]] += b" "
+        with self.assertRaisesRegex(ValueError, "journal bytes"):
+            observe()
+
+    def test_a_start_cannot_borrow_the_digest_of_another_brief(self):
+        import intake_events
+        import queue_state
+        from unittest.mock import Mock
+        source = "briefs/accepted/maintenance-operations.md"
+        folder = events.ROOT / queue_state.JOURNAL_DIR / "2026-12-15"
+        decided = folder / "20261215T175652.897403Z-9e6e239e9af9.json"
+        start = json.loads((folder / "20261215T180316.390511Z-6aa456437556.json").read_bytes())
+        start["ranWith"]["entry"] = "different"
+        raw = queue_state.row_bytes(start)
+        inputs = {decided.relative_to(events.ROOT).as_posix(): decided.read_bytes(),
+                  queue_state.journal_name(1800000000000000, raw): raw}
+        tree = Mock()
+        tree.list_paths.return_value = list(inputs)
+        tree.read_many.side_effect = [{source: (events.ROOT / source).read_bytes()}, inputs]
+        with self.assertRaisesRegex(ValueError, "start does not match"):
+            intake_events.observe(events.Group(None), tree, "maintenance-operations")

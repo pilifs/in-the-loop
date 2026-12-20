@@ -24,7 +24,10 @@ def parser(sub):
         p = commands.add_parser(action, help="inspect a queue entry" if action == "show" else "finish a pending admission")
         p.add_argument("target")
         if action == "show":
-            p.add_argument("--content", action="store_true")
+            source = p.add_mutually_exclusive_group()
+            source.add_argument("--content", action="store_true")
+            source.add_argument("--history", type=Path, help="show decisions in an offline ITL snapshot only")
+            p.add_argument("--itl", help="trusted ITL binary for --history")
     for action in ("preview", "update"):
         p = commands.add_parser(action, help="review a submission" if action == "preview" else "review an amendment")
         p.add_argument("target", help="submission file" if action == "preview" else "queue name")
@@ -446,7 +449,16 @@ def cli(api, root, args):
 def _cli(api, root, args):
     from intake_delivery import apply, finish
     op = args.operation
-    if op in ("show", "list"):
+    if op == "show" and args.history is not None:
+        import intake_events
+        rows = intake_events.Events(executable=args.itl or "itl").read(offline=args.history)
+        revisions = [r for r in intake_events.briefs(rows) if r["name"] == args.target]
+        if not revisions:
+            raise Problem("no recorded decision for this brief in the snapshot")
+        result = {"name": args.target, "revisions": revisions}
+    elif op == "show" and args.itl:
+        raise Problem("--itl requires --history")
+    elif op in ("show", "list"):
         home = state.watcher_root(root)
         data = state.read(home)
         result = listing(home, data, args.all) if op == "list" else show(api, home, data, args)

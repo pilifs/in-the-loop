@@ -22,6 +22,21 @@ The [job view](../factory-events.md#follow-a-job) now reads the ordinary collect
 
 The standalone imports added 58 observations for Jackson, three for the local receipt and eight for the companion writer example. Each second import added zero. The Jackson formal blocker remains the checker's missing support for `java.nio.file.Files.createTempFile`. Retry only when the checker models that operation faithfully or the registered scope has a justified replacement. The historical JVM counterexample remains independent.
 
+## Follow a reviewed plan
+
+The [intake reader](../factory-events.md#reopen-a-reviewed-plan) uses the same events for a
+confirmed admission and a retained decision. The new demo writes 61 observations. It runs the
+ordinary reservation, commit readback and completion code in a disposable queue. Retrying the
+same preview returns the existing admission. Reloading the receipt adds zero. The client uses
+the model and effort recorded in ITL. A scripted reviewer and local Git plumbing stand in for
+the person and the jj commit service.
+
+At `5f7be4af7069fb3aa609ebc7c66c63a5753bc41d`, the importer read all 19 accepted definitions,
+12 matching phase starts across nine definitions and 19 history snapshots. Reverse reimport
+added zero. The live and offline reports matched byte for byte. No completion receipts were
+supplied for these historical decisions. The [two-cut example](../factory-events.md#reopen-the-same-decision-at-different-times)
+shows how to distinguish a reviewed setting from the choice at launch.
+
 ## Watch the client dispatch a turn
 
 The [turn view](../factory-events.md#follow-a-client-turn) replaces the demonstration's prompt
@@ -60,4 +75,4 @@ A nested payload accepted at the JSON depth limit once made its entire pack unre
 
 One local timing check appended 256 small events into a fresh store three times with each debug binary. Median wall time fell from 1.152 seconds with 256 payload files to 0.061 seconds with one. Retries in reverse order added nothing. Each pack is checked against its commitment on read. This measures one local command and filesystem. Every process still verifies the journal. Long-lived services, large imports and independent worktrees need separate capacity planning.
 
-The ordinary scheduler, Java reviewer and release guard keep their authority. The integration uses a fixture provider, a local admission receipt and prepared review manifest, a private worker, historical proof outputs and an ephemeral local destination. The observer can miss a submission if interrupted after publication. The projection can be rebuilt from recorded facts. Recovery of an unknown external outcome still belongs to the effect owner. There was no operational queue migration, provider call, upstream filing or release.
+The ordinary scheduler, Java reviewer and release guard keep their authority. The integration uses a fixture provider, a disposable queue and prepared review manifest, a private worker, historical proof outputs and an ephemeral local destination. The observer can miss a submission if interrupted after publication. The projection can be rebuilt from recorded facts. Recovery of an unknown external outcome still belongs to the effect owner. There was no operational queue migration, provider call, upstream filing or release.

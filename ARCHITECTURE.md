@@ -616,6 +616,15 @@ the adapter uses the local pinned Git reader to find the exact handoff selected 
 A new input check leaves earlier checks and the controller start intact.
 `show --from ID` uses the same input traversal as `itl events`. No reader dispatches work.
 
+With `ITL_EVENT_CLI` configured, [intake delivery](llm-dlc/tools/intake_delivery.py) observes a new
+confirmation after saving the queue and releasing both locks. The [intake adapter](llm-dlc/tools/intake_events.py)
+reads the selected Git commit and only the journal files reserved for the decision.
+`factory_events.py import-brief NAME --receipt FILE` recovers that observation from a trusted completion receipt.
+With `--rev COMMIT` it records the decision and matching controller starts visible at that revision.
+Only a receipt supplies the confirmation commit. `factory_events.py briefs` and
+`brief_queue.py intake show NAME --history DIRECTORY` read these events without opening queue state.
+The ordinary live inspection still reads the queue, lifecycle and preparation records.
+
 Under `itl run --events`, the [Codex observer](llm-dlc/tools/client_events.py) on
 `agent_client.py run` records the selected prompt digest, successful argument delivery or failed launch,
 confirmed thread binding, tool observations and adapter result. The child can reference the selection

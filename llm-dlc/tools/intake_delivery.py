@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import contextlib
 import copy
+import os
+import sys
 from pathlib import Path
 
 import brief_artifacts as artifacts
@@ -85,7 +87,20 @@ def serial(api, root):
 def apply(api, root, args, prepare):
     owner(api, root)
     with serial(api, root):
-        return _apply(api, root, args, prepare)
+        receipt, paths = _apply(api, root, args, prepare)
+    return observed(root, receipt, paths)
+
+
+def observed(root, receipt, paths):
+    """Observe a new confirmation only after releasing the delivery and queue locks."""
+    if receipt.get("admitted") and os.environ.get("ITL_EVENT_CLI"):
+        try:
+            import intake_events
+            intake_events.record(root, receipt, paths)
+        except Exception as exc:
+            # The decision is durable. Do not retry admission or expose private error detail.
+            print(f"ITL admission gap ({type(exc).__name__}). Save the receipt for import-brief.", file=sys.stderr)
+    return receipt
 
 
 def _apply(api, root, args, prepare):
@@ -141,7 +156,7 @@ def _apply(api, root, args, prepare):
 
 
 def verify(api, root, entry, paths, meta):
-    rev = state.Landed(root).commit
+    rev = api.Landed(root).commit
     if not rev:
         raise Problem("cannot verify the canonical intake commit. Resume after the line is available")
     for path in paths:
@@ -155,7 +170,8 @@ def verify(api, root, entry, paths, meta):
 def finish(api, root, name):
     owner(api, root)
     with serial(api, root):
-        return _finish(api, root, name)
+        receipt, paths = _finish(api, root, name)
+    return observed(root, receipt, paths)
 
 
 def _finish(api, root, name):
@@ -164,7 +180,7 @@ def _finish(api, root, name):
         entry = find(state.read(root), name)
     marker = entry["intake"]
     if not marker.get("pending"):
-        return {"name": name, "alreadyAdmitted": True, "revision": marker["commit"]}
+        return {"name": name, "alreadyAdmitted": True, "revision": marker["commit"]}, []
     path = root / entry["copy"]
     inbox.safe_dir(root, path)
     payload = inbox.read(stored(root, marker["request"]))
@@ -205,4 +221,4 @@ def _finish(api, root, name):
     with contextlib.suppress(OSError, Problem):
         cleanup(root, marker, meta)
     return {"name": name, "copy": entry["copy"], "admitted": True, "commit": rev,
-            "definitionSha256": doc["definitionSha256"], "starts": 0}
+            "definitionSha256": doc["definitionSha256"], "starts": 0}, marker["journal"]

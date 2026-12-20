@@ -68,32 +68,11 @@ def merge(group, observation):
 
 def admission(group, record, text, selected, receipt):
     """A journal reservation alone is still pending. Only accept a matched finish."""
-    import durable_brief as db
-    import queue_settings
-    doc = db.parse(text)
-    header = doc["header"]
-    meta = db.queue_metadata(doc)
-    if (record["action"] not in ("add", "set") or record["name"] != meta["queueName"]
-            or record["revision"] != header["revision"]
-            or record["definitionSha256"] != header["definitionSha256"]):
-        raise ValueError("admission needs its exact reviewed definition")
-    from commit_writer import full_sha
-    if (receipt.get("admitted") is not True or receipt["name"] != record["name"]
-            or receipt["definitionSha256"] != doc["definitionSha256"]):
-        raise ValueError("missing completed admission for the reviewed definition")
-    commit = full_sha(receipt["commit"])
-    settings, origins = queue_settings.resolved({"defaults": {}}, {"name": meta["queueName"],
-        "settingsBy": "durable", "durableBrief": meta})
-    # Flat settings also include six inline prompt bodies. Only publish
-    # individual execution settings that have no free-text content.
-    safe = fields(settings, "kind client model effort session handover handoverCompactAt "
-                  "setup setupClient setupEffort earlySetup generate generateClient generateKind "
-                  "generateEffort generateSession generateCompactAt review reviewClient reviewEffort "
-                  "reviewSession reviewCycles reviewHandover reviewCompactAt proofMode memory cycles holdAfter")
-    return group.add("intake", header["definitionSha256"], "BriefAdmitted",
-                     dict(brief=header["briefId"], commit=commit, **fields(record, "name revision definitionSha256 action mode"),
-                          settings=safe, origins={k: origins.get(k) for k in safe}),
-                     selected, at=record.get("time"))
+    import durable_brief
+    import intake_events
+    # Preserve the original API's decision timestamp on retries of those observations.
+    return intake_events.confirmed(group, intake_events.reviewed(record, durable_brief.parse(text)),
+                                   receipt, selected, at=record.get("time"))
 
 
 def captured(group, attempt, cut, state):
@@ -287,6 +266,16 @@ def main():
     collect = sub.add_parser("import-job", help="record an existing collected receipt in this worktree")
     collect.add_argument("job")
     collect.add_argument("--root", type=Path, default=Path.cwd())
+    intake = sub.add_parser("import-brief", help="read one accepted definition and its committed decisions")
+    intake.add_argument("name")
+    intake.add_argument("--root", type=Path, default=ROOT)
+    source = intake.add_mutually_exclusive_group(required=True)
+    source.add_argument("--rev", help="full commit containing the decision and any recorded starts")
+    source.add_argument("--receipt", type=Path, help="saved JSON from confirmed intake, with the admission commit")
+    briefs = sub.add_parser("briefs", help="show decisions, confirmations and phase starts by definition")
+    briefs.add_argument("name", nargs="?")
+    briefs.add_argument("--offline", type=Path)
+    briefs.add_argument("--json", action="store_true")
     writer = sub.add_parser("import-writer")
     writer.add_argument("folder", type=Path)
     java = sub.add_parser("import-java")
@@ -300,6 +289,14 @@ def main():
     history = Events(executable=args.itl)
     if args.action == "show":
         return describe(history.read(offline=args.offline, focus=args.focus))
+    if args.action == "briefs":
+        import intake_events
+        reports = intake_events.briefs(history.read(offline=args.offline))
+        if args.name:
+            reports = [r for r in reports if r["name"] == args.name]
+            if not reports:
+                parser.error("no recorded decision for this brief")
+        return print(json.dumps(reports)) if args.json else intake_events.describe(reports)
     if args.action == "turns":
         import client_events
         reports = client_events.turns(history.read(offline=args.offline))
@@ -323,6 +320,17 @@ def main():
         job_result(group, project_evidence.JobOutput(args.root, args.job))
         print(len(job_events.append_collection(history, group.rows)), "new observations")
         return
+    elif args.action == "import-brief":
+        import intake_events
+        import queue_settings
+        import subprocess
+        try:
+            if args.receipt:
+                intake_events.restore(group, args.root, args.name, json.loads(args.receipt.read_bytes()))
+            else:
+                intake_events.observe(group, intake_events.local_tree(args.root, args.rev), args.name)
+        except (OSError, subprocess.CalledProcessError, queue_settings.Problem, ValueError, KeyError, TypeError, AttributeError):
+            parser.error("cannot verify the reviewed definition, decision and selected receipt or history at this commit")
     elif args.action == "import-writer":
         import writer_events
         records = json.loads((args.folder / "events.json").read_bytes())
