@@ -706,6 +706,22 @@ The parent and fix predictions differ, and each matched its observed property.
 This judgment covers the registered selector range on that deployment.
 Use `claims Q1 --json` for each selector, property and worker event ID.
 
+To start from the job, open the two receipts in the same snapshot.
+
+```sh
+original=20261210-043223-pr-commons-collect-7-review-a8c4c210
+consumer=20261210-043223-pr-commons-collect-7-review-98dc3401
+python3 -I "$factory" --itl "$itl" jobs "$original" --offline "$latest"
+python3 -I "$factory" --itl "$itl" jobs "$consumer" --offline "$latest"
+```
+
+The first job names the second under **measurements reused by**. The
+second links back under **measured by**. Both point to the same reuse
+event. Only the second job has the Q1 judgments. Each side lists two
+selectors and its control. In `jobs JOB --json`, the judgment's
+`population.selectors` lists worker IDs in selector order and
+`population.controlEvent` identifies the independent control.
+
 For a larger example, repeat with all 256 unsigned byte values.
 
 ```sh

@@ -527,6 +527,13 @@ checker environment is prepared.
 The finite reader agreed with all 3,151 cited sides across 244 retained reviews.
 The paired and reassessment checks still found 608 pairs and 72 reassessments.
 
+The [job view](../factory-events.md#inspect-every-input-to-a-finite-claim) also
+follows that reuse in either direction. Importing the consuming job first
+recorded its source receipt. The original worker rows arrived later. At all
+three cutoffs, including the final review, only the consuming job acquired
+judgments. The four aggregate sides matched the selector order and control
+in the claims view.
+
 The [finite claim example](../factory-events.md#inspect-every-input-to-a-finite-claim)
 follows both selectors for Commons Collections 701 and all 256 for Commons Codec
 434, plus each control. Previously the review trace named only the aggregate

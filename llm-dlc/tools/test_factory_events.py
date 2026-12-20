@@ -431,10 +431,24 @@ class Integration(unittest.TestCase):
             self.assertEqual(measurement["measuredBy"], first["job"])
             self.assertIn(measurement["event"], rows[attempt["event"]]["inputs"])
             self.assertIn(case.jobs[first["job"]], rows[measurement["event"]]["inputs"])
+        original, = jobs[first["job"]]["measurementsUsedBy"]
+        consumer, = jobs[second["job"]]["measurementsFrom"]
+        self.assertEqual((original["event"], consumer["event"]), (measurement["event"],) * 2)
+        self.assertEqual((original["result"], consumer["result"]), (case.jobs[second["job"]], case.jobs[first["job"]]))
+        for job, expected in jobs.items():
+            focused, = events.job_activity([dict(r, id=k) for k, r in rows.items()], job)[1]
+            self.assertEqual(focused["results"], [expected])
+        changed = [dict(r, id=k, data=dict(r["data"], receiptSha256="other")) if r["kind"] == "MeasurementReused"
+                   else dict(r, id=k) for k, r in rows.items()]
+        with self.assertRaisesRegex(ValueError, "measurement reuse"):
+            events.job_activity(changed)
         aggregate, = [c for c in plan["claims"] if c["claim"] == "Q1"]
         for side in aggregate["reviews"]:
             census = side["population"]
             self.assertIn(census["event"], side["inputs"])
+            job_side, = [j for j in jobs[second["job"]]["judgments"] if j["event"] == side["event"]]
+            self.assertEqual(job_side["population"], dict(event=census["event"], control="Q3",
+                             controlEvent=census["controlEvent"], selectors=[s["event"] for s in census["selectors"]]))
             self.assertEqual(census["predicted"], census["observed"])
             self.assertEqual(census["observed"], side["side"] == "fix")
             self.assertEqual(census["control"], "Q3")

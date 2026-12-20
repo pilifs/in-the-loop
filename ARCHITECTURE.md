@@ -750,6 +750,10 @@ plan and setup checks with or without a merge admission. Only explicit review
 inputs associate a result with an individual side, a pair or a later caller
 qualification. Retained assessments identify the original execution. A fresh
 measurement or replacement inspection belongs to the later reassessment.
+The job reader also checks that every selector and the independent control
+used the aggregate side's collector result. It follows `MeasurementReused`
+between the consuming execution and the original receipt in both directions.
+The original job keeps its own judgments.
 The writer adapter resolves accepted review editions at the requested cutoff
 by case and digest of `review.json`. It matches selected collector inputs
 separately by job, source commit and receipt digest. The `jobs`, `claims`

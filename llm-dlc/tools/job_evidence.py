@@ -1,6 +1,7 @@
 """Follow a collected result into Java judgments and the writer's review manifest."""
 from collections import defaultdict
 
+from attempt_events import measurement_key
 import claim_events
 from factory_events import fields, identity, key
 import round_plans
@@ -49,7 +50,7 @@ def _judgment(row, by_id, workers):
         return
     direct = [i for i in refs if i in workers]
     if direct:
-        yield "side", direct, side["conclusion"], side.get("retained")
+        yield "side", direct, side["conclusion"], side
     if caller := side.get("qualification"):
         native, target = caller["inputs"]
         if native not in direct or by_id[target]["data"]["kind"] != "caller-target":
@@ -78,7 +79,8 @@ def _support(row, by_id, workers):
                 raise ValueError("supplemental job differs from its receipt")
             yield result["id"], dict(role=role, status=d["verdict"], inputs=[ref])
         return
-    for role, refs, status, detail in _judgment(row, by_id, workers):
+    for role, refs, status, observed in _judgment(row, by_id, workers):
+        detail = observed.get("retained") if role == "side" else observed
         grouped = defaultdict(list)
         for ref in refs:
             result, worker = workers[ref]
@@ -97,16 +99,44 @@ def _support(row, by_id, workers):
             elif worker["registration"] != registration:
                 raise ValueError("review and worker cite different registrations")
             grouped[result].append(ref)
+        if role == "pair" and len(grouped) != 1:
+            raise ValueError("pair must use the same collector result")
         for result, inputs in grouped.items():
             item = dict(role=role, status=status, inputs=inputs)
             if detail:
                 item["via"] = detail["event"]
-            if role == "side" and "formalConclusion" in d:
-                item["formalConclusion"] = d["formalConclusion"]
-                caller = identity(row["source"], claim_events.qualification_key(d))
-                if caller in by_id:
-                    item["qualification"] = caller
+            if role == "side":
+                if "formalConclusion" in observed:
+                    item["formalConclusion"] = observed["formalConclusion"]
+                if caller := observed.get("qualification"):
+                    item["qualification"] = caller["event"]
+                if census := observed.get("population"):
+                    # The aggregate and its control need not be the same
+                    # question as any individual selector. Keep their order.
+                    selectors = [s["event"] for s in census["selectors"]]
+                    if any(workers[i][0] != result for i in [*selectors, census["controlEvent"]]):
+                        raise ValueError("selector and control must use the same collector result")
+                    item["population"] = dict(selectors=selectors, **fields(census, "event control controlEvent"))
             yield result, item
+
+
+def _reuse(row, by_id, results):
+    """Link measurement bytes to their owner, even if only one job was requested."""
+    d = row["data"]
+    run, prior = (by_id[i] for i in row["inputs"])
+    current = by_id[run["inputs"][0]]
+    if (row["key"] != measurement_key(d["job"], d["executionSha256"])
+            or (run["source"], run["kind"]) != (row["source"], "ExecutionRecorded")
+            or any(run["data"][k] != d[k] for k in ("job", "executionSha256", "planSha256"))
+            or (current["source"], current["kind"]) != ("collector/" + d["job"], "JobCollected")
+            or d["job"] == d["measuredBy"]
+            or (prior["source"], prior["kind"]) != ("collector/" + d["measuredBy"], "JobCollected")
+            or prior["key"] != d["receiptSha256"]):
+        raise ValueError("measurement reuse differs from original or consuming job")
+    for owner, peer, field in ((current, prior, "measurementsFrom"), (prior, current, "measurementsUsedBy")):
+        if owner["id"] in results:
+            link = dict(event=row["id"], job=peer["data"]["job"], result=peer["id"], execution=run["id"])
+            results[owner["id"]].setdefault(field, []).append(link)
 
 
 def connect(rows, groups):
@@ -122,7 +152,11 @@ def connect(rows, groups):
                                                            **fields(plan, "origin registrations")))
     workers = {}
     for row in by_id.values():
-        if not row["source"].startswith("java/") or row["kind"] not in ("WorkerOutput", "CheckerExecuted"):
+        if not row["source"].startswith("java/"):
+            continue
+        if row["kind"] == "MeasurementReused":
+            _reuse(row, by_id, results)
+        if row["kind"] not in ("WorkerOutput", "CheckerExecuted"):
             continue
         ref, output = workers[row["id"]] = _worker(row, by_id)
         if ref in results:
@@ -158,6 +192,9 @@ def describe(result, *, detailed):
             print("      matching revision", revision["revision"], "registration", revision["event"])
             if "link" in revision:
                 print("        merge link", revision["link"])
+    for field, label in (("measurementsFrom", "measured by"), ("measurementsUsedBy", "measurements reused by")):
+        for link in result.get(field, []):
+            print("    ", label, link["job"], "→", link["result"], "via", link["event"])
     outputs = result.get("outputs", [])
     if outputs or "judgments" in result:
         print("   ", len(outputs), "worker rows ·", len(result.get("judgments", [])), "recorded judgments")
@@ -179,6 +216,9 @@ def describe(result, *, detailed):
             print("     ", item["claim"], role, item["status"] + formal, item["event"])
             if "qualification" in item:
                 print("        caller qualification", item["qualification"])
+            if census := item.get("population"):
+                print("       ", len(census["selectors"]), "selectors · control", census["control"],
+                      census["controlEvent"], "via", census["event"])
             if "via" in item:
                 print("        via", item["via"])
     for review in result.get("acceptedReviews", []):
