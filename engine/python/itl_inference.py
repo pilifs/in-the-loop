@@ -25,8 +25,12 @@ MODES = {"derived", "external", "opaque", "gap"}
 CAPTURE = {"complete", "partial", "reference", "prepared", "unavailable"}
 
 
+# One encoder for every canonical encoding: json.dumps would make one for each call.
+_CANONICAL = json.JSONEncoder(sort_keys=True, separators=(",", ":"), allow_nan=False).encode
+
+
 def encode(value):
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    return _CANONICAL(value).encode()
 
 
 def same_value(a, b):
@@ -69,6 +73,18 @@ def _object(pairs):
 
 def decode(raw):
     return json.loads(raw, object_pairs_hook=_object)
+
+
+_SCAN = json.JSONDecoder().raw_decode
+
+
+def _row(raw):
+    """Decode one row a ledger holds. It is canonical: ASCII, starting at its value.
+
+    json.loads would first work out the encoding and step over white space, at more than
+    the cost of the scan for a short row.
+    """
+    return _SCAN(str(raw, "ascii"))[0]
 
 
 class _Spool:
@@ -136,11 +152,11 @@ class Ledger:
 
     def __getitem__(self, key):
         # Never give out a reference to a recorded mutable object.
-        return json.loads(self._lines[self._slots[key]])
+        return _row(self._lines[self._slots[key]])
 
     def rows(self, start=0):
         for i in range(start, len(self)):
-            yield json.loads(self._lines[i])
+            yield _row(self._lines[i])
 
     def __contains__(self, key):
         """Test for an already recorded ID without decoding its contents."""
@@ -154,14 +170,15 @@ class Ledger:
         # Only decode records which could participate. Start is a global inventory cut.
         slots = self._kinds.get(kind, ())
         for i in range(bisect_left(slots, start), len(slots)):
-            yield json.loads(self._lines[slots[i]])
+            yield _row(self._lines[slots[i]])
 
     def add(self, id, kind, source, *, facts=None, gaps=None, links=(), mode="external"):
         """An ordered link is [relation, earlier id, evidence] with optional byte span."""
         return self._append(None, id, kind, source, facts=facts, gaps=gaps, links=links, mode=mode)
 
     def _append(self, original, /, id, kind, source, *, facts=None, gaps=None, links=(), mode="external"):
-        require(all(map(name, (id, kind, source))) and id not in self._slots, "invalid or duplicate observation")
+        require(name(id) and name(kind) and name(source) and id not in self._slots,
+                "invalid or duplicate observation")
         facts = {} if facts is None else facts
         gaps = {} if gaps is None else gaps
         require(isinstance(facts, dict) and isinstance(gaps, dict)
@@ -190,12 +207,13 @@ class Ledger:
                 require(name(before) and name(after) and size > 0, "span requires visible text")
                 part = before.encode()[start:start+size]
                 require(len(part) == size and part == after.encode()[offset:offset+size], "span mismatch")
-        raw = encode(dict(id=id, kind=kind, source=source, mode=mode, facts=facts, gaps=gaps, links=links)) + b"\n"
+        raw = encode({"id": id, "kind": kind, "source": source, "mode": mode,
+                      "facts": facts, "gaps": gaps, "links": links}) + b"\n"
         # Compare at import without rereading each newly spooled row.
         if original is not None:
             require(original == raw, "expected canonical observation")
         # A failed disk write must leave every index at the previous revision.
-        slot = len(self)
+        slot = len(self._lines)
         self._lines.append(raw)
         for link in links:
             # Keep one forward reference per row and reuse both the parent's
@@ -243,7 +261,13 @@ class Ledger:
     def _read(self, stream, expected):
         require(stream.readline() == HEADER, "unknown inventory")
         for raw in stream:
-            self._append(raw, **decode(raw))
+            try:
+                # Decode as if the row were canonical. Were it not (a repeated key, another
+                # encoding, white space), the canonical comparison in _append would refuse it.
+                self._append(raw, **_row(raw))
+            except (ValueError, TypeError):
+                # Nothing was recorded. Decode as any JSON, to report the row's first defect.
+                self._append(raw, **decode(raw))
         require(self.revision == expected, "history pin mismatch")
         return self
 
@@ -415,7 +439,7 @@ class Ledger:
                 if a[key]["source"] != b[key]["source"] and _same_content(x, y):
                     citations.append(key)
                     continue
-            edits = _observation_changes(json.loads(x), json.loads(y), first, second)
+            edits = _observation_changes(_row(x), _row(y), first, second)
             if edits:
                 changed[key] = edits
             elif a[key]["source"] != b[key]["source"]:
@@ -465,12 +489,12 @@ class Ledger:
                         cited.add(key)
                     continue
                 x, y = self._lines[self._slots[key]], other._lines[other._slots[key]]
-                row = json.loads(x)
+                row = _row(x)
                 if same_view and (x == y or _same_content(x, y)):
                     if x != y:
                         cited.add(key)
                 else:
-                    later = json.loads(y)
+                    later = _row(y)
                     if _observation_changes(row, later, first, second):
                         nearest[key] = (0, key)
                         continue
@@ -560,7 +584,7 @@ class Ledger:
             end = max((self._slots[k] for k in targets), default=start)
             slots = range(start + 1, end + 1)
         for i in slots:
-            row = json.loads(self._lines[i])
+            row = _row(self._lines[i])
             key = row["id"]
             if sparse and i in direct and key in targets:
                 matches.append(key)

@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T23:23:03.519Z",
-  "duration_seconds": 10981,
+  "ended": "2026-12-20T23:16:51.785Z",
+  "duration_seconds": 10609,
   "stats": {
     "turns": 6,
-    "api_calls": 527,
-    "tool_calls": 889,
+    "api_calls": 532,
+    "tool_calls": 897,
     "tool_errors": 21,
     "compactions": 1,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 1065498,
-      "output_tokens": 176956,
-      "cache_read_input_tokens": 153567349,
+      "input_tokens": 1070896,
+      "output_tokens": 178518,
+      "cache_read_input_tokens": 155376335,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 451,
-    "Bash": 403,
+    "exec": 455,
+    "Bash": 407,
     "followup_task": 27,
     "send_message": 4,
     "spawn_agent": 3,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-20T21:42:20.729Z",
-      "ended": "2026-12-20T23:23:03.519Z",
+      "ended": "2026-12-20T23:16:51.785Z",
       "turns": 2,
-      "api_calls": 208,
+      "api_calls": 213,
       "usage": {
-        "input_tokens": 490021,
-        "output_tokens": 71482,
-        "cache_read_input_tokens": 39841285,
+        "input_tokens": 495419,
+        "output_tokens": 73044,
+        "cache_read_input_tokens": 41650271,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 359805
+      "peak_context_tokens": 364938
     }
   ],
   "log": {
-    "sha256": "ba40e3ee6b04872bf9bbe2c6aea68ea5a5d8a4bdf0741585773d9762f4114ad6",
-    "bytes": 7458755,
-    "lines": 4125,
+    "sha256": "c8544ffc47f875a1ac05c2924794864098c2003b774e14ac0dd3fc72c3962e4f",
+    "bytes": 7495145,
+    "lines": 4166,
     "gzip_bytes": null,
-    "cutId": "ed45eff117809a46da9911e3f636d0c033f89cc7dec7f785dd87f634144d2c9b",
+    "cutId": "ff921e30ce94bc4d9caf3d58ac0c8ec0b80d9d092d51d6f653f19c1153dbcb48",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -237,6 +237,14 @@
       "summary": "Compile the embedded catalog and load only the requested command",
       "body": "Embed optional Python bytecode with interpreter and source checks. Compile the sources on a mismatch. Parse the selected command and defer rarely used imports. Keep the standard help formatter.\n\nAdapted f0e3c2747406, 86e401f72c05, 559208b5b116 and 2df389b42795. The changed tests passed, including fallback and mismatched build interpreters, help, diagnostics and declaration selection.",
       "log_sha256": "ba40e3ee6b04872bf9bbe2c6aea68ea5a5d8a4bdf0741585773d9762f4114ad6"
+    },
+    {
+      "change_id": "otkvopqxzskzrmsovssurrnrnyvrzmkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reuse workflow projections across journal prefixes",
+      "body": "Share standard view positions and ordered records, decode canonical inventory rows once, compute edge keys when needed and capture both requested prefixes during a single workflow replay.\n\nAdapted 57b1a8389d63, bdb57baa7908, the standard part of aa4d4f1e901e, de6eecb6d4d9, 1008c26b7dad and 1a183db4d13f. The changed tests checked each prefix against independent replay, late prerequisites, pick arrivals, empty groups and invalid inventories.",
+      "log_sha256": "c8544ffc47f875a1ac05c2924794864098c2003b774e14ac0dd3fc72c3962e4f"
     }
   ],
   "logs": {
@@ -417,6 +425,15 @@
       "lines": 4125,
       "gzip_bytes": null,
       "cutId": "ed45eff117809a46da9911e3f636d0c033f89cc7dec7f785dd87f634144d2c9b",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "c8544ffc47f875a1ac05c2924794864098c2003b774e14ac0dd3fc72c3962e4f": {
+      "url": null,
+      "bytes": 7495145,
+      "lines": 4166,
+      "gzip_bytes": null,
+      "cutId": "ff921e30ce94bc4d9caf3d58ac0c8ec0b80d9d092d51d6f653f19c1153dbcb48",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
