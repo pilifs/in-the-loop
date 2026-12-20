@@ -7,8 +7,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 28, the seventy-six commits `e27e3e78c2a1` to `cd6013584db1`. Fifty-seven
-  findings follow, thirty-eight of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
+- **Reviewed:** events-run cycles 1 to 29, the seventy-eight commits `e27e3e78c2a1` to `8f6c9ed9a7a5`. Fifty-eight
+  findings follow, thirty-nine of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
   resumes at a journal revision, which E1 asked for and which spares that reader E2; it verifies the whole
@@ -111,6 +111,16 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   of its steps and those of the picks its steps won. No finding: an earlier binary and this one print the same
   bytes for 43 of 46 commands on a journal made for it, and the other three differ in the one link the commit
   rewrites.
+  Cycle 29 fixes E53, E54 and E56. The reports that read merge links, worker rows, judgments and published
+  reviews now pass over one that does not check and name it on standard error, as `turns`, `legs` and `jobs`
+  did for a client's rows: each row that stopped three to five views under cycle 28 leaves them printing what
+  they printed before it. With every other row of a demonstration's journal damaged one field at a time, 933
+  runs that cycle 28 refused and 456 in which it printed less without a word now print with the row named.
+  What still ends a report is what the cycle's document lists, a collector, controller, setup or plan
+  registration that does not check. Two reports end it in a Python traceback where the others refuse in one
+  line, before this cycle as after it: `legs` at a controller row without its payload and `briefs` at an
+  admission without its commit (E58). The cycle's second commit has a cost estimate look its timings up before
+  it sends them, so a repeated estimate sends none; it takes about as long as the replay it spares.
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -172,7 +182,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 28. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 29. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -182,7 +192,7 @@ cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, 
 `1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, of
 `fd4091db165f`, the end of cycle 9, for E31 to E33, of `22294cc4030d`, the end of cycle 10, for E34 to E36, of
 `3fe8c6733784`, the end of cycle 11, for E37 and E38, of `2b4859732ddf`, the end of cycle 12, for E39, and of
-`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, of `7c955c108dfd`, the end of cycle 18, for E48 and E49, of `f7124870873f`, the end of cycle 19, for E50, of `ea596607df0e`, the end of cycle 20, for E51 and E52, of `cc74e8b91850`, the end of cycle 21, for E53, of `f9add472bb52`, the end of cycle 22, for E54, of `0a0f7a871095`, the end of cycle 23, for E55, of `f38257a327ad`, the end of cycle 24, for E56, and of `1c56cf67aca8`, the end of cycle 27, from E57 on.
+`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, of `7c955c108dfd`, the end of cycle 18, for E48 and E49, of `f7124870873f`, the end of cycle 19, for E50, of `ea596607df0e`, the end of cycle 20, for E51 and E52, of `cc74e8b91850`, the end of cycle 21, for E53, of `f9add472bb52`, the end of cycle 22, for E54, of `0a0f7a871095`, the end of cycle 23, for E55, of `f38257a327ad`, the end of cycle 24, for E56, of `1c56cf67aca8`, the end of cycle 27, for E57, and of `8f6c9ed9a7a5`, the end of cycle 29, from E58 on.
 *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
@@ -247,6 +257,7 @@ weakness to fix when the file is next open.
 | E55 | medium | With the observation on, the loop starts each Claude Code cycle and summary through `itl id` and `itl run --once ID --events --tools claude`: when the binary cannot answer, or the start cannot be recorded within two seconds, the client is not started, the stream is empty, and the loop stops the run for a person (E40, now for Claude Code turns) | `0a0f7a871095` | `llm-dlc/tools/feature-loop.sh:468-477,528-533,1016-1017`, `engine/cli/src/capture.rs:276-285` |
 | E56 | low | Once one client turn has checked or revised a plan, `turns` and `legs` read every writer view of a review through the plan reader: the one `ViewPublished` row of E54 that does not check then stops `claims`, `jobs`, `turns`, `legs` and `submissions`, five views where cycle 23 stopped three | `cf54444f0ce0` | `llm-dlc/tools/claim_events.py:345-351,446-458`, `llm-dlc/tools/factory_events.py:443-445,605-610,638-641` |
 | E57 | low | `import-capture` still reads every client turn strictly: after one client row that does not read, which an append-only journal keeps for good, no capture can be linked to any turn of that journal, and the message blames the binding, the receipt and the capture | `1c56cf67aca8` | `llm-dlc/tools/factory_events.py:91-103,754-759`, `llm-dlc/tools/client_events.py:219-224,304-306` |
+| E58 | low | `legs` and `briefs` end in a Python traceback, exit 1, at one controller or intake row that lacks a field they read: `legs` catches one kind of error from the controller reader and `briefs` catches none, where the other reports refuse in one line or, since cycle 29, name the row and go on | `ba945700bd15`, `4159166d79bf` (found in the review of cycle 29) | `llm-dlc/tools/factory_events.py:649-651,663-668`, `llm-dlc/tools/run_events.py:112-113`, `llm-dlc/tools/intake_events.py:162` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -2297,6 +2308,137 @@ and as JSON, prints under cycle 28's tools the bytes, exit code and standard err
 four of `lib/tools/test_cost_observations.py` pass, and the 37 of the engine's `adoption` test. A trial merge
 of this run's tip with `cd6013584db1` conflicts only in the generated test inventory and one trace manifest.
 
+### E58, briefly
+
+- **E58, `legs` and `briefs` end in a traceback at one row that lacks a field (low, reproduced).** The
+  controller reader takes a launch, a continuation, a start or an end from any row under a `writer/` source
+  with one of those kinds, and reads `data["payload"]["repository"]` before it checks anything
+  (`llm-dlc/tools/run_events.py:110-113`). The command line catches `ValueError` from it, the reader's own
+  refusals, and nothing else (`llm-dlc/tools/factory_events.py:663-668`). The intake reader builds an admission
+  from `data["commit"]` of any `BriefAdmitted` row under `intake` (`llm-dlc/tools/intake_events.py:161-163`),
+  and `briefs` calls it with no handler at all (`factory_events.py:649-651`). Both are as their first commits
+  left them (`ba945700bd15`, `4159166d79bf`); cycle 29 is where the other reports learned to name such a row,
+  and where its review damaged these rows for the first time. Reproduced from the command line on copies of
+  the demonstration's journal, with one row appended through `Events.append`, under cycle 28's tools and under
+  cycle 29's alike:
+
+  | The appended row | `legs` | `briefs` |
+  |---|---|---|
+  | a `LaunchAgentLeg` under `writer/local-factory` with no `payload` | exit 1, a ten-line traceback ending `KeyError: 'payload'` | as on the intact journal |
+  | a `ContinueRun` there whose `payload` is null | exit 1, a traceback ending `TypeError: 'NoneType' object is not subscriptable` | as on the intact journal |
+  | an `AgentLegBound` under `writer-run/local-factory` without its `brief` | exit 2, "unmatched controller binding" | as on the intact journal |
+  | a `BriefAdmitted` under `intake` without its `commit` | as on the intact journal | exit 1, a traceback ending `KeyError: 'commit'` |
+
+  `turns` and `jobs` print the intact journal's bytes after each. In the damage of one field at a time
+  ([below](#read-and-found-correct-in-cycle-29)), 66 of 30,762 runs end this way under either version, 53 of
+  `legs` and 13 of `briefs`.
+
+  *Failing scenario.* Any program may append under these source names, and the journal keeps what it is given.
+  From the first such row `legs`, or `briefs`, prints a traceback for every run and every brief of that
+  journal, with exit 1 where a caller that tells a refusal from a failure expects 2, and the traceback names a
+  line of the reader, not the row. The cycle's document allows a controller row to stop a report; it does not
+  describe a report that ends in an exception. *Fix:* the two readers check a row's fields before they use
+  them, as the turn and job readers do since cycle 27, and hand a row that fails to the callback; or, at the
+  least, `legs` and `briefs` catch what the other reports catch and refuse in one line.
+
+#### Read and found correct in cycle 29
+
+Two commits, both Python, with no change to the engine: checked on an export of `8f6c9ed9a7a5` with cycle 28's
+build of the binary, and with cycle 28's tools in a folder beside its own.
+
+**E53, E54 and E56 are fixed.** `2d0a1be00927` builds one checked index of the evidence rows for each read
+(`llm-dlc/tools/job_evidence.py:11,70,184,216`). A worker row, a measurement reuse or a judgment is read whole
+before any part of it is attached (`llm-dlc/tools/factory_events.py:409-417`); one that fails goes to the
+caller's callback, and what relied on it is withheld: a judgment on a rejected worker observation, a review
+edition with a rejected judgment. Merge links and review editions go the same way
+(`llm-dlc/tools/round_plans.py:40-60`, `llm-dlc/tools/writer_events.py:94-126`). `claims`, `rounds`,
+`submissions` and the plan reader of `turns` and `legs` pass the callback that prints "ITL history gap ·
+skipped ID SOURCE KIND" (`factory_events.py:657-733`, `llm-dlc/tools/claim_events.py:385-390,464-465,492-504`).
+
+- *The findings' own rows*, appended to copies of two journals and read from the command line by both
+  versions. E54's worker row, a `CheckerExecuted` row of a job under another key, on the demonstration's
+  journal: cycle 28's `jobs` and `jobs JOB` exit 2; cycle 29's `claims`, `jobs`, `turns`, `legs`, `submissions`
+  and `jobs JOB` print reports of the intact journal's sizes (12,336, 10,516, 5,005, 4,847, 3,559 and 2,959
+  bytes), each with one gap line. E54's and E56's writer view, a `ViewPublished` row of a review under another
+  repository's source: cycle 28 exits 2 in those six; cycle 29 prints the same six, each with one gap line.
+  E53's link, a second `RoundPlanLinked` row that names another membership, on the journal of the seven
+  retained rounds (1,616 events): cycle 28's `claims`, `rounds` and `jobs` exit 2; cycle 29's print the intact
+  journal's bytes, each with one gap line. The rows of cycle 27's check behave under cycle 29 as under cycle 28.
+- *One field at a time.* Each of the 83 rows of the Codex demonstration's journal that no client, capture,
+  submission or resolution wrote was damaged in one field (gone, null, 0, another text, an object; one level
+  down; the inputs emptied, cut, reversed, lengthened), 3,418 damaged rows, and the nine reports run in process
+  on each as the command line runs them, with `--json`: 30,762 runs for each version.
+
+  | What a run did | Cycle 28 | Cycle 29 |
+  |---|---:|---:|
+  | refused in one line, exit 2 | 2,207 | 1,235 |
+  | printed, and named the row | 0 | 2,230 |
+  | printed other bytes than the intact journal's, and named nothing | 1,600 | 1,183 |
+  | ended in a traceback (E58) | 66 | 66 |
+  | printed the intact journal's bytes, and named nothing | 26,889 | 26,048 |
+
+  Of cycle 28's 2,207 refusals, 933 now print and name the row, 1,233 stay and 41 print without naming it. Of
+  the 1,600 runs in which it printed less, or otherwise, without a word, 456 now name the row. In 841 runs that
+  printed the intact bytes under cycle 28, cycle 29 names a row and withholds what relied on it: `submissions`
+  no longer lists a judgment whose checker row does not read, for one. No damaged `CheckerExecuted`,
+  `ClaimReviewed` or `ViewPublished` row stops a report any more (907 refusals under cycle 28).
+- *What still stops, as the document says.* The 1,235 refusals are a collector's row in `jobs`, `turns` and
+  `legs` (420); a plan, claim, execution or setup registration in `claims`, `jobs`, `turns` and `legs` (480);
+  a controller row, or the admission its binding cites, in `legs` (112); the writer's own submission rows in
+  `submissions` (98); and a disclosure or delivery row in `releases` (125), a report that has no gap
+  convention. On the rounds journal a second `RoundMemberAdmitted`
+  row for a slot already admitted still stops `rounds`, under both versions. `import-capture` reads the turns
+  as strictly as it did (E57, now `factory_events.py:101`).
+- *The 41 that print without naming the row.* In 36, a judgment's plan digest is damaged and the report is
+  `turns` or `legs`: those two read the judgments of the plans a turn checked, a row that no longer names its
+  plan is outside that selection, and the turn is printed with one judgment fewer and no line, where `claims`,
+  `jobs` and `submissions` name the row. In four, a plan check carries no digest and the turn is printed
+  without that check. In one, a `ViewPublished` row's payload is an empty object, which is no review's view by
+  its shape. A remark, not a finding: the journal only grows, so such a row arrives beside the intact one, and
+  the two reports then print what they printed before it.
+- *The default is strict.* With one judgment that names no plan, `claim_events.claims(rows)`,
+  `writer_events.submissions(rows)` and `factory_events.job_activity(rows, None, evidence=True)` raise; with
+  `on_gap=gaps.append` each returns and hands over that one row.
+
+**The queue's rounds command.** `llm-dlc/tools/rounds.py:1055-1059` changes in the one branch that reads a
+round's history from a journal, which a person asks for with `--history`: it passes the same callback. Called
+as that branch calls it, on the rounds journal with E53's link, the reader returns the seven rounds it returns
+from the intact journal (3,488 bytes as JSON) and prints one gap line, where cycle 28's raises and the command
+answers "cannot read the selected ITL round history". Nothing the queue does without that option changes, no
+hook is added, and no file of the operational writer, an external service or the publication settings is
+touched.
+
+**A repeated estimate sends no timing.** `8f6c9ed9a7a5`: `cost_events.timings(history, samples, reuse=True)`
+looks its candidates up by ID in groups of 4,096 and leaves a row out only when every field it would send
+equals the stored one, compared as canonical JSON so that 1, 1.0 and true stay apart
+(`lib/tools/cost_events.py:15,33-50`). A lookup that fails sends its group to the append, which decides as it
+always did. The estimator's path asks for reuse (`:91-93`); collection keeps the plain append, now through
+`append_batches` (`:67`). Tried in process on a new journal with made-up timings:
+
+| Call | Sent | New events |
+|---|---|---:|
+| 4,500 timings, collected | two appends, 1,611,739 bytes | 4,500 |
+| the same, collected again | the same two appends | 0 |
+| the same, by an estimate | two lookups, 157,502 bytes, no append | 0 |
+| one timing more, by an estimate | two lookups and one append of 359 bytes | 1 |
+| one duration changed, by an estimate | two lookups and one append, which the journal refuses: "conflicting occurrence" | 0 |
+| the estimate before it, again | two lookups, no append | 0 |
+
+Each call returns every reference it considered, in the order given. A remark on its cost, not a finding: the
+reuse spares the request's bytes and the journal's write lock, not time. With 30,000 timings in the journal
+an estimate that reuses them takes 1.18 s, best of three, and a replay of the append 0.97 s. Under a profiler,
+0.90 s of the estimate's 1.31 s is the eight lookups, each a process that reads the journal, and 0.24 s the
+60,008 encodings of the comparison. At 4,500 timings, about the size of the commit's own walk, both take a
+tenth of a second.
+
+**The reports, the demonstrations, the tests and the merge.** On 27 journals (the 12,771 events of every
+retained review, the seven retained rounds, the round of cycle 27 and 24 demonstration journals kept from
+cycles 20 to 29) each of the nine reports, as text and as JSON, prints under cycle 29's tools the bytes, exit
+code and standard error it prints under cycle 28's: 5.4 s against 5.2 on the largest. The three demonstrations
+end with exit 0 and 97, 97 and 98 events, and add none on a repeat. The 36 tests of `test_factory_events.py`,
+ten of `test_round_events.py` and five of `lib/tools/test_cost_observations.py` pass. A trial merge of this
+run's tip with `8f6c9ed9a7a5` conflicts only in the generated test inventory and one trace manifest.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -3576,7 +3718,7 @@ of the events run, the other in the commit writer's custody checks, which this r
 
 ## Next
 
-1. Review events-run cycle 29 and whatever follows, starting after `cd6013584db1`.
+1. Review events-run cycle 30 and whatever follows, starting after `8f6c9ed9a7a5`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -3848,3 +3990,18 @@ each command from cycle 26's binary and from cycle 28's, comparing output and ex
 HEAD` for the nine views, `test_costs.py history --offline COPY --at HEAD --json`, and
 `intake_events.briefs(Events.read(offline=COPY, at=HEAD))` and `writer_events.progress(…, "review-intake")`
 in process.
+The cycle 29 checks used an export of `8f6c9ed9a7a5`, cycle 28's binary, and cycle 28's `llm-dlc/tools` in a
+folder beside the export's own. For E53, E54 and E56: the rows of those findings built with `itl_events.event`
+and appended with `Events.append` to copies of the demonstration's state folder and of the state folder that
+holds the seven retained rounds, then the nine views with `--json` from both versions. For the damage of one
+field: `factory_events.main()` in process on the snapshot's rows with one row damaged and `Events.read`
+patched to return them, once for each version, keeping for every damage and view whether the run refused,
+named a gap, printed the intact bytes or others, or raised. For E58: one row of each kind in the table, built
+from the journal's own row with the field removed, appended to a copy of the state folder, then `legs`,
+`briefs`, `turns` and `jobs` with `--json` from both versions, reading the exit code and standard error. For
+the strict default: the three readers called with and without `on_gap` on the snapshot's rows with one
+judgment's `planSha256` removed. For the rounds command: `round_events.on_record(Events.read(), None,
+on_gap=factory_events.report_gap)` in the folder and state of the rounds journal that holds the stray link.
+For the estimate: `cost_events.timings(Events(".", ITL), samples, reuse=…)` in a new repository and state
+folder, with the client's `_call` wrapped to count each request's command and bytes, on 4,500 and on 30,000
+made-up timings, and the reuse call once more under `cProfile`.
