@@ -46,8 +46,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   then takes 31 to 35% less and every command that reads a journal 18 to 34% less, because the standard rule
   reads its own records and the journal's check of them is the one it was; `itl impact --export`, which the
   Python client reads for every local workflow, then takes a further 16 to 29% less time and 16 to 34% less
-  memory at 8,000 steps and more, and the client's own build of that workflow 16 to 35% less, so a local read
-  from Python takes 16 to 24% less in all; neither they nor `itl pick` and `itl demo` end in a panic any more when their reader
+  memory at 8,000 steps and more, and the client's own build of that workflow 31 to 50% less, so a local read
+  from Python takes 24 to 34% less in all; neither they nor `itl pick` and `itl demo` end in a panic any more when their reader
   leaves, as with `| head`.
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
   its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
@@ -1748,10 +1748,44 @@ and four demo histories, each also as seven or more narrower histories of one su
 | no edges, 32,000 | 459.5 | 330.8 | 993.6 | 827.1 |
 
 The last two columns are `History.local` with the binary and the module before this section and the one above,
-and with both after: 16 to 24% less. What is left in the build, by its profile at 32,000 dense steps: the standard
-library's topological sorter, about a quarter, whose order nine loops of the client follow and which therefore
-stays; the checks each record makes of its own fields, about a quarter; the inventory and its hash, a fifth. The
-build still grows a little faster than the workflow, 4.2 to 5 times for 4 times the steps. The engine builds
+and with both after: 16 to 24% less. By its profile at 32,000 dense steps the build then spent about a quarter in
+the standard library's topological sorter, about a quarter in the checks each record makes of its own fields and
+a fifth on the inventory and its hash.
+
+**A second pass took the first two.** Nine loops of the client follow the sorter's order and results list their
+nodes in it, so the order has to stay exactly the standard one. The sorter keeps an object for each node and
+walks the graph once more to look for a cycle. `_static_order` is its procedure on two dictionaries: a node
+takes its place where it is first named, as a key or as a need; those that wait for nothing go first; each
+group releases its successors in the order they were declared, a repeated need counting each time. When some
+node is never released there is a cycle, and the standard sorter is asked, for the error it raises and the
+cycle it names. `_names` checks a history's names in a loop of its own, where it made a generator and a call
+for each, and raises what it raised at the same element.
+
+The contract the adoption suite already runs (`engine/python/check_queries.py`) now starts with 720 small
+graphs, their needs named before their entries, after them or anywhere, repeated, outside the keys and with
+cycles, and holds `_static_order` to the standard sorter on each, the cycle named included; it takes 16 ms.
+Five mistakes made on purpose in the function (a group released in reverse, a repeated need counted once, a
+need given no place until it is a key, the ready nodes sorted, a cycle answered with what was released) each
+make it fail. The first version of that check let the third mistake through; the graphs whose needs are all
+named ahead of their entries were added for it. On the 14 stores above the inventory, pin, both orders and the
+verdicts are again the same, and the 860 tests chosen from the change pass.
+
+| Best of 5, interleaved | Build, before either pass | After both | A local read, before all three changes | After |
+|---|---:|---:|---:|---:|
+| dense, 2,000 steps | 36.7 ms | 22.0 | 95.7 ms | 70.5 |
+| dense, 8,000 | 198.7 | 137.5 | 441.6 | 323.3 |
+| dense, 32,000 | 977.4 | 635.5 | 2,060.2 | 1,524.6 |
+| sparse, 2,000 | 28.7 | 16.7 | 63.5 | 43.3 |
+| sparse, 8,000 | 142.6 | 88.7 | 285.4 | 188.7 |
+| sparse, 32,000 | 715.0 | 396.7 | 1,216.2 | 924.8 |
+| no edges, 2,000 | 27.7 | 16.5 | 53.8 | 38.7 |
+| no edges, 8,000 | 121.6 | 74.9 | 218.1 | 155.2 |
+| no edges, 32,000 | 616.4 | 310.5 | 1,031.4 | 706.8 |
+
+The machine was busier for this table than for the one above (its first column is the same module, 6 to 34%
+slower here), so only the pairs within a table compare: the build takes 31 to 50% less than before either pass
+and a local read 24 to 34% less than before the three changes. The build still grows a little faster than the
+workflow, 4.1 to 4.6 times for 4 times the steps. The engine builds
 the same graph for its own commands (`local_graph` in
 `engine/cli/src/impact.rs`), from the same projection, by index; a client that received that inventory and its pin
 would build nothing but the records a caller asks for. That moves a responsibility and adds a saved form, and is
@@ -1948,7 +1982,7 @@ file is the events run's to edit.
    `ask pelican/winner` at a hundred times today's inventory by its profile, and under a millisecond at today's.
 5. The inventory from the engine. `History.local` builds in Python, from the exported steps, the graph that
    `local_graph` builds in Rust for `itl impact`, and then hashes its own canonical form of it for a pin: at
-   32,000 steps that is 650 ms beside an export of 640. A form of the export that carries the inventory and its
+   32,000 dense steps that is still some 600 ms beside an export of 640. A form of the export that carries the inventory and its
    pin would leave the client the records a caller asks for. It needs a new saved form, the client's `restore`
    as its reader and ARCHITECTURE.md in the same commit; `engine/cli/src/impact.rs` and `engine/python/itl.py`
    are both free today.

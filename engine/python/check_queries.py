@@ -5,7 +5,7 @@ import json
 import subprocess
 import sys
 
-from itl import Arrival, Choice, Claim, History, Node, _check_minimum
+from itl import Arrival, Choice, Claim, History, Node, _check_minimum, _static_order
 
 
 def refused(action):
@@ -14,6 +14,41 @@ def refused(action):
     except ValueError:
         return
     raise AssertionError("comparison accepted invalid evidence")
+
+
+def check_order():
+    """Results list their nodes in the standard sorter's order. The client's own pass must give that order."""
+    from graphlib import CycleError, TopologicalSorter
+    from random import Random
+    draw = Random(7)
+    cycles = 0
+    for size in range(1, 13):
+        for _ in range(60):
+            names = [f"n{i}" for i in range(size)]
+            draw.shuffle(names)
+            # A graph whose needs are all named after their own entry, or all before it, or anywhere: repeated,
+            # outside the keys in two of the three, and with back edges in the last.
+            shape = draw.randrange(3)
+            graph = {}
+            for at, name in enumerate(names):
+                pool = (names[:at] + ["x", "y"], names[at + 1:], names + ["x"])[shape]
+                graph[name] = tuple(draw.choice(pool) for _ in range(draw.randrange(4) if pool else 0))
+            try:
+                expected = tuple(TopologicalSorter(graph).static_order())
+            except CycleError as exc:
+                cycles += 1
+                try:
+                    _static_order(graph)
+                except CycleError as same:
+                    assert same.args == exc.args
+                else:
+                    raise AssertionError("a cycle went unnoticed")
+            else:
+                assert _static_order(graph) == expected, graph
+    assert 20 < cycles < 400
+    # A need takes its place where it is first named, ahead of an entry that waits for nothing.
+    assert _static_order({"a": ("c",), "b": (), "c": ()}) == ("c", "b", "a")
+    assert _static_order({}) == ()
 
 
 def check(binary):
@@ -2078,6 +2113,7 @@ def check_sharing(binary):
 
 if __name__ == "__main__":
     if len(sys.argv) == 2:
+        check_order()
         check(sys.argv[1])
         check_partition(sys.argv[1])
         check_isolation(sys.argv[1])

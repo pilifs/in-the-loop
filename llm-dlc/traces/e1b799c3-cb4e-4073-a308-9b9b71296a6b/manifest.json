@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T07:00:59.905Z",
-  "duration_seconds": 21735,
+  "ended": "2026-12-20T07:09:40.979Z",
+  "duration_seconds": 22256,
   "stats": {
     "turns": 13,
-    "api_calls": 1010,
-    "tool_calls": 1044,
+    "api_calls": 1022,
+    "tool_calls": 1056,
     "tool_errors": 8,
     "compactions": 8,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 2020,
-      "output_tokens": 1258746,
-      "cache_read_input_tokens": 233114909,
-      "cache_creation_input_tokens": 3209184
+      "input_tokens": 2044,
+      "output_tokens": 1276115,
+      "cache_read_input_tokens": 237839853,
+      "cache_creation_input_tokens": 3234670
     }
   },
   "tools": {
-    "Bash": 986,
+    "Bash": 998,
     "Read": 32,
     "Write": 14,
     "Edit": 11,
@@ -172,24 +172,24 @@
     {
       "index": 8,
       "started": "2026-12-20T06:24:52.414Z",
-      "ended": "2026-12-20T07:00:59.905Z",
+      "ended": "2026-12-20T07:09:40.979Z",
       "turns": 0,
-      "api_calls": 117,
+      "api_calls": 129,
       "usage": {
-        "input_tokens": 234,
-        "output_tokens": 147514,
-        "cache_read_input_tokens": 28160664,
-        "cache_creation_input_tokens": 365310
+        "input_tokens": 258,
+        "output_tokens": 164883,
+        "cache_read_input_tokens": 32885608,
+        "cache_creation_input_tokens": 390796
       },
-      "peak_context_tokens": 380734
+      "peak_context_tokens": 406220
     }
   ],
   "log": {
-    "sha256": "e77c84622e14baefcbf39115b2262995be19881d7680ea326440388dd244c2ad",
-    "bytes": 7906871,
-    "lines": 5100,
+    "sha256": "21d9846cb8f8962e11eda4a91f60bac78de697ee37a3995d17bb8fd8b445bff7",
+    "bytes": 7983048,
+    "lines": 5160,
     "gzip_bytes": null,
-    "cutId": "54f910438944d5f285369e4239686495f1387ff3ec0a56fa78dd47e55b28c3a4",
+    "cutId": "92ac15dbc13100eab0a972a38017dceba93e304334102c85c912c7ed8585ca79",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -480,6 +480,14 @@
       "summary": "Build a local workflow in the Python client without copying every record",
       "body": "History.local in engine/python/itl.py reads itl impact --export and builds a History, which computes its pin, the SHA-256 of its canonical inventory, when it is made. That inventory was built with dataclasses.asdict, a recursive copy of every node, claim and continuation (128,000 records at 32,000 dense steps), and each step's verdict was encoded by a JSON encoder made for it. The five record kinds that check their own fields are now taken as they are (_row), and each distinct outcome is encoded once. An output keeps asdict. Nothing a caller sees changes.\n\nVerified: the inventory, pin, node order, topological order and verdicts are the same between the module before and after on 14 stores (nine generated journals of 2,000 to 32,000 steps, a recorded workflow with 8 picks, four demo histories), each also as narrower histories of one subject. test_costs.py run --changed: clean pass, 860 tests in 84 targets, including the adoption suite's cross-language contract. Best of 5, interleaved: the build takes 16 to 35% less (864 to 648 ms at 32,000 dense steps), and a whole local read with the typed export of the commit before 16 to 24% less (2,012 to 1,690 ms).\n\nThe results page says what is left in the build and proposes, as a next item, an export form that carries the inventory the engine already builds for its own commands.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "e77c84622e14baefcbf39115b2262995be19881d7680ea326440388dd244c2ad"
+    },
+    {
+      "change_id": "tuupltkylunxyzqswsvvoztmmuuskktk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Order a history's nodes as the standard sorter does, on two dictionaries",
+      "body": "After the commit before, the Python client's build of a local workflow spent about a quarter in graphlib's TopologicalSorter, which keeps an object for each node and walks the graph again to look for a cycle, and about a quarter in checks of names. Results list their nodes in the sorter's order, so the order must stay exactly that. _static_order in engine/python/itl.py is the sorter's procedure on two dictionaries, and asks the standard sorter itself when some node is never released, for the error and the cycle it names. _names checks its names in a loop of its own and raises what it raised, at the same element.\n\nVerified: engine/python/check_queries.py, the contract the adoption suite already runs, now starts by holding _static_order to the standard sorter on 720 small graphs (needs named before or after their entries, repeated, outside the keys, with cycles) in 16 ms; five deliberate mistakes in the function each make it fail, one of them only after the check gained graphs whose needs are all named ahead of their entries. On 14 stores the inventory, pin, node order, topological order and verdicts are the same as before both passes. test_costs.py run --changed: clean pass, 860 tests in 84 targets; lint agrees. Best of 5, interleaved: the build takes 31 to 50% less than before either pass (977 to 636 ms at 32,000 dense steps) and a whole local read 24 to 34% less than before the typed export.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "21d9846cb8f8962e11eda4a91f60bac78de697ee37a3995d17bb8fd8b445bff7"
     }
   ],
   "logs": {
@@ -813,6 +821,15 @@
       "lines": 5100,
       "gzip_bytes": null,
       "cutId": "54f910438944d5f285369e4239686495f1387ff3ec0a56fa78dd47e55b28c3a4",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "21d9846cb8f8962e11eda4a91f60bac78de697ee37a3995d17bb8fd8b445bff7": {
+      "url": null,
+      "bytes": 7983048,
+      "lines": 5160,
+      "gzip_bytes": null,
+      "cutId": "92ac15dbc13100eab0a972a38017dceba93e304334102c85c912c7ed8585ca79",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

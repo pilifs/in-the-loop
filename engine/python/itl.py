@@ -30,7 +30,43 @@ def _name(value):
 def _names(items):
     if isinstance(items, str):
         raise ValueError("supply an iterable of names, for example [name]")
-    return tuple(_name(i) for i in items)
+    names = []
+    for item in items:  # _name, without a call and a generator for each of a history's names
+        if not isinstance(item, str) or not item:
+            raise ValueError("expected a nonempty name")
+        names.append(item)
+    return tuple(names)
+
+
+def _static_order(graph):
+    """The order `TopologicalSorter(graph).static_order()` gives, which results list their nodes in.
+
+    The standard sorter keeps an object for each node and walks the whole graph once more to look for a cycle.
+    This is its procedure on two dictionaries: nodes take their place where they are first named, as a key or as a
+    need; those that wait for nothing go first, in that order; and each group releases its successors in the
+    order they were declared, a repeated need counting each time. When some node is never released there is a
+    cycle, and the standard sorter is asked, for the error it raises and the cycle it names.
+    """
+    waiting, after = {}, {}
+    for node, needs in graph.items():
+        waiting[node] = waiting.get(node, 0) + len(needs)
+        for need in needs:
+            if need not in waiting:
+                waiting[need] = 0
+            after.setdefault(need, []).append(node)
+    ready = [node for node, count in waiting.items() if count == 0]
+    order = []
+    while ready:
+        group, ready = ready, []
+        order.extend(group)
+        for node in group:
+            for later in after.get(node, ()):
+                waiting[later] -= 1
+                if waiting[later] == 0:
+                    ready.append(later)
+    if len(order) != len(waiting):
+        return tuple(TopologicalSorter(graph).static_order())
+    return tuple(order)
 
 
 def _row(item):
@@ -455,7 +491,7 @@ class History:
         for rows in (self.nodes, self.claims):
             for row in rows.values():
                 self._indices(row.needs)
-        self._order = tuple(TopologicalSorter({k: n.needs for k, n in self.nodes.items()}).static_order())
+        self._order = _static_order({k: n.needs for k, n in self.nodes.items()})
         if receipts:
             self._check_arrivals(receipts)
         self._continuations = _unique(continuations, Continuation)
