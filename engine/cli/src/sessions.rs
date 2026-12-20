@@ -54,13 +54,9 @@ impl Citations {
         });
         let Some(citation) = index.get_mut(&id) else { return Ok(None) };
         if let Citation::Detail(pin) = citation {
-            *citation = match store.payload(*pin) {
-                Err(e) if e.is::<MissingPayload>() => Citation::Other,
-                Err(e) => return Err(e),
-                Ok(bytes) => match serde_json::from_slice(&bytes)? {
-                    Detail::Link(commit) if store.view().parents(&commit).is_some() => Citation::Invocation(commit),
-                    _ => Citation::Other,
-                },
+            *citation = match serde_json::from_slice(&store.payload(*pin)?)? {
+                Detail::Link(commit) if store.view().parents(&commit).is_some() => Citation::Invocation(commit),
+                _ => Citation::Other,
             };
         }
         Ok(match citation {

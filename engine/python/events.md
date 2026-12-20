@@ -106,6 +106,40 @@ For a saved journal, pass a full commit
 ID to `history.contributions(commit, offline=copy)` and use `offline=copy` in
 the reaction lookup as well. Both methods accept `at=revision`.
 
+## Follow mixed event inputs
+
+An event can cite a command and another event together. Use
+[`history.inputs(ident)`](../cli/README.md#follow-mixed-event-inputs)
+to tell them apart. Pass just the application IDs to `lookup`.
+For example, given the ID of a plan check from the
+[local factory](../../llm-dlc/factory-events.md#follow-a-plan-check-from-a-commit),
+open its registration, the checking process and the selected context.
+
+```python
+from itl_events import Events
+
+def show_inputs(history, ident, *, offline=None):
+    report = history.inputs(ident, offline=offline)
+    saved = dict(at=report["head"], offline=offline)
+    ids = [ref["id"] for ref in report["inputs"] if ref["type"] == "event"]
+    events = history.lookup(ids, **saved) if ids else {}
+    for ref in report["inputs"]:
+        key = ref["id"]
+        if ref["type"] == "event":
+            print(key, events[key]["kind"])
+        elif ref["type"] == "invocation":
+            step, = history.tools(key, **saved)["invocations"]
+            print(key, ref["session"], step["outcome"])
+        else:
+            print(key, ref["type"])
+
+# show_inputs(Events(), plan_check_id, offline=copy)
+```
+
+The example uses one bounded lookup. For large input lists, pass smaller
+groups with the same head. The report keeps a repeated input in each of
+its original positions. Reading it never starts a handler.
+
 ## Check a reaction without running it
 
 If you don't know the handler name, run [`itl events reactions`](../cli/README.md#find-what-ran-automatically).

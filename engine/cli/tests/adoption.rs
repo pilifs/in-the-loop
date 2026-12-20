@@ -2722,6 +2722,27 @@ whole = run("link", owner).split()[1]
 trigger = h.emit(event("docs", "session", "Updated", {}, inputs=[whole]))
 whole_link, = h.reactions(focus=whole)
 all_links = small + [resumed, session, choice, whole_link]
+empty = run("id")
+assert subprocess.run([cli,"pick",failed,"--id",empty]).returncode == 1
+refs = [check, owner, a, pick, empty, link, whole, check]
+bundle = h.emit(event("checks","combined","Checked",{"private":"data"},inputs=refs))
+declared = h.inputs(bundle)
+assert declared == dict(schema="itl-inputs/v1", head=h.sessions()["head"], event=bundle, inputs=[
+    dict(id=check, type="event"), dict(id=owner, type="session"),
+    dict(id=a, type="invocation", session=owner),
+    dict(id=pick, type="pick", invocation=a, session=owner),
+    dict(id=empty, type="pick", invocation=None, session=None),
+    dict(id=link, type="assertion", scope="invocation", commit=commit),
+    dict(id=whole, type="assertion", scope="session", commit=commit),
+    dict(id=check, type="event")])
+assert h.inspect(bundle)["inputs"] == refs
+events = [r["id"] for r in declared["inputs"] if r["type"] == "event"]
+assert h.lookup(events, at=declared["head"]) == {check: rows[-1]}
+assert h.inputs(unrelated["trigger"])["inputs"] == []
+for query in (lambda: h.lookup(refs), lambda: h.inputs(a), lambda: h.inputs(bundle, at=early["head"])):
+    try: query()
+    except ValueError: continue
+    raise AssertionError("unexpected input resolution")
 head = h.contributions()["head"]
 index = h.sessions()
 recent, other = index["sessions"]
@@ -2745,6 +2766,9 @@ assert h.reactions(commit=commit) == [shared, second_link]
 assert completed(commit=commit) == [shared["outcome"], second_link["outcome"]]
 run("withdraw", second)
 rejected(commit=commit)
+withdrawal, = [r["withdrawn_by"] for r in h.contributions()["assertions"] if r["id"] == whole]
+correction = h.emit(event("checks","correction","Noted",{},inputs=[withdrawal]))
+assert h.inputs(correction)["inputs"] == [dict(id=withdrawal, type="observation")]
 for opts in [dict(session=owner), dict(focus=a), dict(at=head)]:
     rejected(commit="HEAD", **opts)
 for args in [["--commit","HEAD","--from",a], ["--session",owner,"--commit","HEAD"], ["--commit","HEAD"]*2]:
@@ -2756,6 +2780,8 @@ for invalid in (a, 0, True, 3):
 copy = run("snapshot", folder)
 os.environ["PATH"] = ""
 assert h.sessions(offline=copy, at=head) == index
+assert h.inputs(bundle, offline=copy, at=head) == declared
+assert h.inputs(bundle, offline=copy)["inputs"] == declared["inputs"]
 assert h.sessions(offline=copy, at=before["head"]) == before
 assert not any(s["commits"] for s in h.sessions(offline=copy)["sessions"])
 assert h.reactions(commit=commit, offline=copy, at=early["head"]) == small

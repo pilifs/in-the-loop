@@ -391,6 +391,14 @@ class Events:
         """Read one application event by ID, checking only its pack against the journal."""
         return self._call("inspect", ident, "--json", at=at, offline=offline)
 
+    def inputs(self, ident, *, offline=None, at=None):
+        """List one event's direct input references in declaration order.
+
+        Pass event references to lookup and the returned head to at.
+        Other references name standard observations, such as invocations.
+        """
+        return self._call("inputs", ident, at=at, offline=offline)
+
     def lookup(self, ids, *, offline=None, at=None):
         """Read a set of application events at one head. Absent IDs have no entry."""
         rows = self._call("lookup", raw=_encode(list(ids)), at=at, offline=offline)

@@ -365,12 +365,17 @@ fn visit(store: &Store, attachments: impl Iterator<Item = (u64, Id, Id, [u8; 32]
     Ok(())
 }
 
-// Keep references at the declared scope in both directions. A reference
-// to a conversation cannot identify which of its turns an event used.
-fn session_input(store: &Store, id: Id) -> Option<(&'static str, Id)> {
-    let view = store.view();
-    if let Some(row) = view.invocation(id) { return Some(("invocation", row.session)); }
-    view.session(id).map(|_| ("session", id))
+// A reference keeps its declared scope. Citing a session cannot
+// identify one of its invocations, and a pick may have no winner.
+#[derive(Serialize)]
+#[serde(tag = "type", rename_all = "lowercase")]
+enum Input {
+    Event { id: Id },
+    Invocation { id: Id, session: Id },
+    Session { id: Id },
+    Pick { id: Id, invocation: Option<Id>, session: Option<Id> },
+    Assertion { id: Id, scope: &'static str, commit: Oid },
+    Observation { id: Id },
 }
 
 // Share one pinned workflow between scope selection and printed pick
@@ -390,30 +395,53 @@ impl Links {
         Ok(workflow)
     }
 
-    fn write(&mut self, store: &Store, id: Id, prefix: &str, suffix: &str, out: &mut Vec<u8>) -> Result<bool> {
-        if let Some((scope, session)) = session_input(store, id) {
-            write!(out, "{prefix}{scope} {id}")?;
-            if session != id { write!(out, "  session {session}")?; }
-            writeln!(out, "  → itl show {id}{suffix}")?;
-            return Ok(true);
+    fn input(&mut self, store: &Store, id: Id) -> Result<Input> {
+        let view = store.view();
+        let record = view.record(id).ok_or("unknown event input")?;
+        match record.fact {
+            Fact::Extension { topic: APPLICATION, .. } => return Ok(Input::Event { id }),
+            Fact::Started { session, .. } if view.invocation(id).is_some() =>
+                return Ok(Input::Invocation { id, session }),
+            Fact::Session { .. } if view.session(id).is_some() => return Ok(Input::Session { id }),
+            _ => {}
         }
-        let Some(record) = store.view().record(id) else { return Ok(false) };
+        if Pick::is_decision(record) {
+            if self.history.is_some() { self.workflow()?; }
+            let invocation = *self.picks.get(&id).ok_or("missing pick decision")?;
+            let session = invocation.map(|winner|
+                view.invocation(winner).map(|r| r.session).ok_or("missing selected invocation")
+            ).transpose()?;
+            return Ok(Input::Pick { id, invocation, session });
+        }
         if matches!(record.fact, Fact::Linked { .. } | Fact::Extension { topic: itl_local::DETAIL, .. }) {
             if let Some((scope, commit)) = self.citations.get(store, id)? {
-                writeln!(out, "{prefix}{scope} assertion {id}  → itl why {commit}{suffix}")?;
-                return Ok(true);
+                return Ok(Input::Assertion { id, scope, commit: commit.clone() });
             }
         }
-        if !Pick::is_decision(record) { return Ok(false); }
-        if self.history.is_some() { self.workflow()?; }
-        write!(out, "{prefix}pick {id}")?;
-        if let Some(winner) = self.picks.get(&id).ok_or("missing pick decision")? {
-            let (_, session) = session_input(store, *winner).ok_or("missing selected invocation")?;
-            writeln!(out, "  selected {winner}  → itl show {session}{suffix}")?;
-        } else {
-            writeln!(out, "  no selection")?;
+        Ok(Input::Observation { id })
+    }
+
+    fn write(&mut self, store: &Store, id: Id, detail: bool, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
+        let prefix = if detail { "  input " } else { "    " };
+        let input = match self.input(store, id) {
+            Err(e) if e.is::<itl_local::MissingPayload>() => Input::Observation { id },
+            other => other?,
+        };
+        match input {
+            Input::Session { .. } => writeln!(out, "{prefix}session {id}  → itl show {id}{suffix}")?,
+            Input::Invocation { session, .. } =>
+                writeln!(out, "{prefix}invocation {id}  session {session}  → itl show {id}{suffix}")?,
+            Input::Assertion { scope, commit, .. } =>
+                writeln!(out, "{prefix}{scope} assertion {id}  → itl why {commit}{suffix}")?,
+            Input::Pick { invocation: Some(winner), session: Some(session), .. } =>
+                writeln!(out, "{prefix}pick {id}  selected {winner}  → itl show {session}{suffix}")?,
+            Input::Pick { .. } => writeln!(out, "{prefix}pick {id}  no selection")?,
+            Input::Event { .. } if detail =>
+                writeln!(out, "{prefix}event  → itl events inspect {id}{suffix}")?,
+            Input::Observation { .. } if detail => writeln!(out, "{prefix}observation {id}")?,
+            _ => {}
         }
-        Ok(true)
+        Ok(())
     }
 }
 
@@ -582,7 +610,7 @@ fn read(store: &Store, mut links: Links, json: bool, roots: Roots,
             writeln!(output, "{}  {}  {}  {} v{}  {}  inputs {}",
                 row.offset, row.id, event.source, event.kind, event.version, event.key, json!(event.inputs))?;
             for &input in &event.inputs {
-                links.write(store, input, "    ", suffix, output)?;
+                links.write(store, input, false, suffix, output)?;
             }
         }
         if focus.is_some() {
@@ -618,9 +646,11 @@ fn read(store: &Store, mut links: Links, json: bool, roots: Roots,
     Ok(())
 }
 
-// The journal identifies the committed occurrence. Only open its pack,
-// even when the inputs or results are stored in other payloads.
-fn inspect(store: &Store, history: Option<History<Archive>>, target: Id, json: bool,
+enum Inspection { Text, Json, Inputs }
+
+// Open only this application pack. Resolving a cited step assertion
+// also checks the private detail identified by that input.
+fn inspect(store: &Store, history: Option<History<Archive>>, target: Id, format: Inspection,
            suffix: &str, output: &mut Vec<u8>) -> Result<()> {
     let missing = || format!("expected an application event ID, see itl events{suffix}");
     if !matches!(store.view().record(target).map(|r| &r.fact), Some(Fact::Extension { topic: APPLICATION, .. })) {
@@ -631,7 +661,26 @@ fn inspect(store: &Store, history: Option<History<Archive>>, target: Id, json: b
         .ok_or_else(missing)?;
     let mut links = Links { history, ..Links::default() };
     visit(store, store.attachments_in(APPLICATION, offset..offset + 1), |row| {
-        if json {
+        if matches!(format, Inspection::Inputs) {
+            #[derive(Serialize)]
+            struct Report {
+                schema: &'static str,
+                head: String,
+                event: Id,
+                inputs: Vec<Input>,
+            }
+            let report = Report {
+                schema: "itl-inputs/v1",
+                // Save the head before the first pick consumes the history.
+                head: links.history.as_ref().ok_or("no recorded history")?.head().sha256.clone(),
+                event: target,
+                inputs: row.event.inputs.iter().map(|&id| links.input(store, id)).collect::<Result<_>>()?,
+            };
+            serde_json::to_writer(&mut *output, &report)?;
+            output.push(b'\n');
+            return Ok(());
+        }
+        if matches!(format, Inspection::Json) {
             serde_json::to_writer(&mut *output, &row)?;
             output.push(b'\n');
             return Ok(());
@@ -658,13 +707,7 @@ fn inspect(store: &Store, history: Option<History<Archive>>, target: Id, json: b
         }
         writeln!(output, "{rest}")?;
         for input in event.inputs {
-            if links.write(store, input, "  input ", suffix, output)? { continue; }
-            if matches!(store.view().record(input).map(|r| &r.fact),
-                        Some(Fact::Extension { topic: APPLICATION, .. })) {
-                writeln!(output, "  input event  → itl events inspect {input}{suffix}")?;
-            } else {
-                writeln!(output, "  input observation {input}")?;
-            }
+            links.write(store, input, true, suffix, output)?;
         }
         writeln!(output, "Trace inputs and results  → itl events --from {target}{suffix}")?;
         Ok(())
@@ -786,6 +829,15 @@ fn changes(mut args: &[&str]) -> Result<()> {
 }
 
 pub fn run(mut args: &[&str]) -> Result<()> {
+    if let ["inputs", tail @ ..] = args {
+        let usage = "expected events inputs ID [--at HEAD] [--offline DIRECTORY]";
+        let [id, tail @ ..] = tail else { return Err(usage.into()) };
+        let target = id.parse()?;
+        let (selection, extra) = crate::report::Selection::parse(tail)?;
+        if !extra.is_empty() { return Err(usage.into()); }
+        return selection.print(|s, history, suffix, out|
+            inspect(s, history, target, Inspection::Inputs, suffix, out));
+    }
     if let ["lookup", tail @ ..] = args { return lookup(tail); }
     if let ["changes", tail @ ..] = args { return changes(tail); }
     if let ["import-codex", id] = args {
@@ -856,7 +908,8 @@ pub fn run(mut args: &[&str]) -> Result<()> {
     }
     selection.print(|s, history, suffix, out| {
         if let Some(id) = target {
-            return inspect(s, history.filter(|_| !json), id, json, suffix, out);
+            let format = if json { Inspection::Json } else { Inspection::Text };
+            return inspect(s, history.filter(|_| !json), id, format, suffix, out);
         }
         let mut links = Links { history, ..Links::default() };
         let roots = match scope {

@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T19:08:37.699Z",
-  "duration_seconds": 70821,
+  "ended": "2026-12-20T19:16:49.126Z",
+  "duration_seconds": 71312,
   "stats": {
     "turns": 43,
-    "api_calls": 5386,
-    "tool_calls": 9428,
+    "api_calls": 5424,
+    "tool_calls": 9495,
     "tool_errors": 128,
     "compactions": 42,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 10294434,
-      "output_tokens": 2035968,
-      "cache_read_input_tokens": 928705492,
+      "input_tokens": 10322640,
+      "output_tokens": 2042726,
+      "cache_read_input_tokens": 936523533,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4933,
-    "Bash": 3933,
-    "apply_patch": 399,
+    "exec": 4970,
+    "Bash": 3959,
+    "apply_patch": 402,
     "spawn_agent": 104,
-    "followup_task": 45,
+    "followup_task": 46,
     "wait": 12,
     "list_agents": 1,
     "send_message": 1
@@ -747,24 +747,24 @@
     {
       "index": 42,
       "started": "2026-12-20T18:58:48.873Z",
-      "ended": "2026-12-20T19:08:37.699Z",
+      "ended": "2026-12-20T19:16:49.126Z",
       "turns": 1,
-      "api_calls": 67,
+      "api_calls": 105,
       "usage": {
-        "input_tokens": 185102,
-        "output_tokens": 19795,
-        "cache_read_input_tokens": 9313427,
+        "input_tokens": 213308,
+        "output_tokens": 26553,
+        "cache_read_input_tokens": 17131468,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 192337
+      "peak_context_tokens": 219841
     }
   ],
   "log": {
-    "sha256": "b8cedd63b467224c0c060890945c14645f9a5da2c672a54c540f68d4ce35877a",
-    "bytes": 75311497,
-    "lines": 42702,
+    "sha256": "f903b03618565da580fb5a4a85b92f4075ac2a94334eb33f87c38c8ca384ab48",
+    "bytes": 75571476,
+    "lines": 43005,
     "gzip_bytes": null,
-    "cutId": "757fd4b40175a09f0379a2ba43ec09939ef487a75be30f767ed899ba20e35c44",
+    "cutId": "ca949ba979c0e2eb653b9f4a03ee87d98caeaf8fabca2f74c3a124620a5b0daf",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1649,6 +1649,14 @@
       "summary": "Find resumed sessions and their linked commits in saved histories",
       "body": "Show the earlier label and process issues when someone returns to a session. Add itl sessions --json and Events.sessions() for scripts that need a stable journal head, steps in start order and the distinct commits with active links. The factory demonstration now uses the index to find the submitting commit.\n\nAll 3,540 selected tests passed. Compared the index with the previous commit reader on 76 saved histories. The three local client fixtures matched at eight live and saved stages each. The session list still worked on copies without application packs, and the expanded 3,042-event journal reproduced all nine factory reports.",
       "log_sha256": "b8cedd63b467224c0c060890945c14645f9a5da2c672a54c540f68d4ce35877a"
+    },
+    {
+      "change_id": "ruyrxprtrswprpvvwzqkyxwupmrprtws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Expose the types of an event’s inputs at one journal revision",
+      "body": "Use itl events inputs ID or Events.inputs() to distinguish application references from commands, sessions, picks and contribution assertions. Share the link reader with text inspection and keep declaration order, repeated IDs and the head. The factory demo uses these links to open the registration and context selection alongside the process that checked a plan.\n\nVerified 430 input reports and compared 234 existing reports live and offline. Replayed the Python example with three local client fixtures. All 198 selected suites passed. Of 3,540 tests, 3,516 passed on the first run of their suites. The 24 review-phase tests passed on the verified retry after the dirty-fixer stand-in returned not-running while waiting for its end.",
+      "log_sha256": "f903b03618565da580fb5a4a85b92f4075ac2a94334eb33f87c38c8ca384ab48"
     }
   ],
   "logs": {
@@ -2639,6 +2647,15 @@
       "lines": 42702,
       "gzip_bytes": null,
       "cutId": "757fd4b40175a09f0379a2ba43ec09939ef487a75be30f767ed899ba20e35c44",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "f903b03618565da580fb5a4a85b92f4075ac2a94334eb33f87c38c8ca384ab48": {
+      "url": null,
+      "bytes": 75571476,
+      "lines": 43005,
+      "gzip_bytes": null,
+      "cutId": "ca949ba979c0e2eb653b9f4a03ee87d98caeaf8fabca2f74c3a124620a5b0daf",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

@@ -691,6 +691,18 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
             and receipt["event"] in commit_trace[-2]["inputs"], "lost the session path to the accepted review")
     print("Submission commit", job_commit)
     print("Checked plan from invocation", turn["invocation"])
+    # A plan check cites application events and a process. Open each
+    # reference at the submission head before following the later review.
+    inputs = reader.inputs(action["event"], offline=archive, at=submitted)
+    registration, caller, selected = inputs["inputs"]
+    prior = reader.lookup([r["id"] for r in inputs["inputs"] if r["type"] == "event"],
+                          offline=archive, at=inputs["head"])
+    require(inputs["head"] == submitted and registration["id"] == here.registration
+            and selected["id"] == turn["selection"]
+            and caller == dict(id=turn["invocation"], type="invocation", session=recorded["id"])
+            and prior[registration["id"]]["kind"] == "PlanRecorded"
+            and prior[selected["id"]]["kind"] == "ContextSelected",
+            "lost the registration, process or selection behind the plan check")
     context = offline("events", "inspect", turn["selection"])
     require(f'→ itl show {turn["invocation"]} --offline' in context
             and "full session → itl show " in step and turn["selection"] in step

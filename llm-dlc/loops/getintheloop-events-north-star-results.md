@@ -4,6 +4,16 @@
 
 ## Where the work stands
 
+[`itl events inputs ID`](../../engine/cli/README.md#follow-mixed-event-inputs)
+and [`history.inputs(ident)`](../../engine/python/events.md#follow-mixed-event-inputs)
+let a program distinguish application events from standard observations
+before opening them. In each of the three client fixtures, four events
+mixed both kinds of input. The demo opens the two application inputs of
+the plan check together and identifies its invocation separately at the
+same submission head. The CLI test follows a check citing both a step
+and a session, two pick decisions and two later withdrawn assertions.
+The original input order survives, including a repeated reference.
+
 [The session list](../../engine/cli/README.md#find-a-session-in-a-program)
 now shows earlier labels and process issues after a return. Use
 `itl sessions --json` or `history.sessions()` to find the original step

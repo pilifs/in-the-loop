@@ -1257,6 +1257,11 @@ the one committed pack containing the named event. The CLI links direct inputs
 to other events, sessions, contribution assertions or the recorded winner of a pick.
 For an assertion the text reader checks the standard claim or opens the cited
 detail attachment. The link leads to `why`, where withdrawals remain visible.
+`itl events inputs ID` and Python's `Events.inputs` use the same link
+resolution as text inspection. The typed references keep their declared
+order and multiplicity at one journal head. The reader checks the selected
+event and any cited detail attachments. Classifying an application input
+uses its journal record alone. Looking up its data checks the pack.
 `itl show` lists up to
 three direct references per session, invocation or selected pick and keeps each
 count and trace link separate. These views reuse the journal verified at open.

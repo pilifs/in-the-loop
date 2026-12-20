@@ -484,6 +484,28 @@ to check the recorded results in one read. These commands also work offline.
 Use [`--at HEAD`](#reopen-the-same-moment) on `events`, `events --from ID`,
 `events inspect ID` or `events lookup` to stop at a saved journal revision.
 
+### Follow mixed event inputs
+
+Run `itl events inputs EVENT_ID` to get the direct references as JSON.
+Use this when the same event cites both a command and application data.
+The private `itl-inputs/v1` report gives the selected journal `head`, the
+`event` ID and its `inputs` in declaration order, including repeats.
+Each entry gives an `id` and a `type`.
+
+| Type | How to follow it |
+|---|---|
+| `event` | Pass its ID to `events inspect` or group these IDs for `events lookup`. |
+| `invocation` | Use `show ID` for the step or open its `session`. |
+| `session` | Use `show ID`. The reference covers no particular step. |
+| `pick` | Open the selected `invocation` or its `session`. Both are null without a winner. |
+| `assertion` | Check `scope` and open `why` on the full `commit` to see any withdrawal. |
+| `observation` | Keep the original ID. No more specific link is available. |
+
+Use `--at HEAD` and `--offline DIRECTORY` on each hop into a saved history.
+The reader opens the requested event's pack and any cited session details.
+It identifies other application events by their journal records. Opening
+those events checks their own packs. [Python example](../python/events.md#follow-mixed-event-inputs)
+
 ### Find what ran automatically
 
 `itl show` previews three recorded reactions. Follow **See all reactions**

@@ -51,6 +51,8 @@ fn help() {
       [--at HEAD] [--offline DIR]   Keep event, session and commit links at this revision
   itl events inspect ID [--json] [--at HEAD] [--offline DIRECTORY]
                                    Open one event's recorded data and direct inputs
+  itl events inputs ID [--at HEAD] [--offline DIRECTORY]
+                                   List typed input references as JSON at one journal revision
   itl events reactions [--from ID | --session NUMBER_OR_ID | --commit REV] [--json] [--at HEAD] [--offline DIR]
                                    Find handler requests and their recorded outcomes
   itl events lookup [--at HEAD] [--offline DIRECTORY]

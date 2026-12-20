@@ -166,6 +166,13 @@ the count check and the accepted review. The count check cites the collector
 receipt as another input. Open that check with `events --from ID` to include
 the receipt. The separate export job stays outside the client's trace.
 
+To go back from **PlanChecked**, use its event ID in
+`"$itl" events inputs ID --offline "$copy" --at "$(cat "$lab/run/heads/submission")"`.
+The first and third references open the registration and the context
+selection. The middle one names the invocation and its local session.
+The [Python example](../engine/python/events.md#follow-mixed-event-inputs)
+uses those types to open the application records together.
+
 At the pending head the client has submitted work and the writer has two open
 review deliveries. The commit reaches no reaction yet. At the final head
 it reaches both the progress refresh and its backlog summary.
