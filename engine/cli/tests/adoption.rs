@@ -1516,6 +1516,39 @@ fn changed_files_match_only_the_parent_where_the_bytes_changed() {
 }
 
 #[test]
+fn overlapping_commit_assertions_keep_each_start_once_in_order() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let cli = |args: &[&str]| read(&repo, args);
+    let first = cli(&["id"]);
+    let middle = cli(&["id"]);
+    let owner = session(&itl(&repo, &["run", "--once", first.trim(), "--label", "start", "--", "true"]).output().unwrap());
+    cli(&["run", "--once", middle.trim(), "--label", "middle", "--", "true"]);
+    cli(&["run", "--session", &owner, "--label", "return", "--", "true"]);
+    let link = |args: &[&str]| cli(args).split_whitespace().nth(1).unwrap().to_owned();
+    let whole = link(&["link", &owner]);
+    cli(&["link", "--invocation", middle.trim()]);
+    let single = link(&["link", "--invocation", first.trim()]);
+    let check = |expected: &[&str]| {
+        let text = cli(&["why"]);
+        let report: serde_json::Value = serde_json::from_str(&cli(&["why", "--json"])).unwrap();
+        let labels = text.lines().filter_map(|line| line.split_once("label \"")?.1.split('"').next());
+        assert_eq!(labels.collect::<Vec<_>>(), expected);
+        let calls = report["invocations"].as_array().unwrap();
+        assert_eq!(calls.iter().map(|row| row["label"].as_str().unwrap()).collect::<Vec<_>>(), expected);
+        for assertion in report["assertions"].as_array().unwrap() {
+            assert_eq!(text.matches(assertion["id"].as_str().unwrap()).count(), 1);
+        }
+    };
+    check(&["start", "middle", "return"]);
+    cli(&["withdraw", &single]);
+    check(&["start", "middle", "return"]);
+    cli(&["link", "--invocation", first.trim()]);
+    cli(&["withdraw", &whole]);
+    check(&["start", "middle"]);
+}
+
+#[test]
 fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (tmp, repo) = dirty();

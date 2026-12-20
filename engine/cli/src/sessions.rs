@@ -363,28 +363,41 @@ pub fn show(store: &Store, history: crate::report::History,
     Ok(())
 }
 
-// Keep the assertions independent of the invocations they currently cover.
-// A v1 whole-session link can grow. An application requiring a bounded
-// contribution can select only assertions with an invocation of their own.
+// A whole-session assertion can grow to cover an already linked step.
+// Walk starts once for both reports, independent of assertion order.
+fn covered<'a>(store: &'a Store, details: &Details, commit: &Oid)
+    -> impl Iterator<Item = (&'a Invocation, Vec<Id>)> + 'a
+{
+    let view = store.view();
+    let sessions: HashSet<_> = view.contributors(commit).map(|c| c.session).collect();
+    let mut scoped = HashMap::<_, Vec<_>>::new();
+    for (&id, link) in &details.links {
+        if &link.commit == commit && link.withdrawn_by.is_none() {
+            scoped.entry(link.invocation).or_default().push(id);
+        }
+    }
+    view.invocations().filter_map(move |row| {
+        let assertions = scoped.remove(&row.id).unwrap_or_default();
+        (!assertions.is_empty() || sessions.contains(&row.session)).then_some((row, assertions))
+    })
+}
+
+// Keep all assertions, including withdrawn ones, independent of active steps.
 fn contributions(store: &Store, details: &Details, commit: &Oid, head: Option<&str>,
                  steps: &HashMap<Id, &Step>, out: &mut Vec<u8>) -> Result<()> {
     use serde_json::json;
     let view = store.view();
     let mut assertions = Vec::new();
-    let mut sessions = HashSet::new();
-    let mut exact = HashSet::new();
     for claim in view.claims().filter(|c| &c.commit == commit) {
         assertions.push(json!({"id": claim.id, "source": claim.source, "scope": "session",
             "session": claim.session, "withdrawn_by": claim.withdrawn_by}));
-        if claim.withdrawn_by.is_none() { sessions.insert(claim.session); }
     }
     for (id, link) in details.links.iter().filter(|(_, link)| &link.commit == commit) {
         assertions.push(json!({"id": id, "source": "Operator", "scope": "invocation",
             "session": link.session, "invocation": link.invocation, "withdrawn_by": link.withdrawn_by}));
-        if link.withdrawn_by.is_none() { exact.insert(link.invocation); }
     }
-    let invocations = view.invocations().filter(|s| sessions.contains(&s.session) || exact.contains(&s.id))
-        .map(|row| {
+    let invocations = covered(store, details, commit)
+        .map(|(row, _)| {
             let step = steps[&row.id];
             json!({"id": row.id, "session": row.session, "started_ms": row.at_ms, "base": row.base,
                 "client": view.session(row.session).unwrap().client, "label": details.labels.get(&row.id),
@@ -459,26 +472,24 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
     if json { return contributions(store, &Details::read(store)?, commit, head.as_deref(), &steps, out); }
     writeln!(out, "commit {commit}")?;
     let details = Details::display(store, out)?;
-    let links = details.by_invocation();
     let mut found = false;
     for claim in view.contributors(commit) {
         found = true;
         writeln!(out, "  {:?} assertion {}  session {}  including later work", claim.source, claim.id, claim.session)?;
         writeln!(out, "    → itl show {}{suffix}", claim.session)?;
-        for row in view.invocations().filter(|row| row.session == claim.session) {
-            render(out, store, &details, &steps, row, suffix)?;
-        }
     }
-    for row in view.invocations() {
-        for (id, link) in links.get(&row.id).into_iter().flatten().filter(|(_, l)| &l.commit == commit) {
-            if link.withdrawn_by.is_some() {
-                writeln!(out, "  withdrawn assertion {id}  session {}", link.session)?;
-                continue;
-            }
-            found = true;
-            writeln!(out, "  Operator assertion {id}  one invocation  session {}  → itl show {}{suffix}", link.session, row.id)?;
-            render(out, store, &details, &steps, row, suffix)?;
+    for (row, assertions) in covered(store, &details, commit) {
+        found = true;
+        if assertions.is_empty() {
+            writeln!(out, "  covered by session {}  → itl show {}{suffix}", row.session, row.id)?;
         }
+        for id in assertions {
+            writeln!(out, "  Operator assertion {id}  one invocation  session {}  → itl show {}{suffix}", row.session, row.id)?;
+        }
+        render(out, store, &details, &steps, row, suffix)?;
+    }
+    for (id, link) in details.links.iter().filter(|(_, l)| &l.commit == commit && l.withdrawn_by.is_some()) {
+        writeln!(out, "  withdrawn assertion {id}  one invocation  session {}", link.session)?;
     }
     if !details.complete() && !found {
         writeln!(out, "no active links among the available assertions")?;
@@ -487,18 +498,19 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
     } else if !found { writeln!(out, "no active session evidence  ·  inspect itl sessions before linking a step")?; }
     else { writeln!(out, "Correct an operator assertion with itl withdraw ASSERTION")?; }
     for claim in view.claims().filter(|claim| &claim.commit == commit && claim.withdrawn_by.is_some()) {
-        writeln!(out, "  withdrawn assertion {}  session {}", claim.id, claim.session)?;
+        writeln!(out, "  withdrawn assertion {}  whole session {}", claim.id, claim.session)?;
     }
     if let Some(file) = lookup {
         // Compare only against outputs observed on a parent. A later step
         // started on this very commit can see identical bytes by construction.
         // Suppress both existing assertions and ones the operator withdrew.
         let covered: HashSet<_> = view.claims().filter(|c| &c.commit == commit).map(|c| c.session).collect();
+        let linked: HashSet<_> = details.links.values().filter(|l| &l.commit == commit).map(|l| l.invocation).collect();
         writeln!(out, "{}", file.title)?;
         let mut matches = BTreeMap::<_, Vec<_>>::new();
         for row in view.invocations() {
             if details.incomplete.contains(&row.id) || covered.contains(&row.session)
-                || links.get(&row.id).is_some_and(|ls| ls.iter().any(|(_, l)| &l.commit == commit)) {
+                || linked.contains(&row.id) {
                 continue;
             }
             let (Some(base), Some(pin)) = (&row.base, steps[&row.id].output) else { continue; };

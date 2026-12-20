@@ -140,8 +140,10 @@ just the relevant invocation. Only confirm the steps that contributed.
 The printed link commands pin the full
 commit ID, so they still refer to this commit after the branch advances.
 You can also use `itl link --invocation ID HEAD` directly for any contributing step.
-`itl log` lists each contributing session once per commit. `itl why HEAD` shows the linked steps
-in start order. Later uses of those steps stay in the session view.
+`itl log` lists each contributing session once per commit. `itl why HEAD` shows each
+linked step once in start order, even if you linked both the step and its whole
+session. Each assertion has its own ID. Withdrawing one leaves the other in
+effect. Later uses of those steps stay in the session view.
 Follow a handoff with the printed `itl show` command, check its evidence and link that step too if appropriate.
 Use `itl withdraw ASSERTION` to correct a mistake. For a broader claim see [whole sessions](#connect-a-session-to-work).
 

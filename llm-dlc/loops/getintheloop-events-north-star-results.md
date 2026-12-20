@@ -4,6 +4,13 @@
 
 ## Where the work stands
 
+[`itl why`](../../engine/cli/README.md#find-the-sessions-behind-a-change)
+now shows each process once when the same commit has a whole-session
+assertion and a separate link to one of its steps. Three interleaved steps
+used to appear as `start, return, start, middle`. They now appear as
+`start, middle, return`. Across eight saved revisions the displayed steps
+matched the original JSON, including after withdrawals in either order.
+
 The [progress reader](../tools/writer_events.py) now checks a shared delivery
 page once per replay. In 12 scans of 4,096 writer events and 12,288 deliveries,
 that reduced 192 page checks to 27. Each saved scan matched SQLite. Importing

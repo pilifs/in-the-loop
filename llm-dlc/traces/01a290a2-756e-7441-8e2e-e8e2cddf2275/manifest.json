@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T16:59:29.217Z",
-  "duration_seconds": 63073,
+  "ended": "2026-12-20T17:12:03.828Z",
+  "duration_seconds": 63827,
   "stats": {
-    "turns": 38,
-    "api_calls": 4768,
-    "tool_calls": 8354,
-    "tool_errors": 109,
-    "compactions": 37,
+    "turns": 39,
+    "api_calls": 4811,
+    "tool_calls": 8423,
+    "tool_errors": 110,
+    "compactions": 38,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 8870304,
-      "output_tokens": 1817059,
-      "cache_read_input_tokens": 815431451,
+      "input_tokens": 9032033,
+      "output_tokens": 1837851,
+      "cache_read_input_tokens": 821009621,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4367,
-    "Bash": 3501,
-    "apply_patch": 339,
-    "spawn_agent": 92,
+    "exec": 4403,
+    "Bash": 3528,
+    "apply_patch": 343,
+    "spawn_agent": 94,
     "followup_task": 41,
     "wait": 12,
     "list_agents": 1,
@@ -677,24 +677,38 @@
     {
       "index": 37,
       "started": "2026-12-20T16:44:01.431Z",
-      "ended": "2026-12-20T16:59:29.217Z",
+      "ended": "2026-12-20T17:07:24.147Z",
       "turns": 1,
-      "api_calls": 84,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 171254,
-        "output_tokens": 24490,
-        "cache_read_input_tokens": 11401838,
+        "input_tokens": 173188,
+        "output_tokens": 36920,
+        "cache_read_input_tokens": 12656333,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 178261
+      "peak_context_tokens": 180132
+    },
+    {
+      "index": 38,
+      "started": "2026-12-20T17:07:24.154Z",
+      "ended": "2026-12-20T17:12:03.828Z",
+      "turns": 1,
+      "api_calls": 36,
+      "usage": {
+        "input_tokens": 159795,
+        "output_tokens": 8362,
+        "cache_read_input_tokens": 4323675,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 167799
     }
   ],
   "log": {
-    "sha256": "d18c498d963afd8cca6cecfacd8caa10495cbf546514f0cd2f1ca6e337b864ac",
-    "bytes": 66752961,
-    "lines": 37789,
+    "sha256": "860da07083ac2a5135fd3de56911ef219e9a923e3c2bbecc2b7fd5655e4fe5ce",
+    "bytes": 67866566,
+    "lines": 38111,
     "gzip_bytes": null,
-    "cutId": "6cba727f16baa28e6270b78f265951a701875ebcdac0c91c235d58b16aaa1df1",
+    "cutId": "e24213bedb17b945fcc294139d93be5717e6b29e9ddcf931a522b01b264b156a",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1499,6 +1513,14 @@
       "summary": "Verify shared writer delivery pages once per replay",
       "body": "Process scans in journal order and reuse checked pages within a read. Check native event order, delivery ownership and disjoint ranges before counting coverage, then expand only the winning scan. An interrupted read still takes precedence over a projection error and cannot replace the last good file.\n\nThe changed selection passed all 3,197 tests and cost lint passed. Twelve scans of 4,096 writer events and 12,288 deliveries matched SQLite at each cutoff with 27 page checks in place of 192. All 294 comparisons across 124 saved histories matched. Malformed page assignments and overlaps failed without a follow-up reaction. All nine factory reports matched live and saved history with 3,042 events.",
       "log_sha256": "d18c498d963afd8cca6cecfacd8caa10495cbf546514f0cd2f1ca6e337b864ac"
+    },
+    {
+      "change_id": "nwouwwtyzsnqxrpnxykrpxstuvmzuoky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show overlapping commit contributions once in start order",
+      "body": "Use one pass through recorded starts for the text and JSON views of a commit. Each assertion stays visible and independently correctable when a whole-session assertion also covers a linked step. The text report links directly to each invocation and identifies the scope of withdrawals.\n\nThe changed selection passed 273 tests. In a disposable Git checkout the text report matched the previous JSON at eight saved heads across interleaved sessions, withdrawals and relinking. The rounding example still excluded overlapping documentation and later release notes from the scoped commit.",
+      "log_sha256": "860da07083ac2a5135fd3de56911ef219e9a923e3c2bbecc2b7fd5655e4fe5ce"
     }
   ],
   "logs": {
@@ -2399,6 +2421,15 @@
       "lines": 37789,
       "gzip_bytes": null,
       "cutId": "6cba727f16baa28e6270b78f265951a701875ebcdac0c91c235d58b16aaa1df1",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "860da07083ac2a5135fd3de56911ef219e9a923e3c2bbecc2b7fd5655e4fe5ce": {
+      "url": null,
+      "bytes": 67866566,
+      "lines": 38111,
+      "gzip_bytes": null,
+      "cutId": "e24213bedb17b945fcc294139d93be5717e6b29e9ddcf931a522b01b264b156a",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }
