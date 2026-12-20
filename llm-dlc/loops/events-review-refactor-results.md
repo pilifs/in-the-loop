@@ -7,7 +7,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 30, the eighty-one commits `e27e3e78c2a1` to `1d6979e6e0dd`. Fifty-nine
+- **Reviewed:** events-run cycles 1 to 31, the eighty-three commits `e27e3e78c2a1` to `640f6385e288`. Fifty-nine
   findings follow, forty of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
@@ -130,6 +130,14 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   with no reader at all, and nothing makes a new reader wait for it: with two programs reading a journal of
   30,000 events back to back, half the appends are refused after their two seconds, with three, eleven of
   twelve, where the earlier build made every one (E59).
+  Cycle 31 adds no finding and closes one. A client turn that has its result is no longer changed by what
+  arrives for the same attempt afterwards: a second binding, a second result or a tool row out of place is
+  named as a gap, and `import-capture` reads past it, so a capture is linked again where one such row had
+  refused every link (E57, fixed). Under cycle 30 a second result took the turn over and a capture could be
+  linked to it; cycle 31 keeps the first and refuses the second. Its other commit is `itl why REV --changed`,
+  which compares every file a commit changed with the outputs recorded for steps started on the commit's
+  parent and suggests one link a step. It writes nothing, refuses a change beyond its budget in a line, and
+  takes 0.3 to 0.6 s for 4,000 files of 32 MB.
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -196,7 +204,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 30. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 31. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -2551,6 +2559,82 @@ five of `lib/tools/test_cost_observations.py`, ten of `jobs/test_batch_observati
 `test_brief_intake.py` pass, and the engine's two store tests and 38 `adoption` tests. A trial merge of this
 run's tip with `1d6979e6e0dd` conflicts only in the generated test inventory and one trace manifest.
 
+#### Read and found correct in cycle 31
+
+Two commits, and no finding. `12a96fe70c86` is the engine: `itl why REV --changed`. `640f6385e288` is the
+engine's view of a client turn and the Python reader of the same rows: a turn that has its result stays what
+it was. Checked on an export of `640f6385e288` with a release build of it, and with cycle 30's tools in a
+folder beside its own.
+
+**A completed attempt stays as it was, and E57 is fixed.** The Python reader names as a gap, and passes over,
+a row that arrives for an attempt already past it: anything after the result, a second supplied context, a
+second binding (`llm-dlc/tools/client_events.py:351-358`). A result that does not cite the turn's own binding
+leaves the turn without one (`:379-380`), and `import-capture` then refuses it with a sentence of its own
+(`llm-dlc/tools/factory_events.py:91-108`, exit 2). The command passes the gap callback, so a stray row is a
+line on standard error and no longer the end of the import (`:776`). The engine's view does the same with two
+flags and a guard on the result (`engine/cli/src/events/turns.rs:131-147`). Tried on copies of the Codex
+demonstration's journal, 97 events, with rows appended by hand, each stage under cycle 30's tools and binary
+and under cycle 31's:
+
+| Appended | Cycle 30 | Cycle 31 |
+|---|---|---|
+| nothing | turn as recorded; import exit 0, 0 new observations | the same |
+| a `ToolStarted` row with no attempt (E57's row) | import exit 2, "cannot verify the result binding, main-stream receipt and sealed capture" | import exit 0, one gap line, 0 new observations |
+| a second `ThreadBound` of the attempt, another thread | the turn takes the late binding and thread; import exit 2 | the turn keeps its binding and thread; one gap line; import exit 0 |
+| a second `ClientAttempt` of the attempt, a failure | `turns` shows the failure and `itl show` "outcome unknown · child exit 1"; importing for the first result exit 2; importing for the second exit 0 with **1 new observation**, a capture linked to the wrong result | `turns` and `itl show` keep the success; first result exit 0; second result exit 2, "capture requires a result with a matching confirmed provider thread. Check the result event and binding in turns --json" |
+| the late binding and a result that cites it | the turn takes both | the turn keeps the original; the late result is refused |
+
+The fourth row is the defect the commit names, seen here before the fix: a duplicate result changed a
+completed turn, and a capture went to it. E57's own scenario, one unreadable tool row ending every later
+`import-capture` in that journal, now prints the row and imports. A program that calls
+`client_events.turns` or `factory_events.import_capture` without the callback still gets the refusal, as the
+commit says.
+
+**`itl why REV --changed`.** For each parent of the commit, `git diff-tree --raw -z --no-renames
+--diff-filter=AMT` lists the regular files added or changed, and one `git cat-file --batch-command` reads
+them (`engine/adapters/src/git/changed.rs:53-116`); the command line hashes each and looks the digests up
+among the outputs recorded for steps that started on that parent (`engine/cli/src/sessions.rs:357-466`).
+The Git objects are read before the journal's lock is taken (`engine/cli/src/main.rs:354`), so a large
+commit does not hold a writer. Tried by hand in a new repository and state folder:
+
+- A step run with `--output out.txt`, a second step with no recorded output, and a commit of three files:
+  one suggestion, 8 lines and 685 bytes, that names the path, the step and `itl link --invocation ID COMMIT`.
+  After that link: "No new matches among steps started on a parent of this commit". The journal's bytes are
+  the same before and after two lookups.
+- The root commit: 0 comparisons. An unknown revision, `--changed` with `--file`, and `--changed` with
+  `--json`: the usage line and exit 2.
+- The limits, each refused in one line with exit 2, "change exceeds the local comparison budget, select one
+  file instead", before anything is printed: 4,096 files are compared and 4,097 are not; 32 MiB of content,
+  with 33 MiB refused in 0.13 s. A file over 1 MiB is passed over and counted ("1 over 1 MiB skipped").
+- The cost: 4,000 files of 32 MB in all take 340 to 600 ms. Without the option `itl why` takes 6 ms as
+  before, and its hint now reads "Compare recorded outputs with itl why COMMIT --changed or select one file
+  with --file PATH".
+- A merge: each parent is compared on its own, and a step counts only when it started on a parent of the
+  commit itself.
+
+Two remarks, neither a finding. The budget is one for all the parents together, so a merge whose second
+parent is far behind (33 MiB of difference in the trial) is refused whole, though the difference from the
+first parent is three files; the refusal's advice, one file with `--file`, still works there. And a group
+lists every path that holds the same bytes: 301 files equal to one recorded output are one suggestion of
+308 lines and 6,280 bytes, about 20 bytes a path, which at the limit of 4,096 files is some 85 kB for one
+link. A group could print its first few paths and the number of the rest, as `itl show` does with tool
+entries.
+
+**The boundary.** `12a96fe70c86` changes the engine's Git adapter and command line alone, and the lookup
+writes nothing. `640f6385e288` changes how recorded rows are read and what `import-capture`, an opt-in
+command, refuses. No file of the queue, the operational writer, an external service or the publication
+settings changes.
+
+**The reports, the engine's views, the demonstrations, the tests and the merge.** On fourteen journals (the
+12,771 events of every retained review, the seven retained rounds and twelve demonstration journals of
+cycles 28 to 31) each of the nine reports, as text and as JSON, prints under cycle 31's tools the bytes, exit
+code and standard error it prints under cycle 30's, both with cycle 31's binary. `sessions`, `log`, `events`,
+`events --json`, `events reactions` and `show ID --tools` print the same under the two binaries on six
+demonstration journals, 48 commands of 48. The three demonstrations end with exit 0 and 97, 97 and 98 events,
+and add none on a repeat. The 38 tests of `test_factory_events.py` and 26 of `test_capture_store.py` pass, and
+the engine's 39 `adoption` tests. A trial merge of this run's tip with `640f6385e288` conflicts only in the
+generated test inventory and one trace manifest.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -3867,7 +3951,7 @@ form still: a person runs them, seldom.
 
 ## Next
 
-1. Review events-run cycle 31 and whatever follows, starting after `1d6979e6e0dd`.
+1. Review events-run cycle 32 and whatever follows, starting after `640f6385e288`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -4166,3 +4250,13 @@ and appends, emits with a subscribed handler or sends nine thousand rows through
 append --launch` with the pairs named above, a row on standard input; and fifteen appends of each kind from
 one child for the timing. For the observers: `factory_launch.observe(factory_launch.destination(ROOT), rows,
 invocation=…)` from such a child, reading the journal before and after.
+The cycle 31 checks used an export of `640f6385e288` and a release build of it, with cycle 30's tools beside
+its own. For the completed attempt: a copy of the Codex demonstration's journal and its capture store, the
+rows named in the table appended with `Events.append` (the attempt, binding and result identifiers read from
+`factory_events.py turns --json`), and after each `turns --json`, `import-capture RESULT --receipt FILE --store
+DIR` and `itl show INVOCATION` under each version, reading the exit code, the lines on standard error and the
+number of new observations. For the lookup: a new repository and state folder, `itl run --once ID --output
+out.txt -- sh -c 'echo … > out.txt'`, commits made with git of three files, of 300 copies of `out.txt`, of
+4,096 and 4,097 files of distinct bytes, of a file of 1 MiB and one a byte over, of 33 MiB in files of 1 MiB,
+of 4,000 files of 8 kB, and a merge of two branches, each followed by `itl why COMMIT --changed`, timed with
+the shell's `time`, the journal's files hashed before and after.

@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T13:54:18.208Z",
-  "duration_seconds": 46533,
+  "ended": "2026-12-20T14:03:09.710Z",
+  "duration_seconds": 47065,
   "stats": {
     "turns": 13,
-    "api_calls": 2111,
-    "tool_calls": 2190,
+    "api_calls": 2141,
+    "tool_calls": 2222,
     "tool_errors": 17,
-    "compactions": 15,
+    "compactions": 16,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 4222,
-      "output_tokens": 2552068,
-      "cache_read_input_tokens": 500268255,
-      "cache_creation_input_tokens": 6002135
+      "input_tokens": 4282,
+      "output_tokens": 2582930,
+      "cache_read_input_tokens": 506727317,
+      "cache_creation_input_tokens": 6124735
     }
   },
   "tools": {
-    "Bash": 2084,
+    "Bash": 2116,
     "Read": 47,
     "Edit": 30,
     "Write": 26,
@@ -289,24 +289,38 @@
     {
       "index": 15,
       "started": "2026-12-20T13:07:51.173Z",
-      "ended": "2026-12-20T13:54:18.208Z",
+      "ended": "2026-12-20T13:58:59.684Z",
       "turns": 0,
-      "api_calls": 129,
+      "api_calls": 142,
       "usage": {
-        "input_tokens": 258,
-        "output_tokens": 151256,
-        "cache_read_input_tokens": 29258441,
-        "cache_creation_input_tokens": 361286
+        "input_tokens": 284,
+        "output_tokens": 168949,
+        "cache_read_input_tokens": 34367891,
+        "cache_creation_input_tokens": 400425
       },
-      "peak_context_tokens": 376710
+      "peak_context_tokens": 415849
+    },
+    {
+      "index": 16,
+      "started": "2026-12-20T14:00:49.665Z",
+      "ended": "2026-12-20T14:03:09.710Z",
+      "turns": 0,
+      "api_calls": 17,
+      "usage": {
+        "input_tokens": 34,
+        "output_tokens": 13169,
+        "cache_read_input_tokens": 1349612,
+        "cache_creation_input_tokens": 83461
+      },
+      "peak_context_tokens": 98885
     }
   ],
   "log": {
-    "sha256": "f64c707bab2170f43690425bf5c20f55671e47743242eb3f171d5d16364526fb",
-    "bytes": 15177332,
-    "lines": 10508,
+    "sha256": "300e123eca1ee132f98581e77af728253fd0a4c7475a93b12715b3c0168ea91b",
+    "bytes": 15407839,
+    "lines": 10658,
     "gzip_bytes": null,
-    "cutId": "df98bb801bbf3dfe7a5b12798fad655f5552548675663f5380bc8b534171a0e2",
+    "cutId": "31ed5ca0bfab4406e359653027b4727666a2998f1cbd136e910adc94ca5d97e8",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -829,6 +843,14 @@
       "summary": "Record the review of the events run's cycle 30",
       "body": "Cycle 30 of the events run (886a4dd5eda3, 35a96213316f and 1d6979e6e0dd) was read by revision and checked on a scratch export with a release build of it and cycle 29's tools beside its own. Nothing was run in that run's workspace and none of its files was edited.\n\nOne new finding, E59 (medium, reproduced). The third commit lets readers share the journal's directory lock. A writer then gets in only at a look, every 5 ms for two seconds, that finds no reader at all, and a reader arriving meanwhile goes ahead of it. With loops that read back to back, on a journal of 3,000 events four loops refuse 17 of 30 appends and eight refuse all 30; on 30,000 events two loops refuse 6 of 12 and three refuse 11 of 12. Cycle 28's build made every one of those appends. The commit's gain is measured too: of 32 readers started at once cycle 28 refuses 18 and cycle 30 none, and behind loops of the factory's own job report, which leave the lock free between reads, cycle 30 makes every append where cycle 28 refused up to half. The suggested fix is a second lock that a waiting writer holds and each reader passes through, so that new readers queue behind the writer.\n\nThe other two commits hold as documented. An append made through Events.launched() names the journal revision of its start: in a repository with two linked worktrees that share one --once ID, a child of one worktree writing into the other is refused with exit 4 and nothing is written, for a plain append, an emit with a handler and nine thousand rows in batches, while the same calls in its own journal go through; the check costs 3 ms of a 150 ms append on 30,000 events. The factory's observers then record what they saw without the attribution, beside a LaunchUnconfirmed row and a line on standard error.\n\nThe nine reports print the same bytes, exit code and standard error under cycle 29's and cycle 30's tools on eleven journals, the three demonstrations end with 97, 97 and 98 events, the changed test files pass in the export (38, 10, 5, 10 and 18 tests, and the engine's 2 store and 38 adoption tests), and a trial merge with this run's tip conflicts only in the generated test inventory and one trace manifest. The page now covers cycles 1 to 30, eighty-one commits and fifty-nine findings.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "f64c707bab2170f43690425bf5c20f55671e47743242eb3f171d5d16364526fb"
+    },
+    {
+      "change_id": "ymvqsqwvrprkunnpomrpkkrtszxkyruk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 31",
+      "body": "Cycle 31 of the events run (12a96fe70c86, 640f6385e288) was read by revision and checked on an export with a release build, cycle 30's tools beside it. It adds no finding and closes E57: a client turn that has its result is no longer changed by a second binding, a second result or a stray tool row, each of which is now named as a gap, and import-capture reads past it. On copies of the Codex demonstration's journal, cycle 30 let a second result take a completed turn over and linked a capture to it (one new observation); cycle 31 keeps the first result and refuses the second in a sentence of its own.\n\nitl why REV --changed was tried by hand in a scratch repository: one suggestion for a step whose recorded output equals a changed file, nothing after the link, the journal's bytes unchanged, refusals with exit 2 beyond 4,096 files or 32 MiB, 4,000 files of 32 MB compared in 0.3 to 0.6 s. Two remarks are recorded, neither a finding: the budget is one for all parents of a merge, and a group lists every path with the same bytes (301 paths are 308 lines). The nine reports print the same under both versions on fourteen journals, the engine's views on six, the three demonstrations end as before, and a trial merge conflicts only in the test inventory and one trace manifest. Only the results page and a change note change.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "300e123eca1ee132f98581e77af728253fd0a4c7475a93b12715b3c0168ea91b"
     }
   ],
   "logs": {
@@ -1423,6 +1445,15 @@
       "lines": 10508,
       "gzip_bytes": null,
       "cutId": "df98bb801bbf3dfe7a5b12798fad655f5552548675663f5380bc8b534171a0e2",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "300e123eca1ee132f98581e77af728253fd0a4c7475a93b12715b3c0168ea91b": {
+      "url": null,
+      "bytes": 15407839,
+      "lines": 10658,
+      "gzip_bytes": null,
+      "cutId": "31ed5ca0bfab4406e359653027b4727666a2998f1cbd136e910adc94ca5d97e8",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }
