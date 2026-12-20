@@ -376,7 +376,7 @@ def publish_review(history, folder, writer, base, case, result, local):
     rescanned = writer_events.disclosure(group, publication_guard.Guard(writer))
     require(rescanned == disclosures, "reopening disclosure changed the recorded support")
     writer_events.snapshot(group, records, deliveries, links=writer_events.evidence_links(history.read(), records, deliveries))
-    require(group.flush() == [], "writer import duplicated history")
+    require(writer_events.flush_scan(group) == [], "writer import duplicated history")
     before = history.read()
     require("Private synthetic material" not in json.dumps(before), "held bytes entered history")
     releases = writer_events.releases(before)

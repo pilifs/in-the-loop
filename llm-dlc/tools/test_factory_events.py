@@ -30,6 +30,59 @@ class Integration(unittest.TestCase):
         with self.assertRaises(ValueError):
             writer_events.snapshot(group, records[::-1], deliveries)
 
+    def test_large_scan_advances_only_on_its_final_observation(self):
+        class Journal:
+            def __init__(self):
+                self.by_id = {}
+                self.stop = False
+
+            def append(self, rows):
+                if self.stop and rows[-1]["kind"] == "DeliveriesObserved":
+                    raise InterruptedError()
+                added = []
+                for row in rows:
+                    ref = events.identity(row["source"], row["key"])
+                    if ref not in self.by_id:
+                        self.by_id[ref] = dict(row, id=ref)
+                        added.append(ref)
+                return added
+
+        history = Journal()
+        group = events.Group(history)
+        records, deliveries = [], []
+        for seq in range(1, 4097):
+            item = fact_document("local", "ProjectionRequested", "cost", str(seq), {"handler": "test-costs"})
+            records.append(dict(seq=seq, id=item["id"], kind=item["kind"], payload=item))
+            for consumer in ("index", "page"):
+                state = "pending" if consumer == "page" and seq == 300 else "done"
+                deliveries.append(dict(event=item["id"], kind=item["kind"], consumer=consumer, state=state, tries=1))
+        writer_events.snapshot(group, records[:1], deliveries[:2])
+        group.flush()
+        writer_events.snapshot(group, records, deliveries)
+        self.assertEqual(group.rows[-1]["version"], 2)
+        history.stop = True
+        with self.assertRaises(InterruptedError):
+            writer_events.flush_scan(group)
+        self.assertEqual(len(history.by_id), 4096)
+        self.assertEqual(writer_events.progress(list(history.by_id.values()))["through"], 1)
+        history.stop = False
+        writer_events.flush_scan(group)
+        rows = list(history.by_id.values())
+        pages = [r for r in rows if r["kind"] == "DeliveryPage"]
+        self.assertEqual(rows[-1]["inputs"], [p["id"] for p in pages])
+        report = writer_events.progress(rows)
+        self.assertEqual(report["deliveries"], deliveries)
+        self.assertEqual(report["consumers"][1]["settledThrough"], records[298]["id"])
+        self.assertEqual(report["consumers"][1]["nextOutstanding"], records[299]["id"])
+        with self.assertRaisesRegex(ValueError, "delivery page"):
+            writer_events.progress([r for r in rows if r != pages[0]])
+        deliveries[599]["state"] = "done"
+        writer_events.snapshot(group, records, deliveries)
+        self.assertEqual(len(writer_events.flush_scan(group)), 2)
+        updated = list(history.by_id.values())
+        self.assertEqual(writer_events.progress(updated[:-1]), report)
+        self.assertEqual(writer_events.progress(updated)["consumers"][1]["outstanding"], 0)
+
     def test_shared_checker_and_open_formal_claim_remain_distinct(self):
         root = Path(__file__).resolve().parents[2]
         for path in ("apache/commons-io/879", "fasterxml/jackson-core/1693"):

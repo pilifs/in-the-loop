@@ -134,11 +134,12 @@ def snapshot(group, records, deliveries, *, links=None, live=False):
 
     links binds source IDs to earlier ITL inputs explicitly supplied by the caller.
     A receipt digest and a command ID are never treated as writer event IDs.
+    Finish a historical import with flush_scan(group). Only live=True
+    commits immediately and can dispatch on a new delivery observation.
     """
     if not records:
         raise ValueError("expected an ordered writer scan")
     repository = records[0]["payload"]["repository"]
-    source = "writer/" + repository
     seen, commands, attempts, commits = {}, {}, {}, {}
     projections, legs, accepted = {}, {}, {}
     last = 0
@@ -190,14 +191,81 @@ def snapshot(group, records, deliveries, *, links=None, live=False):
         raise ValueError("duplicate delivery")
     if any(d["event"] not in seen for d in rows):
         raise ValueError("delivery outside supplied scan")
-    cutoff = key(repository, last, ident, rows)
-    data = dict(source=source, through=last, deliveries=rows)
-    # The view covers this exact set, including any unserved request.
-    parents = list(seen.values())
+    cut = _cut(group, repository, last, ident, rows, seen)
     if live:
-        group.flush()
-        return group.history.emit(event("writer-progress", cutoff, "DeliveriesObserved", data, inputs=parents))
-    return group.add("writer-progress", cutoff, "DeliveriesObserved", data, *parents)
+        flush_scan(group)
+        return group.history.emit(cut)
+    group.rows.append(cut)
+    return identity(cut["source"], cut["key"])
+
+
+def flush_scan(group):
+    """Import a validated scan in journal order. Only the last row can advance progress."""
+    rows = group.rows
+    added = []
+    start, size = 0, 0
+    for index, row in enumerate(rows):
+        # Match the Python client's default JSON array encoding, including
+        # opening/closing brackets or the separator for each extra row.
+        cost = len(json.dumps(row, allow_nan=False)) + 2
+        if cost > 8 * 1024 * 1024:
+            raise ValueError("single writer event exceeds the journal batch limit")
+        if index - start == 4095 or size + cost > 8 * 1024 * 1024:
+            added.extend(group.history.append(rows[start:index]))
+            start, size = index, 0
+        size += cost
+    if start < len(rows):
+        added.extend(group.history.append(rows[start:]))
+    rows.clear()
+    return added
+
+
+def _cut(group, repository, through, last, deliveries, seen):
+    """Keep existing single-payload observations stable, including at the size boundary."""
+    source = "writer/" + repository
+    position = key(repository, through, last, deliveries)
+    data = dict(source=source, through=through, deliveries=deliveries)
+    inline = event("writer-progress", position, "DeliveriesObserved", data, inputs=seen.values())
+    # A v1 entry includes a 13-digit millisecond timestamp. All the
+    # fields here are strings and integers. Count compact UTF-8, not escapes
+    # added by the Python client on the way to the CLI.
+    entry = [dict(recorded_ms=10**12, event=inline)]
+    if len(json.dumps(entry, ensure_ascii=False, separators=(",", ":")).encode()) <= 1024 * 1024:
+        return inline
+    by_event = defaultdict(list)
+    for delivery in deliveries:
+        by_event[delivery["event"]].append(delivery)
+    pages = []
+    ids = list(seen)
+    for start in range(0, len(ids), 256):
+        chunk = ids[start:start + 256]
+        refs = [seen[i] for i in chunk]
+        rows = [d for i in chunk for d in by_event[i]]
+        page = dict(source=source, deliveries=rows)
+        pages.append(group.add("writer-progress", key("page", refs, page), "DeliveryPage", page, *refs))
+    data = dict(source=source, through=through, events=len(seen), deliveryCount=len(deliveries))
+    return event("writer-progress", key("pages", data, pages), "DeliveriesObserved", data, inputs=pages, version=2)
+
+
+def _contents(rows, latest):
+    cut, refs = latest["data"], latest["inputs"]
+    if latest["version"] == 1:
+        return set(refs), cut["deliveries"]
+    if latest["version"] != 2 or key("pages", cut, refs) != latest["key"]:
+        raise ValueError("unsupported or incomplete writer scan")
+    by_id = {r["id"]: r for r in rows}
+    included, deliveries = set(), []
+    for ref in refs:
+        page = by_id.get(ref)
+        if (not page or page["source"] != "writer-progress" or page["kind"] != "DeliveryPage"
+                or page["version"] != 1 or page["data"]["source"] != cut["source"]
+                or key("page", page["inputs"], page["data"]) != page["key"]):
+            raise ValueError("missing or mismatched writer delivery page")
+        included.update(page["inputs"])
+        deliveries.extend(page["data"]["deliveries"])
+    if len(included) != cut["events"] or len(deliveries) != cut["deliveryCount"]:
+        raise ValueError("incomplete writer scan")
+    return included, deliveries
 
 
 def submissions(rows):
@@ -276,16 +344,16 @@ def progress(rows, consumer=None):
         raise ValueError("select one recorded writer")
     latest = cuts[-1]
     cut = latest["data"]
-    included = set(latest["inputs"])
+    included, observed = _contents(rows, latest)
     scans = [{"id": r["key"], "kind": r["kind"], **r["data"]} for r in rows
              if r["id"] in included and r["source"] == cut["source"] and r["version"] == 1]
-    if len(scans) != len(included) or latest["version"] != 1:
+    if len(scans) != len(included):
         raise ValueError("unsupported or incomplete writer scan")
     scans.sort(key=lambda r: r["seq"])
     if not scans or scans[-1]["seq"] != cut["through"]:
         raise ValueError("writer cutoff does not match included events")
     order = {r["id"]: r["seq"] for r in scans}
-    deliveries = sorted((d for d in cut["deliveries"] if not consumer or consumer == d["consumer"]),
+    deliveries = sorted((d for d in observed if not consumer or consumer == d["consumer"]),
                         key=lambda d: (order[d["event"]], d["consumer"]))
     work = defaultdict(list)
     if consumer:
@@ -433,7 +501,8 @@ def refresh(history, destination):
             f.write(raw)
         temporary.replace(path)
         return dict(through=view["through"], sha256=digest(raw))
-    history.subscribe("writer-progress", "DeliveriesObserved", "consumer-progress", update)
+    for version in (1, 2):
+        history.subscribe("writer-progress", "DeliveriesObserved", "consumer-progress", update, version=version)
 
 
 def releases(rows):

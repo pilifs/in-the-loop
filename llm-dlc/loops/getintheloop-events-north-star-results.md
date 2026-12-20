@@ -192,6 +192,16 @@ from the saved estimate without reopening the source records.
 
 ## Evidence and limits
 
+The [writer importer](../factory-events.md#import-other-sources) previously exceeded the
+1 MiB payload limit on a 2,000-event scan and the group limit on 4,100 events.
+A disposable SQLite writer with 4,100 events and 14,576 deliveries now produced
+17 delivery pages. Both scans imported twice with zero additions on each retry.
+The offline status command agreed with the native consumer progress and viewer
+invalidations with Git unavailable. A separate live refresh ran once. Changing one
+delivery added one page and a new selection. A simulated interruption between
+writes left the previous progress view intact. The importer still holds the
+source scan in memory.
+
 In the [session walkthrough](../../engine/cli/README.md#reopen-a-session), `itl why HEAD --file expected.txt`
 can lead to a first link. The adoption check found both steps that had matching outputs
 after the working file changed. The unrelated session, a later step and a withdrawn

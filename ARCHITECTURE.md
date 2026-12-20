@@ -684,6 +684,10 @@ For `PrepareReview` the adapter matches a unique recorded plan by case and plan 
 It takes an earlier evidence link from a completed review intake delivery only when the command,
 source, case, generation and selected job agree. Later coverage confers no such link.
 The accepted `ViewPublished` selects reviewed sides and paired judgments by case and exact review bytes.
+The adapter's `flush_scan` writes a large scan in bounded groups. If the delivery snapshot
+exceeds one payload, `DeliveriesObserved` v2 references a checked list of `DeliveryPage`
+events. Each page binds its own delivery rows to the corresponding writer events.
+Progress advances only with the final observation. Smaller snapshots keep their v1 identities.
 The optional live consumer refreshes a private file.
 `sync.py writer status --history DIRECTORY` uses only the recorded cut for progress and viewer invalidations.
 It skips authority discovery and SQLite. The ordinary status command retains the live writer.

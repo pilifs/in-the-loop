@@ -226,7 +226,17 @@ detail. Neither the report nor a replay authorizes a new release.
 For an existing writer copy, run `factory_events.py --itl "$itl" import-writer FOLDER` from a separate Git worktree
 using the script's absolute path. Supply the [lab](../briefs/artifacts/getintheloop-events-north-star/lab/README.md)
 format with ordered `events.json` and `deliveries.json` from the same cut.
-Use trusted, complete, small scans of one writer. Save a private `itl snapshot` after import.
+Use trusted, complete scans of one writer. Save a private `itl snapshot` after import.
+The adapter reads both files into memory. Each source event must still fit in one 1 MiB
+payload. The importer splits large scans across journal writes. If the delivery list
+and its inputs exceed one payload, the last observation selects pages of at most 256
+source events each. Use the current reader for these snapshots.
+
+If import stops early, some source events may already be visible. The writer progress
+view keeps its previous complete scan until the final observation arrives. Repeat
+`import-writer` on the same files to finish. Reading progress and importing a scan
+never run the pending deliveries.
+
 Import the job and Java evidence first to link a writer observation to the exact receipt
 or accepted review bytes. Repeating a scan preserves its original inputs, including any gaps.
 To try another retained comparison use `import-java ABSOLUTE_CASE_DIRECTORY` with a case in this checkout.

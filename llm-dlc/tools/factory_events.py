@@ -321,7 +321,10 @@ def describe(rows):
         if row["source"] in ("jobs/batch", "jobs/direct") and row["kind"] == "JobResolved":
             visible.update(job=data["returned"]["job"], action=data["file_action"])
         if row["source"] == "writer-progress" and row["kind"] == "DeliveriesObserved":
-            visible["outstanding"] = [d["consumer"] for d in data["deliveries"] if d["state"] != "done"]
+            if row["version"] == 1:
+                visible["outstanding"] = [d["consumer"] for d in data["deliveries"] if d["state"] != "done"]
+            elif row["version"] == 2:
+                visible.update(fields(data, "through events deliveryCount"))
         print(row["offset"], row["id"], row["kind"], json.dumps(visible, ensure_ascii=True))
         if row["inputs"]:
             print("   from", *row["inputs"])
@@ -483,6 +486,8 @@ def main():
         deliveries = json.loads((args.folder / "deliveries.json").read_bytes())
         writer_events.snapshot(group, records, deliveries,
                                links=writer_events.evidence_links(history.read(), records, deliveries))
+        print(len(writer_events.flush_scan(group)), "new observations")
+        return
     else:
         tree = None
         if args.history_rev is not None:
