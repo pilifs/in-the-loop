@@ -76,6 +76,10 @@ An application can cite a whole session by ID when it cannot identify a particul
 Look for those references under the session heading. Each invocation lists only its own
 references. Two events that just share an input remain separate.
 
+To [resume a projection](../python/events.md#resume-a-projection), start with
+`itl events changes`. Save the returned `through` revision with your view.
+Use `itl events changes --after REVISION` to read the next complete groups.
+
 After `itl snapshot DIRECTORY`, try `itl sessions --offline COPY` with the printed snapshot path.
 The suggested `show`, `events` and `why` commands carry that path through each step.
 Use the same working directory for a relative path. Offline `why` takes a full commit ID.

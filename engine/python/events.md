@@ -45,6 +45,53 @@ Subscriptions are fixed for the call. A callback can install one for the next ca
 Use separate subscriptions for independent work. To require a previous step to
 succeed, let your application check its outcome before emitting the next event.
 
+## Resume a projection
+
+A dashboard can keep its own state and resume after the last group it processed.
+For example, count recorded builds from one source. The same code rebuilds an
+empty index and catches up later. It never invokes subscribers.
+
+```python
+from itl_events import Events
+
+def update(history, count=0, cursor=None):
+    for page in history.pages(cursor):
+        for row in page["events"]:
+            if (row["source"], row["kind"], row["version"]) == ("docs", "PageBuilt", 1):
+                count += 1
+        cursor = page["through"]
+    return count, cursor
+
+history = Events()
+count, cursor = update(history)
+print(count, cursor)
+# Another process can record more events here.
+count, cursor = update(history, count, cursor)
+```
+
+Save the count and cursor together. If writing your projection fails,
+keep the previous pair. The next call can read those changes again.
+Use `history.changes(cursor, groups=1)` to read a single page, or
+`history.pages(at=revision, offline=copy)` to reproduce a view at an earlier revision.
+To resume an interrupted traversal with the same endpoint, pass its last
+`through` as the cursor and its original `head` as `at`.
+
+From a shell, `itl events changes` returns a JSON object. Use `--after HEAD`,
+`--at HEAD`, `--groups N` and `--offline DIRECTORY` as needed.
+
+* `head` pins the selected journal revision. By default the first page selects
+  the current head. The Python iterator holds that target through its last page,
+  even as other programs append. Both boundaries use the full 64-digit journal
+  revision printed by `itl impact --head`. Unknown or reversed boundaries fail.
+* `through` is the last complete group returned. Stop when it equals `head`.
+  Before the first recording both are null. An empty page can still advance
+  over standard records such as an invocation start.
+* `events` contains the same application rows as `read()`, including the
+  original offsets and references to earlier inputs. A page covers at most
+  32 committed groups by default. It never splits an append. Each process
+  verifies the journal and loads only the payloads in the selected range.
+  For a full integrity check including older payloads use `itl replay`.
+
 ## Connect a command to its session
 
 Save this beside the exported client as `guide.py` and run `itl run --events -- python3 guide.py`.

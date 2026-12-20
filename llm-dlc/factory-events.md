@@ -44,6 +44,25 @@ The example checks the resulting consumer progress and viewer invalidations agai
 deletes just the derived file and rebuilds it from the saved ITL snapshot without a writer.
 A second import adds zero observations. A pending obligation stays pending.
 
+### Watch a claim change
+
+Use the **Registration head** and **Execution head** printed by the demonstration
+as `registration` and `execution`. These identify complete groups in the ITL journal.
+All three commands read the same final snapshot.
+
+```sh
+python3 -I llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "$copy" --at "$registration"
+python3 -I llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "$copy" --at "$execution"
+python3 -I llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "$copy"
+```
+
+First the claim stands alone. Then the attempts appear. Finally the reader can
+show the parent and fix judgments. The demo [resumes its view](../engine/python/events.md#resume-a-projection)
+after registration and again after the local count job. You can use the same
+`--at` option on `briefs`, `turns`, `jobs`, `submissions`, `cases` and `releases`.
+The revision pins when this journal learned the facts. An imported result can
+describe much earlier work.
+
 ## Connect another program
 
 [Export the Python client and try the word count](../engine/python/events.md).

@@ -962,6 +962,11 @@ The CLI distinguishes JSON and byte limit refusals on append (exit 3) from journ
 errors. A refused handler result lets the Python client record failure and continue
 with the next subscription. An ambiguous write still stops dispatch.
 `itl events --from ID` follows inputs backwards and results forwards independently in journal order.
+`itl events changes` selects complete groups after an optional cursor and up to
+an optional journal head. The local store exposes the group boundaries verified
+while opening the view. Its ordered extension index restricts payload reads to
+the selected offsets. The Python `pages` iterator pins the first page's head.
+Factory reports accept `--at HEAD` to reconstruct their inputs at that revision.
 Session detail counts direct references from applications. The same session, contribution and application
 views can read a private snapshot with `--offline DIR`. Commit lookup there requires a full object ID.
 The [report writer](engine/cli/src/report.rs) prepares these views, replay, log and comparison

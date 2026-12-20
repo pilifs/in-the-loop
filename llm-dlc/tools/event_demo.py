@@ -445,6 +445,14 @@ def publish_review(history, folder, writer, base, case, result, local):
     print(len(replay), "application events. Repeat import added zero.")
 
 
+def advance(history, rows, cursor=None):
+    """Keep the projection inputs and resume at a verified group boundary."""
+    for page in history.pages(cursor):
+        rows.extend(page["events"])
+        cursor = page["through"]
+    return cursor
+
+
 def check_plan(history, case):
     """Use the generation command with no handoff, run directory or review in this checkout."""
     from contextlib import redirect_stdout
@@ -461,12 +469,15 @@ def check_plan(history, case):
             require(project_plan.main(["check", case.pair["url"]], root=history.root) == 0, "plan check failed")
     finally:
         del os.environ["ITL_EVENT_CLI"]
-    plan, = claim_events.claims(history.read())
+    registered = []
+    cursor = advance(history, registered)
+    plan, = claim_events.claims(registered)
     require([c["claim"] for c in plan["claims"]] == [q["id"] for q in json.loads(output.getvalue())["questions"]]
             and not plan["executions"] and not any(c["reviews"] for c in plan["claims"]),
             "missing initial plan or premature result")
     print("Registered before setup", len(plan["claims"]), "claims", plan["revisions"][0]["event"])
-    return [c["event"] for c in plan["claims"]]
+    print("Registration head", cursor)
+    return [c["event"] for c in plan["claims"]], registered, cursor
 
 
 def demo(folder, cli):
@@ -479,7 +490,7 @@ def demo(folder, cli):
     case = Java(ROOT, next((ROOT / "verification/projects/apache/commons-io/879").glob("*-*")))
     admitted, plan = intake(history, folder, case)
     group = Group(history)
-    claims = check_plan(history, case)
+    claims, observed, cursor = check_plan(history, case)
     Path("claims.txt").write_text("".join(c + "\n" for c in claims))
     selected = group.add("local-recheck", "selection", "ClaimsSelected",
                          {"sha256": digest(Path("claims.txt").read_bytes())}, admitted, *claims)
@@ -504,7 +515,8 @@ def demo(folder, cli):
     # Read the ordinary collector's observations before using the count.
     # Matching a reused submission to a receipt does not make it the cause.
     import job_events
-    view, = job_events.progress(history.read(), job)
+    cursor = advance(history, observed, cursor)
+    view, = job_events.progress(observed, job)
     execution, = view["results"]
     require(execution["receipt"] == digest(result.raw) and execution["collectedAt"] and
             execution["admittedAt"] and [r["event"] for r in view["requests"]] == [r["id"] for r in rows] and
@@ -520,8 +532,10 @@ def demo(folder, cli):
     original, = (case.directory / "runs").glob("*/execution.json")
     case.execution(group, original.parent.name)
     group.flush()
-    observed, = claim_events.claims(history.read())
-    require(all(len(c["attempts"]) == 2 and not c["reviews"] for c in observed["claims"]),
+    cursor = advance(history, observed, cursor)
+    print("Execution head", cursor)
+    plan, = claim_events.claims(observed)
+    require(all(len(c["attempts"]) == 2 and not c["reviews"] for c in plan["claims"]),
             "execution and review were not independent")
     print("Collected", original.parent.name, "before review")
     print("One local job, two requests.", job)

@@ -106,7 +106,12 @@ impl Store {
 
     /// Read the standard view without initializing storage.
     pub fn read(root: &Path) -> Result<Self> {
-        Ok(Self::lock(location(root, false)?, false)?.indexed()?.0)
+        Ok(Self::read_with_history(root)?.0)
+    }
+
+    /// Keep the verified group boundaries for a projection of part of the journal.
+    pub fn read_with_history(root: &Path) -> Result<(Self, Option<History<Archive>>)> {
+        Self::lock(location(root, false)?, false)?.indexed()
     }
 
     /// Read a fully checked archive for a custom projection. Release the
@@ -129,7 +134,12 @@ impl Store {
     /// The directory name binds the stream. This also works on a private
     /// copy with the same name, without the original worktree or any VCS.
     pub fn offline(dir: PathBuf) -> Result<Self> {
-        Ok(Self::lock_copy(dir)?.indexed()?.0)
+        Ok(Self::offline_with_history(dir)?.0)
+    }
+
+    /// As read_with_history, using a private copy without a worktree.
+    pub fn offline_with_history(dir: PathBuf) -> Result<(Self, Option<History<Archive>>)> {
+        Self::lock_copy(dir)?.indexed()
     }
 
     /// Verify a private archive without materializing the standard view.

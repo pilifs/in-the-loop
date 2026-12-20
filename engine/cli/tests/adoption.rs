@@ -1561,6 +1561,9 @@ fn application_import_has_no_dispatch_authority() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (tmp, repo) = dirty();
     read(&repo, &["python", "--events", "."]);
+    let empty = read(&repo, &["events", "changes"]);
+    assert_eq!(serde_json::from_str::<serde_json::Value>(&empty).unwrap(),
+               serde_json::json!({"events": [], "head": null, "through": null}));
     let child = r#"
 from itl_events import Events, event
 h, start = Events.launched()
@@ -1705,6 +1708,32 @@ try:
         assert result.returncode == 0 and not result.stderr, result
 finally:
     os.close(writer)
+# Pages never split a source batch. Empty standard-only groups still
+# advance the cursor. An append during iteration waits for the next read.
+pages = h.pages(groups=1)
+first = next(pages)
+assert first["events"] == [] and first["head"] != first["through"]
+after = first["head"]
+assert after == subprocess.check_output([sys.argv[1],"impact","--head"],text=True).strip()
+tail = event("docs", "tail", "Later", {}, inputs=[join])
+assert h.append([tail])
+rest = list(pages)
+assert [r for page in rest for r in page["events"]] == rows
+assert rest[-1]["head"] == rest[-1]["through"] == after
+assert all(page["head"] == after for page in rest)
+assert any(page["events"] == rows[5:105] for page in rest)
+assert h.changes(after, offline=path) == dict(head=after,through=after,events=[])
+assert [r for page in h.pages(first["through"],offline=path,groups=3) for r in page["events"]] == rows
+delta = h.changes(after)
+assert [r["key"] for r in delta["events"]] == ["tail"]
+assert delta["head"] == delta["through"] and delta["head"] != after
+for kwargs in [dict(after=join),dict(at="f"*64),dict(after=delta["head"],at=after),
+               dict(at=delta["head"],offline=path),dict(groups=0)]:
+    try: h.changes(**kwargs)
+    except ValueError: pass
+    else: raise AssertionError()
+assert len(calls) == 1
+rows += delta["events"]
 # Independent live subscribers get the same committed input even if a
 # sibling mutates its copy, changes subscriptions or raises an exception.
 seen = []
@@ -1766,8 +1795,13 @@ try: h.emit(page("conflict"))
 except ValueError as error: assert "conflicting occurrence" in str(error)
 else: raise AssertionError()
 assert [r["kind"] for r in h.read(focus=identity("pages","conflict"))] == ["Saved","Requested","Requested","Requested","Completed"]
-assert h.read(offline=path) == rows
+assert h.read(offline=path) == rows[:-1]
 packed.write_bytes(b"[]")
+# A verified journal interval needs only the payloads in that interval.
+assert h.changes(after,at=delta["head"]) == delta
+try: h.changes(at=after)
+except ValueError: pass
+else: raise AssertionError()
 for cmd in [["replay"], ["events","--from",join]]:
     result = subprocess.run([sys.argv[1], *cmd], capture_output=True)
     assert result.returncode != 0 and not result.stdout

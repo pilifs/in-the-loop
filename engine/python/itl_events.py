@@ -76,6 +76,32 @@ class Events:
             args.extend(["--from", focus])
         return self._call("--json", *args)
 
+    def changes(self, after=None, *, at=None, groups=32, offline=None):
+        """Return a page of events, its inclusive cursor (through) and the selected head.
+
+        Save through together with your projection. A page can be empty even
+        while through advances. Use pages() for a complete bounded traversal.
+        """
+        if type(groups) is not int or groups <= 0:
+            raise ValueError("expected a positive number of journal groups")
+        args = ["changes", "--groups", str(groups)]
+        if after is not None:
+            args.extend(["--after", after])
+        if at is not None:
+            args.extend(["--at", at])
+        if offline is not None:
+            args.extend(["--offline", str(Path(offline).resolve())])
+        return self._call(*args)
+
+    def pages(self, after=None, *, at=None, groups=32, offline=None):
+        """Read through one verified head, excluding later appends. Never dispatch."""
+        while True:
+            page = self.changes(after, at=at, groups=groups, offline=offline)
+            after, at = page["through"], page["head"]
+            yield page
+            if after == at:
+                return
+
     def append(self, rows):
         """Import a bounded group. Unchanged observations return no new IDs."""
         return self._call("append", raw=_encode(list(rows)))["added"]

@@ -25,6 +25,18 @@ of `events`, `events --json` and `replay`. With the same 62-event history and a 
 the lock was free after the first byte in all three cases. Reports buffer the rendered
 output in memory until verification finishes.
 
+## Return to a recorded stage
+
+[Reopen a claim](../factory-events.md#watch-a-claim-change) from one saved snapshot.
+The registration had three claims, then the execution showed six worker rows, then
+the review added six judgments. The demo now advances its local view from the last
+verified journal group. Each of seven reports reproduced both the 71-event demo
+and its later 949-event history from one copy with Git unavailable.
+Reading the 878 additional events took ten pages at two groups per page.
+An append between pages appeared only on the next read. An older snapshot,
+another worktree and a reversed range all refused the mismatched revisions.
+Each page still verifies the journal. Only the selected payloads are read.
+
 ## What changed
 
 The same private journal holds standard sessions, invocation links and typed application references. Rust checks occurrence identities, retries and prior inputs. The application provides the versioned payload and execution policy. A trusted Python subscription turns a fresh event into a recorded request and outcome. Only a new live event can start a handler. Reading or importing history has no execution authority.

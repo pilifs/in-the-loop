@@ -416,16 +416,12 @@ def main():
     show.add_argument("--offline", type=Path)
     turns = sub.add_parser("turns", help="follow the recorded client attempts of a factory session")
     turns.add_argument("session", nargs="?")
-    turns.add_argument("--offline", type=Path)
-    turns.add_argument("--json", action="store_true")
     capture = sub.add_parser("import-capture", help="link a verified main-stream cut to a bound Codex turn")
     capture.add_argument("result", help="result event ID from turns")
     capture.add_argument("--receipt", type=Path, required=True, help="saved writer capture JSON")
     capture.add_argument("--store", type=Path, required=True, help="matching private copy of trace-cuts")
     jobs = sub.add_parser("jobs", help="match requests to observed executions and receipts")
     jobs.add_argument("job", nargs="?")
-    jobs.add_argument("--offline", type=Path)
-    jobs.add_argument("--json", action="store_true")
     collect = sub.add_parser("import-job", help="record an existing collected receipt in this worktree")
     collect.add_argument("job")
     collect.add_argument("--root", type=Path, default=Path.cwd())
@@ -437,15 +433,9 @@ def main():
     source.add_argument("--receipt", type=Path, help="saved JSON from confirmed intake, with the admission commit")
     briefs = sub.add_parser("briefs", help="show decisions, confirmations and phase starts by definition")
     briefs.add_argument("name", nargs="?")
-    briefs.add_argument("--offline", type=Path)
-    briefs.add_argument("--json", action="store_true")
     releases = sub.add_parser("releases", help="distinguish disclosure decisions, selections and delivery receipts")
-    releases.add_argument("--offline", type=Path)
-    releases.add_argument("--json", action="store_true")
     submissions = sub.add_parser("submissions", help="follow submission attempts to landings, receipts and reviews")
     submissions.add_argument("submission", nargs="?")
-    submissions.add_argument("--offline", type=Path)
-    submissions.add_argument("--json", action="store_true")
     writer = sub.add_parser("import-writer")
     writer.add_argument("folder", type=Path)
     java = sub.add_parser("import-java")
@@ -457,18 +447,24 @@ def main():
     java.add_argument("--history-rev", help="search this local commit and ancestors for an earlier launch handoff")
     claims = sub.add_parser("claims", help="follow registrations, attempts and reviewed sides by plan")
     claims.add_argument("claim", nargs="?")
-    claims.add_argument("--offline", type=Path)
-    claims.add_argument("--json", action="store_true")
     cases = sub.add_parser("cases", help="show retained assessments with their discovery and launch evidence")
-    cases.add_argument("--offline", type=Path)
-    cases.add_argument("--json", action="store_true")
+    for report in (briefs, turns, releases, submissions, cases, claims, jobs):
+        report.add_argument("--at", metavar="HEAD", help="rebuild through this exact journal revision")
+        report.add_argument("--offline", type=Path)
+        report.add_argument("--json", action="store_true")
     args = parser.parse_args()
     history = Events(executable=args.itl)
     if args.action == "show":
         return describe(history.read(offline=args.offline, focus=args.focus))
+    if hasattr(args, "at"):
+        try:
+            rows = (history.read(offline=args.offline) if args.at is None else
+                    [r for page in history.pages(at=args.at, offline=args.offline) for r in page["events"]])
+        except ValueError as exc:
+            parser.error(str(exc))
     if args.action == "briefs":
         import intake_events
-        reports = intake_events.briefs(history.read(offline=args.offline))
+        reports = intake_events.briefs(rows)
         if args.name:
             reports = [r for r in reports if r["name"] == args.name]
             if not reports:
@@ -476,7 +472,7 @@ def main():
         return print(json.dumps(reports)) if args.json else intake_events.describe(reports)
     if args.action == "turns":
         import client_events
-        reports = client_events.turns(history.read(offline=args.offline))
+        reports = client_events.turns(rows)
         if args.session:
             reports = [r for r in reports if r["session"] == args.session]
             if not reports:
@@ -484,15 +480,14 @@ def main():
         return print(json.dumps(reports)) if args.json else client_events.describe(reports)
     if args.action == "releases":
         import writer_events
-        observed = history.read(offline=args.offline)
         try:
-            reports = writer_events.releases(observed)
+            reports = writer_events.releases(rows)
         except (KeyError, TypeError, ValueError, AttributeError):
             parser.error("inconsistent disclosure decisions, selections or receipts")
         return print(json.dumps(reports)) if args.json else writer_events.describe_releases(reports)
     if args.action == "submissions":
         import writer_events
-        reports = writer_events.submissions(history.read(offline=args.offline))
+        reports = writer_events.submissions(rows)
         if args.submission:
             reports = [r for r in reports if r["submission"] == args.submission]
             if not reports:
@@ -500,16 +495,16 @@ def main():
         return print(json.dumps(reports)) if args.json else writer_events.describe_submissions(reports)
     if args.action == "cases":
         import workflow_events
-        reports = workflow_events.cases(history.read(offline=args.offline))
+        reports = workflow_events.cases(rows)
         return print(json.dumps(reports)) if args.json else workflow_events.describe(reports)
     if args.action == "claims":
         import claim_events
-        reports = claim_events.claims(history.read(offline=args.offline), args.claim)
+        reports = claim_events.claims(rows, args.claim)
         if args.claim and not reports:
             parser.error("no recorded registration for this claim")
         return print(json.dumps(reports)) if args.json else claim_events.describe(reports)
     if args.action == "jobs":
-        groups = job_events.progress(history.read(offline=args.offline), args.job)
+        groups = job_events.progress(rows, args.job)
         if args.job and not groups:
             parser.error("no recorded request or result for job")
         return print(json.dumps(groups)) if args.json else describe_jobs(groups)

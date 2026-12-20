@@ -265,10 +265,10 @@ struct Export {
 }
 
 // Keep at most one decoded pack. All readers check occurrence identity.
-fn visit(store: &Store, mut accept: impl FnMut(Export) -> Result<()>) -> Result<()> {
+fn visit(store: &Store, offsets: std::ops::Range<u64>, mut accept: impl FnMut(Export) -> Result<()>) -> Result<()> {
     let mut previous = None;
     let mut index = HashMap::new();
-    for (offset, id, _, pin) in store.attachments(APPLICATION) {
+    for (offset, id, _, pin) in store.attachments_in(APPLICATION, offsets) {
         if previous != Some(pin) {
             index = unpack(store, pin)?;
             previous = Some(pin);
@@ -292,7 +292,7 @@ fn session_input(store: &Store, id: Id) -> Option<(&'static str, Id)> {
 pub fn uses(store: &Store) -> Result<HashMap<Id, usize>> {
     let mut counts = HashMap::new();
     let mut seen = HashSet::new();
-    visit(store, |row| {
+    visit(store, 0..store.count(), |row| {
         seen.clear();
         for input in row.event.inputs {
             if session_input(store, input).is_some() && seen.insert(input) {
@@ -316,7 +316,7 @@ pub fn read(store: &Store, json: bool, focus: Option<Id>, suffix: &str, output: 
     let base = output.len();
     let mut rows = Vec::new();
     let mut past_focus = false;
-    visit(store, |row| {
+    visit(store, 0..store.count(), |row| {
         if focus.is_some() {
             if row.event.inputs.iter().any(|i| selected.contains(i)) {
                 selected.insert(row.id);
@@ -370,7 +370,60 @@ pub fn read(store: &Store, json: bool, focus: Option<Id>, suffix: &str, output: 
     Ok(())
 }
 
+// Resume only from a verified group boundary. An event ID can occur
+// on two different histories or inside a batch. Neither is a cursor.
+fn changes(mut args: &[&str]) -> Result<()> {
+    let (mut offline, mut after, mut at, mut groups) = (None, None, None, None);
+    while !args.is_empty() {
+        args = match args {
+            ["--offline", path, tail @ ..] if offline.is_none() => { offline = Some(*path); tail }
+            ["--after", head, tail @ ..] if after.is_none() => { after = Some(*head); tail }
+            ["--at", head, tail @ ..] if at.is_none() => { at = Some(*head); tail }
+            ["--groups", n, tail @ ..] if groups.is_none() => {
+                groups = Some(n.parse::<std::num::NonZeroUsize>()?.get());
+                tail
+            }
+            _ => return Err("expected events changes [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]".into()),
+        };
+    }
+    let (store, history) = match offline {
+        Some(path) => Store::offline_with_history(path.into())?,
+        None => Store::read_with_history(&git::root(&env::current_dir()?)?)?,
+    };
+    let Some(history) = history else {
+        if after.is_some() || at.is_some() { return Err("unknown revision in empty history".into()); }
+        drop(store);
+        writeln!(std::io::stdout().lock(), "{}", json!({"events": [], "through": null, "head": null}))?;
+        return Ok(());
+    };
+    let boundary = |pin: &str| history.groups().map(|(_, group)| group.head())
+        .find(|head| head.sha256 == pin).ok_or("unknown journal revision");
+    let start = after.map(boundary).transpose()?.map_or(0, |head| head.next);
+    let target = at.map(boundary).transpose()?.unwrap_or_else(|| history.head());
+    if start > target.next { return Err("cursor is later than the selected revision".into()); }
+    // Count standard-only groups too. A projection can advance through
+    // those groups with an empty page, even while the stream grows.
+    let through = history.groups().map(|(_, group)| group.head())
+        .skip_while(|h| h.next <= start).take_while(|h| h.next <= target.next)
+        .take(groups.unwrap_or(32)).last().unwrap_or(target);
+    let offsets = start..through.next;
+    let mut output = Vec::new();
+    write!(output, "{{\"head\":{},\"through\":{},\"events\":[", json!(target.sha256), json!(through.sha256))?;
+    drop(history);
+    let base = output.len();
+    visit(&store, offsets, |row| {
+        if output.len() != base { output.push(b','); }
+        serde_json::to_writer(&mut output, &row)?;
+        Ok(())
+    })?;
+    output.extend_from_slice(b"]}\n");
+    drop(store);
+    std::io::stdout().lock().write_all(&output)?;
+    Ok(())
+}
+
 pub fn run(mut args: &[&str]) -> Result<()> {
+    if let ["changes", tail @ ..] = args { return changes(tail); }
     if args == ["append"] {
         return append(&git::root(&env::current_dir()?)?);
     }
