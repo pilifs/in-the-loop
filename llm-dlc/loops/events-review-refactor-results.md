@@ -7,8 +7,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 23, the sixty-six commits `e27e3e78c2a1` to `0a0f7a871095`. Fifty-five
-  findings follow, thirty-six of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
+- **Reviewed:** events-run cycles 1 to 24, the sixty-eight commits `e27e3e78c2a1` to `f38257a327ad`. Fifty-six
+  findings follow, thirty-seven of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
   resumes at a journal revision, which E1 asked for and which spares that reader E2; it verifies the whole
@@ -78,7 +78,13 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   wrapper passes every byte and the client's status, adds 0.16 s to a turn, and leaves a turn it cannot confirm
   with its selection alone. It also brings E40 to the client most runs use: with the journal's lock held for
   five seconds the client is not started and the loop stops the run for a person, and so it does when the
-  binary cannot answer `itl id` (E55).
+  binary cannot answer `itl id` (E55). Cycle 24 has `turns` and `legs` follow a client's selection to the plan
+  registration it checked or revised, with that plan's claims, executions and judgments, and adds `itl why
+  --json`, `Events.contributions` and `turns --commit`, which read a commit's assertions and what lies behind
+  them at one journal head. The JSON form answers on an empty journal, from inside a linked invocation that is
+  still running, after a withdrawal, from a snapshot and at a head, and the documented walk from a commit to a
+  plan check prints what it promises. The plan reader that `turns` and `legs` now call reads every writer view
+  of a review, so the one row of E54 stops five views where it stopped three (E56).
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -125,7 +131,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 23. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 24. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -135,7 +141,7 @@ cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, 
 `1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, of
 `fd4091db165f`, the end of cycle 9, for E31 to E33, of `22294cc4030d`, the end of cycle 10, for E34 to E36, of
 `3fe8c6733784`, the end of cycle 11, for E37 and E38, of `2b4859732ddf`, the end of cycle 12, for E39, and of
-`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, of `7c955c108dfd`, the end of cycle 18, for E48 and E49, of `f7124870873f`, the end of cycle 19, for E50, of `ea596607df0e`, the end of cycle 20, for E51 and E52, of `cc74e8b91850`, the end of cycle 21, for E53, of `f9add472bb52`, the end of cycle 22, for E54, and of `0a0f7a871095`, the end of cycle 23, from E55 on.
+`863654a6af25`, the end of cycle 13, for E40 and E41, of `7140d130bfa6`, the end of cycle 14, for E42, of `20ccd315586c`, the end of cycle 15, for E43, of `4dc1a24a776c`, the end of cycle 16, for E44 and E45, of `fbc436ec6067`, the end of cycle 17, for E46 and E47, of `7c955c108dfd`, the end of cycle 18, for E48 and E49, of `f7124870873f`, the end of cycle 19, for E50, of `ea596607df0e`, the end of cycle 20, for E51 and E52, of `cc74e8b91850`, the end of cycle 21, for E53, of `f9add472bb52`, the end of cycle 22, for E54, of `0a0f7a871095`, the end of cycle 23, for E55, and of `f38257a327ad`, the end of cycle 24, from E56 on.
 *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
@@ -198,6 +204,7 @@ weakness to fix when the file is next open.
 | E53 | low | The `claims` and `rounds` views join the three that stop together (E42): each now checks every link between a plan and a membership before it prints anything, so one link that does not check stops `claims`, `rounds`, `jobs`, `turns` and `legs` for every case and job | `2cd4c596bdac` | `llm-dlc/tools/round_plans.py:25,43,51,57,60,81`, `llm-dlc/tools/claim_events.py:311`, `llm-dlc/tools/round_events.py:301`, `llm-dlc/tools/factory_events.py:416-425,599,640,651` |
 | E54 | low | The job view of one job now checks every Java worker row, measurement reuse and judgment in the journal before it prints, and `claims`, `jobs` and `submissions` every writer view of a review: one worker row that does not check stops `jobs` for every job, and one such writer view stops the three for every claim, job and submission | `5d197dbeb536` | `llm-dlc/tools/job_evidence.py:20,26,29,89,100,103,135,148-176`, `llm-dlc/tools/writer_events.py:64-81,323`, `llm-dlc/tools/claim_events.py:314`, `llm-dlc/tools/factory_events.py:419-420,588-590,622,645` |
 | E55 | medium | With the observation on, the loop starts each Claude Code cycle and summary through `itl id` and `itl run --once ID --events --tools claude`: when the binary cannot answer, or the start cannot be recorded within two seconds, the client is not started, the stream is empty, and the loop stops the run for a person (E40, now for Claude Code turns) | `0a0f7a871095` | `llm-dlc/tools/feature-loop.sh:468-477,528-533,1016-1017`, `engine/cli/src/capture.rs:276-285` |
+| E56 | low | Once one client turn has checked or revised a plan, `turns` and `legs` read every writer view of a review through the plan reader: the one `ViewPublished` row of E54 that does not check then stops `claims`, `jobs`, `turns`, `legs` and `submissions`, five views where cycle 23 stopped three | `cf54444f0ce0` | `llm-dlc/tools/claim_events.py:345-351,446-458`, `llm-dlc/tools/factory_events.py:443-445,605-610,638-641` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -1912,6 +1919,66 @@ with `0a0f7a871095` conflicts only in the generated test inventory and one trace
 **The boundary.** The host is the loop script, as for E40, and the switch is the controller's. No file of the
 queue, the operational writer, an external service or the publication settings changes.
 
+### E56, briefly
+
+- **E56, five views behind every writer view (low, reproduced).** Cycle 24's `claim_events.connect_turns` gives
+  each turn the plans it checked or revised. It reads only the plans those turns name, which is the scoped
+  form E53 and E54 ask for, and then builds them with the claims reader, `_plans`, whose first act is to read
+  every writer view of a review in the journal (`llm-dlc/tools/claim_events.py:345-351,446-458`). `turns` calls
+  it for the turns it prints and `legs` for all of them (`factory_events.py:443-445,605-610,638-641`). On the
+  demonstration's journal (96 events), with cycle 23's tools beside cycle 24's on copies: as recorded all nine
+  views exit 0 under both. After one `ViewPublished` row of a review under another repository's source,
+  appended through `Events.append`, cycle 23 stops `claims`, `jobs` and `submissions` (E54) and cycle 24 stops
+  those and `turns` ("inconsistent plan observations for client turn") and `legs` ("inconsistent client, plan or
+  job observations"). E54's worker row still stops `jobs` alone. Without a turn that checked a plan, `turns`
+  and `legs` do not reach the reader.
+
+  *Failing scenario.* E54's, with two more views lost: the session's turns and the controller's legs, which
+  are the views a person opens first to see what a run did. *Fix:* E54's. `review_editions` leaves out and
+  reports a view it cannot read; or `connect_turns` asks for the editions of the cases it shows.
+
+#### Read and found correct in cycle 24
+
+Two commits. `cf54444f0ce0` is Python under `llm-dlc/tools` and two documents: the plan observer, the claims
+reader, the turn and leg reports. `f38257a327ad` adds `itl why --json` to the engine's command line
+(`engine/cli/src/main.rs`, `report.rs`, `sessions.rs`, one test in `tests/adoption.rs`), `Events.contributions`
+to the Python client and `turns --commit` to the factory tool. Checked on an export of `f38257a327ad` with a
+release build of it.
+
+**The JSON form of `why`.** In a new repository: on an empty journal it prints the schema, the commit, no
+assertion and a null head, as documented; with a recorded step and no link, the head and no assertion; with a
+whole-session link, the assertion with scope `session` and the session's one invocation; from inside an
+invocation that is still running and links itself, both assertions and that invocation with a null outcome;
+after the link is withdrawn, the assertion with `withdrawn_by` set and the invocation gone. From a snapshot and
+at the head it returned, it prints the bytes the live journal prints. With `--at`, a missing or symbolic
+revision is refused ("expected a full lowercase Git object ID"), `--file --json` takes `--json` for the path as
+its comment says, and `HEAD --file f --json` is refused with the usage. `Events.contributions` refuses a
+revision that is empty, not a string or starts with a dash. The text form prints the same from cycle 19's
+build and from cycle 24's, live, from a snapshot and at a head, and the new binary reads a journal that cycle
+19's wrote.
+
+**From a commit to a plan check.** The block of *Follow a plan check from a commit*, run as printed on the
+demonstration: `why COMMIT --offline` shows the one-invocation assertion; `turns --commit` shows that turn with
+the commit, the assertion, "PlanChecked … revision 0", three claims, the matching execution and six judgments,
+each under its accepted review; `turns --invocation STEP` shows no review at the submission head, the matching
+execution at the execution head, and the judgments at the end.
+
+**The plan observer.** `claim_events.record`, E26's hook, now looks up the slot an older build would have used
+before it appends (`claim_events.py:79`), one more call of the binary for each check made under a recorded
+invocation: 2 to 4 ms of a first record of 110 ms and of a repeat of 11. The key and the inputs of a plan
+action have not changed since cycle 6, so the new check of each action in the claims reader accepts the rows
+of every earlier build, by reading.
+
+**The retained journals.** On the seven retained rounds (1,580 events) and on every retained review (12,771),
+neither of which holds a client turn, cycle 24's `claims`, `rounds`, `jobs`, `turns`, `legs`, `cases` and
+`submissions` print the bytes cycle 22's print.
+
+**The demonstrations, the tests and the merge.** The three demonstrations end with exit 0 and 96, 96 and 97
+events, and add none on a repeat. The 32 tests of `test_factory_events.py`, 28 of `test_project_plan.py` and
+nine of `test_round_events.py` pass, and the 36 of the engine's `adoption` test. A trial merge of this run's
+tip with `f38257a327ad` conflicts only in the generated test inventory and one trace manifest. No file of the
+queue, the operational writer, an external service or the publication settings changes, and no hook is new.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -3003,7 +3070,7 @@ children's. What a test still waits for is the stand-in loop's own work; one loo
 
 ## Next
 
-1. Review events-run cycle 24 and whatever follows, starting after `0a0f7a871095`.
+1. Review events-run cycle 25 and whatever follows, starting after `f38257a327ad`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -3217,3 +3284,12 @@ the stand-in exiting 7, reporting another session, printing one line of 3 MiB an
 `turn` in place of `cycle`; then `factory_events.py turns`. For the cost: the same in the tree whose journal
 holds the 12,771 events of cycle 22's check. The size of this run's own turn is `wc` and the longest line of
 the stream file the loop keeps for it, with no line printed.
+E56 and the cycle 24 checks used an export of `f38257a327ad` and a release build of it. For `why --json`: a
+new repository, `itl run --label one -- true`, `itl link SESSION`, `itl run --events --label three -- sh -c
+'itl link --invocation $ITL_EVENT_INVOCATION; itl why --json'`, `itl withdraw ASSERTION`, `itl snapshot DIR`,
+and `itl why` with `--json` in each state, live, with `--offline` and with `--at`; `Events.contributions` with
+the same. For the walk: the block as printed on the demonstration kept with `--keep`. For the observer:
+`claim_events.record(ROOT, CASE, PIN, "PlanChecked")` three times under `itl run --events`, from each build,
+with the client's calls of the binary counted. For E56: cycle 22's script for E54 with the tools of cycles 23
+and 24 on the demonstration's journal. For the retained journals: the seven views with `--json` from the
+tools of cycles 22 and 24 on the two journals of cycle 22's check, compared by digest.

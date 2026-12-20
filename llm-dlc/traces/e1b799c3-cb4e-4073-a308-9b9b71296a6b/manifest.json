@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T11:00:14.160Z",
-  "duration_seconds": 36089,
+  "ended": "2026-12-20T11:10:07.705Z",
+  "duration_seconds": 36683,
   "stats": {
     "turns": 13,
-    "api_calls": 1602,
-    "tool_calls": 1648,
-    "tool_errors": 15,
-    "compactions": 12,
+    "api_calls": 1640,
+    "tool_calls": 1687,
+    "tool_errors": 16,
+    "compactions": 13,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 3204,
-      "output_tokens": 1988060,
-      "cache_read_input_tokens": 376056890,
-      "cache_creation_input_tokens": 4783296
+      "input_tokens": 3280,
+      "output_tokens": 2027698,
+      "cache_read_input_tokens": 385756361,
+      "cache_creation_input_tokens": 4917488
     }
   },
   "tools": {
-    "Bash": 1568,
+    "Bash": 1607,
     "Read": 39,
     "Write": 23,
     "Edit": 15,
@@ -240,24 +240,38 @@
     {
       "index": 12,
       "started": "2026-12-20T09:55:42.908Z",
-      "ended": "2026-12-20T11:00:14.160Z",
+      "ended": "2026-12-20T11:06:10.407Z",
       "turns": 0,
-      "api_calls": 122,
+      "api_calls": 144,
       "usage": {
-        "input_tokens": 244,
-        "output_tokens": 146547,
-        "cache_read_input_tokens": 25563218,
-        "cache_creation_input_tokens": 343102
+        "input_tokens": 288,
+        "output_tokens": 174432,
+        "cache_read_input_tokens": 34032622,
+        "cache_creation_input_tokens": 400361
       },
-      "peak_context_tokens": 358526
+      "peak_context_tokens": 415785
+    },
+    {
+      "index": 13,
+      "started": "2026-12-20T11:08:11.442Z",
+      "ended": "2026-12-20T11:10:07.705Z",
+      "turns": 0,
+      "api_calls": 16,
+      "usage": {
+        "input_tokens": 32,
+        "output_tokens": 11753,
+        "cache_read_input_tokens": 1230067,
+        "cache_creation_input_tokens": 76933
+      },
+      "peak_context_tokens": 92357
     }
   ],
   "log": {
-    "sha256": "9fbb288cf4698632e513d6c91d3058cd680300df948fa2f36bd766c159df1cde",
-    "bytes": 11922412,
-    "lines": 8095,
+    "sha256": "fc8147ce75a5c6926eeb3585450ea947f8ecd4f3720c5dfddd25f6873281111e",
+    "bytes": 12182974,
+    "lines": 8309,
     "gzip_bytes": null,
-    "cutId": "6b1f91077a6c374293a9e0a4f0edb945b282606ed07d8e45c149171c5147c7ba",
+    "cutId": "06ff96951a7f4e48a7a9cfe4271e1cea0f0e442d360073c177df3a10e73dd001",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -676,6 +690,14 @@
       "summary": "Have the single-run tests look for the loop's next event twenty times a second",
       "body": "single_run.py wait looks every two seconds, a watcher's pace, and the tests call it in their own process through one helper, SingleRunTest.wait, while a stand-in's cycle is over in about a second: 70 sleeps of two seconds were 140 of the 164 s of llm-dlc/tools/test_single_run.py. The helper now caps the command's sleep at 0.05 s for the length of the call and leaves its deadline alone. test_single_run.py takes 99 s and test_brief_queue.py, which uses the helper, 42 s where it took 54. test_review_phase.py had capped the same sleep in a wrapper of its own around the helper; the wrapper is removed and the file takes the helper directly, with the sleeps it had (24 s, the stand-in loop's own time). single_run.py, which the events run edits, is unchanged, and no test is added or removed.\n\nThe rule is a new operating note (A test of a command that polls looks more often than a person would), and the results page has the table, counted by what each test process sleeps itself because wall times on this machine move with the other run's load.\n\nVerified: the three files pass the tests they passed (53, 63 and 24); processor time of test_single_run.py is unchanged (71.6 and 71.3 s); python3 lib/tools/test_costs.py run --changed is a clean pass, 146 tests in 4 targets; test_costs.py lint agrees.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "9fbb288cf4698632e513d6c91d3058cd680300df948fa2f36bd766c159df1cde"
+    },
+    {
+      "change_id": "qtoysxqmlkymunpozmvosztoyqqqoonq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 24",
+      "body": "Cycle 24 of the events run (cf54444f0ce0 and f38257a327ad) has the turn and leg reports follow a client's selection to the plan it checked, with that plan's claims, executions and judgments, and adds itl why --json, Events.contributions and turns --commit. One finding, E56 (low, reproduced): the plan reader those two reports now call reads every writer view of a review in the journal, so the one ViewPublished row of E54 that does not check stops claims, jobs, turns, legs and submissions, five views where cycle 23's tools stopped three. The fix is E54's: leave out and report a view that cannot be read.\n\nChecked on an export of f38257a327ad and a release build of it, in scratch folders: why --json on an empty journal, with a step and no link, with a whole-session link, from inside a running invocation that links itself, after a withdrawal, from a snapshot and at a head; the text form against cycle 19's build; the documented walk from a commit to a plan check on the kept demonstration; the seven views on the two retained journals (1,580 and 12,771 events) against cycle 22's bytes; the three demonstrations (96, 96 and 97 events, none on a repeat); the 32, 28 and 9 Python tests and the 36 of the engine's adoption test; a trial merge, which conflicts only in the generated test inventory and one trace manifest. The results page holds the finding, what was read and found correct, and how to reproduce each.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "fc8147ce75a5c6926eeb3585450ea947f8ecd4f3720c5dfddd25f6873281111e"
     }
   ],
   "logs": {
@@ -1153,6 +1175,15 @@
       "lines": 8095,
       "gzip_bytes": null,
       "cutId": "6b1f91077a6c374293a9e0a4f0edb945b282606ed07d8e45c149171c5147c7ba",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "fc8147ce75a5c6926eeb3585450ea947f8ecd4f3720c5dfddd25f6873281111e": {
+      "url": null,
+      "bytes": 12182974,
+      "lines": 8309,
+      "gzip_bytes": null,
+      "cutId": "06ff96951a7f4e48a7a9cfe4271e1cea0f0e442d360073c177df3a10e73dd001",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }
