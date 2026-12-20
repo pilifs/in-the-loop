@@ -7,7 +7,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 40, the 105 commits `e27e3e78c2a1` to `d7c8844c3a03`. Sixty-two
+- **Reviewed:** events-run cycles 1 to 41, the 107 commits `e27e3e78c2a1` to `fb1bc61fd8d8`. Sixty-two
   findings follow, forty-three of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
@@ -193,6 +193,13 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   events take about 220 ms where they took 320. One check moved with it: a linked plan whose claim reference
   names another event now stops the round report whatever that event carries, where it was a gap unless the
   event carried the claim's revisions (a remark, below).
+  Cycle 41 adds no finding and takes a part of E62's remedy. A report now gives the journal's directory back
+  once it has verified the journal, before it reads the payloads and renders: on 30,000 events a listing or
+  a session's report keeps it 75 ms where it kept it 165, a report paused while it renders lets an append
+  and a recorded command through in 13 of 13 where it refused 10 of 11, and beside four report readers four
+  importers lose no append where they lost 4 of 128. A page's reader keeps the directory as long as it did,
+  so E62 stands for those. `itl events --session` and `--commit` follow a session's or a commit's work, and
+  equal the unions of the earlier build's `--from` answers on four random histories.
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -281,7 +288,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 40. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 41. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -3615,6 +3622,119 @@ forms of `rounds.py`, `merge_discovery.py` and the intake's `show`) and in the i
 live queue or the operational writer changed besides those `--history` branches. A trial merge of this run's
 tip with `d7c8844c3a03` conflicts only in the generated test inventory and one trace manifest.
 
+#### Read and found correct in cycle 41
+
+Two commits: `d35f7a381e09` (event traces from a session or a commit) and `fb1bc61fd8d8` (the lock released
+before a report is rendered). No finding; a part of E62's remedy is taken; three remarks. Checked on an
+export of `fb1bc61fd8d8` with a release build, beside cycle 40's binary.
+
+**The lock is released before a report is rendered.** `print` detaches the store first
+(`engine/cli/src/report.rs:88-105`, `Store::detach`, `engine/local/src/lib.rs:217-221`): the verified index
+stays, the directory lock goes, and the payloads are read and checked against their digests with no lock.
+That is safe as the store writes them: a payload goes to a `new-` file, is synced and renamed onto its name,
+one that is there already is read and left (`engine/local/src/payload.rs:36-50`), and no command of the
+engine removes one. Measured on the journal of 30,000 events, with an exclusive lock on the directory tried
+every half millisecond while one report runs alone, the middle of five:
+
+| One report | cycle 40 keeps the directory | cycle 41 |
+|---|---:|---:|
+| the whole listing, `itl events --json` | 165 ms of its 170 | 74 ms of 166 |
+| a session's report, `itl show 1` | 163 ms of 168 | 75 ms of 166 |
+| a session's events, `itl events --session 1` | (new) | 76 ms of 163 |
+| a page, `itl events changes --groups 1` | 74 ms of 78 | 75 ms of 80 |
+
+Each of thirteen reports was then stopped before it opens its first payload file (a preloaded shim), on a
+journal of three sessions and thirty events, and something done meanwhile:
+
+| While the report is stopped | cycle 40, 11 reports | cycle 41, 13 reports |
+|---|---|---|
+| the directory is free | 1 | 13 |
+| `itl events append` goes through | 1; the others are refused after two seconds | 13, each answer within 60 ms |
+| `itl run --once` records its command | 1; the others skip the launch | 13 |
+| the report then printed is the one of its own head | 11 and 11 | 13 and 13 |
+| the payload it was about to open is moved away: refused, nothing printed | 11 | 13 |
+| a byte of that payload is changed: refused, nothing printed | 11 | 13 |
+
+(The eleven are the listing in JSON and in text, `--from`, `reactions`, `inspect`, `show` with and without
+`--tools`, `sessions`, `why`, `replay` and `log`; the two more are the new `--session` and `--commit`. The
+one report of cycle 40 that had let go already is `why`, since cycle 39.) Beside importers that append while
+four readers print the whole listing, each of 52 listings is a prefix of the last one that ends at a row's
+end, and 30 of 30 appends are made.
+
+**A part of E62's remedy.** E62 is the readers' turn coming out of the writers' two seconds. Its suggested
+fix is that a reader does not need the lock for what takes it time, and a report now holds it for the
+verification alone. The mixes of E62 with report readers in place of page readers, four runs each:
+
+| Readers | Importers and readers | Build | Appends refused | Median append | Reads refused |
+|---|---|---|---:|---:|---:|
+| the whole listing | 1 and 4 continuous | cycle 40 | 0 of 48 | 323 ms | 0 of 224 |
+| | | cycle 41 | 0 of 48 | 231 ms | 0 of 224 |
+| | 4 and 4 | cycle 40 | 4 of 128 | 589 ms | 0 of 200 |
+| | | cycle 41 | 0 of 128 | 500 ms | 0 of 191 |
+| | 6 and 6 | cycle 40 | 27 of 192 | 650 ms | 0 of 420 |
+| | | cycle 41 | 11 of 192 | 655 ms | 0 of 374 |
+| a session's report | 1 and 4 continuous | cycle 40 | 0 of 48 | 340 ms | 0 of 224 |
+| | | cycle 41 | 0 of 48 | 253 ms | 0 of 221 |
+| | 4 and 4 | cycle 40 | 3 of 128 | 653 ms | 0 of 208 |
+| | | cycle 41 | 0 of 128 | 515 ms | 0 of 176 |
+| | 6 and 6 | cycle 40 | 26 of 192 | 659 ms | 0 of 414 |
+| | | cycle 41 | 14 of 192 | 567 ms | 0 of 388 |
+
+What is left of E62 is the 75 ms: every reader still verifies the whole journal under the lock, a page's
+reader as before, so the table under E62, which was taken with page readers, stands as it is, and so does
+its fix (pin `tip`, verify the append-only `events` with no lock). At the end the journal replays and its
+head holds no pending row.
+
+**Traces from a session or a commit.** `itl events` takes `--session NUMBER_OR_ID` and `--commit REV`
+(`run`, `engine/cli/src/events.rs:775-866`), `reactions --session` takes a number too (`select`,
+`engine/cli/src/sessions.rs:310-314`), and the client's `read` takes `session=` and `commit=`
+(`engine/python/itl_events.py:101-110,346-361`). Such a selection starts at observations and goes forward
+alone (`Roots`, `events.rs:512-526`). Four random histories of 90 operations each (sessions and steps,
+whole-session and single-step links to three commits, withdrawals, events that cite a session, a step or an
+assertion and start two handlers), checked after every ninth operation:
+
+- `--session ID` equals the union of cycle 40's `--from` answers for the session and each of its steps, in
+  the journal's order, 237 of 237 (1,155 rows); by its number it is the same, 237 of 237; with each of three
+  filters it is the matching rows, 711 of 711; the text lists the same IDs, and prints "No matching
+  application events in this selection" when there are none, 237 of 237; the client returns it, 237 of 237;
+- `--commit REV` equals the union for each active assertion, its session with its steps when it covers a
+  whole session, and its step otherwise, 119 of 119 (1,805 rows); with a filter, 119 of 119; the client, 119
+  of 119; a commit with no active assertion is refused, 9 of 9;
+- from a snapshot the answers are the live ones, for 38 of 38 sessions and 12 of 12 commits;
+- what was there prints as it did: `--from ID` for 501 sessions, steps and events, the whole listing 44
+  times, `reactions --session ID` 237 times and `reactions --commit` 119 times are the same bytes and exit
+  under both builds;
+- a number is resolved at the selected head: at three heads of another journal, `--session N --at HEAD` is
+  `--session ID --at HEAD` for the session `itl sessions --at HEAD` lists under N, 23 of 23, and six of
+  those numbers name another session at the live head.
+
+`--session 0` and a number past the list are refused with "unknown session number, see itl sessions", an
+ID that is no session with "unknown session", two scopes at once and `inspect` with a scope with the usage
+line.
+
+**Three remarks, none a finding.**
+
+- `itl why` ends with one more pointer, "Follow linked work → itl events --commit COMMIT", wherever a commit
+  has an active assertion: 119 times in these histories, 30 of them to a selection with no event. `itl show`
+  prints its new pointer, "Follow this session's events", only where the session has one (108 times, none
+  to nothing, and no session with events lacks it). The same rule would serve `why`, as said of its other
+  pointer under cycle 39.
+- `itl events --session x` answers "itl: invalid digit found in string", which names neither the option nor
+  what it takes.
+- A payload that is gone when a report opens it is refused with "itl: No such file or directory (os error
+  2)", under both builds, where the same loss found by a page says "missing extension payload data-…". Both
+  belong with the sentences of E60.
+
+**The views, the demonstrations, the tests and the merge.** On seven journals 78 of 162 session and event
+views print the same bytes under the two binaries, and the 84 others (`show`, alone or with a number or an
+ID, with and without `--tools`) differ by one added line each, the pointer to the session's events. The nine
+factory views print the same bytes from the three demonstration copies under cycle 40's tools and binary and
+under cycle 41's. The three demonstrations end with exit 0 and 97, 97 and 98 events, and add none on a
+repeat. The engine's 44 `adoption` tests pass, the two unit tests of the binary (the new one tries the
+directory's lock from inside a report), the local store's five, the fifteen of `engine/python/test_events.py`
+and the 40 of `test_factory_events.py`. A trial merge of this run's tip with `fb1bc61fd8d8` conflicts only in
+the generated test inventory and one trace manifest.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -5354,7 +5474,7 @@ would be one call. `jobs/storage_copy.py` is free today, but the caller that wou
 
 ## Next
 
-1. Review events-run cycle 41 and whatever follows, starting after `d7c8844c3a03`.
+1. Review events-run cycle 42 and whatever follows, starting after `fb1bc61fd8d8`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -5816,3 +5936,14 @@ gives each claim reference of a linked plan to another event. For the time: `ver
 new process on the journal of cycle 34, with the binary behind a stand-in that notes its arguments. For the
 missing payload: `verify40h.py` removes the newest `data-` file of a copy of each demonstration's snapshot,
 kept under the same folder name.
+
+The cycle 41 checks used an export of `fb1bc61fd8d8` and a release build of it, beside cycle 40's. For the
+lock: `verify41b.py` on the journal of cycle 34 (the hold is the span between the first and the last failed
+try of `flock(LOCK_EX | LOCK_NB)` on the journal's folder while one report runs; the mixes are threads that
+each run one process after another, readers 50 ms apart or continuous, four runs a row);
+`pause_at_data.c`, preloaded, stops a process before its first open of a `data-` file until a file appears,
+and `verify41c.py` uses it on a new repository to append, to run `itl run --once`, to move the payload away
+and to flip one of its bytes meanwhile; `verify41d.py` reads whole listings beside three importers and
+compares each with the last. For the traces: `verify41a.py` with seeds 1 to 4, each in a new repository
+whose handlers are two Python subscriptions, the unions built from cycle 40's `--from` answers and ordered
+as the whole listing is. For the views: `verify41f.py`, which names what differs in each.
