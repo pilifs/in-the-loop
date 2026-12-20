@@ -218,15 +218,15 @@ def release(group, writer, base, revision, folder):
                     checks=[dict(target="Fixture", result="source-only", detail="Tie rule", evidence="verification/fixture.txt")])
     _, decisions = finding_decisions.prepare(writer.root, [proposal], actor="local", rows={})
     (subject, decision), = decisions.items()
-    selected = writer_events.finding(group, subject, decision["assessments"])
+    writer_events.finding(group, subject, decision["assessments"])
+    confirmation = decision["assessments"][-1]["revision"]
     with publication_guard.rehearsal(writer, base) as guard:
-        bindings = {}
         for name, decision in [("summary.md", "clear"), ("held.md", "pending")]:
-            unit = guard.register("fixture/" + name, producer="writer_reviews", pin=revision,
-                           inputs={"file/verification/fixture.txt": digest(Path("verification/fixture.txt").read_bytes())},
+            guard.register("fixture/" + name, producer="writer_reviews", pin=revision,
+                           inputs={"file/verification/fixture.txt": digest(Path("verification/fixture.txt").read_bytes()),
+                                   "confirmation/local-rounding": confirmation},
                            outputs={name: Path(name).read_bytes()}, contributors=["fixture"],
                            answers={"fixture": decision})
-            bindings[unit] = selected
         view = guard.project()
         require("held.md" not in view["paths"] and "summary.md" in view["paths"], "release selection changed")
         released = writer.call("cat-file", "blob", view["commit"] + ":summary.md")
@@ -234,7 +234,7 @@ def release(group, writer, base, revision, folder):
         destination = "viewer/local"
         authorization = guard.authorize(destination, outputs, generation=view["generation"], commit=view["commit"])
         guard.egress(authorization, destination, outputs, lambda: (folder / "published.md").write_bytes(released))
-        return writer_events.disclosure(group, guard, bindings)
+        return writer_events.disclosure(group, guard)
 
 
 def publish_review(history, folder, writer, base, case, result, local):
@@ -293,13 +293,9 @@ def publish_review(history, folder, writer, base, case, result, local):
     with writer.ledger() as db:
         records, deliveries = db.scan_events(), db.status()
         expected = db.consumer_progress()
-    links = writer_events.evidence_links(history.read(), records)
+    links = {**disclosures, **writer_events.evidence_links(history.read(), records)}
     for row in records:
         p = row["payload"]
-        if p["kind"] == "DisclosureChanged":
-            links[p["id"]] = [disclosures[p["kind"], p["generation"]]]
-        if p["kind"] == "DisclosureDelivered":
-            links[p["id"]] = [disclosures[p["kind"], p["receipt"]]]
         if p["kind"] == "PrepareReview":
             links[p["id"]] = [identity("writer/" + first["repository"], available["id"])]
         if p["kind"] == "SubmissionRecorded" and p["submission"] == "collect":
@@ -310,15 +306,27 @@ def publish_review(history, folder, writer, base, case, result, local):
     view = json.loads(target.read_bytes())
     require(view["consumers"] == expected, "writer consumer progress changed")
     require(view["invalidations"] == json.loads(json.dumps(coalesce_ledger_events(records))), "viewer changed")
+    import publication_guard
+    rescanned = writer_events.disclosure(group, publication_guard.Guard(writer))
+    require(rescanned == disclosures, "reopening disclosure changed the recorded support")
     writer_events.snapshot(group, records, deliveries, links=writer_events.evidence_links(history.read(), records))
     require(group.flush() == [], "writer import duplicated history")
     before = history.read()
     require("Private synthetic material" not in json.dumps(before), "held bytes entered history")
+    releases = writer_events.releases(before)
+    clear, pending, selection, delivery = releases
+    require(clear["state"] == "clear" and pending["state"] == "pending"
+            and clear["assessments"] == pending["assessments"]
+            and clear["assessments"][0]["action"] == "hold"
+            and list(selection["selected"].values()) == delivery["exactDecisions"] == [clear["decision"]]
+            and delivery["manifest"] == commit_writer.key({"summary.md": digest((folder / "published.md").read_bytes())}),
+            "delivery did not match its selection")
     target.unlink()
     copy = folder / "copy"
     copy.mkdir()
     archive = call(history.executable, "snapshot", copy)
     replay = Events(executable=history.executable).read(offline=archive)
+    require(writer_events.releases(replay) == releases, "offline release view changed")
     review, = [r for r in replay if r["kind"] == "ViewPublished"]
     selected = history.read(offline=archive, focus=review["id"])
     require(sum(r["kind"] == "ClaimReviewed" for r in selected) == 6, "accepted review lost its evidence")

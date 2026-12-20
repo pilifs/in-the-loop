@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T01:41:31.817Z",
-  "duration_seconds": 7995,
+  "ended": "2026-12-20T01:52:40.466Z",
+  "duration_seconds": 8664,
   "stats": {
     "turns": 5,
-    "api_calls": 667,
-    "tool_calls": 1210,
-    "tool_errors": 20,
+    "api_calls": 709,
+    "tool_calls": 1286,
+    "tool_errors": 22,
     "compactions": 4,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 1362683,
-      "output_tokens": 234365,
-      "cache_read_input_tokens": 110955955,
+      "input_tokens": 1395485,
+      "output_tokens": 247641,
+      "cache_read_input_tokens": 119827451,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 615,
-    "Bash": 546,
-    "apply_patch": 28,
+    "exec": 656,
+    "Bash": 579,
+    "apply_patch": 29,
     "spawn_agent": 12,
-    "followup_task": 5,
+    "followup_task": 6,
     "wait": 3,
     "list_agents": 1
   },
@@ -126,24 +126,24 @@
     {
       "index": 4,
       "started": "2026-12-20T01:27:49.761Z",
-      "ended": "2026-12-20T01:41:31.817Z",
+      "ended": "2026-12-20T01:52:40.466Z",
       "turns": 1,
-      "api_calls": 86,
+      "api_calls": 128,
       "usage": {
-        "input_tokens": 185998,
-        "output_tokens": 29358,
-        "cache_read_input_tokens": 11664027,
+        "input_tokens": 218800,
+        "output_tokens": 42634,
+        "cache_read_input_tokens": 20535523,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 192657
+      "peak_context_tokens": 224530
     }
   ],
   "log": {
-    "sha256": "9d69351a81f15cc8c0d22315b26b7ed93b49b682970116128917131c7637b695",
-    "bytes": 9844051,
-    "lines": 5201,
+    "sha256": "9f737f904e86a7377131fc5f114eebbe6152afa93791915d55dd3d9c2b1987ac",
+    "bytes": 10164100,
+    "lines": 5553,
     "gzip_bytes": null,
-    "cutId": "413f09538b5122b4035ce3e81efcc5b933cade758a30f523be7efc7e525bdc21",
+    "cutId": "a053814306e64b645d76c2957b2d1551d6b442e916b36f8f56c59ab59bda692a",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -292,6 +292,14 @@
       "summary": "Release the journal before printing and keep snapshot links offline",
       "body": "Render verified event, session and commit reports before writing to stdout. Follow the same snapshot through shell-quoted navigation commands, with live linking and withdrawal hints confined to the checkout.\n\nA paused JSON reader held the lock before this change. With the fix, a concurrent append succeeded and the paused reader returned the original 62 events byte for byte. Navigation with Git unavailable, short pipes, corruption and focused traversal passed along with all 545 selected checks.",
       "log_sha256": "9d69351a81f15cc8c0d22315b26b7ed93b49b682970116128917131c7637b695"
+    },
+    {
+      "change_id": "xlzmktonpvsuxkxqzvukkuvuyprsrlwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trace disclosure decisions to exact delivery receipts offline",
+      "body": "Join finding revisions to the rehearsal guard's decisions. Verify signed authorization and selection at import and distinguish complete matches from partial deliveries. The offline releases view follows the initial boundary, projected versions and checkpoint acknowledgements without a writer database or release authority.\n\nAn isolated guard recorded three local deliveries across a simulated checkpoint, preserved earlier receipts after a hold and added zero on reimport. The 199-event walkthrough kept the same head on repeat. Cost lint and all 3,143 selected checks passed in 189 suites.",
+      "log_sha256": "9f737f904e86a7377131fc5f114eebbe6152afa93791915d55dd3d9c2b1987ac"
     }
   ],
   "logs": {
@@ -454,6 +462,15 @@
       "lines": 5201,
       "gzip_bytes": null,
       "cutId": "413f09538b5122b4035ce3e81efcc5b933cade758a30f523be7efc7e525bdc21",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "9f737f904e86a7377131fc5f114eebbe6152afa93791915d55dd3d9c2b1987ac": {
+      "url": null,
+      "bytes": 10164100,
+      "lines": 5553,
+      "gzip_bytes": null,
+      "cutId": "a053814306e64b645d76c2957b2d1551d6b442e916b36f8f56c59ab59bda692a",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

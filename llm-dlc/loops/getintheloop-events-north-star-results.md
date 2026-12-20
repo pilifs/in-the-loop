@@ -86,6 +86,25 @@ command in the kept worktree. A fresh demo plus Commons Text produced 136 events
 Core 1825 with its launch handoff yielded 230. Both retained imports added zero on repeat, and
 the offline turn and writer views stayed byte-for-byte identical to the original ones.
 
+## From assessment to local delivery
+
+The [release view](../factory-events.md#check-what-reached-a-destination) follows the precise
+finding proposal revision into the guard's independent disclosure decision. The demonstration
+reopened the guard after signing ended and reimported the same receipts without adding events.
+The selected summary matched the delivered manifest. A second item remained pending.
+Five earlier histories still showed their declared links. A synthetic check distinguished a
+partial delivery from the full output, retained both after a later hold and rejected an
+altered selection and an invalid authorization signature.
+
+An isolated guard also delivered from its empty initial selection, after projection and
+after a simulated checkpoint. The last two deliveries matched the same selected version.
+Reopening the guard added zero to the 16 observations. No remote was used.
+
+The combined walkthrough recorded 199 application events after adding Commons Text 770,
+the word-count reaction and Jackson Core 1693 to the local demo. Repeating the imports
+added zero. With Git unavailable, the earlier turn, admission, release and writer progress
+reports stayed identical. The word-count reaction completed once across two calls.
+
 ## Evidence and limits
 
 The first integration test run caught an unrecognized runner fingerprint. The new fingerprint covers the optional observer in the submission commands. The admission and timeout code and the workload implementations stayed unchanged. The rerun passed all 3,212 tests in 192 selected suites. Tests also exercise unconfirmed intake, inline prompt exclusion, outstanding deliveries before later completions and an open side awaiting evidence.

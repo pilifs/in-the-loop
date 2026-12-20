@@ -643,7 +643,12 @@ retained Java comparisons use the same receipt adapter. The `jobs` view matches 
 or a normalized direct specification to the job and receipt. A late request leaves earlier facts intact.
 The original job files, scheduler and delivery leases remain authoritative.
 [Writer observations](llm-dlc/tools/writer_events.py) project the outstanding deliveries, select viewer invalidations
-and bind disclosure decisions to local delivery receipts. The optional live consumer refreshes a private file.
+and bind disclosure decisions to local delivery receipts. On a guard-backed scan the adapter
+matches the finding confirmation by revision, checks the decision history against writer facts
+and verifies the receipt's signed authorization and exact selection. `factory_events.py releases`
+reads those events alone. It distinguishes the initial boundary, a fresh selection and a
+selection carried through a checkpoint. Its exact match requires equality of the complete output manifests.
+The optional live consumer refreshes a private file.
 `sync.py writer status --history DIRECTORY` uses only the recorded cut for progress and viewer invalidations.
 It skips authority discovery and SQLite. The ordinary status command retains the live writer.
 The [disposable demonstration](llm-dlc/tools/event_demo.py) owns its fixtures, client stand-in and local destination.

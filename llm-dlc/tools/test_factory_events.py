@@ -364,3 +364,99 @@ class Integration(unittest.TestCase):
         tree.read_many.side_effect = [{source: (events.ROOT / source).read_bytes()}, inputs]
         with self.assertRaisesRegex(ValueError, "start does not match"):
             intake_events.observe(events.Group(None), tree, "maintenance-operations")
+
+    def test_only_a_matching_receipt_reports_the_complete_selected_output(self):
+        import tempfile
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from commit_writer import key
+        from publication_guard import POLICY
+        from publication_guard.vault import Renderer
+        from writer_ledger import Ledger
+
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = Path(folder.name) / "ledger"
+        writer = SimpleNamespace(baseline=lambda: {"repository": "repo"}, ledger=lambda: Ledger(path))
+        renderer = Renderer()
+        history = []
+        guard = SimpleNamespace(authority=writer, history=lambda: history,
+                                state=lambda db: dict(verifier=renderer.verifier, policy=POLICY, baseline="initial"))
+        complete = {"summary": events.digest(b"public"), "other": events.digest(b"also public")}
+        def change(generation, unit, state, outputs):
+            decision = dict(unit=unit, state=state, outputs=outputs, policy=POLICY, inputs={"confirmation/c": "rev2"})
+            record = dict(generation=generation, unit=unit, decision=decision, action="assess", at="t",
+                          reason="private reason")
+            history.append(record)
+            db.fact("repo", "DisclosureChanged", "public", key(record), dict(generation=generation))
+
+        def deliver(outputs, generation=3):
+            body = dict(schema="itl-release/1", policy=POLICY, generation=generation, destination="viewer/local",
+                        commit="initial" if generation == 1 else "public", outputs=outputs,
+                        dependencies=key([] if generation == 1 else ["u"]), writer=1)
+            receipt = dict(body=body, signature=renderer.sign(body), deliveredAt="later")
+            db.db.execute("INSERT INTO disclosure_receipts VALUES (?,?)", (key(body), json.dumps(receipt)))
+            db.fact("repo", "DisclosureDelivered", "public", key(body), dict(generation=generation, receipt=key(body)))
+            return receipt
+
+        with writer.ledger() as db:
+            db.db.execute("CREATE TABLE disclosure_receipts(id TEXT PRIMARY KEY, body TEXT NOT NULL)")
+            deliver({"first": events.digest(b"baseline")}, generation=1)
+            change(2, "u", "clear", complete)
+            change(3, "p", "pending", {"private name": events.digest(b"held")})
+            db.fact("repo", "DisclosureProjected", "public", "cut", dict(
+                generation=3, selected=["u"], public="public", private="private"))
+            deliver({"summary": complete["summary"]})
+            receipt = deliver(complete)
+            checkpoint = dict(generation=4, action="checkpoint", unit=None, at="t4")
+            history.append(checkpoint)
+            db.fact("repo", "DisclosureChanged", "public", key(checkpoint), dict(generation=4))
+            deliver(complete, generation=4)
+            change(5, "u", "held", complete)
+            records = db.scan_events()
+        source = SimpleNamespace(read=lambda: [])
+        group = events.Group(source)
+        group.add("findings", "rev1", "FindingAssessed", {"action": "hold"})
+        chosen = group.add("findings", "rev2", "FindingAssessed", {"action": "hold"})
+        links = writer_events.disclosure(group, guard)
+        writer_events.snapshot(group, records, [], links=links)
+        self.assertNotIn("private name", json.dumps(group.rows))
+        self.assertNotIn("private reason", json.dumps(group.rows))
+        self.assertNotIn("signature", json.dumps(group.rows))
+        rows = [dict(r, id=events.identity(r["source"], r["key"])) for r in group.rows]
+        with patch.object(Ledger, "__init__", side_effect=AssertionError("opened ledger")):
+            report = writer_events.releases(rows)
+        initial, clear, pending, selection, partial, full, saved, carried, held = report
+        self.assertEqual(initial["basis"], "baseline")
+        self.assertIsNone(initial["selection"])
+        self.assertEqual(initial["exactDecisions"], [])
+        self.assertEqual(carried["selection"], selection["event"])
+        self.assertEqual(carried["checkpoint"], saved["event"])
+        self.assertEqual(carried["exactDecisions"], [clear["decision"]])
+        self.assertEqual([r["state"] for r in (clear, pending, held)], ["clear", "pending", "held"])
+        self.assertEqual(clear["assessments"], [dict(event=chosen, basis="confirmation", action="hold")])
+        self.assertEqual(selection["selected"], {"u": clear["decision"]})
+        self.assertEqual(partial["exactDecisions"], [])
+        self.assertEqual(full["exactDecisions"], [clear["decision"]])
+        self.assertEqual(full["selection"], selection["event"])
+        self.assertNotIn("private", json.dumps(report))
+        self.assertNotIn("summary", json.dumps(report))
+        # A writer scan without the guard still reports its own selections
+        # and acknowledgements. It cannot name the destination or assessment.
+        scan = events.Group(None)
+        writer_events.snapshot(scan, records, [])
+        bare = writer_events.releases([dict(r, id=events.identity(r["source"], r["key"])) for r in scan.rows])
+        self.assertNotIn("decision", bare[1])
+        self.assertEqual(bare[3]["selected"], {"u": None})
+        self.assertEqual(bare[5]["receipt"], full["receipt"])
+        self.assertNotIn("destination", bare[5])
+        selected = next(r for r in rows if r["kind"] == "DisclosureProjected")
+        selected["data"]["payload"]["selected"] = ["p"]
+        with self.assertRaisesRegex(ValueError, "selection disagree"):
+            writer_events.releases(rows)
+        receipt["signature"] = ""
+        with writer.ledger() as db:
+            db.db.execute("UPDATE disclosure_receipts SET body=? WHERE id=?",
+                          (json.dumps(receipt), key(receipt["body"])))
+        with self.assertRaisesRegex(ValueError, "invalid disclosure authorization"):
+            writer_events.disclosure(events.Group(source), guard)

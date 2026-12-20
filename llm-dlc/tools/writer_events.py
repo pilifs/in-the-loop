@@ -1,5 +1,6 @@
 """Import bounded writer scans and rebuild consumer progress without a writer."""
 from collections import defaultdict
+from itertools import chain
 import json
 from pathlib import Path
 
@@ -163,48 +164,105 @@ def progress(rows, consumer=None):
                 invalidations=coalesce_ledger_events(scans))
 
 
-def disclosure(group, guard, selected_input):
+def disclosure(group, guard, selected_input=None):
     """Keep the precise decision version private. Only a delivery binds released bytes."""
     from commit_writer import key as writer_key
     repository = guard.authority.baseline()["repository"]
-    states = {}
-    links = {}
-    for record in guard.history():
-        decision = record.get("decision")
-        if not decision:
+    states, links = {}, {}
+    # A finding subject can have several editions. Only the confirmation
+    # revision selected at assessment identifies the right proposal.
+    findings, prior = {}, {}
+    for row in chain(group.history.read(), group.rows):
+        if row["version"] != 1:
             continue
-        unit = record["unit"]
-        data = fields(decision, "policy pin producer inputs state")
-        data.update(unit=unit, generation=record["generation"], action=record["action"],
-                    manifest=writer_key(decision["outputs"]))
-        generation = record["generation"]
-        ref = group.add("disclosure", key(repository, generation), "DisclosureDecision",
-                        data, selected_input.get(unit), at=record["at"])
-        states.setdefault(unit, []).append((decision, generation, ref))
-        links["DisclosureChanged", generation] = ref
+        if row["source"] == "findings" and row["kind"] == "FindingAssessed":
+            findings[row["key"]] = identity("findings", row["key"])
+        elif row["source"] == "disclosure" and row["kind"] == "DisclosureDecision":
+            prior[row["key"]] = row["inputs"]
+    history = {row["generation"]: row for row in guard.history()}
     with guard.authority.ledger() as ledger:
-        selections = {}
-        for projection in ledger.lookup():
-            if projection["kind"] == "DisclosureProjected":
-                selections[projection["generation"], projection["public"]] = projection["selected"]
-        receipts = ledger.db.execute("SELECT id,body FROM disclosure_receipts ORDER BY rowid")
-        for ident, raw in receipts:
-            receipt = json.loads(raw)
-            body = receipt["body"]
-            if writer_key(body) != ident:
-                raise ValueError("unexpected delivery receipt")
-            selected = selections.get((body["generation"], body["commit"]))
-            if selected is None or writer_key(selected) != body["dependencies"]:
-                raise ValueError("delivery lacks its exact disclosure selection")
-            current = [matches[-1] for unit in selected
-                       if (matches := [v for v in states.get(unit, []) if v[1] <= body["generation"]])]
-            support = [ref for d, _, ref in current if d["state"] == "clear"
-                       and any(body["outputs"].get(p) == pin for p, pin in d["outputs"].items())]
-            links["DisclosureDelivered", ident] = group.add(
-                "destination", ident, "EvidenceDelivered",
-                fields(body, "destination policy outputs generation commit dependencies"),
-                *support, at=receipt["deliveredAt"])
+        # Take one read transaction. Selection and receipt can otherwise
+        # straddle a change to the guard's generation.
+        ledger.db.execute("BEGIN")
+        policy = guard.state(ledger)
+        selections, checkpoints = {}, {}
+        for fact in ledger.lookup():
+            kind = fact["kind"]
+            if kind not in ("DisclosureChanged", "DisclosureProjected", "DisclosureDelivered"):
+                continue
+            generation = fact["generation"]
+            if fact["repository"] != repository:
+                raise ValueError("unexpected disclosure repository")
+            if kind == "DisclosureChanged":
+                record = history.get(generation)
+                if not record or writer_key(record) != fact["cause"]:
+                    raise ValueError("disclosure history differs from writer observation")
+                if record["action"] == "checkpoint":
+                    checkpoints[generation] = fact["id"]
+                decision = record.get("decision")
+                if not decision:  # Pauses and concerns can precede a specific assessment.
+                    continue
+                unit = record["unit"]
+                if unit != decision["unit"]:
+                    raise ValueError("different disclosure unit")
+                data = fields(decision, "policy pin producer inputs state")
+                data.update(unit=unit, generation=generation, action=record["action"],
+                            manifest=writer_key(decision["outputs"]))
+                position = key(repository, generation)
+                confirmations = [findings.get(pin) for name, pin in sorted(decision["inputs"].items())
+                                 if name.startswith("confirmation/")]
+                inputs = prior.get(position, confirmations or [(selected_input or {}).get(unit)])
+                ref = group.add("disclosure", position, "DisclosureDecision", data, *inputs, at=record["at"])
+                states[unit] = decision, ref
+                links[fact["id"]] = [ref]
+            elif kind == "DisclosureProjected":
+                selections[generation] = fact
+            else:
+                links[fact["id"]] = _delivery(group, ledger, fact, policy, selections, checkpoints, states)
     return links
+
+
+def _delivery(group, ledger, fact, policy, selections, checkpoints, states):
+    """Bind an acknowledged delivery to the exact signed selection."""
+    from commit_writer import key as writer_key
+    from publication_guard.vault import verify
+    generation = fact["generation"]
+    ident = fact["receipt"]
+    row = ledger.db.execute("SELECT body FROM disclosure_receipts WHERE id=?", (ident,)).fetchone()
+    if not row:
+        raise ValueError("missing delivery receipt")
+    receipt = json.loads(row[0])
+    body = receipt["body"]
+    verify(policy["verifier"], body, receipt["signature"])
+    if (writer_key(body) != ident or fact["cause"] != ident or body["generation"] != generation
+            or body["schema"] != "itl-release/1" or body["policy"] != policy["policy"]):
+        raise ValueError("unexpected delivery receipt")
+    # The guard starts with an empty selection at its public
+    # boundary. A checkpoint carries the immediately preceding
+    # projection forward without another render (gates._advance).
+    data = fields(body, "destination policy outputs generation commit dependencies")
+    extra = []
+    projection = selections.get(generation)
+    if not projection and generation == 1:
+        projection = dict(public=policy["baseline"], selected=[])
+        data["basis"] = "baseline"
+    elif not projection and generation in checkpoints and generation - 1 in selections:
+        projection = selections[generation - 1]
+        data["basis"] = "checkpoint"
+        extra = [identity("writer/" + fact["repository"], i)
+                 for i in (projection["id"], checkpoints[generation])]
+    if (not projection or projection["public"] != body["commit"]
+            or writer_key(projection["selected"]) != body["dependencies"]):
+        raise ValueError("delivery lacks its exact disclosure selection")
+    support = []
+    for unit in projection["selected"]:
+        decision, ref = states[unit]
+        if decision["state"] != "clear":
+            raise ValueError("selection lacks a clear decision")
+        if any(body["outputs"].get(p) == pin for p, pin in decision["outputs"].items()):
+            support.append(ref)
+    delivery = group.add("destination", ident, "EvidenceDelivered", data, *support, at=receipt["deliveredAt"])
+    return [delivery, *extra]
 
 
 def finding(group, ident, history, *inputs):
@@ -235,3 +293,124 @@ def refresh(history, destination):
         return dict(through=view["through"], sha256=digest(raw))
     history.subscribe("writer-progress", "DeliveriesObserved", "consumer-progress", update)
 
+
+def releases(rows):
+    """Read recorded selections and receipts. Never reopen the guard or a destination."""
+    decisions, selections, changes, facts = {}, {}, {}, {}
+    report = []
+    for row in rows:
+        if row["version"] != 1:
+            continue
+        source, kind, ident = row["source"], row["kind"], row["id"]
+        facts[ident] = row
+        if not source.startswith("writer/") or kind not in (
+                "DisclosureChanged", "DisclosureProjected", "DisclosureDelivered"):
+            continue
+        p = row["data"]["payload"]
+        repo, generation = p["repository"], p["generation"]
+        if source != "writer/" + repo:
+            raise ValueError("unexpected disclosure repository")
+        item = dict(repository=repo, generation=generation, event=ident, kind=kind)
+        report.append(item)
+        if kind == "DisclosureChanged":
+            changes[repo, generation] = ident
+            ref = identity("disclosure", key(repo, generation))
+            decision = facts.get(ref)
+            if not decision or ref not in row["inputs"]:
+                continue
+            d = decision["data"]
+            if decision["kind"] != "DisclosureDecision" or d["generation"] != generation:
+                raise ValueError("different decision generation")
+            decisions[repo, d["unit"]] = ref
+            item.update(decision=ref, **fields(d, "unit state action manifest pin"))
+            pins = {pin for name, pin in d["inputs"].items() if name.startswith("confirmation/")}
+            item["assessments"] = []
+            for parent in decision["inputs"]:
+                f = facts.get(parent)
+                if not f or f["source"] != "findings" or f["kind"] != "FindingAssessed":
+                    continue
+                if pins and f["key"] not in pins:
+                    raise ValueError("different finding confirmation")
+                item["assessments"].append(dict(event=parent, basis="confirmation" if pins else "declared",
+                                                **fields(f["data"], "action review withdrawn")))
+        elif kind == "DisclosureProjected":
+            # Freeze decision IDs here. Later changes to a unit cannot
+            # reinterpret an older selection or its destination receipt.
+            selected = {u: decisions.get((repo, u)) for u in p["selected"]}
+            item.update(commit=p["public"], selected=selected)
+            selections[repo, generation] = item
+        else:
+            ref = identity("destination", p["receipt"])
+            item.update(receipt=p["receipt"])
+            delivery = facts.get(ref)
+            if not delivery or ref not in row["inputs"]:
+                continue
+            _match_delivery(item, row, delivery, selections, changes, facts)
+    return report
+
+
+def _match_delivery(item, row, delivery, selections, changes, facts):
+    """Recheck the links and manifest from ITL alone."""
+    from commit_writer import key as writer_key
+    repo, generation, ref = item["repository"], item["generation"], delivery["id"]
+    d = delivery["data"]
+    basis = d.get("basis", "projection")
+    if delivery["kind"] != "EvidenceDelivered" or d["generation"] != generation:
+        raise ValueError("different destination generation")
+    if basis == "baseline" and generation == 1:
+        projection = dict(event=None, selected={}, commit=d["commit"])
+    else:
+        if basis == "checkpoint":
+            item["checkpoint"] = changes.get((repo, generation))
+            if item["checkpoint"] not in row["inputs"]:
+                raise ValueError("missing checkpoint observation")
+        elif basis != "projection":
+            raise ValueError("unknown selection basis")
+        origin = generation - 1 if basis == "checkpoint" else generation
+        projection = selections.get((repo, origin))
+        if not projection or projection["event"] not in row["inputs"]:
+            raise ValueError("missing selection observation")
+    if (d["commit"] != projection["commit"]
+            or d["dependencies"] != writer_key(list(projection["selected"]))):
+        raise ValueError("receipt and recorded selection disagree")
+    manifest = writer_key(d["outputs"])
+    exact = []
+    for parent in delivery["inputs"]:
+        decision = facts[parent]["data"]
+        if (projection["selected"].get(decision["unit"]) != parent
+                or decision["state"] != "clear" or decision["policy"] != d["policy"]):
+            raise ValueError("delivery refers to an unselected decision")
+        # A Git bundle, combined delivery or subset may have its own
+        # manifest. It cannot attest the complete unit by itself.
+        if decision["manifest"] == manifest:
+            exact.append(parent)
+    item.update(delivery=ref, destination=d["destination"], commit=d["commit"],
+                selection=projection["event"], basis=basis, deliveredAt=delivery["occurred"],
+                manifest=manifest, outputs=len(d["outputs"]), exactDecisions=exact)
+
+
+def describe_releases(report):
+    if not report:
+        print("No disclosure history recorded.")
+    for row in report:
+        print(json.dumps(row["repository"]), "generation", row["generation"], row["event"])
+        if row.get("decision"):
+            print("  decision", row["decision"], "state", row["state"], "action", row["action"])
+            for assessment in row["assessments"]:
+                print("  finding assessment", assessment["event"], "via", assessment["basis"],
+                      "proposed action", assessment["action"])
+        elif row["kind"] == "DisclosureChanged":
+            print("  policy change without a linked unit decision")
+        elif row["kind"] == "DisclosureProjected":
+            print("  selected", len(row["selected"]), "for commit", row["commit"])
+            for unit, ref in row["selected"].items():
+                print("  decision", ref or "unknown", "unit", unit)
+        elif row.get("delivery"):
+            noun = "output" if row["outputs"] == 1 else "outputs"
+            print("  delivered", row["outputs"], noun, "to", json.dumps(row["destination"]), row["delivery"])
+            print("  selection", row["selection"] or "initial public boundary", "receipt", row["receipt"])
+            if row.get("checkpoint"):
+                print("  carried forward at checkpoint", row["checkpoint"])
+            print("  exact manifest match", " ".join(row["exactDecisions"]) or "none")
+        else:
+            print("  writer reports delivery, no linked destination detail", row["receipt"])

@@ -16,6 +16,7 @@ python3 llm-dlc/tools/factory_events.py --itl "$itl" show --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" briefs --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" jobs --offline "$copy"
 python3 llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$copy"
+python3 llm-dlc/tools/factory_events.py --itl "$itl" releases --offline "$copy"
 python3 llm-dlc/tools/sync.py writer status --history "$copy" --itl "$itl" --consumer test-costs
 ```
 
@@ -118,6 +119,30 @@ This reads the named receipt without executing the job. Repeating the import add
 If the first demo already linked requests directly to admission, importing the same receipt
 preserves those inputs and adds only the previously missing collection timestamp.
 The view needs neither the job checkout nor a running scheduler after import.
+
+## Check what reached a destination
+
+In `releases`, read each generation in writer order. The scripted finding assessment
+proposes holding off on filing. The guard separately clears one version for release and
+leaves another pending. A selection names the public commit and the decisions it includes.
+Only the destination receipt records what was delivered. In this rehearsal that is
+one summary at `viewer/local`. The original writer, files and keys are unnecessary for replay.
+
+Follow the event ID on the **generation** line above the delivery with
+`"$itl" events --from ID --offline "$copy"`. It leads back through both the selected commit
+and the finding assessment. Use `releases --json` to compare manifest digests. A partial
+delivery can share a file with an approved version. Only an identical output manifest
+earns an exact match. Later holds leave earlier receipts in the report.
+The initial public boundary has an empty selection. A delivery immediately after a
+checkpoint can refer back to the same selected commit. The report shows the checkpoint
+and the earlier selection together.
+
+For an isolated guard, call [`writer_events.disclosure`](tools/writer_events.py) with
+the same group as the finding assessments and pass its returned links into `snapshot`.
+The adapter checks the signed authorization against the guard's verifier on import.
+A confirmation digest selects the precise assessment revision. Older declared links
+remain labeled as such. A writer scan alone can report a delivery without its destination
+detail. Neither the report nor a replay authorizes a new release.
 
 ## Import other sources
 
@@ -233,7 +258,7 @@ still refers to its own handoff.
 | Registration and checks | `project_evidence`, plan revisions and worker outputs → ClaimRegistered, CheckerExecuted or WorkerOutput | The side view follows the registered claim and collector pins. Commons IO 879 reuses one retained job for three claims. |
 | Qualification | `project_review.verify_target` and the retained review → ClaimReviewed | Follow a parent or fix independently. The adapter preserves separate JVM and formal results. No new prover runs. |
 | Landing and review | Git, `Authority.admit`, receipt and projection handlers, `writer_reviews.accepted` → CommitLanded, SubmissionSatisfied, ViewPublished | The viewer distinguishes evidence availability and acceptance. A fixture evaluator and prepared manifest replace production admission and preparation. |
-| Disclosure | `finding_decisions` and the rehearsal guard → FindingAssessed, DisclosureDecision, EvidenceDelivered | A separate synthetic assessment supplies one cleared summary and one pending item. Signed delivery goes only to a local file. No issue filing or human approval is inferred. |
+| Disclosure | `finding_decisions` and the rehearsal guard → FindingAssessed, DisclosureDecision, EvidenceDelivered | The releases view matches the synthetic assessment revision and exact output manifest to a local receipt. One item stays pending. No issue filing or human approval is inferred. |
 | Projections | Writer observations and delivery state → DeliveriesObserved, Requested, Completed | Recorded writer status and the existing viewer invalidation function rebuild without the source database. No viewer is deployed. |
 
 The opt-in path keeps scheduler policy, proof judgment, Git admission and disclosure authority with their original owners.

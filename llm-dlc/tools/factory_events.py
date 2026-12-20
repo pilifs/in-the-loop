@@ -302,6 +302,9 @@ def main():
     briefs.add_argument("name", nargs="?")
     briefs.add_argument("--offline", type=Path)
     briefs.add_argument("--json", action="store_true")
+    releases = sub.add_parser("releases", help="distinguish disclosure decisions, selections and delivery receipts")
+    releases.add_argument("--offline", type=Path)
+    releases.add_argument("--json", action="store_true")
     writer = sub.add_parser("import-writer")
     writer.add_argument("folder", type=Path)
     java = sub.add_parser("import-java")
@@ -331,6 +334,14 @@ def main():
             if not reports:
                 parser.error("no recorded Codex turn for session")
         return print(json.dumps(reports)) if args.json else client_events.describe(reports)
+    if args.action == "releases":
+        import writer_events
+        observed = history.read(offline=args.offline)
+        try:
+            reports = writer_events.releases(observed)
+        except (KeyError, TypeError, ValueError, AttributeError):
+            parser.error("inconsistent disclosure decisions, selections or receipts")
+        return print(json.dumps(reports)) if args.json else writer_events.describe_releases(reports)
     if args.action == "cases":
         import workflow_events
         reports = workflow_events.cases(history.read(offline=args.offline))
