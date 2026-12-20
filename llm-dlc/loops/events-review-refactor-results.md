@@ -7,15 +7,17 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 11, the forty-three commits `e27e3e78c2a1` to `3fe8c6733784`. Thirty-eight
-  findings follow, twenty of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
+- **Reviewed:** events-run cycles 1 to 12, the forty-five commits `e27e3e78c2a1` to `2b4859732ddf`. Thirty-nine
+  findings follow, twenty-one of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
   resumes at a journal revision, which E1 asked for and which spares that reader E2; it verifies the whole
   journal for each page of 32 groups, so a report at a revision grows with the square of the journal (E34).
   Cycle 11 puts an observer in the merge discovery command, opt-in: it sends an enrollment's whole journal on
   every command, so the event journal grows with the square of the polls, and three weeks of polls at the default
-  cadence end the recording for good, the advised recovery included (E37).
+  cadence end the recording for good, the advised recovery included (E37). Cycle 12 adds a read of chosen events
+  by ID, which spares one more reader E2, and an import of a Codex turn's tool calls, two events a call, which
+  every later command then verifies (E39).
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -45,7 +47,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 11. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 12. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -53,8 +55,8 @@ the live queue, promotions.
 Line numbers are those of `059fd2a43e24`, the end of cycle 2, for E1 to E14, and of `2a82ddb98aa2`, the end of
 cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, of
 `1dff24b7800a`, the end of cycle 6, for E23 to E26, of `044a1520f029`, the end of cycle 7, for E27 to E30, of
-`fd4091db165f`, the end of cycle 9, for E31 to E33, of `22294cc4030d`, the end of cycle 10, for E34 to E36, and
-of `3fe8c6733784`, the end of cycle 11, from E37 on. *Reproduced* means the scenario was run against a
+`fd4091db165f`, the end of cycle 9, for E31 to E33, of `22294cc4030d`, the end of cycle 10, for E34 to E36, of
+`3fe8c6733784`, the end of cycle 11, for E37 and E38, and of `2b4859732ddf`, the end of cycle 12, from E39 on. *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
 weakness to fix when the file is next open.
@@ -99,6 +101,7 @@ weakness to fix when the file is next open.
 | E36 | low | The Java import's list of tolerated older shapes went from three to six in one cycle; the writer's command file gained a flag; the history reader loads the exporter package | `be4b7998a7c6`, `22294cc4030d`, `526ef5841cc9` | `llm-dlc/tools/claim_events.py:27-50`, `llm-dlc/tools/sync_commands/writer.py:205,259-270`, `llm-dlc/tools/writer_events.py:402` |
 | E37 | medium | The discovery observer sends an enrollment's whole journal on every command, as one group under a cut that cites all of it: 24.5 MB of event journal after 800 quiet polls, four times that for twice the polls, and past 4,094 discovery events nothing is recorded again, the advised recovery included | `192aaf3bf580` | `llm-dlc/tools/discovery_events.py:10-84,99-110,113-125`, `llm-dlc/tools/merge_discovery.py:597-613`, `llm-dlc/tools/factory_events.py:522-528` |
 | E38 | low | After one step recorded with `--file-names`, every earlier binary fails on that store in `sessions`, `show`, `why`, `log` and `replay`; the reader has no way to pass over a detail it does not know | `3fe8c6733784` | `engine/cli/src/sessions.rs:17-24,46-60`, `engine/cli/src/capture.rs:155-160,198`, `engine/cli/README.md:62-63` |
+| E39 | low | An imported Codex turn is all or nothing and final: 2,048 tool calls or 32 MiB record nothing, and a stream cut short can never be replaced by the whole one; each imported call is two events and 1.2 KB that every later command verifies | `4cb486310ae5` | `engine/cli/src/events/codex.rs:36-38,48-50,67-69,111-120`, `engine/cli/src/events.rs:198-226,317-322`, `engine/cli/README.md:136-141` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -797,7 +800,7 @@ E12 is the same default.
 4. Give `record` a time limit, or leave the recording to a consumer that reads the discovery journal after the
    command has answered.
 
-### E38, briefly
+### E38 and E39, briefly
 
 - **E38, one named step and every earlier binary stops reading the store (low, reproduced).** `3fe8c6733784`
   adds `InputNames` and `OutputName` to `Detail` (`engine/cli/src/sessions.rs:17-24`), written as attachments by
@@ -815,6 +818,44 @@ E12 is the same default.
   (an untagged pair of the two), and pass over the second, so that a reader shows what it understands; then say
   in the README which commands of an earlier installation stop, and that there is no way back for a store.
 
+- **E39, a Codex turn is imported whole, once, and paid for by every later command (low, reproduced).**
+  `4cb486310ae5`: `itl events import-codex INVOCATION` reads one `codex exec --json` stream and records a
+  `TurnImported` event and a `ToolStarted` or `ToolFinished` for each tool item, as one group
+  (`engine/cli/src/events/codex.rs`). It keeps categories, statuses, exit codes, line numbers and a digest of the
+  bytes, and nothing of the text, and its limits are in the README (`:136-141`). On a build of `2b4859732ddf`:
+
+  | Stream | `import-codex` | Events afterwards |
+  |---|---|---:|
+  | 2,047 tool calls, 0.68 MB | exit 0, `4095 new events` | 4,095 |
+  | 2,048 tool calls | exit 2, `at most 4094 Codex tool observations per turn` | 4,095 |
+  | 1,000 tool calls with 40 KB of output each, 40 MB | exit 2, `Codex stream exceeds 32 MiB` | refused before the journal is opened |
+  | The first 31 lines of an 83-line turn | exit 0, `30 new events` | 30 |
+  | Then all 83 lines | exit 2, `conflicting occurrence ID` | 30 |
+
+  Three consequences. A long turn is not recorded at all: the limit is the group's (`codex.rs:67-69`, E5), a start
+  and a finish are two observations, and a client's stream carries every command's output, so a long
+  `codex exec` can reach either limit, and then the turn has no event, not even its digest and outcome. An import is
+  final (`:36-38`): a stream read while it was being written, or cut by a closed pipe, stays in `itl show` as
+  `outcome unknown` with the calls it had, and the whole stream is refused with a message that names an ID and
+  not the cause. And the volume is new: 500 calls are 1,001 events and 0.6 MB of journal, which every command
+  verifies from then on (E1), and `itl show` decodes every one of them whichever session it shows (E8, with a
+  turn reader now in the same pass, `events.rs:317-322`):
+
+  | Imported turns of 500 calls | Journal | `itl show` | `itl sessions` | `itl run -- true` | `events lookup` of nothing |
+  |---:|---:|---:|---:|---:|---:|
+  | 0 | under 0.01 MB | 2 ms | 2 ms | 84 ms | 2 ms |
+  | 1 | 0.60 MB | 11 ms | 5 ms | 89 ms | 5 ms |
+  | 4 | 2.40 MB | 33 ms | 12 ms | 128 ms | 13 ms |
+  | 16 | 9.58 MB | 123 ms | 45 ms | 241 ms | 43 ms |
+  | 64 | 38.25 MB | 514 ms | 175 ms | 721 ms | 179 ms |
+
+  After 64 such turns every recorded step costs 0.7 s where it cost 0.08, and each turn more adds 10 ms to it.
+  Nothing here is wrong in what it records. Fix: let a turn span groups, as the writer's import does since cycle
+  8, under the one `TurnImported` that carries the digest; record that event with its outcome even when the tool
+  list is refused; give a second import of other bytes a version or a successor instead of a conflict, and a
+  message that says the invocation already has a turn; and count this import among the reasons for E1's
+  checkpoint, since its events grow with tool calls and not with steps.
+
 Read and found correct in cycle 11: `events inspect ID` of `724969c713ad` (`engine/cli/src/events.rs`, with
 `Events.inspect` in the client) opens the payload of the one event asked for, so it answers where an old payload
 of another event is gone (E2), and escapes control characters in the data it prints; `itl show` now names the
@@ -830,6 +871,22 @@ command (E26) do. It is opt-in by `ITL_EVENT_CLI`, runs after discovery's lock i
 costs the command a line on standard error, not its exit code or its saved work; a delay is not bounded (above).
 `status --history` returns before the state folder is opened (`:548-555`), and the other commands do what they
 did when the variable is unset.
+
+Read and found correct in cycle 12: the importer drains its input before it takes the writer's lock and drains
+the rest of an oversized one, so a producer piped from `itl run` is never left blocked (`codex.rs:110-120`); no
+error it prints carries a value or a parser message from the stream (`:51-53`); an item ID that is opened twice
+while pending is paired with nothing for the rest of the turn (`:76-87`); it refuses an invocation the worktree
+did not record or whose process did not launch (`events.rs:203-210`); and `itl show` labels the turn `declared
+import`, apart from the factory adapter's own, and takes `--tools` after the six forms of `sessions` and `show`
+it took before; the rest are refused as before, now with the forms named. `itl events lookup` (`events.rs:459-498`)
+answers for up to 4,096 IDs from one verified head, opens only the packs of the events it returns, leaves an ID
+that is not there out of the answer and refuses one that names an observation; `Events.reaction`
+(`itl_events.py:97-117`) derives the request and outcome IDs as `subscribe` does and checks source, key, kind,
+version, inputs and handler before it believes either, and `word_count.py` and the demonstration now use it. One
+adapter moved onto it: `intake_events.py:145` asks for the one admission it needs where it read the whole
+history, which takes one more reader out of E2. E1 and E20 stand for `lookup` as for every read: the last column
+above is a lookup of no ID at all. No file of the operational writer, the live queue, an external service or the
+publication settings changed in cycle 12.
 
 ### Where E1 to E14 stand at the end of cycle 4
 
@@ -1428,7 +1485,7 @@ file is the events run's to edit.
 
 ## Next
 
-1. Review events-run cycle 12 and whatever follows, starting after `3fe8c6733784`.
+1. Review events-run cycle 13 and whatever follows, starting after `2b4859732ddf`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -1488,3 +1545,7 @@ them; for the recovery, `merge_discovery.export` of the first 4,093, 4,094 and 4
 journal, with a made-up revision, then `factory_events.py --itl ITL import-discovery DIR --digest D` in a new
 repository. For E38: `itl run --label first -- true` and `itl run --file-names --output out.txt -- true` with the
 new binary, then `sessions`, `show`, `why`, `log`, `replay` and `events` with the release build of `4a7dd17608c0`.
+E39 used a release build of `2b4859732ddf`: an invocation from `itl run --label turn -- true`, and a made-up
+stream of `thread.started`, `turn.started`, an `item.started` and an `item.completed` of type `command_execution`
+for each call, and `turn.completed`, piped to `itl events import-codex INVOCATION`; for the last table, one such
+step and one import of 500 calls for each turn, then the best of three of each command.

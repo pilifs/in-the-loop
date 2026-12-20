@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T05:34:55.267Z",
-  "duration_seconds": 16570,
+  "ended": "2026-12-20T05:39:53.468Z",
+  "duration_seconds": 16868,
   "stats": {
     "turns": 10,
-    "api_calls": 754,
-    "tool_calls": 776,
+    "api_calls": 771,
+    "tool_calls": 793,
     "tool_errors": 8,
     "compactions": 6,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 1508,
-      "output_tokens": 920997,
-      "cache_read_input_tokens": 169614203,
-      "cache_creation_input_tokens": 2397928
+      "input_tokens": 1542,
+      "output_tokens": 943873,
+      "cache_read_input_tokens": 174488597,
+      "cache_creation_input_tokens": 2439091
     }
   },
   "tools": {
-    "Bash": 744,
+    "Bash": 761,
     "Read": 23,
     "Write": 7,
     "Agent": 1,
@@ -132,24 +132,24 @@
     {
       "index": 6,
       "started": "2026-12-20T05:02:06.164Z",
-      "ended": "2026-12-20T05:34:55.267Z",
+      "ended": "2026-12-20T05:39:53.468Z",
       "turns": 0,
-      "api_calls": 95,
+      "api_calls": 112,
       "usage": {
-        "input_tokens": 190,
-        "output_tokens": 97496,
-        "cache_read_input_tokens": 15283026,
-        "cache_creation_input_tokens": 251725
+        "input_tokens": 224,
+        "output_tokens": 120372,
+        "cache_read_input_tokens": 20157420,
+        "cache_creation_input_tokens": 292888
       },
-      "peak_context_tokens": 267109
+      "peak_context_tokens": 308272
     }
   ],
   "log": {
-    "sha256": "8637a6349738e4dd35b2c77a9c76790a9cd433a813533c294b927e55f7b8a5f6",
-    "bytes": 5925862,
-    "lines": 3783,
+    "sha256": "5b466bbb8b62b7efdce22623772664e2a9c2560fe559b1860adad3aee56839c2",
+    "bytes": 6047210,
+    "lines": 3866,
     "gzip_bytes": null,
-    "cutId": "3c99b878dfdd7cebb2d9a658c2df3e069c0bd7c83479b816e47c007b241a210d",
+    "cutId": "44f45148855a6432669e2d10816273c3a626151aa91f96d3ebca726a48d1bb71",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -384,6 +384,14 @@
       "summary": "Compute a workflow step's edge keys when an edge asks for them",
       "body": "Workflow::through (engine/standard/src/workflow.rs) filled the table that declared inputs are matched by as steps completed: two SHA-256 computations and two entries for every completed step, whether or not any step of the journal declares an input. It also built two ordered sets for each group, of the group's starts and completions. Completions now wait in a list, in commit order and each with the output it had then, and their keys are computed when the first edge after them is looked up, so the table an edge sees is the one it saw before. A group's starts are the steps added since the group began, and a completion carries its group's number, so the sets are gone. No file the events run changes is touched, and nothing a command prints changes.\n\nMeasured with the binary before and after, interleaved, best of 15, on generated journals: where steps declare no inputs (what a plain recorder writes), itl inference takes 18.7 to 16.4 ms at 2,000 steps and 334 to 301 ms at 32,000, inference --json 368 to 329 ms, impact ID 356 to 320 ms; in process the projection takes 0.7, 5.9 and 30.1 ms where it took 2.1, 11.2 and 61.7. Where every step or every fifth step declares inputs, nothing moves by more than 2%.\n\nVerified: 37 commands on each of nine generated journals (dense, no inputs, every fifth; 2,000, 8,000 and 32,000 steps) print the same bytes and exit the same from both binaries; 655 of 656 commands on each of two recorded journals do (the other is pick --json, which records a fresh random ID); the 600 runs of the demo comparison do. The test a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite was extended by three groups for the order this depends on (an input declared in the group that completes its producer is a gap; one group later a context and a file by the output's bytes resolve; bytes never produced are a gap): it passes on the code before and fails on two wrong versions of the new code. cargo test --workspace in engine passes, and test_costs.py run --changed is a clean pass of 257 tests. The results page has the table and what is left of the projection's own cost.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "8637a6349738e4dd35b2c77a9c76790a9cd433a813533c294b927e55f7b8a5f6"
+    },
+    {
+      "change_id": "rwtzuxmlpwtosxzowklsmrnymzyvmlvl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 12",
+      "body": "Cycle 12 of the events north star run (two commits to 2b4859732ddf: an import of a Codex turn's tool outcomes, and a read of chosen events by ID with a check of a reaction's request and outcome) was read by revision and its tree exported to a scratch folder and built there; nothing was run in that run's workspace and none of its files was edited.\n\nE39 (low, reproduced): itl events import-codex records one codex exec --json stream as one group. 2,047 tool calls are imported (4,095 events); 2,048, or a stream over 32 MiB, record nothing, not even the turn's digest and outcome. An import is final: after the first 31 lines of an 83-line turn were imported, the whole stream is refused with 'conflicting occurrence', and itl show keeps 'outcome unknown'. Each imported call is two events and 1.2 KB of journal that every later command verifies: with 0, 1, 4, 16 and 64 imported turns of 500 calls, itl run -- true takes 84, 89, 128, 241 and 721 ms and itl show 2, 11, 33, 123 and 514 ms. The limits are documented in the README; the finding is what they cost and the suggested fix (a turn that spans groups, a successor for a second import, E1's checkpoint).\n\nRead and found correct: the importer drains its input before taking the writer's lock and prints nothing from the stream in an error; events lookup answers from one verified head and opens only the packs it returns; Events.reaction checks the request and outcome it derives; intake_events.py now asks for the one admission it needs. No file of the operational writer, the live queue, an external service or the publication settings changed in cycle 12. The page now covers cycles 1 to 12, thirty-nine findings, twenty-one reproduced.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "5b466bbb8b62b7efdce22623772664e2a9c2560fe559b1860adad3aee56839c2"
     }
   ],
   "logs": {
@@ -654,6 +662,15 @@
       "lines": 3783,
       "gzip_bytes": null,
       "cutId": "3c99b878dfdd7cebb2d9a658c2df3e069c0bd7c83479b816e47c007b241a210d",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "5b466bbb8b62b7efdce22623772664e2a9c2560fe559b1860adad3aee56839c2": {
+      "url": null,
+      "bytes": 6047210,
+      "lines": 3866,
+      "gzip_bytes": null,
+      "cutId": "44f45148855a6432669e2d10816273c3a626151aa91f96d3ebca726a48d1bb71",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }
