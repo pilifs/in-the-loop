@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T20:58:43.192Z",
-  "duration_seconds": 2321,
+  "ended": "2026-12-20T20:59:06.410Z",
+  "duration_seconds": 2344,
   "stats": {
     "turns": 3,
-    "api_calls": 138,
-    "tool_calls": 217,
+    "api_calls": 141,
+    "tool_calls": 222,
     "tool_errors": 2,
     "compactions": 0,
-    "peak_context_tokens": 348177,
+    "peak_context_tokens": 350286,
     "usage": {
-      "input_tokens": 355973,
-      "output_tokens": 40057,
-      "cache_read_input_tokens": 32143800,
+      "input_tokens": 358091,
+      "output_tokens": 40558,
+      "cache_read_input_tokens": 33190747,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 106,
-    "Bash": 95,
+    "exec": 109,
+    "Bash": 97,
     "followup_task": 10,
     "send_message": 3,
     "spawn_agent": 3
@@ -40,24 +40,24 @@
     {
       "index": 0,
       "started": "2026-12-20T20:20:02.422Z",
-      "ended": "2026-12-20T20:58:43.192Z",
+      "ended": "2026-12-20T20:59:06.410Z",
       "turns": 3,
-      "api_calls": 138,
+      "api_calls": 141,
       "usage": {
-        "input_tokens": 355973,
-        "output_tokens": 40057,
-        "cache_read_input_tokens": 32143800,
+        "input_tokens": 358091,
+        "output_tokens": 40558,
+        "cache_read_input_tokens": 33190747,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 348177
+      "peak_context_tokens": 350286
     }
   ],
   "log": {
-    "sha256": "00e3e40a4e47e2c584fb38a8c5a2e086f92a97bf6df1ca350f02edc9d045ae0f",
-    "bytes": 2835695,
-    "lines": 1051,
+    "sha256": "d148b4c3d12e7e945003dd06441eca4f5b4efea3fd99d118036161da487cfcc6",
+    "bytes": 2853310,
+    "lines": 1074,
     "gzip_bytes": null,
-    "cutId": "8a6f1ab27915294eefa92259fbd6b565916f28d90ce5040a6012149f299b1716",
+    "cutId": "30458bea497f3ed64beb83e9d0c123377e9a512907205aaa7336825dad800719",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -78,6 +78,14 @@
       "summary": "Serialize loop command publication and consumption",
       "body": "Hold a stable lock through append and close, and take queued lines under the same lock. This prevents a producer from flushing a stop into a file another process has already removed.\n\nForced a read during publication and exercised competing readers and ordered commands. All 21 conductor tests passed in an isolated checkout.",
       "log_sha256": "00e3e40a4e47e2c584fb38a8c5a2e086f92a97bf6df1ca350f02edc9d045ae0f"
+    },
+    {
+      "change_id": "orpnwrmnusssrokmmmxkytuvnozrnmmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recheck the same controller before suggesting a restart",
+      "body": "The controller can finish between two watcher reads and publish its terminal event a moment later. Check the current leg and live process before reporting a missing end, and prefer the recorded outcome.\n\nReproduced the stale restart advice before the change. All 55 single-run tests passed, including an interrupted publication, an actual death and a concurrent restart.",
+      "log_sha256": "d148b4c3d12e7e945003dd06441eca4f5b4efea3fd99d118036161da487cfcc6"
     }
   ],
   "logs": {
@@ -96,6 +104,15 @@
       "lines": 1051,
       "gzip_bytes": null,
       "cutId": "8a6f1ab27915294eefa92259fbd6b565916f28d90ce5040a6012149f299b1716",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "d148b4c3d12e7e945003dd06441eca4f5b4efea3fd99d118036161da487cfcc6": {
+      "url": null,
+      "bytes": 2853310,
+      "lines": 1074,
+      "gzip_bytes": null,
+      "cutId": "30458bea497f3ed64beb83e9d0c123377e9a512907205aaa7336825dad800719",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

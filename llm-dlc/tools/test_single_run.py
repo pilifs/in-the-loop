@@ -124,6 +124,41 @@ emit({"type": "result", "subtype": "success", "result": "the stand-in's report o
 
 
 @cost("tool")
+class ControllerEnd(unittest.TestCase):
+    def test_wait_rechecks_the_same_leg_before_reporting_a_missing_end(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(single_run, "state", return_value={}):
+            run = single_run.Run(Path(tmp), "fixture")
+            loop = dict(started=conductor.now(), pid=os.getpid())
+            run.update(loop=loop)
+            running = run.running
+
+            def finishing():
+                run.update(loop=dict(loop, ended=conductor.now(), status=0))
+                return running()
+
+            with mock.patch.object(run, "running", finishing):
+                self.assertIsNone(single_run.next_thing(run, 60))
+            self.assertNotIn("told", run.read())
+            event = conductor.append_event(run.dir, type="ended", status=0)
+            self.assertEqual(single_run.next_thing(run, 60)["event"], event)
+            self.assertEqual(single_run.next_thing(run, 60)["kind"], "not-running")
+
+    def test_wait_does_not_report_a_new_leg_gone_and_reports_actual_death_once(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(single_run, "state", return_value={}):
+            run = single_run.Run(Path(tmp), "fixture")
+            run.update(loop=dict(started="first", pid=11))
+
+            def restarted():
+                run.update(loop=dict(started="second", pid=12))
+                return False
+
+            with mock.patch.object(run, "running", restarted):
+                self.assertIsNone(single_run.next_thing(run, 60))
+            with mock.patch.object(single_run.run_common, "alive", return_value=False):
+                self.assertIn("process is gone", single_run.next_thing(run, 60)["note"])
+                self.assertEqual(single_run.next_thing(run, 60)["kind"], "not-running")
+
+
 class SingleRunTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

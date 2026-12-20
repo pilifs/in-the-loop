@@ -1574,10 +1574,20 @@ def next_thing(run: Run, interval: float) -> dict | None:
     if not loop.get("started"):
         return {"kind": "not-running", "note": f"the run {run.name} has not started a loop"}
     if not run.running():
-        if (event := conductor.pending(run.dir)) is not None and event.get("type") == "ended":
-            return ended_reply(event)
-        ended = any(e.get("type") == "ended" for e in conductor.read_events(run.dir))
-        if not ended and loop.get("ended") and loop.get("pid") and run_common.alive(loop["pid"]):
+        # running() may have seen the controller's update between the
+        # first read and publication of the end event. Check that same
+        # leg again before suggesting a restart.
+        latest = run.read()
+        current = latest.get("loop") or {}
+        if (len(latest.get("legs") or []) != len(data.get("legs") or [])
+                or any(current.get(k) != loop.get(k) for k in ("pid", "started", "launchIntent"))):
+            return None
+        data, loop = latest, current
+        alive = loop.get("pid") and run_common.alive(loop["pid"])
+        ended = next((e for e in conductor.read_events(run.dir) if e.get("type") == "ended"), None)
+        if ended and not (run.dir / "ended.seen").exists():
+            return ended_reply(ended)
+        if not ended and alive:
             return None
         if recovery := final_recovery():
             return {"kind": "ended", "state": state(run), **recovery}
