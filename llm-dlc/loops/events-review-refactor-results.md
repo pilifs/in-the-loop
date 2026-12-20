@@ -91,6 +91,9 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   hashes 600 MB/s where it hashed 440 to 460, which takes a further 18 to 19% off a verification and 4 to 10%
   off the commands that read a journal; neither they nor `itl pick` and `itl demo`
   end in a panic any more when their reader leaves, as with `| head`.
+- **Tests made faster:** the five test files built on the queue tests' made-up checkout no longer sync it to the
+  disk: `test_round_handoff.py` takes 54 s where it took 221 and `test_forked_proving.py` 6 s where it took 86,
+  with the same tests passing ([below](#what-the-tests-cost)).
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
   its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
   the events run's (E29, E31, E34, E37).
@@ -2738,6 +2741,45 @@ file is the events run's to edit.
   four, or eight frames at a time in lanes on one thread, in a build for AVX2
   ([above](#sha-256-with-its-rounds-unrolled)).
 
+## What the tests cost
+
+### The queue tests' world does not wait for the disk
+
+The slowest file among the tests of the tools was `llm-dlc/tools/test_round_handoff.py`, 221 s for 116 tests, and
+it runs for every change to the queue or the handoff. A profile of one of its tests showed 549 calls of
+`os.fsync` taking 2.34 of its 3.2 s. The queue, the handoff and the records under them sync every file they
+write, which is right for the live queue and buys nothing in a checkout that a test makes and removes.
+
+Five test files build that checkout from one fixture, `World` in `test_queue_kinds.py` (through `Agents`,
+`Campaign`, `Forks` and `Views`). Its `setUp` now replaces `os.fsync` with a function that does nothing, for the
+length of the test. One test already did this for itself, the whole Kafka campaign on stand-ins in
+`test_worker_view.py`, with the reason "2,600 durable writes of a queue in a temporary folder"; its line is gone,
+since the fixture now does it for every test. No product file changed, no test was added or removed, and each
+file passes the tests it passed.
+
+| One file alone, `python3 -m unittest` | tests | with real syncs | with the stub |
+|---|---:|---:|---:|
+| `test_round_handoff.py` | 116 | 221 s, 27,843 syncs | 54 s |
+| `test_forked_proving.py` | 34 | 86.5 s, 6,739 syncs | 5.7 s |
+| `test_queue_agents.py` | 10 | 9.8 s, 520 syncs | 0.7 s |
+| `test_queue_kinds.py` | 21 | 3.3 s, 296 syncs | 0.6 s |
+| `test_worker_view.py` | 46 | 2.6 s of it in 216 syncs | 22.6 s |
+
+The first four take 61 s where they took 320. None of the five files tests a sync: the five test files that do
+(`test_capture_store.py`, `test_early_setup.py`, `test_loop_evidence.py`, `test_loop_exchange.py` and
+`test_loop_ownership.py`) build worlds of their own and are as they were. A child process that a test starts
+syncs as before. The rule is in
+[the operating notes](../operating-notes.md#a-test-on-a-made-up-checkout-does-not-wait-for-the-disk).
+
+Where the rest is, measured the same day by running each of the other 184 test files of `llm-dlc/tools/` and
+`jobs/` alone with a counter around `os.fsync` (six files at a time, so the walls are those of a loaded
+machine): 2,049 s of wall in all, of which the tests' own syncs were 84 s in 11,679 calls. The largest are
+`test_brief_queue.py` (8.0 of 85.5 s), `test_wave_operations.py` (7.3 of 13.0), `test_artifacts.py` (7.2 of
+43.1), `test_promotion.py` (7.2 of 98.9), `test_brief_batch.py` (5.9 of 9.3) and `test_review_phase.py` (5.0 of
+75.3); each has several fixtures of its own, and none was changed. The slowest files spend their time on
+something else, which was not profiled: `test_performance.py` (297 s), `test_single_run.py` (170 s) and
+`test_landing.py` (81 s) made 12, one and 53 syncs of their own.
+
 ## Next
 
 1. Review events-run cycle 22 and whatever follows, starting after `cc74e8b91850`.
@@ -2801,6 +2843,9 @@ cd engine && cargo test --locked -p itl-engine --test event_engine journal_input
 # the closed pipe: exit 0 and nothing on standard error
 cd engine && cargo build --release --locked -p itl && ./target/release/itl inference --json | head -c 1
 ./target/release/itl demo "$(mktemp -u)" | head -c 1
+# the queue tests' world without syncs: the five files built on it
+cd llm-dlc/tools && time python3 -m unittest -q test_queue_kinds test_queue_agents test_worker_view \
+  test_forked_proving test_round_handoff
 ```
 
 The findings were reproduced with `git archive 3e9647ddf95f engine jobs llm-dlc/tools | tar -x` into a scratch

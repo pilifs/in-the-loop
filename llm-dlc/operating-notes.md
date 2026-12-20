@@ -1096,6 +1096,23 @@ compared. The engine's Python tests already do (`engine/python/test_catalog.py`)
 **Why:** on 2026-12-20 a comparison that set only `XDG_STATE_HOME` left a draft in the user's real folder for that
 worktree, and the second binary then failed with `File exists`, which read as a difference between the two.
 
+## A test on a made-up checkout does not wait for the disk
+
+A fixture that builds a checkout, a queue or an archive in a temporary folder and drives the real writers there
+replaces `os.fsync` for the length of each test, as `World.setUp` in `llm-dlc/tools/test_queue_kinds.py` does
+(`mock.patch("os.fsync", lambda fd: None)`, stopped with `addCleanup`). Nothing reads that folder after a power
+cut. A test of durability itself (that a writer syncs a file before it renames it) patches or counts `os.fsync`
+inside the test, and still can: its patch stands in place of the fixture's for as long as it lasts. The stub
+reaches the test's own process alone, so a child the test starts syncs as before.
+
+**Why:** the queue and the round handoff sync every record they write, and one sync takes 4 to 8 ms on this
+machine's disk. On 2026-12-20 `test_round_handoff.py` made 27,843 of them in a run of 221 s, and
+`test_forked_proving.py` 6,739, which were 54 of its 86.5 s. With the stub in the one fixture both are built on,
+they take 54 s and 5.7 s and pass the same tests. Over the other 184 test files of `llm-dlc/tools/` and `jobs/`
+the tests' own syncs were 84 s of 2,049 s that day, in files that each build a world of their own
+(`test_brief_queue.py`, `test_wave_operations.py`, `test_artifacts.py`, `test_promotion.py` and
+`test_brief_batch.py` lead, with 6 to 8 s each).
+
 ## A test's made-up credential is built at run time
 
 A test of the redactor, the checkpoint or a guard that needs a credential-shaped value (a token, a signed URL,

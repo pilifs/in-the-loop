@@ -1119,7 +1119,6 @@ class KafkasCampaignOnStandIns(Views):
             self.assertIn(there, brief)
 
     def test_the_whole_campaign_delegates_five_rounds_and_returns_six_times_with_42_memberships_and_matched_costs(self):
-        self.enterContext(mock.patch.object(os, "fsync", lambda fd: None))   # 2,600 durable writes of a queue in a temporary folder
         plan = json.loads((KAFKA / "forecast.json").read_text())
         # Exercise the paired scheduler independently of the live campaign design.
         for row in plan["rounds"][3:]:

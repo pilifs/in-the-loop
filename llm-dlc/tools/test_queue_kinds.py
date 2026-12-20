@@ -69,6 +69,11 @@ class World(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root, True)
+        # The made-up checkout lasts one test and nothing reads it after a power cut. The queue syncs every record
+        # it writes, which was three quarters of the time of the tests built on this world.
+        unsynced = mock.patch("os.fsync", lambda fd: None)
+        unsynced.start()
+        self.addCleanup(unsynced.stop)
         (self.root / "llm-dlc/loop-summaries").mkdir(parents=True)
         (self.root / "llm-dlc/loops").mkdir(parents=True)
         if self.kinds is not None:

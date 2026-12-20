@@ -12,28 +12,30 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T09:34:27.387Z",
-  "duration_seconds": 30942,
+  "ended": "2026-12-20T10:02:50.563Z",
+  "duration_seconds": 32646,
   "stats": {
     "turns": 13,
-    "api_calls": 1453,
-    "tool_calls": 1490,
+    "api_calls": 1505,
+    "tool_calls": 1548,
     "tool_errors": 14,
-    "compactions": 11,
+    "compactions": 12,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 2906,
-      "output_tokens": 1823305,
-      "cache_read_input_tokens": 339741377,
-      "cache_creation_input_tokens": 4404165
+      "input_tokens": 3010,
+      "output_tokens": 1860116,
+      "cache_read_input_tokens": 352650341,
+      "cache_creation_input_tokens": 4534242
     }
   },
   "tools": {
-    "Bash": 1420,
-    "Read": 35,
+    "Bash": 1468,
+    "Read": 39,
     "Write": 23,
-    "Edit": 11,
-    "Agent": 1
+    "Edit": 15,
+    "Agent": 1,
+    "TaskStop": 1,
+    "ToolSearch": 1
   },
   "files_touched": [
     "engine/README.md",
@@ -44,6 +46,7 @@
     "engine/standard/src/lib.rs",
     "engine/standard/src/model.rs",
     "llm-dlc/loops/events-review-refactor-results.md",
+    "llm-dlc/operating-notes.md",
     "~/.cache/in-the-loop/review-refactor/bench/src/bin/hashbench.rs",
     "~/.cache/in-the-loop/review-refactor/bench/src/bin/lanebench.rs",
     "~/.cache/in-the-loop/review-refactor/bench/src/bin/phase.rs",
@@ -223,24 +226,38 @@
     {
       "index": 11,
       "started": "2026-12-20T08:51:46.879Z",
-      "ended": "2026-12-20T09:34:27.387Z",
+      "ended": "2026-12-20T09:54:01.775Z",
       "turns": 0,
-      "api_calls": 143,
+      "api_calls": 170,
       "usage": {
-        "input_tokens": 286,
-        "output_tokens": 175455,
-        "cache_read_input_tokens": 29987973,
-        "cache_creation_input_tokens": 364631
+        "input_tokens": 340,
+        "output_tokens": 193663,
+        "cache_read_input_tokens": 40740268,
+        "cache_creation_input_tokens": 400660
       },
-      "peak_context_tokens": 380055
+      "peak_context_tokens": 416084
+    },
+    {
+      "index": 12,
+      "started": "2026-12-20T09:55:42.908Z",
+      "ended": "2026-12-20T10:02:50.563Z",
+      "turns": 0,
+      "api_calls": 25,
+      "usage": {
+        "input_tokens": 50,
+        "output_tokens": 18603,
+        "cache_read_input_tokens": 2156669,
+        "cache_creation_input_tokens": 94048
+      },
+      "peak_context_tokens": 109472
     }
   ],
   "log": {
-    "sha256": "a20b63fb31928128d03e964b820a3ab6254785adfc4d3ced1703fdece1ddc9ce",
-    "bytes": 10945230,
-    "lines": 7315,
+    "sha256": "2e4046c1066f37c5079894bdf65362f0f5f6f98ee783e39b01cdb7e309fac2ba",
+    "bytes": 11238780,
+    "lines": 7597,
     "gzip_bytes": null,
-    "cutId": "045e987cdb4924366185ed366ed84f660eaa3ab814e815266dae1419f8f3b33e",
+    "cutId": "a5175fea4b996b84c6f64dff39a31827fa87ac256241dcb1039db67ccba26364",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -627,6 +644,14 @@
       "summary": "Record the review of the events run's cycle 21",
       "body": "Cycle 21 of the events run (2cd4c596bdac and cc74e8b91850, read by revision and run from an export in scratch) links each registered Java plan of a merge case to its round membership before setup and before review, and shows the link from the claims, rounds and jobs views. On the seven retained merge rounds it does what its commit says: 18 delegations link 42 plan revisions, 314 claims and 30 executions, three of them with no claim rows; a second import adds nothing. The documented walkthrough, run as printed on an empty journal, adds 14, 8, 65 and zero observations. On a journal that cycle 20's tools filled, the new importer adds only the 38 links with no conflict, and cycle 20's readers print the same bytes before and after. Both demonstrations end with 95 events, the 14 added links in five documents resolve, and a trial merge with this run's line conflicts only in the test inventory and one trace manifest.\n\nOne finding, low. E53: the claims and rounds views join the three that already stopped together (E42). Each checks every link between a plan and a membership before it prints, so one link row that does not check (appended through the documented Python client in the reproduction) makes claims, rounds, jobs, turns and legs exit 2 for every case and job, with a message that names neither the row nor the plan. The suggested fix is to check a link where it is shown and print the rest. Also measured, not a finding: the plan observer of E26 now makes a second journal append for a merge case, 128 ms where it took 77 for a first record. The results page now covers cycles 1 to 21 (fifty-three findings, thirty-four reproduced).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "a20b63fb31928128d03e964b820a3ab6254785adfc4d3ced1703fdece1ddc9ce"
+    },
+    {
+      "change_id": "wvrvuppmsxyqukunworpoqmzszyqrpvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run the queue tests' made-up checkout without syncing it to the disk",
+      "body": "The queue, the round handoff and the records under them sync every file they write. That is right for the live queue and buys nothing in a checkout a test makes and removes: llm-dlc/tools/test_round_handoff.py made 27,843 syncs in a run of 221 s, and test_forked_proving.py 6,739, which were 54 of its 86.5 s. World.setUp in test_queue_kinds.py, the one fixture those files are built on, now replaces os.fsync with a function that does nothing for the length of each test. test_round_handoff.py takes 54 s, test_forked_proving.py 5.7 s, test_queue_agents.py 0.7 s where it took 9.8, and test_queue_kinds.py 0.6 s where it took 3.3. One test of test_worker_view.py already stubbed the sync for itself, with the same reason; its line is gone. No product file changes, and no test is added or removed.\n\nThe rule and its reason are a new operating note (A test on a made-up checkout does not wait for the disk), and the results page says where the rest of the tests' own syncs are: 84 s of 2,049 s over the other 184 test files of llm-dlc/tools/ and jobs/, in files that each have several fixtures of their own, none of them changed.\n\nVerified: each of the five files alone passes the tests it passed (116, 34, 10, 21 and 46); python3 lib/tools/test_costs.py run --changed is a clean pass, 883 tests in 38 targets; test_costs.py lint agrees.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "2e4046c1066f37c5079894bdf65362f0f5f6f98ee783e39b01cdb7e309fac2ba"
     }
   ],
   "logs": {
@@ -1068,6 +1093,15 @@
       "lines": 7315,
       "gzip_bytes": null,
       "cutId": "045e987cdb4924366185ed366ed84f660eaa3ab814e815266dae1419f8f3b33e",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "2e4046c1066f37c5079894bdf65362f0f5f6f98ee783e39b01cdb7e309fac2ba": {
+      "url": null,
+      "bytes": 11238780,
+      "lines": 7597,
+      "gzip_bytes": null,
+      "cutId": "a5175fea4b996b84c6f64dff39a31827fa87ac256241dcb1039db67ccba26364",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }
