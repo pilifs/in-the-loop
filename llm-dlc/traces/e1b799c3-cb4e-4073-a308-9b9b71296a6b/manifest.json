@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T13:00:34.065Z",
-  "duration_seconds": 43309,
+  "ended": "2026-12-20T13:01:33.714Z",
+  "duration_seconds": 43369,
   "stats": {
     "turns": 13,
-    "api_calls": 1964,
-    "tool_calls": 2020,
+    "api_calls": 1968,
+    "tool_calls": 2024,
     "tool_errors": 17,
     "compactions": 14,
     "peak_context_tokens": 416510,
     "usage": {
-      "input_tokens": 3928,
-      "output_tokens": 2379181,
-      "cache_read_input_tokens": 463923867,
-      "cache_creation_input_tokens": 5600996
+      "input_tokens": 3936,
+      "output_tokens": 2385284,
+      "cache_read_input_tokens": 465437592,
+      "cache_creation_input_tokens": 5609044
     }
   },
   "tools": {
-    "Bash": 1933,
+    "Bash": 1937,
     "Read": 43,
     "Write": 26,
     "Edit": 15,
@@ -271,24 +271,24 @@
     {
       "index": 14,
       "started": "2026-12-20T12:06:46.239Z",
-      "ended": "2026-12-20T13:00:34.065Z",
+      "ended": "2026-12-20T13:01:33.714Z",
       "turns": 0,
-      "api_calls": 150,
+      "api_calls": 154,
       "usage": {
-        "input_tokens": 300,
-        "output_tokens": 162108,
-        "cache_read_input_tokens": 33387488,
-        "cache_creation_input_tokens": 360646
+        "input_tokens": 308,
+        "output_tokens": 168211,
+        "cache_read_input_tokens": 34901213,
+        "cache_creation_input_tokens": 368694
       },
-      "peak_context_tokens": 376070
+      "peak_context_tokens": 384118
     }
   ],
   "log": {
-    "sha256": "9b9f97c9842db1cf29abe99603db88d026d7e1cd748c86f04815e2c59b93f8e8",
-    "bytes": 14120554,
-    "lines": 9842,
+    "sha256": "d3af6ea5064a4c25b427dafe5855c540c66b74438fac25a58d1c6c92d3b18823",
+    "bytes": 14148385,
+    "lines": 9859,
     "gzip_bytes": null,
-    "cutId": "9e1af3d10ffbddde1ae0ee1f5a97f1e61f121a79cd4fa00659a502bdd79006c3",
+    "cutId": "a9c6249c170e99433cab180649f79059522d30ffe9c7aa80170d17a4115fae56",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -779,6 +779,14 @@
       "summary": "Have a step behind a repository door wait for nothing but its command",
       "body": "The readiness resolver runs every step of a task, and a probe before it, in a sandbox behind jobs/door.py enter. Three waits there were for no work. enter imported the HTTP server before it started the command, though only the forked closed door serves: it now reaches the command in 33 ms where it took 49. The resolver waited for each command with Python's timed wait, which looks again after 1, 3, 7, 15, 31, 63, 113 ms and then every 50, so a command of 70 ms was over at 113: sandbox.wait and sandbox.run wait on a pidfd, with the same kill at the time limit and Python's wait where there is no pidfd. And after every command behind an open door the resolver waited for the door's serving loop to look, 50 ms on average: door.stop shuts the listening socket down first, which wakes the loop (0.2 ms where the median was 59).\n\nThe tests' own stand-in repositories, 18 in five files, were served with the default poll of half a second and stopped in each test's cleanup, a quarter of a second a test: they now look every 10 ms. Together the five files (test_door, test_door_vouching, test_readiness, test_delayed_setup, test_setup) take 96 s where they took 147; test_door.py alone 28 s where it took 50. Three new tests, 0.6 s together, pin the pidfd wait (under a time.sleep that raises, and again with no pidfd), the stop (on a loop that looks every 30 s) and the light import; each fails with its change taken out. No command, receipt or record changes. Verified with test_costs.py run --changed: 191 test files, 3,142 tests, none skipped. The operating notes carry the rule and the results page the measurements.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "9b9f97c9842db1cf29abe99603db88d026d7e1cd748c86f04815e2c59b93f8e8"
+    },
+    {
+      "change_id": "uxmsyopzzqxxkomqsmnpwmrvvzxwykrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 28",
+      "body": "Cycle 28 of the events run (13f373aae1af, cd6013584db1) has two commits. The first gives the --history views of the writer's status, the brief intake and the test-cost history an --at HEAD, as the factory reports had, and has the demonstration save eight journal heads: the nine reports exit 0 at each head (144 runs), print at the final head what they print with no --at, and the document's walk at the pending review shows what it promises. The second adds itl events reactions --session ID and Events.reactions(session=...), the selection that itl show previews: on a hand-built journal with two sessions, a pick and 13 reactions, cycle 26's binary and cycle 28's print the same bytes for 43 of 46 commands, the three others differ in the one link the commit rewrites, and the session lists hold 11 and 3 requests, each once.\n\nNo new finding. One boundary remark: the operational writer's command file changes again, in the argument checks of status, where --itl with no --history is now refused and was ignored. The nine reports print the same bytes as cycle 27's on 23 retained journals, the changed test files pass in the export (35, 18 and 4 tests, and the 37 of the engine's adoption test), and a trial merge with this run's tip conflicts only in the test inventory and one trace manifest. The results page holds the section, the counts and the commands.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "d3af6ea5064a4c25b427dafe5855c540c66b74438fac25a58d1c6c92d3b18823"
     }
   ],
   "logs": {
@@ -1337,6 +1345,15 @@
       "lines": 9842,
       "gzip_bytes": null,
       "cutId": "9e1af3d10ffbddde1ae0ee1f5a97f1e61f121a79cd4fa00659a502bdd79006c3",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "d3af6ea5064a4c25b427dafe5855c540c66b74438fac25a58d1c6c92d3b18823": {
+      "url": null,
+      "bytes": 14148385,
+      "lines": 9859,
+      "gzip_bytes": null,
+      "cutId": "a9c6249c170e99433cab180649f79059522d30ffe9c7aa80170d17a4115fae56",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }

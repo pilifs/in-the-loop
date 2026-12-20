@@ -7,7 +7,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 27, the seventy-four commits `e27e3e78c2a1` to `1c56cf67aca8`. Fifty-seven
+- **Reviewed:** events-run cycles 1 to 28, the seventy-six commits `e27e3e78c2a1` to `cd6013584db1`. Fifty-seven
   findings follow, thirty-eight of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
@@ -105,7 +105,12 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   `legs` and `jobs` pass over a client, capture, submission or resolution row they cannot read and name it on
   standard error: each row that stopped the three under cycle 26 leaves them printing what they printed before
   it. The capture import still reads the turns strictly, so one such row, which the journal keeps for good,
-  ends the linking of captures on that journal (E57).
+  ends the linking of captures on that journal (E57). Cycle 28 lets the writer's status, the brief intake and
+  the test-cost history be read at a saved journal revision, as the factory reports already were, and gives
+  `itl events reactions` a `--session` that lists what `itl show` previews: the session's own reactions, those
+  of its steps and those of the picks its steps won. No finding: an earlier binary and this one print the same
+  bytes for 43 of 46 commands on a journal made for it, and the other three differ in the one link the commit
+  rewrites.
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -167,7 +172,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 27. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 28. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -2235,6 +2240,63 @@ above, and 23 demonstration journals kept from cycles 20 to 27. The three demons
 the operational writer, an external service or the publication settings changes: `jobs/job_events.py` changes
 in its reader `progress` alone, which the views and the demonstration call.
 
+#### Read and found correct in cycle 28
+
+Two commits. `13f373aae1af` is Python: `--at HEAD` for the `--history` views of the writer's status, the brief
+intake and the test-cost history, the same option's checks in merge discovery and rounds, and a demonstration
+that saves eight journal heads. `cd6013584db1` is the engine's command line: `itl events reactions --session
+ID`, the same selection for the preview in `itl show`, and `Events.reactions(session=...)`. Checked on an
+export of `cd6013584db1` with a release build of it and cycle 27's tools in a folder beside its own.
+
+**Reactions within a session.** `session_inputs` collects the session, the invocations recorded under it and
+each pick whose winner is already among them, in one pass over the steps in their order
+(`engine/cli/src/events.rs:372-383`). The preview and `events reactions --session` both take that set
+(`:385-390,658-675`), and the reader takes a set of roots where it took one ID
+(`engine/cli/src/events/reactions.rs:104-110`). Tried by hand in a disposable repository, cycle 26's binary
+beside cycle 28's: a first step that emits two events citing itself under four handlers, a second step,
+another session with two steps, a pick between the two sessions' steps that the first session's step wins,
+and five more events that cite the session, its steps, the other session's steps and the pick: 13 reactions.
+Of 46 commands (`events reactions` alone and with `--from` each of seven IDs, as text and JSON, at the head
+and at an earlier one; `show` for each session and step; `sessions`, `log`, `events`), 43 print the same
+bytes with the same exit under both binaries. The three that differ are `show` of the first session, in the
+line the commit rewrites: "All worktree reactions → itl events reactions" is now "See all reactions → itl
+events reactions --session ID", with the `--at` it was asked with. `--session` lists 11 for the first session
+(its eight, the shared one, the decision's and the one that cites the session itself) and 3 for the second,
+each request once, and `show` says 11 and 3. At the earlier head the first session has its 8, and the second,
+which did not exist then, is refused. An invocation's ID, an unknown ID, both selectors in either order, one
+selector twice and `events --session` end with exit 2 and "unknown session" or the usage line. The Python
+client returns the same lists (11; 2 with `focus` on the session; 9 on the step) and refuses both selectors
+together before it starts the binary. `itl pick` refuses a pick as a candidate ("expected a prior
+invocation"), so no decision can win another and the one pass is enough.
+
+**Views at a saved head.** The three demonstrations end with exit 0 and 97, 97 and 98 events, one more than
+before (the last scan's backlog summary), add none on a repeat, and save eight heads. In the Codex
+demonstration's snapshot the heads hold 9, 15, 20, 34, 49, 64, 93 and 97 events. Each of the nine reports, as
+text and as JSON, exits 0 at each of them (144 runs), and at the final head prints the bytes it prints with no
+`--at`. The document's walk at the pending review holds: one intake decision for the brief, two `review-intake`
+deliveries outstanding, one test timing, and the `bytes` claim with both attempts and no judgment; with no
+`--at` both deliveries are done, the test-cost history has its estimate, the claim its two reviewed sides, and
+the writer's own test-cost delivery is still pending. An empty revision, one that is not hex and one of
+another journal are refused ("unknown journal revision"), by `test_costs.py history` in one line with exit 1
+(`lib/tools/test_costs.py:1751-1755`), and a writer cut recorded after the selected head is refused
+("expected a recorded DeliveriesObserved event ID"). The writer's status and the intake's `show` were read
+through the calls their command lines make, not through `sync.py` and `brief_queue.py` in the export.
+
+**The boundary.** `13f373aae1af` edits the operational writer's command file again, in the argument checks of
+`status` (`llm-dlc/tools/sync_commands/writer.py:260-272`): a plain `status` passes the new loop as it passed
+the old line, `status --history` gains `--at`, and `status --itl PATH` with no `--history`, which was accepted
+and ignored, is now refused, as `--cut` was and `--at` is. `brief_intake.py`, `merge_discovery.py` and
+`rounds.py` change in the same checks alone: an empty `--at` with no `--history` is refused where it passed.
+Nothing the writer, the queue or the discovery does changes, no hook is added, and no file of an external
+service or of the publication settings is touched.
+
+**The reports, the tests and the merge.** On 23 journals (the 12,771 events of every retained review, the
+round of cycle 27 and 21 demonstration journals kept from cycles 20 to 28) each of the nine reports, as text
+and as JSON, prints under cycle 28's tools the bytes, exit code and standard error it prints under cycle
+27's, both with cycle 28's binary. The 35 tests of `test_factory_events.py`, 18 of `test_brief_intake.py` and
+four of `lib/tools/test_cost_observations.py` pass, and the 37 of the engine's `adoption` test. A trial merge
+of this run's tip with `cd6013584db1` conflicts only in the generated test inventory and one trace manifest.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -3514,7 +3576,7 @@ of the events run, the other in the commit writer's custody checks, which this r
 
 ## Next
 
-1. Review events-run cycle 28 and whatever follows, starting after `1c56cf67aca8`.
+1. Review events-run cycle 29 and whatever follows, starting after `cd6013584db1`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -3776,3 +3838,13 @@ each snapshot's rows with one row damaged, `Events.read` patched to return them.
 import-capture RESULT --receipt capture.json --store archive/trace-cuts` in the demonstration's kept folder,
 on the intact copy and on the copies that hold one such row. For the reports: the nine views, as text and
 with `--json`, from both versions on each journal, comparing standard output, standard error and exit code.
+The cycle 28 checks used an export of `cd6013584db1` and a release build of it, with cycle 27's tools beside
+its own. For the session's reactions: in a new repository and state folder, `itl run --once ID --events --
+python3 -c …` with a script that subscribes four handlers and emits two events whose input is
+`ITL_EVENT_INVOCATION`; `itl run --session` for a second step; a second session with two steps; `itl pick`
+between a step of each; `Events.emit_many` of five events citing the session, the steps and the pick; then
+each command from cycle 26's binary and from cycle 28's, comparing output and exit. For the saved heads:
+`event_demo.py --client … --keep DIR`, the files under `DIR/heads`, `factory_events.py VIEW --offline COPY --at
+HEAD` for the nine views, `test_costs.py history --offline COPY --at HEAD --json`, and
+`intake_events.briefs(Events.read(offline=COPY, at=HEAD))` and `writer_events.progress(…, "review-intake")`
+in process.
