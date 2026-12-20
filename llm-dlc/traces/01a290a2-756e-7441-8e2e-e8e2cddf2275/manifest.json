@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T14:43:23.173Z",
-  "duration_seconds": 54907,
+  "ended": "2026-12-20T14:49:53.004Z",
+  "duration_seconds": 55296,
   "stats": {
     "turns": 33,
-    "api_calls": 4189,
-    "tool_calls": 7350,
+    "api_calls": 4225,
+    "tool_calls": 7413,
     "tool_errors": 100,
     "compactions": 32,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 7813973,
-      "output_tokens": 1593755,
-      "cache_read_input_tokens": 718832174,
+      "input_tokens": 7839282,
+      "output_tokens": 1599287,
+      "cache_read_input_tokens": 726811383,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3833,
-    "Bash": 3102,
-    "apply_patch": 290,
+    "exec": 3869,
+    "Bash": 3128,
+    "apply_patch": 291,
     "spawn_agent": 82,
     "followup_task": 34,
     "wait": 7,
@@ -604,24 +604,24 @@
     {
       "index": 32,
       "started": "2026-12-20T14:27:59.290Z",
-      "ended": "2026-12-20T14:43:23.173Z",
+      "ended": "2026-12-20T14:49:53.004Z",
       "turns": 1,
-      "api_calls": 98,
+      "api_calls": 134,
       "usage": {
-        "input_tokens": 201231,
-        "output_tokens": 29871,
-        "cache_read_input_tokens": 14454104,
+        "input_tokens": 226540,
+        "output_tokens": 35403,
+        "cache_read_input_tokens": 22433313,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 207856
+      "peak_context_tokens": 232668
     }
   ],
   "log": {
-    "sha256": "ac172f0bfca82ddcbc325d4b3fb5a268d6f38dc35d87272b38fbdd10083406a6",
-    "bytes": 59136365,
-    "lines": 33193,
+    "sha256": "372e70ba01b31730fd4d6dea478cb057977fffeadea5e69a2be9239a3a071e5f",
+    "bytes": 59380844,
+    "lines": 33480,
     "gzip_bytes": null,
-    "cutId": "19f630406a5e9aa06a02f0c0eec5aa3396c8e8007b53bc10a1236d7963b72c49",
+    "cutId": "632aa1662a5c94372d492384986742ee321d9e8ca27d08f60dd1346e62461377",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1330,6 +1330,14 @@
       "summary": "Keep observed tools when a client identity changes",
       "body": "Save buffered tool events together with the stage where the Codex or agy observer lost confidence in the provider ID. Session, turn and controller views distinguish that interruption from the client result. Only a confirmed result can support a capture link.\n\nAll 3,464 selected tests passed. Ten scripted turns replayed at their own cutoffs without Git. Three conflicting agy results retained all 60, 70 and 130 pairs. Four interrupted turns under two reservations still linked to eight job requests. The previous readers and current ones agreed on 86 saved histories.",
       "log_sha256": "ac172f0bfca82ddcbc325d4b3fb5a268d6f38dc35d87272b38fbdd10083406a6"
+    },
+    {
+      "change_id": "nppttuxtuvmlqoxrrsumvuozkwmymkwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read saved events after the original worktree is gone",
+      "body": "Run explicit offline reads independently of the checkout and preserve executable lookup relative to the configured root. Live reads and writes stay there. The same exported Python client reproduced all eight reads after deleting the disposable checkout and live state. Seven projections matched the previous readers on 86 histories.\n\nAll 3,521 selected tests passed. Ten CLI cases hit Text file busy while the walkthrough built the same binary and passed on verified retry. A separate Rust run passed all 268 with retries disabled. All three scripted clients replayed eight factory stages without Git.",
+      "log_sha256": "372e70ba01b31730fd4d6dea478cb057977fffeadea5e69a2be9239a3a071e5f"
     }
   ],
   "logs": {
@@ -2122,6 +2130,15 @@
       "lines": 33193,
       "gzip_bytes": null,
       "cutId": "19f630406a5e9aa06a02f0c0eec5aa3396c8e8007b53bc10a1236d7963b72c49",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "372e70ba01b31730fd4d6dea478cb057977fffeadea5e69a2be9239a3a071e5f": {
+      "url": null,
+      "bytes": 59380844,
+      "lines": 33480,
+      "gzip_bytes": null,
+      "cutId": "632aa1662a5c94372d492384986742ee321d9e8ca27d08f60dd1346e62461377",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

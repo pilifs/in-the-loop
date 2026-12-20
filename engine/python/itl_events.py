@@ -142,12 +142,33 @@ class Events:
             history._launch = invocation, start
         return history, invocation
 
-    def _call(self, *args, raw=None, command="events"):
+    def _offline_launcher(self):
+        # Keep executable lookup relative to the configured root. Never
+        # switch to searching the caller's directory or the snapshot.
+        if os.path.dirname(self.executable):
+            return os.path.join(self.root, os.fsdecode(self.executable)), {}
+        path = os.get_exec_path()
+        if all(map(os.path.isabs, path)):
+            return self.executable, {}
+        if os.pathsep in str(self.root):
+            # This root cannot be represented in PATH.
+            return self.executable, {"cwd": self.root}
+        search = os.pathsep.join(os.path.join(self.root, p) for p in path)
+        return self.executable, {"env": dict(os.environ, PATH=search)}
+
+    def _call(self, *args, raw=None, command="events", at=None, offline=None):
         if command == "events" and args == ("append",) and self._launch:
             args = (*args, "--launch", *self._launch)
+        if at is not None:
+            args = (*args, "--at", at)
+        if offline is None:
+            cli, options = self.executable, {"cwd": self.root}
+        else:
+            args = (*args, "--offline", str(Path(offline).resolve()))
+            cli, options = self._offline_launcher()
         try:
-            result = subprocess.run([self.executable, command, *args], cwd=self.root,
-                                    input=raw, capture_output=True, timeout=self.timeout)
+            result = subprocess.run([cli, command, *args], input=raw,
+                                    capture_output=True, timeout=self.timeout, **options)
         except subprocess.TimeoutExpired:
             # A lost reply leaves the outcome unknown. Keep private arguments
             # and partial CLI output out of the caller's diagnostic.
@@ -161,13 +182,6 @@ class Events:
             raise ValueError(message)
         return json.loads(result.stdout)
 
-    @staticmethod
-    def _selection(at, offline):
-        args = [] if at is None else ["--at", at]
-        if offline is not None:
-            args.extend(["--offline", str(Path(offline).resolve())])
-        return args
-
     def contributions(self, revision="HEAD", *, offline=None, at=None):
         """Read one commit's assertions and the invocations they currently cover.
 
@@ -176,34 +190,32 @@ class Events:
         """
         if not isinstance(revision, str) or not revision or revision.startswith("-"):
             raise ValueError("expected a commit revision")
-        return self._call(revision, "--json", *self._selection(at, offline), command="why")
+        return self._call(revision, "--json", command="why", at=at, offline=offline)
 
     def read(self, *, offline=None, focus=None, at=None):
         """Read the journal or one record's inputs and results. Never run handlers."""
-        args = self._selection(at, offline)
-        if focus is not None:
-            args.extend(["--from", focus])
-        return self._call("--json", *args)
+        args = [] if focus is None else ["--from", focus]
+        return self._call("--json", *args, at=at, offline=offline)
 
     def inspect(self, ident, *, offline=None, at=None):
         """Read one application event by ID, checking only its pack against the journal."""
-        return self._call("inspect", ident, "--json", *self._selection(at, offline))
+        return self._call("inspect", ident, "--json", at=at, offline=offline)
 
     def lookup(self, ids, *, offline=None, at=None):
         """Read a set of application events at one head. Absent IDs have no entry."""
-        rows = self._call("lookup", *self._selection(at, offline), raw=_encode(list(ids)))
+        rows = self._call("lookup", raw=_encode(list(ids)), at=at, offline=offline)
         return {row["id"]: row for row in rows}
 
     def reactions(self, *, focus=None, session=None, offline=None, at=None):
         """List requests downstream of one ID, a session and its steps, or the whole journal."""
         if focus is not None and session is not None:
             raise ValueError("choose either focus or session")
-        args = self._selection(at, offline)
+        args = []
         if focus is not None:
             args.extend(["--from", focus])
         if session is not None:
             args.extend(["--session", session])
-        return self._call("reactions", "--json", *args)
+        return self._call("reactions", "--json", *args, at=at, offline=offline)
 
     def reaction(self, trigger, name, *, offline=None, at=None):
         """Read a v1 request with its optional outcome. None means no request."""
@@ -238,7 +250,7 @@ class Events:
         args = ["changes", "--groups", str(groups)]
         if after is not None:
             args.extend(["--after", after])
-        return self._call(*args, *self._selection(at, offline))
+        return self._call(*args, at=at, offline=offline)
 
     def pages(self, after=None, *, at=None, groups=32, offline=None):
         """Read through one verified head, excluding later appends. Never dispatch."""

@@ -45,6 +45,28 @@ class Deadlines(unittest.TestCase):
         self.assertEqual([call.kwargs["timeout"] for call in run.call_args_list], [None, 2])
 
 
+class Snapshots(unittest.TestCase):
+    def test_offline_reads_keep_the_executable_relative_to_the_configured_root(self):
+        result = subprocess.CompletedProcess([], 0, stdout=b"{}")
+        with patch.dict(os.environ, PATH="bin::/usr/bin"), patch("subprocess.run", return_value=result) as run:
+            history = Events("old-worktree")
+            history.contributions("a" * 40, offline="copy")
+            args, options = run.call_args
+            self.assertEqual(args[0][:4], ["itl", "why", "a" * 40, "--json"])
+            self.assertEqual(args[0][-2:], ["--offline", os.path.abspath("copy")])
+            self.assertIsNone(options.get("cwd"))
+            self.assertEqual(options["env"]["PATH"], f"{history.root}/bin:{history.root}/:/usr/bin")
+            self.assertEqual(os.environ["PATH"], "bin::/usr/bin")
+            unusual = Events("work:tree")
+            unusual.inspect("example", offline="copy")
+            self.assertEqual(run.call_args.kwargs["cwd"], unusual.root)
+            self.assertNotIn("env", run.call_args.kwargs)
+            Events(history.root, "bin/itl").inspect("example", offline="copy")
+            self.assertEqual(run.call_args.args[0][0], str(history.root / "bin/itl"))
+            history.inspect("--offline")
+            self.assertEqual(run.call_args.kwargs["cwd"], history.root)
+
+
 class Batches(unittest.TestCase):
     def setUp(self):
         self.groups = []

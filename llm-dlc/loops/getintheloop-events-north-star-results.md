@@ -4,6 +4,13 @@
 
 ## Where the work stands
 
+The [exported Python reader](../../engine/python/events.md#record-an-application-event)
+can keep using a snapshot after removal of the original checkout. One
+client reproduced all eight reads at a saved revision after its disposable
+worktree and live state were deleted, including the commit assertions and
+the exact reaction outcome. A live read, append and emit still required
+the original directory. No callback ran during replay.
+
 [Client observation](../factory-events.md#follow-a-client-turn) now records
 where it stopped when provider identities disagree. In disposable agy turns
 with a conflicting result, 60, 70 and 130 tool calls previously left 0,

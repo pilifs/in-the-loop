@@ -32,6 +32,15 @@ one object in the same format as an item of `history.read()`. You can supply
 journal and the pack holding that event. Other packs can remain unread.
 An unknown ID or a standard observation such as a session gives an error.
 
+You can keep the same `Events` object after removing the original worktree.
+Pass `offline=copy` on each read. The client needs the saved directory and
+an accessible ITL executable. Use an absolute path to a trusted installation
+outside the worktree if you plan to delete it. Relative executable paths
+and relative entries on `PATH` still refer to the configured worktree.
+When the worktree path contains a colon, a relative `PATH` search still
+needs the original directory. An absolute executable avoids that lookup.
+Live reads and writes always use that worktree, even after an offline read.
+
 ## Follow a commit to automatic work
 
 After linking individual steps with `itl link --invocation ID HEAD`, use

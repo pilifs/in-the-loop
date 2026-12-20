@@ -2070,6 +2070,20 @@ assert "completion unknown" in subprocess.check_output(
 assert any(page["events"] == rows[5:105] for page in rest)
 assert h.changes(after, offline=path) == dict(head=after,through=after,events=[])
 assert [r for page in h.pages(first["through"],offline=path,groups=3) for r in page["events"]] == rows
+# A long-lived reader can reopen a snapshot after losing its checkout.
+# Its live operations must never switch to the caller's current repository.
+gone = Events(Path(sys.argv[2]) / "removed-checkout", sys.argv[1])
+saved = dict(offline=path, at=after)
+assert gone.read(focus=start, **saved) == rows[:5] + rows[-2:]
+assert gone.inspect(join, **saved) == rows[-1]
+assert list(gone.lookup(ids, **saved).values()) == wanted
+assert gone.reactions(session=session, **saved) == [summary]
+assert gone.reaction(rows[2]["id"], "count", **saved)["outcome"] == rows[4]
+assert [e for page in gone.pages(**saved) for e in page["events"]] == rows
+for operation in (lambda: gone.read(at=after), lambda: gone.append([tail])):
+    try: operation()
+    except FileNotFoundError: pass
+    else: raise AssertionError("live operation lost its worktree")
 delta = h.changes(after)
 assert [r["key"] for r in delta["events"]] == ["tail"]
 assert delta["head"] == delta["through"] and delta["head"] != after
