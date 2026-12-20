@@ -127,7 +127,7 @@ def reviewed(row, by_id):
     return result
 
 
-def claims(rows):
+def claims(rows, name=None):
     """Group by exact case and plan bytes. Keep all reviewed editions and unreviewed attempts."""
     by_id = {r["id"]: r for r in rows if r["version"] == 1 and r["source"].startswith("java/")}
     groups, registered = {}, {}
@@ -159,7 +159,16 @@ def claims(rows):
                 claim["reviews"].append(reviewed(row, by_id))
             else:
                 claim["attempts"].append(dict(**data, event=ref, observation=kind))
-    return list(groups.values())
+    if name is None:
+        return list(groups.values())
+    selected = []
+    for plan in groups.values():
+        plan["claims"] = [c for c in plan["claims"] if c["claim"] == name]
+        if plan["claims"]:
+            observed = {(a["job"], a["executionSha256"]) for c in plan["claims"] for a in c["attempts"]}
+            plan["executions"] = [e for e in plan["executions"] if (e["job"], e["executionSha256"]) in observed]
+            selected.append(plan)
+    return selected
 
 
 def describe_side(side):

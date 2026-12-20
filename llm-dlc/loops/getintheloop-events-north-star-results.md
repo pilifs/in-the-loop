@@ -109,6 +109,18 @@ The first recorded stop on the Jackson Core 1772 fix was the missing JDK 21 impl
 three-argument `Class.forName`. Retry each only after the checker supports the corresponding
 operation faithfully or the registered scope justifies a replacement. The JVM results remain separate.
 
+## From review intake to an accepted file
+
+The [review walkthrough](../factory-events.md#follow-the-accepted-review) runs the ordinary
+review intake, input freeze, preparation and acceptance handlers on retained Commons IO 879
+outputs. A new local review differs in bytes from the historical report. Its accepted digest
+selects exactly six reviewed sides. Review intake settled both notifications. One requested
+the review and the other was covered. Only the request became an input to `PrepareReview`.
+
+The new demonstration recorded 68 events and added zero on repeat import. The local commit
+service still uses Git plumbing and a fixture evaluator. A missing delivery acknowledgment
+leaves a gap in an imported command. Import preserves that original selection on retries.
+
 ## From assessment to local delivery
 
 The [release view](../factory-events.md#check-what-reached-a-destination) follows the precise
@@ -136,4 +148,4 @@ A nested payload accepted at the JSON depth limit once made its entire pack unre
 
 One local timing check appended 256 small events into a fresh store three times with each debug binary. Median wall time fell from 1.152 seconds with 256 payload files to 0.061 seconds with one. Retries in reverse order added nothing. Each pack is checked against its commitment on read. This measures one local command and filesystem. Every process still verifies the journal. Long-lived services, large imports and independent worktrees need separate capacity planning.
 
-The ordinary scheduler, Java reviewer and release guard keep their authority. The integration uses a fixture provider, a disposable queue and prepared review manifest, a private worker, historical proof outputs and an ephemeral local destination. The observer can miss a submission if interrupted after publication. The projection can be rebuilt from recorded facts. Recovery of an unknown external outcome still belongs to the effect owner. There was no operational queue migration, provider call, upstream filing or release.
+The ordinary scheduler, Java reviewer and release guard keep their authority. The integration uses a fixture provider, a disposable queue and Git admission fixture, a private worker, historical proof outputs and an ephemeral local destination. The observer can miss a submission if interrupted after publication. The projection can be rebuilt from recorded facts. Recovery of an unknown external outcome still belongs to the effect owner. There was no operational queue migration, provider call, upstream filing or release.

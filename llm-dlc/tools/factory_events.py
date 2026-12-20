@@ -271,6 +271,8 @@ class Java:
             for side, answer in claim["sides"].items():
                 if side not in ("parent", "fix") or (pin, name) not in self.claims:
                     raise ValueError("review names an unregistered claim or comparison side")
+                if not isinstance(answer, dict) or "conclusion" not in answer:
+                    raise ValueError("review has no individual side conclusions. Use --plan-only for its registration")
                 receipt = answer.get("receipt")
                 matches = support.get((name, side, receipt), [])
                 if answer["conclusion"] != "open" and not matches:
@@ -419,13 +421,9 @@ def main():
         return print(json.dumps(reports)) if args.json else workflow_events.describe(reports)
     if args.action == "claims":
         import claim_events
-        reports = claim_events.claims(history.read(offline=args.offline))
-        if args.claim:
-            for plan in reports:
-                plan["claims"] = [c for c in plan["claims"] if c["claim"] == args.claim]
-            reports = [p for p in reports if p["claims"]]
-            if not reports:
-                parser.error("no recorded registration for this claim")
+        reports = claim_events.claims(history.read(offline=args.offline), args.claim)
+        if args.claim and not reports:
+            parser.error("no recorded registration for this claim")
         return print(json.dumps(reports)) if args.json else claim_events.describe(reports)
     if args.action == "jobs":
         groups = job_events.progress(history.read(offline=args.offline), args.job)
@@ -458,8 +456,9 @@ def main():
     elif args.action == "import-writer":
         import writer_events
         records = json.loads((args.folder / "events.json").read_bytes())
-        writer_events.snapshot(group, records, json.loads((args.folder / "deliveries.json").read_bytes()),
-                               links=writer_events.evidence_links(history.read(), records))
+        deliveries = json.loads((args.folder / "deliveries.json").read_bytes())
+        writer_events.snapshot(group, records, deliveries,
+                               links=writer_events.evidence_links(history.read(), records, deliveries))
     else:
         tree = None
         if args.history_rev is not None:
@@ -486,6 +485,8 @@ def main():
                         case.execution(group, job)
                 elif not args.plan_only:
                     case.collect(group)
+        except (KeyError, TypeError, AttributeError):
+            parser.error("unsupported project record. Use --plan-only for a registered Java plan")
         except FileNotFoundError as exc:
             parser.error(f"missing {Path(exc.filename).name}. Use --plan-only before setup or --job JOB before review")
         except ValueError as exc:

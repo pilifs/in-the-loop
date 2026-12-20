@@ -79,7 +79,11 @@ class Integration(unittest.TestCase):
         stage.collect(reviewed)
         self.assertTrue(all(r in reviewed.rows for r in [*initial.rows, *fetched.rows]))
         rows = {events.identity(r["source"], r["key"]): r for r in reviewed.rows}
-        report, = claim_events.claims([dict(r, id=k) for k, r in rows.items()])
+        records = [dict(r, id=k) for k, r in rows.items()]
+        report, = claim_events.claims(records)
+        finite, = claim_events.claims(records, "q1")
+        self.assertEqual(len(finite["executions"]), 1)
+        self.assertNotEqual(finite["executions"][0]["job"], job)
         claim, = [c for c in report["claims"] if c["claim"] == "accent-score-is-zero"]
         self.assertEqual([s["formalConclusion"] for s in claim["reviews"]], ["refuted", "established"])
         for side in claim["reviews"]:
@@ -271,6 +275,25 @@ class Integration(unittest.TestCase):
                          {"ok": [receipt], "case": [receipt], "view": [answer]})
         rows.append(dict(events.event("writer/r", "ok", "JobReceiptObserved", {}), id="prior"))
         self.assertEqual(writer_events.evidence_links(rows, records)["ok"], [])
+
+        plan = group.add("java/path", "revision", "PlanRecorded", dict(case="path", planSha256="plan"))
+        rows = [dict(row, id=events.identity(row["source"], row["key"])) for row in group.rows]
+        evidence = record("evidence", "ReviewEvidenceAvailable", job="job", case="path",
+                          aggregate="review/path", receipt="pin")
+        request = record("command", "PrepareReview", aggregate="review/path", command="chosen", generation=2,
+                         payload=dict(source="cut", receipts=["job"], plan="plan"))
+        detail = dict(reviewCommand="chosen", source="cut", generation=2, reason="private advice")
+        done = dict(event="evidence", consumer="review-intake", state="done", detail=detail)
+        def inputs(delivery, scan=(evidence, request)):
+            return writer_events.evidence_links(rows, scan, [delivery])["command"]
+        self.assertEqual(inputs(done), [plan, events.identity("writer/r", "evidence")])
+        for changed in (dict(source="different"), dict(generation=1), dict(reviewCommand="other"),
+                        dict(state="covered")):
+            self.assertEqual(inputs(dict(done, detail={**detail, **changed})), [plan])
+        self.assertEqual(inputs(dict(done, state="waiting")), [plan])
+        self.assertEqual(inputs(done, [request, evidence]), [plan])
+        rows.append(dict(events.event("writer/r", "command", "PrepareReview", {}), id="prior"))
+        self.assertEqual(inputs(done), [])
 
     def test_retained_wave_links_discovery_admission_launch_and_each_reviewed_side(self):
         from unittest.mock import patch

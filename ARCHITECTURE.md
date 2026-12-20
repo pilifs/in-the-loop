@@ -656,6 +656,10 @@ matches the finding confirmation by revision, checks the decision history agains
 and verifies the receipt's signed authorization and exact selection. `factory_events.py releases`
 reads those events alone. It distinguishes the initial boundary, a fresh selection and a
 selection carried through a checkpoint. Its exact match requires equality of the complete output manifests.
+For `PrepareReview` the adapter matches a unique recorded plan by case and plan digest.
+It takes an earlier evidence link from a completed review intake delivery only when the command,
+source, case, generation and selected job agree. Later coverage confers no such link.
+The accepted `ViewPublished` selects the reviewed sides by case and exact review bytes.
 The optional live consumer refreshes a private file.
 `sync.py writer status --history DIRECTORY` uses only the recorded cut for progress and viewer invalidations.
 It skips authority discovery and SQLite. The ordinary status command retains the live writer.

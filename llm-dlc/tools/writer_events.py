@@ -20,13 +20,21 @@ _BY_KIND = {
 }
 
 
-def evidence_links(rows, records):
+def evidence_links(rows, records, deliveries=()):
     """Choose earlier evidence by the exact version the writer observed.
 
     A second import preserves the inputs of the original observation. Later
     discoveries cannot retroactively become inputs to an earlier event.
     """
     receipts, reviews, prior = {}, defaultdict(list), {}
+    plans = defaultdict(list)
+    # Only a successful intake acknowledgment identifies the selected command.
+    # A later coverage receipt does not mean that this event prompted a review.
+    intake = {d["event"]: d["detail"] for d in deliveries
+              if d["consumer"] == "review-intake" and d["state"] == "done"
+              and isinstance(d.get("detail"), dict) and d["detail"].get("reviewCommand")
+              and d["detail"].get("state") != "covered"}
+    selections = defaultdict(list)
     for row in rows:
         source, kind, data = row["source"], row["kind"], row["data"]
         if row["version"] != 1:
@@ -34,6 +42,8 @@ def evidence_links(rows, records):
         if kind == "JobCollected" and source.startswith("collector/"):
             if source == "collector/" + data["job"] and row["key"] == data["receiptSha256"]:
                 receipts[data["job"], row["key"]] = row["id"]
+        elif kind == "PlanRecorded" and source.startswith("java/") and source[5:] == data.get("case"):
+            plans["review/" + data["case"], data["planSha256"]].append(row["id"])
         elif kind == "ClaimReviewed" and source.startswith("java/"):
             reviews["review/" + source[5:], data["reviewSha256"]].append(row["id"])
         elif source.startswith("writer/"):
@@ -43,11 +53,26 @@ def evidence_links(rows, records):
         p = record["payload"]
         ident = p["id"]
         key = ("writer/" + p["repository"], ident)
+        if p["kind"] == "ReviewEvidenceAvailable" and ident in intake:
+            detail = intake[ident]
+            selections[p["repository"], detail["reviewCommand"]].append((p, detail))
         if key in prior:
             links[ident] = prior[key]
         elif p["kind"] in ("JobReceiptObserved", "ReviewEvidenceAvailable"):
             if ref := receipts.get((p.get("job"), p.get("receipt"))):
                 links[ident] = [ref]
+        elif p["kind"] == "PrepareReview" and p.get("command") and isinstance(p.get("payload"), dict):
+            selection = p["payload"]
+            matched = plans.get((p["aggregate"], selection.get("plan")), [])
+            refs = matched.copy() if len(matched) == 1 else []
+            for evidence, detail in selections[p["repository"], p["command"]]:
+                if (evidence["aggregate"] == p["aggregate"] == "review/" + evidence["case"]
+                        and detail.get("source") and detail["source"] == selection.get("source")
+                        and detail.get("generation") and detail["generation"] == p.get("generation")
+                        and (not evidence.get("job") or evidence["job"] in (selection.get("receipts") or []))):
+                    refs.append(identity(key[0], evidence["id"]))
+            if refs:
+                links[ident] = refs
         elif p["kind"] == "ViewPublished" and p["aggregate"].startswith("review/"):
             pin = p.get("files", {}).get("review.json")
             if refs := reviews.get((p["aggregate"], pin)):

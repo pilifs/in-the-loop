@@ -259,45 +259,76 @@ def publish_review(history, folder, writer, base, case, result, local):
 
     job, = case.jobs
     original = project_evidence.JobOutput(ROOT, job)
-    path = original.directory / "result.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(original.raw)
+    # The writer reopens this case's inputs from the selected commit.
+    asset = Path(case.plan["route"]["asset"])
+    target = json.loads((ROOT / asset / "target.json").read_bytes())
+    members = [original.directory / "result.json", original.directory / "changes.diff",
+               Path(case.path) / "handoff.json", Path("verification/batches") / (case.pair["entry"] + "-proof.json"),
+               asset / "target.json", *(asset / path for path in target["preparation"]["capturedBuilds"].values())]
+    for member in members:
+        require(not member.is_absolute() and ".." not in member.parts, "unexpected retained input path")
+        member.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / member, member)
     Path("verification/test-costs").mkdir()
     Path("verification/test-costs/fixture.json").write_text("{}")
     local_path = result.directory / "result.json"
-    tip = commit("Collect local and retained receipts", path, local_path, "verification/test-costs", "count.txt")
-    first = admit("collect", tip)
+    tip = commit("Collect local and retained receipts", *members, local_path, "verification/test-costs", "count.txt")
+    admit("collect", tip)
     for consumer, handler in [("notify", writer_attention.landing), ("projections", writer_projections.schedule)]:
         work = writer_effects.work(writer, consumer, lambda e: handler(writer, e))
         require(work[0]["state"] == "done", f"{consumer} failed")
     require(admit("already-present", tip)["kind"] == "SubmissionSatisfied", "expected satisfied submission")
-    review = Path(case.path) / "review.json"
-    review.parent.mkdir(parents=True, exist_ok=True)
-    review.write_bytes((case.directory / "review.json").read_bytes())
-    manifest = dict(case=case.path, files={"review.json": digest(review.read_bytes())},
-                    inputSha256=digest(original.raw), registration=case.force["planSha256"],
-                    receipts=[job], handler="local-review")
     with writer.ledger() as db:
         available, = [r for r in db.lookup() if r["kind"] == "ReviewEvidenceAvailable" and r.get("job") == job]
-        command = db.issue(first["repository"], "local-review", "PrepareReview", "review/" + case.path,
-                           {"source": tip, "digest": manifest["inputSha256"], "receipts": [job]}, [])
+    requested, = writer_effects.work(writer, "review-intake", lambda e: writer_reviews.intake(writer, e),
+                                     event=available["id"])
+    require(requested["state"] == "done", "review intake failed")
+    command = requested["result"]["reviewCommand"]
+
+    # Only Git plumbing and the local fixture evaluator replace the site's
+    # jj submission service. Review preparation and acceptance are real.
+    def publish(authority, services, submission, before, files, message, *, fence, manifest):
+        require(authority is writer and before == tip and submission == "review/" + command and not fence(None),
+                "unexpected review submission")
+        for name, data in files.items():
+            path = Path(name)
+            require(path.resolve().is_relative_to(history.root), "review path outside fixture")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        revision = commit(message, *files)
+        return admit(submission, revision, preparedManifest=manifest)
+
+    from unittest.mock import patch
+    with patch.object(writer_reviews.writer_outputs, "publish", publish):
+        completed, = writer_effects.work(writer, "review", lambda e: writer_reviews.apply(None, writer, e))
+    require(completed["state"] == "done", "review preparation or acceptance failed")
+    with writer.ledger() as db:
+        accepted = db.command(command)
+        require(writer_reviews.covers(writer, accepted, available, git("rev-parse", "HEAD")),
+                "published review did not cover the requested receipt")
+        writer_reviews.cover_intake(writer, db, accepted)
+    here = Java(history.root, history.root / case.path)
+    group = Group(history)
+    here.register(group)
+    here.collect(group)
+    require(here.review_pin == accepted["answer"]["files"]["review.json"], "different review accepted")
+    require(len(group.flush()) == 6, "review should add only its six conclusions")
+    print("Accepted freshly prepared review", command)
     Path("summary.md").write_text("A tie rounds up.\n")
     Path("held.md").write_text("Private synthetic material.\n")
     Path("verification/fixture.txt").write_text("1.5 -> 2\n")
-    revision = commit("Accept retained report and local fixture", review, "summary.md", "held.md", "verification/fixture.txt")
-    accepted = admit("review/" + command["id"], revision, preparedManifest=commit_writer.key(manifest))
-    with writer.ledger() as db:
-        writer_reviews.accepted(db, writer, available, command, accepted, manifest)
-    group = Group(history)
+    revision = commit("Local disclosure fixture", "summary.md", "held.md", "verification/fixture.txt")
+    admit("disclosure-fixture", revision)
     disclosures = release(group, writer, base, revision, folder)
     with writer.ledger() as db:
         records, deliveries = db.scan_events(), db.status()
         expected = db.consumer_progress()
-    links = {**disclosures, **writer_events.evidence_links(history.read(), records)}
+    intake = [d for d in deliveries if d["consumer"] == "review-intake"]
+    require(len(intake) == 2 and all(d["state"] == "done" for d in intake)
+            and sum(d["detail"].get("state") == "covered" for d in intake) == 1, "incomplete review intake")
+    links = {**disclosures, **writer_events.evidence_links(history.read(), records, deliveries)}
     for row in records:
         p = row["payload"]
-        if p["kind"] == "PrepareReview":
-            links[p["id"]] = [identity("writer/" + first["repository"], available["id"])]
         if p["kind"] == "SubmissionRecorded" and p["submission"] == "collect":
             links[p["id"]] = [local, case.jobs[job]]
     target = folder / "progress.json"
@@ -309,7 +340,7 @@ def publish_review(history, folder, writer, base, case, result, local):
     import publication_guard
     rescanned = writer_events.disclosure(group, publication_guard.Guard(writer))
     require(rescanned == disclosures, "reopening disclosure changed the recorded support")
-    writer_events.snapshot(group, records, deliveries, links=writer_events.evidence_links(history.read(), records))
+    writer_events.snapshot(group, records, deliveries, links=writer_events.evidence_links(history.read(), records, deliveries))
     require(group.flush() == [], "writer import duplicated history")
     before = history.read()
     require("Private synthetic material" not in json.dumps(before), "held bytes entered history")
@@ -330,6 +361,10 @@ def publish_review(history, folder, writer, base, case, result, local):
     review, = [r for r in replay if r["kind"] == "ViewPublished"]
     selected = history.read(offline=archive, focus=review["id"])
     require(sum(r["kind"] == "ClaimReviewed" for r in selected) == 6, "accepted review lost its evidence")
+    prepared, = [r for r in selected if r["kind"] == "PrepareReview"]
+    require(prepared["inputs"] == [here.registration, identity("writer/" + available["repository"], available["id"])],
+            "review lost the selected job or registration")
+    print("Accepted review in ITL", review["id"])
     import intake_events
     require(intake_events.briefs(before) == intake_events.briefs(replay), "offline brief projection changed")
     require(sum(r["kind"] == "BriefAdmitted" for r in selected) == 1, "review lost the approved input")
@@ -437,8 +472,6 @@ def demo(folder, cli):
     require(all(len(c["attempts"]) == 2 and not c["reviews"] for c in observed["claims"]),
             "execution and review were not independent")
     print("Collected", original.parent.name, "before review")
-    case.collect(group)
-    require(len(group.flush()) == 6, "review should add only its six conclusions")
     print("One local job, two requests.", job)
     publish_review(history, folder, writer, base, case, result, local)
     return root

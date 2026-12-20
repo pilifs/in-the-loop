@@ -36,7 +36,8 @@ decision and definition. The demo reads the resulting plan from ITL to configure
 The generation check records three claims in a copy containing only the plan and comparison.
 The scripted client submits the same manifest twice. The runner counts the recorded claims once.
 Each side of the historical comparison uses the original Java job, separate from that local count.
-The writer accepts the retained report, then an automatic refresh records its request and outcome.
+The writer prepares a fresh review from the collected outputs and verifies the accepted files.
+An automatic refresh records its request and outcome.
 The example checks the resulting consumer progress and viewer invalidations against the writer,
 deletes just the derived file and rebuilds it from the saved ITL snapshot without a writer.
 A second import adds zero observations. A pending obligation stays pending.
@@ -114,6 +115,7 @@ specification digest for direct requests. The original requested row may differ 
 A later reuse can match an older receipt. It cannot become the cause of the execution.
 Older direct observations without a specification pin stay unmatched.
 The example records its own use of the count only after checking the output and both matches.
+The demo explicitly supplies this local check as an input to the collection submission.
 
 To import a collected result from another trusted checkout into the current worktree, run
 `factory_events.py import-job JOB --root CHECKOUT` with the script's absolute path and `--itl` as above.
@@ -121,6 +123,25 @@ This reads the named receipt without executing the job. Repeating the import add
 If the first demo already linked requests directly to admission, importing the same receipt
 preserves those inputs and adds only the previously missing collection timestamp.
 The view needs neither the job checkout nor a running scheduler after import.
+
+## Follow the accepted review
+
+Run the following commands in the checkout after the demo. Both read the snapshot.
+
+```sh
+python3 llm-dlc/tools/sync.py writer status --history "$copy" --itl "$itl" --consumer review-intake
+python3 llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "$copy"
+```
+
+Follow the **parent** review ID with `"$itl" events --offline "$copy" --from ID`.
+The inputs lead through the checker execution to its original receipt. The result leads
+to `ViewPublished`. Follow that publication ID in turn to see all six reviewed sides,
+the selected plan and the request that reached the review handler.
+
+A registration and a collected receipt each made evidence available. One delivery requested
+the review. The accepted review covered the other notification. Inspecting this snapshot
+never schedules either delivery. A writer scan without a matching delivery acknowledgment
+can still record the prepared command. Its original inputs stay fixed on a later import.
 
 ## Check what reached a destination
 
@@ -225,6 +246,8 @@ recorded run, affected claims and earlier jobs. Workers identify plan bytes, so 
 cannot distinguish two revisions with identical contents. A checker's execution can have no
 review yet. Only the Java review supplies the conclusion. A previous registration missing from
 the checkout stays separate as `EarlierExecution` when the review identifies it as such.
+Filtering by claim lists only jobs with a row for that claim. A reassessment that reports only
+a pair-level outcome cannot supply individual side conclusions. Use `--plan-only` there.
 
 ### Follow a sealed capture
 
@@ -291,7 +314,7 @@ still refers to its own handoff.
 | Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored | The jobs view matches two requests to one receipt. A private runner executes a tiny build. |
 | Registration and checks | `project_plan` check and revise, collector outputs → ClaimRegistered, PlanRecorded, ExecutionRecorded, CheckerExecuted or WorkerOutput | The claims view follows registration before setup and individual collected attempts before review. Commons IO 879 reuses one retained job for three claims. |
 | Qualification | `project_review.verify_target` and the retained review → ClaimReviewed, CallerQualification | The claims and cases views keep each side's JVM observation, later caller receipt and formal outcome distinct. No new prover runs. |
-| Landing and review | Git, `Authority.admit`, receipt and projection handlers, `writer_reviews.accepted` → CommitLanded, SubmissionSatisfied, ViewPublished | The viewer distinguishes evidence availability and acceptance. A fixture evaluator and prepared manifest replace production admission and preparation. |
+| Landing and review | Git, `Authority.admit`, receipt and projection handlers, `writer_reviews.accepted` → CommitLanded, SubmissionSatisfied, ViewPublished | The viewer distinguishes evidence availability and acceptance. Ordinary intake and preparation run against the retained inputs. Local Git plumbing and a fixture evaluator replace the jj submission service. |
 | Disclosure | `finding_decisions` and the rehearsal guard → FindingAssessed, DisclosureDecision, EvidenceDelivered | The releases view matches the synthetic assessment revision and exact output manifest to a local receipt. One item stays pending. No issue filing or human approval is inferred. |
 | Projections | Writer observations and delivery state → DeliveriesObserved, Requested, Completed | Recorded writer status and the existing viewer invalidation function rebuild without the source database. No viewer is deployed. |
 
