@@ -752,7 +752,8 @@ class History:
     def _trial(self, t, roots, at, directory=None):
         parent = t["parent"]
         if self._projection is None:
-            prior = self._workflow(parent, self._binary)
+            if self._workflow(parent, self._binary).pin != self.pin:
+                raise ValueError("trial parent differs from this inventory")
         else:
             # Rust checked that the previous head precedes every new root.
             # It saw the whole prefix. Keep our narrower branch, including
@@ -765,8 +766,9 @@ class History:
                 for key in step["context"] + step["inputs"]:
                     if key in full and steps.get(key) != full[key]:
                         raise ValueError("new evidence needs an excluded or updated start, reopen the original trial")
-            prior = self._workflow(parent, self._binary, subjects=self.claims)
-        if t["parent"]["revision"] != self.revision or prior.pin != self.pin:
+            # A branch is what its projection and its own claims build, so there is no second
+            # inventory to compare with this one: the journal head alone names the parent.
+        if t["parent"]["revision"] != self.revision:
             raise ValueError("trial parent differs from this inventory")
         if (t["alternative"], *t.get("additional", ())) != roots or (at is not None and t["revision"] != at):
             raise ValueError("wrong experiment or evidence revision")

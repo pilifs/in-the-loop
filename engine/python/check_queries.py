@@ -439,6 +439,9 @@ def check_supplies(binary):
             return History.replay(raw, directory=archived, expected=change.question, binary=binary)
         rebuilt, actual = receive(reply)
         assert actual.receipt() == change.receipt() and rebuilt.export() == branch.export()
+        # A branch is what its projection and its own claims build. A trial on a branch relies on that:
+        # it compares journal heads, and builds no second inventory to compare pins.
+        assert History._workflow(branch._projection, binary, subjects=branch.claims).pin == branch.pin
         assert rebuilt.pin != History.local(archived, at=branch.revision, binary=binary).pin
         assert rebuilt.pack(actual.receipt()) == reply
         refused(lambda: receive(reply+b" "))

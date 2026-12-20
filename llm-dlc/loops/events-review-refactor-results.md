@@ -60,7 +60,8 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   memory at 8,000 steps and more, and the client's own build of that workflow 31 to 50% less, so a local read
   from Python takes 24 to 34% less in all; a command that compares the journal at two heads (`impact --since`
   and the request forms that report progress) replays it once where it replayed it twice, and takes 16 to 17%
-  less time and 26 to 29% less memory when the earlier head is recent; neither they nor `itl pick` and `itl demo`
+  less time and 26 to 29% less memory when the earlier head is recent, and a trial attached to a branch in the
+  Python client builds one history where it built two, 23 to 34% less; neither they nor `itl pick` and `itl demo`
   end in a panic any more when their reader leaves, as with `| head`.
 - **Scaling:** every catalog command and every journal-reading command was run at three sizes and is linear in
   its input. Nothing super-linear was found in landed code; the costs seen that grow faster than their input are
@@ -2041,6 +2042,34 @@ test, the last one only since the extension. The engine's 258 tests pass.
 A pair of prefixes now costs what one does. What is left above verification in such a command is one projection
 and the print; the request forms (`--status`, `--budget`) gain the same, by the same function.
 
+### A trial on a branch builds one history
+
+`History.trial` in `engine/python/itl.py` asks the engine for the pair of prefixes above and attaches the new
+evidence to the history it was called on. It first built the parent a second time, from the engine's projection,
+to compare that history's pin with its own. For a history read from a journal this is the check that the engine's
+parent is this inventory, and it is what refuses a hand-made inventory under a real head. A branch of an earlier
+trial keeps the projection it was built from, and there the second build was made from that same projection and
+the branch's own claims: the same inputs, so the same pin, every time. That build is gone. The journal head still
+names the parent, and the check of new evidence against an excluded or updated start is as it was. Nothing
+changes for a history read from a journal.
+
+The contract `check_queries.py` now holds what the removal relies on, in the check that already makes a branch of
+a branch: a branch built again from its projection and its own claims has the branch's pin. Negated once, it
+fails `guard_competing_experiments_and_reconcile_every_attempt_at_its_own_head`. On three generated journals a
+trial on a local history and a trial on its branch give the same pins, exports, evidence and recorded trials from
+the module before and after, with the same three refusals. The tests chosen for the change pass, 860 in 84
+targets.
+
+| Best of 3 | 2,000 steps | 8,000 steps | 32,000 steps |
+|---|---:|---:|---:|
+| A trial on a local history, the control | 98 to 92 ms | 393 to 386 | 1,998 to 2,040 |
+| A trial on its branch | 91 to 70 ms | 418 to 310 | 2,019 to 1,342 |
+
+`History.replay`, which rebuilds a review trial by trial, saves one build for each trial after the first. One
+pair is still read twice in a file this run may edit and was left: `--successor` reviews the same two heads for
+the predecessor and for the successor (`engine/cli/src/impact/request/recovery.rs:29,96`), in a command that runs
+once for a failed experiment.
+
 ### What grows with the journal and with the catalog
 
 Both halves of `itl` were run at three sizes to look for a cost that grows faster than its input.
@@ -2206,6 +2235,11 @@ file is the events run's to edit.
   second replay of the view in `sessions.rs` could go as it did in `inference.rs`. That file is the events run's.
   Since cycles 13 and 14 both commands take the workflow from the history the store verified, so the second
   verification is gone; the view is still projected by the store and the workflow by the command.
+- **A recorded start under a request projects twice.** `itl run --request` reads the whole workflow before it
+  records the start (`engine/cli/src/capture.rs:102`), and the request's guard then projects the parent prefix
+  from the first group again (`engine/cli/src/impact/request/guard.rs:53,72`). One `TrialWindow::read` in the
+  recorder would give both from one replay ([above](#a-pair-of-prefixes-in-one-replay)); `capture.rs` is the
+  events run's.
 - **The journal's own file.** `engine/src/journal.rs`, `engine/tests/event_engine.rs` and `engine/README.md`
   are the events run's since cycle 14. What is left in a verification after the rule's own reader is the hash
   (54%), the encoding of the witness (21%) and the reader (15%); a further step there (a hardware SHA-256, which
@@ -2259,6 +2293,8 @@ cd engine && cargo test --locked -p itl --bin itl a_saved_workflow
 # what an edge may name: the completions of earlier groups, with the outputs they had then; and a pair of
 # prefixes read in one replay against each read alone
 cd engine && cargo test --locked -p itl-standard --test observations a_trial
+# the client's contract: a branch built again from its projection and its own claims has the branch's pin
+cd engine && cargo test --locked -p itl --test adoption guard_competing
 # a rule's own reader: every kind of record from its encoding, and the journal's check of a reader that is wrong
 cd engine && cargo test --locked -p itl-standard --test observations v1_session
 cd engine && cargo test --locked -p itl-engine --test event_engine journal_inputs
