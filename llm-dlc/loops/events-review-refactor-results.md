@@ -7,7 +7,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 39, the 103 commits `e27e3e78c2a1` to `d418db39a686`. Sixty-two
+- **Reviewed:** events-run cycles 1 to 40, the 105 commits `e27e3e78c2a1` to `d7c8844c3a03`. Sixty-two
   findings follow, forty-three of them reproduced on a build or an export of that tree. Cycles 8 and 9 took two of
   them: a handler that returns nothing now has an outcome (E4), and a large writer scan is imported in several
   appends under a cut that cites pages (half of E5). Their new live batch is E31. Cycle 10 adds a read that
@@ -185,6 +185,14 @@ used: its commits were read by revision, and exported to a scratch folder to be 
   lost (E62). `itl why` shows a step once when a session and the step are both linked, with the same JSON as
   before, and `itl events reactions --commit REV` selects what a commit's assertions cover, which equals the
   union of the session and ID selections on four random histories.
+  Cycle 40 adds no finding. `itl events` takes the pages' source filters and a kind filter, and a focused
+  trace with one is the matching rows of the unfiltered trace, 1,560 of 1,560 in JSON and in text. Seven
+  factory readers now ask for the sources and kinds they read, where each took the whole journal: on 192
+  histories of the events run's tests and demonstrations and 13,369 changed ones, the report from the
+  selected rows is the report from all of them, or both are refused. Three reports on the journal of 30,000
+  events take about 220 ms where they took 320. One check moved with it: a linked plan whose claim reference
+  names another event now stops the round report whatever that event carries, where it was a gap unless the
+  event carried the claim's revisions (a remark, below).
   Cycle 7 is the first to change
   what the operational writer does: its request path now hosts an observer, opt-in, isolated from failure and not
   from delay (E27). Before it, one file of the writer was edited in cycle 5 in a way that changes nothing it does
@@ -273,7 +281,7 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 39. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 40. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
@@ -3474,6 +3482,139 @@ local store's five, the fourteen of `engine/python/test_events.py` and the 40 of
 trial merge of this run's tip with `d418db39a686` conflicts only in the generated test inventory and one
 trace manifest.
 
+#### Read and found correct in cycle 40
+
+Two commits: `c05167667d0a` (source and kind filters on traces and pages) and `d7c8844c3a03` (the factory
+readers ask for the events they read). No finding, two remarks. Checked on an export of `d7c8844c3a03` with a
+release build, beside cycle 39's binary and cycle 39's tools.
+
+**The filters on a trace.** `itl events [--from ID]` takes `--source`, `--source-prefix` and `--kind`, and the
+pages take `--kind` beside the two they had (`Filters`, `engine/cli/src/events.rs:478-504`). A row is shown
+when its kind is one of those named and its source is one of those named or starts with a prefix named; a
+list left empty admits every row. With a focus the traversal runs over every row and the filter decides only
+what is printed (`read`, `:506-579`). One journal of 435 made-up events from eleven sources and seven kinds,
+331 of them with one to three inputs, and labels that are option names among them (`--at`, `--offline`,
+`--json`, `--kind`):
+
+- without a filter, 120 focused traces are the bytes cycle 39's build prints;
+- with each of thirteen selections, a focused trace is the rows of the unfiltered trace that match, 1,560 of
+  1,560 in JSON and 1,560 of 1,560 in text (each row with its link lines, and the closing line when a row is
+  shown); in 959 of them rows are shown while the focus itself is hidden;
+- unfocused, at the head and at two earlier heads, the listing, the pages' rows and the text are the matching
+  rows of the whole listing, 39 of 39 each;
+- after a filter flag a label that is an option's name is taken as the label (`--kind --json`,
+  `--source --at --at HEAD`); a flag with no value, an empty or blank label, a control character and 1,025
+  bytes are refused with exit 2 and a sentence that names the flag, and 1,024 bytes are taken;
+  `events reactions` and `events inspect` refuse the flags with their usage lines, and `inspect` has a usage
+  line of its own now;
+- the client's `read(sources=, source_prefixes=, kinds=)` returns the matching rows of `read()`, 13 of 13: in
+  one process with this build; with the builds of cycles 37 to 39, which know the source filters and not the
+  kind, after one refusal and the whole stream filtered in the client for the nine reads that name a kind
+  (22 processes for the 13); with cycle 36's, which knows neither, for all of them (26); and page by page
+  with the builds before the stream (91). The client refuses 36 of 36 bad selections before it starts a
+  process.
+
+*A remark.* A focused read with a filter is the one new read with no such fallback: with every earlier build
+`read(focus=ID, kinds=…)` raises a `ValueError` that carries the build's usage line, 156 of 156, where this
+build answers 156 of 156. `engine/python/events.md` says so. The fallback is at hand, since the filter only
+limits what is printed (the 1,560 above): the unfiltered trace of the earlier build, filtered by the
+`_Filters.select` that the pages already use. In the factory's tools only `event_demo.py:290` asks for such
+a read.
+
+**The factory readers' selections.** Seven readers that took the whole journal now name what they read:
+the briefs (`BRIEF_EVENTS`, `llm-dlc/tools/intake_events.py:155-157`), the rounds (`ROUND_EVENTS`,
+`round_events.py:360-367`), the releases (`RELEASE_EVENTS`, `writer_events.py:731`), the discovery roster
+(`roster_events`, `discovery_events.py:246-251`), the capture import (`TURN_SOURCES`, `client_events.py:266`,
+read at `factory_events.py:104`), the writer's evidence links (`read_evidence_links`, `writer_events.py:139-141`)
+and the disclosure scan (`writer_events.py:590`). A selection is wrong in two ways: it leaves out a row its
+projector reads, and a report changes; or it leaves out a row its projector would refuse, and a report that
+was stopped goes through. Three checks:
+
+1. *By reading.* The briefs' loop takes five pairs of source and kind and the disclosure scan two, all inside
+   their selections. The round projector and its two indexes (`round_work.py`, `round_plans.py`) name no kind
+   and no source outside `ROUND_EVENTS`.
+2. *On the events run's own histories.* A harness placed on Python's path wrapped the client's `read` and the
+   seven projectors. Under the three demonstrations each of the 27 filtered reads made through the real
+   client (three of them focused) equals the filter of the whole read made right after it. Under the
+   demonstrations and the tests of eight files (198 tests, which pass under it), every history a projector
+   was given was kept with its arguments: 192 distinct ones, 7,806 rows (88 for the turns, 30 for the
+   evidence links, 29 for the rounds, 23 for the roster, 14 for the briefs, 8 for the releases). Each was
+   then replayed unchanged; with each row's kind changed in place (an ID covers the source and the key, not
+   the kind); and with every reference to a row re-pointed to a look-alike from a source no selection names:
+   13,561 histories, each given to cycle 40's projector whole and as its reader now selects it.
+
+   | Whole rows beside selected rows | unchanged, 192 | changed, 13,369 |
+   |---|---:|---:|
+   | the same report | 179 | 10,308 |
+   | refused by both | 13 | 3,061 |
+   | one reads and the other refuses | 0 | 0 |
+   | two reports | 0 | 0 |
+
+   Where both refuse in other words (1,058), the whole read says what is wrong with the row it found, a
+   `ValueError`, and the selected one that the row is not there, a `KeyError`; each command catches both
+   (`factory_events.py:720,739`, `rounds.py:1061`, `merge_discovery.py:627`).
+3. *Across the two cycles.* The same 13,561 histories through cycle 39's projectors, whole. On the histories
+   that are whole journals the two cycles give the same verdict, but for four changed forms of the test's
+   own case: a selection of another subscription names this roster's enrollment and its observation is
+   broken, cycle 39 refused the roster, and cycle 40 leaves the other subscription's selection alone
+   (`discovery_events.py:305`). The 56 other differences are in three histories the tests had already
+   selected, which cycle 39's readers were not written for: such a history lacks a row it references, and a
+   whole journal cannot (`itl events append` refuses "unknown earlier input").
+
+A saved copy that lacks one late payload file is still refused whole: each of the nine factory reports, from
+each of the three demonstrations' copies, is refused with no output under both cycles, 27 of 27, and read at
+a middle head as from the intact copy, 27 of 27. A selected read checks the packs it does not print.
+
+**The plan-link check, a remark.** For the selected read to refuse what the whole one refuses, `_link` no
+longer fails on a claim reference that is missing or of another kind (`round_plans.py:36-40`) and leaves it
+to `index()`, which refuses the report (`:104-108`). That moves one case of the whole read as well. In the 14
+whole round histories of the kept ones, each claim reference of a linked plan given to another event, 295
+changed histories a row:
+
+| The reference names | cycle 39 | cycle 40, whole and selected alike |
+|---|---|---|
+| another kind with the claim's data | refuses 227, reads 68 | refuses 227, reads 68 |
+| another kind with other data | reads 270, the link reported as a gap; refuses 25 | refuses 227, reads 68 |
+| another kind with no data | reads 270, the link reported as a gap; refuses 25 | refuses 227, reads 68 |
+
+The answer no longer depends on what the other event happens to carry, which is the more consistent rule, and
+the whole read and the selected one agree in all 885. The price is 202 histories of each kind that cycle 39
+read, with one link reported as a gap, and that are now refused: one plan registered with a wrong reference
+stops the round report of every parent, in `factory_events.py rounds` and in `rounds.py --history`.
+`ARCHITECTURE.md` says such a claim "still stops a round report", which was so for the first row alone. No
+adapter registers such a plan, so this is a remark for when the file is next open: with `on_gap`, skip that
+registration and report it, as the link beside it is skipped. (The 68 that read under both hold links that
+are gaps for another reason.)
+
+**What the selection saves.** On the journal of 30,700 made-up events from cycle 34, none of them a brief, a
+round or a release, the best of five:
+
+| Report | cycle 39's tools and build | cycle 40's |
+|---|---:|---:|
+| `factory_events.py briefs --json` | 317 ms | 218 ms |
+| `rounds --json` | 340 ms | 235 ms |
+| `releases --json` | 287 ms | 207 ms |
+| `turns --json`, which has no selection | 294 ms | 287 ms |
+
+The binary prints 9 KB where it printed 11.6 MB, and takes 155 ms where it took 173: it reads and checks
+every pack as before (E1), so what a selection saves is the rows that Python no longer parses, a third of the
+report's time at this size.
+
+**The views, the demonstrations, the tests and the merge.** On seven journals 155 of 162 session and event
+views print the same bytes under the two binaries; the seven others are one invalid call a journal, whose
+usage line now names `--kind`. The nine factory views print the same bytes from the three demonstration
+copies under cycle 39's tools and binary and under cycle 40's, at the head and at a middle head, and so does
+the discovery roster read from each copy (`merge_discovery.py status --history`, 6 of 6). The two commands
+`llm-dlc/factory-events.md` now gives print what it says on each of the three copies: the two submission
+outcomes of the step, and the six side judgments behind the accepted review, of 48 rows in its whole trace.
+The three demonstrations end with exit 0 and 97, 97 and 98 events, and add none on a repeat. The engine's 44
+`adoption` tests pass, the local store's five, the fifteen of `engine/python/test_events.py`, the 40 of
+`test_factory_events.py`, the ten of `test_round_events.py`, the 18 of `test_brief_intake.py` and the 26 of
+`test_capture_store.py`. The selections are in readers a person asks for (`factory_events.py`, the `--history`
+forms of `rounds.py`, `merge_discovery.py` and the intake's `show`) and in the import hooks; no code of the
+live queue or the operational writer changed besides those `--history` branches. A trial merge of this run's
+tip with `d7c8844c3a03` conflicts only in the generated test inventory and one trace manifest.
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -5213,7 +5354,7 @@ would be one call. `jobs/storage_copy.py` is free today, but the caller that wou
 
 ## Next
 
-1. Review events-run cycle 40 and whatever follows, starting after `d418db39a686`.
+1. Review events-run cycle 41 and whatever follows, starting after `d7c8844c3a03`.
 2. What is left of a command's 32 to 43 ms, so that the next pass starts from it: the interpreter's own start,
    6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and `copy`
    0.9 each), about 10; the six embedded modules, about 2 to load their code from the pipe's bytes and 3 to run
@@ -5661,3 +5802,17 @@ reactions: `verify39b.py` with seeds 1 to 4, each in a new repository whose hand
 subscriptions (one a follow-up of the other), the union built from the new build's `--session` and `--from`
 answers and ordered as the unselected list is. For the gone object: a commit linked, then `git reset --hard`,
 `git reflog expire --expire=now --all` and `git gc --prune=now`.
+
+The cycle 40 checks used an export of `d7c8844c3a03` and a release build of it, with cycle 39's binary and a
+copy of cycle 39's `llm-dlc/tools` beside its own. For the filters: `verify40a.py`, one repository of 140
+appends of one to five made-up events, three in four with inputs drawn from the 25 before them or from all;
+the text of a filtered trace is expected to be the unfiltered text's rows (a line that starts with an offset
+and the indented lines under it) whose IDs match. For the selections: `shadow40/sitecustomize.py`, on
+`PYTHONPATH`, wraps `itl_events.Events.read` and the seven projectors when their modules load, compares a
+filtered read with a filter of the whole read, and keeps each history a projector is given
+(`SHADOW40_CORPUS`); `verify40c.py TOOLS CORPUS OUT whole|selected` replays the kept histories and their
+changed forms through one cycle's projectors, and `verify40d.py` compares two of its outputs; `verify40e.py`
+gives each claim reference of a linked plan to another event. For the time: `verify40g.py`, each report in a
+new process on the journal of cycle 34, with the binary behind a stand-in that notes its arguments. For the
+missing payload: `verify40h.py` removes the newest `data-` file of a copy of each demonstration's snapshot,
+kept under the same folder name.
