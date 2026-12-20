@@ -359,6 +359,8 @@ restricted after it is made (`:290`), and the four report files of the CLI, as E
 |---|---:|---:|---|
 | `itl questions list`, `inspect`, `--help`; `itl ask --help` | 130 to 159 ms | 50 to 55 ms | [The build compiles the embedded catalog](#the-build-compiles-the-embedded-catalog) |
 | The same commands, then | 56 ms, median of 41 | 44 ms | [One command declared](#what-was-changed), [rare modules loaded when used](#rare-modules-load-when-they-are-used) |
+| Read and check an inventory (`votes.jsonl`, 648 rows, 172 KB), in process | 5.6 ms | 3.3 ms | [Rows decoded once, as canonical](#an-inventorys-rows-are-decoded-as-canonical) |
+| 211 read-only catalog commands in one process, sum of the best of five | 2,079 ms | 1,596 ms | the same |
 | Project a 200,000-record history into the standard view | 85 to 96 ms | 43 to 52 ms | [Lookup tables hashed, IDs without allocation](#lookup-tables-hashed-ids-without-allocation) |
 | SHA-256 of the journal's 59 MB | 153 ms, 383 MB/s | 127 ms, 464 MB/s | [Rounds unrolled](#sha-256-with-its-rounds-unrolled) |
 | Verify a 200,000-record journal (`recover`) | 424 to 431 ms | 375 to 383 ms | both |
@@ -413,6 +415,47 @@ answer records; the 41 of them that exit 0 took a median of 56 ms and take 44 on
 `Catalog.test_declaring_a_command_sets_up_no_formatter_and_names_no_rarely_used_module`, runs in process in 7 ms
 and guards the cost: it fails when declaring commands sets a formatter up or when one of the modules is imported at
 the top of a file again, as it does on the code before, and it checks that formatting still gives the standard text.
+
+### An inventory's rows are decoded as canonical
+
+Every `ask` and every replay reads its inventory through `Ledger.read` in `itl_inference.py`, which checks each
+row and keeps its canonical bytes; every later lookup decodes a row again from those bytes, so that no caller holds
+a recorded object. On the repository's largest question (`pelican/winner`: 648 rows read, 1,134 lookups) that was
+about 8 of the command's 13 ms of work, and it grows with the inventory where the start of a command does not. Three
+things were paid for each row and bought nothing:
+
+- **`json.loads` on bytes** works out the encoding and matches white space before and after the value, in Python,
+  at more than the cost of the scan itself for a row of 260 bytes. A row the ledger holds is ASCII and starts at its
+  value, so `_row` hands it to the scanner directly.
+- **The check for a repeated key** ran as a Python function for every object of every row. A row with a repeated
+  key cannot equal its own canonical encoding, which the read compares next, so the read decodes without the check
+  and, when a row is refused for any reason, decodes it again as before to report its first defect. The errors are
+  the same, in the same order.
+- **`json.dumps`** made an encoder for each call; `encode` keeps one.
+
+Checked three ways. The read before and the read now were given 55,054 inventories (the 25 under `.itl/`, each also
+spooled, with a wrong pin and a wrong header, and twelve rows of each broken in some seventy ways, in three
+positions: a repeated key, white space, another encoding, a byte order mark, a field missing or of the wrong type,
+a bad link, a number spelled differently) and gave the same ledger or the same error class and words for every
+one. In process,
+349 commands print the same bytes. Through the binary, 146 runs print the same bytes as the build before. The
+round-trip test in `test_inference.py` was extended with four refused rows and their words (the engine had no test
+of either `duplicate JSON key` or `expected canonical observation` at a read); without the second decode it fails.
+
+| Measure | Before | After |
+|---|---:|---:|
+| `Ledger.read`, `votes.jsonl` (648 rows) | 5.6 ms | 3.3 ms |
+| `Ledger.read`, `pool.jsonl` (345 rows, 208 KB) | 4.7 ms | 3.4 ms |
+| Every row of `votes.jsonl` looked up once | 1.1 ms | 0.7 ms |
+| `ask pelican/winner`, in process, best of 30 | 13.3 ms | 8.7 ms |
+| 211 read-only commands in one process, sum of the best of five | 2,079 ms | 1,596 ms |
+| Eleven commands through the binary, sum of the best of 30 | 465 ms | 433 ms |
+
+What is left of a read is the scan (1.1 ms of the 3.3), the canonical encoding it is compared with (1.2) and the
+row's checks (0.9). The first two are C already. A read not bounded by Python would be an inventory check in
+the Rust binary. It is not built or measured here: starting the binary from Python costs about 3 ms (0.7 for the
+process, 2.6 to import `subprocess`), which is what reading 170 KB costs now, so it could pay only for an inventory
+well above the size of today's.
 
 ### Lookup tables hashed, IDs without allocation
 
