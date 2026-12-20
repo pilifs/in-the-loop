@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T06:04:57.119Z",
-  "duration_seconds": 23800,
+  "ended": "2026-12-20T06:18:42.356Z",
+  "duration_seconds": 24626,
   "stats": {
     "turns": 14,
-    "api_calls": 1822,
-    "tool_calls": 3270,
-    "tool_errors": 52,
+    "api_calls": 1881,
+    "tool_calls": 3374,
+    "tool_errors": 53,
     "compactions": 13,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 3498427,
-      "output_tokens": 675795,
-      "cache_read_input_tokens": 308370211,
+      "input_tokens": 3556184,
+      "output_tokens": 689413,
+      "cache_read_input_tokens": 323322905,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1675,
-    "Bash": 1431,
-    "apply_patch": 109,
+    "exec": 1734,
+    "Bash": 1472,
+    "apply_patch": 113,
     "spawn_agent": 36,
     "followup_task": 14,
     "wait": 4,
@@ -39,6 +39,7 @@
   },
   "files_touched": [
     "ARCHITECTURE.md",
+    "engine/README.md",
     "engine/adapters/README.md",
     "engine/adapters/src/git.rs",
     "engine/adapters/src/harness.rs",
@@ -50,6 +51,8 @@
     "engine/cli/src/report.rs",
     "engine/cli/src/sessions.rs",
     "engine/cli/tests/adoption.rs",
+    "engine/local/README.md",
+    "engine/local/src/lib.rs",
     "engine/python/events.md",
     "engine/python/itl_events.py",
     "itl/changes/2026/12/session-application-events-49b14e02561d3524.md",
@@ -279,24 +282,24 @@
     {
       "index": 13,
       "started": "2026-12-20T05:54:11.681Z",
-      "ended": "2026-12-20T06:04:57.119Z",
+      "ended": "2026-12-20T06:18:42.356Z",
       "turns": 1,
-      "api_calls": 60,
+      "api_calls": 119,
       "usage": {
-        "input_tokens": 216707,
-        "output_tokens": 23033,
-        "cache_read_input_tokens": 8682620,
+        "input_tokens": 274464,
+        "output_tokens": 36651,
+        "cache_read_input_tokens": 23635314,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 224001
+      "peak_context_tokens": 281102
     }
   ],
   "log": {
-    "sha256": "44a55b3083ae77bf4bd72bc45d9d17a027f3fc3e84e4179c04ec644eed3c5293",
-    "bytes": 26806323,
-    "lines": 14323,
+    "sha256": "b69fc1283d779b3e326cab488939a187d937fbf288ea7c53f84b1a57ab29832c",
+    "bytes": 27336030,
+    "lines": 14792,
     "gzip_bytes": null,
-    "cutId": "59d0aeeec5e9f4e903b2b17715e575276ea74a471b83f415415bad851d556acb",
+    "cutId": "dce958f208f87bb3bd239f2ace2f42694ca78a674073b9ab570e7c70d48c1d97",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -685,6 +688,14 @@
       "summary": "Follow returned jobs and matching receipts from a factory turn",
       "body": "Join client context inputs to job requests and resolutions at one journal revision. Show both directions in jobs, turns and legs. Separate the requester on immutable reuse from the run on disk and retain whether a direct retry advanced a batch row. Reviewed the pipeline changes and pinned the unchanged admission and clock contract.\n\nAll 3,247 selected tests in 192 targets passed. The isolated demonstration showed a write and reuse before collection and one shared execution afterward. Eight reports matched offline after expansion to 2,778 events. A separate disposable run exercised two retries from one batch row and direct reuse by a different and an unnamed run.",
       "log_sha256": "44a55b3083ae77bf4bd72bc45d9d17a027f3fc3e84e4179c04ec644eed3c5293"
+    },
+    {
+      "change_id": "lrzttrqwtvvzwzzyrnkkxyvrmqvowpwt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep session and event navigation at a recorded journal revision",
+      "body": "Select a verified group after checking the entire journal. Carry its revision and the offline path through session, commit and application links. Python reads, inspections, lookups and reactions can select the same history. Factory reports now need one process for a historical read and why reuses the checked archive.\n\nRebuilt the stale checkout-local Rust bridge and verified its source digest. The changed run passed 3,538 tests across 213 targets without skips. Eight factory reports agreed with bounded replay at five stages through 2,778 events. Two disposable controller launches kept eight row requests linked to four turns on one thread. A separate three-session example excluded later contributions and reaction results from the earlier view.",
+      "log_sha256": "b69fc1283d779b3e326cab488939a187d937fbf288ea7c53f84b1a57ab29832c"
     }
   ],
   "logs": {
@@ -1117,6 +1128,15 @@
       "lines": 14323,
       "gzip_bytes": null,
       "cutId": "59d0aeeec5e9f4e903b2b17715e575276ea74a471b83f415415bad851d556acb",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "b69fc1283d779b3e326cab488939a187d937fbf288ea7c53f84b1a57ab29832c": {
+      "url": null,
+      "bytes": 27336030,
+      "lines": 14792,
+      "gzip_bytes": null,
+      "cutId": "dce958f208f87bb3bd239f2ace2f42694ca78a674073b9ab570e7c70d48c1d97",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

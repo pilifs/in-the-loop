@@ -84,6 +84,29 @@ in start order. Later uses of those steps stay in the session view.
 Follow a handoff with the printed `itl show` command, check its evidence and link that step too if appropriate.
 Use `itl withdraw ASSERTION` to correct a mistake. For a broader claim see [whole sessions](#connect-a-session-to-work).
 
+### Reopen the same moment
+
+Save the journal revision with the Git commit ID. For example, after linking
+the fix, run the first two lines. You can run the rest after more work.
+
+```sh
+fix=$(git rev-parse HEAD)
+revision=$(itl impact --head)
+itl why "$fix" --at "$revision"
+itl sessions --at "$revision"
+itl show 1 --at "$revision"
+```
+
+Follow the printed commands to keep that revision across sessions, commit
+links and application events. Session numbers, outcomes and assertions reflect
+what was recorded then. A later withdrawal stays visible in the current view.
+Omit `--at` to see corrections before relying on a historical link.
+
+The journal revision must identify a complete recorded group. You can also pass
+`--offline DIRECTORY` to read a snapshot containing that group. Historical
+`why` takes a full Git commit ID. File matching and branch names need the live
+Git checkout. Selecting an earlier moment never rewinds files or runs a command.
+
 ## Follow the tools in a Codex turn
 
 Plain `itl run` leaves standard output alone. To keep tool activity too, supply
@@ -167,6 +190,8 @@ the journal and the pack containing this event. Use `itl replay` to check every 
 For several known IDs, pipe a JSON array into `itl events lookup`.
 In Python, use [`history.lookup(ids)` or `history.reaction(trigger, name)`](../python/events.md#check-a-reaction-without-running-it)
 to check the recorded results in one read. These commands also work offline.
+Use [`--at HEAD`](#reopen-the-same-moment) on `events`, `events --from ID`,
+`events inspect ID` or `events lookup` to stop at a saved journal revision.
 
 To [resume a projection](../python/events.md#resume-a-projection), start with
 `itl events changes`. Save the returned `through` revision with your view.

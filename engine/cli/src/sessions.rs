@@ -210,7 +210,7 @@ fn consumer(out: &mut Vec<u8>, details: &Details, step: &Step, role: &str, suffi
     writeln!(out, "    {role} declared by {id}{label}  {outcome}  → itl show {session}{suffix}")
 }
 
-pub fn show(store: &Store, history: Option<itl_engine::journal::History<itl_standard::Archive>>,
+pub fn show(store: &Store, history: crate::report::History,
             list: bool, selector: Option<&str>, tools: bool, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let view = store.view();
     let details = Details::read(store)?;
@@ -292,10 +292,14 @@ pub struct FileLookup<'a> {
     pub parents: HashSet<Oid>,
 }
 
-pub fn why(store: &Store, commit: &Oid, lookup: Option<FileLookup<'_>>, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
+pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
+           lookup: Option<FileLookup<'_>>, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let view = store.view();
     let details = Details::read(store)?;
-    let steps = if store.count() == 0 { vec![] } else { Workflow::read(&store.history()?)?.steps };
+    let steps = match history {
+        Some(history) => Workflow::read(&history)?.steps,
+        None => vec![],
+    };
     let steps = steps.iter().map(|s| (s.invocation, s)).collect();
     let links = details.by_invocation();
     writeln!(out, "commit {commit}")?;

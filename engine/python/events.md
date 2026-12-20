@@ -123,6 +123,12 @@ Use `history.changes(cursor, groups=1)` to read a single page, or
 To resume an interrupted traversal with the same endpoint, pass its last
 `through` as the cursor and its original `head` as `at`.
 
+If the whole view fits in memory, use `history.read(at=revision)` to load
+it in one call. Pass the same `at` to `read(focus=ident)`, `inspect(ident)`,
+`lookup(ids)` or `reaction(trigger, name)`. A request may still have no
+outcome at that revision. A later ID is absent in a lookup and unknown to
+inspection or tracing. Each method also accepts `offline=copy`.
+
 From a shell, `itl events changes` returns a JSON object. Use `--after HEAD`,
 `--at HEAD`, `--groups N` and `--offline DIRECTORY` as needed.
 

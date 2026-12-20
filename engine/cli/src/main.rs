@@ -45,10 +45,11 @@ fn help() {
   itl questions impact NAME        Test one further loss at a time on a saved support view
   itl questions recovery NAME      Find the fewest withheld records needed per conclusion
   itl questions --help             Copy, compare and verify private questions
-  itl events [--json] [--from ID]  Follow application inputs and results, optionally --offline DIRECTORY
-  itl events inspect ID [--json] [--offline DIRECTORY]
+  itl events [--json] [--from ID]  Follow application inputs and results
+      [--at HEAD] [--offline DIR]   Keep event, session and commit links at this revision
+  itl events inspect ID [--json] [--at HEAD] [--offline DIRECTORY]
                                    Open one event's recorded data and direct inputs
-  itl events lookup [--offline DIRECTORY]
+  itl events lookup [--at HEAD] [--offline DIRECTORY]
                                    Read a JSON array of IDs from stdin and return recorded events
   itl events changes [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]
                                    Read a JSON page through a verified journal revision
@@ -56,8 +57,8 @@ fn help() {
                                    Read one declared Codex exec JSON stream from standard input
   itl events append                Record a JSON array from standard input
   itl python --events DIRECTORY    Export the application events client
-  itl sessions [--offline DIR]      List sessions, most recent activity first
-  itl show [NUMBER | SESSION] [--tools] [--offline DIR]
+  itl sessions [--at HEAD] [--offline DIR]  List sessions, most recent activity first
+  itl show [NUMBER | SESSION] [--tools] [--at HEAD] [--offline DIR]
                                    Reopen a session (default latest), --tools lists all tool calls
   itl log                           Look for sessions linked to recent Git commits
   itl id                            Print a fresh handle for a planned invocation or pick
@@ -121,7 +122,7 @@ fn help() {
   itl withdraw ASSERTION            Correct an operator link, retaining its history
   itl why [REV]                     Show evidence for one commit
   itl why [REV] --file PATH         Find possible contributions by committed file bytes
-  itl why COMMIT --offline DIR      Inspect a full commit ID in a snapshot
+  itl why COMMIT [--at HEAD] [--offline DIR]  Inspect a full commit ID in recorded history
   itl replay [DIRECTORY]            Verify and rebuild history without running commands
   itl snapshot DIRECTORY [--at HEAD]  Copy the full current history for private replay
   itl path                          Locate this worktree's private history");
@@ -270,22 +271,15 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         ["impact", rest @ ..] => impact::run(rest)?,
         ["inference", rest @ ..] => inference::run(rest)?,
         [cmd @ ("sessions" | "show"), args @ ..] => {
-            let (args, offline) = match args {
-                [args @ .., "--offline", dir] => (args, Some(*dir)),
-                _ => (args, None),
-            };
-            let (selector, tools) = match (*cmd, args) {
+            let (selection, args) = report::Selection::parse(args)?;
+            let (selector, tools) = match (*cmd, args.as_slice()) {
                 (_, []) => (None, false),
                 ("show", ["--tools"]) => (None, true),
                 ("show", [id]) => (Some(*id), false),
                 ("show", [id, "--tools"]) => (Some(*id), true),
-                _ => return Err("expected sessions or show [SESSION] [--tools], optionally --offline DIR".into()),
+                _ => return Err("expected sessions or show [SESSION] [--tools] [--at HEAD] [--offline DIR]".into()),
             };
-            let (store, history) = match offline {
-                Some(dir) => Store::offline_with_history(dir.into())?,
-                None => Store::read_with_history(&git::root(&env::current_dir()?)?)?,
-            };
-            report::print(store, offline.is_some(), |s, suffix, out|
+            selection.print(|s, history, suffix, out|
                 sessions::show(s, history, *cmd == "sessions", selector, tools, suffix, out))?;
         }
         ["log"] => {
@@ -308,9 +302,11 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 Ok(())
             })?;
         }
-        ["why", id, "--offline", dir] => {
-            report::print(Store::offline(dir.into())?, true, |s, suffix, out|
-                sessions::why(s, &Oid::try_from((*id).to_string())?, None, suffix, out))?;
+        ["why", id, "--offline" | "--at", ..] if *id != "--file" => {
+            let (selection, extra) = report::Selection::parse(&words[2..])?;
+            if !extra.is_empty() { return Err("expected why COMMIT [--at HEAD] [--offline DIR]".into()); }
+            let commit = Oid::try_from((*id).to_string())?;
+            selection.print(|s, history, suffix, out| sessions::why(s, history, &commit, None, suffix, out))?;
         }
         ["why", rest @ ..] => {
             let (rev, file) = match rest {
@@ -327,10 +323,10 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                     // A rebase can leave a recorded commit unreachable. Only
                     // an exact observed ID can identify it without Git.
                     let Ok(id) = Oid::try_from(rev.to_ascii_lowercase()) else { return Err(error) };
-                    let store = Store::read(&root)?;
+                    let (store, history) = Store::read_with_history(&root)?;
                     if store.view().parents(&id).is_none() { return Err(error); }
                     eprintln!("itl: local revision unavailable, showing recorded history for {id}");
-                    report::print(store, false, |s, suffix, out| sessions::why(s, &id, None, suffix, out))?;
+                    report::print(store, false, |s, suffix, out| sessions::why(s, history, &id, None, suffix, out))?;
                     return Ok(0);
                 }
                 Err(error) => return Err(error),
@@ -342,8 +338,9 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                     parents: commit.parents.into_iter().map(Oid::try_from).collect::<std::result::Result<_, _>>()?,
                 })
             } else { None };
-            report::print(Store::read(&root)?, false, |s, suffix, out|
-                sessions::why(s, &Oid::try_from(commit.id)?, lookup, suffix, out))?;
+            let (store, history) = Store::read_with_history(&root)?;
+            report::print(store, false, |s, suffix, out|
+                sessions::why(s, history, &Oid::try_from(commit.id)?, lookup, suffix, out))?;
         }
         ["link", "--invocation", id, rest @ ..] if rest.len() <= 1 => {
             sessions::link(&git::root(&env::current_dir()?)?, id.parse()?, rest.first().copied().unwrap_or("HEAD"))?;

@@ -308,6 +308,19 @@ impl<R: Rule> History<R, Owner<R>> {
 }
 
 impl<R: Rule + Clone> History<R> {
+    /// Retain an exact committed revision of a verified full history. Move
+    /// the original groups and receipts, rebuilding only the rule state.
+    /// The returned history can be extended from the selected boundary.
+    pub fn into_revision(mut self, revision: &str) -> io::Result<Self> {
+        if self.head.sha256 == revision { return Ok(self); }
+        let index = self.groups.iter().position(|(_, group)| group.head.sha256 == revision)
+            .ok_or_else(|| invalid("unknown journal revision"))?;
+        self.head = self.groups[index].1.head.clone();
+        self.groups.truncate(index + 1);
+        self.owner = self.prefix(self.head.next)?;
+        Ok(self)
+    }
+
     /// Rebuild the prefix before offset. Keep the returned owner as a warm
     /// snapshot. Use [Owner::branch] for sparse edits or [Owner::fork]
     /// for a fully detached copy of every slot.

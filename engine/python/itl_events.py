@@ -76,30 +76,35 @@ class Events:
             raise ValueError(message)
         return json.loads(result.stdout)
 
-    def read(self, *, offline=None, focus=None):
+    @staticmethod
+    def _selection(at, offline):
+        args = [] if at is None else ["--at", at]
+        if offline is not None:
+            args.extend(["--offline", str(Path(offline).resolve())])
+        return args
+
+    def read(self, *, offline=None, focus=None, at=None):
         """Read the journal or one record's inputs and results. Never run handlers."""
-        args = [] if offline is None else ["--offline", str(Path(offline).resolve())]
+        args = self._selection(at, offline)
         if focus is not None:
             args.extend(["--from", focus])
         return self._call("--json", *args)
 
-    def inspect(self, ident, *, offline=None):
+    def inspect(self, ident, *, offline=None, at=None):
         """Read one application event by ID, checking only its pack against the journal."""
-        args = [] if offline is None else ["--offline", str(Path(offline).resolve())]
-        return self._call("inspect", ident, "--json", *args)
+        return self._call("inspect", ident, "--json", *self._selection(at, offline))
 
-    def lookup(self, ids, *, offline=None):
+    def lookup(self, ids, *, offline=None, at=None):
         """Read a set of application events at one head. Absent IDs have no entry."""
-        args = [] if offline is None else ["--offline", str(Path(offline).resolve())]
-        rows = self._call("lookup", *args, raw=_encode(list(ids)))
+        rows = self._call("lookup", *self._selection(at, offline), raw=_encode(list(ids)))
         return {row["id"]: row for row in rows}
 
-    def reaction(self, trigger, name, *, offline=None):
+    def reaction(self, trigger, name, *, offline=None, at=None):
         """Read a v1 request with its optional outcome. None means no request."""
         source = _reaction_source(name)
         token = identity(source, trigger)
         result = identity(source, token)
-        rows = self.lookup([trigger, token, result], offline=offline)
+        rows = self.lookup([trigger, token, result], offline=offline, at=at)
         if trigger not in rows:
             raise ValueError("unknown triggering event")
         request, outcome = rows.get(token), rows.get(result)
@@ -127,11 +132,7 @@ class Events:
         args = ["changes", "--groups", str(groups)]
         if after is not None:
             args.extend(["--after", after])
-        if at is not None:
-            args.extend(["--at", at])
-        if offline is not None:
-            args.extend(["--offline", str(Path(offline).resolve())])
-        return self._call(*args)
+        return self._call(*args, *self._selection(at, offline))
 
     def pages(self, after=None, *, at=None, groups=32, offline=None):
         """Read through one verified head, excluding later appends. Never dispatch."""

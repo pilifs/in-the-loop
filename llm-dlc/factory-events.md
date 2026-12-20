@@ -128,6 +128,18 @@ or follow the selection with `itl events --from ID --offline "$copy"`.
 A saved writer scan by itself can show a reservation with no recorded start,
 or a completed controller with no observed client.
 
+Try following the same submission before the local commit was linked.
+Use the ID beside **selection** in the second view for `selection`.
+
+```sh
+python3 -I "$factory" --itl "$itl" show --from "$selection" --at "$submitted" --offline "$copy"
+"$itl" show --tools --at "$submitted" --offline "$copy"
+"$itl" show --tools --offline "$copy"
+```
+
+Only the last command shows the commit assertion. The commands printed
+by the earlier session view carry its revision and snapshot directory.
+
 The demo process acts as controller in a disposable Git checkout. It calls
 the ordinary registration, reservation, start and end functions with host
 capacity release stubbed. For an independently authorized writer controller

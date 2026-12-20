@@ -464,6 +464,7 @@ def main():
     show = sub.add_parser("show")
     show.add_argument("--from", dest="focus")
     show.add_argument("--offline", type=Path)
+    show.add_argument("--at", metavar="HEAD", help="trace only through this journal revision")
     legs = sub.add_parser("legs", help="follow writer requests to controller receipts and linked client attempts")
     legs.add_argument("run", nargs="?")
     turns = sub.add_parser("turns", help="follow the recorded client attempts of a factory session")
@@ -509,14 +510,13 @@ def main():
         report.add_argument("--json", action="store_true")
     args = parser.parse_args()
     history = Events(executable=args.itl)
-    if args.action == "show":
-        return describe(history.read(offline=args.offline, focus=args.focus))
     if hasattr(args, "at"):
         try:
-            rows = (history.read(offline=args.offline) if args.at is None else
-                    [r for page in history.pages(at=args.at, offline=args.offline) for r in page["events"]])
+            rows = history.read(offline=args.offline, at=args.at, focus=getattr(args, "focus", None))
         except ValueError as exc:
             parser.error(str(exc))
+    if args.action == "show":
+        return describe(rows)
     if args.action == "briefs":
         import intake_events
         reports = intake_events.briefs(rows)

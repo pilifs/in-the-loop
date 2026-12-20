@@ -212,7 +212,7 @@ def agent(history, folder, selected, plan, writer):
     turn, = client_events.turns(observed)
     require(turn["session"] == session and turn["supplied"] and turn["result"]["outcome"] == "success"
             and turn["promptSha256"] == digest(prompt.encode()) and turn["thread"], "missing client observations")
-    started, = run_events.legs([r for page in history.pages(at=launch) for r in page["events"]], [])
+    started, = run_events.legs(history.read(at=launch), [])
     ended, = run_events.legs(observed, [turn])
     require(started["binding"] == leg and started["admission"] and not started["end"]
             and ended["end"]["outcome"] == "clean" and ended["command"] == intent
@@ -321,7 +321,7 @@ def preview_costs(history, folder):
     print("Local estimate from one timing", estimate["id"])
 
 
-def publish_review(history, folder, writer, base, case, result, local):
+def publish_review(history, folder, writer, base, case, result, local, submitted):
     import commit_writer
     import project_evidence
     import writer_attention
@@ -501,6 +501,14 @@ def publish_review(history, folder, writer, base, case, result, local):
     require(turn["invocation"] in session and "Codex turn (client adapter)  success" in session
             and f'command_execution  completed  exit 0  → itl events inspect {tool["finish"]}' in session,
             "session lost the client tool outcome")
+    earlier = call(history.executable, "show", "--tools", "--at", submitted, "--offline", archive,
+                   env=dict(os.environ, PATH=""))
+    require(f'itl events inspect {tool["finish"]} --at {submitted}' in earlier
+            and "→ itl why " not in earlier and "→ itl why " in session,
+            "the earlier turn should precede the commit link")
+    pending, = job_activity(reader.read(at=submitted, offline=archive))[0]
+    require(pending["jobs"] == [dict(j, results=[]) for j in turn["jobs"]],
+            "the earlier turn should precede the matching receipt")
     from contextlib import redirect_stdout
     from io import StringIO
     from sync_commands import writer as commands
@@ -578,7 +586,8 @@ def demo(folder, cli):
     inv, rows = agent(history, folder, selected, plan, writer)
     job = rows[0]["data"]["returned"]["job"]
     cursor = advance(history, observed, cursor)
-    print("Submission head", cursor)
+    submitted = cursor
+    print("Submission head", submitted)
     pending, = job_activity(observed)[0]
     require([j["action"] for j in pending["jobs"]] == ["write", "reuse"]
             and all(j["job"] == job and not j["results"] for j in pending["jobs"]),
@@ -625,7 +634,7 @@ def demo(folder, cli):
             "execution and review were not independent")
     print("Collected", original.parent.name, "before review")
     print("One local job, two requests.", job)
-    publish_review(history, folder, writer, base, case, result, local)
+    publish_review(history, folder, writer, base, case, result, local, submitted)
     return root
 
 

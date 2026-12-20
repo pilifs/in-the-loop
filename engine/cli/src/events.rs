@@ -493,11 +493,8 @@ fn inspect(store: &Store, history: Option<History<Archive>>, target: Id, json: b
 // A projection may know several occurrence IDs before it knows which
 // were committed. Select their packs under one lock and one journal head.
 fn lookup(args: &[&str]) -> Result<()> {
-    let offline = match args {
-        [] => None,
-        ["--offline", dir] => Some(*dir),
-        _ => return Err("expected events lookup [--offline DIRECTORY]".into()),
-    };
+    let (selection, extra) = crate::report::Selection::parse(args)?;
+    if !extra.is_empty() { return Err("expected events lookup [--at HEAD] [--offline DIRECTORY]".into()); }
     // Finish reading a possible pipeline before taking the journal lock.
     const MAX: u64 = 1024 * 1024;
     let mut bytes = Vec::new();
@@ -506,11 +503,7 @@ fn lookup(args: &[&str]) -> Result<()> {
     let ids: Vec<Id> = serde_json::from_slice(&bytes)?;
     if ids.len() > itl_local::MAX_RECORDS { return Err("expected at most 4096 event IDs".into()); }
     let wanted: HashSet<_> = ids.into_iter().collect();
-    let store = match offline {
-        Some(dir) => Store::offline(dir.into())?,
-        None => Store::read(&git::root(&env::current_dir()?)?)?,
-    };
-    crate::report::print(store, offline.is_some(), |store, _, output| {
+    selection.print(|store, _, _, output| {
         for &id in &wanted {
             if let Some(record) = store.view().record(id) {
                 if !matches!(record.fact, Fact::Extension { topic: APPLICATION, .. }) {
@@ -599,22 +592,21 @@ pub fn run(mut args: &[&str]) -> Result<()> {
         target = Some(id.parse()?);
         args = tail;
     }
-    let (mut json, mut focus, mut offline) = (false, None, None);
+    let (selection, options) = crate::report::Selection::parse(args)?;
+    let mut args = options.as_slice();
+    let (mut json, mut focus) = (false, None);
     while !args.is_empty() {
         args = match args {
             ["--json", tail @ ..] if !json => { json = true; tail }
             ["--from", id, tail @ ..] if target.is_none() && focus.is_none() => { focus = Some(id.parse()?); tail }
-            ["--offline", path, tail @ ..] if offline.is_none() => { offline = Some(*path); tail }
-            _ => return Err("expected events [inspect ID | --from ID] [--json] [--offline DIRECTORY]".into()),
+            _ => return Err("expected events [inspect ID | --from ID] [--json] [--at HEAD] [--offline DIRECTORY]".into()),
         };
     }
-    let (store, history) = match offline {
-        Some(path) => Store::offline_with_history(path.into())?,
-        None => Store::read_with_history(&git::root(&env::current_dir()?)?)?,
-    };
-    let history = history.filter(|_| !json);
-    crate::report::print(store, offline.is_some(), |s, suffix, out| match target {
-        Some(id) => inspect(s, history, id, json, suffix, out),
-        None => read(s, history, json, focus, suffix, out),
+    selection.print(|s, history, suffix, out| {
+        let history = history.filter(|_| !json);
+        match target {
+            Some(id) => inspect(s, history, id, json, suffix, out),
+            None => read(s, history, json, focus, suffix, out),
+        }
     })
 }

@@ -40,6 +40,7 @@ pub struct Store {
     stream: String,
     lock: Option<File>,
     head: Option<Head>,
+    revision: Option<String>,
     index: Owner<Index>,
 }
 
@@ -111,7 +112,13 @@ impl Store {
 
     /// Keep the verified group boundaries for a projection of part of the journal.
     pub fn read_with_history(root: &Path) -> Result<(Self, Option<History<Archive>>)> {
-        Self::lock(location(root, false)?, false)?.indexed()
+        Self::read_at(root, None)
+    }
+
+    /// Verify the complete worktree journal, then project through a selected
+    /// group. None selects the current head. This handle is always read-only.
+    pub fn read_at(root: &Path, revision: Option<&str>) -> Result<(Self, Option<History<Archive>>)> {
+        Self::lock(location(root, false)?, false)?.indexed_at(revision)
     }
 
     /// Read a fully checked archive for a custom projection. Release the
@@ -139,7 +146,12 @@ impl Store {
 
     /// As read_with_history, using a private copy without a worktree.
     pub fn offline_with_history(dir: PathBuf) -> Result<(Self, Option<History<Archive>>)> {
-        Self::lock_copy(dir)?.indexed()
+        Self::offline_at(dir, None)
+    }
+
+    /// As read_at, using a private copy without a worktree.
+    pub fn offline_at(dir: PathBuf, revision: Option<&str>) -> Result<(Self, Option<History<Archive>>)> {
+        Self::lock_copy(dir)?.indexed_at(revision)
     }
 
     /// Verify a private archive without materializing the standard view.
@@ -162,7 +174,7 @@ impl Store {
     // expose this handle until history() has verified every frame.
     fn lock(dir: PathBuf, write: bool) -> Result<Self> {
         let stream = dir.file_name().and_then(|p| p.to_str()).ok_or("missing stream ID")?.to_owned();
-        let mut store = Self { writable: write, dir, stream, lock: None, head: None, index: Owner::new(Index, 1) };
+        let mut store = Self { writable: write, dir, stream, lock: None, head: None, revision: None, index: Owner::new(Index, 1) };
         if !private(&store.dir, true)? { return Ok(store); }
         let lock = File::open(&store.dir)?;
         let start = Instant::now();
@@ -199,18 +211,32 @@ impl Store {
         Ok(store)
     }
 
-    fn indexed(mut self) -> Result<(Self, Option<History<Archive>>)> {
-        if self.head.is_none() { return Ok((self, None)); }
+    fn indexed(self) -> Result<(Self, Option<History<Archive>>)> {
+        self.indexed_at(None)
+    }
+
+    fn indexed_at(mut self, revision: Option<&str>) -> Result<(Self, Option<History<Archive>>)> {
+        if self.head.is_none() {
+            if revision.is_some() { return Err("unknown revision in empty history".into()); }
+            return Ok((self, None));
+        }
+        self.revision = revision.map(str::to_owned);
         let history = self.history()?;
         self.index = project(&history, Index)?;
         Ok((self, Some(history)))
     }
 
-    /// Recheck the journal at this exact head for an independent projection.
+    /// Recheck the full journal and return the same selected history.
     pub fn history(&self) -> Result<History<Archive>> {
         let head = self.head.as_ref().ok_or("no recorded history")?;
         let file = BufReader::new(File::open(self.dir.join("events"))?);
-        Ok(journal::history(file, Archive::identity(&self.stream), Archive, head)?)
+        // The physical head still guards the entire file, including its
+        // tail. Only the in-memory view stops at the selected revision.
+        let history = journal::history(file, Archive::identity(&self.stream), Archive, head)?;
+        match &self.revision {
+            Some(pin) => Ok(history.into_revision(pin)?),
+            None => Ok(history),
+        }
     }
 
     fn save(&self, tip: &Tip) -> Result<()> {
@@ -271,7 +297,14 @@ fn a_verified_archive_cannot_authorize_a_write_after_the_file_changes() {
     let open = || Store::lock(dir.clone(), true).unwrap().indexed().unwrap();
     let (writer, archive) = open();
     assert!(archive.is_none());
-    writer.append(vec![session(2)]).unwrap();
+    let first = writer.append_with_head(vec![session(2)]).unwrap();
+    open().0.append(vec![session(3)]).unwrap();
+    let (earlier, history) = Store::offline_at(dir.clone(), Some(&first.sha256)).unwrap();
+    assert_eq!(history.unwrap().head(), &first);
+    assert_eq!(earlier.history().unwrap().head(), &first);
+    assert_eq!(earlier.count(), first.next);
+    assert!(earlier.view().session(Id(3)).is_none());
+    assert!(earlier.append(vec![session(4)]).is_err());
     let (writer, archive) = open();
     let archive = archive.unwrap();
     assert_eq!(writer.count(), archive.head().next);
@@ -282,8 +315,9 @@ fn a_verified_archive_cannot_authorize_a_write_after_the_file_changes() {
     bytes.pop();
     fs::write(&events, &bytes).unwrap();
     assert!(writer.history().is_err());
-    assert!(writer.append(vec![session(3)]).is_err());
-    assert_eq!(archive.groups().len(), 1);
+    assert!(writer.append(vec![session(4)]).is_err());
+    assert_eq!(archive.groups().len(), 2);
+    assert!(Store::offline_at(dir.clone(), Some(&first.sha256)).is_err());
     assert_eq!(fs::read(&events).unwrap(), bytes);
     assert_eq!(fs::read(dir.join("tip")).unwrap(), tip);
     assert!(Store::offline_history(dir.clone()).is_err());

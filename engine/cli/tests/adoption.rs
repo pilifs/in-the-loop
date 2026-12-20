@@ -1516,6 +1516,7 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     assert!(read(&repo, &["replay"]).contains("extension at"));
     assert_eq!(log.matches(&a).count(), 1);
     assert_eq!(log.matches(&b).count(), 1);
+    let linked_at = read(&repo, &["impact", "--head"]);
     let why = read(&repo, &["why"]);
     assert!(why.contains("declared matching file") && why.contains(&a) && why.contains(&b));
     assert!(why.contains("check rounding") && !why.contains(&c));
@@ -1603,6 +1604,25 @@ assert [r["kind"] for r in h.read(focus=start)] == ["Opened"]
                    live.lines().filter(|l| !l.contains("itl link") && !l.contains("itl withdraw")).collect::<Vec<_>>());
     }
     assert!(!itl(outside, &["why", "HEAD", "--offline", copy.trim()]).output().unwrap().status.success());
+    // A single snapshot contains the link, later activity and a correction.
+    // Pin every hop to the stage where both sessions still contributed.
+    for options in [vec![], vec!["--offline", copy.trim()]] {
+        let at = |args: &[&str], pin: &str| good(itl(&repo, args).args(&options).args(["--at", pin]).output().unwrap());
+        let earlier = at(&["show", "1"], linked_at.trim());
+        assert!(earlier.contains(&b) && earlier.contains(&first) && !earlier.contains(&later));
+        assert!(!earlier.contains("itl link") && !earlier.contains("itl withdraw"));
+        assert!(at(&["sessions"], linked_at.trim()).contains("itl show 3 --at"));
+        let linked = at(&["why", &first], linked_at.trim());
+        assert!(linked.contains(&fix) && !linked.contains(&later) && !linked.contains("withdrawn"));
+        assert!(linked.contains(&format!("itl show {b} --at {}", linked_at.trim())));
+        assert!(!at(&["why", &first], head.trim()).contains(&fix));
+        assert!(!at(&["show", &a], linked_at.trim()).contains("Discussed"));
+    }
+    for args in [vec!["show", "--at", &first], vec!["sessions", "--at", head.trim(), "--at", head.trim()],
+                 vec!["why", "HEAD", "--at", head.trim()], vec!["why", &first, "--at", head.trim(), "--file", "rule"]] {
+        let rejected = itl(&repo, &args).output().unwrap();
+        assert!(!rejected.status.success() && rejected.stdout.is_empty());
+    }
     // Simulate a rewritten branch whose old tip has since been pruned.
     let linked = read(&repo, &["why", &second]);
     git(&repo, &["update-ref", "HEAD", &first, &second]);
@@ -1821,6 +1841,29 @@ rest = list(pages)
 assert [r for page in rest for r in page["events"]] == rows
 assert rest[-1]["head"] == rest[-1]["through"] == after
 assert all(page["head"] == after for page in rest)
+# Cross from a turn to a reaction and back without seeing later results.
+assert h.read(at=first["through"]) == []
+assert h.read(focus=start,at=first["through"]) == []
+assert h.read(at=after) == rows
+assert h.read(focus=rows[2]["id"],at=after) == focused
+cut = next(page["through"] for page in rest if page["events"] == [rows[3]])
+for copy in [None,path]:
+    earlier = dict(at=cut,offline=copy)
+    assert h.read(**earlier) == rows[:4]
+    assert h.inspect(rows[3]["id"],**earlier) == rows[3]
+    assert h.lookup([rows[4]["id"]],**earlier) == {}
+    assert h.reaction(rows[2]["id"],"count",**earlier) == {"request":rows[3],"outcome":None}
+    for check in [lambda: h.inspect(rows[4]["id"],**earlier), lambda: h.read(focus=join,**earlier),
+                  lambda: h.read(at="f"*64,offline=copy)]:
+        try: check()
+        except ValueError: pass
+        else: raise AssertionError()
+pinned = follow("events","inspect",rows[0]["id"],"--offline",path,"--at",cut)
+assert pinned[-4:] == ["--at",cut,"--offline",path]
+assert follow(*follow(*pinned)) == pinned
+assert "completion unknown" in subprocess.check_output(
+    [sys.argv[1],"show","--at",first["through"],"--offline",path],text=True)
+
 assert any(page["events"] == rows[5:105] for page in rest)
 assert h.changes(after, offline=path) == dict(head=after,through=after,events=[])
 assert [r for page in h.pages(first["through"],offline=path,groups=3) for r in page["events"]] == rows
@@ -1931,6 +1974,7 @@ for label in ["wrong request", "wrong handler", "wrong result", "wrong links"]:
     except ValueError: pass
     else: raise AssertionError(label)
 packed.write_bytes(b"[]")
+assert h.read(at=cut) == rows[:4]
 assert h.reaction(rows[2]["id"],"count")["outcome"] == rows[4]
 assert outcome(h,lf)["data"]["words"] == 2
 rejected = subprocess.run([sys.argv[1],"events","lookup"],input=json.dumps(ids),capture_output=True,text=True)
@@ -1948,6 +1992,11 @@ for check in [h.read, lambda: h.read(focus=join), lambda: h.append([batch[-1]])]
     try: check()
     except ValueError: pass
     else: raise AssertionError()
+# Unlike a later payload, trailing journal corruption invalidates every read.
+with (store / "events").open("ab") as file: file.write(b"x")
+try: h.read(at=cut)
+except ValueError: pass
+else: raise AssertionError()
 "#;
     good(command(&repo, "python3").args(["-c",script,env!("CARGO_BIN_EXE_itl")]).arg(copy).output().unwrap());
 }

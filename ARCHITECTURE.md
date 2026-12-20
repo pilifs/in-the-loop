@@ -1021,7 +1021,16 @@ assertions remain independent of both sources.
 an optional journal head. The local store exposes the group boundaries verified
 while opening the view. Its ordered extension index restricts payload reads to
 the selected offsets. The Python `pages` iterator pins the first page's head.
-Factory reports accept `--at HEAD` to reconstruct their inputs at that revision.
+The [journal](engine/src/journal.rs) can consume a verified full history with
+`History::into_revision`, keeping the original groups and receipts through an
+exact head and rebuilding the owner there. The [local reader](engine/local/src/lib.rs)
+uses this in `read_at` and `offline_at`. It checks the whole file against the physical
+tip first. The selected history, standard view and attachment index stop together.
+`sessions`, `show`, `why COMMIT`, the event trace, inspection and lookup accept
+`--at HEAD`. Printed links keep that revision and any snapshot directory.
+Historical commit views take a full Git object ID. Live file suggestions remain
+separate. Python event and reaction reads accept the same revision. Factory
+reports including `show --from` use one read to reconstruct their inputs at that head.
 Session detail counts direct references from applications. The same session, contribution and application
 views can read a private snapshot with `--offline DIR`. Commit lookup there requires a full object ID.
 The [report writer](engine/cli/src/report.rs) prepares these views, replay, log and comparison

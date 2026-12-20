@@ -1045,6 +1045,18 @@ mod snapshot {
             prefix.requests().chain(middle.requests()).chain(tip.requests())
         ));
         assert_eq!(view.index().edit(1, &9, |_, _, _| {}).unwrap().state, 23);
+
+        let mut prior = view.into_revision(&prefix.head().sha256).unwrap();
+        assert_eq!(prior.head(), prefix.head());
+        assert_eq!(prior.groups().len(), 1);
+        assert!(prior.groups().next().unwrap().1.requests().eq(prefix.requests()));
+        assert_eq!(prior.owner().next_offset(), 1);
+        assert_eq!(prior.owner().state(1), Some(&7));
+        assert_eq!(prior.owner().state(2), Some(&0));
+        prior.extend(suffix, tip.head()).unwrap();
+        assert_eq!(prior.owner().state(1), Some(&18));
+        assert_eq!(prior.owner().state(2), Some(&2));
+        assert!(prior.into_revision(&other.head().sha256).is_err());
     }
 
     #[test]

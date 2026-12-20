@@ -117,6 +117,15 @@ scan currently has to fit one ITL append.
 
 ## Return to a recorded stage
 
+[Reopen a session and its commit at the same revision](../../engine/cli/README.md#reopen-the-same-moment).
+In the demo, the submission view shows the tool outcome before the commit
+link or receipt existed. The link appears in the execution view. In the
+rounding test, an earlier view still showed the two contributing sessions
+after more work and a withdrawal. The current view kept the correction.
+An earlier reaction view showed the request without its later completion.
+The reader checked the entire journal even for an earlier view. Damage
+to a later payload left that view readable. Trailing journal bytes stopped it.
+
 [Reopen a claim](../factory-events.md#watch-a-claim-change) from one saved snapshot.
 The registration had three claims, then the execution showed six worker rows, then
 the review added six judgments. The demo now advances its local view from the last

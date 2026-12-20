@@ -4,6 +4,46 @@ use std::io::{self, Write};
 use itl_local::Store;
 use itl_standard::{Client, Id, Invocation, View};
 
+pub type History = Option<itl_engine::journal::History<itl_standard::Archive>>;
+
+#[derive(Default)]
+pub struct Selection<'a> {
+    offline: Option<&'a str>,
+    at: Option<&'a str>,
+}
+
+impl<'a> Selection<'a> {
+    // Shared by commands that link to each other. Keep the revision
+    // and offline path together across each hop.
+    pub fn parse(mut args: &[&'a str]) -> Result<(Self, Vec<&'a str>)> {
+        let mut selection = Self::default();
+        let mut rest = Vec::new();
+        while let [first, tail @ ..] = args {
+            match *first {
+                "--at" | "--offline" => {
+                    let [value, more @ ..] = tail else { return Err(format!("missing value for {first}").into()); };
+                    let slot = if *first == "--at" { &mut selection.at } else { &mut selection.offline };
+                    if slot.replace(*value).is_some() { return Err(format!("duplicate {first}").into()); }
+                    args = more;
+                }
+                _ => { rest.push(*first); args = tail; }
+            }
+        }
+        Ok((selection, rest))
+    }
+
+    pub fn print(self, render: impl FnOnce(&Store, History, &str, &mut Vec<u8>) -> Result<()>) -> Result<()> {
+        let (store, history) = match self.offline {
+            Some(dir) => Store::offline_at(dir.into(), self.at)?,
+            None => Store::read_at(&itl_adapters::git::root(&std::env::current_dir()?)?, self.at)?,
+        };
+        print(store, self.offline.is_some(), |store, suffix, out| {
+            let pinned = self.at.map(|pin| format!(" --at {pin}{suffix}"));
+            render(store, history, pinned.as_deref().unwrap_or(suffix), out)
+        })
+    }
+}
+
 /// Finish the checked report while the journal is pinned. A blocked
 /// terminal, pager or pipe must never keep the recorder's lock.
 pub fn print(store: Store, offline: bool,
@@ -56,7 +96,7 @@ fn invocation(out: &mut impl Write, view: &View, row: &Invocation) -> io::Result
     Ok(())
 }
 
-pub fn replay(store: &Store, history: Option<itl_engine::journal::History<itl_standard::Archive>>,
+pub fn replay(store: &Store, history: History,
               suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let details = crate::sessions::Details::read(store)?;
     let view = store.view();
