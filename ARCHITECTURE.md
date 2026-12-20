@@ -1149,9 +1149,11 @@ together. The word-count example and the factory progress demonstration use
 this read without installing a handler.
 The [reaction reader](engine/cli/src/events/reactions.rs) discovers v1 requests
 in journal order. `itl events reactions --from ID` restricts the triggering
-events to that ID and its application descendants. `itl show` previews
-reactions reachable from session, invocation and winning pick references
-during the existing scan. Both check the source, keys, versions and exact
+events to that ID and its application descendants. `itl events reactions --session ID`
+and Python `Events.reactions(session=...)` use the same selection as the
+`itl show` preview. They include the session, its invocations and picks won
+by those invocations at the recorded decision. A shared request appears once.
+Both views check the source, keys, versions and exact
 inputs. An occupied but mismatched outcome stays distinct from an absent one.
 The [Codex](engine/cli/src/events/codex.rs), [Claude Code](engine/cli/src/events/claude.rs)
 and [agy](engine/cli/src/events/agy.rs) adapters each consume one authorized JSON stream

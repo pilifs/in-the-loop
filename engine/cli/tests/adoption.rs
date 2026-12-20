@@ -1965,6 +1965,10 @@ before = ["--at",cut,"--offline",path]
 assert reactions("--from",start,*before) == [dict(summary,status="Unknown",outcome=None)]
 assert follow("events","reactions",*before) == ["events","inspect",summary["request"],*before]
 preview = subprocess.check_output([sys.argv[1],"show",*before],text=True)
+session = preview.split()[1]
+assert h.reactions(session=session, at=cut, offline=path) == [dict(summary,status="Unknown",outcome=None)]
+assert h.reactions(focus=session, offline=path) == []
+assert follow("events","reactions","--session",session,*before) == ["events","inspect",summary["request"],*before]
 assert "outcome unknown  → itl events inspect "+summary["request"]+" --at "+cut in preview
 assert summary["outcome"] not in preview
 assert "completion unknown" in subprocess.check_output(
@@ -2390,8 +2394,41 @@ assert [r["kind"] for r in h.read(focus=ident)] == ["Other","Requested","Complet
     assert!(first.contains(&format!("itl events reactions --from {step}")));
     assert!(!first.contains(next.trim()));
     assert!(!read(&repo, &["show",next.trim()]).contains("Reactions downstream"));
-    let preview = read(&repo, &["show"]);
-    assert!(preview.contains("All worktree reactions") && !preview.contains("private reason"));
+    let at = read(&repo, &["impact","--head"]);
+    let preview = read(&repo, &["show","--at",at.trim()]);
+    assert!(preview.contains(&format!("itl events reactions --session {owner} --at {}", at.trim())));
+    assert!(!preview.contains("private reason"));
+    let other = read(&repo, &["id"]);
+    let second = session(&itl(&repo, &["run","--once",other.trim(),"--","true"]).output().unwrap());
+    let pick = read(&repo, &["pick",other.trim(),step]);
+    // The first process to finish won. One shared trigger reaches both
+    // sessions, once each, even through multiple inputs in the first.
+    let check = r#"
+from itl_events import Events, event
+import sys
+h = Events(executable=sys.argv[1])
+owner, step, later, other, second, pick, at = sys.argv[2:]
+original = h.reactions(focus=step)
+assert original and h.reactions(session=owner) == original
+h.subscribe("work","Check","review",lambda row, req: {})
+h.emit_many([event("work",key,"Check",{},inputs=inputs) for key, inputs in [
+    ("shared",[owner,step,later,other]), ("decision",[pick]), ("separate",[other]), ("discussion",[owner])]])
+shared, chosen, separate, discussion = h.reactions()[-4:]
+assert h.reactions(session=owner, at=at) == original
+assert h.reactions(session=owner) == original + [shared,chosen,discussion]
+assert h.reactions(focus=owner) == [shared,discussion]
+assert h.reactions(focus=step) == original + [shared]
+assert h.reactions(session=second) == [shared,separate]
+for args in [dict(focus=step,session=owner),dict(session=step),dict(session=second,at=at)]:
+    try: h.reactions(**args)
+    except ValueError: pass
+    else: raise AssertionError(args)
+"#;
+    good(command(&repo, "python3").args(["-c",check,env!("CARGO_BIN_EXE_itl"),&owner,step,next.trim(),
+        other.trim(),&second,pick.trim(),at.trim()]).output().unwrap());
+    for options in [["--from",step,"--session",&owner], ["--session",&owner,"--from",step]] {
+        assert!(!itl(&repo, &["events","reactions"]).args(options).output().unwrap().status.success());
+    }
 }
 
 #[test]

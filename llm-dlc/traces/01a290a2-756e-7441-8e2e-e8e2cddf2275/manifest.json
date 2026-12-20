@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T12:23:31.376Z",
-  "duration_seconds": 46515,
+  "ended": "2026-12-20T12:30:14.975Z",
+  "duration_seconds": 46918,
   "stats": {
     "turns": 28,
-    "api_calls": 3514,
-    "tool_calls": 6199,
-    "tool_errors": 89,
+    "api_calls": 3551,
+    "tool_calls": 6261,
+    "tool_errors": 91,
     "compactions": 27,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 6648040,
-      "output_tokens": 1344744,
-      "cache_read_input_tokens": 600113813,
+      "input_tokens": 6673480,
+      "output_tokens": 1352691,
+      "cache_read_input_tokens": 608567719,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3208,
-    "Bash": 2639,
-    "apply_patch": 243,
+    "exec": 3245,
+    "Bash": 2663,
+    "apply_patch": 244,
     "spawn_agent": 69,
     "followup_task": 31,
     "wait": 7,
@@ -48,6 +48,7 @@
     "engine/cli/README.md",
     "engine/cli/src/capture.rs",
     "engine/cli/src/events.rs",
+    "engine/cli/src/events/reactions.rs",
     "engine/cli/src/events/turns.rs",
     "engine/cli/src/main.rs",
     "engine/cli/src/report.rs",
@@ -509,24 +510,24 @@
     {
       "index": 27,
       "started": "2026-12-20T12:12:57.969Z",
-      "ended": "2026-12-20T12:23:31.376Z",
+      "ended": "2026-12-20T12:30:14.975Z",
       "turns": 1,
-      "api_calls": 70,
+      "api_calls": 107,
       "usage": {
-        "input_tokens": 207795,
-        "output_tokens": 21706,
-        "cache_read_input_tokens": 9964288,
+        "input_tokens": 233235,
+        "output_tokens": 29653,
+        "cache_read_input_tokens": 18418194,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 214798
+      "peak_context_tokens": 239682
     }
   ],
   "log": {
-    "sha256": "2ae43775fb1be63780030f7bc40aaf08bd3555632b6b8d9833cae46797f065ba",
-    "bytes": 50477966,
-    "lines": 27845,
+    "sha256": "086ff87bf4af751db98e48d491584c6061cb17fd1235bf07c5eba355441d88bf",
+    "bytes": 50704100,
+    "lines": 28154,
     "gzip_bytes": null,
-    "cutId": "97808919d04ba99b908e8190c0be54cb3734dcf69ed20494266f36f3e8b205d6",
+    "cutId": "ae5a25ee6f9d7e81251ad3b844517599a40df4ee050a2e4011f1818091e3d678",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -1131,6 +1132,14 @@
       "summary": "Reopen factory views at one recorded journal revision",
       "body": "Bound writer status, intake decisions and test-cost history with --at. Keep source selection inside that revision. Save eight named ITL heads in the demo, including a writer scan while both review notifications are pending. The historical import leaves subscribed handlers idle. The final live scan refreshes progress and records a backlog summary.\n\nAll 3,239 selected tests passed across 197 suites with no skips. Local Codex, agy and Claude Code stand-ins each added zero on reimport. All nine reports matched at eight saved heads after extending a demo to 3,042 events. The earlier snapshot view excluded later estimates and settlements. Empty or foreign revisions and a later writer scan were refused.",
       "log_sha256": "2ae43775fb1be63780030f7bc40aaf08bd3555632b6b8d9833cae46797f065ba"
+    },
+    {
+      "change_id": "psqzmlvtzxwwpkrtkwysskpnusutmqsn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep reaction navigation within the selected session",
+      "body": "Use one set of session references for the preview and the complete reaction list. The CLI and Python can now follow the session, its invocations and decisions those invocations won. A shared request appears once. Keep --from for an exact input and carry the selected head and offline path through the links.\n\nAll 3,504 selected tests passed with no skips. Following the offline link in the rounding exercise selected seven of eleven requests and just the original two at the first commit. The previous and current CLIs agreed on the full reaction lists for 70 saved histories, including 69 with a session for the direct reference comparison. All three factory stand-ins matched the session view at eight heads.",
+      "log_sha256": "086ff87bf4af751db98e48d491584c6061cb17fd1235bf07c5eba355441d88bf"
     }
   ],
   "logs": {
@@ -1806,6 +1815,15 @@
       "lines": 27845,
       "gzip_bytes": null,
       "cutId": "97808919d04ba99b908e8190c0be54cb3734dcf69ed20494266f36f3e8b205d6",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "086ff87bf4af751db98e48d491584c6061cb17fd1235bf07c5eba355441d88bf": {
+      "url": null,
+      "bytes": 50704100,
+      "lines": 28154,
+      "gzip_bytes": null,
+      "cutId": "ae5a25ee6f9d7e81251ad3b844517599a40df4ee050a2e4011f1818091e3d678",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

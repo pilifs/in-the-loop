@@ -11,7 +11,7 @@ use crate::Result;
 use itl_adapters::git;
 use itl_engine::{journal::History, sha256};
 use itl_local::{Store, APPLICATION, PAYLOAD_LIMIT};
-use itl_standard::{workflow::{Pick, Step, Workflow}, Archive, Fact, Id, Oid, Record, Source};
+use itl_standard::{workflow::{Pick, Workflow}, Archive, Fact, Id, Oid, Record, Source};
 use serde::{Deserialize, Serialize};
 use serde::de::{self, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde_json::{json, Map, Value};
@@ -369,9 +369,25 @@ pub struct Activity {
     pub reactions: reactions::Reactions,
 }
 
-// The selected ID names a session or one applied invocation. Only a
-// session aggregates uses of its steps and the decisions they won.
-pub fn uses(store: &Store, selected: Id, steps: &HashMap<Id, &Step>) -> Result<Activity> {
+// Picks can only select prior invocations. Keep the decision itself as
+// a distinct input and never infer a winner from the first candidate.
+fn session_inputs(session: Id, workflow: &Workflow) -> HashSet<Id> {
+    let mut inputs = HashSet::from([session]);
+    for step in &workflow.steps {
+        if step.session == Some(session)
+            || step.pick.as_ref().and_then(Pick::winner).is_some_and(|id| inputs.contains(&id)) {
+            inputs.insert(step.invocation);
+        }
+    }
+    inputs
+}
+
+pub fn uses(store: &Store, selected: Id, workflow: &Workflow) -> Result<Activity> {
+    let inputs = if store.view().session(selected).is_some() {
+        session_inputs(selected, workflow)
+    } else {
+        HashSet::from([selected])
+    };
     let mut turns = turns::Turns::default();
     let mut reactions = reactions::Reactions::default();
     let mut counts = HashMap::<Id, References>::new();
@@ -382,10 +398,7 @@ pub fn uses(store: &Store, selected: Id, steps: &HashMap<Id, &Step>) -> Result<A
         for &input in &row.event.inputs {
             // Count the decision separately. An event naming both the pick
             // and a candidate made two distinct declarations.
-            let owner = steps.get(&input).and_then(|step| {
-                step.session.or_else(|| steps.get(&step.pick.as_ref()?.winner()?)?.session)
-            });
-            if (input == selected || owner == Some(selected)) && seen.insert(input) {
+            if inputs.contains(&input) && seen.insert(input) {
                 let refs = counts.entry(input).or_default();
                 refs.count += 1;
                 if refs.examples.len() < 3 {
@@ -635,16 +648,32 @@ pub fn run(mut args: &[&str]) -> Result<()> {
     }
     let (selection, options) = crate::report::Selection::parse(args)?;
     let mut args = options.as_slice();
-    let (mut json, mut focus) = (false, None);
+    let (mut json, mut focus, mut session) = (false, None, None);
     while !args.is_empty() {
         args = match args {
             ["--json", tail @ ..] if !json => { json = true; tail }
-            ["--from", id, tail @ ..] if target.is_none() && focus.is_none() => { focus = Some(id.parse()?); tail }
+            ["--from", id, tail @ ..] if target.is_none() && focus.is_none() && session.is_none() => {
+                focus = Some(id.parse()?); tail
+            }
+            ["--session", id, tail @ ..] if reactions && focus.is_none() && session.is_none() => {
+                session = Some(id.parse()?); tail
+            }
+            _ if reactions => return Err("expected events reactions [--from ID | --session ID] [--json] [--at HEAD] [--offline DIRECTORY]".into()),
             _ => return Err("expected events [inspect ID | [reactions] [--from ID]] [--json] [--at HEAD] [--offline DIRECTORY]".into()),
         };
     }
     selection.print(|s, history, suffix, out| {
-        if reactions { return reactions::read(s, focus, json, suffix, out); }
+        if reactions {
+            let roots = if let Some(id) = session {
+                s.view().session(id).ok_or("unknown session")?;
+                let workflow = Workflow::read(&history.ok_or("no recorded history")?)?;
+                Some(session_inputs(id, &workflow))
+            } else if let Some(id) = focus {
+                s.view().record(id).ok_or("unknown event or observation")?;
+                Some(HashSet::from([id]))
+            } else { None };
+            return reactions::read(s, roots, json, suffix, out);
+        }
         let history = history.filter(|_| !json);
         match target {
             Some(id) => inspect(s, history, id, json, suffix, out),

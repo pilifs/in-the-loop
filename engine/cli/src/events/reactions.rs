@@ -5,7 +5,7 @@ use crate::Result;
 use itl_local::{Store, APPLICATION};
 use itl_standard::Id;
 use serde::Serialize;
-use std::{collections::HashMap, io::{self, Write}};
+use std::{collections::{HashMap, HashSet}, io::{self, Write}};
 
 #[derive(Serialize)]
 enum Status { Completed, Failed, Unknown, Invalid }
@@ -86,7 +86,7 @@ impl Reactions {
         });
     }
 
-    pub fn preview(&self, out: &mut impl Write, invocation: Option<Id>, suffix: &str) -> io::Result<()> {
+    pub fn preview(&self, out: &mut impl Write, session: Id, invocation: Option<Id>, suffix: &str) -> io::Result<()> {
         if self.items.is_empty() { return Ok(()); }
         let scope = if invocation.is_some() { "invocation" } else { "session" };
         writeln!(out, "  Reactions downstream of this {scope}  ·  {}", self.items.len())?;
@@ -94,23 +94,19 @@ impl Reactions {
             item.render(out, "    ", suffix)?;
         }
         if self.items.len() > 3 {
-            if let Some(id) = invocation {
-                writeln!(out, "    See all reactions  → itl events reactions --from {id}{suffix}")?;
-            } else {
-                writeln!(out, "    All worktree reactions  → itl events reactions{suffix}")?;
-            }
+            let (flag, id) = invocation.map_or(("--session", session), |id| ("--from", id));
+            writeln!(out, "    See all reactions  → itl events reactions {flag} {id}{suffix}")?;
         }
         Ok(())
     }
 }
 
-pub(super) fn read(store: &Store, focus: Option<Id>, json: bool, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
-    if focus.is_some_and(|id| store.view().record(id).is_none()) {
-        return Err("unknown event or observation".into());
-    }
+pub(super) fn read(store: &Store, roots: Option<HashSet<Id>>, json: bool, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let mut reactions = Reactions::default();
     visit(store, store.attachments(APPLICATION), |row| {
-        let direct = focus.is_none_or(|id| row.id == id || row.event.inputs.contains(&id));
+        let direct = roots.as_ref().is_none_or(|ids| {
+            ids.contains(&row.id) || row.event.inputs.iter().any(|i| ids.contains(i))
+        });
         reactions.observe(store, row, direct);
         Ok(())
     })?;

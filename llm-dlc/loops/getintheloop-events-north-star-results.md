@@ -4,6 +4,14 @@
 
 ## Where the work stands
 
+[See all reactions](../../engine/cli/README.md#find-what-ran-automatically)
+now opens just the session or invocation shown in the preview. In the
+three-session rounding exercise the fix session reached seven of eleven
+requests, including one shared with the documentation session. Each appeared
+once. Following the link offline at the first commit showed only the two
+original checks. An unselected candidate and a pick with no winner conferred
+no link. The reader still scans the journal's application events.
+
 [Reopen a pending review](../factory-events.md#reopen-a-pending-review)
 from the same snapshot as its acceptance. The demo saves eight ITL heads.
 At `review-pending`, writer status showed two outstanding review notifications,

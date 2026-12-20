@@ -365,12 +365,17 @@ Use [`--at HEAD`](#reopen-the-same-moment) on `events`, `events --from ID`,
 
 ### Find what ran automatically
 
-`itl show` previews three recorded reactions downstream of the session, its
-invocations and their winning picks. For the complete worktree list use
-`itl events reactions`. To narrow it to one step, copy the invocation ID and run
-`itl events reactions --from ID`. This follows application inputs forward.
-You can also start at a triggering event, a pick or a whole-session reference.
-Two inputs to a shared result can each lead to the same reaction.
+`itl show` previews three recorded reactions. Follow **See all reactions**
+to stay within that session or invocation. You can also choose the scope directly.
+
+| Command | Which reactions appear |
+|---|---|
+| `itl events reactions --session SESSION` | Those reached through the session ID, its invocations and the picks they won |
+| `itl events reactions --from ID` | Those reached through one ID, such as an invocation, pick or application event. A session ID here selects only references to the session itself. |
+| `itl events reactions` | All recorded requests in this worktree |
+
+Each selection follows application inputs forward. A shared result can
+appear in several sessions. Each request appears once in a given list.
 
 Follow the printed commands to open the trigger, request or outcome.
 Use `--at HEAD` or `--offline DIRECTORY` to stay at a saved point.

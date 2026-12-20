@@ -65,7 +65,10 @@ the reaction lookup as well. Both methods accept `at=revision`.
 If you don't know the handler name, run [`itl events reactions`](../cli/README.md#find-what-ran-automatically).
 Add `--from ID` to select triggers at or downstream of an application event or invocation.
 In Python, `history.reactions(focus=ident)` returns those summaries in request order.
-Omit `focus` to see all recorded requests. Each summary includes the handler name
+Use `history.reactions(session=session_id)` for the same scope as `itl show`,
+including invocations in that session and picks they won. With
+`focus=session_id`, only events citing the session itself and their descendants qualify.
+Omit both selectors to see all recorded requests. Each summary includes the handler name
 and the IDs you need to open the underlying events. Use a trigger as the starting
 point. Starting at its request would skip the trigger itself.
 

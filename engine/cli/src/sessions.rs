@@ -240,7 +240,7 @@ pub fn show(store: &Store, history: crate::report::History,
     view.session(session).ok_or_else(|| format!("unknown session or invocation, see itl sessions{suffix}"))?;
     let workflow = Workflow::read(&history.ok_or("no recorded history")?)?;
     let steps = workflow.steps.iter().map(|s| (s.invocation, s)).collect();
-    let uses = crate::events::uses(store, selected, &steps)?;
+    let uses = crate::events::uses(store, selected, &workflow)?;
     let scope = if one.is_some() { "one invocation" } else { "observed processes in start order" };
     writeln!(out, "session {session}  ·  {scope}")?;
     let references = |out: &mut Vec<u8>, id, indent: &str, scope: &str| -> io::Result<()> {
@@ -291,7 +291,7 @@ pub fn show(store: &Store, history: crate::report::History,
             writeln!(out, "  whole session assertion {}  → itl why {}{suffix}", claim.id, claim.commit)?;
         }
     }
-    uses.reactions.preview(out, one.map(|row| row.id), suffix)?;
+    uses.reactions.preview(out, session, one.map(|row| row.id), suffix)?;
     if one.is_some() {
         writeln!(out, "  full session → itl show {session}{suffix}")?;
     }

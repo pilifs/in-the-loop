@@ -146,11 +146,15 @@ class Events:
         rows = self._call("lookup", *self._selection(at, offline), raw=_encode(list(ids)))
         return {row["id"]: row for row in rows}
 
-    def reactions(self, *, focus=None, offline=None, at=None):
-        """List request summaries in order, optionally restricted to downstream triggers."""
+    def reactions(self, *, focus=None, session=None, offline=None, at=None):
+        """List requests downstream of one ID, a session and its steps, or the whole journal."""
+        if focus is not None and session is not None:
+            raise ValueError("choose either focus or session")
         args = self._selection(at, offline)
         if focus is not None:
             args.extend(["--from", focus])
+        if session is not None:
+            args.extend(["--session", session])
         return self._call("reactions", "--json", *args)
 
     def reaction(self, trigger, name, *, offline=None, at=None):
