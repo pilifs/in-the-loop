@@ -37,6 +37,12 @@ The [batch example](../../engine/python/events.md#react-to-a-group-of-changes) u
 prevented the next one from running. The adoption test now reads both outcomes
 and checks that a subscription added during dispatch waits for the next call.
 
+The same test now covers nested objects with duplicate names and Python keys
+that would turn into the same JSON string. Both batches were rejected before
+dispatch. A library-specific field name that previously converted an object to
+a number now survives replay literally. An oversized callback result produced
+one failure and two independent completions. A conflicting outcome stopped dispatch.
+
 ## Follow a result from the session
 
 `itl run --events` supplies the child with a recorded invocation ID. `itl show` links to `itl events --from ID` and the events link back to the session. The factory uses the same traversal. A snapshot also supports `sessions`, `show` and `why` without the checkout.

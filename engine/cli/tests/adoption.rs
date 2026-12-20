@@ -1607,7 +1607,18 @@ for wide in [-(1 << 63) - 1, 1 << 63, 1 << 64, (1 << 64) + 1]:
     proc = subprocess.run([sys.argv[1], "events", "append"], input=json.dumps(raw), capture_output=True, text=True)
     assert proc.returncode and "signed 64-bit" in proc.stderr
 assert rows == h.read() and len(calls) == 1
-numbers = event("docs", "numbers", "Edition", {"values": ['"\\18446744073709551617', 1.25e25, 0.003]})
+# No serialization step can collapse two fields to one before an import or dispatch.
+raw = [event("docs","ok","Edition",{}), event("docs","bad","Edition",{"array":["marker"]})]
+for write in (h.append, h.emit_many):
+    try: write([raw[0],dict(raw[1],data={"array":[{1:"one","1":"other"}]})])
+    except TypeError: pass
+    else: raise AssertionError()
+wire = json.dumps(raw).replace('"marker"',r'{"name":1,"\u006eame":2}')
+proc = subprocess.run([sys.argv[1],"events","append"],input=wire,capture_output=True,text=True)
+assert proc.returncode == 3 and "duplicate event data key" in proc.stderr
+assert rows == h.read() and len(calls) == 1
+numbers = event("docs", "numbers", "Edition", {"values": ['"\\18446744073709551617', 1.25e25, 0.003,
+    {"$serde_json::private::RawValue":"42"}, {"name":1}, {"name":2}, None, False]})
 assert h.append([numbers]) and not h.append([numbers])
 rows = h.read()
 assert rows[-1]["data"] == numbers["data"]
@@ -1712,6 +1723,24 @@ except TypeError: pass
 else: raise AssertionError()
 invalid = h.read(focus=identity("pages","invalid"))
 assert invalid[-3]["data"] == {"error":"TypeError"} and len(seen) == 6
+# Definite payload refusals are isolated. Unknown journal errors still stop dispatch.
+from itl_events import InvalidPayload
+for name,result,reason in [("big",{"text":"x"*1048576},InvalidPayload),("key",{"list":[{1:0}]},TypeError)]:
+    h.subscribe("pages","Saved","publish",lambda row,token: result)
+    try: h.emit(page(name))
+    except reason: pass
+    else: raise AssertionError()
+    tail = h.read(focus=identity("pages",name))[-3:]
+    assert [r["kind"] for r in tail] == ["Failed","Completed","Completed"]
+    assert tail[0]["data"] == {"error":reason.__name__}
+def conflict(row, token):
+    h.append([event("reaction/publish",token,"Completed",{},inputs=[token])])
+    return {"changed":True}
+h.subscribe("pages","Saved","publish",conflict)
+try: h.emit(page("conflict"))
+except ValueError as error: assert "conflicting occurrence" in str(error)
+else: raise AssertionError()
+assert [r["kind"] for r in h.read(focus=identity("pages","conflict"))] == ["Saved","Requested","Requested","Requested","Completed"]
 assert h.read(offline=path) == rows
 packed.write_bytes(b"[]")
 for cmd in [["replay"], ["events","--from",join]]:

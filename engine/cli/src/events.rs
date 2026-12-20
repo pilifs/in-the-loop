@@ -6,6 +6,7 @@ use itl_engine::sha256;
 use itl_local::{Store, APPLICATION, PAYLOAD_LIMIT};
 use itl_standard::{Fact, Id, Oid, Record, Source};
 use serde::{Deserialize, Serialize};
+use serde::de::{self, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde_json::{json, Map, Value};
 use std::{collections::{HashMap, HashSet}, env, io::{Read, Write}, path::Path, time::{SystemTime, UNIX_EPOCH}};
 
@@ -18,8 +19,69 @@ struct Event {
     version: u32,
     occurred: Option<String>,
     inputs: Vec<Id>,
+    #[serde(deserialize_with = "object")]
     data: Map<String, Value>,
 }
+
+// A plain Value silently keeps the last of two identical keys. With the
+// raw_value feature it also interprets a special key as serialized JSON.
+// Decode application objects literally, on both append and replay.
+struct Literal(Value);
+
+impl<'de> Deserialize<'de> for Literal {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> std::result::Result<Self, D::Error> {
+        struct Json;
+        impl<'de> Visitor<'de> for Json {
+            type Value = Value;
+            fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+                f.write_str("a JSON value")
+            }
+            fn visit_unit<E>(self) -> std::result::Result<Value, E> { Ok(Value::Null) }
+            fn visit_bool<E>(self, v: bool) -> std::result::Result<Value, E> { Ok(v.into()) }
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Value, E> { Ok(v.into()) }
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Value, E> { Ok(v.into()) }
+            fn visit_f64<E>(self, v: f64) -> std::result::Result<Value, E> { Ok(v.into()) }
+            fn visit_str<E>(self, v: &str) -> std::result::Result<Value, E> { Ok(v.into()) }
+            fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> std::result::Result<Value, A::Error> {
+                let mut items = Vec::new();
+                while let Some(Literal(value)) = seq.next_element()? {
+                    items.push(value);
+                }
+                Ok(Value::Array(items))
+            }
+            fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> std::result::Result<Value, A::Error> {
+                let mut items = Map::new();
+                while let Some((name, Literal(value))) = map.next_entry()? {
+                    if items.insert(name, value).is_some() {
+                        return Err(de::Error::custom("duplicate event data key"));
+                    }
+                }
+                Ok(Value::Object(items))
+            }
+        }
+        d.deserialize_any(Json).map(Self)
+    }
+}
+
+fn object<'de, D: Deserializer<'de>>(d: D) -> std::result::Result<Map<String, Value>, D::Error> {
+    match Literal::deserialize(d)?.0 {
+        Value::Object(fields) => Ok(fields),
+        _ => Err(de::Error::custom("expected an event data object")),
+    }
+}
+
+// Only definite wire-format refusals get this classification. In particular,
+// a storage failure can leave a commit with an unknown outcome.
+#[derive(Debug)]
+pub struct InvalidPayload(String);
+
+impl std::fmt::Display for InvalidPayload {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "invalid event payload: {}", self.0)
+    }
+}
+
+impl std::error::Error for InvalidPayload {}
 
 #[derive(Serialize, Deserialize)]
 struct Entry {
@@ -122,9 +184,9 @@ fn append(root: &Path) -> Result<()> {
     const MAX: u64 = 8 * 1024 * 1024;
     let mut bytes = Vec::new();
     std::io::stdin().take(MAX + 1).read_to_end(&mut bytes)?;
-    if bytes.len() as u64 > MAX { return Err("event batch exceeds 8 MiB".into()); }
-    let events: Vec<Event> = serde_json::from_slice(&bytes)?;
-    check_integers(&bytes)?;
+    if bytes.len() as u64 > MAX { return Err(InvalidPayload("event batch exceeds 8 MiB".into()).into()); }
+    let events: Vec<Event> = serde_json::from_slice(&bytes).map_err(|e| InvalidPayload(e.to_string()))?;
+    check_integers(&bytes).map_err(|e| InvalidPayload(e.to_string()))?;
     drop(bytes);
     if events.len() >= itl_local::MAX_RECORDS {
         return Err("at most 4095 application events per group".into());
@@ -174,7 +236,7 @@ fn append(root: &Path) -> Result<()> {
         let encoded = serde_json::to_vec(&entry)?;
         // Reserve one byte for the separator or opening bracket and one for the close.
         if encoded.len() + 2 > PAYLOAD_LIMIT {
-            return Err("event and framing exceed 1 MiB".into());
+            return Err(InvalidPayload("event and framing exceed 1 MiB".into()).into());
         }
         if bytes.len() + encoded.len() + 2 > PAYLOAD_LIMIT {
             pack(&store, scope, &mut rows, &added[start..i], &mut bytes)?;

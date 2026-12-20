@@ -70,6 +70,9 @@ Reusing an input does not make every result of that input part of this event's h
 * `itl events append` reads a JSON array on standard input. Each item has a source namespace, occurrence key,
   kind, positive integer version, optional occurred time string, ordered inputs and a JSON data object.
   Use one source per independent stream and include the native position or attempt in the key.
+  Every object, including nested data and handler results, needs unique string keys.
+  The client refuses numeric keys before Python can turn them into strings. The CLI
+  rejects duplicate names even if one spelling uses JSON escapes.
   Use exact JSON integers in the signed 64-bit range, strings for wider identifiers and decimal quantities.
   Choose the data explicitly. This is a private store with no redaction or access grant.
 * The ID is the first 16 SHA-256 bytes of UTF-8 `itl-event/v1`, NUL, source, NUL and key.
@@ -90,6 +93,9 @@ Reusing an input does not make every result of that input part of this event's h
   Subscriptions match source, kind and version. A request is committed first.
   Use its ID for destination deduplication. A handler returns a JSON object or raises an exception.
   An ordinary callback exception or invalid return records `Failed` with the exception class.
+  This includes results exceeding the size or nesting limits. For malformed JSON,
+  out-of-range integers and byte limits, `events append` exits 3 before committing
+  any events. The matching client reports this as `InvalidPayload`, a `ValueError`.
   Other handlers still run, each with its own copy of the input. The caller then receives
   the original exception or a Python 3.11 `ExceptionGroup` for multiple errors.
   Failure says nothing about whether an external destination changed.

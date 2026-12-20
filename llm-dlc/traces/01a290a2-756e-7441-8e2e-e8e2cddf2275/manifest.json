@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T03:21:26.340Z",
-  "duration_seconds": 13990,
+  "ended": "2026-12-20T03:34:45.377Z",
+  "duration_seconds": 14789,
   "stats": {
-    "turns": 8,
-    "api_calls": 1119,
-    "tool_calls": 2047,
-    "tool_errors": 34,
-    "compactions": 7,
+    "turns": 9,
+    "api_calls": 1174,
+    "tool_calls": 2141,
+    "tool_errors": 36,
+    "compactions": 8,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 2069542,
-      "output_tokens": 394678,
-      "cache_read_input_tokens": 186599491,
+      "input_tokens": 2229963,
+      "output_tokens": 423138,
+      "cache_read_input_tokens": 193173962,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1034,
-    "Bash": 896,
-    "apply_patch": 83,
-    "spawn_agent": 20,
+    "exec": 1079,
+    "Bash": 938,
+    "apply_patch": 87,
+    "spawn_agent": 23,
     "followup_task": 9,
     "wait": 4,
     "list_agents": 1
@@ -186,24 +186,38 @@
     {
       "index": 7,
       "started": "2026-12-20T02:57:52.669Z",
-      "ended": "2026-12-20T03:21:26.340Z",
+      "ended": "2026-12-20T03:25:28.487Z",
       "turns": 1,
-      "api_calls": 123,
+      "api_calls": 128,
       "usage": {
-        "input_tokens": 219118,
-        "output_tokens": 40598,
-        "cache_read_input_tokens": 19211296,
+        "input_tokens": 221470,
+        "output_tokens": 47950,
+        "cache_read_input_tokens": 20338670,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 224486
+      "peak_context_tokens": 226781
+    },
+    {
+      "index": 8,
+      "started": "2026-12-20T03:25:28.495Z",
+      "ended": "2026-12-20T03:34:45.377Z",
+      "turns": 1,
+      "api_calls": 50,
+      "usage": {
+        "input_tokens": 158069,
+        "output_tokens": 21108,
+        "cache_read_input_tokens": 5447097,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 163595
     }
   ],
   "log": {
-    "sha256": "2ced555e4f88f5ccab19f25922510971b0e3a54c13b028921f22a28b14dcbfec",
-    "bytes": 15551403,
-    "lines": 8799,
+    "sha256": "08473bd92cd31b09f1a25b05a940bbe98b9bc8888ff83c9d582c3d24a9c6573d",
+    "bytes": 16786290,
+    "lines": 9219,
     "gzip_bytes": null,
-    "cutId": "1716b1395847aaeeb9fc7e47c3e648b2e1d29267a920f99241f90bfc13957d44",
+    "cutId": "54ea2cd9ff3f7ab87b7abf8f8189e19f14e3b5ddb054e68da2006647db125b25",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -456,6 +470,14 @@
       "summary": "Rebuild writer progress from large scans in bounded groups",
       "body": "Split writer imports at the journal's count and byte limits. A delivery observation that exceeds one payload now selects versioned pages bound to their source facts. Only the final observation advances progress. Retain earlier inline histories and use the same reader for live and offline refresh.\n\nAll 3,150 selected tests and the inventory lint passed. A local SQLite ledger with 4,100 events and 14,576 deliveries matched the offline writer status and viewer invalidations. Reimport added zero. Changing one delivery added a page and a new selection. Interrupting an import over 8 MiB left its earlier view intact. The 442-event combined walkthrough matched live and offline across seven factory reports.",
       "log_sha256": "2ced555e4f88f5ccab19f25922510971b0e3a54c13b028921f22a28b14dcbfec"
+    },
+    {
+      "change_id": "kmxnrtrqxllzmoqltuqxpqyrowsrowvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve event object fields through dispatch and replay",
+      "body": "Require unique string keys at every level. Decode application JSON literally even when a field name has special meaning to the JSON library. Encode the checked live batch once and use its bytes for subscriber inputs.\n\nReport definite JSON or size refusals separately so an invalid callback result records a failure and independent reactions continue. A conflicting write or uncertain commit still stops dispatch. The adoption test reproduced both outcomes. All 3,451 selected tests passed across 209 targets, and the CLI checked without default features.",
+      "log_sha256": "08473bd92cd31b09f1a25b05a940bbe98b9bc8888ff83c9d582c3d24a9c6573d"
     }
   ],
   "logs": {
@@ -735,6 +757,15 @@
       "lines": 8799,
       "gzip_bytes": null,
       "cutId": "1716b1395847aaeeb9fc7e47c3e648b2e1d29267a920f99241f90bfc13957d44",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "08473bd92cd31b09f1a25b05a940bbe98b9bc8888ff83c9d582c3d24a9c6573d": {
+      "url": null,
+      "bytes": 16786290,
+      "lines": 9219,
+      "gzip_bytes": null,
+      "cutId": "54ea2cd9ff3f7ab87b7abf8f8189e19f14e3b5ddb054e68da2006647db125b25",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

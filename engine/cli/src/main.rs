@@ -347,7 +347,7 @@ fn main() {
             && error.downcast_ref::<std::io::Error>().is_some_and(|e| e.kind() == std::io::ErrorKind::BrokenPipe) => {}
         Err(error) => {
             eprintln!("itl: {error}");
-            std::process::exit(2);
+            std::process::exit(if error.is::<events::InvalidPayload>() { 3 } else { 2 });
         }
     }
 }

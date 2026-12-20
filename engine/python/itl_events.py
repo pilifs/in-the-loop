@@ -18,17 +18,30 @@ def event(source, key, kind, data, *, inputs=(), occurred=None, version=1):
                 occurred=occurred, version=version)
 
 
-def _check_numbers(value):
+class InvalidPayload(ValueError):
+    """The CLI rejected the JSON or its size before committing the batch."""
+
+
+def _check_data(value):
     # An integer outside the wire contract can become a rounded float in
     # storage while the handler still receives the original Python integer.
     if isinstance(value, int) and not -(1 << 63) <= value < (1 << 63):
         raise ValueError("use a string for integers outside the signed 64-bit range")
     if isinstance(value, dict):
+        # json.dumps coerces other keys to strings, which can silently
+        # collapse distinct entries before the journal sees the batch.
+        if any(not isinstance(k, str) for k in value):
+            raise TypeError("event object keys must be strings")
         value = value.values()
     elif not isinstance(value, (list, tuple)):
         return
     for item in value:
-        _check_numbers(item)
+        _check_data(item)
+
+
+def _encode(batch):
+    _check_data(batch)
+    return json.dumps(batch, allow_nan=False, ensure_ascii=False, separators=(",", ":")).encode()
 
 
 class Events:
@@ -46,12 +59,14 @@ class Events:
             raise ValueError("launch with itl run --events -- PROGRAM")
         return cls(root, cli), invocation
 
-    def _call(self, *args, batch=None):
-        raw = None if batch is None else json.dumps(batch, allow_nan=False).encode()
+    def _call(self, *args, raw=None):
         result = subprocess.run([self.executable, "events", *args], cwd=self.root,
                                 input=raw, capture_output=True)
         if result.returncode:
-            raise ValueError(result.stderr.decode(errors="replace").strip())
+            message = result.stderr.decode(errors="replace").strip()
+            if result.returncode == 3 and message.startswith("itl: invalid event payload:"):
+                raise InvalidPayload(message)
+            raise ValueError(message)
         return json.loads(result.stdout)
 
     def read(self, *, offline=None, focus=None):
@@ -63,9 +78,7 @@ class Events:
 
     def append(self, rows):
         """Import a bounded group. Unchanged observations return no new IDs."""
-        batch = list(rows)
-        _check_numbers(batch)
-        return self._call("append", batch=batch)["added"]
+        return self._call("append", raw=_encode(list(rows)))["added"]
 
     def subscribe(self, source, kind, name, handler, *, version=1):
         """Install trusted Python code just for future live writes on this object."""
@@ -87,16 +100,17 @@ class Events:
         are recorded and raised after independent handlers have run. A journal
         failure stops dispatch. Reconcile missing outcomes at the destination.
         """
-        batch = json.loads(json.dumps(list(rows), allow_nan=False))
+        batch = list(rows)
         if not batch:
             return []
         handlers = {key: tuple(group.items()) for key, group in self._handlers.items()}
-        added = self.append(batch)
+        raw = _encode(batch)
+        added = self._call("append", raw=raw)["added"]
         if not handlers or not added:
             return added
         fresh = set(added)
         pending, errors = [], []
-        for row in batch:
+        for row in json.loads(raw):
             source = row["source"]
             ident = identity(source, row["key"])
             if ident not in fresh:
@@ -129,10 +143,13 @@ class Events:
                 result = handler(json.loads(json.dumps(row)), token)
                 if not isinstance(result, dict):
                     raise TypeError("a handler must return a JSON object")
-                _check_numbers(result)
-                json.dumps(result, allow_nan=False)
+                raw = _encode([event(origin, token, "Completed", result, inputs=[token])])
             except Exception as error:
-                self.append([event(origin, token, "Failed", {"error": type(error).__name__}, inputs=[token])])
                 errors.append(error)
             else:
-                self.append([event(origin, token, "Completed", result, inputs=[token])])
+                try:
+                    self._call("append", raw=raw)
+                    continue
+                except InvalidPayload as error:
+                    errors.append(error)
+            self.append([event(origin, token, "Failed", {"error": type(errors[-1]).__name__}, inputs=[token])])

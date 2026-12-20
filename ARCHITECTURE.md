@@ -937,6 +937,10 @@ Existing links and withdrawals suppress suggestions. Only the operator can confi
 Earlier readers see opaque references. A v1 Linked assertion continues to cover the whole session.
 [Application events](engine/cli/src/events.rs) own `itl events`, checked batch append and occurrence deduplication on that same journal.
 Topic 0x49544c0a commits to the retained JSON. An initial Git observation anchors the stream. Application inputs name earlier records.
+The event decoder treats object keys literally and rejects duplicates at every depth.
+The CLI distinguishes JSON and byte limit refusals on append (exit 3) from journal
+errors. A refused handler result lets the Python client record failure and continue
+with the next subscription. An ambiguous write still stops dispatch.
 `itl events --from ID` follows inputs backwards and results forwards independently in journal order.
 Session detail counts direct references from applications. The same session, contribution and application
 views can read a private snapshot with `--offline DIR`. Commit lookup there requires a full object ID.
