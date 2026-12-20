@@ -50,15 +50,19 @@ def merge(group, observation):
     from merge_provider import digest as merge_digest
     e = observation
     if (e["kind"] != "MergeObserved" or e["schema"] != "itl-writer-event/v1" or
+            e["aggregate"] != f'{e["repository"]}:{e["number"]}' or
             merge_digest([e["supersedes"], e["facts"]]) != e["cause"] or
             fact_document(e["repository"], e["kind"], e["aggregate"], e["cause"], {})["id"] != e["id"]):
         raise ValueError("invalid discovery identity")
     prior = e["supersedes"]
     origin = "discovery/" + e["repository"]
     facts = fields(e["facts"], "locator baseBranch head landing mergedAt upstreamUpdatedAt pin blocker")
+    source = e["source"]
+    names = "key sha256 responseSha256 at"
+    refs = [fields(ref, names) for ref in source] if isinstance(source, list) else fields(source, names)
     return group.add(origin, e["id"], e["kind"],
                      dict(**fields(e, "repository number read supersedes"),
-                          source=fields(e["source"], "key sha256 responseSha256 at"), **facts),
+                          source=refs, **facts),
                      identity(origin, prior) if prior else None, at=e["at"])
 
 
@@ -164,8 +168,12 @@ class Java:
         import project_review
         review = (self.directory / "review.json").read_bytes()
         report, review_pin = json.loads(review), digest(review)
+        self.review_pin = review_pin
+        self.report = report
         pin = self.force["planSha256"]
         if (report["url"] != self.pair["url"] or report["revisions"] != self.plan["revisions"]
+                or report.get("assessment") != self.pair.get("assessment")
+                or (self.pair.get("mergeIntake") and not report.get("planSha256"))
                 or report.get("planSha256", pin) != pin):
             raise ValueError("review belongs to another plan")
         support = {}
@@ -295,10 +303,18 @@ def main():
     writer.add_argument("folder", type=Path)
     java = sub.add_parser("import-java")
     java.add_argument("case", type=Path)
+    java.add_argument("--workflow", action="store_true", help="include the recorded merge wave and phase decisions")
+    cases = sub.add_parser("cases", help="show retained assessments with their discovery and launch evidence")
+    cases.add_argument("--offline", type=Path)
+    cases.add_argument("--json", action="store_true")
     args = parser.parse_args()
     history = Events(executable=args.itl)
     if args.action == "show":
         return describe(history.read(offline=args.offline, focus=args.focus))
+    if args.action == "cases":
+        import workflow_events
+        reports = workflow_events.cases(history.read(offline=args.offline))
+        return print(json.dumps(reports)) if args.json else workflow_events.describe(reports)
     if args.action == "jobs":
         groups = job_events.progress(history.read(offline=args.offline), args.job)
         if args.job and not groups:
@@ -317,8 +333,15 @@ def main():
                                links=writer_events.evidence_links(history.read(), records))
     else:
         case = Java(ROOT, args.case.resolve())
-        case.register(group)
-        case.collect(group)
+        if args.workflow:
+            import workflow_events
+            try:
+                workflow_events.observe(group, case)
+            except ValueError as exc:
+                parser.error(str(exc))
+        else:
+            case.register(group)
+            case.collect(group)
     print(len(group.flush()), "new observations")
 
 

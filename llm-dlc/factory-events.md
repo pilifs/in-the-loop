@@ -82,12 +82,42 @@ To try another retained comparison use `import-java ABSOLUTE_CASE_DIRECTORY` wit
 Try the revision directory under `verification/projects/fasterxml/jackson-core/1693` to see an open formal claim.
 These adapters read existing records and never authorize a handler.
 
+## Follow a retained merge through review
+
+Start in this checkout after building the binary above. The following commands add to the private
+demo history. They read the frozen provider responses, round records, setup receipts and review here.
+They work without the original queue, a provider account or the agent's text.
+
+```sh
+factory="$PWD/llm-dlc/tools/factory_events.py"
+case_dir=$(echo "$PWD"/verification/projects/apache/commons-text/770/*/assessments/packaged-caller-qualification)
+(
+  cd "$lab/run/project"
+  python3 -I "$factory" --itl "$itl" import-java "$case_dir" --workflow
+  python3 -I "$factory" --itl "$itl" import-java "$case_dir" --workflow
+  python3 -I "$factory" --itl "$itl" cases
+)
+```
+
+The first line of the view gives an assessment ID. Inside that worktree, follow it with
+`itl events --from ID`. To save the new cut, create a private directory with `mkdir -m 700`,
+run `itl snapshot DIRECTORY` in the worktree, and pass the printed path to `cases --offline PATH`.
+Use `cases --json` for the requested and admitted settings, launch choices and individual sides.
+The domain request for a fresh conversation resolved to a new session. The controller selected
+Codex with high effort. A controller start alone says nothing about the provider receiving a prompt.
+
+Use `--workflow` for a completed comparison with an admitted merge wave. A refused member cannot
+establish admission even if its comparison remains on disk. A synchronous source handoff
+links the existing owner's exact review and shows zero new starts. A missing launch input appears
+as a gap. Restoring that input adds a new check without changing the controller's start. A mismatched pin stops the import.
+The assessment groups the evidence in that cut and leaves previously imported facts unchanged.
+
 ## Which part did the work?
 
 | Family | Authoritative input and ITL fact | Consumer and demonstrated boundary |
 |---|---|---|
-| Merge | `merge_discovery.observe` → MergeObserved | Intake follows the observation ID. Local provider facts use retained revision IDs and fixture metadata. |
-| Admission | Durable definition and `intake_delivery.journal` → BriefAdmitted | The claim selection references the reviewed definition and settings. Admission is simulated locally. No queue change. |
+| Merge | `merge_discovery.observe` → MergeObserved | Intake follows the observation ID. The demo uses fixture metadata. The retained wave replays the original provider references and supersession chain. |
+| Admission | Durable definition and `intake_delivery.journal` → BriefAdmitted | The claim selection references the reviewed definition and settings. The demo simulates admission. The cases view checks a real delegated RoundMemberAdmitted and distinguishes its settings from the later launch. |
 | Agent | Foreground invocation, receiving client, `agent_client` binding and `CaptureStore` → ContextSupplied, ClientAttempt, SessionCaptured | The job references the supplied context. The real adapter uses a scripted client. A sealed log ID stays private. |
 | Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored | The jobs view matches two requests to one receipt. A private runner executes a tiny build. |
 | Registration and checks | `project_evidence`, plan revisions and worker outputs → ClaimRegistered, CheckerExecuted or WorkerOutput | The side view follows the registered claim and collector pins. Commons IO 879 reuses one retained job for three claims. |

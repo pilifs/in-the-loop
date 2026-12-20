@@ -22,6 +22,18 @@ The [job view](../factory-events.md#follow-a-job) now reads the ordinary collect
 
 The standalone imports added 58 observations for Jackson, three for the local receipt and eight for the companion writer example. Each second import added zero. The Jackson formal blocker remains the checker's missing support for `java.nio.file.Files.createTempFile`. Retry only when the checker models that operation faithfully or the registered scope has a justified replacement. The historical JVM counterexample remains independent.
 
+## A retained merge and its assessment
+
+[Reopen Commons Text 770](../factory-events.md#follow-a-retained-merge-through-review) to see the selected merge,
+round membership, three controller launches and 18 reviewed sides. Adding the workflow to the 54 existing
+Java observations wrote 22 more, preserved the original 54 and wrote zero on repeat. The offline case
+report matched the live journal byte for byte. Three refused Jackson memberships were excluded in a
+separate check of retained comparisons. The corresponding source handoffs linked their existing reviews with zero new starts.
+In one disposable journal, 17 admitted assessments yielded 1,263 observations and 232 sides.
+Reimport in reverse case order added zero. Jackson Core 1825 lacked the original launch handoff in
+the current case files. The view leaves the gap open until the matching bytes are available.
+A controller launch provides no evidence of model use.
+
 ## Evidence and limits
 
 The first integration test run caught an unrecognized runner fingerprint. The new fingerprint covers the optional observer in the submission commands. The admission and timeout code and the workload implementations stayed unchanged. The rerun passed all 3,212 tests in 192 selected suites. Tests also exercise unconfirmed intake, inline prompt exclusion, outstanding deliveries before later completions and an open side awaiting evidence.

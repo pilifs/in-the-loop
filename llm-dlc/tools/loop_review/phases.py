@@ -13,15 +13,11 @@ from viewer_snapshot.snapshot_inventory import Audit
 EVENT = re.compile(r"(verification/projects/.+)/assembly/([0-9a-f]{64})/([0-9a-f]{64})\.json")
 
 
-def read(git, *, all_handoffs=False):
-    paths = git.list_paths("verification/projects")
-    events = {path: m.groups() for path in paths if (m := EVENT.fullmatch(path))}
+def phase_groups(raw_events):
+    """Check the same assembly records for a pinned tree or a single local case."""
     groups = {}
-    raw_events = git.read_many(list(events))
-    if raw_events.keys() != events.keys():
-        raise ValueError("incomplete phase journal")
     for path, raw in raw_events.items():
-        case, generation, key = events[path]
+        case, generation, key = EVENT.fullmatch(path).groups()
         e = json.loads(raw)
         stage, action = e["stage"], e["action"]
         if (e["schema"] != "proof-line-event/v1" or e["generation"] != generation or e["case"] != case
@@ -45,6 +41,16 @@ def read(git, *, all_handoffs=False):
             raise ValueError("missing phase start or predecessor")
     if len({generation for _, generation in groups}) != len(groups):
         raise ValueError("one generation belongs to several comparisons")
+    return groups
+
+
+def read(git, *, all_handoffs=False):
+    paths = git.list_paths("verification/projects")
+    events = [path for path in paths if EVENT.fullmatch(path)]
+    raw_events = git.read_many(events)
+    if raw_events.keys() != set(events):
+        raise ValueError("incomplete phase journal")
+    groups = phase_groups(raw_events)
     wanted = set()
     for case, generation in groups:
         base = f"{case}/assembly/{generation}"

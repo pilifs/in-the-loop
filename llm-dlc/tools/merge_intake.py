@@ -62,12 +62,17 @@ def frozen_events(root, source):
 
 def snapshot(root, source, at):
     """Reopen the exported facts, including withdrawals of previous interval coverage."""
+    return frozen_snapshot(root, source, at)[1]
+
+
+def frozen_snapshot(root, source, at):
+    """Keep the source observations and their roster on the same verified cut."""
     instant(at)
     events = frozen_events(root, source)
     start = discovery.enrollment(events)["config"]["start"]
     end = max((e["end"] for e in events if e.get("operation") == "reconcile" and e.get("end")), default=start)
     catalog = local(root, source["directory"]) / "catalog.json"
-    return discovery.view(events, start, end, at, json.loads(catalog.read_bytes()) if catalog.exists() else None)
+    return events, discovery.view(events, start, end, at, json.loads(catalog.read_bytes()) if catalog.exists() else None)
 
 
 def state_dir(request):

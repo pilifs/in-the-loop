@@ -203,3 +203,89 @@ class Integration(unittest.TestCase):
                          {"ok": [receipt], "case": [receipt], "view": [answer]})
         rows.append(dict(events.event("writer/r", "ok", "JobReceiptObserved", {}), id="prior"))
         self.assertEqual(writer_events.evidence_links(rows, records)["ok"], [])
+
+    def test_retained_wave_links_discovery_admission_launch_and_each_reviewed_side(self):
+        from unittest.mock import patch
+        import workflow_events
+        import merge_intake
+        folder = events.ROOT / "verification/projects/apache/commons-text/770"
+        case = events.Java(events.ROOT, next(folder.glob("*/assessments/packaged-caller-qualification")))
+        group = events.Group(None)
+        with patch.object(merge_intake, "live_gate", side_effect=AssertionError("live state")), \
+                patch("subprocess.run", side_effect=AssertionError("external command")):
+            handle = workflow_events.observe(group, case)
+        rows = [dict(r, id=events.identity(r["source"], r["key"])) for r in group.rows]
+        report, = workflow_events.cases(rows)
+        self.assertEqual(report["event"], handle)
+        observed = next(r for r in rows if r["id"] == report["discovery"])
+        self.assertEqual(observed["key"], case.pair["mergeIntake"]["observation"])
+        self.assertTrue(any(ref["key"].startswith("details/") for ref in observed["data"]["source"]))
+        admitted = report["admission"]
+        self.assertEqual(admitted["entry"], case.pair["entry"])
+        self.assertEqual(admitted["requestedSettings"]["domain"]["session"], "fresh")
+        self.assertEqual(admitted["settings"]["domain"]["session"], "new")
+        self.assertEqual([s["stage"] for s in report["phases"]], ["generate", "setup", "domain"])
+        phase = report["phases"][-1]
+        self.assertTrue(phase["finished"])
+        self.assertEqual(phase["invocation"]["client"], "codex")
+        self.assertEqual(phase["handoffSha256"], case.handoff_pin)
+        inputs = next(r["inputs"] for r in rows if r["id"] == phase["event"])
+        for task in case.handoff["tasks"]:
+            ref = events.identity("collector/" + task["job"], task["jobReceiptSha256"])
+            self.assertIn(ref, inputs)
+        self.assertEqual(len(report["sides"]), 18)
+        for r in rows:
+            if r["kind"] in ("MergeObserved", "RoundMemberAdmitted", "PhaseStarted", "PhaseInputsChecked"):
+                self.assertFalse({"reason", "by", "prompt", "title", "profile", "question"} & r["data"].keys())
+        self.assertNotIn('"prompt"', json.dumps(admitted))
+        case.pair["mergeIntake"]["observation"] = "a" * 64
+        with self.assertRaisesRegex(ValueError, "delegated comparison"):
+            workflow_events.observe(events.Group(None), case)
+
+    def test_refused_membership_is_not_an_admission_even_with_a_comparison(self):
+        import workflow_events
+        folder = events.ROOT / "verification/projects/fasterxml/jackson-core/1807"
+        case = events.Java(events.ROOT, next(folder.glob("*-*")))
+        group = events.Group(None)
+        with self.assertRaisesRegex(ValueError, "no matching admitted membership"):
+            workflow_events.observe(group, case)
+        # Group.flush is the only write boundary.
+        self.assertFalse(any(r["kind"] == "RoundMemberAdmitted" for r in group.rows))
+
+    def test_source_only_handoff_checks_the_review_of_the_existing_owner(self):
+        import workflow_events
+        folder = events.ROOT / "verification/projects/fasterxml/jackson-core/1807"
+        case = events.Java(events.ROOT, next(folder.glob("*/assessments/intake-07-source-handoff")))
+        group = events.Group(None)
+        workflow_events.observe(group, case)
+        report, = workflow_events.cases([dict(r, id=events.identity(r["source"], r["key"])) for r in group.rows])
+        self.assertEqual(report["phases"], [])
+        self.assertEqual(report["sides"], [])
+        linked = report["admission"]["existing"]
+        self.assertEqual(linked["newStarts"], 0)
+        self.assertEqual(linked["reviewSha256"], case.review_pin)
+        case.review_pin = "0" * 64
+        with self.assertRaisesRegex(ValueError, "source handoff"):
+            workflow_events.source_review(case, workflow_events.membership(case)[0])
+
+    def test_restoring_frozen_input_adds_a_check_without_replacing_a_phase_start(self):
+        from unittest.mock import patch
+        import workflow_events
+        folder = events.ROOT / "verification/projects/apache/commons-text/770"
+        case = events.Java(events.ROOT, next(folder.glob("*/assessments/packaged-caller-qualification")))
+        before, after = events.Group(None), events.Group(None)
+        glob = Path.glob
+        def without_brief(path, pattern):
+            return (p for p in glob(path, pattern) if p.name != "brief.md")
+        with patch.object(Path, "glob", without_brief):
+            workflow_events.observe(before, case)
+        workflow_events.observe(after, case)
+        def index(group):
+            return {events.identity(r["source"], r["key"]): r for r in group.rows}
+        first, second = index(before), index(after)
+        self.assertEqual([r for r in first.values() if r["kind"] == "PhaseStarted"],
+                         [r for r in second.values() if r["kind"] == "PhaseStarted"])
+        for ident in first.keys() & second.keys():
+            self.assertEqual(first[ident], second[ident])
+        self.assertTrue(any(r["data"].get("gap") == "missing frozen brief" for r in first.values()))
+        self.assertFalse(any(r["data"].get("gap") for r in second.values()))
