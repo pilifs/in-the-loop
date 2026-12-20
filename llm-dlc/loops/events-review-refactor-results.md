@@ -7,10 +7,10 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 
 ## Where the work stands
 
-- **Reviewed:** events-run cycles 1 to 5, the eighteen commits `e27e3e78c2a1` to `d10c53a2b6c8`. Twenty-two
-  findings follow, nine of them reproduced on a build of that tree. One file of the operational writer was edited
-  in cycle 5, in a way that changes nothing it does (E22); no other touch of the brief's boundary was found (E10,
-  E17).
+- **Reviewed:** events-run cycles 1 to 6, the twenty-one commits `e27e3e78c2a1` to `1dff24b7800a`. Twenty-six
+  findings follow, twelve of them reproduced on a build or an export of that tree. One file of the operational
+  writer was edited in cycle 5, in a way that changes nothing it does (E22); no other touch of the brief's boundary
+  was found (E10, E17, E26).
 - **Measured:** what every `itl` command pays as the journal grows, and where the time goes.
 - **Optimised, in landed code the events run does not touch:** `itl questions`, `itl ask` and `itl init` took 130
   to 159 ms a command and take 37 to 47; reading a journal of 200,000 records takes 17% less and appending to it
@@ -26,13 +26,14 @@ used: its commits were read by revision, and exported to a scratch folder to be 
 The work has no natural end while the events run goes on: each of its finished cycles is owed a review. It is at a
 resting point when every finished events cycle has findings here, each refactor taken is committed with the tests of
 what it changed passing, and the list under [Next](#next) says what the following cycle takes. That is true now for
-cycles 1 to 5. Not part of this run: editing any file the events run's commits change, the operational writer,
+cycles 1 to 6. Not part of this run: editing any file the events run's commits change, the operational writer,
 the live queue, promotions.
 
 ## Findings on the events run
 
 Line numbers are those of `059fd2a43e24`, the end of cycle 2, for E1 to E14, and of `2a82ddb98aa2`, the end of
-cycle 4, for E15 to E19, and of `d10c53a2b6c8`, the end of cycle 5, from E20 on. *Reproduced* means the scenario was run against a
+cycle 4, for E15 to E19, of `d10c53a2b6c8`, the end of cycle 5, for E20 to E22, and of
+`1dff24b7800a`, the end of cycle 6, from E23 on. *Reproduced* means the scenario was run against a
 release build of the exported tree, in a disposable repository with its own state folder. Severity is for the
 brief's own goals: **high** blocks a stated aim, **medium** fails in ordinary use at factory scale, **low** is a
 weakness to fix when the file is next open.
@@ -61,6 +62,10 @@ weakness to fix when the file is next open.
 | E20 | medium | Every reader takes the journal's exclusive lock for a whole verification | the store before the run; `b88ee30360dd` shortens the hold by the printing | `engine/local/src/lib.rs:108-109,153-167`, `engine/cli/src/report.rs:9-24` |
 | E21 | low | A report is built whole in memory, and a snapshot's view repeats its path on every line | `b88ee30360dd` | `engine/cli/src/report.rs:9-24`, `engine/cli/src/events.rs:200-263`, `engine/cli/src/sessions.rs` (eleven hints) |
 | E22 | low | The writer's capture store gained a parameter, and two importers have a demonstration as their only caller | `d336c911571d`, `d10c53a2b6c8` | `llm-dlc/tools/capture_store.py:432-450`, `llm-dlc/tools/factory_events.py:78-105`, `llm-dlc/tools/writer_events.py:167-225` |
+| E23 | medium | A plan check that stopped at the plan's blocker is recorded as `PlanChecked`, like one that passed | `231b49ae6310` | `llm-dlc/tools/project_plan.py:433-436`, `llm-dlc/tools/claim_events.py:56-60` (with `llm-dlc/tools/proof_line.py:396-397`, landed before) |
+| E24 | low | Observed from another worktree, a plan action records nothing, its registration included | `231b49ae6310` | `llm-dlc/tools/claim_events.py:46-61`, `llm-dlc/tools/project_plan.py:338-345` |
+| E25 | low | Three Java events changed their inputs under version 1, and an import reconciles them by the text of an error | `231b49ae6310` | `llm-dlc/tools/claim_events.py:9-43`, `llm-dlc/tools/factory_events.py:161-163,219-238,288` |
+| E26 | low | The proof workflow's plan command now hosts an observer, which appends on the command's own path and reorders its host's module search | `231b49ae6310` | `llm-dlc/tools/project_plan.py:338-345,366,394,433-436`, `llm-dlc/tools/factory_events.py:11,489` |
 
 ### E1. Every append replays the whole journal twice, every read once (high)
 
@@ -341,6 +346,67 @@ once E1 is fixed.
   `disclosure` has no command at all, and opens a read transaction on the ledger it is given for the length of its
   scan.
 
+### E23. A plan check that stopped at a blocker is recorded as `PlanChecked` (medium)
+
+`project_plan.py check` now records `PlanChecked` whenever the check returns at least one question
+(`project_plan.py:433-436`), with the invocation and the plan's digest and nothing else
+(`claim_events.py:56-60`). The check it observes, `registered_questions`, returns early for a plan that carries a
+`blocker` (`proof_line.py:396-397`): with the questions, exit 0, and before it has examined the pinned runtime, the
+readback pins, or whether the plan registers an intent and an unchanged control at all.
+
+*Reproduced*, on an export of `1dff24b7800a` with the fixture of its own `test_project_plan.py` and a stand-in for
+the journal:
+
+| Plan | `check` | Recorded |
+|---|---|---|
+| a blocker, one intent claim, no control | exit 0, prints `firstBlocker` and `questions` | `ClaimRegistered`, `PlanRecorded`, `PlanChecked {invocation, planSha256}` |
+| the same plan without the blocker | exit 2, `generation owes a registered intent and unchanged control…` | nothing |
+| a complete plan | exit 0, prints `questions` | two `ClaimRegistered`, `PlanRecorded`, `PlanChecked {invocation, planSha256}` |
+
+*Failing scenario.* A reader of `factory_events.py claims` asks whether a case's plan was checked before setup
+began. The blocked plan and the complete one show the same line, and the blocked one was let through the only
+check that would have refused it. The commit's message calls these "successful plan checks".
+
+*Suggested fix.* Record what the check returned: an `outcome` of `registered` or `blocked`, with the blocker's
+digest in the second case, or record `PlanChecked` only when the result has no `firstBlocker` and give the other
+its own kind. Severity medium: it is evidence an adapter overstates, in the event the claims view is built on.
+
+### E24 to E26, briefly
+
+- **E24.** E15 once more. `claim_events.record` appends to the journal of the checkout that holds the plan and
+  cites the invocation `itl run --events` recorded in the launcher's (`claim_events.py:54-61`). *Reproduced* with
+  the cycle 5 binary (cycle 6 changed no Rust): launched in worktree a with the plan in b, the check prints `ITL
+  plan history gap (ValueError). Recover with import-java CASE --plan-only.`, exits 0, and b's journal has no
+  event; launched in b it has four. The registration needs no invocation and is lost with the action, because both
+  are one batch (E5), and the recovery the message names restores the registration and can never restore the
+  action. *Fix:* as E15; and flush the registration apart from the action that cites the invocation.
+- **E25.** `ClaimRegistered` no longer cites the setup, `WorkerOutput` and `CheckerExecuted` now also cite the
+  execution record, and `ClaimReviewed` the caller's qualification (`factory_events.py:161-163,238,288`), each under
+  the key and the `version: 1` it had. A journal written by cycle 5 therefore refuses the same case as a
+  `conflicting occurrence`, and `JavaGroup.flush` answers by matching those words in the error, reading the whole
+  history, putting the earlier inputs back for exactly these three shapes and appending again
+  (`claim_events.py:12-43`): E9's pattern, now in the main Java import. *By reading:* it restores inputs only. A
+  `target` row of a job that was not fulfilled was recorded as `CheckerExecuted` and is `WorkerOutput` now, under
+  the same key (`factory_events.py:219-232`), and a registration's `revisions` are now those of the plan in force
+  (`:163`), so a case with either would refuse its re-import for good; and a case first recorded by cycle 5 never
+  gains the new links, silently. The journals so far are this run's own, which is why this is low; it is the
+  journal's compatibility rule being set. *Fix:* the envelope has a `version` and every reader already filters on
+  it: give a changed layout the next version, or a new key, and drop the match on an error's text.
+- **E26.** The hook in `project_plan.py` is opt-in (`ITL_EVENT_CLI`) and catches what it raises; by reading,
+  nothing changes when the variable is unset, and the file is the proof workflow's, not one of the four the brief
+  names. When it is set, each check and revision runs one `itl events append` on its own path with no time
+  limit (`itl_events.py:51`; 0.49 s to 0.64 s on an empty journal, and E1 from there), and importing
+  `claim_events` puts `engine/python` at the front of the host's module search path (`factory_events.py:11`). *Reproduced:* `import itl` found nothing before the first
+  observed action and `engine/python/itl.py` after it. No module name is shared between that folder and the
+  tools' today (checked), so nothing breaks yet. A record the import cannot read is reported as a gap whose advice,
+  `import-java CASE --plan-only`, ends in `unsupported project record. Use --plan-only…` (`factory_events.py:489`, by reading).
+  *Fix:* run the observer as a child process with a time limit, or import it without editing `sys.path`.
+
+Cycle 6 changed no Rust, nothing under `engine/` or `jobs/`, and none of the operational writer's files; its
+demonstration drives the writer's review preparation on a disposable writer inside its own fixture, with the
+submission replaced by a function that refuses a path outside it (`event_demo.py`, by reading). E5 and E6 stand
+(`factory_events.py:291-292` for E6).
+
 ### Where E1 to E14 stand at the end of cycle 4
 
 Cycles 3 and 4 changed none of `engine/local`, `engine/python/itl_events.py`, `jobs/` or
@@ -602,7 +668,7 @@ imports are most of it.
 
 ## Next
 
-1. Review events-run cycle 6 and whatever follows, starting after `d10c53a2b6c8`.
+1. Review events-run cycle 7 and whatever follows, starting after `1dff24b7800a`.
 2. What is left of a command's 37 to 47 ms, measured, so that the next pass starts from it: the interpreter's own
    start, 6 ms; the standard library every command needs (`argparse` 5, `hashlib` 1.8, `pathlib` 1.2, `json` and
    `copy` 0.9 each), about 10; the six embedded modules, 1.4 ms to read 1.7 MB from the pipe, 2.3 to decode and
@@ -628,4 +694,6 @@ cd engine/python && python3 -m unittest -q test_catalog test_questions test_supp
 
 The findings were reproduced with `git archive 3e9647ddf95f engine jobs llm-dlc/tools | tar -x` into a scratch
 folder (`2a82ddb98aa2` for E15 and E16, `d10c53a2b6c8` for E20), `cargo build --release -p itl` there with a target folder of its own, and a
-new `git init` repository with `XDG_STATE_HOME` set to a folder made for the purpose.
+new `git init` repository with `XDG_STATE_HOME` set to a folder made for the purpose. E23, E24 and E26 used
+`git archive 1dff24b7800a engine/python jobs llm-dlc/tools lib/python lib/tools examples/tools`, the fixture of that
+tree's `llm-dlc/tools/test_project_plan.py`, and the cycle 5 binary.

@@ -12,25 +12,25 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-20T00:58:44.993Z",
-  "ended": "2026-12-20T02:25:34.477Z",
-  "duration_seconds": 5209,
+  "ended": "2026-12-20T02:33:33.439Z",
+  "duration_seconds": 5688,
   "stats": {
     "turns": 4,
-    "api_calls": 250,
-    "tool_calls": 268,
+    "api_calls": 278,
+    "tool_calls": 296,
     "tool_errors": 6,
     "compactions": 2,
     "peak_context_tokens": 414867,
     "usage": {
-      "input_tokens": 500,
-      "output_tokens": 335343,
-      "cache_read_input_tokens": 56866842,
-      "cache_creation_input_tokens": 929108
+      "input_tokens": 556,
+      "output_tokens": 371008,
+      "cache_read_input_tokens": 63763012,
+      "cache_creation_input_tokens": 1005388
     }
   },
   "tools": {
-    "Bash": 250,
-    "Read": 12,
+    "Bash": 277,
+    "Read": 13,
     "Write": 5,
     "Agent": 1
   },
@@ -73,24 +73,24 @@
     {
       "index": 2,
       "started": "2026-12-20T02:09:40.880Z",
-      "ended": "2026-12-20T02:25:34.477Z",
+      "ended": "2026-12-20T02:33:33.439Z",
       "turns": 3,
-      "api_calls": 50,
+      "api_calls": 78,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 60777,
-        "cache_read_input_tokens": 7177846,
-        "cache_creation_input_tokens": 192467
+        "input_tokens": 156,
+        "output_tokens": 96442,
+        "cache_read_input_tokens": 14074016,
+        "cache_creation_input_tokens": 268747
       },
-      "peak_context_tokens": 204370
+      "peak_context_tokens": 280650
     }
   ],
   "log": {
-    "sha256": "2fd9c68ecb006721c820ba593b95b69c1cdcfb397bd491595cd0af417b36826f",
-    "bytes": 2217988,
-    "lines": 1301,
+    "sha256": "5c7736df2c967aa4ccd6e7ca6e526bb718d0aa26d37adf788a7cd8d7fad00276",
+    "bytes": 2440939,
+    "lines": 1429,
     "gzip_bytes": null,
-    "cutId": "03f60eefef9c8abefbb7a369d4ebee6a2edded94adea3a971d026d1761098165",
+    "cutId": "9f1cffc40fdef3fdc1751014947733631ecbbb06256bddfaa54f737f5802896b",
     "generation": 1,
     "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b"
   },
@@ -213,6 +213,14 @@
       "summary": "Decode an inventory's rows once, as canonical",
       "body": "Every itl ask and every replay of a saved answer reads its inventory through Ledger.read in engine/python/itl_inference.py, and every later lookup decodes a row again from the bytes the ledger keeps. On the repository's largest question (pelican/winner: 648 rows read, 1,134 lookups) that was about 8 of the command's 13 ms of work, and unlike a command's start it grows with the inventory. Three costs for each row bought nothing: json.loads on bytes works out the encoding and matches white space in Python, at more than the cost of the scan for a short row; the check for a repeated key ran as a Python function for every object, though a row with a repeated key cannot equal its own canonical encoding, which the read compares next; and json.dumps made an encoder for each call. A row the ledger holds is now handed to the scanner directly (_row), the read decodes without the repeated-key check and decodes a refused row again as before to report its first defect, and encode keeps one encoder.\n\nNothing a command prints or refuses changes. The read before and the read now were given 55,054 inventories (the 25 under .itl/, each also spooled, with a wrong pin and a wrong header, and twelve rows of each broken in some seventy ways in three positions) and gave the same ledger or the same error class and words for every one. In process, 349 commands print the same bytes; through the release binary, 146 runs print the same bytes as the build before. The round-trip test in test_inference.py was extended with four refused rows and their words (no test named either error at a read before); it fails without the second decode. python3 lib/tools/test_costs.py run --changed: clean pass, 826 executed.\n\nMeasured: Ledger.read of votes.jsonl (648 rows, 172 KB) 5.6 to 3.3 ms; ask pelican/winner in process 13.3 to 8.7 ms; 211 read-only commands in one process 2,079 to 1,596 ms; eleven commands through the binary 465 to 433 ms. The results page (llm-dlc/loops/events-review-refactor-results.md) has the table and what is left of a read.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "2fd9c68ecb006721c820ba593b95b69c1cdcfb397bd491595cd0af417b36826f"
+    },
+    {
+      "change_id": "nymokrtlxxqzumtuwmtkulopooulymtt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review of the events run's cycle 6",
+      "body": "Cycle 6 of the events north star run (commits 231b49ae6310 and 1dff24b7800a, read by revision from this workspace) recorded Java claim history from a plan check onward and replaced the demonstration's hand-built review with the writer's own preparation. Four findings, E23 to E26, are added to llm-dlc/loops/events-review-refactor-results.md with commit, file and line, scenario, fix and severity.\n\nE23 (medium, reproduced on an export of that tree with its own test fixture): project_plan.py check records PlanChecked whenever the check returns a question, and the check returns early, exit 0, for a plan that carries a blocker, before it examines the runtime pins, the readback pins or the required roles; the blocked plan and a complete one leave the same record, while the same plan without its blocker is refused and records nothing. E24 (low, reproduced with the cycle 5 binary): launched in one worktree with the plan in another, the action and the registration are both lost, as in E15. E25 (low, by reading): three Java events changed their inputs under version 1 and the import reconciles an older journal by matching the words of an error. E26 (low, reproduced in part): the plan command hosts an observer that appends on the command's own path with no time limit and puts engine/python at the front of its host's module search path; no module name collides today.\n\nNo file of the operational writer, the live queue or the engine changed in cycle 6; the hook is opt-in by ITL_EVENT_CLI. Nothing was run in the events run's workspace.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "5c7736df2c967aa4ccd6e7ca6e526bb718d0aa26d37adf788a7cd8d7fad00276"
     }
   ],
   "logs": {
@@ -357,6 +365,15 @@
       "lines": 1301,
       "gzip_bytes": null,
       "cutId": "03f60eefef9c8abefbb7a369d4ebee6a2edded94adea3a971d026d1761098165",
+      "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
+      "generation": 1
+    },
+    "5c7736df2c967aa4ccd6e7ca6e526bb718d0aa26d37adf788a7cd8d7fad00276": {
+      "url": null,
+      "bytes": 2440939,
+      "lines": 1429,
+      "gzip_bytes": null,
+      "cutId": "9f1cffc40fdef3fdc1751014947733631ecbbb06256bddfaa54f737f5802896b",
       "stream": "e1b799c3-cb4e-4073-a308-9b9b71296a6b",
       "generation": 1
     }
