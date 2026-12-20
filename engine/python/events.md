@@ -34,6 +34,9 @@ An unknown ID or a standard observation such as a session gives an error.
 
 ## Check a reaction without running it
 
+If you don't know the handler name, run [`itl events reactions`](../cli/README.md#find-what-ran-automatically).
+Add `--from ID` to select triggers at or downstream of an application event or invocation.
+
 Use the triggering ID and the handler name. For the first example above,
 open a fresh client with no subscriptions.
 

@@ -280,6 +280,7 @@ pub fn show(store: &Store, history: crate::report::History,
     for claim in view.claims().filter(|c| c.session == session && c.withdrawn_by.is_none()) {
         writeln!(out, "  whole session assertion {}  → itl why {}{suffix}", claim.id, claim.commit)?;
     }
+    uses.reactions.preview(out, suffix)?;
     if suffix.is_empty() {
         writeln!(out, "To confirm one contribution use itl link --invocation ID REV")?;
     }

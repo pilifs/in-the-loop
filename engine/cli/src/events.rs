@@ -2,6 +2,7 @@
 //! arrival time and batch boundaries. Only producers interpret the data.
 mod agy;
 mod codex;
+mod reactions;
 mod stream;
 mod turns;
 
@@ -100,9 +101,13 @@ impl Event {
             .any(|s| s.trim().is_empty() || s.len() > 1024 || s.contains(char::is_control)) {
             return Err("expected an event source, key, kind and positive version".into());
         }
-        let hash = sha256(format!("itl-event/v1\0{}\0{}", self.source, self.key).as_bytes());
-        Ok(Id(u128::from_be_bytes(hash[..16].try_into().unwrap())))
+        Ok(identity(&self.source, &self.key))
     }
+}
+
+fn identity(source: &str, key: &str) -> Id {
+    let hash = sha256(format!("itl-event/v1\0{source}\0{key}").as_bytes());
+    Id(u128::from_be_bytes(hash[..16].try_into().unwrap()))
 }
 
 // V1 requires a standard observation as the cause. Observe the checkout
@@ -349,16 +354,18 @@ pub struct References {
 pub struct Activity {
     pub references: HashMap<Id, References>,
     pub turns: turns::Turns,
+    pub reactions: reactions::Reactions,
 }
 
 pub fn uses(store: &Store, session: Id, steps: &HashMap<Id, &Step>) -> Result<Activity> {
     let mut turns = turns::Turns::default();
+    let mut reactions = reactions::Reactions::default();
     let mut counts = HashMap::<Id, References>::new();
     let mut seen = HashSet::new();
     visit(store, store.attachments(APPLICATION), |row| {
         turns.observe(store, session, &row);
         seen.clear();
-        for input in row.event.inputs {
+        for &input in &row.event.inputs {
             // Count the decision separately. An event naming both the pick
             // and a candidate made two distinct declarations.
             let owner = steps.get(&input).and_then(|step| {
@@ -372,9 +379,10 @@ pub fn uses(store: &Store, session: Id, steps: &HashMap<Id, &Step>) -> Result<Ac
                 }
             }
         }
+        reactions.observe(store, row, !seen.is_empty());
         Ok(())
     })?;
-    Ok(Activity { references: counts, turns })
+    Ok(Activity { references: counts, turns, reactions })
 }
 
 pub fn read(store: &Store, history: Option<History<Archive>>, json: bool, focus: Option<Id>,
@@ -597,8 +605,11 @@ pub fn run(mut args: &[&str]) -> Result<()> {
     if args == ["append"] {
         return append(&git::root(&env::current_dir()?)?);
     }
+    let reactions = args.first() == Some(&"reactions");
     let mut target = None;
-    if let ["inspect", id, tail @ ..] = args {
+    if reactions {
+        args = &args[1..];
+    } else if let ["inspect", id, tail @ ..] = args {
         target = Some(id.parse()?);
         args = tail;
     }
@@ -609,10 +620,11 @@ pub fn run(mut args: &[&str]) -> Result<()> {
         args = match args {
             ["--json", tail @ ..] if !json => { json = true; tail }
             ["--from", id, tail @ ..] if target.is_none() && focus.is_none() => { focus = Some(id.parse()?); tail }
-            _ => return Err("expected events [inspect ID | --from ID] [--json] [--at HEAD] [--offline DIRECTORY]".into()),
+            _ => return Err("expected events [inspect ID | [reactions] [--from ID]] [--json] [--at HEAD] [--offline DIRECTORY]".into()),
         };
     }
     selection.print(|s, history, suffix, out| {
+        if reactions { return reactions::read(s, focus, json, suffix, out); }
         let history = history.filter(|_| !json);
         match target {
             Some(id) => inspect(s, history, id, json, suffix, out),

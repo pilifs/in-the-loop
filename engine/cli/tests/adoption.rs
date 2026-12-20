@@ -1777,6 +1777,18 @@ assert list(h.lookup([*reversed(ids), ids[1], "f"*32], offline=path).values()) =
 assert h.lookup([]) == {}
 assert h.reaction(rows[2]["id"], "count", offline=path) == {"request":rows[3], "outcome":rows[4]}
 assert h.reaction(rows[1]["id"], "count") is None
+def reactions(*args):
+    return json.loads(subprocess.check_output([sys.argv[1],"events","reactions","--json",*args],text=True))
+summary = dict(trigger=rows[2]["id"],kind="Edition",handler="count",request=rows[3]["id"],
+               status="Completed",outcome=rows[4]["id"])
+assert reactions() == reactions("--from",start,"--offline",path) == [summary]
+assert reactions("--from",rows[2]["id"]) == [summary]
+assert reactions("--from",branch) == reactions("--from",join) == []
+assert follow("events","reactions","--offline",path) == ["events","inspect",rows[4]["id"],"--offline",path]
+assert subprocess.run([sys.argv[1],"events","reactions","--from","f"*32],capture_output=True).returncode != 0
+preview = subprocess.check_output([sys.argv[1],"show","--offline",path],text=True)
+assert 'reaction "count" on "Edition"  completed  → itl events inspect '+summary["outcome"] in preview
+assert "words" not in preview
 for check in [lambda: h.lookup(["oops"]), lambda: h.lookup([start,ids[0]]),
               lambda: h.lookup([ids[0]]*4097), lambda: h.reaction("f"*32,"count")]:
     try: check()
@@ -1861,6 +1873,12 @@ for copy in [None,path]:
 pinned = follow("events","inspect",rows[0]["id"],"--offline",path,"--at",cut)
 assert pinned[-4:] == ["--at",cut,"--offline",path]
 assert follow(*follow(*pinned)) == pinned
+before = ["--at",cut,"--offline",path]
+assert reactions("--from",start,*before) == [dict(summary,status="Unknown",outcome=None)]
+assert follow("events","reactions",*before) == ["events","inspect",summary["request"],*before]
+preview = subprocess.check_output([sys.argv[1],"show",*before],text=True)
+assert "outcome unknown  → itl events inspect "+summary["request"]+" --at "+cut in preview
+assert summary["outcome"] not in preview
 assert "completion unknown" in subprocess.check_output(
     [sys.argv[1],"show","--at",first["through"],"--offline",path],text=True)
 
@@ -1909,6 +1927,9 @@ for name, token in seen:
     assert history[4]["inputs"] == [token] and token == history[2]["id"]
     assert h.reaction(history[0]["id"],"publish") == dict(request=history[1],outcome=history[3])
     assert h.reaction(history[0]["id"],"render") == dict(request=history[2],outcome=history[4])
+    failed,done = reactions("--from",history[0]["id"])
+    assert failed["status"] == "Failed" and failed["outcome"] == history[3]["id"]
+    assert done["status"] == "Completed" and done["outcome"] == history[4]["id"]
 assert h.emit_many(live) == [] and len(seen) == 2
 try: h.emit(page("third"))
 except LookupError: pass
@@ -1973,6 +1994,10 @@ for label in ["wrong request", "wrong handler", "wrong result", "wrong links"]:
     try: outcome(h,trigger)
     except ValueError: pass
     else: raise AssertionError(label)
+    found = reactions("--from",trigger)
+    if label in ("wrong request", "wrong handler"): assert not found
+    else: assert len(found) == 1 and found[0]["status"] == "Invalid" and found[0]["outcome"] is None
+assert reactions("--from",start) == [summary]
 packed.write_bytes(b"[]")
 assert h.read(at=cut) == rows[:4]
 assert h.reaction(rows[2]["id"],"count")["outcome"] == rows[4]

@@ -1026,6 +1026,12 @@ Intake uses this path to preserve the original caller when a receipt is imported
 The Python client's `reaction` checks one trigger, request and optional outcome
 together. The word-count example and the factory progress demonstration use
 this read without installing a handler.
+The [reaction reader](engine/cli/src/events/reactions.rs) discovers v1 requests
+in journal order. `itl events reactions --from ID` restricts the triggering
+events to that ID and its application descendants. `itl show` previews
+reactions reachable from session, invocation and winning pick references
+during the existing scan. Both check the source, keys, versions and exact
+inputs. An occupied but mismatched outcome stays distinct from an absent one.
 The [Codex adapter](engine/cli/src/events/codex.rs) and [agy adapter](engine/cli/src/events/agy.rs)
 consume a single authorized JSON stream on standard input for `itl events import-codex INVOCATION`
 and `itl events import-agy INVOCATION`. Each recognizes its own tool operations and outcomes.

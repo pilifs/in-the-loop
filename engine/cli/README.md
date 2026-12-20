@@ -230,6 +230,26 @@ to check the recorded results in one read. These commands also work offline.
 Use [`--at HEAD`](#reopen-the-same-moment) on `events`, `events --from ID`,
 `events inspect ID` or `events lookup` to stop at a saved journal revision.
 
+### Find what ran automatically
+
+`itl show` previews three recorded reactions downstream of the session, its
+invocations and their winning picks. For the complete worktree list use
+`itl events reactions`. To narrow it to one step, copy the invocation ID and run
+`itl events reactions --from ID`. This follows application inputs forward.
+You can also start at a triggering event, a pick or a whole-session reference.
+Two inputs to a shared result can each lead to the same reaction.
+
+Follow the printed commands to open the trigger, request or outcome.
+Use `--at HEAD` or `--offline DIRECTORY` to stay at a saved point.
+`--json` returns the trigger ID, triggering kind, handler name, request ID,
+status and optional outcome ID in request order. Only valid v1 requests
+appear. A status of `Unknown` means the request has no recorded outcome.
+`Invalid` means another record occupies its expected slot. `Completed` and
+`Failed` report what the application recorded. Verify external effects
+with the destination. No handler runs during inspection.
+
+### Read a saved history
+
 To [resume a projection](../python/events.md#resume-a-projection), start with
 `itl events changes`. Save the returned `through` revision with your view.
 Use `itl events changes --after REVISION` to read the next complete groups.

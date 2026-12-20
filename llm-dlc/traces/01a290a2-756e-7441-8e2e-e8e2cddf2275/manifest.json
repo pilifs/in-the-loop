@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T07:12:46.972Z",
-  "duration_seconds": 27870,
+  "ended": "2026-12-20T07:29:02.992Z",
+  "duration_seconds": 28846,
   "stats": {
-    "turns": 16,
-    "api_calls": 2146,
-    "tool_calls": 3824,
+    "turns": 17,
+    "api_calls": 2205,
+    "tool_calls": 3918,
     "tool_errors": 61,
-    "compactions": 15,
+    "compactions": 16,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 4006953,
-      "output_tokens": 786286,
-      "cache_read_input_tokens": 368293245,
+      "input_tokens": 4144935,
+      "output_tokens": 814703,
+      "cache_read_input_tokens": 375651445,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1973,
-    "Bash": 1659,
-    "apply_patch": 127,
-    "spawn_agent": 41,
-    "followup_task": 17,
+    "exec": 2022,
+    "Bash": 1696,
+    "apply_patch": 132,
+    "spawn_agent": 43,
+    "followup_task": 18,
     "wait": 5,
     "list_agents": 1,
     "send_message": 1
@@ -315,24 +315,38 @@
     {
       "index": 15,
       "started": "2026-12-20T06:48:23.765Z",
-      "ended": "2026-12-20T07:12:46.972Z",
+      "ended": "2026-12-20T07:20:25.888Z",
       "turns": 1,
-      "api_calls": 136,
+      "api_calls": 143,
       "usage": {
-        "input_tokens": 251834,
-        "output_tokens": 44370,
-        "cache_read_input_tokens": 25434528,
+        "input_tokens": 254207,
+        "output_tokens": 57145,
+        "cache_read_input_tokens": 27233528,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 255941
+      "peak_context_tokens": 258157
+    },
+    {
+      "index": 16,
+      "started": "2026-12-20T07:20:25.893Z",
+      "ended": "2026-12-20T07:29:02.992Z",
+      "turns": 1,
+      "api_calls": 52,
+      "usage": {
+        "input_tokens": 135609,
+        "output_tokens": 15642,
+        "cache_read_input_tokens": 5559200,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 141075
     }
   ],
   "log": {
-    "sha256": "2ef5b6cb2a5477e996aa345ac876ba0c81aed2d595df4cff51651d53be81f9c2",
-    "bytes": 30787259,
-    "lines": 16908,
+    "sha256": "b8a6d7691ebd6e3ea53dce6f0c72fffde9b23b39d09ac3534e27dc5d54d512a1",
+    "bytes": 31726109,
+    "lines": 17385,
     "gzip_bytes": null,
-    "cutId": "a5f172637d8d8840594616475d2ae41b7d58ad32c1e0f51bf48ce3413f083e90",
+    "cutId": "3abed9f87820b70d2af190c43ae02829ff56485b70e54da1b5fc42ff3b445415",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -761,6 +775,14 @@
       "summary": "Open an agy tool stream in an ordinary ITL session",
       "body": "Use itl events import-agy INVOCATION with an authorized print-mode JSON stream. The shared importer preserves Codex identities and checks one edition per invocation under the writer lock. Provider adapters retain bounded tool metadata, discard message contents and distinguish provider completion from child and tool outcomes.\n\nVerified nine agy and six Codex stand-in modes, ten concurrent cross-provider declarations, unchanged reads of an earlier Codex recording, and 4,094 tool observations per format with no additions on retry. The three-session rounding example preserved the first commit after a later turn. Both factory demos recorded 93 events. The minimal build, cost lint and all 551 checks in the final selection passed.",
       "log_sha256": "2ef5b6cb2a5477e996aa345ac876ba0c81aed2d595df4cff51651d53be81f9c2"
+    },
+    {
+      "change_id": "nqqqnznpsxsrlovkxrsolkrnoprrwkzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow automatic reactions from a session or an event",
+      "body": "Discover requests without knowing handler names using itl events reactions. The session preview follows application inputs from the session, invocations and selected picks in one pass. Check exact outcome links, report absent and invalid outcomes separately and keep all navigation at the selected revision.\n\nTwo 2,806-event offline histories each showed the progress refresh under the client invocation and both the refresh and word count across the worktree. All six reaction boundaries agreed with the Python reader in each. Eight factory views matched at six stages and 105 source PRs reopened. The minimal build, cost lint and 551 checks across 24 targets passed.",
+      "log_sha256": "b8a6d7691ebd6e3ea53dce6f0c72fffde9b23b39d09ac3534e27dc5d54d512a1"
     }
   ],
   "logs": {
@@ -1238,6 +1260,15 @@
       "lines": 16908,
       "gzip_bytes": null,
       "cutId": "a5f172637d8d8840594616475d2ae41b7d58ad32c1e0f51bf48ce3413f083e90",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "b8a6d7691ebd6e3ea53dce6f0c72fffde9b23b39d09ac3534e27dc5d54d512a1": {
+      "url": null,
+      "bytes": 31726109,
+      "lines": 17385,
+      "gzip_bytes": null,
+      "cutId": "3abed9f87820b70d2af190c43ae02829ff56485b70e54da1b5fc42ff3b445415",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

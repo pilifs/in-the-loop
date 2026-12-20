@@ -32,6 +32,7 @@ To revisit the local agent and its commit, run
 
 ```sh
 "$itl" show --offline "$copy"
+"$itl" events reactions --offline "$copy"
 # Follow the printed invocation and commit IDs with the same --offline "$copy" option.
 ```
 
@@ -141,6 +142,10 @@ python3 -I "$factory" --itl "$itl" show --from "$selection" --at "$submitted" --
 
 Only the last command shows the commit assertion. The commands printed
 by the earlier session view carry its revision and snapshot directory.
+The final session also shows a completed `consumer-progress` reaction.
+Run `"$itl" events reactions --from "$selection" --offline "$copy"` to open
+the delivery snapshot, automatic request and result. Add `--at "$submitted"`
+to see the earlier state before the refresh was requested.
 
 The demo process acts as controller in a disposable Git checkout. It calls
 the ordinary registration, reservation, start and end functions with host

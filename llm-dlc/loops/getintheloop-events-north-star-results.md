@@ -57,6 +57,15 @@ Each of the 105 in-window PRs opened its original receipt by ITL event ID.
 
 ## Check an automatic result
 
+[`itl events reactions`](../../engine/cli/README.md#find-what-ran-automatically)
+found the progress refresh and word count in both 2,806-event histories.
+Starting at the agent invocation selected just the refresh. The session
+preview linked to its completion. With Git unavailable, each trigger showed
+no request at first, an unknown outcome after the request, then the same
+completion as the Python reader. The command checks every application pack.
+Use `history.reaction` for a known trigger and handler when only those records
+should be opened.
+
 [Read one reaction](../../engine/python/events.md#check-a-reaction-without-running-it)
 using the input ID and handler name. The word-count example previously accepted
 a completion even if the event in the request slot was unrelated. The shared
