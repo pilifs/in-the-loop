@@ -120,6 +120,30 @@ packs need to be decoded.
 
 ## Reopen a tool call
 
+[`itl run --tools`](../../engine/cli/README.md#record-tools-while-a-command-runs)
+now records one Codex, Claude Code or agy JSON turn while passing the original
+output on to the caller. The session distinguishes observed stdout from a
+declared import and from a factory client binding. This works in a new
+Git repository before its first commit. The wrapper cannot identify a
+provider account from stdout.
+
+The rounding exercise used a Claude stand-in with this option and the
+Python reactions enabled. The first check failed, the fix passed and the
+later notes stayed out of the first commit. Six Codex modes and seven
+agy comparisons exercised successful, failed and interrupted work.
+The relay recorded 4,092 tool observations and a named output with the exit
+in one group. The same bytes added zero on import. A larger turn left just
+the capture failure beside the process and file evidence. The output still
+reached the caller.
+
+A paused reader exposed a wait after termination. The relay now watches
+signals while waiting for space. The adoption test covers both a child
+killed by SIGTERM and one handling it and exiting with code 143. In a
+separate check a full diagnostic pipe left the committed exit readable.
+Both isolated factory demos recorded 95 events each and added zero on
+reimport. All eight factory reports agreed with bounded replay at six
+revisions of a 2,808-event history.
+
 The [Claude Code example](../../engine/cli/README.md#follow-the-tools-in-a-claude-code-turn)
 uses an explicit import of one print-mode stream. In a disposable checkout
 a scripted client wrote a failing rounding example. A second session fixed

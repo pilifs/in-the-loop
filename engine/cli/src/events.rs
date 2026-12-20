@@ -4,7 +4,7 @@ mod agy;
 mod claude;
 mod codex;
 mod reactions;
-mod stream;
+pub(crate) mod stream;
 mod turns;
 
 use crate::Result;
@@ -111,8 +111,8 @@ fn identity(source: &str, key: &str) -> Id {
     Id(u128::from_be_bytes(hash[..16].try_into().unwrap()))
 }
 
-// V1 requires a standard observation as the cause. Observe the checkout
-// once as the stream anchor. Only 'inputs' conveys application causality.
+// V1 requires a standard cause. General append and declared imports share
+// this anchor. The foreground relay can bind directly to its own start.
 fn anchor(store: &Store, root: &Path, rows: &mut Vec<Record>) -> Result<Id> {
     let id = Id(u128::from_be_bytes(*b"itl-app-scope-v1"));
     match store.view().record(id).map(|r| &r.fact) {
@@ -204,26 +204,34 @@ fn append(root: &Path) -> Result<()> {
     Ok(())
 }
 
-fn commit(root: &Path, events: Vec<Event>, import: Option<(Id, &str)>) -> Result<Vec<Id>> {
+fn commit(root: &Path, mut events: Vec<Event>, import: Option<(Id, &str)>) -> Result<Vec<Id>> {
     if events.len() >= itl_local::MAX_RECORDS {
         return Err("at most 4095 application events per group".into());
     }
     let store = Store::writer(root)?;
     if let Some((id, source)) = import {
-        // An invocation has a single declared recording, even across formats.
-        let key = id.to_string();
-        if stream::IMPORTS.iter().any(|&other| other != source && store.view().record(identity(other, &key)).is_some()) {
-            return Err("another provider stream is already associated with this invocation".into());
-        }
-        let step = store.view().invocation(id)
-            .ok_or("expected a recorded invocation in this worktree, see itl show")?;
-        // EOF can arrive before the harness records the child's exit.
-        if step.outcome == Some(itl_standard::Outcome::LaunchFailed) {
-            return Err("the recorded process did not launch".into());
+        stream::check(&store, id, source)?;
+        // An identical later declaration can verify an observed stream,
+        // never extend it or change its basis.
+        if matches!(store.view().record(events[0].id()?).map(|r| &r.fact),
+                    Some(Fact::Extension { topic: APPLICATION, cause, .. }) if *cause == id) {
+            events[0].kind = "TurnObserved".into();
+            events[0].data.insert("basis".into(), "stdout".into());
+            let added = stage(&store, id, events, &mut Vec::new())?;
+            if !added.is_empty() { return Err("stdout recording differs from import".into()); }
+            return Ok(added);
         }
     }
     let mut rows = Vec::new();
     let scope = anchor(&store, root, &mut rows)?;
+    let added = stage(&store, scope, events, &mut rows)?;
+    if !added.is_empty() { store.append(rows)?; }
+    Ok(added)
+}
+
+// Stage complete packs under the caller's lock. A foreground observation
+// joins the same atomic group as the process outcome and optional output.
+fn stage(store: &Store, scope: Id, events: Vec<Event>, rows: &mut Vec<Record>) -> Result<Vec<Id>> {
     let recorded_ms = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis().try_into()?;
     let mut pending = HashMap::new();
     let mut added = vec![];
@@ -252,7 +260,7 @@ fn commit(root: &Path, events: Vec<Event>, import: Option<(Id, &str)>) -> Result
         added.push(id);
     }
     for (pin, attempts) in retries {
-        let prior = unpack(&store, pin)?;
+        let prior = unpack(store, pin)?;
         for (id, event) in attempts {
             if prior.get(&id).is_none_or(|previous| previous.event != event) {
                 return Err(format!("conflicting occurrence {id}").into());
@@ -269,21 +277,22 @@ fn commit(root: &Path, events: Vec<Event>, import: Option<(Id, &str)>) -> Result
             return Err(InvalidPayload("event and framing exceed 1 MiB".into()).into());
         }
         if bytes.len() + encoded.len() + 2 > PAYLOAD_LIMIT {
-            pack(&store, scope, &mut rows, &added[start..i], &mut bytes)?;
+            pack(store, scope, rows, &added[start..i], &mut bytes)?;
             start = i;
         }
         bytes.push(if bytes.is_empty() { b'[' } else { b',' });
         bytes.extend_from_slice(&encoded);
     }
     if !added.is_empty() {
-        pack(&store, scope, &mut rows, &added[start..], &mut bytes)?;
-        store.append(rows)?;
+        pack(store, scope, rows, &added[start..], &mut bytes)?;
     }
     Ok(added)
 }
 
 #[derive(Serialize)]
 struct Export {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    stdout: Option<Id>,
     id: Id,
     offset: u64,
     recorded_ms: u64,
@@ -296,13 +305,14 @@ fn visit(store: &Store, attachments: impl Iterator<Item = (u64, Id, Id, [u8; 32]
          mut accept: impl FnMut(Export) -> Result<()>) -> Result<()> {
     let mut previous = None;
     let mut index = HashMap::new();
-    for (offset, id, _, pin) in attachments {
+    for (offset, id, cause, pin) in attachments {
         if previous != Some(pin) {
             index = unpack(store, pin)?;
             previous = Some(pin);
         }
         let entry = index.remove(&id).ok_or("application identity differs from journal")?;
-        accept(Export { offset, id, recorded_ms: entry.recorded_ms, event: entry.event })?;
+        let stdout = store.view().invocation(cause).map(|step| step.id);
+        accept(Export { stdout, offset, id, recorded_ms: entry.recorded_ms, event: entry.event })?;
     }
     Ok(())
 }
@@ -480,6 +490,9 @@ fn inspect(store: &Store, history: Option<History<Archive>>, target: Id, json: b
         let event = row.event;
         writeln!(output, "{:?} v{}  {target}  offset {offset}", event.kind, event.version)?;
         writeln!(output, "  source {:?}  key {:?}", event.source, event.key)?;
+        if let Some(step) = row.stdout {
+            writeln!(output, "  stdout of invocation {step}  → itl show {step}{suffix}")?;
+        }
         if let Some(time) = event.occurred {
             writeln!(output, "  occurred {time:?} (source)")?;
         }
@@ -601,13 +614,13 @@ pub fn run(mut args: &[&str]) -> Result<()> {
     if let ["lookup", tail @ ..] = args { return lookup(tail); }
     if let ["changes", tail @ ..] = args { return changes(tail); }
     if let ["import-codex", id] = args {
-        return stream::Stream::Codex(Default::default()).import(id.parse()?);
+        return stream::Format::Codex.import(id.parse()?);
     }
     if let ["import-claude", id] = args {
-        return stream::Stream::Claude(Default::default()).import(id.parse()?);
+        return stream::Format::Claude.import(id.parse()?);
     }
     if let ["import-agy", id] = args {
-        return stream::Stream::Agy(Default::default()).import(id.parse()?);
+        return stream::Format::Agy.import(id.parse()?);
     }
     if args == ["append"] {
         return append(&git::root(&env::current_dir()?)?);

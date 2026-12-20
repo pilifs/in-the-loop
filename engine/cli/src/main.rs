@@ -69,6 +69,7 @@ fn help() {
   itl log                           Look for sessions linked to recent Git commits
   itl id                            Print a fresh handle for a planned invocation or pick
   itl run -- PROGRAM [ARGS...]      Record one foreground invocation
+      [--tools codex|claude|agy]   Mirror one JSON turn on stdout and record tool metadata
       [--events]                    Supply the child with this binary and the committed invocation ID
       [--label TEXT]                Save a short private description of this step
       [--once ID]                   Before --, launch only on a new recorded start

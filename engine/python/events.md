@@ -231,7 +231,11 @@ Reusing an input does not make every result of that input part of this event's h
   The worktree writer checks prior inputs, rejects conflicting retries and returns only newly added IDs.
   A group permits up to 4,095 events, 8 MiB of input and 1 MiB per encoded payload.
 * Version 1 of the local envelope stores the event with its first recording time in milliseconds.
-  Standard extension topic 0x49544c0a binds its bytes under a single Git observation of the initial checkout.
+  Standard extension topic 0x49544c0a binds general appends and declared imports to a shared Git observation.
+  [`itl run --tools`](../cli/README.md#record-tools-while-a-command-runs) binds its observations
+  to its own invocation instead. On those rows the reader includes a top-level `stdout`
+  field with that invocation ID. This covers `TurnObserved`, its tool events and
+  `ToolCaptureFailed`. A caller cannot set this field through `append`.
   Events appended together share a private JSON array of entries up to 1 MiB including framing.
   Each observation keeps its own ID and journal offset. The reader also accepts the original single-entry object.
   Use the current binary for packed files. Earlier application readers can refuse arrays.

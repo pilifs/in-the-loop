@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T08:00:51.251Z",
-  "duration_seconds": 30755,
+  "ended": "2026-12-20T08:25:38.566Z",
+  "duration_seconds": 32242,
   "stats": {
-    "turns": 18,
-    "api_calls": 2343,
-    "tool_calls": 4159,
-    "tool_errors": 63,
-    "compactions": 17,
+    "turns": 19,
+    "api_calls": 2435,
+    "tool_calls": 4313,
+    "tool_errors": 65,
+    "compactions": 18,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 4375748,
-      "output_tokens": 866022,
-      "cache_read_input_tokens": 396060860,
+      "input_tokens": 4575331,
+      "output_tokens": 911808,
+      "cache_read_input_tokens": 409696102,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2152,
-    "Bash": 1801,
-    "apply_patch": 135,
-    "spawn_agent": 46,
-    "followup_task": 18,
+    "exec": 2232,
+    "Bash": 1870,
+    "apply_patch": 136,
+    "spawn_agent": 48,
+    "followup_task": 20,
     "wait": 5,
     "list_agents": 1,
     "send_message": 1
@@ -343,24 +343,38 @@
     {
       "index": 17,
       "started": "2026-12-20T07:44:37.183Z",
-      "ended": "2026-12-20T08:00:51.251Z",
+      "ended": "2026-12-20T08:08:33.125Z",
       "turns": 1,
-      "api_calls": 94,
+      "api_calls": 100,
       "usage": {
-        "input_tokens": 193930,
-        "output_tokens": 29389,
-        "cache_read_input_tokens": 13282681,
+        "input_tokens": 195539,
+        "output_tokens": 41797,
+        "cache_read_input_tokens": 14488908,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 200333
+      "peak_context_tokens": 201882
+    },
+    {
+      "index": 18,
+      "started": "2026-12-20T08:08:33.130Z",
+      "ended": "2026-12-20T08:25:38.566Z",
+      "turns": 1,
+      "api_calls": 86,
+      "usage": {
+        "input_tokens": 197974,
+        "output_tokens": 33378,
+        "cache_read_input_tokens": 12429015,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 202664
     }
   ],
   "log": {
-    "sha256": "f0b6356a55541f6b0153846635addfb22a1d6baa952e336d4e3dedc78aa4be1b",
-    "bytes": 33473568,
-    "lines": 18513,
+    "sha256": "37498d5f97a5c167b6a85ead2145345a7c9dbea5f85d1b96284ce402d6d09fc5",
+    "bytes": 34902722,
+    "lines": 19276,
     "gzip_bytes": null,
-    "cutId": "5bbeb9ccb63527f50bbd5d49086488b20e2576ef1f39b87e4d4957cdd3a2311c",
+    "cutId": "777df8464c4d0defc8fd7c7808f2a7ed80335a088a9c873b3e1671e2838bfd1f",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -821,6 +835,14 @@
       "summary": "Open one recorded invocation from a commit, handoff or event",
       "body": "Use the standard view's index of applied starts to open one step with itl show INVOCATION. Display its inputs, output, tool results, references, reactions and individual commit links. Keep later consumers, winning picks and whole-session assertions in the full session view. Carry the chosen head and snapshot through navigation. The local factory walkthrough now follows the selected context back to the exact step that submitted both requests.\n\nAll 553 selected checks passed with no skips. Cost lint and the minimal CLI check passed. Two overlapping invocations with reversed completions stayed distinct. Both factory stand-ins recorded 95 events and added zero on reimport. Eight reports agreed across six stages of the extended 2,808-event history. Following 105 printed links from three snapshots with Git unavailable preserved the selected revisions.",
       "log_sha256": "f0b6356a55541f6b0153846635addfb22a1d6baa952e336d4e3dedc78aa4be1b"
+    },
+    {
+      "change_id": "urzqlvpvzwnnzxltwrvwollkurtpnukq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Observe tool activity while relaying client output",
+      "body": "Add itl run --tools for one Codex, Claude Code or agy JSON turn. A bounded Linux relay watches output and signals together. The session records the parsed metadata in the same journal group as the child outcome and distinguishes stdout observations from declared imports and factory bindings. A missing tool stream preserves process and file evidence.\n\nAll 556 checks across 24 changed targets passed without skips, as did tier lint and the minimal build check. The three-session rounding exercise retained its first commit after later work. Checks covered blocked output, identical imports, competing formats and 4,092 observations beside a named file. Two isolated factory demos recorded 95 events apiece and added zero on reimport. Eight reports matched bounded replay at six stages of a 2,808-event history.",
+      "log_sha256": "37498d5f97a5c167b6a85ead2145345a7c9dbea5f85d1b96284ce402d6d09fc5"
     }
   ],
   "logs": {
@@ -1334,6 +1356,15 @@
       "lines": 18513,
       "gzip_bytes": null,
       "cutId": "5bbeb9ccb63527f50bbd5d49086488b20e2576ef1f39b87e4d4957cdd3a2311c",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "37498d5f97a5c167b6a85ead2145345a7c9dbea5f85d1b96284ce402d6d09fc5": {
+      "url": null,
+      "bytes": 34902722,
+      "lines": 19276,
+      "gzip_bytes": null,
+      "cutId": "777df8464c4d0defc8fd7c7808f2a7ed80335a088a9c873b3e1671e2838bfd1f",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

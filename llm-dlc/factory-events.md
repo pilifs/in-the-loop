@@ -211,8 +211,9 @@ Plain `itl run -- codex` continues to record process metadata alone.
 
 Use `"$itl" show --tools --offline "$copy"` to open the tool activity alongside
 the local invocation and the two submissions. Follow the command's finish
-to see its exit and recorded start. The [standalone importer](../engine/cli/README.md#follow-the-tools-in-a-codex-turn)
-can display the same kinds of tool activity from a declared stream.
+to see its exit and recorded start. Outside the factory, [`itl run --tools`](../engine/cli/README.md#record-tools-while-a-command-runs)
+observes a command's JSON stdout. The [standalone importer](../engine/cli/README.md#follow-the-tools-in-a-codex-turn)
+reads a declared recording.
 Only the factory observer records context selection, supply and binding here.
 
 Open `factory_events.py turns` with the same `--itl` option, optionally adding the factory session UUID

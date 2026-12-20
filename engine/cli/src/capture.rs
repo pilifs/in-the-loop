@@ -1,5 +1,6 @@
 //! Ordinary capture allows launch on recorder failure. A one-use ID or
 //! an explicit continuation requires a committed start before launch.
+use crate::events::stream::{Format, Observation, MAX_BYTES};
 use crate::{impact::request::Experiment, observed, sessions::{Detail, InputNames}, Result};
 use itl_local::{fresh, Store};
 use itl_adapters::{git, harness};
@@ -170,7 +171,7 @@ impl Capture {
         Ok(Self { root, stream, invocation, started, output: options.output, file_names: options.file_names })
     }
 
-    fn finish(self, outcome: Outcome) -> Result<()> {
+    fn finish(self, outcome: Outcome, tools: Option<Observation>) -> Result<()> {
         let invocation = self.invocation;
         let mut rows = vec![Record::new(fresh()?, Source::Harness, Fact::Finished { invocation, outcome })];
         let mut output_name = None;
@@ -198,13 +199,20 @@ impl Capture {
             let data = serde_json::to_vec(&Detail::OutputName(name))?;
             rows.push(store.attachment(itl_local::DETAIL, fresh()?, invocation, &data)?);
         }
-        store.append(rows)
+        let warning = tools.and_then(|turn| turn.stage(&store, &mut rows));
+        // Even a blocked diagnostic must leave the completion readable.
+        let result = store.append(rows);
+        if let Some(error) = warning {
+            let _ = writeln!(std::io::stderr(), "itl: tool capture unavailable ({error})");
+        }
+        result
     }
 }
 
 pub fn run(args: &[OsString]) -> Result<i32> {
     let mut options = Options::default();
     let mut events = None;
+    let mut tools = None;
     let mut iter = args.iter();
     let usage = "expected itl run [OPTIONS] -- PROGRAM [ARGS...], see itl help";
     loop {
@@ -222,6 +230,7 @@ pub fn run(args: &[OsString]) -> Result<i32> {
         }
         let value = iter.next().ok_or(usage)?;
         match key.to_str() {
+            Some("--tools") if tools.is_none() => tools = Some(Format::named(value.to_str().ok_or(usage)?)?),
             Some("--request") if options.request.is_none() => {
                 let pin = iter.next().and_then(|v| v.to_str()).ok_or("expected --request FILE SHA256")?;
                 options.request = Some(Experiment::read(value.as_ref(), pin)?);
@@ -272,15 +281,25 @@ pub fn run(args: &[OsString]) -> Result<i32> {
         if events.is_some() {
             return Err(format!("skipped launch for --events ({e})").into());
         }
+        if tools.is_some() {
+            return Err(format!("skipped launch for --tools ({e})").into());
+        }
         let _ = writeln!(std::io::stderr(), "itl: capture gap ({e}), continuing without recording");
     }
-    let result = if let Some(cli) = events {
-        let id = recording.as_ref().unwrap().invocation.to_string();
-        harness::run_with_env(program, iter.as_slice(), &[
-            ("ITL_EVENT_CLI", cli.as_os_str()), ("ITL_EVENT_INVOCATION", id.as_ref()),
-        ])
+    let id;
+    let overrides = if let Some(cli) = &events {
+        id = recording.as_ref().unwrap().invocation.to_string();
+        &[("ITL_EVENT_CLI", cli.as_os_str()), ("ITL_EVENT_INVOCATION", id.as_ref())][..]
+    } else { &[] };
+    let mut observation = None;
+    let result = if let Some(format) = tools {
+        let step = recording.as_ref().unwrap().invocation;
+        harness::run_with_stdout(program, iter.as_slice(), overrides, MAX_BYTES).map(|(status, bytes)| {
+            observation = Some(format.observe(step, bytes));
+            status
+        })
     } else {
-        harness::run(program, iter.as_slice())
+        harness::run_with_env(program, iter.as_slice(), overrides)
     };
     let outcome = match &result {
         Ok(status) => match status.signal() {
@@ -290,7 +309,7 @@ pub fn run(args: &[OsString]) -> Result<i32> {
         Err(_) => Outcome::LaunchFailed,
     };
     if let Ok(capture) = recording {
-        if let Err(e) = capture.finish(outcome) {
+        if let Err(e) = capture.finish(outcome, observation) {
             let _ = writeln!(std::io::stderr(), "itl: capture gap ({e}), completion unconfirmed");
         }
     }

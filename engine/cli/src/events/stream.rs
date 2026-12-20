@@ -1,8 +1,9 @@
-//! A user can declare one immutable provider stream for a recorded invocation.
+//! One immutable provider stream per invocation, observed or declared.
 //! The commitment, bounds, matching and append rules are common to all formats.
 use super::{agy, claude, codex, commit, Event, Literal};
 use crate::Result;
-use itl_standard::Id;
+use itl_local::{Store, MAX_RECORDS};
+use itl_standard::{Id, Outcome, Record};
 use serde_json::{Map, Value};
 use std::{collections::HashMap, io::{self, Read, Write}};
 
@@ -43,16 +44,119 @@ fn event(source: &str, key: String, kind: &str, parent: Id) -> Event {
     }
 }
 
+pub(crate) const MAX_BYTES: usize = 32 * 1024 * 1024;
 pub(super) const IMPORTS: [&str; 3] = [codex::IMPORT, agy::IMPORT, claude::IMPORT];
 
-pub(super) enum Stream {
+pub(super) fn check(store: &Store, id: Id, source: &str) -> Result<()> {
+    let key = id.to_string();
+    if IMPORTS.iter().any(|&other| other != source && store.view().record(super::identity(other, &key)).is_some()) {
+        return Err("another provider stream is already associated with this invocation".into());
+    }
+    let step = store.view().invocation(id)
+        .ok_or("expected a recorded invocation in this worktree, see itl show")?;
+    // EOF can arrive before the harness records the child's exit.
+    if step.outcome == Some(Outcome::LaunchFailed) {
+        return Err("the recorded process did not launch".into());
+    }
+    Ok(())
+}
+
+pub(crate) struct Observation {
+    invocation: Id,
+    source: &'static str,
+    parsed: Result<Vec<Event>>,
+}
+
+impl Observation {
+    pub(crate) fn stage(self, store: &Store, rows: &mut Vec<Record>) -> Option<String> {
+        let Self { invocation, source, parsed } = self;
+        let mut staged = Vec::new();
+        let reason = if parsed.is_err() { "invalid or incomplete stream" } else { "could not record this edition" };
+        let result = parsed.and_then(|events| {
+            check(store, invocation, source)?;
+            super::stage(store, invocation, events, &mut staged)?;
+            Ok(())
+        });
+        let warning = if let Err(error) = result {
+            // An invalid stream cannot disqualify a valid process observation
+            // or file handoff. Leave the edition slot open for a declaration.
+            let mut failure = event(source, format!("{invocation}/stdout"), "ToolCaptureFailed", invocation);
+            failure.data.insert("reason".into(), reason.into());
+            staged.clear();
+            if let Err(e) = super::stage(store, invocation, vec![failure], &mut staged) {
+                return Some(format!("{error}, failure record unavailable ({e})"));
+            }
+            Some(error.to_string())
+        } else { None };
+        rows.append(&mut staged);
+        warning
+    }
+}
+
+pub(crate) enum Format { Codex, Claude, Agy }
+
+impl Format {
+    pub(crate) fn named(name: &str) -> Result<Self> {
+        match name {
+            "codex" => Ok(Self::Codex),
+            "claude" => Ok(Self::Claude),
+            "agy" => Ok(Self::Agy),
+            _ => Err("expected --tools codex, claude or agy".into()),
+        }
+    }
+
+    fn stream(self) -> (&'static str, &'static str, Stream) {
+        match self {
+            Self::Codex => ("Codex", codex::IMPORT, Stream::Codex(Default::default())),
+            Self::Claude => ("Claude", claude::IMPORT, Stream::Claude(Default::default())),
+            Self::Agy => ("agy", agy::IMPORT, Stream::Agy(Default::default())),
+        }
+    }
+
+    pub(crate) fn observe(self, invocation: Id, output: io::Result<Vec<u8>>) -> Observation {
+        let (_, source, mut stream) = self.stream();
+        let parsed = output.map_err(Into::into).and_then(|bytes| {
+            let mut root = event(source, invocation.to_string(), "TurnObserved", invocation);
+            root.data.insert("basis".into(), "stdout".into());
+            // Reserve Finished, the optional output and its optional name.
+            stream.parse(root, invocation, &bytes, MAX_RECORDS - 4)
+        });
+        Observation { invocation, source, parsed }
+    }
+
+    pub(super) fn import(self, invocation: Id) -> Result<()> {
+        const MAX: u64 = MAX_BYTES as u64;
+        let (name, source, mut stream) = self.stream();
+        // Drain the producer before taking the writer lock. A pipe from itl run
+        // may still need to record its start or completion in the same worktree.
+        let mut input = io::stdin().lock();
+        let mut bytes = Vec::new();
+        input.by_ref().take(MAX + 1).read_to_end(&mut bytes)?;
+        if bytes.len() as u64 > MAX {
+            io::copy(&mut input, &mut io::sink())?;
+            return Err(format!("{name} stream exceeds 32 MiB").into());
+        }
+        let mut root = event(source, invocation.to_string(), "TurnImported", invocation);
+        root.data.insert("basis".into(), "declared".into());
+        let rows = stream.parse(root, invocation, &bytes, MAX_RECORDS - 2)?;
+        drop(bytes);
+        let id = rows[0].id()?;
+        let root = itl_adapters::git::root(&std::env::current_dir()?)?;
+        let added = commit(&root, rows, Some((invocation, source)))?;
+        let action = if added.is_empty() { "matched" } else { "declared" };
+        writeln!(io::stdout().lock(), "{} new events  ·  {action} {name} turn {id}  → itl show {invocation}", added.len())?;
+        Ok(())
+    }
+}
+
+enum Stream {
     Claude(claude::Parser),
     Codex(codex::Parser),
     Agy(agy::Parser),
 }
 
 impl Stream {
-    fn parse(&mut self, mut root: Event, invocation: Id, bytes: &[u8]) -> Result<Vec<Event>> {
+    fn parse(&mut self, mut root: Event, invocation: Id, bytes: &[u8], limit: usize) -> Result<Vec<Event>> {
         let parent = root.id()?;
         let mut pending = HashMap::new();
         let mut updates = Vec::new();
@@ -78,8 +182,8 @@ impl Stream {
                     Update::Other => {}
                     Update::Outcome(state) => outcome = Some(state),
                     Update::Tool { mut name, handle, opening, status, exit } => {
-                        if rows.len() >= itl_local::MAX_RECORDS - 2 {
-                            return Err("at most 4094 tool observations per turn".into());
+                        if rows.len() >= limit {
+                            return Err(format!("at most {limit} tool observations per turn").into());
                         }
                         let key = match block {
                             Some(i) => format!("{invocation}/{lines}/{i}"),
@@ -117,37 +221,10 @@ impl Stream {
             Self::Agy(p) if !p.started => return Err("missing agy init".into()),
             _ => {}
         }
-        root.data.insert("basis".into(), "declared".into());
         root.data.insert("sha256".into(), itl_engine::digest_hex(itl_engine::sha256(bytes)).into());
         root.data.insert("lines".into(), lines.into());
         root.data.insert("outcome".into(), outcome.unwrap_or("unknown").into());
         rows.insert(0, root);
         Ok(rows)
-    }
-
-    pub(super) fn import(mut self, invocation: Id) -> Result<()> {
-        const MAX: u64 = 32 * 1024 * 1024;
-        let (name, source) = match self {
-            Self::Codex(_) => ("Codex", codex::IMPORT),
-            Self::Agy(_) => ("agy", agy::IMPORT),
-            Self::Claude(_) => ("Claude", claude::IMPORT),
-        };
-        // Drain the producer before taking the writer lock. A pipe from itl run
-        // may still need to record its start or completion in the same worktree.
-        let mut input = io::stdin().lock();
-        let mut bytes = Vec::new();
-        input.by_ref().take(MAX + 1).read_to_end(&mut bytes)?;
-        if bytes.len() as u64 > MAX {
-            io::copy(&mut input, &mut io::sink())?;
-            return Err(format!("{name} stream exceeds 32 MiB").into());
-        }
-        let root = event(source, invocation.to_string(), "TurnImported", invocation);
-        let rows = self.parse(root, invocation, &bytes)?;
-        drop(bytes);
-        let id = rows[0].id()?;
-        let root = itl_adapters::git::root(&std::env::current_dir()?)?;
-        let added = commit(&root, rows, Some((invocation, source)))?;
-        writeln!(io::stdout().lock(), "{} new events  ·  declared {name} turn {id}  → itl show {invocation}", added.len())?;
-        Ok(())
     }
 }

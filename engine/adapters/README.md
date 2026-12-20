@@ -9,7 +9,7 @@ enables all three by default.
 | --- | --- | --- |
 | `git` | `git::root`, `git::resolve`, `git::log`, `git::file` | Unix and Git with `--no-lazy-fetch` |
 | `jj` | `jj::resolve` | Includes `git` and requires an existing colocated jj repository |
-| `harness` | `harness::kind`, `harness::run`, `harness::run_with_env` | Single-threaded Linux process, `libc` |
+| `harness` | `harness::kind`, `harness::run`, `harness::run_with_env`, `harness::run_with_stdout` | Single-threaded Linux process, `libc` |
 
 ## Local history
 
@@ -53,3 +53,12 @@ addressed to the wrapper. Terminal Ctrl-C already reaches the foreground
 group. The caller gets the child's exit status, including termination by a
 signal, and decides how to surface it. An executable that fails to start
 returns an I/O error.
+
+For a noninteractive program, `run_with_stdout` pipes the child's stdout
+through a bounded relay. The caller receives the exit status and a separate
+result containing the bytes or a capture error. Linux `poll` watches the
+signal descriptor alongside the readable pipe or writable output. The relay
+never changes the caller's descriptor flags. It continues forwarding above
+the capture limit. A descendant retaining the write end after the child
+exits makes the recording incomplete. A closed downstream pipe can interrupt
+the producer. Consume the output promptly and keep it private.

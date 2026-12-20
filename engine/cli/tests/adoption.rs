@@ -2387,3 +2387,131 @@ fn declared_claude_turn_pairs_parallel_blocks_only_with_top_level_results() {
     assert!(full.contains("file_change  no recorded finish") && full.contains("tool  no recorded finish"));
     assert!(full.contains("tool  finished  no recorded start") && !full.contains("exit 0"));
 }
+
+#[test]
+fn foreground_tools_share_the_exit_group_and_relay_the_original_stream() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    use std::io::Read;
+    let (tmp, repo) = dirty();
+    let cli = |args: &[&str]| read(&repo, args);
+    let step = cli(&["id"]);
+    let step = step.trim();
+    let mut child = itl(&repo, &["run", "--events", "--once", step, "--tools", "codex", "--",
+        "sh", "-c", r#"echo "$ITL_EVENT_INVOCATION" >&2; cat; exit 17"#])
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    let mut input = child.stdin.take().unwrap();
+    let prefix = br#"{"type":"turn.started"}"#;
+    input.write_all(prefix).unwrap();
+    let mut echoed = vec![0; prefix.len()];
+    child.stdout.as_mut().unwrap().read_exact(&mut echoed).unwrap();
+    assert_eq!(echoed, prefix);
+    let earlier = cli(&["impact","--head"]);
+    assert!(cli(&["show",step]).contains("completion unknown"));
+    let rest = b"\r\n{\"type\":\"item.completed\",\"item\":{\"type\":\"command_execution\",\"command\":\"private-check\",\"exit_code\":1,\"status\":\"failed\"}}\n{\"type\":\"turn.completed\"}";
+    input.write_all(rest).unwrap();
+    drop(input);
+    let finished = child.wait_with_output().unwrap();
+    assert_eq!(finished.status.code(), Some(17));
+    assert_eq!(finished.stdout, rest);
+    assert_eq!(String::from_utf8(finished.stderr).unwrap().lines().last(), Some(step));
+    let head = cli(&["impact","--head"]);
+    let page: serde_json::Value = serde_json::from_str(&cli(&["events","changes","--after",earlier.trim(),"--groups","1"])).unwrap();
+    assert_eq!(page["through"], head.trim());
+    let rows = page["events"].as_array().unwrap();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0]["kind"], "TurnObserved");
+    let turn = [prefix.as_slice(), rest].concat();
+    assert_eq!(rows[0]["data"]["sha256"], itl_engine::digest_hex(itl_engine::sha256(&turn)));
+    assert!(rows.iter().all(|r| r["stdout"] == step));
+    let send = |args: &[&str], bytes: &[u8]| {
+        let mut child = itl(&repo, args).stdin(Stdio::piped()).stdout(Stdio::piped())
+            .stderr(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(bytes).unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let import = ["events","import-codex",step];
+    assert!(good(send(&import, &turn)).contains("0 new events"));
+    assert!(!send(&import, prefix).status.success());
+    assert!(!send(&["events","import-agy",step], br#"{"event":"init","conversation_id":"other"}"#).status.success());
+    assert_eq!(cli(&["impact","--head"]), head);
+    // Only records bound to this invocation by the harness can extend the turn.
+    let extra = serde_json::json!([{"source": "codex-exec", "kind":"ToolStarted", "key":"another",
+        "version":1,"inputs":[rows[0]["id"]], "data":{"tool":"web_search"}}]);
+    good(send(&["events","append"], extra.to_string().as_bytes()));
+    let dest = tmp.path().join("copy");
+    fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
+    let copy = cli(&["snapshot", dest.to_str().unwrap()]);
+    let show = |at: &str| good(itl(tmp.path(), &["show",step,"--tools","--at",at.trim(),"--offline",copy.trim()])
+        .env("PATH","").output().unwrap());
+    assert!(!show(&earlier).contains("Codex turn"));
+    let view = show(&cli(&["impact","--head"]));
+    assert!(view.contains("Exit(17)") && view.contains("Codex turn (observed stdout)  completed  ·  tool entries 1"));
+    assert!(view.contains("command_execution  failed  exit 1") && !view.contains("web_search"));
+    for (_, bytes) in snapshot(&dest).values() {
+        assert!(!bytes.windows(8).any(|part| part == b"private-"));
+    }
+}
+
+#[test]
+fn failed_stdout_observation_preserves_a_usable_output_and_the_import_slot() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let cli = |args: &[&str]| read(&repo, args);
+    let invalid = itl(&repo, &["run","--tools","unknown","--","touch","reran"]).output().unwrap();
+    assert_eq!(invalid.status.code(), Some(2));
+    assert!(!repo.join("reran").exists());
+    let step = cli(&["id"]);
+    let step = step.trim();
+    let reply = itl(&repo, &["run","--tools","claude","--once",step,"--file-names","--output","result",
+        "--","sh","-c",r#"echo sample > result; printf '%s\n' '{"type":"system","subtype":"init","session_id":"private-id"}' 'private-invalid'"#])
+        .output().unwrap();
+    assert!(reply.status.success());
+    let diagnostic = String::from_utf8(reply.stderr).unwrap();
+    assert!(diagnostic.contains("tool capture unavailable") && !diagnostic.contains("private-"));
+    let report = cli(&["show"]);
+    assert!(report.contains("Exit(0)") && report.contains("tool capture unavailable"));
+    assert!(report.contains("observed output \"result\"") && !report.contains("capture gap"));
+    let rows: Vec<serde_json::Value> = serde_json::from_str(&cli(&["events","--json"])).unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0]["kind"], "ToolCaptureFailed");
+    assert!(!rows[0].to_string().contains("private-"));
+    cli(&["run","--input",step,"result","--","true"]);
+    assert!(cli(&["show"]).contains(step));
+    let mut later = itl(&repo, &["events","import-claude",step])
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    later.stdin.take().unwrap().write_all(reply.stdout.split_inclusive(|&b| b == b'\n').next().unwrap()).unwrap();
+    good(later.wait_with_output().unwrap());
+    let view = cli(&["show",step]);
+    assert!(view.contains("tool capture unavailable") && view.contains("Claude turn (declared import)"));
+    assert!(!view.contains("observed stdout"));
+}
+
+#[test]
+fn foreground_relay_forwards_termination_with_a_full_output_pipe() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    use std::io::Read;
+    let (_tmp, repo) = dirty();
+    let graceful = "import os, signal
+signal.signal(signal.SIGTERM, lambda *_: os._exit(143))
+while True: os.write(1, b'x'*4096)";
+    for (cmd, outcome) in [(&["yes"][..], "Signal(15)"), (&["python3","-c",graceful][..], "Exit(143)")] {
+        let mut child = itl(&repo, &["run","--tools","agy","--"]).args(cmd)
+            .stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        let mut reader = child.stdout.take().unwrap();
+        reader.read_exact(&mut [0; 1]).unwrap();
+        // Pause the consumer. Keep its descriptor open until after the wait.
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        // SAFETY: child is our unreaped process.
+        assert_eq!(unsafe { libc::kill(child.id() as i32, libc::SIGTERM) }, 0);
+        for _ in 0..200 {
+            if child.try_wait().unwrap().is_some() { break; }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        let before_close = child.try_wait().unwrap();
+        drop(reader);
+        let status = child.wait().unwrap();
+        assert!(before_close.is_some());
+        assert_eq!(status.signal(), (outcome == "Signal(15)").then_some(libc::SIGTERM));
+        assert!(read(&repo, &["show"]).contains(outcome));
+    }
+}

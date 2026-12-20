@@ -1016,7 +1016,8 @@ declaration order. A successful output name accompanies the finish. The session 
 uses these details as labels only. Older readers of the detail topic can reject
 unfamiliar variants. A v1 Linked assertion continues to cover the whole session.
 [Application events](engine/cli/src/events.rs) own `itl events`, checked batch append and occurrence deduplication on that same journal.
-Topic 0x49544c0a commits to the retained JSON. An initial Git observation anchors the stream. Application inputs name earlier records.
+Topic 0x49544c0a commits to the retained JSON. An initial Git observation anchors general appends and declared imports.
+The foreground harness binds its tool observations directly to the invocation. Application inputs name earlier records.
 The event decoder treats object keys literally and rejects duplicates at every depth.
 The CLI distinguishes JSON and byte limit refusals on append (exit 3) from journal
 errors. A refused handler result lets the Python client record failure and continue
@@ -1046,8 +1047,16 @@ on standard input with `itl events import-codex INVOCATION`, `import-claude` or 
 The Claude adapter records top-level tool blocks by line and block position, skipping
 subagent messages. An unambiguous result inherits its category from the matching
 start. A background dispatch result covers only the dispatch.
-The [shared importer](engine/cli/src/events/stream.rs) pairs explicit tool IDs and records
+The [shared stream reader](engine/cli/src/events/stream.rs) pairs explicit tool IDs and records
 a declared association with bounded metadata. A full input digest pins one edition.
+With `itl run --tools codex|claude|agy` the [foreground harness](engine/adapters/src/harness.rs)
+relays stdout, retains bounded bytes in memory and reports relay errors separately from child status.
+[Capture](engine/cli/src/capture.rs) applies the same parser outside the lock, verifies the original
+start under the writer lock and commits `TurnObserved` and its tool rows alongside the exit.
+The JSON reader derives the top-level `stdout` field from each extension's invocation cause.
+Only rows bound to that invocation enter the observed turn in `show`. A failed relay or parse
+leaves `ToolCaptureFailed` without changing pick eligibility or file evidence.
+An identical declared import can check a recorded stream without replacing it.
 The append checks for a competing provider under the writer lock. The
 [turn reader](engine/cli/src/events/turns.rs) follows the Codex and agy observers'
 selection, supply and binding references in the same session scan. It checks the

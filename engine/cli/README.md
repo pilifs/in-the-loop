@@ -26,9 +26,9 @@ In an ordinary Git checkout, prefix the command you already use with `itl run --
 The foreground adapter observes the process and its outcome. It does not inspect a conversation or save the command line.
 Try `itl run -- true` or start your agent with `itl run -- codex`.
 Give a step a short private label if you want to recognize it later.
-To include tool outcomes, start from a checkout with at least one commit. See the
-[Codex](#follow-the-tools-in-a-codex-turn), [Claude Code](#follow-the-tools-in-a-claude-code-turn)
-and [agy](#follow-the-tools-in-an-agy-turn) examples below.
+To include tool outcomes from a noninteractive client, [record its JSON output](#record-tools-while-a-command-runs).
+For an existing recording, see [Codex](#follow-the-tools-in-a-codex-turn),
+[Claude Code](#follow-the-tools-in-a-claude-code-turn) or [agy](#follow-the-tools-in-an-agy-turn).
 
 ```sh
 itl run --label "check rounding" -- python3 -m unittest
@@ -126,10 +126,61 @@ The journal revision must identify a complete recorded group. You can also pass
 `why` takes a full Git commit ID. File matching and branch names need the live
 Git checkout. Selecting an earlier moment never rewinds files or runs a command.
 
+## Record tools while a command runs
+
+Use `itl run --tools FORMAT -- PROGRAM ...` to follow one JSON turn from
+a command you trust. The child sees a pipe for stdout. ITL forwards those
+bytes to your terminal or the next program as they arrive. **That output
+can contain private text.** The recorder reads it in memory and saves only
+a digest, positions, tool categories, links and reported outcomes. Plain
+`itl run` leaves stdout alone.
+
+Try a fixture in an ordinary Git checkout. It needs no agent or network.
+
+```sh
+itl run --tools codex --label "check rounding" -- cat <<'END'
+{"type":"turn.started"}
+{"type":"item.started","item":{"type":"command_execution","id":"check"}}
+{"type":"item.completed","item":{"type":"command_execution","id":"check","status":"failed","exit_code":1}}
+{"type":"turn.completed"}
+END
+itl show
+```
+
+Look for **observed stdout**. The process exited successfully, the turn
+reported completion and the command inside it failed. Open the finish
+with the printed `inspect` command to follow it to the start. The caller
+chose the format. Even `cat` can print these records, so they cannot identify
+a provider account, a conversation or a contribution to a commit.
+
+For a real client, choose **one** of these commands. Each contacts your
+configured provider with the client's usual permissions. Use the provider's
+JSON mode. Keep interactive sessions on plain `itl run`.
+
+```sh
+itl run --tools codex -- codex exec --json "Review the rounding example"
+itl run --tools claude -- claude -p "Review the rounding example" --output-format stream-json --verbose
+itl run --tools agy -- agy -p "Review the rounding example" --output-format stream-json
+```
+
+The start must be durable before launch. On completion, the process outcome
+and the turn appear together. Combine `--tools` with `--events` to let a
+cooperating program record its own work during the turn. A later import of
+the identical stream adds nothing. A conflicting edition is refused.
+
+The relay accepts up to 32 MiB, 2 MiB per line and 4,092 tool observations
+per invocation. A malformed or oversized stream still passes through to
+stdout. Use a consumer that drains it and keep background processes from
+inheriting the pipe. An open writer after the child exits, an interrupted
+relay or an invalid stream can leave **tool capture unavailable**. Check
+stderr for the reason. The wrapper keeps the child's exit or signal and
+any successful output fingerprint. If you have a separate authorized
+recording, import it against the same invocation. It appears as a declared
+import and the earlier failure remains visible. Importing a recording never launches the agent.
+
 ## Follow the tools in a Codex turn
 
-Plain `itl run` leaves standard output alone. To keep tool activity too, supply
-one authorized `codex exec --json` stream on standard input. The importer reads
+To add an existing recording to a step, supply one authorized `codex exec --json` stream on standard input. The importer reads
 the entire stream, including any private text, in memory. It keeps a digest of
 the exact bytes, line positions, the reported turn outcome, tool categories,
 recognized statuses and integer exit codes. It drops thread and item IDs,
@@ -156,17 +207,8 @@ to find the corresponding start. A missing or ambiguous tool ID leaves separate
 entries. `itl show` previews three entries per turn. Use `itl show --tools` for
 all of them or `itl show SESSION --tools --offline COPY` on a saved history.
 
-When running your own client, the pipe consumes its JSON output. Use the client's
-own option for saving a final reply separately if needed. This example contacts
-your configured provider and grants the client its usual permissions.
-
-```sh
-set -o pipefail
-step=$(itl id)
-itl run --once "$step" --label "review rounding" -- codex exec --json "Review the rounding example" |
-  itl events import-codex "$step"
-itl show "$step"
-```
+The pipe consumes the JSON output. To keep it available to your own consumer,
+use [`itl run --tools codex`](#record-tools-while-a-command-runs).
 
 For a previously recorded invocation, use
 `itl events import-codex INVOCATION < authorized-turn.jsonl`.
@@ -2779,11 +2821,12 @@ The [local store](../local/README.md) describes what a head check covers and how
 
 By default the journal stores IDs, commit ancestry, client category, start time, exit or signal status, gaps and explicit associations.
 An optional `--label` is saved verbatim in private storage and snapshots. Keep sensitive text out of labels.
-The harness passes arguments and standard streams through. It saves no command line, environment, directory paths, file contents, prompts or transcripts.
+By default the harness passes arguments and standard streams through. With `--tools`, it relays stdout and records selected metadata.
+It saves no command line, environment, directory paths, file contents, prompts or transcripts.
 Selected file names stay out of history unless you opt in with `--file-names`. They then travel with private snapshots, just like labels.
 Every optional file fingerprint is a plain SHA-256. Someone with candidate files can test for a match. Use it only for shareable inputs and outputs.
 A missing or unreadable selected file, symlink, non-regular file or file over 1 MiB leaves a gap.
-By default a recorder outage prints a warning and lets the child proceed. With `--once` or `--events`, a new start is required before launch. A missing completion stays unknown.
+By default a recorder outage prints a warning and lets the child proceed. With `--once`, `--events` or `--tools`, a new start is required before launch. A missing completion stays unknown.
 The [adapter contract](../adapters/README.md) describes supported Git versions, jj registration and signal delivery.
 
 Remove the installed command with `cargo uninstall itl` or remove a separately copied binary.

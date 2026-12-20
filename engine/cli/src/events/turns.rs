@@ -1,4 +1,4 @@
-//! Tool activity declared by an import or observed by a factory client adapter.
+//! Tool activity reported on stdout, declared by import or observed by the factory.
 use super::{agy, claude, codex, stream::status, Export};
 use itl_local::Store;
 use itl_standard::Id;
@@ -20,6 +20,7 @@ struct Call {
 struct Turn {
     source: &'static str,
     attempt: Option<String>,
+    stdout: Option<Id>,
     outcome: Option<&'static str>,
     result: Option<Id>,
     exit: Option<i64>,
@@ -67,11 +68,12 @@ impl Turn {
 }
 
 #[derive(Clone, Copy)]
-enum Stage { Selection, Supplied, Bound, Imported }
+enum Stage { Selection, Supplied, Bound, Stream }
 
 #[derive(Default)]
 pub struct Turns {
     turns: HashMap<Id, Vec<Turn>>,
+    unavailable: HashMap<Id, Id>,
     owners: HashMap<Id, (Id, usize, Stage)>,
 }
 
@@ -89,14 +91,28 @@ impl Turns {
         let kind = event.kind.as_str();
         let data = &event.data;
         let attempt = data.get("attempt").and_then(Value::as_str).filter(|s| !s.is_empty());
-        if matches!((source, kind), (codex::IMPORT | agy::IMPORT | claude::IMPORT, "TurnImported") | (CODEX | AGY, "ContextSelected")) {
+        let provider = super::stream::IMPORTS.contains(&source);
+        if (provider && matches!(kind, "TurnImported" | "TurnObserved" | "ToolCaptureFailed"))
+            || (!provider && kind == "ContextSelected")
+        {
             if store.view().invocation(parent).is_none_or(|r| r.id != selected && r.session != selected) { return; }
-            let mut turn = Turn { source, ..Turn::default() };
-            let stage = if kind == "TurnImported" {
-                if event.key != parent.to_string() || data.get("basis").and_then(Value::as_str) != Some("declared") { return; }
+            if kind == "ToolCaptureFailed" {
+                if row.stdout == Some(parent) { self.unavailable.insert(parent, row.id); }
+                return;
+            }
+            let mut turn = Turn { source, stdout: row.stdout, ..Turn::default() };
+            let stage = if provider {
+                // An application-supplied basis alone cannot establish
+                // that the foreground recorder observed this stream.
+                let basis = match (kind, row.stdout) {
+                    ("TurnImported", None) => "declared",
+                    ("TurnObserved", Some(id)) if id == parent => "stdout",
+                    _ => return,
+                };
+                if event.key != parent.to_string() || data.get("basis").and_then(Value::as_str) != Some(basis) { return; }
                 turn.outcome = status(data.get("outcome"));
                 turn.result = Some(row.id);
-                Stage::Imported
+                Stage::Stream
             } else {
                 if attempt.is_none() || data.get("invocation").and_then(Value::as_str) != Some(&parent.to_string()) { return; }
                 turn.attempt = attempt.map(str::to_owned);
@@ -109,7 +125,7 @@ impl Turns {
         }
         let Some(&(start, i, stage)) = self.owners.get(&parent) else { return };
         let turn = &mut self.turns.get_mut(&start).unwrap()[i];
-        if source != turn.source || attempt != turn.attempt.as_deref() { return; }
+        if source != turn.source || row.stdout != turn.stdout || attempt != turn.attempt.as_deref() { return; }
         match (stage, kind) {
             (Stage::Selection, "ContextSupplied") => { self.owners.insert(row.id, (start, i, Stage::Supplied)); }
             (Stage::Supplied, "ThreadBound") => { self.owners.insert(row.id, (start, i, Stage::Bound)); }
@@ -128,18 +144,22 @@ impl Turns {
                     _ => None,
                 };
             }
-            (Stage::Imported | Stage::Supplied | Stage::Bound, "ToolStarted" | "ToolFinished") =>
+            (Stage::Stream | Stage::Supplied | Stage::Bound, "ToolStarted" | "ToolFinished") =>
                 turn.item(row, kind == "ToolStarted"),
             _ => {}
         }
     }
 
     pub fn render(&self, out: &mut impl Write, invocation: Id, all: bool, suffix: &str) -> io::Result<()> {
+        if let Some(id) = self.unavailable.get(&invocation) {
+            writeln!(out, "    tool capture unavailable  → itl events inspect {id}{suffix}")?;
+        }
         for turn in self.turns.get(&invocation).into_iter().flatten() {
             let client = match turn.source {
                 AGY | agy::IMPORT => "agy", claude::IMPORT => "Claude", _ => "Codex",
             };
-            let source = if turn.attempt.is_some() { "client adapter" } else { "declared import" };
+            let source = if turn.attempt.is_some() { "client adapter" }
+                else if turn.stdout.is_some() { "observed stdout" } else { "declared import" };
             let outcome = turn.outcome.unwrap_or("outcome unknown");
             write!(out, "    {client} turn ({source})  {outcome}  ·  tool entries {}", turn.calls.len())?;
             if let Some(code) = turn.exit { write!(out, "  ·  child exit {code}")?; }
