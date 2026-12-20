@@ -1506,8 +1506,8 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
     let live_why = read(&repo, &["why", &first]);
     run(&["run", "--session", &b, "--label", "after snapshot", "--", "true"], 0);
     let suffix = format!(" --offline '{}'", copy.trim().replace('\'', "'\\''"));
-    for (cmd, live) in [(vec!["show", &b], after_withdrawal), (vec!["sessions"], live_sessions),
-                        (vec!["why", &first], live_why)] {
+    for (cmd, live) in [(vec!["show", &b], &after_withdrawal), (vec!["sessions"], &live_sessions),
+                        (vec!["why", &first], &live_why)] {
         let frozen = good(itl(outside, &cmd).args(["--offline", copy.trim()]).env("PATH", "").output().unwrap());
         assert!(!frozen.contains("itl link") && !frozen.contains("itl withdraw"));
         assert!(frozen.lines().filter(|l| l.contains("itl ")).all(|l| l.contains(&suffix)));
@@ -1515,6 +1515,17 @@ fn scoped_contributions_keep_the_handoff_and_exclude_later_steps() {
                    live.lines().filter(|l| !l.contains("itl link") && !l.contains("itl withdraw")).collect::<Vec<_>>());
     }
     assert!(!itl(outside, &["why", "HEAD", "--offline", copy.trim()]).output().unwrap().status.success());
+    // Simulate a rewritten branch whose old tip has since been pruned.
+    let linked = read(&repo, &["why", &second]);
+    git(&repo, &["update-ref", "HEAD", &first, &second]);
+    let object = repo.join(".git/objects").join(&second[..2]).join(&second[2..]);
+    fs::rename(object, tmp.path().join("old tip")).unwrap();
+    let recorded = itl(&repo, &["why", &second]).output().unwrap();
+    assert!(String::from_utf8_lossy(&recorded.stderr).contains("showing recorded history"));
+    assert_eq!(good(recorded), linked);
+    assert_eq!(read(&repo, &["why", "HEAD"]), live_why);
+    assert!(!itl(&repo, &["why", &second, "--file", "notes"]).output().unwrap().status.success());
+    assert!(!itl(&repo, &["why", &"f".repeat(second.len())]).output().unwrap().status.success());
     let data = fs::read_dir(copy.trim()).unwrap().flatten().find(|f| f.file_name().to_string_lossy().starts_with("data-")).unwrap();
     fs::write(Path::new(read(&repo, &["path"]).trim()).join(data.file_name()), "changed").unwrap();
     assert!(!itl(&repo, &["show"]).output().unwrap().status.success());

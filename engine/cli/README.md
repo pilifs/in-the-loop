@@ -2509,7 +2509,9 @@ Use a full commit ID, `HEAD~N`, `HEAD^N` or a saved colocated revision like `jj:
 The operator assertion covers the session. The report includes later invocations in it as context.
 Repeat the same link safely or add other sessions. Withdrawal by assertion ID keeps the original evidence.
 A concurrent commit, the state of HEAD and a successful command alone never establish a contribution.
-History retains the original full object ID after a rebase.
+History retains the original full object ID after a rebase. Even if Git prunes
+the object, `itl why FULL_ID` can show its recorded history with a warning.
+Resolving `HEAD` and looking up a committed file still require the local object.
 
 ## Replay, privacy and removal
 

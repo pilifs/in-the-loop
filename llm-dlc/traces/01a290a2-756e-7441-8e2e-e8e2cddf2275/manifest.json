@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-19T23:28:16.646Z",
-  "ended": "2026-12-20T03:00:22.251Z",
-  "duration_seconds": 12726,
+  "ended": "2026-12-20T03:01:29.216Z",
+  "duration_seconds": 12793,
   "stats": {
     "turns": 8,
-    "api_calls": 1022,
-    "tool_calls": 1850,
-    "tool_errors": 30,
+    "api_calls": 1030,
+    "tool_calls": 1869,
+    "tool_errors": 31,
     "compactions": 7,
     "peak_context_tokens": 330449,
     "usage": {
-      "input_tokens": 1956660,
-      "output_tokens": 358465,
-      "cache_read_input_tokens": 169222205,
+      "input_tokens": 1970905,
+      "output_tokens": 360345,
+      "cache_read_input_tokens": 170172687,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 939,
-    "Bash": 811,
-    "apply_patch": 68,
+    "exec": 947,
+    "Bash": 819,
+    "apply_patch": 71,
     "spawn_agent": 20,
     "followup_task": 8,
     "wait": 3,
@@ -186,24 +186,24 @@
     {
       "index": 7,
       "started": "2026-12-20T02:57:52.669Z",
-      "ended": "2026-12-20T03:00:22.251Z",
+      "ended": "2026-12-20T03:01:29.216Z",
       "turns": 1,
-      "api_calls": 26,
+      "api_calls": 34,
       "usage": {
-        "input_tokens": 106236,
-        "output_tokens": 4385,
-        "cache_read_input_tokens": 1834010,
+        "input_tokens": 120481,
+        "output_tokens": 6265,
+        "cache_read_input_tokens": 2784492,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 113382
+      "peak_context_tokens": 127147
     }
   ],
   "log": {
-    "sha256": "e3f0cb54d7a0a934130b324137b27c1315c2881f3ee2ac7f10b1d5f3622b5b1b",
-    "bytes": 14578467,
-    "lines": 8002,
+    "sha256": "58e8c0cfedaa9702539c0a70cad62392e87d84d718565b918e8df1a3c5a0b6bc",
+    "bytes": 14709356,
+    "lines": 8074,
     "gzip_bytes": null,
-    "cutId": "4c20f6fe2f44889bf478ed29c573f4e9c3af671a05dcc4f86c9496b42acac869",
+    "cutId": "1f03def3f9932551eaa70278e522acf9350baebd49a36b8a4a5972bb1e59f0bc",
     "generation": 1,
     "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275"
   },
@@ -424,6 +424,14 @@
       "summary": "Follow session handoffs through the recorded pick",
       "body": "Trace a declared file or context use through the decision sealed at selection time. Show onward uses only in the winner's session. Keep later consumers out of the earlier commit report.\n\nBoth focused adoption tests and all 254 selected checks passed. Offline navigation after a pending candidate succeeded still led to the original winner and both consumers.",
       "log_sha256": "e3f0cb54d7a0a934130b324137b27c1315c2881f3ee2ac7f10b1d5f3622b5b1b"
+    },
+    {
+      "change_id": "uzswnuwqopumopzvullmmtlnnozsmroo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep recorded commit links readable after Git prunes a tip",
+      "body": "When revision resolution fails, allow the full observed ID to select the journal's history and warn that the revision is unavailable. Keep local objects mandatory for a file lookup. An adoption test moved a disposable branch and removed its old tip, checked identical recorded links and rejected a missing file and an unknown ID. All 282 selected checks passed.",
+      "log_sha256": "58e8c0cfedaa9702539c0a70cad62392e87d84d718565b918e8df1a3c5a0b6bc"
     }
   ],
   "logs": {
@@ -667,6 +675,15 @@
       "lines": 8002,
       "gzip_bytes": null,
       "cutId": "4c20f6fe2f44889bf478ed29c573f4e9c3af671a05dcc4f86c9496b42acac869",
+      "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
+      "generation": 1
+    },
+    "58e8c0cfedaa9702539c0a70cad62392e87d84d718565b918e8df1a3c5a0b6bc": {
+      "url": null,
+      "bytes": 14709356,
+      "lines": 8074,
+      "gzip_bytes": null,
+      "cutId": "1f03def3f9932551eaa70278e522acf9350baebd49a36b8a4a5972bb1e59f0bc",
       "stream": "01a290a2-756e-7441-8e2e-e8e2cddf2275",
       "generation": 1
     }

@@ -299,7 +299,20 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 _ => return Err("expected why [REV] [--file PATH] or why COMMIT --offline DIR".into()),
             };
             let root = git::root(&env::current_dir()?)?;
-            let (commit, _) = resolve(&root, rev)?;
+            let commit = match resolve(&root, rev) {
+                Ok((commit, _)) => commit,
+                Err(error) if file.is_none() => {
+                    // A rebase can leave a recorded commit unreachable. Only
+                    // an exact observed ID can identify it without Git.
+                    let Ok(id) = Oid::try_from(rev.to_ascii_lowercase()) else { return Err(error) };
+                    let store = Store::read(&root)?;
+                    if store.view().parents(&id).is_none() { return Err(error); }
+                    eprintln!("itl: local revision unavailable, showing recorded history for {id}");
+                    report::print(store, false, |s, suffix, out| sessions::why(s, &id, None, suffix, out))?;
+                    return Ok(0);
+                }
+                Err(error) => return Err(error),
+            };
             let lookup = if let Some(path) = file {
                 let bytes = git::file(&root, &commit.id, path, capture::LIMIT)?;
                 Some(sessions::FileLookup {
