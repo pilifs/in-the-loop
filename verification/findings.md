@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-closed-output-test-colour: a new plan-attempts test fails under Python 3.14 when the terminal allows colour, and a stale `jvmcontract` fails a proof-output test in the default checkout
+### VF-138: a new plan-attempts test fails under Python 3.14 when the terminal allows colour, and a stale `jvmcontract` fails a proof-output test in the default checkout
 
 - **Status**: open. Neither failure comes from the merge it was found on.
 - **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`). After landing main:2's docs foundation as the merge `506b90e9` (main:9's evidence-coverage stack `49e65592` × docs-foundation `106cd283`), `test_costs.py run --changed --from 49e65592` ran in the default checkout: 263 of 267 suites passed. The other two failures are VF-136.
