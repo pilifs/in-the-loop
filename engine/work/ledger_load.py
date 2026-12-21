@@ -1,4 +1,4 @@
-"""Load a copy of the writer's ledger into an ITL journal and compare every answer.
+"""Load a copy of the writer's ledger into an ITL journal and compare the two.
 
     python3 engine/work/ledger_load.py engine/target/release/itl .git/itl-writer-v1/events.sqlite
 
@@ -8,6 +8,7 @@ ledger keeps no history of claims, so each delivery is claimed as often as it
 was tried and then left in its final state. The journal's own times are new.
 """
 from collections import Counter, defaultdict
+from itertools import islice
 import json
 import os
 from pathlib import Path
@@ -18,7 +19,7 @@ import tempfile
 import time
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "python"), str(Path(__file__).resolve().parents[2] / "llm-dlc/tools")]
-from itl_work import Work, answer, claim, cover, issue, record, settle  # noqa: E402
+from itl_work import Work, answer, claim, cover, issue, record, retry, settle  # noqa: E402
 from writer_ledger import Ledger, encoded  # noqa: E402
 
 LATEST = {"ViewPublished", "InterventionWindow", "TracePublished", "TraceWithdrawn", "MainAdvanced",
@@ -58,7 +59,8 @@ def plan(ledger):
     deliveries = defaultdict(list)
     for row in read("SELECT * FROM deliveries ORDER BY rowid"):
         deliveries[row["event"]].append(row)
-    # A command was selected if a later one of its item counted on from it.
+    # Only the next command for this item reveals whether its predecessor
+    # advanced the selection. Several unselected commands may share a generation.
     later, following = {}, {}
     rows = [(row["id"], json.loads(row["payload"])) for row in read("SELECT id,payload FROM events ORDER BY seq")]
     issued = {}
@@ -69,7 +71,7 @@ def plan(ledger):
     for name in reversed(list(issued)):
         command = commands[name]
         following[name] = later.get(command["aggregate"], 0)
-        later[command["aggregate"]] = max(following[name], command["generation"])
+        later[command["aggregate"]] = command["generation"]
     for id, event in rows:
         name = event.get("command")
         consumers = [row["consumer"] for row in deliveries[id]]
@@ -112,6 +114,8 @@ def load(ledger, work):
                 batch.append(claim(row["consumer"], 86400, event=key))
                 last = attempt + 1 == row["tries"]
                 if last and row["state"] in ("leased", "pending"):
+                    if row["state"] == "pending":
+                        batch.append(retry(row["consumer"], key, leased=True, detail=detail))
                     break
                 batch.append(settle(row["consumer"], key, claimed, row["state"] if last else "retry", detail))
             if row["state"] == "done" and not row["tries"]:
@@ -134,10 +138,14 @@ def compare(ledger, work, names):
     for row in read("SELECT * FROM deliveries ORDER BY consumer"):
         deliveries[row["event"]].append([row["consumer"], row["state"], row["tries"], json.loads(row["detail"]) if row["detail"] else None])
     shown = {event["event"]["id"]: event for event in work.events()}
-    order = [row["id"] for row in read("SELECT id FROM events ORDER BY seq")]
-    same("order of events", [names[id] for id in order], list(shown))
-    for id in order:
-        [document] = ledger.lookup(event=id)
+    order = []
+    samples = {name: Counter() for name in ("run", "commit", "command")}
+    for id, payload in read("SELECT id,payload FROM events ORDER BY seq"):
+        order.append(names[id])
+        document = json.loads(payload)
+        for name, value in keys(document).items():
+            if name in samples:
+                samples[name][value] += 1
         found = shown[names[id]]
         if command := found.get("command"):
             kept = commands[names[id]]
@@ -146,6 +154,7 @@ def compare(ledger, work, names):
         else:
             same("event", document, found["event"]["data"])
         same("deliveries", deliveries[id], [[c["consumer"], c["state"], c["try"], c["detail"]] for c in found["consumers"]])
+    same("order of events", order, list(shown))
     same("commands", len(commands), sum("command" in event for event in shown.values()))
     items = {item["item"]: item for item in work.items()}
     for item, view in ledger.views_snapshot().items():
@@ -157,9 +166,9 @@ def compare(ledger, work, names):
     progress = {row["consumer"]: row for row in work.status()["consumers"]}
     for row in ledger.consumer_progress():
         same("progress", [row[fields[0]], *(names.get(row[f]) for f in fields[1:])], [progress[row["consumer"]][f] for f in fields])
-    for name in ("run", "commit", "command"):
-        values = Counter(value for event in order for value in [keys(ledger.lookup(event=event)[0]).get(name)] if value)
-        for value, _ in values.most_common(60) + list(values.items())[:60]:
+    # Check each of the earliest and most frequent keys once.
+    for name, values in samples.items():
+        for value in dict(values.most_common(60) + list(islice(values.items(), 60))):
             expected = [names[event["id"]] for event in ledger.lookup(**{name: value})]
             same(f"lookup by {name}", expected, [event["event"]["id"] for event in work.events(**{name: value})])
     return {what: {"checked": n, "different": wrong[what]} for what, n in checked.items()}

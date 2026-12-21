@@ -34,7 +34,9 @@ How long to wait before a retry, which errors are temporary and who may activate
 ## What a caller can rely on
 
 - All changes of a request happen together, or none do.
-- Repeating a request with the same ID returns the first answer. After exit 7 or a timeout, always repeat it. The Python client does so by itself.
+- After exit 7 or a timeout, repeat the same request with the same ID. The Python client retries automatically.
+  A recorded request takes effect once. Its reply can reflect later changes. For example, a repeated claim returns only work it still holds.
+  A request that changed nothing has no journal entry, so repeating it can find new work.
 - A refused request records nothing.
 - A worker whose time ran out cannot finish the work without a new claim.
 - Work claimed before a pause can be given back or retried, but not finished as done.
@@ -76,7 +78,8 @@ python3 engine/tools/work_probe.py time engine/target/release/itl engine/target/
 python3 engine/work/ledger_load.py engine/target/release/itl .git/itl-writer-v1/events.sqlite
 ```
 
-Run the last in the main checkout. It loads a copy of the real ledger, compares every lookup and prints counts, never content.
+Run the last in the main checkout. It loads a copy of the real ledger and compares the events, commands, deliveries, selections and consumer progress.
+For lookups by run, commit or command it checks the first 60 distinct values and the 60 most frequent, counting each value once. It reports counts without printing event content.
 
 ## Not covered
 

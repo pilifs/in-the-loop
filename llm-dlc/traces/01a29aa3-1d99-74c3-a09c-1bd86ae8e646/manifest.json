@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-21T22:51:42.448Z",
-  "duration_seconds": 2729,
+  "ended": "2026-12-21T22:52:39.996Z",
+  "duration_seconds": 2787,
   "stats": {
     "turns": 1,
-    "api_calls": 242,
-    "tool_calls": 459,
+    "api_calls": 248,
+    "tool_calls": 474,
     "tool_errors": 6,
     "compactions": 0,
-    "peak_context_tokens": 305168,
+    "peak_context_tokens": 309317,
     "usage": {
-      "input_tokens": 297364,
-      "output_tokens": 61863,
-      "cache_read_input_tokens": 44595939,
+      "input_tokens": 301560,
+      "output_tokens": 63167,
+      "cache_read_input_tokens": 46434777,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 237,
-    "Bash": 192,
-    "apply_patch": 25,
+    "exec": 243,
+    "Bash": 198,
+    "apply_patch": 28,
     "sleep": 5
   },
   "files_touched": [
@@ -39,10 +39,13 @@
     "engine/local/src/work/copies.rs",
     "engine/local/src/work/repository.rs",
     "engine/local/src/work/tests.rs",
+    "engine/python/check_work.py",
     "engine/python/itl_work.py",
     "engine/python/test_work.py",
     "engine/src/journal/segments.rs",
     "engine/tests/event_engine.rs",
+    "engine/work/README.md",
+    "engine/work/ledger_load.py",
     "engine/work/src/rules.rs",
     "engine/work/src/view.rs",
     "engine/work/tests/ledger.rs",
@@ -67,24 +70,24 @@
     {
       "index": 0,
       "started": "2026-12-21T22:06:12.973Z",
-      "ended": "2026-12-21T22:51:42.448Z",
+      "ended": "2026-12-21T22:52:39.996Z",
       "turns": 1,
-      "api_calls": 242,
+      "api_calls": 248,
       "usage": {
-        "input_tokens": 297364,
-        "output_tokens": 61863,
-        "cache_read_input_tokens": 44595939,
+        "input_tokens": 301560,
+        "output_tokens": 63167,
+        "cache_read_input_tokens": 46434777,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 305168
+      "peak_context_tokens": 309317
     }
   ],
   "log": {
-    "sha256": "c8f2c61dda0f3001331d77b6d41637cd4adf07d05d5289625b78c05e9188a28c",
-    "bytes": 2543226,
-    "lines": 1862,
+    "sha256": "a505e20a634b739f1de778320082138a052f04c86a27bbc7951cc56e71d74824",
+    "bytes": 2588406,
+    "lines": 1911,
     "gzip_bytes": null,
-    "cutId": "2c5ec048ea9dc0d174b52b30f3f85823c1233073e28941336031804c43890b0f",
+    "cutId": "921d799b912e24eaa59adc83facc3f2701073121b412c6fa8b82bb1497162d10",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -137,6 +140,14 @@
       "summary": "Merge shared journal write recovery and clock handling",
       "body": "Use the row log offsets to recover missing lines and check both the group sequence and parent while catching up. Apply the bounded clock correction to retries as well as new claims. Preserve the independent backup tests and the session recovery changes.\n\nA new write in the interruption fixture exposed a stale assertion during the merge. Aligned the first and second line loss checks with the same saved journal and reran the selection. All 570 tests passed with no skips. The test inventory and 222 guides also checked cleanly.",
       "log_sha256": "c8f2c61dda0f3001331d77b6d41637cd4adf07d05d5289625b78c05e9188a28c"
+    },
+    {
+      "change_id": "slrwyslnuuryvzvkulzrvtoktsukkuny",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve selections and pending work in ledger comparisons",
+      "body": "Infer whether a command advanced its item from the very next generation. Give previously tried pending deliveries back to the queue and retain their detail. Gather lookup samples in the event pass and check each distinct value once. Document actual retry and comparison coverage.\n\nThe real CLI now matches an in-memory SQLite ledger with an unselected command before two selections and a retried delivery. A separate 100-event fixture needed one Ledger.lookup call instead of 402 with the same comparisons passing. All 307 tests in the changed selection and the guide checks passed.",
+      "log_sha256": "a505e20a634b739f1de778320082138a052f04c86a27bbc7951cc56e71d74824"
     }
   ],
   "logs": {
@@ -191,6 +202,15 @@
       "lines": 1862,
       "gzip_bytes": null,
       "cutId": "2c5ec048ea9dc0d174b52b30f3f85823c1233073e28941336031804c43890b0f",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "a505e20a634b739f1de778320082138a052f04c86a27bbc7951cc56e71d74824": {
+      "url": null,
+      "bytes": 2588406,
+      "lines": 1911,
+      "gzip_bytes": null,
+      "cutId": "921d799b912e24eaa59adc83facc3f2701073121b412c6fa8b82bb1497162d10",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }

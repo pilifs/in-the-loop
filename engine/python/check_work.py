@@ -48,6 +48,26 @@ def check(program, base):
     assert {code for code, _, _ in made} == {0}, made
     assert len({text.split('"path"')[1] for _, text, _ in made}) == 1 and sum('"new":true' in text for _, text, _ in made) == 1, made
 
+    # Unselected commands share a generation with the next selection.
+    # Retried work can be pending even though somebody already tried it.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "work"))
+    import ledger_load
+
+    target = repository("comparison") / "one"
+    assert itl(target, "init")[0] == 0
+    destination = Work(target, program=program)
+    with ledger_load.Ledger(":memory:") as ledger:
+        for name, selected in (("preview", False), ("first", True), ("second", True)):
+            ledger.issue("repo", name, "Run", "item", {}, [], select=selected)
+        event = ledger.fact("repo", "Note", "item", "cause", {"run": "r"}, ["worker"])
+        lease = ledger.claim("worker", seconds=10, now=1)
+        assert ledger.settle(lease, "blocked", {"reason": "fixture"}, now=2)
+        assert ledger.retry(event["id"], "worker")
+        names = ledger_load.load(ledger, destination)
+        compared = ledger_load.compare(ledger, destination, names)
+        assert compared["lookup by run"]["checked"] == 1
+        assert not any(row["different"] for row in compared.values()), compared
+
     # Every change, seen from the other checkout. Text and numbers survive as they are.
     data = {"é": ["😀\u2028\0", 1.0, 1, -0.0, 5e-324, 2**63 - 1], "none": None}
     changes = (record("e", "Note", "run/a", data, keys={"run": "a"}, latest=True, consumers=["c", {"name": "late", "after": 3600}]),
