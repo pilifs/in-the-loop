@@ -1,0 +1,548 @@
+--- /dev/null
++++ b/verification/experiments/finite-words-and-schedule-checks/results/schedule-cover-benchmark.json
+@@ -0,0 +1,545 @@
++{
++  "schema": "schedule-cover-prefix-benchmark/v1",
++  "baselineChecker": {
++    "revision": "700fee8a491240afe8bd20cc9a92f72f14fe7ca8",
++    "path": "verification/experiments/finite-words-and-schedule-checks/baseline_schedule_cover_700fee8a4912.py",
++    "sha256": "cc573cffe5899b5fa477a4bc60d2a5d61c24d93217c813bc5b88592ff574d590"
++  },
++  "newChecker": {
++    "path": "lib/python/schedule_cover.py",
++    "sha256": "fa4bc4943527e53b478981ffc607a2c8d34acdd8cb969db0a30dc7b6b3d09133"
++  },
++  "repeatsPerSide": 3,
++  "corpusTotals": {
++    "searches": 10,
++    "exploredRuns": 1523,
++    "replays": 13,
++    "transitions": 1112062,
++    "baselineQuadraticSliceRefs": 504687646,
++    "newQuadraticSliceRefs": 0
++  },
++  "t615FixHighlight": {
++    "oldPeakRssKiB": 945848,
++    "newPeakRssKiB": 513164,
++    "peakRssSavedKiB": 432684,
++    "oldVerifyHwmDeltaKiB": 670904,
++    "newVerifyHwmDeltaKiB": 26548,
++    "oldVerifyCpuSeconds": 2.715449,
++    "newVerifyCpuSeconds": 0.643808,
++    "oldVerifyWallSeconds": 2.71551,
++    "newVerifyWallSeconds": 0.643849
++  },
++  "batchFreshProcess": {
++    "old": {
++      "mode": "old",
++      "totalWallSeconds": 9.548083,
++      "totalCpuSeconds": 9.546898,
++      "verifyOnlyWallSeconds": 7.774313,
++      "verifyOnlyCpuSeconds": 7.773303,
++      "peakRssKiB": 1004120,
++      "verdicts": {
++        "T1.12/parent": "refuted",
++        "T1.12/fix": "established",
++        "T1.16/parent": "open",
++        "T1.16/fix": "established",
++        "T1.17/parent": "refuted",
++        "T1.17/fix": "established",
++        "T6.8/parent": "refuted",
++        "T6.8/fix": "established",
++        "T6.15/parent": "open",
++        "T6.15/fix": "open"
++      }
++    },
++    "new": {
++      "mode": "new",
++      "totalWallSeconds": 3.935933,
++      "totalCpuSeconds": 3.935153,
++      "verifyOnlyWallSeconds": 2.023304,
++      "verifyOnlyCpuSeconds": 2.023319,
++      "peakRssKiB": 513844,
++      "verdicts": {
++        "T1.12/parent": "refuted",
++        "T1.12/fix": "established",
++        "T1.16/parent": "open",
++        "T1.16/fix": "established",
++        "T1.17/parent": "refuted",
++        "T1.17/fix": "established",
++        "T6.8/parent": "refuted",
++        "T6.8/fix": "established",
++        "T6.15/parent": "open",
++        "T6.15/fix": "open"
++      }
++    }
++  },
++  "perSide": [
++    {
++      "id": "T1.12/parent",
++      "project": "commons-pool-452",
++      "claim": "T1.12",
++      "side": "parent",
++      "folder": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/parent",
++      "structural": {
++        "exploredRuns": 450,
++        "replays": 3,
++        "transitions": 337204,
++        "quadraticSliceRefs": 126480437,
++        "distinctNonemptyPrefixes": 30011,
++        "distinctPrefixPointerSlots": 19896560,
++        "distinctPrefixPointerBytes8": 159172480,
++        "newPrefixTupleCopies": 0,
++        "newSharedTrieNodes": 30011
++      },
++      "verdict": "refuted",
++      "complete": false,
++      "summaryParity": true,
++      "additionalSummaryParity": null,
++      "old": {
++        "loadWallSeconds": 0.515611,
++        "verifyWallSeconds": 1.956718,
++        "verifyCpuSeconds": 1.956717,
++        "rssBeforeVerifyKiB": 267780,
++        "peakRssKiB": 598440,
++        "vmHwmKiB": 598440,
++        "verifyHwmDeltaKiB": 330660
++      },
++      "new": {
++        "loadWallSeconds": 0.46737,
++        "verifyWallSeconds": 0.601533,
++        "verifyCpuSeconds": 0.601538,
++        "rssBeforeVerifyKiB": 267892,
++        "peakRssKiB": 287004,
++        "vmHwmKiB": 287004,
++        "verifyHwmDeltaKiB": 19112
++      }
++    },
++    {
++      "id": "T1.12/fix",
++      "project": "commons-pool-452",
++      "claim": "T1.12",
++      "side": "fix",
++      "folder": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/fix",
++      "structural": {
++        "exploredRuns": 7,
++        "replays": 2,
++        "transitions": 4673,
++        "quadraticSliceRefs": 1559459,
++        "distinctNonemptyPrefixes": 2242,
++        "distinctPrefixPointerSlots": 839109,
++        "distinctPrefixPointerBytes8": 6712872,
++        "newPrefixTupleCopies": 0,
++        "newSharedTrieNodes": 2242
++      },
++      "verdict": "established",
++      "complete": true,
++      "summaryParity": true,
++      "additionalSummaryParity": null,
++      "old": {
++        "loadWallSeconds": 0.006056,
++        "verifyWallSeconds": 0.062449,
++        "verifyCpuSeconds": 0.062459,
++        "rssBeforeVerifyKiB": 27368,
++        "peakRssKiB": 271308,
++        "vmHwmKiB": 42256,
++        "verifyHwmDeltaKiB": 14888
++      },
++      "new": {
++        "loadWallSeconds": 0.009838,
++        "verifyWallSeconds": 0.047266,
++        "verifyCpuSeconds": 0.04727,
++        "rssBeforeVerifyKiB": 27444,
++        "peakRssKiB": 271308,
++        "vmHwmKiB": 29072,
++        "verifyHwmDeltaKiB": 1628
++      }
++    },
++    {
++      "id": "T1.16/parent",
++      "project": "commons-pool-452",
++      "claim": "T1.16",
++      "side": "parent",
++      "folder": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/parent",
++      "structural": {
++        "exploredRuns": 150,
++        "replays": 1,
++        "transitions": 34426,
++        "quadraticSliceRefs": 3979380,
++        "distinctNonemptyPrefixes": 8386,
++        "distinctPrefixPointerSlots": 1617858,
++        "distinctPrefixPointerBytes8": 12942864,
++        "newPrefixTupleCopies": 0,
++        "newSharedTrieNodes": 8386
++      },
++      "verdict": "open",
++      "complete": false,
++      "summaryParity": true,
++      "additionalSummaryParity": null,
++      "old": {
++        "loadWallSeconds": 0.035302,
++        "verifyWallSeconds": 0.106419,
++        "verifyCpuSeconds": 0.10643,
++        "rssBeforeVerifyKiB": 48840,
++        "peakRssKiB": 271308,
++        "vmHwmKiB": 78956,
++        "verifyHwmDeltaKiB": 30116
++      },
++      "new": {
++        "loadWallSeconds": 0.035734,
++        "verifyWallSeconds": 0.064041,
++        "verifyCpuSeconds": 0.064057,
++        "rssBeforeVerifyKiB": 48968,
++        "peakRssKiB": 271308,
++        "vmHwmKiB": 53840,
++        "verifyHwmDeltaKiB": 4872
++      }
++    },
++    {
++      "id": "T1.16/fix",
++      "project": "commons-pool-452",
++      "claim": "T1.16",
++      "side": "fix",
++      "folder": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/fix",
++      "structural": {
++        "exploredRuns": 7,
++        "replays": 1,
++        "transitions": 941,
++        "quadraticSliceRefs": 62779,
++        "distinctNonemptyPrefixes": 635,
++        "distinctPrefixPointerSlots": 53604,
++        "distinctPrefixPointerBytes8": 428832,
++        "newPrefixTupleCopies": 0,
++        "newSharedTrieNodes": 635
++      },
++      "verdict": "established",
++      "complete": true,
++      "summaryParity": true,
++      "additionalSummaryParity": null,
++      "old": {
++        "loadWallSeconds": 0.000937,
++        "verifyWallSeconds": 0.005502,
++        "verifyCpuSeconds": 0.005505,
++        "rssBeforeVerifyKiB": 23716,
++        "peakRssKiB": 271308,
++        "vmHwmKiB": 24760,
++        "verifyHwmDeltaKiB": 1044
++      },
++      "new": {
++        "loadWallSeconds": 0.000949,
++        "verifyWallSeconds": 0.004869,
++        "verifyCpuSeconds": 0.004876,
++        "rssBeforeVerifyKiB": 23812,
++        "peakRssKiB": 271308,
++        "vmHwmKiB": 24320,
++        "verifyHwmDeltaKiB": 508
++      }
++    },
++    {
++      "id": "T1.17/parent",
++      "project": "commons-pool-452",
++      "claim": "T1.17",
++      "side": "parent",
++      "folder": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/parent",
++      "structural": {
++        "exploredRuns": 300,
++        "replays": 1,
++        "transitions": 69480,
++        "quadraticSliceRefs": 8058472,
++        "distinctNonemptyPrefixes": 15160,
++        "distinctPrefixPointerSlots": 3037955,
++        "distinctPrefixPointerBytes8": 24303640,
++        "newPrefixTupleCopies": 0,
++        "newSharedTrieNodes": 15160
++      },
++      "verdict": "refuted",
++      "complete": false,
++      "summaryParity": true,
++      "additionalSummaryParity": true,
++      "old": {
++        "loadWallSeconds": 0.080687,
++        "verifyWallSeconds": 0.43579,
++        "verifyCpuSeconds": 0.435769,
++        "rssBeforeVerifyKiB": 75120,
++        "peakRssKiB": 271308,
++        "vmHwmKiB": 132096,
++        "verifyHwmDeltaKiB": 56976
++      },
++      "new": {
++        "loadWallSeconds": 0.08646,
++        "verifyWallSeconds": 0.233036,
++        "verifyCpuSeconds": 0.23303,
++        "rssBeforeVerifyKiB": 75116,
++        "peakRssKiB": 271308,
++        "vmHwmKiB": 84364,
++        "verifyHwmDeltaKiB": 9248
++      }
++    },
++    {
++      "id": "T1.17/fix",
++      "project": "commons-pool-452",
++      "claim": "T1.17",
++      "side": "fix",
++      "folder": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/fix",
++      "structural": {
++        "exploredRuns": 7,
++        "replays": 1,
++        "transitions": 7073,
++        "quadraticSliceRefs": 3569845,
++        "distinctNonemptyPrefixes": 4995,
++        "distinctPrefixPointerSlots": 3049821,
++        "distinctPrefixPointerBytes8": 24398568,
++        "newPrefixTupleCopies": 0,
++        "newSharedTrieNodes": 4995
++      },
++      "verdict": "established",
++      "complete": true,
++      "summaryParity": true,
++      "additionalSummaryParity": null,
++      "old": {
++        "loadWallSeconds": 0.007983,
++        "verifyWallSeconds": 0.228693,
++        "verifyCpuSeconds": 0.228704,
++        "rssBeforeVerifyKiB": 28820,
++        "peakRssKiB": 271308,
++        "vmHwmKiB": 81380,
++        "verifyHwmDeltaKiB": 52560
++      },
++      "new": {
++        "loadWallSeconds": 0.007603,
++        "verifyWallSeconds": 0.188841,
++        "verifyCpuSeconds": 0.188852,
++        "rssBeforeVerifyKiB": 28876,
++        "peakRssKiB": 271308,
++        "vmHwmKiB": 32156,
++        "verifyHwmDeltaKiB": 3280
++      }
++    },
++    {
++      "id": "T6.8/parent",
++      "project": "junit-6261",
++      "claim": "T6.8",
++      "side": "parent",
++      "folder": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/parent",
++      "structural": {
++        "exploredRuns": 1,
++        "replays": 1,
++        "transitions": 862,
++        "quadraticSliceRefs": 371091,
++        "distinctNonemptyPrefixes": 862,
++        "distinctPrefixPointerSlots": 371953,
++        "distinctPrefixPointerBytes8": 2975624,
++        "newPrefixTupleCopies": 0,
++        "newSharedTrieNodes": 862
++      },
++      "verdict": "refuted",
++      "complete": true,
++      "summaryParity": true,
++      "additionalSummaryParity": null,
++      "old": {
++        "loadWallSeconds": 0.0017,
++        "verifyWallSeconds": 0.00817,
++        "verifyCpuSeconds": 0.008178,
++        "rssBeforeVerifyKiB": 24328,
++        "peakRssKiB": 271308,
++        "vmHwmKiB": 31860,
++        "verifyHwmDeltaKiB": 7532
++      },
++      "new": {
++        "loadWallSeconds": 0.001679,
++        "verifyWallSeconds": 0.004379,
++        "verifyCpuSeconds": 0.004383,
++        "rssBeforeVerifyKiB": 24536,
++        "peakRssKiB": 271308,
++        "vmHwmKiB": 25284,
++        "verifyHwmDeltaKiB": 748
++      }
++    },
++    {
++      "id": "T6.8/fix",
++      "project": "junit-6261",
++      "claim": "T6.8",
++      "side": "fix",
++      "folder": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/fix",
++      "structural": {
++        "exploredRuns": 1,
++        "replays": 1,
++        "transitions": 2559,
++        "quadraticSliceRefs": 3272961,
++        "distinctNonemptyPrefixes": 2559,
++        "distinctPrefixPointerSlots": 3275520,
++        "distinctPrefixPointerBytes8": 26204160,
++        "newPrefixTupleCopies": 0,
++        "newSharedTrieNodes": 2559
++      },
++      "verdict": "established",
++      "complete": true,
++      "summaryParity": true,
++      "additionalSummaryParity": null,
++      "old": {
++        "loadWallSeconds": 0.005319,
++        "verifyWallSeconds": 0.073507,
++        "verifyCpuSeconds": 0.073501,
++        "rssBeforeVerifyKiB": 27092,
++        "peakRssKiB": 271308,
++        "vmHwmKiB": 92376,
++        "verifyHwmDeltaKiB": 65284
++      },
++      "new": {
++        "loadWallSeconds": 0.005286,
++        "verifyWallSeconds": 0.030195,
++        "verifyCpuSeconds": 0.030201,
++        "rssBeforeVerifyKiB": 27176,
++        "peakRssKiB": 271308,
++        "vmHwmKiB": 29440,
++        "verifyHwmDeltaKiB": 2264
++      }
++    },
++    {
++      "id": "T6.15/parent",
++      "project": "junit-6261",
++      "claim": "T6.15",
++      "side": "parent",
++      "folder": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/parent",
++      "structural": {
++        "exploredRuns": 300,
++        "replays": 1,
++        "transitions": 319303,
++        "quadraticSliceRefs": 169782446,
++        "distinctNonemptyPrefixes": 40221,
++        "distinctPrefixPointerSlots": 37392029,
++        "distinctPrefixPointerBytes8": 299136232,
++        "newPrefixTupleCopies": 0,
++        "newSharedTrieNodes": 40221
++      },
++      "verdict": "open",
++      "complete": false,
++      "summaryParity": true,
++      "additionalSummaryParity": null,
++      "old": {
++        "loadWallSeconds": 0.476665,
++        "verifyWallSeconds": 2.550367,
++        "verifyCpuSeconds": 2.549874,
++        "rssBeforeVerifyKiB": 262300,
++        "peakRssKiB": 878756,
++        "vmHwmKiB": 878756,
++        "verifyHwmDeltaKiB": 616456
++      },
++      "new": {
++        "loadWallSeconds": 0.463744,
++        "verifyWallSeconds": 0.618001,
++        "verifyCpuSeconds": 0.617973,
++        "rssBeforeVerifyKiB": 262344,
++        "peakRssKiB": 287196,
++        "vmHwmKiB": 287196,
++        "verifyHwmDeltaKiB": 24852
++      }
++    },
++    {
++      "id": "T6.15/fix",
++      "project": "junit-6261",
++      "claim": "T6.15",
++      "side": "fix",
++      "folder": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/fix",
++      "structural": {
++        "exploredRuns": 300,
++        "replays": 1,
++        "transitions": 335541,
++        "quadraticSliceRefs": 187550776,
++        "distinctNonemptyPrefixes": 41636,
++        "distinctPrefixPointerSlots": 40772187,
++        "distinctPrefixPointerBytes8": 326177496,
++        "newPrefixTupleCopies": 0,
++        "newSharedTrieNodes": 41636
++      },
++      "verdict": "open",
++      "complete": false,
++      "summaryParity": true,
++      "additionalSummaryParity": null,
++      "old": {
++        "loadWallSeconds": 0.505638,
++        "verifyWallSeconds": 2.71551,
++        "verifyCpuSeconds": 2.715449,
++        "rssBeforeVerifyKiB": 274944,
++        "peakRssKiB": 945848,
++        "vmHwmKiB": 945848,
++        "verifyHwmDeltaKiB": 670904
++      },
++      "new": {
++        "loadWallSeconds": 0.520453,
++        "verifyWallSeconds": 0.643849,
++        "verifyCpuSeconds": 0.643808,
++        "rssBeforeVerifyKiB": 274992,
++        "peakRssKiB": 513164,
++        "vmHwmKiB": 301540,
++        "verifyHwmDeltaKiB": 26548
++      }
++    }
++  ],
++  "negativeControls": {
++    "parityControls": {
++      "deleted_required_alternative": {
++        "old": {
++          "status": "rejected",
++          "firstFailure": "run 4 shows a race at position 590 whose other order (actor 1) no run takes"
++        },
++        "new": {
++          "status": "rejected",
++          "firstFailure": "run 4 shows a race at position 590 whose other order (actor 1) no run takes"
++        }
++      },
++      "changed_enabled_after_shared_prefix": {
++        "old": {
++          "status": "rejected",
++          "firstFailure": "run 1 differs at position 5 from an earlier run with the same choices before it"
++        },
++        "new": {
++          "status": "rejected",
++          "firstFailure": "run 1 differs at position 5 from an earlier run with the same choices before it"
++        }
++      },
++      "altered_replay_instruction": {
++        "old": {
++          "status": "rejected",
++          "firstFailure": "the schedule of the observation 'created=1 idle=1 fifo=[A] | returned,returned' was not run a second time with the same result"
++        },
++        "new": {
++          "status": "rejected",
++          "firstFailure": "the schedule of the observation 'created=1 idle=1 fifo=[A] | returned,returned' was not run a second time with the same result"
++        }
++      }
++    },
++    "intentionallyTightenedDamagedEvidence": {
++      "altered_replay_local_tail": {
++        "old": {
++          "status": "returned",
++          "verdict": "established",
++          "complete": true
++        },
++        "new": {
++          "status": "rejected",
++          "firstFailure": "the schedule of the observation 'created=1 idle=1 fifo=[A] | returned,returned' was not run a second time with the same result"
++        }
++      },
++      "conflicting_duplicate_replay": {
++        "old": {
++          "status": "returned",
++          "verdict": "established",
++          "complete": true
++        },
++        "new": {
++          "status": "rejected",
++          "firstFailure": "conflicting replay records for run 0"
++        }
++      },
++      "blocked_replay_mislabeled_complete": {
++        "old": {
++          "status": "returned",
++          "verdict": "refuted",
++          "complete": true
++        },
++        "new": {
++          "status": "rejected",
++          "firstFailure": "replay of run 0 ends in no terminal state"
++        }
++      }
++    }
++  }
++}

@@ -1,0 +1,421 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261221-091800-finite-words-schedul-pool-and-junit-728478ba",
+  "title": "Fresh-process schedule_cover.py prefix-sharing benchmark (pool-and-junit)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m07s, peak 1.3 GiB (estimated 4m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/21/20261221-091800-finite-words-schedul-pool-and-junit-728478ba.json",
+    "sha256": "2ca45d433fe1e170595da3b2ef9566cdb00ee17c26f2bc844e99cc3ae479787c",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261221-091800-finite-words-schedul-pool-and-junit-728478ba",
+      "title": "Fresh-process schedule_cover.py prefix-sharing benchmark (pool-and-junit)",
+      "description": "Benchmark baseline 700fee8a4912 tuple-prefix schedule_cover.py against exact (parent_node, actor) prefix-tree sharing in fresh processes on all 10 archived Pool #452 and JUnit #6261 schedule-cover-2 searches (1,523 explored runs, 13 replays, 1,112,062 transitions) plus negative controls under matched resources.",
+      "purpose": "test",
+      "workload": "generic",
+      "case": "schedule-cover-prefix-benchmark",
+      "batch": {
+        "id": "finite-words-schedule-cover-benchmark",
+        "row": "pool-and-junit",
+        "work": "728478ba0adcbe5a8ef1f5ed8eb8a1036627eb716dbdfb37ebe34cbe855489a4"
+      },
+      "submitted": {
+        "at": "2026-12-21T09:18:00+00:00"
+      },
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m",
+        "timeout": "10m",
+        "disk": "2G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "benchmark old and new schedule_cover.py in fresh processes",
+          "phase": "other",
+          "run": "python3 verification/experiments/finite-words-and-schedule-checks/benchmark_schedule_cover.py --repeats 3 --output verification/experiments/finite-words-and-schedule-checks/results/schedule-cover-benchmark.json"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/finite-words-and-schedule-checks/results/schedule-cover-benchmark.json"
+      ]
+    }
+  },
+  "sourceCommit": "b27e4837077ab1a8bb25b55d9e1f81a889862991",
+  "runnerRoles": {
+    "source": "b27e4837077ab1a8bb25b55d9e1f81a889862991",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "de4c6e7c5757afeb2d3b7ebf19cb545947e8e2d9",
+        "digest": "e80df6ba7ca47d58ba5e57365c1a5a458956087e62eb795067e8c90a75f88d60",
+        "formatLevel": 10
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "de4c6e7c5757afeb2d3b7ebf19cb545947e8e2d9",
+        "digest": "e80df6ba7ca47d58ba5e57365c1a5a458956087e62eb795067e8c90a75f88d60",
+        "formatLevel": 10
+      }
+    }
+  },
+  "startedAt": "2026-12-21T09:22:25+00:00",
+  "finishedAt": "2026-12-21T09:24:10+00:00",
+  "wallSeconds": 105.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3691674,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "f05014e324aa463f85de06d575181bf9",
+      "sequence": 6,
+      "active": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 2.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 2,
+          "cpus": 2.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 3,
+          "cpus": 2.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 4,
+          "cpus": 2.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 5,
+          "cpus": 2.0,
+          "memoryBytes": 8589934592
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 85441638400
+        }
+      ]
+    },
+    "code": {
+      "digest": "e80df6ba7ca47d58ba5e57365c1a5a458956087e62eb795067e8c90a75f88d60",
+      "commit": "de4c6e7c5757afeb2d3b7ebf19cb545947e8e2d9",
+      "formatLevel": 10
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1376694272,
+    "wallSeconds": 67.3,
+    "cpuSeconds": 67.2,
+    "memoryOfEstimate": 0.32,
+    "durationOfEstimate": 0.28
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "benchmark old and new schedule_cover.py in fresh processes",
+      "run": "python3 verification/experiments/finite-words-and-schedule-checks/benchmark_schedule_cover.py --repeats 3 --output verification/experiments/finite-words-and-schedule-checks/results/schedule-cover-benchmark.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 67.12560722022317,
+        "truncated": false
+      },
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 67.326,
+      "cpuSeconds": 67.225,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 1376694272,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-benchmark-old-and-new-schedule.log",
+        "lines": 25,
+        "bytes": 679,
+        "sha256": "b34d47d56dd5d3298767bfae38548ef47572a89227a61fe37c74bade2bf0cf68",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{",
+        "  \"corpusTotals\": {",
+        "    \"searches\": 10,",
+        "    \"exploredRuns\": 1523,",
+        "    \"replays\": 13,",
+        "    \"transitions\": 1112062,",
+        "    \"baselineQuadraticSliceRefs\": 504687646,",
+        "    \"newQuadraticSliceRefs\": 0",
+        "  },",
+        "  \"t615FixHighlight\": {",
+        "    \"oldPeakRssKiB\": 945848,",
+        "    \"newPeakRssKiB\": 513164,",
+        "    \"peakRssSavedKiB\": 432684,",
+        "    \"oldVerifyHwmDeltaKiB\": 670904,",
+        "    \"newVerifyHwmDeltaKiB\": 26548,",
+        "    \"oldVerifyCpuSeconds\": 2.715449,",
+        "    \"newVerifyCpuSeconds\": 0.643808,",
+        "    \"oldVerifyWallSeconds\": 2.71551,",
+        "    \"newVerifyWallSeconds\": 0.643849",
+        "  },",
+        "  \"batchOldPeakRssKiB\": 1004120,",
+        "  \"batchNewPeakRssKiB\": 513844,",
+        "  \"batchOldVerifyCpuSeconds\": 7.773303,",
+        "  \"batchNewVerifyCpuSeconds\": 2.023319",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/finite-words-and-schedule-checks/results/schedule-cover-benchmark.json",
+      "change": "added",
+      "bytes": 18615,
+      "sha256": "94b61b8ccff819be806aba1af27e6a20d999f54ffab8df8cceb04118fd913863",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-21T09:25:44+00:00",
+    "applied": [
+      "verification/experiments/finite-words-and-schedule-checks/results/schedule-cover-benchmark.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "1875c77dc0a55ce95735309b1d333b93d26bb7b0f2e21f4451e818d25483e11f",
+    "disk": {
+      "resultBytes": 49152,
+      "retainedBytes": 3841048576
+    }
+  },
+  "attempt": {
+    "id": "20261221-091800-finite-words-schedul-pool-and-junit-728478ba.001.f8c9de",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261221-091800-finite-words-schedul-pool-and-junit-728478ba/001-f8c9de",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 37.1,
+  "declared": [
+    {
+      "path": "verification/experiments/finite-words-and-schedule-checks/results/schedule-cover-benchmark.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261221-091800-finite-words-schedul-pool-and-junit-728478ba.001.f8c9de"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 265.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 105.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 37.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 67.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 67.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 67.3
+    },
+    "queue": {
+      "writtenAt": "2026-12-21T09:21:39+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-21T09:22:23+00:00",
+      "admittedAt": "2026-12-21T09:22:25+00:00",
+      "startedAt": "2026-12-21T09:22:25+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 46.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261221T092410Z-5078348e7c63719a",
+      "outputs": "20261221T092410Z-5322008b9525d975",
+      "diff": "20261221T092410Z-5534403bf7f8e81d"
+    }
+  },
+  "storage": {
+    "allocation": "20261221-091800-finite-words-schedul-pool-and-junit-728478ba.001.f8c9de",
+    "generation": "ef73ae226aa5f3dc53e197531309e483",
+    "access": "ordinary",
+    "review": {
+      "members": 36,
+      "bytes": 79490,
+      "allocation": "60b80dc85e70521f5c2125fb88a51ad3",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 376396312576,
+    "peakBytes": 3841036288,
+    "endBytes": 3841036288,
+    "retainedBytes": 3841036288,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 16384,
+        "bytes": 16384,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3841019904,
+        "bytes": 3841019904,
+        "inodes": 144144
+      }
+    }
+  }
+}
