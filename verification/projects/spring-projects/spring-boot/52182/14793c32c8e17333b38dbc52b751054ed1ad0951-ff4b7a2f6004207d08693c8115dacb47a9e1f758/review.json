@@ -1,0 +1,850 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52182",
+  "kind": "landed",
+  "summary": "Spring Boot #52182 · Keep quoted braces separate from JSON structure",
+  "revisions": {
+    "parent": "14793c32c8e17333b38dbc52b751054ed1ad0951",
+    "fix": "ff4b7a2f6004207d08693c8115dacb47a9e1f758"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/14793c32c8e17333b38dbc52b751054ed1ad0951...ff4b7a2f6004207d08693c8115dacb47a9e1f758",
+  "submittedHead": "5024e5d1c0e876608f7572a4088c3522c22c6ad6",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "U07.1",
+      "role": "Intent",
+      "basis": "Both quotation pairs are closed. The intervening comma separates two top-level array members.",
+      "deployment": "pins",
+      "control": "U07.3",
+      "expected": {
+        "parent": {
+          "return": "size=1 / [0]=String(7)={\",\"baz"
+        },
+        "fix": {
+          "return": "size=2 / [0]=String(1)={ / [1]=String(3)=baz"
+        }
+      },
+      "domain": "Parse `[\"{\",\"baz\"]`.",
+      "statement": "One string containing `{\",\"baz` → two strings `{` then `baz`.",
+      "falsifier": "The merged list has one combined string or loses the brace.",
+      "observerChallenge": {
+        "alternative": "The merged list has one combined string or loses the brace.",
+        "observation": "Parse `[\"{\",\"baz\"]`. One string containing `{\",\"baz` → two strings `{` then `baz`.",
+        "independentControl": "U07.3 — Plain quoted values occupy two unambiguous slots."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U07.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "size=1 / [0]=String(7)={\",\"baz"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U07.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "size=2 / [0]=String(1)={ / [1]=String(3)=baz"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U07.2",
+      "role": "Variation",
+      "basis": "The separator now precedes the brace and the quoted brace remains data.",
+      "deployment": "pins",
+      "control": "U07.3",
+      "expected": {
+        "parent": {
+          "return": "size=2 / [0]=String(3)=baz / [1]=String(1)={"
+        },
+        "fix": {
+          "return": "size=2 / [0]=String(3)=baz / [1]=String(1)={"
+        }
+      },
+      "domain": "Reverse only the two elements to `[\"baz\",\"{\"]`.",
+      "statement": "Both return two strings, `baz` then `{`.",
+      "falsifier": "Either parser joins the strings or drops the final literal.",
+      "observerChallenge": {
+        "alternative": "Either parser joins the strings or drops the final literal.",
+        "observation": "Reverse only the two elements to `[\"baz\",\"{\"]`. Both return two strings, `baz` then `{`.",
+        "independentControl": "U07.3 — Plain quoted values occupy two unambiguous slots."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U07.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "size=2 / [0]=String(3)=baz / [1]=String(1)={"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U07.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "size=2 / [0]=String(3)=baz / [1]=String(1)={"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U07.3",
+      "role": "Control",
+      "basis": "Plain quoted values occupy two unambiguous slots.",
+      "deployment": "pins",
+      "control": "U07.3",
+      "expected": {
+        "parent": {
+          "return": "size=2 / [0]=String(1)=x / [1]=String(3)=baz"
+        },
+        "fix": {
+          "return": "size=2 / [0]=String(1)=x / [1]=String(3)=baz"
+        }
+      },
+      "domain": "Substitute the ordinary letter `x` for the original brace in `[\"x\",\"baz\"]`.",
+      "statement": "Both return `x` followed by `baz`.",
+      "falsifier": "Either result changes order, length or text.",
+      "observerChallenge": {
+        "alternative": "Either result changes order, length or text.",
+        "observation": "Substitute the ordinary letter `x` for the original brace in `[\"x\",\"baz\"]`. Both return `x` followed by `baz`.",
+        "independentControl": "Plain quoted values occupy two unambiguous slots."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U07.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "size=2 / [0]=String(1)=x / [1]=String(3)=baz"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U07.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "size=2 / [0]=String(1)=x / [1]=String(3)=baz"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U07.4",
+      "role": "Challenge",
+      "basis": "The real braces surrounding the nested object enclose both fields. A quoted closing brace cannot end that object.",
+      "deployment": "pins",
+      "control": "U07.3",
+      "expected": {
+        "parent": {
+          "return": "outer=[a, b, e] / a=String(1)=} / b=Map[c] / b.c=String(1)=d / b.e=absent / outer.e=String(3)=f\"}"
+        },
+        "fix": {
+          "return": "outer=[a, b] / a=String(1)=} / b=Map[c, e] / b.c=String(1)=d / b.e=String(1)=f / outer.e=absent"
+        }
+      },
+      "domain": "Call `parseMap` with `{\"a\":\"}\",\"b\":{\"c\":\"d\",\"e\":\"f\"}}`.",
+      "statement": "Outer keys `a,b,e` and only `c` under `b` → outer keys `a,b` with `a` equal to `}` and `b` containing `c=d` then `e=f`.",
+      "falsifier": "On the merge `e` occurs at the top level or `b.e` is missing despite the outer string being intact.",
+      "observerChallenge": {
+        "alternative": "The parser could keep the outer string whole and still count the quoted closing brace as structure: e would then leave b, and a count of outer values or a lookup of a alone would not show it.",
+        "observation": "Read the list’s size and every element’s class, length and exact text in order. For the map read the outer names in order, then follow b into its own map before looking for e in either place.",
+        "independentControl": "U07.3 — Plain quoted values occupy two unambiguous slots."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U07.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "outer=[a, b, e] / a=String(1)=} / b=Map[c] / b.c=String(1)=d / b.e=absent / outer.e=String(3)=f\"}"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U07.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "outer=[a, b] / a=String(1)=} / b=Map[c, e] / b.c=String(1)=d / b.e=String(1)=f / outer.e=absent"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U07.5",
+      "role": "Remaining defect",
+      "basis": "JSON decodes this escape to `{`. Both tokenizers appear to consume the slash and copy the following text without converting the four hex digits.",
+      "deployment": "pins",
+      "control": "U07.3",
+      "expected": {
+        "parent": {
+          "return": "inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false"
+        },
+        "fix": {
+          "return": "inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false"
+        }
+      },
+      "domain": "Replace the original literal opening brace by its JSON escape in `[\"\\u007b\",\"baz\"]`. Pass a literal backslash followed by `u007b` to the parser.",
+      "statement": "Both are predicted to give `u007b` then `baz`, losing equivalence to the literal-brace spelling.",
+      "falsifier": "Either revision returns the decoded brace followed by `baz` for the escaped form.",
+      "observerChallenge": {
+        "alternative": "The merge reworked how quotes are tracked. It could have started to decode Unicode escapes on the way, and the escaped spelling would then give the brace.",
+        "observation": "Replace the original literal opening brace by its JSON escape in `[\"\\u007b\",\"baz\"]`. Pass a literal backslash followed by `u007b` to the parser. Both are predicted to give `u007b` then `baz`, losing equivalence to the literal-brace spelling.",
+        "independentControl": "U07.3 — Plain quoted values occupy two unambiguous slots."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U07.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U07.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U07.6",
+      "role": "Challenge",
+      "basis": "An escaped quote does not end a JSON string. The brace after it is still data, and the comma after the closing quote separates two members.",
+      "deployment": "pins",
+      "control": "U07.3",
+      "expected": {
+        "parent": {
+          "return": "inputLength=14 slashIndex=3 / size=1 / [0]=String(9)=a\"{\",\"baz / firstIsBrace=false"
+        },
+        "fix": {
+          "return": "inputLength=14 slashIndex=3 / size=2 / [0]=String(3)=a\"{ / [1]=String(3)=baz / firstIsBrace=false"
+        }
+      },
+      "domain": "Parse `[\"a\\\"{\",\"baz\"]`: an escaped quote inside the first string, then a brace. The one backslash is made at run time.",
+      "statement": "Parent: one string of nine characters, `a\"{\",\"baz`. Landing: two strings, `a\"{` then `baz`.",
+      "falsifier": "The landing joins the two members, or loses the quote or the brace from the first.",
+      "observerChallenge": {
+        "alternative": "The new quote tracking could flip on every quote character, escaped or not: a brace after an escaped quote would then count as structure again.",
+        "observation": "Parse `[\"a\\\"{\",\"baz\"]`: an escaped quote inside the first string, then a brace. The one backslash is made at run time. Parent: one string of nine characters, `a\"{\",\"baz`. Landing: two strings, `a\"{` then `baz`.",
+        "independentControl": "U07.3 — Plain quoted values occupy two unambiguous slots."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U07.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "inputLength=14 slashIndex=3 / size=1 / [0]=String(9)=a\"{\",\"baz / firstIsBrace=false"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U07.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "inputLength=14 slashIndex=3 / size=2 / [0]=String(3)=a\"{ / [1]=String(3)=baz / firstIsBrace=false"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261221-120827-boot-u06-u10-json-co-u07-9a1003c9",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "94c1a335194cef8fd158e2149d357bfe0981f38d",
+      "finishedAt": "2026-12-21T12:28:36+00:00",
+      "receiptSha256": "2c770a257ae8bcaf9d76f81be89b7fad4e4e463fc9d49a3628cff57eec1154e5",
+      "specification": "../../../../../jobs/2026/12/21/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9.json",
+      "wallSeconds": 294.3,
+      "evidence": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/boot-u06-u10-json-conversion/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/962fe1d90efeacdbd6fab4b715ae46e74def72e347ee16452cb8dfac3da45050.json",
+        "job": "20261215-061451-boot-u06-u10-json-co-u07-landed-tests-9b8ad733",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "U07.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 12
+    },
+    "timeToFirstUsefulSeconds": 1209.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "The caller follows the shape of verification/projects/spring-projects/spring-boot/52528/26538599508a0a95c00c41298f8f2356a5a0436b-a8113be3b9b1263fbebafcf50c6c17d9341c68e6/public/caller/PublicCaller.java (case B06 of spring-03-boot, registered at 4f823df0b5d5): an explicit BasicJsonParser and a backslash made at run time. No observation of it is reused. Its parent holds the same BasicJsonParser.java blob as this landing (f9a809d50e7f) at a later revision, which the brief rules out as evidence here. Recorder.java is new in this registration and byte-identical in U06, U07, U08 and U09 (EW-1 and EW-2 of the brief); each pair compiles its own copy. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the build JDK and the conditional buildSrc rule at setup.",
+  "planSha256": "c4a8b7f5eccdaec17bcbd45257c5dd8c88f480f5e0cedffcdd972473d4b5ee89",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "6f4216f9ed2002f696ae21ff1d3227090f6fd86c639fe590dce73b82b1e794e1"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/52182",
+    "revisions": {
+      "parent": "14793c32c8e17333b38dbc52b751054ed1ad0951",
+      "fix": "ff4b7a2f6004207d08693c8115dacb47a9e1f758"
+    },
+    "trees": {
+      "parent": "fec962e78be52015da71070ac1b8679ab46450bf",
+      "fix": "26c2b00c4cb3568f4b90cce0d9ae14a033cb01a0"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/json/BasicJsonParser.java",
+            "blob": "764793ea40bb506e6d5e45bfd24e072bee74e9dd",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/json/BasicJsonParser.java",
+            "blob": "f9a809d50e7fffe49570b713951bc036ef280d5e",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/json/AbstractJsonParserTests.java",
+            "blob": "5e261b84720da81066d55bf98e3f8b0c4c5e997d",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/json/AbstractJsonParserTests.java",
+            "blob": "a76c6fafda8689b89d4ad43db49c55adcacc5164",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "U07.1",
+      "domain": "Parse `[\"{\",\"baz\"]`.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "One string containing `{\",\"baz` → two strings `{` then `baz`.",
+      "basis": "Both quotation pairs are closed. The intervening comma separates two top-level array members.",
+      "falsifier": "The merged list has one combined string or loses the brace.",
+      "control": "U07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "size=1 / [0]=String(7)={\",\"baz"
+        },
+        "fix": {
+          "return": "size=2 / [0]=String(1)={ / [1]=String(3)=baz"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "observed": {
+            "return": "size=1 / [0]=String(7)={\",\"baz"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "observed": {
+            "return": "size=2 / [0]=String(1)={ / [1]=String(3)=baz"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U07.2",
+      "domain": "Reverse only the two elements to `[\"baz\",\"{\"]`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both return two strings, `baz` then `{`.",
+      "basis": "The separator now precedes the brace and the quoted brace remains data.",
+      "falsifier": "Either parser joins the strings or drops the final literal.",
+      "control": "U07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "size=2 / [0]=String(3)=baz / [1]=String(1)={"
+        },
+        "fix": {
+          "return": "size=2 / [0]=String(3)=baz / [1]=String(1)={"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "observed": {
+            "return": "size=2 / [0]=String(3)=baz / [1]=String(1)={"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "observed": {
+            "return": "size=2 / [0]=String(3)=baz / [1]=String(1)={"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U07.3",
+      "domain": "Substitute the ordinary letter `x` for the original brace in `[\"x\",\"baz\"]`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return `x` followed by `baz`.",
+      "basis": "Plain quoted values occupy two unambiguous slots.",
+      "falsifier": "Either result changes order, length or text.",
+      "control": "U07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "size=2 / [0]=String(1)=x / [1]=String(3)=baz"
+        },
+        "fix": {
+          "return": "size=2 / [0]=String(1)=x / [1]=String(3)=baz"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "observed": {
+            "return": "size=2 / [0]=String(1)=x / [1]=String(3)=baz"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "observed": {
+            "return": "size=2 / [0]=String(1)=x / [1]=String(3)=baz"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U07.4",
+      "domain": "Call `parseMap` with `{\"a\":\"}\",\"b\":{\"c\":\"d\",\"e\":\"f\"}}`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Outer keys `a,b,e` and only `c` under `b` → outer keys `a,b` with `a` equal to `}` and `b` containing `c=d` then `e=f`.",
+      "basis": "The real braces surrounding the nested object enclose both fields. A quoted closing brace cannot end that object.",
+      "falsifier": "On the merge `e` occurs at the top level or `b.e` is missing despite the outer string being intact.",
+      "control": "U07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "outer=[a, b, e] / a=String(1)=} / b=Map[c] / b.c=String(1)=d / b.e=absent / outer.e=String(3)=f\"}"
+        },
+        "fix": {
+          "return": "outer=[a, b] / a=String(1)=} / b=Map[c, e] / b.c=String(1)=d / b.e=String(1)=f / outer.e=absent"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "observed": {
+            "return": "outer=[a, b, e] / a=String(1)=} / b=Map[c] / b.c=String(1)=d / b.e=absent / outer.e=String(3)=f\"}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "observed": {
+            "return": "outer=[a, b] / a=String(1)=} / b=Map[c, e] / b.c=String(1)=d / b.e=String(1)=f / outer.e=absent"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U07.5",
+      "domain": "Replace the original literal opening brace by its JSON escape in `[\"\\u007b\",\"baz\"]`. Pass a literal backslash followed by `u007b` to the parser.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Both are predicted to give `u007b` then `baz`, losing equivalence to the literal-brace spelling.",
+      "basis": "JSON decodes this escape to `{`. Both tokenizers appear to consume the slash and copy the following text without converting the four hex digits.",
+      "falsifier": "Either revision returns the decoded brace followed by `baz` for the escaped form.",
+      "control": "U07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false"
+        },
+        "fix": {
+          "return": "inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "observed": {
+            "return": "inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "observed": {
+            "return": "inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U07.6",
+      "domain": "Parse `[\"a\\\"{\",\"baz\"]`: an escaped quote inside the first string, then a brace. The one backslash is made at run time.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent: one string of nine characters, `a\"{\",\"baz`. Landing: two strings, `a\"{` then `baz`.",
+      "basis": "An escaped quote does not end a JSON string. The brace after it is still data, and the comma after the closing quote separates two members.",
+      "falsifier": "The landing joins the two members, or loses the quote or the brace from the first.",
+      "control": "U07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "inputLength=14 slashIndex=3 / size=1 / [0]=String(9)=a\"{\",\"baz / firstIsBrace=false"
+        },
+        "fix": {
+          "return": "inputLength=14 slashIndex=3 / size=2 / [0]=String(3)=a\"{ / [1]=String(3)=baz / firstIsBrace=false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "observed": {
+            "return": "inputLength=14 slashIndex=3 / size=1 / [0]=String(9)=a\"{\",\"baz / firstIsBrace=false"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+          "observed": {
+            "return": "inputLength=14 slashIndex=3 / size=2 / [0]=String(3)=a\"{ / [1]=String(3)=baz / firstIsBrace=false"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 6
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "U07.1",
+      "U07.2",
+      "U07.3",
+      "U07.4",
+      "U07.5",
+      "U07.6"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "962fe1d90efeacdbd6fab4b715ae46e74def72e347ee16452cb8dfac3da45050",
+        "jobReceiptSha256": "3ac25ca4013f6abe63adb94564e84dc4db1b0b4e90d427787ba594477dff4a33",
+        "revisions": {
+          "parent": "14793c32c8e17333b38dbc52b751054ed1ad0951",
+          "fix": "ff4b7a2f6004207d08693c8115dacb47a9e1f758"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "962fe1d90efeacdbd6fab4b715ae46e74def72e347ee16452cb8dfac3da45050",
+        "jobReceiptSha256": "3ac25ca4013f6abe63adb94564e84dc4db1b0b4e90d427787ba594477dff4a33",
+        "revisions": {
+          "parent": "14793c32c8e17333b38dbc52b751054ed1ad0951",
+          "fix": "ff4b7a2f6004207d08693c8115dacb47a9e1f758"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows U07.1 to U07.5 are the brief’s. Row U07.6 was added by this run and registered with them, before any measurement. The observations are of the explicitly constructed BasicJsonParser on the two pinned core/spring-boot archives and Temurin 25.0.5+8. Brackets inside strings, deeper nesting and other escapes than the two asked are outside them. U07.5 records what both revisions do with a Unicode escape; whether a later revision decodes it is outside this comparison. Both builds resolved the Spring Framework 7.0.10 snapshot of 2026-10-16, as setup recorded.",
+  "findings": [
+    {
+      "id": "RC-ce6290b337",
+      "kind": "remaining-defect",
+      "shape": "both",
+      "claim": "U07.5",
+      "role": "Remaining defect",
+      "statement": "Both are predicted to give `u007b` then `baz`, losing equivalence to the literal-brace spelling.",
+      "domain": "Replace the original literal opening brace by its JSON escape in `[\"\\u007b\",\"baz\"]`. Pass a literal backslash followed by `u007b` to the parser.",
+      "observed": {
+        "parent": {
+          "return": "inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false"
+        },
+        "fix": {
+          "return": "inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+        "fix": "runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json"
+      },
+      "observedSha256": "7a94867b0a9dc1b48fbc669da58b5692ed0c51d5f1693187f8be0f83f1d0437f",
+      "expected": {
+        "parent": {
+          "return": "inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false"
+        },
+        "fix": {
+          "return": "inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,807 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52843",
+  "kind": "landed",
+  "summary": "Spring Boot #52843 · Rename a nested JSON field after an empty key",
+  "revisions": {
+    "parent": "e3f7b5b6192dd66b724a2b1149aadb0595229de7",
+    "fix": "936fa10b9e23e4f001fb7d47435021fb7be9c860"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/e3f7b5b6192dd66b724a2b1149aadb0595229de7...936fa10b9e23e4f001fb7d47435021fb7be9c860",
+  "submittedHead": "c6c5a81b52f5e44c33bf5fec0a3169da8ce1fc90",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "U08.1",
+      "role": "Intent",
+      "basis": "The city is still a direct child of the outer payload map. The callback rule fixes the output spelling for that location.",
+      "deployment": "pins",
+      "control": "U08.3",
+      "expected": {
+        "parent": {
+          "return": "cityPaths=[city] / json={\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}"
+        },
+        "fix": {
+          "return": "cityPaths=[payload.city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"}}"
+        }
+      },
+      "domain": "Write the empty key followed by the city inside `payload`.",
+      "statement": "Callback `city` and inner `{\"label\":\"first\",\"city\":\"Lyon\"}` → `payload.city` and `{\"label\":\"first\",\"town\":\"Lyon\"}`.",
+      "falsifier": "The merged callback sees a root-level city or the writer emits the unprocessed name.",
+      "observerChallenge": {
+        "alternative": "The merged callback sees a root-level city or the writer emits the unprocessed name.",
+        "observation": "Write the empty key followed by the city inside `payload`. Callback `city` and inner `{\"label\":\"first\",\"city\":\"Lyon\"}` → `payload.city` and `{\"label\":\"first\",\"town\":\"Lyon\"}`.",
+        "independentControl": "U08.3 — An ordinary sibling with the same emitted name provides a reference for the processor's scope."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U08.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "cityPaths=[city] / json={\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U08.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "cityPaths=[payload.city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"}}"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U08.2",
+      "role": "Variation",
+      "basis": "The first member now occurs before the empty input key. Its parent remains the same.",
+      "deployment": "pins",
+      "control": "U08.3",
+      "expected": {
+        "parent": {
+          "return": "cityPaths=[payload.city] / json={\"payload\":{\"town\":\"Lyon\",\"label\":\"first\"}}"
+        },
+        "fix": {
+          "return": "cityPaths=[payload.city] / json={\"payload\":{\"town\":\"Lyon\",\"label\":\"first\"}}"
+        }
+      },
+      "domain": "Reverse only the two inner insertions.",
+      "statement": "Both see `payload.city` and write `{\"town\":\"Lyon\",\"label\":\"first\"}` inside `payload`.",
+      "falsifier": "Either revision loses the path when city comes first or writes the fields in the opposite order.",
+      "observerChallenge": {
+        "alternative": "Either revision loses the path when city comes first or writes the fields in the opposite order.",
+        "observation": "Reverse only the two inner insertions. Both see `payload.city` and write `{\"town\":\"Lyon\",\"label\":\"first\"}` inside `payload`.",
+        "independentControl": "U08.3 — An ordinary sibling with the same emitted name provides a reference for the processor's scope."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U08.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "cityPaths=[payload.city] / json={\"payload\":{\"town\":\"Lyon\",\"label\":\"first\"}}"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U08.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "cityPaths=[payload.city] / json={\"payload\":{\"town\":\"Lyon\",\"label\":\"first\"}}"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U08.3",
+      "role": "Control",
+      "basis": "An ordinary sibling with the same emitted name provides a reference for the processor's scope.",
+      "deployment": "pins",
+      "control": "U08.3",
+      "expected": {
+        "parent": {
+          "return": "cityPaths=[payload.city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"}}"
+        },
+        "fix": {
+          "return": "cityPaths=[payload.city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"}}"
+        }
+      },
+      "domain": "Replace the empty input key with `label`, keeping the original order.",
+      "statement": "Both see `payload.city` and write `{\"label\":\"first\",\"town\":\"Lyon\"}` inside `payload`.",
+      "falsifier": "A normal first key also causes a shortened path.",
+      "observerChallenge": {
+        "alternative": "A normal first key also causes a shortened path.",
+        "observation": "Replace the empty input key with `label`, keeping the original order. Both see `payload.city` and write `{\"label\":\"first\",\"town\":\"Lyon\"}` inside `payload`.",
+        "independentControl": "An ordinary sibling with the same emitted name provides a reference for the processor's scope."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U08.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "cityPaths=[payload.city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"}}"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U08.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "cityPaths=[payload.city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"}}"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U08.4",
+      "role": "Challenge",
+      "basis": "The two occurrences have different parents. Only one meets the declared rename condition.",
+      "deployment": "pins",
+      "control": "U08.3",
+      "expected": {
+        "parent": {
+          "return": "cityPaths=[city, city] / json={\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"},\"city\":\"Nice\"}"
+        },
+        "fix": {
+          "return": "cityPaths=[payload.city, city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"},\"city\":\"Nice\"}"
+        }
+      },
+      "domain": "Append a root `city` with value `Nice` after the original payload.",
+      "statement": "Paths `city, city` → `payload.city, city`. The inner Lyon field changes from `city` to `town` while the later root field stays `\"city\":\"Nice\"` on both.",
+      "falsifier": "The merged output renames both occurrences, neither, or the outer one alone.",
+      "observerChallenge": {
+        "alternative": "The repair could rename by a member’s name instead of its path, or restore the path only inside the nested map: the root city would then be renamed too, or be given a nested path.",
+        "observation": "Record the path the name processor is given for every city, in call order, and compare the emitted text with the literal expected text, member by member.",
+        "independentControl": "U08.3 — An ordinary sibling with the same emitted name provides a reference for the processor's scope."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U08.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "cityPaths=[city, city] / json={\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"},\"city\":\"Nice\"}"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U08.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "cityPaths=[payload.city, city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"},\"city\":\"Nice\"}"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U08.5",
+      "role": "Variation",
+      "basis": "The filter and the name processor read the same current path. The pull request reports the filter; this row ties the name-processor rows to that report.",
+      "deployment": "pins",
+      "control": "U08.3",
+      "expected": {
+        "parent": {
+          "return": "filterPaths=[payload, payload, note] / json={\"payload\":{\"\":\"empty\",\"note\":\"hidden\"}}"
+        },
+        "fix": {
+          "return": "filterPaths=[payload, payload, payload.note] / json={\"payload\":{\"\":\"empty\"}}"
+        }
+      },
+      "domain": "Write `{\"payload\":{\"\":\"empty\",\"note\":\"hidden\"}}` through a writer whose path filter records every path it is asked about and removes exactly `payload.note`.",
+      "statement": "Parent: the filter is asked about `payload`, `payload`, `note`, and the note is written. Landing: it is asked about `payload`, `payload`, `payload.note`, and the note is left out.",
+      "falsifier": "The landing still writes the note, or either filter is asked about other paths.",
+      "observerChallenge": {
+        "alternative": "The name-processor rows could pass on a path that only name processing reads, with the reported filter case unrepaired.",
+        "observation": "Write `{\"payload\":{\"\":\"empty\",\"note\":\"hidden\"}}` through a writer whose path filter records every path it is asked about and removes exactly `payload.note`. Parent: the filter is asked about `payload`, `payload`, `note`, and the note is written. Landing: it is asked about `payload`, `payload`, `payload.note`, and the note is left out.",
+        "independentControl": "U08.3 — An ordinary sibling with the same emitted name provides a reference for the processor's scope."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U08.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "filterPaths=[payload, payload, note] / json={\"payload\":{\"\":\"empty\",\"note\":\"hidden\"}}"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U08.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "filterPaths=[payload, payload, payload.note] / json={\"payload\":{\"\":\"empty\"}}"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U08.6",
+      "role": "Challenge",
+      "basis": "After the empty key the parent goes up one level from a path the empty key never extended: one level is lost, and no more.",
+      "deployment": "pins",
+      "control": "U08.3",
+      "expected": {
+        "parent": {
+          "return": "cityPaths=[outer.city] / json={\"outer\":{\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}}"
+        },
+        "fix": {
+          "return": "cityPaths=[outer.payload.city] / json={\"outer\":{\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}}"
+        }
+      },
+      "domain": "Move the original payload one level down, under `outer`, and write it with the rename rule unchanged.",
+      "statement": "Parent: the callback sees `outer.city`. Landing: `outer.payload.city`. Neither is `payload.city`, so both write `{\"outer\":{\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}}`.",
+      "falsifier": "The parent’s callback sees a root-level `city` at this depth, or the landing loses a level.",
+      "observerChallenge": {
+        "alternative": "At depth one, losing a level and resetting to the root give the same path. One more level tells them apart.",
+        "observation": "Move the original payload one level down, under `outer`, and write it with the rename rule unchanged. Parent: the callback sees `outer.city`. Landing: `outer.payload.city`. Neither is `payload.city`, so both write `{\"outer\":{\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}}`.",
+        "independentControl": "U08.3 — An ordinary sibling with the same emitted name provides a reference for the processor's scope."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U08.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "cityPaths=[outer.city] / json={\"outer\":{\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}}"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U08.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "cityPaths=[outer.payload.city] / json={\"outer\":{\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}}"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261221-120827-boot-u06-u10-json-co-u08-d612530e",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "94c1a335194cef8fd158e2149d357bfe0981f38d",
+      "finishedAt": "2026-12-21T12:28:38+00:00",
+      "receiptSha256": "1008debc9d281d680b2012656b99c7b7491d495e6e35d9f7dc8f338fb825c1dd",
+      "specification": "../../../../../jobs/2026/12/21/20261221-120827-boot-u06-u10-json-co-u08-d612530e.json",
+      "wallSeconds": 294.0,
+      "evidence": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/boot-u06-u10-json-conversion/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/9cf93d2118431a138402a2cba549c69ed19248596a7fe6443e6616cbe1cf5d7c.json",
+        "job": "20261215-061451-boot-u06-u10-json-co-u08-landed-tests-cc0d77b3",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "U08.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 12
+    },
+    "timeToFirstUsefulSeconds": 1211.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "The ordered pair writer of examples/627-boot-json-named-pairs/caller/PublicCaller.java (as of 6b3d80f838e6) is kept: LinkedHashMap members written through JsonWriter.of and compared in their order. Its Jackson read-back is not kept: the emitted text is compared as text (EW-2). No observation or verdict of that example is reused. Recorder.java is new in this registration and byte-identical in U06, U07, U08 and U09 (EW-1 and EW-2 of the brief); each pair compiles its own copy. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the build JDK and the conditional buildSrc rule at setup.",
+  "planSha256": "b9a446b38c0f9adf7a6b76d9931fc6dbff71a98775daac9e92df882f6f327ef4",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/52843",
+    "revisions": {
+      "parent": "e3f7b5b6192dd66b724a2b1149aadb0595229de7",
+      "fix": "936fa10b9e23e4f001fb7d47435021fb7be9c860"
+    },
+    "trees": {
+      "parent": "20fa8ce0f653a4c8da2de97f7c371e288d2340fd",
+      "fix": "41de7c575025294d5ba9a3e0503a1277bedb71bf"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/json/JsonValueWriter.java",
+            "blob": "dcbc3147947508f7f21c24dd5772d8fc088db9d1",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/json/JsonValueWriter.java",
+            "blob": "5690aff76e1ab0a295f9d091efd3245770e422d5",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/json/JsonWriterTests.java",
+            "blob": "f2385e7003164c612dc77492bf33072cf91af7eb",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/json/JsonWriterTests.java",
+            "blob": "bec6eefb27176d34db7e4c83ac7aca77b4a0bac3",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "U08.1",
+      "domain": "Write the empty key followed by the city inside `payload`.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Callback `city` and inner `{\"label\":\"first\",\"city\":\"Lyon\"}` → `payload.city` and `{\"label\":\"first\",\"town\":\"Lyon\"}`.",
+      "basis": "The city is still a direct child of the outer payload map. The callback rule fixes the output spelling for that location.",
+      "falsifier": "The merged callback sees a root-level city or the writer emits the unprocessed name.",
+      "control": "U08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "cityPaths=[city] / json={\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}"
+        },
+        "fix": {
+          "return": "cityPaths=[payload.city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"}}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "observed": {
+            "return": "cityPaths=[city] / json={\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "observed": {
+            "return": "cityPaths=[payload.city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"}}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U08.2",
+      "domain": "Reverse only the two inner insertions.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both see `payload.city` and write `{\"town\":\"Lyon\",\"label\":\"first\"}` inside `payload`.",
+      "basis": "The first member now occurs before the empty input key. Its parent remains the same.",
+      "falsifier": "Either revision loses the path when city comes first or writes the fields in the opposite order.",
+      "control": "U08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "cityPaths=[payload.city] / json={\"payload\":{\"town\":\"Lyon\",\"label\":\"first\"}}"
+        },
+        "fix": {
+          "return": "cityPaths=[payload.city] / json={\"payload\":{\"town\":\"Lyon\",\"label\":\"first\"}}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "observed": {
+            "return": "cityPaths=[payload.city] / json={\"payload\":{\"town\":\"Lyon\",\"label\":\"first\"}}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "observed": {
+            "return": "cityPaths=[payload.city] / json={\"payload\":{\"town\":\"Lyon\",\"label\":\"first\"}}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U08.3",
+      "domain": "Replace the empty input key with `label`, keeping the original order.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both see `payload.city` and write `{\"label\":\"first\",\"town\":\"Lyon\"}` inside `payload`.",
+      "basis": "An ordinary sibling with the same emitted name provides a reference for the processor's scope.",
+      "falsifier": "A normal first key also causes a shortened path.",
+      "control": "U08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "cityPaths=[payload.city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"}}"
+        },
+        "fix": {
+          "return": "cityPaths=[payload.city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"}}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "observed": {
+            "return": "cityPaths=[payload.city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"}}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "observed": {
+            "return": "cityPaths=[payload.city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"}}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U08.4",
+      "domain": "Append a root `city` with value `Nice` after the original payload.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Paths `city, city` → `payload.city, city`. The inner Lyon field changes from `city` to `town` while the later root field stays `\"city\":\"Nice\"` on both.",
+      "basis": "The two occurrences have different parents. Only one meets the declared rename condition.",
+      "falsifier": "The merged output renames both occurrences, neither, or the outer one alone.",
+      "control": "U08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "cityPaths=[city, city] / json={\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"},\"city\":\"Nice\"}"
+        },
+        "fix": {
+          "return": "cityPaths=[payload.city, city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"},\"city\":\"Nice\"}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "observed": {
+            "return": "cityPaths=[city, city] / json={\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"},\"city\":\"Nice\"}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "observed": {
+            "return": "cityPaths=[payload.city, city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"},\"city\":\"Nice\"}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U08.5",
+      "domain": "Write `{\"payload\":{\"\":\"empty\",\"note\":\"hidden\"}}` through a writer whose path filter records every path it is asked about and removes exactly `payload.note`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent: the filter is asked about `payload`, `payload`, `note`, and the note is written. Landing: it is asked about `payload`, `payload`, `payload.note`, and the note is left out.",
+      "basis": "The filter and the name processor read the same current path. The pull request reports the filter; this row ties the name-processor rows to that report.",
+      "falsifier": "The landing still writes the note, or either filter is asked about other paths.",
+      "control": "U08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "filterPaths=[payload, payload, note] / json={\"payload\":{\"\":\"empty\",\"note\":\"hidden\"}}"
+        },
+        "fix": {
+          "return": "filterPaths=[payload, payload, payload.note] / json={\"payload\":{\"\":\"empty\"}}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "observed": {
+            "return": "filterPaths=[payload, payload, note] / json={\"payload\":{\"\":\"empty\",\"note\":\"hidden\"}}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "observed": {
+            "return": "filterPaths=[payload, payload, payload.note] / json={\"payload\":{\"\":\"empty\"}}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U08.6",
+      "domain": "Move the original payload one level down, under `outer`, and write it with the rename rule unchanged.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent: the callback sees `outer.city`. Landing: `outer.payload.city`. Neither is `payload.city`, so both write `{\"outer\":{\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}}`.",
+      "basis": "After the empty key the parent goes up one level from a path the empty key never extended: one level is lost, and no more.",
+      "falsifier": "The parent’s callback sees a root-level `city` at this depth, or the landing loses a level.",
+      "control": "U08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "cityPaths=[outer.city] / json={\"outer\":{\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}}"
+        },
+        "fix": {
+          "return": "cityPaths=[outer.payload.city] / json={\"outer\":{\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "observed": {
+            "return": "cityPaths=[outer.city] / json={\"outer\":{\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u08-d612530e/observations.json",
+          "observed": {
+            "return": "cityPaths=[outer.payload.city] / json={\"outer\":{\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 6
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "U08.1",
+      "U08.2",
+      "U08.3",
+      "U08.4",
+      "U08.5",
+      "U08.6"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "9cf93d2118431a138402a2cba549c69ed19248596a7fe6443e6616cbe1cf5d7c",
+        "jobReceiptSha256": "3bb77956a3bf615a6a052775d692a5ceaf93d73ab8839a2b44bb73c17445b292",
+        "revisions": {
+          "parent": "e3f7b5b6192dd66b724a2b1149aadb0595229de7",
+          "fix": "936fa10b9e23e4f001fb7d47435021fb7be9c860"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "9cf93d2118431a138402a2cba549c69ed19248596a7fe6443e6616cbe1cf5d7c",
+        "jobReceiptSha256": "3bb77956a3bf615a6a052775d692a5ceaf93d73ab8839a2b44bb73c17445b292",
+        "revisions": {
+          "parent": "e3f7b5b6192dd66b724a2b1149aadb0595229de7",
+          "fix": "936fa10b9e23e4f001fb7d47435021fb7be9c860"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows U08.1 to U08.4 are the brief’s. Rows U08.5 to U08.6 were added by this run and registered with them, before any measurement. The observations are of JsonWriter on the two pinned core/spring-boot archives and Temurin 25.0.5+8, for maps written with members.add(). Arrays between the maps, value processors and several empty keys in one map are outside them. Both builds resolved released Spring Framework 7.0.11 jars.",
+  "findings": []
+}

@@ -1,0 +1,918 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/51464",
+  "kind": "landed",
+  "summary": "Spring Boot #51464 · Keeping a supplementary character across JSON appends",
+  "revisions": {
+    "parent": "61a62d56d8a59f45da2b6365246cfe2928c7cf67",
+    "fix": "30f5416951eb81f71c28a4b20756afd268f20ef5"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/61a62d56d8a59f45da2b6365246cfe2928c7cf67...30f5416951eb81f71c28a4b20756afd268f20ef5",
+  "submittedHead": "87cadf2c9c86c6b79607d83c53bcb3de12735fcf",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "U09.1",
+      "role": "Intent",
+      "basis": "The ordered pair denotes one supplementary character. `String.getBytes(UTF_8)` provides the whole-string oracle.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(3)=22 3F 22 / decoded=U+0022 U+003F U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=false"
+        },
+        "fix": {
+          "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+        }
+      },
+      "domain": "Append the high surrogate followed by the low surrogate.",
+      "statement": "The quoted payload decodes as `?` → the single code point U+1F600, with both quotes intact.",
+      "falsifier": "The merge inserts a replacement, drops either quote or emits two characters.",
+      "observerChallenge": {
+        "alternative": "The merge inserts a replacement, drops either quote or emits two characters.",
+        "observation": "Append the high surrogate followed by the low surrogate. The quoted payload decodes as `?` → the single code point U+1F600, with both quotes intact.",
+        "independentControl": "U09.3 — With the complete pair available at once, no state needs to survive an append boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U09.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bytes(3)=22 3F 22 / decoded=U+0022 U+003F U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=false"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U09.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U09.2",
+      "role": "Variation",
+      "basis": "Low then high makes two malformed units. The UTF-8 replacement policy yields one question mark per unit. The parent drops the trailing high unit before the quote.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(3)=22 3F 22 / decoded=U+0022 U+003F U+0022 / jdk(4)=22 3F 3F 22 / equalsJdk=false"
+        },
+        "fix": {
+          "return": "bytes(4)=22 3F 3F 22 / decoded=U+0022 U+003F U+003F U+0022 / jdk(4)=22 3F 3F 22 / equalsJdk=true"
+        }
+      },
+      "domain": "Reverse only the two surrogate appends, keeping the quotes.",
+      "statement": "One quoted `?` → two quoted question marks within a single string, `\"??\"`.",
+      "falsifier": "The merge silently drops one unit or accepts the reversed pair as U+1F600.",
+      "observerChallenge": {
+        "alternative": "The merge silently drops one unit or accepts the reversed pair as U+1F600.",
+        "observation": "Reverse only the two surrogate appends, keeping the quotes. One quoted `?` → two quoted question marks within a single string, `\"??\"`.",
+        "independentControl": "U09.3 — With the complete pair available at once, no state needs to survive an append boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U09.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bytes(3)=22 3F 22 / decoded=U+0022 U+003F U+0022 / jdk(4)=22 3F 3F 22 / equalsJdk=false"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U09.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bytes(4)=22 3F 3F 22 / decoded=U+0022 U+003F U+003F U+0022 / jdk(4)=22 3F 3F 22 / equalsJdk=true"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U09.3",
+      "role": "Control",
+      "basis": "With the complete pair available at once, no state needs to survive an append boundary.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+        },
+        "fix": {
+          "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+        }
+      },
+      "domain": "Send the valid pair as a single `String` between the quotes.",
+      "statement": "Both arrays equal the JDK encoding of the quoted character.",
+      "falsifier": "A version changes the code point even with contiguous input.",
+      "observerChallenge": {
+        "alternative": "A version changes the code point even with contiguous input.",
+        "observation": "Send the valid pair as a single `String` between the quotes. Both arrays equal the JDK encoding of the quoted character.",
+        "independentControl": "With the complete pair available at once, no state needs to survive an append boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U09.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U09.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U09.4",
+      "role": "Challenge",
+      "basis": "The text path and stream writer independently preserve the same string property. This exercises the shipped writer’s own chunking.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "array(11)=7B 22 6D 73 67 22 3A 22 3F 22 7D / text(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / stream(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / arrayEqualsText=false streamEqualsText=true arrayHasFace=false"
+        },
+        "fix": {
+          "return": "array(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / text(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / stream(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / arrayEqualsText=true streamEqualsText=true arrayHasFace=true"
+        }
+      },
+      "domain": "Let `JsonWriter.standard()` write a one-entry map with key `msg` and the valid character as value. Compare `toByteArray()` with `toJsonString().getBytes(UTF_8)` and the bytes from `toOutputStream` into a fresh `ByteArrayOutputStream`.",
+      "statement": "Only the array loses the character on the parent → all three outputs agree and retain U+1F600.",
+      "falsifier": "The split lambda works on the merge but the map’s array still differs from the text or stream.",
+      "observerChallenge": {
+        "alternative": "The repair could hold a surrogate only for the single-character appends of the lambda, while the shipped writer’s own appends of names, quotes and values reach the encoder another way.",
+        "observation": "Compare the complete bytes, in hex, with the JDK’s one-pass UTF-8 encoding of the same UTF-16 units, and decode them to code points. For the shipped writer compare the array with the text and the stream of the same WritableJson.",
+        "independentControl": "U09.3 — With the complete pair available at once, no state needs to survive an append boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U09.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "array(11)=7B 22 6D 73 67 22 3A 22 3F 22 7D / text(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / stream(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / arrayEqualsText=false streamEqualsText=true arrayHasFace=false"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U09.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "array(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / text(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / stream(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / arrayEqualsText=true streamEqualsText=true arrayHasFace=true"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U09.5",
+      "role": "Challenge",
+      "basis": "A unit held back for a possible partner has to be written when the input ends. An unpaired high surrogate is malformed input, and the replacement policy gives one question mark.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(1)=22 / decoded=U+0022 / jdk(2)=22 3F / equalsJdk=false"
+        },
+        "fix": {
+          "return": "bytes(2)=22 3F / decoded=U+0022 U+003F / jdk(2)=22 3F / equalsJdk=true"
+        }
+      },
+      "domain": "Append a quote and then the high surrogate alone, with nothing after it, and take the bytes.",
+      "statement": "Parent: one byte, the quote. Landing: the quote and one question mark, which the JDK gives for the same two units.",
+      "falsifier": "The landing drops the held unit, or writes it twice.",
+      "observerChallenge": {
+        "alternative": "A buffer that waits for the low surrogate could wait for ever: the last unit of the input would then vanish on the landing as on the parent.",
+        "observation": "Append a quote and then the high surrogate alone, with nothing after it, and take the bytes. Parent: one byte, the quote. Landing: the quote and one question mark, which the JDK gives for the same two units.",
+        "independentControl": "U09.3 — With the complete pair available at once, no state needs to survive an append boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U09.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bytes(1)=22 / decoded=U+0022 / jdk(2)=22 3F / equalsJdk=false"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U09.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bytes(2)=22 3F / decoded=U+0022 U+003F / jdk(2)=22 3F / equalsJdk=true"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U09.6",
+      "role": "Variation",
+      "basis": "The module keeps one encoder for each thread. Each call is an input of its own: a unit pending at the end of one must not pair with the first unit of the next.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "first(1)=22 equalsJdk=false / second(2)=3F 22 equalsJdk=true / carried=false"
+        },
+        "fix": {
+          "return": "first(2)=22 3F equalsJdk=true / second(2)=3F 22 equalsJdk=true / carried=false"
+        }
+      },
+      "domain": "On one thread take the bytes of two writables in turn: a quote then the high surrogate, and then the low surrogate then a quote.",
+      "statement": "Parent: `22`, then `3F 22`. Landing: `22 3F`, then `3F 22`. On neither does the second array hold U+1F600.",
+      "falsifier": "The landing’s second array holds F0 9F 98 80, or its first lacks the question mark.",
+      "observerChallenge": {
+        "alternative": "The held surrogate lives in an object the next call on the thread reuses: it could survive the reset and join the next call’s first unit.",
+        "observation": "On one thread take the bytes of two writables in turn: a quote then the high surrogate, and then the low surrogate then a quote. Parent: `22`, then `3F 22`. Landing: `22 3F`, then `3F 22`. On neither does the second array hold U+1F600.",
+        "independentControl": "U09.3 — With the complete pair available at once, no state needs to survive an append boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U09.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first(1)=22 equalsJdk=false / second(2)=3F 22 equalsJdk=true / carried=false"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U09.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first(2)=22 3F equalsJdk=true / second(2)=3F 22 equalsJdk=true / carried=false"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U09.7",
+      "role": "Challenge",
+      "basis": "Every supplementary code point is one high and one low surrogate, and the encoder treats a pair alike whatever its value.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "codePoints=1048576 equalsJdk=0 questionMark=1048576 firstDifferent=U+10000"
+        },
+        "fix": {
+          "return": "codePoints=1048576 equalsJdk=1048576 questionMark=0 firstDifferent=none"
+        }
+      },
+      "domain": "For every supplementary code point, U+10000 to U+10FFFF, append a quote, its high surrogate, its low surrogate and a quote in four calls, and compare the bytes with the JDK’s.",
+      "statement": "Parent: none of the 1,048,576 arrays equals the JDK’s, and every one is `22 3F 22`. Landing: all 1,048,576 are equal.",
+      "falsifier": "A count differs: a code point the landing still loses, or one the parent keeps.",
+      "observerChallenge": {
+        "alternative": "U+1F600 is one pair of 1,048,576. A repair wrong at the edges of the surrogate ranges would pass the single example.",
+        "observation": "For every supplementary code point, U+10000 to U+10FFFF, append a quote, its high surrogate, its low surrogate and a quote in four calls, and compare the bytes with the JDK’s. Parent: none of the 1,048,576 arrays equals the JDK’s, and every one is `22 3F 22`. Landing: all 1,048,576 are equal.",
+        "independentControl": "U09.3 — With the complete pair available at once, no state needs to survive an append boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U09.7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "codePoints=1048576 equalsJdk=0 questionMark=1048576 firstDifferent=U+10000"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U09.7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "codePoints=1048576 equalsJdk=1048576 questionMark=0 firstDifferent=none"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261221-120827-boot-u06-u10-json-co-u09-f4df20fc",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "94c1a335194cef8fd158e2149d357bfe0981f38d",
+      "finishedAt": "2026-12-21T12:28:38+00:00",
+      "receiptSha256": "b2ed0c88a1754fa2dc8e52d48c6f065e78acbdb19c3278a3397bcb195e490cfb",
+      "specification": "../../../../../jobs/2026/12/21/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc.json",
+      "wallSeconds": 290.8,
+      "evidence": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/boot-u06-u10-json-conversion/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/0b30dc55733f81832ee37e58ac2ed25d8a454915e8212f9ef2e8e2aadaf797ec.json",
+        "job": "20261215-061451-boot-u06-u10-json-co-u09-landed-tests-368a6eed",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "U09.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 14
+    },
+    "timeToFirstUsefulSeconds": 1211.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "The byte-array comparison of examples/625-boot-json-successive-events/caller/PublicCaller.java (as of 34da303ab808) is kept, with its successive encodes on one thread (U09.6). The controlled split between two UTF-16 units is new (EW-2). No observation or verdict of that example is reused. Recorder.java is new in this registration and byte-identical in U06, U07, U08 and U09 (EW-1 and EW-2 of the brief); each pair compiles its own copy. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the build JDK and the conditional buildSrc rule at setup.",
+  "planSha256": "2bb66eee39e7963448470bf8a6a8e6a30638c6771624a928aeb9477679c8b8fd",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/51464",
+    "revisions": {
+      "parent": "61a62d56d8a59f45da2b6365246cfe2928c7cf67",
+      "fix": "30f5416951eb81f71c28a4b20756afd268f20ef5"
+    },
+    "trees": {
+      "parent": "3dc434074fc7f0e347fc0a06a9f0c2ccd4806c75",
+      "fix": "60d5c7a6e826bbca5fafaf76a7736661a8152360"
+    },
+    "changedFiles": 3,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/json/AppendableByteArray.java",
+            "blob": "e0274f6be61c7d51acf8ac06ecd02cd621253798",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/json/AppendableByteArray.java",
+            "blob": "430e15ad88ef012fecc9c3e1339750d544629b22",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/json/AppendableByteArrayTests.java",
+            "blob": "5746991f0a079b435780e9bf257245d733deb190",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/json/AppendableByteArrayTests.java",
+            "blob": "46e587128dd2330cb16584bfa6defebf3677db0c",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/json/WritableJsonTests.java",
+            "blob": "aa3ea133f04c43470bdea32d382ce7948784194b",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/json/WritableJsonTests.java",
+            "blob": "a9d176c93e31ba1faff86a42cf761ecae542d1ca",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "U09.1",
+      "domain": "Append the high surrogate followed by the low surrogate.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The quoted payload decodes as `?` → the single code point U+1F600, with both quotes intact.",
+      "basis": "The ordered pair denotes one supplementary character. `String.getBytes(UTF_8)` provides the whole-string oracle.",
+      "falsifier": "The merge inserts a replacement, drops either quote or emits two characters.",
+      "control": "U09.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "bytes(3)=22 3F 22 / decoded=U+0022 U+003F U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=false"
+        },
+        "fix": {
+          "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "observed": {
+            "return": "bytes(3)=22 3F 22 / decoded=U+0022 U+003F U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=false"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "observed": {
+            "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U09.2",
+      "domain": "Reverse only the two surrogate appends, keeping the quotes.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "One quoted `?` → two quoted question marks within a single string, `\"??\"`.",
+      "basis": "Low then high makes two malformed units. The UTF-8 replacement policy yields one question mark per unit. The parent drops the trailing high unit before the quote.",
+      "falsifier": "The merge silently drops one unit or accepts the reversed pair as U+1F600.",
+      "control": "U09.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "bytes(3)=22 3F 22 / decoded=U+0022 U+003F U+0022 / jdk(4)=22 3F 3F 22 / equalsJdk=false"
+        },
+        "fix": {
+          "return": "bytes(4)=22 3F 3F 22 / decoded=U+0022 U+003F U+003F U+0022 / jdk(4)=22 3F 3F 22 / equalsJdk=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "observed": {
+            "return": "bytes(3)=22 3F 22 / decoded=U+0022 U+003F U+0022 / jdk(4)=22 3F 3F 22 / equalsJdk=false"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "observed": {
+            "return": "bytes(4)=22 3F 3F 22 / decoded=U+0022 U+003F U+003F U+0022 / jdk(4)=22 3F 3F 22 / equalsJdk=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U09.3",
+      "domain": "Send the valid pair as a single `String` between the quotes.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both arrays equal the JDK encoding of the quoted character.",
+      "basis": "With the complete pair available at once, no state needs to survive an append boundary.",
+      "falsifier": "A version changes the code point even with contiguous input.",
+      "control": "U09.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+        },
+        "fix": {
+          "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "observed": {
+            "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "observed": {
+            "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U09.4",
+      "domain": "Let `JsonWriter.standard()` write a one-entry map with key `msg` and the valid character as value. Compare `toByteArray()` with `toJsonString().getBytes(UTF_8)` and the bytes from `toOutputStream` into a fresh `ByteArrayOutputStream`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Only the array loses the character on the parent → all three outputs agree and retain U+1F600.",
+      "basis": "The text path and stream writer independently preserve the same string property. This exercises the shipped writer’s own chunking.",
+      "falsifier": "The split lambda works on the merge but the map’s array still differs from the text or stream.",
+      "control": "U09.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "array(11)=7B 22 6D 73 67 22 3A 22 3F 22 7D / text(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / stream(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / arrayEqualsText=false streamEqualsText=true arrayHasFace=false"
+        },
+        "fix": {
+          "return": "array(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / text(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / stream(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / arrayEqualsText=true streamEqualsText=true arrayHasFace=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "observed": {
+            "return": "array(11)=7B 22 6D 73 67 22 3A 22 3F 22 7D / text(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / stream(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / arrayEqualsText=false streamEqualsText=true arrayHasFace=false"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "observed": {
+            "return": "array(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / text(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / stream(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / arrayEqualsText=true streamEqualsText=true arrayHasFace=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U09.5",
+      "domain": "Append a quote and then the high surrogate alone, with nothing after it, and take the bytes.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent: one byte, the quote. Landing: the quote and one question mark, which the JDK gives for the same two units.",
+      "basis": "A unit held back for a possible partner has to be written when the input ends. An unpaired high surrogate is malformed input, and the replacement policy gives one question mark.",
+      "falsifier": "The landing drops the held unit, or writes it twice.",
+      "control": "U09.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "bytes(1)=22 / decoded=U+0022 / jdk(2)=22 3F / equalsJdk=false"
+        },
+        "fix": {
+          "return": "bytes(2)=22 3F / decoded=U+0022 U+003F / jdk(2)=22 3F / equalsJdk=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "observed": {
+            "return": "bytes(1)=22 / decoded=U+0022 / jdk(2)=22 3F / equalsJdk=false"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "observed": {
+            "return": "bytes(2)=22 3F / decoded=U+0022 U+003F / jdk(2)=22 3F / equalsJdk=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U09.6",
+      "domain": "On one thread take the bytes of two writables in turn: a quote then the high surrogate, and then the low surrogate then a quote.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent: `22`, then `3F 22`. Landing: `22 3F`, then `3F 22`. On neither does the second array hold U+1F600.",
+      "basis": "The module keeps one encoder for each thread. Each call is an input of its own: a unit pending at the end of one must not pair with the first unit of the next.",
+      "falsifier": "The landing’s second array holds F0 9F 98 80, or its first lacks the question mark.",
+      "control": "U09.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "first(1)=22 equalsJdk=false / second(2)=3F 22 equalsJdk=true / carried=false"
+        },
+        "fix": {
+          "return": "first(2)=22 3F equalsJdk=true / second(2)=3F 22 equalsJdk=true / carried=false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "observed": {
+            "return": "first(1)=22 equalsJdk=false / second(2)=3F 22 equalsJdk=true / carried=false"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "observed": {
+            "return": "first(2)=22 3F equalsJdk=true / second(2)=3F 22 equalsJdk=true / carried=false"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U09.7",
+      "domain": "For every supplementary code point, U+10000 to U+10FFFF, append a quote, its high surrogate, its low surrogate and a quote in four calls, and compare the bytes with the JDK’s.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent: none of the 1,048,576 arrays equals the JDK’s, and every one is `22 3F 22`. Landing: all 1,048,576 are equal.",
+      "basis": "Every supplementary code point is one high and one low surrogate, and the encoder treats a pair alike whatever its value.",
+      "falsifier": "A count differs: a code point the landing still loses, or one the parent keeps.",
+      "control": "U09.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "codePoints=1048576 equalsJdk=0 questionMark=1048576 firstDifferent=U+10000"
+        },
+        "fix": {
+          "return": "codePoints=1048576 equalsJdk=1048576 questionMark=0 firstDifferent=none"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "observed": {
+            "return": "codePoints=1048576 equalsJdk=0 questionMark=1048576 firstDifferent=U+10000"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/observations.json",
+          "observed": {
+            "return": "codePoints=1048576 equalsJdk=1048576 questionMark=0 firstDifferent=none"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 7
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "U09.1",
+      "U09.2",
+      "U09.3",
+      "U09.4",
+      "U09.5",
+      "U09.6",
+      "U09.7"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "0b30dc55733f81832ee37e58ac2ed25d8a454915e8212f9ef2e8e2aadaf797ec",
+        "jobReceiptSha256": "f785978e742c97d8c9d6940dfebfe7bd8a839295e1b536a9d4fa764a8444d81b",
+        "revisions": {
+          "parent": "61a62d56d8a59f45da2b6365246cfe2928c7cf67",
+          "fix": "30f5416951eb81f71c28a4b20756afd268f20ef5"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "0b30dc55733f81832ee37e58ac2ed25d8a454915e8212f9ef2e8e2aadaf797ec",
+        "jobReceiptSha256": "f785978e742c97d8c9d6940dfebfe7bd8a839295e1b536a9d4fa764a8444d81b",
+        "revisions": {
+          "parent": "61a62d56d8a59f45da2b6365246cfe2928c7cf67",
+          "fix": "30f5416951eb81f71c28a4b20756afd268f20ef5"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows U09.1 to U09.4 are the brief’s. Rows U09.5 to U09.7 were added by this run and registered with them, before any measurement. The observations are of WritableJson.toByteArray on the two pinned core/spring-boot archives and Temurin 25.0.5+8, in UTF-8, on one thread. Other charsets, appends that cross a buffer expansion and concurrent use are outside them. U09.7 covers every supplementary code point in one pattern of four appends, and no other pattern. Both builds resolved released Spring Framework 7.0.9 jars.",
+  "findings": []
+}

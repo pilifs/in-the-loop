@@ -1,0 +1,872 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/51892",
+  "kind": "landed",
+  "summary": "Spring Boot #51892 · Formatting a zero period in weeks",
+  "revisions": {
+    "parent": "9e93588936652588e8ed399c7a9741e0ec3db4e9",
+    "fix": "e4b2ecf93423f99f8224768b7e981be7e462300d"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/9e93588936652588e8ed399c7a9741e0ec3db4e9...e4b2ecf93423f99f8224768b7e981be7e462300d",
+  "submittedHead": "d9df34b8278a6f21f1ecf8ba9dca6a42d075c091",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "U10.1",
+      "role": "Intent",
+      "basis": "Zero weeks spans zero days. The simple grammar accepts `w` and the selected unit determines the zero suffix.",
+      "deployment": "pins",
+      "control": "U10.3",
+      "expected": {
+        "parent": {
+          "return": "print threw java.lang.IllegalStateException message=intValue cannot be extracted from WEEKS cause=null / afterwards print(ZERO, DAYS)=0d"
+        },
+        "fix": {
+          "return": "print=0w / parse=P0D equalsInput=true isZero=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.convert.PeriodStyle",
+        "org.springframework.boot.convert.PeriodStyle$Unit"
+      ],
+      "domain": "Print zero with `WEEKS`, then parse the result.",
+      "statement": "`IllegalStateException` mentioning `WEEKS` → `\"0w\"`, which parses as `Period.ZERO`.",
+      "falsifier": "The merge prints `\"0d\"`, rejects zero or cannot read its own text.",
+      "observerChallenge": {
+        "alternative": "The merge prints `\"0d\"`, rejects zero or cannot read its own text.",
+        "observation": "Print zero with `WEEKS`, then parse the result. `IllegalStateException` mentioning `WEEKS` → `\"0w\"`, which parses as `Period.ZERO`.",
+        "independentControl": "U10.3 — Zero with an established year suffix is covered by the existing converter examples."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U10.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "print threw java.lang.IllegalStateException message=intValue cannot be extracted from WEEKS cause=null / afterwards print(ZERO, DAYS)=0d"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U10.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "print=0w / parse=P0D equalsInput=true isZero=true"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U10.2",
+      "role": "Variation",
+      "basis": "A nonzero `Period` stores a week as seven days. Simple output uses the stored components.",
+      "deployment": "pins",
+      "control": "U10.3",
+      "expected": {
+        "parent": {
+          "return": "print=7d / parse=P7D equalsInput=true isZero=false"
+        },
+        "fix": {
+          "return": "print=7d / parse=P7D equalsInput=true isZero=false"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.convert.PeriodStyle",
+        "org.springframework.boot.convert.PeriodStyle$Unit"
+      ],
+      "domain": "Change only the value to `Period.ofWeeks(1)`.",
+      "statement": "Both print `\"7d\"` and read back `Period.ofDays(7)`.",
+      "falsifier": "Either version gives `\"1w\"` or rounds down to zero.",
+      "observerChallenge": {
+        "alternative": "Either version gives `\"1w\"` or rounds down to zero.",
+        "observation": "Change only the value to `Period.ofWeeks(1)`. Both print `\"7d\"` and read back `Period.ofDays(7)`.",
+        "independentControl": "U10.3 — Zero with an established year suffix is covered by the existing converter examples."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U10.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "print=7d / parse=P7D equalsInput=true isZero=false"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U10.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "print=7d / parse=P7D equalsInput=true isZero=false"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U10.3",
+      "role": "Control",
+      "basis": "Zero with an established year suffix is covered by the existing converter examples.",
+      "deployment": "pins",
+      "control": "U10.3",
+      "expected": {
+        "parent": {
+          "return": "print=0y / parse=P0D equalsInput=true isZero=true"
+        },
+        "fix": {
+          "return": "print=0y / parse=P0D equalsInput=true isZero=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.convert.PeriodStyle",
+        "org.springframework.boot.convert.PeriodStyle$Unit"
+      ],
+      "domain": "Print `Period.ZERO` using `ChronoUnit.YEARS`.",
+      "statement": "Both print `\"0y\"` and parse back to zero.",
+      "falsifier": "The merge always chooses weeks for zero.",
+      "observerChallenge": {
+        "alternative": "The merge always chooses weeks for zero.",
+        "observation": "Print `Period.ZERO` using `ChronoUnit.YEARS`. Both print `\"0y\"` and parse back to zero.",
+        "independentControl": "Zero with an established year suffix is covered by the existing converter examples."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U10.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "print=0y / parse=P0D equalsInput=true isZero=true"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U10.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "print=0y / parse=P0D equalsInput=true isZero=true"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U10.4",
+      "role": "Challenge",
+      "basis": "The field supplies the same style and unit as the direct call. A fallback ISO conversion would render `\"P0D\"`.",
+      "deployment": "pins",
+      "control": "U10.5",
+      "expected": {
+        "parent": {
+          "throws": "org.springframework.core.convert.ConversionFailedException",
+          "causes": [
+            "org.springframework.core.convert.ConversionFailedException",
+            "java.lang.IllegalStateException"
+          ]
+        },
+        "fix": {
+          "return": "annotated=true / class=java.lang.String value=0w iso=P0D"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.convert.PeriodStyle",
+        "org.springframework.boot.convert.PeriodStyle$Unit",
+        "org.springframework.boot.convert.ApplicationConversionService",
+        "org.springframework.core.convert.TypeDescriptor"
+      ],
+      "domain": "Convert zero with `new ApplicationConversionService().convert` using a `TypeDescriptor` for a `Period` field bearing `@PeriodFormat(PeriodStyle.SIMPLE)` and `@PeriodUnit(ChronoUnit.WEEKS)`, targeting `TypeDescriptor.valueOf(String.class)`.",
+      "statement": "Conversion fails with an `IllegalStateException` in the cause chain → a `String` equal to `\"0w\"`.",
+      "falsifier": "Direct printing succeeds on the merge but field conversion fails or returns ISO text.",
+      "observerChallenge": {
+        "alternative": "The direct call could be repaired while the converter loses the unit on the way, so that zero is printed in days, or falls back to the ISO style: the text would be 0d or P0D.",
+        "observation": "Record the literal printed text, or the thrown type with its message, and read the text back with the same style. Repeat through the conversion service with the descriptor of a real annotated field.",
+        "independentControl": "U10.5 — A nonzero period is printed from its stored components, which the change leaves alone. The descriptor, the converter and the style are in use on both revisions."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U10.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "throws": "org.springframework.core.convert.ConversionFailedException",
+            "causes": [
+              "org.springframework.core.convert.ConversionFailedException",
+              "java.lang.IllegalStateException"
+            ]
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "deployment": "pins",
+          "exceptionContext": {
+            "types": [
+              "org.springframework.core.convert.ConversionFailedException",
+              "java.lang.IllegalStateException"
+            ]
+          }
+        },
+        "fix": {
+          "claim": "U10.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "annotated=true / class=java.lang.String value=0w iso=P0D"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U10.5",
+      "role": "Control",
+      "basis": "A nonzero period is printed from its stored components, which the change leaves alone. The descriptor, the converter and the style are in use on both revisions.",
+      "deployment": "pins",
+      "control": "U10.5",
+      "expected": {
+        "parent": {
+          "return": "annotated=true / class=java.lang.String value=3d iso=P3D"
+        },
+        "fix": {
+          "return": "annotated=true / class=java.lang.String value=3d iso=P3D"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.convert.PeriodStyle",
+        "org.springframework.boot.convert.PeriodStyle$Unit",
+        "org.springframework.boot.convert.ApplicationConversionService",
+        "org.springframework.core.convert.TypeDescriptor"
+      ],
+      "domain": "Convert `Period.ofDays(3)` through the same service and the same annotated field’s descriptor.",
+      "statement": "Both return the String `3d`, and not the ISO text `P3D`.",
+      "falsifier": "Either revision fails or returns ISO text: the descriptor would then not carry the annotations, and U10.4 would say nothing about the change.",
+      "observerChallenge": {
+        "alternative": "Either revision fails or returns ISO text: the descriptor would then not carry the annotations, and U10.4 would say nothing about the change.",
+        "observation": "Convert `Period.ofDays(3)` through the same service and the same annotated field’s descriptor. Both return the String `3d`, and not the ISO text `P3D`.",
+        "independentControl": "A nonzero period is printed from its stored components, which the change leaves alone. The descriptor, the converter and the style are in use on both revisions."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U10.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "annotated=true / class=java.lang.String value=3d iso=P3D"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U10.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "annotated=true / class=java.lang.String value=3d iso=P3D"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U10.6",
+      "role": "Challenge",
+      "basis": "The style knows four units. The change makes zero printable in the one that had no accessor, and leaves the units it does not know refused.",
+      "deployment": "pins",
+      "control": "U10.3",
+      "expected": {
+        "parent": {
+          "return": "null=0d~P0D NANOS=IllegalArgumentException MICROS=IllegalArgumentException MILLIS=IllegalArgumentException SECONDS=IllegalArgumentException MINUTES=IllegalArgumentException HOURS=IllegalArgumentException HALF_DAYS=IllegalArgumentException DAYS=0d~P0D WEEKS=IllegalStateException MONTHS=0m~P0D YEARS=0y~P0D DECADES=IllegalArgumentException CENTURIES=IllegalArgumentException MILLENNIA=IllegalArgumentException ERAS=IllegalArgumentException FOREVER=IllegalArgumentException / printed=4 failed=13"
+        },
+        "fix": {
+          "return": "null=0d~P0D NANOS=IllegalArgumentException MICROS=IllegalArgumentException MILLIS=IllegalArgumentException SECONDS=IllegalArgumentException MINUTES=IllegalArgumentException HOURS=IllegalArgumentException HALF_DAYS=IllegalArgumentException DAYS=0d~P0D WEEKS=0w~P0D MONTHS=0m~P0D YEARS=0y~P0D DECADES=IllegalArgumentException CENTURIES=IllegalArgumentException MILLENNIA=IllegalArgumentException ERAS=IllegalArgumentException FOREVER=IllegalArgumentException / printed=5 failed=12"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.convert.PeriodStyle",
+        "org.springframework.boot.convert.PeriodStyle$Unit"
+      ],
+      "domain": "Print `Period.ZERO` under no unit and under each of the 16 `ChronoUnit` constants in their declared order, and read every printed text back.",
+      "statement": "Parent: `0d` for no unit and for DAYS, `0m` for MONTHS, `0y` for YEARS, IllegalStateException for WEEKS and IllegalArgumentException for the other twelve. Landing: the same, but WEEKS prints `0w`. Every printed text reads back as zero.",
+      "falsifier": "The landing changes the answer for any unit but WEEKS, or a printed zero does not read back as zero.",
+      "observerChallenge": {
+        "alternative": "A repair that prints zero without asking the unit for a value could start to accept units the style does not know, or print every zero in weeks.",
+        "observation": "Print `Period.ZERO` under no unit and under each of the 16 `ChronoUnit` constants in their declared order, and read every printed text back. Parent: `0d` for no unit and for DAYS, `0m` for MONTHS, `0y` for YEARS, IllegalStateException for WEEKS and IllegalArgumentException for the other twelve. Landing: the same, but WEEKS prints `0w`. Every printed text reads back as zero.",
+        "independentControl": "U10.3 — Zero with an established year suffix is covered by the existing converter examples."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U10.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null=0d~P0D NANOS=IllegalArgumentException MICROS=IllegalArgumentException MILLIS=IllegalArgumentException SECONDS=IllegalArgumentException MINUTES=IllegalArgumentException HOURS=IllegalArgumentException HALF_DAYS=IllegalArgumentException DAYS=0d~P0D WEEKS=IllegalStateException MONTHS=0m~P0D YEARS=0y~P0D DECADES=IllegalArgumentException CENTURIES=IllegalArgumentException MILLENNIA=IllegalArgumentException ERAS=IllegalArgumentException FOREVER=IllegalArgumentException / printed=4 failed=13"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U10.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null=0d~P0D NANOS=IllegalArgumentException MICROS=IllegalArgumentException MILLIS=IllegalArgumentException SECONDS=IllegalArgumentException MINUTES=IllegalArgumentException HOURS=IllegalArgumentException HALF_DAYS=IllegalArgumentException DAYS=0d~P0D WEEKS=0w~P0D MONTHS=0m~P0D YEARS=0y~P0D DECADES=IllegalArgumentException CENTURIES=IllegalArgumentException MILLENNIA=IllegalArgumentException ERAS=IllegalArgumentException FOREVER=IllegalArgumentException / printed=5 failed=12"
+          },
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261221-120827-boot-u06-u10-json-co-u10-199908fd",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "94c1a335194cef8fd158e2149d357bfe0981f38d",
+      "finishedAt": "2026-12-21T12:28:27+00:00",
+      "receiptSha256": "dc154490b9ebc7f37a2739fbcf3e734e3e59f09c291e15c4b77ca78e2669c2f7",
+      "specification": "../../../../../jobs/2026/12/21/20261221-120827-boot-u06-u10-json-co-u10-199908fd.json",
+      "wallSeconds": 283.7,
+      "evidence": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/boot-u06-u10-json-conversion/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/6d6090ad43abe3041cf21daccf23187e8f5b136d9102575659839f9fb6d363fc.json",
+        "job": "20261215-061451-boot-u06-u10-json-co-u10-landed-tests-4b197fe7",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "U10.3",
+      "U10.5"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 12
+    },
+    "timeToFirstUsefulSeconds": 1200.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "The annotated-member and conversion boundary of examples/589-boot-constructor-default-duration/caller/PublicCaller.java (as of a2597cc1379d) is kept, with a Period field, an explicit unit and the conversion service called directly in place of a bound Duration. No observation or verdict of that example is reused. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the build JDK and the conditional buildSrc rule at setup.",
+  "planSha256": "0e0d94fe7bbd42cebf942980a46d90a1109143d6a174e116bb1b941bb7664496",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/51892",
+    "revisions": {
+      "parent": "9e93588936652588e8ed399c7a9741e0ec3db4e9",
+      "fix": "e4b2ecf93423f99f8224768b7e981be7e462300d"
+    },
+    "trees": {
+      "parent": "19ae0bc1ba1d614d130d550e7af4bc4f6b6a63e4",
+      "fix": "5bea169c4ffe223ecb516f3e129021c400ab0e8e"
+    },
+    "changedFiles": 3,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/convert/PeriodStyle.java",
+            "blob": "1feaafe59d34b778ff19605922e0fef6d7d25813",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/convert/PeriodStyle.java",
+            "blob": "cb73a7142ad585feaf3e86bf339ed102e16f2bf2",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/convert/PeriodStyleTests.java",
+            "blob": "27f093a7ea8272737bc19b1c4a945493a5182743",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/convert/PeriodStyleTests.java",
+            "blob": "7de907443f3b11b6cf2d1cef1673ae21b09a3bd2",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/convert/PeriodToStringConverterTests.java",
+            "blob": "6ee242476983a76a002496eb0d653aa5a3b75693",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/convert/PeriodToStringConverterTests.java",
+            "blob": "a975ef5d3279120bc5fb50aa02dea7dc1264722e",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "U10.1",
+      "domain": "Print zero with `WEEKS`, then parse the result.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "`IllegalStateException` mentioning `WEEKS` → `\"0w\"`, which parses as `Period.ZERO`.",
+      "basis": "Zero weeks spans zero days. The simple grammar accepts `w` and the selected unit determines the zero suffix.",
+      "falsifier": "The merge prints `\"0d\"`, rejects zero or cannot read its own text.",
+      "control": "U10.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "print threw java.lang.IllegalStateException message=intValue cannot be extracted from WEEKS cause=null / afterwards print(ZERO, DAYS)=0d"
+        },
+        "fix": {
+          "return": "print=0w / parse=P0D equalsInput=true isZero=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "observed": {
+            "return": "print threw java.lang.IllegalStateException message=intValue cannot be extracted from WEEKS cause=null / afterwards print(ZERO, DAYS)=0d"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "observed": {
+            "return": "print=0w / parse=P0D equalsInput=true isZero=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U10.2",
+      "domain": "Change only the value to `Period.ofWeeks(1)`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both print `\"7d\"` and read back `Period.ofDays(7)`.",
+      "basis": "A nonzero `Period` stores a week as seven days. Simple output uses the stored components.",
+      "falsifier": "Either version gives `\"1w\"` or rounds down to zero.",
+      "control": "U10.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "print=7d / parse=P7D equalsInput=true isZero=false"
+        },
+        "fix": {
+          "return": "print=7d / parse=P7D equalsInput=true isZero=false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "observed": {
+            "return": "print=7d / parse=P7D equalsInput=true isZero=false"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "observed": {
+            "return": "print=7d / parse=P7D equalsInput=true isZero=false"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U10.3",
+      "domain": "Print `Period.ZERO` using `ChronoUnit.YEARS`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both print `\"0y\"` and parse back to zero.",
+      "basis": "Zero with an established year suffix is covered by the existing converter examples.",
+      "falsifier": "The merge always chooses weeks for zero.",
+      "control": "U10.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "print=0y / parse=P0D equalsInput=true isZero=true"
+        },
+        "fix": {
+          "return": "print=0y / parse=P0D equalsInput=true isZero=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "observed": {
+            "return": "print=0y / parse=P0D equalsInput=true isZero=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "observed": {
+            "return": "print=0y / parse=P0D equalsInput=true isZero=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U10.4",
+      "domain": "Convert zero with `new ApplicationConversionService().convert` using a `TypeDescriptor` for a `Period` field bearing `@PeriodFormat(PeriodStyle.SIMPLE)` and `@PeriodUnit(ChronoUnit.WEEKS)`, targeting `TypeDescriptor.valueOf(String.class)`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Conversion fails with an `IllegalStateException` in the cause chain → a `String` equal to `\"0w\"`.",
+      "basis": "The field supplies the same style and unit as the direct call. A fallback ISO conversion would render `\"P0D\"`.",
+      "falsifier": "Direct printing succeeds on the merge but field conversion fails or returns ISO text.",
+      "control": "U10.5",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "throws": "org.springframework.core.convert.ConversionFailedException",
+          "causes": [
+            "org.springframework.core.convert.ConversionFailedException",
+            "java.lang.IllegalStateException"
+          ]
+        },
+        "fix": {
+          "return": "annotated=true / class=java.lang.String value=0w iso=P0D"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "observed": {
+            "throws": "org.springframework.core.convert.ConversionFailedException",
+            "causes": [
+              "org.springframework.core.convert.ConversionFailedException",
+              "java.lang.IllegalStateException"
+            ]
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "observed": {
+            "return": "annotated=true / class=java.lang.String value=0w iso=P0D"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U10.5",
+      "domain": "Convert `Period.ofDays(3)` through the same service and the same annotated field’s descriptor.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return the String `3d`, and not the ISO text `P3D`.",
+      "basis": "A nonzero period is printed from its stored components, which the change leaves alone. The descriptor, the converter and the style are in use on both revisions.",
+      "falsifier": "Either revision fails or returns ISO text: the descriptor would then not carry the annotations, and U10.4 would say nothing about the change.",
+      "control": "U10.5",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "annotated=true / class=java.lang.String value=3d iso=P3D"
+        },
+        "fix": {
+          "return": "annotated=true / class=java.lang.String value=3d iso=P3D"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "observed": {
+            "return": "annotated=true / class=java.lang.String value=3d iso=P3D"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "observed": {
+            "return": "annotated=true / class=java.lang.String value=3d iso=P3D"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U10.6",
+      "domain": "Print `Period.ZERO` under no unit and under each of the 16 `ChronoUnit` constants in their declared order, and read every printed text back.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent: `0d` for no unit and for DAYS, `0m` for MONTHS, `0y` for YEARS, IllegalStateException for WEEKS and IllegalArgumentException for the other twelve. Landing: the same, but WEEKS prints `0w`. Every printed text reads back as zero.",
+      "basis": "The style knows four units. The change makes zero printable in the one that had no accessor, and leaves the units it does not know refused.",
+      "falsifier": "The landing changes the answer for any unit but WEEKS, or a printed zero does not read back as zero.",
+      "control": "U10.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "null=0d~P0D NANOS=IllegalArgumentException MICROS=IllegalArgumentException MILLIS=IllegalArgumentException SECONDS=IllegalArgumentException MINUTES=IllegalArgumentException HOURS=IllegalArgumentException HALF_DAYS=IllegalArgumentException DAYS=0d~P0D WEEKS=IllegalStateException MONTHS=0m~P0D YEARS=0y~P0D DECADES=IllegalArgumentException CENTURIES=IllegalArgumentException MILLENNIA=IllegalArgumentException ERAS=IllegalArgumentException FOREVER=IllegalArgumentException / printed=4 failed=13"
+        },
+        "fix": {
+          "return": "null=0d~P0D NANOS=IllegalArgumentException MICROS=IllegalArgumentException MILLIS=IllegalArgumentException SECONDS=IllegalArgumentException MINUTES=IllegalArgumentException HOURS=IllegalArgumentException HALF_DAYS=IllegalArgumentException DAYS=0d~P0D WEEKS=0w~P0D MONTHS=0m~P0D YEARS=0y~P0D DECADES=IllegalArgumentException CENTURIES=IllegalArgumentException MILLENNIA=IllegalArgumentException ERAS=IllegalArgumentException FOREVER=IllegalArgumentException / printed=5 failed=12"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "observed": {
+            "return": "null=0d~P0D NANOS=IllegalArgumentException MICROS=IllegalArgumentException MILLIS=IllegalArgumentException SECONDS=IllegalArgumentException MINUTES=IllegalArgumentException HOURS=IllegalArgumentException HALF_DAYS=IllegalArgumentException DAYS=0d~P0D WEEKS=IllegalStateException MONTHS=0m~P0D YEARS=0y~P0D DECADES=IllegalArgumentException CENTURIES=IllegalArgumentException MILLENNIA=IllegalArgumentException ERAS=IllegalArgumentException FOREVER=IllegalArgumentException / printed=4 failed=13"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-120827-boot-u06-u10-json-co-u10-199908fd/observations.json",
+          "observed": {
+            "return": "null=0d~P0D NANOS=IllegalArgumentException MICROS=IllegalArgumentException MILLIS=IllegalArgumentException SECONDS=IllegalArgumentException MINUTES=IllegalArgumentException HOURS=IllegalArgumentException HALF_DAYS=IllegalArgumentException DAYS=0d~P0D WEEKS=0w~P0D MONTHS=0m~P0D YEARS=0y~P0D DECADES=IllegalArgumentException CENTURIES=IllegalArgumentException MILLENNIA=IllegalArgumentException ERAS=IllegalArgumentException FOREVER=IllegalArgumentException / printed=5 failed=12"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 6
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "U10.1",
+      "U10.2",
+      "U10.3",
+      "U10.4",
+      "U10.5",
+      "U10.6"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "6d6090ad43abe3041cf21daccf23187e8f5b136d9102575659839f9fb6d363fc",
+        "jobReceiptSha256": "66af25215c2ec553dba179e0e7a7b90e3dc929f581a5b5fa43ffd8cc854b8252",
+        "revisions": {
+          "parent": "9e93588936652588e8ed399c7a9741e0ec3db4e9",
+          "fix": "e4b2ecf93423f99f8224768b7e981be7e462300d"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "6d6090ad43abe3041cf21daccf23187e8f5b136d9102575659839f9fb6d363fc",
+        "jobReceiptSha256": "66af25215c2ec553dba179e0e7a7b90e3dc929f581a5b5fa43ffd8cc854b8252",
+        "revisions": {
+          "parent": "9e93588936652588e8ed399c7a9741e0ec3db4e9",
+          "fix": "e4b2ecf93423f99f8224768b7e981be7e462300d"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows U10.1 to U10.4 are the brief’s. Rows U10.5 to U10.6 were added by this run and registered with them, before any measurement. The observations are of PeriodStyle.SIMPLE and ApplicationConversionService on the two pinned core/spring-boot archives, released Spring Framework 7.0.9 and Temurin 25.0.5+8. Parsing with a unit, the ISO style and binding through an application context are outside them. U10.6 covers Period.ZERO under every ChronoUnit and under none; nonzero periods are asked in U10.2 and U10.5 alone.",
+  "findings": []
+}
