@@ -458,26 +458,16 @@ impl Shared {
         Ok(writer)
     }
 
-    /// Remove what follows from the journal and is no longer in use.
+    /// Remove what follows from the journal and is no longer in use. Only names
+    /// that this module makes, so nothing a person left here is lost.
     fn sweep(&self, tip: &Tip) -> Result<()> {
-        // Only names produced by Tip::save, Tip::log and table::write belong to us.
-        let hex = |s: &str, len| s.len() == len && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
-        let log = tip.log();
-        for file in fs::read_dir(self.dir.join("rows"))? {
+        let made = |part: Option<&str>, size| part.is_some_and(|part| part.len() == size && part.bytes().all(|b| b.is_ascii_hexdigit()));
+        for file in fs::read_dir(self.dir.join("rows"))?.chain(fs::read_dir(&self.dir)?) {
             let file = file?;
-            let name = file.file_name();
-            let Some(name) = name.to_str() else { continue };
-            let stale_log = name != log && name.strip_suffix(".log").is_some_and(|s| hex(s, 16));
-            let stale_table = name.strip_suffix(".table").is_some_and(|s| hex(s, 32))
-                && !tip.tables.iter().any(|listing| listing.name == name);
-            if (stale_log || stale_table) && file.file_type()?.is_file() { fs::remove_file(file.path())?; }
-        }
-        for file in fs::read_dir(&self.dir)? {
-            let file = file?;
-            let name = file.file_name();
-            if name.to_str().and_then(|s| s.strip_prefix("new-")).is_some_and(|s| hex(s, 32)) && file.file_type()?.is_file() {
-                fs::remove_file(file.path())?;
-            }
+            let name = file.file_name().to_string_lossy().into_owned();
+            let used = name == tip.log() || tip.tables.iter().any(|listing| listing.name == name);
+            let ours = made(name.strip_suffix(".log"), 16) || made(name.strip_suffix(".table"), 32) || made(name.strip_prefix("new-"), 32);
+            if ours && !used { fs::remove_file(file.path())?; }
         }
         Ok(())
     }

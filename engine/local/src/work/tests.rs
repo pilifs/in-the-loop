@@ -249,7 +249,8 @@ fn upkeep_keeps_few_files_and_hidden_rows_disappear() {
     let temp = Temp::new();
     let shared = temp.journal();
     let keep = [shared.path().join("operator.log"), shared.path().join("new-notes")];
-    for path in &keep { fs::write(path, b"keep").unwrap(); }
+    let unfinished = shared.path().join(format!("new-{}", fresh().unwrap()));
+    for path in keep.iter().chain([&unfinished]) { fs::write(path, b"keep").unwrap(); }
     for i in 0..60 {
         let id = format!("e{i}");
         shared.apply(&request(3 * i, json!([{"record": {"id": id, "kind": "K", "item": "i", "consumers": ["c"]}}])), 0).unwrap();
@@ -258,6 +259,7 @@ fn upkeep_keeps_few_files_and_hidden_rows_disappear() {
     }
     assert_eq!(shared.audit().unwrap().segments, 61);
     for path in &keep { assert_eq!(fs::read(path).unwrap(), b"keep"); }
+    assert!(!unfinished.exists());
     let view = shared.read(|_, view| Ok((view.tables.len(), view.recent.len()))).unwrap().0;
     assert!(view.0 <= 4 && view.1 == 0, "{view:?}");
     assert_eq!(fs::read_dir(shared.path().join("rows")).unwrap().count(), view.0);
@@ -274,7 +276,7 @@ fn a_backup_needs_the_requested_head_and_its_snapshots() {
     let (temp, into) = (Temp::new(), Temp::new());
     let shared = temp.journal();
     let empty = shared.backup(&into.0).unwrap();
-    for request in &script()[..3] { shared.apply(request, 0).unwrap(); }
+    for request in &script()[..6] { shared.apply(request, 0).unwrap(); }
     let full = shared.backup(&into.0).unwrap();
     assert!(!shared.backup(&into.0).unwrap().new);
 
@@ -283,13 +285,18 @@ fn a_backup_needs_the_requested_head_and_its_snapshots() {
     copy(&empty.path, &other.0.join(full.path.file_name().unwrap()));
     assert!(shared.backup(&other.0).is_err());
 
-    // The original event stream can still be read without the snapshot,
-    // but a restore cannot copy and resume this generation without it.
-    let snapshot = full.path.join("journal/0000000000000001/snapshot");
-    fs::write(&snapshot, b"short").unwrap();
-    assert!(verify(&full.path).is_err());
-    fs::remove_file(snapshot).unwrap();
-    assert!(verify(&full.path).is_err());
+    // Every entry can still be read without the snapshots, but a restore
+    // copies all of them and continues from the last.
+    for number in 1..3 {
+        let snapshot = full.path.join(format!("journal/{number:016x}/snapshot"));
+        let whole = fs::read(&snapshot).unwrap();
+        fs::write(&snapshot, &whole[..whole.len() - 1]).unwrap();
+        assert!(verify(&full.path).is_err(), "short snapshot {number}");
+        fs::remove_file(&snapshot).unwrap();
+        assert!(verify(&full.path).is_err(), "missing snapshot {number}");
+        fs::write(&snapshot, whole).unwrap();
+    }
+    assert_eq!(verify(&full.path).unwrap().head, full.audited.head);
 }
 
 #[test]

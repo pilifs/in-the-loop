@@ -146,7 +146,8 @@ impl Site {
 }
 
 impl Shared {
-    /// The journal of the repository around a folder.
+    /// The journal of the repository around a folder. Whose it is gets checked
+    /// here and not again, so find it anew for each piece of work.
     pub fn find(start: &Path) -> Result<Self> {
         let site = Site::new(start)?;
         let id = site.id()?.ok_or_else(|| setup("this repository has no shared journal. Create one with `itl work init`"))?;
@@ -160,8 +161,10 @@ impl Shared {
             (Some(id), Start::Fresh) => return Ok((site.open(&id)?, false)),
             (Some(id), Start::TakeOver) => {
                 let dir = site.journals.join(&id);
-                // Check that there is a journal before claiming it.
-                Shared::open(dir.clone())?;
+                // Wait for whoever writes to it. A writer also clears away
+                // unfinished files, such as the one this is about to make.
+                let shared = Shared::open(dir.clone())?;
+                let _lock = shared.lock(true)?;
                 Home::of(&site.git)?.save(&dir)?;
                 return Ok((site.open(&id)?, false));
             }

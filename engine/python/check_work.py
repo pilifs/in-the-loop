@@ -24,6 +24,28 @@ def raises(kind, act, reason=None):
     raise AssertionError(f"expected {kind.__name__}")
 
 
+def compare_with_ledger(work):
+    """Load a small ledger of the old writer, the way ledger_load.py loads the real one."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "work"))
+    import ledger_load
+
+    # One change per request separates each claim from what became of it.
+    with ledger_load.Ledger(":memory:") as ledger, patch.object(ledger_load, "BATCH", 1):
+        # Unselected commands share a generation with the next selection.
+        for name, selected in (("preview", False), ("first", True), ("second", True)):
+            ledger.issue("repo", name, "Run", "item", {}, [], select=selected)
+        # Retried work can be pending even though somebody already tried it.
+        event = ledger.fact("repo", "Note", "item", "cause", {"run": "r"}, ["worker"])
+        for now in (1, 3):
+            lease = ledger.claim("worker", seconds=10, now=now)
+            assert ledger.settle(lease, "blocked", {"reason": "fixture"}, now=now + 1)
+            assert ledger.retry(event["id"], "worker")
+        names = ledger_load.load(ledger, work)
+        compared = ledger_load.compare(ledger, work, names)
+    assert work.status()["requests"] == 8 and compared["lookup by run"]["checked"] == 1
+    assert not any(row["different"] for row in compared.values()), compared
+
+
 def check(program, base):
     os.environ["XDG_STATE_HOME"] = str(base / "state")
 
@@ -48,30 +70,6 @@ def check(program, base):
         made = list(pool.map(lambda place: itl(main / place, "init"), ["one", "two/inside"] * 2))
     assert {code for code, _, _ in made} == {0}, made
     assert len({text.split('"path"')[1] for _, text, _ in made}) == 1 and sum('"new":true' in text for _, text, _ in made) == 1, made
-
-    # Unselected commands share a generation with the next selection.
-    # Retried work can be pending even though somebody already tried it.
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "work"))
-    import ledger_load
-
-    target = repository("comparison") / "one"
-    assert itl(target, "init")[0] == 0
-    destination = Work(target, program=program)
-    with ledger_load.Ledger(":memory:") as ledger:
-        for name, selected in (("preview", False), ("first", True), ("second", True)):
-            ledger.issue("repo", name, "Run", "item", {}, [], select=selected)
-        event = ledger.fact("repo", "Note", "item", "cause", {"run": "r"}, ["worker"])
-        for now in (1, 3):
-            lease = ledger.claim("worker", seconds=10, now=now)
-            assert ledger.settle(lease, "blocked", {"reason": "fixture"}, now=now + 1)
-            assert ledger.retry(event["id"], "worker")
-        # Split the first claim from its settlement and the second from its retry.
-        with patch.object(ledger_load, "BATCH", 1):
-            names = ledger_load.load(ledger, destination)
-        assert destination.status()["requests"] == 8
-        compared = ledger_load.compare(ledger, destination, names)
-        assert compared["lookup by run"]["checked"] == 1
-        assert not any(row["different"] for row in compared.values()), compared
 
     # Every change, seen from the other checkout. Text and numbers survive as they are.
     data = {"é": ["😀\u2028\0", 1.0, 1, -0.0, 5e-324, 2**63 - 1], "none": None}
@@ -109,7 +107,8 @@ def check(program, base):
     # Whatever stops the program from recording stops the caller.
     path = Path(made[0][1].split('"path":"')[1].split('"')[0])
     journal = path / "journal"
-    raises(Unrecorded, lambda: Work(main / "one", program=program, timeout=0.0001, attempts=1).apply(PAUSE))
+    # It may finish before it is stopped, so send something that is already so.
+    raises(Unrecorded, lambda: Work(main / "one", program=program, timeout=0.0001, attempts=1).apply(ACTIVATE))
     journal.rename(path / "gone")
     raises(Unavailable, lambda: one.apply(PAUSE), "damaged journal")
     (path / "gone").rename(journal)
@@ -146,9 +145,19 @@ def check(program, base):
     raises(Refused, lambda: one.apply(settle("c", "e", "k3", "done")), "paused")
     one.apply(settle("c", "e", "k3", "retry"))
     assert one.one(claim("c", 1))["work"] and itl(main / "one", "audit")[0] == 0
+    # The label's ID becomes part of a path, so it must be one.
+    label = Path(backup) / "backup.json"
+    text = label.read_text()
+    label.write_text(text.replace('"id":"', '"id":"../'))
+    assert "invalid repository ID" in itl(main / "one", "restore", backup)[2]
+    label.write_text(text)
     damaged = Path(backup) / "journal/0000000000000000/events"
     damaged.write_bytes(damaged.read_bytes()[:-1])
     assert itl(main, "verify", backup)[0] == 2
+
+    other = repository("ledger") / "one"
+    assert itl(other, "init")[0] == 0
+    compare_with_ledger(Work(other, program=program))
 
 
 if __name__ == "__main__":

@@ -11,8 +11,10 @@ use super::{
     Identity, Journal, Recovered, Reopen, SingleFlight, SnapshotPin, Store, HASH_BYTES,
 };
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
+use std::cell::Cell;
 use std::fs::{self, File};
 use std::io::{self, Read, Seek, Write};
+use std::marker::PhantomData;
 use std::path::{Path, PathBuf};
 
 // Invalid v1 frame length. A plain Local writer cannot reopen even the
@@ -308,13 +310,15 @@ pub struct Part {
     file: File,
     base: Base,
     offset: u64,
+    // Every read moves the file's one position, so each thread needs its own.
+    unshared: PhantomData<Cell<()>>,
 }
 
 /// Open a segment by its pin, whether sealed or active. Needs no lock.
 pub fn part(path: impl AsRef<Path>, generation: &Pin) -> io::Result<Part> {
     let (mut file, base) = open(path.as_ref(), generation, false)?;
     let offset = file.stream_position()?;
-    Ok(Part { file, base, offset })
+    Ok(Part { file, base, offset, unshared: PhantomData })
 }
 
 impl Part {
