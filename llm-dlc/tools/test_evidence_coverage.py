@@ -130,14 +130,22 @@ class BriefEvidence(unittest.TestCase):
         for bad in (
             {"ref": "x"},
             dict(row, revision=123),
+            dict(row, receipt=[]),
+            dict(row, sourceCommit={}),
+            dict(row, judgments=[dict(claim="q1", status="established", role="side")]),
+            dict(row, judgments=[dict(claim="q1", status="established", role="pair", side="fix")]),
             dict(row, planSha256=None),
             dict(row, judgments=["not-a-dict"]),
             dict(row, judgments=[dict(row["judgments"][0], claim=1)]),
             dict(row, judgments=[dict(row["judgments"][0], extra="x")]),
             dict(empty_row, extra="x"),
         ):
-            with self.assertRaises(ValueError):
+            # Keep the digest consistent so these exercise the payload checks.
+            bad["ref"] = key(bad.get("revision"), {k: v for k, v in bad.items() if k not in ("ref", "revision")})
+            with self.assertRaisesRegex(ValueError, "invalid Java readback"):
                 java.validate(dict(data, javaReadback=[bad]))
+        with self.assertRaisesRegex(ValueError, "invalid Java readback"):
+            java.validate(dict(data, results=[dict(pin, receipt={})]))
         from unittest.mock import patch
         with patch("evidence_match.reconcile", side_effect=AssertionError):
             out = {}

@@ -726,6 +726,16 @@ class Integration(unittest.TestCase):
         paired, = events.job_activity(records, pair["job"])[1]
         judgment, = [j for j in paired["results"][0]["judgments"] if j["claim"] == "q1"]
         self.assertEqual((judgment["role"], judgment["inputs"]), ("pair", pair["inputs"][1:]))
+        import java_readback
+        pins = {a["job"]: dict(job=a["job"], receipt=a["receiptSha256"], sourceCommit=a["sourceCommit"])
+                for a in case.report["attempts"]}
+        rev = "c"*40
+        projected = [dict(row, revision=rev, ref=events.key(rev, row))
+                     for row in java_readback._project(root, case.path, pins)]
+        self.assertTrue(any(j["role"] == "pair" and "side" not in j
+                            for row in projected for j in row["judgments"]))
+        java_readback.validate(dict(results=list(pins.values()), sources=[dict(ref=rev, status="admitted tree")],
+                                    javaReadback=projected))
         published = dict(id="accepted", kind="ViewPublished", repository="local", aggregate="review/" + case.path,
                          files={"review.json": case.review_pin})
         linked = writer_events.evidence_links(records, [dict(payload=published)])

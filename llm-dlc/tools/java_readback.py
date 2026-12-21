@@ -137,34 +137,46 @@ def export(authority, line, work, native, streams, scratch):
             native["javaReadback"].append(dict(ref=factory.key(line, item), revision=line, **item))
 
 
+def _judgment(item):
+    if not isinstance(item, dict) or not all(isinstance(v, str) and v for v in item.values()):
+        return False
+    common = {"claim", "role", "status"}
+    if item.get("role") == "pair":
+        # The judgment cites both sides in order and has no single side.
+        return item.keys() == common
+    return (item.keys() == common | {"side"} and item["side"] in ("parent", "fix")
+            and item["role"] in ("side", "caller", "admission"))
+
+
+def _pin(row):
+    fields = ("job", "receipt", "sourceCommit")
+    if not isinstance(row, dict) or not all(isinstance(row.get(k), str) and row[k] for k in fields):
+        raise ValueError("invalid Java readback")
+    return tuple(row[k] for k in fields)
+
+
 def validate(native):
     base_keys = {"ref", "revision", "job", "case", "receipt", "sourceCommit", "judgments"}
-    checked_keys = base_keys | {"planSha256", "handoffSha256", "executionSha256", "reviewSha256", "registrations"}
-    judgment_keys = {"claim", "side", "role", "status"}
-    pins = {(r.get("job"), r.get("receipt"), r.get("sourceCommit"))
-            for r in native.get("results", ()) if isinstance(r, dict)}
-    lines = {s.get("ref") for s in native.get("sources", ())
-             if isinstance(s, dict) and s.get("status") == "admitted tree"}
+    hashes = {"planSha256", "handoffSha256", "executionSha256", "reviewSha256"}
+    checked_keys = base_keys | hashes | {"registrations"}
+    pins = {_pin(r) for r in native.get("results", ())}
+    lines = {s["ref"] for s in native.get("sources", ()) if isinstance(s, dict)
+             and isinstance(s.get("ref"), str) and s.get("status") == "admitted tree"}
     seen = set()
     for row in native["javaReadback"]:
-        if not isinstance(row, dict):
-            raise ValueError("invalid Java readback")
+        job, receipt, source = _pin(row)
         judgments = row.get("judgments")
-        expected_keys = checked_keys if judgments else base_keys
         rev = row.get("revision")
-        job = row.get("job")
-        item = {k: v for k, v in row.items() if k not in ("ref", "revision")}
-        if (row.keys() != expected_keys or not _case(row.get("case"))
+        if (row.keys() != (checked_keys if judgments else base_keys) or not _case(row["case"])
                 or not isinstance(rev, str) or rev not in lines or not re.fullmatch("[0-9a-f]{40}", rev)
-                or not isinstance(job, str) or (job, row.get("receipt"), row.get("sourceCommit")) not in pins
-                or job in seen or row.get("ref") != factory.key(rev, item)
-                or not isinstance(judgments, list)
-                or judgments and (type(row.get("registrations")) is not int or row["registrations"] <= 0
-                    or not all(isinstance(row.get(k), str) and re.fullmatch("[0-9a-f]{64}", row[k]) for k in (
-                        "planSha256", "handoffSha256", "executionSha256", "reviewSha256"))
-                    or not all(isinstance(j, dict) and j.keys() == judgment_keys
-                               and j["side"] in ("parent", "fix")
-                               and all(isinstance(j[k], str) and j[k] for k in ("claim", "role", "status"))
-                               for j in judgments))):
+                or not re.fullmatch("[0-9a-f]{64}", receipt) or not re.fullmatch("[0-9a-f]{40}", source)
+                or (job, receipt, source) not in pins or job in seen or not isinstance(judgments, list)):
+            raise ValueError("invalid Java readback")
+        if judgments and (type(row["registrations"]) is not int or row["registrations"] <= 0
+                          or not all(isinstance(row[k], str) and re.fullmatch("[0-9a-f]{64}", row[k]) for k in hashes)
+                          or not all(_judgment(j) for j in judgments)):
+            raise ValueError("invalid Java readback")
+        item = {k: v for k, v in row.items() if k not in ("ref", "revision")}
+        if row["ref"] != factory.key(rev, item):
             raise ValueError("invalid Java readback")
         seen.add(job)
