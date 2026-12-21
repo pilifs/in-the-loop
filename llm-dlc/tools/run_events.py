@@ -192,7 +192,8 @@ def legs(rows, turns, *, on_gap=None):
                 continue
             raise ValueError("turn refers to a different controller")
         attached.append(turn)
-        leg["turns"].append(fields(turn, "client selection invocation supplied result interruption submissions jobs planActions itlSession cycle purpose policy"))
+        leg["turns"].append(fields(turn, "client selection invocation supplied result interruption submissions jobs "
+                                        "planActions itlSession cycle purpose policy streamStatus progress captureFailure"))
     if progress:
         import loop_events
         loop_events.attach(progress, bindings, attached, on_gap)
@@ -200,7 +201,7 @@ def legs(rows, turns, *, on_gap=None):
 
 
 def describe(reports):
-    from client_events import describe_interruption, describe_plans, describe_policy, describe_submissions
+    from client_events import describe_interruption, describe_plans, describe_policy, describe_progress, describe_submissions
     if not reports:
         print("No recorded controller requests.")
     for leg in reports:
@@ -224,6 +225,7 @@ def describe(reports):
             if turn["result"]:
                 print("    client", turn["result"]["outcome"], turn["result"]["event"])
             describe_policy(turn, "    ")
+            describe_progress(turn, "    ")
             describe_interruption(turn, "    ")
             describe_plans(turn, "    ", detailed=False)
             describe_submissions(turn, "    ")

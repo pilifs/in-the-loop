@@ -83,10 +83,13 @@ def validate_native(native, scope):
     require(isinstance(native, dict) and isinstance(native.get("calls"), list)
             and type(native.get("exhaustive")) is bool, "expected a call roster and explicit completeness")
     for section in ("calls", "turns", "plans", "jobs", "results", "legs", "sources", "history",
-                    "editions", "deliveries", "registrations", "candidateAncestry"):
+                    "editions", "deliveries", "registrations", "candidateAncestry", "javaReadback"):
         require(isinstance(native.get(section, []), list)
                 and all(isinstance(r, dict) and isinstance(r.get("ref"), str) and r["ref"]
                         for r in native.get(section, [])), "invalid independent evidence")
+    if "javaReadback" in native:
+        import java_readback
+        java_readback.validate(native)
     candidates = set()
     for pin in native.get("candidateAncestry", []):
         require(isinstance(pin.get("candidate"), str) and re.fullmatch("[0-9a-f]{40}", pin["candidate"])
@@ -211,6 +214,15 @@ def analyze(report, streams, native):
         if "legs" in native and not item["controllerBound"]:
             issue("turn", item["event"], "unknown", [], [factory.fields(item, "stream event")],
                   "controller selection", "Verify the exact controller input to this attempt.")
+        if item.get("streamStatus") == "capture-failed":
+            issue("turn", item["event"], "capture-failed", [],
+                  [dict(stream=item["stream"], event=item["captureFailure"])],
+                  "verified stdout", "Inspect the capture failure. Provisional counts cannot verify tools.")
+            continue
+        if (item.get("progress") or {}).get("comparison") == "mismatch":
+            issue("progress", item["event"], "mismatch", [],
+                  [dict(stream=item["stream"], event=item["progress"]["event"])],
+                  "provisional totals", "Use the verified stream for tool counts.")
         if not item["binding"] or not item["supplied"] or not item["result"]:
             link = "supply" if not item["supplied"] else "binding" if not item["binding"] else "outcome"
             ended = item["result"] or not item["controllerBound"] or item["controllerEnded"]
@@ -230,6 +242,16 @@ def analyze(report, streams, native):
             issue("review", chain["job"], "unsupported", [chain["receipt"]],
                   [chain["result"]] if chain.get("result") else [], chain["firstMissing"],
                   "Verify the registration, execution and selected review or mark the workflow inapplicable.")
+    if "javaReadback" in native:
+        verified = {(r["job"], r["receipt"], r["sourceCommit"]) for r in work["results"] if r["state"] == "matched"}
+        report["javaReadback"] = []
+        for row in native["javaReadback"]:
+            if (row["job"], row["receipt"], row["sourceCommit"]) not in verified:
+                raise ValueError("Java readback has no matching collector observation")
+            report["javaReadback"].append(row)
+            if not row["judgments"]:
+                issue("Java readback", row["job"], "unavailable", [row["receipt"]], [],
+                      "matching published review", "Check the admitted plan, handoff and review at this cut.")
     # Independent exhibits remain inspectable and separate from observations.
     report["native"] = factory.fields(native, "calls turns plans legs registrations editions deliveries manifests")
     for finding in findings:
@@ -292,6 +314,11 @@ def compare(first, later):
                     value = item.get(field)
                     if value:
                         refs[field, stream, value["event"] if isinstance(value, dict) else value] = item["event"]
+                for field in ("policy", "progress"):
+                    if event := (item.get(field) or {}).get("event"):
+                        refs[field, stream, event] = item["event"]
+                if failure := item.get("captureFailure"):
+                    refs["capture failure", stream, failure] = item["event"]
                 for event in item.get("toolEvents", []):
                     refs["tool", stream, event] = item["event"]
         for item in report["plans"].get("operations", []):
@@ -315,6 +342,7 @@ def compare(first, later):
         for unit in ("clients", "plans"):
             known.update(r["expected"] for r in report[unit]["comparisons"]
                          if not unmatched or r["state"] not in ("matched", "shared fact"))
+        known.update(r["ref"] for r in report.get("javaReadback", []))
         for unit in ("deliveries", "editions", "registrations"):
             known.update(r["ref"] for r in report["native"].get(unit, []))
         return known
@@ -347,7 +375,7 @@ def summary(report):
             results = leg["results"]
             costs = [r["turnUsd"] for r in results if r["turnUsd"] is not None]
             steps = [r["steps"] for r in results if r["steps"] is not None]
-            billed = f"${sum(costs):.2f} for {count(len(costs), 'priced result')}" if costs else "cost unknown"
+            billed = f"${sum(costs):.2f} subtotal for {count(len(costs), 'priced result')}" if costs else "cost unknown"
             measured = f"{count(sum(steps), 'step')} for {count(len(steps), 'measured result')}" if steps else "steps unknown"
             yield (f"  {leg['phase']} · {count(leg['selections'], 'client selection')} · "
                    f"{count(len(results), 'recorded result')} · {billed} · {measured}.")
@@ -356,6 +384,11 @@ def summary(report):
                 yield (f"    {t['client']} {t.get('purpose') or 'turn'} {cycle} · "
                        f"{count(t['paired'], 'paired tool')} · {count(len(t['candidates']), 'candidate')} · "
                        f"{count(len(t['work']), 'verified receipt')}.")
+                if status := t.get("streamStatus"):
+                    yield f"      Claude stream · {status}."
+                if progress := t.get("progress"):
+                    yield (f"      Provisional · {progress['started']} started · {progress['finished']} finished · "
+                           f"{progress['results']} results · {progress['comparison']}.")
             for decision in leg["cycleDecisions"]:
                 yield f"    Cycle {decision['cycle']} · {decision['decision']} ({decision['basis']})."
             for policy in leg["compactionPolicy"]:
@@ -375,6 +408,8 @@ def summary(report):
         linked = sum(bool(row["assertions"]) for row in commits)
         checked = sum(row["assertions"] is not None for row in commits)
         yield f"{included} confirmed on the admitted line. Active invocation links on {linked} of {checked} checked."
+        if suggestions := sum("suggestedLink" in row for row in commits):
+            yield f"{count(suggestions, 'link suggestion')} for explicit review in the originating worktree."
     if c["unconfirmedSubmissions"]:
         yield f"{count(c['unconfirmedSubmissions'], 'submission attempt')} without a confirmed return."
     if c["missingCalls"]:
@@ -393,6 +428,9 @@ def summary(report):
               if clients["knownCalls"] else "No independent client attempt roster.")
     yield (f"{roster} {count(sum(t['paired'] for t in clients['observations']), 'paired tool call')}. "
            f"{count(report['plans']['facts'], 'plan fact')}.")
+    if report["plans"].get("knownCalls"):
+        yield (f"{count(report['plans']['matchedFacts'], 'matched plan fact')} from "
+               f"{count(report['plans']['knownCalls'], 'independent plan call')}.")
     if operations := report["plans"].get("operations"):
         outcomes = Counter(row["outcome"] for row in operations)
         yield (f"{count(report['plans']['observedCalls'], 'plan operation')} started in scope. "
@@ -422,9 +460,14 @@ def summary(report):
         matched = sum(bool(row["receipts"]) for row in finishes)
         yield (f"{count(len(finishes), 'runner completion')}. {matched} linked to collected bytes. "
                f"{len(finishes) - matched} without a matching receipt in this interval.")
+    if "javaReadback" in report:
+        rows = report["javaReadback"]
+        checked = [row for row in rows if row["judgments"]]
+        yield (f"Separate Java readback · {len(checked)} of {len(rows)} receipts · "
+               f"{count(sum(len(r['judgments']) for r in rows), 'reconstructed judgment')}.")
     if report["reviews"]:
         supported = Counter(row["strongest"] for row in report["reviews"])
-        yield "Strongest evidence per chain · " + ", ".join(f"{n} at {level}" for level, n in supported.items())
+        yield "Strongest journal evidence per chain · " + ", ".join(f"{n} at {level}" for level, n in supported.items())
     yield report["status"].capitalize() + "".join(f" · {n} {k}" for k, n in reasons.items())
 
 

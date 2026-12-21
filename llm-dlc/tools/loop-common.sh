@@ -25,13 +25,15 @@ conductor_dir = os.environ.get("LOOP_CONDUCTOR")
 conductor_wait = int(os.environ.get("FEATURE_LOOP_CONDUCTOR_WAIT") or 900)
 over = threading.Event()  # the turn has ended by itself
 waiter = None
-recording = None
+recording = provisional = None
 if os.environ.get("LOOP_EVENT_MARKER"):
     try:
         sys.path.insert(0, os.path.dirname(os.path.realpath(os.environ["ITL_PROGRESS_SCRIPT"])))
         import loop_events
         recording = loop_events.Progress(os.environ["LOOP_EVENT_MARKER"], os.environ["LOOP_EVENT_CLI"],
                                          os.environ.get("LOOP_TURN_KIND") == "compact")
+        if os.environ.get("LOOP_TURN_CLIENT") == "claude":
+            provisional = loop_events.ClaudeProgress(recording.path, recording.cli, recording.manual)
     except Exception:
         say("ITL loop observations unavailable")
 
@@ -269,12 +271,23 @@ def event(e):
                 "the cost of this turn alone" if e.get("client") in ("codex", "agy") or "turn_cost_usd" in e
                 else "the running total of its session, not the cost of this turn"))
 
+def progress(row):
+    if provisional:
+        try:
+            provisional.see(row)
+        except Exception:
+            provisional.failed = True
+
+eof = False
 try:
     for line in sys.stdin:
         try:
             read = json.loads(line)
         except ValueError:
             continue
+        result = isinstance(read, dict) and read.get("type") == "result"
+        if not result:
+            progress(read)
         if clock is not None:
             try:
                 clock.see(read)  # before the line is shown: a result is recorded with the calls that ended before it
@@ -289,6 +302,12 @@ try:
             event(read)
         except (ValueError, KeyError, TypeError, AttributeError):
             pass
+        finally:
+            # Cost accounting and the result append can outlast the coalescing
+            # window. Start it only when the next read can see EOF.
+            if result:
+                progress(read)
+    eof = True
 except KeyboardInterrupt:
     pass
 # A turn of a run that ended with no result (ended from outside, or its client died) cost something nobody reported:
@@ -301,6 +320,8 @@ if not results and costs is not None and conductor_dir and os.environ.get("LOOP_
         pass
 # A question still open when the turn ends is settled before the loop reads what came of it.
 over.set()
+if provisional:
+    provisional.close(eof)
 if recording:
     recording.close()
 if mirror is not None:

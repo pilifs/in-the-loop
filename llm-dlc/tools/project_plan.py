@@ -339,6 +339,12 @@ def renamed(plan: dict, pairs: dict[str, str]) -> dict:
 def observe_plan(root, directory, pin, action):
     """Optional history after checking or revising a plan. Reading a plan has no effects."""
     if os.environ.get("ITL_EVENT_CLI"):
+        if os.environ.get("ITL_EVENT_ATTEMPT_ROSTER") and os.environ.get("ITL_EVENT_INPUT"):
+            try:
+                import observation_roster
+                observation_roster.plan(root, os.environ, directory, pin, action)
+            except Exception:
+                print("ITL plan attempt roster gap", file=sys.stderr)
         try:
             import claim_events
             claim_events.record(root, directory, pin, action)

@@ -287,7 +287,34 @@ class PrivateCache(unittest.TestCase):
                 calls.append(1)
                 (spool / str(len(calls))).mkdir()
                 return jobs
-            self.assertFalse(upcoming._refresh(writer, read_jobs=racing))
+            detail = {}
+            self.assertFalse(upcoming._refresh(writer, read_jobs=racing, detail=detail))
+            self.assertEqual((detail["outcome"], detail["sources"]), ("superseded", ["jobs"]))
+            with mock.patch.object(upcoming, "_attempt", (writer.directory, detail)), mock.patch.object(
+                    upcoming, "_refresh", side_effect=RuntimeError("private-text")):
+                upcoming.refresh(writer, wait=True)
+                health = upcoming.health(writer, detail["observedAt"] + 130)
+                self.assertEqual(health["outcome"], "failed")
+                self.assertNotIn("sources", health)
+                self.assertEqual(health["ageSeconds"], 130)
+                self.assertTrue(health["expired"])
+                self.assertNotIn("private-text", json.dumps(health))
+            with mock.patch.object(upcoming, "_attempt", None):
+                cold = upcoming.health(writer, detail["observedAt"] + 130)
+                self.assertEqual(cold["outcome"], "unknown")
+                self.assertEqual(cold["ageSeconds"], 130)
+                self.assertTrue(cold["expired"])
+            retry_detail = {}
+            outcomes = [upcoming._Moved("jobs"), None]
+            def moved_then_missing(*_args):
+                nxt = outcomes.pop(0)
+                if isinstance(nxt, Exception):
+                    raise nxt
+                return nxt
+            with mock.patch.object(upcoming, "_unchanged", return_value=False), mock.patch.object(
+                    upcoming, "_materialize", side_effect=moved_then_missing):
+                self.assertFalse(upcoming._refresh(writer, detail=retry_detail))
+                self.assertEqual(retry_detail, {"outcome": "unavailable"})
             self.assertEqual(len(calls), 2)
             self.assertEqual(path.read_bytes(), before)
             self.assertEqual(upcoming.read(writer, options())["state"], "stale")
@@ -301,7 +328,25 @@ class PrivateCache(unittest.TestCase):
             path = writer.directory / upcoming.CACHE
             path.chmod(0o644)
             self.assertEqual(upcoming.read(writer, options())["state"], "unknown")
-            path.chmod(0o600)
+            with mock.patch.object(upcoming, "_attempt", None):
+                self.assertNotIn("ageSeconds", upcoming.health(writer, time.time()))
+                path.chmod(0o600)
+                saved = path.with_suffix(".saved")
+                path.rename(saved)
+                path.symlink_to(saved)
+                with mock.patch.object(upcoming.sqlite3, "connect", side_effect=AssertionError):
+                    self.assertNotIn("ageSeconds", upcoming.health(writer, time.time()))
+                    self.assertFalse(upcoming._unchanged(writer, writer.root, time.time(), {}))
+                path.unlink()
+                with contextlib.closing(sqlite3.connect(path)) as db:
+                    path.chmod(0o600)
+                    db.execute("CREATE TABLE header(meta TEXT)")
+                    for bad in (json.dumps(dict(schema=upcoming.SCHEMA, observedAt=True)), "["*2000 + "]"*2000):
+                        db.execute("DELETE FROM header")
+                        db.execute("INSERT INTO header VALUES (?)", (bad,))
+                        db.commit()
+                        self.assertNotIn("observedAt", upcoming.health(writer, time.time()))
+                saved.replace(path)
             with mock.patch.object(upcoming, "IMPLEMENTATION", "another"):
                 self.assertEqual(upcoming.read(writer, options())["state"], "unknown")
             writer.set_mode("paused")

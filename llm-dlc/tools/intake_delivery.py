@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import contextlib
 import copy
+import json
 import os
 import sys
 from pathlib import Path
@@ -109,7 +110,14 @@ def _apply(api, root, args, prepare):
     data = state.read(root)
     prior = next((e for e in data["entries"] if e.get("intake", {}).get("request") == expected), None)
     if prior:
+        if prior["intake"].get("reviewAmendment"):
+            return {"name": prior["name"], "alreadyAdmitted": True, "revision": prior["intake"]["commit"]}, []
         return _finish(api, root, prior["name"])
+    if args.operation == "update" and args.confirm:
+        prior = next((e for e in data["entries"] if e["name"] == args.target and
+                      e.get("intake", {}).get("reviewAmendment", {}).get("request") == expected), None)
+        if prior:
+            return _finish(api, root, prior["name"])
     view, entry, doc, source = prepare(api, root, copy.deepcopy(data), args)
     if view["preview"] != expected:
         raise Problem("stale preview. Review the current submission, settings and position again")
@@ -123,6 +131,36 @@ def _apply(api, root, args, prepare):
             raise Problem("earlySetup requires interactive confirmation or an explicit watcher override authorized by the user")
         if view["warnings"]:
             raise Problem("review these warnings with the user before confirming manually")
+    if view.get("reviewAmendment"):
+        # Keep the same input selection. Serialize the settings save with both
+        # handover and launch reservation, then publish only its audit record.
+        with api.handover_lock(root), api.queue_lock(root, "confirming a review amendment"):
+            state.recover_audit(root)
+            authority = writer_workspace.configured(root)
+            if not authority:
+                raise Problem("the writer selection is unavailable")
+            with authority.lock():
+                data = state.read(root)
+                before = copy.deepcopy(data)
+                current, entry, _, _ = prepare(api, root, data, args, confirming=True)
+                if current["preview"] != expected:
+                    raise Problem("stale review amendment. Preview the stopped domain again")
+                amendment = dict(current["reviewAmendment"], request=expected)
+                pin = amendment.get("templateSha256")
+                if pin and pin != entry["intake"].get("reviewAmendment", {}).get("templateSha256"):
+                    import writer_runs
+                    template = inbox.read(root / api.single_run.REVIEW_TEMPLATE)
+                    if db.sha256_bytes(template) != pin:
+                        raise Problem("the review template changed before confirmation")
+                    writer_runs.input_file(authority, template)
+                state.update_entry(entry, intake=dict(entry["intake"], pending=True, reviewAmendment=amendment))
+                decision, = journal(api, args, entry, current)
+                # This is an override on the queue. Only an original intake
+                # decision identifies a newly admitted definition for ITL.
+                del decision["definitionSha256"]
+                decision["reviewAmendment"] = dict(amendment)
+                state.write(root, data, before=before, intake=amendment, records=[decision])
+        return _finish(api, root, entry["name"])
     staged = stored(root, expected)
     db.write_atomic(staged, doc["raw"])
     metadata = view["artifacts"]
@@ -174,11 +212,52 @@ def finish(api, root, name):
     return observed(root, receipt, paths)
 
 
+def _review_journal(root, entry, amendment, effective):
+    """A valid shard for a different confirmation cannot clear this pending amendment."""
+    paths = amendment.get("journal")
+    failure = "the saved review decision changed before publication"
+    if not isinstance(paths, list) or len(paths) != 1 or not isinstance(paths[0], str):
+        raise Problem(failure)
+    path = Path(paths[0])
+    try:
+        match = state.JOURNAL_NAME.fullmatch(path.relative_to(state.JOURNAL_DIR).as_posix())
+        if not match or path.as_posix() != paths[0]:
+            raise Problem(failure)
+        inbox.safe_dir(root, path)
+        raw = inbox.read(root / path)
+        decision = json.loads(raw)
+    except (OSError, ValueError, RecursionError):
+        raise Problem(failure) from None
+    intent = {k: v for k, v in amendment.items() if k not in ("journal", "commit")}
+    if (db.sha256_bytes(raw)[:12] != match[4] or not isinstance(decision, dict)
+            or decision.get("action") != "set" or decision.get("name") != entry["name"]
+            or decision.get("reviewAmendment") != intent
+            or not isinstance(decision.get("settings"), dict) or not decision["settings"]
+            or any(k not in effective or effective[k] != v for k, v in decision["settings"].items())):
+        raise Problem(failure)
+    return paths
+
+
 def _finish(api, root, name):
     with api.queue_lock(root, "reading an intake receipt"):
         state.recover_audit(root)
-        entry = find(state.read(root), name)
+        data = state.read(root)
+        entry = find(data, name)
     marker = entry["intake"]
+    if amendment := marker.get("reviewAmendment"):
+        if amendment.get("commit"):
+            return {"name": name, "alreadyUpdated": True, "commit": amendment["commit"]}, []
+        paths = _review_journal(root, entry, amendment, api.effective(data, entry))
+        api.commit(root, paths, f"Record the review settings for {name}",
+                   "Confirm the queue override for the stopped domain while preserving its admitted input.")
+        rev = verify(api, root, entry, paths, None)
+        with api.locked(root, "accepting a review amendment") as data:
+            current = find(data, name)
+            if current != entry:
+                raise Problem("the pending review changed during commit. Check it before resuming")
+            state.update_entry(current, intake=dict(marker, pending=False, reviewAmendment=dict(amendment, commit=rev)))
+        return {"name": name, "settingsUpdated": True, "commit": rev,
+                "definitionSha256": amendment["definitionSha256"], "starts": 0}, []
     if not marker.get("pending"):
         return {"name": name, "alreadyAdmitted": True, "revision": marker["commit"]}, []
     path = root / entry["copy"]

@@ -423,6 +423,14 @@
       "log_sha256": "2f3d437a14fdcacf0b4b6fc18ef88247777d0c2be398139f75b40fdeb1e4bfc2"
     },
     {
+      "change_id": "qtyqkqouwuwxtouxroynwqrppptwtyno",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden U06 follow-up validation, error handling and Claude progress coalescing",
+      "body": "Tighten input/schema validation and error boundaries across the six U06 follow-up changes: clear stale forecast sources across retry failures and report installed snapshot age on cold start in writer_upcoming.py; validate exact key/type shapes, cache repeated legacy source commits, and short-circuit empty work in java_readback.py; enforce fixed prefix and --autocompact argument checks in claude_events.py and coalesce result+EOF into one TurnProgress append in loop_events.py; convert missing/tampered retained templates and journal paths to Problem in brief_intake.py, intake_delivery.py and single_run.py; guard missing loop/pid and out-of-root/malformed requests in project_register.py; and validate timezone-aware timestamps and string digests in observation_roster.py. Verified with 176 focused tests across 10 test modules, 21/21 test_brief_intake tests after folding the new checks in, test_costs.py lint, and git diff --check.",
+      "log_sha256": "420dfeefcfdbdb57013a80a92d0d57f11b8fc577056b56ef8fac8894fa975f02"
+    },
+    {
       "change_id": "ksspsmmsxolnvruvsuxozpznxzkowmvs",
       "commit_id": null,
       "immutable": false,
@@ -441,12 +449,30 @@
       "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
       "generation": 1
     },
+    "2f3d437a14fdcacf0b4b6fc18ef88247777d0c2be398139f75b40fdeb1e4bfc2": {
+      "bytes": 8885064,
+      "lines": 1838,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "249f1ec63c1ff73733eb8002b1a9817092fbc06f226e40d4961f02b49866c1fb",
+      "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
+      "generation": 1
+    },
     "392f32047bc7468257895633b3222bf4cb894052de57235db4a2c2e77b45e579": {
       "bytes": 5514630,
       "lines": 1213,
       "gzip_bytes": null,
       "url": null,
       "cutId": "5071ed3fe52590012222b72995e6cc9e6be3253a29dc41a032c91963a4a7fc61",
+      "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
+      "generation": 1
+    },
+    "420dfeefcfdbdb57013a80a92d0d57f11b8fc577056b56ef8fac8894fa975f02": {
+      "bytes": 9766248,
+      "lines": 2085,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fe82279548716147b22c5edfbf1dcc8ccbdded19107d610309abad250d3d9b8d",
       "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
       "generation": 1
     },
@@ -504,6 +530,15 @@
       "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
       "generation": 1
     },
+    "b47c8aa15886e9410024089c670e670895971a15772f50c3ef1c8e45aa570443": {
+      "bytes": 9806232,
+      "lines": 2108,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8faa962fb8d736b271418311d56eb77e0ba8af4c3177e54354112e4adfe397cd",
+      "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
+      "generation": 1
+    },
     "c4a3d5f3fbba5b00be2a907eb325ebeb2ef94a1922423ef6eb2d1cd96484b074": {
       "bytes": 7833202,
       "lines": 1599,
@@ -528,24 +563,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "5eb675464d223d3b79cfd0f610ad4c00031260b96dd695f8815441f139fbdd7f",
-      "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
-      "generation": 1
-    },
-    "2f3d437a14fdcacf0b4b6fc18ef88247777d0c2be398139f75b40fdeb1e4bfc2": {
-      "url": null,
-      "bytes": 8885064,
-      "lines": 1838,
-      "gzip_bytes": null,
-      "cutId": "249f1ec63c1ff73733eb8002b1a9817092fbc06f226e40d4961f02b49866c1fb",
-      "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
-      "generation": 1
-    },
-    "b47c8aa15886e9410024089c670e670895971a15772f50c3ef1c8e45aa570443": {
-      "url": null,
-      "bytes": 9806232,
-      "lines": 2108,
-      "gzip_bytes": null,
-      "cutId": "8faa962fb8d736b271418311d56eb77e0ba8af4c3177e54354112e4adfe397cd",
       "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
       "generation": 1
     }

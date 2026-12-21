@@ -637,12 +637,27 @@ jobs, reads their files from one admitted tree and pins the independent receipts
 The [brief reader](llm-dlc/tools/brief_evidence.py) keeps direct writer outcomes, Git
 ancestry and active invocation assertions separate. The receipt summary counts
 each execution status once and reports withheld readiness separately.
+With `--integration --java`, the [Java reader](llm-dlc/tools/java_readback.py)
+reconstructs judgments from a matching review at that same admitted revision.
+It verifies the job, receipt, source, handoff, plan and outputs before retaining
+a separate digest-bound exhibit. No journal entry, acceptance or delivery is implied.
+The [managed Claude launch](llm-dlc/tools/claude_events.py) records the requested
+permission mode. The [loop observer](llm-dlc/tools/loop_events.py) coalesces
+provisional counts in a single background writer. Only the foreground recorder's
+verified stdout supplies tool pairs. A progress mismatch remains visible in the report.
 Loop tags use the same decision and compaction vocabulary as the observer. Only a uniquely attributed write
 or resubmission can attach a matched receipt to a client turn. Tags have no role in evidence matching.
 
 Before publication, the [optional attempt observer](jobs/job_attempt_events.py)
 records a validated direct, resubmission or batch attempt outside the publication lock.
 The [private roster](jobs/attempt_roster.py) can preserve a separate per-call receipt.
+For an opted-in managed leg, [activity receipts](llm-dlc/tools/observation_roster.py)
+preserve the exact client selection before the journal observer runs, and each
+eligible plan check or applied revision before its corresponding history write.
+Export filters by worker identity, leg, session and cutoff. Repeated calls can
+share a plan fact. A legacy prompt receipt in a mixed roster cannot count
+a selection already identified by an exact dispatch. A private receipt alone
+never proves a successful launch.
 Both stores are optional. A start alone says nothing about publication.
 Confirmed submissions cite their exact start. An uncertain append permits one
 exact readback of the whole group, never a repeat of the side effect.
@@ -1107,6 +1122,13 @@ The **Proof Workflow** starts with `brief_queue.py prove` and a public PR URL or
 
 [Brief intake](briefs/README.md) separates local submissions from the execution queue. [brief_inbox.py](llm-dlc/tools/brief_inbox.py) notifies an existing watcher. A user reviews the plan unless they submitted into the auto folder, which delegates the decision to the watcher. [brief_intake.py](llm-dlc/tools/brief_intake.py) uses the same queue resolver for preview and admission. [intake_delivery.py](llm-dlc/tools/intake_delivery.py) reserves a reviewed request and its precise journal files through the queue store. The dispatcher and writer wait for matching committed content and input selection before launching. An interrupted admission resumes without a new queue entry. [brief_artifacts.py](llm-dlc/tools/brief_artifacts.py) binds an optional supporting file router and inventory to the definition and checks the worker's copies. Inbox notes stay local.
 
+For a stopped domain, [a review amendment](llm-dlc/durable-briefs.md#adding-a-review-after-the-domain-stops)
+confirms only future review settings and the post-landing hold. The queue and writer
+recheck the current completion receipt, clean unlanded head and absence of a competing launch.
+The accepted definition, earlier launch settings and placement stay fixed.
+If the definition omitted a review prompt, the confirmation pins the default template separately.
+The handover waits for publication of the settings decision.
+
 [brief_lifecycle.py](llm-dlc/tools/brief_lifecycle.py) joins the queue journal with individual runs, legs and their own cost records. This supplies the local `intake show` command, the frozen viewer snapshot and incremental case exports. Private notes, host bindings, executable prompts and attachment bodies stay out of the projection. Missing evidence is reported on the relevant leg. The viewer accepts earlier cases without the optional lifecycle.
 
 A **durable brief record** carries the admitted Markdown body and settings in `durable-brief/v1`. [durable_brief.py](llm-dlc/tools/durable_brief.py) validates and hashes that definition, reconciles amendments, compares defaults and produces shareable results. The `durable-brief-delivery/v1` ledger holds attempts, results and history outside the definition digest. [brief_records.py](llm-dlc/tools/brief_records.py) implements the [operator commands](llm-dlc/durable-briefs.md), reconstructs legacy history from the queue, journal, run receipts and Git, and updates the affected file on watcher events. For ordinary durable entries, [brief_queue.py](llm-dlc/tools/brief_queue.py) and [single_run.py](llm-dlc/tools/single_run.py) check the admitted digest and use embedded prompt sections. [writer_runs.py](llm-dlc/tools/writer_runs.py) retains the canonical definition separately from delivery annotations when the writer is active. Legacy flat headers and headerless briefs keep their existing resolution and raw-byte custody.
@@ -1306,7 +1328,11 @@ The [transfer budget](llm-dlc/tools/transfer_budget.py) owns host request slots 
 
 The [queue state store](llm-dlc/tools/queue_state.py) owns the [versioned queue format](llm-dlc/tools/queue.schema.json), migration, lifecycle and hold transitions, the queue lock and concurrent saves. A prepared transition audit is reconciled with the state actually saved before the next write. The [settings reader](llm-dlc/tools/queue_settings.py) resolves per-entry settings across kinds and defaults.
 
-The [dispatch workflow](llm-dlc/tools/queue_dispatch.py) advances the queue under its handover lock. An independent run watcher uses a nonblocking `next --poll` in a separate process so a code handover can restart the dispatcher safely. The [phase rules](llm-dlc/tools/phase_rules.py) read run endings and setup obligations. The [project submission workflow](llm-dlc/tools/project_submission.py) pins and queues comparisons. The [blocker workflow](llm-dlc/tools/queue_blockers.py) checks the landed evidence before returning a set-aside entry.
+The [dispatch workflow](llm-dlc/tools/queue_dispatch.py) advances the queue under its handover lock. An independent run watcher uses a nonblocking `next --poll` in a separate process so a code handover can restart the dispatcher safely. The [phase rules](llm-dlc/tools/phase_rules.py) read run endings and setup obligations. The [project submission workflow](llm-dlc/tools/project_submission.py) pins and queues comparisons.
+For an active as-briefed pull-request domain, [`project-register REQUEST`](llm-dlc/tools/project_register.py)
+checks the admitted comparison index against the ordered setup, collector-backed lock
+and local mirror. It reserves the parent's cases and writes comparison, routing and
+batch files in the worker. It creates no new queue entry and starts no jobs. The [blocker workflow](llm-dlc/tools/queue_blockers.py) checks the landed evidence before returning a set-aside entry.
 
 The [architecture test](llm-dlc/tools/test_architecture.py) checks two boundaries against the tools on disk: only the queue state store writes the queue file and an entry's lifecycle fields, and only the transport, archive and redaction modules read the storage credentials. Until 2026-12-08 it also held the tools to a recorded map of import layers, cycles and deferred imports, and to size budgets, each of which could only shrink; the user removed them, preferring a refactor when one is needed to limits on agents.
 
@@ -2683,6 +2709,12 @@ Both watcher paths use [one verification keeper](llm-dlc/tools/queue_keeping.py)
 [Maintenance](llm-dlc/tools/writer_service.py) owns one service lock and a bounded observer. [Verification delegation](llm-dlc/tools/writer_maintenance.py) binds an operator selection to the local writer installation and control generation. `sync.py writer verification status` shows that selection, service health and recent comparisons. Only the operator can select `shadow`, delegate named actions with `execute`, or return to `watcher`. The default grants no service verification actions. Ordinary polling remains independent. The watcher keeps intake, family turns, dispatch, continuation, landing, publication and communication. A code change pauses new work until a clean restart or one explicitly enabled, preflighted handover.
 
 [Upcoming work](llm-dlc/tools/writer_upcoming.py) publishes one replaceable private SQLite snapshot outside the checkout. [Row selection](llm-dlc/tools/upcoming_work.py) projects the queue, job lifecycle, active waits and writer receipts using the existing policy readers. `sync.py writer upcoming` checks the identity and age of that generation from any colocated workspace. It can neither reserve work nor advance a cursor. Queue and run records, the pipeline, the admission journal and the delivery ledger remain authoritative.
+
+A stale forecast directs the watcher to `sync.py writer verification status`.
+Its health report gives the last forecast attempt, changed sources, the age of the snapshot
+and the reason for a maintenance pause. Private transfers awaiting work, retry or lease
+completion are counted even during a pause when the ledger can be read. An unavailable
+count stays unknown. A failed refresh preserves the previous observation time.
 
 [Review input classification](llm-dlc/tools/writer_review_inputs.py) binds a comparison to its registered project folder on the admitted tree. A public caller or first registration can notify its parent. It cannot open another review. For a named caller under an assessment, the collector event retains the caller directory and submitting project entry. [Review intake](llm-dlc/tools/writer_reviews.py) checks that relationship before registration and again before crediting coverage. Historical supporting triggers have a separate operator preview, `sync.py writer reconcile-backlog --non-cases --dry-run`. A matching plan digest permits the operator to mark those triggers inapplicable. The ledger keeps that disposition separate from coverage by a published review. Script scheduling compares literal paths and executable modes on both sides of the landing.
 

@@ -147,9 +147,10 @@ def preserve_run(root, name):
             return
 
 
-def export(root, brief, cli, out, *, integration=False):
+def export(root, brief, cli, out, *, integration=False, java=False):
     """Build a reader manifest from archived legs even after the workspace has gone."""
     import evidence_coverage
+    require(not java or integration, "--java requires --integration")
     evidence_coverage.external(out)
     sha = managed.pin(cli)
     legs = sorted((row for _, row in records(root) if row["controller"].get("entry") == brief),
@@ -191,6 +192,8 @@ def export(root, brief, cli, out, *, integration=False):
             if roster.exists() and row.get("controller"):
                 # Select independent calls by owner and wall interval. A
                 # missing journal start is exactly what this roster detects.
+                import observation_roster
+                observation_roster.include(native, roster, stream, legs)
                 ranges = [(datetime.fromisoformat(r["utc"]), datetime.fromisoformat(r["throughUTC"]))
                           for r in legs if r["stream"] == stream]
                 for call in attempt_roster.calls(roster, stream):
@@ -214,7 +217,7 @@ def export(root, brief, cli, out, *, integration=False):
         _, _, histories, _ = evidence_coverage.load(work / "manifest.json", cli)
         if collector:
             import brief_evidence
-            brief_evidence.enrich(root, collector, native, histories, scratch=out.parent)
+            brief_evidence.enrich(root, collector, native, histories, scratch=out.parent, java=java)
             evidence_coverage.validate_native(native, scope)
             save()
         work.rename(out)
@@ -232,6 +235,7 @@ def main():
     make.add_argument("--itl", required=True, type=Path)
     make.add_argument("--out", required=True, type=Path)
     make.add_argument("--integration", action="store_true")
+    make.add_argument("--java", action="store_true", help="reconstruct Java judgments for matched integration receipts")
     args = p.parse_args()
     root = args.root.resolve()
     try:
@@ -243,7 +247,7 @@ def main():
             path, = [p for p, r in records(root) if r["binding"] == args.binding]
             print(seal(root, path)["head"])
         else:
-            print(export(root, args.brief, args.itl, args.out.absolute(), integration=args.integration))
+            print(export(root, args.brief, args.itl, args.out.absolute(), integration=args.integration, java=args.java))
     except ERRORS as exc:
         p.error(str(exc))
 

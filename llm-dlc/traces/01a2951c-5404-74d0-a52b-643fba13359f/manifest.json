@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T13:53:09.768Z",
-  "duration_seconds": 63187,
+  "ended": "2026-12-21T14:40:40.577Z",
+  "duration_seconds": 66038,
   "stats": {
-    "turns": 46,
-    "api_calls": 2390,
-    "tool_calls": 4237,
-    "tool_errors": 62,
-    "compactions": 7,
+    "turns": 49,
+    "api_calls": 2598,
+    "tool_calls": 4620,
+    "tool_errors": 67,
+    "compactions": 8,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 4666341,
-      "output_tokens": 994628,
-      "cache_read_input_tokens": 706764769,
+      "input_tokens": 5060237,
+      "output_tokens": 1063768,
+      "cache_read_input_tokens": 757044994,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2053,
-    "Bash": 2033,
+    "exec": 2234,
+    "Bash": 2223,
     "followup_task": 65,
-    "send_message": 36,
-    "spawn_agent": 25,
+    "send_message": 40,
+    "spawn_agent": 33,
     "request_user_input_async": 12,
     "list_agents": 6,
     "sleep": 3,
@@ -150,24 +150,38 @@
     {
       "index": 7,
       "started": "2026-12-21T12:43:10.233Z",
-      "ended": "2026-12-21T13:53:09.768Z",
+      "ended": "2026-12-21T13:54:21.440Z",
       "turns": 3,
-      "api_calls": 278,
+      "api_calls": 279,
       "usage": {
-        "input_tokens": 522255,
-        "output_tokens": 99844,
-        "cache_read_input_tokens": 87218965,
+        "input_tokens": 522576,
+        "output_tokens": 103248,
+        "cache_read_input_tokens": 87733714,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 514765
+      "peak_context_tokens": 515070
+    },
+    {
+      "index": 8,
+      "started": "2026-12-21T13:54:21.446Z",
+      "ended": "2026-12-21T14:40:40.577Z",
+      "turns": 3,
+      "api_calls": 207,
+      "usage": {
+        "input_tokens": 393575,
+        "output_tokens": 65736,
+        "cache_read_input_tokens": 49765476,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 392507
     }
   ],
   "log": {
-    "sha256": "644c9cfccf40cbfb6e09be3de2bf86a945e0786e02ba12bb625fb5f4d3e21ad1",
-    "bytes": 34516786,
-    "lines": 19127,
+    "sha256": "d219302bcd79513279515319e32cd1e4046aff93c9c81b5830ecf4d6a8ffc73f",
+    "bytes": 38047993,
+    "lines": 20802,
     "gzip_bytes": null,
-    "cutId": "7fa442d7881ff29bb07e2165fcaaf07ab148227da2bd52dd2a1380dcc6480343",
+    "cutId": "c091602ee3fc91ea70d45aa703fca97d4dc7788622ca940cf181dd67f04a08c3",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -956,6 +970,94 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "644c9cfccf40cbfb6e09be3de2bf86a945e0786e02ba12bb625fb5f4d3e21ad1"
+    },
+    {
+      "change_id": "rwstzlvqlzyysswmlxzxuzlnnmwyxswm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain stale forecasts and private transfer delays",
+      "body": "Expose changed inputs, refresh outcomes, snapshot age and outstanding private transfers in maintenance health. A pause never advances the snapshot or relaxes trace checks.\n\nRan 18 focused maintenance and forecast tests, including a paused owner with a pending transfer, partial recovery and a superseded refresh.",
+      "log_sha256": "10f87a395144c96a6115c3d8e422c186c77579407961edd6625f791739df30d3"
+    },
+    {
+      "change_id": "wnxsorulqxyyukxzymnxsxwyyyzyrsvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconstruct Java judgments from selected collector receipts",
+      "body": "Add an optional Java readback to managed integration exports. Check exact job, source, registration, execution and review identities and preserve the result as separate private evidence. A sibling job cannot inherit a judgment.\n\n25 focused tests passed. Boot U06 replay recovered 60 judgments from five jobs. Finite words recovered 68 for the two cited jobs and left the two other registrations unavailable.",
+      "log_sha256": "591e6bd89e8d1e51b86afeec94f435f3d6e18e9f88cc9e3e5a3977b5cf922696"
+    },
+    {
+      "change_id": "qlqymslmmrwrmomzttpplzxvmqmrqzmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show provisional Claude progress before stream verification",
+      "body": "Capture the managed permission mode and coalesce top-level activity counts on a bounded background writer. Show pending confirmation and mismatches alongside verified stdout. Tag these observations with policy v5.\n\n83 focused tests passed. Paused stand-ins showed progress before exit. Verified normal, empty, background wake, malformed and oversized streams in isolated journals.",
+      "log_sha256": "f0b2ec7ef9f01f875ab6a122d5555756921ec89025d90c433c16470be2d12487"
+    },
+    {
+      "change_id": "qvoytunxtootllmvurmlmmpunwwxvuww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow confirmed review settings after a domain stops",
+      "body": "Bind the preview to a stopped, unlanded domain. Retain missing review prompts by digest and publish a recoverable settings decision while keeping the definition, position and previous launch evidence intact.\n\n23 focused intake, handover and writer tests passed, including pending recovery, stale selection, waiver, competing reservation, hold and subsequent launch.",
+      "log_sha256": "bbb435a50ba7be4625cc0894fd3e802e3138b28ab02e2fd25e8221e2ec36dc01"
+    },
+    {
+      "change_id": "wsntkzlxyvrmntylpmruosonovmkovkv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register a prepared comparison batch in its owning domain",
+      "body": "Add project-register for active as-briefed domains. Check ownership and every ordered comparison against admitted routing, local first-parent history and verified setup pins before writing. Document registration, bounded waits and collector checks.\n\n37 focused tests passed including conflict and replay controls. Offline preflight reproduced all ten U06 and U11 routing digests using local mirrors and fixture queue views of the recorded pin jobs.",
+      "log_sha256": "95dc52ddd95c5ee2b3af680a9a29be46fa7cf8d8ef80d78bca14185f45adda07"
+    },
+    {
+      "change_id": "utpommpouxqtznsyvsmorpqtpwqwkklm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile managed dispatches and plan checks with private receipts",
+      "body": "Preserve dispatch and plan action receipts separately from journal appends. Match repeated prompts by exact leg, selection and invocation, preserve shared plan facts and only suggest contribution links for unambiguous included commits without prior assertions.\n\n94 focused reader, adapter and plan tests and nine job attempt tests passed. Five isolated stream runs matched their dispatch receipts. Boot and finite-words replays preserved missing historical rosters with byte-identical incremental reports.",
+      "log_sha256": "8642921698ae289abfe053d2ffb9ce2e2f8c709e1b88b5453a8dc544b64495d5"
+    },
+    {
+      "change_id": "oouxmkwsusvyrynxnktmppxluvlpkzxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Validate Java readback against the scope of each judgment",
+      "body": "A paired judgment covers both revisions and has no single side. Accept that exact shape alongside side-specific judgments. Check job and receipt fields before indexing malformed data.\n\nReproduced the rejected readback against the retained Jackson paired assessment. All 20 focused readback and paired review tests passed, including malformed payloads with recomputed references.",
+      "log_sha256": "9bd08f7a803e8c7ad43a8dceb447b3e354e18e60f65c631280f595fb832a8d26"
+    },
+    {
+      "change_id": "rqronnmolxkpuzxwxzopromswvrzppyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Coalesce Claude results when the reader can see the stream end",
+      "body": "Start the 60 ms result window after synchronous cost accounting and the result write. End of input still wakes the writer immediately. Tool activity and compaction boundaries retain their earlier timing.\n\nFour focused loop tests and shell syntax passed. In 18 isolated pipe runs all 12 immediate exits coalesced and the six delayed or resumed streams still showed interim progress. Final tool counts matched.",
+      "log_sha256": "176821c589351a98cf586e6f7b10d1877cdeff0f728e97711ea7bfbea427063b"
+    },
+    {
+      "change_id": "vuotvwvrosqqrykplmvzxmnmqtpqtrux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the saved review decision before resuming publication",
+      "body": "Verify the pending entry, selected amendment and effective changes against the exact queue record. Reject a valid shard from a different confirmation before any commit or launch can proceed.\n\n23 focused intake, review and writer tests passed. Recovery accepted the original confirmation and rejected both an earlier amendment and the original admission record.",
+      "log_sha256": "5eca07e4442996c7fb5e901da30d2457799cda1e09856a5f42b9b137bb11f88a"
+    },
+    {
+      "change_id": "ppuvwkmlzsznpystsvxklmxtzvnlrovw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read forecast age only from a private regular snapshot",
+      "body": "Use the same private file checks for cold maintenance health, refresh and inspection. An invalid observation time, unreadable file or malformed header leaves the age unknown.\n\n18 focused maintenance and forecast tests passed, including redirected and broadly readable files, malformed timestamps and deep JSON.",
+      "log_sha256": "e8d30b26300af20b4db5e85b096fb67e945fdf2c541aa3f1371b85b9b73e4eed"
+    },
+    {
+      "change_id": "oksvyylzotoqmrkwoynmzxzzmsmxtzvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Match legacy and managed dispatch receipts in the same report",
+      "body": "Choose the matching fields for each receipt and use those same identities to select scoped observations. Preserve strong dispatch identities and flag overlapping legacy receipts as ambiguous.\n\n37 focused evidence and recording tests passed. A mixed roster in both orders matched distinct attempts once each, kept missing leg information unknown and rejected a different leg.",
+      "log_sha256": "d219302bcd79513279515319e32cd1e4046aff93c9c81b5830ecf4d6a8ffc73f"
     }
   ],
   "logs": {
@@ -1838,6 +1940,105 @@
       "lines": 19127,
       "gzip_bytes": null,
       "cutId": "7fa442d7881ff29bb07e2165fcaaf07ab148227da2bd52dd2a1380dcc6480343",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "10f87a395144c96a6115c3d8e422c186c77579407961edd6625f791739df30d3": {
+      "url": null,
+      "bytes": 35987052,
+      "lines": 19629,
+      "gzip_bytes": null,
+      "cutId": "c31f59c25bb6de3ddf9b82294690a1c9f048845e8537bd565825c6a590030629",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "591e6bd89e8d1e51b86afeec94f435f3d6e18e9f88cc9e3e5a3977b5cf922696": {
+      "url": null,
+      "bytes": 36544850,
+      "lines": 19941,
+      "gzip_bytes": null,
+      "cutId": "e6643f537b126cd295f84039600bd76e735ea14a666bd05c1335ff0e30fc5f46",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "f0b2ec7ef9f01f875ab6a122d5555756921ec89025d90c433c16470be2d12487": {
+      "url": null,
+      "bytes": 36670394,
+      "lines": 20001,
+      "gzip_bytes": null,
+      "cutId": "858812e00ea2f87107a473f4358e733a4adaf48668836559dc8511e4ba835d91",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "bbb435a50ba7be4625cc0894fd3e802e3138b28ab02e2fd25e8221e2ec36dc01": {
+      "url": null,
+      "bytes": 37014016,
+      "lines": 20133,
+      "gzip_bytes": null,
+      "cutId": "d7d5143f82b1f3bc4769a95ab10bf1b4514c164d63ffc08b35cd1f0d5ce1ba31",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "95dc52ddd95c5ee2b3af680a9a29be46fa7cf8d8ef80d78bca14185f45adda07": {
+      "url": null,
+      "bytes": 37072932,
+      "lines": 20178,
+      "gzip_bytes": null,
+      "cutId": "90d34d296dcb0b40d0794f4b0530eaee6a4330e9ceec49e5b86d02db0e10c91c",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "8642921698ae289abfe053d2ffb9ce2e2f8c709e1b88b5453a8dc544b64495d5": {
+      "url": null,
+      "bytes": 37396925,
+      "lines": 20391,
+      "gzip_bytes": null,
+      "cutId": "d87e3a44699486b0996afd4d43fe8181ea893e6f6376d2bf141dad777f76433b",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "9bd08f7a803e8c7ad43a8dceb447b3e354e18e60f65c631280f595fb832a8d26": {
+      "url": null,
+      "bytes": 37806370,
+      "lines": 20614,
+      "gzip_bytes": null,
+      "cutId": "73c47367a22b820323da235ba5451d3a98249e191c6a85633b95b0c6f54f58f1",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "176821c589351a98cf586e6f7b10d1877cdeff0f728e97711ea7bfbea427063b": {
+      "url": null,
+      "bytes": 37888322,
+      "lines": 20682,
+      "gzip_bytes": null,
+      "cutId": "9d72c5a5dad316bb0aa58ccebc39210f37b1b5af895b0612afc847f64aa9b469",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "5eca07e4442996c7fb5e901da30d2457799cda1e09856a5f42b9b137bb11f88a": {
+      "url": null,
+      "bytes": 37939663,
+      "lines": 20726,
+      "gzip_bytes": null,
+      "cutId": "b5a189a03fd1a3fad6b1a5f7ab98dc88a29696472b0acaf856d352f29beefbf7",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "e8d30b26300af20b4db5e85b096fb67e945fdf2c541aa3f1371b85b9b73e4eed": {
+      "url": null,
+      "bytes": 37982251,
+      "lines": 20762,
+      "gzip_bytes": null,
+      "cutId": "93b85fd068cf1768dbf10be0378a2abc84930537bda74dfe40b1f665700f68bc",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "d219302bcd79513279515319e32cd1e4046aff93c9c81b5830ecf4d6a8ffc73f": {
+      "url": null,
+      "bytes": 38047993,
+      "lines": 20802,
+      "gzip_bytes": null,
+      "cutId": "c091602ee3fc91ea70d45aa703fca97d4dc7788622ca940cf181dd67f04a08c3",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

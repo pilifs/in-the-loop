@@ -30,6 +30,38 @@ def owns_phase(entry, run):
     return entry.get("runs", {}).get(stage) == run["name"] and entry.get("state") == stage
 
 
+def reserve_cases(data, cases, run):
+    """Check the whole set under the watcher lock before extending a parent's ownership."""
+    parent_name = run["queue"]["entry"] if run else None
+    for case in cases:
+        other = next((e for e in dead_letter.everywhere(data) if case in e.get("ownedCases", [])
+                      and e["name"] != parent_name and e["state"] not in ("removed", "done")), None)
+        if other:
+            raise Problem(f"{case} already belongs to parent {other['name']}")
+        if run:
+            owner = next((e for e in dead_letter.everywhere(data)
+                          if e.get("project") == case and e["state"] != "done"), None)
+            if owner:
+                raise Problem(f"{case} already belongs to {owner['name']} ({owner['state']})")
+    if run:
+        parent = next((e for e in data["entries"] if owns_phase(e, run)), None)
+        if parent is None:
+            raise Problem(f"the {run['queue']['phase']} run {run['name']} no longer owns {parent_name}")
+        owned = parent.get("ownedCases", [])
+        added = [case for case in cases if case not in owned]
+        if added:
+            queue_state.update_entry(parent, ownedCases=[*owned, *added])
+
+
+def batch_record(batch_id, urls, records):
+    """Keep the input positions, including repeated URLs, at their resolved case identities."""
+    import immutable
+    by_url = {r["url"]: r for r in records}
+    members = [{"position": i, "url": url, "case": str(project_pr.folder(by_url[url]))} for i, url in enumerate(urls, 1)]
+    path = Path("verification/project-submissions") / batch_id / (proof_line.digest(members) + ".json")
+    return path, immutable.encoded({"schema": "project-submission/v1", "members": members})
+
+
 def submit_project(root: Path, argument: str, get=None, *, assessment=None, revision=None, audit=False, reuse_from=None, routing_index=None,
                    correction=None, inputs=None, pin_missing=False, resolved=None, merge_origin=None,
                    _said, commit, enclosing_run, is_pull_request_list, log, make_entry, now, on_the_line, own_reviews, pinned_pair, project_status, queued,
@@ -74,7 +106,6 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
     submitter = enclosing_run(root, home)
     run = run_record.owning_parent(home, submitter) if inputs is None else None
     parent_run = run["name"] if run else None
-    parent_name = run["queue"]["entry"] if run else None
     batch_plans = {}
     phase = run["queue"]["phase"] if run else None
     if run and (commission := run["queue"].get("wholeBrief")):
@@ -192,21 +223,7 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                 record["variant"] = record["kind"]
                 directory, name = project_pr.folder(record), project_pr.run_name(record)
                 path = root / directory / "comparison.json"
-            case = str(directory)
-            other = next((e for e in dead_letter.everywhere(data) if case in e.get("ownedCases", [])
-                          and e["name"] != parent_name and e["state"] not in ("removed", "done")), None)
-            if other:
-                raise Problem(f"{case} already belongs to parent {other['name']}")
-            if parent_run:
-                owner = next((e for e in dead_letter.everywhere(data)
-                              if e.get("project") == str(directory) and e["state"] != "done"), None)
-                if owner:
-                    raise Problem(f"{directory} already belongs to {owner['name']} ({owner['state']})")
-                parent = next((e for e in data["entries"] if owns_phase(e, run)), None)
-                if parent is None:
-                    raise Problem(f"the {phase} run {parent_run} no longer owns {parent_name}")
-                if case not in parent.get("ownedCases", []):
-                    queue_state.update_entry(parent, ownedCases=[*parent.get("ownedCases", []), case])
+            reserve_cases(data, [str(directory)], run)
             if not path.is_file():
                 if merge_origin:
                     record["mergeIntake"] = merge_origin
@@ -423,11 +440,9 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                 commit(root, [*files, LOG], f"Record the open project comparison for {url}", record["blocker"])
         result.append(project_status(root, url, selected=record))
     # The same URL list can later resolve to new heads. Retain each resolved batch and its original ordering.
-    by_url = {r["url"]: r for r in result}
-    members = [{"position": i, "url": url, "case": str(project_pr.folder(by_url[url]))} for i, url in enumerate(urls, 1)]
-    batch_path = Path("verification/project-submissions") / batch_id / (proof_line.digest(members) + ".json")
+    batch_path, batch_bytes = batch_record(batch_id, urls, result)
     import immutable
-    immutable.publish(root / batch_path, immutable.encoded({"schema": "project-submission/v1", "members": members}))
+    immutable.publish(root / batch_path, batch_bytes)
     if not parent_run:
         commit(root, [str(batch_path), *completed_files, LOG], "Record the revision pairs and input order of a project submission",
                "Each input position names its immutable project comparison, including duplicates and unresolved entries.")

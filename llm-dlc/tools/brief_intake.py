@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
+import sqlite3
 
 import brief_artifacts
 import brief_inbox as inbox
@@ -113,7 +114,7 @@ def show(api, root, data, args):
     obj["lifecycle"] = brief_lifecycle.lifecycle(root, entry, rows)
     obj["intake"] = entry.get("intake")
     obj["decisions"] = [{k: row[k] for k in ("action", "time", "by", "reason", "position", "other", "settings",
-                                             "definitionSha256") if k in row} for row in rows
+                                             "definitionSha256", "reviewAmendment") if k in row} for row in rows
                         if row.get("name") == args.target and row.get("action") in ("add", "set", "move")]
     obj["placement"] = placement(data, entry)
     if args.content:
@@ -277,7 +278,98 @@ def amend(api, root, data, args, entry, position, overrides):
     return amended, raw
 
 
-def prepare(api, root, data, args):
+def review_update(api, root, data, args, entry, changes, *, confirming=False):
+    """Keep the launched definition and phase records intact. Only future choices can change."""
+    import agent_client
+    import run_common
+    import writer_runs
+    import writer_workspace
+
+    intake = entry.get("intake") or {}
+    runs = entry["runs"]
+    domain = runs.get("domain")
+    if (not domain or "domain-start" not in entry["done"] or "domain-land" in entry["done"]
+            or any(phase in runs or phase + "-start" in entry["done"] for phase in ("review", "final"))
+            or any(entry.get(k) for k in ("wholeBrief", "member", "project", "staged", "awaiting", "finalNote"))
+            or (entry.get("reviewNote") or {}).get("status") not in (None, "pending")
+            or domain in (entry.get("landed") or {}) or not intake.get("commit") or intake.get("pending")
+            or not entry.get("approvedBrief") or entry.get("settingsBy") != "durable"):
+        raise Problem("only a reviewed, unlanded domain with no review started can change its remaining settings")
+    if (not changes or set(changes) - {*settings.PHASE_KEYS["review"], "holdAfter"}
+            or args.body or args.artifacts or args.artifact_note is not None or not args.reason.strip()):
+        raise Problem("supply only future review settings or holdAfter and explain the change with --reason")
+    settings.checked(changes, root=root)
+    if any(not value for value in changes.values()) or changes.get("review") == "none":
+        raise Problem("use explicit settings. Disabling a review requires waive-review")
+    approved = entry["approvedBrief"]
+    path = root / entry["copy"]
+    inbox.safe_dir(root, path)
+    doc = db.read_admitted(path, approved["definitionSha256"])
+    if (db.queue_metadata(doc, copy_path=entry["copy"]) != entry["durableBrief"]
+            or db.sha256_bytes(db.render_definition_only(doc).encode()) != approved["digest"]):
+        raise Problem("the original admitted definition has changed")
+    authority = writer_workspace.configured(root)
+    if not authority:
+        raise Problem("a stopped domain needs a writer receipt before its settings can change")
+    run = api.single_run.Run(root, domain)
+    try:
+        successors = [api._review_run_name(entry, phase) for phase in ("review", "final")]
+        origin = writer_runs.amendment_origin(authority, run, entry, successors)
+        folder = run_common.workspaces(root).get(origin["workspace"])
+        if not folder or not folder.is_dir() or folder.resolve() != run.folder.resolve() or run_common.loops_in(folder):
+            raise Problem("the stopped domain needs its own idle workspace")
+        # A preview reads recorded parents without snapshotting another workspace.
+        parents = api._review_parents(folder) if confirming else run_common.working_parents(folder)
+        if (len(parents) != 1 or not authority.ancestor(origin["base"], parents[0])
+                or authority.ancestor(parents[0], authority.ref(writer_workspace.LINE))):
+            raise Problem("the domain needs one unlanded head descended from its original base")
+    except (ValueError, run_common.Problem, sqlite3.Error) as exc:
+        raise Problem(f"cannot confirm the stopped domain: {exc}") from None
+    previous = state.digest(entry)
+    before = settings.effective(data, entry)
+    state.settings_of(entry).update(changes)
+    view = summary(api, data, entry)
+    plan = view["settings"]
+    amendment = dict(origin, head=parents[0], definitionSha256=doc["definitionSha256"])
+    if plan["review"] != "none":
+        try:
+            agent_client.plan(plan["reviewClient"], plan["review"], plan["reviewEffort"])
+        except agent_client.Problem as exc:
+            raise Problem(f"review settings: {exc}") from None
+        session = plan["reviewSession"]
+        api._check_unflagged_session(data, session, "reviewSession")
+        if session not in ("new", "previous") and (not run_common.SESSION.fullmatch(session)
+                or not api.single_run.has_session(folder, plan["reviewClient"], session)):
+            raise Problem("the fixed review session is unavailable in the domain workspace")
+        if "review" not in doc["definition"]["prompts"]:
+            # A definition admitted without review contains no review template.
+            # Bind the missing prompt separately without rewriting any launched bytes.
+            pin = intake.get("reviewAmendment", {}).get("templateSha256")
+            if pin:
+                try:
+                    writer_runs.retained_input(authority, pin)
+                except (OSError, ValueError) as exc:
+                    raise Problem(f"cannot confirm the pinned review template: {exc}") from None
+            else:
+                first, cont, pin = db._load_template(root, api.single_run.REVIEW_TEMPLATE)
+                if not first or not cont:
+                    raise Problem("the default review template is unavailable")
+            amendment["templateSha256"] = pin
+    elif changes.keys() != {"holdAfter"}:
+        raise Problem("enable a review before choosing its settings")
+    delta = {k: {"from": before[k], "to": v} for k, v in plan.items() if before[k] != v}
+    if not delta:
+        raise Problem("stale preview. No settings would change" if args.confirm else "no effective settings would change")
+    view.update(mode="review-amendment", reviewAmendment=amendment, changes=delta,
+                definitionSha256=doc["definitionSha256"], revision=doc["header"]["revision"],
+                reason=args.reason, placement=placement(data, entry))
+    view["preview"] = state.digest([view, previous, changes])
+    if args.content:
+        view["body"] = doc["body"]
+    return view, entry, doc, path
+
+
+def prepare(api, root, data, args, *, confirming=False):
     """Build on a fresh in-memory queue. Never writes inputs, reserves work or creates a session."""
     updating = args.operation == "update"
     before = None
@@ -292,6 +384,10 @@ def prepare(api, root, data, args):
     note = None
     if updating:
         name = args.target
+        if not where:
+            current = next((e for e in data["entries"] if e["name"] == name and e["state"] == "domain"), None)
+            if current:
+                return review_update(api, root, data, args, current, changes, confirming=confirming)
         entry = api.movable(root, data, name)
         previous = state.digest([entry, placement(data, entry)])
         before = settings.effective(data, entry)

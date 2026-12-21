@@ -9,6 +9,19 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
+def permission_mode(argv):
+    """Only the factory's known options can precede the fixed permission suffix."""
+    if (len(argv) < 12 or argv[1] != "-p" or argv[3] not in ("--session-id", "--resume")
+            or argv[5] != "--model" or argv[7] != "--effort"):
+        return "unknown"
+    args = argv[9:]
+    if len(args) >= 2 and args[0] == "--autocompact" and args[1] and not args[1].startswith("-"):
+        args = args[2:]
+    if args[:3] == ["--disallowedTools", "Agent", "Task"]:
+        args = args[3:]
+    return "auto" if args == ["--permission-mode", "auto", "--output-format", "stream-json", "--verbose"] else "unknown"
+
+
 def launch(number, purpose, argv, notify=None):
     """Record the selection before replacing this process with the loop's exact command."""
     recording = None
@@ -21,7 +34,7 @@ def launch(number, purpose, argv, notify=None):
         session = argv[4]
         given = dict(client="claude", prompt=dict(sha256=hashlib.sha256(os.fsencode(argv[2])).hexdigest()),
                      model=argv[6], effort=argv[8], resumed=session if argv[3] == "--resume" else None,
-                     started=now(), purpose=purpose)
+                     started=now(), purpose=purpose, permissionMode=permission_mode(argv))
         if os.environ.get("ITL_EVENT_INVOCATION"):
             recording = Recording(os.environ, Path.cwd(), session, int(number), given)
     except Exception:

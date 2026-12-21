@@ -519,6 +519,31 @@ claude_copy=$(find "$lab/claude/copy" -mindepth 1 -maxdepth 1 -type d)
 python3 -I llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$claude_copy"
 ```
 
+During a managed Claude turn, run `factory_events.py turns --json` in
+the worker checkout with the same recorder. The `policy.permissionMode`
+field reflects the fixed `--permission-mode auto` argument. The sandbox and
+any journal grant remain unknown. Permission settings stay unchanged.
+
+The live `streamStatus` starts at `awaiting-verification`. This means the
+reader has the selected invocation without final stdout evidence at this
+cut. Check the controller to determine whether the process is still live.
+The loop sends provisional `TurnProgress` observations with cumulative
+top-level tool starts, finishes and provider result counts. Only the latest
+snapshot appears in `progress`. The first observed activity, result and
+compaction boundaries can trigger an update. Other changes coalesce over
+15 seconds. One background writer keeps one pending sample, sends at
+most 512 interim updates and gets 250 ms to flush the end-of-file totals.
+A failed or slow observer can leave partial counts. No prompt, tool name,
+command or response is included in these updates.
+
+After stdout validation the status is `awaiting-confirmation` until the loop
+confirms the exact session and digest. A `verified` stream can contain zero
+tools. `capture-failed` identifies the recorder's failure event and
+`launch-failed` marks a failed exec. A verified stream's tools remain the
+authority. Never add provisional counts to them. The `progress.comparison`
+field shows `match` or `mismatch` when final counts can be compared. It
+stays `partial` without sufficient evidence.
+
 Look for **observed stdout** in both reports. They use the same tool event
 IDs. Each recorded Claude cycle, manual compaction or summary has one
 invocation. A submitted job can already cite the selected instruction before

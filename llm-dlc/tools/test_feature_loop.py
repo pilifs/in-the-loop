@@ -87,6 +87,140 @@ emit({"type": "result", "subtype": "success", "result": "the stand-in's reply", 
 
 
 class LoopHistory(unittest.TestCase):
+    def test_provisional_claude_totals_coalesce_and_only_confirmed_stdout_supplies_tools(self):
+        from unittest.mock import patch
+        import loop_events as loop
+        import client_events as client
+        import evidence_tags
+        from test_factory_events import History
+        observed, resume = threading.Event(), threading.Event()
+        history = History(None)
+        step, leg = "a"*32, "b"*32
+        source = client.CLAUDE
+        selection, = history.append([client.event(source, step + "/selection", "ContextSelected",
+            dict(attempt=step, invocation=step, legBinding=leg, session="s", run="r", promptSha256="p"),
+            inputs=[step, leg])])
+
+        def send(rows):
+            history.append(rows)
+            if not observed.is_set():
+                observed.set()
+                resume.wait(2)
+
+        with tempfile.TemporaryDirectory() as home, patch.object(loop.factory_launch, "destination") as destination:
+            destination.return_value.append.side_effect = send
+            marker = Path(home) / "feature-loop-observation.test"
+            marker.touch(mode=0o600)
+            marker.write_text(" ".join(["c"*32, step, leg, selection]))
+            watcher = loop.ClaudeProgress(marker, "/fixture", False)
+            opened = dict(type="assistant", message=dict(content=[dict(type="tool_use", input="private")]))
+            finished = dict(type="user", message=dict(content=[dict(type="tool_result", content="private")]))
+            watcher.see(dict(opened, parent_tool_use_id="private"))
+            watcher.see(dict(type="result", parent_tool_use_id="private"))
+            self.assertIsNone(watcher.thread)
+            watcher.see(opened)
+            try:
+                self.assertTrue(observed.wait(1))
+                live, = client.turns(history.rows.values())
+                self.assertEqual(live["streamStatus"], "awaiting-verification")
+                self.assertEqual(live["progress"]["started"], 1)
+                self.assertEqual(live["tools"], [])
+                watcher.see(finished)
+                watcher.see(dict(type="result", result="private"))
+                watcher.see(dict(type="system", subtype="task_notification", summary="private"))
+                for _ in range(100):
+                    watcher.see(opened)
+                    watcher.see(finished)
+                watcher.see(dict(type="result"))
+                self.assertEqual(destination.return_value.append.call_count, 1)
+            finally:
+                resume.set()
+                watcher.close(True)
+
+        rows = list(history.rows.values())
+        self.assertNotIn("private", json.dumps(rows))
+        self.assertLessEqual(len(rows), 4)
+        last = rows[-1]
+        self.assertEqual(evidence_tags._default(last), "claude-progress")
+        self.assertTrue(last["data"]["eof"])
+        self.assertEqual([last["data"][key] for key in ("started", "finished", "results")], [101, 101, 2])
+        for altered in (dict(last, data=dict(last["data"], started=True)),
+                        dict(last, inputs=[selection, step, "c"*32])):
+            gaps = []
+            client.turns([*rows[:-1], altered], on_gap=gaps.append)
+            self.assertEqual(gaps, [altered])
+        root, = history.append([client.event(client.STREAM, step, "TurnObserved",
+            dict(basis="stdout", turns=[dict(resultLine=2), dict(resultLine=9)]), inputs=[step])])
+        history.rows[root]["stdout"] = step
+        supplied = client.event(source, step + "/argv", "ContextSupplied", dict(attempt=step, promptSha256="p"),
+                                inputs=[selection, root])
+        shown, = client.turns([*history.rows.values(), dict(supplied, id=loop.identity(source, supplied["key"]))])
+        self.assertEqual((shown["streamStatus"], shown["tools"], shown["progress"]["comparison"]),
+                         ("verified", [], "mismatch"))
+        for index in range(101):
+            opened, = history.append([client.event(client.STREAM, f"{step}/{index}/1", "ToolStarted",
+                                                   dict(tool="file_read"), inputs=[root])])
+            closed, = history.append([client.event(client.STREAM, f"{step}/{index}/2", "ToolFinished",
+                                                   dict(tool="file_read"), inputs=[root, opened])])
+            history.rows[opened]["stdout"] = history.rows[closed]["stdout"] = step
+        history.append([supplied])
+        final, = client.turns(history.rows.values())
+        self.assertEqual((len(final["tools"]), final["progress"]["comparison"]), (101, "match"))
+
+    def test_claude_progress_lost_or_interrupted_does_not_hide_a_result(self):
+        from unittest.mock import patch
+        import loop_events as loop
+        from test_factory_events import History
+        step, leg = "a"*32, "b"*32
+        with tempfile.TemporaryDirectory() as home, patch.object(loop.factory_launch, "destination") as target:
+            marker = Path(home) / "feature-loop-observation.test"
+            marker.touch(mode=0o600)
+            marker.write_text(" ".join(["c"*32, step, leg, loop.identity(loop.SOURCE, step)]))
+            watcher = loop.ClaudeProgress(marker, "/fixture", True)
+            journal = History(None)
+            target.return_value = journal
+            watcher.see({"type": "assistant", "message": {"content": [{"type": "tool_use"}]}})
+            watcher.close(False)
+            sample, = journal.rows.values()
+            self.assertFalse(sample["data"]["eof"])
+            self.assertEqual(sample["inputs"][0], loop.identity(loop.CLAUDE, step + "/selection"))
+            target.side_effect = TimeoutError
+            dropped = loop.ClaudeProgress(marker, "/fixture", True)
+            dropped.see(dict(type="result"))
+            with patch("sys.stderr"):
+                dropped.close(True)
+            self.assertTrue(dropped.failed)
+            target.side_effect = None
+            progress = loop.Progress(marker, "/fixture", True)
+            progress.result(dict(subtype="success"), None)
+            self.assertEqual(list(journal.rows.values())[-1]["kind"], "CompactionResult")
+            # A normal result followed immediately by EOF coalesces into one append.
+            coalesced = History(None)
+            target.return_value = coalesced
+            single = loop.ClaudeProgress(marker, "/fixture", True)
+            # Keep this assertion independent of scheduler latency between calls.
+            single.RESULT_COALESCE = 10
+            single.see(dict(type="result"))
+            single.close(True)
+            row, = coalesced.rows.values()
+            self.assertEqual((row["data"]["results"], row["data"]["eof"]), (1, True))
+            # A result on an open stream (e.g., awaiting a background task) still flushes before EOF.
+            from types import SimpleNamespace
+            woken = threading.Event()
+            open_journal = History(None)
+            def record_open(rows):
+                open_journal.append(rows)
+                woken.set()
+            target.return_value = SimpleNamespace(append=record_open)
+            open_stream = loop.ClaudeProgress(marker, "/fixture", True)
+            try:
+                open_stream.see(dict(type="result"))
+                self.assertTrue(woken.wait(1))
+                first, = open_journal.rows.values()
+                self.assertEqual((first["data"]["results"], first["data"]["eof"]), (1, False))
+            finally:
+                open_stream.close(True)
+
     def test_each_result_and_consumed_verdict_follow_just_the_original_selection(self):
         from unittest.mock import patch
         import loop_events as loop

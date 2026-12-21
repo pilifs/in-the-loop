@@ -22,6 +22,38 @@ Once the plan selects a caller, `original-deployment.json` combines those invent
 
 Setup artifact manifests can include a `members` map of ZIP names to SHA-256s of their uncompressed bytes. On a whole-JAR mismatch the worker compares the executed archive with that inventory. The review names added, removed and changed members, or reports identical contents. Earlier receipts with only selected class hashes retain their limited coverage. The full archive digests still identify both builds.
 
+## Register a prepared comparison index in an as-briefed run
+
+In a running `proofMode=as-briefed` pull-request domain, use the domain workspace and the original setup request.
+Here `prove` can create a separate queue entry for each PR. Use this command when the same domain owns the work.
+
+```sh
+python3 llm-dlc/tools/brief_queue.py project-register verification/setups/BATCH/request.json --json
+```
+
+The admitted durable brief needs a `## Comparison index` table with the case in the first column and
+its backtick-quoted `Decision SHA-256` in the last. Include each distinct PR once in setup order.
+The command reopens the input lock, checks the parent and landing on the local first-parent chain
+and reproduces each executable routing decision from both pinned trees. A mismatched case, digest,
+workspace or owner stops registration. A missing object goes back to setup.
+
+The domain entry reserves the case paths. Its workspace gets `comparison.json`, `routing.json` and
+an ordered submission record under `verification/project-submissions/`. Repeating the registration
+reopens the same files. The command creates no child entries, jobs, commits or reviews.
+
+1. Commit the pins. For each case, design the caller, predictions, challenges and independent controls.
+   Write the plan before measurement. Set `verificationBatch` to the observation batch name and row.
+2. Run `python3 llm-dlc/tools/brief_queue.py project-setup URL --revision SHA` for the setup handoff,
+   then `python3 llm-dlc/tools/project_plan.py check URL --revision SHA`. Use the landed SHA.
+   Inspect `firstBlocker` even on exit 0. Describe withheld cases separately.
+3. Submit one ordered manifest for the admitted rows with `python3 jobs/pipeline.py submit --manifest FILE`.
+   Commit the plans and jobs with their IDs. Use one bounded `python3 jobs/pipeline.py wait --batch NAME --timeout 540 --json`.
+   While a background wait runs, do independent work. Avoid parallel sleep loops and reads of live runner workdirs.
+   If blocked or timed out, tell the watcher the outstanding IDs and next action. The watcher owns continuation.
+4. A settled batch can contain blocked or invalid rows. Verify each collected receipt and stage the review
+   with `python3 llm-dlc/tools/brief_queue.py project-publish URL --revision SHA --stage`.
+   Leave publication to the watcher.
+
 ## Finite domains and observer controls
 
 Register `observerChallenge` on the claim before submitting its job. State the plausible alternative, the public observation that distinguishes it and an independent control. A scoped preservation claim also names the stronger question still open. Both review formats retain this registration.

@@ -67,6 +67,35 @@ A missing file stays unknown. Only exact receipt bytes and matching work identit
 can yield a verified result. This selection cannot find a call missing from both sources.
 The output contains whole journals, which may include other work. Keep the directory private.
 
+When attempt recording is enabled for a managed worker, a separate private
+activity directory stores one dispatch receipt per client attempt and one
+receipt per plan check with questions or applied revision. The roster retains
+the digest of the prompt, never its text. A repeated check can cite the same
+plan fact. Dispatch receipts carry the selection, invocation and leg IDs so
+a second attempt with the same prompt cannot repair an earlier gap.
+In mixed exports the reader applies those additional keys to managed records
+only. If the same selection also matches a legacy prompt receipt, that
+legacy match is ambiguous. An incomplete managed identity stays unknown.
+A denied roster write reports a gap and leaves the command running. Missing
+or rejected plan requests without an action remain in the operation counts
+where observed. Neither roster guarantees completeness.
+
+A `commits[].suggestedLink` is an argument list for a person to review in the
+original worktree. It requires a unique submission on a bound, completed turn,
+a full commit on the admitted line and no known assertion history for that
+commit. Check the contributor's actual work before linking. Reporting never
+executes a suggestion or reverses a withdrawal.
+
+For project work add `--java` to the `export --integration` command. The private
+`javaReadback` list gives the review digest, execution and registration pins,
+and the reconstructed judgments by claim and side. The source is one admitted
+tree. Older jobs without `projectWork` need one declared case runs directory
+and matching inputs in the job's exact source commit. A different job for
+that same case cannot borrow the review. An unavailable readback has no judgments.
+Use a fresh export after the missing edition lands. The report keeps these
+exhibits separate from journal coverage, publication and delivery.
+No JVM runs during export or replay.
+
 Read `summary.txt` by phase and turn. The following fields in `report.json` distinguish
 what each source can establish.
 
@@ -86,14 +115,21 @@ receipt references use content digests, so an unrelated landing alone cannot add
 a receipt. Receipt scratch uses the export's parent directory. Export checks the
 enriched metadata before publishing the directory and reuses the verified journal reads.
 
-Built-in policy v4 includes `admission-refused` and a loop rules marker (`loop=v1`).
+For Claude, `clients.observations[].streamStatus` distinguishes an open stream,
+a capture failure and a verified stream with zero calls. The latest `progress`
+holds provisional top-level counts and the comparison with confirmed stdout.
+A disagreement stays visible and contributes no extra tools. Permission mode
+comes from the managed command. The effective sandbox and grant remain unknown.
+
+Built-in policy v5 adds `claude-progress`, `claude-permission-auto` and
+`claude-stream-observed`. It includes `admission-refused` and a loop rules marker (`loop=v1`).
 Cycle tags preserve the decision and its basis, such as `cycle-watcher-continue`,
 `cycle-timeout-stop` and `cycle-not-asked`. Compaction tags distinguish outcomes
 such as `compaction-skipped-auto` and `compaction-failed`. A top-level result
 produces `loop-turn-completed`, `loop-turn-failed` or `loop-turn-unknown`.
 Tags carry no verdict prose and confer no evidence of a controller binding.
 
-For a v3 tag file or an early v4 file without the loop marker, rerun the
+For an earlier tag policy, rerun the
 report on the pinned copies in a new directory without `--previous-tags`.
 The new file then supports incremental updates. Earlier files stay untouched.
 
@@ -283,11 +319,11 @@ Callbacks run synchronously. Keep them bounded and side-effect free.
 After a failure they can see the same events again. Timing, network access and
 the privacy of external integrations are the caller's responsibility.
 
-The v3 built-in policy recognizes native session boundaries, tool categories,
+The built-in policy also recognizes native session boundaries, tool categories,
 reported failures and pre-publication job attempts. It also marks writer
 scans, blocked deliveries, queue transitions, accepted review checks, runner
 outcomes, plan operations and test results. Earlier tags stay reproducible
-with the corresponding reader. Start a fresh file for v3. When the rules and versions match,
+with the corresponding reader. Start a fresh file for v5. When the rules and versions match,
 pass a saved file as `--previous-tags` for a report on snapshots containing
 those cursors. Live identity checks cover the local directory and events file.
 The offline reader checks the copied journal history and removes those

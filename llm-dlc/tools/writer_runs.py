@@ -268,6 +268,47 @@ def review_origin(ledger, root, entry, domain, workspace, generation, brief):
     return {"domain": domain, "receipt": cmd["answer"]["id"], "base": source["parent"], "workspace": workspace}
 
 
+def amendment_origin(authority, run, entry, successors):
+    """A settings change can only follow an acknowledged exit, never a launch in flight."""
+    from writer_ledger import Ledger
+
+    generation = entry.get("generation") or 0
+    record = run.read()
+    loop = record.get("loop") or {}
+    approved = entry["approvedBrief"]
+    if (not record.get("session") or not loop.get("ended") or run.running() or _loop_lock_held(run)
+            or record.get("memberGeneration") != generation or loop.get("launchIntent") != record.get("launchIntent")
+            or (record.get("queue") or {}).get("definitionSha256") != approved["definitionSha256"]):
+        raise WriterError("a review amendment needs a stopped domain and its selected completion")
+    with Ledger(authority.directory / "events.sqlite", readonly=True) as ledger:
+        origin = review_origin(ledger, run.root, entry, run.name, record.get("workspace"), generation, approved)
+        command = ledger.command(record["launchIntent"])
+        receipt = command["answer"]
+        if (command["kind"] != "ContinueRun" or receipt.get("kind") != "AgentLegEnded"
+                or receipt.get("cause") != command["id"] or receipt.get("run") != run.name
+                or receipt.get("memberGeneration") != generation or receipt.get("leg") != command["payload"]["leg"]
+                or receipt.get("status") != loop.get("status") or _live_controller_pid(run, command)):
+            raise WriterError("domain completion no longer matches the stopped controller")
+        approval = ledger.selected("brief/" + entry["name"])
+        selected = ledger.command(approval["command"])
+        if not selected or selected["payload"].get("digest") != approved["digest"]:
+            raise WriterError("the writer no longer selects this approved brief")
+        for name in successors:
+            next_run = Run(run.root, name)
+            choice = ledger.selected("run/" + name)["command"]
+            if next_run.read().get("session") or choice and ledger.command(choice)["state"] != "cancelled":
+                raise WriterError("a review or final run is already started or reserved")
+        if ledger.db.execute("""SELECT 1 FROM commands WHERE kind='ContinueRun'
+                AND json_extract(payload,'$.entry')=? AND json_extract(payload,'$.memberGeneration')=?
+                AND json_extract(payload,'$.phase') IN ('review','final') AND state!='cancelled' LIMIT 1""",
+                (entry["name"], generation)).fetchone():
+            raise WriterError("this domain has a competing review or final launch")
+        if ledger.db.execute("""SELECT 1 FROM commands WHERE kind='FinishRun'
+                AND json_extract(payload,'$.leg')=? AND state!='cancelled' LIMIT 1""", (command["id"],)).fetchone():
+            raise WriterError("a handover has already been requested for this domain leg")
+    return dict(origin, generation=generation, approval=approval["generation"])
+
+
 def _finished_review(ledger, root, entry, workspace, generation, brief):
     """Use both selected controllers, never just a stopped local process."""
     runs = entry.get("runs") or {}
@@ -483,6 +524,10 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
                 meta = (extra or {}).get("review") or record.get("review") or {}
                 review = review_origin(ledger, run.root, entry, meta.get("domainRun"), workspace,
                                        member_generation, approved)
+                if amendment := entry.get("intake", {}).get("reviewAmendment"):
+                    if not amendment.get("commit") or amendment["request"] != queue.get("reviewAmendment"):
+                        raise WriterError("the review settings changed before launch")
+                    review["amendment"] = amendment["request"]
                 review["initialHead"] = full_sha(meta.get("head"))
                 if meta.get("base") != review["base"]:
                     raise WriterError("review range must start at the authorized domain base")
@@ -732,6 +777,9 @@ def blocked(authority, ledger, run, command):
             else:
                 origin = review_origin(ledger, run.root, entry, review["domain"], review["workspace"],
                                        payload["memberGeneration"], payload.get("brief"))
+                if (entry.get("intake", {}).get("reviewAmendment", {}).get("request")
+                        != review.get("amendment")):
+                    return "the confirmed review settings changed"
         except WriterError as exc:
             return str(exc)
         if (any(review[k] != v for k, v in origin.items())

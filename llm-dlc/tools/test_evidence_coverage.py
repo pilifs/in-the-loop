@@ -87,9 +87,72 @@ class BriefEvidence(unittest.TestCase):
         brief_evidence.assertions(dict(commits=result), [("worker", history, "copy", "head")])
         self.assertEqual(result[0]["assertions"], ["ok"])
         history.contributions.assert_called_once_with("a"*40, offline="copy", at="head")
+        step = "c"*32
+        candidate = dict(result[0], invocation=step, ancestry=dict(included=True))
+        observation = dict(turn, invocation=step, controllerBound=True, supplied="s", binding="b", result={"exit": 0})
+        def suggestions(*candidates):
+            report = dict(commits=[dict(row) for row in candidates], clients=dict(observations=[observation]))
+            brief_evidence.assertions(report, [("worker", history, "copy", "head")])
+            return [r["suggestedLink"] for r in report["commits"] if "suggestedLink" in r]
+        self.assertEqual(suggestions(candidate), [])
+        history.contributions.return_value["assertions"] = []
+        self.assertEqual(suggestions(candidate), [["itl", "link", "--invocation", step, "a"*40]])
+        self.assertEqual(suggestions(candidate, candidate), [])
+        self.assertEqual(suggestions(dict(candidate, ancestry=None)), [])
         receiver.add("writer/repo", "sat", "SubmissionSatisfied",
                      dict(payload=dict(payload, state="satisfied", after="b"*40)), request)
         self.assertEqual(joined()[0]["writer"], "ambiguous")
+
+    def test_java_readback_verifies_the_review_pins_without_claiming_live_observation(self):
+        import java_readback as java
+        directory = next(ROOT.glob("verification/projects/spring-projects/spring-boot/52179/*-*"))
+        case = directory.relative_to(ROOT).as_posix()
+        attempt, = json.loads((directory / "review.json").read_bytes())["attempts"]
+        job = attempt["job"]
+        pin = dict(job=job, receipt=attempt["receiptSha256"], sourceCommit=attempt["sourceCommit"])
+        item, = java._project(ROOT, case, {job: pin})
+        self.assertEqual((item["registrations"], len(item["judgments"])), (5, 10))
+        self.assertNotIn("stream", item)
+        for other in ({}, {job: dict(pin, sourceCommit="0"*40)}, {job: dict(pin, receipt="1"*64)}):
+            with self.assertRaises(ValueError):
+                list(java._project(ROOT, case, other))
+        rev = "c" * 40
+        row = dict(item, revision=rev, ref=key(rev, item))
+        data = dict(results=[pin], sources=[dict(ref=rev, status="admitted tree")], javaReadback=[row])
+        java.validate(data)
+        self.assertIsNone(java.project(dict(outputs=["verification/projects/a/b/../c/runs"])))
+        for field in ("planSha256", "handoffSha256", "reviewSha256", "executionSha256"):
+            with self.assertRaises(ValueError):
+                java.validate(dict(data, javaReadback=[dict(row, **{field: "a"*64})]))
+        empty_item = dict(job=job, case=case, receipt=pin["receipt"], sourceCommit=pin["sourceCommit"], judgments=[])
+        empty_row = dict(empty_item, revision=rev, ref=key(rev, empty_item))
+        java.validate(dict(data, javaReadback=[empty_row]))
+        for bad in (
+            {"ref": "x"},
+            dict(row, revision=123),
+            dict(row, receipt=[]),
+            dict(row, sourceCommit={}),
+            dict(row, judgments=[dict(claim="q1", status="established", role="side")]),
+            dict(row, judgments=[dict(claim="q1", status="established", role="pair", side="fix")]),
+            dict(row, planSha256=None),
+            dict(row, judgments=["not-a-dict"]),
+            dict(row, judgments=[dict(row["judgments"][0], claim=1)]),
+            dict(row, judgments=[dict(row["judgments"][0], extra="x")]),
+            dict(empty_row, extra="x"),
+        ):
+            # Keep the digest consistent so these exercise the payload checks.
+            bad["ref"] = key(bad.get("revision"), {k: v for k, v in bad.items() if k not in ("ref", "revision")})
+            with self.assertRaisesRegex(ValueError, "invalid Java readback"):
+                java.validate(dict(data, javaReadback=[bad]))
+        with self.assertRaisesRegex(ValueError, "invalid Java readback"):
+            java.validate(dict(data, results=[dict(pin, receipt={})]))
+        from unittest.mock import patch
+        with patch("evidence_match.reconcile", side_effect=AssertionError):
+            out = {}
+            java.export(None, rev, {}, out, {}, None)
+            self.assertEqual(out["javaReadback"], [])
+        with self.assertRaisesRegex(ValueError, "no matching collector"):
+            analyze({}, legs=[], javaReadback=[row])
 
     def test_queue_name_and_preparation_cannot_claim_a_global_hold_or_a_foreign_landing(self):
         import brief_evidence
@@ -244,6 +307,23 @@ class Coverage(unittest.TestCase):
         )
         self.assertEqual(incomplete["clients"]["comparisons"][0]["state"], "unknown")
         self.assertEqual(incomplete["plans"]["comparisons"][0]["state"], "unknown")
+
+        # The retained fixture has no controller chain. Selection matching
+        # is independent of the separate missing-controller finding.
+        dispatch = group.add("agent-client/agy", "other", "ContextSelected",
+                             dict(attempt="b", session="s", invocation="j", promptSha256="p", number=2,
+                                  legBinding="leg", run="run"), "j", "leg")
+        exact = dict(native, number=2, selection=dispatch, invocation="j", legBinding="leg", ref="dispatch")
+        overlap = dict(native, number=2, ref="legacy")
+        partial = dict(exact, ref="incomplete", legBinding=None)
+        wrong = dict(exact, ref="other-leg", legBinding="other")
+        for roster in ([native, overlap, exact, partial, wrong], [wrong, exact, partial, overlap, native]):
+            mixed = analyze({"w": rows(group)}, legs=[], turns=roster)["clients"]
+            self.assertEqual(mixed["matchedFacts"], 2)
+            self.assertEqual({r["expected"]: r["state"] for r in mixed["comparisons"]},
+                             {"r": "matched", "dispatch": "matched", "legacy": "ambiguous",
+                              "incomplete": "unknown", "other-leg": "missing"})
+        self.assertFalse(analyze({"w": rows(group)}, legs=[], turns=[wrong, partial])["clients"]["observations"])
 
     def test_runner_finishes_join_other_journals_only_by_exact_stage_and_keep_prefix_context(self):
         from factory_events import job_events

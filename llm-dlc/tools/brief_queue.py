@@ -34,7 +34,7 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
         on the same model writes the brief, in a session of its own kind, and the brief is queued as product work.
   intake list | show NAME       submissions, admitted plans, execution and time evidence
   intake preview FILE           review before --confirm PREVIEW or explicit auto assessment
-  intake update NAME            review a change to an unstarted brief and optionally confirm
+  intake update NAME            review a change before start, or future review settings and holdAfter on a stopped domain
   intake resume NAME            complete an interrupted publication of an approved plan
   inbox                         import the explicit legacy inbox
   list | status                 the queue, the run under way, and what `next` would do; `status --json` as data
@@ -539,6 +539,8 @@ def ran_with(entry: dict, s: dict, base: dict, origin: dict, phase: str) -> dict
         record["from"]["earlySetup"] = origin.get("earlySetup", "entry")
     if durable and durable.get("artifacts", {}).get("enabled"):
         record["artifacts"] = durable["artifacts"]
+    if phase == "review" and (amendment := entry.get("intake", {}).get("reviewAmendment")):
+        record["reviewAmendment"] = amendment["request"]
     texts = [k for k in (("first", "continue") if phase == "domain"
                          else ("setupFirst", "setupContinue") if phase == "setup"
                          else ("reviewFirst", "reviewContinue") if phase == "review"
@@ -2822,7 +2824,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
             and domain in data.get("families", {}).get("deferredDomains", {})):
         if families.deferred_domain(data, entry, single_run.Run(root, domain).read()):
             return {"stopped": domain, "next": f"continue the interrupted run with single_run.py start {domain}"}
-    if name in START_STEPS and (entry.get("intake") or {}).get("pending"):
+    if (name in START_STEPS or name == "domain-land") and (entry.get("intake") or {}).get("pending"):
         return {"waitingFor": "intake", "next": f"brief_queue.py intake resume {entry['name']}"}
     if name == "setup-start" and entry.get("preparation"):
         result = early_dispatch.take(sys.modules[__name__], root, data, entry)
@@ -5065,6 +5067,20 @@ def cli_prove(root: Path, args: argparse.Namespace):
             print(f"Submission batch  {projects[0]['submissionBatch']}")
 
 
+def cli_project_register(root: Path, args: argparse.Namespace):
+    import project_register
+    if AS_COMMAND:
+        # A missing object in a partial mirror belongs to setup.
+        os.environ.update(GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="")
+    rows = project_register.register(sys.modules[__name__], root, args.request)
+    if args.json:
+        print(json.dumps(rows, indent=2))
+    else:
+        for row in rows:
+            show_project(row)
+        print(f"Submission batch  {rows[0]['submissionBatch']}")
+
+
 def cli_project_publish(root: Path, args: argparse.Namespace):
     import project_evidence
     import project_review
@@ -5909,6 +5925,7 @@ COMMAND_HANDLERS = {
     "next": cli_next,
     "waive-review": cli_waive_review,
     "project-job": cli_project_inputs,
+    "project-register": cli_project_register,
     "project-publish": cli_project_publish,
     "project-setup": cli_project_inputs,
     "prove": cli_prove,
@@ -5975,6 +5992,9 @@ def queue_parser() -> argparse.ArgumentParser:
     proof.add_argument("--reuse-from", help="requalify explicitly selected evidence at a full repository commit after classification")
     proof.add_argument("--audit", action="store_true", help="request behavioral conformance on a separate assessment")
     proof.add_argument("--family", help="the family the submitted entries belong to, where it is not business as usual (families.py)")
+    register = sub.add_parser("project-register", help="register the owning as-briefed domain's pinned comparisons without child entries")
+    register.add_argument("request", type=Path, help="the completed setup request in brief comparison order")
+    register.add_argument("--json", action="store_true")
     prep = sub.add_parser("project-setup", help="write the project worker's verified input handoff")
     prep.add_argument("url")
     prep.add_argument("--revision")

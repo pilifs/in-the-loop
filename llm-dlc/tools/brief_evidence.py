@@ -78,7 +78,7 @@ def _job(native, integration, name, spec_raw, receipt_raw, root):
                                   collectedAt=(raw.get("collected") or {}).get("at"), decisions=prior))
 
 
-def enrich(root, integration, native, streams, *, scratch=None):
+def enrich(root, integration, native, streams, *, scratch=None, java=False):
     """Look up only work observed on the selected controller legs, at one admitted Git tree."""
     from writer_workspace import configured, LINE
     from records import layout
@@ -86,7 +86,7 @@ def enrich(root, integration, native, streams, *, scratch=None):
     import evidence_projection
     import writer_outputs
 
-    if any(native.get(section) for section in ("jobs", "results", "candidateAncestry")):
+    if any(native.get(section) for section in ("jobs", "results", "candidateAncestry", "javaReadback")):
         raise ValueError("admitted evidence already supplied")
 
     def gap(*_):
@@ -112,6 +112,7 @@ def enrich(root, integration, native, streams, *, scratch=None):
         native["candidateAncestry"].append(dict(ref=line, candidate=candidate, included={0: True, 1: False}.get(status)))
     if not all(isinstance(name, str) and re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9_.-]{0,199}", name) for name in names):
         raise ValueError("unsafe observed job identity")
+    projects = {}
     ordered = sorted(names)
     for start in range(0, len(ordered), 32):
         paths = {name: ([layout.job_rel(name, shape) for shape in ("flat", "shards")],
@@ -123,8 +124,16 @@ def enrich(root, integration, native, streams, *, scratch=None):
             for name, (jobs, results) in paths.items():
                 raw = _one(base, results)
                 if raw:
-                    _retry_inputs(authority, line, base, json.loads(raw)["job"]["spec"])
+                    spec = json.loads(raw)["job"]["spec"]
+                    _retry_inputs(authority, line, base, spec)
+                    if java:
+                        import java_readback
+                        if project := java_readback.project(spec):
+                            projects[name] = project
                 _job(native, integration, name, _one(base, jobs), raw, base)
+    if java:
+        import java_readback
+        java_readback.export(authority, line, projects, native, streams, scratch)
 
 
 def commits(turns, streams, native):
@@ -177,6 +186,12 @@ def assertions(report, histories):
     """Only an active invocation assertion can support this particular contribution."""
     copies = {stream: (history, copy, pin) for stream, history, copy, pin in histories}
     cache = {}
+    candidates = defaultdict(list)
+    for row in report["commits"]:
+        candidates[row["candidate"]].append(row)
+    bound = {(t["stream"], t["event"], t.get("invocation"))
+             for t in report.get("clients", {}).get("observations", [])
+             if t.get("controllerBound") and t.get("binding") and t.get("supplied") and t.get("result")}
     for row in report["commits"]:
         key = row["stream"], row["candidate"]
         if row["stream"] not in copies or not row["invocation"]:
@@ -189,6 +204,13 @@ def assertions(report, histories):
             cache[key] = doc["assertions"]
         row["assertions"] = [a["id"] for a in cache[key] if a["scope"] == "invocation"
                              and a["withdrawn_by"] is None and a["invocation"] == row["invocation"]]
+        # Never suggest overriding a withdrawal or a decision in another scope.
+        if (not cache[key] and len(candidates[row["candidate"]]) == 1 and row["writer"] != "ambiguous"
+                and (row["ancestry"] or {}).get("included") is True
+                and (row["stream"], row["selection"], row["invocation"]) in bound
+                and re.fullmatch("[0-9a-f]{32}", row["invocation"])
+                and re.fullmatch("[0-9a-f]{40}", row["candidate"])):
+            row["suggestedLink"] = ["itl", "link", "--invocation", row["invocation"], row["candidate"]]
 
 
 def queue(streams, native, on_gap):

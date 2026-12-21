@@ -2,6 +2,7 @@
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import re
 import sys
 import uuid
 
@@ -69,6 +70,20 @@ def launch_policy(client, argv, requested, opted_in, journal):
                 journalRequested=bool(opted_in), journalGranted=bool(granted and mode == "workspace-write"))
 
 
+def _claude_policy(mode):
+    return dict(permissionMode=mode, requested="unknown", sandbox="unknown", approval="unknown",
+                journalRequested=None, journalGranted=None)
+
+
+def valid_claude_policy(row):
+    data = row["data"]
+    step, mode = data.get("attempt"), data.get("permissionMode")
+    return (isinstance(step, str) and re.fullmatch("[a-f0-9]{32}", step) is not None
+            and row.get("key") == step + "/policy" and row.get("id") == identity(CLAUDE, row["key"])
+            and row.get("inputs") == [identity(CLAUDE, step + "/selection")]
+            and mode in ("auto", "unknown") and data == dict(attempt=step, **_claude_policy(mode)))
+
+
 def journal_access(policy):
     """Describe the exception in the effective sandbox. This never proves a successful write."""
     if policy["sandbox"] == "danger-full-access":
@@ -99,8 +114,18 @@ class Recording:
     """One physical attempt, even when the launcher or unbound attempt number repeats."""
 
     def __init__(self, env, cwd, session, number, given):
+        client = given.get("client", "codex")
+        self.source = "agent-client/" + client
+        attempt = env.get("ITL_EVENT_INVOCATION") if self.source == CLAUDE else uuid.uuid4().hex
+        if env.get("ITL_EVENT_LEG") and env.get("ITL_EVENT_ATTEMPT_ROSTER"):
+            try:
+                import observation_roster
+                observation_roster.save(cwd, env, client=client, session=session, number=number,
+                    promptSha256=given["prompt"]["sha256"], legBinding=env["ITL_EVENT_LEG"],
+                    invocation=env["ITL_EVENT_INVOCATION"], selection=identity(self.source, attempt + "/selection"))
+            except Exception:
+                print("ITL client attempt roster gap", file=sys.stderr)
         self.history, invocation = Events.launched(cwd, timeout=factory_launch.OBSERVER_TIMEOUT)
-        self.source = "agent-client/" + given.get("client", "codex")
         if self.source not in CLIENTS:
             raise ValueError("unknown client")
         # A step can name the conversation before the first binding.
@@ -111,7 +136,7 @@ class Recording:
         self.thread = None
         # The Claude loop runs exactly one exec per invocation. Its finishing
         # process finds that selection by ID without a second state file.
-        self.attempt = invocation if self.source == CLAUDE else uuid.uuid4().hex
+        self.attempt = invocation if self.source == CLAUDE else attempt
         self.rows = []
         self.pending = {}
         self.index = 0
@@ -133,6 +158,9 @@ class Recording:
             selected.update(run=data["run"], phase=data.get("phase"), legBinding=binding)
         self.selection = self.add("selection", "ContextSelected", selected,
                                   invocation, env.get("ITL_EVENT_INPUT"), binding, at=given["started"])
+        if self.source == CLAUDE:
+            # exec replaces this adapter. Persist the policy with its selection.
+            self.add("policy", "LaunchPolicy", _claude_policy(given.get("permissionMode", "unknown")), self.selection)
         try:
             self.flush()
         except LaunchUnavailable:
@@ -269,6 +297,60 @@ def observed_claude(row, step):
             and row["data"].get("basis") == "stdout")
 
 
+def valid_progress(row):
+    data = row["data"]
+    step = data.get("attempt")
+    if (row["source"] != CLAUDE or not isinstance(step, str) or not re.fullmatch("[a-f0-9]{32}", step)
+            or set(data) != {"attempt", "ordinal", "started", "finished", "results", "eof"}
+            or type(data["eof"]) is not bool
+            or any(type(data[k]) is not int or not 0 <= data[k] < 2**63
+                   for k in ("ordinal", "started", "finished", "results"))):
+        return False
+    key = f'{step}/progress/{data["ordinal"]}'
+    return (0 < data["ordinal"] <= 512 + int(data["eof"]) and row.get("key") == key and row.get("id") == identity(CLAUDE, key)
+            and len(row.get("inputs", ())) == 3 and row["inputs"][:2] == [identity(CLAUDE, step + "/selection"), step])
+
+
+def _progress(row, report):
+    data = row["data"]
+    old = report.get("progress") or {}
+    if (report.get("client") != "claude" or not report.get("legBinding") or report["attempt"] != data["attempt"]
+            or row["inputs"] != [report["selection"], report["invocation"], report["legBinding"]]
+            or old.get("eof") or data["ordinal"] <= old.get("ordinal", 0)
+            or any(data[k] < old.get(k, 0) for k in ("started", "finished", "results"))):
+        return False
+    report["progress"] = dict(event=row["id"], comparison="partial", **{k: data[k] for k in (
+        "ordinal", "started", "finished", "results", "eof")})
+    return True
+
+
+def _stream_status(report, streams, failures):
+    step = report["invocation"]
+    if step in failures:
+        report["captureFailure"] = failures[step]
+    if not report.get("stream"):
+        if report["result"] and report["result"]["outcome"] == "LaunchFailed":
+            return "launch-failed"
+        if step in failures:
+            return "capture-failed"
+        return "awaiting-confirmation" if identity(STREAM, step) in streams else "awaiting-verification"
+    if (progress := report.get("progress")) and progress["eof"]:
+        # Count each opening and closing separately, including unpaired calls.
+        matches = (sum(t.get("start") is not None for t in report["tools"]) == progress["started"]
+                   and sum(t.get("finish") is not None for t in report["tools"]) == progress["finished"])
+        parts = streams[report["stream"]][2]
+        if parts:
+            matches &= (isinstance(parts, list) and all(isinstance(p, dict) for p in parts)
+                        and sum(p.get("resultLine") is not None for p in parts) == progress["results"])
+        elif (report["result"] or {}).get("outcome") in ("success", "error_during_execution"):
+            matches &= progress["results"] == 1
+        elif matches:
+            # A single unknown outcome can also mean EOF without a result.
+            return "verified"
+        progress["comparison"] = "match" if matches else "mismatch"
+    return "verified"
+
+
 def _tool(report, tools, row):
     data, ident = row["data"], row["id"]
     if row["kind"] == "ToolStarted":
@@ -298,7 +380,7 @@ def valid_selection(row):
         return (row["source"] in (SOURCE, AGY) and data.get("launch") == "unconfirmed"
                 and "invocation" in data and not row["inputs"] and binding is None
                 and row["key"] == f'{data["attempt"]}/selection')
-    return ("launch" not in data and row["inputs"][:1] == [data["invocation"]]
+    return ("launch" not in data and isinstance(data["invocation"], str) and row["inputs"][:1] == [data["invocation"]]
             and (binding is None or (binding in row["inputs"][1:] and isinstance(data.get("run"), str))))
 
 
@@ -310,6 +392,8 @@ def _readable(row):
     if not row["inputs"] or not _valid_attempt(data):
         return False
     if kind == "LaunchPolicy":
+        if row["source"] == CLAUDE:
+            return valid_claude_policy(row)
         return (row["source"] in (SOURCE, AGY) and len(row["inputs"]) == 1
                 and row["key"] == f'{data["attempt"]}/policy'
                 and data.get("sandbox") in _SANDBOXES and data.get("requested") in (*_SANDBOXES, "auto")
@@ -347,7 +431,7 @@ def turns(rows, *, on_gap=None):
 
     reports = []
     owners, tools, results, cuts = {}, {}, {}, {}
-    streams = {}
+    streams, failures = {}, {}
     legacy = {}  # supplied prompt -> first result, or None after a conflict
     for row in rows:
         if row["version"] != 1:
@@ -356,7 +440,11 @@ def turns(rows, *, on_gap=None):
         if source == STREAM:
             # Keep the recorder's observations separate until the loop
             # confirms the exact stream, selected invocation and session.
-            if observed_claude(row, row["key"]):
+            if kind == "ToolCaptureFailed":
+                step = row.get("stdout")
+                if isinstance(step, str) and row["key"] == step + "/stdout" and row["inputs"] == [step]:
+                    failures[step] = ident
+            elif observed_claude(row, row["key"]):
                 streams[ident] = (row["key"], [], data.get("turns"))
             elif kind in ("ToolStarted", "ToolFinished") and row["inputs"]:
                 stream = streams.get(row["inputs"][0])
@@ -435,6 +523,12 @@ def turns(rows, *, on_gap=None):
                 report["result"] = dict(event=ident, outcome="binding snapshot", **outcome)
                 results[ident] = report
             continue
+        if source == CLAUDE and kind == "TurnProgress":
+            if not valid_progress(row):
+                gap(row)
+            elif (report := owners.get(row["inputs"][0])) and not _progress(row, report):
+                gap(row)
+            continue
         if (source not in CLIENTS or kind not in (
                 "ContextSelected", "ContextSupplied", "ThreadBound", "ToolStarted", "ToolFinished",
                 "LaunchFailed", "ClientAttempt", "TurnObservationInterrupted", "LaunchPolicy")):
@@ -463,6 +557,8 @@ def turns(rows, *, on_gap=None):
                 continue
             report["policy"] = dict(event=ident, journalAccess=journal_access(data), **{k: data[k] for k in (
                 "requested", "sandbox", "approval", "journalRequested", "journalGranted")})
+            if source == CLAUDE:
+                report["policy"]["permissionMode"] = data["permissionMode"]
             continue
         if kind in ("ContextSupplied", "LaunchFailed"):
             if parent != report["selection"]:
@@ -515,6 +611,9 @@ def turns(rows, *, on_gap=None):
                 if "stream" in report and (parts := streams[report["stream"]][2]):
                     report["result"]["providerTurns"] = parts
             results[ident] = report
+    for report in reports:
+        if report.get("client") == "claude":
+            report["streamStatus"] = _stream_status(report, streams, failures)
     return reports
 
 
@@ -560,9 +659,20 @@ def describe_submissions(turn, indent):
 
 def describe_policy(turn, indent):
     if policy := turn.get("policy"):
+        if "permissionMode" in policy:
+            print(indent + "permission mode", policy["permissionMode"], "· sandbox and journal access unknown")
+            return
         access = {"not-needed": "no extra journal grant needed",
                   "missing": "requested journal grant missing"}.get(policy["journalAccess"])
         print(indent + "sandbox", policy["sandbox"], "·", access or "journal grant " + policy["journalAccess"])
+
+
+def describe_progress(turn, indent):
+    if status := turn.get("streamStatus"):
+        print(indent + "Claude stream", status.replace("-", " "), turn.get("captureFailure", ""))
+    if detail := turn.get("progress"):
+        print(indent + "provisional tool counts", detail["started"], "started", detail["finished"], "finished",
+              "·", detail["results"], "results ·", detail["comparison"], detail["event"])
 
 
 def describe_interruption(turn, indent):
@@ -599,6 +709,7 @@ def describe(reports):
         if report.get("stream"):
             print("  observed stdout", report["stream"])
         describe_policy(report, "  ")
+        describe_progress(report, "  ")
         describe_interruption(report, "  ")
         if report.get("interruption") and not report["binding"] and report["tools"]:
             print("  tools observed on the process only, no confirmed conversation")

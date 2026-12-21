@@ -117,7 +117,9 @@ class Service:
         self.next_scan, self.signal, self.worker = 0, None, None
 
     def heartbeat(self, **fields):
-        self.report.update(heartbeat=self.clock(), **fields)
+        import writer_upcoming
+        now = self.clock()
+        self.report.update(heartbeat=now, upcoming=writer_upcoming.health(self.authority, now), **fields)
         control.write(self.authority.directory / control.HEALTH, self.report)
 
     def observe(self, receipts):
@@ -125,6 +127,17 @@ class Service:
         self.report["recent"] = (self.report["recent"] + [
             {"consumer": r["consumer"], "state": r["state"], "at": stamp,
              "seconds": r.get("seconds"), "reason": r.get("reasonCode")} for r in receipts])[-64:]
+
+    def transfers(self):
+        """Even a paused owner can count outstanding work without taking a lease."""
+        try:
+            with control.Ledger(self.authority.directory / "events.sqlite", readonly=True) as ledger:
+                ledger.db.execute("PRAGMA busy_timeout=0")
+                rows = ledger.db.execute("""SELECT state, count(*) FROM deliveries
+                    WHERE consumer='private-transfer' AND state IN ('pending','retry','leased') GROUP BY state""")
+                self.report["privateTransfers"] = dict(rows)
+        except (OSError, ValueError, sqlite3.Error, WriterError):
+            self.report["privateTransfers"] = None
 
     def attention(self):
         """Periodic counters query over the due index, never an examination of job history."""
@@ -250,6 +263,7 @@ class Service:
                     grant = control.selected(auth)
                 except (ValueError, KeyError, TypeError, OSError, sqlite3.Error):
                     grant = {**control.DEFAULT, "reason": "invalid-grant"}
+                self.transfers()
                 self.heartbeat(operation="checking", restart=reason, admitted=admitted,
                                verification=grant["verification"], actions=grant["actions"],
                                generation=grant["generation"], grantIssue=grant.get("reason"))
@@ -289,10 +303,12 @@ class Service:
                             except RuntimeError:
                                 self.report["itl"] = {"gap": "unavailable"}
                             due = time.monotonic() + max(30, self.interval)
-                    self.heartbeat(operation="idle", lastSuccess=self.clock(),
-                                   passSeconds=round(time.monotonic() - start, 4), work=len(rows))
                     if once:
                         writer_upcoming.refresh(auth, wait=True)
+                    if rows:
+                        self.transfers()
+                    self.heartbeat(operation="idle", lastSuccess=self.clock(),
+                                   passSeconds=round(time.monotonic() - start, 4), work=len(rows))
                 if once:
                     return {"receipts": rows, "health": self.report, "state": "blocked" if reason else "complete"}
                 for r in rows:
