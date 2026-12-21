@@ -415,8 +415,10 @@ class BatchEnvelopeAndBooleanPredicates(unittest.TestCase):
             "callerClasses": {"FieldLaw.class": "b" * 64},
             "orderedArchives": [{"file": "module.jar", "sha256": "c" * 64}],
             "calls": [
-                {"argument": -5, "status": "returned", "returned": False, "loadedClassOrigin": "/work/classes"},
-                {"argument": 1, "status": "returned", "returned": True, "loadedClassOrigin": "/work/classes"},
+                {"argument": -5, "status": "returned", "returned": False, "loadedClassOrigin": "/work/classes",
+                 "loadedOrigins": {"FieldLaw": ["/work/classes"]}},
+                {"argument": 1, "status": "returned", "returned": True, "loadedClassOrigin": "/work/classes",
+                 "loadedOrigins": {"FieldLaw": ["/work/classes"]}},
             ],
         }
         dec, comp = wire.read_replay(json.dumps(base), 0, target="FieldLaw#reciprocal(int)", expected_inputs=[-5, 1])

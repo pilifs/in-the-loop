@@ -238,14 +238,24 @@ class BatchAndReplay(unittest.TestCase):
             "callerClasses": {"FieldLaw.class": "c" * 64},
             "orderedArchives": [{"file": "module.jar", "sha256": "d" * 64}],
             "calls": [
-                {"argument": -3, "status": "returned", "returned": False, "exception": None, "problem": None, "loadedClassOrigin": "/tmp/caller"},
-                {"argument": 5, "status": "returned", "returned": True, "exception": None, "problem": None, "loadedClassOrigin": "/tmp/caller"},
+                {"argument": -3, "status": "returned", "returned": False, "exception": None, "problem": None, "loadedClassOrigin": "/tmp/caller",
+                 "loadedOrigins": {"FieldLaw": ["/tmp/caller"]}},
+                {"argument": 5, "status": "returned", "returned": True, "exception": None, "problem": None, "loadedClassOrigin": "/tmp/caller",
+                 "loadedOrigins": {"FieldLaw": ["/tmp/caller"]}},
             ],
             "problem": None,
         }
         dec, comp = wire.read_replay(json.dumps(payload), 0, target="FieldLaw#reciprocal(int)", expected_inputs=[-3, 5])
         self.assertTrue(comp.ok, comp)
         self.assertEqual([c["returned"] for c in dec.calls], [False, True])
+        for change in ({"class": "AnotherLaw"}, {"method": "other"}, {"jdk": {}},
+                       {"callerClasses": {"Other.class": "c" * 64}}, {"problem": "noisy JVM"}):
+            with self.subTest(change=change):
+                self.assertFalse(wire.read_replay(json.dumps({**payload, **change}), 0)[1].ok)
+        for wrong in (None, {}, {"FieldLaw": ["/other"]}, {"FieldLaw": ["/tmp/caller", "/other"]}):
+            altered = json.loads(json.dumps(payload))
+            altered["calls"][0]["loadedOrigins"] = wrong
+            self.assertFalse(wire.read_replay(json.dumps(altered), 0)[1].ok)
         # Thrown exception cannot count as a successful readback even if exit code were 1 or 0.
         thrown = json.loads(json.dumps(payload))
         thrown["status"] = "failed"

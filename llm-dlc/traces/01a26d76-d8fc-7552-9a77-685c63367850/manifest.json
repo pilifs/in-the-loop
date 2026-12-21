@@ -12,32 +12,34 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-21T04:54:51.093Z",
-  "duration_seconds": 696055,
+  "ended": "2026-12-21T04:59:36.340Z",
+  "duration_seconds": 696341,
   "stats": {
     "turns": 7,
-    "api_calls": 416,
-    "tool_calls": 771,
-    "tool_errors": 9,
+    "api_calls": 440,
+    "tool_calls": 820,
+    "tool_errors": 10,
     "compactions": 3,
     "peak_context_tokens": 301370,
     "usage": {
-      "input_tokens": 1091654,
-      "output_tokens": 126953,
-      "cache_read_input_tokens": 74617253,
+      "input_tokens": 1113320,
+      "output_tokens": 134415,
+      "cache_read_input_tokens": 81267829,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 402,
-    "Bash": 331,
-    "apply_patch": 33,
-    "wait": 5
+    "exec": 425,
+    "Bash": 353,
+    "apply_patch": 36,
+    "wait": 6
   },
   "files_touched": [
     "ARCHITECTURE.md",
     "jobs/lean.md",
+    "lib/README.md",
     "lib/python/lean_application.py",
+    "lib/src/jvm_witness.rs",
     "llm-dlc/durable-briefs.md",
     "llm-dlc/loops/14b-transfer-10-round-3-single-parent.md",
     "llm-dlc/loops/16-durable-brief-records.md",
@@ -100,24 +102,24 @@
     {
       "index": 3,
       "started": "2026-12-15T06:04:15.198Z",
-      "ended": "2026-12-21T04:54:51.093Z",
+      "ended": "2026-12-21T04:59:36.340Z",
       "turns": 2,
-      "api_calls": 62,
+      "api_calls": 86,
       "usage": {
-        "input_tokens": 301434,
-        "output_tokens": 17162,
-        "cache_read_input_tokens": 10596170,
+        "input_tokens": 323100,
+        "output_tokens": 24624,
+        "cache_read_input_tokens": 17246746,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 266289
+      "peak_context_tokens": 287694
     }
   ],
   "log": {
-    "sha256": "858554988b3305f25dfaed9cb69af0fcca35e5dd67f6671ea1acb7c9cc2b0be9",
-    "bytes": 7719196,
-    "lines": 3191,
+    "sha256": "69e488b867dffe91508d546385575f87cc78f7c806e9d1cc40861ebc737640d1",
+    "bytes": 7907399,
+    "lines": 3384,
     "gzip_bytes": null,
-    "cutId": "9081481093fccda73738dc8e5622398f1ce6f3f2873d37634d27cde967df9766",
+    "cutId": "8b91cee54aec590bedb03b6f7f73a343828fda81e658d0a482fbcdf7174f4f27",
     "generation": 1,
     "stream": "01a26d76-d8fc-7552-9a77-685c63367850"
   },
@@ -250,6 +252,14 @@
       "summary": "Bind Lucene calculus evidence to the shared word lemmas",
       "body": "Require the named WireRecords module and match the WordLemmas digest when the recipe or archive declares one. Keep single-module v1 readback working. Exercise the actual v2 plans, compare the exported propositions and control with v1, reject a changed dependency, and run the bridge generator in the existing tool-tier test.\n\nAll 21 project Lean tests and test-cost lint passed. Reopened both staged Lean reviews and checked their original collectors against the prepared revisions. No proof was rerun.",
       "log_sha256": "858554988b3305f25dfaed9cb69af0fcca35e5dd67f6671ea1acb7c9cc2b0be9"
+    },
+    {
+      "change_id": "tpxxuwswzzwrrssumltptpxmuwuprxoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reject substituted providers and incomplete predicate replay records",
+      "body": "A manifest could redirect a helper to an unlisted JAR and change the answer while replay still succeeded. Check observed file providers against the checker’s selected classes on JVMs with class-load logging. Bind the predicate to --classes, verify process exit and output, require a JDK identity, and preserve existing call directories. Match the replay target and owner origins in the Python reader.\n\nThe manifest substitution fixture now fails with the offending provider. Passed 12 Rust tests covering witness calls, wire output, paired arrays and the CLI, 36 Python wire and proof-output tests, and cost lint. All six staged reviews still render identically.",
+      "log_sha256": "69e488b867dffe91508d546385575f87cc78f7c806e9d1cc40861ebc737640d1"
     }
   ],
   "logs": {
@@ -346,6 +356,15 @@
       "lines": 3191,
       "gzip_bytes": null,
       "cutId": "9081481093fccda73738dc8e5622398f1ce6f3f2873d37634d27cde967df9766",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "69e488b867dffe91508d546385575f87cc78f7c806e9d1cc40861ebc737640d1": {
+      "url": null,
+      "bytes": 7907399,
+      "lines": 3384,
+      "gzip_bytes": null,
+      "cutId": "8b91cee54aec590bedb03b6f7f73a343828fda81e658d0a482fbcdf7174f4f27",
       "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
       "generation": 1
     }

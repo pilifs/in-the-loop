@@ -476,10 +476,12 @@ ingestion), the native-selector check, live and archived, the benchmark and the 
   ([`src/batch.rs`](src/batch.rs)) supports both `(I)I` (`()I` calls with `result == 1`) and `(I)Z` (`()Z` calls with
   `result`, including `CONSTANT_InterfaceMethodref`), keeping `Admission.class` integer admission methods compatible.
 - `replay TARGET --classes DIR [--classpath JAR ...] --input N ... --json` ([`src/jvm_witness.rs`](src/jvm_witness.rs))
-  invokes an exact `public static (I)Z` Boolean predicate (class or interface) directly in a fresh original JVM per
+  invokes an exact `public static (I)Z` Boolean predicate from `--classes` directly in a fresh original JVM per
   signed 32-bit selector without a handwritten `main(String[])` launcher, printing `jvmcontract-predicate-replay/v1`
-  (`read_replay` in [`python/jvmcontract_io.py`](python/jvmcontract_io.py)). Any `System.out` noise, thrown exception
-  or class-origin mismatch clears `returned` and exits non-zero.
+  (`read_replay` in [`python/jvmcontract_io.py`](python/jvmcontract_io.py)). A nonzero JVM exit, `System.out` noise,
+  thrown exception or class-origin mismatch clears `returned` and exits non-zero. On JDK 9 and later replay checks
+  file-backed class loads against the ordered classpath, including providers reached through JAR manifests.
+  JDK 8 records only the predicate owner’s code source. Use a fresh `--work` directory to retain per-call logs.
 
 ```sh
 jvmcontract replay 'FieldLaw#reciprocal(int)' --classes build/caller --classpath module.jar --input 0 --input 1 --json

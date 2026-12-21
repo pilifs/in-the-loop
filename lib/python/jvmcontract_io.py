@@ -422,7 +422,7 @@ def _is_i32(value):
 
 
 def _is_sha256(value):
-    return isinstance(value, str) and bool(_HEX64.match(value))
+    return isinstance(value, str) and bool(_HEX64.fullmatch(value))
 
 
 def decode_replay(stdout):
@@ -446,16 +446,23 @@ def decode_replay(stdout):
             or doc.get("descriptor") != "(I)Z"
             or type(doc.get("interfaceMethod")) is not bool):
         return ReplayDecoded(NOT_OUTCOME, None, (), ver, "invalid replay target or descriptor metadata", raw)
+    owner, _, signature = doc["target"].strip().partition("#")
+    signature = "".join(signature.split())
+    method = doc["method"]
+    if (owner.replace("/", ".") != doc["class"]
+            or signature not in (method, method + "(int)", method + "(I)Z")):
+        return ReplayDecoded(NOT_OUTCOME, None, (), ver, "replay target differs from class or method", raw)
     jdk = doc.get("jdk")
-    if (not isinstance(jdk, dict)
-            or (jdk.get("release") is not None and not isinstance(jdk.get("release"), str))
-            or (jdk.get("javaHomeReleaseSha256") is not None and not _is_sha256(jdk.get("javaHomeReleaseSha256")))):
+    if (not isinstance(jdk, dict) or not text(jdk.get("release"))
+            or not _is_sha256(jdk.get("javaHomeReleaseSha256"))):
         return ReplayDecoded(NOT_OUTCOME, None, (), ver, "invalid replay JDK identity", raw)
     caller_classes = doc.get("callerClasses")
     if (not isinstance(caller_classes, dict) or not caller_classes
             or any(not isinstance(k, str) or not k.endswith(".class") or not _is_sha256(v)
                    for k, v in caller_classes.items())):
         return ReplayDecoded(NOT_OUTCOME, None, (), ver, "invalid replay caller class digests", raw)
+    if doc["class"].replace(".", "/") + ".class" not in caller_classes:
+        return ReplayDecoded(NOT_OUTCOME, None, (), ver, "replay predicate is absent from caller classes", raw)
     archives = doc.get("orderedArchives")
     if (not isinstance(archives, list)
             or any(not isinstance(a, dict) or not text(a.get("file")) or not _is_sha256(a.get("sha256"))
@@ -480,7 +487,8 @@ def decode_replay(stdout):
             if (type(call.get("returned")) is not bool
                     or call.get("exception") is not None
                     or call.get("problem") is not None
-                    or not text(call.get("loadedClassOrigin"))):
+                    or not text(call.get("loadedClassOrigin"))
+                    or (origins or {}).get(doc["class"]) != [call["loadedClassOrigin"]]):
                 return ReplayDecoded(NOT_OUTCOME, None, (), ver,
                                      f"replay call {idx} lacks a clean boolean return and class origin", raw)
         elif cstatus == "threw":
@@ -499,7 +507,7 @@ def decode_replay(stdout):
             return ReplayDecoded(NOT_OUTCOME, None, (), ver, f"unknown replay call status {cstatus!r}", raw)
         calls.append(call)
     all_returned = all(c["status"] == "returned" for c in calls)
-    if (doc["status"] == "completed") != all_returned:
+    if (doc["status"] == "completed") != all_returned or (all_returned and doc.get("problem") is not None):
         return ReplayDecoded(NOT_OUTCOME, None, (), ver,
                              "replay aggregate status contradicts per-call outcomes", raw)
     return ReplayDecoded(DECODED, doc, tuple(calls), ver, None, raw)

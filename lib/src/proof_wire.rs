@@ -331,7 +331,7 @@ mod tests {
                     returned: Some(false),
                     exception: None,
                     loaded_class_origin: Some("/work/classes".into()),
-                    loaded_origins: BTreeMap::new(),
+                    loaded_origins: BTreeMap::from([("FieldLaw".into(), vec!["/work/classes".into()])]),
                     problem: None,
                 },
                 PredicateCall {
@@ -340,7 +340,7 @@ mod tests {
                     returned: Some(true),
                     exception: None,
                     loaded_class_origin: Some("/work/classes".into()),
-                    loaded_origins: BTreeMap::new(),
+                    loaded_origins: BTreeMap::from([("FieldLaw".into(), vec!["/work/classes".into()])]),
                     problem: None,
                 },
             ],

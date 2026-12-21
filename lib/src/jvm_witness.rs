@@ -115,7 +115,7 @@ struct DirectExecution {
     calls: Vec<Replayed>,
     messages: Vec<Option<String>>,
     origins: Vec<Option<String>>,
-    stdout: Vec<u8>,
+    stdout_bytes: u64,
     class_loads_log: String,
 }
 
@@ -202,8 +202,13 @@ fn run_untimed_opts(dir: &Path, harness_class: Option<&str>, types: &[Type], slo
     let java = home.join("bin").join("java");
     let jdk = crate::bmc::gaps::jdk_release().unwrap_or_else(|| "of unknown version".into());
 
-    let _ = std::fs::remove_dir_all(dir);
-    std::fs::create_dir_all(dir).map_err(|e| format!("cannot write the JVM run into {}: {e}", dir.display()))?;
+    if opts.record_origins {
+        // A replay's --work is supplied by the caller. Never clear a pre-existing call directory.
+        std::fs::create_dir(dir).map_err(|e| format!("cannot create fresh replay directory {}: {e}", dir.display()))?;
+    } else {
+        let _ = std::fs::remove_dir_all(dir);
+        std::fs::create_dir_all(dir).map_err(|e| format!("cannot write the JVM run into {}: {e}", dir.display()))?;
+    }
     let absolute = |p: &Path| std::path::absolute(p).unwrap_or_else(|_| p.to_path_buf());
     static NEXT_NONCE: AtomicU64 = AtomicU64::new(1);
     let seq = NEXT_NONCE.fetch_add(1, Ordering::Relaxed);
@@ -481,7 +486,15 @@ fn run_untimed_opts(dir: &Path, harness_class: Option<&str>, types: &[Type], slo
         return Err(format!("the JVM run did not finish within {} s", TIMEOUT.as_secs()));
     }
     let text = std::fs::read_to_string(&protocol_file).unwrap_or_default();
-    let stdout_bytes = std::fs::read(dir.join("stdout")).unwrap_or_default();
+    let stdout_bytes = if opts.record_origins {
+        let status = child.wait().map_err(|e| e.to_string())?;
+        if !status.success() {
+            return Err(format!("predicate JVM exited unsuccessfully: {status}"));
+        }
+        std::fs::metadata(dir.join("stdout")).map_err(|e| format!("cannot verify predicate stdout: {e}"))?.len()
+    } else {
+        0
+    };
     let class_loads_log = if opts.xlog_class_load {
         std::fs::read_to_string(dir.join("class-loads.log")).unwrap_or_default()
     } else {
@@ -574,7 +587,7 @@ fn open_classes(out: &Path, harness_class: &str, calls: &[DirectCall], entries: 
 }
 
 /// Reads the run's lines.
-fn parse_direct(text: &str, jdk: String, types: &[Type], slots: &[u16], calls: &[DirectCall], stdout: Vec<u8>, class_loads_log: String) -> Result<DirectExecution, String> {
+fn parse_direct(text: &str, jdk: String, types: &[Type], slots: &[u16], calls: &[DirectCall], stdout_bytes: u64, class_loads_log: String) -> Result<DirectExecution, String> {
     let mut check = None;
     let mut replayed: Vec<Replayed> = calls.iter().map(|_| Replayed { outcome: "<not run>".into(), returned: None, result_array: None, result_fields: None, arrays_after: Vec::new(), objects_after: Vec::new(), thrown: None, references: Vec::new(), views: Vec::new(), category: None, result_paths: Default::default(), object_paths: Vec::new() }).collect();
     let mut messages: Vec<Option<String>> = vec![None; calls.len()];
@@ -667,7 +680,7 @@ fn parse_direct(text: &str, jdk: String, types: &[Type], slots: &[u16], calls: &
             return Err(format!("unexpected witness protocol line {line}"));
         }
     }
-    Ok(DirectExecution { jdk, check, calls: replayed, messages, origins, stdout, class_loads_log })
+    Ok(DirectExecution { jdk, check, calls: replayed, messages, origins, stdout_bytes, class_loads_log })
 }
 
 fn elements(text: &str, element: &Type) -> Result<Vec<Value>, String> {
@@ -1021,7 +1034,7 @@ fn decode_file_url_path(url: &str) -> Option<PathBuf> {
     Some(std::fs::canonicalize(&path).unwrap_or(path))
 }
 
-fn parse_class_loads_log(log: &str, tracked_roots: &BTreeSet<String>, target_dots: &str) -> BTreeMap<String, Vec<String>> {
+fn parse_class_loads_log(log: &str, driver_dir: &Path) -> BTreeMap<String, Vec<String>> {
     let mut loaded: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for line in log.lines() {
         let Some(tag_pos) = line.find("[class,load") else { continue };
@@ -1030,10 +1043,10 @@ fn parse_class_loads_log(log: &str, tracked_roots: &BTreeSet<String>, target_dot
         let Some((cls_name, source_part)) = trimmed.split_once(" source: ") else { continue };
         let url = source_part.split_whitespace().next().unwrap_or_default();
         let Some(canon) = decode_file_url_path(url) else { continue };
-        let canon_str = canon.to_string_lossy().into_owned();
-        let cls = cls_name.trim();
-        if cls == target_dots || tracked_roots.contains(&canon_str) {
-            loaded.entry(cls.to_string()).or_default().insert(canon_str);
+        // Keep file providers outside the explicit classpath too. A JAR manifest can
+        // insert another provider ahead of the one the checker selected.
+        if canon != driver_dir {
+            loaded.entry(cls_name.trim().to_owned()).or_default().insert(canon.to_string_lossy().into_owned());
         }
     }
     loaded.into_iter().map(|(k, v)| (k, v.into_iter().collect())).collect()
@@ -1042,23 +1055,17 @@ fn parse_class_loads_log(log: &str, tracked_roots: &BTreeSet<String>, target_dot
 fn jdk_identity() -> Result<(PredicateJdk, bool), String> {
     let home = crate::classpath::binding_java_home().ok_or("no JVM to run it on (set JAVA_HOME)")?;
     let release_path = home.join("release");
-    let (release_sha, xlog) = if let Ok(bytes) = std::fs::read(&release_path) {
-        let text = String::from_utf8_lossy(&bytes);
-        let is_java_8 = text.lines().any(|line| {
-            line.strip_prefix("JAVA_VERSION=")
-                .map(|v| v.trim_matches('"').starts_with("1.8"))
-                .unwrap_or(false)
-        });
-        (Some(crate::digest::sha256_hex(&bytes)), !is_java_8)
-    } else {
-        (None, true)
-    };
+    let bytes = std::fs::read(&release_path).map_err(|e| format!("cannot read {}: {e}", release_path.display()))?;
+    let text = String::from_utf8_lossy(&bytes);
+    let version = text.lines().find_map(|line| line.strip_prefix("JAVA_VERSION="))
+        .map(|v| v.trim().trim_matches('"')).filter(|v| !v.is_empty())
+        .ok_or("missing JAVA_VERSION in the replay JDK release file")?;
     Ok((
         PredicateJdk {
-            release: crate::bmc::gaps::jdk_release(),
-            java_home_release_sha256: release_sha,
+            release: Some(version.to_owned()),
+            java_home_release_sha256: Some(crate::digest::sha256_hex(&bytes)),
         },
-        xlog,
+        !version.starts_with("1.8"),
     ))
 }
 
@@ -1097,6 +1104,11 @@ pub fn replay_predicate(
     }
     let (owner, method_name) = crate::verifier::parse_target(target)
         .ok_or_else(|| format!("target {target:?} must have the form Class#method or Class#method(int)"))?;
+    let signature = target.trim().strip_suffix("(I)Z").map(|name| format!("{name}(int)"));
+    let selection = signature.as_deref().unwrap_or(target);
+    if selection.contains('(') && crate::verifier::target_parameters(selection).is_none() {
+        return Err(format!("invalid predicate signature {target:?}, expected Class#method(int)"));
+    }
     let class = cp
         .application(&owner)
         .map_err(|e| e.to_string())?
@@ -1104,7 +1116,7 @@ pub fn replay_predicate(
     if class.access & flags::PUBLIC == 0 {
         return Err(format!("class {} must be public", owner.replace('/', ".")));
     }
-    let method = crate::verifier::select_method(&class, target)?;
+    let method = crate::verifier::select_method(&class, selection)?;
     if !method.is_public() || !method.is_static() || method.descriptor != "(I)Z" {
         return Err(format!(
             "target {target} must be public static (I)Z, found access 0x{:04x} descriptor {}",
@@ -1114,23 +1126,15 @@ pub fn replay_predicate(
     let interface_method = class.is_interface();
     let class_dots = owner.replace('/', ".");
 
-    let mut expected_origin: Option<String> = None;
-    for entry in &entries {
-        let mut single = crate::classpath::ClassPath::new();
-        single.add(entry).map_err(|e| e.to_string())?;
-        if single.application(&owner).map_err(|e| e.to_string())?.is_some() {
-            let canon = std::fs::canonicalize(entry).map_err(|e| format!("cannot canonicalize {}: {e}", entry.display()))?;
-            expected_origin = Some(canon.to_string_lossy().into_owned());
-            break;
-        }
+    let binding = cp.bind(&owner).map_err(|e| e.reason)?;
+    if binding.index >= classes.len() {
+        return Err(format!("predicate {class_dots} must come from --classes"));
     }
-    let expected_origin = expected_origin.ok_or_else(|| format!("cannot bind winning origin for {class_dots}"))?;
-    let mut tracked_roots = BTreeSet::new();
-    for entry in &entries {
-        if let Ok(canon) = std::fs::canonicalize(entry) {
-            tracked_roots.insert(canon.to_string_lossy().into_owned());
-        }
-    }
+    let providers: Vec<_> = entries.iter().map(|entry| {
+        std::fs::canonicalize(entry).map(|p| p.to_string_lossy().into_owned())
+            .map_err(|e| format!("cannot canonicalize {}: {e}", entry.display()))
+    }).collect::<Result<_, _>>()?;
+    let expected_origin = providers[binding.index].clone();
 
     let (jdk, use_xlog) = jdk_identity()?;
     let temp_holder = if work.is_none() {
@@ -1199,7 +1203,8 @@ pub fn replay_predicate(
                 std::fs::canonicalize(&pb).unwrap_or(pb).to_string_lossy().into_owned()
             });
         let loaded_origins = if use_xlog {
-            parse_class_loads_log(&exec.class_loads_log, &tracked_roots, &class_dots)
+            let driver_dir = std::fs::canonicalize(&call_dir).map_err(|e| e.to_string())?;
+            parse_class_loads_log(&exec.class_loads_log, &driver_dir)
         } else {
             let mut m = BTreeMap::new();
             if let Some(orig) = &code_origin {
@@ -1215,10 +1220,10 @@ pub fn replay_predicate(
                 .unwrap_or(true);
         let code_origin_mismatch = code_origin.as_deref() != Some(expected_origin.as_str());
 
-        if !exec.stdout.is_empty() {
+        if exec.stdout_bytes != 0 {
             let msg = format!(
                 "unexpected stdout output ({} byte(s)) during predicate replay at input {arg}",
-                exec.stdout.len()
+                exec.stdout_bytes
             );
             if first_problem.is_none() {
                 first_problem = Some(msg.clone());
@@ -1235,11 +1240,19 @@ pub fn replay_predicate(
             continue;
         }
 
-        if code_origin_mismatch || xlog_mismatch {
-            let msg = format!(
+        let provider_error = loaded_origins.iter().find_map(|(name, paths)| {
+            if name == &class_dots { return None; }
+            match cp.bind(&name.replace('.', "/")) {
+                Ok(b) if paths.as_slice() == std::slice::from_ref(&providers[b.index]) => None,
+                Ok(b) => Some(format!("loaded class origin for {name} {paths:?} differs from bound provider {}", providers[b.index])),
+                Err(e) => Some(format!("cannot bind loaded class {name} from {paths:?}: {}", e.reason)),
+            }
+        });
+        if code_origin_mismatch || xlog_mismatch || provider_error.is_some() {
+            let msg = provider_error.unwrap_or_else(|| format!(
                 "loaded class origin for {class_dots} disagreed with bound provider {expected_origin} (CodeSource={code_origin:?}, classLoad={:?})",
                 loaded_origins.get(&class_dots)
-            );
+            ));
             if first_problem.is_none() {
                 first_problem = Some(msg.clone());
             }
@@ -1473,11 +1486,26 @@ mod tests {
         assert_eq!(results, vec![(i32::MIN, Some(true)), (-5, Some(true)), (0, Some(false)), (1, Some(false))]);
         let canon_classes = std::fs::canonicalize(&classes).unwrap().to_string_lossy().into_owned();
         let canon_jar = std::fs::canonicalize(&jar_path).unwrap().to_string_lossy().into_owned();
+        let has_load_log = jdk_identity().unwrap().1;
         for call in &replay.calls {
             assert_eq!(call.loaded_class_origin.as_deref(), Some(canon_classes.as_str()));
-            if let Some(helper_origins) = call.loaded_origins.get("dep.Helper") {
-                assert_eq!(helper_origins, &vec![canon_jar.clone()]);
+            if has_load_log {
+                assert_eq!(call.loaded_origins["dep.Helper"], [canon_jar.clone()]);
             }
+        }
+
+        // The JVM follows manifest Class-Path before the explicit helper, unlike the checker.
+        if has_load_log {
+            let redirect = dir.path().join("redirect.jar");
+            write_jar(&redirect, &[("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\r\nClass-Path: helper.jar\r\n\r\n")]);
+            let explicit = dir.path().join("explicit.jar");
+            std::fs::copy(&jar_path, &explicit).unwrap();
+            let (swapped, code) = replay_predicate(
+                std::slice::from_ref(&classes), &[redirect, explicit], "pkg.StaleMainLaw#holds(int)", &[-5], None,
+            ).unwrap();
+            assert_eq!(code, 1, "{swapped:?}");
+            assert_eq!(swapped.calls[0].returned, None);
+            assert!(swapped.problem.unwrap().contains("dep.Helper"));
         }
 
         // Interface static (I)Z predicate also replays directly without a launcher.
@@ -1587,5 +1615,15 @@ mod tests {
         assert!(replay_predicate(std::slice::from_ref(&classes), &[], "Missing#pred(int)", &[0], None).is_err());
         assert!(replay_predicate(std::slice::from_ref(&classes), &[], "Noisy#absent(int)", &[0], None).is_err());
         assert!(replay_predicate(std::slice::from_ref(&classes), &[], "Noisy#notBool(int)", &[0], None).is_err());
+        assert!(replay_predicate(std::slice::from_ref(&classes), &[], "Noisy#pred(I)I", &[0], None).is_err());
+
+        let work = dir.path().join("existing");
+        let previous = work.join("call-0/keep");
+        std::fs::create_dir_all(previous.parent().unwrap()).unwrap();
+        std::fs::write(&previous, "prior evidence").unwrap();
+        let (conflict, code) = replay_predicate(&[classes], &[], "Noisy#pred(int)", &[0], Some(&work)).unwrap();
+        assert_eq!(code, 1);
+        assert!(conflict.problem.unwrap().contains("fresh replay directory"));
+        assert_eq!(std::fs::read_to_string(previous).unwrap(), "prior evidence");
     }
 }
