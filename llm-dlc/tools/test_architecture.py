@@ -118,16 +118,19 @@ def queue_writes(tree, workflow):
 class Ownership(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.trees = {path: ast.parse(path.read_bytes()) for path in TOOLS.rglob("*.py")
-                     if not path.name.startswith("test_")}
-
-    def test_storage_credentials_have_only_their_transport_archive_and_redaction_readers(self):
+        # Run both checks on one tree at a time. Retain only paths and diagnostics.
+        cls.readers, cls.bad_calls, cls.queue_errors = set(), [], []
         # Include path construction and imports through an alias as well as calls to the reader.
         protected = {"R2_CREDENTIALS", "PURGE_TOKEN", "WRANGLER_CONFIGS", "ORIGINALS_CREDENTIALS",
                      "read_r2_credentials", "cloudflare-token", "r2-credentials", "r2-originals-*",
                      "r2-originals-writer", "r2-originals-reader", ".wrangler"}
-        readers = set()
-        for path, tree in self.trees.items():
+        for path in TOOLS.rglob("*.py"):
+            if path.name.startswith("test_"):
+                continue
+            tree = ast.parse(path.read_bytes())
+            if path.stem != "queue_state":
+                for line, reason in queue_writes(tree, path.stem in QUEUE_WORKFLOWS):
+                    cls.queue_errors.append(f"{path.name}:{line}: {reason}")
             parents = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
             for node in ast.walk(tree):
                 if isinstance(node, ast.Constant) and isinstance(node.value, str):
@@ -137,7 +140,7 @@ class Ownership(unittest.TestCase):
                 else:
                     names = {getattr(node, "id", None), getattr(node, "attr", None)}
                 if names & protected:
-                    readers.add(path.relative_to(TOOLS).as_posix())
+                    cls.readers.add(path.relative_to(TOOLS).as_posix())
                 if "R2Client" in names and path.name != "trace_uploader.py":
                     parent = parents.get(node)
                     call = parents.get(parent)
@@ -145,13 +148,18 @@ class Ownership(unittest.TestCase):
                     transport = (isinstance(parent, ast.keyword) and parent.arg == "client" and isinstance(call, ast.Call)
                                  and ast.unparse(call.func) in {"trace_uploader.delete_log", "trace_uploader.put_log",
                                                                "trace_uploader.upload_jobs"})
-                    self.assertTrue(path.name == "sync.py" and (base or transport), str(path))
+                    if not (path.name == "sync.py" and (base or transport)):
+                        cls.bad_calls.append(f"{path.name}:{node.lineno}")
                 if "storage_literals" in names and path.name != "trace_literals.py":
                     scope = parents.get(node)
                     while scope and not isinstance(scope, ast.FunctionDef):
                         scope = parents.get(scope)
-                    self.assertTrue(path.name == "sync.py" and scope and scope.name == "personal_literals", str(path))
-        self.assertEqual(readers, {"trace_uploader.py", "trace_literals.py", "artifacts.py"})
+                    if not (path.name == "sync.py" and scope and scope.name == "personal_literals"):
+                        cls.bad_calls.append(f"{path.name}:{node.lineno}")
+
+    def test_storage_credentials_have_only_their_transport_archive_and_redaction_readers(self):
+        self.assertEqual(self.bad_calls, [])
+        self.assertEqual(self.readers, {"trace_uploader.py", "trace_literals.py", "artifacts.py"})
 
     def test_only_the_store_writes_the_queue_file_and_lifecycle_fields(self):
         cases = ["(root / QUEUE).write_bytes(b'x')", "p = root / 'queue.json'\np.open('w')",
@@ -162,13 +170,7 @@ class Ownership(unittest.TestCase):
             with self.subTest(source=source):
                 self.assertTrue(queue_writes(ast.parse(source), True))
         self.assertFalse(queue_writes(ast.parse("p = root / QUEUE\np.open('rb')\nreport.update(state='done')"), True))
-        errors = []
-        for path, tree in self.trees.items():
-            if path.stem == "queue_state":
-                continue
-            for line, reason in queue_writes(tree, path.stem in QUEUE_WORKFLOWS):
-                errors.append(f"{path.name}:{line}: {reason}")
-        self.assertEqual(errors, [])
+        self.assertEqual(self.queue_errors, [])
 
 
 class TheCheck(unittest.TestCase):

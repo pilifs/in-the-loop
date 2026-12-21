@@ -12,31 +12,31 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T22:41:20.379Z",
-  "duration_seconds": 94878,
+  "ended": "2026-12-21T22:52:30.632Z",
+  "duration_seconds": 95548,
   "stats": {
     "turns": 61,
-    "api_calls": 3006,
-    "tool_calls": 5395,
-    "tool_errors": 77,
+    "api_calls": 3040,
+    "tool_calls": 5460,
+    "tool_errors": 78,
     "compactions": 10,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 6166588,
-      "output_tokens": 1220017,
-      "cache_read_input_tokens": 864359929,
+      "input_tokens": 6193788,
+      "output_tokens": 1231795,
+      "cache_read_input_tokens": 876193579,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2612,
-    "exec": 2609,
+    "Bash": 2643,
+    "exec": 2641,
     "followup_task": 65,
     "send_message": 42,
     "spawn_agent": 41,
     "request_user_input_async": 12,
     "list_agents": 6,
-    "sleep": 4,
+    "sleep": 6,
     "apply_patch": 2,
     "send_message_to_user_async": 2
   },
@@ -192,24 +192,24 @@
     {
       "index": 10,
       "started": "2026-12-21T20:09:15.123Z",
-      "ended": "2026-12-21T22:41:20.379Z",
+      "ended": "2026-12-21T22:52:30.632Z",
       "turns": 6,
-      "api_calls": 172,
+      "api_calls": 206,
       "usage": {
-        "input_tokens": 554135,
-        "output_tokens": 60957,
-        "cache_read_input_tokens": 36280515,
+        "input_tokens": 581335,
+        "output_tokens": 72735,
+        "cache_read_input_tokens": 48114165,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 334026
+      "peak_context_tokens": 360960
     }
   ],
   "log": {
-    "sha256": "4294405b873be6e93736d0e0ca611ee0d61bb800e921e22ba55e16665550940d",
-    "bytes": 45712381,
-    "lines": 24080,
+    "sha256": "9b5b820a115994ff652c868da7ee042ef8c3f6faef2fa9b8343c95d2c1d62c4a",
+    "bytes": 45972647,
+    "lines": 24347,
     "gzip_bytes": null,
-    "cutId": "36b9bddd76cc5c7f3cd6aca34864495f573828376a31e8ca04f50a57c0866c70",
+    "cutId": "30e9126cb8563bdd6193b55ecaf9a07cc43a9c52cb9be48506f76bd0890180ea",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1222,6 +1222,14 @@
       "summary": "Keep a restarted run’s evidence separate from its predecessor",
       "body": "A restart binds the queue to the successor before the old run is closed. With missing local records, preserve an unknown predecessor revision and exit time. Use the restart marker even without leg metadata and distinguish an unmeasured run from one with a measured zero cost.\n\nVerified with isolated restart and missing-record replays. All 232 tests in nine directly selected suites passed with no retries, including the new restart and zero-cost assertions.",
       "log_sha256": "4294405b873be6e93736d0e0ca611ee0d61bb800e921e22ba55e16665550940d"
+    },
+    {
+      "change_id": "swwznxppyxtvnpsostzsouytzytrklvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check both ownership rules while each Python file is in memory",
+      "body": "The architecture checks can share a parse without retaining the entire tool tree. Check both policies on each file and keep only the reader set and violation locations for separate assertions. This bounds the memory needed for broad documentation reviews.\n\nAll 19 architecture tests and 24 focused selector tests passed. Three paired measurements on the same private tree reduced median peak RSS from 455036 to 67088 KiB and median time from 4.66 to 3.76 seconds. Five clean and fault-injected controls produced the same failures. Cost lint and all 221 guide and prompt checks passed.",
+      "log_sha256": "9b5b820a115994ff652c868da7ee042ef8c3f6faef2fa9b8343c95d2c1d62c4a"
     }
   ],
   "logs": {
@@ -2347,6 +2355,15 @@
       "lines": 24080,
       "gzip_bytes": null,
       "cutId": "36b9bddd76cc5c7f3cd6aca34864495f573828376a31e8ca04f50a57c0866c70",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "9b5b820a115994ff652c868da7ee042ef8c3f6faef2fa9b8343c95d2c1d62c4a": {
+      "url": null,
+      "bytes": 45972647,
+      "lines": 24347,
+      "gzip_bytes": null,
+      "cutId": "30e9126cb8563bdd6193b55ecaf9a07cc43a9c52cb9be48506f76bd0890180ea",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
