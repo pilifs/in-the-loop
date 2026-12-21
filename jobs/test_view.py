@@ -45,6 +45,35 @@ class CollectorAncestry(unittest.TestCase):
                 pipeline.live_claims(directory)
 
 
+    def test_wait_for_collection_requires_admission_even_after_a_successful_finish(self):
+        import pipeline
+        import io
+        from contextlib import redirect_stdout
+        from types import SimpleNamespace
+        args = SimpleNamespace(collected=["one"], timeout=0, json=True)
+        def observe(state, idle=False, **result):
+            view = dict(idle=idle, jobs=[dict(id="one", state=state, result=result)])
+            with (mock.patch.object(pipeline, "view_of", return_value=view),
+                  mock.patch.object(pipeline, "request_collection", return_value=True) as ask,
+                  redirect_stdout(io.StringIO()) as text):
+                code = pipeline.wait_for_collection(args)
+            self.assertEqual(ask.called, state == "finished" and idle is not None)
+            return code, json.loads(text.getvalue())
+        for where in ("staged", "staged-elsewhere"):
+            code, doc = observe("finished", where=where, status="passed", finishedAt=pipeline.iso(pipeline.now()))
+            self.assertEqual((code, doc["outcome"]), (3, "timeout"))
+            self.assertTrue(doc["jobs"][0]["windowEndsBy"])
+        self.assertEqual(observe("held")[0], 5)
+        self.assertEqual(observe("finished", idle=None)[0], 4)
+        self.assertEqual(observe("recorded-elsewhere", admission="pending-collection")[0], 3)
+        self.assertEqual(observe("recorded-elsewhere", admission="canonical", status="failed")[0], 0)
+        with mock.patch.object(pipeline.layout, "find_result", return_value=Path("fixture")):
+            with mock.patch.object(pipeline, "admitted_receipts", return_value={}):
+                self.assertEqual(observe("collected", status="passed")[0], 3)
+            with mock.patch.object(pipeline, "admitted_receipts", return_value={"one": b'{"id":"one","status":"passed"}'}):
+                self.assertEqual(observe("collected", status="passed")[0], 0)
+                self.assertEqual(observe("collected", status="failed")[0], 4)
+
     def test_reversing_scratch_heads_cannot_replace_the_admitted_receipt(self):
         import pipeline
         job = "20261209-010203-fixture"
@@ -775,6 +804,10 @@ class HeldWork(View):
         self.assertTrue((Path(env["VERIFY_REPO_STORE"]) / "verification-collect-through").is_file())
         self.assertIn(f"  pin: {pin} has finished and is not collected yet (staged in {root})", waited.stdout)
         self.assertIn("not collected yet: its outputs are in no commit", repo.pipeline("batch", "replays", "--rev", "HEAD", env=env).stdout)
+        receipt = repo.pipeline("wait", "--collected", pin, "--rev", "HEAD", "--timeout", "0",
+                                "--json", env=env, check=False)
+        self.assertEqual(receipt.returncode, 3, receipt.stderr)
+        self.assertEqual(json.loads(receipt.stdout)["jobs"][0]["state"], "finished")
         # Staged in this workspace's own state, its outputs can be read here, and the batch is settled.
         results = repo.dir / "verification/.state/results" / pin
         results.mkdir(parents=True)

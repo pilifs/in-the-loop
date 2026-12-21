@@ -3399,6 +3399,8 @@ def cmd_wait(args):
     (exit 0, naming them), or no runner is at work and nothing waits (exit 0). Exit 3 when neither happened in
     --timeout seconds: the caller waits again. With it, whoever manages a run collects each result as it comes,
     where waiting for the runner to end holds a short job's result back behind the longest one."""
+    if getattr(args, "collected", None):
+        return wait_for_collection(args)
     if args.batch:
         return wait_for_batch(args)
     state = load_config(args)["runner"]["state_dir"]
@@ -4852,11 +4854,118 @@ def transfer_cases():
         return unasked(f"{type(e).__name__}: {str(e)[:200]}")
 
 
+def collection_states(view, ids):
+    """Report runner completion separately from admission. A local file or a scratch head is insufficient."""
+    found = {r["id"]: r for r in view["jobs"]}
+    files = {}
+    for ident in ids:
+        row = found.get(ident)
+        if row and row["state"] == "collected" and (folder := layout.find_result(ROOT, ident)):
+            files[ident] = [folder / "result.json"]
+    admitted = admitted_receipts(files) if files else {}
+    deadline = batch.collection_window_end(view)
+    statuses = []
+    for ident in ids:
+        row = found.get(ident) or {"id": ident, "state": "unknown", "why": "no such job in the queue view"}
+        result = row.get("result") or {}
+        state = row["state"]
+        reason = row.get("why") or state
+        end = None
+        if result.get("problem"):
+            state, reason = "unknown", "receipt could not be checked"
+        elif state == "collected" and ident in admitted:
+            receipt = json.loads(admitted[ident])
+            if receipt.get("id") != ident or receipt.get("status") != result.get("status") or not result.get("status"):
+                state, reason = "unknown", "admitted receipt does not identify this result"
+            else:
+                reason = "receipt matches the admitted tree"
+        elif state == "recorded-elsewhere" and result.get("admission") == "canonical" and result.get("status"):
+            state, reason = "collected", "receipt is on the canonical line"
+        elif state in ("collected", "recorded-elsewhere"):
+            state, reason = "pending-admission", "receipt has no matching admission yet"
+        elif state == "finished":
+            reason = "runner finished, awaiting collector"
+            end = deadline
+            if result.get("where") == batch.STAGED_ELSEWHERE:
+                reason = "runner finished in another workspace, awaiting its collector"
+                # At most the ordinary batching window. The remote watcher can flush earlier.
+                end = batch.collection_window_end({"jobs": [dict(row, result=dict(result, where="staged"))],
+                                                    "collectionRequestedAt": view.get("collectionRequestedAt")})
+            if end is not None:
+                reason += ", batching window ends by " + iso(end)
+            else:
+                reason += ", no known batching delay"
+        elif state in ("queued", "waiting", "deferred") and view.get("drain"):
+            state, reason = "held", "queue is draining"
+        statuses.append(dict(id=ident, state=state, status=result.get("status"), why=reason,
+                             windowEndsBy=iso(end)))
+    return statuses
+
+
+def request_collection():
+    """An advisory wake only. No permission to collect or to acknowledge a result."""
+    if store := repo_store():
+        try:
+            (store / COLLECT_THROUGH).touch()
+            return True
+        except OSError:
+            pass
+    return False
+
+
+def wait_for_collection(args):
+    import math
+    if not math.isfinite(args.timeout) or args.timeout < 0:
+        raise SystemExit("collection wait needs a finite non-negative timeout")
+    args.ids = list(dict.fromkeys(args.collected))
+    start = time.monotonic()
+    requested = set()
+    while True:
+        try:
+            view = view_of(args)
+            rows = collection_states(view, args.ids)
+            states = {r["state"] for r in rows}
+            if view["idle"] is None or "unknown" in states:
+                outcome = "unknown"
+            elif states == {"collected"}:
+                outcome = "collected"
+            elif states.intersection(("blocked", "unschedulable", "invalid", "uncommitted", "held")):
+                outcome = "held"
+            else:
+                waiting = {r["id"] for r in rows if r["state"] == "finished"}
+                if waiting - requested and request_collection():
+                    requested.update(waiting)
+                remaining = args.timeout - (time.monotonic() - start)
+                if remaining > 0:
+                    time.sleep(min(5, remaining))
+                    continue
+                outcome = "timeout"
+        except (RuntimeError, ValueError, OSError, subprocess.SubprocessError):
+            rows = [dict(id=i, state="unknown", status=None, why="collection view unavailable",
+                         windowEndsBy=None) for i in args.ids]
+            outcome = "unknown"
+        if args.json:
+            print(json.dumps(dict(schema="itl-job-collection-wait/v1", outcome=outcome, jobs=rows,
+                                  requested=sorted(requested))))
+        else:
+            print("collection", outcome)
+            for row in rows:
+                print(row["id"], row["status"] or row["state"], "·", row["why"])
+        return {"collected": 0, "timeout": 3, "unknown": 4, "held": 5}[outcome]
+
+
 def cmd_status(args):
     view = view_of(args)
     if ids := vars(args).get("ids"):
         found = {r["id"]: r for r in view["jobs"]}
         selected = [found.get(i, {"id": i, "state": "unknown", "why": "no job in this queue view"}) for i in ids]
+        try:
+            collection = collection_states(view, ids)
+        except (RuntimeError, ValueError, OSError, subprocess.SubprocessError):
+            collection = [dict(state="unknown", why="collection view unavailable") for _ in ids]
+        for row, status in zip(selected, collection):
+            if row["state"] in ("finished", "collected", "recorded-elsewhere"):
+                row["collection"] = status
         if args.json:
             print(json.dumps({"jobs": selected}, indent=2))
         else:
@@ -4864,6 +4973,8 @@ def cmd_status(args):
                 result = row.get("result") or {}
                 latest = next(iter(reversed(row.get("attempts", []))), {})
                 print(f"{row['id']}  {row['state']}  {result.get('status') or row.get('why') or ''}")
+                if row.get("collection"):
+                    print("  " + row["collection"]["why"])
                 for observation in row.get("operationalReasons", []):
                     print(f"  {observation['level']}: {observation['reason']} ({observation['source']})")
                 if details := attempts.describe(result.get("runnerRoles") or latest.get("runnerRoles")):
@@ -5008,12 +5119,8 @@ def wait_for_batch(args):
         awaits = tuple(sorted(r["job"] for r in seen["rows"] if r.get("awaitsCollect")))
         if (awaits and awaits != requested and seen["idle"] is not None
                 and all(r["state"] in batch.SETTLED or r.get("held") for r in seen["rows"])
-                and (store := repo_store())):
-            try:
-                (store / COLLECT_THROUGH).touch()
-                requested = awaits
-            except OSError:
-                pass  # the ordinary collection deadline still applies
+                and request_collection()):
+            requested = awaits
         outcome = "unknown" if seen["idle"] is None else "settled" if seen["settled"] else "held" if seen["allHeld"] else \
             "timeout" if time.monotonic() - start >= args.timeout else None
         if outcome:
@@ -6915,10 +7022,13 @@ def main(argv=None):
     p.add_argument("--state-dir")
     p.add_argument("--timeout", type=float, default=540, help="seconds (default 540); exit 3 when nothing happened")
     p.add_argument("--json", action="store_true", help="say it as data (itl-job-wait/v1): outcome finished, no-runner or timeout")
-    p.add_argument("--batch", metavar="NAME", help="wait for this batch instead: until every row has a result or will not start as "
+    wait_mode = p.add_mutually_exclusive_group()
+    wait_mode.add_argument("--collected", nargs="+", metavar="ID",
+                           help="wait for matching admitted receipts for all exact IDs (0), timeout (3), unknown (4), held (5)")
+    wait_mode.add_argument("--batch", metavar="NAME", help="wait for this batch instead: until every row has a result or will not start as "
                    "things are (exit 0), --timeout (exit 3), the queue cannot be read (exit 4), or every row left is held and says what it "
                    "waits for (exit 5: a runner of a newer line, a drain); with --json, itl-job-batch-wait/v1")
-    p.add_argument("--rev", help="with --batch: the commit whose queue to read")
+    p.add_argument("--rev", help="with --batch or --collected: the commit whose queue to read")
     p.set_defaults(func=cmd_wait)
 
     p = sub.add_parser("resolve", help="write a resolution job for each readiness request nothing answers (the watcher admits it by committing)")

@@ -67,6 +67,46 @@ STAGED_ELSEWHERE = "staged-elsewhere"
 SETTLED = ("finished", "collected", "recorded-elsewhere", "blocked", "unschedulable", "invalid")
 
 
+COLLECTION_WINDOW = 30 * 60
+
+
+def local_finish(row):
+    return row["state"] == "finished" and (row.get("result") or {}).get("where") != STAGED_ELSEWHERE
+
+
+def collection_window_end(status, *, now=None):
+    """A rolling deadline from the first successful finish, including across restarts."""
+    from datetime import datetime, timedelta, timezone
+
+    now = now or datetime.now(timezone.utc)
+    finished = [row for row in status["jobs"] if local_finish(row)]
+    if not finished or status.get("drain") or status.get("collectedNotCommitted") or status.get("stagedForRelease"):
+        return None
+    needed = {
+        need.get("by") or need.get("job")
+        for job in status["jobs"]
+        if not job.get("supersededBy") and job.get("state") in ("waiting", "queued", "deferred", "held")
+        for need in job.get("needs") or [] if need.get("job")
+    }
+    requested = status.get("collectionRequestedAt") or 0
+    first = now
+    for row in finished:
+        result = row.get("result") or {}
+        if (row["id"] in needed or row.get("workload") == "resolution" or row.get("purpose") == "resolve"
+                or result.get("status") != "passed" or result.get("attention") or result.get("pipelineError")):
+            return None
+        try:
+            at = datetime.fromisoformat(result.get("finishedAt"))
+            if not 0 <= (now - at).total_seconds() < COLLECTION_WINDOW:
+                return None
+            first = min(first, at)
+            if at.timestamp() <= requested <= now.timestamp():
+                return None
+        except (TypeError, ValueError, OverflowError):
+            return None
+    return first + timedelta(seconds=COLLECTION_WINDOW)
+
+
 class Problem(Exception):
     """A manifest that cannot be submitted as it is: every reason, found before anything is written."""
 

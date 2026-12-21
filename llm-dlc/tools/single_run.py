@@ -600,6 +600,8 @@ def _final_session(run, queued, folder, workspace, new, data, a, client, session
 
 def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int:
     from writer_workspace import configured
+    if getattr(a, "queue_record", None) and not run.read().get("session"):
+        queue_keeping.require_clear_keeper(run.root)
     if authority := configured(run.root):
         import sync
         import writer_runs

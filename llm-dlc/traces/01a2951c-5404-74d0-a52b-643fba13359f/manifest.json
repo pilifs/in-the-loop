@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T06:05:31.692Z",
-  "duration_seconds": 35129,
+  "ended": "2026-12-21T06:09:49.398Z",
+  "duration_seconds": 35387,
   "stats": {
     "turns": 38,
-    "api_calls": 1749,
-    "tool_calls": 2959,
+    "api_calls": 1765,
+    "tool_calls": 2997,
     "tool_errors": 42,
     "compactions": 5,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 3554635,
-      "output_tokens": 699437,
-      "cache_read_input_tokens": 502579671,
+      "input_tokens": 3583112,
+      "output_tokens": 709224,
+      "cache_read_input_tokens": 506224345,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1462,
-    "Bash": 1367,
+    "exec": 1478,
+    "Bash": 1389,
     "followup_task": 63,
     "send_message": 29,
     "spawn_agent": 17,
@@ -121,24 +121,24 @@
     {
       "index": 5,
       "started": "2026-12-21T05:48:16.935Z",
-      "ended": "2026-12-21T06:05:31.692Z",
+      "ended": "2026-12-21T06:09:49.398Z",
       "turns": 1,
-      "api_calls": 91,
+      "api_calls": 107,
       "usage": {
-        "input_tokens": 203456,
-        "output_tokens": 37860,
-        "cache_read_input_tokens": 12238453,
+        "input_tokens": 231933,
+        "output_tokens": 47647,
+        "cache_read_input_tokens": 15883127,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 214959
+      "peak_context_tokens": 243220
     }
   ],
   "log": {
-    "sha256": "0b60a4a6bb9af8efe6161b8698a293f5aff677493a7c1730070afc932094b27e",
-    "bytes": 24463221,
-    "lines": 13763,
+    "sha256": "51bf5690ea0deac3717604a7e728ae5a3a8fe1b9cc0914644fa0ea40c3d78482",
+    "bytes": 24750071,
+    "lines": 13903,
     "gzip_bytes": null,
-    "cutId": "a647818d27f09e996bdb06864eabb5a363299822b452ea79227684c27baeb531",
+    "cutId": "02864f337787354c352f7848a0e9a377b9109dec2f11e8e36550ffba9d36ed65",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -663,6 +663,14 @@
       "summary": "Expose runner completion separately from collector evidence",
       "body": "After the claim and leases are released, an opted-in runner observes the durable attempt and the staged bytes. Associate a collector receipt only on matching attempt, source, status and staged digest. Keep interrupted histories distinct from proof and admission.\n\n15 targeted tests passed. A throwaway count job showed its finish with no receipt before collection, matching digests across two worktrees, exact offline reconciliation and zero additions on repeat.",
       "log_sha256": "0b60a4a6bb9af8efe6161b8698a293f5aff677493a7c1730070afc932094b27e"
+    },
+    {
+      "change_id": "yotvupmttskqoypzwzornxkwmovnsttp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Wait for admitted job receipts and retain unresolved keeper errors",
+      "body": "Share the batching deadline between status, wait and the keeper. An exact-ID waiter requests an early flush but never collects. Require matching receipt bytes for success, preserve a standing collection error independently of notification deduplication and check unresolved keeper work before registering a fresh queue run.\n\n22 targeted tests passed including an isolated cross-workspace wait, the batching window, repeated refusals, lost admission acknowledgment, read-only launch preflight and positive recovery. Invalid wait durations fail before any lookup.",
+      "log_sha256": "51bf5690ea0deac3717604a7e728ae5a3a8fe1b9cc0914644fa0ea40c3d78482"
     }
   ],
   "logs": {
@@ -1248,6 +1256,15 @@
       "lines": 13763,
       "gzip_bytes": null,
       "cutId": "a647818d27f09e996bdb06864eabb5a363299822b452ea79227684c27baeb531",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "51bf5690ea0deac3717604a7e728ae5a3a8fe1b9cc0914644fa0ea40c3d78482": {
+      "url": null,
+      "bytes": 24750071,
+      "lines": 13903,
+      "gzip_bytes": null,
+      "cutId": "02864f337787354c352f7848a0e9a377b9109dec2f11e8e36550ffba9d36ed65",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

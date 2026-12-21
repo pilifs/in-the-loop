@@ -367,6 +367,7 @@ class KeepingTheQueue(test_landing.Fixture):
             self.assertIn("could not be collected", thing["what"])
             self.assertIn("the collector could not read a result", thing["what"])
             self.assertIsNone(queue_keeping.tend(self.run))  # said once
+            self.assertIn("could not read a result", self.run.read()["collectFailed"])
         self.assertEqual(queue_keeping.tend(self.run)["kind"], "results")  # the next look collects it
         self.assertIsNone(self.run.read()["collectFailed"])
 
@@ -739,6 +740,37 @@ class KeeperDecisions(unittest.TestCase):
         sibling.update(state="waiting", needs=[{"job": "one"}])
         scoped = queue_keeping.delegated(self.root, plan, rows, self.status)
         self.assertEqual(scoped["jobs"], ["one"])
+
+    def test_uncertain_collection_survives_repeated_looks_and_prevents_a_new_brief(self):
+        import single_run
+        from types import SimpleNamespace
+        state = keeper_receipts.read(self.root)
+        state["pending"]["collect"] = dict(action="collect", key="old", jobs=["one"], effects=["one"],
+                                            owners=["boot"], submission="keeper/collect/test")
+        keeper_receipts.save(self.root, state)
+        with (mock.patch.object(keeper_receipts, "accepted", return_value=None),
+              mock.patch.object(queue_keeping, "commit_collection") as commit):
+            self.assertEqual(queue_keeping.tend(self.run)["kind"], "attention")
+            first = self.run.read()["collectFailed"]
+            self.assertIn("uncertain", first)
+            self.assertIsNone(queue_keeping.tend(self.run))
+            self.assertEqual(self.run.read()["collectFailed"], first)
+            with self.assertRaisesRegex(queue_keeping.Problem, "unresolved collect"):
+                single_run.cmd_start(self.run, SimpleNamespace(queue_record="{}"))
+            self.assertEqual(keeper_receipts.read(self.root)["pending"], state["pending"])
+            commit.assert_not_called()
+        with mock.patch.object(keeper_receipts, "accepted", return_value="a"*40):
+            self.assertEqual(queue_keeping.keep(self.root, actions=("collect",))["collected"], ["one"])
+        queue_keeping.require_clear_keeper(self.root)
+        marker = self.root / "verification/.state/collected-not-committed.json"
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text('["one"]')
+        self.status["collectedNotCommitted"] = ["one"]
+        with self.assertRaisesRegex(queue_keeping.Problem, "needs admission"):
+            queue_keeping.require_clear_keeper(self.root)
+        self.status["collectedNotCommitted"] = []
+        queue_keeping.require_clear_keeper(self.root)
+        self.assertEqual(marker.read_text(), '["one"]')
 
     def test_pre_submission_pending_clears_and_collection_error_keeps_mail(self):
         state = keeper_receipts.read(self.root)
