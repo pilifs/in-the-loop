@@ -607,6 +607,18 @@ profile. `setupClient` selects the setup provider. Handoff checks are scoped to 
 inputs. The setup planner records equivalent task names as checked mappings. The original pin output
 remains available by job ID and digest. [Setup contract](jobs/README.md#one-setup-across-a-whole-brief)
 
+## Record a native terminal client
+
+The [launcher and passive hooks](llm-dlc/tools/native_session.py) bind an
+interactive client to one guarded invocation. [Native projections](llm-dlc/tools/native_events.py)
+use explicit session, turn and tool identities. Command attribution requires
+a declared marker, a one-use guarded claim and the exact tool reference.
+The [shell opt-in](llm-dlc/tools/native-session.sh) is limited to the selected worktree.
+[Project hooks for Claude](.claude/settings.json), [Codex](.codex/hooks.json) and
+[agy](.agents/hooks.json) leave the existing permission and archive commands in place.
+[Usage and evidence limits](llm-dlc/native-sessions.md) cover client differences
+and the separate native view. Brief-scoped reports omit unrelated sessions.
+
 ## Watch a factory through local ITL events
 
 The [walkthrough](llm-dlc/factory-events.md) uses one private worktree journal.

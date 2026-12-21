@@ -372,6 +372,8 @@ identify missing evidence without requiring the worker to write the journal.
 
 ## Follow a client turn
 
+For the ordinary terminal interface outside a managed run, use [native session recording](native-sessions.md).
+
 The demo uses `agent_client.py run --client codex` by default. To try Antigravity
 CLI (agy), use a fresh folder. Both options run the normal adapter with a local stand-in.
 

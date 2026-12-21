@@ -978,10 +978,13 @@ class HookFiles(unittest.TestCase):
         repo = TOOLS.parent.parent
         claude = json.loads((repo / ".claude" / "settings.json").read_text())["hooks"]
         codex = json.loads((repo / ".codex" / "hooks.json").read_text())["hooks"]
-        ends = lambda hooks, event: [h["command"].rsplit("sync.py", 1)[1] for group in hooks[event] for h in group["hooks"]]
+        def ends(hooks, event):
+            commands = [h["command"] for group in hooks[event] for h in group["hooks"]]
+            return [cmd.rsplit("sync.py", 1)[1] for cmd in commands if "native_session.py" not in cmd]
         self.assertEqual((ends(codex, "Stop"), ends(codex, "PostToolUse")), (ends(claude, "Stop"), ends(claude, "PostToolUse")))
         self.assertEqual(ends(codex, "PostToolUse"), ['" hook-commit'])
-        self.assertEqual([g["matcher"] for g in codex["PostToolUse"]], ["^Bash$"])  # a shell command, as Codex names the tool
+        self.assertEqual([g["matcher"] for g in codex["PostToolUse"]
+                          if any("sync.py" in h["command"] for h in g["hooks"])], ["^Bash$"])  # a shell command, as Codex names the tool
         # the adapter reads a command as the hook does, so the two never disagree on what a plain commit is
         import sync
         self.assertEqual(agent_client.PLAIN_COMMIT.pattern, sync.PLAIN_COMMIT.pattern)

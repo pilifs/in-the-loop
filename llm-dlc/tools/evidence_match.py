@@ -62,7 +62,20 @@ def _observed(stream, rows, on_gap, invalid):
             call = calls[request["submission"]]
             call["rows"].append(dict(job=job, stream=stream,
                                      **fields(request, "action spec batch row work event supersedes mapAdvanced")))
-    return _combine(stream, rows, calls, turns, gap), results
+    observed = _combine(stream, rows, calls, turns, gap)
+    if any(r["source"].startswith("native/") for r in rows):
+        import native_session
+        actions = {a["event"]: a for s in native_session.reports(rows, on_gap=gap) for a in s["actions"]}
+        for call in observed:
+            context = actions.get(call["event"])
+            if not context or call.get("publication") == "conflict":
+                continue
+            if call.get("start") and actions.get(call["start"], {}).get("tool") != context["tool"]:
+                continue
+            call["nativeContext"] = fields(context, "tool prompt")
+            if context["prompt"]:
+                call["turns"].append(context["prompt"])
+    return observed, results
 
 
 def _combine(stream, rows, calls, turns, gap):

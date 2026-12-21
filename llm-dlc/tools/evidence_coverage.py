@@ -133,6 +133,14 @@ def analyze(report, streams, native):
 
     chosen, projected = evidence_projection.project(streams, native, gap)
     work = evidence_match.reconcile(chosen, native, gap)
+    # A managed brief must not absorb unrelated interactive sessions from
+    # the same journal. A standalone report keeps their provenance distinct.
+    report["nativeSessions"] = []
+    if "legs" not in native:
+        import native_session
+        for stream, rows in chosen.items():
+            sessions = native_session.reports(rows, on_gap=lambda row: gap(stream, row))
+            report["nativeSessions"].extend(dict(stream=stream, **s) for s in sessions)
     findings = work["findings"]
 
     def issue(unit, subject, reason, expected, seen, link, resolve):
@@ -146,6 +154,11 @@ def analyze(report, streams, native):
         if source.get("status") in ("missing", "unavailable", "denied", "indeterminate"):
             issue("source", source["ref"], source["status"], [source["ref"]], [],
                   "independent record", "Obtain an authorized export with its own cutoff.")
+    for session in report["nativeSessions"]:
+        for boundary in session["gaps"]:
+            issue("native session", session["invocation"], "unknown", [],
+                  [dict(stream=session["stream"], event=boundary["event"])],
+                  boundary["reason"], "Check the explicit hook identities and the next cut.")
     for row in gaps.values():
         issue("event", row["event"], "invalid", [], [row], row["kind"], "Inspect the rejected row at this head.")
     for leg in projected["controllers"]:
@@ -206,6 +219,9 @@ def compare(first, later):
 
     def facts(report):
         refs = {}
+        for session in report["nativeSessions"]:
+            for item in session["events"]:
+                refs["native", session["stream"], item["event"]] = session["invocation"]
         for leg in report["controllers"]:
             if leg.get("binding"):
                 refs["binding", leg["stream"], leg["binding"]] = leg["expected"]
@@ -278,6 +294,9 @@ def summary(report):
         yield f"{count(reasons.get('conflict', 0), 'conflict')} and {count(reasons.get('invalid', 0), 'invalid observation')}."
     if any(r["origin"] != "attributed" for r in report["results"]):
         yield "At least one originating turn is unknown or disputed."
+    if report["nativeSessions"]:
+        import native_session
+        yield native_session.counts(report["nativeSessions"])
     clients = report["clients"]
     yield (f"{count(clients['matchedFacts'], 'matched selection')} from {count(clients['knownCalls'], 'independent attempt')}. "
            f"{count(sum(t['paired'] for t in clients['observations']), 'paired tool call')}. "

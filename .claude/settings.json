@@ -10,6 +10,15 @@
             "timeout": 60
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$ITL_EVENT_NATIVE\" = claude ] && [ \"$ITL_EVENT_NATIVE_ID\" = \"$ITL_EVENT_INVOCATION\" ] && [ -n \"$ITL_EVENT_START\" ] && [ -n \"$ITL_EVENT_NATIVE_ROOT\" ] && [ \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$ITL_EVENT_NATIVE_ROOT\" ]; then python3 -IB \"$ITL_EVENT_NATIVE_ROOT/llm-dlc/tools/native_session.py\" hook claude; else echo '{}'; fi",
+            "timeout": 3
+          }
+        ]
       }
     ],
     "SessionEnd": [
@@ -19,6 +28,15 @@
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/llm-dlc/tools/sync.py\" hook",
             "timeout": 60
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$ITL_EVENT_NATIVE\" = claude ] && [ \"$ITL_EVENT_NATIVE_ID\" = \"$ITL_EVENT_INVOCATION\" ] && [ -n \"$ITL_EVENT_START\" ] && [ -n \"$ITL_EVENT_NATIVE_ROOT\" ] && [ \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$ITL_EVENT_NATIVE_ROOT\" ]; then python3 -IB \"$ITL_EVENT_NATIVE_ROOT/llm-dlc/tools/native_session.py\" hook claude; else echo '{}'; fi",
+            "timeout": 3
           }
         ]
       }
@@ -31,6 +49,125 @@
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/llm-dlc/tools/sync.py\" hook-commit",
             "timeout": 60
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$ITL_EVENT_NATIVE\" = claude ] && [ \"$ITL_EVENT_NATIVE_ID\" = \"$ITL_EVENT_INVOCATION\" ] && [ -n \"$ITL_EVENT_START\" ] && [ -n \"$ITL_EVENT_NATIVE_ROOT\" ] && [ \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$ITL_EVENT_NATIVE_ROOT\" ]; then python3 -IB \"$ITL_EVENT_NATIVE_ROOT/llm-dlc/tools/native_session.py\" hook claude; else echo '{}'; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$ITL_EVENT_NATIVE\" = claude ] && [ \"$ITL_EVENT_NATIVE_ID\" = \"$ITL_EVENT_INVOCATION\" ] && [ -n \"$ITL_EVENT_START\" ] && [ -n \"$ITL_EVENT_NATIVE_ROOT\" ] && [ \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$ITL_EVENT_NATIVE_ROOT\" ]; then python3 -IB \"$ITL_EVENT_NATIVE_ROOT/llm-dlc/tools/native_session.py\" hook claude; else echo '{}'; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$ITL_EVENT_NATIVE\" = claude ] && [ \"$ITL_EVENT_NATIVE_ID\" = \"$ITL_EVENT_INVOCATION\" ] && [ -n \"$ITL_EVENT_START\" ] && [ -n \"$ITL_EVENT_NATIVE_ROOT\" ] && [ \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$ITL_EVENT_NATIVE_ROOT\" ]; then python3 -IB \"$ITL_EVENT_NATIVE_ROOT/llm-dlc/tools/native_session.py\" hook claude; else echo '{}'; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$ITL_EVENT_NATIVE\" = claude ] && [ \"$ITL_EVENT_NATIVE_ID\" = \"$ITL_EVENT_INVOCATION\" ] && [ -n \"$ITL_EVENT_START\" ] && [ -n \"$ITL_EVENT_NATIVE_ROOT\" ] && [ \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$ITL_EVENT_NATIVE_ROOT\" ]; then python3 -IB \"$ITL_EVENT_NATIVE_ROOT/llm-dlc/tools/native_session.py\" hook claude; else echo '{}'; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$ITL_EVENT_NATIVE\" = claude ] && [ \"$ITL_EVENT_NATIVE_ID\" = \"$ITL_EVENT_INVOCATION\" ] && [ -n \"$ITL_EVENT_START\" ] && [ -n \"$ITL_EVENT_NATIVE_ROOT\" ] && [ \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$ITL_EVENT_NATIVE_ROOT\" ]; then python3 -IB \"$ITL_EVENT_NATIVE_ROOT/llm-dlc/tools/native_session.py\" hook claude; else echo '{}'; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$ITL_EVENT_NATIVE\" = claude ] && [ \"$ITL_EVENT_NATIVE_ID\" = \"$ITL_EVENT_INVOCATION\" ] && [ -n \"$ITL_EVENT_START\" ] && [ -n \"$ITL_EVENT_NATIVE_ROOT\" ] && [ \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$ITL_EVENT_NATIVE_ROOT\" ]; then python3 -IB \"$ITL_EVENT_NATIVE_ROOT/llm-dlc/tools/native_session.py\" hook claude; else echo '{}'; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$ITL_EVENT_NATIVE\" = claude ] && [ \"$ITL_EVENT_NATIVE_ID\" = \"$ITL_EVENT_INVOCATION\" ] && [ -n \"$ITL_EVENT_START\" ] && [ -n \"$ITL_EVENT_NATIVE_ROOT\" ] && [ \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$ITL_EVENT_NATIVE_ROOT\" ]; then python3 -IB \"$ITL_EVENT_NATIVE_ROOT/llm-dlc/tools/native_session.py\" hook claude; else echo '{}'; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$ITL_EVENT_NATIVE\" = claude ] && [ \"$ITL_EVENT_NATIVE_ID\" = \"$ITL_EVENT_INVOCATION\" ] && [ -n \"$ITL_EVENT_START\" ] && [ -n \"$ITL_EVENT_NATIVE_ROOT\" ] && [ \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$ITL_EVENT_NATIVE_ROOT\" ]; then python3 -IB \"$ITL_EVENT_NATIVE_ROOT/llm-dlc/tools/native_session.py\" hook claude; else echo '{}'; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$ITL_EVENT_NATIVE\" = claude ] && [ \"$ITL_EVENT_NATIVE_ID\" = \"$ITL_EVENT_INVOCATION\" ] && [ -n \"$ITL_EVENT_START\" ] && [ -n \"$ITL_EVENT_NATIVE_ROOT\" ] && [ \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$ITL_EVENT_NATIVE_ROOT\" ]; then python3 -IB \"$ITL_EVENT_NATIVE_ROOT/llm-dlc/tools/native_session.py\" hook claude; else echo '{}'; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$ITL_EVENT_NATIVE\" = claude ] && [ \"$ITL_EVENT_NATIVE_ID\" = \"$ITL_EVENT_INVOCATION\" ] && [ -n \"$ITL_EVENT_START\" ] && [ -n \"$ITL_EVENT_NATIVE_ROOT\" ] && [ \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$ITL_EVENT_NATIVE_ROOT\" ]; then python3 -IB \"$ITL_EVENT_NATIVE_ROOT/llm-dlc/tools/native_session.py\" hook claude; else echo '{}'; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$ITL_EVENT_NATIVE\" = claude ] && [ \"$ITL_EVENT_NATIVE_ID\" = \"$ITL_EVENT_INVOCATION\" ] && [ -n \"$ITL_EVENT_START\" ] && [ -n \"$ITL_EVENT_NATIVE_ROOT\" ] && [ \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$ITL_EVENT_NATIVE_ROOT\" ]; then python3 -IB \"$ITL_EVENT_NATIVE_ROOT/llm-dlc/tools/native_session.py\" hook claude; else echo '{}'; fi",
+            "timeout": 3
           }
         ]
       }

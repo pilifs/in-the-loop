@@ -35,5 +35,59 @@
         "timeout": 60
       }
     ]
+  },
+  "itl-native": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "if [ \"$ITL_EVENT_NATIVE\" = agy ] && [ \"$ITL_EVENT_NATIVE_ID\" = \"$ITL_EVENT_INVOCATION\" ] && [ -n \"$ITL_EVENT_START\" ] && [ -n \"$ITL_EVENT_NATIVE_ROOT\" ] && [ \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$ITL_EVENT_NATIVE_ROOT\" ]; then python3 -IB \"$ITL_EVENT_NATIVE_ROOT/llm-dlc/tools/native_session.py\" hook agy || :; fi",
+        "timeout": 3
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$ITL_EVENT_NATIVE\" = agy ] && [ \"$ITL_EVENT_NATIVE_ID\" = \"$ITL_EVENT_INVOCATION\" ] && [ -n \"$ITL_EVENT_START\" ] && [ -n \"$ITL_EVENT_NATIVE_ROOT\" ] && [ \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$ITL_EVENT_NATIVE_ROOT\" ]; then python3 -IB \"$ITL_EVENT_NATIVE_ROOT/llm-dlc/tools/native_session.py\" hook agy || :; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$ITL_EVENT_NATIVE\" = agy ] && [ \"$ITL_EVENT_NATIVE_ID\" = \"$ITL_EVENT_INVOCATION\" ] && [ -n \"$ITL_EVENT_START\" ] && [ -n \"$ITL_EVENT_NATIVE_ROOT\" ] && [ \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$ITL_EVENT_NATIVE_ROOT\" ]; then python3 -IB \"$ITL_EVENT_NATIVE_ROOT/llm-dlc/tools/native_session.py\" hook agy || :; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "if [ \"$ITL_EVENT_NATIVE\" = agy ] && [ \"$ITL_EVENT_NATIVE_ID\" = \"$ITL_EVENT_INVOCATION\" ] && [ -n \"$ITL_EVENT_START\" ] && [ -n \"$ITL_EVENT_NATIVE_ROOT\" ] && [ \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$ITL_EVENT_NATIVE_ROOT\" ]; then python3 -IB \"$ITL_EVENT_NATIVE_ROOT/llm-dlc/tools/native_session.py\" hook agy || :; fi",
+        "timeout": 3
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "if [ \"$ITL_EVENT_NATIVE\" = agy ] && [ \"$ITL_EVENT_NATIVE_ID\" = \"$ITL_EVENT_INVOCATION\" ] && [ -n \"$ITL_EVENT_START\" ] && [ -n \"$ITL_EVENT_NATIVE_ROOT\" ] && [ \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$ITL_EVENT_NATIVE_ROOT\" ]; then python3 -IB \"$ITL_EVENT_NATIVE_ROOT/llm-dlc/tools/native_session.py\" hook agy || :; fi",
+        "timeout": 3
+      }
+    ],
+    "PostInvocation": [
+      {
+        "type": "command",
+        "command": "if [ \"$ITL_EVENT_NATIVE\" = agy ] && [ \"$ITL_EVENT_NATIVE_ID\" = \"$ITL_EVENT_INVOCATION\" ] && [ -n \"$ITL_EVENT_START\" ] && [ -n \"$ITL_EVENT_NATIVE_ROOT\" ] && [ \"$(git rev-parse --show-toplevel 2>/dev/null)\" = \"$ITL_EVENT_NATIVE_ROOT\" ]; then python3 -IB \"$ITL_EVENT_NATIVE_ROOT/llm-dlc/tools/native_session.py\" hook agy || :; fi",
+        "timeout": 3
+      }
+    ]
   }
 }

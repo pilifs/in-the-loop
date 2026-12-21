@@ -46,7 +46,8 @@ NATIVE_TAGS = {"SessionStarted": "native-session-started", "PromptSubmitted": "n
                "SessionEnded": "native-session-ended", "ToolStarted": "native-tool-started",
                "TurnFailed": "native-turn-failed", "ModelStarted": "native-model-started",
                "ModelFinished": "native-model-finished", "SubagentStarted": "native-subagent-started",
-               "SubagentStopped": "native-subagent-stopped"}
+               "SubagentStopped": "native-subagent-stopped", "CompactionStarted": "compaction-started",
+               "CompactionFinished": "compaction-finished"}
 ADVISORY = ("declared", "agent", "diagnostic")
 CLIENTS = ("agent-client/agy", "agent-client/codex", "agent-client/claude")
 STREAMS = ("agy-stream", "codex-exec", "claude-stream")
