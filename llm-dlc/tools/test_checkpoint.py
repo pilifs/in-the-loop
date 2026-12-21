@@ -48,7 +48,8 @@ class _SandboxDirectory:
     @staticmethod
     def _discard(folder: str, owner: int) -> None:
         if os.getpid() == owner:
-            shutil.rmtree(folder)
+            with contextlib.suppress(FileNotFoundError):
+                shutil.rmtree(folder)
 
 
 @cache
@@ -83,9 +84,8 @@ def _copy_sandbox(base: Path) -> tuple[Path, Path]:
     root, remote = base / "root", base / "remote.git"
     for folder in (root, remote):
         shutil.copytree(template / folder.name, folder, symlinks=True)
-    # Only origin names the original location. Bind both directions before any caller sees the copy.
-    for flag in ((), ("--push",)):
-        subprocess.run(["git", "-C", root, "remote", "set-url", *flag, "origin", remote], check=True)
+    # Leave pushurl unset so later changes to origin also redirect pushes.
+    subprocess.run(["git", "-C", root, "remote", "set-url", "origin", remote], check=True)
     return root, remote
 
 
@@ -160,6 +160,15 @@ class Sandbox(unittest.TestCase):
         return self.remote_ref(branch)
 
 
+class SandboxCleanup(unittest.TestCase):
+    def test_only_the_owner_cleans_up_and_a_missing_directory_is_harmless(self):
+        folder = _SandboxDirectory(os.getpid())
+        self.addCleanup(folder.cleanup)
+        folder._discard(folder.name, os.getpid() + 1)
+        Path(folder.name).rmdir()
+        folder.cleanup()
+
+
 class Checkpoint(Sandbox):
     @cost("tool")
     def test_copied_workspace_and_remote_are_independent(self):
@@ -196,6 +205,11 @@ class Checkpoint(Sandbox):
             self.assertFalse((base / "root/.gitignore").exists())
             self.assertEqual(git(base / "root", "for-each-ref", "refs/remotes/origin/side"), "")
             self.assertEqual(git(base / "remote.git", "for-each-ref", "refs/heads/side"), "")
+
+        # A new origin has no push override. Changing its URL must move both directions.
+        git(root, "remote", "set-url", "origin", str(self.remote))
+        for flag in ((), ("--push",)):
+            self.assertEqual(git(root, "remote", "get-url", "--all", *flag, "origin"), str(self.remote))
 
     @cost("tool")
     def test_home_paths_in_commit_and_repository_prose_pass_while_trace_files_require_redaction(self):

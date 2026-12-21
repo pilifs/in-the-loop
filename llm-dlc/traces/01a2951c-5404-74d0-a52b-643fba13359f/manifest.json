@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T00:28:24.919Z",
-  "duration_seconds": 14902,
+  "ended": "2026-12-21T00:47:42.848Z",
+  "duration_seconds": 16060,
   "stats": {
-    "turns": 8,
-    "api_calls": 727,
-    "tool_calls": 1228,
+    "turns": 9,
+    "api_calls": 783,
+    "tool_calls": 1333,
     "tool_errors": 25,
     "compactions": 2,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 1772276,
-      "output_tokens": 249280,
-      "cache_read_input_tokens": 226297292,
+      "input_tokens": 1845522,
+      "output_tokens": 270164,
+      "cache_read_input_tokens": 232409584,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 624,
-    "Bash": 558,
-    "followup_task": 36,
+    "exec": 677,
+    "Bash": 608,
+    "followup_task": 37,
     "send_message": 5,
-    "spawn_agent": 3,
-    "list_agents": 2
+    "list_agents": 3,
+    "spawn_agent": 3
   },
   "files_touched": [],
   "context_windows": [
@@ -69,24 +69,24 @@
     {
       "index": 2,
       "started": "2026-12-21T00:24:02.534Z",
-      "ended": "2026-12-21T00:28:24.919Z",
-      "turns": 0,
-      "api_calls": 42,
+      "ended": "2026-12-21T00:47:42.848Z",
+      "turns": 1,
+      "api_calls": 98,
       "usage": {
-        "input_tokens": 75385,
-        "output_tokens": 7894,
-        "cache_read_input_tokens": 2111578,
+        "input_tokens": 148631,
+        "output_tokens": 28778,
+        "cache_read_input_tokens": 8223870,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 76755
+      "peak_context_tokens": 149163
     }
   ],
   "log": {
-    "sha256": "7a988ca4fdf0d7697732cd54a729244aa09b98bda195284ae19de4c16560c140",
-    "bytes": 9702937,
-    "lines": 5711,
+    "sha256": "dae85c7056b21ad51bfc905d9ebf6e3050b2b0476637c2d1af0288cb7ecf599c",
+    "bytes": 10385788,
+    "lines": 6152,
     "gzip_bytes": null,
-    "cutId": "cc4341dc0588c0c6525d48c355f1c89dd8698c290bb8c2233201c6d0a8eb6827",
+    "cutId": "2d399c5fc95b427ecc9aa259ce1c5227b0e5200345ca33a9a994468a2eb34906",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -411,6 +411,14 @@
       "summary": "Reuse one checkpoint test repository per process",
       "body": "Build a clean base once and copy the checkout and bare remote into each test. Retarget both origin URLs before use. Guard cleanup of templates and writable copies by process so a fork cannot remove its parent’s files. Keep normal durability and run promotion bootstrap for every applicable test.\n\nVerified independent mutations, Git integrity, ignores, refs, jj roots, fork cleanup and a concurrent writer outage. Six paired trials cut median time for four setups from 1.217 to 0.327 seconds. Adapted from 7987ef0f30c3.",
       "log_sha256": "7a988ca4fdf0d7697732cd54a729244aa09b98bda195284ae19de4c16560c140"
+    },
+    {
+      "change_id": "nkqxoqowlxzowuqvtqlmnnqqlxmpltwo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep checkpoint fixture pushes in sync with origin",
+      "body": "A copied fixture now changes only the Git origin URL, so subsequent retargeting moves fetch and push together as it does in a fresh repository. Cleanup ignores a missing directory at removal time while retaining the process ownership check.\n\nAdapted from 94a904455db7. Reproduced both failures and passed four focused cases covering cleanup, independent checkouts, rehearsal and promotion. A local push reached only the retargeted bare repository, fork cleanup passed, and warm setup used one Git subprocess instead of two.",
+      "log_sha256": "dae85c7056b21ad51bfc905d9ebf6e3050b2b0476637c2d1af0288cb7ecf599c"
     }
   ],
   "logs": {
@@ -771,6 +779,15 @@
       "lines": 5711,
       "gzip_bytes": null,
       "cutId": "cc4341dc0588c0c6525d48c355f1c89dd8698c290bb8c2233201c6d0a8eb6827",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "dae85c7056b21ad51bfc905d9ebf6e3050b2b0476637c2d1af0288cb7ecf599c": {
+      "url": null,
+      "bytes": 10385788,
+      "lines": 6152,
+      "gzip_bytes": null,
+      "cutId": "2d399c5fc95b427ecc9aa259ce1c5227b0e5200345ca33a9a994468a2eb34906",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
