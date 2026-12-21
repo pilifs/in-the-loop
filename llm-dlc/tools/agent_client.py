@@ -77,6 +77,7 @@ import os
 import re
 import select
 import signal
+import stat
 import subprocess
 import sys
 import time
@@ -240,7 +241,7 @@ def now() -> str:
 # run's name). Claude Code's workers get the same from feature-loop.sh and, in a stream's workspace, from
 # .claude/settings.local.json, which Codex does not read.
 RUN_PREFIXES = ("RUN_STREAMS_", "FEATURE_LOOP_", "LOOP_WATCH_", "PROVE_LOOP_")
-RUN_NAMES = ("LOOP_CONDUCTOR",)
+RUN_NAMES = ("LOOP_CONDUCTOR", "AGENT_CLIENT_ITL_JOURNAL_WRITE")
 
 
 def tmp_of(session: str | None) -> Path:
@@ -490,7 +491,7 @@ def cargo_writable_dirs() -> list[Path]:
 
 
 def codex_argv(model: str, effort: str, last: Path, thread: str | None, cwd: Path, sandbox: str, prompt: str,
-               compact_at: int | None = None, *, no_subagents: bool = False) -> list[str]:
+               compact_at: int | None = None, *, no_subagents: bool = False, journal: Path | None = None) -> list[str]:
     argv = [os.environ.get("AGENT_CLIENT_CODEX") or "codex", "exec", *(["resume"] if thread else []), "--json",
             "--skip-git-repo-check", "-m", model, "-c", effort_setting(effort)]
     # A run's own compaction point (single_run.py --compact-at), over the machine's config.toml: given with every
@@ -519,12 +520,16 @@ def codex_argv(model: str, effort: str, last: Path, thread: str | None, cwd: Pat
     # sandbox`, CLI 0.170); a commit still asks, since it writes the repository's store.
     if sandbox == "auto":
         writable = list(dict.fromkeys([str(TRACE_STATE), "/srv/in-the-loop", *(str(d) for d in cargo_writable_dirs())]))
+        if journal is not None:
+            writable.append(str(journal))
         for setting in ('sandbox_mode="workspace-write"', 'approval_policy="on-request"', 'approvals_reviewer="auto_review"',
                         "sandbox_workspace_write.network_access=true",
                         f"sandbox_workspace_write.writable_roots={json.dumps(writable)}"):
             argv += ["-c", setting]
     else:
         argv += ["-c", f'sandbox_mode="{sandbox}"']
+        if sandbox == "workspace-write" and journal is not None:
+            argv += ["-c", f"sandbox_workspace_write.writable_roots={json.dumps([str(journal)])}"]
     # A rehearsal's own settings, one to a line (a low model_auto_compact_token_limit, to see a compaction without
     # filling a window): given last, so they stand over the ones above. Not for a run that is to be relied on.
     for setting in (os.environ.get("AGENT_CLIENT_CODEX_SETTINGS") or "").splitlines():
@@ -907,14 +912,19 @@ def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prom
     attempt = attempt_path(session, cwd, n)
     last = attempt.with_suffix(".last.md")
     turn = Turn(session, cwd, attempt, resumed=(before or {}).get("thread"))
-    argv = codex_argv(model, effort, last, (before or {}).get("thread"), cwd, sandbox, prompt, compact_at,
-                      no_subagents=no_subagents)
+
+    def command(journal):
+        return codex_argv(model, effort, last, (before or {}).get("thread"), cwd, sandbox, prompt, compact_at,
+                          no_subagents=no_subagents, journal=journal)
+
     # What this attempt was given, by digest: two clients sent the same task show the same one (the loop logs its
     # own for a Claude Code turn), and the text itself stays in the client's own log.
     given = {"prompt": {"sha256": hashlib.sha256(prompt.encode()).hexdigest(), "chars": len(prompt)}, "model": model,
              "effort": effort, **({"compactAt": compact_at} if compact_at else {}), "resumed": (before or {}).get("thread"),
              "started": now()}
     attempt.with_suffix(".given.json").write_text(json.dumps(given, indent=1) + "\n")
+    env, parent = child_env(session)
+    argv, observe = observed_launch(env, turn, n, given, sandbox, command)
     stack = ExitStack()
     try:
         observer = None
@@ -925,7 +935,7 @@ def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prom
             except Exception:
                 # An optional observation must never change dispatch, retry or result handling.
                 print("agent_client.py: turn receipt unavailable, proceeding without observation", file=sys.stderr)
-        return _dispatch_codex(turn, n, before, argv, model, effort, observer, given)
+        return _dispatch_codex(turn, n, before, argv, model, effort, observer, env, parent, observe)
     finally:
         try:
             stack.close()
@@ -971,14 +981,56 @@ def event_observer(env, turn, n, given, argv):
     return observe
 
 
-def _dispatch_codex(turn, n, before, argv, model, effort, observer, given):
+def _managed_journal(cwd: Path, cli: str, env: dict) -> Path:
+    """Ask the pinned recorder for this worktree's already initialized private directory."""
+    root = cwd.resolve(strict=True)
+    git = (root / ".git").lstat()
+    if not (stat.S_ISREG(git.st_mode) or stat.S_ISDIR(git.st_mode)):
+        raise ValueError("expected a Git worktree root")
+    state = Path(env.get("XDG_STATE_HOME") or Path(env["HOME"]) / ".local/state")
+    base = state / "itl"
+    result = subprocess.run([cli, "path"], cwd=root, env=env, stdin=subprocess.DEVNULL,
+                            capture_output=True, text=True, check=True, timeout=5)
+    path = Path(result.stdout.removesuffix("\n"))
+    # Cross-check the recorder against engine/local's worktree identity, including linked checkouts.
+    scope = os.fsencode(root) + git.st_dev.to_bytes(8, "little") + git.st_ino.to_bytes(8, "little")
+    # agy interprets permission patterns. Accept literal, canonical paths only.
+    if (path != base / hashlib.sha256(scope).hexdigest()
+            or not re.fullmatch(r"/[A-Za-z0-9_./-]+", str(path))
+            or path.resolve(strict=True) != path or path.is_relative_to(root)):
+        raise ValueError("unexpected journal path")
+    for directory in (base, path):
+        info = directory.lstat()
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != 0o700:
+            raise ValueError("expected a private journal")
+    return path
+
+
+def observed_launch(env, turn, n, given, sandbox, command):
+    """Finalize the sandbox before the optional turn receipt hashes the command."""
+    argv = command(None)
+    leg = env.get("ITL_EVENT_LEG")
+    observe = event_observer(env, turn, n, given, argv)
+    # Temporary Java pilot exception. An ordinary recording opts into no extra permissions.
+    pin = os.environ.get("AGENT_CLIENT_ITL_JOURNAL_WRITE")
+    writable = sandbox == "workspace-write" or (turn.client == "codex" and sandbox == "auto")
+    if pin and writable and leg:
+        try:
+            if (not os.path.isabs(pin) or pin != env.get("ITL_EVENT_CLI")
+                    or not all(env.get(k) for k in ("ITL_EVENT_INPUT", "ITL_EVENT_INVOCATION", "ITL_EVENT_START"))):
+                raise ValueError("unconfirmed event selection")
+            argv = command(_managed_journal(turn.cwd, pin, env))
+        except (KeyError, OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+            print("agent_client.py: ITL journal access unavailable, keeping original sandbox", file=sys.stderr)
+    return argv, observe
+
+
+def _dispatch_codex(turn, n, before, argv, model, effort, observer, env, parent, observe):
     session, cwd, attempt = turn.session, turn.cwd, turn.attempt
     last = attempt.with_suffix(".last.md")
     committed: list[str] = []  # the commands of this turn that made a commit without sync.py
     compactions = Compactions((before or {}).get("thread"))
     tokens: dict | None = None  # the thread's totals, once the turn has ended
-    env, parent = child_env(session)
-    observe = event_observer(env, turn, n, given, argv)
     try:
         child = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                  stderr=open(attempt.with_suffix(".stderr"), "w"), text=True)

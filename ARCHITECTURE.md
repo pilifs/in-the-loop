@@ -801,6 +801,13 @@ These targeted reads share the writer scan encoding and never advance the delive
 `factory_events.py legs [RUN]` joins only explicit bindings to client attempts.
 The writer still owns controller state and any subsequent wake.
 
+For the [Java recording pilot](llm-dlc/factory-events.md#temporary-worktree-access-for-the-java-pilot),
+the launcher can opt a managed Codex or agy workspace-write turn into write access to its own
+existing worktree journal. The [client adapter](llm-dlc/tools/agent_client.py) checks the pinned
+recorder, controller binding, recorded selection and store location before finalizing the command.
+Read-only turns retain their original sandbox. A worker with write access can alter its journal.
+Independent receipts remain authoritative for job results and published reviews.
+
 Under `itl run --events`, the [client observer](llm-dlc/tools/client_events.py) on
 `agent_client.py run` records the selected prompt digest, successful argument delivery or failed launch,
 confirmed thread binding, tool observations and adapter result. Codex and agy have distinct event sources.

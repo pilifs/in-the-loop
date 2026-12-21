@@ -456,15 +456,20 @@ def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: s
     env, parent = ac.child_env(session)
     if compact_at:
         env["AGY_CLI_AUTO_COMPACT_OVERRIDE"] = str(compact_at)
-    argv = agy_argv(model, effort, (before or {}).get("thread"), cwd, session, sandbox, prompt,
-                    root_of=ac.root_of, trace_state=ac.TRACE_STATE, tmp_of=ac.tmp_of,
-                    extra_write_dirs=ac.cargo_writable_dirs())
+
+    def command(journal):
+        extra = ac.cargo_writable_dirs()
+        if journal is not None:
+            extra.append(journal)
+        return agy_argv(model, effort, (before or {}).get("thread"), cwd, session, sandbox, prompt,
+                        root_of=ac.root_of, trace_state=ac.TRACE_STATE, tmp_of=ac.tmp_of, extra_write_dirs=extra)
+
     given = {"prompt": {"sha256": hashlib.sha256(prompt.encode()).hexdigest(), "chars": len(prompt)},
              "client": "agy", "model": model, "effort": effort,
              **({"compactAt": compact_at} if compact_at else {}),
              "resumed": (before or {}).get("thread"), "started": ac.now()}
     attempt.with_suffix(".given.json").write_text(json.dumps(given, indent=1) + "\n")
-    observe = ac.event_observer(env, turn, n, given, argv)
+    argv, observe = ac.observed_launch(env, turn, n, given, sandbox, command)
     try:
         child = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                  stderr=open(attempt.with_suffix(".stderr"), "w"), text=True)

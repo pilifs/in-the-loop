@@ -534,6 +534,7 @@ run_claude() {
       exec "${wrapper[@]}" python3 "$AGENT_CLIENT" run --client "$CLIENT" --session "$SESSION_ID" --model "$MODEL" --effort "$EFFORT" \
         --cwd "$ROOT" "${codex_compact[@]}" "${agent_options[@]}" "$1"
     fi
+    unset AGENT_CLIENT_ITL_JOURNAL_WRITE
     unset CODEX_THREAD_ID CODEX_SESSION_ID "${!ANTIGRAVITY_@}"  # a Codex or agy session that started this loop is not this session
     exec "${wrapper[@]}" claude -p "$1" "${session[@]}" --model "$MODEL" --effort "$EFFORT" "${compact[@]}" \
       "${agent_options[@]}" --permission-mode auto --output-format stream-json --verbose </dev/null

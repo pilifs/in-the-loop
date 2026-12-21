@@ -345,6 +345,29 @@ Do not repeat a launch to recover missing history. A writer scan can
 restore the controller receipts. A lost client binding cannot be reconstructed
 from a reused session, run label or thread. Compaction and forking retain their existing paths.
 
+### Temporary worktree access for the Java pilot
+
+An outer recorder can record a client turn even when a command inside the turn
+cannot write a plan or job observation. Check the actual events against the
+job specification and collector receipt. A successful command can still have an observation gap.
+
+For a trusted managed run only, set `AGENT_CLIENT_ITL_JOURNAL_WRITE` to the same
+absolute executable path as `ITL_EVENT_LEGS` in the controller environment.
+Use the real executable path. The default is unset. This adds the existing
+worktree journal directory to Codex in `auto` or `workspace-write` mode and
+to agy in explicit `workspace-write` mode. It leaves read-only turns, agy
+`auto`, Claude, job sandboxes and global client settings unchanged.
+The launcher checks the active controller binding and turn selection, matches
+`itl path` to the checkout and its `.git` identity and requires private,
+owner-only directories. If validation fails the original permissions remain.
+The launcher strips the opt-in from the client environment.
+
+This grants directory writes, including edits and deletion. Use independent
+evidence when reconciling a run. Unset the variable after the pilot.
+The storage follow-up is to remove this exception once a recorder outside
+the sandbox can accept bounded declarations, verify their provenance and
+identify missing evidence without requiring the worker to write the journal.
+
 ## Follow a client turn
 
 The demo uses `agent_client.py run --client codex` by default. To try Antigravity
