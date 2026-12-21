@@ -32,7 +32,8 @@ const HELP: &str = r#"itl work  ·  events, work and commands shared by every ch
     itl work show EVENT                 One event, with its answer if it is a command, and each consumer's progress
     itl work show --item ITEM           The selected command, its generation and the latest event of an item
     itl work show --name NAME           A named value and its generation
-    itl work list [--consumer NAME [--state STATE]] [--kind K] [--item I] [--key NAME=VALUE] [--command STATE]
+    itl work list [--consumer NAME [--state STATE]] [--kind K] [--item I] [--key NAME=VALUE]
+        [--command-state STATE]
                                         Events in recorded order. All conditions must hold
     itl work list --items [PREFIX]      Items by name
         [--after SEQ_OR_ITEM] [--limit N]
@@ -204,7 +205,7 @@ fn list(args: &Args) -> Result<()> {
     if !args.words.is_empty() { return usage("list takes only options"); }
     let mut filter = Filter {
         consumer: args.get("--consumer").map(str::to_owned), state: args.get("--state").map(state).transpose()?,
-        commands: args.get("--command").map(str::to_owned).into_iter().collect(), after: args.number("--after")?.unwrap_or(0), limit, ..Filter::default()
+        commands: args.get("--command-state").map(str::to_owned).into_iter().collect(), after: args.number("--after")?.unwrap_or(0), limit, ..Filter::default()
     };
     if filter.state.is_some() && filter.consumer.is_none() { return usage("--state needs --consumer"); }
     for key in args.all("--key") {
@@ -314,7 +315,7 @@ pub fn run(args: &[&str]) -> Result<()> {
                 _ => usage("show needs an event, --item or --name"),
             }
         }
-        "list" => list(&parse(&["--consumer", "--state", "--kind", "--item", "--key", "--command", "--after", "--limit"], &["--items"])?),
+        "list" => list(&parse(&["--consumer", "--state", "--kind", "--item", "--key", "--command-state", "--after", "--limit"], &["--items"])?),
         "status" => {
             if !rest.is_empty() { return usage("status takes nothing"); }
             look(|draft, view| {

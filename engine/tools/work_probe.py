@@ -1,0 +1,181 @@
+"""Try `itl work` with many processes, sudden kills and a long history.
+
+    cargo build --release --manifest-path engine/Cargo.toml -p itl
+    cargo build --release --manifest-path engine/Cargo.toml -p itl-local --example work_load
+    python3 engine/tools/work_probe.py race engine/target/release/itl
+    python3 engine/tools/work_probe.py time engine/target/release/itl engine/target/release/examples/work_load
+
+`race` lets workers finish a list of work while their commands are killed at
+random moments. `time` measures single commands on histories of several sizes.
+Both use throwaway folders on the disk of TMPDIR and print one JSON object.
+"""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import json
+import os
+from pathlib import Path
+import random
+import shutil
+import statistics
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import uuid
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
+from itl_work import Unrecorded, Work, claim, record, settle  # noqa: E402
+
+
+def repository(base, name="repository"):
+    (base / name / ".git").mkdir(parents=True)
+    return base / name
+
+
+def itl(program, where, *args):
+    return json.loads(subprocess.run([program, "work", *args], cwd=where, capture_output=True, check=True).stdout)
+
+
+class Killer:
+    """Run commands like the client does, and kill some of them on the way."""
+
+    def __init__(self, share):
+        self.share, self.killed, self.recent = share, 0, [0.01]
+
+    def __call__(self, args, text, directory, timeout):
+        begin = time.perf_counter()
+        child = subprocess.Popen(args, cwd=directory, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        timer = None
+        if random.random() < self.share:
+            # Reach the end of a command as often as its start, however long
+            # it waits for the others.
+            timer = threading.Timer(random.uniform(0, 1.1) * random.choice(self.recent), child.kill)
+            timer.start()
+        output, message = child.communicate(text, timeout)
+        if timer:
+            timer.cancel()
+        if child.returncode == -9:
+            self.killed += 1
+        else:
+            self.recent = [*self.recent[-20:], time.perf_counter() - begin]
+        return child.returncode, output, message.decode()
+
+
+def race(program, base, workers, pieces, share):
+    root = repository(base)
+    itl(program, root, "init")
+    plain = Work(root, program=program)
+    names = [f"piece-{n}" for n in range(pieces)]
+    for start in range(0, pieces, 500):
+        plain.apply(*(record(name, "Piece", "race", consumers=["worker"]) for name in names[start:start + 500]))
+    begin = time.perf_counter()
+    killer = Killer(share)
+    done, repeats, slowest = [], 0, 0.0
+    lock = threading.Lock()
+
+    def worker(number):
+        nonlocal repeats, slowest
+        work = Work(root, program=program, by=f"worker-{number}", attempts=100, wait=0, run=killer)
+        while True:
+            began = time.perf_counter()
+            taken = work.apply(claim("worker", 60))
+            held = taken["replies"][0]
+            if not held["work"]:
+                return
+            [piece] = held["work"]
+            name = piece["event"]["id"]
+            ended = work.apply(settle("worker", name, held["claim"], "done", {"by": number}))
+            with lock:
+                done.append(name)
+                repeats += taken["repeated"] + ended["repeated"]
+                slowest = max(slowest, time.perf_counter() - began)
+
+    with ThreadPoolExecutor(workers) as pool:
+        list(pool.map(worker, range(workers)))
+    seconds = time.perf_counter() - begin
+    # Every piece was finished once, by one worker, at the first try.
+    assert sorted(done) == sorted(names)
+    states = {(event["consumers"][0]["state"], event["consumers"][0]["try"]) for event in plain.events(consumer="worker")}
+    assert states == {("done", 1)}, states
+    audit = itl(program, root, "audit")
+    return {"pieces": pieces, "workers": workers, "killed": killer.killed, "alreadyRecorded": repeats,
+            "secondsPerPiece": round(seconds / pieces, 4), "slowestPieceSeconds": round(slowest, 2), "audit": audit}
+
+
+def times(program, load, base, sizes, rounds):
+    os.environ["XDG_STATE_HOME"] = str(base / "state")
+    journals, works = base / "state/itl/repositories", {}
+    journals.mkdir(parents=True)
+    for folder in (base / "state", base / "state/itl", journals):
+        folder.chmod(0o700)
+    memory = Path("/dev/shm")
+    builds = {}
+    for size in sizes:
+        name = f"{size:032d}"
+        with tempfile.TemporaryDirectory(dir=memory if memory.is_dir() else base) as scratch:
+            built = subprocess.run([load, f"{scratch}/{name}", str(size)], capture_output=True, check=True, text=True).stdout
+            shutil.copytree(f"{scratch}/{name}", journals / name)
+        builds[size] = json.loads(built)
+        root = repository(base, f"r{size}")
+        (root / ".git/itl").mkdir()
+        (root / ".git/itl/repository").write_text(name + "\n")
+        itl(program, root, "init", "--take-over")
+        works[size] = Work(root, program=program)
+    found = {size: {} for size in sizes}
+    sync = os.open(base / "sync", os.O_CREAT | os.O_WRONLY | os.O_APPEND)
+
+    def timed(size, what, act):
+        begin = time.perf_counter()
+        result = act()
+        found[size].setdefault(what, []).append(1000 * (time.perf_counter() - begin))
+        return result
+
+    # Take turns, so that a busy moment of the disk affects every size.
+    for _ in range(rounds):
+        for size, work in works.items():
+            name = uuid.uuid4().hex
+            timed(size, "one disk sync", lambda: (os.write(sync, bytes(1000)), os.fdatasync(sync)))
+            timed(size, "append", lambda: work.apply(record(name, "Kind1", f"item/{name}", {"text": "x" * 600}, latest=True, consumers=["probe"])))
+            held = timed(size, "claim", lambda: work.one(claim("probe", 60)))
+            timed(size, "settle", lambda: work.apply(settle("probe", name, held["claim"], "done")))
+            timed(size, "claim with nothing due", lambda: work.one(claim("probe", 60)))
+            timed(size, "show", lambda: work.show(name))
+            timed(size, "list 50", lambda: list(work.events(run="run-7", limit=50)))
+            timed(size, "status", work.status)
+    for size, work in works.items():
+        builds[size]["auditOnDiskSeconds"] = timed(size, "audit", lambda: itl(program, base / f"r{size}", "audit")) and round(found[size].pop("audit")[0] / 1000, 2)
+    return {str(size): {**{what: {"medianMs": round(statistics.median(ms), 1), "p90Ms": round(sorted(ms)[int(len(ms) * 0.9)], 1)}
+                          for what, ms in found[size].items()}, "history": builds[size]} for size in sizes}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+    one = commands.add_parser("race")
+    one.add_argument("program", type=Path)
+    one.add_argument("--workers", type=int, default=10)
+    one.add_argument("--pieces", type=int, default=600)
+    one.add_argument("--killed", type=float, default=0.4, help="share of commands to kill")
+    two = commands.add_parser("time")
+    two.add_argument("program", type=Path)
+    two.add_argument("load", type=Path)
+    two.add_argument("--sizes", type=int, nargs="+", default=[1000, 10_000])
+    two.add_argument("--rounds", type=int, default=40)
+    args = parser.parse_args()
+    program = str(args.program.resolve())
+    with tempfile.TemporaryDirectory() as folder:
+        base = Path(folder)
+        os.environ["XDG_STATE_HOME"] = str(base / "state")
+        if args.command == "race":
+            result = race(program, base, args.workers, args.pieces, args.killed)
+        else:
+            result = times(program, str(args.load.resolve()), base, args.sizes, args.rounds)
+    print(json.dumps(result, indent=1))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Unrecorded as error:
+        sys.exit(f"a request was never confirmed: {error}")

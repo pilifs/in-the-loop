@@ -203,10 +203,10 @@ class Work:
         found = self._call("show", "--name", name)
         return found["value"], found["generation"]
 
-    def events(self, *, consumer=None, state=None, command=None, after=0, limit=None, **keys):
-        """Events in recorded order, across all pages. Extra names are keys, and also `kind` and `item`."""
-        args = [word for name, value in (("consumer", consumer), ("state", state), ("command", command)) if value is not None
-                for word in (f"--{name}", value)]
+    def events(self, *, consumer=None, state=None, command_state=None, after=0, limit=None, **keys):
+        """Events in recorded order, across all pages. Any other name is a key, and so are `kind` and `item`."""
+        options = {"--consumer": consumer, "--state": state, "--command-state": command_state}
+        args = [word for option, value in options.items() if value is not None for word in (option, value)]
         args += [word for name, value in keys.items() for word in ("--key", f"{name}={value}")]
         yield from self._pages("events", ["list", *args], after, limit)
 
